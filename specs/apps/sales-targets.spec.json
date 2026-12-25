@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "shop",
   "id": "sales-targets",
   "name": "Sales Targets",
   "icon": "bow-arrow",
@@ -17,14 +17,14 @@
     "type": "text"
    },
    {
-    "key": "target",
-    "label": "Target",
+    "key": "closed",
+    "label": "Closed",
     "type": "number",
     "unit": "$"
    },
    {
-    "key": "closed",
-    "label": "Closed",
+    "key": "target",
+    "label": "Target",
     "type": "number",
     "unit": "$"
    },
@@ -57,100 +57,9 @@
     "hit": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "month",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/targets"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🏹 Sales Targets\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "month"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "targets": {
-     "text": "month"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "3b0235e9c052d0ce"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "month"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -159,9 +68,16 @@
     "targets": [
      {
       "month": "x",
-      "target": 0,
       "closed": 0,
+      "target": 0,
       "hit": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

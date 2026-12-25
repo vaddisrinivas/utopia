@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Mood Check-in: Rate mood daily with a few notes."
+   "text": "Mood Check-in: Rate your mood daily with a few notes and see the trend."
   },
   {
    "do": "open",
@@ -119,7 +119,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Read from Health"
+    "label": "Make a PDF"
    }
   },
   {

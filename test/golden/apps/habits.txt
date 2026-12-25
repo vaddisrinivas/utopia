@@ -1,7 +1,7 @@
 # habits — Habits
 
 ## data
-start #4def139ef0 habits:[2] log:[0] draft:object new:object stats:object ui:object view:object $me:object
+start #f093b0eb7f habits:[2] log:[0] draft:object new:object stats:object ui:object view:object $version:number $me:object
 computed /stats/done = 1
 computed /stats/total = 2
 computed /view/now = "2026-03-14"
@@ -15,7 +15,7 @@ computed /view/dayLog = []
 computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 reload same; reopen same
 without /habits: filled
-migrate 0→1: /$golden = 38; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -25,15 +25,15 @@ newer data kept: 2
     Row#stats
       Stat#stat_done label="Done" value=1
       Stat#stat_total label="Habits" value=2
-      Stat#stat_best score=true label="Best streak" value=4
+      Stat#stat_best label="Best streak" value=4
     Row#level align="center"
       Badge#lvl text="⭐ Level 1" tone="accent"
       Text#lvl_xp text="30 XP · 70 to the next level" variant="caption" weight=1
-    Progress#progress value=1 max=2
+    Progress#progress value=30 max=100
     List#list item={"view":"row_body"} tap=false
       rows /habits ×2
         Row#row_body align="center"
-          Button#row_check variant="borderless" action=check{"done":true,"id":"h1","name":"Drink water","streak":4}
+          Button#row_check variant="borderless" action=check{"done":true,"id":"h1","name":"Drink water","streak":4} @accessibility={"label":"Done: Drink water"}
             Text#row_check_icon text="✅"
           Column#row_info weight=1
             Text#row_name text="Drink water"
@@ -44,7 +44,7 @@ newer data kept: 2
                 Icon#row_skip_i name="skip-next"
               Button#row_delete variant="borderless" action=delete{"id":"h1"} @accessibility={"label":"Delete habit"}
                 Icon#row_delete_icon name="delete"
-        … 1 more rows #e502b07669
+        … 1 more rows #9a43f1f08d
       action "+1" action=check{"do":"plus","done":true,"id":"h1","name":"Dri…#7ab65440cc
     Text#empty text="" variant="caption"
     Row#actions justify="spaceBetween"
@@ -108,7 +108,7 @@ newer data kept: 2
 
 ## actions
 add_habit button={} toast=["Name your habit first"]
-  headless ok "Name your habit first" #67e19d7b69
+  headless ok "Name your habit first" #ef130e7c8c
 check button={"done":true,"id":"h1","name":"Drink water","streak":4} native=[["haptic",null]]
   /habits/0/done = false
   /habits/0/streak = 3
@@ -116,7 +116,7 @@ check button={"done":true,"id":"h1","name":"Drink water","streak":4} native=[["h
   /view/best = 3
   /view/toNext = 75
   /view/xp = 25
-  headless ok "Done" #67e19d7b69
+  headless refused "Habits: What it was to change isn't there, so nothing changed"
 delete button={"id":"h1"}
   /habits = [{"at":"2026-11-25T08:00:00.000Z","count":12,"days":["…#b1c31ff7dc
   /stats/done = 0
@@ -124,26 +124,25 @@ delete button={"id":"h1"}
   /view/best = 2
   /view/toNext = 90
   /view/xp = 10
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #ef130e7c8c
 share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 
-## expressions ×39
+## expressions ×41
 {"@call":"add","args":{"a":{"@call":"mul",…#7ced44a501 → 30
 {"@call":"add","args":{"a":{"@call":"round…#a6576c49db → 1
 {"@call":"add","args":{"a":{"@path":"/$event/count"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/$eve…#0579cd6564 → 1
 {"@call":"and","args":{"values":[{"@call":…#29ef0c0ae3 → true
 {"@call":"and","args":{"values":[{"@path":…#edbe514cfb → false
-{"@call":"concat","args":{"values":[{"@cal…#142888969c → "✅  · "
-{"@call":"concat","args":{"values":[{"@cal…#154d3dc76b → "Every day"
+{"@call":"concat","args":{"values":[{"@cal…#5779389c99 → "✅  · "
+{"@call":"concat","args":{"values":[{"@cal…#4bdfe74671 → "Every day"
 {"@call":"concat","args":{"values":[{"@pat…#c40803f90b → "-2026-03-14"
-{"@call":"count","args":{"above":{"date":{…#c5235884c9 → 0
+{"@call":"count","args":{"above":{"date":{…#3e9512d752 → 0
 {"@call":"count","args":{"list":{"@path":"…#9a6fcfc89d → 1
 {"@call":"daily","args":{"date":"date","da…#760f295e00 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"eq","args":{"a":{"@path":"/$even…#3df96cb81f → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#f594b754ff → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#952a36d619 → false
-{"@call":"eq","args":{"a":{"@path":"/ui/la…#c98dadd0f1 → false
 {"@call":"filter","args":{"list":{"@path":…#dd197e4fde → []
 {"@call":"filter","args":{"list":{"@path":…#d2e4fda44a → []
 {"@call":"formatString","args":{"value":"$…#f9564bdaf5 → "30 XP · 70 to the next level"
@@ -156,14 +155,17 @@ share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 {"@call":"if","args":{"condition":{"@call"…#130c041472 → ""
 {"@call":"if","args":{"condition":{"@call"…#6e62ab21bc → ""
 {"@call":"if","args":{"condition":{"@call"…#83c78266d1 → "Tick a habit and it shows up here, with its note for the day."
-{"@call":"if","args":{"condition":{"@call"…#b6482f57ed → 0
+{"@call":"if","args":{"condition":{"@call"…#28626b3eac → 0
 {"@call":"if","args":{"condition":{"@path"…#80a0bada22 → 1
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
+{"@call":"if","args":{"condition":{"@path"…#3bb82881c1 → "Not done: "
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"length","args":{"value":{"@path":"/habits"}}} → 2
 {"@call":"max","args":{"field":"streak","l…#e39b3d5f6d → 4
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#6242bbbc70 → false
 {"@call":"or","args":{"values":[{"@path":"…#c613e79e06 → false
 {"@call":"sort","args":{"by":"date","desc"…#dd1ee0c3dc → []
+{"@call":"sub","args":{"a":100,"b":{"@path…#bd00b01c69 → 30
 {"@call":"sub","args":{"a":{"@call":"mul",…#e47a7e8702 → 70
 {"@call":"today","args":{}} → "2026-03-14"

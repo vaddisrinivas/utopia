@@ -2,8 +2,10 @@
  "family": "people",
  "label": "people",
  "vars": {
+  "guestsIfAny": true,
   "fileFormat": "vcard",
-  "fileExt": "vcf"
+  "fileExt": "vcf",
+  "currency": "USD"
  },
  "parts": [
   "core",
@@ -11,6 +13,15 @@
   "countdown",
   "badge",
   "stats",
+  "whose",
+  "dial",
+  "talks",
+  "pastwith",
+  "stillopen",
+  "double",
+  "coming",
+  "money",
+  "unsettled",
   "person",
   "guests",
   "links",
@@ -18,6 +29,7 @@
   "photo",
   "place",
   "scan",
+  "codesearch",
   "nfc",
   "files",
   "ics",
@@ -49,12 +61,21 @@
   "photo",
   "place",
   "person",
+  "whose",
   "scan",
+  "codesearch",
   "nfc",
   "events",
   "files",
   "ics",
   "pick",
-  "carousel"
+  "carousel",
+  "talks",
+  "pastwith",
+  "stillopen",
+  "double",
+  "coming",
+  "money",
+  "unsettled"
  ]
 }

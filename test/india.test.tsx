@@ -2,11 +2,11 @@
 // IN1 (ADR 0077, RELEASE §19-20): small-business and housing-society apps in short YAML, sharing, CSV export and the 2 GB phone budget.
 // Acceptance: every app is short (<= 80 lines), expands, passes utopia-check and survives every button; GST math is right; the UPI and WhatsApp links are built, never sent;
 // any app shares as a WhatsApp link and QR; a list exports as CSV; each app stays small enough to open fast on a budget phone.
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { blueprintOf, expand } from "@utopia/blocks/shortForm";
 import { upiLink, waLink, csvOf } from "@utopia/blocks/india";
@@ -19,7 +19,6 @@ import { AppRuntime } from "@utopia/runtime/runtime";
 import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 import { walk } from "./walkApp";
-afterEach(cleanup);
 beforeAll(async () => void (await loadTypes())); // the app page does this when it opens
 
 type J = Record<string, any>;

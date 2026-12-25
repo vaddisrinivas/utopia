@@ -1,6 +1,7 @@
 import type { HomeFolder } from "@utopia/util/homeFolder";
 import { UserError } from "@utopia/util/say";
 import { shaHex } from "@utopia/util/hash";
+import { only, type FieldName } from "@utopia/util/snapshot";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
 // The folder can be anything that syncs: Google Drive, OneDrive, Dropbox or iCloud (via the system picker), a folder
 // rclone/Syncthing keeps in sync, or a WebDAV address (`rclone serve webdav gdrive:Utopia`, Nextcloud, Koofr…).
@@ -12,10 +13,11 @@ import { callConnector, type Connector, type Cred } from "@utopia/runtime/connec
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import type { MergeableStore } from "tinybase";
 import * as crdt from "@utopia/runtime/session/crdt";
+import type { HomeStore } from "./sealed";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("folder");
 
-/** signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
+/** What is where, field by field: packages/util/snapshot.ts. signers are publisher pins (app id → key); folders group apps on the home screen; locks carry locked apps' keys wrapped by the sync key (applock.ts), their data sealed; older snapshots lack them. */
 export type Snapshot = {
   order: string[]; apps: Record<string, UtopiaPackage>; data: Record<string, JsonObject>; grants: Record<string, boolean>;
   signers?: Record<string, string>; folders?: HomeFolder[]; locks?: Record<string, Lock>;
@@ -24,9 +26,13 @@ export type Snapshot = {
   revoked?: Record<string, number>; // ADR 0047: withdrawn capability tokens (nonce: when the token would have ended); only grows
   /** Settings that follow you to every device: the language and digit style (device.ts PREFS). A key left out means "match the device". Absent in a snapshot from an older Utopia: keep yours. */
   prefs?: Record<string, string>;
+  /** What one's own devices tell each other about shares, each entry signed by its device (device/ownNotes.ts, ADR 0167). Absent: keep yours. */
+  notes?: Record<string, { by: string; at: number; sig: string; body: Record<string, unknown> }>;
   /** Workspace records (ADR 0062, ADR 0069): people, groups and devices, so every device checks the same rules. Absent in a snapshot from an older Utopia: keep yours. */
   workspaces?: Record<string, { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[] }>;
 };
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
+export const complete: Same<keyof Snapshot, FieldName> = true; // a field of the snapshot without a line in the table (or the other way round) does not compile
 /** A folder of apps on the home screen. Its name is your text: synced as data, never part of a file name. */
 /** Folders as they arrive (another device, a backup, a hand-edited index): well-formed, ids once, each app in one folder at most (the first). */
 export const homeFolders = (x: unknown): HomeFolder[] => {
@@ -46,76 +52,233 @@ const ids = (names: string[], ext: string) => names.filter((n) => n.endsWith(ext
 /** A short hash of a file's JSON (not its bytes), so spacing doesn't count and the last-sync copy can be checked too. */
 const hash = (json: string) => sum(utf8ToBytes(json));
 type Sums = Record<string, string>;
-/** The folder as read: the snapshot, the hashes its index vouches for, and the hashes of what was there. */
-type Seen = { snap: Snapshot; sums?: Sums; got: Sums };
+/**
+ * The folder as read: the snapshot, the hashes its index vouches for, and the hashes of what was there. `vouch`: the index's own proof. `ended`: files nothing vouches for
+ * (no current seal, and no proven index naming their content). `half`: files a round left that never finished, or that aren't whole. `index`: its text as it lay there.
+ */
+type Seen = { snap: Snapshot; index?: string; sums?: Sums; got: Sums; vouch?: string; ended: Set<string>; half: Set<string> };
+
+/** No key here opens this file; `raw` as it lies there. */
+export class Unopened extends UserError { constructor(template: string, readonly raw: string | Uint8Array, values?: Record<string, string>) { super(template, values); } }
+type Cut = { raw: string; why: Error };
+const uploading = (n: string) => new UserError("{n} is still uploading. If this stays, open Utopia on the device that was syncing last and let it sync once; don't delete or move anything in the folder.", { n });
+/** A file's JSON, or why it isn't there whole. A storage that can't be read throws: that says nothing about the file. */
+async function open(s: Store, n: string): Promise<{ v: unknown; t: string } | Cut> {
+  let t: string | null;
+  try { t = await s.read(n); } catch (e) { if (e instanceof Unopened) return { raw: String(e.raw), why: e }; throw e; }
+  if (t === null) throw new UserError("{n} is in the folder's list but couldn't be read. Try again in a minute; if it stays, it was moved or deleted.", { n });
+  try { return { v: JSON.parse(t), t }; } catch { return { raw: t, why: uploading(n) }; }
+}
+/** Why the round stops at a file. A seal never proves another code, only that nothing here opens it: once the index or the merge's file did (readIndex tries both), this one is damaged and `givenUp` ends the wait; else it may be either, and nothing is written. */
+const told = (s: HomeStore, n: string, { why }: Cut) => (!(why instanceof Unopened) ? why : s.opened?.() ? new UserError("{n} in the folder is damaged or hasn't arrived whole. Nothing on this device is lost. If it stays that way, Utopia writes it anew by itself after about ten minutes: leave everything in the folder as it is.", { n }) : new UserError("{n} in the folder doesn't open: it is sealed with another sync code, or damaged. Nothing on this device is lost. Compare the sync code under Storage with your other devices. If theirs is different, join with their code. If it is the same, the folder is damaged: leave it as it is and choose a new, empty folder on all your devices.", { n }));
+/** Whether a file that isn't whole has been the same for so long that whoever wrote it won't finish. Its text then stays beside it (sealed, where the store seals), under a name no round reads. */
+async function givenUp(s: HomeStore, n: string, { raw, why }: Cut) {
+  if (why instanceof Unopened && !s.opened?.()) return false; // nothing here opened yet: another code's folder, not a damaged file
+  if (!(await import("./hold")).waited(n, hash(raw))) return false;
+  const aside = `${n}.${hash(raw).slice(0, 8)}.unfinished`;
+  await s.write(aside, raw);
+  if ((await s.read(aside)) !== raw) throw new UserError("Couldn't save {name} to the folder", { name: aside });
+  return true;
+}
+type Index = (Partial<Snapshot> & { sums?: Sums; vouch?: string }) | null;
+/** The index and its text; `v` null when it never came or won't be finished. */
+async function readIndex(s: HomeStore, names: string[], half: Set<string>): Promise<{ v: Index; t?: string }> {
+  if (!names.includes(INDEX)) return half.add(INDEX), { v: null };
+  const f = await open(s, INDEX);
+  if ("v" in f) return f as { v: Index; t: string };
+  if (f.why instanceof Unopened && names.includes(CRDT)) await open(s, CRDT); // does this code open anything here?
+  if (!(await givenUp(s, INDEX, f))) throw told(s, INDEX, f);
+  half.add(INDEX);
+  return { v: null, t: f.raw };
+}
+/** Another device finished a round while this one was writing: what is still to be written is no longer right. */
+class Moved extends UserError {}
+async function unmoved(s: HomeStore, at?: string, mine = new Map<string, string>()) {
+  const now = async (n: string) => (await s.read(n).catch((e) => { if (e instanceof Unopened) return String(e.raw); throw e; })) ?? undefined;
+  const cameBack = await Promise.all([[INDEX, at] as const, ...mine].map(async ([n, t]) => (await now(n)) === t)); // an index can come back as it was with this round's files replaced
+  if (cameBack.includes(false)) throw new Moved("{n} is still uploading. If this stays, open Utopia on the device that was syncing last and let it sync once; don't delete or move anything in the folder.", { n: INDEX });
+}
+/** An app's file isn't what this round read any more (somebody saved it): it is read again first. A file that changes on and on ends the round; the next one goes on, and nobody is told. */
+export class Busy extends Moved {}
+async function untouched(s: HomeStore, n: string, read: string | undefined, prev: Seen | null, going = false) {
+  if (read === undefined && (!prev || n === INDEX || n === CRDT || prev.half.has(n))) return; // no file of the round's, or one it gave up
+  if ((read === undefined || going) && (await s.read(n).catch((e) => { if (e instanceof Unopened) return ""; throw e; })) === null) return; // new here, or gone already
+  const f = await open(s, n);
+  if (!("v" in f) || hash(JSON.stringify(f.v)) !== read) throw new Busy("{n} is being changed", { n }); // also one that came after this round looked
+}
 
 /**
- * Reads the folder; throws if a file is unreadable or isn't the one the index holds a hash for (still uploading),
- * so a half-synced folder never looks like deletions or passes off old data as new. Indexes without hashes load as before.
+ * Reads the folder. A file that isn't whole, or isn't the one the index holds a hash for, is an upload on its way: the round throws, so a half-synced folder never looks
+ * like deletions or passes off old data as new. After a wait (hold.ts `waited`) it counts as `half` instead: its device may never come back, and nobody may be locked
+ * out of their own data. Indexes without hashes load as before.
  */
-async function load(s: Store, base: unknown): Promise<Seen | null> {
-  const names = await s.list();
-  if (!names.includes(INDEX)) return null;
-  const text = async (n: string) => {
-    const t = await s.read(n);
-    if (t === null) throw new UserError("{n} is still uploading. Try again in a minute.", { n });
-    return t;
-  };
-  const index = JSON.parse(await text(INDEX)), sums: Sums | undefined = index?.sums, got: Sums = {}, last = (base ?? {}) as Partial<Snapshot>;
-  const get = async (n: string, old: unknown) => {
-    const t = await text(n), v = JSON.parse(t), want = sums?.[n];
-    got[n] = hash(JSON.stringify(v));
-    // a mismatch is an upload on its way, unless an older Utopia wrote the file (no final newline: it doesn't keep hashes)
-    // or the index still holds what this device saw last time (the file changed after: by hand, or a round cut short before the index)
-    if (want && got[n] !== want && t.endsWith("\n") && (old === undefined || hash(JSON.stringify(old)) !== want)) throw new UserError("{n} is still uploading. Try again in a minute.", { n });
-    return v;
-  };
-  const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries(await Promise.all(ids(names, ext).map(async (id) => [id, await get(id + ext, old[id])] as const)));
-  const snap = { order: index?.order ?? [], grants: index?.grants ?? {}, signers: index?.signers, locks: index?.locks, folders: index?.folders, apps: await all(APP, last.apps), data: await all(DATA, last.data) };
-  return { snap, sums, got };
+async function load(s: HomeStore, base: unknown, wrote: Sums): Promise<Seen | null> {
+  const names = await s.list(), last = (base ?? {}) as Partial<Snapshot>;
+  if (!names.includes(INDEX) && (names.includes(CRDT) || !ids(names, APP).length)) return null; // the merge's file has it all; without either, apps are what a first round left
+  const half = new Set<string>(), { v: index, t } = await readIndex(s, names, half), r: Reading = { sums: index?.sums, got: {}, ended: new Set(), half, waits: [], wrote };
+  if (s.ended?.(INDEX) && !proven(s, index)) r.ended.add(INDEX); // a readable index one of your devices wrote proves itself
+  const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries((await Promise.all(ids(names, ext).map(async (id) => [id, await readOne(s, r, id + ext, old[id])] as const))).filter(([, v]) => v !== undefined));
+  const apps = await all(APP, last.apps), data = await all(DATA, last.data);
+  if (r.waits.length) throw r.waits[0]; // after all were looked at: they wait together
+  return { ...r, index: t, snap: { ...headOf(index, names), apps, data } as Snapshot, vouch: index?.vouch };
 }
+const headOf = (index: Index, names: string[]) => (index ? { ...only(index, "file"), order: index.order ?? [], grants: index.grants ?? {} } : { order: ids(names, APP), grants: {} });
+type Reading = Pick<Seen, "sums" | "got" | "ended" | "half"> & { waits: Error[]; /** what this round itself wrote before another device's index came */ wrote: Sums };
+/** One app or data file: its value, and in `r` what to make of it. Undefined: not there whole. */
+async function readOne(s: HomeStore, r: Reading, n: string, old: unknown) {
+  const f = await open(s, n), want = r.sums?.[n];
+  if ("raw" in f) { if (await givenUp(s, n, f)) r.half.add(n); else r.waits.push(told(s, n, f)); return undefined; }
+  const got = hash(JSON.stringify(f.v));
+  if (late(r.sums, r.wrote, n, got)) return undefined; // the merge's file has both
+  r.got[n] = got;
+  const waited = async () => (await import("./hold")).waited(n, got);
+  if (s.ended?.(n) && (r.ended.has(INDEX) || got !== want) && (!want || got === want || r.ended.has(INDEX) || (await waited()))) r.ended.add(n); // held, not taken; one the index names otherwise may still be on its way, for a while
+  else if (onItsWay(f.t, got, want, old)) { if (await waited()) r.half.add(n); else r.waits.push(uploading(n)); }
+  return f.v;
+}
+/** This round's own write, landed after another device's index: over what that one wrote. */
+const late = (sums: Sums | undefined, wrote: Sums, n: string, got: string) => !!sums && got === wrote[n] && got !== sums[n];
+/** A file other than the index says: an upload on its way, unless an older Utopia wrote the file (no final newline: it doesn't keep hashes) or the index still holds what this device saw last time (the file changed after: by hand, or a round cut short before the index). */
+const onItsWay = (t: string, got: string, want: string | undefined, old: unknown) => !!want && got !== want && t.endsWith("\n") && (old === undefined || hash(JSON.stringify(old)) !== want);
+const proven = (s: HomeStore, index: Index) => !!index?.vouch && index.vouch === s.vouch?.(proof(index));
+/** What an index's proof covers: all of it but the proof. A sealed file needs none; a readable one can't be told from a removed device's without. */
+const proof = (index: object) => JSON.stringify({ ...index, vouch: undefined });
 
 /**
  * Writes only files that changed, so cloud sync clients upload as little as possible, and reads each back. The index,
  * with a hash per file, goes last, so it never vouches for a file that didn't land. No temp file and rename: on phones
  * (expo-file-system) and WebDAV, moving over a file deletes it first, and a missing file looks like a deletion.
  */
-async function save(s: Store, next: Snapshot, prev: Seen | null, wire: unknown, was: unknown) {
+async function save(s: HomeStore, next: Snapshot, prev: Seen | null, wire: unknown, was: unknown, wrote: Sums, own: boolean) {
+  const mine = new Map<string, string>(), { noteWrote } = await import("./hold");
   const put = async (n: string, v: unknown, old: unknown, had?: string) => {
     const json = JSON.stringify(v);
-    if (json === JSON.stringify(old)) return had ?? hash(json);
+    if (json === JSON.stringify(old) && !s.stale?.(n)) return had ?? hash(json); // `stale`: written again under today's key, and without an old end
     const t = JSON.stringify(v, null, 1) + "\n"; // the newline tells a file from one an older Utopia wrote
+    await unmoved(s, prev?.index, n === INDEX ? mine : undefined);
+    await untouched(s, n, had ?? wrote[n], prev);
+    if (own && n !== CRDT && n !== INDEX) noteWrote(prev?.index, n, hash(json));
     await s.write(n, t);
-    if ((await s.read(n)) !== t) throw new Error(`Couldn't save ${n} to the folder`);
-    return hash(json);
+    mine.set(n, t);
+    if ((await s.read(n)) !== t) throw new UserError("Couldn't save {name} to the folder", { name: n });
+    return (wrote[n] = hash(json));
   };
   const sums: Sums = {};
   for (const [id, p] of Object.entries(next.apps)) sums[id + APP] = await put(id + APP, p, prev?.snap.apps[id], prev?.got[id + APP]);
   for (const [id, d] of Object.entries(next.data)) sums[id + DATA] = await put(id + DATA, d, prev?.snap.data[id], prev?.got[id + DATA]);
-  for (const id of Object.keys(prev?.snap.apps ?? {})) if (!next.apps[id]) await Promise.all([s.remove(id + APP), s.remove(id + DATA)]);
-  const head = (s: Snapshot, sums?: Sums) => ({ app: "Utopia", order: s.order, folders: s.folders, grants: s.grants, signers: s.signers, locks: s.locks, sums });
+  if (prev) await clear(s, next, prev, sums);
+  const head = (s: Snapshot, sums?: Sums): object => ({ app: "Utopia", ...only(s, "file"), apps: undefined, data: undefined, sums }); // those two are files of their own
   sums[CRDT] = await put(CRDT, wire, was, prev?.got[CRDT]);
-  await put(INDEX, head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))), prev && head(prev.snap, prev.sums)); // sorted: same bytes on every device
+  const index = head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))); // sorted: same bytes on every device
+  await put(INDEX, { ...index, vouch: s.vouch?.(proof(index)) }, prev && !vague(prev) && { ...head(prev.snap, prev.sums), vouch: prev.vouch });
 }
+/** The files of apps that are gone, and those kept on this device instead (hold.ts): out there they would be asked about on every other one. */
+async function clear(s: HomeStore, next: Snapshot, prev: Seen, sums: Sums) {
+  const out = async (n: string) => { await untouched(s, n, prev.got[n], prev, true); await s.remove(n); };
+  for (const id of Object.keys(prev.snap.apps)) if (!next.apps[id]) { await unmoved(s, prev.index); await Promise.all([out(id + APP), out(id + DATA)]); }
+  for (const n of [...prev.ended, ...prev.half]) if (n !== INDEX && n !== CRDT && !(n in sums)) { await unmoved(s, prev.index); await out(n); }
+}
+/** The index isn't there, or nobody vouches for it: what it doesn't name is no deletion. */
+const vague = (x: Seen) => x.ended.has(INDEX) || x.half.has(INDEX);
+/** The index names exactly this content; undefined: it knows no content. */
+const names = (x: Seen, content: unknown) => (x.sums?.[CRDT] === undefined ? undefined : x.sums[CRDT] === hash(JSON.stringify(content)));
 
 const CRDT = "utopia.crdt.json"; // the merge's truth: the CRDT content (crdt.ts). The files above are its readable copy, and how an older Utopia's folder is first read.
 /**
  * One round on `store` (this device's edits are in): the folder's content is merged in (a folder an older Utopia wrote is filled in from its files, never
  * overwriting), then the folder gets the result: the readable files, only those that changed, and the content. A locked app's file holds only its sealed data.
+ * Returns the apps a round that never finished left in doubt.
  */
-export async function syncFolder(s: Store, store: MergeableStore, base: unknown) {
-  const theirs = await load(s, base), had = await s.read(CRDT);
-  let content: unknown;
-  try { content = had && JSON.parse(had); } catch { throw new UserError("{n} is still uploading. Try again in a minute.", { n: CRDT }); }
-  crdt.take(store, content || theirs?.snap || {});
-  if (content && theirs && [undefined, hash(JSON.stringify(content))].includes(theirs.sums?.[CRDT])) { // the index doesn't know this content (an older Utopia wrote the files after it) or vouches for exactly it: what the files differ by (that Utopia, a hand edit) is taken in, as an edit now
-    const was = crdt.load();
-    crdt.take(was, content);
-    crdt.edit(store, filed(crdt.snapshot(was) as Snapshot), filed(theirs.snap));
-  }
-  await save(s, crdt.snapshot(store) as Snapshot, theirs, crdt.wire(store), content);
+export async function syncFolder(s: HomeStore, store: MergeableStore, base: unknown) {
+  const wrote: Sums = {}, from = { files: false };
+  for (let i = 0; ; i++) try { return await once(s, store, base, wrote, from); } catch (e) { if (!(e instanceof Moved) || i > 2) throw e; } // from the start, on what that device left
 }
-const filed = ({ order, grants, signers, locks, folders, apps, data }: Snapshot) => ({ order, grants, signers, locks, folders, apps, data }); // what the files carry
+/** `from.files`: something in `store` came out of a readable file, in this try or one before. */
+async function once(s: HomeStore, store: MergeableStore, base: unknown, wrote: Sums, from: { files: boolean }) {
+  const theirs = await load(s, base, wrote), found = await readContent(s, theirs, wrote), content = await setAside(s, store, theirs, found, base);
+  crdt.late(content);
+  crdt.take(store, content || theirs?.snap || {});
+  from.files ||= partly(theirs, content);
+  if (theirs && content && names(theirs, content) !== false) from.files = (await edits(store, theirs, seenIn(content, base))) || from.files; // the index doesn't know this content (an older Utopia wrote the files after it) or vouches for exactly it: what the files differ by (that Utopia, a hand edit) is taken in, as an edit now
+  else if (theirs && !found && lost(theirs)) await fromFiles(store, theirs, base);
+  const wire = crdt.wire(store);
+  await save(s, said(wire), theirs, wire, content, wrote, !from.files); // the readable files say what the content does, also where this device still waits with a value from a clock ahead: anything else would read as an edit by hand
+  s.settled?.();
+  return unsure(theirs?.half);
+}
+/** The folder is not one whole round: there is no merge's file, or files are still on their way. */
+const partly = (x: Seen | null, content: unknown) => !!x && (!content || unsure(x.half).length > 0 || x.ended.size > 0);
+const lost = (x: Seen) => x.half.has(CRDT) || x.half.has(INDEX);
+/** The apps a round that never finished left in doubt: device.ts tells the person. */
+const unsure = (half?: Set<string>) => [...new Set([...(half ?? [])].flatMap((n) => KINDS.flatMap(([ext]) => (n.endsWith(ext) ? [n.slice(0, -ext.length)] : []))))].sort();
+/** The merge's file; undefined when there is none, or none that will ever be whole. */
+async function readContent(s: HomeStore, theirs: Seen | null, wrote: Sums): Promise<unknown> {
+  const had = await s.read(CRDT).catch((e) => { if (e instanceof Unopened) return e; throw e; });
+  const named = !!theirs?.sums?.[CRDT];
+  if (!had && !named) return undefined;
+  if (typeof had === "string" && had) try {
+    const v = JSON.parse(had) as unknown;
+    return named && late(theirs!.sums, wrote, CRDT, hash(JSON.stringify(v))) ? void theirs!.half.add(CRDT) : v; // that device's files have what it wrote
+  } catch { /* cut short */ }
+  const cut: Cut = had instanceof Unopened ? { raw: String(had.raw), why: had } : { raw: had ?? "", why: uploading(CRDT) }; // without it others' edits would count as old, and be written over
+  if (!(await givenUp(s, CRDT, cut))) throw told(s, CRDT, cut);
+  theirs?.half.add(CRDT);
+  return undefined;
+}
+/** Takes out of the round what must not go in as it is, and keeps it (hold.ts): what nobody vouches for, and what a round that never finished left where the merge's file says otherwise. Returns the content to go on with. */
+async function setAside(s: HomeStore, store: MergeableStore, theirs: Seen | null, content: unknown, base: unknown) {
+  const bad = isPlanted(s, theirs, content), was = () => seenIn(content, base), go = bad ? undefined : content;
+  if (bad || theirs?.ended.size) await holdEnded(store, theirs, bad ? content : undefined, was());
+  if (go && theirs?.half.size) await holdHalf(store, theirs, was(), base); // without the merge's file these are the newest there is: they go in (fromFiles)
+  if (theirs?.ended.has(INDEX)) theirs.snap = { order: [], grants: {}, apps: theirs.snap.apps, data: theirs.snap.data };
+  return go;
+}
+/** The merge's file comes under an ended key or none, and no index that proves itself names it. */
+const isPlanted = (s: HomeStore, theirs: Seen | null, content: unknown) => !!content && !!s.ended?.(CRDT) && (!theirs || theirs.ended.has(INDEX) || !names(theirs, content));
+async function holdEnded(store: MergeableStore, theirs: Seen | null, content: unknown, was: Files) {
+  const now = theirs ? takeOut(theirs, theirs.ended, { ...was, ...(theirs.ended.has(INDEX) && theirs.snap) }, was) : was;
+  (await import("./hold")).keepBack(store, (content as { crdt?: unknown } | undefined)?.crdt, was, now);
+}
+async function holdHalf(store: MergeableStore, theirs: Seen, was: Files, base: unknown) {
+  takeOut(theirs, new Set([...theirs.half].filter((n) => sameAs(theirs, n, base))), was, was); // an old copy of what this device has already is no news
+  (await import("./hold")).keepBack(store, undefined, was, takeOut(theirs, theirs.half, was, was), "half");
+}
+/** `head` with the apps and data of `was`, but for the files in `out`: those as they were read, and gone from `theirs`. */
+function takeOut(theirs: Seen, out: Set<string>, head: Files, was: Files): Files {
+  const now: Files = { ...head, apps: { ...was.apps }, data: { ...was.data } };
+  for (const [ext, k] of KINDS) for (const id of Object.keys(theirs.snap[k])) if (out.has(id + ext)) { now[k]![id] = theirs.snap[k][id]; delete theirs.snap[k][id]; }
+  return now;
+}
+const sameAs = (theirs: Seen, n: string, base: unknown) => KINDS.some(([ext, k]) => { const v = (base as Files | null)?.[k]?.[n.slice(0, -ext.length)]; return n.endsWith(ext) && v !== undefined && theirs.got[n] === hash(JSON.stringify(v)); });
+/** What the folder's files say where `held` was written for them, as an edit made now; what this device's own broken-off round left there is none. Returns whether there was any. */
+async function edits(store: MergeableStore, theirs: Seen, held: Files) {
+  const { snap, sums, got } = theirs, now: Files = { ...(vague(theirs) ? held : snap), apps: { ...snap.apps }, data: { ...snap.data } };
+  const coming = (n: string, id: string) => theirs.ended.has(n) || theirs.half.has(n) || (!(n in got) && (vague(theirs) || (sums ? n in sums : snap.order.includes(id)))); // in the index (an old one has no hashes, only the order) and not in the folder: on its way, not deleted
+  for (const [ext, k] of KINDS) for (const [id, v] of Object.entries(held[k] ?? {})) if (!(id in now[k]!) && coming(id + ext, id)) now[k]![id] = v;
+  const { files } = (await import("./hold")).wroteOver(theirs.index);
+  for (const [ext, k] of KINDS) for (const id of Object.keys(now[k]!)) if (files[id + ext] && files[id + ext] === got[id + ext]) { if (held[k] && id in held[k]) now[k]![id] = held[k][id]; else delete now[k]![id]; }
+  return crdt.edit(store, held, only(now as Snapshot, "file"), undefined, true).times.length > 0;
+}
+/** The merge's file is lost: the readable files are what there is. A device that knew the folder takes what changed since as edits; what a new one has otherwise already stays as it is, and the folder's is held. */
+async function fromFiles(store: MergeableStore, theirs: Seen, base: unknown) {
+  if (base) await edits(store, theirs, only(base as Snapshot, "file"));
+  else (await import("./hold")).keepBack(store, undefined, {}, only(theirs.snap, "file"), "half");
+}
+type Files = Partial<Omit<Snapshot, "apps" | "data">> & { apps?: Record<string, unknown>; data?: Record<string, unknown> };
+const KINDS = [[APP, "apps"], [DATA, "data"]] as const;
+/** The library as `content` has it. */
+function said(content: unknown): Snapshot {
+  const all = crdt.load();
+  crdt.take(all, content, undefined, { mirror: true, own: true }); // `own`: nothing waits for a clock
+  return crdt.snapshot(all) as Snapshot;
+}
+/** What the files said when `content` was written; the last round's (`base`) when that can't be told. */
+function seenIn(content: unknown, base: unknown): Files {
+  try {
+    if (content) return only(said(content), "file");
+  } catch { /* planted, and no sync content at all */ }
+  return only((base ?? {}) as Snapshot, "file");
+}
 
 // Media an app keeps (a sound, a recording, a phone's photo) is a plain file in the folder, f-<app>-<hash>.<ext>: named by
 // its bytes (sha256), so two devices adding the same file agree on one name. The app id is safe; no user text is ever in a name.
@@ -137,7 +300,8 @@ export const readFile = async (s: Store, n: string) => {
  * Uploads the named media files this device holds and the folder lacks; before the data naming them, so no device finds
  * a name without its file. One that won't go up is tried again next round rather than holding back the data. Returns those.
  */
-export async function putFiles(s: Store, names: Set<string>, get: (n: string) => Promise<{ bytes: Uint8Array; mime: string } | null>) {
+export async function putFiles(s: HomeStore, names: Set<string>, get: (n: string) => Promise<{ bytes: Uint8Array; mime: string } | null>) {
+  await s.renew?.(); // before the round, not in it: it has a time limit, and what it sweeps must not come back
   if (!names.size) return [];
   const there = new Set(await s.list()), stuck: string[] = [];
   for (const n of names) {
@@ -170,7 +334,9 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
     },
     read: async (n) => {
       const r = await req(n);
-      return r.ok ? r.text() : null;
+      if (r.ok) return r.text();
+      if (r.status !== 404) throw new UserError("The folder said {status}", { status: r.status }); // only "not there" is no file
+      return null;
     },
     write: (n, t) => put(n, t, "application/json"),
     readBytes: async (n) => {
@@ -178,7 +344,7 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
       return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
     },
     writeBytes: (n, b, mime) => put(n, b as Uint8Array<ArrayBuffer>, mime),
-    remove: async (n) => void (await req(n, { method: "DELETE" })),
+    remove: async (n) => { const r = await req(n, { method: "DELETE" }); if (!r.ok && r.status !== 404 && r.status !== 410) throw new UserError("The folder said {status}", { status: r.status }); },
     url: async (n) => root + encodeURIComponent(n),
   };
 };

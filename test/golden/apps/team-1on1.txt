@@ -1,53 +1,95 @@
 # team-1on1 — 1:1 Topics
 
 ## data
-start #3232685293 topics:[3] draft:object ui:object view:object $me:object
+start #bcba39edab topics:[3] columns:[4] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "topic"
 computed /view/desc = false
 computed /view/list = [{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f
 computed /view/s/count = 3
 computed /view/base = [{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f
+computed /view/whos = [{"label":"Alex","value":"Alex"},{"label":"Jo","value"…#3f72f4ce81
 computed /view/s/done = 1
+computed /view/chart = [{"label":"Growth","value":1},{"label":"Blocker","valu…#e0399a6e81
 computed /view/s/pct = 33
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Career path, Deploy delays, Great demo"
 computed /view/md = "# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Great demo"
-computed /view/chart = [{"label":"Growth","value":1},{"label":"Blocker","valu…#e0399a6e81
+computed /view/shown/count = 3
+computed /view/shown/done = 1
 reload same; reopen same
 without /topics: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# 1:1 Topics" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share topics"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share topics"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Topic"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Topics" value=3
       Stat#st_done label="Covered" value="1/3"
-    Tabs#tabs tabs=["Topics","Stats","More"]
+    Row#bp align="center" visible=true
+      ChoicePicker#bp_pick displayStyle="chips" label="Person" options=[{"label":"Alex","value":"Alex"},{"label":"Jo","value"…#3f72f4ce81 value=[] weight=1
+      Button#bp_all action=who_all{} variant="borderless" visible=false
+        Text#bp_all_t text="Show all"
+    Tabs#tabs tabs=["Topics","Board","Table","Order","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find topics…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["topic"] options=[{"label":"Topic","value":"topic"}]
-          List#list item={"meta":["person","kind"],"sub":"person","title":"topic"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Feedback","value…#90dede1b46
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["topic"] options=[{"label":"Topic","value":"topic"},{"label":"Kind","va…#6a1b075423
+          List#list item={"image":"photo","meta":["person","kind"],"sub":"perso…#e1102ef738
             rows /view/list ×3
-              item title=["Career path"] sub=["Jo"] meta=["Jo","Growth"]
-              … 2 more rows #dd1b236526
+              item title=["Career path"] sub=["Jo"] meta=["Jo","Growth"] image=[null]
+              … 2 more rows #b8846495ee
             primary "Done" action=toggle{"id":"s1","v":false}
             action "Edit" action=edit{"id":"s1"}
             action "Duplicate" action=dup{"covered":false,"id":"s1","kind":"Growth","pe…#9d0cdffdfd
             action "Delete" action=delete_row{"id":"s1"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f columns=[{"label":"Feedback","name":"Feedback","value":"Feedba…#bba3cc1d76 field="kind" titleKey="topic" assignee="person" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Topics board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"person"…#e649645a0e grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#8058a2b6dc
+            rows /view/list ×3
+              item title=["Career path"] edit=[null] meta=["Jo","Growth",false]
+              … 2 more rows #9d3eae347b
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /topics ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Career path" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #e0c18419da
+      tab 4:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Covered"
+          Plot#chart variant="donut" title="By Kind" data=[{"label":"Growth","value":1},{"label":"Blocker","valu…#e0399a6e81
           Text#stats_note variant="caption" text="3 topics"
-      tab 2:
+      tab 5:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -57,62 +99,89 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New topic"
-    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
-    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo"
-    TextField#in_kind label="Kind" variant="shortText" value="Feedback" placeholder="e.g. Growth"
-    CheckBox#in_covered label="Covered" value=false
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa suggest=[{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f suggestKey="topic" visible=true
+    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo" visible=true
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Feedback"] options=[{"label":"Feedback","value":"Feedback"},{"label":"Gro…#8bbad22010 visible=true
+    CheckBox#in_covered label="Covered" value=false visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit topic"
-    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
-    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo"
-    TextField#in_kind label="Kind" variant="shortText" value="Feedback" placeholder="e.g. Growth"
-    CheckBox#in_covered label="Covered" value=false
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Career path" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa suggest=[{"covered":false,"id":"s1","kind":"Growth","person":"…#77f1090d9f suggestKey="topic" visible=true
+    TextField#in_person label="Person" variant="shortText" value="" placeholder="e.g. Jo" visible=true
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Feedback"] options=[{"label":"Feedback","value":"Feedback"},{"label":"Gro…#8bbad22010 visible=true
+    CheckBox#in_covered label="Covered" value=false visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete topic"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #9c0b6bab5f
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #2614b41e45
 delete_row button={"id":"s1"} toast=["Topic deleted"]
   /topics = [{"covered":false,"id":"s2","kind":"Blocker","person":…#7b48e3ecbb
+  /view/ai_names = "Deploy delays, Great demo"
   /view/base = [{"covered":false,"id":"s2","kind":"Blocker","person":…#7b48e3ecbb
   /view/chart = [{"label":"Blocker","value":1},{"label":"Feedback","value":1}]
   /view/list = [{"covered":false,"id":"s2","kind":"Blocker","person":…#7b48e3ecbb
   /view/md = "# 1:1 Topics\n\n- Deploy delays\n- Great demo"
   /view/s/count = 2
   /view/s/pct = 50
-  headless ok "Topic deleted" #67e19d7b69
+  /view/shown/count = 2
+  /view/whos = [{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"}]
+  headless ok "Topic deleted" #2614b41e45
 dup button={"covered":false,"id":"s1","kind":"Growth","person":"Jo","topic":"Career path"} toast=["Topic copied"] native=[["haptic",null]]
-  /topics = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#1860990791
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#1860990791
+  /topics = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#70886f27c1
+  /view/ai_names = "Career path, Career path, Deploy delays, Great demo"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#70886f27c1
   /view/chart/0/value = 2
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#1860990791
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#70886f27c1
   /view/md = "# 1:1 Topics\n\n- Career path\n- Career path\n- Deplo…#a87ebf1758
   /view/s/count = 4
   /view/s/pct = 25
-  headless ok "Topic copied" #00643ede4f
+  /view/shown/count = 4
+  headless ok "Topic copied" #79bb3e5162
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "Growth"
@@ -121,48 +190,116 @@ edit button={"id":"s1"} →edit
   /draft/topic = "Career path"
   /ui/editing = "s1"
   /view/history/0/item = {"covered":false,"id":"s1","kind":"Growth","person":"J…#9d0cdffdfd
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #3e7a832284
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /topics/0/id = "s2"
+  /topics/0/kind = "Blocker"
+  /topics/0/person = "Sam"
+  /topics/0/topic = "Deploy delays"
+  /topics/1/id = "s1"
+  /topics/1/kind = "Growth"
+  /topics/1/person = "Jo"
+  /topics/1/topic = "Career path"
+  /view/base/0/id = "s2"
+  /view/base/0/kind = "Blocker"
+  /view/base/0/person = "Sam"
+  /view/base/0/topic = "Deploy delays"
+  /view/base/1/id = "s1"
+  /view/base/1/kind = "Growth"
+  /view/base/1/person = "Jo"
+  /view/base/1/topic = "Career path"
+  /view/chart/0/label = "Blocker"
+  /view/chart/1/label = "Growth"
+  headless refused "1:1 Topics: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "1:1 Topics: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #2614b41e45
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #2614b41e45
 pdf button={} native=[["pdf",{"text":"# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Great demo","title":"1:1 Topics"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Great demo","title":"1:1 Topics"}]]
 remove button={} toast=["Topic deleted"]
-  headless ok "Topic deleted" #67e19d7b69
+  headless ok "Topic deleted" #2614b41e45
+row_add args={} native=[["haptic",null]]
+  /topics = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#168a612ff2
+  /view/ai_names = "Career path, Deploy delays, Great demo, New topic"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","covered":false,"id"…#168a612ff2
+  /view/chart/0/label = "Feedback"
+  /view/chart/0/value = 2
+  /view/chart/1/label = "Growth"
+  /view/chart/2/label = "Blocker"
+  /view/list = [{"covered":false,"id":"s1","kind":"Growth","person":"…#a000b8e530
+  /view/md = "# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Gre…#6dcc137644
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/count = 4
+  headless ok "Done" #6d3e5bb61f
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" #67e19d7b69
+  headless ok "Topic is required" #2614b41e45
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"team-1on1.md","text":"# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Great demo"}]]
-share button={} native=[["share","🗣️ 1:1 Topics\n• Career path\n• Deploy delays\n• Great demo"]]
+share button={} native=[["share","1:1 Topics\n• Career path\n• Deploy delays\n• Great demo"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /topics = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#eaa7aa79ac
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Career path, Deploy delays, Great demo, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#eaa7aa79ac
+  /view/chart = [{"label":"—","value":1},{"label":"Growth","value":1},…#9f1720c887
+  /view/list = [{"covered":false,"id":"s1","kind":"Growth","person":"…#fd75818e7f
+  /view/md = "# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Gre…#14583ec7c9
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/count = 4
 toggle button={"id":"s1","v":false} native=[["haptic",null]]
   /topics/0/covered = true
   /view/base/0/covered = true
   /view/list/0/covered = true
   /view/s/done = 2
   /view/s/pct = 67
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 2
+  headless refused "1:1 Topics: What it was to change isn't there, so nothing changed"
+unlock button={} native=[["unlock",null]]
+  /$open = true
+who_all button={}
+  headless ok "Done" #2614b41e45
 
-## expressions ×22
+## expressions ×36
+{"@call":"and","args":{"values":[{"@call":…#26132f2a99 → true
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# 1:1…#77aa48df74 → "# 1:1 Topics\n\n- Career path\n- Deploy delays\n- Great demo"
-{"@call":"concat","args":{"values":["🗣️ 1:…#c748fcdaff → "🗣️ 1:1 Topics\n• Career path\n• Deploy delays\n• Great demo"
+{"@call":"concat","args":{"values":["1:1 T…#c1ddc6175b → "1:1 Topics\n• Career path\n• Deploy delays\n• Great demo"
+{"@call":"concat","args":{"values":[{"@pat…#38659ad0dd → ""
 {"@call":"count","args":{"list":{"@path":"…#3afd6db85b → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#87f2e7ceaa → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Feedback"
 {"@call":"formatString","args":{"value":"$…#33ac633a72 → "3 topics"
 {"@call":"formatString","args":{"value":"$…#0569e7216a → "1 of 3 Covered"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"F…#ac20e55b89 → "From these topics what should I do next, and …#0c9e52b7fe
+{"@call":"formatString","args":{"value":"I…#0e3b07a5e4 → "In three short lines summarize my topics: Car…#21d051b499
 {"@call":"groupCount","args":{"field":"kin…#7513840209 → [{"label":"Growth","value":1},{"label":"Blocke…#e0399a6e81
+{"@call":"if","args":{"condition":{"@call"…#91c59e6a42 → [{"covered":false,"id":"s1","kind":"Growth","p…#77f1090d9f
 {"@call":"if","args":{"condition":{"@call"…#c08a45456e → ""
 {"@call":"if","args":{"condition":{"@call"…#a17acbcda7 → "topic"
+{"@call":"if","args":{"condition":{"@path"…#f4c270ea63 → [{"covered":false,"id":"s1","kind":"Growth","p…#77f1090d9f
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 1
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#411ed85833 → "Done"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path…#16498c9a48 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#64f45dec04 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#a85855a666 → "Career path, Deploy delays, Great demo"
 {"@call":"length","args":{"value":{"@path":"/topics"}}} → 3
+{"@call":"not","args":{"value":{"@call":"i…#d93a4dbba0 → false
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"options","args":{"label":"label"…#a48d8cc355 → [{"label":"Alex","value":"Alex"},{"label":"Jo"…#3f72f4ce81
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#f7d8f8183d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"topic","desc…#3f699c967b → [{"covered":false,"id":"s1","kind":"Growth","p…#77f1090d9f

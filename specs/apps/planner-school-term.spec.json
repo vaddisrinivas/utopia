@@ -29,7 +29,13 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Essay",
+     "Exam",
+     "Lab",
+     "Reading"
+    ]
    }
   ],
   "seed": [
@@ -57,6 +63,9 @@
   ],
   "omit": [
    "arplace"
+  ],
+  "with": [
+   "calendar"
   ]
  },
  "extras": {
@@ -311,18 +320,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -447,7 +444,8 @@
       "title": "x",
       "due": "2026-01-01",
       "course": "x",
-      "kind": "x"
+      "kind": "x",
+      "remind": false
      }
     ]
    }

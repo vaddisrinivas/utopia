@@ -56,9 +56,6 @@
      }
     },
     {
-     "inc": "/ui/ran"
-    },
-    {
      "set": "/ui/last",
      "to": {
       "@path": "/$event/name"
@@ -79,7 +76,7 @@
       "result": {
        "@call": "formatString",
        "args": {
-        "value": "Done: ${/$event/then}"
+        "value": "Reminded you: ${/$event/then}"
        }
       },
       "undone": false
@@ -526,7 +523,7 @@
         "rule": "Morning briefing",
         "kind": "ran",
         "result": "Sent 1 notification",
-        "undone": true
+        "undone": false
        }
       ],
       "ui": {
@@ -542,7 +539,6 @@
        "plan": "",
        "said": "",
        "last": "",
-       "ran": 1,
        "more": false,
        "say": "",
        "kindSel": [

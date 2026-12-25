@@ -21,8 +21,8 @@ MCP's **Streamable HTTP**, spoken by the official `@modelcontextprotocol/sdk`: i
 
 The relay `/fwd` passes `Mcp-Session-Id` and `WWW-Authenticate` back.
 
-Your own servers (Settings → Connections → **Add MCP server**) are connectors kept in the `utopia:mcpServers` setting (it
-travels in the vault), keyed `mcp-<name>`; their token is in `conn` like any account. On Connect, `tools/list` becomes their ops
+Your own servers (Settings → Connections → **Add MCP server**) are connectors kept in the `utopia:mcpServers` setting (on
+this device only, ADR 0108), keyed `mcp-<name>`; their token is in `conn` like any account. On Connect, `tools/list` becomes their ops
 (`mcpOps`: one per tool, with its description, input schema and read-only hint), so apps (listing the key), Workflows and the
 assistant (`agent.ts`, a tool per op; one not marked read-only waits for a tap) use them with no hand-written op. A 401 with
 `WWW-Authenticate` starts MCP authorization (`mcpOAuth`): protected-resource metadata → authorization-server metadata →

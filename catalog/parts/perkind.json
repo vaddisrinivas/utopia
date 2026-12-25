@@ -1,0 +1,105 @@
+{
+ "id": "perkind",
+ "summary": "One trend for each name: a waist is never averaged with a chest, nor a headache with a sore knee.",
+ "needs": [
+  "back",
+  "num"
+ ],
+ "provides": [
+  "function:options"
+ ],
+ "ui": {
+  "which": [
+   ""
+  ]
+ },
+ "computed": {
+  "/view/kinds": {
+   "@call": "options",
+   "args": {
+    "list": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "by": "{{title}}"
+       }
+      },
+      "field": "{{title}}"
+     }
+    },
+    "label": "label"
+   }
+  },
+  "/view/kind": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/which/0"
+      }
+     }
+    },
+    "then": {
+     "@path": "/view/kinds/0/value"
+    },
+    "else": {
+     "@path": "/ui/which/0"
+    }
+   }
+  },
+  "/view/dated": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": "0"
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       }
+      }
+     }
+    },
+    "where": {
+     "{{title}}": {
+      "@path": "/view/kind"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "tr_kind",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "{{titleLabel}}",
+   "value": {
+    "@path": "/ui/which"
+   },
+   "options": {
+    "@path": "/view/kinds"
+   }
+  }
+ ]
+}

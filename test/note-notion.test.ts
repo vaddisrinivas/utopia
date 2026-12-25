@@ -1,3 +1,4 @@
+// @no-shell
 // N2 (ADR 0073 §8): a Notion export lands as pages inside Notes and goes back out as Notion pages and databases.
 import { describe, expect, it } from "vitest";
 import { make } from "@utopia/blocks/editor";
@@ -14,6 +15,7 @@ const x: NotionExport = { pages: [page], databases: [{ database, rows: [row], vi
 describe("Notion in Notes", () => {
   it("a page becomes a note with its blocks, a database a note holding a database block", () => {
     const notes = notionToNotes(x);
+    expect(notes[0].updated).toMatch(/Z$/);
     expect(notes.map((n) => [n.title, n.icon])).toEqual([["Reading list", "📘"], ["Tasks", "🗄️"]]);
     expect(notes[0].children).toEqual(page.children);
     expect(notes[0].body).toBe("# Books\n- [ ] Dune");

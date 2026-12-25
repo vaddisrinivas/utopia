@@ -1088,7 +1088,10 @@
          "name": "add_photo"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "@accessibility": {
+        "label": "Add a photo"
+       }
       },
       {
        "id": "cap_v_t",
@@ -1103,6 +1106,9 @@
         "event": {
          "name": "add_video"
         }
+       },
+       "@accessibility": {
+        "label": "Add a video"
        }
       },
       {
@@ -1135,6 +1141,9 @@
         "event": {
          "name": "add_file"
         }
+       },
+       "@accessibility": {
+        "label": "Add a file"
        }
       },
       {

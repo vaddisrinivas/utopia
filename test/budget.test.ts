@@ -1,3 +1,4 @@
+// @no-shell
 // Call budgets: the sliding window, the daily ask cap (survives a reload), tool-app exemption, and denied calls not counting.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

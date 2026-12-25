@@ -24,7 +24,12 @@
    {
     "key": "region",
     "label": "Region",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Local",
+     "National",
+     "Abroad"
+    ]
    },
    {
     "key": "sent",
@@ -273,11 +278,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

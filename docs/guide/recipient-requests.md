@@ -20,4 +20,4 @@ Types: `packages/sync/requests.ts`. Storing and listing requests is not wired ye
 - Accept applies the change to the row in the app's data unless the row moved since the ask: then the request stays open as `conflict` and the screen says so.
 - Delivery (WR6): `sys.requests.ask` posts the request to the creator's inbox on the share's own relay (`sendRequest`, `packages/runtime/session/shared.ts`, same sealed inbox as join asks; no new server). The creator's next sync round returns it in `Slice.requests` and `syncShared` lists it once by id. The Inbox lists open requests with Accept and Decline.
 
-Requests people made on what you shared are reached from the Inbox ("Requests" button) or Settings > Privacy > Requests (`/settings/requests`).
+Requests people made on what you shared are reached from the Inbox ("Requests" button) or Settings > Requests (`/settings/requests`).

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 const apps = new Map<string, any>();
-vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => apps.get(id), all: () => [...apps.values()], install: (p: any) => void apps.set(p.utopia.id, p) } }));
+vi.mock("@utopia/device/device", () => ({ library: { aiUrl: () => "", key: () => "", get: (id: string) => apps.get(id), all: () => [...apps.values()], install: (p: any) => void apps.set(p.utopia.id, p) } }));
 const { ask } = await import("@utopia/ai/ai");
 const { acceptAssistant, setOwnLayer, ownLayer } = await import("@utopia/ai/layers");
 const { tapped } = await import("@utopia/runtime/guard");

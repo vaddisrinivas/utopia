@@ -24,13 +24,20 @@
    {
     "key": "surface",
     "label": "Surface",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Road",
+     "Trail",
+     "Track",
+     "Beach"
+    ]
    },
    {
     "key": "rating",
     "label": "Rating",
     "type": "number",
-    "unit": "stars"
+    "unit": "stars",
+    "sum": false
    }
   ],
   "seed": [
@@ -386,11 +393,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

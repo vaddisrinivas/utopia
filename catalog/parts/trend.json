@@ -1,0 +1,837 @@
+{
+ "id": "trend",
+ "summary": "The last reading, the average of the last 7 days against the 7 before, and a line over time. Numbers only: it never says whether they are good.",
+ "needs": [
+  "back",
+  "num"
+ ],
+ "provides": [
+  "function:avg",
+  "component:Plot"
+ ],
+ "computed": {
+  "/view/dated": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "above": {
+     "{{date}}": "0"
+    },
+    "below": {
+     "{{date}}": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 1
+      }
+     }
+    }
+   }
+  },
+  "/view/readings": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@path": "/view/dated"
+    },
+    "by": "{{date}}"
+   }
+  },
+  "/view/latest": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "by": "{{date}}",
+      "desc": true
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/w7": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    },
+    "below": {
+     "{{date}}": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": 1
+      }
+     }
+    }
+   }
+  },
+  "/view/w14": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -14
+        }
+       }
+      }
+     }
+    },
+    "below": {
+     "{{date}}": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": -6
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_trend",
+   "component": "Column",
+   "children": [
+    {
+     "$if": "has_perkind",
+     "then": "tr_kind"
+    },
+    "tr_say",
+    {
+     "$if": "num2",
+     "then": "tr_say2"
+    },
+    "tr_plot",
+    {
+     "$if": "num2",
+     "then": "tr_plot2"
+    }
+   ]
+  },
+  {
+   "id": "tr_say",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/w7"
+       }
+      }
+     },
+     "then": "Nothing written down in the last 7 days.",
+     "else": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "{{numLabel}}",
+        ": last ",
+        {
+         "@path": "/view/latest/0/{{num}}"
+        },
+        ", average of 7 days ",
+        {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "avg",
+           "args": {
+            "list": {
+             "@path": "/view/w7"
+            },
+            "field": "{{num}}"
+           }
+          },
+          "digits": 1
+         }
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/w14"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             ", ",
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@call": "round",
+                  "args": {
+                   "value": {
+                    "@call": "sub",
+                    "args": {
+                     "a": {
+                      "@call": "round",
+                      "args": {
+                       "value": {
+                        "@call": "avg",
+                        "args": {
+                         "list": {
+                          "@path": "/view/w7"
+                         },
+                         "field": "{{num}}"
+                        }
+                       },
+                       "digits": 1
+                      }
+                     },
+                     "b": {
+                      "@call": "round",
+                      "args": {
+                       "value": {
+                        "@call": "avg",
+                        "args": {
+                         "list": {
+                          "@path": "/view/w14"
+                         },
+                         "field": "{{num}}"
+                        }
+                       },
+                       "digits": 1
+                      }
+                     }
+                    }
+                   },
+                   "digits": 1
+                  }
+                 },
+                 "b": 0
+                }
+               },
+               "then": "the same as",
+               "else": {
+                "@call": "concat",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "gt",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": 0
+                     }
+                    },
+                    "then": {
+                     "@call": "round",
+                     "args": {
+                      "value": {
+                       "@call": "sub",
+                       "args": {
+                        "a": {
+                         "@call": "round",
+                         "args": {
+                          "value": {
+                           "@call": "avg",
+                           "args": {
+                            "list": {
+                             "@path": "/view/w7"
+                            },
+                            "field": "{{num}}"
+                           }
+                          },
+                          "digits": 1
+                         }
+                        },
+                        "b": {
+                         "@call": "round",
+                         "args": {
+                          "value": {
+                           "@call": "avg",
+                           "args": {
+                            "list": {
+                             "@path": "/view/w14"
+                            },
+                            "field": "{{num}}"
+                           }
+                          },
+                          "digits": 1
+                         }
+                        }
+                       }
+                      },
+                      "digits": 1
+                     }
+                    },
+                    "else": {
+                     "@call": "mul",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": -1
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "gt",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": 0
+                     }
+                    },
+                    "then": " above",
+                    "else": " below"
+                   }
+                  }
+                 ]
+                }
+               }
+              }
+             },
+             " the 7 days before"
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "tr_plot",
+   "component": "Plot",
+   "variant": "line",
+   "title": "{{numLabel}}",
+   "data": {
+    "@path": "/view/readings"
+   },
+   "labelKey": "{{date}}",
+   "valueKey": "{{num}}"
+  },
+  {
+   "$if": "num2",
+   "then": [
+    {
+     "id": "tr_say2",
+     "component": "Text",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "{{num2Label}}",
+        ": last ",
+        {
+         "@path": "/view/latest/0/{{num2}}"
+        },
+        ", average of 7 days ",
+        {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "avg",
+           "args": {
+            "list": {
+             "@path": "/view/w7"
+            },
+            "field": "{{num2}}"
+           }
+          },
+          "digits": 1
+         }
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/w14"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             ", ",
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@call": "round",
+                  "args": {
+                   "value": {
+                    "@call": "sub",
+                    "args": {
+                     "a": {
+                      "@call": "round",
+                      "args": {
+                       "value": {
+                        "@call": "avg",
+                        "args": {
+                         "list": {
+                          "@path": "/view/w7"
+                         },
+                         "field": "{{num2}}"
+                        }
+                       },
+                       "digits": 1
+                      }
+                     },
+                     "b": {
+                      "@call": "round",
+                      "args": {
+                       "value": {
+                        "@call": "avg",
+                        "args": {
+                         "list": {
+                          "@path": "/view/w14"
+                         },
+                         "field": "{{num2}}"
+                        }
+                       },
+                       "digits": 1
+                      }
+                     }
+                    }
+                   },
+                   "digits": 1
+                  }
+                 },
+                 "b": 0
+                }
+               },
+               "then": "the same as",
+               "else": {
+                "@call": "concat",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "gt",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": 0
+                     }
+                    },
+                    "then": {
+                     "@call": "round",
+                     "args": {
+                      "value": {
+                       "@call": "sub",
+                       "args": {
+                        "a": {
+                         "@call": "round",
+                         "args": {
+                          "value": {
+                           "@call": "avg",
+                           "args": {
+                            "list": {
+                             "@path": "/view/w7"
+                            },
+                            "field": "{{num2}}"
+                           }
+                          },
+                          "digits": 1
+                         }
+                        },
+                        "b": {
+                         "@call": "round",
+                         "args": {
+                          "value": {
+                           "@call": "avg",
+                           "args": {
+                            "list": {
+                             "@path": "/view/w14"
+                            },
+                            "field": "{{num2}}"
+                           }
+                          },
+                          "digits": 1
+                         }
+                        }
+                       }
+                      },
+                      "digits": 1
+                     }
+                    },
+                    "else": {
+                     "@call": "mul",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": -1
+                     }
+                    }
+                   }
+                  },
+                  {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "gt",
+                     "args": {
+                      "a": {
+                       "@call": "round",
+                       "args": {
+                        "value": {
+                         "@call": "sub",
+                         "args": {
+                          "a": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w7"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          },
+                          "b": {
+                           "@call": "round",
+                           "args": {
+                            "value": {
+                             "@call": "avg",
+                             "args": {
+                              "list": {
+                               "@path": "/view/w14"
+                              },
+                              "field": "{{num2}}"
+                             }
+                            },
+                            "digits": 1
+                           }
+                          }
+                         }
+                        },
+                        "digits": 1
+                       }
+                      },
+                      "b": 0
+                     }
+                    },
+                    "then": " above",
+                    "else": " below"
+                   }
+                  }
+                 ]
+                }
+               }
+              }
+             },
+             " the 7 days before"
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "visible": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/w7"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": "tr_plot2",
+     "component": "Plot",
+     "variant": "line",
+     "title": "{{num2Label}}",
+     "data": {
+      "@path": "/view/readings"
+     },
+     "labelKey": "{{date}}",
+     "valueKey": "{{num2}}"
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Trend",
+   "child": "t_trend",
+   "order": 12
+  }
+ ]
+}

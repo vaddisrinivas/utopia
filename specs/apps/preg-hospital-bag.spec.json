@@ -19,7 +19,13 @@
    {
     "key": "for",
     "label": "For",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Mum",
+     "Baby",
+     "Partner",
+     "Documents"
+    ]
    },
    {
     "key": "done",
@@ -223,11 +229,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

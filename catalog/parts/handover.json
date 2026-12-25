@@ -1,0 +1,212 @@
+{
+ "id": "handover",
+ "summary": "Hand an entry to a colleague with a few words, and see who had it before.",
+ "needs": [
+  "text2"
+ ],
+ "provides": [
+  "step:patch",
+  "component:List"
+ ],
+ "lists": {
+  "handovers": {
+   "parent": "id",
+   "was": "text",
+   "to": "text",
+   "note": "text",
+   "on": "date"
+  }
+ },
+ "data": {
+  "handovers": []
+ },
+ "ui": {
+  "hoTo": "",
+  "hoNote": ""
+ },
+ "computed": {
+  "/view/handovers": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/handovers"
+    },
+    "where": {
+     "parent": {
+      "@path": "/ui/editing"
+     }
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_ho_h",
+   "f_ho",
+   "f_ho_to",
+   "f_ho_note",
+   "f_ho_go"
+  ],
+  "components": [
+   {
+    "id": "f_ho_h",
+    "component": "Text",
+    "text": "### Who has it"
+   },
+   {
+    "id": "f_ho",
+    "component": "List",
+    "children": {
+     "path": "/view/handovers",
+     "componentId": "ho_row"
+    }
+   },
+   {
+    "id": "ho_row",
+    "component": "Text",
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "${formatDate(value: ${on}, format: 'MMM d')}: ${was} → ${to}. ${note}"
+     }
+    }
+   },
+   {
+    "id": "f_ho_to",
+    "component": "TextField",
+    "label": "Hand over to",
+    "value": {
+     "@path": "/ui/hoTo"
+    }
+   },
+   {
+    "id": "f_ho_note",
+    "component": "TextField",
+    "label": "What they need to know",
+    "value": {
+     "@path": "/ui/hoNote"
+    }
+   },
+   {
+    "id": "f_ho_go",
+    "component": "Button",
+    "child": "f_ho_go_t",
+    "action": {
+     "event": {
+      "name": "hand_over"
+     }
+    }
+   },
+   {
+    "id": "f_ho_go_t",
+    "component": "Text",
+    "text": "Hand over"
+   }
+  ]
+ },
+ "actions": {
+  "hand_over": [
+   {
+    "if": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/hoTo"
+         }
+        }
+       },
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "toast": "Who takes it over?"
+     }
+    ],
+    "else": [
+     {
+      "add": "/handovers",
+      "top": true,
+      "item": {
+       "parent": {
+        "@path": "/ui/editing"
+       },
+       "was": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/{{text2}}"
+           }
+          }
+         },
+         "then": "Nobody",
+         "else": {
+          "@path": "/draft/{{text2}}"
+         }
+        }
+       },
+       "to": {
+        "@path": "/ui/hoTo"
+       },
+       "note": {
+        "@path": "/ui/hoNote"
+       },
+       "on": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     },
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/ui/editing"
+      },
+      "with": {
+       "{{text2}}": {
+        "@path": "/ui/hoTo"
+       }
+      }
+     },
+     {
+      "set": "/draft/{{text2}}",
+      "to": {
+       "@path": "/ui/hoTo"
+      }
+     },
+     {
+      "toast": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/ui/hoTo} has it now"
+       }
+      }
+     },
+     {
+      "set": "/ui/hoTo",
+      "to": ""
+     },
+     {
+      "set": "/ui/hoNote",
+      "to": ""
+     }
+    ]
+   }
+  ]
+ }
+}

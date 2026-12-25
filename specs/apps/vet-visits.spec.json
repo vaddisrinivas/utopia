@@ -19,7 +19,14 @@
    {
     "key": "reason",
     "label": "Reason",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Checkup",
+     "Vaccine",
+     "Illness",
+     "Dental",
+     "Injury"
+    ]
    },
    {
     "key": "day",
@@ -377,18 +384,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -537,7 +532,8 @@
       "pet": "x",
       "reason": "x",
       "day": "2026-01-01",
-      "advice": "x"
+      "advice": "x",
+      "remind": false
      }
     ]
    }

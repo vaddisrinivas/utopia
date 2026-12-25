@@ -1,0 +1,135 @@
+{
+ "version": 1,
+ "title": "Tour Bookings tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Tour Bookings: Tours and tickets booked for a trip, each with its papers; every currency has its own total."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a tour: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/tours",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Castle visit",
+     "when": "2026-12-15",
+     "price": 28,
+     "paid": true,
+     "kind": "Ticket",
+     "cur": "EUR"
+    },
+    {
+     "id": "s2",
+     "name": "Food tour",
+     "when": "2026-12-16",
+     "price": 65,
+     "paid": false,
+     "kind": "Tour",
+     "cur": "EUR"
+    },
+    {
+     "id": "s3",
+     "name": "River cruise",
+     "when": "2026-12-17",
+     "price": 40,
+     "paid": true,
+     "kind": "Tour",
+     "cur": "USD"
+    },
+    {
+     "id": "demo-new",
+     "name": "Castle visit",
+     "when": "2026-12-15",
+     "price": 28,
+     "paid": true,
+     "kind": "Ticket",
+     "cur": "EUR"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Tour"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Send as calendar file"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

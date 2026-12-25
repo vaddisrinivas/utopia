@@ -7,6 +7,7 @@ import { tell } from "@utopia/util/changes";
 import { library } from "@utopia/device/device";
 import { cred, setCred } from "@utopia/runtime/connectors";
 import { redirectUri } from "@utopia/runtime/oauth";
+import { unlockFirst } from "@utopia/device/ownLock";
 import { install as installNotion, oauthToken, outJson, sendOut } from "@utopia/import/notionBridge";
 import { NotionApi, PUBLIC_LINK_NOTE, importFromNotion, parseNotionLink, searchNotion, type Created, type Found } from "@utopia/blocks/notionApi";
 import { sendFile } from "@utopia/sync/files";
@@ -97,7 +98,7 @@ ops("notion", {
   json: ["Export Notion JSON: the selected app as a Notion API JSON file, where it maps", "", () => run(async () => {
     const p = pkg();
     if (!p) throw new UserError("Choose an app first");
-    const x = outJson(p);
+    const x = await unlockFirst(p.utopia.id, () => outJson(p));
     if (!x.databases.length && !x.pages.length) throw new UserError("This app has no lists that map to Notion");
     await sendFile(`${p.utopia.id}.notion.json`, JSON.stringify(x, null, 2), "application/json", p.name);
   })],
@@ -105,7 +106,7 @@ ops("notion", {
     const p = pkg(), parent = (st.found ?? []).find((f) => st.picked.has(f.id) && f.kind === "page");
     if (!p) throw new UserError("Choose an app first");
     if (!parent) throw new UserError("Tick the page the new pages go under");
-    const r = await sendOut(api(), p, parent, w);
+    const r = await unlockFirst(p.utopia.id, () => sendOut(api(), p, parent, w));
     st.links = r.links;
     st.info = r.info;
   })],

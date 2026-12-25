@@ -5,10 +5,10 @@
 | | |
 | --- | --- |
 | id | `session.invite` |
-| version | **1.0.0** |
+| version | **1.1.0** |
 | owner | `packages/runtime/session/invite.ts` |
 | carried by | a QR, short code, link or nearby advertisement, sealed with the code |
-| schema | [1.0.0](session.invite/1.0.0.schema.json) · [latest](session.invite/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.invite/1.0.0.schema.json` |
+| schema | [1.1.0](session.invite/1.1.0.schema.json) · [latest](session.invite/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.invite/1.1.0.schema.json` |
 | goldens | `contracts/goldens/session.invite/` |
 
 ADR 0044. Signed by the inviter, short-lived, grants nothing past a knock: the owner approves each member.
@@ -24,7 +24,7 @@ ADR 0044. Signed by the inviter, short-lived, grants nothing past a knock: the o
 
 | field | type | required | note |
 | --- | --- | --- | --- |
-| `v` | number | yes |  |
+| `v` | any | yes |  |
 | `id` | string | yes |  |
 | `session` | string | yes |  |
 | `app` | string | yes |  |
@@ -39,4 +39,5 @@ ADR 0044. Signed by the inviter, short-lived, grants nothing past a knock: the o
 
 ## Published versions
 
+- [1.1.0](session.invite/1.1.0.schema.json)
 - [1.0.0](session.invite/1.0.0.schema.json)

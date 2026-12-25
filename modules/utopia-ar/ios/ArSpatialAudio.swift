@@ -2,7 +2,7 @@ import AVFoundation
 import simd
 
 /// Spatial audio for a scene's sound sources: one AVAudioEnvironmentNode (HRTF) as the room, one AVAudioPlayerNode per source positioned in it, the listener moved with the camera.
-/// Level by distance is the scene's own inverse model (packages/scene/audio.ts), set as each player's volume, so a scene sounds alike on every device; the node only places the sound (direction, HRTF).
+/// Level by distance is the scene's own inverse model (WebAudio's inverse distance), set as each player's volume, so a scene sounds alike on every device; the node only places the sound (direction, HRTF).
 final class ArSpatialAudio {
   let engine = AVAudioEngine()
   let environment = AVAudioEnvironmentNode()
@@ -20,7 +20,7 @@ final class ArSpatialAudio {
     environment.listenerVectorOrientation = AVAudio3DVectorOrientation(forward: AVAudio3DVector(x: 0, y: 0, z: -1), up: AVAudio3DVector(x: 0, y: 1, z: 0))
   }
 
-  /// The same numbers as packages/scene `audioSources`: 0 past `maxDistance`, else volume * ref / (ref + rolloff * (max(d, ref) - ref)); a non-spatial source is just its volume.
+  /// The numbers: 0 past `maxDistance`, else volume * ref / (ref + rolloff * (max(d, ref) - ref)); a non-spatial source is just its volume.
   static func gain(_ s: SceneAudio, distance d: Float) -> Float {
     if !s.spatial { return s.volume }
     if d > s.maxDistance { return 0 }
@@ -81,7 +81,23 @@ final class ArSpatialAudio {
     }
   }
 
+  private var away = false
+
+  /// Silent while the app is in the background (its audio mode would otherwise keep the room playing), and on again with it.
+  func pause() {
+    guard engine.isRunning else { return }
+    away = true
+    engine.pause()
+  }
+
+  func resume() {
+    guard away, (try? engine.start()) != nil else { return }
+    away = false
+    for (id, p) in players where scheduled.contains(id) { p.play() }
+  }
+
   func stop() {
+    away = false
     for p in players.values { p.stop() }
     engine.stop()
   }

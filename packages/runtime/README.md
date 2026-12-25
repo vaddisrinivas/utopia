@@ -6,19 +6,19 @@ App runtime: state, actions, expressions, workflows and the op engine.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/runtime/<path>`, importer count):
 
-- `package` (336)
-- `runtime` (112)
-- `session/sync` (36)
-- `perms` (35)
-- `session/crdt` (33)
-- `capabilities` (30)
-- `toolhost` (30)
-- `session/shared` (26)
-- `typefns` (20)
-- `connectors` (19)
-- `connector` (18)
-- `functions` (18, tests only)
-- … 65 more
+- `package` (466)
+- `runtime` (166)
+- `session/crdt` (64)
+- `session/sync` (56)
+- `perms` (47)
+- `session/shared` (44)
+- `capabilities` (33)
+- `toolhost` (33)
+- `typefns` (28)
+- `connectors` (26)
+- `functions` (23, tests only)
+- `connector` (22)
+- … 71 more
 
 ## Dependencies
 
@@ -27,7 +27,7 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/runtime/<path>
 
 ## Injected / ported
 
-- Injection seams (exported setters/registrars): `installConnector (connectorPlugin.ts)`, `installRefusal (manifest.ts)`, `registerTools (toolhost.ts)`, `setBuiltIns (connectors.ts)`, `setCred (connectors.ts)`, `setDeviceJobs (jobs/device.ts)`, `setGoogleClient (session/drive.ts)`, `setHardware (descriptor.ts)` … 13 more
+- Injection seams (exported setters/registrars): `installConnector (connectorPlugin.ts)`, `installRefusal (manifest.ts)`, `registerTools (toolhost.ts)`, `setBuiltIns (connectors.ts)`, `setCred (connectors.ts)`, `setDeviceJobs (jobs/device.ts)`, `setGoogleClient (session/drive.ts)`, `setHardware (descriptor.ts)` … 14 more
 - Platform variants: `bundled.web.ts`, `wasm/engine.native.ts`, `wasm/spawn.web.ts`, `wasm/workerEntry.web.ts`
 - Generated, do not edit: `contracts.gen.ts`
 

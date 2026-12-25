@@ -1,6 +1,6 @@
 ---
 name: utopia-maintainer
-description: Use when the person asks you to release, tag, publish, deploy, run device checks, change CI or licences, review security or the threat model, or touch the sync format version. Everything here is high-risk: confirm before any push, tag, deploy or deletion.
+description: "Use when the person asks you to release, tag, publish, deploy, run device checks, change CI or licences, review security or the threat model, or touch the sync format version. Everything here is high-risk: confirm before any push, tag, deploy or deletion."
 layer: maintainer
 index: release, device checks, CI, signing, licences, threat model, sync format versions (confirm before any push)
 ---

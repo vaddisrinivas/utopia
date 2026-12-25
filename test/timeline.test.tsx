@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // timeline-edit: TimeGrid with layout "timeline": bars across days, in lanes where they overlap; drag to move, drag an edge to resize, keyboard and screen-reader actions.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { addDays, between, drag, isDay, packLanes, span } from "@utopia/blocks/timeline";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 const ITEMS = [
   { id: "a", title: "Design", date: "2026-12-02", end: "2026-12-04", kind: "Build" },
   { id: "b", title: "Review", date: "2026-12-03", end: "", kind: "Ops" },

@@ -42,7 +42,7 @@ const problems = (file: string): string[] => {
     art ||= ART.has(comp);
     for (const [k, v] of Object.entries(n)) {
       if (k === "dataModel" || k === "data" || k === "options") continue; // a person's own data, and the choices they pick from (a swatch row's colours): a colour they chose, an emoji they typed
-      if (STYLE_KEYS.has(k) && !art && typeof v !== "object") at(`${path}.${k}: a component takes no style; the tokens do (${comp || "node"})`);
+      if (STYLE_KEYS.has(k) && !art && typeof v !== "object" && !path.endsWith(".args.fields") /* a list's own field names */) at(`${path}.${k}: a component takes no style; the tokens do (${comp || "node"})`);
       if (typeof v === "string") {
         if (HEX.test(v) && v !== "#00000000" /* no colour */ && !art && !(path === "utopia" && k === "color")) at(`${path}.${k}: raw colour ${v}; name a tone (accent, good, warn, danger, muted, series0..7)`);
         if (((comp === "Icon" || comp === "Glyph") && k === "name") || (comp === "Avatar" && k === "glyph") || (comp === "Badge" && k === "icon")) if (!isName(v)) at(`${path}.${k}: "${v}" is not a name of the icon set`);
@@ -143,9 +143,10 @@ describe("polish patterns hold", () => {
   it("an empty list, an app that will not open and a loading screen share one pattern: an icon, a sentence, at most one action", () => {
     const frame = JSON.parse(readFileSync("apps/system/appframe.utopia.json", "utf8")) as { messages: { createSurface: { components: { id: string; component: string }[] } }[] };
     const cs = frame.messages[0].createSurface.components;
-    for (const g of ["gLoading", "gMissing", "gGone", "gFailed"]) expect(cs.find((c) => c.id === g)).toBeTruthy();
+    const gates = ["gLoading", "gMissing", "gRemoved", "gGone", "gFailed"].map((g) => cs.find((c) => c.id === g) as unknown as { children: string[] });
+    for (const g of gates) expect(cs.find((c) => c.id === g.children[0])!.component).toBe("Glyph");
     const acts = cs.filter((c) => /^g[mfg]?[a-z]?(Go|Home|Discover|History)$/.test(c.id) && c.component === "Button") as { id: string; component: string; variant?: string }[];
-    expect(acts.filter((c) => c.variant === "primary").length).toBe(3); // one "Try again" each
+    expect(acts.filter((c) => c.variant === "primary").length).toBe(4); // one each: "Try again", and Restore for a removed app (SHELL2-3)
     expect(acts.filter((c) => c.variant !== "primary").every((c) => c.variant === "borderless")).toBe(true); // and at most a quiet way out (Home, Discover, History), never a second filled button
     expect(readFileSync("packages/kit/catalog/basicCatalog.tsx", "utf8")).toMatch(/<Empty compact icon=/);
   });
@@ -163,7 +164,8 @@ describe("D5 patterns hold", () => {
     expect(css).toMatch(/:focus-visible\{outline:\$\{theme\.focus\.ring\}px/);
   });
   it("buttons that are buttons, and swatches, wrap in a row: no bordered strip round bordered chips, no chip cut at the screen edge", () => {
-    expect(read("packages/kit/catalog/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return <View style=\{\[node\.style, s\.row, s\.wrap/);
+    expect(read("packages/kit/catalog/basicCatalog.tsx")).toMatch(/variant === "borderless" && node\.kind\(node\.def\(id\)\?\.child\) !== "Glyph"\)\) return wrapped\(def, node\)/); // `wrapped` below
+    expect(read("packages/kit/catalog/basicCatalog.tsx")).toMatch(/const wrapped = .*style=\{\[node\.style, s\.row, s\.wrap/);
   });
   it("a title with its notes under it sits close, and a heading is bold at the one section size", () => {
     const src = read("packages/kit/catalog/basicCatalog.tsx");
@@ -188,7 +190,7 @@ describe("D5 patterns hold", () => {
     expect(read("src/shell/sys/navbar.ts")).toMatch(/path === href \|\| \(deep && path\.startsWith\(`\$\{href\}\/`\)\)/); // the navigation system app (the sidebar draws it)
   });
   it("a table with no rows draws no header, and Home's second group of apps has a heading like the first", () => {
-    expect(read("packages/kit/components/Collection.tsx")).toMatch(/const body = wide && \(rows\.length \|\| grid\) \? \(/); // an editable grid keeps its head for Add row
+    expect(read("packages/kit/components/Collection.tsx")).toMatch(/\{list\.wide && \(rows\.length \|\| grid\) \? <Table list=/); // an editable grid keeps its head for Add row
     expect(read("apps/system/start.utopia.json")).toMatch(/"id": "gridBody", "component": "Section", "title": "Apps"/);
   });
   it("no system screen writes an icon's name as text (\"weather-sunset My Day\"): an icon is drawn", () => {

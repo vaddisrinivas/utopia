@@ -160,18 +160,18 @@ newer data kept: 2
 
 ## actions
 all_days button={}
-  headless ok "Done" #3499105914
+  headless ok "Done" #568deeef7e
 book button={"id":"s1","v":true} native=[["haptic",null]]
   /stops/0/booked = false
   /view/all/0/booked = false
   /view/list/0/booked = false
   /view/next/booked = false
   /view/s/booked = 3
-  headless ok "Done" #3499105914
-calendar button={} native=[["addEvent",{"at":"","notes":"","place":"","title":"✈️ "}]]
-  /ui/added = "added"
+  headless refused "Trip Itinerary: Only part of it was done, and that part is sa…#5d8ec68073 #568deeef7e
+calendar button={} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","notes":"","place":"","title":"✈️ "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #3499105914
+  headless ok "Done" #568deeef7e
 edit button={"id":"s1"} →edit
   /draft/booked = true
   /draft/cost = 320
@@ -180,17 +180,18 @@ edit button={"id":"s1"} →edit
   /draft/kind = "Flight"
   /draft/place = ∅
   /draft/ref = "AB123 · seat 14C"
+  /draft/remind = ∅
   /draft/time = "08:30"
   /draft/title = "Flight to Lisbon"
   /ui/editing = "s1"
-  headless ok "Done" #e3065904a1
+  headless ok "Done" #3357e36c7f
 here button={} toast=["📍 Place saved"] native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "📍 Place saved" #d59d171d1b
+  headless ok "📍 Place saved" #212ab08c62
 map button={} toast=["Add an address or use your location first"]
 new button={} →add
   /draft/date = "2026-12-20"
-  headless ok "Done" #33cea046bb
+  headless ok "Done" #97d65239ef
 pack_ai button={}
   /ui/have = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
   /ui/tips = "AI says hi"
@@ -199,26 +200,26 @@ plan_ai button={} toast=["✨ Added the AI's ideas: edit or delete any"]
   /stops = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
   /ui/ai = ["AI says hi"]
   /ui/have = "Flight to Lisbon, Hotel check-in, Dinner in Alfama, T…#ce3a92ffc3
-  /view/all = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
+  /view/all = [{"address":"","at":"2026-03-14T15:09:26.000Z","booked…#716e9802cb
   /view/byKind = [{"label":"Flight","value":610},{"label":"Stay","value…#fbb5614aca
-  /view/list = [{"address":"","booked":true,"cost":320,"date":"2026-1…#3459dd9b43
+  /view/list = [{"address":"","at":"2026-03-14T15:09:26.000Z","booked…#716e9802cb
   /view/perDay = [{"label":"2026-12-20","value":3},{"label":"2026-12-21…#8b276e4e31
   /view/s/count = 8
   headless refused "AI is not connected — add a key in Utopia settings"
 remove button={} toast=["Stop deleted"]
-  headless ok "Stop deleted" #3499105914
+  headless ok "Stop deleted" #568deeef7e
 save button={} toast=["Give the stop a name first"]
-  headless ok "Give the stop a name first" #3499105914
+  headless ok "Give the stop a name first" #568deeef7e
 share button={} native=[["share","✈️ Lisbon long weekend · Lisbon\n• Sun Dec 20 08:30 Flight to Lisbon\n• Sun Dec 20 15:00 Hotel check-in\n• Sun Dec 20 20:00 Dinner …#7f802f3e71
   /ui/out = "✈️ Lisbon long weekend · Lisbon\n• Sun Dec 20 08:30 F…#08da03e69d
 trip button={} →trip
-  headless ok "Done" #3499105914
+  headless ok "Done" #568deeef7e
 trip_done button={} toast=["Lisbon long weekend · 4 days"]
-  headless ok "Lisbon long weekend · 4 days" #3499105914
+  headless ok "Lisbon long weekend · 4 days" #568deeef7e
 weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"https://geocoding-api.open-meteo.com/v1/search?count=1&name=Lisbon"}]]
-  headless ok "Couldn't find that place" #3499105914
+  headless ok "Couldn't find that place" #568deeef7e
 
-## expressions ×57
+## expressions ×58
 {"@call":"add","args":{"a":{"@call":"daysB…#155d4644dc → 4
 {"@call":"and","args":{"values":[{"@call":…#fd17ac41db → true
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
@@ -243,6 +244,7 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"formatString","args":{"value":"W…#f3bf738ea1 → "What should I pack for 4 days in Lisbon start…#7852e0f00d
 {"@call":"formatString","args":{"value":"h…#7a2cce3641 → "https://api.open-meteo.com/v1/forecast?latitu…#7563e86535
 {"@call":"formatString","args":{"value":"h…#610f4f7b47 → "https://geocoding-api.open-meteo.com/v1/searc…#631b14b875
+{"@call":"formatString","args":{"value":"p…#fb19d70c3d → "planner-trip-itinerary:✈️ "
 {"@call":"formatString","args":{"value":"✈…#4aad7c16c2 → "✈️ "
 {"@call":"formatString","args":{"value":"✈…#2850b0db92 → "✈️ Lisbon long weekend · Lisbon"
 {"@call":"groupCount","args":{"field":"dat…#02c73c9c28 → [{"label":"2026-12-20","value":3},{"label":"20…#1dbb37f1fb
@@ -250,6 +252,7 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"groupSum","args":{"by":"kind","f…#d3d7f591ee → [{"label":"Flight","value":610},{"label":"Stay…#6034a78cb5
 {"@call":"gt","args":{"a":{"@path":"/view/…#9d97f6c9da → false
 {"@call":"if","args":{"condition":{"@call"…#b4f45ba033 → "mdi:map-marker-outline"
+{"@call":"if","args":{"condition":{"@call"…#2a94313932 → 1400
 {"@call":"if","args":{"condition":{"@call"…#0d5842f12c → "Still to pack: Boarding pass, Phone charger, …#92aeb0f99e
 {"@call":"if","args":{"condition":{"@call"…#049eddbd2e → "https://maps.google.com/?q=,"
 {"@call":"if","args":{"condition":{"@call"…#79018536ab → ""
@@ -258,7 +261,6 @@ weather button={} toast=["Couldn't find that place"] native=[["fetch",{"url":"ht
 {"@call":"if","args":{"condition":{"@call"…#f273bf1511 → "2026-12-20"
 {"@call":"if","args":{"condition":{"@call"…#423ca54f9d → "Tap Forecast for the next 4 days there."
 {"@call":"if","args":{"condition":{"@call"…#874c87c21d → "**Flight to Lisbon** · Sun Dec 20 08:30\nAB123 · seat 14C"
-{"@call":"if","args":{"condition":{"@path"…#9268b99c98 → 1400
 {"@call":"if","args":{"condition":{"@path"…#2ecad2393c → "1233 of a 1400 budget"
 {"@call":"if","args":{"condition":{"@path"…#c5ffd65add → 9
 {"@call":"if","args":{"condition":{"@path"…#935b170216 → "Book"

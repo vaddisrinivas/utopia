@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "work",
   "id": "consult-notes",
   "name": "Consult Notes",
   "icon": "stethoscope",
@@ -24,11 +24,11 @@
    {
     "key": "notes",
     "label": "Notes",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "followup",
-    "label": "Followup",
+    "label": "Follow-up",
     "type": "bool"
    }
   ],
@@ -56,344 +56,12 @@
    }
   ],
   "omit": [
-   "lock",
-   "ai",
-   "bg"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/notes",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/notes"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/notes"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/client"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Client is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/sessions",
-         "top": true,
-         "item": {
-          "client": {
-           "@path": "/draft/client"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "followup": {
-           "@path": "/draft/followup"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/sessions",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "client": {
-           "@path": "/draft/client"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "followup": {
-           "@path": "/draft/followup"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🩺 ${/draft/client}"
-           }
-          },
-          "body": "Consult Notes reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Session saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🩺 Consult Notes\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "client"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🩺 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "732e2b8330549866"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
+   "steps"
   ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "said": "",
-    "added": "",
-    "heard": "",
-    "found": {}
-   }
-  }
+  "with": [
+   "actionitems",
+   "gist"
+  ]
  },
  "tests": [
   {
@@ -404,7 +72,17 @@
       "client": "x",
       "date": "2026-01-01",
       "notes": "x",
-      "followup": false
+      "followup": false,
+      "remind": false
+     }
+    ],
+    "actionitems": [
+     {
+      "parent": "x",
+      "name": "x",
+      "who": "x",
+      "due": "2026-01-01",
+      "done": false
      }
     ]
    }

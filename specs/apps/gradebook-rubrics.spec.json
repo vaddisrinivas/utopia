@@ -24,7 +24,13 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Exceeds",
+     "Meets",
+     "Approaching",
+     "Beginning"
+    ]
    },
    {
     "key": "comment",
@@ -316,11 +322,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

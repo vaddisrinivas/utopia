@@ -93,7 +93,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Read from Health"
+    "label": "Make a PDF"
    }
   },
   {
@@ -107,7 +107,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Unlock"
+    "label": "Print"
    }
   },
   {

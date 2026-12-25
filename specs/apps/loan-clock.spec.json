@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "loan-clock",
   "name": "Loan Clock",
   "icon": "timer-sand",
@@ -18,18 +18,19 @@
    },
    {
     "key": "bal",
-    "label": "Bal",
+    "label": "Balance",
     "type": "number"
    },
    {
     "key": "rate",
     "label": "Rate",
     "type": "number",
-    "unit": "%"
+    "unit": "%",
+    "sum": false
    },
    {
     "key": "payoff",
-    "label": "Payoff",
+    "label": "Paid off by",
     "type": "date"
    }
   ],
@@ -55,324 +56,7 @@
     "rate": 0,
     "payoff": "2027-05-20"
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "payoff",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/loans"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/loans"
-     },
-     "date": "payoff",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "⏳ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Loan is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/loans",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "bal": {
-           "@path": "/draft/bal"
-          },
-          "rate": {
-           "@path": "/draft/rate"
-          },
-          "payoff": {
-           "@path": "/draft/payoff"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/loans",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "bal": {
-           "@path": "/draft/bal"
-          },
-          "rate": {
-           "@path": "/draft/rate"
-          },
-          "payoff": {
-           "@path": "/draft/payoff"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/payoff"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "⏳ ${/draft/name}"
-           }
-          },
-          "body": "Loan Clock reminder",
-          "at": {
-           "@path": "/draft/payoff"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Loan saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "⏳ Loan Clock\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/payoff",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/payoff"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "loans": {
-     "text": "name",
-     "date": "payoff"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "da937739d68e2a7d"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "bal": 0,
-    "rate": 0,
-    "payoff": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "payoff"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -383,7 +67,8 @@
       "name": "x",
       "bal": 0,
       "rate": 0,
-      "payoff": "2026-01-01"
+      "payoff": "2026-01-01",
+      "remind": false
      }
     ]
    }

@@ -1,57 +1,113 @@
 # carpool-credits — Carpool Credits
 
 ## data
-start #08a31d01e1 rides:[3] draft:object ui:object view:object $me:object
+start #0051dcf5b9 rides:[3] columns:[2] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-03","id":"s3","km":15,"role":"Driver…#53935c2082
 computed /view/s/count = 3
 computed /view/base = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328
-computed /view/s/total = 45
+computed /view/s/total = 3
 computed /view/s/avg = 15
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 45
+computed /view/inweek = []
+computed /view/s/week = 0
+computed /view/chart = [{"label":"Driver","value":2},{"label":"Rider","value":1}]
 computed /view/s/dow = "sat"
+computed /view/mapped = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328
+computed /view/day = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Ana, Ben, Ana"
 computed /view/md = "# Carpool Credits\n\n- Ana\n- Ben\n- Ana"
-computed /view/chart = [{"label":"Driver","value":30},{"label":"Rider","value":15}]
+computed /view/shown/count = 3
+computed /view/shown/week = 0
+computed /view/shown/avg = 15
 reload same; reopen same
 without /rides: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 46; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Carpool Credits" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rides"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share rides"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Ride"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Rides" value=3
-      Stat#st_total label="Total Km" value=45
-      Stat#st_week label="This week" value=45
-    Tabs#tabs tabs=["Rides","Stats","More"]
+      Stat#st_week label="This week" value=0
+      Stat#st_avg label="Avg Km" value=15 caption="km"
+    Tabs#tabs tabs=["Rides","Board","Calendar","Map","Table","Order","Cha…#b3b33b367d visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find rides…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"With","value":"with"},{"label":"Date","valu…#8b30fe2465
-          List#list item={"meta":["date","km","role"],"sub":"role","title":"with"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Driver","value":…#c33a8ce051
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"With","value":"with"},{"label":"Date","valu…#ef54d6e152
+          List#list item={"image":"photo","meta":["date","km","role"],"title":"with"}
             rows /view/list ×3
-              item title=["Ana"] sub=["Driver"] meta=["2026-12-03",15,"Driver"]
-              … 2 more rows #2fa380f69d
+              item title=["Ana"] meta=["2026-12-03",15,"Driver"] image=[null]
+              … 2 more rows #8a9eb83723
             primary "Edit" action=edit{"id":"s3"}
             action "Duplicate" action=dup{"date":"2026-12-03","id":"s3","km":15,"role":…#57722917f6
+            action "Directions" action=directions{}
             action "Delete" action=delete_row{"id":"s3"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 columns=[{"label":"Driver","name":"Driver","value":"Driver"},{…#4b1f0ff5b8 field="role" titleKey="with" due="date" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Rides board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 dateKey="date" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its rides."
+          List#day item={"meta":["date","km","role"],"title":"with"}
+            rows /view/day ×3
+              item title=["Ana"] meta=["2026-12-01",15,"Driver"]
+              … 2 more rows #23a4185940
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_map
+          Map#map data=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 latKey="lat" lngKey="lng" titleKey="with" action=edit{}
+      tab 4:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"date","label":"Date"},{…#7c9bca0a9e grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#1cc22cff6b
+            rows /view/list ×3
+              item title=["Ana"] edit=[null] meta=["2026-12-03",15,"Driver"]
+              … 2 more rows #f096cfb40e
+            primary "Edit" action=edit{"id":"s3"}
+      tab 5:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /rides ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Ana" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #ac40998bb0
+      tab 6:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"date","type":"temporal"},"y…#23652fa1a7 data=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 width=360 height=220
+      tab 7:
         Column#t_stats
           Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#chart variant="donut" title="By Role" data=[{"label":"Driver","value":2},{"label":"Rider","value":1}]
           Heatmap#heat title="Rides by day" data=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 dateKey="date" weeks=12
           Text#stats_note variant="caption" text="3 rides"
-      tab 2:
+      tab 8:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -61,128 +117,258 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New ride"
-    TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_km label="Km" variant="number" value=0
-    TextField#in_role label="Role" variant="shortText" value="Driver" placeholder="e.g. Driver"
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc suggest=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 suggestKey="with" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_km label="Km (km)" variant="number" value=0 visible=true
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Driver"] options=[{"label":"Driver","value":"Driver"},{"label":"Rider","value":"Rider"}] visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Button#f_here action=here{}
-      Text#f_here_t text="📍 Use my location"
 
 ## screen edit
   Column#root
     Text#title text="## Edit ride"
-    TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_km label="Km" variant="number" value=0
-    TextField#in_role label="Role" variant="shortText" value="Driver" placeholder="e.g. Driver"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_with label="With" variant="shortText" value="" placeholder="e.g. Ana" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a79bc393cc suggest=[{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#d1111da328 suggestKey="with" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_km label="Km (km)" variant="number" value=0 visible=true
+    ChoicePicker#in_role label="Role" displayStyle="chips" value=["Driver"] options=[{"label":"Driver","value":"Driver"},{"label":"Rider","value":"Rider"}] visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#f_map action=map{} visible=true
+      Text#f_map_t text="Open in maps"
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete ride"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Button#f_here action=here{}
-      Text#f_here_t text="📍 Use my location"
-    Button#f_map action=map{}
-      Text#f_map_t text="🗺 Open in maps"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚘 "}]]
-  /ui/added = "added"
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #46e0dc8f2e
+after_save args={}
+  headless ok "Done" #e2b021af79
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Carpool Credits: "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e2b021af79
 delete_row button={"id":"s3"} toast=["Ride deleted"]
   /rides = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#27d30680c5
+  /view/ai_names = "Ben, Ana"
   /view/base = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#27d30680c5
-  /view/chart/0/value = 15
+  /view/chart/0/value = 1
+  /view/day = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#27d30680c5
   /view/list = [{"date":"2026-12-02","id":"s2","km":15,"role":"Rider"…#b6e2a25c0d
+  /view/mapped = [{"date":"2026-12-01","id":"s1","km":15,"role":"Driver…#27d30680c5
   /view/md = "# Carpool Credits\n\n- Ben\n- Ana"
   /view/s/count = 2
-  /view/s/total = 30
-  /view/s/week = 30
-  headless ok "Ride deleted" #67e19d7b69
+  /view/s/total = 2
+  /view/shown/count = 2
+  headless ok "Ride deleted" #e2b021af79
+directions button={} toast=["No place saved for this one"]
 dup button={"date":"2026-12-03","id":"s3","km":15,"role":"Driver","with":"Ana"} toast=["Ride copied"] native=[["haptic",null]]
-  /rides = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#94e19405f6
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#94e19405f6
-  /view/chart/0/value = 45
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#0a232b9314
+  /rides = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#c6efd101d0
+  /view/ai_names = "Ana, Ana, Ben, Ana"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#c6efd101d0
+  /view/chart/0/value = 3
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#c6efd101d0
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#2af96dad74
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#c6efd101d0
   /view/md = "# Carpool Credits\n\n- Ana\n- Ana\n- Ben\n- Ana"
   /view/s/count = 4
-  /view/s/total = 60
-  /view/s/week = 60
-  headless ok "Ride copied" #5573e928aa
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Ride copied" #c639d4033d
 edit button={"id":"s3"} →edit
   /draft/date = "2026-12-03"
   /draft/id = "s3"
   /draft/km = 15
+  /draft/lat = ∅
+  /draft/lng = ∅
   /draft/photo = ∅
   /draft/place = ∅
   /draft/remind = ∅
+  /draft/role = "Driver"
   /draft/with = "Ana"
   /ui/editing = "s3"
   /view/history/0/item = {"date":"2026-12-03","id":"s3","km":15,"role":"Driver","with":"Ana"}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #8ed6bf1097
 here button={} native=[["location",null],["haptic",null]]
+  /draft/lat = 47.6062
+  /draft/lng = -122.3321
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #5f9cf24a1f
+  headless ok "Done" #faf0bde43e
 live button={} native=[["invite",null]]
 map button={} toast=["No place saved for this one"]
+move_down button={"id":"s1"}
+  /rides/0/date = "2026-12-02"
+  /rides/0/id = "s2"
+  /rides/0/role = "Rider"
+  /rides/0/with = "Ben"
+  /rides/1/date = "2026-12-01"
+  /rides/1/id = "s1"
+  /rides/1/role = "Driver"
+  /rides/1/with = "Ana"
+  /view/base/0/date = "2026-12-02"
+  /view/base/0/id = "s2"
+  /view/base/0/role = "Rider"
+  /view/base/0/with = "Ben"
+  /view/base/1/date = "2026-12-01"
+  /view/base/1/id = "s1"
+  /view/base/1/role = "Driver"
+  /view/base/1/with = "Ana"
+  /view/chart/0/label = "Rider"
+  /view/chart/0/value = 1
+  /view/chart/1/label = "Driver"
+  /view/chart/1/value = 2
+  /view/day/0/date = "2026-12-02"
+  /view/day/0/id = "s2"
+  /view/day/0/role = "Rider"
+  /view/day/0/with = "Ben"
+  /view/day/1/date = "2026-12-01"
+  /view/day/1/id = "s1"
+  /view/day/1/role = "Driver"
+  /view/day/1/with = "Ana"
+  /view/mapped/0/date = "2026-12-02"
+  /view/mapped/0/id = "s2"
+  /view/mapped/0/role = "Rider"
+  /view/mapped/0/with = "Ben"
+  /view/mapped/1/date = "2026-12-01"
+  /view/mapped/1/id = "s1"
+  /view/mapped/1/role = "Driver"
+  /view/mapped/1/with = "Ana"
+  headless refused "Carpool Credits: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Carpool Credits: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #c9ca741030
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #e2b021af79
 pdf button={} native=[["pdf",{"text":"# Carpool Credits\n\n- Ana\n- Ben\n- Ana","title":"Carpool Credits"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Carpool Credits\n\n- Ana\n- Ben\n- Ana","title":"Carpool Credits"}]]
 remove button={} toast=["Ride deleted"]
-  headless ok "Ride deleted" #67e19d7b69
+  headless ok "Ride deleted" #e2b021af79
+row_add args={} native=[["haptic",null]]
+  /rides = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#116272d9b5
+  /view/ai_names = "Ana, Ben, Ana, New ride"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#116272d9b5
+  /view/chart/0/value = 3
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#116272d9b5
+  /view/list = [{"date":"2026-12-03","id":"s3","km":15,"role":"Driver…#419ad1ba21
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#116272d9b5
+  /view/md = "# Carpool Credits\n\n- Ana\n- Ben\n- Ana\n- New ride"
+  /view/s/avg = 11.3
+  /view/s/count = 4
+  /view/s/total = 4
+  /view/shown/avg = 11.3
+  /view/shown/count = 4
+  headless ok "Done" #45a47bf41c
 save button={} toast=["With is required"]
-  headless ok "With is required" #67e19d7b69
+  headless ok "With is required" #e2b021af79
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"carpool-credits.md","text":"# Carpool Credits\n\n- Ana\n- Ben\n- Ana"}]]
-share button={} native=[["share","🚘 Carpool Credits\n• Ana\n• Ben\n• Ana"]]
+share button={} native=[["share","Carpool Credits\n• Ana\n• Ben\n• Ana"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /rides = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#96783ee4d3
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Ana, Ben, Ana, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#96783ee4d3
+  /view/chart = [{"label":"—","value":1},{"label":"Driver","value":2},…#93613eca29
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#96783ee4d3
+  /view/list = [{"date":"2026-12-03","id":"s3","km":15,"role":"Driver…#f511abb0c8
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#96783ee4d3
+  /view/md = "# Carpool Credits\n\n- Ana\n- Ben\n- Ana\n- two lattes and a croissant"
+  /view/s/count = 4
+  /view/s/total = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×26
+## expressions ×44
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Car…#aa0d482f20 → "# Carpool Credits\n\n- Ana\n- Ben\n- Ana"
-{"@call":"concat","args":{"values":["🚘 Car…#2a34613c51 → "🚘 Carpool Credits\n• Ana\n• Ben\n• Ana"
-{"@call":"daily","args":{"date":"date","da…#ac8fb60cc8 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"concat","args":{"values":["Carpo…#6b518afb92 → "Carpool Credits\n• Ana\n• Ben\n• Ana"
+{"@call":"concat","args":{"values":[{"@pat…#70970b61e4 → ""
+{"@call":"count","args":{"list":{"@path":"/rides"}}} → 3
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
+{"@call":"daily","args":{"date":"date","da…#20a449b1b8 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"exclude","args":{"list":{"@path"…#3412a8af26 → [{"date":"2026-12-01","id":"s1","km":15,"role"…#d1111da328
+{"@call":"filter","args":{"above":{"date":…#a8be8525e6 → []
+{"@call":"filter","args":{"list":{"@path":…#9b8192d3fb → [{"date":"2026-12-01","id":"s1","km":15,"role"…#d1111da328
 {"@call":"find","args":{"id":{"@path":"/$e…#f938d116ae → null
 {"@call":"first","args":{"value":{"@path":"/draft/role"}}} → "Driver"
 {"@call":"formatString","args":{"value":"$…#65760b59ba → "3 rides"
+{"@call":"formatString","args":{"value":"C…#c8e7caf1bc → "Carpool Credits: "
+{"@call":"formatString","args":{"value":"C…#918330c2af → "Carpool Credits: "
+{"@call":"formatString","args":{"value":"F…#89a4a56602 → "From these rides what should I do next, and w…#5395925e37
+{"@call":"formatString","args":{"value":"I…#b6c081fde5 → "In three short lines summarize my rides: Ana, Ben, Ana"
+{"@call":"formatString","args":{"value":"c…#98d9cf93c0 → "carpool-credits-"
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
-{"@call":"formatString","args":{"value":"🚘…#fd500ef61b → "🚘 "
-{"@call":"formatString","args":{"value":"🚘 ${/draft/with}"}} → "🚘 "
-{"@call":"groupSum","args":{"by":"role","f…#a657578836 → [{"label":"Driver","value":30},{"label":"Rider","value":15}]
+{"@call":"groupCount","args":{"field":"rol…#e7321e0a03 → [{"label":"Driver","value":2},{"label":"Rider","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#56ff735cba → [{"date":"2026-12-03","id":"s3","km":15,"role"…#53935c2082
+{"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
 {"@call":"if","args":{"condition":{"@call"…#68794e5be1 → ""
+{"@call":"if","args":{"condition":{"@call"…#a7f9f8f121 → "Pick a day to see its rides."
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
-{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"if","args":{"condition":{"@path"…#711d411855 → [{"date":"2026-12-01","id":"s1","km":15,"role"…#d1111da328
+{"@call":"if","args":{"condition":{"@path"…#9e60ee92f3 → 15
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/with"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#1da1b6433c → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#bed18f18c8 → "Ana, Ben, Ana"
 {"@call":"length","args":{"value":{"@path":"/rides"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#9fb42634a8 → true
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
 {"@call":"required","args":{"value":{"@pat…#ce6ee3e5a9 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#e8eff25d0f → 15
-{"@call":"round","args":{"digits":2,"value…#53a9755481 → 45
-{"@call":"round","args":{"digits":2,"value…#f8b3e20796 → 45
-{"@call":"sort","args":{"by":"date","desc"…#7f55fb82bd → [{"date":"2026-12-03","id":"s3","km":15,"role"…#53935c2082
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

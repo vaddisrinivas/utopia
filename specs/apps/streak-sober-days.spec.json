@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "streak-sober-days",
   "name": "Clean Days",
   "icon": "sprout-outline",
   "color": "#22c55e",
   "category": "Health",
-  "desc": "Count days since a habit you quit.",
+  "desc": "Write down how many days since a habit you quit, and why.",
   "item": "habit",
   "items": "habits",
   "fields": [
@@ -20,7 +20,9 @@
     "key": "days",
     "label": "Days",
     "type": "number",
-    "unit": "days"
+    "unit": "days",
+    "avg": false,
+    "sum": false
    },
    {
     "key": "why",
@@ -48,201 +50,10 @@
     "why": "Sleep"
    }
   ],
-  "omit": [
-   "arplace"
+  "kind": "counter",
+  "with": [
+   "onceaday"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "habit",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/habits"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "bump": [
-    {
-     "patch": "/habits",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "days": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
-     }
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🌱 Clean Days\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "habit"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "home": [
-    {
-     "id": "r_body",
-     "component": "Row",
-     "align": "center",
-     "children": [
-      "r_info"
-     ]
-    },
-    {
-     "id": "r_info",
-     "component": "Column",
-     "weight": 1,
-     "children": [
-      "r_title",
-      "r_meta"
-     ]
-    },
-    {
-     "id": "r_title",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "**${habit}**"
-      }
-     }
-    },
-    {
-     "id": "r_meta",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "${days} days · ${why}"
-      }
-     },
-     "variant": "caption"
-    }
-   ]
-  },
-  "props": {
-   "home": {
-    "list": {
-     "item": {
-      "view": "r_body"
-     },
-     "primary": {
-      "label": "+1",
-      "action": {
-       "event": {
-        "name": "bump",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "v": {
-          "@path": "days"
-         }
-        }
-       }
-      }
-     },
-     "actions": [
-      {
-       "label": "Edit",
-       "action": {
-        "event": {
-         "name": "edit",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "a11y": "Edit habit"
-      }
-     ]
-    }
-   }
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "1464b7cc300ac9af"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "habit"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -252,7 +63,18 @@
      {
       "habit": "x",
       "days": 0,
-      "why": "x"
+      "why": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

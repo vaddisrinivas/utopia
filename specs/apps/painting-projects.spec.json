@@ -19,12 +19,25 @@
    {
     "key": "medium",
     "label": "Medium",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Oil",
+     "Acrylic",
+     "Watercolor",
+     "Gouache",
+     "Digital"
+    ]
    },
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sketch",
+     "Underpainting",
+     "Detail",
+     "Done"
+    ]
    }
   ],
   "seed": [
@@ -214,11 +227,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

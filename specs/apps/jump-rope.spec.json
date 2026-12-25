@@ -19,7 +19,13 @@
    {
     "key": "style",
     "label": "Style",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Basic",
+     "Double-under",
+     "Criss-cross",
+     "Boxer"
+    ]
    },
    {
     "key": "tens",
@@ -227,11 +233,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

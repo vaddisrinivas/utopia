@@ -19,11 +19,18 @@
    {
     "key": "focus",
     "label": "Focus",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Warmup",
+     "Skills",
+     "Scrimmage",
+     "Conditioning",
+     "Cooldown"
+    ]
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -56,7 +63,7 @@
    },
    {
     "id": "s4",
-    "drill": "Suicides",
+    "drill": "Line sprints",
     "focus": "Conditioning",
     "mins": 8,
     "date": "2026-11-10"
@@ -108,24 +115,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/drills"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "mins"
       }
@@ -336,18 +326,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -429,7 +407,8 @@
       "drill": "x",
       "focus": "x",
       "mins": 0,
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

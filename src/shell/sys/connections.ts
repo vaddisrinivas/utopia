@@ -1,4 +1,5 @@
 import { trimSlash } from "@utopia/util/url";
+import { netFetch } from "@utopia/net/fetch";
 import presets from "./mcp-presets.json";
 import { Platform } from "react-native";
 import { accounts, allowApp, appsFor, baseOk, boundTo, callConnector, cred, mcpOAuth, mcpOps, mcpTools, myRelay, myServers, relayFor, relayOn, serverId, setCred, setRelayOn, setServer, type Connector, type Cred, type Use } from "@utopia/runtime/connectors";
@@ -13,7 +14,7 @@ import type { Args } from "./kit";
 import { w } from "../strings/localize";
 import { UserError } from "@utopia/util/say";
 import { fail, lazyApp } from "./kit";
-const app = lazyApp("connections");
+const app = lazyApp("connections"), relayFetch = netFetch("shell");
 type Account = Use & { by: string[] };
 let list: Account[] | null = null, open = ""; // every account there is to connect (null: loading); the one opened
 let adding = false, editing = "", preset = ""; // the MCP server form: adding one, or editing yours with this key; the preset tapped
@@ -92,17 +93,24 @@ const row = (u: Account) => {
   };
 };
 
+let forwards: boolean | undefined; // whether your relay passes calls on, as its /health says (undefined: not heard from it)
+const askRelay = async () => {
+  const r = web && myRelay();
+  forwards = r ? await relayFetch(`${r}/health`, { signal: AbortSignal.timeout(3000) }).then(async (x) => ((await x.json()) as { fwd?: boolean }).fwd === true).catch(() => undefined) : undefined;
+};
+
 /** Settings › Connections: your MCP servers and the connectors apps bring (connectors.ts), kept on this device; apps and Workflows use them only once you say so. */
 provide("connections", "Every account apps can connect (your MCP servers and the connectors apps bring), with its open form, and the Add server form's presets", () => {
   const relay = myRelay(), via = relayOn() && !!relay;
-  const sub = relay ? (via ? `On · ${relay}` : w("For servers that refuse browsers. Only with a relay you run.")) : w("Set up a sync relay first (Settings → Storage)");
+  const sub = !relay ? w("Set up a sync relay first (Settings → Storage)") : forwards === false ? w("This relay doesn’t pass calls on: its owner has to start it with RELAY_FWD=on.") : via ? `On · ${relay}` : w("For servers that refuse browsers. Only with a relay you run.");
+  // no dead switch: offered only where the relay forwards (or to turn off one left on)
   return {
-    web: one(web && { relay, sub, on: via }), loading: one(!list && {}), list: (list ?? []).map(row),
+    web: one(web && { sub, can: one((forwards || relayOn()) && { relay, on: via }) }), loading: one(!list && {}), list: (list ?? []).map(row),
     adding: one(adding && { save: "Add server" }), notAdding: one(!adding && {}),
     presets: adding ? PRESETS.map(({ name }) => ({ name, on: name === preset })) : [],
     help: PRESETS.filter((p) => adding && p.name === preset).map(({ help }) => ({ help })),
   };
-}, { warm: load, reset: () => (close(), void (open = "")) });
+}, { warm: async () => void (await Promise.all([load(), askRelay()])), reset: () => (close(), void (open = "")) });
 ops("connections", {
   open: ["Open or close one account's details", "key:string", (a) => (close(), void (open = open === a.key ? "" : s(a.key)))],
   add: ["Start the Add MCP server form; returns its empty fields", "", () => (close(), (adding = true), fields()), "object"],

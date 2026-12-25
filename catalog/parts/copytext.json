@@ -1,0 +1,57 @@
+{
+ "id": "copytext",
+ "summary": "Copy the text of an item, ready to paste somewhere else.",
+ "needs": [
+  "notes"
+ ],
+ "provides": [
+  "native:clipboard"
+ ],
+ "rowActions": [
+  {
+   "label": "Copy",
+   "action": {
+    "event": {
+     "name": "copy_text",
+     "context": {
+      "text": {
+       "@path": "{{notes}}"
+      },
+      "title": {
+       "@path": "{{title}}"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "copy_text": [
+   {
+    "native": "clipboard",
+    "args": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/$event/text"
+        }
+       }
+      },
+      "then": {
+       "@path": "/$event/title"
+      },
+      "else": {
+       "@path": "/$event/text"
+      }
+     }
+    }
+   },
+   {
+    "toast": "Copied"
+   }
+  ]
+ }
+}

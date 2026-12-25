@@ -1,4 +1,5 @@
 // Sealed web games (docs/decisions/0026-sealed-web-games.md): the entry contract, the sandbox strings, hash checks, the bridge's validation and limits.
+import { runInNewContext } from "node:vm";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bridge, fromFrame, ROOM_MAX, SAVE_MAX, type Backend } from "../src/games/bridge";
@@ -20,6 +21,17 @@ describe("the entry contract", () => {
   it("mirrors the demo exactly (a changed file fails the publish)", () => {
     expect(readGames().map((g) => g.id)).toEqual(["board", "build", "demo", "move", "party", "stack", "tap"]);
     for (const g of ["demo", "board"]) expect(readFileSync(`games/${g}/files/utopia-game.js`, "utf8")).toBe(readFileSync("src/games/utopia-game.js", "utf8")); // the shim a game includes is the shim documented
+  });
+  it("the demo draws with plain WebGL: a frame puts 14 squares and the orb on the screen", () => {
+    const drawn: number[][] = [], frames: ((t: number) => void)[] = [], el = () => ({ getContext: () => gl, width: 0, height: 0 });
+    let at: number[] = [];
+    const gl = new Proxy({ bufferData: (_: unknown, p: Float32Array) => (at = [...p]), drawArrays: () => drawn.push(at) } as Record<string, unknown>, { get: (o, k: string) => o[k] ?? (() => ({})) });
+    const els: Record<string, object> = {};
+    runInNewContext(readFileSync("games/demo/files/game.js", "utf8"), { document: { getElementById: (id: string) => (els[id] ??= el()) }, innerWidth: 800, innerHeight: 600, addEventListener: () => undefined, performance: { now: () => 0 }, requestAnimationFrame: (f: (t: number) => void) => frames.push(f), window: { utopia: { load: async () => null, room: { subscribe: () => undefined } } } });
+    frames.shift()!(16);
+    expect(drawn).toHaveLength(15);
+    expect(drawn[14]).toEqual([0, -0]); // the orb, in the middle
+    expect(drawn.flat().every((v) => Math.abs(v) <= 1)).toBe(true); // all of it on the screen
   });
   it("refuses a licence off the permissive list, and takes every one on it", () => {
     for (const l of ["GPL-3.0", "AGPL-3.0", "CC-BY-NC-4.0", "proprietary", "MIT OR GPL-2.0", ""]) expect(bad({ licence: l }), l).toThrow(/permissive list/);

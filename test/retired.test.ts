@@ -1,3 +1,4 @@
+// @no-shell
 // RT: the near-duplicate families (hearth-*, plant-*, pet-*, bike-*, gym-*) are retired to apps/retired/: out of the catalog, gallery, Workspace templates and Discover,
 // but every retired id still resolves to its full file, so an installed copy (or synced data) opens with all its data (no data loss).
 import { createHash } from "node:crypto";
@@ -17,9 +18,9 @@ const ids = resolved.map((p) => p.utopia.id).sort();
 const rd = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 
 describe("retired app families", () => {
-  it("retires 126 apps and 5 presets, keeps one flagship per family", () => {
-    expect(gone.length).toBe(126);
-    expect(presets.length).toBe(5);
+  it("retires 127 apps and 4 presets, keeps one flagship per family", () => {
+    expect(gone.length).toBe(127);
+    expect(presets.length).toBe(4);
     expect(catalogApps().map((a) => a.utopia.id).filter((i) => FAMILY.test(i)).sort()).toEqual([...FLAGSHIP].sort());
     expect(catalogApps().length).toBe(readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).length + 8); // every app file + the 8 presets left (derived: showcase apps add files)
   });

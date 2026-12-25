@@ -9,7 +9,9 @@ export type Manifest = {
   /** Allow-lists: a group that is absent allows everything in it. */
   features: { natives?: string[]; connectors?: string[]; sync?: string[]; ai?: string[] };
   apps?: string[];
-  limits: { egress?: string[]; storageMB?: number; maxApps?: number; aiPerDay?: number; actionsPerRun?: number };
+  limits: { egress?: string[]; storageMB?: number; maxApps?: number; aiPerDay?: number; actionsPerRun?: number; fileKB?: number; bridgeKB?: number };
+  /** What a new install starts with (the person can change both): the language code and the sync relay address. */
+  defaults?: { locale?: string; relay?: string };
   controls: { deny?: string[]; relays?: string[]; sources?: string[] };
   extensions?: Record<string, unknown>;
 };
@@ -33,10 +35,12 @@ export function manifest(): Signed | null {
 /** Is `id` in this build's `group`? (absent group = all) */
 export const has = (group: keyof Manifest["features"], id: string) => !manifest()?.features[group] || manifest()!.features[group]!.includes(id);
 export const limit = <K extends keyof Manifest["limits"]>(k: K): Manifest["limits"][K] => manifest()?.limits[k];
-/** An installable app: the shell's own apps (sys-*) and any listed, or all when the build lists none. */
-export const appAllowed = (id: string) => !manifest()?.apps || id.startsWith("sys-") || manifest()!.apps!.includes(id);
+/** A stock size limit, or the lower one this build sets. */
+export const lower = (k: "fileKB" | "bridgeKB", stock: number) => Math.min(stock, limit(k) ?? stock);
+/** An installable app: any listed, or all when the build lists none. */
+export const appAllowed = (id: string) => !manifest()?.apps || manifest()!.apps!.includes(id);
 
-const hostOf = (u: string) => { try { return new URL(u.includes("://") ? u : `https://${u}`).hostname.toLowerCase(); } catch { return u.toLowerCase(); } };
+export const hostOf = (u: string) => { try { return new URL(u.includes("://") ? u : `https://${u}`).hostname.toLowerCase(); } catch { return u.toLowerCase(); } };
 /** A host (or link) is listed when it equals an entry or is a subdomain of one; no list = any. */
 const within = (list: string[] | undefined, url: string) => !list || list.some((e) => { const h = hostOf(e), x = hostOf(url); return x === h || x.endsWith(`.${h}`); });
 /** The build's limits in the shape of an admin policy file (policy.ts), which applies them with its own: egress hosts, denied permissions, pinned relays and catalogs. */

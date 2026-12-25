@@ -21,7 +21,7 @@ On Connect, Utopia asks the server for its tools. Each tool becomes an op that W
 
 If the server wants you to sign in (OAuth), Connect shows **Sign in with** the server. Utopia registers itself with the server and signs in. No client id or secret needed.
 
-**Edit** changes a server, **Remove** deletes it and its key. Your servers and keys go to your other devices, sealed with your sync code.
+**Edit** changes a server, **Remove** deletes it and its key. Your servers and keys stay on this device: add them again on another one.
 
 ### Presets
 
@@ -74,9 +74,20 @@ It is off unless you set it up:
 
 The server lives in the [always-on runner](runner.md), not in the relay. The relay holds only ciphertext and cannot read your apps.
 
+It also sends the rules that always hold as `instructions`, marks which tools only read and which take something away, and serves three resources: `utopia://app.schema.json`, `utopia://skills/developer.md` and `utopia://skills/user.md`.
+
+### Try it from source
+
+`npx tsx scripts/mcp.mts` speaks MCP over stdio, for a desktop agent that starts it. `npx tsx scripts/mcp.mts --http <port>` serves the same tools over HTTP with a bearer token. Settings come from the environment:
+
+- `UTOPIA_MCP_APPS`: the app ids offered, separated by commas. None by default.
+- `UTOPIA_STORE`: the data file it reads and writes.
+- `UTOPIA_MCP_TOKEN`: the owner's token (HTTP).
+- `UTOPIA_MCP_AGENT`: with stdio, limit this process to one agent member's token.
+
 ### Not finished
 
-The server is written and tested, but the runner does not start it yet. The repo's design note lists connecting it to the runner as a later step. Until then there is no switch for this in Utopia's settings. Do not rely on it.
+The [runner](runner.md) does not start the server yet, and Utopia's settings have no switch for it.
 
 ### A2A
 
@@ -88,7 +99,7 @@ The same tools are also offered as an A2A (Agent2Agent) agent card and `message/
 | --- | --- | --- | --- |
 | Yes: MCP connectors, through your relay | Yes: MCP connectors, through your relay | Yes: MCP connectors, called directly | Yes: MCP connectors, called directly |
 
-Utopia as an MCP server runs only on a computer you leave on (the runner), not on any phone or browser, and is not wired up yet.
+Utopia as an MCP server runs only on a computer you leave on (the runner), not on any phone or browser, and you start it yourself (see Try it from source).
 
 ## Versions
 

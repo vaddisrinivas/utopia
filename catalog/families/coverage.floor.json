@@ -20,7 +20,7 @@
   "bestApp": 40
  },
  "health": {
-  "template": 47,
+  "template": 48,
   "apps": 7,
   "bestApp": 38
  },
@@ -47,7 +47,7 @@
  "home": {
   "template": 49,
   "apps": 7,
-  "bestApp": 36
+  "bestApp": 39
  },
  "learning": {
   "template": 54,
@@ -56,12 +56,47 @@
  },
  "work": {
   "template": 55,
-  "apps": 7,
+  "apps": 11,
   "bestApp": 46
  },
  "fun": {
   "template": 50,
   "apps": 7,
   "bestApp": 42
+ },
+ "shop": {
+  "template": 19,
+  "apps": 3,
+  "bestApp": 17
+ },
+ "care": {
+  "template": 0,
+  "apps": 0,
+  "bestApp": 0
+ },
+ "field": {
+  "template": 22,
+  "apps": 2,
+  "bestApp": 22
+ },
+ "world": {
+  "template": 10,
+  "apps": 3,
+  "bestApp": 8
+ },
+ "agents": {
+  "template": 12,
+  "apps": 0,
+  "bestApp": 0
+ },
+ "studio": {
+  "template": 24,
+  "apps": 3,
+  "bestApp": 18
+ },
+ "rooms": {
+  "template": 16,
+  "apps": 1,
+  "bestApp": 15
  }
 }

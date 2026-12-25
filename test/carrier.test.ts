@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { carrier, needOf } from "@utopia/runtime/session/carrier";
 import { docOf } from "@utopia/runtime/session/session";

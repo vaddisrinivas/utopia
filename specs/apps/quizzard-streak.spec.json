@@ -24,12 +24,20 @@
    {
     "key": "score",
     "label": "Score",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "cat",
-    "label": "Cat",
-    "type": "text"
+    "label": "Category",
+    "type": "choice",
+    "options": [
+     "Science",
+     "History",
+     "Geography",
+     "Movies",
+     "Sport"
+    ]
    }
   ],
   "seed": [
@@ -101,24 +109,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/games"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "score"
       }
@@ -329,18 +320,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -423,7 +402,8 @@
       "topic": "x",
       "day": "2026-01-01",
       "score": 0,
-      "cat": "x"
+      "cat": "x",
+      "remind": false
      }
     ]
    }

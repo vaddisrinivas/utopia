@@ -7,7 +7,8 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; object-src 'none'; base-uri 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; font-src 'self' data:; frame-src 'self' https:; connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* data: blob: ipc: http://ipc.localhost; worker-src 'self' blob:; manifest-src 'self' data:",
+      "dangerousDisableAssetCspModification": ["style-src"]
     },
     "withGlobalTauri": false
   },

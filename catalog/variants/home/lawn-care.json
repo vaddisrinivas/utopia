@@ -46,6 +46,17 @@
    "key": "notes",
    "label": "Notes",
    "type": "longtext"
+  },
+  {
+   "key": "repeat",
+   "label": "Repeat",
+   "type": "choice",
+   "options": [
+    "Never",
+    "Weekly",
+    "Monthly",
+    "Yearly"
+   ]
   }
  ],
  "seed": [

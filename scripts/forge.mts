@@ -5,7 +5,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { check, initialData, lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { forge, variantsOf, type Spec } from "@utopia/ai/forge";
-import { forgePlay, playVariants, type PlaySpec } from "@utopia/forge/play";
+import { forgePlay, playVariants, type PlaySpec } from "./lib/play";
 import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { schemaUrl } from "@utopia/util/brand";
 

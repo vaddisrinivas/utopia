@@ -1,13 +1,13 @@
 # earbud-commute — Commute Fit
 
 ## data
-start #bd64da6ffe commute picks:[3] draft:object ui:object view:object $me:object
+start #2c6fdce722 commute picks:[3] draft:object ui:object view:object $me:object
 computed /view/list = [{"day":"2026-12-03","id":"s3","mins":42,"route":"Bus"…#6dd56a2d0d
 computed /view/s/count = 3
 computed /view/s/total = 115
 computed /view/s/avg = 38.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 115
+computed /view/s/week = 0
 computed /view/chart = [{"label":"Train","value":55},{"label":"Walk","value":…#278004af83
 reload same; reopen same
 without /commute picks: filled
@@ -26,7 +26,7 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Commute picks" value=3
       Stat#st_total label="Total Minutes" value=115 caption="min"
-      Stat#st_week label="This week" value=115 caption="min"
+      Stat#st_week label="This week" value=0 caption="min"
     Chart#trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
     ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Bus","value":"Bu…#9f9a898bb0
     TextField#search label="Search" placeholder="Find commute picks…" value=""
@@ -74,10 +74,10 @@ newer data kept: 2
       Text#cancel_t text="Cancel"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🚌 "}]]
-  /ui/added = "added"
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"🚌 "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d5617eea4e
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-03"
   /draft/id = "s3"
@@ -86,17 +86,17 @@ edit button={"id":"s3"} →edit
   /draft/route = "Bus"
   /draft/title = "The Deep Sea"
   /ui/editing = "s3"
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #2d2b56453e
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #7fddf2b783
+  headless ok "Done" #fa88f208ea
 remove button={} toast=["Commute pick deleted"]
-  headless ok "Commute pick deleted" #67e19d7b69
+  headless ok "Commute pick deleted" #d5617eea4e
 save button={} toast=["Episode is required"]
-  headless ok "Episode is required" #67e19d7b69
+  headless ok "Episode is required" #d5617eea4e
 share button={} native=[["share","🚌 Commute Fit\n• The Deep Sea\n• Market Moves\n• Lost Tapes"]]
 
-## expressions ×20
+## expressions ×21
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false
 {"@call":"concat","args":{"values":["🚌 Com…#daf35b1564 → "🚌 Commute Fit\n• The Deep Sea\n• Market Moves\n• Lost Tapes"
 {"@call":"daily","args":{"date":"day","day…#fd251b6075 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
@@ -104,6 +104,7 @@ share button={} native=[["share","🚌 Commute Fit\n• The Deep Sea\n• Market
 {"@call":"first","args":{"value":{"@path":"/draft/route"}}} → "Bus"
 {"@call":"formatString","args":{"value":"$…#42f4e959a6 → " ·  min · "
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
+{"@call":"formatString","args":{"value":"e…#9302ba7cb7 → "earbud-commute:🚌 "
 {"@call":"formatString","args":{"value":"🚌…#1f67c1f2c2 → "🚌 "
 {"@call":"formatString","args":{"value":"🚌…#90587e4c0a → "🚌 "
 {"@call":"groupSum","args":{"by":"route","…#e67ffdda97 → [{"label":"Train","value":55},{"label":"Walk",…#278004af83
@@ -113,7 +114,7 @@ share button={} native=[["share","🚌 Commute Fit\n• The Deep Sea\n• Market
 {"@call":"length","args":{"value":{"@path"…#bf5e83501b → 3
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#e300e37ad3 → 38.3
-{"@call":"round","args":{"digits":2,"value…#71fe5b22cc → 115
+{"@call":"round","args":{"digits":2,"value…#3e0d129d49 → 0
 {"@call":"round","args":{"digits":2,"value…#4e42658de9 → 115
 {"@call":"sort","args":{"by":"day","desc":…#3b94a42efd → [{"day":"2026-12-03","id":"s3","mins":42,"rout…#6dd56a2d0d
 {"@call":"today","args":{}} → "2026-03-14"

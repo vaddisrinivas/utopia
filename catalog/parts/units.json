@@ -2,7 +2,8 @@
  "id": "units",
  "summary": "Show the amounts in another unit.",
  "needs": [
-  "altUnit"
+  "altUnit",
+  "sumNum"
  ],
  "provides": [
   "function:unitConvert",

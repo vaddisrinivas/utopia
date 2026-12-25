@@ -5,7 +5,7 @@
  "icon": "label",
  "color": "#ad1457",
  "category": "Health",
- "desc": "Never run out of prescriptions.",
+ "desc": "Write down when each prescription needs a refill, and which are ordered.",
  "item": "prescription",
  "items": "prescriptions",
  "tip": "Request refills a week early.",

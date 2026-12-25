@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "travel",
   "id": "airport-checklist",
   "name": "Airport Checklist",
   "icon": "receipt",
@@ -19,11 +19,17 @@
    {
     "key": "when",
     "label": "When",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Home",
+     "Check-in",
+     "Security",
+     "Gate"
+    ]
    },
    {
     "key": "ok",
-    "label": "Ok",
+    "label": "Done",
     "type": "bool"
    }
   ],
@@ -53,215 +59,9 @@
     "ok": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "again"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/steps"
-     },
-     "field": "when"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/steps"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "when": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Step is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/steps",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "ok": {
-           "@path": "/draft/ok"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/steps",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "ok": {
-           "@path": "/draft/ok"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Step saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧾 Airport Checklist\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "steps": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "0457ce3339362613"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "when": [
-     "Home"
-    ],
-    "ok": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -272,6 +72,17 @@
       "name": "x",
       "when": "x",
       "ok": false
+     }
+    ],
+    "kits": [
+     {
+      "name": "x"
+     }
+    ],
+    "kitrows": [
+     {
+      "kit": "x",
+      "name": "x"
      }
     ]
    }

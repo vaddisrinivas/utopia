@@ -1,6 +1,6 @@
 # ADR 0099: Device features: port lane/n1-device-features onto the package layout
 
-- Status: Proposed (owner: say OK to DEV1 to accept)
+- Status: Accepted by the owner 2026-12-22
 - Date: 2026-12-20
 
 ## Context

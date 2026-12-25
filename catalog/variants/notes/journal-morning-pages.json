@@ -5,7 +5,7 @@
  "icon": "weather-sunset",
  "color": "#fb923c",
  "category": "Health",
- "desc": "Free-write each morning and track words.",
+ "desc": "Free-write each morning and note how many words.",
  "item": "page",
  "items": "pages",
  "tip": "Do not edit.",
@@ -69,7 +69,8 @@
   "files",
   "sketch",
   "attach",
-  "place"
+  "place",
+  "names"
  ],
  "replaces": [
   "journal-morning-pages"

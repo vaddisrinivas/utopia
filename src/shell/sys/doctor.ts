@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import { toast } from "@utopia/core/ui";
 import { diagnose, type Diagnosis, type Seen } from "@utopia/device/doctor";
 import { ops, provide, system } from "../capabilities";
 import { said } from "../strings/localize";
@@ -9,8 +10,8 @@ let seen: Seen | null = null; // the last refused open/add/join on this device, 
 
 /** Called by a road in (file, address, paste, link) when it refuses something: `/doctor` then explains it. */
 export const refused = (s: Seen) => void (seen = s);
-export const lastDiagnosis = (): Diagnosis | null => (seen ? diagnose(seen) : null);
-const LABEL: Record<string, string> = { "retry-direct": "Read the direct file address", trim: "Trim or split the list", sample: "Mark as a sample", copy: "Save a copy of what I read" };
+const lastDiagnosis = (): Diagnosis | null => (seen ? diagnose(seen) : null);
+const LABEL: Record<string, string> = { "retry-direct": "Copy the direct file address", copy: "Save a copy of what I read" };
 
 /** `/doctor`: what the last refused open saw, the rule that refused it and a button per fix that applies. Nothing is uploaded. */
 provide("doctor", "What the last refused open saw, the rule that refused it, and the fixes that apply", () => {
@@ -21,8 +22,10 @@ ops("doctor", {
   fix: ["Run one fix: copy what was read, or the direct address to retry", "id:string", async (a) => {
     const d = lastDiagnosis();
     if (!d || !seen) return;
-    if (a.id === "copy") await Clipboard.setStringAsync(seen.text ?? "");
-    else if (a.id === "retry-direct" && d.link) await Clipboard.setStringAsync(d.link);
+    const text = a.id === "copy" ? (seen.text ?? "") : a.id === "retry-direct" ? d.link : undefined;
+    if (text === undefined) return;
+    await Clipboard.setStringAsync(text);
+    toast(w("Copied"));
   }],
   clear: ["Forget the last refused open", "", () => void (seen = null)],
 });

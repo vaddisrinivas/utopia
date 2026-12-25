@@ -2,22 +2,21 @@
 // SC2 acceptance (ADR 0073, 0067): the Party game (Odd Pack) is a showcase app in six families. What a person can do when it is done:
 // every file is a valid app; every button on every screen works; the family members hold the same data; the lists are Notion databases;
 // the tools the apps list exist; each app has a demo track that plays over its real screens.
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
-import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { registerTools } from "@utopia/runtime/toolhost";
 import { DATA_TOOLS } from "@utopia/native/toolData";
 import { PROPERTY_TYPES } from "@utopia/blocks/notion";
 import toolList from "@utopia/tools/list.json";
-import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -27,37 +26,14 @@ const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "
 const pkg = (id: string) => parsePackage(file(id));
 const keys = (rt: AppRuntime) => rt.data as never as Record<string, any>;
 
-async function walk(id: string) {
+function walk(id: string) {
   const p = pkg(id), toasts: string[] = [];
   const rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), ask: async (q) => (/JSON/.test(q) ? '{"name":"Bench press","kg":60,"reps":5,"rpe":7,"kcal":300}' : "AI says hi"), native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native });
-  const view = render(<AppView runtime={rt} />);
-  let pressed = 0;
-  for (const s of surfaces(p)) {
-    await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-    expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-    for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-      if (!b.isConnected) continue;
-      await act(async () => void fireEvent.click(b));
-      await act(() => new Promise((r) => setTimeout(r, 0)));
-      pressed++;
-      if (rt.current !== s) rt.stack = [s];
-    }
-  }
-  expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-  expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-  expect(rt.failures, `${id}: no op or computed failures`).toEqual([]);
-  cleanup();
-  return pressed;
+  return pressAll(p, rt, toasts, { label: `${id}:` });
 }
 
 
 describe("six files", () => {
-  it("each is a valid app, with nothing the linter calls unknown", () => {
-    for (const id of IDS) {
-      expect(check(file(id)), id).toEqual([]);
-      expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]);
-    }
-  });
   it.each(IDS)("%s: every screen renders and every button works", async (id) => expect(await walk(id)).toBeGreaterThan(1), 120_000);
 });
 

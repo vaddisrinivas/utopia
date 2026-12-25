@@ -349,7 +349,6 @@
        "component": "Game",
        "label": "Hollowtone: a dark cave. Send pulses, listen for the exit's hum, collect shards, avoid wraiths.",
        "width": 336,
-       "height": 448,
        "game": {
         "seed": 11,
         "world": {
@@ -11439,6 +11438,35 @@
       "time": 0
      }
     ]
+   }
+  },
+  {
+   "name": "a finished run is kept, newest first",
+   "data": {
+    "scores": [
+     {
+      "id": "a",
+      "score": 5,
+      "outcome": "won",
+      "level": 1,
+      "time": 9
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "end",
+     "event": {
+      "score": 7,
+      "outcome": "lost",
+      "level": 2,
+      "time": 11
+     }
+    }
+   ],
+   "expect": {
+    "/scores/0/score": 7,
+    "/scores/1/score": 5
    }
   }
  ]

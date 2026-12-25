@@ -1,3 +1,4 @@
+// @no-shell
 // Start sharing with no relay typed (DEFAULT_RELAY "nostr") must go through the Nostr transport, never fetch a relative "nostr/s/<id>" URL (the live-site share error).
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Io } from "@utopia/runtime/session/sync";

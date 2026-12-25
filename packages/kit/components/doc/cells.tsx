@@ -48,7 +48,7 @@ export function pageTitles(node: NodeApi, path: string): Map<string, string> {
   return out;
 }
 const tint = (name: string | undefined) => { const h = HUES[String(name ?? "default").replace(/_background$/, "")]; return h ? (/^#[0-9a-f]{6}$/i.test(h) ? h + "33" : c.raised) : c.raised; };
-export const Chip = ({ text, color }: { text: string; color?: string }) => (
+const Chip = ({ text, color }: { text: string; color?: string }) => (
   <View style={{ paddingHorizontal: theme.space(2), paddingVertical: 1, borderRadius: theme.round.sm, backgroundColor: tint(color), maxWidth: 180 }}><Text numberOfLines={1} style={{ color: c.text, fontSize: theme.size.sm }}>{text}</Text></View>
 );
 type Opt = { name: string; color?: string };
@@ -69,7 +69,7 @@ export function Display({ schema, page, titles, now }: { schema: PropertySchema;
 
 const WEB = typeof document !== "undefined";
 /** A small text or icon button. */
-export const Btn = ({ label, on, active, children, small }: { label: string; on: () => void; active?: boolean; children?: ReactNode; small?: boolean }) => (
+const Btn = ({ label, on, active, children, small }: { label: string; on: () => void; active?: boolean; children?: ReactNode; small?: boolean }) => (
   <Pressable role="button" aria-label={label} aria-pressed={active} onPress={on} style={{ minHeight: small ? 28 : theme.minTarget, minWidth: small ? 28 : theme.minTarget, paddingHorizontal: theme.space(2), justifyContent: "center", alignItems: "center", borderRadius: theme.round.sm, backgroundColor: active ? c.accentSoft : "transparent" }}>
     {children ?? <Text style={{ color: active ? c.accent : c.muted, fontSize: theme.size.sm, fontWeight: "600" }}>{label}</Text>}
   </Pressable>

@@ -2,7 +2,7 @@ import { banner, lazyApp } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
 import { library } from "@utopia/device/device";
-import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, value, type Field } from "@utopia/sync/conflicts";
+import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, shown, value, type Field } from "@utopia/sync/conflicts";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
@@ -11,11 +11,13 @@ const app = lazyApp("conflicts");
 const one = lazyApp("conflict");
 
 /** Who made a version and when: the device's name (the one that made it) and the time. */
-const NAMES: Record<string, () => string> = { backup: () => w("A backup"), here: () => w("This device") };
-const who = (name: string | undefined, at: number | undefined, gone?: boolean) => `${(name && NAMES[name]?.()) || name || w("Another device")} · ${at && at > 1 ? new Date(at).toLocaleString(locale()) : w("some time ago")}${gone ? ` · ${w("deleted it")}` : ""}`;
+const NAMES: Record<string, () => string> = { backup: () => w("A backup"), here: () => w("This device"), else: () => w("Somebody else") };
+const who = (name: string | undefined, at: number | undefined, gone?: boolean) => `${(name && NAMES[name]?.()) || name || w("Another device")} · ${at && at > 864e5 ? new Date(at).toLocaleString(locale()) : w("some time ago")}${gone ? ` · ${w("deleted it")}` : ""}`;
 const appName = (c: Conflict) => library.get(c.app)?.name ?? (c.app === "utopia" ? w("Home folders") : c.app);
 const open = () => library.conflicts().filter((c) => !c.done);
-const find = (id: string | undefined) => open().find((c) => c.id === id);
+const find = (id: string | undefined) => { const c = open().find((x) => x.id === id); return c && library.asked(c); };
+/** The other open fields of `c`'s record that a person can choose between. */
+const others = (c: Conflict) => shown(open().filter((x) => recordOf(x) === recordOf(c))).filter((x) => x.id !== c.id && x.cell !== "id");
 
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
 provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
@@ -40,23 +42,33 @@ export const conflicts = system("conflicts", app);
 const marks = (f: Field) => { const [keep, other] = marked(f.keep, f.other, w("(nothing)")); return { label: f.label, keep, other }; };
 /** After settling `c`: the next open field of the same record, else back to the list. */
 const next = (c: Conflict | undefined) => {
-  const more = c && open().find((x) => x.id !== c.id && recordOf(x) === recordOf(c));
+  const more = c && others(c)[0];
   if (more) router.replace({ pathname: "/conflict", params: { id: more.id! } });
   else router.back();
 };
+/** A deleted entry is one question: all of it is shown, and what can't come back whole isn't offered. */
+function asEntry<V extends { head: { text: string }[] }>(c: Conflict, wide: boolean, all: V) {
+  if (!c.entry) return all;
+  const fields = [c, ...others(c)].flatMap((x) => compare(x).fields.map((f) => marks({ ...f, label: f.label || fieldOf(x) })));
+  const view = { ...all, fwide: wide ? fields : [], fnarrow: wide ? [] : fields, more: [] };
+  if (c.entry !== "part") return view;
+  return { ...view, head: [...all.head, { text: w("Part of this entry is no longer stored, so it can't be brought back whole. The question stays open.") }], take: [], actions: [], canAsk: [] };
+}
 /** `/conflict?id=…`: the two versions of one record, field by field, and the ways to settle it. */
 provide("conflict", "The two versions of one conflicting record, field by field, and the ways to settle it; /conflict?id=<id>", (p = {}) => {
   const c = find(p.id);
-  if (!c) return { missing: [{}], head: [], locked: [], same: [], vwide: [], vnarrow: [], pick: [], more: [], fwide: [], fnarrow: [], actions: [], canAsk: [] };
+  if (!c) return { missing: [{}], head: [], locked: [], same: [], vwide: [], vnarrow: [], pick: [], take: [], more: [], fwide: [], fnarrow: [], actions: [], canAsk: [] };
   const v = compare(c), wide = Dimensions.get("window").width >= 720, fields = v.fields.map(marks), ok = !v.locked;
-  return {
+  const pick = ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [];
+  const view = {
     missing: [], head: [{ text: `${appName(c)} · ${c.path}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
     keepWho: who(c.keepBy, c.keepAt, c.keepGone), otherWho: who(c.by, c.at, c.gone),
-    vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick: ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [],
+    vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick, take: pick,
     fwide: wide ? fields : [], fnarrow: wide ? [] : fields,
-    more: open().filter((x) => x.id !== c.id && recordOf(x) === recordOf(c)).length ? [{ text: w("{n} more fields of this record differ: {names}", { n: open().filter((x) => x.id !== c.id && recordOf(x) === recordOf(c)).length, names: open().filter((x) => x.id !== c.id && recordOf(x) === recordOf(c)).map(fieldOf).join(", ") }) }] : [],
+    more: others(c).length ? [{ text: w("{n} more fields of this record differ: {names}", { n: others(c).length, names: others(c).map(fieldOf).join(", ") }) }] : [],
     actions: ok && !v.same ? [{}] : [], canAsk: ok && !v.same ? [{}] : [],
   };
+  return asEntry(c, wide, view);
 });
 ops("conflict", {
   pick: ["Settle the open conflict by keeping one version, then go back", "pick:string", (a, p = {}) => {
@@ -70,7 +82,7 @@ ops("conflict", {
   pickAll: ["Settle every open field of this record by keeping one side (each is its own undoable settlement), then go back", "pick:string", (a, p = {}) => {
     const c = find(p.id);
     try {
-      for (const x of open().filter((x) => c && recordOf(x) === recordOf(c))) library.settle(x.id!, a.pick as "keep" | "other");
+      for (const x of open().filter((x) => c && recordOf(x) === recordOf(c))) if (find(x.id)) library.settle(x.id!, a.pick as "keep" | "other");
     } catch (e) { return banner(e); }
     router.back();
     return [];

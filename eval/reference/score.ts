@@ -6,7 +6,7 @@ const OPS = new Set(["set", "add", "remove", "patch", "toggle", "inc", "move", "
 export type Facts = { screens: number; kinds: Set<string>; fields: Set<string>; ops: Set<string>; /** field name -> declared type; list names have none */ types: Map<string, string> };
 
 /** lowercase, no separators, no trailing s: "Prep_Times" and "prepTime" meet. */
-export const norm = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+const norm = (n: string) => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/s$/, "");
 const GROUP = new Map<string, number>();
 vocab.names.forEach((g, i) => [g.name, ...g.synonyms].forEach((w) => GROUP.set(norm(w), i)));
 const KLASS: Record<string, string> = { text: "t", longtext: "t", choice: "t", id: "t", number: "n", date: "d", bool: "b" };

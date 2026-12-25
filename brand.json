@@ -9,5 +9,8 @@
   "repo": "vaddisrinivas/utopia",
   "sources": [],
   "google": { "web": "", "ios": "", "android": "" },
-  "pushProjectId": ""
+  "pushProjectId": "",
+  "$updates": "The owner's public keys: updates-root.crt signs the phones' yearly certificate; siteKeys = [web, offline spare] sign the Mac's list (a change needs a new Mac install). ADR 0174.",
+  "updates": { "url": "https://apps.thetechcruise.com/updates", "certificate": "updates-root.crt" },
+  "siteKeys": ["58dca7a4901fcf3df26c7165ae70ea073debb0be84acaa089dbd87722434a445", "4e0c4d5cdc88daee02e0533bb680281a48854581fe267ce3ec450ab3ffddaff5"]
 }

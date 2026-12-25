@@ -11,7 +11,8 @@ vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, isRunningInExp
 // ids an app makes (uid, new rows) are random in use; here they count from 1 per test, so a walk records the same text every run
 const ids = vi.hoisted(() => ({ n: 0 }));
 vi.mock("@utopia/util/id", async (orig) => ({ ...(await orig<typeof import("@utopia/util/id")>()), newId: () => (++ids.n).toString(16).padStart(16, "0"), newUuid: () => (++ids.n).toString(16).padStart(16, "0") }));
-beforeEach(() => { ids.n = 0; });
+// An app lock left open by one walk is remembered for the whole process (shut.ts): each test starts with every app shut, as a first walk does
+beforeEach(async () => { ids.n = 0; const { setOwnOpen } = await import("@utopia/runtime/shut"); for (const id of catalog.keys()) setOwnOpen(id, false); });
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // the headless path's device natives are the fake device too, gated by the app's own permissions
 vi.mock("@utopia/device/device", async (orig) => {

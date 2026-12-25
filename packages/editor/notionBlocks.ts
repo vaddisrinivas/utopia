@@ -16,6 +16,9 @@ const BACK = Object.fromEntries(Object.entries(SIMPLE).map(([k, v]) => [v, k]));
 const lang = (l: unknown) => (l === "plain text" ? "text" : String(l ?? "text")), unlang = (l: unknown) => (l === "text" ? "plain text" : String(l));
 const text = (rt: RichText | undefined) => (rt ?? []).map((r) => r.plain_text ?? "").join("");
 
+/** A link's path as words for its card; an address with a bare "%" is shown as written. */
+export const linkWords = (u: URL) => { let p = u.pathname + u.search; try { p = decodeURIComponent(p); } catch { /* error-ok: shown as written */ } return p.replace(/[/?&=_-]+/g, " ").trim(); };
+
 // ---- rich text <-> inline content ----
 const STY: [keyof typeof NOANN, string][] = [["bold", "bold"], ["italic", "italic"], ["strikethrough", "strike"], ["underline", "underline"], ["code", "code"]];
 export function inlineToBN(rt: RichText | undefined): Rec[] {
@@ -49,15 +52,6 @@ export function inlineFromBN(content: Rec[] | string | undefined): RichText {
   return out;
 }
 
-/** Synced-block copies show the original's children (Notion: `synced_from.block_id`); the stored copy stays an empty reference, so nothing is duplicated on save. Cycles and missing originals leave the block as it is. */
-export function expandSynced(blocks: Block[], from: Origin, seen: ReadonlySet<string> = new Set()): Block[] {
-  return blocks.map((b) => {
-    const sf = b.type === "synced_block" ? pay(b).synced_from?.block_id as string | undefined : undefined, src = sf && !seen.has(sf) ? from.get(sf) : undefined;
-    if (!src) return b;
-    return { ...b, children: expandSynced(kids(src), from, new Set([...seen, sf!])) } as Block;
-  });
-}
-
 // ---- Notion -> BlockNote ----
 const atom = (b: Block): BN => ({ id: b.id, type: "opaque", props: { block: JSON.stringify(b) } });
 /** Remembers every block (and descendant) of `blocks` in `from`, so `fromBN` can hand untouched fields back. */
@@ -66,10 +60,10 @@ export function toBN(blocks: Block[], from: Origin = new Map()): BN[] {
     from.set(b.id, b);
     const p = pay(b), rich = p.rich_text as RichText | undefined, ch = () => toBN(kids(b), from), t = b.type;
     if (t === "code") return p.language === "sketch" ? atom(b) : { id: b.id, type: "codeBlock", props: { language: lang(p.language) }, content: text(rich) ? [{ type: "text", text: text(rich), styles: {} }] : [], children: [] };
-    if (t.startsWith("heading_")) return kids(b).length && !p.is_toggleable ? atom(b) : { id: b.id, type: "heading", props: { level: Number(t.slice(-1)), isToggleable: !!p.is_toggleable }, content: inlineToBN(rich), children: ch() };
+    if (t.startsWith("heading_")) return { id: b.id, type: "heading", props: { level: Number(t.slice(-1)), isToggleable: !!p.is_toggleable }, content: inlineToBN(rich), children: ch() };
     if (t === "table") return { id: b.id, type: "table", content: { type: "tableContent", headerRows: p.has_column_header ? 1 : undefined, headerCols: p.has_row_header ? 1 : undefined, rows: kids(b).map((r) => ({ cells: ((r as unknown as Rec).table_row?.cells ?? []).map((c: RichText) => inlineToBN(c)) })) } };
     if (t === "image" && (p.external ?? p.file)?.url) return { id: b.id, type: "image", props: { url: (p.external ?? p.file).url, caption: text(p.caption) } };
-    if (!SIMPLE[t] || (t === "divider" && kids(b).length) || (!["bulleted_list_item", "numbered_list_item", "to_do", "toggle", "quote", "callout"].includes(t) && kids(b).length)) return atom(b);
+    if (!SIMPLE[t] || (t === "divider" && kids(b).length) || (!["paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "toggle", "quote", "callout"].includes(t) && kids(b).length)) return atom(b);
     return { id: b.id, type: SIMPLE[t], props: { ...(t === "to_do" ? { checked: !!p.checked } : {}), ...(t === "callout" ? { icon: p.icon?.emoji ?? "" } : {}) }, ...(t === "divider" ? {} : { content: inlineToBN(rich) }), children: ch() };
   });
 }

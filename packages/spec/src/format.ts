@@ -41,6 +41,8 @@ export type UtopiaMeta = {
   id: string;
   icon?: string;
   color?: string;
+  /** the app's own page colours, #rrggbb, for light and for dark (ADR 0155); the person's own look wins */
+  look?: Partial<Record<"light" | "dark", { bg: string; text: string; muted?: string; accent?: string }>>;
   /** where Discover files it: one of CATEGORIES (read it with categoryOf, which reads a newer Utopia's category as "Other") */
   category?: string;
   /** content hash set by the publisher; an app source's index compares it to spot updates */
@@ -124,7 +126,7 @@ export type WidgetDef = { id: string; title: string; sizes: WidgetSize[]; compon
 /** A button on a widget (additive, optional): it runs `action` of `app` through the same ops and data store as the app's own screen, with no app launch; `confirm` asks for a second tap first. `app` must be the widget's own app or one of its `sources`. */
 export type WidgetButton = { label: string; app: string; action: string; args?: Record<string, string>; confirm?: boolean };
 /** Reproducible look tokens (additive, optional): corner `radius` and `pad` in points, an `accent` colour, and `tint`: "wallpaper" follows Material You on Android and the tinted mode on iOS. */
-export type WidgetLook = { radius?: number; pad?: number; accent?: string; tint?: "wallpaper" | "none" };
+type WidgetLook = { radius?: number; pad?: number; accent?: string; tint?: "wallpaper" | "none" };
 /** The kinds of option an app can declare under `utopia.settings`. */
 export const SETTING_TYPES = ["switch", "choice", "number", "text", "time"] as const;
 type SettingType = (typeof SETTING_TYPES)[number];
@@ -133,7 +135,7 @@ export type SettingField = { label: string; type: SettingType; path: string; def
 /** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
 export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
 /** `prompt` up to 4000 characters; up to 8 `skills` (kebab-case `name` up to 40, `description` up to 200, `body` up to 4000). */
-export type Assistant = { prompt?: string; skills?: { name: string; description?: string; body: string }[] };
+type Assistant = { prompt?: string; skills?: { name: string; description?: string; body: string }[] };
 export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools", "Workspace"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** The app's category; none, or one this Utopia doesn't know yet, is "Other". */
@@ -162,7 +164,7 @@ export const PERMISSIONS = ["ai", "share", "camera", "location", "notify", "web"
 export type Permission = (typeof PERMISSIONS)[number];
 /** Every key the format allows: the `utopia` block's, then each op's own parameters. lint() flags any other (so AI repair fixes typos and the catalog gate refuses them) but install doesn't: an older Utopia must still open a newer app. A new field starts here. */
 export const KEYS: Record<"utopia" | "schedule" | (typeof OPS)[number], readonly string[]> = {
-  utopia: ["v", "id", "icon", "color", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "sample", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "replaces", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "assistant", "session", "targets", "keys"],
+  utopia: ["v", "id", "icon", "color", "look", "category", "rev", "permissions", "actions", "hosts", "connectors", "blocks", "shares", "sample", "uses", "reads", "writes", "subscribes", "computed", "widget", "widgets", "contributes", "lists", "model", "types", "needs", "wants", "replaces", "strings", "accepts", "dataVersion", "migrations", "schedule", "functions", "settings", "about", "assistant", "session", "targets", "keys"],
   schedule: ["run", "every", "at", "days"],
   ...OP_KEYS,
 };
@@ -171,8 +173,8 @@ export const DATA_VERSION = "$version";
 /** The old format level. `needs: <number>` above it still refuses an app; new features are asked for by name (CAPABILITIES) and never raise it. */
 export const LEVEL = 1;
 /** Limits, each with its reason; raised, never lowered (an installed app must keep installing). Refused: fileKB 4096: the whole file, starting data included (the largest real app is 437 KB, a Telugu text); the web store is IndexedDB (packages/sync/storage/kv.ts, no 5 MB cap, held in memory), phones use sqlite; measured size check + parse 7 ms at 4 MB. bridgeKB: one page-to-app bridge message, parsed whole. depth 24: nested ops and actions calling actions, a recursion guard; measured (test/limits.test.ts) the runtime handles 1000 nested ops in 41 ms and overflows the stack by 5000, so 24 keeps 40x headroom; each op level adds 2 JSON levels, so 24 also fits the file nesting guard (64 levels). scriptMs: a script runs on the UI thread, so it must end before the screen freezes. scriptKB: a script's answer is written into the app's data. Only lint-warned, never refused: actions 1000 and functions 200 (readability). */
-export const LIMITS = { fileKB: 4096, bridgeKB: 1024, actions: 1000, depth: 24, scriptMs: 2000, scriptKB: 64, functions: 200, gameSaveKB: 1024, roomKB: 64, hookKB: 64, reviewKB: 640, modelKB: 25600 } as const;
-/** Byte limits outside the app file, same table so none hides in a module. gameSaveKB: one save slot per game, JSON. roomKB: a game room's shared state, JSON. hookKB: one inbound webhook body. reviewKB: the review size cap, sized for a flagship folding several apps (Fitness, about 600 KB). modelKB: one 3D model file the scene block loads. */
+export const LIMITS = { fileKB: 4096, bridgeKB: 1024, actions: 1000, depth: 24, scriptMs: 2000, scriptKB: 64, functions: 200, gameSaveKB: 1024, roomKB: 64, hookKB: 64, reviewKB: 640, modelKB: 25600, runOutputKChars: 1000 } as const;
+/** Byte limits outside the app file, same table so none hides in a module. gameSaveKB: one save slot per game, JSON. roomKB: a game room's shared state, JSON. hookKB: one inbound webhook body. reviewKB: the review size cap, sized for a flagship folding several apps (Fitness, about 600 KB). modelKB: one 3D model file the scene block loads. runOutputKChars: thousands of characters the assistant's `run` keeps of what a snippet logs. */
 export const bytesOf = (kb: number) => kb * 1024;
 /** A reminder's `repeat` (notify): day, week, month, year, or weekdays like ["mon","thu"] (→ [1, 4]). Anything else: undefined, so it fires once. */
 export type Repeat = "day" | "week" | "month" | "year" | number[];
@@ -183,7 +185,7 @@ export function repeatOf(v: unknown): Repeat | undefined {
   return days.length && !days.includes(-1) ? [...new Set(days)].sort() : undefined;
 }
 /** Natives that need the person at the screen (a picker, a prompt, a sheet, another app opening): a run without the app's screen refuses them (schedules, headless.ts). */
-export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen", ...CAP_SCREEN];
+export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen", "docOpen", "nfcWrite", ...CAP_SCREEN];
 /** The first native in these ops, at any depth, that needs the screen. */
 export const needsScreen = (ops: unknown): string | undefined => {
   let hit: string | undefined;

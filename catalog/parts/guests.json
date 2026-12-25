@@ -45,6 +45,7 @@
   "components": [
    {
     "id": "f_guests_h",
+    "visible": { "$if": "guestsIfAny", "then": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/view/guests" } } } } } },
     "component": "Text",
     "text": "### Guests"
    },
@@ -59,10 +60,16 @@
    {
     "id": "g_row",
     "component": "Text",
-    "text": "${name} · ${reply}"
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "${name} · ${reply}"
+     }
+    }
    },
    {
     "id": "f_guest_in",
+    "visible": { "$if": "guestsIfAny", "then": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/view/guests" } } } } } },
     "component": "TextField",
     "variant": "longText",
     "label": "Add guests, one per line",
@@ -72,6 +79,7 @@
    },
    {
     "id": "f_guest_add",
+    "visible": { "$if": "guestsIfAny", "then": { "@call": "not", "args": { "value": { "@call": "isEmpty", "args": { "value": { "@path": "/view/guests" } } } } } },
     "component": "Button",
     "child": "f_guest_add_t",
     "action": {

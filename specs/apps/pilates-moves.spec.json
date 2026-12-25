@@ -19,7 +19,14 @@
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Core",
+     "Glutes",
+     "Back",
+     "Arms",
+     "Legs"
+    ]
    },
    {
     "key": "reps",
@@ -220,11 +227,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

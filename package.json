@@ -1,8 +1,8 @@
 {
   "name": "utopia-next",
-  "version": "2.8.7",
+  "version": "2.8.8",
   "license": "PolyForm-Noncommercial-1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.js",
   "workspaces": [
     "packages/*"
   ],
@@ -14,10 +14,12 @@
     "@blocknote/core": "0.58.0",
     "@blocknote/mantine": "0.58.0",
     "@blocknote/react": "0.58.0",
+    "@dagrejs/dagre": "3.1.5",
     "@expo/vector-icons": "^15.0.2",
     "@formatjs/intl-pluralrules": "^7.2.1",
     "@hono/node-server": "^2.1.11",
     "@indic-transliteration/sanscript": "^1.3.6",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@jsquash/webp": "^1.5.0",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@mlc-ai/web-llm": "^0.2.89",
@@ -25,7 +27,6 @@
     "@noble/ciphers": "2.5.0",
     "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
-    "@react-native-ai/apple": "^0.13.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-community/slider": "5.2.1",
@@ -33,6 +34,7 @@
     "@shopify/flash-list": "^2.3.3",
     "@shopify/react-native-skia": "2.14.0",
     "@types/semver": "^7.8.0",
+    "acorn": "8.19.2",
     "ai": "7.1.4",
     "barcode-detector": "^3.2.6",
     "buffer": "^6.0.3",
@@ -88,6 +90,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-task-manager": "~58.0.15",
     "expo-text-extractor": "^2.0.0",
+    "expo-updates": "58.0.25",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "expo-widgets": "~58.0.31",
@@ -150,8 +153,7 @@
     "web-push": "^4.0.0",
     "web-streams-polyfill": "^4.5.1",
     "xstate": "^5.33.5",
-    "yaml": "2.9.1",
-    "yjs": "^13.6.33"
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@anthropic-ai/foundry-sdk": "^1.2.0",
@@ -193,7 +195,7 @@
     "ios": "expo run:ios",
     "android": "expo run:android",
     "test": "vitest run",
-    "test:pkg": "UTOPIA_PKG=1 vitest run test/pkg",
+    "test:pkg": "vitest run test/pkg",
     "test:dataloss": "vitest run test/dataloss test/crdtNoLoss.test.ts test/conflicts.test.ts test/crdtCompact.test.ts test/crdt.test.ts test/crdtProps.test.ts --testTimeout=120000",
     "typecheck": "tsc --noEmit",
     "check-app": "tsx packages/tools/bin/utopia-check.mts",
@@ -201,6 +203,7 @@
     "check:pr": "bash scripts/check-slot.sh node scripts/check-pr.mjs",
     "test:durations": "node scripts/test-durations.mjs",
     "dev": "tsx scripts/dev.mts",
+    "new": "tsx scripts/new-app.mts",
     "test:app": "tsx scripts/test-app.mts",
     "format:app": "tsx scripts/format.mts",
     "forge": "tsx scripts/forge.mts specs/*.jsonl",
@@ -209,7 +212,7 @@
     "gen:family": "tsx scripts/gen-family.mts",
     "gen:words": "tsx scripts/gen-words.mts",
     "gen:sysapps": "tsx scripts/gen-sys-apps.mts",
-    "gen:check": "npx tsx scripts/to-templates.mts --check && npx tsx scripts/docs-ref.mts --check && npx tsx scripts/features.mts --check && npx tsx scripts/first-class.mts --check && npx tsx scripts/spec-docs.mts --check && npx tsx scripts/gen-app-tests.mts --check && npx tsx scripts/gen-words.mts --check && npx tsx scripts/families.mts --check && npm run -s contracts:check",
+    "gen:check": "npx tsx scripts/to-templates.mts --check && npx tsx scripts/docs-ref.mts --check && npx tsx scripts/features.mts --check && npx tsx scripts/first-class.mts --check && npx tsx scripts/spec-docs.mts --check && npx tsx scripts/gen-app-tests.mts --check && npx tsx scripts/gen-words.mts --check && npx tsx scripts/families.mts --check && npx tsx scripts/app-needs.mts --check && npm run -s contracts:check",
     "prove": "vitest run test/apps.[0-9].test.tsx",
     "golden": "vitest run test/golden.[0-9].test.ts",
     "golden:update": "vitest run test/golden.[0-9].test.ts -u",
@@ -217,6 +220,7 @@
     "publish:apps": "tsx scripts/publish.mts ../utopia-apps",
     "matrix:web": "playwright test --project='matrix:*'",
     "e2e": "playwright test --project=os --project=device --project=shell --project=tabs --project=parity --project=screens --project='share*' --project='onebox*'",
+    "e2e:more": "playwright test --project=agents --project=appsettings --project=askfirst --project=assistant --project=automations --project=board --project=care --project=create-layout --project=csp --project=demo --project=demotracks --project=describe --project=echo --project=embed --project=engines --project=field --project=firstrun --project=gallery --project=gate --project=homefinder --project=homelayout --project=langqa --project=limits --project=live --project=livehub --project=notes --project=notes-props --project=offline --project=party --project=paste-install --project=popup --project=recipient --project=rooms --project=sc1 --project=scan --project=settingsia --project=settle --project=shop --project=studio --project=tap --project=use --project=world --project=xr --project='matrix:*'",
     "fork:init": "tsx scripts/fork-init.mts",
     "games": "node scripts/games-build.mjs",
     "brand:check": "tsx scripts/brand-check.mts",
@@ -233,10 +237,9 @@
     "snap": "tsx scripts/snap.mts",
     "a11y:audit": "tsx scripts/a11y-audit.mts",
     "docs:shots": "tsx scripts/docs-shots.mts",
-    "store:shots": "tsx scripts/store-shots.mts",
-    "build:editor": "node scripts/build-editor.mts",
-    "build:web": "npm run build:editor && tsx scripts/embed-build.mts && npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
-    "lint": "expo lint",
+    "build:editor": "node scripts/build-editor.mts && tsx scripts/embed-build.mts",
+    "build:web": "npm run build:editor && npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
+    "lint": "eslint .",
     "knip": "knip",
     "setup": "node scripts/setup.mjs",
     "test:changed": "node scripts/test-changed.mjs",
@@ -265,7 +268,11 @@
       "react": "$react",
       "react-dom": "$react-dom"
     },
-    "plist": "5.0.1"
+    "plist": "5.0.1",
+    "@expo/require-utils": {
+      "typescript": "$typescript"
+    },
+    "css-select": "7.0.0"
   },
   "engines": {
     "node": ">=26"

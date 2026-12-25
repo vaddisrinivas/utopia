@@ -1,3 +1,4 @@
+// @no-shell
 // The relay's storage (scripts/relay.mts): a space that can't be read is a 500 and never an empty one, writes are atomic, and quotas answer 507.
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

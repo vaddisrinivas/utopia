@@ -1,7 +1,7 @@
 # gym-lift-log — Lift Log
 
 ## data
-start #8ea4ab19a8 lifts:[147] exercises:[24] routines:[9] programs:[4] sessions:[9] body:[8] cfg:object ui:object draft:object xdraft:object bdraft:object view:object $me:object
+start #6e05306e0e lifts:[147] exercises:[24] routines:[9] programs:[4] sessions:[9] body:[8] cfg:object ui:object draft:object xdraft:object bdraft:object view:object $me:object
 computed /view/exn = "Back squat"
 computed /view/exlist = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#d911d95d8c
 computed /view/wk = [{"custom":false,"e1rm":93.3,"id":"x2","inc":2.5,"kg":…#92a257eb04
@@ -9,15 +9,15 @@ computed /view/routines = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr
 computed /view/after = []
 computed /view/next = {"id":"r1","name":"Push","note":"Chest, shoulders, tri…#a9b5a67f91
 computed /view/work = [{"date":"2026-11-17","e1rm":87.5,"id":"l3","kg":75,"m…#4db200590e
-computed /view/week = [{"date":"2026-11-17","e1rm":87.5,"id":"l3","kg":75,"m…#4db200590e
-computed /view/s/vol = 61290
-computed /view/s/hiit = 8
-computed /view/s/n = 17
-computed /view/s/mins = 649
+computed /view/week = []
+computed /view/s/vol = 0
+computed /view/s/hiit = 0
+computed /view/s/n = 0
+computed /view/s/mins = 0
 computed /view/s/prs = 15
 computed /view/s/today = 0
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/musc = [{"label":"Legs","value":33300},{"label":"Back","value…#b162f9f5d8
+computed /view/musc = []
 computed /view/prs = [{"custom":false,"e1rm":206.7,"id":"x13","inc":5,"kg":…#fa8e8cb7b7
 computed /view/exdata = [{"date":"2026-11-21","e1rm":113.8,"id":"l35","kg":97.…#c56a274376
 computed /view/exi = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#0ec8a0fffb
@@ -28,7 +28,7 @@ computed /view/bodyl = [{"arm":37.8,"chest":105.5,"date":"2026-12-06","id":"b…
 computed /view/bodyc = [{"arm":37.2,"chest":104,"date":"2026-11-17","id":"b1"…#9f74100260
 computed /view/last = {"date":"2026-12-05","id":"s9","kind":"Lifting","mins"…#27e531d310
 computed /view/lastlifts = [{"date":"2026-12-05","e1rm":119.6,"id":"l133","kg":10…#b60f017286
-computed /view/brief = "Workouts this week: 17. Volume this week: 61290 kg. L…#0b1b19a56c
+computed /view/brief = "Workouts this week: 0. Volume this week: 0 kg. Lifts …#3f6377dbf6
 computed /view/prlist = "Leg press, Deadlift, Back squat, Romanian deadlift"
 computed /view/pl/side = 40
 computed /view/pl/n25 = 1
@@ -64,11 +64,11 @@ newer data kept: 2
         Text#b_new_t text="+ Set"
     Gradient#hero colors=["#dc2626","#e11d48"]
       Row#hero_row align="center"
-        Ring#ring value=17 max=4 label="trained" size=104
+        Ring#ring value=0 max=4 label="trained" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
-          Text#hero_v text="# 61,290 kg"
-          Text#hero_s text="17 sessions · 649 min · volume lifted"
+          Text#hero_v text="# 0 kg"
+          Text#hero_s text="0 sessions · 0 min · volume lifted"
     Tabs#tabs tabs=["Train","Log","Charts","Library","Body"]
       tab 0:
         Column#t_train
@@ -155,12 +155,12 @@ newer data kept: 2
         Column#t_chart
           Row#st align="center"
             Stat#st_prs label="PR lifts" value=15
-            Stat#st_vol label="7-day kg" value=61290
+            Stat#st_vol label="7-day kg" value=0
             Stat#st_set label="Sets today" value=0
           Button#ex_btn action=chart_home{} variant="primary"
             Text#ex_btn_t text="📈 Progress for one exercise"
           Card#musc_card
-            Plot#musc variant="bar" title="Volume by muscle · last 7 days (kg)" data=[{"label":"Legs","value":33300},{"label":"Back","value…#b162f9f5d8
+            Plot#musc variant="bar" title="Volume by muscle · last 7 days (kg)" data=[]
           Card#trend_card
             Plot#trend variant="bar" title="Daily volume · last 2 weeks (kg)" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
           Text#pr_h text="### Personal records · estimated 1RM"
@@ -277,7 +277,7 @@ newer data kept: 2
     Text#e1 text="Estimated 1RM: 0 kg" variant="caption"
     Button#save action=save_log{} variant="primary"
       Text#save_t text="Save set"
-    Button#del action=remove_log{} variant="borderless"
+    Button#del action=remove_log{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel_log{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -294,7 +294,7 @@ newer data kept: 2
     ChoicePicker#f_tags label="Part of routines" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Push","value":"#push"},{"label":"Pull","val…#01d5c9708e
     Button#save action=lib_save{} variant="primary"
       Text#save_t text="Save exercise"
-    Button#del action=lib_remove{} variant="borderless"
+    Button#del action=lib_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=lib_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -363,14 +363,14 @@ newer data kept: 2
     TextField#f_arm label="Arm (cm)" variant="number" value=0
     Button#save action=body_save{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=body_remove{} variant="borderless"
+    Button#del action=body_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=body_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
 
 ## actions
 body_cancel button={}
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 body_edit button={"id":"b8"} →body_add
   /bdraft/arm = 37.8
   /bdraft/chest = 105.5
@@ -379,18 +379,18 @@ body_edit button={"id":"b8"} →body_add
   /bdraft/waist = 85.2
   /bdraft/weight = 81.6
   /ui/bedit = "b8"
-  headless ok "Done" #244ebe7a6f
+  headless ok "Done" #f29fb7b1db
 body_new button={} →body_add
   /bdraft/date = "2026-03-14"
-  headless ok "Done" #60a5118a71
+  headless ok "Done" #56a83dce68
 body_remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #3cd77ef397
+  headless ok "Entry deleted" #61440d1e4f
 body_save button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" #3cd77ef397
+  headless ok "Enter your weight" #61440d1e4f
 cancel_log button={}
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 chart_home button={} →chart
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -406,7 +406,7 @@ edit_log button={"id":"l131","muscle":"Legs"} →log
   /draft/warm = true
   /ui/editing = "l131"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#0814fed944
-  headless ok "Done" #967b2e9afa
+  headless ok "Done" #a578cd8fba
 ex_chart button={"name":"Leg press"} →chart
   /ui/ex/0 = "Leg press"
   /view/exdata/0/e1rm = 193.3
@@ -482,21 +482,21 @@ ex_chart button={"name":"Leg press"} →chart
   /view/exi/sets = 3
   /view/exi/tags = "#legs #lower"
   /view/exn = "Leg press"
-  headless ok "Done" #3bc37b427d
+  headless ok "Done" #b8fe8ba539
 finish button={} toast=["Workout logged"] native=[["notify",{"cancel":"rest"}],["awake",false],["haptic",null],["speak","Workout logged. Nice work."]]
   /cfg/last = 1
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c54dd67e62
   /view/after = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#6211792c3e
-  /view/brief = "Workouts this week: 18. Volume this week: 61290 kg. L…#c4067a2310
+  /view/brief = "Workouts this week: 1. Volume this week: 0 kg. Lifts …#b547ae3876
   /view/next/id = "r2"
   /view/next/name = "Pull"
   /view/next/note = "Back and biceps"
   /view/next/order = 2
   /view/next/tag = "#pull"
-  /view/s/mins = 709
-  /view/s/n = 18
+  /view/s/mins = 60
+  /view/s/n = 1
 lib_cancel button={}
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /ui/xedit = "x1"
   /xdraft/custom = false
@@ -512,13 +512,13 @@ lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /xdraft/ss = ""
   /xdraft/ssn = 0
   /xdraft/tags = "#legs #fa #fb #lower"
-  headless ok "Done" #3ef843455a
+  headless ok "Done" #401d34ccde
 lib_new button={} →exercise
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 lib_remove button={} toast=["Exercise deleted"]
-  headless ok "Exercise deleted" #3cd77ef397
+  headless ok "Exercise deleted" #61440d1e4f
 lib_save button={} toast=["Name the exercise"]
-  headless ok "Name the exercise" #3cd77ef397
+  headless ok "Name the exercise" #61440d1e4f
 log_ex button={"id":"x1"} →log
   /draft/date = "2026-03-14"
   /draft/kg = 105
@@ -539,7 +539,7 @@ log_ex button={"id":"x1"} →log
   /ui/cur/ssn = 0
   /ui/cur/tags = "#legs #fa #fb #lower"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#0814fed944
-  headless ok "Done" #5f5cdf99fa
+  headless ok "Done" #fc58c28d13
 log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",null],["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null]]
   /exercises/1/e1rm = 96.3
   /exercises/1/pr = 82.5
@@ -562,34 +562,34 @@ log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",
   /ui/end = "2026-03-14T15:10:56.000Z"
   /ui/hit = 1
   /ui/n = 1
-  /view/brief = "Workouts this week: 17. Volume this week: 61703 kg. L…#0b709c12ed
+  /view/brief = "Workouts this week: 0. Volume this week: 413 kg. Lift…#0dc950006c
   /view/exlist/3/e1rm = 96.3
   /view/exlist/3/pr = 82.5
   /view/exlist/3/prdate = "2026-03-14"
-  /view/musc/2/value = 6060
+  /view/musc = [{"label":"Chest","value":412.5}]
   /view/prs/4/e1rm = 96.3
   /view/prs/4/pr = 82.5
   /view/prs/4/prdate = "2026-03-14"
   /view/s/today = 1
-  /view/s/vol = 61703
+  /view/s/vol = 413
   /view/trend/13/value = 412.5
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c4a3cd8142
+  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#41fe88c808
   /view/wk/0/e1rm = 96.3
   /view/wk/0/pr = 82.5
   /view/wk/0/prdate = "2026-03-14"
   /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c4a3cd8142
 new_log button={} →log
   /draft/date = "2026-03-14"
-  headless ok "Done" #b29388e512
+  headless ok "Done" #128b899ab6
 pick_ex args={}
   /draft/kg = ∅
   /draft/muscle = [null]
   /draft/name = ∅
   /draft/reps = ∅
   /ui/cur = ∅
-  headless ok "Done" #ca44b97389
+  headless ok "Done" #802aa65008
 plates button={} →plates
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 plates_for button={"kg":82.5} →plates
   /ui/plate = 82.5
   /view/pl/left = "Bar totals 82.5 kg."
@@ -605,31 +605,35 @@ plates_for button={"kg":82.5} →plates
   /view/pl/side = 31.25
   /view/pl/text = "1 × 25 kg  1 × 5 kg  1 × 1.25 kg  "
   /view/pl/total = 82.5
-  headless ok "Done" #8f289926c0
+  headless ok "Done" #96f0755ecf
+pr_check args={}
+  /ui/pr = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#0ec8a0fffb
+  headless ok "Done" #61440d1e4f
 programs button={} →programs
-  headless ok "Done" #3cd77ef397
+  headless ok "Done" #61440d1e4f
 remove_log button={} toast=["Set deleted"]
-  headless ok "Set deleted" #3cd77ef397
+  /ui/pr = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#0ec8a0fffb
+  headless ok "Set deleted" #61440d1e4f
 rest_done button={} toast=["Rest over"] native=[["haptic",null],["speak","Rest over. Next set."]]
-  headless ok "Rest over" #3cd77ef397
+  headless ok "Rest over" #61440d1e4f
 rest_start button={} native=[["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null],["haptic",null]]
   /ui/end = "2026-03-14T15:10:56.000Z"
 rest_stop button={} native=[["notify",{"cancel":"rest"}],["awake",false]]
 save_log button={} toast=["Pick or type an exercise"]
-  headless ok "Pick or type an exercise" #3cd77ef397
+  headless ok "Pick or type an exercise" #61440d1e4f
 share button={} native=[["share","🏋️ Legs · 68 min · 15 sets · 11618 kg volume\n• Back squat\n• Romanian deadlift\n• Leg press\n• Leg curl\n• Calf raise"]]
 start_free button={} →workout
   /ui/order = 0
   /ui/routine = "Free workout"
   /ui/tag = ""
   /view/wk = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#56e8fdb6d8
-  headless ok "Done" #a29d333a94
+  headless ok "Done" #7b0be947ad
 start_program button={"name":"Push Pull Legs"} toast=["Push Pull Legs started"] native=[["haptic",null]]
   /cfg/last = 0
   /view/after = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#8d57a19c05
-  headless ok "Sample started" #c4c8bcc31e
+  headless ok "Sample started" #3d796001e3
 start_routine button={"name":"Push","order":1,"tag":"#push"} →workout
-  headless ok "Done" #b3948e964d
+  headless ok "Done" #777d4dd722
 warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]]
   /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7c501070c9
   /ui/cur/custom = false
@@ -646,18 +650,18 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
   /ui/cur/ss = ""
   /ui/cur/ssn = 0
   /ui/cur/tags = "#push #fa #upper"
-  headless ok "Warm-up ramp logged" #f7674e3ddf
+  headless ok "Warm-up ramp logged" #6d3ca32667
 
-## expressions ×155
-{"@call":"add","args":{"a":{"@call":"count…#1b970beae8 → 17
+## expressions ×165
+{"@call":"add","args":{"a":{"@call":"count…#ae342a0585 → 0
 {"@call":"add","args":{"a":{"@call":"first…#1c28767f57 → 100
-{"@call":"add","args":{"a":{"@call":"sum",…#7a564979a7 → 649
+{"@call":"add","args":{"a":{"@call":"sum",…#476fde7d89 → 0
 {"@call":"add","args":{"a":{"@path":"/ui/c…#a5815c2a08 → 0
 {"@call":"addSeconds","args":{"seconds":{"…#883f822688 → "2026-03-14T15:10:56.000Z"
 {"@call":"and","args":{"values":[{"@call":…#f18c31a438 → false
 {"@call":"and","args":{"values":[{"@call":…#77c43bd83a → false
 {"@call":"and","args":{"values":[{"@path":…#2a90966d06 → true
-{"@call":"concat","args":{"values":["# ",{…#0e37bd0280 → "# 61,290 kg"
+{"@call":"concat","args":{"values":["# ",{…#0e37bd0280 → "# 0 kg"
 {"@call":"concat","args":{"values":["### E…#e429589f4e → "### Each side: 40 kg"
 {"@call":"concat","args":{"values":["All r…#87b60fe7ce → "All reps hit. Next time: 0 kg"
 {"@call":"concat","args":{"values":["Estim…#c344b99610 → "Estimated 1RM: 0 kg"
@@ -668,26 +672,30 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"concat","args":{"values":[{"@cal…#001c3b2140 → "🏋️ Legs · 68 min · 15 sets · 11618 kg volume\…#3a06a521ab
 {"@call":"concat","args":{"values":[{"@cal…#7935ff9284 → "40 × 5 · 60 × 3 · 80 × 2 · 90 × 1 kg"
 {"@call":"concat","args":{"values":[{"@pat…#80f3ec91c3 → " started"
-{"@call":"count","args":{"above":{"date":{…#adb9ea4af9 → 8
+{"@call":"count","args":{"above":{"date":{…#4a53981941 → 0
 {"@call":"count","args":{"above":{"pr":0},…#5a8281b20a → 15
 {"@call":"count","args":{"above":{"reps":{…#76096b5312 → 0
 {"@call":"count","args":{"list":{"@path":"…#1db030a72e → 0
 {"@call":"count","args":{"list":{"@path":"…#07d9df2691 → 0
 {"@call":"daily","args":{"date":"date","da…#c6d7f78f46 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
-{"@call":"filter","args":{"above":{"date":…#169093c9bd → [{"date":"2026-11-17","e1rm":87.5,"id":"l3","k…#4db200590e
+{"@call":"exclude","args":{"list":{"@call"…#ef39491da9 → [{"date":"2026-11-17","e1rm":87.5,"id":"l3","k…#4db200590e
+{"@call":"filter","args":{"above":{"date":…#1045fce53f → []
 {"@call":"filter","args":{"list":{"@path":…#ca98ba4615 → [{"date":"2026-12-05","e1rm":119.6,"id":"l133"…#b60f017286
 {"@call":"filter","args":{"list":{"@path":…#877479607d → [{"date":"2026-11-17","e1rm":87.5,"id":"l3","k…#4db200590e
 {"@call":"find","args":{"id":{"@path":"/$e…#232f12cb4d → null
 {"@call":"find","args":{"id":{"@path":"/$e…#882b5d4609 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#d00866e2d9 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#b3b7c14bdb → null
+{"@call":"first","args":{"value":{"@call":…#aab4b7a138 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#0ec8a0fffb
 {"@call":"first","args":{"value":{"@call":…#40708cb549 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#0ec8a0fffb
 {"@call":"first","args":{"value":{"@call":…#964d9447f5 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#0ec8a0fffb
+{"@call":"first","args":{"value":{"@call":…#6038b53f07 → null
 {"@call":"first","args":{"value":{"@call":…#b953e6c3c3 → {"date":"2026-12-05","id":"s9","kind":"Lifting…#27e531d310
 {"@call":"first","args":{"value":{"@path":"/ui/ex"}}} → "Back squat"
 {"@call":"formatString","args":{"value":"# ${/ui/routine}"}} → "# Push"
 {"@call":"formatString","args":{"value":"# ${/view/exn}"}} → "# Back squat"
 {"@call":"formatString","args":{"value":"#…#1f7a55d89d → "### Push Pull Legs"
-{"@call":"formatString","args":{"value":"$…#f4ce944c5e → "17 sessions · 649 min · volume lifted"
+{"@call":"formatString","args":{"value":"$…#f4ce944c5e → "0 sessions · 0 min · volume lifted"
 {"@call":"formatString","args":{"value":"$…#d6a5550c1c → "0 working sets today · tap ✓ Set after each s…#cf54bcbba0
 {"@call":"formatString","args":{"value":"$…#e7c8995980 → " ·  min ·  sets ·  kg"
 {"@call":"formatString","args":{"value":"$…#dd41ce9af9 → " ·  days"
@@ -702,8 +710,8 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"formatString","args":{"value":"RPE ${rpe}"}} → "RPE "
 {"@call":"formatString","args":{"value":"T…#4388718ec5 → "Target  kg ×  ×  · step + kg · PR  kg · est. 1RM  kg"
 {"@call":"formatString","args":{"value":"W…#03c1841503 → "Waist  · chest  · arm  cm"
-{"@call":"formatString","args":{"value":"W…#e6974e2127 → "Workouts this week: 17. Volume this week: 612…#0b1b19a56c
-{"@call":"formatString","args":{"value":"Y…#72651f0242 → "You are a strength coach. Facts: Workouts thi…#e957a5b149
+{"@call":"formatString","args":{"value":"W…#e6974e2127 → "Workouts this week: 0. Volume this week: 0 kg…#3f6377dbf6
+{"@call":"formatString","args":{"value":"Y…#72651f0242 → "You are a strength coach. Facts: Workouts thi…#8adc8e34bb
 {"@call":"gt","args":{"a":{"@path":"/ui/cu…#ba20f462d2 → false
 {"@call":"gt","args":{"a":{"@path":"/ui/order"},"b":0}} → true
 {"@call":"if","args":{"condition":{"@call"…#b58aa094b7 → ""
@@ -750,6 +758,8 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"isEmpty","args":{"value":{"@path…#887673f9c5 → true
 {"@call":"join","args":{"list":{"@call":"p…#bd675b3060 → "Leg press, Deadlift, Back squat, Romanian deadlift"
 {"@call":"join","args":{"list":{"@path":"/…#6127241d9d → ""
+{"@call":"max","args":{"field":"e1rm","lis…#4d0168b351 → 0
+{"@call":"max","args":{"field":"kg","list"…#a646e3aa11 → 0
 {"@call":"mul","args":{"a":{"@call":"mul",…#591c03678d → 0
 {"@call":"mul","args":{"a":{"@call":"mul",…#877e95598b → 0
 {"@call":"mul","args":{"a":{"@call":"mul",…#7047c68375 → 0
@@ -758,7 +768,11 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"mul","args":{"a":{"@call":"round…#cf46207bb6 → 0
 {"@call":"mul","args":{"a":{"@path":"/ui/c…#18d6056823 → 0
 {"@call":"not","args":{"value":{"@call":"g…#e29c61a530 → true
+{"@call":"not","args":{"value":{"@call":"i…#4c10254e2d → false
+{"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
+{"@call":"not","args":{"value":{"@call":"i…#ae629d3f33 → false
 {"@call":"not","args":{"value":{"@call":"i…#e7bbf2c612 → false
+{"@call":"or","args":{"values":[{"@call":"…#734859e03e → true
 {"@call":"round","args":{"digits":0,"value…#fdae04af75 → 0
 {"@call":"round","args":{"digits":0,"value…#7e2cc11d83 → 0
 {"@call":"round","args":{"digits":0,"value…#e57ca27d00 → 0
@@ -767,7 +781,7 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"round","args":{"digits":0,"value…#6d4a2ccfda → 0
 {"@call":"round","args":{"digits":0,"value…#e0f8d6fe6d → 1
 {"@call":"round","args":{"digits":0,"value…#9fab31fb26 → 0
-{"@call":"round","args":{"digits":0,"value…#e6e9649cb2 → 61290
+{"@call":"round","args":{"digits":0,"value…#e6e9649cb2 → 0
 {"@call":"round","args":{"digits":0,"value…#fd7315f990 → 5
 {"@call":"round","args":{"digits":0,"value…#e0e9307c6e → 1
 {"@call":"round","args":{"digits":0,"value…#2cefbd6ba2 → 60
@@ -799,7 +813,7 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
 {"@call":"sort","args":{"by":"order","desc…#43fc98cc91 → []
 {"@call":"sort","args":{"by":"order","desc…#c8149b662d → [{"id":"r1","name":"Push","note":"Chest, shoul…#8d57a19c05
 {"@call":"sort","args":{"by":"ss","desc":f…#824011331b → [{"custom":false,"e1rm":93.3,"id":"x2","inc":2…#92a257eb04
-{"@call":"sort","args":{"by":"value","desc…#16e83ac090 → [{"label":"Legs","value":33300},{"label":"Back…#b162f9f5d8
+{"@call":"sort","args":{"by":"value","desc…#16e83ac090 → []
 {"@call":"take","args":{"list":{"@call":"s…#ccdd4abf4c → [{"date":"2026-12-05","e1rm":61.3,"id":"l131",…#c8eb1eddf0
 {"@call":"take","args":{"list":{"@call":"s…#e3efba8d21 → [{"date":"2026-12-06","id":"s8","kind":"HIIT",…#b43e227819
 {"@call":"take","args":{"list":{"@call":"s…#a30c97b871 → [{"date":"2026-12-05","id":"s9","kind":"Liftin…#f26aca06e2

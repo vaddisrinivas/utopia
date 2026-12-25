@@ -19,12 +19,20 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "News",
+     "Tech",
+     "History",
+     "Comedy",
+     "Science"
+    ]
    },
    {
     "key": "rating",
     "label": "Rating",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "active",
@@ -219,11 +227,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

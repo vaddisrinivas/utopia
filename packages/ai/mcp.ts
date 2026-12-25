@@ -8,11 +8,11 @@
 // Consent, like a connector: nothing is offered until the owner opts an app in (`allowed`), and every request must carry the
 // bearer token the owner set (`token`). With no token the server answers nothing — off by default, same as a fresh connector.
 import type { Action } from "@utopia/runtime/registry"; // types only; registry.ts is read-only
-import { JSON_TYPE } from "@utopia/runtime/capabilities";
+import { JSON_TYPE, risky } from "@utopia/runtime/capabilities";
 import { agents, grantAllows } from "@utopia/runtime/perms";
 import { asData, tapped } from "@utopia/runtime/guard";
 import { inbox, type Held } from "@utopia/ai/inbox";
-import { agentGate, audit, type Entry } from "@utopia/runtime/safety";
+import { agentGate, audit, pointOf, type Entry, type Points } from "@utopia/runtime/safety";
 
 /** What the MCP server needs. The runner wires these to the live registry, headless library, and run path; tests pass fakes. */
 export type McpDeps = {
@@ -39,16 +39,22 @@ export type McpDeps = {
 };
 
 /** The version of the tool schemas Utopia offers over MCP (semver): a new optional argument or tool is a minor bump, a removed or retyped one a major. test/mcp.test.ts snapshots the schemas, so a change cannot go out unversioned (docs/guide/mcp.md). */
-export const MCP_SCHEMA_VERSION = "1.0.0";
+export const MCP_SCHEMA_VERSION = "1.1.0";
 /** An outside agent with its own grants (perms.ts `agents`): it sees and runs only what they allow, every step is audited and counts against its own budget. */
 export type McpAgent = { id: string; grants: string[]; callsPerDay?: number };
 /** `deps.agent` for a device that holds workspaces: the agent member this token belongs to. */
 export const workspaceAgent = (token: string): McpAgent | null => { const a = agents.byToken(token); return a && !a.member.paused ? { id: a.id, grants: a.member.grants, callsPerDay: a.member.budget?.callsPerDay } : null; };
 export type McpTool = { name: string; description: string; inputSchema: Record<string, unknown> };
+/** What `tools/list` sends: the tool (contract mcp.tool) with MCP's optional hints on it. */
+export type McpListed = McpTool & { annotations: { readOnlyHint: boolean; destructiveHint?: boolean } };
 export type McpContent = { content: { type: "text"; text: string }[]; isError?: boolean };
 
 const text = (s: string): McpContent => ({ content: [{ type: "text", text: s }] });
 const toolError = (s: string): McpContent => ({ content: [{ type: "text", text: s }], isError: true });
+/** What the person does when an app is out of reach. It names no app: what is not shared stays unsaid. */
+const SHARE = "To share one, the owner lists its id in UTOPIA_MCP_APPS where this server is started, then restarts it.";
+const notShared = (app: string) => toolError(`${app || "That app"} isn't shared over MCP. ${SHARE}`);
+const READS = { readOnlyHint: true };
 
 /** The tools and what calling one does, transport-free. `tools()` is the live tool list. Auth is the HTTP layer's job. */
 export function makeMcpServer(deps: McpDeps) {
@@ -56,20 +62,28 @@ export function makeMcpServer(deps: McpDeps) {
   const okApps = () => deps.apps().filter((a) => deps.allowed(a.id));
 
   /** `app.action` carries letters/digits/_ on each side and a single dot, so this split is unambiguous. */
-  const actionTool = (a: Action): McpTool => ({
+  const actionTool = (a: Action): McpListed => ({
     name: `${a.app}.${a.action}`,
     description: `${a.name} — ${a.appName}`,
     inputSchema: { type: "object", properties: Object.fromEntries(a.args.map((g) => [g.name, { type: JSON_TYPE[g.type] ?? "string" }])), additionalProperties: false },
+    annotations: { readOnlyHint: false, destructiveHint: risky(a.action) },
   });
   const capOf = (name: string) => (name === "read_app" ? "data.read" : name === "publish" ? "events.publish" : name);
-  const tools = (agent?: McpAgent): McpTool[] => {
-    const list: McpTool[] = [{ name: "list_apps", description: "The apps this Utopia offers, each with its actions and their arguments.", inputSchema: { type: "object", properties: {}, additionalProperties: false } }];
-    if (deps.read) list.push({ name: "read_app", description: "Read one app's data (its lists), by app id.", inputSchema: { type: "object", properties: { app: { type: "string" } }, required: ["app"], additionalProperties: false } });
-    if (deps.publish) list.push({ name: "publish", description: "Put an event on an app's data-channel topic (\"<app>.<event>\"), for its workflows to hear.", inputSchema: { type: "object", properties: { topic: { type: "string" }, data: {} }, required: ["topic"], additionalProperties: false } });
+  const tools = (agent?: McpAgent): McpListed[] => {
+    const list: McpListed[] = [{ name: "list_apps", description: "The apps this Utopia offers, each with its actions and their arguments.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: READS }];
+    if (deps.read) list.push({ name: "read_app", description: "Read one app's data (its lists), by app id.", inputSchema: { type: "object", properties: { app: { type: "string" } }, required: ["app"], additionalProperties: false }, annotations: READS });
+    if (deps.publish) list.push({ name: "publish", description: "Put an event on an app's data-channel topic (\"<app>.<event>\"), for its workflows to hear.", inputSchema: { type: "object", properties: { topic: { type: "string" }, data: {} }, required: ["topic"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false } });
     for (const a of okApps()) for (const act of deps.actions(a.id)) list.push(actionTool(act));
     return agent ? list.filter((t) => t.name === "list_apps" || grantAllows(agent.grants, capOf(t.name))) : list;
   };
 
+  /** MCP names no request: an agent's calls with less than ten minutes between them are one, with one undo point for each app. */
+  const runs = new Map<string, { at: number; points: Points }>();
+  const run = (id: string) => {
+    const now = Date.now(), had = runs.get(id), points: Points = had && now - had.at < 600_000 ? had.points : new Map();
+    runs.set(id, { at: now, points });
+    return points;
+  };
   /** One call as an outside agent: its grants first, then its budget (audited), a risky step waits in the inbox for the owner's tap, and a change keeps a version to undo. */
   const callAs = async (agent: McpAgent, name: string, args: Record<string, unknown>): Promise<McpContent> => {
     const cap = capOf(name), who = `agent:${agent.id}`;
@@ -78,7 +92,7 @@ export function makeMcpServer(deps: McpDeps) {
     if (tapped(cap)) { const h = inbox.hold(who, name, args); return toolError(`${cap} needs the owner's tap first. It is waiting in the inbox (${h.id}); it has not run.`); }
     const no = agentGate(cap, who, false, Date.now(), { callsPerDay: agent.callsPerDay });
     if (no) return toolError(no);
-    const app = name.includes(".") ? name.slice(0, name.indexOf(".")) : "", undo = app ? deps.keep?.(app) : undefined, r = await call(name, args);
+    const app = name.includes(".") ? name.slice(0, name.indexOf(".")) : "", undo = app && deps.keep ? pointOf(app, run(agent.id), deps.keep) : undefined, r = await call(name, args);
     if (undo && !r.isError) audit({ who, cap, ok: true, undo });
     return name === "read_app" && !r.isError ? text(asData(r.content.map((c) => c.text).join(""), `app ${String(args.app)}`)) : r;
   };
@@ -89,22 +103,23 @@ export function makeMcpServer(deps: McpDeps) {
   });
 
   const call = async (name: string, args: Record<string, unknown>): Promise<McpContent> => {
+    if (name === "list_apps" && !okApps().length) return text(`No app is shared over MCP yet. ${SHARE}`);
     if (name === "list_apps") return text(JSON.stringify(okApps().map((a) => ({ ...a, actions: deps.actions(a.id).map((x) => ({ action: x.action, name: x.name, args: x.args })) })), null, 2));
     if (name === "read_app" && deps.read) {
       const app = String(args.app ?? "");
-      if (!deps.allowed(app)) return toolError(`${app || "That app"} isn't shared over MCP.`);
+      if (!deps.allowed(app)) return notShared(app);
       return text(JSON.stringify(deps.read(app) ?? null, null, 2));
     }
     if (name === "publish" && deps.publish) {
       const topic = String(args.topic ?? ""), app = topic.split(".")[0];
-      if (!deps.allowed(app)) return toolError(`${app || "That app"} isn't shared over MCP.`);
+      if (!deps.allowed(app)) return notShared(app);
       try { deps.publish(topic, args.data ?? null); } catch (e) { return toolError((e as Error).message); }
       return text(`Published to ${topic}.`);
     }
     const dot = name.indexOf(".");
     if (dot < 1) return toolError(`No tool ${name}.`);
     const app = name.slice(0, dot), action = name.slice(dot + 1);
-    if (!deps.allowed(app)) return toolError(`${app} isn't shared over MCP.`);
+    if (!deps.allowed(app)) return notShared(app);
     const ran = await deps.run(app, action, args);
     return ran.ok ? text(ran.text || "Done.") : toolError(ran.text || "That action failed.");
   };

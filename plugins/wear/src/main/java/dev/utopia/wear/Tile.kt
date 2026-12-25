@@ -44,7 +44,7 @@ class TodayTile : TileService() {
     val items = Phone.items(g)
     val stat = Phone.stat(g)
     val col = LayoutElementBuilders.Column.Builder().setWidth(expand())
-      .addContent(text(if (!g.has("at")) "Utopia" else if (stat.has("pct")) "${stat.optString("value")} ${stat.optString("label")} ${(stat.optDouble("pct") * 100).toInt()}%" else if (stat.optString("label") != "today" && stat.has("value")) "${stat.optString("value")} ${stat.optString("label")}" else if (items.isEmpty()) "All done today" else "${items.size} left today", 16f, 0xFFFFFFFF.toInt(), bold = true))
+      .addContent(text(if (!g.has("at")) "Utopia" else tileLine(stat.optString("value", items.size.toString()), stat.optString("label", "today"), if (stat.has("pct")) (stat.optDouble("pct") * 100).toInt() else null), 16f, 0xFFFFFFFF.toInt(), bold = true))
     items.take(3).forEach { col.addContent(text("${it.optString("icon")} ${it.optString("text")}".trim(), 14f, 0xFFC8CEDA.toInt())) }
     if (!g.has("at")) col.addContent(text("Open it on your phone", 13f, 0xFFA0A8B8.toInt()))
     col.addContent(LayoutElementBuilders.Spacer.Builder().setHeight(androidx.wear.protolayout.DimensionBuilders.dp(8f)).build())

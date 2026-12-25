@@ -6,28 +6,28 @@ Small dependency-free helpers shared by several packages (ids, platform, rules, 
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/util/<path>`, importer count):
 
-- `say` (58)
-- `obj` (53)
-- `id` (40)
-- `json` (37)
-- `store` (35)
-- `date` (33)
-- `hash` (33)
-- `libraryPort` (33)
-- `bytes` (30)
-- `platform` (22)
-- `text` (22)
-- `tv` (14)
-- … 15 more
+- `say` (127)
+- `json` (73)
+- `obj` (63)
+- `store` (61)
+- `libraryPort` (49)
+- `hash` (46)
+- `brand` (45)
+- `id` (43)
+- `platform` (40)
+- `bytes` (37)
+- `date` (36)
+- `changes` (33)
+- … 33 more
 
 ## Dependencies
 
 - Imports: none
-- Imported by: `ai`, `blocks`, `core`, `device`, `drime`, `editor`, `forge`, `import`, `kit`, `native`, `net`, `runner`, `runtime`, `scene`, `search`, `spec`, `sync`, `theme`, `tools`, `ui`
+- Imported by: `ai`, `blocks`, `core`, `device`, `drime`, `editor`, `import`, `kit`, `native`, `net`, `runner`, `runtime`, `scene`, `search`, `spec`, `sync`, `theme`, `tools`, `ui`
 
 ## Injected / ported
 
-- Injection seams (exported setters/registrars): `setLibrary (libraryPort.ts)`, `setMyName (profile.ts)`, `setNative (nativePort.ts)`, `setOf (rules.ts)`
+- Injection seams (exported setters/registrars): `setLibrary (libraryPort.ts)`, `setMyName (profile.ts)`, `setNative (nativePort.ts)`, `setOf (rules.ts)`, `withTyped (typed.ts)`
 - Platform variants: none
 - Generated, do not edit: `validators.gen.js`
 

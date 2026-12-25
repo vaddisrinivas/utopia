@@ -36,11 +36,42 @@
       "native": "notify",
       "args": {
        "id": "{{id}}-digest",
-       "title": "{{app}}",
+       "title": {
+        "$if": "has_names",
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "{{app}}",
+          "else": "Time for a reminder"
+         }
+        },
+        "else": "{{app}}"
+       },
        "body": {
-        "@call": "formatString",
-        "args": {
-         "value": "${/view/s/soon} {{items}} in the next 7 days"
+        "$if": "has_names",
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/view/s/soon} {{items}} in the next 7 days"
+           }
+          },
+          "else": "Open the app to see what for."
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/view/s/soon} {{items}} in the next 7 days"
+         }
         }
        },
        "inSeconds": 1

@@ -8,7 +8,7 @@
 
 1. App-file checker and gate: `check()` in `packages/spec`, `gate()` and permissions in `packages/runtime/package.ts`.
 2. Publisher signing and pinning: `packages/sync/sign.ts`, `scripts/sign.mts`, `scripts/publish.mts`.
-3. Sync crypto and merge: `packages/runtime/session/sync.ts`, `crdt.ts`, `vault.ts`, `sealed.ts`. Key derivation v2 ([sync format](../sync-format.md)).
+3. Sync crypto and merge: `packages/runtime/session/sync.ts`, `crdt.ts`, `packages/sync/sealed.ts`. Key derivation v2 ([sync format](../sync-format.md)).
 4. OAuth via expo-auth-session: `packages/runtime/oauth.ts`.
 5. MCP server bearer gate and connector send: `packages/ai/mcp.ts`, `mcpHttp.ts`, `packages/runtime/connector.ts`.
 6. Mac bridge: `desktop/mac/bridge.swift`, `desktop/mac/ops/`.

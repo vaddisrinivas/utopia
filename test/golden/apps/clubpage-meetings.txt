@@ -1,54 +1,115 @@
 # clubpage-meetings — Club Page
 
 ## data
-start #2209f0e1c4 meetings:[3] draft:object ui:object view:object $me:object
+start #d30890bb8b meetings:[3] guests:[0] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "meets"
-computed /view/desc = true
-computed /view/list = [{"book":"Pachinko","host":"Ben","id":"s2","meets":"20…#a1e8cc757a
+computed /view/desc = false
+computed /view/list = [{"book":"Station Eleven","host":"Cara","id":"s3","mee…#fdb8adfc6e
 computed /view/s/count = 3
-computed /view/base = [{"book":"The Midnight Library","host":"Anna","id":"s1…#5d33dce66a
-computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
-computed /view/s/dow = "sat"
-computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
-computed /view/md = "# Club Page\n\n- Pachinko\n- The Midnight Library\n- Station Eleven"
+computed /view/base = [{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b
+computed /view/next = [{"book":"Station Eleven","host":"Cara","id":"s3","mee…#09dba00ba9
+computed /view/s/days = 305
+computed /view/s/soon = 0
 computed /view/chart = [{"label":"Chosen","value":1},{"label":"Voting","value…#0f7fd76f76
+computed /view/s/dow = "sat"
+computed /view/agenda = []
+computed /view/guests = []
+computed /view/mapped = [{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b
+computed /view/day = [{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Station Eleven, The Midnight Library, Pachinko"
+computed /view/md = "# Club Page\n\n- Station Eleven\n- The Midnight Library\n- Pachinko"
+computed /view/shown/count = 3
+computed /view/shown/soon = 0
 reload same; reopen same
 without /meetings: filled
-migrate 0→1: /$golden = 26; /$version = 1
+migrate 0→1: /$golden = 56; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Club Page" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meetings"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share meetings"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Meeting"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Countdown#cd label="Station Eleven in 305 days" to="2027-01-13" visible=true
+    Row#stats visible=true
       Stat#st_count label="Meetings" value=3
-      Stat#st_week label="This week" value=3
-    Tabs#tabs tabs=["Meetings","Stats","More"]
+      Stat#st_soon label="Next 7 days" value=0
+    Tabs#tabs tabs=["Meetings","Coming up","Board","Calendar","Map","Tabl…#4dca3619ec visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find meetings…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["meets"] options=[{"label":"Book","value":"book"},{"label":"Meets","value":"meets"}]
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Voting","value":…#ef1edc638b
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["meets"] options=[{"label":"Book","value":"book"},{"label":"Next meetin…#38cc81ae7e
           List#list item={"meta":["meets","host","status"],"sub":"host","title":"book"}
             rows /view/list ×3
-              item title=["Pachinko"] sub=["Ben"] meta=["2027-01-09","Ben","Voting"]
-              … 2 more rows #a1ec46c410
-            primary "Edit" action=edit{"id":"s2"}
-            action "Duplicate" action=dup{"book":"Pachinko","host":"Ben","id":"s2","mee…#0964a02edb
-            action "Delete" action=delete_row{"id":"s2"}
+              item title=["Station Eleven"] sub=["Cara"] meta=["2027-01-13","Cara","Met"]
+              … 2 more rows #f519e7aaea
+            primary "Edit" action=edit{"id":"s3"}
+            action "Duplicate" action=dup{"book":"Station Eleven","host":"Cara","id":"s…#8afef70026
+            action "Directions" action=directions{}
+            action "Read aloud" action=speak{"more":"","text":"Station Eleven"}
+            action "Delete" action=delete_row{"id":"s3"}
           Text#empty variant="caption" text=""
       tab 1:
-        Column#t_stats
-          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-          Heatmap#heat title="Meetings by day" data=[{"book":"The Midnight Library","host":"Anna","id":"s1…#5d33dce66a dateKey="meets" weeks=12
-          Text#stats_note variant="caption" text="3 meetings"
+        Column#t_ag
+          List#ag_list
+            rows /view/agenda ×0
+          Text#ag_none variant="caption" text="Nothing in the next four weeks." visible=true
       tab 2:
+        Column#t_board
+          Board#board data=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b columns=[{"label":"Voting","name":"Voting","value":"Voting"},{…#a74902873f field="status" titleKey="book" due="meets" assignee="host" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Meetings board: hold a card and drag it to another column"}
+      tab 3:
+        Column#t_cal
+          Calendar#cal data=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b dateKey="meets" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its meetings."
+          List#day item={"meta":["meets","host","status"],"sub":"host","title":"book"}
+            rows /view/day ×3
+              item title=["The Midnight Library"] sub=["Anna"] meta=["2027-02-10","Anna","Chosen"]
+              … 2 more rows #ca48156396
+            primary "Edit" action=edit{"id":"s1"}
+      tab 4:
+        Column#t_map
+          Map#map data=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b latKey="lat" lngKey="lng" titleKey="book" action=edit{}
+      tab 5:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"meets","label":"Next me…#843dc8b526 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#aef52a5d84
+            rows /view/list ×3
+              item title=["Station Eleven"] edit=[null] meta=["2027-01-13","Cara","Met"]
+              … 2 more rows #3d03fd4d30
+            primary "Edit" action=edit{"id":"s3"}
+      tab 6:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /meetings ×3
+              Row#arr_row align="center"
+                Text#arr_t text="The Midnight Library" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #32bb62afe4
+      tab 7:
+        Column#t_stats
+          Plot#chart variant="donut" title="By Status" data=[{"label":"Chosen","value":1},{"label":"Voting","value…#0f7fd76f76
+          Heatmap#heat title="Meetings by day" data=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b dateKey="meets" weeks=12
+          Text#stats_note variant="caption" text="3 meetings"
+      tab 8:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -58,106 +119,310 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New meeting"
-    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
-    DateTimeInput#in_meets label="Meets" enableDate=true quick=false value=""
-    TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna"
-    TextField#in_status label="Status" variant="shortText" value="Voting" placeholder="e.g. Chosen"
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c suggest=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b suggestKey="book" visible=true
+    DateTimeInput#in_meets label="Next meeting" enableDate=true quick=false value="" visible=true
+    TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna" visible=true
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Voting"] options=[{"label":"Voting","value":"Voting"},{"label":"Chosen"…#7ab784ffa7 visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    DateTimeInput#f_at label="Starts at" enableDate=false enableTime=true value="" visible=true
+    ChoicePicker#f_rule displayStyle="chips" label="Repeats" value=[""] options=[{"label":"Once","value":""},{"label":"Every week","va…#611efa0df7 visible=true
+    Text#f_at_n variant="caption" text="With a time, the reminder comes an hour before." visible=true
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    CheckBox#f_remind label="Remind me on the Next meeting" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit meeting"
-    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c
-    DateTimeInput#in_meets label="Meets" enableDate=true quick=false value=""
-    TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna"
-    TextField#in_status label="Status" variant="shortText" value="Voting" placeholder="e.g. Chosen"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_book label="Book" variant="shortText" value="" placeholder="e.g. The Midnight Library" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#ba3620348c suggest=[{"book":"The Midnight Library","host":"Anna","id":"s1…#415d1e233b suggestKey="book" visible=true
+    DateTimeInput#in_meets label="Next meeting" enableDate=true quick=false value="" visible=true
+    TextField#in_host label="Host" variant="shortText" value="" placeholder="e.g. Anna" visible=true
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["Voting"] options=[{"label":"Voting","value":"Voting"},{"label":"Chosen"…#7ab784ffa7 visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    DateTimeInput#f_at label="Starts at" enableDate=false enableTime=true value="" visible=true
+    ChoicePicker#f_rule displayStyle="chips" label="Repeats" value=[""] options=[{"label":"Once","value":""},{"label":"Every week","va…#611efa0df7 visible=true
+    Text#f_at_n variant="caption" text="With a time, the reminder comes an hour before." visible=true
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    CheckBox#f_remind label="Remind me on the Next meeting" value=false visible=true
+    Text#f_guests_h text="### Guests" visible=true
+    List#f_guests visible=true
+      rows /view/guests ×0
+    TextField#f_guest_in variant="longText" label="Add guests, one per line" value="" visible=true
+    Button#f_guest_add action=guests_add{} visible=true
+      Text#f_guest_add_t text="Add the guests"
+    Button#f_map action=map{} visible=true
+      Text#f_map_t text="Open in maps"
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete meeting"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"👥 "}]]
-  /ui/added = "added"
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #d77db9079f
+after_save args={}
+  /meetings/0/remind = false
+  /meetings/0/rule = ""
+  /ui/ag = "s1"
+  /view/base/0/remind = false
+  /view/base/0/rule = ""
+  /view/day/0/remind = false
+  /view/day/0/rule = ""
+  /view/list/1/remind = false
+  /view/list/1/rule = ""
+  /view/mapped/0/remind = false
+  /view/mapped/0/rule = ""
+  headless refused "Club Page: Only part of it was done, and that part is saved. …#f4e430c8a6 #014abdea17
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+bg_sync args={} native=[["background",{"off":true,"run":"digest"}]]
+  headless ok "Done" #08df7b1038
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Club Page: "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
-delete_row button={"id":"s2"} toast=["Meeting deleted"]
-  /meetings = [{"book":"The Midnight Library","host":"Anna","id":"s1…#1ab168a955
-  /view/base = [{"book":"The Midnight Library","host":"Anna","id":"s1…#1ab168a955
-  /view/chart = [{"label":"Chosen","value":1},{"label":"Met","value":1}]
-  /view/list = [{"book":"The Midnight Library","host":"Anna","id":"s1…#1ab168a955
-  /view/md = "# Club Page\n\n- The Midnight Library\n- Station Eleven"
+  headless ok "Done" #08df7b1038
+delete_row button={"id":"s3"} toast=["Meeting deleted"]
+  /meetings = [{"book":"The Midnight Library","host":"Anna","id":"s1…#3d1d34ec9c
+  /view/ai_names = "The Midnight Library, Pachinko"
+  /view/base = [{"book":"The Midnight Library","host":"Anna","id":"s1…#3d1d34ec9c
+  /view/chart = [{"label":"Chosen","value":1},{"label":"Voting","value":1}]
+  /view/day = [{"book":"The Midnight Library","host":"Anna","id":"s1…#3d1d34ec9c
+  /view/list = [{"book":"The Midnight Library","host":"Anna","id":"s1…#3d1d34ec9c
+  /view/mapped = [{"book":"The Midnight Library","host":"Anna","id":"s1…#3d1d34ec9c
+  /view/md = "# Club Page\n\n- The Midnight Library\n- Pachinko"
+  /view/next/0/book = "The Midnight Library"
+  /view/next/0/host = "Anna"
+  /view/next/0/id = "s1"
+  /view/next/0/meets = "2027-02-10"
+  /view/next/0/status = "Chosen"
   /view/s/count = 2
-  /view/s/week = 2
-  headless ok "Meeting deleted" #67e19d7b69
-dup button={"book":"Pachinko","host":"Ben","id":"s2","meets":"2027-01-09"…#0964a02edb toast=["Meeting copied"] native=[["haptic",null]]
-  /meetings = [{"at":"2026-03-14T15:09:26.000Z","book":"Pachinko","h…#702b3c3d0f
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"Pachinko","h…#702b3c3d0f
+  /view/s/days = 333
+  /view/shown/count = 2
+  headless ok "Meeting deleted" #08df7b1038
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+digest args={}
+  headless ok "Done" #08df7b1038
+directions button={} toast=["No place saved for this one"]
+dup button={"book":"Station Eleven","host":"Cara","id":"s3","meets":"2027…#8afef70026 toast=["Meeting copied"] native=[["haptic",null]]
+  /meetings = [{"book":"Station Eleven","host":"Cara","id":"00000000…#8e13f29d12
+  /view/ai_names = "Station Eleven, Station Eleven, The Midnight Library, Pachinko"
+  /view/base = [{"book":"Station Eleven","host":"Cara","id":"00000000…#8e13f29d12
+  /view/chart/0/label = "Met"
+  /view/chart/0/value = 2
+  /view/chart/1/label = "Chosen"
+  /view/chart/2/label = "Voting"
+  /view/day = [{"book":"Station Eleven","host":"Cara","id":"00000000…#8e13f29d12
+  /view/list = [{"book":"Station Eleven","host":"Cara","id":"00000000…#1d000a20de
+  /view/mapped = [{"book":"Station Eleven","host":"Cara","id":"00000000…#8e13f29d12
+  /view/md = "# Club Page\n\n- Station Eleven\n- Station Eleven\n- …#a20a9b4072
+  /view/next/0/id = "0000000000000004"
+  /view/s/count = 4
+  /view/shown/count = 4
+  headless ok "Meeting copied" #0a3d3fd903
+edit button={"id":"s3"} →edit
+  /draft/at = ∅
+  /draft/book = "Station Eleven"
+  /draft/host = "Cara"
+  /draft/id = "s3"
+  /draft/lat = ∅
+  /draft/lng = ∅
+  /draft/meets = "2027-01-13"
+  /draft/place = ∅
+  /draft/remind = ∅
+  /draft/rule = ∅
+  /draft/status = "Met"
+  /ui/editing = "s3"
+  /view/history/0/item = {"book":"Station Eleven","host":"Cara","id":"s3","meet…#8afef70026
+  headless ok "Done" #abc6a7cdc4
+guests_add button={}
+  headless ok "Done" #08df7b1038
+here button={} native=[["location",null],["haptic",null]]
+  /draft/lat = 47.6062
+  /draft/lng = -122.3321
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #df6729acc7
+live button={} native=[["invite",null]]
+map button={} toast=["No place saved for this one"]
+move_down button={"id":"s1"}
+  /meetings/0/book = "Pachinko"
+  /meetings/0/host = "Ben"
+  /meetings/0/id = "s2"
+  /meetings/0/meets = "2027-03-10"
+  /meetings/0/status = "Voting"
+  /meetings/1/book = "The Midnight Library"
+  /meetings/1/host = "Anna"
+  /meetings/1/id = "s1"
+  /meetings/1/meets = "2027-02-10"
+  /meetings/1/status = "Chosen"
+  /view/base/0/book = "Pachinko"
+  /view/base/0/host = "Ben"
+  /view/base/0/id = "s2"
+  /view/base/0/meets = "2027-03-10"
+  /view/base/0/status = "Voting"
+  /view/base/1/book = "The Midnight Library"
+  /view/base/1/host = "Anna"
+  /view/base/1/id = "s1"
+  /view/base/1/meets = "2027-02-10"
+  /view/base/1/status = "Chosen"
+  /view/chart/0/label = "Voting"
+  /view/chart/1/label = "Chosen"
+  /view/day/0/book = "Pachinko"
+  /view/day/0/host = "Ben"
+  /view/day/0/id = "s2"
+  /view/day/0/meets = "2027-03-10"
+  /view/day/0/status = "Voting"
+  /view/day/1/book = "The Midnight Library"
+  /view/day/1/host = "Anna"
+  /view/day/1/id = "s1"
+  /view/day/1/meets = "2027-02-10"
+  /view/day/1/status = "Chosen"
+  /view/mapped/0/book = "Pachinko"
+  /view/mapped/0/host = "Ben"
+  /view/mapped/0/id = "s2"
+  /view/mapped/0/meets = "2027-03-10"
+  /view/mapped/0/status = "Voting"
+  /view/mapped/1/book = "The Midnight Library"
+  /view/mapped/1/host = "Anna"
+  /view/mapped/1/id = "s1"
+  /view/mapped/1/meets = "2027-02-10"
+  /view/mapped/1/status = "Chosen"
+  headless refused "Club Page: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Club Page: What it was to change isn't there, so nothing changed"
+new button={} →add
+  /draft/meets = "2026-03-14"
+  headless ok "Done" #56d38bef05
+pdf button={} native=[["pdf",{"text":"# Club Page\n\n- Station Eleven\n- The Midnight Library\n- Pachinko","title":"Club Page"}]]
+print button={} native=[["print",{"text":"# Club Page\n\n- Station Eleven\n- The Midnight Library\n- Pachinko","title":"Club Page"}]]
+remove button={} toast=["Meeting deleted"]
+  headless ok "Meeting deleted" #08df7b1038
+row_add args={} native=[["haptic",null]]
+  /meetings = [{"at":"","book":"New meeting","host":"","id":"0000000…#85e8447680
+  /view/ai_names = "New meeting, Station Eleven, The Midnight Library, Pachinko"
+  /view/base = [{"at":"","book":"New meeting","host":"","id":"0000000…#85e8447680
   /view/chart/0/label = "Voting"
   /view/chart/0/value = 2
   /view/chart/1/label = "Chosen"
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"Pachinko","h…#ab7f9d73c1
-  /view/md = "# Club Page\n\n- Pachinko\n- Pachinko\n- The Midnight…#084e9dd7d9
+  /view/day = [{"at":"","book":"New meeting","host":"","id":"0000000…#85e8447680
+  /view/list = [{"at":"","book":"New meeting","host":"","id":"0000000…#74855d4cb1
+  /view/mapped = [{"at":"","book":"New meeting","host":"","id":"0000000…#85e8447680
+  /view/md = "# Club Page\n\n- New meeting\n- Station Eleven\n- The…#016d6ca0ef
   /view/s/count = 4
-  /view/s/week = 4
-  headless ok "Meeting copied" #937aa53063
-edit button={"id":"s2"} →edit
-  /draft/book = "Pachinko"
-  /draft/host = "Ben"
-  /draft/id = "s2"
-  /draft/meets = "2027-01-09"
-  /draft/remind = ∅
-  /ui/editing = "s2"
-  /view/history/0/item = {"book":"Pachinko","host":"Ben","id":"s2","meets":"202…#0964a02edb
-  headless ok "Done" #e12a2c567e
-live button={} native=[["invite",null]]
-new button={} →add
-  /draft/meets = "2026-03-14"
-  headless ok "Done" #977317c501
-pdf button={} native=[["pdf",{"text":"# Club Page\n\n- Pachinko\n- The Midnight Library\n- Station Eleven","title":"Club Page"}]]
-print button={} native=[["print",{"text":"# Club Page\n\n- Pachinko\n- The Midnight Library\n- Station Eleven","title":"Club Page"}]]
-remove button={} toast=["Meeting deleted"]
-  headless ok "Meeting deleted" #67e19d7b69
+  /view/shown/count = 4
+  headless ok "Done" #055600a552
 save button={} toast=["Book is required"]
-  headless ok "Book is required" #67e19d7b69
-send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"clubpage-meetings.md","text":"# Club Page\n\n- Pachinko\n- The Midnight Library\n- Station Eleven"}]]
-share button={} native=[["share","👥 Club Page\n• Pachinko\n• The Midnight Library\n• Station Eleven"]]
+  headless ok "Book is required" #08df7b1038
+send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"clubpage-meetings.md","text":"# Club Page\n\n- Station Eleven\n- The Midnight Library\n- Pachinko"}]]
+share button={} native=[["share","Club Page\n• Station Eleven\n• The Midnight Library\n• Pachinko"]]
+speak button={"more":"","text":"Station Eleven"} native=[["speak","Station Eleven. "]]
+  headless ok "Done" #08df7b1038
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /meetings = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#8ccd249a3c
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "two lattes and a croissant, Station Eleven, The Midni…#9acb33e148
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#8ccd249a3c
+  /view/chart = [{"label":"—","value":1},{"label":"Chosen","value":1},…#0e01f7d9ba
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#8ccd249a3c
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#da81a48e6c
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","book":"two lattes a…#8ccd249a3c
+  /view/md = "# Club Page\n\n- two lattes and a croissant\n- Statio…#9eabb01924
+  /view/s/count = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×22
+## expressions ×57
+{"@call":"addSeconds","args":{"date":{"@ca…#8c727c47c0 → "2026-03-14T14:09:26.000Z"
 {"@call":"and","args":{"values":[{"@path":…#06e890a8c9 → false
-{"@call":"concat","args":{"values":["# Clu…#0f82605030 → "# Club Page\n\n- Pachinko\n- The Midnight Lib…#4328b7abc2
-{"@call":"concat","args":{"values":["👥 Clu…#369aaf9434 → "👥 Club Page\n• Pachinko\n• The Midnight Libra…#e07bcde81a
-{"@call":"count","args":{"above":{"meets":…#1ab92674dd → 3
-{"@call":"daily","args":{"date":"meets","d…#d1841956a5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"and","args":{"values":[{"@path":…#0a267a3d57 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
+{"@call":"concat","args":{"values":["# Clu…#0f82605030 → "# Club Page\n\n- Station Eleven\n- The Midnig…#4314f044e5
+{"@call":"concat","args":{"values":["Club …#82b54bad4a → "Club Page\n• Station Eleven\n• The Midnight L…#35fae578be
+{"@call":"concat","args":{"values":["Edit …#d22951c803 → "Edit "
+{"@call":"concat","args":{"values":["Start…#887a276e2b → "Starts at "
+{"@call":"concat","args":{"values":[{"@cal…#e878caf943 → ": "
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"count","args":{"above":{"meets":…#9c5780426e → 0
+{"@call":"dateDiff","args":{"from":{"@call…#6b2fbbfeae → 305
+{"@call":"exclude","args":{"list":{"@path"…#e049ea0ab1 → [{"book":"The Midnight Library","host":"Anna",…#415d1e233b
+{"@call":"filter","args":{"list":{"@path":…#66568cb44c → []
+{"@call":"filter","args":{"list":{"@path":…#817c72e5e9 → [{"book":"The Midnight Library","host":"Anna",…#415d1e233b
 {"@call":"find","args":{"id":{"@path":"/$e…#6a368b33a4 → null
+{"@call":"first","args":{"value":{"@path":"/draft/rule"}}} → ""
 {"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Voting"
 {"@call":"formatString","args":{"value":"$…#f29e6b1c00 → "3 meetings"
-{"@call":"formatString","args":{"value":"👥…#4644471a5d → "👥 "
-{"@call":"formatString","args":{"value":"👥 ${/draft/book}"}} → "👥 "
+{"@call":"formatString","args":{"value":"$…#61131529ca → "0 meetings in the next 7 days"
+{"@call":"formatString","args":{"value":"$…#c4cb318162 → " · "
+{"@call":"formatString","args":{"value":"C…#6467926f4c → "Club Page: "
+{"@call":"formatString","args":{"value":"C…#95d19e6b22 → "Club Page: "
+{"@call":"formatString","args":{"value":"F…#f738d9a106 → "From these meetings what should I do next, an…#f3a4eb8948
+{"@call":"formatString","args":{"value":"I…#59347bc249 → "In three short lines summarize my meetings: S…#bb872b3879
+{"@call":"formatString","args":{"value":"c…#aa94e3eab9 → "clubpage-meetings-"
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"groupCount","args":{"field":"sta…#0d1b704865 → [{"label":"Chosen","value":1},{"label":"Voting…#0f7fd76f76
+{"@call":"gt","args":{"a":{"@path":"/view/s/soon"},"b":0}} → false
+{"@call":"guestList","args":{"list":{"@pat…#a88c6063bd → []
+{"@call":"if","args":{"condition":{"@call"…#28450ad5b7 → [{"book":"Station Eleven","host":"Cara","id":"…#fdb8adfc6e
+{"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
 {"@call":"if","args":{"condition":{"@call"…#35b7f5cb93 → ""
+{"@call":"if","args":{"condition":{"@call"…#d381f7914f → "Pick a day to see its meetings."
+{"@call":"if","args":{"condition":{"@call"…#32c31748b4 → "s1"
 {"@call":"if","args":{"condition":{"@call"…#6365036c12 → "meets"
+{"@call":"if","args":{"condition":{"@call"…#d1189a26cd → "Station Eleven in 305 days"
+{"@call":"if","args":{"condition":{"@call"…#eb9f8bfe6e → "2027-01-13"
+{"@call":"if","args":{"condition":{"@path"…#fa228a29f5 → [{"book":"The Midnight Library","host":"Anna",…#415d1e233b
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#708cc76111 → 0
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#73060c0ba0 → true
 {"@call":"itemHistory","args":{"id":{"@pat…#5aabeb463f → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#f92774b342 → "Station Eleven, The Midnight Library, Pachinko"
 {"@call":"length","args":{"value":{"@path":"/meetings"}}} → 3
-{"@call":"or","args":{"values":[{"@call":"…#82f773822b → true
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"notifyRepeat","args":{"item":{"r…#6db99db10e → ""
+{"@call":"occurrences","args":{"dateKey":"…#ba102ab725 → []
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
 {"@call":"required","args":{"value":{"@pat…#dc70463ade → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"meets","desc…#ce20bcd051 → [{"book":"Pachinko","host":"Ben","id":"s2","me…#a1e8cc757a
+{"@call":"take","args":{"list":{"@call":"s…#6b33b20115 → [{"book":"Station Eleven","host":"Cara","id":"…#09dba00ba9
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

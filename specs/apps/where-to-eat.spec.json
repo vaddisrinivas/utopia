@@ -335,32 +335,60 @@
      ],
      "else": [
       {
-       "add": "/options",
-       "item": {
-        "name": {
-         "@path": "/draft/opt"
-        },
-        "emoji": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/options"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/opt"
+            }
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "then": [
+        {
+         "toast": "That option is on the list already"
+        }
+       ],
+       "else": [
+        {
+         "add": "/options",
+         "item": {
+          "name": {
+           "@path": "/draft/opt"
+          },
+          "emoji": {
+           "@call": "if",
            "args": {
-            "value": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/emoji"
+              }
+             }
+            },
+            "then": "✨",
+            "else": {
              "@path": "/draft/emoji"
             }
            }
-          },
-          "then": "✨",
-          "else": {
-           "@path": "/draft/emoji"
           }
          }
+        },
+        {
+         "reset": "/draft"
         }
-       }
-      },
-      {
-       "reset": "/draft"
+       ]
       }
      ]
     }
@@ -390,15 +418,43 @@
      ],
      "else": [
       {
-       "add": "/people",
-       "item": {
-        "name": {
-         "@path": "/draft/person"
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/people"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/person"
+            }
+           }
+          }
+         },
+         "b": 0
         }
-       }
-      },
-      {
-       "reset": "/draft"
+       },
+       "then": [
+        {
+         "toast": "There is already someone with that name"
+        }
+       ],
+       "else": [
+        {
+         "add": "/people",
+         "item": {
+          "name": {
+           "@path": "/draft/person"
+          }
+         }
+        },
+        {
+         "reset": "/draft"
+        }
+       ]
       }
      ]
     }
@@ -864,7 +920,6 @@
         "@call": "concat",
         "args": {
          "values": [
-          "## ",
           {
            "@path": "emoji"
           },
@@ -874,7 +929,8 @@
           }
          ]
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "op_ring",

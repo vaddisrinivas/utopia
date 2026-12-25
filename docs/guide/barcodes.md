@@ -13,7 +13,9 @@ Utopia scans QR codes and common barcodes with your camera, offline. It also mak
 2. Choose **QR code** to share the app, or **QR code with my data** to include what you've added.
 3. Hold the code up to the other device.
 
-Small apps fit in one code. Larger ones appear as a loop of several codes, changing about three times a second. The sheet says how many ("3 codes in a loop"). Hold steady until the scanner has them all.
+A small app is in the code itself. A larger one from the catalog that you haven't changed shows its address, `https://<your domain>/app/<id>`: the other device gets the app from the catalog, without your data. Where Utopia is installed, the link opens there, and an app you don't have shows in **Discover** first. One you made or changed says "Too large for a QR: share it as a link or a file".
+
+**QR code with my data** never sends anything by itself. When the app with your data is too large for a code, Utopia says so and offers a **live share**: only when you tap **Start live share** is your data in that app sent, sealed, through relay servers. Whoever scans the code gets it and your later changes, until you stop sharing in the app's settings, under **People**.
 
 The same sheet appears for pairing sync (**Settings → Storage → Pair**) and for a live share link (the app menu → **Share data live** → **QR**).
 

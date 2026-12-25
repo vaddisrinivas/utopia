@@ -28,7 +28,7 @@
    },
    {
     "key": "pts",
-    "label": "Pts",
+    "label": "Points",
     "type": "number"
    }
   ],
@@ -86,24 +86,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/teams"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "wins"
       }
@@ -319,18 +302,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -445,7 +416,8 @@
       "team": "x",
       "day": "2026-01-01",
       "wins": 0,
-      "pts": 0
+      "pts": 0,
+      "remind": false
      }
     ]
    }

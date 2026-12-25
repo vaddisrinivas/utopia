@@ -1,14 +1,14 @@
 # run-couch-plan — Couch to 5K Plan
 
 ## data
-start #d3882b77c8 sessions:[4] draft:object ui:object view:object $me:object
+start #ea3736a8c2 sessions:[4] draft:object ui:object view:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"done":true,"id":"s1","mins":20,"name":"Run 1 / walk…#d8d0108079
 computed /view/s/count = 4
 computed /view/base = [{"done":true,"id":"s1","mins":20,"name":"Run 1 / walk…#d8d0108079
 computed /view/s/done = 2
-computed /view/s/total = 10
+computed /view/s/total = 4
 computed /view/s/avg = 2.5
 computed /view/s/pct = 50
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
@@ -29,7 +29,6 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Sessions" value=4
       Stat#st_done label="Done" value="2/4"
-      Stat#st_avg label="Avg Week" value=2.5
     Row#quick_row align="center"
       TextField#quick_f label="Quick add" placeholder="e.g. Run 1 / walk 2 x8 tomorrow" value="" weight=1
       Button#quick_go action=quick{}
@@ -38,7 +37,7 @@ newer data kept: 2
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find sessions…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Week","valu…#bc7c0bde71
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Week","valu…#df3019efb7
           List#list item={"meta":["week","mins"],"title":"name"}
             rows /view/list ×4
               item title=["Run 1 / walk 2 x8"] meta=[1,20]
@@ -69,7 +68,7 @@ newer data kept: 2
     Text#title text="## New session"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Run 1 / walk 2 x8" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_week label="Week" variant="number" value=1
-    TextField#in_mins label="Mins" variant="number" value=10
+    TextField#in_mins label="Minutes" variant="number" value=10
     CheckBox#in_done label="Done" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -83,12 +82,12 @@ newer data kept: 2
     Text#title text="## Edit session"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Run 1 / walk 2 x8" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     TextField#in_week label="Week" variant="number" value=1
-    TextField#in_mins label="Mins" variant="number" value=10
+    TextField#in_mins label="Minutes" variant="number" value=10
     CheckBox#in_done label="Done" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -102,7 +101,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #4715284272
 delete_row button={"id":"s1"} toast=["Session deleted"]
   /sessions = [{"done":true,"id":"s2","mins":22,"name":"Run 2 / walk…#c697c23bfd
   /view/base = [{"done":true,"id":"s2","mins":22,"name":"Run 2 / walk…#c697c23bfd
@@ -112,8 +111,8 @@ delete_row button={"id":"s1"} toast=["Session deleted"]
   /view/s/count = 3
   /view/s/done = 1
   /view/s/pct = 33
-  /view/s/total = 9
-  headless ok "Session deleted" #67e19d7b69
+  /view/s/total = 3
+  headless ok "Session deleted" #4715284272
 dup button={"done":true,"id":"s1","mins":20,"name":"Run 1 / walk 2 x8","week":1} toast=["Session copied"] native=[["haptic",null]]
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","done":true,"id":"00…#2399ffbfbf
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","done":true,"id":"00…#2399ffbfbf
@@ -123,8 +122,8 @@ dup button={"done":true,"id":"s1","mins":20,"name":"Run 1 / walk 2 x8","week":1}
   /view/s/count = 5
   /view/s/done = 3
   /view/s/pct = 60
-  /view/s/total = 11
-  headless ok "Session copied" #19a98ab217
+  /view/s/total = 5
+  headless ok "Session copied" #999ab39ed7
 edit button={"id":"s1"} →edit
   /draft/done = true
   /draft/id = "s1"
@@ -133,22 +132,22 @@ edit button={"id":"s1"} →edit
   /draft/place = ∅
   /ui/editing = "s1"
   /view/history/0/item = {"done":true,"id":"s1","mins":20,"name":"Run 1 / walk 2 x8","week":1}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #fcc7df1d1b
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #5f9cf24a1f
+  headless ok "Done" #d81c115199
 live button={} native=[["invite",null]]
 map button={} toast=["No place saved for this one"]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #4715284272
 pdf button={} native=[["pdf",{"text":"# Couch to 5K Plan\n\n- Run 1 / walk 2 x8\n- Run 2 / walk 2 x6\n- Run 3 / walk 2 x5\n- Run 5 / walk 1 x4","title":"Couch to 5K Plan"}]]
 print button={} native=[["print",{"text":"# Couch to 5K Plan\n\n- Run 1 / walk 2 x8\n- Run 2 / walk 2 x6\n- Run 3 / walk 2 x5\n- Run 5 / walk 1 x4","title":"Couch to 5K Plan"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #4715284272
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" #67e19d7b69
+  headless ok "Session deleted" #4715284272
 save button={} toast=["Session is required"]
-  headless ok "Session is required" #67e19d7b69
+  headless ok "Session is required" #4715284272
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"run-couch-plan.md","text":"# Couch to 5K Plan\n\n- Run 1 / walk 2 x8\n- Run 2 / walk 2 x6\n- Run…#8ea2630fad
 share button={} native=[["share","🏃 Couch to 5K Plan\n• Run 1 / walk 2 x8\n• Run 2 / walk 2 x6\n• Run 3 / walk 2 x5\n• Run 5 / walk 1 x4"]]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
@@ -157,13 +156,14 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /view/list/0/done = false
   /view/s/done = 1
   /view/s/pct = 25
-  headless ok "Done" #67e19d7b69
+  headless refused "Couch to 5K Plan: What it was to change isn't there, so nothing changed"
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Cou…#5cb0adb3a3 → "# Couch to 5K Plan\n\n- Run 1 / walk 2 x8\n- …#afaaba9d2b
 {"@call":"concat","args":{"values":["🏃 Cou…#dce9c123cf → "🏃 Couch to 5K Plan\n• Run 1 / walk 2 x8\n• Ru…#1d063802e1
 {"@call":"count","args":{"list":{"@path":"…#622f7d7389 → 2
+{"@call":"count","args":{"list":{"@path":"/sessions"}}} → 4
 {"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
 {"@call":"formatString","args":{"value":"$…#e63483662f → "4 sessions"
 {"@call":"formatString","args":{"value":"$…#246d2aab86 → "2 of 4 Done"
@@ -181,9 +181,8 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 {"@call":"length","args":{"value":{"@path":"/sessions"}}} → 4
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#33fb6a6caf → false
-{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"parseText","args":{"fields":{"do…#5b8e078f92 → {}
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 50
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#a965dbcce9 → 2.5
-{"@call":"round","args":{"digits":2,"value…#1590a7a05d → 10
-{"@call":"sort","args":{"by":"name","desc"…#585a7a9ab1 → [{"done":true,"id":"s1","mins":20,"name":"Run …#d8d0108079
+{"@call":"sort","args":{"by":{"@path":"/vi…#e580149065 → [{"done":true,"id":"s1","mins":20,"name":"Run …#d8d0108079

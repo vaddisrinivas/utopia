@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import habitsFile from "../apps/habits.utopia.json";
 import { compile } from "../scripts/lib/catalog";
 const habits = compile(habitsFile);
@@ -17,7 +17,6 @@ import { toolApps } from "@utopia/tools/app";
 /** Without the accessibility warnings: bundled apps still have some (fixed app by app); test/a11y.test.ts covers them. */
 const lint = (p: Parameters<typeof lintAll>[0]) => lintAll(p).filter((w) => !/^(icon button|image with)/.test(w));
 
-afterEach(cleanup);
 const tick = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
 describe("utopia package", () => {

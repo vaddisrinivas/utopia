@@ -164,13 +164,18 @@ describe("Permissions: one approval, one switch each, an update asks for just wh
 
 describe("the consent screen in three plain lines", () => {
   it("groups many asks into at most 3 short lines; the full list stays for Details", () => {
-    library.install(make({ permissions: ["camera", "microphone", "files", "ai", "web"], hosts: ["example.org"], uses: ["money/rows", "tasks/list"], reads: ["food.log"], actions: {} }));
-    const pkg = library.get("tiny")!, lines = summary(pkg);
-    expect(lines.length).toBeLessThanOrEqual(3);
-    expect(lines.join("|")).toMatch(/camera, microphone, files/);
-    expect(lines.join("|")).toMatch(/3 of your apps/);
-    expect(lines.join("|")).toMatch(/AI with your key/);
-    expect(asked(pkg).length).toBeGreaterThan(lines.length);
+    library.install(make({ permissions: ["camera", "microphone", "files", "ai", "web"], hosts: ["example.org"], uses: ["money/rows", "tasks/list"], reads: ["food.log"], writes: ["food.new"], actions: {} }));
+    const pkg = library.get("tiny")!, three = () => {
+      const lines = summary(pkg);
+      expect(lines.length).toBeLessThanOrEqual(3);
+      expect(lines.join("|")).toMatch(/camera, microphone, files/);
+      expect(lines.join("|")).toMatch(/AI with your key/);
+      expect(asked(pkg).length).toBeGreaterThan(lines.length);
+      return lines.join("|");
+    };
+    expect(three()).toContain("Can also read these apps if you add them later: Money, Tasks, Food."); // none of them here: never "your apps"
+    library.install({ ...make({ actions: {} }), utopia: { ...make({ actions: {} }).utopia, id: "money" } }); // one here, two to come: the longest case
+    expect(three()).toMatch(/1 of your apps.*Tasks, Food\..*add them later: Food\./);
   });
 });
 
@@ -211,6 +216,22 @@ describe("the page", () => {
     const rt = new AppRuntime(library.get("tiny")!, library.data("tiny"), { timed: (n, ms) => void trace("tiny", n, ms) });
     await rt.onAction({ action: { name: "ring", context: {} } } as never);
     expect(traces("tiny").map((t) => t.name)).toEqual(["ring"]);
+  });
+  it("offers the system search only where the device has an index, off until turned on (ADR 0169)", async () => {
+    const { registerOSIndexer, phoneFind } = await import("@utopia/sync/osSearch");
+    library.install(make({ permissions: ["camera"] }));
+    const find = () => (page("tiny").d().switches as { what: string; on: boolean }[]).filter((x) => x.what === "find");
+    expect(find()).toEqual([]); // the web and Android: no switch
+    const set = vi.fn();
+    registerOSIndexer({ set });
+    try {
+      expect(find().map((x) => x.on)).toEqual([false]);
+      await page("tiny").press("toggle", { what: "find", on: true });
+      await vi.waitFor(() => expect(phoneFind().on).toEqual(["tiny"]));
+      expect(find().map((x) => x.on)).toEqual([true]);
+      await page("tiny").press("toggle", { what: "find", on: false });
+      await vi.waitFor(() => expect(phoneFind().on).toEqual([]));
+    } finally { registerOSIndexer(null); }
   });
   it("shows no permission switch ON before the app is allowed, and never says 'Not allowed yet'", () => {
     library.install(make({ permissions: ["camera"] }));

@@ -1,5 +1,6 @@
 // Connectors: outside services as data (docs/design/connectors.md). An app or a Workflow names an op ("notion.search");
 // the host fills it, signs it with the account you connected, and sends it to that service only. Apps never see a token.
+import { tryParse } from "@utopia/util/json";
 import { trimSlash } from "@utopia/util/url";
 import { has } from "@utopia/net/build";
 import { boundTo, callConnector, callSignedIn, connectorProblems, type Connector, type Cred } from "./connector";
@@ -53,6 +54,16 @@ export function allowApp(key: string, app: string | null, on = true) {
   else delete g[key];
   if (Object.keys(g).length) ls().setItem(APPS, JSON.stringify(g));
   else ls().removeItem(APPS);
+}
+
+/** What the person let an app do outside itself (use their accounts, run from links, run while closed): not for another file that takes its id. */
+export function forgetAllowed(app: string) {
+  Object.keys(grants()).forEach((k) => allowApp(k, app, false));
+  ls().removeItem(`utopia:runLinks:${app}`);
+  const yes = ls().getItem("utopia:runAsked"); // the actions a link may run without asking again (runlink.ts)
+  if (yes) ls().setItem("utopia:runAsked", JSON.stringify(tryParse<string[]>(yes, []).filter((a) => !a.startsWith(`${app}/`))));
+  const { [app]: runs, ...others } = tryParse<Record<string, unknown>>(ls().getItem("utopia:asked-schedules") ?? "{}", {}); // the background runs it asked for (runner/schedule.ts)
+  if (runs) ls().setItem("utopia:asked-schedules", JSON.stringify(others));
 }
 
 // A small, bounded, value-free call log (Settings → Privacy, N15): per call {app, account, op, time, ok}, newest first, capped.
@@ -163,7 +174,7 @@ export const relayFor = (def: Connector) => (def.browser === false && typeof doc
 export async function runAs(app: string, u: Use, op: string, args: Record<string, unknown>, f0: typeof fetch = (...x) => fetch(...x)) {
   const c = cred(u.key), a = u.def.auth, via = relayFor(u.def), host = hostOf(u.def.base);
   if (c?.to && c.to !== boundTo(u.def)) throw new UserError("Reconnect {name} in Settings → Connections: this app changed where it signs in", { name: u.def.name });
-  if (!hostAllowed(u.def.base)) throw new Error(w("Your administrator doesn't allow calls to {host}", { host }));
+  if (!hostAllowed(u.def.base, app)) throw new UserError("Your administrator doesn't allow calls to {host}", { host });
   if (via && !relayAllowed(via)) throw new Error(w("Your administrator doesn't allow that relay"));
   let bytes = 0;
   const f: typeof fetch = async (...x) => ((r) => ((bytes += Number(r.headers.get("content-length")) || 0), r))(await f0(...x));

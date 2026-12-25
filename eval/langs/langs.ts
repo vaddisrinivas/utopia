@@ -11,7 +11,7 @@ export type PromptFile = z.infer<typeof PromptFile>;
 export type LangRow = { lang: string; runs: number; passed: number; successRate: number; coverage: number };
 
 export const file: PromptFile = PromptFile.parse(raw);
-export const idOf = (base: string, lang: string) => `${base}@${lang}`;
+const idOf = (base: string, lang: string) => `${base}@${lang}`;
 export const langOf = (id: string) => id.split("@")[1] ?? "";
 
 /** Prompts for the given languages (default all), each with the checklist of its base prompt. */

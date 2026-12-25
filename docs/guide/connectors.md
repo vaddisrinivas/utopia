@@ -29,7 +29,7 @@ Settings → Privacy shows each app's recent calls to outside services, and a bu
 
 Most MCP servers refuse calls from a web page. On the web and in the Mac app, Settings → Connections → **More** has **Send through my relay**. It is off by default and needs a sync relay set up first (Settings → Storage).
 
-When it is on, those calls go through your relay, which passes them on to that service only.
+When it is on, those calls go through your relay, which passes them on to that service only. The switch is there only if your relay passes calls on: its owner has to start it with `RELAY_FWD=on`.
 
 What the relay sees: unlike sync, this is not end-to-end encrypted. The relay sees each call as it passes: your token, what you send and what comes back. It does not log or store them. Use it only with a relay you run, and keep that relay private.
 

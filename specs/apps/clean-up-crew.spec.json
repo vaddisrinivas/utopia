@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "tasks",
   "id": "clean-up-crew",
   "name": "Cleanup Crews",
   "icon": "broom",
@@ -24,7 +24,8 @@
    {
     "key": "bags",
     "label": "Bags",
-    "type": "number"
+    "type": "number",
+    "avg": false
    },
    {
     "key": "done",
@@ -55,100 +56,10 @@
     "done": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "place"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "zone",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/crews"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧹 Cleanup Crews\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "zone"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "crews": {
-     "text": "zone"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "a21f0dff4dd2cc23"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "zone"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -159,6 +70,17 @@
       "zone": "x",
       "lead": "x",
       "bags": 0,
+      "done": false,
+      "photo": "x",
+      "lat": 0,
+      "lng": 0,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
      }
     ]

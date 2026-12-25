@@ -446,6 +446,13 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "set": "/draft/due",
      "to": {
       "@call": "today",
@@ -1388,7 +1395,8 @@
      {
       "task": "x",
       "due": "2026-01-01",
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

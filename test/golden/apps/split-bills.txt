@@ -1,7 +1,7 @@
 # split-bills — Split
 
 ## data
-start #78944fb760 settings:object cats:[10] groups:[3] people:[11] expenses:[15] splits:[51] debts:[40] comments:[2] activity:[4] rates:[1] draft:object pay:object gdraft:object quick:object ui:object view:object $version:number $me:object
+start #e9fd212254 settings:object cats:[10] groups:[3] people:[11] expenses:[15] splits:[51] debts:[40] comments:[2] activity:[4] rates:[1] draft:object pay:object gdraft:object quick:object ui:object view:object $version:number $me:object
 computed /view/grp = "Lisbon trip"
 computed /view/g = {"archived":false,"budget":1200,"currency":"EUR","emoj…#51711657c3
 computed /view/cur = "EUR"
@@ -56,7 +56,7 @@ computed /view/err = "Add what it was for."
 computed /view/payErr = "Choose who paid."
 computed /view/x = {"amount":240,"base":240,"cat":"Stay","currency":"EUR"…#2762be4f1b
 computed /view/xSplits = [{"exp":"e1","group":"Lisbon trip","id":"s1","name":"M…#a824abc552
-computed /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"c1","text":"W…#95459632c6
+computed /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"cm1","text":"…#a707c311c8
 computed /view/xMine = 899.35
 computed /view/qTip = 0
 computed /view/qTotal = 0
@@ -69,6 +69,8 @@ computed /view/editOn = []
 computed /view/gEditOn = []
 computed /view/gNewOn = [{"k":1}]
 computed /view/gConfirmOn = []
+computed /view/digits = 2
+computed /view/ddigits = 2
 reload same; reopen same
 without /settings: filled
 migrate 0→1: none
@@ -124,7 +126,7 @@ newer data kept: 2
                   Icon#m_nudge_i name="send"
               … 3 more rows #9daa96c5a9
           Text#bal_note text="Plus: gets money back. Minus: owes the group. Recorde…#630afc39b2 variant="caption"
-          Button#b_settle2 action=settle_up{} variant="primary"
+          Button#b_settle2 action=settle_up{} variant="primary" @accessibility={"label":"Settle up all balances"}
             Text#b_settle2_t text="⚖️ Settle up"
           Text#pay_h text="### Payments"
           List#pay_list item={"view":"pay_row"} tap=false
@@ -299,9 +301,9 @@ newer data kept: 2
           Column#com_col weight=1
             Text#com_who text="Ana · " variant="caption"
             Text#com_txt text="Worth every cent. Best grilled fish!"
-          Button#com_del @accessibility={"label":"Delete this comment"} action=del_comment{"id":"c1"} variant="borderless"
+          Button#com_del @accessibility={"label":"Delete this comment"} action=del_comment{"id":"cm1"} variant="borderless"
             Icon#com_del_i name="delete"
-        … 1 more rows #cb0efd9d48
+        … 1 more rows #5ec0075250
     Text#com_empty text="" variant="caption"
     TextField#com_f label="Add a comment" value="" variant="shortText"
     Button#com_b action=comment_add{} variant="primary"
@@ -394,6 +396,7 @@ newer data kept: 2
     ChoicePicker#kind @accessibility={"label":"Kind"} direction="horizontal" displayStyle="chips" options=[{"label":"Friends","value":"Friends"},{"label":"Home"…#f83c0e76a0 value="Friends" variant="mutuallyExclusive"
     Text#cur_h text="**Currency of the group**"
     ChoicePicker#cur @accessibility={"label":"Currency"} direction="horizontal" displayStyle="chips" options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#2c2bf3f8dc value="USD" variant="mutuallyExclusive"
+    Text#cur_note text="Amounts already added keep their numbers; they are not converted." variant="caption" visible=false
     List#tripL item={"view":"trip_col"} tap=false
       rows /view/gTrip ×0
     Text#mem_h text="### People"
@@ -414,45 +417,45 @@ newer data kept: 2
 ask_delete button={}
   /ui/confirm = true
   /view/confirmOn = [{"k":1}]
-  headless ok "Done" #f8f28617c4
+  headless ok "Done" #807c9932d1
 ask_delete2 args={} →expense
   /ui/confirm = true
   /view/confirmOn = [{"k":1}]
-  headless ok "Done" #f8f28617c4
+  headless ok "Done" #807c9932d1
 build_plan args={}
   /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#1d6f1d4df5
   /ui/cur2 = 3.86
   /ui/d = "Cy"
   /ui/pay = 3.86
   /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#2312d5baf9
-  headless ok "Done" #28d8fd96ab
+  headless ok "Done" #f98bb334e4
 cancel button={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 cancel_pay button={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 comment_add button={} toast=["Write a comment first."]
-  headless ok "Write a comment first." #fd2d6fb25b
-del_comment button={"id":"c1"}
-  /comments = [{"exp":"e3","group":"Lisbon trip","id":"c2","text":"R…#56276ea5e0
-  /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"c2","text":"R…#56276ea5e0
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Write a comment first." #f98bb334e4
+del_comment button={"id":"cm1"}
+  /comments = [{"exp":"e3","group":"Lisbon trip","id":"cm2","text":"…#93c8bd227b
+  /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"cm2","text":"…#93c8bd227b
+  headless ok "Done" #f98bb334e4
 del_payment button={"id":"d20"} toast=["Payment deleted. Balances updated."]
-  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#e7b4e5bb41
+  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#e9e9f64268
   /debts = [{"amount":60,"creditor":"Ana","date":"2026-12-08","de…#cc75231fec
-  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#3d4b872ea2
+  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#faac1767bb
   /view/payments = []
-  headless ok "Payment deleted. Balances updated." #6d5686533f
+  headless ok "Payment deleted. Balances updated." #735ca6d1d5
 delete_x args={} toast=["Nothing to delete."]
-  headless ok "Nothing to delete." #fd2d6fb25b
+  headless ok "Nothing to delete." #f98bb334e4
 done button={} →home
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 edit button={"id":""} →add
   /draft/amount = 240
   /draft/cat = "Stay"
   /draft/currency = "EUR"
   /draft/date = "2026-12-08"
   /draft/payer = ["Ana"]
-  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e69244b7d6
+  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3f75d96083
   /draft/what = "Hostel, 4 nights"
   /ui/ex/amount = 240
   /ui/ex/base = 240
@@ -484,27 +487,27 @@ edit button={"id":""} →add
   /view/rateOn = []
   /view/wHint = "146.00 shares in total"
   /view/wsum = 146
-  headless ok "Done" #adf3792bd3
+  headless ok "Done" #8ecabea660
 export_csv button={} native=[["shareFile",{"mime":"text/csv","name":"split-Lisbon trip.csv","text":"date,what,paid by,amount,currency,in group currency,category\n2026-12-…#b36deb46c2
   /ui/lines = ["date,what,paid by,amount,currency,in group currency,…#139e4dc6d3
 group_archive args={} →groups toast=["Archived. Bring it back from Groups."]
-  headless ok "Archived. Bring it back from Groups." #fd2d6fb25b
+  headless ok "Keep at least one group." #f98bb334e4
 group_ask args={}
   /ui/gconfirm = true
   /view/gConfirmOn = [{"k":1}]
-  headless ok "Done" #c3542e869c
+  headless ok "Done" #f5ae60a63b
 group_cancel button={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 group_delete args={} →groups toast=["Group deleted."]
   /ui/gv = ∅
-  headless ok "Group deleted." #27e8f41e6e
+  headless ok "Keep at least one group." #f98bb334e4
 group_edit button={"id":"g1"} →group
   /gdraft/budget = 1200
   /gdraft/currency = "EUR"
   /gdraft/emoji = "✈️"
   /gdraft/end = "2026-12-12"
   /gdraft/kind = "Trip"
-  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#eec581c314
+  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#763f924475
   /gdraft/name = "Lisbon trip"
   /gdraft/start = "2026-12-08"
   /ui/gedit = "g1"
@@ -521,36 +524,36 @@ group_edit button={"id":"g1"} →group
   /view/gEditOn = [{"k":1}]
   /view/gNewOn = []
   /view/gTrip = [{"k":1}]
-  headless ok "Done" #70603956e5
+  headless ok "Done" #7d1c904619
 group_new button={} →group
-  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"000000000000002b","label":"Me"}]
-  headless ok "Done" #8d70f1fced
+  /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"0000000000000013","label":"Me"}]
+  headless ok "Done" #7125ac2f05
 group_open button={"v":"Lisbon trip"} →home
   /ui/q = ""
-  headless ok "Done" #f388092e81
+  headless ok "Done" #6273493ecc
 group_save button={} toast=["Give the group a name."]
   /ui/err = "Give the group a name."
-  headless ok "Give the group a name." #de3d4ed095
+  headless ok "Give the group a name." #cb8902a0fb
 group_unarchive args={}
-  headless ok "Done" #fd2d6fb25b
+  headless refused "Split: Only part of it was done, and that part is saved. Don't run it again" #f98bb334e4
 groups button={} →groups
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 log args={}
-  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#1dcccdd359
-  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#c1551b7ee9
-  headless ok "Done" #9631348990
+  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#ca35a960bb
+  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#96f7470d5b
+  headless ok "Done" #1fb36cddc8
 member_add button={} toast=["Type a name first."]
-  headless ok "Type a name first." #fd2d6fb25b
+  headless ok "Type a name first." #f98bb334e4
 member_del args={}
   /ui/mx = ∅
-  headless ok "Done" #6b924fab03
+  headless ok "Done" #129c8fc034
 method button={"m":"equal"}
-  headless ok "Done" #f7e0a7eae5
+  headless ok "Done" #d84cf58bf3
 new button={} →add
   /draft/currency = "EUR"
   /draft/date = "2026-03-14"
   /draft/payer = ["Me"]
-  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#bca0871fea
+  /draft/rows = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7c7eb7ee0f
   /view/dcur = "EUR"
   /view/eachHint = "Each pays about €0.00"
   /view/foreign = false
@@ -560,7 +563,7 @@ new button={} →add
   /view/rateOn = []
   /view/wHint = "4.00 shares in total"
   /view/wsum = 4
-  headless ok "Done" #4c3f48202a
+  headless ok "Done" #7af08b5c23
 nudge button={"name":"Me"} toast=["That's you."]
   /ui/amt = 100.32
 nudge_plan event={"amount":"Sample","name":"Sample","to":"Sample"} native=[["share","Hi Sample, please pay Sample €NaN to settle Lisbon trip. Open Split for the plan."]]
@@ -581,65 +584,64 @@ open_x button={"id":"e7"} →expense
   /view/xComments = []
   /view/xMine = 45
   /view/xSplits = [{"exp":"e7","group":"Lisbon trip","id":"s24","name":"…#cb4fb72484
-  headless ok "Done" #44c3f9238d
+  headless ok "Done" #c3f0ed786d
 pay_new button={} →pay
   /pay/date = "2026-03-14"
-  headless ok "Done" #c51491d5dc
+  headless ok "Done" #b5f71646bb
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
   /view/photoOn = [{"k":1}]
 post_due args={} native=[["haptic",null]]
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 q_add button={} toast=["Enter the bill first."]
-  headless ok "Enter the bill first." #fd2d6fb25b
+  headless ok "Enter the bill first." #f98bb334e4
 q_less button={}
   /quick/people = 1
-  headless ok "Done" #8c5adcc8f2
+  headless ok "Done" #a6318e1abb
 q_more button={}
   /quick/people = 3
-  headless ok "Done" #99edb78fb1
+  headless ok "Done" #743564c41c
 q_share button={} native=[["share","Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."]]
 q_tip button={"t":0}
   /quick/tip = 0
-  headless ok "Done" #9b316f94c8
-record args={} toast=["Recorded:  paid  €NaN."] native=[["haptic",null]]
-  /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#da63f7fd78
-  /debts = [{"amount":60,"creditor":"Ana","date":"2026-12-08","de…#1358b77c07
-  /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#7f313f6206
-  /view/payments = [{"amount":-40,"creditor":"Ana","date":"2026-12-12","d…#fc676b4cd0
-  headless ok "Recorded: Sample paid Sample €3.00." #a6620f1861
+  headless ok "Done" #c258fb217d
+record args={} toast=["Enter an amount"]
+  headless ok "Recorded: Sample paid Sample $3.00." #b38f45f474
 rows_all button={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 rows_none button={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 save button={} toast=["Add what it was for."]
   /ui/err = "Add what it was for."
-  headless ok "Add what it was for." #2230622d33
+  headless ok "Add what it was for." #9dc2bb720d
 save_payment button={} toast=["Choose who paid."]
   /ui/err = "Choose who paid."
-  headless ok "Choose who paid." #726bafe7c2
+  headless ok "Choose who paid." #340cfaf22d
 settle_up button={} →settle
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c73560b168
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#944fd846ed
   /ui/cur2 = 3.86
   /ui/d = "Cy"
   /ui/pay = 3.86
-  /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#e98b4a6d10
-  headless ok "Done" #85e36b7feb
+  /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#593146732e
+  headless ok "Done" #f98bb334e4
 share_plan button={} native=[["share","💸 Lisbon trip: settle up\nEveryone is square."]]
 toggle_simplify button={}
   /settings/simplify = false
   /ui/a = "Cy"
-  /ui/plan = [{"amount":47.5,"at":"2026-03-14T15:09:26.000Z","from"…#2faf59703d
-  headless ok "Done" #830e8ece17
+  /ui/plan = [{"amount":47.5,"at":"2026-03-14T15:09:26.000Z","from"…#fb887de612
+  headless ok "Done" #1869eeb267
 unphoto args={}
-  headless ok "Done" #fd2d6fb25b
+  headless ok "Done" #f98bb334e4
 
-## expressions ×227
+## expressions ×232
 {"@call":"Who","args":{"name":{"@path":"name"}}} → ! Unknown function Who
+{"@call":"and","args":{"values":[{"@call":…#6f24f80192 → false
 {"@call":"and","args":{"values":[{"@call":…#22c156eae8 → false
 {"@call":"balAmt","args":{"cur":{"@path":"…#57657466f7 → ! Unknown function balAmt
 {"@call":"balText","args":{"cur":{"@path":…#158f4c77a3 → ! Unknown function balText
 {"@call":"balTone","args":{"grp":{"@path":…#fd4fcb6a5a → ! Unknown function balTone
+{"@call":"coins","args":{"cur":{"@path":"/view/cur"}}} → ! Unknown function coins
+{"@call":"coins","args":{"cur":{"@path":"/view/dcur"}}} → ! Unknown function coins
 {"@call":"concat","args":{"values":["# ",{…#cc5a631eb6 → "# €240.00"
 {"@call":"concat","args":{"values":["# ",{…#1339473dad → "# You owe €100.32"
 {"@call":"concat","args":{"values":["## ",…#757ec5d080 → ! Unknown function ico
@@ -668,7 +670,7 @@ unphoto args={}
 {"@call":"concat","args":{"values":["✈️ ",…#fa07d76c74 → "✈️ Lisbon trip · Dec 8 to Dec 12"
 {"@call":"concat","args":{"values":["💸 ",{…#4eb2a3675d → "💸 Lisbon trip: settle up\nEveryone is square."
 {"@call":"concat","args":{"values":["🔁 ",{…#a8ce348292 → "🔁 0 recurring expenses are due"
-{"@call":"concat","args":{"values":[{"@cal…#4f39b1dd5b → ! Unknown function Who
+{"@call":"concat","args":{"values":[{"@cal…#9fbbae273b → ! Unknown function Who
 {"@call":"concat","args":{"values":[{"@cal…#cda5ad541b → ! Unknown function Who
 {"@call":"concat","args":{"values":[{"@cal…#3d27d804e6 → ! Unknown function Who
 {"@call":"concat","args":{"values":[{"@cal…#e9e84e7b3b → ! Unknown function Who
@@ -697,11 +699,10 @@ unphoto args={}
 {"@call":"eq","args":{"a":{"@path":"/ui/gx…#1d747fe636 → false
 {"@call":"exclude","args":{"list":{"@path"…#00f64b1b63 → [{"archived":false,"budget":1200,"currency":"E…#f0c497c65b
 {"@call":"filter","args":{"above":{"next":…#1c9e07973f → []
-{"@call":"filter","args":{"list":{"@path":…#4e8975b8c4 → [{"exp":"e3","group":"Lisbon trip","id":"c1","…#95459632c6
+{"@call":"filter","args":{"list":{"@path":…#4e8975b8c4 → [{"exp":"e3","group":"Lisbon trip","id":"cm1",…#a707c311c8
 {"@call":"filter","args":{"list":{"@path":…#41a0f1795d → [{"amount":60,"creditor":"Ana","date":"2026-12…#0b68b144a7
 {"@call":"filter","args":{"list":{"@path":…#2e8530ebb9 → [{"amount":240,"base":240,"cat":"Stay","curren…#a3211fac36
 {"@call":"filter","args":{"list":{"@path":…#aab4640b07 → []
-{"@call":"filter","args":{"list":{"@path":…#2bcbfd4b8a → [{"group":"Lisbon trip","id":"p1","label":"Me"…#8b1cafd96d
 {"@call":"filter","args":{"list":{"@path":…#25793a9bb8 → [{"group":"Lisbon trip","id":"p1","label":"Me"…#8b1cafd96d
 {"@call":"filter","args":{"list":{"@path":…#e0d1f47012 → [{"group":"Lisbon trip","id":"p1","label":"Me"…#5e2e9b05da
 {"@call":"filter","args":{"list":{"@path":…#8edc4c6564 → [{"exp":"e1","group":"Lisbon trip","id":"s1","…#a824abc552
@@ -732,18 +733,20 @@ unphoto args={}
 {"@call":"formatDate","args":{"format":"MM…#9a5e1059cc → ""
 {"@call":"gt","args":{"a":{"@call":"if","a…#d8a4252e30 → false
 {"@call":"gt","args":{"a":{"@call":"sum","…#87df68e51d → true
+{"@call":"gt","args":{"a":{"@path":"/$event/amount"},"b":0}} → false
 {"@call":"gt","args":{"a":{"@path":"/quick/people"},"b":1}} → true
-{"@call":"gt","args":{"a":{"@path":"/ui/pa…#457416d27a → false
-{"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.005}} → false
+{"@call":"gt","args":{"a":{"@path":"/ui/pa…#1d9199d42e → false
+{"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.0005}} → false
 {"@call":"ico","args":{"cat":{"@path":"cat"}}} → ! Unknown function ico
-{"@call":"if","args":{"condition":{"@call"…#d0f5739dc5 → ""
+{"@call":"if","args":{"condition":{"@call"…#80ce6dad67 → ""
+{"@call":"if","args":{"condition":{"@call"…#a0b859aac3 → ""
 {"@call":"if","args":{"condition":{"@call"…#494e64f54b → 5
-{"@call":"if","args":{"condition":{"@call"…#5d23e6924b → "Me"
+{"@call":"if","args":{"condition":{"@call"…#5712437105 → "Me"
 {"@call":"if","args":{"condition":{"@call"…#ae09c6f990 → []
-{"@call":"if","args":{"condition":{"@call"…#df29a52043 → 0
-{"@call":"if","args":{"condition":{"@call"…#496eedfb73 → 0
-{"@call":"if","args":{"condition":{"@call"…#e44b512346 → 0
-{"@call":"if","args":{"condition":{"@call"…#404cb55da8 → 1
+{"@call":"if","args":{"condition":{"@call"…#11356a3c8d → 0
+{"@call":"if","args":{"condition":{"@call"…#7c65b4491e → 0
+{"@call":"if","args":{"condition":{"@call"…#c2cd075858 → 0
+{"@call":"if","args":{"condition":{"@call"…#78aee8b07e → 1
 {"@call":"if","args":{"condition":{"@call"…#e7aa04ef1b → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#b763a6a6a0 → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#22a3908e61 → "borderless"
@@ -760,23 +763,22 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#2cb4eafc10 → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#6f2b6d0004 → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#1b61fd05ad → " shares"
-{"@call":"if","args":{"condition":{"@call"…#4c5f74513c → "0.00 shares in total"
+{"@call":"if","args":{"condition":{"@call"…#41c1b4d2f8 → "0.00 shares in total"
 {"@call":"if","args":{"condition":{"@call"…#8849228982 → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#0d260786b5 → 164
-{"@call":"if","args":{"condition":{"@call"…#de2cdd4546 → 0
-{"@call":"if","args":{"condition":{"@call"…#18ad67285d → "€652.70 left of €1,200.00"
+{"@call":"if","args":{"condition":{"@call"…#cd4a10de00 → 0
 {"@call":"if","args":{"condition":{"@call"…#0ee28c7424 → "Group spent €547.30 · your share €166.32"
 {"@call":"if","args":{"condition":{"@call"…#b688af5149 → []
 {"@call":"if","args":{"condition":{"@call"…#0cef7cf0ba → 1200
 {"@call":"if","args":{"condition":{"@call"…#fac2a8ae46 → [{"k":1}]
 {"@call":"if","args":{"condition":{"@call"…#c17de75bc8 → "Blank uses your last rate, 0.92. Counted as €0.00."
-{"@call":"if","args":{"condition":{"@call"…#f604f2047a → "You owe €100.32"
-{"@call":"if","args":{"condition":{"@call"…#a948e09aab → " · about €109.46 a day"
+{"@call":"if","args":{"condition":{"@call"…#1ad30e1362 → "You owe €100.32"
+{"@call":"if","args":{"condition":{"@call"…#fcd3a4d5ad → " · about €109.46 a day"
 {"@call":"if","args":{"condition":{"@call"…#4aa8bef426 → "USD"
 {"@call":"if","args":{"condition":{"@call"…#7b696216be → ""
 {"@call":"if","args":{"condition":{"@call"…#b9b8444b4d → "Choose who paid."
 {"@call":"if","args":{"condition":{"@call"…#5443ff9ee7 → []
-{"@call":"if","args":{"condition":{"@call"…#6d48e7b569 → "Add what it was for."
+{"@call":"if","args":{"condition":{"@call"…#2257435983 → "Add what it was for."
 {"@call":"if","args":{"condition":{"@call"…#7e08ae5ca0 → "Give the group a name."
 {"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#817248619b → "# New expense"
@@ -790,6 +792,7 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#661b32e3f3 → "✅ Everyone is square. Nothing to pay."
 {"@call":"if","args":{"condition":{"@call"…#a505fe3c56 → ""
 {"@call":"if","args":{"condition":{"@call"…#187878b6af → ""
+{"@call":"if","args":{"condition":{"@call"…#64bc2216a0 → "€652.70 left of €1,200.00"
 {"@call":"if","args":{"condition":{"@call"…#ef5b530493 → "EUR"
 {"@call":"if","args":{"condition":{"@call"…#c287eb324c → ""
 {"@call":"if","args":{"condition":{"@call"…#3f58adcfd4 → ""
@@ -799,7 +802,7 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#2b63d01e38 → ""
 {"@call":"if","args":{"condition":{"@call"…#fbec7e8922 → []
 {"@call":"if","args":{"condition":{"@call"…#1549ecef08 → 0.92
-{"@call":"if","args":{"condition":{"@path"…#ba6a5a73a0 → 0
+{"@call":"if","args":{"condition":{"@path"…#aa72895cd8 → 0
 {"@call":"if","args":{"condition":{"@path"…#f7c4bce976 → []
 {"@call":"if","args":{"condition":{"@path"…#dfacc02caf → []
 {"@call":"if","args":{"condition":{"@path"…#c2ca3c012b → [{"k":1}]
@@ -818,39 +821,40 @@ unphoto args={}
 {"@call":"length","args":{"value":{"@path"…#91a0014a73 → 7
 {"@call":"length","args":{"value":{"@path"…#69fa861f47 → 4
 {"@call":"lt","args":{"a":{"@call":"length…#ec103e20ce → false
-{"@call":"mul","args":{"a":{"@call":"round…#8415a5536e → 0
+{"@call":"mul","args":{"a":{"@call":"round…#54411a42db → 0
 {"@call":"mul","args":{"a":{"@path":"/$eve…#292e7820bf → 0
 {"@call":"neq","args":{"a":{"@path":"/ui/a…#3fa63bbce5 → true
 {"@call":"neq","args":{"a":{"@path":"/view…#58b77e30cb → true
 {"@call":"net","args":{"grp":{"@path":"/vi…#e95ae524f6 → ! Unknown function net
 {"@call":"net","args":{"grp":{"@path":"/vi…#f05e7e8ab3 → ! Unknown function net
-{"@call":"nextDate","args":{"date":{"@path…#810f52781e → "2026-04-14T15:09:26.000Z"
+{"@call":"nextDate","args":{"date":{"@call…#0db82dbf40 → "2026-04-14T15:09:26.000Z"
+{"@call":"not","args":{"value":{"@call":"e…#b677855a75 → false
 {"@call":"not","args":{"value":{"@call":"g…#18ba3772fd → true
-{"@call":"not","args":{"value":{"@call":"g…#1b6ea2620a → true
+{"@call":"not","args":{"value":{"@call":"g…#b1c8f69731 → true
 {"@call":"not","args":{"value":{"@call":"i…#48480d4fdb → false
 {"@call":"pluck","args":{"field":"name","l…#1ecbcc2666 → []
-{"@call":"round","args":{"digits":2,"value…#4650388217 → 0
-{"@call":"round","args":{"digits":2,"value…#6fee5fff6b → 0
-{"@call":"round","args":{"digits":2,"value…#cde7808691 → 0
-{"@call":"round","args":{"digits":2,"value…#686aac4b18 → 0
-{"@call":"round","args":{"digits":2,"value…#1dbc0339e6 → 0
-{"@call":"round","args":{"digits":2,"value…#e6b5c623ea → ! Unknown function net
-{"@call":"round","args":{"digits":2,"value…#a453039412 → 0
-{"@call":"round","args":{"digits":2,"value…#35e47dc912 → 0
-{"@call":"round","args":{"digits":2,"value…#47ed3b8a2b → 0
-{"@call":"round","args":{"digits":2,"value…#166ad76551 → 0
-{"@call":"round","args":{"digits":2,"value…#6e8b484a0c → 0
-{"@call":"round","args":{"digits":2,"value…#964c78975d → 652.7
-{"@call":"round","args":{"digits":2,"value…#0de207d6b8 → 547.3
-{"@call":"round","args":{"digits":2,"value…#74a6a04a0c → 166.32
-{"@call":"round","args":{"digits":2,"value…#e1692c933f → 899.35
-{"@call":"round","args":{"digits":2,"value…#0f2f59cd94 → 66
-{"@call":"round","args":{"digits":2,"value…#307a73dc25 → 0
-{"@call":"round","args":{"digits":2,"value…#4370d61b5f → 0
+{"@call":"round","args":{"digits":3,"value…#5ed981a788 → 0
+{"@call":"round","args":{"digits":3,"value…#f7821f1fdc → 0
+{"@call":"round","args":{"digits":3,"value…#1fcbcff681 → 0
+{"@call":"round","args":{"digits":3,"value…#512ba54678 → 0
+{"@call":"round","args":{"digits":3,"value…#4c2b905c51 → ! Unknown function net
+{"@call":"round","args":{"digits":3,"value…#0afc2ace1a → 0
+{"@call":"round","args":{"digits":3,"value…#01a26dd342 → 0
+{"@call":"round","args":{"digits":3,"value…#654a44d5b8 → 0
+{"@call":"round","args":{"digits":3,"value…#9af7eb472d → 0
+{"@call":"round","args":{"digits":3,"value…#df2cb72f2b → 652.7
+{"@call":"round","args":{"digits":3,"value…#a338dea2a6 → 547.3
+{"@call":"round","args":{"digits":3,"value…#7fcaab3bd7 → 166.32
+{"@call":"round","args":{"digits":3,"value…#e3c6231a9f → 899.35
+{"@call":"round","args":{"digits":3,"value…#925fdedf15 → 66
+{"@call":"round","args":{"digits":3,"value…#eb750d8089 → 0
+{"@call":"round","args":{"digits":{"@path"…#3d71f6d351 → 0
+{"@call":"round","args":{"digits":{"@path"…#a3f480c424 → 0
+{"@call":"round","args":{"digits":{"@path"…#0c8052304e → 0
 {"@call":"sort","args":{"by":"date","desc"…#34a26ef994 → [{"amount":-40,"creditor":"Ana","date":"2026-1…#e16f5ffff9
 {"@call":"sort","args":{"by":"date","desc"…#3dd92f8958 → [{"amount":90,"base":90,"cat":"Fun","currency"…#34914f884c
-{"@call":"sort","args":{"by":"net","desc":…#f7a8e88fa0 → []
-{"@call":"sort","args":{"by":"net","list":…#b216e46e28 → []
+{"@call":"sort","args":{"by":"net","desc":…#e685edcf29 → []
+{"@call":"sort","args":{"by":"net","list":…#7d1c171410 → []
 {"@call":"sort","args":{"by":"value","desc…#22c27221b3 → [{"label":"Stay","value":240},{"label":"Fun","…#36d82461ca
 {"@call":"sort","args":{"by":"value","desc…#97f665763b → [{"label":"Me","value":166.32},{"label":"Ben",…#fbbe823251
 {"@call":"sort","args":{"by":"value","desc…#9030d27d9f → [{"label":"Ana","value":258},{"label":"Ben","v…#d3efbb190f

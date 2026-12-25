@@ -83,7 +83,7 @@ describe("people, notes, dates and codes use the phone too", () => {
     await fire(rt, "new");
     await fire(rt, "scan");
     expect((rt.data.draft as Record<string, unknown>).code).toBe("https://utopia.dev");
-    await fire(rt, "look", { code: "0123456789" });
+    await fire(rt, "code_find", { code: "0123456789" });
     expect(device.calls.at(-1)).toEqual(["openUrl", "https://www.google.com/search?q=0123456789"]);
     expect(rt.failures).toEqual([]);
   });
@@ -162,11 +162,11 @@ vi.mock("expo-audio", () => ({ AudioModule: { AudioRecorder: class { uri = "file
 vi.mock("expo-battery", () => ({ getBatteryLevelAsync: async () => 0.42, getBatteryStateAsync: async () => 3, BatteryState: { UNKNOWN: 0, UNPLUGGED: 1, CHARGING: 2, FULL: 3, NOT_CHARGING: 4 } }));
 vi.mock("expo-calendar/legacy", () => ({ createEventInCalendarAsync: m.event }));
 vi.mock("expo-contacts/legacy", () => ({ presentContactPickerAsync: async () => ({ name: "Ada", phoneNumbers: [{ number: "+1 555" }], emails: [] }) }));
-vi.mock("expo-local-authentication", () => ({ hasHardwareAsync: async () => true, isEnrolledAsync: async () => true, authenticateAsync: async () => ({ success: true }) }));
+vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 3, authenticateAsync: async () => ({ success: true }) }));
 vi.mock("expo-camera", () => ({ Camera: { requestCameraPermissionsAsync: async () => ({ granted: true }) }, CameraView: { onModernBarcodeScanned: (f: (e: { data: string }) => void) => (setTimeout(() => f({ data: "QR!" })), { remove() {} }), launchScanner: async () => {}, dismissScanner: async () => {} } }));
 vi.mock("expo-speech-recognition", () => {
   const l: Record<string, (e: unknown) => void> = {};
-  return { ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true, requestPermissionsAsync: async () => ({ granted: true }), addListener: (n: string, f: (e: unknown) => void) => ((l[n] = f), { remove() {} }), start: () => setTimeout(() => (l.result({ results: [{ transcript: "buy milk" }] }), l.end(null))) } };
+  return { ExpoSpeechRecognitionModule: { isRecognitionAvailable: () => true, requestPermissionsAsync: async () => ({ granted: true }), addListener: (n: string, f: (e: unknown) => void) => ((l[n] = f), { remove() {} }), start: () => setTimeout(() => (l.result({ results: [{ transcript: "buy milk" }] }), l.end(null))), stop: () => {} } };
 });
 vi.mock("expo-notifications", () => ({ setNotificationHandler: () => {}, requestPermissionsAsync: async () => ({ granted: true }), scheduleNotificationAsync: m.schedule, getAllScheduledNotificationsAsync: async () => [], cancelScheduledNotificationAsync: async () => {}, getExactAlarmPermissionsAsync: async () => ({ granted: true }), SchedulableTriggerInputTypes: { DATE: "date", DAILY: "daily" } }));
 vi.mock("expo-image-picker", () => ({ requestCameraPermissionsAsync: async () => ({ granted: true }), launchCameraAsync: async () => ({ canceled: false, assets: [{ uri: "file:///cache/pick.jpg" }] }), launchImageLibraryAsync: async () => ({ canceled: true }) }));
@@ -249,7 +249,7 @@ describe("native bridge", () => {
     expect(m.play).toHaveBeenCalled();
     expect(await native("scan", undefined)).toBe("QR!");
     expect(await native("pickContact", undefined)).toEqual({ name: "Ada", phone: "+1 555", email: "" });
-    expect(await native("addEvent", { title: "Dentist", at: "2030-01-02T10:00", minutes: 30 })).toBe("added");
+    expect(await native("addEvent", { title: "Dentist", at: "2030-01-02T10:00", minutes: 30 })).toBe(true);
     expect(m.event).toHaveBeenCalledWith(expect.objectContaining({ title: "Dentist", endDate: new Date("2030-01-02T10:30") }));
     expect(await native("unlock", undefined)).toBe(true);
     expect(await native("heading", undefined)).toBe(92);
@@ -420,6 +420,7 @@ describe("home: widgets and things shared from other apps", () => {
     const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
     const money = load("money"), notes = load("notes");
     [money, notes].forEach((p) => library.install(p));
+    library.save("money", { ...(await import("@utopia/runtime/package")).initialData(money), $demoTagged: true } as never); // rows of the person's own: a widget never counts sample rows (ADR 0077)
     const w = widget(money)!;
     expect(w.stats[0]).toMatchObject({ label: "Spent this month" });
     expect(w.stats[0].pct).toBeTypeOf("number"); // spent of budget
@@ -544,6 +545,25 @@ describe("media files travel through the folder", () => {
   };
   const picked = (name: string, b: Uint8Array, uri = URL.createObjectURL(new Blob([b as Uint8Array<ArrayBuffer>], { type: "audio/mpeg" }))) => disk.pick.mockResolvedValueOnce({ canceled: false, assets: [{ name, size: b.length, uri }] });
   const tick = () => new Promise((r) => setTimeout(r));
+  /** The device is on for three more days, with a round on each (a faked Date). */
+  const days = async (library: { daySeen(): void }, round: () => Promise<unknown> = async () => undefined) => { for (let i = 0; i < 3; i++) { vi.setSystemTime(Date.now() + 864e5); library.daySeen(); await tick(); await round(); } };
+
+  it("a file that no backup held says so after a restore, not that another device added it", async () => {
+    const a = await device("ios"), pkg = parsePackage(JSON.parse(readFileSync("apps/audio-loop.utopia.json", "utf8"))), ref = "media:f-audio-loop-0123456789abcdef.m4a";
+    let text = "";
+    await a(async ({ library }) => {
+      library.install(pkg);
+      library.save("audio-loop", { sounds: [{ id: "a", name: "Rec", uri: ref, times: 1, on: true }] });
+      text = (await import("@utopia/device/backup")).backupText();
+    });
+    const b = await device("ios");
+    await b(async () => {
+      const m = await import("@utopia/device/backup");
+      m.restoreBackup(m.parseBackup(text), "replace");
+      const { modelUri } = await import("@utopia/native/device");
+      await expect(modelUri(ref)).rejects.toThrow("wasn't in the backup you restored");
+    });
+  });
 
   it("conflicts: the list an older build kept on one device moves into the synced history, and another device lists it too", async () => {
     disk.folder = memory();
@@ -614,7 +634,6 @@ describe("media files travel through the folder", () => {
     expect(Object.keys(f.bytes)).toEqual([n]); // one file
 
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(Date.now() + 61_000); // past "kept just now"
     await web(async ({ library }) => {
       await library.syncFolder();
       library.save("audio-loop", sounds("b"));
@@ -622,6 +641,8 @@ describe("media files travel through the folder", () => {
       expect(f.bytes[n]).toEqual(rain); // b still names it
       library.save("audio-loop", sounds());
       await library.syncFolder();
+      expect(f.bytes[n]).toEqual(rain); // named by nothing, for the first time
+      await days(library, () => library.syncFolder());
       expect(f.bytes[n]).toBeUndefined();
       expect(cache.size).toBe(1); // History holds the version with b: a restore still plays here
     });
@@ -631,10 +652,10 @@ describe("media files travel through the folder", () => {
       library.remove("audio-loop");
       expect(disk.fs.has(onPhone)).toBe(true); // Recently removed keeps its files for 30 days, so a restore plays
       library.emptyTrash();
-      await tick();
+      await days(library);
       expect(disk.fs.has(onPhone)).toBe(false);
     });
-    await web(async ({ library }) => (library.remove("audio-loop"), library.emptyTrash(), await tick(), expect(cache.size).toBe(0)));
+    await web(async ({ library }) => (library.remove("audio-loop"), library.emptyTrash(), await days(library), expect(cache.size).toBe(0)));
     vi.useRealTimers();
   });
 
@@ -648,7 +669,7 @@ describe("media files travel through the folder", () => {
       const { rev, blob } = JSON.parse(String(init.body));
       if (rev !== relay.rev) return new Response("", { status: 409 });
       Object.assign(relay, { rev: rev + 1, blob });
-      return new Response("{}");
+      return new Response(JSON.stringify({ rev: rev + 1 }));
     });
     const pkg = parsePackage(JSON.parse(readFileSync("apps/audio-loop.utopia.json", "utf8")));
     const web = await device("web"), phone = await device("ios"), on = { relay: "https://relay.test", code: "abcd-efgh-ijkl" };
@@ -673,12 +694,12 @@ describe("media files travel through the folder", () => {
     });
     expect(Object.keys(f.bytes)).toHaveLength(1); // already there: not sent again
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(Date.now() + 61_000);
     await web(async ({ library }) => {
       await library.syncRelay();
       library.save("audio-loop", { sounds: [] });
       library.remove("audio-loop");
       await library.syncRelay();
+      await days(library, () => library.syncRelay());
     });
     expect(Object.keys(f.bytes)).toEqual([]); // named by nothing: gone from the store
     vi.useRealTimers();
@@ -701,6 +722,8 @@ describe("media files travel through the folder", () => {
       expect([f.bytes[n], cache.size]).toEqual([waves, 1]);
       vi.setSystemTime(Date.now() + 61_000);
       await library.syncFolder();
+      expect([f.bytes[n], cache.size]).toEqual([waves, 1]); // a minute is not enough
+      await days(library, () => library.syncFolder());
       expect([f.bytes[n], cache.size]).toEqual([undefined, 0]);
       vi.useRealTimers();
     });
@@ -723,6 +746,9 @@ describe("media files travel through the folder", () => {
       await native("dropFile", { uri: ref });
       library.save("audio-loop", { sounds: [] });
       await vi.advanceTimersByTimeAsync(2000);
+      vi.useRealTimers();
+      vi.useFakeTimers({ toFake: ["Date"] });
+      await days(library);
       expect(cache.size).toBe(0);
       vi.useRealTimers();
       await expect(native("play", ref)).rejects.toThrow("choose where photos and files live");

@@ -55,8 +55,8 @@ newer data kept: 2
     ChoicePicker#scope displayStyle="chips" value=["cycle"] options=[{"label":"This cycle","value":"cycle"},{"label":"Back…#e3c39bd1dc
     ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"Any project","value":""},{"label":"Website"…#a7fc68f094
     TextField#search label="Search" placeholder="Find tasks…" value=""
+    ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
     Row#boards align="center"
-      ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
       TextField#boards_new placeholder="New board…" value="" @accessibility={"label":"New board name"}
       Button#boards_add variant="borderless" action=add_board{} @accessibility={"label":"Add board"}
         Text#boards_add_t text="+ Board"
@@ -153,28 +153,28 @@ newer data kept: 2
 
 ## actions
 add_board button={} toast=["Name the board first"]
-  headless ok "Name the board first" #67e19d7b69
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📊 "}]]
-  /ui/added = "added"
+  headless ok "Name the board first" #20933f4438
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"📊 "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #20933f4438
 check_add button={} toast=["Type a step first"]
-  headless ok "Type a step first" #67e19d7b69
+  headless ok "Type a step first" #20933f4438
 check_del button={"id":"k1"}
   /checks = [{"done":false,"id":"k2","task":"s1","text":"Address f…#4b22473ccf
   /view/checks = [{"done":false,"id":"k2","task":"s1","text":"Address f…#4b22473ccf
   /view/s/checks = 2
   /view/s/checksDone = 0
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #20933f4438
 check_toggle button={"id":"k1","v":true} native=[["haptic",null]]
   /checks/0/done = false
   /view/checks/0/done = false
   /view/s/checksDone = 0
-  headless ok "Done" #67e19d7b69
+  headless refused "Project Tasks: What it was to change isn't there, so nothing changed"
 cycle button={} →cycle
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #20933f4438
 cycle_done button={} toast=["Cycle 3 · ends Dec 18"]
-  headless ok "Cycle 3 · ends Dec 18" #67e19d7b69
+  headless ok "Cycle 3 · ends Dec 18" #20933f4438
 cycle_next button={} toast=["Cycle 4 started · 4 unfinished carried over"] native=[["haptic",null]]
   /cycle/ends = "2027-01-01"
   /cycle/n = 4
@@ -203,7 +203,7 @@ cycle_next button={} toast=["Cycle 4 started · 4 unfinished carried over"] nati
   /view/scoped = [{"blocked":false,"cycle":4,"done":"","due":"2026-12-0…#58cd319e7c
   /view/todo/0/cycle = 4
   /view/todo/1/cycle = 4
-  headless ok "Cycle 4 started · 4 unfinished carried over" #85d118196d
+  headless ok "Cycle 4 started · 0 unfinished carried over" #fea151f7d2
 edit args={} →edit
   /draft/blocked = ∅
   /draft/done = ∅
@@ -214,13 +214,14 @@ edit args={} →edit
   /draft/photo = ∅
   /draft/priority = ∅
   /draft/project = ∅
+  /draft/remind = ∅
   /draft/stage = ∅
   /draft/title = ∅
   /ui/editing = ∅
-  headless ok "Done" #6c3719a462
+  headless ok "Done" #834e69cce7
 new button={} →add
   /draft/due = "2026-03-21"
-  headless ok "Done" #270c8181db
+  headless ok "Done" #191d9adc7a
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Task deleted"]
@@ -228,12 +229,12 @@ remove button={} toast=["Task deleted"]
   /view/checks = []
   /view/s/checks = 0
   /view/s/checksDone = 0
-  headless ok "Task deleted" #7423874322
+  headless ok "Task deleted" #20933f4438
 save button={} toast=["Give the task a title first"]
-  headless ok "Give the task a title first" #67e19d7b69
+  headless ok "Give the task a title first" #20933f4438
 share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes for checkout\n• Payment provider sandbox\n• Kickoff meeting\n• User interviews\n• Build ord…#b8448dc785
 
-## expressions ×69
+## expressions ×70
 {"@call":"add","args":{"a":{"@path":"/cycle/n"},"b":1}} → 4
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"addDays","args":{"date":{"@path"…#50ef0f3054 → "2027-01-01"
@@ -270,6 +271,7 @@ share button={} native=[["share","📊 Project Tasks · Cycle 3\n• Wireframes 
 {"@call":"formatString","args":{"value":"C…#8502c72e07 → "Cycle 3 · ends Dec 18"
 {"@call":"formatString","args":{"value":"C…#d40065573d → "Cycle 3"
 {"@call":"formatString","args":{"value":"I…#e25caaa8de → "In cycle 3 (off: backlog)"
+{"@call":"formatString","args":{"value":"p…#b7df7dca47 → "project-task-board:📊 "
 {"@call":"formatString","args":{"value":"📊…#6d42c24567 → "📊 "
 {"@call":"formatString","args":{"value":"📊…#87256e004d → "📊 "
 {"@call":"groupCount","args":{"field":"sta…#87fe96d56a → [{"label":"Done","value":2},{"label":"Doing","…#4e3aa3eb93

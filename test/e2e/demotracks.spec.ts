@@ -2,7 +2,7 @@
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { check, step, test, url } from "./fixtures";
+import { allowIfAsked, check, clearSampleData, sample, step, test, url } from "./fixtures";
 
 const shots = join(homedir(), ".cache/utopia-shots/L37");
 mkdirSync(shots, { recursive: true });
@@ -10,9 +10,11 @@ mkdirSync(shots, { recursive: true });
 test("a generated tour plays to its end and asks keep or start fresh", async ({ person }) => {
   const { page } = await person({ viewport: { width: 1000, height: 900 } });
   await page.goto(`${url}/app/advent-tasks`, { waitUntil: "networkidle" });
-  const allow = page.getByRole("button", { name: "Allow & open" });
-  if (await allow.count()) await allow.click();
-  await step("fresh app offers a demo", async () => {
+  await allowIfAsked(page);
+  await sample(page);
+  await clearSampleData(page);
+  await page.goto(`${url}/app/advent-tasks`, { waitUntil: "networkidle" });
+  await step("cleared of its samples the app offers a demo", async () => {
     await page.getByRole("button", { name: "Show me a demo" }).waitFor({ timeout: 15000 });
     await page.screenshot({ path: join(shots, "1-empty.png") });
   });

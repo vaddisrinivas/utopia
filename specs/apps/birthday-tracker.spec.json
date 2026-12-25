@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "events",
   "id": "birthday-tracker",
   "name": "Birthdays",
   "icon": "cake-variant-outline",
@@ -18,544 +18,63 @@
    },
    {
     "key": "date",
-    "label": "Date",
+    "label": "Next birthday",
     "type": "date"
    },
    {
     "key": "turning",
     "label": "Turning",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "card",
-    "label": "Card",
+    "label": "Card sent",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
    {
     "id": "s1",
     "name": "Grandma",
-    "date": "2026-11-14",
+    "date": "2027-01-13",
     "turning": 82,
-    "card": true
+    "card": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Sam",
-    "date": "2026-12-03",
+    "date": "2027-02-01",
     "turning": 9,
-    "card": false
+    "card": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Uncle Raj",
-    "date": "2026-12-19",
+    "date": "2027-02-17",
     "turning": 50,
-    "card": false
+    "card": false,
+    "notes": ""
    }
+  ],
+  "with": [
+   "person",
+   "nextyear"
   ],
   "omit": [
-   "arplace"
+   "badge",
+   "zone",
+   "vega",
+   "guests"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/birthdays"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/birthdays"
-     },
-     "date": "date",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "who": [
-    {
-     "native": "pickContact",
-     "into": "/draft/contact"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/contact"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/draft/contact/name"
-       }
-      }
-     ]
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🎂 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Name is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/birthdays",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "turning": {
-           "@path": "/draft/turning"
-          },
-          "card": {
-           "@path": "/draft/card"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/birthdays",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "turning": {
-           "@path": "/draft/turning"
-          },
-          "card": {
-           "@path": "/draft/card"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🎂 ${/draft/name}"
-           }
-          },
-          "body": "Birthdays reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Birthday saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎂 Birthdays\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_call",
-     "component": "Button",
-     "child": "f_call_t",
-     "action": {
-      "event": {
-       "name": "call",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_text",
-     "component": "Button",
-     "child": "f_text_t",
-     "action": {
-      "event": {
-       "name": "text",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_call_t",
-     "component": "Text",
-     "text": "📞 Call"
-    },
-    {
-     "id": "f_text_t",
-     "component": "Text",
-     "text": "💬 Text"
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_reach",
-     "component": "Row",
-     "children": [
-      "f_call",
-      "f_text"
-     ]
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "birthdays": {
-     "text": "name",
-     "date": "date"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "e64dc62a5be5b661"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar",
-   "contacts"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "date": "",
-    "turning": 1,
-    "card": false,
-    "remind": false,
-    "contact": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -566,7 +85,16 @@
       "name": "x",
       "date": "2026-01-01",
       "turning": 0,
-      "card": false
+      "card": false,
+      "notes": "x",
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

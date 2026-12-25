@@ -1,21 +1,21 @@
 // `utopia.uses` also lists tools ("pdf.merge"; app data is "app/key", with a slash). ADR 0065: an app runs only the tools it lists, through `tool.call`.
 // Installing an app fetches just the families of the tools it lists (the signed, offline-kept scripts of packages/runtime/toolload.ts); removing it frees the ones nothing else needs.
-import { library } from "@utopia/util/libraryPort";
-import { onLibrary } from "@utopia/device/device";
+import { library } from "@utopia/device/device"; // the real one: watchTools listens as this loads
 import { checkFamily, dropFamily, familyOf } from "@utopia/runtime/toolload";
-import { isToolApp, toolApps, toolInfo } from "@utopia/runtime/toolhost";
+import { CODE_TOOL, isToolApp, toolApps, toolInfo } from "@utopia/runtime/toolhost";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { isDataTool } from "./toolData";
+import { log } from "@utopia/net/log";
 
 /** The tool ids in a `uses` list. */
 export const toolIds = (uses: readonly string[] = []) => uses.filter((u) => !String(u).includes("/"));
-/** The ones among them that aren't tools (what the checker reports). */
-export const unknownTools = (uses: readonly string[] = []) => toolIds(uses).filter((id) => !isDataTool(id) && !toolInfo().some((t) => t.id === id));
 
 /** Why this app may not run this tool (null: it may). A built-in tool app runs its own tool. */
-export function mayCall(app: string, tool: string, pkg: UtopiaPackage | null | undefined = library.get(app)): string | null {
+export function mayCall(app: string, tool: string, pkg: UtopiaPackage | null | undefined = library.mayUse(app)): string | null {
   if (!pkg) return `${app} isn't installed.`;
-  if (isToolApp(pkg) || toolIds(pkg.utopia.uses).includes(tool)) return null;
+  if (isToolApp(pkg)) return null;
+  if (tool === CODE_TOOL) return `${pkg.name} can't run ${tool}: an app's code goes in a script step.`;
+  if (toolIds(pkg.utopia.uses).includes(tool)) return null;
   return `${pkg.name} didn't say it uses ${tool}: add it to "uses".`;
 }
 
@@ -28,7 +28,7 @@ export function needed(apps: readonly UtopiaPackage[]): Set<string> {
 
 const KEY = "utopia:tools-held";
 /** Fetch what the installed apps need (offline: the kept copy), free the families an earlier sync fetched that no app needs now. Quiet when offline. */
-export async function syncTools(apps: readonly UtopiaPackage[] = library.all()): Promise<{ held: string[]; freed: string[] }> {
+export async function syncTools(apps: readonly UtopiaPackage[] = library.all().map(library.narrow)): Promise<{ held: string[]; freed: string[] }> {
   const want = needed(apps), held: string[] = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? "[]"), freed = held.filter((f) => !want.has(f));
   await Promise.all(freed.map(dropFamily));
   const got = (await Promise.all([...want].map((f) => checkFamily(f).then(() => f, () => null)))).filter((f): f is string => !!f);
@@ -39,4 +39,4 @@ export async function syncTools(apps: readonly UtopiaPackage[] = library.all()):
 
 let wired = false;
 /** Keep tools in step with installs and removals (call once, with the app). */
-export const watchTools = () => { if (!wired) wired = true, onLibrary(() => void syncTools().catch(() => undefined)); };
+export const watchTools = () => { if (!wired) wired = true, library.onChange((c) => { if (c.why === "list") void syncTools().catch((e: unknown) => log("", "workflow", `tool list not updated: ${String(e)}`)); }); };

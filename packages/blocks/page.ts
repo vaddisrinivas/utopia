@@ -43,8 +43,6 @@ export function resize(page: Page, id: string, to: Size | 1 | -1, offered: Size[
 }
 export const remove = (page: Page, id: string): Page => page.filter((b) => b.id !== id);
 export const insert = (page: Page, block: Block, index = page.length): Page => (at(page, block.id) >= 0 ? page : [...page.slice(0, index), block, ...page.slice(index)]);
-/** A block with changed fields (its text, its checklist). */
-export const edit = (page: Page, id: string, patch: Record<string, unknown>): Page => page.map((b) => (b.id === id ? ({ ...b, ...patch } as Block) : b));
 
 /** Undo and redo for one editing session: each change keeps the page before it. */
 export type Hist = { past: Page[]; future: Page[] };

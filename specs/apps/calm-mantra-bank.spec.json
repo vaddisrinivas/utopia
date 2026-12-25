@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "calm-mantra-bank",
   "name": "Mantra Bank",
   "icon": "bell",
@@ -19,7 +19,13 @@
    {
     "key": "use",
     "label": "Use",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Anxiety",
+     "Focus",
+     "Sleep",
+     "Gratitude"
+    ]
    },
    {
     "key": "favorite",
@@ -53,215 +59,9 @@
     "favorite": true
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "pick"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/mantras"
-     },
-     "field": "use"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/mantras"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "use": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Mantra is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/mantras",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "use": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/use"
-            }
-           }
-          },
-          "favorite": {
-           "@path": "/draft/favorite"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/mantras",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "use": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/use"
-            }
-           }
-          },
-          "favorite": {
-           "@path": "/draft/favorite"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Mantra saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔔 Mantra Bank\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "mantras": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "f2a5414a028d2e17"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "use": [
-     "Anxiety"
-    ],
-    "favorite": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {

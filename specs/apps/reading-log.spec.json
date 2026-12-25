@@ -184,15 +184,17 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@call": "filter",
+      "@call": "linked",
       "args": {
        "list": {
         "@path": "/sessions"
        },
-       "where": {
-        "book": {
-         "@path": "/view/b/title"
-        }
+       "field": "book",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "name": {
+        "@path": "/view/b/title"
        }
       }
      },
@@ -269,10 +271,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -463,6 +489,28 @@
         }
        ],
        "else": [
+        {
+         "set": "/sessions",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/sessions"
+           },
+           "field": "book",
+           "to": {
+            "@path": "/books"
+           },
+           "by": "title",
+           "id": {
+            "@path": "/ui/bedit"
+           },
+           "name": {
+            "@path": "/bd/title"
+           }
+          }
+         }
+        },
         {
          "patch": "/books",
          "id": {
@@ -888,6 +936,23 @@
      }
     },
     {
+     "set": "/draft/bookId",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@path": "/view/reading"
+         },
+         "field": "id"
+        }
+       }
+      }
+     }
+    },
+    {
      "go": "log"
     }
    ],
@@ -909,6 +974,12 @@
      }
     },
     {
+     "set": "/draft/bookId",
+     "to": {
+      "@path": "/ui/book"
+     }
+    },
+    {
      "go": "log"
     }
    ],
@@ -917,6 +988,12 @@
      "set": "/draft/book",
      "to": {
       "@path": "/$event/title"
+     }
+    },
+    {
+     "set": "/draft/bookId",
+     "to": {
+      "@path": "/$event/id"
      }
     }
    ],
@@ -943,6 +1020,21 @@
         "book": {
          "@path": "/draft/book"
         },
+        "bookId": {
+         "@call": "linkId",
+         "args": {
+          "list": {
+           "@path": "/books"
+          },
+          "name": {
+           "@path": "/draft/book"
+          },
+          "by": "title",
+          "id": {
+           "@path": "/draft/bookId"
+          }
+         }
+        },
         "minutes": {
          "@path": "/draft/minutes"
         },
@@ -957,26 +1049,17 @@
       {
        "set": "/ui/bid",
        "to": {
-        "@call": "first",
+        "@call": "linkId",
         "args": {
-         "value": {
-          "@call": "pluck",
-          "args": {
-           "list": {
-            "@call": "filter",
-            "args": {
-             "list": {
-              "@path": "/books"
-             },
-             "where": {
-              "title": {
-               "@path": "/draft/book"
-              }
-             }
-            }
-           },
-           "field": "id"
-          }
+         "list": {
+          "@path": "/books"
+         },
+         "name": {
+          "@path": "/draft/book"
+         },
+         "by": "title",
+         "id": {
+          "@path": "/draft/bookId"
          }
         }
        }
@@ -1018,8 +1101,8 @@
                    "@path": "/books"
                   },
                   "where": {
-                   "title": {
-                    "@path": "/draft/book"
+                   "id": {
+                    "@path": "/ui/bid"
                    }
                   }
                  }
@@ -1263,7 +1346,40 @@
      "value": "/view/s/yearBooks",
      "of": "/goal/books"
     }
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/sessions"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/sessions",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/sessions"
+          },
+          "field": "book",
+          "to": {
+           "@path": "/books"
+          },
+          "by": "title"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -1825,7 +1941,6 @@
       {
        "id": "st_streak",
        "component": "Stat",
-       "score": true,
        "label": "Streak",
        "value": {
         "@path": "/view/s/streak"
@@ -2277,6 +2392,9 @@
          "context": {
           "title": {
            "@path": "title"
+          },
+          "id": {
+           "@path": "id"
           }
          }
         }

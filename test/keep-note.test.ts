@@ -1,3 +1,4 @@
+// @no-shell
 // When the "Safari may delete your data" note shows, and the one ask for persistent storage.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isSafari, keepStorage, resetKeep, showKeepNote, storageState, type Env } from "@utopia/sync/persist";

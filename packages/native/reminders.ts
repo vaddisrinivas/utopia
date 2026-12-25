@@ -1,16 +1,24 @@
 import { shortId } from "@utopia/util/id";
+import { firstTime } from "./pushTaps";
 import * as Notifications from "expo-notifications";
 import { Alert, AppState, Linking, Platform } from "react-native";
 import { onRemoved } from "@utopia/util/removed";
+import { onWake } from "@utopia/util/wake";
 import type { Note } from "@utopia/device/device";
 import { desktop, type Desktop } from "@utopia/sync/desktop";
 import { repeatOf, type Repeat } from "@utopia/runtime/package";
 import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "@utopia/device/attention";
-import { w } from "@utopia/util/say";
+import { log } from "@utopia/net/log";
+import { UserError, w } from "@utopia/util/say";
+import { isLocked } from "@utopia/runtime/shut";
+import { workOf } from "@utopia/net/manage";
+import { heardHere, heldBy, mayOpen, onRules, unasked } from "@utopia/net/rules";
+import { library } from "@utopia/util/libraryPort";
 import { BRAND } from "@utopia/util/brand";
 import { saveFailed } from "@utopia/sync/storage";
 import type { VoiceAsk, VoiceDone } from "@utopia/device/voice";
 import { ls } from "@utopia/util/store";
+import { clockOf, DAY, momentOf, nextAfter, step, type Unit } from "@utopia/util/recur";
 
 /**
  * Reminders apps set with {"native": "notify"}. The whole list lives per device in `utopia:reminders` (small, so the web keeps
@@ -19,24 +27,39 @@ import { ls } from "@utopia/util/store";
  * shown through the service worker. The Mac app (desktop/mac) holds them as a phone does, so they come with its window closed.
  * Whatever comes due lands in the inbox at its own time, on every platform.
  */
-export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; v: string; image?: string; urgency?: Urgency; item?: { list: string; id: string } } & Buttons;
+export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; before?: number; v: string; image?: string; urgency?: Urgency; item?: { list: string; id: string }; wall?: Wall } & Buttons;
+/** A repeat's clock times (ADR 0133): no zone = wherever the device is; `in`: the zone the OS triggers were last set in. */
+type Wall = { start: string; next: string; zone?: string; in: string };
+/** A stored wall time that could not be converted here rides along untouched and is written back. */
+type Stored = Reminder & { unread?: Wall };
 /** What its buttons do (see `act`): `run` a request (notify_me), else the app's `done` / `log` action; Log and Reply add to its list without one. */
 type Buttons = { run?: VoiceAsk; done?: string; log?: string };
 type Inbox = (n: Omit<Note, "at">, at: number) => void;
 type Slot = { id: string; at: number; trigger: Notifications.SchedulableNotificationTriggerInput; r: Reminder };
-const KEY = "utopia:reminders", SAID = "utopia:exactAlarmsSaid", CAP = 64, DAY = 864e5;
+const KEY = "utopia:reminders", SAID = "utopia:exactAlarmsSaid", CAP = 64;
 const web = () => Platform.OS === "web";
+/** A wall-clock reminder read in the zone the device is in now. One that cannot be converted keeps its stored instants, never costing the others. */
+function inZone(r: Reminder): Stored {
+  const { wall, ...rest } = r ?? {};
+  if (!wall) return r;
+  try {
+    const start = instant(Date.parse(`${wall.start}Z`), wall.zone), at = instant(Date.parse(`${wall.next}Z`), wall.zone);
+    if (Number.isFinite(start) && Number.isFinite(at)) return { ...r, start, at };
+  } catch { /* a zone this device does not know: read as stored, below */ }
+  return { ...(rest as Reminder), unread: wall };
+}
 export const reminders = (): Reminder[] => {
   try {
     const l = JSON.parse(ls().getItem(KEY) ?? "[]");
-    return Array.isArray(l) ? l : [];
+    return Array.isArray(l) ? l.map(inZone) : [];
   } catch {
     return [];
   }
 };
 const save = (l: Reminder[]) => {
   try {
-    if (l.length) ls().setItem(KEY, JSON.stringify(l));
+    if (l.length) ls().setItem(KEY, JSON.stringify(l.map(({ unread, ...r }: Stored) => (unread ? { ...r, wall: unread }
+      : r.wall && Number.isFinite(new Date(r.at).getTime()) ? { ...r, wall: { ...r.wall, next: wallOf(r.at, r.wall.zone) } } : r))));
     else ls().removeItem(KEY);
   } catch (e) {
     saveFailed(e);
@@ -45,41 +68,63 @@ const save = (l: Reminder[]) => {
 
 /** "2026-12-24" → 9am that day; full ISO times as given. */
 export const when = (at: unknown) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(at)) ? `${at}T09:00` : String(at));
-const lastDay = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-/** `start` moved n repeats on at the same clock time; a month or year from the 31st (or 29 Feb) lands on the last day there is. */
-function nth(start: number, repeat: Exclude<Repeat, number[]>, n: number) {
-  const d = new Date(start), day = d.getDate();
-  if (repeat === "day" || repeat === "week") return d.setDate(day + n * (repeat === "week" ? 7 : 1));
-  d.setDate(1);
-  d.setMonth(d.getMonth() + n * (repeat === "year" ? 12 : 1));
-  return d.setDate(Math.min(day, lastDay(d)));
+const here = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+/** How far `zone`'s clock is ahead of UTC at `t`. */
+function ahead(zone: string, t: number) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(t).map((x) => [x.type, Number(x.value)]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(t / 1000) * 1000;
 }
-/** The first time after `t` it comes due; undefined when never again. */
-export function after({ start, repeat }: Pick<Reminder, "start" | "repeat">, t: number): number | undefined {
+/** A clock time, written as if it were UTC, as the moment it is in `zone` (else here). A skipped time moves on by the gap; a repeated one is the first. */
+function instant(wall: number, zone?: string) {
+  if (!zone) return momentOf(wall);
+  const early = ahead(zone, wall - DAY), late = ahead(zone, wall + DAY), fit = [early, late].map((o) => wall - o).filter((t) => t + ahead(zone, t) === wall);
+  return fit.length ? Math.min(...fit) : wall - early;
+}
+/** The clock time `t` shows in `zone` (else here), written as if it were UTC. */
+const clock = (t: number, zone?: string) => (zone ? t + ahead(zone, t) : clockOf(t));
+const wallOf = (t: number, zone?: string) => new Date(clock(t, zone)).toISOString().slice(0, -1);
+type Series = Pick<Reminder, "start" | "repeat" | "before" | "wall">;
+const firstOf = ({ start, wall }: Series) => (wall ? Date.parse(`${wall.start}Z`) : clock(start));
+/** `n` units on from the first: its clock time and the moment that is. */
+const occurrence = (r: Series, unit: Unit, n: number) => { const on = step(firstOf(r), unit, n); return { on, event: instant(on, r.wall?.zone) }; };
+/** `seconds` ahead of a clock time: whole days on the calendar (the clock time holds across a daylight-saving change), the rest on the clock. */
+const lead = (on: number, seconds: number, zone?: string) => instant(on - Math.trunc(seconds / 86400) * DAY, zone) - (seconds % 86400) * 1000;
+/** The first time after `t` it comes due; undefined when never again. With `before` (ADR 0127), `start` is the event and each time is that far ahead of one. */
+export function after(r: Series, t: number): number | undefined {
+  const { start, repeat, before = 0 } = r;
   if (!repeat || !Number.isFinite(start)) return start > t ? start : undefined;
-  const step = Array.isArray(repeat) ? "day" : repeat, days = { day: 1, week: 7, month: 31, year: 366 }[step]; // a guess never past the answer: walk on from it
-  for (let n = Math.max(0, Math.floor((t - start) / (days * DAY)) - 1); ; n++) {
-    const at = nth(start, step, n);
-    if (at > t && (!Array.isArray(repeat) || repeat.includes(new Date(at).getDay()))) return at;
-  }
+  return nextAfter({ start: firstOf(r), every: repeat }, t, (on) => (before ? lead(on, before, r.wall?.zone) : instant(on, r.wall?.zone)));
 }
 /** A repeating trigger fires at its next match after now: right only once nothing it matches comes before the start. */
-function begun({ start, repeat }: Reminder, now: number) {
-  if (!repeat) return false;
-  if (!Array.isArray(repeat)) return (repeat === "day" || repeat === "week" || new Date(start).getDate() <= 28) && nth(start, repeat, -1) <= now; // the 29th–31st: not in every month
+function begun(r: Reminder, now: number) {
+  const { start, repeat, before, wall } = r;
+  if (!repeat || before || wall?.zone) return false; // no trigger can name "a day before the 1st", or another zone's clock
+  if (!Array.isArray(repeat)) return (repeat === "day" || repeat === "week" || new Date(start).getDate() <= 28) && occurrence(r, repeat, -1).event <= now; // the 29th–31st: not in every month
   for (let k = 1; k <= 7; k++) {
-    const t = nth(start, "day", -k);
-    if (repeat.includes(new Date(t).getDay())) return t <= now;
+    const { on, event } = occurrence(r, "day", -k);
+    if (repeat.includes(new Date(on).getUTCDay())) return event <= now;
   }
   return false;
 }
+/** It is of an app a managed workspace brought: what the OS keeps goes into the phone's backup, out of an erase's reach. */
+const work = (r: Pick<Reminder, "app" | "run">) => workOf(r.app) || workOf(r.run?.app ?? "");
+/** What is said of a reminder: of a locked app, or outside Utopia of a managed workspace's, only that there is one. Its own `v`, so what the OS already holds is set again when a lock goes on or off. */
+export const veiled = (r: Reminder, inside = false): Reminder => (isLocked(r.app) || (!inside && work(r)) ? { ...r, title: library.get(r.app)?.name ?? "Reminder", body: w("Open it to see"), image: undefined, ...(work(r) && { run: undefined }), v: `${r.v}k` } : r);
+/** Whether the OS may hold it: not of an app this device's manager closed, and nothing on a device locked as lost. */
+const may = (r: Reminder) => (r.app === "utopia" ? !heldBy() : mayOpen(r.app));
+/** A phone not unlocked since it started can't say yet whether it asked a workspace's group: what the OS holds of those apps stays until it can, or an alarm is lost. */
+function waiting(list: Reminder[]) {
+  const of = heardHere.unsure() && !heldBy() ? list.filter((r) => unasked(r.app)) : [];
+  return (id: string) => of.some((r) => id.startsWith(`utopia:${r.v}:`) || id.startsWith(`utopia:${r.v}k:`));
+}
 /** What the OS should hold for one reminder: a repeating trigger (one per weekday), else each coming time. */
-function slots(r: Reminder, now: number): Slot[] {
+function slots(r0: Reminder, now: number): Slot[] {
+  const r = veiled(r0);
   const T = Notifications.SchedulableTriggerInputTypes, first = after(r, now), id = `utopia:${r.v}:`, rep = r.repeat;
   if (first === undefined) return [];
   const d = new Date(first), hour = d.getHours(), minute = d.getMinutes();
   if (rep && begun(r, now) && first - (first % 6e4) > now) { // a trigger has whole minutes: one due within this minute waits for a plain date first
-    if (Array.isArray(rep)) return rep.map((w) => ({ id: id + w, at: after({ start: r.start, repeat: [w] }, now)!, trigger: { type: T.WEEKLY, weekday: w + 1, hour, minute }, r }));
+    if (Array.isArray(rep)) return rep.map((w) => ({ id: id + w, at: after({ ...r, repeat: [w], before: 0 }, now)!, trigger: { type: T.WEEKLY, weekday: w + 1, hour, minute }, r }));
     const trigger = rep === "day" ? { type: T.DAILY, hour, minute } as const : rep === "week" ? { type: T.WEEKLY, weekday: d.getDay() + 1, hour, minute } as const
       : rep === "month" ? { type: T.MONTHLY, day: d.getDate(), hour, minute } as const : { type: T.YEARLY, month: d.getMonth(), day: d.getDate(), hour, minute } as const;
     return [{ id: id + rep, at: first, trigger, r }];
@@ -103,6 +148,13 @@ function handed(all: Slot[], now: number): Slot[] {
   return [...items.filter((i) => !over.has(i)).map((i) => i.s), ...digests].sort((x, y) => x.at - y.at);
 }
 
+/** The 64 the OS holds: every reminder's next time before any reminder's second, then the soonest, so a repeat can't crowd the others out. */
+function fair(all: Slot[]): Slot[] {
+  const count = new Map<string, number>();
+  const ranked = all.map((s) => { const k = `${s.r.app}\n${s.r.id}`, n = count.get(k) ?? 0; count.set(k, n + 1); return { s, n }; });
+  return ranked.sort((x, y) => x.n - y.n || x.s.at - y.s.at).slice(0, CAP).map((x) => x.s).sort((x, y) => x.at - y.at);
+}
+
 /** Where the OS holds them: a phone's scheduler, or the Mac app's notification centre (same ids and triggers); none in a browser. */
 type Holder = { allow(): Promise<boolean>; ids(): Promise<string[]>; cancel(id: string): Promise<unknown>; add(s: Slot): Promise<unknown> };
 const phone: Holder = {
@@ -110,7 +162,7 @@ const phone: Holder = {
   ids: async () => (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
-    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency } } } }),
+    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: work(s.r) ? s.r.v : s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency } } } }),
 };
 const shellHolder = (m: Desktop): Holder => ({
   allow: () => m.call("notify", { ask: true }),
@@ -120,6 +172,8 @@ const shellHolder = (m: Desktop): Holder => ({
 });
 const holder = async () => (!web() ? phone : await desktop().then((m) => (m?.has("notify") ? shellHolder(m) : null)));
 
+/** A step the person counts on failed where nobody waits for it: the log says so. */
+const lost = (what: string) => () => log("utopia", "action", what);
 let inbox: Inbox = () => undefined, timer: ReturnType<typeof setTimeout> | undefined, busy: Promise<unknown> = Promise.resolve();
 /** Phones and the Mac app: makes the OS hold the soonest 64, cancelling only our own. Web: a timer for the next one (the inbox's, on the Mac). One run at a time: OS calls are slow. */
 export function plan(): Promise<void> {
@@ -127,14 +181,21 @@ export function plan(): Promise<void> {
     const now = Date.now(), list = reminders(), os = await holder();
     if (web()) {
       clearTimeout(timer);
-      const next = Math.min(...list.map((r) => r.at));
+      const next = Math.min(...list.map((r) => r.at).filter(Number.isFinite));
       if (next < Infinity) timer = setTimeout(() => void tick(true), Math.max(0, Math.min(next - now, 2 ** 31 - 1)));
     }
     if (!os) return;
-    const want = handed(list.flatMap((r) => slots(r, now)).sort((x, y) => x.at - y.at), now).slice(0, CAP), ids = new Set(want.map((s) => s.id));
-    const have = new Set((await os.ids()).filter((i) => i.startsWith("utopia:")));
+    const want = fair(handed(list.filter(may).flatMap((r) => slots(r, now)).sort((x, y) => x.at - y.at), now)), ids = new Set(want.map((s) => s.id));
+    const stays = waiting(list), have = new Set((await os.ids()).filter((i) => i.startsWith("utopia:") && !stays(i)));
+    // after a flight a trigger the OS already holds is set again: it may still count in the old zone
+    const zone = here(), moved = list.filter((r) => r.wall && r.wall.in !== zone);
+    // and so is everything once Android's exact alarms are switched on: what it already holds would stay inexact
+    const late = Platform.OS === "android" && ls().getItem(SAID) === "1" && (await Notifications.getExactAlarmPermissionsAsync().catch(() => ({ granted: false }))).granted;
+    for (const i of have) if (late || moved.some((r) => i.startsWith(`utopia:${r.v}:`))) { await os.cancel(i); have.delete(i); }
+    if (late) ls().setItem(SAID, "on");
     for (const i of have) if (!ids.has(i)) await os.cancel(i);
     for (const s of want) if (!have.has(s.id)) await os.add(s);
+    if (moved.length) save(reminders().map((r) => (r.wall ? { ...r, wall: { ...r.wall, in: zone } } : r)));
   });
   busy = run.catch(() => undefined);
   return run;
@@ -147,8 +208,9 @@ export function due(now = Date.now()): Reminder[] {
     if (!(r.at <= now)) return [r];
     const times: number[] = [];
     for (let t: number | undefined = r.at; t !== undefined && t <= now; t = after(r, t)) times.push(t);
-    times.slice(-10).forEach((t) => inbox({ app: r.app, title: r.title, body: r.body, key: `${r.app}/${r.id}`, src: { kind: "reminder", id: r.id, due: t, ...(r.repeat && { repeat: Array.isArray(r.repeat) ? "weekdays" : r.repeat }) }, expires: t + NOTICE_DAYS * DAY, ...(r.urgency === "low" && { info: true }) }, t));
-    hit.push(r);
+    const say = veiled(r, true);
+    times.slice(-10).forEach((t) => inbox({ app: r.app, title: say.title, body: say.body, key: `${r.app}/${r.id}`, src: { kind: "reminder", id: r.id, due: t, ...(r.repeat && { repeat: Array.isArray(r.repeat) ? "weekdays" : r.repeat }) }, expires: t + NOTICE_DAYS * DAY, ...(r.urgency === "low" && { info: true }) }, t));
+    hit.push(veiled(r));
     const next = after(r, now);
     return next === undefined ? [] : [{ ...r, at: next }];
   });
@@ -169,7 +231,7 @@ async function show(r: Reminder) {
 async function tick(shown: boolean) {
   const hit = due();
   if (shown && web() && !(await holder())) hit.forEach((r) => void show(r).catch(() => undefined));
-  return plan().catch(() => undefined);
+  return plan().catch(lost("reminders not set"));
 }
 
 /** Android 14+ starts new installs without exact alarms: reminders still come, perhaps late. Said once, with the switch a tap away. */
@@ -191,10 +253,16 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
     return String(a.cancel);
   }
   const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${shortId(4)}`, repeat = repeatOf(a.repeat);
-  const start = (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
-  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: shortId(8), ...(repeat && { repeat }), ...(typeof a.image === "string" && { image: a.image }),
+  const zone = a.zone != null && a.zone !== "" ? String(a.zone) : undefined; // the app ties it to one zone (ADR 0133)
+  if (zone) try { ahead(zone, now); } catch { throw new UserError("\"{zone}\" is not a time zone: use a name like \"Asia/Kolkata\"", { zone }); } // error-ok: ahead() throws only for a zone name the system does not know, which the sentence says
+  const bare = zone && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(String(a.at)) ? String(a.at) : undefined;
+  const given = bare ? instant(Date.parse(`${bare.length > 10 ? bare : `${bare}T09:00`}Z`), zone) : (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
+  // `at` is the early time itself (all an older Utopia reads); a month, year or weekday repeat counts from the event it is `before`
+  const before = repeat && repeat !== "day" && repeat !== "week" && Number(a.before) > 0 ? Number(a.before) : 0, start = given + before * 1000; // the app took `before` off on the clock, so put it back the same way
+  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: shortId(8), ...(repeat && { repeat }), ...(before && { before }), ...(typeof a.image === "string" && { image: a.image }),
     ...(a.urgency != null && { urgency: urgencyOf(a.urgency) }), ...(!!a.item && typeof a.item === "object" && typeof (a.item as { list?: unknown }).list === "string" && { item: { list: String((a.item as { list: string }).list), id: String((a.item as { id?: unknown }).id ?? "") } }),
     ...(!!a.run && typeof a.run === "object" && { run: a.run as VoiceAsk }), ...(typeof a.done === "string" && { done: a.done }), ...(typeof a.log === "string" && { log: a.log }) };
+  if (repeat && Number.isFinite(start)) r.wall = { start: wallOf(start, zone), next: "", ...(zone && { zone }), in: here() };
   const at = after(r, now);
   if (at === undefined) {
     if (!list.every(other(id))) {
@@ -218,9 +286,10 @@ export function forgetReminders(app: string) {
   const list = reminders();
   if (!list.some((r) => r.app === app)) return;
   save(list.filter((r) => r.app !== app));
-  void plan().catch(() => undefined);
+  void plan().catch(lost("reminders not set"));
 }
 onRemoved(forgetReminders);
+onWake(plan); // the background run tops the OS up
 
 /** An item's reminder is over when its row is gone or marked done (`done` true, or a `due`/`at` in the past is not enough: only the app's own word counts). */
 const over = (r: Reminder, data: Record<string, unknown>) => {
@@ -236,7 +305,7 @@ export function settle(app: string, data: Record<string, unknown>, drop: (key: s
   if (!gone.length) return [];
   save(list.filter((r) => !gone.includes(r)));
   gone.forEach((r) => drop(`${app}/${r.id}`));
-  void plan().catch(() => undefined);
+  void plan().catch(lost("reminders not set"));
   return gone.map((r) => r.id);
 }
 
@@ -253,11 +322,13 @@ export async function diagnose(r: Reminder, hushedNow: boolean, now = Date.now()
 export function startReminders(note: Inbox, hooks?: { onSave(f: (app: string, before: unknown, after: Record<string, unknown>) => void): () => void; drop(key: string): void }) {
   inbox = note;
   void tick(false);
-  const unsave = hooks?.onSave((app, _, after) => void settle(app, after, hooks.drop));
+  const lock = (d: unknown) => (d as { settings?: { lock?: unknown } } | undefined)?.settings?.lock === true;
+  const unsave = hooks?.onSave((app, was, after) => { settle(app, after, hooks.drop); if (lock(was) !== lock(after)) void plan().catch(lost("reminders not set")); }); // its own lock went on or off: what the OS holds says less or more
   const subs = [AppState.addEventListener("change", (s) => void (s === "active" && tick(true))), ...(web() ? [] : [Notifications.addNotificationReceivedListener(() => void due())])];
-  const heard = (e: StorageEvent) => void (e.key === KEY && plan().catch(() => undefined)); // another tab changed the list
+  const heard = (e: StorageEvent) => void (e.key === KEY && plan().catch(lost("reminders not set"))); // another tab changed the list
   globalThis.addEventListener?.("storage", heard);
-  return () => (subs.forEach((s) => s.remove()), unsave?.(), globalThis.removeEventListener?.("storage", heard), clearTimeout(timer));
+  const unrule = onRules(() => void plan().catch(() => undefined));
+  return () => (subs.forEach((s) => s.remove()), unrule(), unsave?.(), globalThis.removeEventListener?.("storage", heard), clearTimeout(timer));
 }
 
 // --- buttons on a notification: they run without opening Utopia (docs/guide/voice.md) ---
@@ -272,7 +343,7 @@ const categories = () => (ready ??= Promise.resolve().then(() => Promise.all([
   Notifications.setNotificationCategoryAsync(REMIND, [{ identifier: "done", buttonTitle: "Done", options: bg }, snooze, { identifier: "log", buttonTitle: "Log", options: bg }, reply]),
   Notifications.setNotificationCategoryAsync(RUN, [{ identifier: "run", buttonTitle: "Run it", options: bg }, snooze, reply]),
   Notifications.setNotificationCategoryAsync(SURE, [{ identifier: "run", buttonTitle: "Open to confirm", options: { opensAppToForeground: true } }, snooze]),
-])).catch(() => undefined));
+])).catch(lost("notification buttons not set")));
 /** Which buttons one gets. */
 export async function category(r: Buttons): Promise<string> {
   await categories();
@@ -290,7 +361,7 @@ export function askFor(button: string, r: Remind, said = ""): VoiceAsk | null {
 }
 
 /**
- * A button pressed: Snooze sets it again in 10 minutes; the rest run their request (voice.ts) as a tap here. A screen in the answer (a
+ * A button pressed: Snooze sets it again in 10 minutes (when that fails it is shown again at once); the rest run their request (voice.ts) as a tap here. A screen in the answer (a
  * confirm screen) opens through `show`; a failure is said in a new notification, since Utopia may be in the background. Phones only.
  */
 async function act(res: Notifications.NotificationResponse, show: (path: string) => void, said: (d: VoiceDone) => void) {
@@ -298,28 +369,29 @@ async function act(res: Notifications.NotificationResponse, show: (path: string)
   if (b === Notifications.DEFAULT_ACTION_IDENTIFIER) return void ((c.data as { path?: string } | null)?.path && show((c.data as { path: string }).path));
   void Notifications.dismissNotificationAsync(res.notification.request.identifier).catch(() => undefined);
   if (!r) return;
-  if (b === "snooze") return void remind({ ...r, id: `${r.id}~snooze`, inSeconds: SNOOZE_MIN * 60 }, r.app).catch(() => undefined);
+  if (b === "snooze") {
+    const id = `${r.id}~snooze`, set = await remind({ ...r, id, inSeconds: SNOOZE_MIN * 60 }, r.app).then(() => reminders().some((x) => x.app === r.app && x.id === id), () => false); // a full storage refuses it without an error
+    if (set) return;
+    inbox({ app: r.app, title: r.title, body: r.body, key: `${r.app}/${r.id}`, expires: Date.now() + NOTICE_DAYS * DAY }, Date.now()); // not set: the reminder itself comes back now, never nothing
+    return void Notifications.scheduleNotificationAsync({ content: { title: r.title, body: r.body, categoryIdentifier: await category(r), data: c.data ?? {} }, trigger: null }).catch(lost("notification not shown"));
+  }
+  if (b === "log" && workOf(r.app)) return tell("", `app/${r.app}`, r.app); // its title is the app's name here, nothing to log
   const ask = askFor(b, r, res.userText);
   if (!ask) return;
   const d: VoiceDone = await (await import("@utopia/device/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
-  if (d.open != null) return void (AppState.currentState === "active" ? show(d.open) : tell(d.text, d.open));
+  if (d.open != null) return void (AppState.currentState === "active" ? show(d.open) : tell(d.text, d.open, ask.app));
   said(d);
-  if (!d.ok) tell(d.text);
+  if (!d.ok) tell(d.text, undefined, ask.app);
 }
 /** Says something now, as a notification; a tap opens `path`. */
-export const tell = (body: string, path?: string) => void Notifications.scheduleNotificationAsync({ content: { title: BRAND.name, body, data: path != null ? { path } : {} }, trigger: null }).catch(() => undefined);
+export const tell = (body: string, path?: string, app = "") => void Notifications.scheduleNotificationAsync({ content: { title: BRAND.name, body: workOf(app) ? w("Open it to see") : body, data: path != null ? { path } : {} }, trigger: null }).catch(lost("notification not shown"));
 
 /** Start-up: answers notification buttons (and the one pressed while Utopia was closed). Off-phone it does nothing. */
 export function startButtons(show: (path: string) => void, said: (d: VoiceDone) => void) {
   if (web()) return () => undefined;
   void categories();
-  const seen = new Set<string>(), once = (r: Notifications.NotificationResponse) => {
-    const k = `${r.notification.request.identifier}/${r.actionIdentifier}/${r.notification.date}`;
-    if (seen.has(k)) return;
-    seen.add(k);
-    void act(r, show, said);
-  };
-  void Notifications.getLastNotificationResponseAsync().then((r) => r && once(r)).catch(() => undefined);
+  const once = (r: Notifications.NotificationResponse) => void (firstTime("button", r) && act(r, show, said));
+  void Notifications.getLastNotificationResponseAsync().then((r) => r && once(r)).catch(lost("notification button pressed, not run"));
   const sub = Notifications.addNotificationResponseReceivedListener(once);
   return () => sub.remove();
 }

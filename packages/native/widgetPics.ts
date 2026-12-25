@@ -20,7 +20,7 @@ export async function withPictures(s: WidgetSnapshot): Promise<WidgetSnapshot> {
       const key = JSON.stringify(pic), file = name(key);
       keep.add(file);
       used.add(key);
-      if (!made.has(key)) made.set(key, draw(pic, file, library.get(a.id)?.utopia.hosts ?? []));
+      if (!made.has(key)) made.set(key, draw(pic, file, library.mayUse(a.id)?.utopia.hosts ?? []));
       const image = await made.get(key);
       if (!image) made.delete(key);
       return image ? { ...st, image } : null;

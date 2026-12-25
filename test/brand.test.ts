@@ -1,3 +1,4 @@
+// @no-shell
 // brand.json (docs/guide/fork.md): the shipped file is valid, the checks catch a wrong fork, and links use the brand's scheme.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

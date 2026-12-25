@@ -19,7 +19,14 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Thrown",
+     "Trimmed",
+     "Bisque",
+     "Glazed",
+     "Finished"
+    ]
    },
    {
     "key": "glaze",
@@ -218,11 +225,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

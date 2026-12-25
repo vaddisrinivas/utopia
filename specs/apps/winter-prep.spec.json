@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "winter-prep",
   "name": "Winter Prep",
   "icon": "snowflake",
@@ -19,7 +19,14 @@
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Heating",
+     "Windows",
+     "Garden",
+     "Plumbing",
+     "Car"
+    ]
    },
    {
     "key": "due",
@@ -30,6 +37,20 @@
     "key": "done",
     "label": "Done",
     "type": "bool"
+   },
+   {
+    "key": "repeat",
+    "label": "Repeat",
+    "type": "choice",
+    "options": [
+     "Never",
+     "Yearly"
+    ]
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,353 +59,30 @@
     "job": "Bleed radiators",
     "area": "Heating",
     "due": "2026-11-20",
-    "done": true
+    "done": true,
+    "repeat": "Yearly"
    },
    {
     "id": "s2",
     "job": "Lag outside tap",
     "area": "Plumbing",
     "due": "2026-11-27",
-    "done": false
+    "done": false,
+    "repeat": "Yearly"
    },
    {
     "id": "s3",
     "job": "Check loft insulation",
     "area": "Windows",
     "due": "2026-12-03",
-    "done": false
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "field": "area"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "due",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/jobs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "area": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "❄️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/job"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Job is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/jobs",
-         "top": true,
-         "item": {
-          "job": {
-           "@path": "/draft/job"
-          },
-          "area": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/area"
-            }
-           }
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/jobs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "job": {
-           "@path": "/draft/job"
-          },
-          "area": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/area"
-            }
-           }
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/due"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "❄️ ${/draft/job}"
-           }
-          },
-          "body": "Winter Prep reminder",
-          "at": {
-           "@path": "/draft/due"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Job saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "❄️ Winter Prep\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "job"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/job"
-        },
-        "at": {
-         "@path": "/draft/due"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "jobs": {
-     "text": "job",
-     "date": "due"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "162059a2bdf41f91"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "job": "",
-    "area": [
-     "Heating"
-    ],
-    "due": "",
     "done": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "due"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
+    "repeat": "Yearly"
    }
-  }
+  ],
+  "with": [
+   "photo",
+   "person"
+  ]
  },
  "tests": [
   {
@@ -395,6 +93,18 @@
       "job": "x",
       "area": "x",
       "due": "2026-01-01",
+      "done": false,
+      "repeat": "x",
+      "notes": "x",
+      "photo": "x",
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
      }
     ]

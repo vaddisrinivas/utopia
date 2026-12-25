@@ -28,7 +28,16 @@ if [ -z "${ANDROID_KEYSTORE:-}" ]; then
 fi
 [ -f "$ANDROID_KEYSTORE" ] || { echo "ANDROID_KEYSTORE: no file at that path" >&2; exit 1; }
 : "${ANDROID_KEYSTORE_PASSWORD:?set ANDROID_KEYSTORE_PASSWORD}" "${ANDROID_KEY_ALIAS:?set ANDROID_KEY_ALIAS}"
+# android/ is git-ignored and outlives version bumps: one of another version, or one the device check built with the developer screens (.utopia-parity), is moved aside (never deleted) and made again
+want=$(node -p 'const e = require("./app.json").expo; `${e.version} (${e.android?.versionCode ?? 1})`')
+stamp() { g=android/app/build.gradle; echo "$(sed -n 's/^ *versionName "\(.*\)".*/\1/p' $g 2>/dev/null | head -1) ($(sed -n 's/^ *versionCode \([0-9]*\).*/\1/p' $g 2>/dev/null | head -1))"; }
+if [ -d android ] && { [ "$(stamp)" != "$want" ] || [ -f android/.utopia-parity ]; }; then
+  old=$HOME/.Trash/utopia-android-stale-$(date +%Y%m%d-%H%M%S)-$$
+  echo "android/ ($(stamp), app.json $want) is stale or a device-check build: moved to $old"
+  mkdir -p "$HOME/.Trash" && mv android "$old"
+fi
 [ -d android ] || npx expo prebuild -p android --no-install
+[ "$(stamp)" = "$want" ] || { echo "release-android: android/ is $(stamp), app.json is $want" >&2; exit 1; }
 mkdir -p "$OUT"
 
 # Gradle reads ORG_GRADLE_PROJECT_* from the environment, so the passwords stay off the command line (and out of ps).

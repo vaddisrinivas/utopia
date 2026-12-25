@@ -1,32 +1,15 @@
 // Backups somewhere: to a Store (a mock here), newest first, trimmed to N, due on schedule, sealed with the sync code; OneDrive and Dropbox as Stores.
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import type { Store } from "@utopia/sync/folder";
+import { host, ls, mem, secrets } from "./backupWorld";
 
-vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
-for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
-const secrets = new Map<string, string>();
-vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
-let folder: Store | null = null;
-vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
-
-const ls = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
 const { library } = await import("@utopia/device/device");
 const { backupText, parseBackup } = await import("@utopia/device/backup");
 const { autoBackup, backupTo, due, listBackups, plan, setPlan, timedName } = await import("@utopia/device/backups");
 const { authed, dropboxStore, oneDriveStore } = await import("@utopia/sync/clouds");
 
-/** A folder in memory; `trash` is what remove() took. */
-const mem = (files: Record<string, string> = {}) => {
-  const f = new Map(Object.entries(files)), trash: string[] = [];
-  const s: Store = {
-    name: "Mock", list: async () => [...f.keys()], read: async (n) => f.get(n) ?? null, write: async (n, t) => void f.set(n, t),
-    readBytes: async () => null, writeBytes: async () => undefined, remove: async (n) => void (f.delete(n) && trash.push(n)), url: async () => "",
-  };
-  return Object.assign(s, { f, trash });
-};
 const HOUR = 3_600_000, at = (d: number, h = 9) => new Date(2026, 11, d, h, 0, 0);
 
 beforeEach(() => {
@@ -38,6 +21,21 @@ beforeEach(() => {
 });
 
 describe("backups in a store", () => {
+  it("one cut off halfway is never the newest backup, trims nothing, and goes once the next is whole", async () => {
+    const s = mem(), text = backupText(false);
+    const good = await backupTo(s, text, 1, at(1));
+    const whole = s.write;
+    s.write = (n, t) => { s.f.set(n, t.slice(0, 40)); return new Promise(() => undefined); }; // the system stops Utopia here
+    void backupTo(s, text, 1, at(2));
+    void backupTo(s, text, 1, at(2, 10));
+    await Promise.resolve();
+    expect(s.f.size).toBe(3);
+    expect(await listBackups(s)).toEqual([good]);
+    s.write = whole;
+    const next = await backupTo(s, text, 2, at(3));
+    expect(await listBackups(s)).toEqual([next, good]);
+    expect(s.f.size).toBe(2);
+  });
   it("writes one timed file next to the library's own files and leaves those alone", async () => {
     const s = mem({ "utopia.json": "{}", "habits.data.json": "{}" });
     const name = await backupTo(s, backupText(), 10, at(9, 7));
@@ -60,6 +58,13 @@ describe("backups in a store", () => {
     expect(left[0]).toBe(timedName(at(12)));
     expect(s.trash).toEqual([timedName(at(1)), timedName(at(2))]);
     expect(s.f.has("photo.jpg")).toBe(true);
+  });
+
+  it("leaves another device's backups alone, however many of its own it trims", async () => {
+    const theirs = "utopia-backup-2026-11-01-090000.json", s = mem({ [theirs]: "{}" });
+    for (let d = 1; d <= 3; d++) await backupTo(s, backupText(), 2, at(d));
+    expect(s.trash).toEqual([timedName(at(1))]);
+    expect(s.f.has(theirs)).toBe(true);
   });
 
   it("refuses when what it wrote doesn't read back", async () => {
@@ -86,7 +91,7 @@ describe("automatic backups", () => {
 
   it("runs once when due, says when and where, and not again until the next period", async () => {
     const s = mem();
-    folder = s;
+    host.folder = s;
     ls.set("utopia:folderName", "Google Drive");
     setPlan({ to: "folder", every: "day" });
     expect(await autoBackup(now)).toBe(true);
@@ -96,12 +101,12 @@ describe("automatic backups", () => {
   });
 
   it("never runs with an empty library, and a missing folder is a failure it retries later", async () => {
-    folder = null;
+    host.folder = null;
     setPlan({ to: "folder", every: "day" });
     expect(await autoBackup(now)).toBe(false);
     expect(plan().fail?.msg).toMatch(/Connect/);
     const s = mem();
-    folder = s;
+    host.folder = s;
     library.ids().forEach(library.remove);
     expect(await autoBackup(now + 2 * HOUR)).toBe(false);
     expect(s.f.size).toBe(0);

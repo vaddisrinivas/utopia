@@ -12,6 +12,7 @@ const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
 const { library } = await import("@utopia/device/device");
 const { SYSTEM } = await import("../src/shell/sys");
+const { apps } = await import("../src/shell/sys/kit");
 const { describe: describeAll } = await import("../src/shell/capabilities");
 const { workspaces } = await import("@utopia/runtime/perms");
 const { PERSONAL, current } = await import("@utopia/device/workspace");
@@ -59,6 +60,24 @@ describe("switch: Home shows that workspace's apps", () => {
     run("workspace.switch", { id: work });
     expect(shown()).toEqual(["money", "notes"]);
   });
+  it("Home's cards follow the open workspace, and switching writes nothing to the page", async () => {
+    const { page } = await import("@utopia/device/page");
+    page.set([{ id: "h", type: "heading", text: "Mine" }, ...["notes", "money"].map((app) => ({ id: `w-${app}`, type: "widget" as const, app, widget: "main", size: "m" as const }))]);
+    const cards = () => (SYSTEM.start.mount!() as unknown as { page: { blocks: { id: string }[] } }).page.blocks.map((b) => b.id), before = page.get();
+    expect(cards()).toEqual(["h", "w-notes", "w-money"]);
+    const work = run("workspace.new", { name: "Work" }) as string;
+    run("workspace.assign", { id: work, app: "money", on: true });
+    expect(cards()).toEqual(["h", "w-money"]);
+    run("workspace.switch", { id: PERSONAL });
+    expect(cards()).toEqual(["h", "w-notes"]);
+    expect(page.get()).toEqual(before);
+  });
+  it("a shared workspace's own record is no app: no list offers it and no count has it", () => {
+    library.install(make("ws-0123456789abcdef", "Family"));
+    const t = (SYSTEM.workspaces.mount!() as unknown as { workspaces: { list: { count: number }[]; apps: { id: string }[] } });
+    expect([t.workspaces.apps, apps()].map((l) => l.map((a) => a.id).sort())).toEqual([["chess", "money", "notes"], ["chess", "money", "notes"]]);
+    expect(t.workspaces.list[0].count).toBe(3);
+  });
   it("an unknown workspace is refused", () => expect(() => run("workspace.switch", { id: "nope" })).toThrow(/No such workspace/));
   it("the Home switcher shows the current name and lists yours", () => {
     run("workspace.new", { name: "Team" });
@@ -69,7 +88,7 @@ describe("switch: Home shows that workspace's apps", () => {
 });
 
 describe("create, rename, leave", () => {
-  it("creates (named, owned, opened), renames, and leaves back to Personal", () => {
+  it("creates (named, owned, opened), renames, and leaves back to Personal", async () => {
     expect(() => run("workspace.new", { name: "  " })).toThrow(/name/);
     const id = run("workspace.new", { name: "Family" }) as string;
     expect(workspaces.get(id)).toMatchObject({ name: "Family", apps: [] });
@@ -79,7 +98,7 @@ describe("create, rename, leave", () => {
     run("workspace.leave", { id });
     expect(current()).toBe(PERSONAL);
     expect(list().map((x) => x.id)).toEqual([PERSONAL]);
-    expect(() => run("workspace.leave", { id: PERSONAL })).toThrow();
+    await expect(Promise.resolve().then(() => run("workspace.leave", { id: PERSONAL }))).rejects.toThrow(/can't be left/); // leaving waits for a workspace that manages this device
   });
   it("the New workspace field makes one only on Enter or Create (a field `action` fires on every keystroke: it made one workspace per letter)", () => {
     const spec = JSON.parse(readFileSync("apps/system/workspaces.utopia.json", "utf8"));

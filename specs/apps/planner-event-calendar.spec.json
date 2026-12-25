@@ -764,7 +764,12 @@
      "set": "/draft/kind",
      "to": [
       {
-       "@path": "/settings/defaultCal"
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/settings/defaultCal"
+        }
+       }
       }
      ]
     },
@@ -808,7 +813,12 @@
      "set": "/draft/kind",
      "to": [
       {
-       "@path": "/settings/defaultCal"
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/settings/defaultCal"
+        }
+       }
       }
      ]
     },
@@ -862,7 +872,7 @@
            "values": [
             "e",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -1009,7 +1019,20 @@
                 "@call": "isEmpty",
                 "args": {
                  "value": {
-                  "@path": "/view/item/repeat"
+                  "@path": "/draft/date"
+                 }
+                }
+               },
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/rf/repeat"
+                   }
+                  }
                  }
                 }
                }
@@ -1020,7 +1043,40 @@
              "@path": "/draft/date"
             },
             "else": {
-             "@path": "/view/item/date"
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/view/item/date"
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "else": {
+                 "@path": "/view/item/date"
+                }
+               }
+              },
+              "days": {
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@path": "/ui/occ"
+                },
+                "to": {
+                 "@path": "/draft/date"
+                }
+               }
+              }
+             }
             }
            }
           },
@@ -1031,7 +1087,115 @@
            "@path": "/draft/mins"
           },
           "end": {
-           "@path": "/draft/end"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "or",
+             "args": {
+              "values": [
+               {
+                "@call": "or",
+                "args": {
+                 "values": [
+                  {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/occ"
+                    }
+                   }
+                  },
+                  {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/date"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/rf/repeat"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/draft/end"
+                 }
+                }
+               },
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "eq",
+                  "args": {
+                   "a": {
+                    "@path": "/draft/end"
+                   },
+                   "b": {
+                    "@path": "/view/item/end"
+                   }
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            },
+            "then": {
+             "@path": "/draft/end"
+            },
+            "else": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/end"
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "else": {
+                 "@path": "/draft/end"
+                }
+               }
+              },
+              "days": {
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@path": "/ui/occ"
+                },
+                "to": {
+                 "@path": "/draft/date"
+                }
+               }
+              }
+             }
+            }
+           }
           },
           "kind": {
            "@call": "first",
@@ -1263,6 +1427,9 @@
           }
          }
         },
+        "before": {
+         "@path": "/$event/item/lead"
+        },
         "repeat": {
          "@call": "notifyRepeat",
          "args": {
@@ -1392,6 +1559,9 @@
            }
           }
          }
+        },
+        "before": {
+         "@path": "/$event/item/lead2"
         },
         "repeat": {
          "@call": "notifyRepeat",
@@ -2746,6 +2916,80 @@
      "into": "/ui/g"
     },
     {
+     "set": "/ui/g",
+     "to": {
+      "@call": "fromGoogle",
+      "args": {
+       "list": {
+        "@path": "/ui/g"
+       }
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/ui/gone_g"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/events"
+           },
+           "where": {
+            "gid": {
+             "@path": "/$event/item/gid"
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/g",
+         "to": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/ui/g"
+           },
+           "where": {
+            "gid": {
+             "@path": "/$event/item/gid"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/gone_g",
+         "to": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/ui/gone_g"
+           },
+           "where": {
+            "gid": {
+             "@path": "/$event/item/gid"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
      "set": "/ui/m",
      "to": {
       "@call": "mergeSync",
@@ -2754,12 +2998,7 @@
         "@path": "/events"
        },
        "remote": {
-        "@call": "fromGoogle",
-        "args": {
-         "list": {
-          "@path": "/ui/g"
-         }
-        }
+        "@path": "/ui/g"
        },
        "src": "google",
        "since": {
@@ -2810,6 +3049,18 @@
              "@path": "/$event/item"
             }
            }
+          }
+         },
+         "into": "/ui/added"
+        },
+        {
+         "patch": "/events",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "gid": {
+           "@path": "/ui/added/id"
           }
          }
         }
@@ -2884,6 +3135,80 @@
      "into": "/ui/c"
     },
     {
+     "set": "/ui/c",
+     "to": {
+      "@call": "readIcs",
+      "args": {
+       "text": {
+        "@path": "/ui/c"
+       }
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/ui/gone_c"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/events"
+           },
+           "where": {
+            "uid": {
+             "@path": "/$event/item/uid"
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/c",
+         "to": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/ui/c"
+           },
+           "where": {
+            "uid": {
+             "@path": "/$event/item/uid"
+            }
+           }
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/gone_c",
+         "to": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/ui/gone_c"
+           },
+           "where": {
+            "uid": {
+             "@path": "/$event/item/uid"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
      "set": "/ui/m",
      "to": {
       "@call": "mergeSync",
@@ -2892,12 +3217,7 @@
         "@path": "/events"
        },
        "remote": {
-        "@call": "readIcs",
-        "args": {
-         "text": {
-          "@path": "/ui/c"
-         }
-        }
+        "@path": "/ui/c"
        },
        "src": "caldav",
        "since": {
@@ -3380,7 +3700,12 @@
            }
           },
           "then": {
-           "@path": "/settings/defaultCal"
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/settings/defaultCal"
+            }
+           }
           },
           "else": {
            "@path": "/ui/qaj/kind"
@@ -3630,6 +3955,30 @@
        ]
       },
       {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/settings/defaultCal"
+           }
+          }
+         },
+         "b": {
+          "@path": "/ui/gone_cal"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/settings/defaultCal",
+         "to": "0"
+        }
+       ]
+      },
+      {
        "remove": "/calendars",
        "id": {
         "@path": "/ui/gone_cal"
@@ -3841,7 +4190,12 @@
      "set": "/draft/kind",
      "to": [
       {
-       "@path": "/settings/defaultCal"
+       "@call": "first",
+       "args": {
+        "value": {
+         "@path": "/settings/defaultCal"
+        }
+       }
       }
      ]
     },
@@ -3928,11 +4282,18 @@
        "path": "/calendars/primary/events",
        "query": {
         "timeMin": "{from}",
-        "maxResults": "2500",
+        "maxResults": "250",
         "showDeleted": "true",
         "singleEvents": "false"
        },
-       "pick": "items"
+       "pick": "items",
+       "page": {
+        "type": "cursor",
+        "next": "nextPageToken",
+        "param": "pageToken",
+        "max": 50,
+        "all": true
+       }
       },
       "add": {
        "method": "POST",
@@ -4275,7 +4636,106 @@
       }
      }
     }
-   }
+   },
+   "settings": [
+    {
+     "label": "Length of a new event",
+     "type": "number",
+     "path": "/settings/defaultMins",
+     "min": 5,
+     "max": 720,
+     "unit": "min"
+    },
+    {
+     "label": "Reminder of a new event",
+     "type": "choice",
+     "path": "/settings/defaultLead",
+     "options": [
+      {
+       "label": "None",
+       "value": "none"
+      },
+      {
+       "label": "At start",
+       "value": "0"
+      },
+      {
+       "label": "10 min before",
+       "value": "600"
+      },
+      {
+       "label": "30 min before",
+       "value": "1800"
+      },
+      {
+       "label": "1 hour before",
+       "value": "3600"
+      },
+      {
+       "label": "1 day before",
+       "value": "86400"
+      }
+     ]
+    },
+    {
+     "label": "First hour shown",
+     "type": "number",
+     "path": "/settings/dayStart",
+     "min": 0,
+     "max": 12
+    },
+    {
+     "label": "Last hour shown",
+     "type": "number",
+     "path": "/settings/dayEnd",
+     "min": 13,
+     "max": 24
+    },
+    {
+     "label": "Work starts at",
+     "type": "number",
+     "path": "/settings/workStart",
+     "min": 0,
+     "max": 23
+    },
+    {
+     "label": "Work ends at",
+     "type": "number",
+     "path": "/settings/workEnd",
+     "min": 1,
+     "max": 24
+    },
+    {
+     "label": "Height of an hour",
+     "type": "number",
+     "path": "/settings/hourHeight",
+     "min": 28,
+     "max": 96
+    },
+    {
+     "label": "Dragging moves by",
+     "type": "number",
+     "path": "/settings/snap",
+     "min": 5,
+     "max": 60,
+     "step": 5,
+     "unit": "min"
+    },
+    {
+     "label": "Second time zone",
+     "type": "text",
+     "path": "/settings/zone2",
+     "hint": "Like Europe/Paris. Leave empty for none."
+    },
+    {
+     "label": "Days in the agenda",
+     "type": "number",
+     "path": "/settings/agendaDays",
+     "min": 7,
+     "max": 365,
+     "unit": "days"
+    }
+   ]
   },
   "permissions": [
    "calendar",
@@ -4860,7 +5320,6 @@
        "children": [
         "but12",
         "but14",
-        "tex21",
         "but16",
         "but18",
         "but20"
@@ -4877,6 +5336,7 @@
        "options": {
         "@path": "/calendars"
        },
+       "weight": 1,
        "@accessibility": {
         "label": "Calendars shown"
        }
@@ -5019,7 +5479,10 @@
        "@accessibility": {
         "label": "Mark done"
        },
-       "child": "tex33"
+       "child": "tex33",
+       "visible": {
+        "@path": "task"
+       }
       },
       {
        "id": "ico35",
@@ -5147,7 +5610,10 @@
        "@accessibility": {
         "label": "Mark done"
        },
-       "child": "tex43"
+       "child": "tex43",
+       "visible": {
+        "@path": "task"
+       }
       },
       {
        "id": "ico45",
@@ -6347,6 +6813,7 @@
        "children": [
         "row6",
         "row10",
+        "tex21",
         "row22",
         "row26",
         "views"
@@ -7410,11 +7877,25 @@
         "tex1",
         "tex2",
         "lis11",
+        "newcal",
         "lis20",
         "but22",
         "tex23",
         "but25"
        ]
+      },
+      {
+       "id": "newcal",
+       "component": "ChoicePicker",
+       "label": "New events go to",
+       "displayStyle": "chips",
+       "variant": "mutuallyExclusive",
+       "value": {
+        "@path": "/settings/defaultCal"
+       },
+       "options": {
+        "@path": "/calendars"
+       }
       }
      ]
     }

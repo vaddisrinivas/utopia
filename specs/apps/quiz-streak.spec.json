@@ -11,6 +11,33 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/stats/best"
+      }
+     ]
+    }
+   },
    "/view/q": {
     "@call": "find",
     "args": {
@@ -103,15 +130,24 @@
             "@path": "/ui/streak"
            },
            "b": {
-            "@path": "/ui/best"
+            "@path": "/view/top_stats"
            }
           }
          },
          "then": [
           {
-           "set": "/ui/best",
+           "set": "/stats/best",
            "to": {
             "@path": "/ui/streak"
+           }
+          },
+          {
+           "add": "/records",
+           "item": {
+            "of": "stats",
+            "v": {
+             "@path": "/stats/best"
+            }
            }
           },
           {
@@ -306,7 +342,7 @@
      "args": {
       "@call": "formatString",
       "args": {
-       "value": "Quiz Streak: best streak ${/ui/best} 🔥 — beat that!"
+       "value": "Quiz Streak: best streak ${/view/top_stats} 🔥 — beat that!"
       }
      }
     }
@@ -321,7 +357,53 @@
   "top": {
    "hosts": [
     "lottiefiles.com"
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/ui/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "set": "/stats/best",
+        "to": {
+         "@path": "/ui/best"
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "stats",
+         "v": {
+          "@path": "/stats/best"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -579,10 +661,13 @@
        "score": 0,
        "asked": 0,
        "streak": 0,
-       "best": 4,
        "party": 0
       },
-      "view": {}
+      "view": {},
+      "stats": {
+       "best": 4
+      },
+      "records": []
      },
      "components": [
       {
@@ -659,7 +744,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "Best ${/ui/best}"
+         "value": "Best ${/view/top_stats}"
         }
        },
        "tone": "warn",

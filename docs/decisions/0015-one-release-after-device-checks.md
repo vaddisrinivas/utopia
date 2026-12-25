@@ -25,7 +25,7 @@ Work stays on local `master` until a wave is done. Before tagging, the device ch
 
 ## Consequences
 
-- A failed tagged release is fixed by pushing the fix to `main` and dispatching `release.yml` for the tag; the tag is not moved and the version number is not burned.
+- A failed tagged release is fixed by pushing the fix to `main` and dispatching `release.yml` for the tag; the tag is not moved. Amended 2.8.8: the workflow builds the tag's own commit, so this covers faults in the workflow or passing ones; a fault in the code takes a new version number.
 - Releases are infrequent and big.
 
 [All decisions](index.md)

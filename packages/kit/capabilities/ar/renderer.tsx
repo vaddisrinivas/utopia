@@ -3,6 +3,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { parseImages, parseNodes, srcBlocked } from "@utopia/blocks/scene3d";
+import { hostName } from "@utopia/blocks/draw";
 import { DRAW } from "@utopia/kit/components/draw";
 import { KitBridge, KitHosts } from "@utopia/core/kit";
 import type { ComponentRenderer } from "@utopia/core/Surface";
@@ -24,7 +25,7 @@ const ARScene: ComponentRenderer = ({ def, node }) => {
     Promise.resolve().then(() => rt ? rt.native("arStart", { models }) : Promise.reject(new Error("AR isn't available here"))).then(() => !gone && setState({ ok: true }), (e: Error) => !gone && setState({ note: e.message }));
     return () => { gone = true; };
   }, [key, rt]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (blocked.length) return <Note>{`AR blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
+  if (blocked.length) return <Note>{`AR blocked: ${hostName(blocked[0])} isn't in this app's hosts`}</Note>;
   if (state.note) return <Note>{state.note}</Note>;
   return state.ok ? <Scene def={{ ...def, height: def.height ?? 400, viewInRoom: true }} node={node} /> : null;
 };

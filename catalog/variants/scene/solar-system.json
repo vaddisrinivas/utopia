@@ -16,6 +16,7 @@
   },
   {
    "key": "size",
+   "sum": false,
    "label": "Size",
    "type": "number",
    "unit": "km",

@@ -19,7 +19,14 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Nature",
+     "History",
+     "Science",
+     "Crime",
+     "Music"
+    ]
    },
    {
     "key": "watched",
@@ -219,11 +226,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

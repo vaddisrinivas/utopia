@@ -38,7 +38,7 @@ export function daysBack(days: unknown, now = new Date()) {
   });
 }
 
-/** Minutes asleep per wake-up day: overlapping spans (a phone and a watch both logging) count once. */
+/** Minutes asleep per wake-up day: overlapping spans (a phone and a watch both logging) count once, and sleep before a waking of under 3 hours goes with the sleep after it. */
 export function sleepByDay(spans: { start: Date; end: Date }[], days: ReturnType<typeof daysBack>): HealthDay[] {
   const merged: { start: number; end: number }[] = [];
   for (const s of spans.map((x) => ({ start: +x.start, end: +x.end })).sort((a, b) => a.start - b.start)) {
@@ -47,7 +47,11 @@ export function sleepByDay(spans: { start: Date; end: Date }[], days: ReturnType
     else merged.push(s);
   }
   const by: Record<string, number> = {};
-  for (const m of merged) by[ymd(new Date(m.end))] = (by[ymd(new Date(m.end))] ?? 0) + (m.end - m.start) / 60000;
+  merged.reduceRight((next, m) => {
+    const day = next.start - m.end < 3 * 36e5 ? next.day : ymd(new Date(m.end));
+    by[day] = (by[day] ?? 0) + (m.end - m.start) / 60000;
+    return { start: m.start, day };
+  }, { start: Infinity, day: "" });
   return days.map((d) => ({ date: d.date, value: Math.round(by[d.date] ?? 0) }));
 }
 

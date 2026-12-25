@@ -40,6 +40,7 @@ import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /** The pure rules of rotary, ambient and screen shape; mirrored in test/wear-rules.test.ts, which also checks these constants. */
 object Rules {
@@ -57,11 +58,9 @@ object Rules {
     return n to (sum - n * perDetent)
   }
 
-  /** A value moved by n detents of `step`, kept in lo..hi and on the step grid. */
-  fun stepped(value: Float, n: Int, step: Float, lo: Float, hi: Float): Float {
-    val s = step.coerceAtLeast(0.001f)
-    return (((value + n * s) / s).roundToInt() * s).coerceIn(lo, hi)
-  }
+  /** A value moved by n detents of `step` from where it stands, to three decimals, kept in lo..hi. */
+  fun stepped(value: Float, n: Int, step: Float, lo: Float, hi: Float): Float =
+    (((value + n * step.coerceAtLeast(0.001f).toDouble()) * 1000).roundToLong() / 1000.0).toFloat().coerceIn(lo, hi)
 
   /** Ambient colour: alpha kept, red, green and blue to one gray at AMBIENT_GRAY of the luminance. */
   fun dim(argb: Int): Int {

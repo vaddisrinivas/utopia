@@ -1,19 +1,21 @@
 # preg-appointments — Antenatal Appointments
 
 ## data
-start #33932bb4ba appointments:[3] draft:object ui:object view:object $me:object
+start #477607fd77 appointments:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
-computed /view/desc = true
+computed /view/desc = false
 computed /view/list = [{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47
 computed /view/s/count = 3
 computed /view/base = [{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
+computed /view/inweek = []
+computed /view/s/week = 0
+computed /view/chart = [{"label":"Scan","value":1},{"label":"Midwife","value"…#780c2435b5
 computed /view/s/dow = "sat"
+computed /view/day = [{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Antenatal Appointments\n\n- 12-week scan\n- Midwife…#6758d8c29c
 computed /view/s/soon = 0
-computed /view/chart = [{"label":"Scan","value":1},{"label":"Midwife","value"…#780c2435b5
 reload same; reopen same
 without /appointments: filled
 migrate 0→1: /$golden = 30; /$version = 1
@@ -26,33 +28,44 @@ newer data kept: 2
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share appointments"}
         Icon#share_i name="share-variant-outline"
       Button#add variant="primary" action=new{}
-        Text#add_t text="+ Appointment"
+        Text#add_t text="+ Add"
     Row#stats
       Stat#st_count label="Appointments" value=3
-      Stat#st_week label="This week" value=3
+      Stat#st_week label="This week" value=0
     Row#quick_row align="center"
       TextField#quick_f label="Quick add" placeholder="e.g. 12-week scan tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Appointments","Stats","More"]
+    Tabs#tabs tabs=["Appointments","Calendar","Stats","More"]
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find appointments…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Name","value":"name"},{"label":"Date","value":"date"}]
-          List#list item={"meta":["date","kind","notes"],"sub":"kind","title":"name"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Midwife","value"…#5c13664205
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Name","value":"name"},{"label":"Date","valu…#346d16affe
+          List#list item={"meta":["date","kind","notes"],"sub":"notes","title":"name"}
             rows /view/list ×3
-              item title=["12-week scan"] sub=["Scan"] meta=["2026-12-09","Scan","Bring full bladder"]
-              … 2 more rows #a8980591f8
+              item title=["12-week scan"] sub=["Bring full bladder"] meta=["2026-12-09","Scan","Bring full bladder"]
+              … 2 more rows #5df091c8d5
             primary "Edit" action=edit{"id":"s1"}
             action "Duplicate" action=dup{"date":"2026-12-09","id":"s1","kind":"Scan","…#c386854229
             action "Delete" action=delete_row{"id":"s1"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_cal
+          Calendar#cal data=[{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47 dateKey="date" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its appointments."
+          List#day item={"meta":["date","kind","notes"],"sub":"notes","title":"name"}
+            rows /view/day ×3
+              item title=["12-week scan"] sub=["Bring full bladder"] meta=["2026-12-09","Scan","Bring full bladder"]
+              … 2 more rows #5df091c8d5
+            primary "Edit" action=edit{"id":"s1"}
+      tab 2:
         Column#t_stats
           Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#chart variant="donut" title="By Kind" data=[{"label":"Scan","value":1},{"label":"Midwife","value"…#780c2435b5
           Heatmap#heat title="Appointments by day" data=[{"date":"2026-12-09","id":"s1","kind":"Scan","name":"…#b6d1014a47 dateKey="date" weeks=12
           Text#stats_note variant="caption" text="3 appointments"
-      tab 2:
+      tab 3:
         Column#t_more
           Row#share_row
             Button#sh_live action=live{}
@@ -71,7 +84,7 @@ newer data kept: 2
     Text#title text="## New appointment"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. 12-week scan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value="Midwife" placeholder="e.g. Scan"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Midwife"] options=[{"label":"Midwife","value":"Midwife"},{"label":"Scan"…#0db9eb758b
     TextField#in_notes label="Notes" variant="shortText" value="" placeholder="e.g. Bring full bladder"
     CheckBox#f_remind label="Remind me on the Date" value=false
     Button#save variant="primary" action=save{}
@@ -86,13 +99,13 @@ newer data kept: 2
     Text#title text="## Edit appointment"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. 12-week scan" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_kind label="Kind" variant="shortText" value="Midwife" placeholder="e.g. Scan"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Midwife"] options=[{"label":"Midwife","value":"Midwife"},{"label":"Scan"…#0db9eb758b
     TextField#in_notes label="Notes" variant="shortText" value="" placeholder="e.g. Bring full bladder"
     CheckBox#f_remind label="Remind me on the Date" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#f_cal action=calendar{"at":"","title":""}
       Text#f_cal_t text="Add to calendar"
     Button#save variant="primary" action=save{}
@@ -106,20 +119,20 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #b475b24f8d
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🩺 "}]]
-  /ui/added = "added"
+  headless ok "Done" #26deb9e2fc
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"🩺 "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1e4a257c9c
 delete_row button={"id":"s1"} toast=["Appointment deleted"]
   /appointments = [{"date":"2026-12-14","id":"s2","kind":"Midwife","name…#c299ac744e
   /view/base = [{"date":"2026-12-14","id":"s2","kind":"Midwife","name…#c299ac744e
   /view/chart = [{"label":"Midwife","value":1},{"label":"Blood test","value":1}]
+  /view/day = [{"date":"2026-12-14","id":"s2","kind":"Midwife","name…#c299ac744e
   /view/list = [{"date":"2026-12-14","id":"s2","kind":"Midwife","name…#c299ac744e
   /view/md = "# Antenatal Appointments\n\n- Midwife visit\n- Glucose test"
   /view/s/count = 2
-  /view/s/week = 2
-  headless ok "Appointment deleted" #67e19d7b69
+  headless ok "Appointment deleted" #1e4a257c9c
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -127,11 +140,11 @@ dup button={"date":"2026-12-09","id":"s1","kind":"Scan","name":"12-week s…#c38
   /appointments = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/chart/0/value = 2
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-09",…#45f09982c2
   /view/md = "# Antenatal Appointments\n\n- 12-week scan\n- 12-week…#fb7b445322
   /view/s/count = 4
-  /view/s/week = 4
-  headless ok "Appointment copied" #03f4e55c25
+  headless ok "Appointment copied" #550909bd55
 edit button={"id":"s1"} →edit
   /draft/date = "2026-12-09"
   /draft/id = "s1"
@@ -141,19 +154,19 @@ edit button={"id":"s1"} →edit
   /draft/remind = ∅
   /ui/editing = "s1"
   /view/history/0/item = {"date":"2026-12-09","id":"s1","kind":"Scan","name":"1…#c386854229
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #9dbbd2c525
 live button={} native=[["invite",null]]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #640643450b
 pdf button={} native=[["pdf",{"text":"# Antenatal Appointments\n\n- 12-week scan\n- Midwife visit\n- Glucose test","title":"Antenatal Appointments"}]]
 print button={} native=[["print",{"text":"# Antenatal Appointments\n\n- 12-week scan\n- Midwife visit\n- Glucose test","title":"Antenatal Appointments"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #1e4a257c9c
 remove button={} toast=["Appointment deleted"]
-  headless ok "Appointment deleted" #67e19d7b69
+  headless ok "Appointment deleted" #1e4a257c9c
 save button={} toast=["Appointment is required"]
-  headless ok "Appointment is required" #67e19d7b69
+  headless ok "Appointment is required" #1e4a257c9c
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"preg-appointments.md","text":"# Antenatal Appointments\n\n- 12-week scan\n- Midwife visit\n- Glucose test"}]]
 share button={} native=[["share","🩺 Antenatal Appointments\n• 12-week scan\n• Midwife visit\n• Glucose test"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
@@ -161,25 +174,30 @@ speak_add button={} native=[["dictate",null],["haptic",null]]
   /ui/said = "two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /view/chart = [{"label":"—","value":1},{"label":"Scan","value":1},{"…#6fb483402b
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e4e165ac77
   /view/md = "# Antenatal Appointments\n\n- two lattes and a croiss…#62f21a85b0
   /view/s/count = 4
 
-## expressions ×27
+## expressions ×31
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"concat","args":{"values":["# Ant…#752a0b9564 → "# Antenatal Appointments\n\n- 12-week scan\n-…#6758d8c29c
 {"@call":"concat","args":{"values":["🩺 Ant…#458734e276 → "🩺 Antenatal Appointments\n• 12-week scan\n• M…#4d282557e1
 {"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
 {"@call":"count","args":{"above":{"date":{…#47d839806f → 0
-{"@call":"count","args":{"above":{"date":{…#ba753f4cd6 → 3
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
 {"@call":"daily","args":{"date":"date","da…#9bbbbbe162 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"date":…#8c0210569d → []
+{"@call":"filter","args":{"list":{"@path":…#c72690e696 → [{"date":"2026-12-09","id":"s1","kind":"Scan",…#b6d1014a47
 {"@call":"find","args":{"id":{"@path":"/$e…#3c337386f5 → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Midwife"
 {"@call":"formatString","args":{"value":"$…#524395c65e → "3 appointments"
+{"@call":"formatString","args":{"value":"p…#1e90f370a0 → "preg-appointments:🩺 "
 {"@call":"formatString","args":{"value":"🩺…#0554aee9cd → "🩺 "
 {"@call":"formatString","args":{"value":"🩺 ${/draft/name}"}} → "🩺 "
 {"@call":"groupCount","args":{"field":"kin…#e22a85ec5b → [{"label":"Scan","value":1},{"label":"Midwife"…#780c2435b5
 {"@call":"if","args":{"condition":{"@call"…#2561420610 → ""
+{"@call":"if","args":{"condition":{"@call"…#36b672fc51 → "Pick a day to see its appointments."
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
@@ -187,9 +205,9 @@ speak_add button={} native=[["dictate",null],["haptic",null]]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#19d5b5ebe3 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path"…#ae23c6b7de → 3
-{"@call":"or","args":{"values":[{"@call":"…#fd927f9c99 → true
-{"@call":"parseText","args":{"fields":["na…#1d6069b877 → {}
+{"@call":"or","args":{"values":[]}} → false
+{"@call":"parseText","args":{"fields":{"da…#32628e0d60 → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"date","desc"…#f7f679099f → [{"date":"2026-12-09","id":"s1","kind":"Scan",…#b6d1014a47
+{"@call":"sort","args":{"by":{"@path":"/vi…#511fec7968 → [{"date":"2026-12-09","id":"s1","kind":"Scan",…#b6d1014a47
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

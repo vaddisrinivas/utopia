@@ -9,7 +9,7 @@
     "excludes": [
       "^packages/net/"
     ],
-    "count": 60,
+    "count": 56,
     "why": "network goes through packages/net netFetch (a name ending in Fetch does not match); lowered by NET-C"
   },
   "console": {
@@ -71,7 +71,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 173,
+    "count": 165,
     "why": "storage through one adapter; lowered by STO-C"
   },
   "byteCapLiterals": {
@@ -93,7 +93,7 @@
       "packages/runtime"
     ],
     "excludes": [],
-    "count": 245,
+    "count": 208,
     "why": "typed errors; count only, TAX1 owns the taxonomy; lowered by ERR2"
   },
   "pressableNoLabel": {
@@ -107,7 +107,7 @@
     "pattern": "JSON\\.parse\\(",
     "scope": ["src", "packages"],
     "excludes": ["packages/util/json\\.ts"],
-    "count": 236,
+    "count": 226,
     "why": "untrusted text is parsed through one checked parser (size cap, typed error); lowered by PARSE-C"
   }
 }

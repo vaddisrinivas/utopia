@@ -24,7 +24,8 @@
       "send": [
         {"op": "add", "path": "/sent", "value": {"@path": "/text"}},
         {"op": "add", "path": "/text", "value": ""},
-        {"op": "native", "name": "sys.chat.send", "args": {"text": {"@path": "/sent"}}}
+        {"op": "native", "name": "sys.chat.send", "args": {"text": {"@path": "/sent"}}, "into": "/unsent"},
+        {"op": "if", "when": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/unsent"}}}}}, "then": [{"op": "add", "path": "/text", "value": {"@path": "/unsent"}}]}
       ],
       "try": [{"op": "native", "name": "sys.chat.send", "args": {"text": {"@path": "/$event/text"}}}],
       "allow": [{"op": "native", "name": "sys.chat.approve", "args": {"id": {"@path": "/$event/id"}, "ok": true}}],
@@ -48,7 +49,7 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"text": "", "sent": ""},
+        "dataModel": {"text": "", "sent": "", "unsent": ""},
         "components": [
           {"id": "root", "component": "Column", "children": ["noKey", "start", "composer", "cloud", "thinking", "error", "saveTo", "rows", "spend"]},
           {"id": "noKey", "component": "Column", "align": "center", "children": {"componentId": "noKeyBox", "path": "/$sys/chat/noKey"}},

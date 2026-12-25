@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "smoke-alarms",
   "name": "Alarm Checks",
   "icon": "alarm-light-outline",
   "color": "#d62828",
   "category": "Home",
-  "desc": "Test smoke and CO alarms and swap batteries.",
+  "desc": "Which smoke and CO alarms you tested, when, and whether they work.",
   "item": "alarm",
   "items": "alarms",
   "fields": [
@@ -19,17 +19,27 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Smoke",
+     "CO",
+     "Combo"
+    ]
    },
    {
     "key": "tested",
-    "label": "Tested",
+    "label": "Last tested",
     "type": "date"
    },
    {
     "key": "ok",
-    "label": "Ok",
+    "label": "Works",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -56,335 +66,9 @@
    }
   ],
   "omit": [
-   "arplace"
+   "remind",
+   "remindnext"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/alarms"
-     },
-     "field": "kind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "tested",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/alarms"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🚨 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/spot"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Location is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/alarms",
-         "top": true,
-         "item": {
-          "spot": {
-           "@path": "/draft/spot"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "tested": {
-           "@path": "/draft/tested"
-          },
-          "ok": {
-           "@path": "/draft/ok"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/alarms",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "spot": {
-           "@path": "/draft/spot"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "tested": {
-           "@path": "/draft/tested"
-          },
-          "ok": {
-           "@path": "/draft/ok"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/tested"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🚨 ${/draft/spot}"
-           }
-          },
-          "body": "Alarm Checks reminder",
-          "at": {
-           "@path": "/draft/tested"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Alarm saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🚨 Alarm Checks\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "spot"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/tested",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/spot"
-        },
-        "at": {
-         "@path": "/draft/tested"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "alarms": {
-     "text": "spot",
-     "date": "tested"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "6d06e4b3f93082a6"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "spot": "",
-    "kind": [
-     "Smoke"
-    ],
-    "tested": "",
-    "ok": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "tested"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -395,7 +79,16 @@
       "spot": "x",
       "kind": "x",
       "tested": "2026-01-01",
-      "ok": false
+      "ok": false,
+      "notes": "x",
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

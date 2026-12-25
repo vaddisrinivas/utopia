@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "vinyl-wants",
   "name": "Vinyl Wants",
   "icon": "magnify-scan",
@@ -23,13 +23,20 @@
    },
    {
     "key": "cap",
-    "label": "Cap",
-    "type": "number"
+    "label": "Price limit",
+    "type": "number",
+    "unit": "$",
+    "avg": false
    },
    {
     "key": "found",
     "label": "Found",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,360 +45,34 @@
     "album": "Pet Sounds",
     "artist": "Beach Boys",
     "cap": 35,
-    "found": false
+    "found": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "album": "Blue",
     "artist": "Joni Mitchell",
     "cap": 30,
-    "found": true
+    "found": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "album": "Nevermind",
     "artist": "Nirvana",
     "cap": 40,
-    "found": false
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "album",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/records"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/album"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Album is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/records",
-         "top": true,
-         "item": {
-          "album": {
-           "@path": "/draft/album"
-          },
-          "artist": {
-           "@path": "/draft/artist"
-          },
-          "cap": {
-           "@path": "/draft/cap"
-          },
-          "found": {
-           "@path": "/draft/found"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/records",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "album": {
-           "@path": "/draft/album"
-          },
-          "artist": {
-           "@path": "/draft/artist"
-          },
-          "cap": {
-           "@path": "/draft/cap"
-          },
-          "found": {
-           "@path": "/draft/found"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Record saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔎 Vinyl Wants\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "album"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "records": {
-     "text": "album"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "993c830ec116e180"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "album": "",
-    "artist": "",
-    "cap": 0,
     "found": false,
-    "photo": "",
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "album"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
+    "notes": ""
    }
-  }
+  ],
+  "with": [
+   "photo",
+   "scan",
+   "codesearch",
+   "unsettled",
+   "stillopen",
+   "double"
+  ]
  },
  "tests": [
   {
@@ -402,7 +83,10 @@
       "album": "x",
       "artist": "x",
       "cap": 0,
-      "found": false
+      "found": false,
+      "notes": "x",
+      "code": "x",
+      "photo": "x"
      }
     ]
    }

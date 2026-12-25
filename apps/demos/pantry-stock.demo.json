@@ -49,7 +49,8 @@
      "qty": 3,
      "low": false,
      "date": "2026-12-15",
-     "notes": ""
+     "notes": "",
+     "keep": 2
     },
     {
      "id": "s2",
@@ -58,7 +59,8 @@
      "qty": 1,
      "low": true,
      "date": "2026-12-16",
-     "notes": ""
+     "notes": "",
+     "keep": 3
     },
     {
      "id": "s3",
@@ -67,7 +69,8 @@
      "qty": 1,
      "low": true,
      "date": "2026-12-17",
-     "notes": ""
+     "notes": "",
+     "keep": 2
     },
     {
      "id": "s4",
@@ -76,7 +79,8 @@
      "qty": 1,
      "low": false,
      "date": "2026-12-18",
-     "notes": ""
+     "notes": "",
+     "keep": 1
     },
     {
      "id": "demo-new",
@@ -85,7 +89,8 @@
      "qty": 3,
      "low": false,
      "date": "2026-12-15",
-     "notes": ""
+     "notes": "",
+     "keep": 2
     }
    ]
   },
@@ -124,7 +129,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Tap a tag"
+    "label": "Bought"
    }
   },
   {
@@ -137,7 +142,7 @@
   },
   {
    "do": "caption",
-   "text": "Update qty after each shop."
+   "text": "Say how many to keep; what is below is under To buy."
   },
   {
    "do": "caption",

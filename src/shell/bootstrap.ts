@@ -16,7 +16,7 @@ import watch from "../../bootstrap/watch.utopia.json";
 
 const FILES = { phone, tablet, desktop, watch, tv, car };
 /** The device class now: a TV, a car's screen, else the window (the web and the Mac app are a desktop once the window is wide). */
-export const deviceClass = (): Device => deviceOf({ tv: isTV(), car: readCar().car, desktop: Platform.OS === "web" || Platform.OS === "macos", width: Dimensions.get("window").width, medium: theme.breakpoint.medium, expanded: theme.breakpoint.expanded });
+const deviceClass = (): Device => deviceOf({ tv: isTV(), car: readCar().car, desktop: Platform.OS === "web" || Platform.OS === "macos", width: Dimensions.get("window").width, medium: theme.breakpoint.medium, expanded: theme.breakpoint.expanded });
 
 /** The bootstrap for `device` (default: this one), or null when even the phone's is refused (then the release gate was skipped). Each refusal is reported once, as a crash note. */
 export function bootstrap(device: Device = deviceClass(), files: Partial<Record<Device, object>> = FILES, signed: Manifest = manifest as Manifest): Boot | null {

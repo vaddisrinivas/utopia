@@ -24,7 +24,13 @@
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Harmony",
+     "Rhythm",
+     "Scales",
+     "Form"
+    ]
    },
    {
     "key": "solid",
@@ -258,11 +264,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

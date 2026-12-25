@@ -6,19 +6,19 @@
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/core/<path>`, importer count):
 
-- `AppView` (55)
-- `Surface` (53)
-- `ui` (48)
-- `host` (24)
-- `kit` (11)
+- `AppView` (59)
+- `Surface` (59)
+- `ui` (51)
+- `host` (28)
+- `kit` (13)
 - `motion` (10)
+- `chrome` (8)
 - `look` (7)
-- `chrome` (6)
-- `layout` (5)
-- `asof` (3)
-- `baseCatalog` (3)
-- `chartScale` (3)
-- … 17 more
+- `layout` (6)
+- `asof` (4)
+- `baseCatalog` (4)
+- `embed` (4)
+- … 16 more
 
 ## Dependencies
 

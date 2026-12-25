@@ -263,7 +263,8 @@ function renderHudClassic() {
 
 
 async function persist() {
-  const solo = app.mode === "solo" && app.state && !app.over ? { game: app.game, n: app.state.n, seed: app.state.seed, level: app.level, seats: app.seats, moves: app.state.moves } : null;
+  // only a solo game on screen writes the unfinished one (and ends it when over): menus, pass and play and rooms keep it
+  const solo = app.mode === "solo" && app.state ? (app.over ? null : { game: app.game, n: app.state.n, seed: app.state.seed, level: app.level, seats: app.seats, moves: app.state.moves }) : app.saved?.solo ?? null;
   app.saved = { v: 1, me: me.id, profile: app.profile, solo, lastRoom: app.room ? app.room.id : app.saved?.lastRoom || null };
   await Bridge.save(app.saved);
 }

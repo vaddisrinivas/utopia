@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "therapy-homework",
   "name": "Therapy Homework",
   "icon": "note-edit-outline",
@@ -24,7 +24,13 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Worksheet",
+     "Exercise",
+     "Reading",
+     "Journal"
+    ]
    },
    {
     "key": "done",
@@ -54,339 +60,7 @@
     "type": "Reading",
     "done": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/tasks"
-     },
-     "field": "type"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "given",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tasks"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📝 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/task"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Assignment is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/tasks",
-         "top": true,
-         "item": {
-          "task": {
-           "@path": "/draft/task"
-          },
-          "given": {
-           "@path": "/draft/given"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/tasks",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "task": {
-           "@path": "/draft/task"
-          },
-          "given": {
-           "@path": "/draft/given"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/given"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📝 ${/draft/task}"
-           }
-          },
-          "body": "Therapy Homework reminder",
-          "at": {
-           "@path": "/draft/given"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Task saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📝 Therapy Homework\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "task"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/given",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/task"
-        },
-        "at": {
-         "@path": "/draft/given"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "tasks": {
-     "text": "task",
-     "date": "given"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "c65d032d91a49c53"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "task": "",
-    "given": "",
-    "type": [
-     "Worksheet"
-    ],
-    "done": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "given"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -397,7 +71,8 @@
       "task": "x",
       "given": "2026-01-01",
       "type": "x",
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

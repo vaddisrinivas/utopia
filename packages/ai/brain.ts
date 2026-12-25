@@ -5,6 +5,7 @@
 import { Platform } from "react-native";
 import { client, deviceAI, DEVICE, onDevice, type AI } from "./ai";
 import { library } from "@utopia/util/libraryPort";
+import { aiOff } from "@utopia/net/egress";
 
 export type Where = "device" | "cloud";
 /** About what a device model takes in one go: Apple's holds 4,096 tokens in all (prompt, tools and reply), ~3.5 characters a token. */
@@ -27,7 +28,7 @@ let ready: boolean | undefined; // the device model, probed once (startVoice and
 export const probeDevice = async () => (ready = /available|download/.test(await onDevice().catch(() => "")));
 /** Tests. */
 export const setDeviceReady = (on: boolean | undefined) => void (ready = on);
-const hasDevice = () => !!ready || library.aiUrl() === DEVICE;
+const hasDevice = () => !aiOff() && (!!ready || library.aiUrl() === DEVICE);
 /** This device's model by name, said under its answers. */
 const deviceName = () => (Platform.OS === "ios" || Platform.OS === "macos" ? "Apple Intelligence" : Platform.OS === "android" ? "Gemini Nano" : "this browser's AI");
 /** A cloud key or server you set yourself (the device setting is not one). */

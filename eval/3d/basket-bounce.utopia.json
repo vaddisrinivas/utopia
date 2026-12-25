@@ -127,7 +127,6 @@
       "component": "Game",
       "label": "Basket Bounce: Drag to slide the basket, or use the arrow keys, and catch the berries.",
       "width": 300,
-      "height": 460,
       "score": {
        "@path": "/score"
       },

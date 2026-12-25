@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Gratitude Jar: Record three things you are thankful for."
+   "text": "Gratitude Jar: Write down what you are thankful for."
   },
   {
    "do": "open",

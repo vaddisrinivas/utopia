@@ -1,0 +1,415 @@
+{
+ "id": "signed",
+ "summary": "Money in and money out, assets and debts: the total takes one from the other. Out are the choices Out, Debt, Spent and I owe them; Saved and Refunded count for neither side.",
+ "needs": [
+  "num",
+  "choice"
+ ],
+ "provides": [
+  "function:pickIn",
+  "function:moneySub",
+  "function:monthly"
+ ],
+ "computed": {
+  "/view/open": {
+   "$if": "bool",
+   "then": {
+    "@call": "exclude",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "where": {
+      "{{bool}}": true
+     }
+    }
+   },
+   "else": {
+    "@path": "/{{items}}"
+   }
+  },
+  "/view/in": {
+   "@call": "exclude",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@call": "exclude",
+         "args": {
+          "list": {
+           "@call": "exclude",
+           "args": {
+            "list": {
+             "@call": "exclude",
+             "args": {
+              "list": {
+               "@path": "/view/open"
+              },
+              "where": {
+               "{{choice}}": "Out"
+              }
+             }
+            },
+            "where": {
+             "{{choice}}": "Debt"
+            }
+           }
+          },
+          "where": {
+           "{{choice}}": "Spent"
+          }
+         }
+        },
+        "where": {
+         "{{choice}}": "I owe them"
+        }
+       }
+      },
+      "where": {
+       "{{choice}}": "Saved"
+      }
+     }
+    },
+    "where": {
+     "{{choice}}": "Refunded"
+    }
+   }
+  },
+  "/view/out": {
+   "@call": "pickIn",
+   "args": {
+    "list": {
+     "@path": "/view/open"
+    },
+    "field": "{{choice}}",
+    "values": [
+     "Out",
+     "Debt",
+     "Spent",
+     "I owe them"
+    ]
+   }
+  },
+  "/view/s/money": {
+   "@call": "moneySub",
+   "args": {
+    "a": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@path": "/view/in"
+      },
+      "field": "{{num}}"
+     }
+    },
+    "b": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@path": "/view/out"
+      },
+      "field": "{{num}}"
+     }
+    }
+   }
+  },
+  "/view/s/total": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@path": "/view/s/money"
+    },
+    "digits": 2
+   }
+  },
+  "/view/trend": {
+   "$if": "back",
+   "then": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "date": "{{date}}",
+     "days": 14
+    }
+   }
+  },
+  "/view/s/month": {
+   "$if": "has_money",
+   "then": {
+    "$if": "date",
+    "then": {
+     "@call": "moneySub",
+     "args": {
+      "a": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/in"
+          },
+          "above": {
+           "{{date}}": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "startOf",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "unit": "month"
+              }
+             },
+             "days": -1
+            }
+           }
+          },
+          "below": {
+           "{{date}}": {
+            "$if": "back",
+            "then": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": 1
+             }
+            },
+            "else": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "startOf",
+                 "args": {
+                  "date": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "unit": "month"
+                 }
+                },
+                "days": 32
+               }
+              },
+              "unit": "month"
+             }
+            }
+           }
+          }
+         }
+        },
+        "field": "{{num}}"
+       }
+      },
+      "b": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/out"
+          },
+          "above": {
+           "{{date}}": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "startOf",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "unit": "month"
+              }
+             },
+             "days": -1
+            }
+           }
+          },
+          "below": {
+           "{{date}}": {
+            "$if": "back",
+            "then": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": 1
+             }
+            },
+            "else": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "startOf",
+                 "args": {
+                  "date": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "unit": "month"
+                 }
+                },
+                "days": 32
+               }
+              },
+              "unit": "month"
+             }
+            }
+           }
+          }
+         }
+        },
+        "field": "{{num}}"
+       }
+      }
+     }
+    },
+    "else": {
+     "@path": "/view/s/money"
+    }
+   }
+  },
+  "/view/months": {
+   "$if": "has_money",
+   "then": {
+    "$if": "date",
+    "then": {
+     "@call": "monthly",
+     "args": {
+      "series": {
+       "in": {
+        "$if": "back",
+        "then": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/in"
+          },
+          "below": {
+           "{{date}}": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": 1
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "@path": "/view/in"
+        }
+       },
+       "out": {
+        "$if": "back",
+        "then": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/out"
+          },
+          "below": {
+           "{{date}}": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": 1
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "@path": "/view/out"
+        }
+       }
+      },
+      "date": "{{date}}",
+      "field": "{{num}}",
+      "months": 6,
+      "net": true
+     }
+    }
+   }
+  },
+  "/view/s/ahead": {
+   "$if": "has_money",
+   "then": {
+    "$if": "back",
+    "then": {
+     "@call": "moneySub",
+     "args": {
+      "a": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/in"
+          },
+          "above": {
+           "{{date}}": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         }
+        },
+        "field": "{{num}}"
+       }
+      },
+      "b": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/out"
+          },
+          "above": {
+           "{{date}}": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         }
+        },
+        "field": "{{num}}"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

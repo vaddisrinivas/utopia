@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "tip-the-maid",
   "name": "Stay Tips",
   "icon": "bell-ring-outline",
@@ -23,13 +23,20 @@
    },
    {
     "key": "amt",
-    "label": "Amt",
-    "type": "number"
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
    },
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Housekeeping",
+     "Porter",
+     "Driver",
+     "Guide"
+    ]
    }
   ],
   "seed": [
@@ -55,364 +62,9 @@
     "kind": "Driver"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/tips"
-     },
-     "by": "kind",
-     "field": "amt"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tips"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/tips"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "amt"
-      }
-     },
-     "digits": 2
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🛎️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/who"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Who is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/tips",
-         "top": true,
-         "item": {
-          "who": {
-           "@path": "/draft/who"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "amt": {
-           "@path": "/draft/amt"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/tips",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "who": {
-           "@path": "/draft/who"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "amt": {
-           "@path": "/draft/amt"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🛎️ ${/draft/who}"
-           }
-          },
-          "body": "Stay Tips reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Tip saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🛎️ Stay Tips\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "who"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/who"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "399bc0a4d22939c0"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "who": "",
-    "date": "",
-    "amt": 0,
-    "kind": [
-     "Housekeeping"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -423,7 +75,8 @@
       "who": "x",
       "date": "2026-01-01",
       "amt": 0,
-      "kind": "x"
+      "kind": "x",
+      "remind": false
      }
     ]
    }

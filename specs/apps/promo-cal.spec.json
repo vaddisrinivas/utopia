@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "scene",
+  "family": "money",
   "id": "promo-cal",
   "name": "Promo Calendar",
   "icon": "calendar",
@@ -10,6 +10,7 @@
   "desc": "Sales and promo events to plan buys around.",
   "item": "sale",
   "items": "sales",
+  "with": ["scene3d"],
   "fields": [
    {
     "key": "name",
@@ -29,7 +30,20 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Seasonal",
+     "Clearance",
+     "Flash"
+    ]
+   },
+   {
+    "key": "amount",
+    "label": "Plan to spend",
+    "type": "number",
+    "unit": "$",
+    "sum": false,
+    "avg": false
    }
   ],
   "seed": [
@@ -54,338 +68,7 @@
     "store": "Gadget shop",
     "kind": "Flash"
    }
-  ],
-  "omit": []
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/sales"
-     },
-     "field": "kind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "when",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sales"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📅 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Sale is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/sales",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@path": "/draft/when"
-          },
-          "store": {
-           "@path": "/draft/store"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/sales",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@path": "/draft/when"
-          },
-          "store": {
-           "@path": "/draft/store"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/when"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📅 ${/draft/name}"
-           }
-          },
-          "body": "Promo Calendar reminder",
-          "at": {
-           "@path": "/draft/when"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Sale saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📅 Promo Calendar\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/when",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/when"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "sales": {
-     "text": "name",
-     "date": "when"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "d6d04f696dd18c86"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "when": "",
-    "store": "",
-    "kind": [
-     "Seasonal"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "when"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
+  ]
  },
  "tests": [
   {
@@ -396,7 +79,9 @@
       "name": "x",
       "when": "2026-01-01",
       "store": "x",
-      "kind": "x"
+      "kind": "x",
+      "amount": 0,
+      "remind": false
      }
     ]
    }

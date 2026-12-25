@@ -14,6 +14,8 @@ export type LiveOptions = {
   stun?: string;
   /** Events for the game. */
   emit(event: Record<string, unknown>): void;
+  /** Asks the person, outside the frame, before the game's join reaches `host` ("": the public relays). */
+  ask(host: string): Promise<boolean>;
   /** The host bar's state, or null when no room is open. */
   ui(s: LiveUi | null): void;
   rtc?: Rtc;
@@ -29,10 +31,16 @@ const NO_RTC = "This device can't play live: it has no WebRTC";
 const ice = (stun?: string): RTCIceServer[] => (stun && /^stuns?:[\w.:[\]-]+$/.test(stun) ? [{ urls: stun }] : []);
 
 export function liveFor(o: LiveOptions) {
-  let h: Host | undefined, g: Guest | undefined, base: Pick<LiveUi, "code" | "link"> | undefined, note = "";
+  let h: Host | undefined, g: Guest | undefined, base: Pick<LiveUi, "code" | "link"> | undefined, note = "", asking = false;
   const rtc = (): Rtc => { const r = o.rtc ?? (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection; if (!r) throw new Error(NO_RTC); return r; };
   const show = () => o.ui(h && base ? { ...base, asks: h.asking(), players: h.players(), note } : null);
   const stop = () => { h?.close(); g?.close(); h = g = base = undefined; note = ""; show(); };
+  /** A game names the relay it joins through, so nothing goes there before the person says yes. */
+  const may = async (relay: string) => {
+    if (asking) throw new Error("A join is already waiting for an answer");
+    asking = true;
+    try { if (!(await o.ask(relay.replace(/^nostr:?/, "").split(",").map((r) => { try { return new URL(r).host; } catch { return r; } }).join(", ")))) throw new Error("Not joined"); } finally { asking = false; }
+  };
   const live: NonNullable<Backend["live"]> = {
     async host({ layout, max }) {
       const c = carrier(LIVE, { relay: !!o.relay, rtc: !!(o.rtc ?? (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection) });
@@ -57,8 +65,9 @@ export function liveFor(o: LiveOptions) {
     },
     async join(text) {
       const l = live_(text), relay = l?.relay || o.relay;
-      if (!l) throw new Error("That isn't a live game code");
+      if (!l || (relay !== o.relay && !/^https?:\/\/[^/?#@\s]+\/?$/i.test(relay))) throw new Error("That isn't a live game code"); // an address only: a path or a name in it could carry the game's own text
       if (!relay) throw new Error(NO_RELAY);
+      await may(relay);
       stop();
       g = await joinRoom({ mail: (o.mail ?? httpMail)(relay, l.code), rtc: rtc(), code: l.code, name: o.name, ice: ice(o.stun), on: (e: GuestEvent) => o.emit({ ...e }) });
     },
@@ -68,5 +77,5 @@ export function liveFor(o: LiveOptions) {
     players: () => h?.players() ?? [],
     close: stop,
   };
-  return { live, approve: (id: string) => { void h?.approve(id).catch(() => undefined); show(); }, deny: (id: string) => (h?.deny(id), show()), kick: (id: string) => (h?.kick(id), show()), end: stop };
+  return { live, may, approve: (id: string) => { void h?.approve(id).catch(() => undefined); show(); }, deny: (id: string) => (h?.deny(id), show()), kick: (id: string) => (h?.kick(id), show()), end: stop };
 }

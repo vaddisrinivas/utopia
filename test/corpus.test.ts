@@ -1,3 +1,4 @@
+// @no-shell
 // The golden corpus: what past releases wrote must still open. Replayed on every build, so a change that would strand a user's old file, or a sync blob
 // another device sealed with an older Utopia, fails here instead of on their phone.
 //   test/corpus/apps/<id>@<tag>.utopia.json   an app file as that release shipped it (each version that differs, for 8 apps; `git show <tag>:apps/<id>.utopia.json`)

@@ -19,18 +19,26 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Breakfast",
+     "Lunch",
+     "Dinner",
+     "Snack",
+     "Dessert"
+    ]
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
     "key": "easy",
     "label": "Easy",
     "type": "number",
-    "unit": "★"
+    "unit": "★",
+    "sum": false
    }
   ],
   "seed": [
@@ -235,11 +243,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

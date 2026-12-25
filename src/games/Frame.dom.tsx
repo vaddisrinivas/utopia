@@ -8,9 +8,10 @@
 import type { DOMProps } from "expo/dom";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { bridge, fromFrame } from "./bridge";
+import { bridge, fromFrame, type Reply } from "./bridge";
 import { liveFor, type LiveUi } from "./liveHost";
 import { SANDBOX } from "./sandbox";
+import { read } from "@utopia/runtime/session/invite";
 import { w } from "../shell/strings/word";
 
 /** The shell's palette, passed in (a DOM component has no theme of its own). */
@@ -20,11 +21,15 @@ type Props = { doc: string; allow: string; shell?: string; call: (m: unknown) =>
 
 export default function Frame({ doc, allow, shell, call, relay = "", name = "", stun = "", colors = DARK }: Props) {
   const ref = useRef<HTMLIFrameElement>(null), old = useRef("");
-  const [ui, setUi] = useState<LiveUi | null>(null), [pick, setPick] = useState<{ code: string; show: boolean }>(), [qr, setQr] = useState(""), [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
+  const [ui, setUi] = useState<LiveUi | null>(null), [pick, setPick] = useState<{ code: string; show: boolean }>(), [qr, setQr] = useState(""), [join, setJoin] = useState<{ host: string; say(yes: boolean): void }>(), [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const blob = useMemo(() => (shell ? "" : URL.createObjectURL(new Blob([doc], { type: "text/html" }))), [doc, shell]);
   const emit = useCallback((live: Record<string, unknown>) => frame?.contentWindow?.postMessage({ utopia: 1, live }, "*"), [frame]);
-  const ctl = useMemo(() => liveFor({ relay, name, stun, ui: setUi, emit }), [relay, name, stun, emit]);
-  const liveCall = useMemo(() => bridge({ live: ctl.live }, 30), [ctl]);
+  const ctl = useMemo(() => liveFor({ relay, name, stun, ui: setUi, emit, ask: (host) => new Promise((ok) => setJoin({ host, say: (yes) => (setJoin(undefined), ok(yes)) })) }), [relay, name, stun, emit]);
+  const liveCall = useMemo(() => bridge({ live: ctl.live, join: async (kind, invite) => {
+    await ctl.may(read(invite).relay ?? "");
+    const r = (await call({ utopia: 1, id: 0, op: "join", kind, invite })) as Reply | null;
+    if (r?.error) throw new Error(r.error);
+  } }, 30), [ctl, call]);
   useEffect(() => () => ctl.end(), [ctl]); // leaving the game closes its room
   useEffect(() => { // a new page replaces the last one's blob (the last one stays until the frame goes: strict-mode effects must not revoke what is loading)
     if (old.current && old.current !== blob) URL.revokeObjectURL(old.current);
@@ -34,7 +39,7 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
     const on = (e: MessageEvent) => {
       if (!fromFrame(e, ref.current?.contentWindow)) return;
       if (shell && e.data?.utopiaShell === 1) return void (e.source as Window).postMessage({ utopiaDoc: doc }, "*"); // the shell asks (public/game-frame.html), on every load, until it has the game
-      const handle = typeof e.data?.op === "string" && e.data.op.startsWith("live.") ? liveCall : call;
+      const handle = typeof e.data?.op === "string" && /^(live\.|join$)/.test(e.data.op) ? liveCall : call;
       void handle(e.data).then((r) => r && (e.source as Window).postMessage(r, "*"), () => undefined); // a sandboxed frame has an opaque origin: "*" is the only target, and only that frame is answered
     };
     window.addEventListener("message", on);
@@ -46,6 +51,13 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
   const btn = (on?: boolean): CSSProperties => ({ font: `600 14px ${font}`, padding: "6px 12px", minHeight: 36, borderRadius: 8, border: `1px solid ${on ? c.accent : c.border}`, background: on ? c.accent : "transparent", color: on ? c.accentText : c.text, cursor: "pointer" });
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: "#000", position: "relative" }}>
+      {join && (
+        <div role="alertdialog" aria-label={w("Play together")} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "6px 10px", background: c.surface, color: c.text, borderBottom: `1px solid ${c.border}`, font: `14px ${font}` }}>
+          <span style={{ flex: 1, overflowWrap: "anywhere" }}>{w("Join a game through {relay}?", { relay: join.host || w("public relays") })}</span>
+          <button style={btn(true)} onClick={() => join.say(true)}>{w("Join")}</button>
+          <button style={btn()} onClick={() => join.say(false)}>{w("No")}</button>
+        </div>
+      )}
       {ui && (
         <div role="region" aria-label={w("Play together")} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "6px 10px", background: c.surface, color: c.text, borderBottom: `1px solid ${c.border}`, font: `14px ${font}` }}>
           <b>{w("Live")}</b>

@@ -1,6 +1,7 @@
 // Editing a Notion database (ADR 0073 §7, ADR 0070 R5): cells by property type, add/rename/remove a property, add a row, the filter and sort a person builds, the views of a database.
 // Pure and in Notion's own shapes, so every change is one write into the data model and syncs and undoes like any other.
 import type { Database, NotionColor, Page, PropertySchema, PropertyType, PropertyValue } from "./notion";
+import { parseNumber } from "@utopia/util/decimal";
 import { newId } from "@utopia/util/id";
 import { run } from "./editor";
 import { plain } from "./notionView";
@@ -49,7 +50,7 @@ export function valueFor(s: PropertySchema, raw: unknown): PropertyValue {
   switch (s.type) {
     case "title": return { type: "title", title: t ? [run(t)] : [] };
     case "rich_text": return { type: "rich_text", rich_text: t ? [run(t)] : [] };
-    case "number": { const n = t.trim() === "" ? null : Number(t); return { type: "number", number: n === null || Number.isNaN(n) ? null : n }; }
+    case "number": { return { type: "number", number: parseNumber(t) }; }
     case "select": return { type: "select", select: t ? { name: t } : null };
     case "status": return { type: "status", status: t ? { name: t } : null };
     case "multi_select": return { type: "multi_select", multi_select: Array.isArray(raw) ? (raw as string[]).map((name) => ({ name })) : t.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name })) };
@@ -114,7 +115,7 @@ const KEY: Partial<Record<PropertyType, string>> = { title: "title", rich_text: 
 /** A Notion filter condition: `{property: "Status", select: {equals: "Done"}}`. */
 export function condition(s: PropertySchema, op: string, value: unknown = ""): Record<string, unknown> {
   const spec = opsFor(s.type).find((o) => o.id === op) ?? opsFor(s.type)[0], key = KEY[s.type] ?? "rich_text";
-  const v = !spec.needs ? true : s.type === "number" ? Number(value) : s.type === "checkbox" ? value === true || value === "true" : String(value);
+  const v = !spec.needs ? true : s.type === "number" ? parseNumber(value) : s.type === "checkbox" ? value === true || value === "true" : String(value);
   return { property: s.name, [key]: { [spec.id]: v } };
 }
 /** The conditions in a filter, the way the filter bar lists them (a flat `and`, or one condition). */
@@ -144,5 +145,3 @@ export function newView(type: ViewType, props: Schema, taken: readonly string[] 
   while (taken.includes(name)) name = `${NAMES[type]} ${++k}`;
   return { id: newId(), name, type, ...(type === "board" || type === "chart" ? { groupBy: by?.name ?? list.find((p) => p.type === "title")?.name } : {}), ...(type === "calendar" || type === "timeline" ? { dateProperty: date?.name } : {}) };
 }
-/** The catalog component that draws a view. */
-export const VIEW_COMPONENT: Record<ViewType, string> = { table: "TableView", board: "BoardView", list: "ListView", gallery: "GalleryView", calendar: "CalendarView", timeline: "TimelineView", chart: "ChartView" };

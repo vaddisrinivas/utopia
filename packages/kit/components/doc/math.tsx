@@ -8,7 +8,7 @@ const WEB = typeof document !== "undefined";
 let loaded: Promise<{ renderToString(s: string, o: object): string }> | null = null;
 const katex = () => (loaded ??= import("katex").then((m) => (m.default ?? m) as { renderToString(s: string, o: object): string }));
 /** The expression as MathML, or null until KaTeX has loaded (and for ever off the web). */
-export function useMathml(expression: string, display: boolean): string | null {
+function useMathml(expression: string, display: boolean): string | null {
   const [html, set] = useState<string | null>(null);
   useEffect(() => {
     if (!WEB || !expression.trim()) { set(null); return; }

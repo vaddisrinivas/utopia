@@ -8,7 +8,7 @@
   "color": "#f4a261",
   "category": "Family",
   "desc": "Plan school lunches so mornings stay calm.",
-  "item": "lunche",
+  "item": "lunch",
   "items": "lunches",
   "fields": [
    {
@@ -19,7 +19,14 @@
    {
     "key": "day",
     "label": "Day",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Mon",
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri"
+    ]
    },
    {
     "key": "kid",
@@ -240,11 +247,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
    ]
   },
   "top": {
@@ -299,7 +301,8 @@
       "meal": "x",
       "day": "x",
       "kid": "x",
-      "packed": false
+      "packed": false,
+      "packedOn": "x"
      }
     ]
    }

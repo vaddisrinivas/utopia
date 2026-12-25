@@ -8,7 +8,6 @@
     "@utopia/capabilities": "*",
     "@utopia/net": "*",
     "@utopia/runtime": "*",
-    "@utopia/search": "*",
     "@utopia/spec": "*",
     "@utopia/util": "*"
   },

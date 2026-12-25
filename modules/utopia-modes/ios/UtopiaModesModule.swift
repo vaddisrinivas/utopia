@@ -27,6 +27,12 @@ public class UtopiaModesModule: Module {
       let names = AVAudioSession.sharedInstance().currentRoute.outputs.filter { bt.contains($0.portType) }.map(\.portName)
       return ["focus": mode.isEmpty ? "off" : "on", "mode": mode, "at": d.double(forKey: "utopiaFocusAt"), "bluetooth": names]
     }
+    /// Erasing (packages/native/erase.ts): the modes' names and the one a Focus picked go; how many are still there.
+    Function("wipe") { () -> Int in
+      let keys = ["utopiaModes", "utopiaFocusMode", "utopiaFocusAt"]
+      keys.forEach(Self.group.removeObject(forKey:))
+      return keys.filter { Self.group.object(forKey: $0) != nil }.count
+    }
     /// The modes a Focus filter can pick from (id, name, icon), as JSON.
     Function("setModes") { (json: String) in Self.group.set(json, forKey: "utopiaModes") }
   }

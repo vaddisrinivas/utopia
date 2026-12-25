@@ -13,7 +13,8 @@ import { UserError } from "@utopia/util/say";
 type Json = unknown;
 /** One message each way on a connection (JSON lines on the socket). `recv` rejects when the other side goes. */
 export type Msg = Record<string, Json> & { t?: string };
-export type Chan = { send(m: Msg): void; recv(): Promise<Msg>; close(): void };
+/** `trust`: the peer proved it holds your key, so it may send a whole library. */
+export type Chan = { send(m: Msg): void; recv(wait?: number): Promise<Msg>; close(): void; trust?(): void };
 
 // --- the tag ---------------------------------------------------------------------------------------------------------------
 /** Tags change every 10 minutes, and a fresh random nonce each time: strangers see unrelated random bytes, even within a window. */
@@ -25,11 +26,14 @@ const mac = (key: Uint8Array, w: number, nonce: Uint8Array) => hmac(sha256, tagK
 export function tagOf(key: Uint8Array, now = Date.now(), nonce = randomBytes(4)) {
   return bytesToHex(nonce) + bytesToHex(mac(key, Math.floor(now / WINDOW), nonce));
 }
-/** Is this tag one of your devices'? The windows either side count too, for clocks a little apart. */
-export function isMine(key: Uint8Array, tag: unknown, now = Date.now()) {
-  if (typeof tag !== "string" || !/^[0-9a-f]{32}$/.test(tag)) return false;
+/**
+ * Is this tag one of your devices'? The windows either side count too, for clocks a little apart. `ble`: an iPhone has room for the tag's first 6 bytes only (Nearby.swift):
+ * a stranger's matches once in some 20,000, and all it does is a sync through the relay, once a minute at most.
+ */
+export function isMine(key: Uint8Array, tag: unknown, now = Date.now(), ble = false) {
+  if (typeof tag !== "string" || !(/^[0-9a-f]{32}$/.test(tag) || (ble && /^[0-9a-f]{12}$/.test(tag)))) return false;
   const nonce = hexToBytes(tag.slice(0, 8)), m = hexToBytes(tag.slice(8)), w = Math.floor(now / WINDOW);
-  return [w - 1, w, w + 1].some((x) => equalBytes(mac(key, x, nonce), m));
+  return [w - 1, w, w + 1].some((x) => equalBytes(mac(key, x, nonce).slice(0, m.length), m));
 }
 /** A UUID string (Bluetooth) ↔ the tag's hex. */
 export const tagUuid = (t: string) => `${t.slice(0, 8)}-${t.slice(8, 12)}-${t.slice(12, 16)}-${t.slice(16, 20)}-${t.slice(20)}`;
@@ -42,40 +46,53 @@ export function sas(shared: Uint8Array, a: Uint8Array, b: Uint8Array) {
   return String((((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0) % 1_000_000).padStart(6, "0");
 }
 const boxKey = (shared: Uint8Array) => sha256(new Uint8Array([...shared, ...new TextEncoder().encode("utopia-pair-v1")]));
-const want = async (ch: Chan, t: string) => {
-  const m = await ch.recv();
+/** A step a person takes gets about two minutes; a step a machine takes gets a short limit. */
+export const HUMAN = 120_000;
+const MACHINE = 10_000;
+const want = async (ch: Chan, t: string, wait = MACHINE) => {
+  const m = await ch.recv(wait);
   if (m.t !== t) throw new Error(m.t === "no" ? "The other device said no" : "The other device didn't follow the pairing");
   return m;
 };
-/** What a person is asked: "Pair <name>? Only if it shows <number>". Both sides must say yes; nothing is ever sent before. */
+/** The other device's name is its own claim: one line, no control or direction characters, cut short. */
+export const peerName = (v: unknown) => [...String(v ?? "").replace(/[\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim()].slice(0, 40).join("") || "A device";
+type Secret = { relay: string; code: string };
+/** What the new device's person is asked, with the number to type on the other device. */
 export type Ask = (name: string, number: string) => Promise<boolean>;
+/** What the person on the device with the code is asked: the number the new device shows (null: cancel). This side never shows it. */
+export type Typed = (name: string) => Promise<string | null>;
 /**
  * The device that has the code. It commits to its key before seeing the other's, so a device in the middle can't try keys
- * until the numbers match. The code goes only after both people said yes, sealed under the ECDH secret.
+ * until the numbers match. The code goes only once its person typed the new device's number and that person said yes, sealed
+ * under the ECDH secret; true once the new device confirmed it has it.
  */
-export async function offerPair(ch: Chan, name: string, secret: { relay: string; code: string }, ask: Ask): Promise<boolean> {
+export async function offerPair(ch: Chan, name: string, secret: () => Secret | null, typed: Typed, human = HUMAN): Promise<boolean> {
   const sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
   ch.send({ t: "hello", c: shaHex(pk), n: name });
   const r = await want(ch, "pk"), theirs = hexToBytes(String(r.pk));
   ch.send({ t: "reveal", pk: bytesToHex(pk) });
-  const shared = x25519.getSharedSecret(sk, theirs), ok = want(ch, "ok");
-  ok.catch(() => undefined);
-  if (!(await ask(String(r.n ?? "A new device"), sas(shared, pk, theirs)))) return ch.send({ t: "no" }), false;
-  await ok;
-  ch.send({ t: "code", box: seal(boxKey(shared), secret) });
+  const shared = x25519.getSharedSecret(sk, theirs), ok = want(ch, "ok", human), never = () => new Promise<never>(() => undefined);
+  ok.catch(() => undefined); // awaited below
+  const said = await Promise.race([typed(peerName(r.n)), ok.then(never)]); // a no, or the other device going, ends the wait
+  const s = said?.replace(/\s/g, "") === sas(shared, pk, theirs) ? (await ok, secret()) : null;
+  if (!s) return ch.send({ t: "no" }), false;
+  ch.send({ t: "code", box: seal(boxKey(shared), s) });
+  await want(ch, "got");
   return true;
 }
-/** The new device: the code it was sent, or null when either person said no. */
-export async function acceptPair(ch: Chan, name: string, ask: Ask): Promise<{ relay: string; code: string } | null> {
+/** The new device: the code it was sent, or null when its person said no. */
+export async function acceptPair(ch: Chan, name: string, ask: Ask, human = HUMAN): Promise<Secret | null> {
   const h = await want(ch, "hello"), sk = x25519.utils.randomSecretKey(), pk = x25519.getPublicKey(sk);
   ch.send({ t: "pk", pk: bytesToHex(pk), n: name });
   const theirs = hexToBytes(String((await want(ch, "reveal")).pk));
   if (shaHex(theirs) !== h.c) throw new UserError("The other device changed its key mid-pairing: not paired");
   const shared = x25519.getSharedSecret(sk, theirs);
-  if (!(await ask(String(h.n ?? "Your device"), sas(shared, theirs, pk)))) return ch.send({ t: "no" }), null;
+  if (!(await ask(peerName(h.n), sas(shared, theirs, pk)))) return ch.send({ t: "no" }), null;
   ch.send({ t: "ok" });
-  const c = open(boxKey(shared), String((await want(ch, "code")).box)) as { relay: string; code: string };
-  return typeof c?.code === "string" ? c : null;
+  const c = open(boxKey(shared), String((await want(ch, "code", human)).box)) as Secret;
+  if (typeof c?.code !== "string") return null;
+  ch.send({ t: "got" });
+  return c;
 }
 
 // --- syncing over the local network -----------------------------------------------------------------------------------------
@@ -89,7 +106,9 @@ export async function lanIo(ch: Chan, s: Space, me: string): Promise<{ io: Io; p
   ch.send({ t: "who", who: seal(s.key, me) });
   const peer = who(s, await want(ch, "who"));
   if (!peer) throw new UserError("That device has another sync code");
+  ch.trust?.();
   const io: Io = {
+    live: true,
     async get() {
       ch.send({ t: "get" });
       const r = await want(ch, "blob");
@@ -111,6 +130,7 @@ export type Side = { me: string; wire(): Json; take(theirs: Json, peer: string):
 export async function serve(ch: Chan, s: Space, side: Side, start = (randomBytes(4).reduce((a, b) => a * 256 + b, 0) >>> 1)) {
   const peer = who(s, await want(ch, "who"));
   if (!peer) return ch.close();
+  ch.trust?.();
   ch.send({ t: "who", who: seal(s.key, side.me) });
   let rev = start, served = false;
   for (;;) {
@@ -136,22 +156,26 @@ export async function serve(ch: Chan, s: Space, side: Side, start = (randomBytes
   }
 }
 
-/** A Chan over line callbacks: `push` each line that arrives, `end` when the socket closes. Lines that aren't JSON end it. */
-export function lines(write: (line: string) => void, close: () => void, wait = 120_000) {
+/** A message before the peer is known to be yours is small; a library from your own device is a few MB at most. */
+const SMALL = 16_384, BIG = 64 << 20, QUEUE = 8;
+/** A Chan over line callbacks: `push` each line that arrives, `end` when the socket closes. A line that isn't a message, is too long or is one too many unread ends it. */
+export function lines(write: (line: string) => void, close: () => void, wait = 30_000) {
   const q: Msg[] = [], waiting: { ok(m: Msg): void; no(e: Error): void }[] = [];
-  let ended: Error | null = null;
+  let ended: Error | null = null, max = SMALL;
   const end = (e = new Error("The other device went away")) => { if (!ended) { ended = e; waiting.splice(0).forEach((w) => w.no(e)); } };
   const chan: Chan & { push(line: string): void; end(): void } = {
     send: (m) => { if (!ended) write(JSON.stringify(m)); },
-    recv: () => q.length ? Promise.resolve(q.shift()!) : ended ? Promise.reject(ended) : new Promise<Msg>((ok, no) => {
+    recv: (ms = wait) => q.length ? Promise.resolve(q.shift()!) : ended ? Promise.reject(ended) : new Promise<Msg>((ok, no) => {
       const w = { ok: (m: Msg) => (clearTimeout(t), ok(m)), no: (e: Error) => (clearTimeout(t), no(e)) };
-      const t = setTimeout(() => { waiting.splice(waiting.indexOf(w), 1); no(new Error("The other device stopped answering")); }, wait);
+      const t = setTimeout(() => { waiting.splice(waiting.indexOf(w), 1); no(new Error("The other device stopped answering")); }, ms);
       waiting.push(w);
     }),
     close: () => { end(); close(); },
+    trust: () => void (max = BIG),
     push(line) {
       let m: Msg;
-      try { m = JSON.parse(line); } catch { return chan.close(); }
+      try { m = line.length > max ? null! : JSON.parse(line); } catch { return chan.close(); }
+      if (!m || typeof m !== "object" || q.length >= QUEUE) return chan.close();
       const w = waiting.shift();
       if (w) w.ok(m);
       else q.push(m);

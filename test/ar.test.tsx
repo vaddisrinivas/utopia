@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // ARScene (ADR 0023, lane 2b): the node format, the permission and host gate, the checker's fixable errors for an AI-written app, and the one-line note where AR can't run.
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { natives } from "@utopia/native/registry";
 import { AppView } from "@utopia/core/AppView";
 import { CATALOG_ID, gate, KIT_COMPONENTS, PERMISSIONS } from "@utopia/runtime/package";
@@ -9,7 +9,6 @@ import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { NODE_KINDS, parseImages, parseNodes, srcBlocked } from "@utopia/blocks/scene3d";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 
 const app = (ar: object, utopia: object = { permissions: ["ar", "web"], hosts: ["models.example.com"] }) => ({
   name: "Room", description: "AR", utopia: { v: 1, id: "room", ...utopia, actions: { picked: [{ inc: "/n", by: 1 }] } },

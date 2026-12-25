@@ -1,0 +1,164 @@
+{
+ "id": "signoff",
+ "summary": "A signature on the entry: the customer signs on the screen, with a name and the day.",
+ "needs": [],
+ "provides": [
+  "component:Sketch",
+  "doc:docs/guide/drawing.md"
+ ],
+ "extend": {
+  "shape": {
+   "sign": "text",
+   "signedBy": "text",
+   "signedOn": "date"
+  },
+  "draft": {
+   "sign": "",
+   "signedBy": "",
+   "signedOn": ""
+  }
+ },
+ "form": {
+  "edit": [
+   "f_sg_h",
+   "f_sg",
+   "f_sg_by",
+   "f_sg_on"
+  ],
+  "components": [
+   {
+    "id": "f_sg_h",
+    "component": "Text",
+    "text": "### Signature"
+   },
+   {
+    "id": "f_sg",
+    "component": "Sketch",
+    "label": "Sign here",
+    "value": {
+     "@path": "/draft/sign"
+    }
+   },
+   {
+    "id": "f_sg_by",
+    "component": "TextField",
+    "label": "Signed by",
+    "value": {
+     "@path": "/draft/signedBy"
+    }
+   },
+   {
+    "id": "f_sg_on",
+    "component": "Text",
+    "text": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/signedOn"
+        }
+       }
+      },
+      "then": "Not signed yet",
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "Signed on ${formatDate(value: ${/draft/signedOn}, format: 'MMM d, yyyy')}"
+       }
+      }
+     }
+    },
+    "variant": "caption"
+   }
+  ]
+ },
+ "actions": {
+  "dup": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{rowItem}}"
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/{{items}}/0/id"
+    },
+    "with": {
+     "sign": "",
+     "signedBy": "",
+     "signedOn": ""
+    }
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "{{Item}} copied"
+   }
+  ]
+ },
+ "hooks": {
+  "after_save": [
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/sign"
+           }
+          }
+         }
+        }
+       },
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/signedOn"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/ui/editing"
+      },
+      "with": {
+       "signedOn": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

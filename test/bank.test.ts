@@ -1,3 +1,4 @@
+// @no-shell
 // Bank statements (bank.ts): CSV with maps and presets, OFX/QFX, QIF, amounts and dates, duplicates, payee rules, month reports.
 // All data is made up.
 import { describe, expect, it } from "vitest";

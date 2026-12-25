@@ -3,7 +3,8 @@
  "summary": "Read steps, sleep, weight and workouts from the phone's health data into the list.",
  "needs": [
   "date",
-  "num"
+  "num",
+  "healthType"
  ],
  "provides": [
   "native:health",
@@ -57,21 +58,44 @@
     },
     "do": [
      {
-      "add": "/{{items}}",
-      "item": {
-       "{{title}}": {
-        "@call": "formatString",
-        "args": {
-         "value": "From Health {{healthType}}"
-        }
-       },
-       "{{date}}": {
-        "@path": "/$event/item/date"
-       },
-       "{{num}}": {
-        "@path": "/$event/item/value"
+      "if": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "{{date}}": {
+            "@path": "/$event/item/date"
+           }
+          }
+         }
+        },
+        "b": 0
        }
-      }
+      },
+      "then": [
+       {
+        "add": "/{{items}}",
+        "item": {
+         "{{title}}": {
+          "@call": "formatString",
+          "args": {
+           "value": "From Health {{healthType}}"
+          }
+         },
+         "{{date}}": {
+          "@path": "/$event/item/date"
+         },
+         "{{num}}": {
+          "@path": "/$event/item/value"
+         }
+        }
+       }
+      ]
      }
     ]
    },

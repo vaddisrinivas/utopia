@@ -1,17 +1,17 @@
 # recallcards-decks — Recall Cards
 
 ## data
-start #3d8f743298 cards:[3] draft:object ui:object view:object $me:object
+start #b9c095a656 cards:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "front"
 computed /view/desc = false
 computed /view/list = [{"back":"2x","deck":"Maths","front":"Derivative of x …#1007ad7f54
 computed /view/s/count = 3
 computed /view/base = [{"back":"Mitochondria","deck":"Biology","front":"Powe…#7b15f3c7af
 computed /view/s/done = 2
+computed /view/chart = [{"label":"Biology","value":1},{"label":"History","val…#c46691b198
 computed /view/s/pct = 67
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Recall Cards\n\n- Derivative of x squared?\n- Power…#45914a975d
-computed /view/chart = [{"label":"Biology","value":1},{"label":"History","val…#c46691b198
 reload same; reopen same
 without /cards: filled
 migrate 0→1: /$golden = 23; /$version = 1
@@ -32,11 +32,12 @@ newer data kept: 2
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find cards…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["front"] options=[{"label":"Front","value":"front"}]
-          List#list item={"meta":["back","deck"],"sub":"back","title":"front"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Biology","value"…#170fe48428
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["front"] options=[{"label":"Front","value":"front"},{"label":"Deck","value":"deck"}]
+          List#list item={"image":"photo","meta":["back","deck"],"sub":"back","title":"front"}
             rows /view/list ×3
-              item title=["Derivative of x squared?"] sub=["2x"] meta=["2x","Maths"]
-              … 2 more rows #6dd661f705
+              item title=["Derivative of x squared?"] sub=["2x"] meta=["2x","Maths"] image=[null]
+              … 2 more rows #298ace22a2
             primary "Done" action=toggle{"id":"s3","v":false}
             action "Edit" action=edit{"id":"s3"}
             action "Duplicate" action=dup{"back":"2x","deck":"Maths","front":"Derivativ…#c2f47ef6f6
@@ -45,6 +46,7 @@ newer data kept: 2
       tab 1:
         Column#t_stats
           Ring#progress value=2 max=3 size=92 label="2 of 3 Mastered"
+          Plot#chart variant="donut" title="By Deck" data=[{"label":"Biology","value":1},{"label":"History","val…#c46691b198
           Text#stats_note variant="caption" text="3 cards"
       tab 2:
         Column#t_more
@@ -61,40 +63,42 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     TextField#in_front label="Front" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2f1a97ea5
     TextField#in_back label="Back" variant="shortText" value="" placeholder="e.g. Mitochondria"
-    TextField#in_deck label="Deck" variant="shortText" value="Biology" placeholder="e.g. Biology"
+    ChoicePicker#in_deck label="Deck" displayStyle="chips" value=["Biology"] options=[{"label":"Biology","value":"Biology"},{"label":"Histo…#6770ef4c3d
     CheckBox#in_mastered label="Mastered" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit card"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     TextField#in_front label="Front" variant="shortText" value="" placeholder="e.g. Powerhouse of the cell?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2f1a97ea5
     TextField#in_back label="Back" variant="shortText" value="" placeholder="e.g. Mitochondria"
-    TextField#in_deck label="Deck" variant="shortText" value="Biology" placeholder="e.g. Biology"
+    ChoicePicker#in_deck label="Deck" displayStyle="chips" value=["Biology"] options=[{"label":"Biology","value":"Biology"},{"label":"Histo…#6770ef4c3d
     CheckBox#in_mastered label="Mastered" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
       Text#del_t text="Delete card"
     Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1b5c50917
 delete_row button={"id":"s3"} toast=["Card deleted"]
   /cards = [{"back":"Mitochondria","deck":"Biology","front":"Powe…#a616c0cebe
   /view/base = [{"back":"Mitochondria","deck":"Biology","front":"Powe…#a616c0cebe
@@ -103,7 +107,7 @@ delete_row button={"id":"s3"} toast=["Card deleted"]
   /view/md = "# Recall Cards\n\n- Powerhouse of the cell?\n- Year WWII ended?"
   /view/s/count = 2
   /view/s/pct = 100
-  headless ok "Card deleted" #67e19d7b69
+  headless ok "Card deleted" #b1b5c50917
 dup button={"back":"2x","deck":"Maths","front":"Derivative of x squared?"…#c2f47ef6f6 toast=["Card copied"] native=[["haptic",null]]
   /cards = [{"at":"2026-03-14T15:09:26.000Z","back":"2x","deck":"…#05525040f2
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","back":"2x","deck":"…#05525040f2
@@ -115,7 +119,7 @@ dup button={"back":"2x","deck":"Maths","front":"Derivative of x squared?"…#c2f
   /view/md = "# Recall Cards\n\n- Derivative of x squared?\n- Deriv…#ec4b5e7711
   /view/s/count = 4
   /view/s/pct = 50
-  headless ok "Card copied" #3964729507
+  headless ok "Card copied" #41b0ad3942
 edit button={"id":"s3"} →edit
   /draft/back = "2x"
   /draft/deck = "Maths"
@@ -124,18 +128,18 @@ edit button={"id":"s3"} →edit
   /draft/photo = ∅
   /ui/editing = "s3"
   /view/history/0/item = {"back":"2x","deck":"Maths","front":"Derivative of x s…#c2f47ef6f6
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #a01ab849c0
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1b5c50917
 pdf button={} native=[["pdf",{"text":"# Recall Cards\n\n- Derivative of x squared?\n- Powerhouse of the cell?\n- Year WWII ended?","title":"Recall Cards"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Recall Cards\n\n- Derivative of x squared?\n- Powerhouse of the cell?\n- Year WWII ended?","title":"Recall Cards"}]]
 remove button={} toast=["Card deleted"]
-  headless ok "Card deleted" #67e19d7b69
+  headless ok "Card deleted" #b1b5c50917
 save button={} toast=["Question is required"]
-  headless ok "Question is required" #67e19d7b69
+  headless ok "Question is required" #b1b5c50917
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"recallcards-decks.md","text":"# Recall Cards\n\n- Derivative of x squared?\n- Powerhouse of the …#6323217e1a
 share button={} native=[["share","🗂️ Recall Cards\n• Derivative of x squared?\n• Powerhouse of the cell?\n• Year WWII ended?"]]
 toggle button={"id":"s3","v":false} native=[["haptic",null]]
@@ -144,9 +148,9 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
   /view/list/0/mastered = true
   /view/s/done = 3
   /view/s/pct = 100
-  headless ok "Done" #67e19d7b69
+  headless refused "Recall Cards: What it was to change isn't there, so nothing changed"
 
-## expressions ×22
+## expressions ×23
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Rec…#de4fd57707 → "# Recall Cards\n\n- Derivative of x squared?\…#45914a975d
 {"@call":"concat","args":{"values":["🗂️ Re…#6af532061b → "🗂️ Recall Cards\n• Derivative of x squared?\n…#f6e0791473
@@ -166,6 +170,7 @@ toggle button={"id":"s3","v":false} native=[["haptic",null]]
 {"@call":"itemHistory","args":{"id":{"@pat…#c945dc7715 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/cards"}}} → 3
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"or","args":{"values":[]}} → false
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 67
 {"@call":"required","args":{"value":{"@pat…#85b0105367 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"front","desc…#910cfdeee0 → [{"back":"2x","deck":"Maths","front":"Derivati…#1007ad7f54
+{"@call":"sort","args":{"by":{"@path":"/vi…#a21fd308b3 → [{"back":"2x","deck":"Maths","front":"Derivati…#1007ad7f54

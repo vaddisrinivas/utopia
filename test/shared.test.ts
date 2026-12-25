@@ -1,3 +1,4 @@
+// @no-shell
 // Live shared data: one app's slice on its own share code, merged like a library; editors sign, viewers only read, removal moves the code.
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,7 +33,7 @@ describe("slices", () => {
     expect(shareText(c)).not.toContain(c.key);
     expect([j.me, j.key]).not.toContain(c.me);
     expect(() => joinShare("utopia-sync:{}")).toThrow("share link");
-    expect(() => joinShare(`utopia-share:${JSON.stringify({ relay: "r", code: "c", app: "a" })}`)).toThrow("share link"); // no owner key
+    expect(() => joinShare(`utopia-share:${JSON.stringify({ relay: "r", code: "c", app: "a" })}`)).toThrow("This link has ended"); // from before 2.8.8
     expect([can("owner", "manage"), can("editor", "manage"), can("editor", "write"), can("viewer", "write"), can("viewer", "read")]).toEqual([true, false, true, false, true]);
   });
 });
@@ -107,14 +108,6 @@ describe("through the relay", () => {
     expect(stored).not.toMatch(/Milk|Eggs|Rice|groceries|private/);
   });
 
-  it("per-record roles are enforced on the pushing round: a refused delete is put back and kept as a conflict (K14)", async () => {
-    const [owner, guest] = await shared("editor");
-    const rules = [{ app: "groceries", table: "items", row: "1", owner: owner.c.me, roles: {}, default: "viewer" as const, at: 0 }];
-    guest.mine = { ...guest.mine, data: { groceries: { items: [{ id: "3", t: "Rice" }] } }, rules }; // guest drops Milk (row 1, not theirs) and adds Rice
-    const r = await syncShare(guest.c, guest.base, guest.mine);
-    expect(r.data?.groceries).toEqual({ items: expect.arrayContaining([{ id: "1", t: "Milk" }, { id: "3", t: "Rice" }]) });
-    expect(r.conflicts?.filter((c) => c.path === "items/1")).toHaveLength(1);
-  });
   it("a viewer's request reaches the creator over the share's own relay, once (WR6)", async () => {
     const [owner, viewer] = await shared("viewer");
     const req = { id: "r1", app: "groceries", record: "1", from: viewer.c.me, at: 1, base: { t: "Milk" }, change: { t: "Oat milk" }, status: "open" };

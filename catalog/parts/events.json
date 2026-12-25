@@ -49,15 +49,41 @@
     },
     "do": [
      {
-      "add": "/{{items}}",
-      "item": {
-       "{{title}}": {
-        "@path": "/$event/item/title"
-       },
-       "{{date}}": {
-        "@path": "/$event/item/start"
+      "if": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "{{title}}": {
+            "@path": "/$event/item/title"
+           },
+           "{{date}}": {
+            "@path": "/$event/item/start"
+           }
+          }
+         }
+        },
+        "b": 0
        }
-      }
+      },
+      "then": [
+       {
+        "add": "/{{items}}",
+        "item": {
+         "{{title}}": {
+          "@path": "/$event/item/title"
+         },
+         "{{date}}": {
+          "@path": "/$event/item/start"
+         }
+        }
+       }
+      ]
      }
     ]
    },

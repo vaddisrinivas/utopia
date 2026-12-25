@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "chorechamps-board",
   "name": "Chore Champs",
   "icon": "broom",
@@ -31,6 +31,22 @@
     "key": "done",
     "label": "Done",
     "type": "bool"
+   },
+   {
+    "key": "due",
+    "label": "Due",
+    "type": "date"
+   },
+   {
+    "key": "repeat",
+    "label": "Repeat",
+    "type": "choice",
+    "options": [
+     "Never",
+     "Daily",
+     "Weekly",
+     "Monthly"
+    ]
    }
   ],
   "seed": [
@@ -39,118 +55,32 @@
     "chore": "Make bed",
     "kid": "Mia",
     "points": 1,
-    "done": true
+    "done": true,
+    "due": "2026-12-26",
+    "repeat": "Weekly"
    },
    {
     "id": "s2",
     "chore": "Feed the cat",
     "kid": "Leo",
     "points": 2,
-    "done": false
+    "done": false,
+    "due": "2026-12-28",
+    "repeat": "Weekly"
    },
    {
     "id": "s3",
     "chore": "Set the table",
     "kid": "Mia",
     "points": 2,
-    "done": false
+    "done": false,
+    "due": "2027-01-02",
+    "repeat": "Weekly"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "rota"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "chore",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/chores"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧹 Chore Champs\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "chore"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "chores": {
-     "text": "chore"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "23ef453b050ba787"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "chore"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -161,7 +91,24 @@
       "chore": "x",
       "kid": "x",
       "points": 0,
+      "done": false,
+      "due": "2026-01-01",
+      "repeat": "x",
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
+     }
+    ],
+    "people": [
+     {
+      "name": "x",
+      "turn": "x"
      }
     ]
    }

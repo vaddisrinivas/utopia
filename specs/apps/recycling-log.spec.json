@@ -78,10 +78,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -768,6 +792,16 @@
   "top": {
    "shares": [
     "drops"
+   ],
+   "settings": [
+    {
+     "label": "Goal a week",
+     "type": "number",
+     "path": "/settings/weeklyGoalKg",
+     "min": 1,
+     "max": 500,
+     "unit": "kg"
+    }
    ]
   },
   "surfaces": [
@@ -905,7 +939,8 @@
        "children": [
         "advice_title",
         "advice_text",
-        "pickup_text"
+        "pickup_text",
+        "pickup_in"
        ]
       },
       {
@@ -1201,6 +1236,15 @@
        },
        "labelKey": "label",
        "valueKey": "value"
+      },
+      {
+       "id": "pickup_in",
+       "component": "DateTimeInput",
+       "label": "Next pickup",
+       "value": {
+        "@path": "/settings/nextPickup"
+       },
+       "enableDate": true
       }
      ]
     }

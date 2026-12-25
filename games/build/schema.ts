@@ -50,20 +50,29 @@ export const buildKit = z.strictObject({
 export type BuildKit = z.infer<typeof buildKit>;
 
 /** What the schema can't say: the mistakes in a kit that parses. Each names the fix. */
-export function buildKitProblems(k: BuildKit): string[] {
-  const bad: string[] = [], half = k.baseplate.size / 2, zones = new Set((k.zones ?? []).map((z) => z.id));
-  const known = (n: string, what: string, list: Record<string, unknown>) => n in list || bad.push(`${what} "${n}" is not in the ${what === "brick" ? "bricks" : "palette"}`);
+const known = (bad: string[], n: string, what: string, list: Record<string, unknown>) => { if (!(n in list)) bad.push(`${what} "${n}" is not in the ${what === "brick" ? "bricks" : "palette"}`); };
+function placedProblems(k: BuildKit): string[] {
+  const bad: string[] = [], half = k.baseplate.size / 2;
   for (const b of k.build ?? []) {
-    known(b.brick, "brick", k.bricks);
-    known(b.color, "colour", k.palette);
+    known(bad, b.brick, "brick", k.bricks);
+    known(bad, b.color, "colour", k.palette);
     const [w, d] = k.bricks[b.brick]?.size ?? [1, 1], r = (b.rot ?? 0) % 180 ? [d, w] : [w, d];
     if (b.x < -half || b.z < -half || b.x + r[0] > half || b.z + r[1] > half) bad.push(`build: a ${b.brick} at [${b.x}, ${b.z}] is off the baseplate`);
   }
-  for (const n of Object.keys(k.materials ?? {})) if (!(n in k.palette)) bad.push(`materials: "${n}" is not a palette colour`);
+  return bad;
+}
+function checkProblems(k: BuildKit): string[] {
+  const bad: string[] = [], zones = new Set((k.zones ?? []).map((z) => z.id));
   for (const c of k.challenge.checks) {
-    if (c.kind === "count") { c.brick && known(c.brick, "brick", k.bricks); c.color && known(c.color, "colour", k.palette); }
-    if (c.kind === "link") for (const z of [c.from, c.to]) zones.has(z) || bad.push(`challenge: zone "${z}" is not in zones`);
+    if (c.kind === "count") { if (c.brick) known(bad, c.brick, "brick", k.bricks); if (c.color) known(bad, c.color, "colour", k.palette); }
+    if (c.kind === "link") for (const z of [c.from, c.to]) if (!zones.has(z)) bad.push(`challenge: zone "${z}" is not in zones`);
   }
+  return bad;
+}
+export function buildKitProblems(k: BuildKit): string[] {
+  const bad = placedProblems(k);
+  for (const n of Object.keys(k.materials ?? {})) if (!(n in k.palette)) bad.push(`materials: "${n}" is not a palette colour`);
+  bad.push(...checkProblems(k));
   if (k.challenge.test && !k.challenge.checks.some((c) => c.kind === "link")) bad.push("challenge.test needs a link check: a load test needs something to carry across");
   if (!Object.keys(k.palette).length) bad.push("palette is empty");
   return bad;

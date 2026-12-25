@@ -23,7 +23,7 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -263,11 +263,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

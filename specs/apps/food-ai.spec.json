@@ -658,7 +658,19 @@
    "description",
    "messages",
    "utopia"
-  ]
+  ],
+  "top": {
+   "settings": [
+    {
+     "label": "Energy a day",
+     "type": "number",
+     "path": "/settings/kcal",
+     "min": 500,
+     "max": 8000,
+     "unit": "kcal"
+    }
+   ]
+  }
  },
  "tests": [
   {

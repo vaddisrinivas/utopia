@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "work",
   "id": "standup-kudos-wall",
   "name": "Kudos Wall",
   "icon": "hand-clap",
@@ -24,12 +24,18 @@
    {
     "key": "why",
     "label": "Why",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Help",
+     "Quality",
+     "Speed",
+     "Idea"
+    ]
    }
   ],
   "seed": [
@@ -56,378 +62,11 @@
    }
   ],
   "omit": [
-   "lock",
-   "ai",
-   "bg"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/kudos"
-     },
-     "field": "kind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/kudos"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/why",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/why"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/why"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/to"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "To is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/kudos",
-         "top": true,
-         "item": {
-          "to": {
-           "@path": "/draft/to"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "why": {
-           "@path": "/draft/why"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/kudos",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "to": {
-           "@path": "/draft/to"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "why": {
-           "@path": "/draft/why"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "👏 ${/draft/to}"
-           }
-          },
-          "body": "Kudos Wall reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Kudo saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "👏 Kudos Wall\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "to"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "👏 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate why"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate why"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "2820342c40f0b803"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
+   "badge"
   ],
-  "data": {
-   "draft": {
-    "to": "",
-    "date": "",
-    "why": "",
-    "kind": [
-     "Help"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "said": "",
-    "added": "",
-    "heard": "",
-    "found": {},
-    "day": ""
-   }
-  }
+  "with": [
+   "gist"
+  ]
  },
  "tests": [
   {
@@ -438,7 +77,8 @@
       "to": "x",
       "date": "2026-01-01",
       "why": "x",
-      "kind": "x"
+      "kind": "x",
+      "remind": false
      }
     ]
    }

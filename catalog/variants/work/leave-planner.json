@@ -1,0 +1,63 @@
+{
+ "family": "work",
+ "id": "leave-planner",
+ "name": "Leave Planner",
+ "icon": "beach",
+ "color": "#ffd166",
+ "category": "Work",
+ "desc": "Plan days off and see how much of the year's leave remains.",
+ "item": "leave",
+ "items": "leaves",
+ "fields": [
+  {
+   "key": "reason",
+   "label": "Reason",
+   "type": "text"
+  },
+  {
+   "key": "days",
+   "label": "Days",
+   "type": "number",
+   "unit": "days"
+  },
+  {
+   "key": "start",
+   "label": "Start",
+   "type": "date"
+  },
+  {
+   "key": "approved",
+   "label": "Approved",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "reason": "Christmas break",
+   "days": 6,
+   "start": "2026-12-24",
+   "approved": true
+  },
+  {
+   "id": "s2",
+   "reason": "Long weekend",
+   "days": 3,
+   "start": "2027-01-29",
+   "approved": false
+  },
+  {
+   "id": "s3",
+   "reason": "Dentist",
+   "days": 1,
+   "start": "2026-12-11",
+   "approved": true
+  }
+ ],
+ "omit": [
+  "steps"
+ ],
+ "with": [
+  "allowance"
+ ]
+}

@@ -95,6 +95,31 @@ export type ClassicGame = z.infer<typeof classicGame>;
 export type AnyBoardGame = z.infer<typeof boardGame>;
 export const isClassic = (g: AnyBoardGame): g is ClassicGame => "rules" in g;
 
+/** Turns for every player count, and enough tiles for them. */
+function turnProblems(g: BoardGame): string[] {
+  const bad: string[] = [];
+  if (typeof g.turns.each === "object") for (let n = g.players.min; n <= g.players.max; n++) if (!(String(n) in g.turns.each)) bad.push(`turns.each has no entry for ${n} players`);
+  const tiles = g.board.shape === "hex" ? 3 * g.board.radius * (g.board.radius + 1) + 1 : g.board.width * g.board.height;
+  const each = typeof g.turns.each === "number" ? g.turns.each : Math.max(...Object.values(g.turns.each));
+  if (!g.moves.some((m) => m.on === "empty") && !g.setup?.length) bad.push("nothing can ever be placed: add a move on `empty` or a `setup`");
+  if (g.moves.length === 1 && g.moves[0].on === "empty" && each * g.players.max > tiles) bad.push("more turns than tiles: with only an `empty` move the board fills up; add a raise move or lower turns.each");
+  return bad;
+}
+
+const onBoard = (board: BoardGame["board"], [a, b]: number[]) =>
+  board.shape === "hex" ? Math.abs(a) <= board.radius && Math.abs(b) <= board.radius && Math.abs(a + b) <= board.radius : a >= 0 && b >= 0 && a < board.width && b < board.height;
+
+function setupProblems(g: BoardGame): string[] {
+  const bad: string[] = [];
+  for (const s of g.setup ?? []) {
+    const [a, b] = s.at;
+    if (!onBoard(g.board, s.at)) bad.push(`setup: [${a}, ${b}] is off the board`);
+    if (s.owner >= g.players.max) bad.push(`setup: owner ${s.owner} is above the largest player count`);
+    if ((s.level ?? 1) > g.piece.maxLevel) bad.push(`setup: level above piece.maxLevel at [${a}, ${b}]`);
+  }
+  return bad;
+}
+
 /** What the schema can't say: the mistakes in a game that parses. Each names the fix. */
 export function boardGameProblems(g: BoardGame): string[] {
   const bad: string[] = [];
@@ -102,22 +127,9 @@ export function boardGameProblems(g: BoardGame): string[] {
   const kinds = g.moves.map((m) => m.on);
   if (new Set(kinds).size !== kinds.length) bad.push("moves: at most one move per `on` (empty, own)");
   if (g.scoring.by === "control" && !g.influence) bad.push("scoring.by control needs an `influence` block: without rays no empty tile is ever controlled");
-  if (g.influence) {
-    const d = g.influence.directions;
-    if ((d === "hex6") !== (g.board.shape === "hex")) bad.push(`influence.directions ${d} does not fit a ${g.board.shape} board (hex6 for hex, square4 or square8 for square)`);
-  }
-  if (typeof g.turns.each === "object") for (let n = g.players.min; n <= g.players.max; n++) if (!(String(n) in g.turns.each)) bad.push(`turns.each has no entry for ${n} players`);
-  const n = g.board.shape === "hex" ? 3 * g.board.radius * (g.board.radius + 1) + 1 : g.board.width * g.board.height;
-  const each = typeof g.turns.each === "number" ? g.turns.each : Math.max(...Object.values(g.turns.each));
-  if (!g.moves.some((m) => m.on === "empty") && !g.setup?.length) bad.push("nothing can ever be placed: add a move on `empty` or a `setup`");
-  if (g.moves.length === 1 && g.moves[0].on === "empty" && each * g.players.max > n) bad.push("more turns than tiles: with only an `empty` move the board fills up; add a raise move or lower turns.each");
-  for (const s of g.setup ?? []) {
-    const [a, b] = s.at;
-    const ok = g.board.shape === "hex" ? Math.abs(a) <= g.board.radius && Math.abs(b) <= g.board.radius && Math.abs(a + b) <= g.board.radius : a >= 0 && b >= 0 && a < g.board.width && b < g.board.height;
-    if (!ok) bad.push(`setup: [${a}, ${b}] is off the board`);
-    if (s.owner >= g.players.max) bad.push(`setup: owner ${s.owner} is above the largest player count`);
-    if ((s.level ?? 1) > g.piece.maxLevel) bad.push(`setup: level above piece.maxLevel at [${a}, ${b}]`);
-  }
+  const d = g.influence?.directions;
+  if (d && (d === "hex6") !== (g.board.shape === "hex")) bad.push(`influence.directions ${d} does not fit a ${g.board.shape} board (hex6 for hex, square4 or square8 for square)`);
+  bad.push(...turnProblems(g), ...setupProblems(g));
   if (g.players.colors && g.players.colors.length < g.players.max) bad.push("players.colors needs one colour per seat");
   for (const m of g.moves) if ((m.level ?? 1) > g.piece.maxLevel) bad.push(`move ${m.label}: level above piece.maxLevel`);
   return bad;

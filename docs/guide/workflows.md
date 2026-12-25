@@ -43,7 +43,7 @@ actions:                       # run in order; {field} is a field of the item
     data: { message: "{steps.1.text} is in your journal" }
 ```
 
-An error says what is wrong in plain words. A broken workflow is left off and noted in the device log.
+An error says what is wrong in plain words. A workflow that can't run says why and what to do: beside it in **Your data & workflows**, above it in the YAML, and once in the inbox.
 
 ### Triggers
 
@@ -53,7 +53,7 @@ An error says what is wrong in plain words. A broken workflow is left off and no
 | --- | --- |
 | `time` | `at: "08:00"`. Add `weekday: [mon, fri]` for some days. |
 | `time_pattern` | `minutes: "/15"` (every 15 minutes) or `hours: "/2"`. Or `minutes: 30` for half past, every hour. |
-| `state` | An item in a list: `entity_id: app/list`, `event: added \| changed \| removed` (default `changed`), `attribute` and `to` for one field becoming a value. |
+| `state` | An item in a list: `entity_id: app/list`, `event: added \| changed \| removed` (default `changed`), `attribute` with `to`, `from` or both for one field becoming (or leaving) a value. |
 | `numeric_state` | `entity_id: battery` with `above` or `below` a percent. Or a list: `entity_id: app/list`, `attribute`, `above`, `below`. |
 | `zone` | `lat`, `lng`, `radius` (metres), `event: enter \| leave`. Phones only. |
 | `event` | `event_type: timer.done`: a message on the data channel (an app's event, a command, a webhook that names a `topic`). |
@@ -94,7 +94,7 @@ Give a trigger an `id:` and test it in a condition with `condition: trigger`, `i
 | `parallel` | Several actions at once. |
 | `stop` | Ends the workflow, with a reason (`error: true` to count it as a failure). |
 
-A `delay` can't sit inside `if`, `choose`, `repeat` or `parallel`: put it before them. `wait_for_trigger` isn't supported yet. Use `delay`.
+A `delay` can't sit inside `if`, `choose`, `repeat` or `parallel`: put it before them. `wait_for_trigger`, and `for`, `not_from` and `not_to` on a trigger, aren't supported yet: a workflow with one doesn't run, and says so. Use `delay` for `for`, and a condition for the other two.
 
 ### Modes
 
@@ -106,6 +106,8 @@ A `delay` can't sit inside `if`, `choose`, `repeat` or `parallel`: put it before
 - `parallel`: both run.
 
 For `queued` and `parallel`, `max` is how many may be running or waiting (10 if you don't say).
+
+Several items that arrive at once (three new mails, an import) each get their run in every mode: one after another, or `max` at a time with `parallel`.
 
 ### Your own trigger
 
@@ -129,7 +131,7 @@ actions:
 
 ## Turn it on
 
-1. Open **Settings → Data → Your data & workflows**.
+1. Open **Settings → Your data**.
 2. Switch on each app a rule may use. Only switched-on apps show up in the Workflows app, and only by list name, never their data.
 3. Open the Workflows app and tap **＋ New workflow**, or start from a one-tap recipe (for example **New note → notify me**).
 
@@ -194,7 +196,7 @@ While Utopia runs they fire at once. Closed, they're checked in the next backgro
 
 **A webhook arrives.** Another service (n8n, Zapier, GitHub, a script) posts JSON to an address on your relay. Tap **📋 Copy the address** in the editor. The relay seals each post so only this device can open it, and keeps it 3 days at most. You can limit it to posts where a field has a value. This needs a relay; without one there is no address.
 
-**Posts must be signed.** A new address has a secret. The sender adds `ts` (the time in milliseconds) and `sig` (the HMAC-SHA256, in hex, of `ts.` followed by the rest of the JSON, using the secret) to what it posts. Unsigned, forged, older than 5 minutes, repeated or over 64 KB posts are dropped and logged. Addresses made before this accept unsigned posts until you make a new one.
+**Posts must be signed.** A new address has a secret. The sender adds `ts` (the time in milliseconds) and `sig` (the HMAC-SHA256, in hex, of `ts.` followed by the rest of the JSON, using the secret) to what it posts. A post may wait on the relay (up to 3 days) before your device takes it: `ts` must be within 5 minutes of the time the relay received it, so keep both clocks right (a relay from before this is judged by when the device takes it). Unsigned, forged, late-sent, repeated or over 64 KB posts are dropped and logged. A post leaves the relay once its run is recorded; one cut off mid-run is reported in Your data, not run again. Addresses made before this accept unsigned posts until you make a new one.
 
 ## Then (actions)
 
@@ -227,7 +229,7 @@ The older format (`when`, `on`, `then`, `steps`) is described in `docs/design/ch
 
 ## Dry run
 
-Open **Settings → Data → Your data & workflows**. Under **Workflow rules**, tap **Test** on a rule. It shows what it *would* do for the newest item in its list, without doing it. A broken rule says "Would fail" and why.
+Open **Settings → Your data**. Under **Workflow rules**, tap **Test** on a rule. It shows what it *would* do for the newest item in its list, without doing it. A broken rule says "Would fail" and why.
 
 **Recent runs** on the same page shows the last runs: which rule, which item, what it did, and what failed. Tap **Refresh** to update it.
 
@@ -240,7 +242,7 @@ Open **Settings → Data → Your data & workflows**. Under **Workflow rules**, 
 
 ## Staying safe
 
-- A workflow that came from outside, or that was changed after you approved it, waits: it doesn't run until you tap **Approve** in Data. The screen lists the apps and hosts it uses and the steps that can't be taken back.
+- A workflow that came from outside (a link, a pack), or that was changed after you approved it, waits: it doesn't run until you tap **Approve** in Data. What you make here yourself (the form, the blocks, YAML, Ask AI, a mode's rule) doesn't wait, and approves nothing but itself. What a changed copy of the Workflows app hands in does wait. The inbox tells you once about each one that waits. The screen lists the apps and hosts it uses and the steps that can't be taken back.
 - A step that sends, pays, posts or deletes runs only if you approved the workflow with it. **Revoke approval** takes that away.
 - A run that fails partway puts back what it changed (and keeps a copy of that half-done state).
 - Too many runs at once are skipped, and one run stops after 500 steps or 5 minutes.

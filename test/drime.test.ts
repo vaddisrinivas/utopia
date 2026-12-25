@@ -33,6 +33,18 @@ describe("Drime folder", () => {
     expect(d.entries.filter((e) => e.type === "file").every((e) => e.parent_id === folders()[0].id)).toBe(true);
   });
 
+  it("removing or rewriting a name leaves no older copy to come back", async () => {
+    await store().write("a.json", "1");
+    const twin = () => d.add({ name: "a.json", parent_id: folders()[0].id });
+    twin();
+    await store().write("a.json", "2");
+    expect(live("a.json")).toHaveLength(1);
+    twin();
+    const s = store();
+    await s.remove("a.json");
+    expect([live("a.json"), await s.list(), await store().list()]).toEqual([[], [], []]);
+  });
+
   it("round trip: write, list (paged), read, overwrite, trash; skips subfolders and files elsewhere", async () => {
     const s = store();
     await s.write("notes.utopia.json", '{"a":1}\n');

@@ -6,10 +6,12 @@ Rich-text/page editor: block model, Notion block conversion, web view and host p
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/editor/<path>`, importer count):
 
-- `notionBlocks` (4, tests only)
-- `contract` (3)
+- `notionBlocks` (5, tests only)
+- `contract` (4)
 - `protocol` (2)
+- `begin` (1, tests only)
 - `html.gen` (1)
+- `web` (1, tests only)
 
 ## Dependencies
 

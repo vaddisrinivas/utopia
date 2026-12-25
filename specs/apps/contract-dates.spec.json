@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "game",
+  "family": "work",
   "id": "contract-dates",
   "name": "Contract Dates",
   "icon": "draw",
   "color": "#7f5539",
   "category": "Work",
-  "desc": "Contract start, end and renewal dates in one place.",
+  "desc": "When each contract runs out, with a warning before it does and the paper itself.",
   "item": "contract",
   "items": "contracts",
   "fields": [
@@ -18,13 +18,19 @@
    },
    {
     "key": "ends",
-    "label": "Ends",
+    "label": "Runs until",
     "type": "date"
    },
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Client",
+     "Lease",
+     "Supplier",
+     "Employment"
+    ]
    },
    {
     "key": "renewed",
@@ -55,336 +61,13 @@
     "renewed": true
    }
   ],
-  "omit": []
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/contracts"
-     },
-     "field": "type"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "ends",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/contracts"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "✍️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Contract is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/contracts",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "ends": {
-           "@path": "/draft/ends"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "renewed": {
-           "@path": "/draft/renewed"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/contracts",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "ends": {
-           "@path": "/draft/ends"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "renewed": {
-           "@path": "/draft/renewed"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/ends"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "✍️ ${/draft/name}"
-           }
-          },
-          "body": "Contract Dates reminder",
-          "at": {
-           "@path": "/draft/ends"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Contract saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "✍️ Contract Dates\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/ends",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/ends"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "contracts": {
-     "text": "name",
-     "date": "ends"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "34f0079e79fb78c9"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
+  "omit": [
+   "steps"
   ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "ends": "",
-    "type": [
-     "Client"
-    ],
-    "renewed": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "ends"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "with": [
+   "expiring",
+   "attach"
+  ]
  },
  "tests": [
   {
@@ -395,7 +78,9 @@
       "name": "x",
       "ends": "2026-01-01",
       "type": "x",
-      "renewed": false
+      "renewed": false,
+      "file": "x",
+      "remind": false
      }
     ]
    }

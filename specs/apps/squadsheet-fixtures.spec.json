@@ -24,12 +24,22 @@
    {
     "key": "venue",
     "label": "Venue",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Home",
+     "Away"
+    ]
    },
    {
     "key": "result",
     "label": "Result",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "TBD",
+     "Win",
+     "Draw",
+     "Loss"
+    ]
    }
   ],
   "seed": [
@@ -306,18 +316,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -408,7 +406,8 @@
       "opp": "x",
       "day": "2026-01-01",
       "venue": "x",
-      "result": "x"
+      "result": "x",
+      "remind": false
      }
     ]
    }

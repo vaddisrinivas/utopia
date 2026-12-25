@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { fromA2ui, databaseFromA2ui } from "@utopia/blocks/fromA2ui";
 import { PROPERTY_TYPES, type Block, type Database, type Page, type RichText } from "@utopia/blocks/notion";

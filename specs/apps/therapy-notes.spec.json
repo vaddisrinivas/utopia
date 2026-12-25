@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "therapy-notes",
   "name": "Therapy Notes",
   "icon": "sofa-outline",
@@ -24,12 +24,20 @@
    {
     "key": "helpful",
     "label": "Helpful",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Family",
+     "Work",
+     "Anxiety",
+     "Mood",
+     "Habits"
+    ]
    }
   ],
   "seed": [
@@ -54,364 +62,7 @@
     "helpful": 7,
     "topic": "Anxiety"
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/sessions"
-     },
-     "by": "topic",
-     "field": "helpful"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sessions"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "topic": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/sessions"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "helpful"
-      }
-     },
-     "digits": 2
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🛋️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/insight"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Key insight is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/sessions",
-         "top": true,
-         "item": {
-          "insight": {
-           "@path": "/draft/insight"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "helpful": {
-           "@path": "/draft/helpful"
-          },
-          "topic": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/topic"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/sessions",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "insight": {
-           "@path": "/draft/insight"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "helpful": {
-           "@path": "/draft/helpful"
-          },
-          "topic": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/topic"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🛋️ ${/draft/insight}"
-           }
-          },
-          "body": "Therapy Notes reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Session saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🛋️ Therapy Notes\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "insight"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/insight"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "7433aa845cb1644c"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "insight": "",
-    "date": "",
-    "helpful": 1,
-    "topic": [
-     "Family"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -422,7 +73,8 @@
       "insight": "x",
       "date": "2026-01-01",
       "helpful": 0,
-      "topic": "x"
+      "topic": "x",
+      "remind": false
      }
     ]
    }

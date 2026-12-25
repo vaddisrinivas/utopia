@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Custom building blocks (docs/design/component-packs.md): component packs kept as data, expanded into built-in components before render.
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import home from "./fixtures/a2ui-home.json";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec, parseScreenFile } from "@utopia/a2ui";
 import { basicRendererCatalog } from "@utopia/kit/catalog/basicCatalog";
@@ -10,7 +10,6 @@ import { BUILTIN_PACKS, blockMap, blockProblems, blocksProblems, expandComponent
 import { utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
-afterEach(cleanup);
 const known = utopiaCatalogSpec.components;
 
 const cards = {

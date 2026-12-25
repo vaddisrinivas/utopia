@@ -36,6 +36,7 @@ struct WNode: Decodable {
   var text: String?
   var style: String?
   var label: String?
+  var icon: String?
   var ev: Int?
   var on: Bool?
   var w: String?
@@ -63,6 +64,7 @@ final class WatchRuntime: ObservableObject {
   private static let host: @convention(c) (UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>? = { op, a, b in
     guard let op = op.map(String.init(cString:)), let a = a.map(String.init(cString:)) else { return nil }
     switch op {
+    case "zone": TimeZone.ReferenceType.resetSystemTimeZone(); return strdup(TimeZone.current.identifier)
     case "get": return LocalStore.get(a).flatMap { strdup($0) }
     case "set":
       let v = b.map(String.init(cString:)) ?? ""
@@ -137,13 +139,9 @@ final class WatchRuntime: ObservableObject {
   /// Never silent: what to say about the open app's data ("Syncing…", "Not synced yet", or nothing).
   @Published var syncNote = ""
 
-  /// Another device's data for `app` arrived (Mailbox.onSync): joined into this watch's copy, never over it. An open app redraws.
+  /// Another device's data for `app` arrived (Mailbox.onSync): joined into the open app, which redraws, or held until that app is opened (its file may not be here yet). Never over this watch's copy.
   func mergeIn(_ id: String, _ json: String) {
-    if app?.id == id { if merge(json) > 0 { refresh() }; return }
-    guard app == nil else { call("hold", id, json); return } // another app is on screen: this one is joined when it is next opened
-    open(id)
-    _ = merge(json)
-    close()
+    if app?.id == id { if merge(json) > 0 { refresh() } } else { start(); call("hold", id, json) }
   }
 }
 

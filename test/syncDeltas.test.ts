@@ -1,3 +1,4 @@
+// @no-shell
 // Sync deltas (deltas.ts, sync.ts syncLog): devices send only the cells they changed; a snapshot is sent when the log is long; a device that
 // missed any pulls what it lacks. An in-memory relay with the real relay's rules (scripts/relay.mts) and faults: lost replies, failed uploads,
 // a relay that reorders, repeats or drops what it holds, rolls back, or asks for a snapshot.
@@ -110,6 +111,26 @@ describe("deltas", () => {
     expect(r.pulls.slice(-2)).toEqual([rev, rev]);
   });
 
+  it.each([["what waits for this clock", 3_600_000], ["what it could take in at once", 0]])("beside a device whose clock is ahead only the news is pulled, but everything once this store lacks %s", async (_, behind) => {
+    const r = relay(), a = device("a", r, [note(1, "x")]), b = device("b", r); let now = Date.now(), off = 3_600_000;
+    const round = async (d: typeof a) => { now += 60_000; vi.setSystemTime(d === a ? now : now - off); crdt.identify(d.who.repeat(8), d.who); await d.sync(); return r.pulls.at(-1); };
+    await round(a); off = 0; await round(b); off = behind; const before = structuredClone(b.state);
+    a.set(1, "y"); await round(a); await round(b); expect(b.items()).toEqual([behind ? "1:x" : "1:y"]);
+    off = 3_600_000; a.set(1, "z"); await round(a); await round(b); expect(b.items()).toEqual([behind ? "1:x" : "1:y"]); const rev = r.rev; expect(await round(b)).toBe(rev); // it waits, and is not pulled again
+    b.state = before; b.lib = b.base = crdt.snapshot(crdt.load(before!)) as S; // an older store put back: nothing says there what waits
+    expect(await round(b)).toBe(0);
+    off = 0; await round(b); expect(b.items()).toEqual(["1:z"]); await round(b); await round(a); expect(a.items()).toEqual(["1:z"]);
+  });
+  it("what a device ahead of this clock says of itself waits as well, and is all there once the clock has caught up", async () => {
+    const r = relay(), a = device("a", r, [note(1, "x")]), b = device("b", r); let now = Date.now(), off = 0;
+    const round = async (d: typeof a) => { now += 60_000; vi.setSystemTime(d === a ? now : now - off); crdt.identify(d.who.repeat(8), d.who); await d.sync(); return r.pulls.at(-1); };
+    const row = (d: typeof a) => { const [id] = Object.entries(crdt.load(a.state).getTable("d")).find(([, x]) => x.n === "a")!; return crdt.load(d.state).getRow("d", id); };
+    await round(a); await round(b); off = 3_600_000;
+    vi.setSystemTime(now + 30_000); const s = crdt.load(a.state), [id] = s.getRowIds("d").filter((x) => s.getCell("d", x, "n") === "a"); s.setCell("d", id!, "l1799999000000", 1_799_999_500_000); a.state = s.getMergeableContent() as crdt.Content;
+    a.set(1, "y"); await round(a); expect(row(a), "control: the run is told").toHaveProperty("l1799999000000");
+    await round(b); expect(row(b)).not.toEqual(row(a)); expect(row(b)).not.toHaveProperty("l1799999000000");
+    off = 0; await round(b); expect(b.items()).toEqual(["1:y"]); expect(row(b)).toEqual(row(a)); expect(await round(b)).toBeGreaterThan(0); // from there on only the news again
+  });
   it("N devices with offline gaps, in any order, all end with everything", async () => {
     for (const seed of [1, 2, 3]) {
       const r = relay(), ds = ["a", "b", "c", "d"].map((w) => device(w, r, [note(1, "shared")]));
@@ -400,3 +421,34 @@ describe("diff", () => {
 });
 
 void space;
+
+/** An edit from an hour ahead waits at `b`, which writes the space out whole meanwhile; `early` is done there while it waits. Then its clock is right again. */
+const waited = async (early?: (b: ReturnType<typeof device>) => void) => {
+  const r = relay(), a = device("a", r, [note(1, "x")]), b = device("b", r); let now = Date.now(), off = 0;
+  const round = async (d: typeof a) => { now += 60_000; vi.setSystemTime(d === a ? now : now - off); crdt.identify(d.who.repeat(8), d.who); await d.sync(); };
+  await round(a); await round(b); off = 3_600_000; a.set(1, "y"); await round(a); await round(b); await round(b);
+  expect(b.items()).toEqual(["1:x"]); expect(r.puts.at(-1)!.delta, "control: written whole").toBe(false);
+  if (early) { early(b); await round(b); }
+  off = 0;
+  /** Every text that is there or asked about, on each device. */
+  const texts = () => [a, b].map((d) => new Set([...d.items().map((x) => x.slice(2)), ...crdt.conflicts(crdt.load(d.state)).flatMap((c) => [c.keep, c.other].map((x) => (x && typeof x === "object" ? String((x as S).t) : String(x))))]));
+  return { r, a, b, round, texts };
+};
+describe("an edit that waited for the clock, after the space was written out whole", () => {
+  it("is let in with the next round", async () => { const { b, round } = await waited(); await round(b); expect(b.items()).toEqual(["1:y"]); });
+  it("is there after the app is started anew", async () => { const { r, b, round } = await waited(); r.name += " anew"; await round(b); expect(b.items()).toEqual(["1:y"]); }); // another name: nothing is kept in memory for it
+  const orders = [["b first", "bab"], ["a first", "aba"], ["b twice before", "bbab"], ["started anew between", "b!bab"]], same = (when: string, early: boolean) => it.each(orders)(`is kept or asked about when the same entry was edited here ${when}: %s`, async (_, order) => {
+    const edit = (d: ReturnType<typeof device>) => d.set(1, "z"), { r, a, b, round, texts } = await waited(early ? edit : undefined); if (!early) edit(b);
+    for (const c of order!) if (c === "!") r.name += " anew"; else await round(c === "a" ? a : b);
+    for (const t of texts()) expect([...t]).toEqual(expect.arrayContaining(["y", "z"]));
+    expect(a.items()).toEqual(b.items());
+  });
+  same("once the clock was right", false);
+  same("while it waited", true);
+  it.each(orders)("is kept or asked about when the entry was deleted here before it came in: %s", async (_, order) => {
+    const { r, a, b, round, texts } = await waited(); b.lib = lib([]);
+    for (const c of order!) if (c === "!") r.name += " anew"; else await round(c === "a" ? a : b);
+    for (const t of texts()) expect([...t]).toContain("y");
+    expect(a.items()).toEqual(b.items());
+  });
+});

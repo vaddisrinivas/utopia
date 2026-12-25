@@ -1,3 +1,4 @@
+// @no-shell
 // NI (ADR 0073): real-template-shaped Notion workspaces (read back through the official API, saved in test/fixtures/notion) convert to Utopia apps and back
 // byte-equal and render; link/token import and the two exports run against a replayed API. No network.
 import { readdirSync, readFileSync } from "node:fs";
@@ -5,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import { appsToNotion, notionToApps, type NotionExport } from "@utopia/blocks/convert";
 import { PROPERTY_TYPES } from "@utopia/blocks/notion";
-import { NotionApi, appsToNotionJson, archiveAll, exportToNotion, importFromNotion, parseNotionLink, readDatabase, searchNotion, type FetchLike } from "@utopia/blocks/notionApi";
+import { NotionApi, appsToNotionJson, exportToNotion, importFromNotion, parseNotionLink, readDatabase, searchNotion, type FetchLike } from "@utopia/blocks/notionApi";
 
 const dir = "test/fixtures/notion", names = readdirSync(dir).filter((f) => f.endsWith(".json"));
 const load = (n: string) => JSON.parse(readFileSync(`${dir}/${n}`, "utf8")) as NotionExport;
@@ -128,12 +129,5 @@ describe("export", () => {
     expect(r.skipped.join(" ")).toMatch(/synced_block/);
     expect(r.skipped.join(" ")).toMatch(/image hosted by Notion/);
     expect(JSON.stringify(calls.map((c) => c.body))).not.toContain("plain_text");
-  });
-
-  it("archive moves each ledger id to trash and verifies it", async () => {
-    const state = new Map<string, boolean>();
-    const f: FetchLike = async (url, init) => { const id = url.split("/").pop()!; if (init.method === "PATCH") state.set(id, true); return { status: 200, headers: { get: () => null }, json: async () => ({ archived: !!state.get(id) }) }; };
-    const r = await archiveAll(new NotionApi("t", { fetch: f, gap: 0 }), [{ id: "a", kind: "page" }, { id: "b", kind: "database" }]);
-    expect(r).toEqual({ archived: ["a", "b"], failed: [] });
   });
 });

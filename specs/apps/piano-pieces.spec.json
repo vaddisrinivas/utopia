@@ -24,12 +24,19 @@
    {
     "key": "bpm",
     "label": "Bpm",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sight-reading",
+     "Learning",
+     "Polishing",
+     "Performance-ready"
+    ]
    }
   ],
   "seed": [
@@ -219,11 +226,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

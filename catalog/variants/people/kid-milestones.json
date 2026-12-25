@@ -37,7 +37,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Until, if longer",
    "type": "date"
   }
  ],

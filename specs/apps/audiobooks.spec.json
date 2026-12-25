@@ -25,7 +25,12 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Queued",
+     "Listening",
+     "Finished"
+    ]
    },
    {
     "key": "credit",
@@ -336,11 +341,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "school-forms",
   "name": "School Forms",
   "icon": "note-edit-outline",
@@ -30,6 +30,11 @@
     "key": "signed",
     "label": "Signed",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,338 +60,10 @@
     "signed": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "attach"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/forms"
-     },
-     "field": "kid"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "due",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/forms"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kid": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📝 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Form is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/forms",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "signed": {
-           "@path": "/draft/signed"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/forms",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "signed": {
-           "@path": "/draft/signed"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/due"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📝 ${/draft/name}"
-           }
-          },
-          "body": "School Forms reminder",
-          "at": {
-           "@path": "/draft/due"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Form saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📝 School Forms\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/due"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "forms": {
-     "text": "name",
-     "date": "due"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "802ecb8e0543eb56"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "kid": [
-     "Sam"
-    ],
-    "due": "",
-    "signed": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "due"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -397,7 +74,19 @@
       "name": "x",
       "kid": "x",
       "due": "2026-01-01",
-      "signed": false
+      "signed": false,
+      "notes": "x",
+      "photo": "x",
+      "file": "x",
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

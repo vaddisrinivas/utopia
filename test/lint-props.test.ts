@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { lint, validatePackage } from "@utopia/runtime/package";
 import { readFileSync, readdirSync } from "node:fs";

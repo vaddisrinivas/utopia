@@ -6,9 +6,12 @@
   "columns": ["web", "phoneAndroid", "phoneIos", "tablet", "mac"],
   "steps": [
     { "do": "open", "target": "utopia://home" },
-    { "do": "tap", "target": "Add app" },
-    { "do": "tap", "target": "Install" },
-    { "do": "expect", "text": "Added" },
-    { "do": "tap", "target": "Open" }
+    { "do": "tap", "target": "Get more apps" },
+    { "do": "tap", "target": "Club Dues" },
+    { "do": "tap", "target": "Allow & open" },
+    { "do": "expect", "text": "Members" },
+    { "do": "open", "target": "utopia://home" },
+    { "do": "tap", "target": "Club Dues" },
+    { "do": "expect", "text": "Members" }
   ]
 }

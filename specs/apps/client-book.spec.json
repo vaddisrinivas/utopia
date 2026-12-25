@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "field",
+  "family": "work",
   "id": "client-book",
   "name": "Client Book",
   "icon": "notebook-outline",
@@ -19,7 +19,13 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Prospect",
+     "Active",
+     "Paused",
+     "Past"
+    ]
    },
    {
     "key": "lastContact",
@@ -28,8 +34,9 @@
    },
    {
     "key": "notes",
+    "line": true,
     "label": "Notes",
-    "type": "text"
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -56,492 +63,14 @@
    }
   ],
   "with": [
-   "person"
+   "person",
+   "photo",
+   "actionitems",
+   "gist"
   ],
   "omit": [
-   "bg",
-   "lock"
+   "badge"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/clients"
-     },
-     "field": "status"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "lastContact",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/clients"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/notes",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/notes"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/notes"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Client is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/clients",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "lastContact": {
-           "@path": "/draft/lastContact"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/clients",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "lastContact": {
-           "@path": "/draft/lastContact"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/lastContact"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📒 ${/draft/name}"
-           }
-          },
-          "body": "Client Book reminder",
-          "at": {
-           "@path": "/draft/lastContact"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Client saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📒 Client Book\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📒 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/lastContact",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "54445c0f65e36c69"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "mail",
-   "row_add",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "status": [
-     "Prospect"
-    ],
-    "lastContact": "",
-    "notes": "",
-    "contact": "",
-    "remind": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "lastContact"
-    ],
-    "quick": "",
-    "added": "",
-    "said": "",
-    "heard": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -552,7 +81,18 @@
       "name": "x",
       "status": "x",
       "lastContact": "2026-01-01",
-      "notes": "x"
+      "notes": "x",
+      "photo": "x",
+      "remind": false
+     }
+    ],
+    "actionitems": [
+     {
+      "parent": "x",
+      "name": "x",
+      "who": "x",
+      "due": "2026-01-01",
+      "done": false
      }
     ]
    }

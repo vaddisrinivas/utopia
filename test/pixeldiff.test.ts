@@ -1,3 +1,4 @@
+// @no-shell
 // The screenshot comparator (scripts/pixeldiff.mts): passes anti-aliasing noise, fails a 1-px shift or a size change.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path

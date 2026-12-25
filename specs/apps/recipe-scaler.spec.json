@@ -1,14 +1,14 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "food",
   "id": "recipe-scaler",
   "name": "Batch Planner",
   "icon": "bowl-mix-outline",
   "color": "#b5651d",
   "category": "Food",
-  "desc": "Scale recipes to feed more people.",
-  "item": "batche",
+  "desc": "Type a recipe once and get the amounts for more people, or fewer.",
+  "item": "batch",
   "items": "batches",
   "fields": [
    {
@@ -18,13 +18,17 @@
    },
    {
     "key": "base",
-    "label": "Base",
-    "type": "number"
+    "label": "Recipe is for",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "target",
-    "label": "Target",
-    "type": "number"
+    "label": "Cooking for",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "event",
@@ -55,272 +59,11 @@
     "event": "Bake sale"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "ingredients",
+   "eaters",
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/batches"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Recipe is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/batches",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "base": {
-           "@path": "/draft/base"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "event": {
-           "@path": "/draft/event"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/batches",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "base": {
-           "@path": "/draft/base"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "event": {
-           "@path": "/draft/event"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Batch saved"
-      }
-     ]
-    }
-   ],
-   "remove": [
-    {
-     "remove": "/batches",
-     "id": {
-      "@path": "/ui/editing"
-     }
-    },
-    {
-     "reset": "/draft"
-    },
-    {
-     "set": "/ui/editing",
-     "to": ""
-    },
-    {
-     "back": true
-    },
-    {
-     "toast": "Batch deleted"
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🥣 Batch Planner\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "batches": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "ae6400d9465b15a8"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "base": 0,
-    "target": 0,
-    "event": "",
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -331,7 +74,25 @@
       "name": "x",
       "base": 0,
       "target": 0,
-      "event": "x"
+      "event": "x",
+      "made": "x",
+      "photo": "x"
+     }
+    ],
+    "shopping": [
+     {
+      "name": "x",
+      "qty": 0,
+      "unit": "x",
+      "key": "x",
+      "of": "x",
+      "done": false
+     }
+    ],
+    "eaters": [
+     {
+      "name": "x",
+      "avoid": "x"
      }
     ]
    }

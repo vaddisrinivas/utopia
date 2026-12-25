@@ -41,6 +41,17 @@ describe("find", () => {
     expect(r.hits.length).toBeLessThan(20);
     expect(r.more).toBe(true);
   });
+  it("reads what the person saved before the starting rows of apps never opened, so those can't use up the time (CLEAN2-FIX7)", () => {
+    const unopened = app("food");
+    library.install(unopened);
+    library.grant("food");
+    library.save("habits", { habits: [{ id: "a", name: "Zyxwv stretch" }] });
+    let t = 0;
+    const now = vi.spyOn(performance, "now").mockImplementation(() => (t += 20));
+    const r = find("zyxwv", [unopened, habits]);
+    now.mockRestore();
+    expect(r.hits.map((h) => h.text)).toEqual(["Zyxwv stretch"]);
+  });
   it("copes with an app that has no lists", () => {
     library.save("habits", {});
     expect(find("run", [habits])).toEqual({ hits: [], more: false });

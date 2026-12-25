@@ -25,9 +25,9 @@ describe("destructive actions", () => {
     expect(library.data("habits")).toEqual(MINE);
     expect(library.granted("habits")).toBe(true);
   });
-  it("the trash keeps the last 5 removals, drops nothing sooner than 30 days, and emptying it is the person's choice", () => {
+  it("the trash keeps every removal, drops nothing sooner than 30 days, and emptying it is the person's choice", () => {
     for (let i = 0; i < 6; i++) { library.install({ ...app("habits"), utopia: { ...app("habits").utopia, id: `h${i}` } }); library.save(`h${i}`, { n: i }); library.remove(`h${i}`); }
-    expect(library.trash().map((t) => t.id)).toEqual(["h5", "h4", "h3", "h2", "h1"]);
+    expect(library.trash().map((t) => t.id)).toEqual(["h5", "h4", "h3", "h2", "h1", "h0"]);
     library.emptyTrash();
     expect(library.trash()).toEqual([]);
   });

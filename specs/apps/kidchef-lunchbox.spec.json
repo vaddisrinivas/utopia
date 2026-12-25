@@ -19,7 +19,13 @@
    {
     "key": "main",
     "label": "Main",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sandwich",
+     "Wrap",
+     "Pasta",
+     "Salad"
+    ]
    },
    {
     "key": "eaten",
@@ -57,7 +63,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "plural": "lunches"
  },
  "extras": {
   "computed": {
@@ -218,11 +225,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

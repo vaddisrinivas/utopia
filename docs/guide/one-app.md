@@ -71,6 +71,8 @@ This is separate from the kiosk. In the app list's long-press menu, choose **Loc
 
 On the web you can lock an app only if Touch ID or Windows Hello is on, or you use the Mac app. A locked app opens on a phone or Mac. A browser without that says "This app is locked. Open it on your phone or Mac."
 
+Some apps also have a lock of their own (**Ask for Face ID or fingerprint** in the app's settings, or its Lock button): it hides what is in the app, on its screens, in search, widgets, voice, notifications and from the assistant, until you unlock it, and shuts again when you leave the app or Utopia goes to the background (what you were typing is still there once you unlock). Turning it on takes the check once, so a browser that can't check can't turn it on, and shows an app you locked elsewhere as locked: open that one on your phone or Mac. The lock doesn't encrypt anything, so readable sync files, backups, the copies this device sets aside (Settings → Backup), and the apps and workflows you allowed still carry the data (**Lock this app** protects those too).
+
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |

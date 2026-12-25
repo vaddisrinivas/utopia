@@ -1,6 +1,6 @@
 // app-hotkeys: wraps an app's screens. The keys in `utopia.keys` run the app's own actions (web and Mac; a phone has no keyboard to listen to), never while an IME is composing, never a
 // plain letter while a field is being typed in, and never the shell's keys (utopia/hotkeys.ts keeps those out). `?` and the ⋯ menu's "Keyboard shortcuts" list them in a sheet.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { bindings, matches } from "@utopia/blocks/hotkeys";
 import type { AppRuntime } from "@utopia/runtime/runtime";
@@ -17,11 +17,12 @@ const mac = () => /mac|iphone|ipad/i.test((navigator as Nav).userAgentData?.plat
 const typing = (t: EventTarget | null) => { const e = t as HTMLElement | null; return !!e && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable); };
 
 export function AppKeys({ runtime, children }: { runtime: AppRuntime; children: ReactNode }) {
-  const web = Platform.OS === "web", keys = runtime.pkg.utopia.keys, [open, setOpen] = useState(false), list = useMemo(() => (web && keys ? bindings(keys, mac()) : []), [web, keys]), now = useRef(list);
+  const web = Platform.OS === "web", keys = runtime.pkg.utopia.keys, [open, setOpen] = useState(false), list = useMemo(() => (web && keys ? bindings(keys, mac()) : []), [web, keys]), now = useRef(list), here = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => void (now.current = list));
   useEffect(() => {
     if (!list.length) return;
     const on = (e: KeyboardEvent) => {
+      if ((here.current as { checkVisibility?: () => boolean } | null)?.checkVisibility?.() === false) return; // a screen the router keeps but does not show (ADR 0130)
       if (e.defaultPrevented || e.repeat || composing(e) || document.querySelector('[aria-modal="true"]')) return;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       if (plain && typing(e.target)) return; // a letter typed into a field is the field's
@@ -43,6 +44,7 @@ export function AppKeys({ runtime, children }: { runtime: AppRuntime; children: 
   return (
     <>
       {children}
+      <View ref={here} style={{ position: "absolute" }} />
       <Sheet open={open} onClose={() => setOpen(false)} panel>
         <View role="list" aria-label={w("Keyboard shortcuts")} style={{ gap: theme.space(2) }}>
           <Text role="heading" style={{ color: c.text, fontSize: theme.size.lg, fontWeight: "700" }}>{w("Keyboard shortcuts")}</Text>

@@ -9,7 +9,7 @@ Each row is a promise, the code that keeps it and the test that fails if it stop
 
 | Promise | Code | Test | Check |
 |---|---|---|---|
-| What leaves this device is listed, by feature, with how to turn it off | `src/shell/dataFlow.ts` | `test/dataFlow.test.ts` | every feature of the table |
+| What leaves this device is listed, by feature, with how to turn it off | `packages/net/dataFlow.ts` | `test/dataFlow.test.ts` | every feature of the table |
 | The last backup was read back and opened before it counts as "verified" | `packages/device/backups.ts` | `test/backupSlot.test.ts` | verified: true |
 | A device whose clock is far ahead cannot win every conflict | `packages/runtime/session/crdt.ts` | `test/crdtCompact.test.ts` | holds back an edit stamped far ahead |
 | Sync history is trimmed on a horizon, and a late device keeps its own edits | `packages/runtime/session/crdt.ts` | `test/syncDeltas.test.ts` | deltas across a compaction |

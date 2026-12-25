@@ -80,10 +80,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -1110,7 +1134,7 @@
         "f_t",
         "who_h",
         "who",
-        "who_b",
+        "who_for",
         "pts",
         "f_m",
         "row_m",
@@ -1205,7 +1229,7 @@
        "variant": "caption"
       },
       {
-       "id": "who_b",
+       "id": "who_for",
        "component": "Badge",
        "text": {
         "@call": "formatString",

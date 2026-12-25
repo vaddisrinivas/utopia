@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 
 const show = (block: object) => {
   const pkg = parsePackage({

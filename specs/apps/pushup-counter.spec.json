@@ -441,14 +441,6 @@
            }
           }
          }
-        },
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/day"
-          }
-         }
         }
        ]
       }
@@ -494,7 +486,24 @@
            }
           },
           "day": {
-           "@path": "/draft/day"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/day"
+            }
+           }
           }
          }
         }
@@ -527,7 +536,24 @@
            }
           },
           "day": {
-           "@path": "/draft/day"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/day"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/draft/day"
+            }
+           }
           }
          }
         }
@@ -782,7 +808,7 @@
       "draft": {
        "reps": 0,
        "note": "",
-       "day": "2026-12-06"
+       "day": ""
       },
       "ui": {
        "editing": ""
@@ -1453,20 +1479,7 @@
        "enableTime": false,
        "value": {
         "@path": "/draft/day"
-       },
-       "@checks": [
-        {
-         "condition": {
-          "@call": "required",
-          "args": {
-           "value": {
-            "@path": "/draft/day"
-           }
-          }
-         },
-         "message": "Choose a date"
-        }
-       ]
+       }
       },
       {
        "id": "save",
@@ -1641,20 +1654,7 @@
        "enableTime": false,
        "value": {
         "@path": "/draft/day"
-       },
-       "@checks": [
-        {
-         "condition": {
-          "@call": "required",
-          "args": {
-           "value": {
-            "@path": "/draft/day"
-           }
-          }
-         },
-         "message": "Choose a date"
-        }
-       ]
+       }
       },
       {
        "id": "save",

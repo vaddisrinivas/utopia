@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "notes",
   "id": "readlater-watch-later",
   "name": "Watch Later",
   "icon": "television",
@@ -18,18 +18,30 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
-    "type": "number"
+    "label": "Minutes",
+    "type": "number",
+    "unit": "min"
    },
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Talk",
+     "Tutorial",
+     "Doc",
+     "Fun"
+    ]
    },
    {
     "key": "seen",
     "label": "Seen",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,278 +67,9 @@
     "seen": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/videos"
-     },
-     "by": "kind",
-     "field": "mins"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/videos"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Title is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/videos",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "seen": {
-           "@path": "/draft/seen"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/videos",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "seen": {
-           "@path": "/draft/seen"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Video saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📺 Watch Later\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "videos": {
-     "text": "title"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "70013e70a1e09f3e"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "mins": 1,
-    "kind": [
-     "Talk"
-    ],
-    "seen": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -337,7 +80,10 @@
       "title": "x",
       "mins": 0,
       "kind": "x",
-      "seen": false
+      "seen": false,
+      "notes": "x",
+      "pinned": false,
+      "photo": "x"
      }
     ]
    }

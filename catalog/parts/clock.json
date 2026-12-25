@@ -1,0 +1,237 @@
+{
+ "id": "clock",
+ "summary": "A reminder each day at the time typed for the entry. It says only that it is time, because others can read a lock screen; the name only if the person asks for it. Deleting the entry ends it.",
+ "provides": [
+  "native:notify"
+ ],
+ "perms": [
+  "notify"
+ ],
+ "extend": {
+  "shape": {
+   "clock": "text"
+  },
+  "draft": {
+   "clock": ""
+  }
+ },
+ "ui": {
+  "ck": {}
+ },
+ "form": {
+  "fields": [
+   "f_clock",
+   "f_clock_n"
+  ],
+  "components": [
+   {
+    "id": "f_clock",
+    "component": "DateTimeInput",
+    "label": "Remind me each day at",
+    "enableDate": false,
+    "enableTime": true,
+    "value": {
+     "@path": "/draft/clock"
+    }
+   },
+   {
+    "id": "f_clock_n",
+    "component": "Text",
+    "variant": "caption",
+    "text": "Empty: no reminder. It rings on the device where you save this."
+   }
+  ]
+ },
+ "hooks": {
+  "after_save": [
+   {
+    "set": "/ui/ck",
+    "to": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": {
+       "@path": "/{{items}}/0"
+      },
+      "else": {
+       "@call": "find",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "id": {
+         "@path": "/ui/editing"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/clock"
+      }
+     }
+    },
+    "then": [
+     {
+      "native": "notify",
+      "args": {
+       "cancel": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "{{id}}-clock-",
+          {
+           "@path": "/ui/ck/id"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ],
+    "else": [
+     {
+      "native": "notify",
+      "args": {
+       "id": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "{{id}}-clock-",
+          {
+           "@path": "/ui/ck/id"
+          }
+         ]
+        }
+       },
+       "title": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/settings/names"
+         },
+         "then": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "{{app}}: ",
+            {
+             "@path": "/draft/{{title}}"
+            }
+           ]
+          }
+         },
+         "else": "Time for a reminder"
+        }
+       },
+       "body": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/settings/names"
+         },
+         "then": "",
+         "else": "Open the app to see what for."
+        }
+       },
+       "at": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "today",
+           "args": {}
+          },
+          "T",
+          {
+           "@path": "/draft/clock"
+          }
+         ]
+        }
+       },
+       "repeat": "day"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "actions": {
+  "remove": [
+   {
+    "native": "notify",
+    "args": {
+     "cancel": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "{{id}}-clock-",
+        {
+         "@path": "/ui/editing"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "remove": "/{{items}}",
+    "id": {
+     "@path": "/ui/editing"
+    }
+   },
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "back": true
+   },
+   {
+    "toast": "{{Item}} deleted"
+   }
+  ],
+  "delete_row": [
+   {
+    "native": "notify",
+    "args": {
+     "cancel": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "{{id}}-clock-",
+        {
+         "@path": "/$event/id"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "remove": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "toast": "{{Item}} deleted"
+   }
+  ]
+ }
+}

@@ -14,7 +14,13 @@
    {
     "key": "pattern",
     "label": "Pattern",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Heart",
+     "Tulip",
+     "Rosetta",
+     "Swan"
+    ]
    },
    {
     "key": "date",
@@ -24,7 +30,8 @@
    {
     "key": "score",
     "label": "Score",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "notes",
@@ -103,24 +110,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/pours"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "score"
       }
@@ -383,18 +373,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -520,7 +498,8 @@
       "pattern": "x",
       "date": "2026-01-01",
       "score": 0,
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

@@ -1,0 +1,63 @@
+{
+ "id": "codesearch",
+ "summary": "Look the scanned code up on the web.",
+ "provides": [
+  "native:openUrl"
+ ],
+ "perms": [
+  "web"
+ ],
+ "form": {
+  "edit": [
+   "f_find_code"
+  ],
+  "components": [
+   {
+    "id": "f_find_code",
+    "component": "Button",
+    "child": "f_find_code_t",
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/code"
+        }
+       }
+      }
+     }
+    },
+    "action": {
+     "event": {
+      "name": "code_find",
+      "context": {
+       "code": {
+        "@path": "/draft/code"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_find_code_t",
+    "component": "Text",
+    "text": "Look up the code"
+   }
+  ]
+ },
+ "actions": {
+  "code_find": [
+   {
+    "native": "openUrl",
+    "args": {
+     "@call": "formatString",
+     "args": {
+      "value": "https://www.google.com/search?q=${/$event/code}"
+     }
+    }
+   }
+  ]
+ }
+}

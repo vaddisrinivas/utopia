@@ -1,59 +1,118 @@
 # party-bar — Party Bar Stock
 
 ## data
-start #6b69f43d1f drinks:[3] draft:object ui:object view:object $me:object
+start #8db41c7248 drinks:[3] tally:[0] $open:boolean draft:object ui:object view:object settings:object $me:object
+computed /view/counted = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e
+computed /view/apart = []
 computed /view/sortBy = "name"
 computed /view/desc = false
-computed /view/list = [{"done":false,"have":10,"id":"s2","name":"Beer","need…#37706e9961
+computed /view/list = [{"done":false,"have":10,"id":"s2","name":"Beer","need…#9af0c7fffa
 computed /view/s/count = 3
-computed /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#96cb0bdcfa
+computed /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e
 computed /view/s/done = 1
-computed /view/s/total = 48
-computed /view/s/avg = 16
+computed /view/s/total = 3
+computed /view/s/avg = 9.3
 computed /view/s/pct = 33
+computed /view/restock = [{"done":false,"have":10,"id":"s2","left":14,"monthly"…#343972a0d7
+computed /view/s/restock = 2
+computed /view/same = []
+computed /view/mapped = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Beer, Prosecco, Soda"
 computed /view/md = "# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"
+computed /view/shown/count = 3
+computed /view/shown/done = 1
 reload same; reopen same
 without /drinks: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 45; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Party Bar Stock" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drinks"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share drinks"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Drink"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Column#ap visible=false
+      List#ap_list
+        rows /view/apart ×0
+    Badge#rs_badge text="To buy: 2" visible=true
+    Row#stats visible=true
       Stat#st_count label="Drinks" value=3
       Stat#st_done label="Done" value="1/3"
-      Stat#st_avg label="Avg Need" value=16
-    Row#quick_row align="center"
+    Row#quick_row align="center" visible=true
       TextField#quick_f label="Quick add" placeholder="e.g. Prosecco tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Drinks","Stats","More"]
+    Tabs#tabs tabs=["Drinks","To buy","Map","Table","Order","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find drinks…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Need","valu…#e6fdb83769
-          List#list item={"meta":["need","have"],"title":"name"}
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Have","valu…#bd1ce6f70a
+          List#list item={"image":"photo","meta":["have","need"],"title":"name"}
             rows /view/list ×3
-              item title=["Beer"] meta=[24,10]
-              … 2 more rows #1c38497d76
+              item title=["Beer"] meta=[10,24] image=[null]
+              … 2 more rows #3a02b82580
             primary "Done" action=toggle{"id":"s2","v":false}
             action "Edit" action=edit{"id":"s2"}
-            action "Duplicate" action=dup{"done":false,"have":10,"id":"s2","name":"Beer","need":24}
+            action "Duplicate" action=dup{"done":false,"have":10,"id":"s2","name":"Beer…#61bd1ef371
+            action "Used one" action=stock_use{"id":"s2","v":10}
+            action "Directions" action=directions{}
+            action "Read aloud" action=speak{"more":"","text":"Beer"}
             action "Delete" action=delete_row{"id":"s2"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_rs
+          List#rs_list
+            rows /view/restock ×2
+              Row#rs_one align="center"
+                Text#rs_t text="Beer: buy 14 (10 here, keep 24)" weight=1
+                Button#rs_got action=stock_got{"id":"s2","v":24} @accessibility={"label":"Bought Beer"}
+                  Text#rs_got_t text="Bought"
+              … 1 more rows #4f10a8d881
+          Text#rs_none variant="caption" text="Nothing is below its level." visible=false
+          Button#rs_send action=stock_send{} visible=true
+            Text#rs_send_t text="Send the list"
+      tab 2:
+        Column#t_map
+          Map#map data=[{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e latKey="lat" lngKey="lng" titleKey="name" action=edit{}
+      tab 3:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"have","label":"Have"},{…#3dcd74965d grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#d463d6e5b3
+            rows /view/list ×3
+              item title=["Beer"] edit=[null] meta=[10,24,false]
+              … 2 more rows #946207af5a
+            primary "Edit" action=edit{"id":"s2"}
+      tab 4:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /drinks ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Prosecco" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #86905b5e32
+      tab 5:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Done"
           Text#stats_note variant="caption" text="3 drinks"
-      tab 2:
+      tab 6:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -63,147 +122,378 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New drink"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_need label="Need" variant="number" value=0
-    TextField#in_have label="Have" variant="number" value=0
-    CheckBox#in_done label="Done" value=false
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e suggestKey="name" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_have label="Have" variant="number" value=0 visible=true
+    TextField#in_need label="Need" variant="number" value=0 visible=true
+    CheckBox#in_done label="Done" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
+      Text#f_scan_t text="Scan barcode or QR"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Button#f_here action=here{}
-      Text#f_here_t text="📍 Use my location"
 
 ## screen edit
   Column#root
     Text#title text="## Edit drink"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_need label="Need" variant="number" value=0
-    TextField#in_have label="Have" variant="number" value=0
-    CheckBox#in_done label="Done" value=false
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Prosecco" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#abf9f3583e suggestKey="name" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_have label="Have" variant="number" value=0 visible=true
+    TextField#in_need label="Need" variant="number" value=0 visible=true
+    CheckBox#in_done label="Done" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
+      Text#f_scan_t text="Scan barcode or QR"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    Svg#f_bar svg="" width=220 height=70 visible=true
+    QR#f_qr value="" size=120 visible=false
+    Button#f_find_code visible=false action=code_find{"code":""}
+      Text#f_find_code_t text="Look up the code"
+    Button#f_map action=map{} visible=true
+      Text#f_map_t text="Open in maps"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete drink"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    Button#f_look action=look{"code":""}
-      Text#f_look_t text="🔎 Look up code"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
-    Button#f_here action=here{}
-      Text#f_here_t text="📍 Use my location"
-    Button#f_map action=map{}
-      Text#f_map_t text="🗺 Open in maps"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #55bbce7289
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #be93cf4856
+code_find button={"code":""} native=[["openUrl","https://www.google.com/search?q="]]
+count_add args={}
+  /tally = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#08e2a33449
+  headless ok "Done" #29e8b8847c
+count_is args={}
+  /tally = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","date":"2…#ccec906d7d
+  /ui/std = ∅
+  headless refused "Party Bar Stock: Only part of it was done, and that part is s…#a4a1b2022f #276e162976
 delete_row button={"id":"s2"} toast=["Drink deleted"]
-  /drinks = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
-  /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
-  /view/list = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#08ae8cd663
+  /drinks = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#5df796a41f
+  /view/ai_names = "Prosecco, Soda"
+  /view/base = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#f544e46cb3
+  /view/counted = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#f544e46cb3
+  /view/list = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#f544e46cb3
+  /view/mapped = [{"done":true,"have":12,"id":"s1","name":"Prosecco","n…#f544e46cb3
   /view/md = "# Party Bar Stock\n\n- Prosecco\n- Soda"
-  /view/s/avg = 12
+  /view/restock = [{"done":false,"have":6,"id":"s3","left":6,"monthly":0…#df051924ca
+  /view/s/avg = 9
   /view/s/count = 2
   /view/s/pct = 50
-  /view/s/total = 24
-  headless ok "Drink deleted" #67e19d7b69
-dup button={"done":false,"have":10,"id":"s2","name":"Beer","need":24} toast=["Drink copied"] native=[["haptic",null]]
-  /drinks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#e37414c605
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#e37414c605
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#1e24c1613e
+  /view/s/restock = 1
+  /view/s/total = 2
+  /view/shown/count = 2
+  headless ok "Drink deleted" #be93cf4856
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+directions button={} toast=["No place saved for this one"]
+dup button={"done":false,"have":10,"id":"s2","name":"Beer","need":24,"notes":""} toast=["Drink copied"] native=[["haptic",null]]
+  /drinks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#2e2cbdbcb2
+  /view/ai_names = "Beer, Beer, Prosecco, Soda"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#9225ec28a7
+  /view/counted = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#9225ec28a7
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#9a26bcef50
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#9225ec28a7
   /view/md = "# Party Bar Stock\n\n- Beer\n- Beer\n- Prosecco\n- Soda"
-  /view/s/avg = 18
+  /view/restock = [{"at":"2026-03-14T15:09:26.000Z","done":false,"have":…#c411727fac
+  /view/s/avg = 9.5
   /view/s/count = 4
   /view/s/pct = 25
-  /view/s/total = 72
-  headless ok "Drink copied" #c5f70d3ff8
+  /view/s/restock = 3
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Drink copied" #5a9b4ea5c5
 edit button={"id":"s2"} →edit
   /draft/code = ∅
   /draft/have = 10
   /draft/id = "s2"
+  /draft/lat = ∅
+  /draft/lng = ∅
   /draft/name = "Beer"
   /draft/need = 24
   /draft/photo = ∅
   /draft/place = ∅
+  /draft/stored = 10
   /ui/editing = "s2"
-  /view/history/0/item = {"done":false,"have":10,"id":"s2","name":"Beer","need":24}
-  headless ok "Done" #e12a2c567e
+  /ui/was = 10
+  /view/history/0/item = {"done":false,"have":10,"id":"s2","name":"Beer","need":24,"notes":""}
+  headless ok "Done" #5e92d66059
 here button={} native=[["location",null],["haptic",null]]
+  /draft/lat = 47.6062
+  /draft/lng = -122.3321
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #5f9cf24a1f
+  headless ok "Done" #967cef39d0
 live button={} native=[["invite",null]]
-look button={"code":""} toast=["Scan a code first"]
 map button={} toast=["No place saved for this one"]
+move_down button={"id":"s1"}
+  /drinks/0/done = false
+  /drinks/0/have = 10
+  /drinks/0/id = "s2"
+  /drinks/0/name = "Beer"
+  /drinks/0/need = 24
+  /drinks/1/done = true
+  /drinks/1/have = 12
+  /drinks/1/id = "s1"
+  /drinks/1/name = "Prosecco"
+  /drinks/1/need = 12
+  /view/base/0/done = false
+  /view/base/0/have = 10
+  /view/base/0/id = "s2"
+  /view/base/0/name = "Beer"
+  /view/base/0/need = 24
+  /view/base/0/stored = 10
+  /view/base/1/done = true
+  /view/base/1/have = 12
+  /view/base/1/id = "s1"
+  /view/base/1/name = "Prosecco"
+  /view/base/1/need = 12
+  /view/base/1/stored = 12
+  /view/counted/0/done = false
+  /view/counted/0/have = 10
+  /view/counted/0/id = "s2"
+  /view/counted/0/name = "Beer"
+  /view/counted/0/need = 24
+  /view/counted/0/stored = 10
+  /view/counted/1/done = true
+  /view/counted/1/have = 12
+  /view/counted/1/id = "s1"
+  /view/counted/1/name = "Prosecco"
+  /view/counted/1/need = 12
+  /view/counted/1/stored = 12
+  /view/mapped/0/done = false
+  /view/mapped/0/have = 10
+  /view/mapped/0/id = "s2"
+  /view/mapped/0/name = "Beer"
+  /view/mapped/0/need = 24
+  /view/mapped/0/stored = 10
+  /view/mapped/1/done = true
+  /view/mapped/1/have = 12
+  /view/mapped/1/id = "s1"
+  /view/mapped/1/name = "Prosecco"
+  /view/mapped/1/need = 12
+  /view/mapped/1/stored = 12
+  headless refused "Party Bar Stock: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Party Bar Stock: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #be93cf4856
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #be93cf4856
 pdf button={} native=[["pdf",{"text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda","title":"Party Bar Stock"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda","title":"Party Bar Stock"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #be93cf4856
 remove button={} toast=["Drink deleted"]
-  headless ok "Drink deleted" #67e19d7b69
-save button={} toast=["Drink is required"]
-  headless ok "Drink is required" #67e19d7b69
+  headless ok "Drink deleted" #be93cf4856
+row_add args={} native=[["haptic",null]]
+  /drinks = [{"at":"2026-03-14T15:09:26.000Z","code":"","done":fal…#a44e78786f
+  /view/ai_names = "Beer, New drink, Prosecco, Soda"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","code":"","done":fal…#7229da802d
+  /view/counted = [{"at":"2026-03-14T15:09:26.000Z","code":"","done":fal…#7229da802d
+  /view/list = [{"done":false,"have":10,"id":"s2","name":"Beer","need…#a63659e791
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","code":"","done":fal…#7229da802d
+  /view/md = "# Party Bar Stock\n\n- Beer\n- New drink\n- Prosecco\n- Soda"
+  /view/s/avg = 7
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Done" #09f3f3f93b
+save button={} toast=["Name is required"]
+  headless ok "Name is required" #be93cf4856
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name"}]]
   /draft/code = "https://utopia.dev"
+  /ui/found = {}
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"party-bar.md","text":"# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"}]]
-share button={} native=[["share","🥂 Party Bar Stock\n• Beer\n• Prosecco\n• Soda"]]
+share button={} native=[["share","Party Bar Stock\n• Beer\n• Prosecco\n• Soda"]]
+speak button={"more":"","text":"Beer"} native=[["speak","Beer. "]]
+  headless ok "Done" #be93cf4856
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /drinks = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6b61d6eb4c
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Beer, Prosecco, Soda, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","have":0,"id":"00000…#da235585d2
+  /view/counted = [{"at":"2026-03-14T15:09:26.000Z","have":0,"id":"00000…#da235585d2
+  /view/list = [{"done":false,"have":10,"id":"s2","name":"Beer","need…#c4d1dbd7b2
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","have":0,"id":"00000…#da235585d2
+  /view/md = "# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda\n- tw…#2ce875cd3c
+  /view/s/avg = 7
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/s/total = 4
+  /view/shown/count = 4
+stock_got button={"id":"s2","v":24} native=[["haptic",null]]
+  /drinks/1/counted = "24"
+  /tally = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","date":"2…#4876a36d9d
+  /ui/std/done = false
+  /ui/std/have = 10
+  /ui/std/id = "s2"
+  /ui/std/name = "Beer"
+  /ui/std/need = 24
+  /ui/std/notes = ""
+  /ui/std/stored = 10
+  /view/base/1/counted = "24"
+  /view/base/1/have = 24
+  /view/counted/1/counted = "24"
+  /view/counted/1/have = 24
+  /view/list/0/counted = "24"
+  /view/list/0/have = 24
+  /view/mapped/1/counted = "24"
+  /view/mapped/1/have = 24
+  /view/restock = [{"done":false,"have":6,"id":"s3","left":6,"monthly":0…#df051924ca
+  /view/s/avg = 14
+  /view/s/restock = 1
+  headless refused "Party Bar Stock: Only part of it was done, and that part is s…#a4a1b2022f #dbfe05c3f0
+stock_send button={} native=[["share","To buy\n• Beer: 14\n• Soda: 6"]]
+  /ui/txt2 = "To buy\n• Beer: 14\n• Soda: 6"
+stock_use button={"id":"s2","v":10} native=[["haptic",null]]
+  /tally = [{"amount":-1,"at":"2026-03-14T15:09:26.000Z","date":"…#194325f561
+  /view/base/1/have = 9
+  /view/counted/1/have = 9
+  /view/list/0/have = 9
+  /view/mapped/1/have = 9
+  /view/restock/0/have = 9
+  /view/restock/0/left = 15
+  /view/restock/0/pct = 38
+  /view/restock/0/saved = 9
+  /view/s/avg = 9
+  headless ok "Done" #be93cf4856
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /drinks/1/done = true
   /view/base/1/done = true
+  /view/counted/1/done = true
   /view/list/0/done = true
+  /view/mapped/1/done = true
+  /view/restock/0/done = true
   /view/s/done = 2
   /view/s/pct = 67
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 2
+  headless refused "Party Bar Stock: What it was to change isn't there, so nothing changed"
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×32
+## expressions ×73
+{"@call":"and","args":{"values":[{"@call":…#66aae0acc2 → true
 {"@call":"and","args":{"values":[{"@call":…#8066b51d9c → false
+{"@call":"and","args":{"values":[{"@call":…#e51488f38a → false
+{"@call":"and","args":{"values":[{"@call":…#55b15c32f0 → false
+{"@call":"and","args":{"values":[{"@call":…#4764c6c487 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"barcode","args":{"kind":"code128…#18cb11080e → ""
 {"@call":"concat","args":{"values":["# Par…#142cfbb637 → "# Party Bar Stock\n\n- Beer\n- Prosecco\n- Soda"
-{"@call":"concat","args":{"values":["🥂 Par…#80a219109c → "🥂 Party Bar Stock\n• Beer\n• Prosecco\n• Soda"
-{"@call":"count","args":{"list":{"@path":"…#850fd1f672 → 1
-{"@call":"find","args":{"id":{"@path":"/$e…#41299d0ea0 → null
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":["Bough…#0b6fe11354 → "Bought "
+{"@call":"concat","args":{"values":["In th…#b52e41a609 → "In the list already: "
+{"@call":"concat","args":{"values":["Party…#1397a1484f → "Party Bar Stock\n• Beer\n• Prosecco\n• Soda"
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
+{"@call":"concat","args":{"values":[{"@pat…#0f0b519962 → "\n• : "
+{"@call":"concat","args":{"values":[{"@pat…#42060c0588 → ": buy  ( here, keep )"
+{"@call":"count","args":{"list":{"@path":"…#e8d4d294be → 1
+{"@call":"count","args":{"list":{"@path":"/view/counted"}}} → 3
+{"@call":"counted","args":{"add":{"@path":…#b70ed5b6ea → [{"done":true,"have":12,"id":"s1","name":"Pros…#abf9f3583e
+{"@call":"exclude","args":{"list":{"@path"…#3411206b83 → [{"done":true,"have":12,"id":"s1","name":"Pros…#abf9f3583e
+{"@call":"filter","args":{"above":{"left":…#541423a9e5 → [{"done":false,"have":10,"id":"s2","left":14,"…#343972a0d7
+{"@call":"filter","args":{"list":{"@path":…#010894e10c → []
+{"@call":"find","args":{"id":{"@path":"/$e…#f77095b904 → null
+{"@call":"first","args":{"value":{"@call":…#d44e0dbecd → 12
+{"@call":"formatNumber","args":{"value":{"@path":"have"}}} → "NaN"
+{"@call":"formatNumber","args":{"value":{"@path":"other"}}} → "NaN"
 {"@call":"formatString","args":{"value":"$…#855eea2ce5 → "3 drinks"
 {"@call":"formatString","args":{"value":"$…#246d2aab86 → "1 of 3 Done"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
 {"@call":"formatString","args":{"value":"F…#c25efee931 → "Found "
+{"@call":"formatString","args":{"value":"F…#33d8704aa8 → "From these drinks what should I do next, and …#0b528c3d56
+{"@call":"formatString","args":{"value":"I…#de2c72d627 → "In three short lines summarize my drinks: Beer, Prosecco, Soda"
+{"@call":"formatString","args":{"value":"T…#8e075408c2 → "To buy: 2"
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"formatString","args":{"value":"h…#3398573caa → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
 {"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
-{"@call":"if","args":{"condition":{"@call"…#547e63bf63 → ""
+{"@call":"gt","args":{"a":{"@path":"/$event/v"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#040ddc7a48 → [{"done":false,"have":10,"id":"s2","name":"Bee…#9af0c7fffa
+{"@call":"if","args":{"condition":{"@call"…#92a60d3e5d → []
+{"@call":"if","args":{"condition":{"@call"…#3185c82b49 → ""
+{"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
 {"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
+{"@call":"if","args":{"condition":{"@call"…#84c8f0f201 → ""
+{"@call":"if","args":{"condition":{"@path"…#801a0a9933 → [{"done":true,"have":12,"id":"s1","name":"Pros…#abf9f3583e
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 1
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#6fbc3cfc07 → "Done"
-{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
-{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#3d2bd86576 → false
 {"@call":"itemHistory","args":{"id":{"@pat…#05a66d40bf → [{"at":"","changed":[],"item":null,"why":"now"}]
-{"@call":"length","args":{"value":{"@path":"/drinks"}}} → 3
+{"@call":"join","args":{"list":{"@call":"p…#6776606a8d → "Beer, Prosecco, Soda"
+{"@call":"length","args":{"value":{"@path"…#e5343b9efe → 3
+{"@call":"length","args":{"value":{"@path"…#de8175f126 → 2
+{"@call":"not","args":{"value":{"@call":"e…#769471b66b → false
+{"@call":"not","args":{"value":{"@call":"i…#a1517a6fb3 → false
+{"@call":"not","args":{"value":{"@call":"i…#7898eabd42 → true
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
-{"@call":"or","args":{"values":[{"@call":"…#9001c77fe1 → false
-{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#92a66052bb → false
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
+{"@call":"parseText","args":{"fields":{"co…#32a8ee27b7 → {}
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
+{"@call":"recount","args":{"to":{"@path":"…#7d861bc98c → "0"
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"round","args":{"digits":1,"value…#ffcfea6777 → 16
-{"@call":"round","args":{"digits":2,"value…#71d7f0cb23 → 48
-{"@call":"sort","args":{"by":"name","desc"…#279b01d535 → [{"done":false,"have":10,"id":"s2","name":"Bee…#37706e9961
+{"@call":"round","args":{"digits":1,"value…#219626748a → 9.3
+{"@call":"today","args":{}} → "2026-03-14"

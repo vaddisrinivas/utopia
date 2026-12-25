@@ -1,30 +1,38 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "meds-reminder",
   "name": "Medication Doses",
   "icon": "pill",
   "color": "#d9534f",
   "category": "Health",
-  "desc": "Tick off each medication dose daily.",
+  "desc": "Tick off each medicine every day, with a daily reminder and a count of what is left.",
   "item": "dose",
   "items": "doses",
   "fields": [
    {
     "key": "med",
-    "label": "Med",
+    "label": "Medicine",
     "type": "text"
    },
    {
     "key": "time",
     "label": "Time",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Morning",
+     "Noon",
+     "Evening",
+     "Bedtime"
+    ]
    },
    {
     "key": "mg",
     "label": "Mg",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "taken",
@@ -55,370 +63,14 @@
     "taken": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "codesearch",
+   "ticklog",
+   "pills",
+   "clock",
+   "scan",
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/doses"
-     },
-     "by": "time",
-     "field": "mg"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "med",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/doses"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "time": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/med"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Medication is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/doses",
-         "top": true,
-         "item": {
-          "med": {
-           "@path": "/draft/med"
-          },
-          "time": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/time"
-            }
-           }
-          },
-          "mg": {
-           "@path": "/draft/mg"
-          },
-          "taken": {
-           "@path": "/draft/taken"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/doses",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "med": {
-           "@path": "/draft/med"
-          },
-          "time": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/time"
-            }
-           }
-          },
-          "mg": {
-           "@path": "/draft/mg"
-          },
-          "taken": {
-           "@path": "/draft/taken"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Dose saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "💊 Medication Doses\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "med"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "doses": {
-     "text": "med"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "5049f716a7636265"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "med": "",
-    "time": [
-     "Morning"
-    ],
-    "mg": 0,
-    "taken": false,
-    "photo": "",
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "med"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -429,7 +81,21 @@
       "med": "x",
       "time": "x",
       "mg": 0,
-      "taken": false
+      "taken": false,
+      "box": 0,
+      "pertime": 0,
+      "clock": "x",
+      "photo": "x",
+      "code": "x",
+      "takenOn": "x"
+     }
+    ],
+    "ticks": [
+     {
+      "of": "x",
+      "what": "x",
+      "day": "2026-01-01",
+      "amount": 0
      }
     ]
    }

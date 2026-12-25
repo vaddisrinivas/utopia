@@ -9,5 +9,3 @@ export const pad2 = (n: number | string) => String(n).padStart(2, "0");
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 /** "HH:MM" from minutes since midnight. */
 export const hhmm = (mins: number) => `${pad2(Math.floor(mins / 60))}:${pad2(mins % 60)}`;
-/** A "YYYY-MM-DD" day as a local-time Date at noon, so a DST or zone shift cannot move it to another day. */
-export const atNoon = (day: string) => new Date(`${day}T12:00`);

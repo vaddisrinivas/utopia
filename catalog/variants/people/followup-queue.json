@@ -32,7 +32,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "At the latest",
    "type": "date"
   },
   {
@@ -72,7 +72,8 @@
   "photo",
   "files",
   "place",
-  "carousel"
+  "carousel",
+  "stillopen"
  ],
  "replaces": [
   "followup-queue"

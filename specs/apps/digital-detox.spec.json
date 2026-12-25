@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "digital-detox",
   "name": "Digital Detox",
   "icon": "cellphone-off",
@@ -19,11 +19,17 @@
    {
     "key": "when",
     "label": "When",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Morning",
+     "Meals",
+     "Evening",
+     "Weekend"
+    ]
    },
    {
     "key": "min",
-    "label": "Min",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -54,223 +60,7 @@
     "min": 360,
     "kept": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/windows"
-     },
-     "by": "when",
-     "field": "min"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/windows"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "when": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Window is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/windows",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "kept": {
-           "@path": "/draft/kept"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/windows",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "kept": {
-           "@path": "/draft/kept"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Window saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📵 Digital Detox\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "windows": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "517549c0255cfe27"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "when": [
-     "Morning"
-    ],
-    "min": 10,
-    "kept": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {

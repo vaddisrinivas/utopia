@@ -16,6 +16,11 @@
    "type": "text"
   },
   {
+   "key": "who",
+   "label": "Who fixes it",
+   "type": "text"
+  },
+  {
    "key": "severity",
    "label": "Severity",
    "type": "choice",
@@ -53,7 +58,8 @@
    "steps": "Add item, reload page.",
    "fixed": false,
    "date": "2026-12-15",
-   "until": "2026-12-17"
+   "until": "2026-12-17",
+   "who": "Ana"
   },
   {
    "bug": "Typo on pricing",
@@ -61,7 +67,8 @@
    "steps": "Open pricing page.",
    "fixed": true,
    "date": "2026-12-16",
-   "until": "2026-12-19"
+   "until": "2026-12-19",
+   "who": "Ben"
   },
   {
    "bug": "Payment fails on Safari",
@@ -69,7 +76,8 @@
    "steps": "Checkout using Safari.",
    "fixed": false,
    "date": "2026-12-17",
-   "until": "2026-12-21"
+   "until": "2026-12-21",
+   "who": "Ana"
   }
  ],
  "with": [
@@ -79,7 +87,9 @@
   "place",
   "attach",
   "timer",
-  "money"
+  "money",
+  "byperson",
+  "handover"
  ],
  "replaces": [
   "bug-bash"

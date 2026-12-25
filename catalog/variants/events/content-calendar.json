@@ -29,7 +29,7 @@
   },
   {
    "key": "date",
-   "label": "Publish",
+   "label": "Publish on",
    "type": "date"
   },
   {
@@ -39,7 +39,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Promote until",
    "type": "date"
   },
   {
@@ -81,7 +81,8 @@
   "person",
   "photo",
   "files",
-  "carousel"
+  "carousel",
+  "stillopen"
  ],
  "replaces": [
   "content-calendar"

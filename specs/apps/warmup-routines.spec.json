@@ -19,11 +19,18 @@
    {
     "key": "for",
     "label": "For",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Running",
+     "Lifting",
+     "Cycling",
+     "Swimming",
+     "Sports"
+    ]
    },
    {
     "key": "min",
-    "label": "Min",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -219,11 +226,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

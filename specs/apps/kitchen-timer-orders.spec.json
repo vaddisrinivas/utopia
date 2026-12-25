@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "shop",
   "id": "kitchen-timer-orders",
   "name": "Kitchen Tickets",
   "icon": "ticket",
@@ -18,17 +18,25 @@
    },
    {
     "key": "table",
+    "avg": false,
     "label": "Table",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "New",
+     "Prepping",
+     "Ready",
+     "Served"
+    ]
    },
    {
     "key": "qty",
-    "label": "Qty",
+    "label": "Quantity",
     "type": "number"
    }
   ],
@@ -55,327 +63,10 @@
     "qty": 3
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "codesearch",
+   "scan"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/tickets"
-     },
-     "by": "status",
-     "field": "table"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tickets"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Dish is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/tickets",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "table": {
-           "@path": "/draft/table"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "qty": {
-           "@path": "/draft/qty"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/tickets",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "table": {
-           "@path": "/draft/table"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "qty": {
-           "@path": "/draft/qty"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Ticket saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎫 Kitchen Tickets\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "tickets": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "fc7fa65b56f0c8d0"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "table": 0,
-    "status": [
-     "New"
-    ],
-    "qty": 0,
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -386,7 +77,8 @@
       "name": "x",
       "table": 0,
       "status": "x",
-      "qty": 0
+      "qty": 0,
+      "code": "x"
      }
     ]
    }

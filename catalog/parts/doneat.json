@@ -1,0 +1,257 @@
+{
+ "id": "doneat",
+ "summary": "The day something was ticked off is kept, and a view of what was finished, newest first.",
+ "needs": [
+  "finished"
+ ],
+ "provides": [
+  "function:today",
+  "step:merge"
+ ],
+ "extend": {
+  "shape": {
+   "done_at": "date"
+  },
+  "draft": {
+   "done_at": ""
+  }
+ },
+ "computed": {
+  "/view/finished": {
+   "@call": "take",
+   "args": {
+    "n": 50,
+    "list": {
+     "@call": "sort",
+     "args": {
+      "by": "done_at",
+      "desc": true,
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{finished}}": true
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_done",
+   "component": "Column",
+   "children": [
+    "done_say",
+    "finished"
+   ]
+  },
+  {
+   "id": "done_say",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/finished"
+       }
+      }
+     },
+     "then": "Nothing finished yet.",
+     "else": "Newest first."
+    }
+   }
+  },
+  {
+   "id": "finished",
+   "component": "List",
+   "children": {
+    "path": "/view/finished"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": [
+     "done_at"
+    ]
+   },
+   "primary": {
+    "label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "{{finished}}"
+      },
+      "then": "Reopen",
+      "else": "Done"
+     }
+    },
+    "action": {
+     "event": {
+      "name": "toggle",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "{{finished}}"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Finished",
+   "child": "t_done",
+   "order": 45
+  }
+ ],
+ "form": {
+  "edit": [
+   "f_done_at"
+  ],
+  "components": [
+   {
+    "id": "f_done_at",
+    "component": "Text",
+    "variant": "caption",
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/done_at"
+        }
+       }
+      }
+     }
+    },
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "Done on ${formatDate(value: ${/draft/done_at}, format: 'EEE, MMM d')}"
+     }
+    }
+   }
+  ]
+ },
+ "hooks": {
+  "after_toggle": [
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "done_at": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/$event/v"
+       },
+       "then": "",
+       "else": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     }
+    }
+   }
+  ],
+  "after_save": [
+   {
+    "set": "/ui/kept",
+    "to": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": {
+       "@path": "/{{items}}/0/id"
+      },
+      "else": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/ui/kept"
+    },
+    "with": {
+     "done_at": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/draft/{{finished}}"
+       },
+       "then": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/done_at"
+           }
+          }
+         },
+         "then": {
+          "@call": "today",
+          "args": {}
+         },
+         "else": {
+          "@path": "/draft/done_at"
+         }
+        }
+       },
+       "else": ""
+      }
+     }
+    }
+   }
+  ]
+ },
+ "ui": {
+  "kept": ""
+ }
+}

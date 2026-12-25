@@ -1,9 +1,11 @@
 // L42 (ADR 0077, 0078): describe an app in one sentence -> short-form YAML -> expand -> check() clean -> demo track -> open.
 // No new model path: the one `AI` of the gateway (ai.ts) writes the short file; everything after it is deterministic. A reply that fails
 // (YAML, ShortError with its path and fix, check()) goes back to the model with the exact message, twice at most.
-import { fullApp } from "@utopia/blocks/shortForm";
+import { fullApp, isShort } from "@utopia/blocks/shortForm";
 import { utcDay } from "@utopia/util/date";
 import { parseText } from "@utopia/blocks/yaml";
+import { currencyOf } from "@utopia/a2ui/functions";
+import { locale } from "@utopia/util/say";
 import type { AI } from "./ai";
 import { autoTrack } from "@utopia/runtime/demoData";
 import { check, lint, parsePackage, surfaces, type UtopiaPackage } from "@utopia/runtime/package";
@@ -15,13 +17,13 @@ lists:                    each list is a table of rows; the app gets screens, ad
     title: <field>        the field that names a row (default: the first text field)
     noun: Fee             one row's name
     fields: {name: text, amount: money, due: date, paid: check, stage: [Todo, Done], note: longtext}
-      types: text, longtext, number, money (INR by default; money:USD), date, datetime, check, select (a list of options), url, email, phone, slider.
+      types: text, longtext, number, money (the person's own currency; money:EUR only for one they name), date, datetime, check, select (a list of options), url, email, phone, slider.
       A name often says its type (email, phone, amount, due, paid, notes), so write a type only when it is not obvious.
     views: [list, table, board, calendar, chart, timeline, gallery]   board needs a select field; calendar and timeline a date; chart a select or check
     seed: 3 realistic rows, {field: value} with the field names above (dates "2026-12-05"); the demo plays over them
 stats: [{label: Pending, sum: fees.amount}, {label: Late, count: fees, where: {paid: false}}]
 actions: {mark_paid: {label: Mark paid, list: fees, set: {paid: true}}}   a button on a row that sets fields
-Use the person's own words for names. Indian users: amounts in rupees, local names. No code, no comments, no prose, no markdown fences.`;
+Use the person's own words for names, and local names. No code, no comments, no prose, no markdown fences.`;
 
 type J = Record<string, unknown>;
 export type Described = {
@@ -46,7 +48,8 @@ export function build(text: string): Described | string[] {
   try {
     const short = parseText(yaml);
     if (!short || typeof short !== "object") return ["the reply is not a YAML file; reply with the short form only"];
-    const app = fullApp(short) as J, lists = (short as J).lists as Record<string, { seed?: unknown[] }> | undefined;
+    const own = short as J, tag = typeof own.locale === "string" ? own.locale : locale();
+    const app = fullApp(isShort(own) ? { ...own, locale: tag, currency: own.currency ?? currencyOf(tag) } : own) as J, lists = (short as J).lists as Record<string, { seed?: unknown[] }> | undefined;
     const seeded = Object.entries(lists ?? {}).filter(([, l]) => Array.isArray(l?.seed) && l.seed.length).map(([k]) => k);
     if (seeded.length) { const u = app.utopia as J, d = (u.data ??= {}) as J; d.sample = seeded; } // what a model seeds is demo data (ADR 0089), as the forge marks its own
     const problems = check(app);
@@ -75,5 +78,5 @@ export async function describeApp(ai: AI, sentence: string, onStatus?: (s: strin
   throw new Error(`Could not build a valid app — try describing it differently.\n${problems.slice(0, 5).join("\n")}`);
 }
 
-/** Installs the app on this device and says where to open it (the demo is offered there: "Show me a demo"). `install` is library.install. */
+/** Installs the app on this device and says where to open it (its demo is "Show me" in its ⋯ menu). `install` is library.install. */
 export const open = (d: Described, install: (pkg: UtopiaPackage) => void) => (install(d.pkg), d.route);

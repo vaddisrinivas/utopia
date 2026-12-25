@@ -12,7 +12,7 @@ Everything happens on your device. Utopia reads the file you pick and nothing is
 ## Import a file
 
 1. Export your data from the other app (see the list below).
-2. Open **Settings → Data → Import**.
+2. Open **Settings → Import**.
 3. Tap where the data came from.
 4. Pick the file.
 5. Choose the app that receives it. Search by name if you have many.
@@ -47,7 +47,7 @@ Utopia reads each row and matches it to the list's fields by name. It understand
 - Columns with no matching field are skipped. The preview lists them.
 - Empty cells leave the field unset.
 - A file that gives each item its own id (an Anki card, a Things to-do, a TickTick task) keeps it: importing the file again updates those items in place and adds nothing. Anything else gets a new id.
-- What the file says that the list has no field for is kept with the item, in `$raw`.
+- What the file says that the list has no field for is kept with the item, in `$raw`. There, a name that is empty, `__proto__` or NUL+`o` is renamed (`(no name)`, `_proto_`, `o`), because sync would lose it.
 
 If nothing matches, rename the columns in the file to match the list's field names, then try again.
 

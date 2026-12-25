@@ -419,7 +419,7 @@
            "values": [
             "t",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -1829,7 +1829,7 @@
       {
        "id": "add_t",
        "component": "Text",
-       "text": "+ Assignment"
+       "text": "+ Add"
       },
       {
        "id": "quick_row",
@@ -1966,7 +1966,8 @@
        "item": {
         "view": "r_body"
        },
-       "tap": false
+       "tap": false,
+       "cards": false
       },
       {
        "id": "today_e",
@@ -1982,7 +1983,7 @@
            }
           }
          },
-         "then": "No homework yet. Tap “+ Assignment” or use Quick add.",
+         "then": "No homework yet. Tap “+ Add” or use Quick add.",
          "else": {
           "@call": "if",
           "args": {
@@ -2132,7 +2133,8 @@
        "item": {
         "view": "r_body"
        },
-       "tap": false
+       "tap": false,
+       "cards": false
       },
       {
        "id": "open_e",
@@ -2206,7 +2208,8 @@
        "item": {
         "view": "r_body"
        },
-       "tap": false
+       "tap": false,
+       "cards": false
       },
       {
        "id": "day_e",
@@ -2245,7 +2248,8 @@
        "item": {
         "view": "r_body"
        },
-       "tap": false
+       "tap": false,
+       "cards": false
       },
       {
        "id": "done_e",
@@ -2383,7 +2387,7 @@
           {
            "@call": "formatString",
            "args": {
-            "value": "${subject} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${due} ${time} ${tags}"
+            "value": "${subject} · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${due})}, b: 0)}, then: '⚠️ overdue ', else: 'due ')}${formatDate(value: ${due}, format: 'MMM d')} ${time} ${tags}"
            }
           },
           {

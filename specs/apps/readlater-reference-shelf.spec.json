@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "notes",
   "id": "readlater-reference-shelf",
   "name": "Reference Shelf",
   "icon": "file-cabinet",
@@ -19,12 +19,23 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Work",
+     "Home",
+     "Learning",
+     "Travel"
+    ]
    },
    {
     "key": "url",
-    "label": "Url",
+    "label": "Link",
     "type": "text"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -46,217 +57,7 @@
     "topic": "Home",
     "url": "example.org/tax"
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/pages"
-     },
-     "field": "topic"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pages"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "topic": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Title is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/pages",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "topic": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/topic"
-            }
-           }
-          },
-          "url": {
-           "@path": "/draft/url"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/pages",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "topic": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/topic"
-            }
-           }
-          },
-          "url": {
-           "@path": "/draft/url"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Page saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🗄️ Reference Shelf\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "pages": {
-     "text": "title",
-     "url": "url"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "c7658589f0d72ce0"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "topic": [
-     "Work"
-    ],
-    "url": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -266,7 +67,9 @@
      {
       "title": "x",
       "topic": "x",
-      "url": "x"
+      "url": "x",
+      "notes": "x",
+      "pinned": false
      }
     ]
    }

@@ -15,17 +15,17 @@ Check: `npx tsx scripts/first-class.mts --check`. `test/first-class.test.ts` fai
 
 | Platform | native | web | fallback | missing | n/a |
 | --- | --- | --- | --- | --- | --- |
-| android | 218 | 0 | 0 | 3 | 3 |
-| ios | 214 | 0 | 0 | 3 | 7 |
-| ipados | 208 | 0 | 0 | 3 | 13 |
-| web | 0 | 207 | 0 | 7 | 10 |
-| mac | 58 | 144 | 0 | 4 | 18 |
-| windows | 23 | 174 | 0 | 7 | 20 |
-| linux | 24 | 173 | 0 | 5 | 22 |
-| tv | 87 | 2 | 85 | 1 | 49 |
-| watch | 18 | 1 | 1 | 101 | 103 |
-| car | 2 | 0 | 5 | 169 | 48 |
-| headset | 34 | 146 | 0 | 3 | 41 |
+| android | 245 | 0 | 0 | 3 | 3 |
+| ios | 242 | 0 | 0 | 2 | 7 |
+| ipados | 235 | 0 | 0 | 2 | 14 |
+| web | 0 | 230 | 0 | 9 | 12 |
+| mac | 58 | 160 | 0 | 13 | 20 |
+| windows | 23 | 191 | 0 | 15 | 22 |
+| linux | 24 | 190 | 0 | 13 | 24 |
+| tv | 106 | 2 | 88 | 1 | 54 |
+| watch | 18 | 1 | 1 | 127 | 104 |
+| car | 2 | 0 | 5 | 194 | 50 |
+| headset | 43 | 156 | 0 | 6 | 46 |
 
 ## Gaps by bridge (fewest bridges that fill the most cells, least code first on a tie)
 
@@ -37,10 +37,9 @@ A gap is a cell below native where the platform has a native API for the feature
 | 2 | Companion watch apps: SwiftUI (watchOS) and Compose (Wear OS) | 28 | 3 | @bacons/apple-targets (MIT); androidx.wear.compose, androidx.health:health-services-client (Apache-2.0) |
 | 3 | react-native-tvos for a native Apple TV build | 18 | 4 | react-native-tvos, @react-native-tvos/config-tv (MIT) |
 | 4 | Thin own Expo modules over system SDKs (modules/utopia-*) | 7 | 3 | expo-modules-core (MIT); system SDKs |
-| 5 | expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets | 3 | 2 | expo-widgets, @expo/ui (MIT) |
-| 6 | Browser standard APIs (no library) | 2 | 1 | Web platform: Web Share, Web NFC, Web Bluetooth, Web Serial, Wake Lock, Badging, Contact Picker |
-| 7 | @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications) | 2 | 3 | @bacons/apple-targets (MIT) |
-| 8 | WebXR on headset browsers | 1 | 1 | three (MIT, installed) |
+| 5 | @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications) | 2 | 3 | @bacons/apple-targets (MIT) |
+| 6 | Browser standard APIs (no library) | 1 | 1 | Web platform: Web Share, Web NFC, Web Bluetooth, Web Serial, Wake Lock, Badging, Contact Picker |
+| 7 | expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets | 1 | 2 | expo-widgets, @expo/ui (MIT) |
 
 ### 1. Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow)
 
@@ -58,21 +57,17 @@ swaps the react-native package for tvOS targets in a TV build copy (scripts/tv.m
 
 ActivityKit, App Intents, AppFunctions, Health Services bits not in a library. Fills: `surface live-activities` (android); `surface desktop-keys` (android, ios, ipados); `surface os-search` (android, ios, ipados).
 
-### 5. expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets
-
-already a dependency; add the missing families and a Live Activity. Fills: `surface widgets` (mac); `surface live-activities` (ios, ipados).
-
-### 6. Browser standard APIs (no library)
-
-feature-detect and use; no install. Fills: `op folder` (web); `op arStart` (web).
-
-### 7. @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications)
+### 5. @bacons/apple-targets (installed): extra Apple targets (Share extension, App Intents, watch complications)
 
 targets/watch already uses it. Fills: `surface assistant` (mac, watchos).
 
-### 8. WebXR on headset browsers
+### 6. Browser standard APIs (no library)
 
-scene3d lane. Fills: `op folder` (headset).
+feature-detect and use; no install. Fills: `op arStart` (web).
+
+### 7. expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets
+
+already a dependency; add the missing families and a Live Activity. Fills: `surface widgets` (mac).
 
 ## Components
 
@@ -163,13 +158,13 @@ scene3d lane. Fills: `op folder` (headset).
 | `dropFile` | core | N | N | N | W | W | W | W | N | · | **M** | W |
 | `call` | telephony | N | N | · | **M** | · | · | · | · | · | · | · |
 | `sms` | telephony | N | N | · | **M** | · | · | · | · | · | · | · |
-| `email` | email | N | N | N | **M** | **M** | **M** | **M** | N | · | **M** | **M** |
+| `email` | email | N | N | N | W | **M** | **M** | **M** | N | · | **M** | W |
 | `pickImage` | camera | N | N | N | W | N | W | W | · | · | · | · |
 | `scan` | camera | N | N | N | W | N | W | W | · | · | · | · |
 | `location` | location | N | N | N | W | N | W | W | · | N | **M** | · |
 | `heading` | heading | N | N | N | W | N | W | W | · | **M** | **M** | · |
 | `notify` | notify | N | N | N | W | N | N | N | F | N | **M** | N |
-| `openUrl` | email | N | N | N | **M** | **M** | **M** | **M** | N | · | **M** | **M** |
+| `openUrl` | email | N | N | N | W | **M** | **M** | **M** | N | · | **M** | W |
 | `steps` | steps | N | N | · | W | · | · | · | · | **M** | · | · |
 | `dictate` | dictation | N | N | N | W | N | W | W | F | N | **M** | N |
 | `record` | speech-in | N | N | N | W | N | W | W | N | **M** | **M** | N |
@@ -198,10 +193,10 @@ scene3d lane. Fills: `op folder` (headset).
 | `savePhoto` | photos | N | N | N | W | N | W | W | · | · | · | · |
 | `pickVideo` | camera | N | N | N | W | N | W | W | · | · | · | · |
 | `nfc` | nfc | N | N | · | W | · | · | · | · | · | · | · |
-| `folder` | files | N | N | N | **M** | N | **M** | **M** | · | · | · | **M** |
+| `folder` | files | N | N | N | W | N | W | W | · | · | · | N |
 | `smsCode` | sms-code | N | N | · | W | · | · | · | · | · | · | · |
 | `connector` | core | N | N | N | W | W | W | W | N | **M** | **M** | W |
-| `health` | health | N | N | N | **M** | · | · | · | · | N | · | · |
+| `health` | health | N | N | N | · | · | · | · | · | N | · | · |
 | `thumbnail` | photos | N | N | N | W | N | W | W | · | · | · | · |
 | `ocr` | ocr | N | N | N | W | N | W | W | N | · | **M** | N |
 | `mediaSearch` | core | N | N | N | W | W | W | W | N | **M** | **M** | W |
@@ -221,6 +216,30 @@ scene3d lane. Fills: `op folder` (headset).
 | `background` | background | N | N | N | W | N | N | N | N | **M** | **M** | N |
 | `agent` | core | N | N | N | W | W | W | W | N | **M** | **M** | W |
 | `arStart` | ar | N | N | N | **M** | · | · | · | · | · | · | N |
+| `liveStart` | live-status | N | N | N | W | **M** | **M** | **M** | N | **M** | **M** | N |
+| `liveUpdate` | live-status | N | N | N | W | **M** | **M** | **M** | N | **M** | **M** | N |
+| `liveEnd` | live-status | N | N | N | W | **M** | **M** | **M** | N | **M** | **M** | N |
+| `alarmSet` | alarms | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `alarmCancel` | alarms | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `trackStart` | route-recording | N | N | N | W | W | W | W | · | **M** | **M** | · |
+| `trackRoute` | route-recording | N | N | N | W | W | W | W | · | **M** | **M** | · |
+| `trackStop` | route-recording | N | N | N | W | W | W | W | · | **M** | **M** | · |
+| `healthWrite` | health-write | N | N | N | · | · | · | · | · | **M** | · | · |
+| `mapRegionAdd` | maps-offline | N | N | N | W | W | W | W | N | **M** | **M** | N |
+| `mapRegions` | maps-offline | N | N | N | W | W | W | W | N | **M** | **M** | N |
+| `mapRegionRemove` | maps-offline | N | N | N | W | W | W | W | N | **M** | **M** | N |
+| `packInstall` | data-packs | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `packList` | data-packs | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `packRead` | data-packs | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `packRemove` | data-packs | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `docOpen` | doc-preview | N | N | N | W | W | W | W | N | **M** | **M** | N |
+| `visionAsk` | vision | N | N | N | W | W | W | W | N | **M** | **M** | N |
+| `graphLayout` | graph-layout | N | N | N | W | W | W | W | N | **M** | **M** | W |
+| `transcribe` | transcribe | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `contactsExport` | contacts-bulk | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `contactsImport` | contacts-bulk | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `contactsMerge` | contacts-bulk | N | N | N | **M** | **M** | **M** | **M** | N | **M** | **M** | **M** |
+| `nfcWrite` | nfc-write | N | N | · | W | · | · | · | · | · | · | · |
 
 ## Shell capability families (packages/spec/v2/capabilities.json)
 
@@ -269,6 +288,7 @@ scene3d lane. Fills: `op folder` (headset).
 | `live.room` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `lock` | biometrics | N | N | N | W | N | W | W | · | · | · | · |
 | `locked` | biometrics | N | N | N | W | N | W | W | · | · | · | · |
+| `managed` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `modes` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `nav` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `navbar` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
@@ -276,12 +296,14 @@ scene3d lane. Fills: `op folder` (headset).
 | `oauth` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `open` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `os` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `over` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `page` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `people` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `pinnedGames` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `privacy` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `publish` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `quick` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
+| `removal` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `removed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `requests` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `run` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
@@ -309,7 +331,7 @@ scene3d lane. Fills: `op folder` (headset).
 | Row | Feature | android | ios | ipados | web | mac | windows | linux | tv | watch | car | headset |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `widgets` | widgets | N | N | N | · | **M** | **M** | · | · | N | · | · |
-| `live-activities` | live-activities | **M** | **M** | **M** | · | · | · | · | · | · | · | · |
+| `live-activities` | live-activities | **M** | N | N | · | · | · | · | · | · | · | · |
 | `complications` | complications | · | · | · | · | · | · | · | · | N | · | · |
 | `assistant` | assistant | N | N | N | · | **M** | · | · | · | **M** | · | · |
 | `quick-actions` | quick-actions | N | N | N | W | N | N | N | · | · | · | · |

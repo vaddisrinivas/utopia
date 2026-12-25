@@ -4,6 +4,9 @@ exports[`direction 2 — Utopia as an MCP server > the schemas are versioned: th
 {
   "tools": [
     {
+      "annotations": {
+        "readOnlyHint": true,
+      },
       "description": "The apps this Utopia offers, each with its actions and their arguments.",
       "inputSchema": {
         "additionalProperties": false,
@@ -13,6 +16,9 @@ exports[`direction 2 — Utopia as an MCP server > the schemas are versioned: th
       "name": "list_apps",
     },
     {
+      "annotations": {
+        "readOnlyHint": true,
+      },
       "description": "Read one app's data (its lists), by app id.",
       "inputSchema": {
         "additionalProperties": false,
@@ -29,6 +35,10 @@ exports[`direction 2 — Utopia as an MCP server > the schemas are versioned: th
       "name": "read_app",
     },
     {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false,
+      },
       "description": "Put an event on an app's data-channel topic ("<app>.<event>"), for its workflows to hear.",
       "inputSchema": {
         "additionalProperties": false,
@@ -46,6 +56,6 @@ exports[`direction 2 — Utopia as an MCP server > the schemas are versioned: th
       "name": "publish",
     },
   ],
-  "version": "1.0.0",
+  "version": "1.1.0",
 }
 `;

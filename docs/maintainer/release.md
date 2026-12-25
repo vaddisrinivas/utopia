@@ -4,7 +4,7 @@ Back to the [maintainer guide](index.md). Why one gated release: [ADR 0015](../d
 
 ## The gate
 
-A release does not test: it ships a commit `scripts/mirror.sh` already proved. mirror.sh runs every check on this Mac (static checks, every test, the web build, the browser checks) and pushes the snapshot only if all pass; `release.yml` refuses a tag whose commit has no `Mirror-Of` trailer, and builds with the tools commit in its `Tools-Of` trailer. Before a release, also run the device checks locally (`scripts/devices/ios.sh`, `android.sh`, `mac.mts`; [device matrix](devices.md)).
+A release does not test: it ships a commit `scripts/mirror.sh` already proved. mirror.sh runs every check on this Mac (static checks, every test, the web build, the browser checks) and pushes the snapshot only if all pass; `release.yml` refuses a tag unless its commit has a `Mirror-Of` trailer, is on `main`, names in `Tools-Of` a commit of the `tools` branch, and GitHub's own CI run on that exact commit passed ([ADR 0152](../decisions/0152-a-release-needs-a-passed-ci-run.md)); it builds with that tools commit. Its run summary lists the last changes to the owner-only files; set required reviewers on the `release` environment so publishing waits for that approval. Before a release, also run the device checks locally (`scripts/devices/ios.sh`, `android.sh`, `mac.mts`; [device matrix](devices.md)).
 
 The tool pack imports its byte helpers (`b64`, `unb64`, `utf8`, `hex`) from `packages/tools/kit.ts`: that export list is a public surface, so a util cleanup on `master` keeps it.
 
@@ -13,8 +13,9 @@ Core is gated by `docs/decisions/core-allow.yaml` ([ADR 0090](../decisions/0090-
 ## One command
 
 `scripts/release.sh vX.Y.Z --dry` runs build:web, vitest, bundle:check and `pregate --fast` in parallel, then the mirror dry run; it prints PASS/FAIL/SKIP per stage with the first error and records the HEAD sha in `~/.cache/release/<tag>.json`.
-`scripts/release.sh vX.Y.Z --go` refuses unless that dry run passed on the same HEAD, the tree is clean, and `package.json`/`app.json` say the version. It prints each external action first, then: `mirror.sh master --push`, annotated tag on the snapshot and push of that tag, `gh workflow run release.yml --ref main -f tag=`, `gh run watch --exit-status`, `scripts/release-ios.sh` (a failure warns, does not block), then a read-only curl of `apps.thetechcruise.com` for the version (`RELEASE_LIVE_URL` overrides).
-A re-run resumes after the last done step (existing tag, dispatched run id and pushed snapshot are reused). Never force-pushes, never merges; gh uses its own login. Test: `test/release-script.test.ts` (stubs only).
+`scripts/release.sh vX.Y.Z --go` refuses unless that dry run passed on the same HEAD, the tree is clean, and `package.json`/`app.json` say the version. It prints each external action first, then: `mirror.sh master --push`, waiting for CI on the snapshot, annotated tag on the snapshot and push of that tag, `gh workflow run release.yml --ref main -f tag=`, `gh run watch --exit-status`, `scripts/release-ios.sh` (a failure warns, does not block), then a read-only curl of `apps.thetechcruise.com` for the version (`RELEASE_LIVE_URL` overrides).
+Two opt-ins for one run, never a default. `RELEASE_OWNER_SKIP="<reason>"` (the owner's choice): `--go` needs no passing `--dry` (and records none), and `mirror.sh` does not run the unit tests or the three browser steps; each prints `SKIP: <step> (owner's decision: <reason>)`, and the public snapshot message lists them with the reason. Every other check still runs, and `--go` still waits for CI. `RELEASE_STOP_BEFORE=tag`: `--go` stops after CI passed; a re-run without it resumes. The snapshot message is public and lists commit subjects (keep a skip reason neutral too): `MIRROR_PLAIN_SUBJECTS="<sha> <sha>"` lists those commits as `fix: a stricter check`; a sha it would not list stops the run.
+A re-run on the same HEAD resumes after the last done step (dispatched run id and pushed snapshot are reused); after a new commit every publishing step runs again, and a tag already on another commit stops the run. Never force-pushes, never merges; gh uses its own login. Test: `test/release-script.test.ts` (stubs only).
 
 ## Merging lanes
 
@@ -63,7 +64,7 @@ All empty by default. Unset, the iOS and Mac scripts still build (unsigned or ad
 | `scripts/release-ios.sh` | `dist-native/ios/Utopia.xcarchive`, `.ipa` | `APPLE_TEAM_ID`; `IOS_EXPORT` (`app-store-connect`, `release-testing`, `debugging`) |
 | `scripts/mac.sh` | `dist-mac/Utopia.dmg` | `MAC_SIGN_IDENTITY`; with `MAC_NOTARY_PROFILE` also notarised and stapled |
 
-In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions. The Android job runs only when the repository variable `ANDROID_RELEASE` is `on`; until then a release ships web, Mac and the tool pack without an Android build. With the variable on and a secret missing, the job fails with a message naming the four secrets: a release is never signed with the debug key.
+In CI the Android keystore comes from the `ANDROID_KEYSTORE_BASE64` secret and its three companions. The Android job runs only when the repository variable `ANDROID_RELEASE` is `on`; until then a release ships web, Mac and the tool pack without an Android build. With the variable on and a secret missing, the job fails with a message naming the four secrets: a release is never signed with the debug key. When the variable `ANDROID_CERT_SHA256` (the app-link fingerprints) is set, the job also fails on an APK signed with a key it does not list, so list the upload key's.
 
 ### Create the upload keystore and set the secrets (owner, once)
 
@@ -91,7 +92,7 @@ The publish job smokes the live site (`scripts/smoke-release.sh site`). GitHub r
 
 ## When a tagged release fails in CI
 
-Do not force-move the tag and do not burn a version number. Push the fix to `main`, then dispatch the workflow for the same tag: `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. The Android build on a hosted Linux runner needs swap, a 2 GB Kotlin daemon and a single architecture (arm64) or the Skia C++ build is killed; the workflow already does this.
+Never force-move a tag. `release.yml` builds the tag's own commit, so dispatching it again (`gh workflow run release.yml --ref main -f tag=vX.Y.Z`) helps only when the fault was passing or is in the workflow file (fix that on `main` first); a fault in the code needs a new version number. A red CI run comes before the tag: commit the fix, run `--dry` and `--go` again. The Android build on a hosted Linux runner needs swap, a 2 GB Kotlin daemon and a single architecture (arm64) or the Skia C++ build is killed; the workflow already does this.
 
 ## Mirror to public main
 
@@ -149,3 +150,5 @@ After a publish, `scripts/verify-live.sh <site url>` checks the Notes editor pag
 ## Landing the seven new tool families (TOOLS2)
 
 The seven families (document, speech, planning, geo, simulation, compose, music) are 8 commits on the local `tools` branch (tip `0c9a155f8`), 39 files, all under `packages/tools`, `scripts/build-tools.mts`, `scripts/tools-licences.mts` and `test/`. They apply to `origin/tools` only: `master` carries just `packages/tools/list.json` and the catalog (ADR 0017), so there is nothing to merge here. After the owner pushes `tools`: check out `TOOLS_REF=origin/tools npm run tools:dev`, run `scripts/build-tools.mts`, regenerate `packages/tools/list.json` and the catalog, and let CI's `pin` job record the new tools commit. `translate.text` and background removal belong on the `tools` branch as families that load their weights through `packages/ai/modelrunner.ts` (ADR 0039); neither exists on the branch yet.
+
+`release.sh`, after the release, asks the live site for `version.json` (written by `scripts/pwa.mjs`). `release-android.sh` moves an `android/` folder of another version to `~/.Trash` and makes it again.

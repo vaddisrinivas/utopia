@@ -53,7 +53,7 @@ describe("compact context and retrieval (EV3)", () => {
     const ctx = JSON.parse(readFileSync("eval/reference/context.json", "utf8")), c = compactReference(ctx.examples);
     expect(c).toMatch(/- add \(\+ .*\): Add an item to a list/);
     expect(c).toMatch(/## Permissions[\s\S]*\bai\b/);
-    expect(c).toContain("## Example 2: apps/solecase-pairs.utopia.json");
+    expect(c).toContain("## Example 2: apps/woodworking-builds.utopia.json");
     expect(c.length).toBeLessThan(0.4 * ctx.files.reduce((n: number, f: string) => n + readFileSync(f, "utf8").length, 0));
   });
   it("fragments are 2-3 capped pieces of the example, smaller than the whole app", () => {

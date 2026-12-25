@@ -108,7 +108,7 @@ describe("backup", () => {
 
   it("refuses a file that isn't a backup, or an app changed after signing", () => {
     expect(() => parseBackup("nope")).toThrow("isn't a Utopia backup");
-    expect(() => parseBackup(JSON.stringify({ utopia: "backup", v: 2 }))).toThrow("isn't a Utopia backup");
+    expect(() => parseBackup(JSON.stringify({ utopia: "backup", v: 99 }))).toThrow("newer Utopia");
     const b = makeBackup();
     b.apps.habits = { ...sign(b.apps.habits, keygen().secret), description: "changed" } as UtopiaPackage;
     expect(() => parseBackup(JSON.stringify(b))).toThrow("changed after it was signed");

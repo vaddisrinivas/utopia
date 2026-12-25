@@ -1,15 +1,17 @@
 // Watch an app file; on every save, validate it (check + lint) and run its examples/tests, then print.
 //   npx tsx scripts/dev.mts <file.utopia.json or .utopia.yaml>
 // Like test-app.mts but it stays open and re-runs on change; it never writes, builds or uploads.
-import { watch } from "node:fs";
+import { existsSync, watch } from "node:fs";
 import { formatVersion, loadApp, runCases, validate, type WithCases } from "./devkit.mts";
 import { openLink, serveApp } from "./lib/serve-app";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const file = process.argv[2];
-if (!file) {
-  console.log("usage: npx tsx scripts/dev.mts <file.utopia.json or .utopia.yaml>");
-  process.exit(1);
+if (!file || file.startsWith("-") || !existsSync(file)) {
+  const asked = file === "--help" || file === "-h";
+  if (file && !asked) console.log(`no such file: ${file}`);
+  console.log("usage: npm run dev -- <file.utopia.json or .utopia.yaml>   re-checks it on every save and serves it to a web build (DEV_PORT sets the port)");
+  process.exit(asked ? 0 : 1);
 }
 
 async function once() {

@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNod
 import { Linking, Pressable, Text, View } from "react-native";
 import type { ActionMessage } from "@utopia/a2ui";
 import { library } from "@utopia/device/device";
+import { useEmbedData } from "@utopia/device/embedAccess";
 import { custom, dataFor, findWidget, forSize, mayShow, widgetPackage, type WidgetDef, type WidgetSize } from "@utopia/device/widgets";
 import { run } from "@utopia/runtime/capabilities";
 import type { UtopiaPackage } from "@utopia/runtime/package";
@@ -37,7 +38,8 @@ const note = (text: string, onPress?: () => void, label?: string) => (
 export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft, inert }: { app: string; widget?: string; size?: WidgetSize; host: string; catalogs: RendererCatalog[]; def?: WidgetDef; inert?: boolean }): ReactNode {
   const mine = app === "yours" || !!draft, pkg = mine ? undefined : library.get(app), def = draft ?? (mine ? custom.list().find((x) => x.id === widget) : pkg ? findWidget(pkg, widget) : undefined), box = useContext(WidgetBox), span = SPAN[size];
   const dim = box ?? { w: span.cols * CELL() + (span.cols - 1) * 8, h: span.rows * CELL() + (span.rows - 1) * 8 };
-  const ok = (!!pkg || mine) && !!def && (mine || mayShow(def, host)), data = ok ? dataFor(def!, pkg ?? undefined, def!.id) : undefined, key = JSON.stringify(data ?? null); // read again each time Home redraws; the runtime restarts only when it changed
+  const ok = (!!pkg || mine) && !!def && (mine ? !def.sources?.length || mayShow({ ...def, shareable: false }, host) : mayShow(def, host)), // your widget that reads other apps: system screens only (ADR 0129)
+    data = ok ? dataFor(def!, pkg ?? undefined, def!.id) : undefined, key = JSON.stringify(data ?? null); // read again each time Home redraws; the runtime restarts only when it changed
   const rt = useMemo(() => (ok && data ? new AppRuntime(widgetPackage(forSize(def!, size), pkg ?? undefined, def!.sources?.length ? undefined : data), data, { save: () => undefined, toast: () => undefined }) : null), [pkg, def, ok, key, size]); // eslint-disable-line react-hooks/exhaustive-deps -- `key` stands for `data`; saves are dropped: read-only
   const subscribe = useMemo(() => (l: () => void) => rt?.processor.subscribe(l) ?? (() => undefined), [rt]);
   const current = useSyncExternalStore(subscribe, () => rt?.current ?? "", () => rt?.current ?? "");
@@ -55,10 +57,11 @@ export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft
   return (
     <Panel variant="card" tone={tone} style={frame} aria-label={def.title} role="group">
       {glow ? <LinearGradient pointerEvents="none" colors={[alpha(glow, theme.mode === "dark" ? 0.2 : 0.12), alpha(glow, 0)]} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.7 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), marginBottom: theme.space(2) }}>
+      <Pressable disabled={!pkg || inert} role={pkg && !inert ? "button" : undefined} aria-label={pkg && !inert ? `${tw("Open")} ${name}` : undefined} onPress={open} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), margin: -theme.space(2), marginBottom: 0, padding: theme.space(2) }} // inside the frame's padding, so the focus ring is not clipped
+     >
         {pkg ? <IconTile color={tone} size={dim.h < 120 ? 20 : 26}>{glyph(pkg.utopia.icon || "shape-outline", (dim.h < 120 ? 20 : 26) * 0.5, tone ? readable(c.white, appColor(tone), 3) : c.text)}</IconTile> : null}
         <Text numberOfLines={1} style={{ flex: 1, color: c.muted, fontSize: theme.size.sm, fontWeight: theme.look.type.weight.label, fontFamily: theme.look.type.label }}>{name}</Text>
-      </View>
+      </Pressable>
       <View style={{ flex: 1, minHeight: 0 }}>
         <InWidget.Provider value={{ w: dim.w - theme.space(6), h: dim.h - theme.space(6) - 28, open: pkg ? open : undefined }}>
           <AppLookProvider name={name} color={tone}>
@@ -66,7 +69,6 @@ export function WidgetView({ app, widget, size = "m", host, catalogs, def: draft
           </AppLookProvider>
         </InWidget.Provider>
       </View>
-      {inert ? null : <Pressable role="button" aria-label={`${tw("Open")} ${pkg?.name ?? def.title}`} onPress={open} style={{ position: "absolute", right: 0, top: 0, width: theme.minTarget, height: theme.minTarget }} />}
     </Panel>
   );
 }
@@ -94,13 +96,14 @@ export const embedRenderer = (catalogs: () => RendererCatalog[], frame: Componen
 };
 
 function EmbedApp({ app, view, style, a11y, catalogs }: { app: string; view?: string; style: unknown; a11y: object; catalogs: RendererCatalog[] }) {
-  const host = useContext(WidgetHost), pkg = library.get(app) ?? undefined, shown = pkg && view ? viewOf(pkg, view) : pkg ?? null;
-  const rt = useMemo(() => (shown && app !== host ? new AppRuntime(shown, library.data(app), hosts) : null), [shown, app, host]);
+  const host = useContext(WidgetHost), pkg = library.get(app) ?? undefined, shown = useMemo(() => (pkg && view ? viewOf(pkg, view) : pkg ?? null), [pkg, view]); // one object per package and view, or every redraw starts a new runtime (ADR 0131)
+  const seen = useEmbedData(host, app), may = !!seen && seen !== "locked"; // ADR 0129
+  const rt = useMemo(() => (shown && may && app !== host ? new AppRuntime(shown, JSON.parse(seen), hosts) : null), [shown, app, host, seen, may]);
   const subscribe = useMemo(() => (l: () => void) => rt?.processor.subscribe(l) ?? (() => undefined), [rt]);
   const current = useSyncExternalStore(subscribe, () => rt?.current ?? "", () => rt?.current ?? "");
-  const note = (t: string) => <Text style={{ color: theme.color.muted }}>{t}</Text>;
   if (!pkg) return note(tw("Install {app} to see this", { app }));
   if (app === host) return note(tw("An app can't embed itself"));
+  if (!may) return seen ? note(tw("{name} is locked", { name: pkg.name })) : note(tw("{app} isn't allowed to show {other}", { app: ((id) => library.get(id)?.name ?? id)(host.replace(/^preview-/, "")), other: pkg.name }), host.startsWith("preview-") ? undefined : () => void import("expo-router").then((m) => m.router.push(`/app/${encodeURIComponent(host)}/settings` as never))); // a preview has no settings
   if (!rt) return note(tw("{app} has no view called {view}", { app: pkg.name, view: view ?? "" }));
   return (
     <View style={[{ minHeight: 120 }, style as object]} role="group" aria-label={pkg.name} {...a11y}>

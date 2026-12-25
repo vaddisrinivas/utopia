@@ -5,7 +5,7 @@
  "icon": "food-steak",
  "color": "#c0504d",
  "category": "Health",
- "desc": "Count grams of protein per meal.",
+ "desc": "Count grams of protein per meal and see today against your goal.",
  "item": "meal",
  "items": "meals",
  "tip": "Aim for a spread across meals.",
@@ -72,7 +72,8 @@
  "with": [
   "healthdata",
   "voice",
-  "place"
+  "place",
+  "daytotal"
  ],
  "replaces": [
   "protein-tracker"

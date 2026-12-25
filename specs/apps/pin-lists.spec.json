@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "travel",
   "id": "pin-lists",
   "name": "Pin Lists",
   "icon": "pin-outline",
@@ -19,7 +19,13 @@
    {
     "key": "list",
     "label": "List",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Date night",
+     "Brunch",
+     "Views",
+     "Kid friendly"
+    ]
    },
    {
     "key": "city",
@@ -55,222 +61,10 @@
     "visited": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "place",
+   "wayto"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/pins"
-     },
-     "field": "list"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pins"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "list": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Place is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/pins",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "list": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/list"
-            }
-           }
-          },
-          "city": {
-           "@path": "/draft/city"
-          },
-          "visited": {
-           "@path": "/draft/visited"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/pins",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "list": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/list"
-            }
-           }
-          },
-          "city": {
-           "@path": "/draft/city"
-          },
-          "visited": {
-           "@path": "/draft/visited"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Pin saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📌 Pin Lists\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "pins": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "3e3492a27255a07d"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "list": [
-     "Date night"
-    ],
-    "city": "",
-    "visited": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -281,7 +75,9 @@
       "name": "x",
       "list": "x",
       "city": "x",
-      "visited": false
+      "visited": false,
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

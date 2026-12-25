@@ -1,7 +1,8 @@
 # run-pace-log — Pace Log
 
 ## data
-start #d4408b6a8c runs:[28] cfg:object stats:object draft:object ui:object view:object $me:object
+start #e7db752bed runs:[28] cfg:object stats:object draft:object ui:object view:object records:[0] $version:number $me:object
+computed /view/top_stats = 6
 computed /view/mname = "March"
 computed /view/done = []
 computed /view/runs = []
@@ -66,7 +67,7 @@ computed /view/iv/total = 38
 computed /view/iv/label = "Ready"
 reload same; reopen same
 without /runs: filled
-migrate 0→1: /$golden = 32; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -282,7 +283,7 @@ ask button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #4db0c0eb37
 edit button={"id":"r1"} →edit
   /draft/date = "2026-10-18"
   /draft/feel = "Steady"
@@ -298,7 +299,7 @@ edit button={"id":"r1"} →edit
   /view/pace_draft = "6:15"
   /view/pace_draft_S = 375
   /view/pace_draft_s = 15
-  headless ok "Done" #e5e999fdb9
+  headless ok "Done" #ce3ca316b2
 ivlog button={} →add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
   /draft/date = "2026-03-14"
   /draft/km = 0
@@ -313,7 +314,7 @@ ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
   /cfg/reps = 6
   /cfg/run = 20
   /view/iv/total = 23
-  headless ok "Done" #736e0c70a9
+  headless ok "Done" #04d03fae8b
 ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"⏲️ …#a5253e38a8
   /ui/end = "2026-03-14T15:19:26.000Z"
   /ui/phase = "warm"
@@ -328,19 +329,19 @@ logplan args={} →add
   /view/pace_draft = "–"
   /view/pace_draft_S = 0
   /view/pace_draft_m = 0
-  headless ok "Done" #33301e70bd
+  headless ok "Done" #b581473357
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #2f086a5921
 quick button={"km":5,"mins":32,"type":"Easy"} →add
   /draft/date = "2026-03-14"
   /draft/mins = 32
   /view/pace_draft = "6:24"
   /view/pace_draft_S = 384
   /view/pace_draft_s = 24
-  headless ok "Done" #e5cd29fe1d
+  headless ok "Done" #96854e0ae5
 remove button={} toast=["Run deleted"]
-  headless ok "Run deleted" #67e19d7b69
+  headless ok "Run deleted" #4db0c0eb37
 save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["haptic",null]]
   /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#8d1177c6b5
   /view/badges/0/got = true
@@ -358,12 +359,12 @@ save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[
   /view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9dc50cd7ed
   /view/s/count = 1
   /view/s/total = 5
-  headless ok "Run saved" #49d31b94dd
+  headless ok "Run saved" #3c5b05c34a
 share button={} native=[["share","🏃 My week in Pace Log: 0 km in 0 runs, avg pace – /km, 3-day streak. March challenge: 0 of 120 km."]]
 shareRun button={"text":"🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"} native=[["share","🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"]]
 timeup button={}
 
-## expressions ×158
+## expressions ×159
 {"@call":"add","args":{"a":{"@call":"daysB…#d0cfcd7237 → 18
 {"@call":"add","args":{"a":{"@call":"forma…#9819df8f6c → 14
 {"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
@@ -446,7 +447,7 @@ timeup button={}
 {"@call":"gt","args":{"a":{"@call":"count"…#ac7379c2e1 → false
 {"@call":"gt","args":{"a":{"@call":"count"…#2e098eba58 → false
 {"@call":"gt","args":{"a":{"@call":"daysBe…#c3080e1fa0 → false
-{"@call":"gt","args":{"a":{"@path":"/stats…#cc5b802820 → false
+{"@call":"gt","args":{"a":{"@path":"/stats…#22ef39e55c → false
 {"@call":"if","args":{"condition":{"@call"…#57914dd576 → "Ready"
 {"@call":"if","args":{"condition":{"@call"…#ab4215d3d0 → 3
 {"@call":"if","args":{"condition":{"@call"…#d5a0967ca6 → 0
@@ -478,12 +479,13 @@ timeup button={}
 {"@call":"length","args":{"value":{"@path":"/view/x"}}} → 0
 {"@call":"lt","args":{"a":{"@path":"/ui/ro…#e42097a57b → true
 {"@call":"max","args":{"field":"km","list"…#122e519826 → 0
+{"@call":"max","args":{"list":[{"@call":"m…#21e40e4c61 → 6
 {"@call":"min","args":{"field":"pace","lis…#f95280860b → 0
 {"@call":"min","args":{"field":"pace","lis…#cbac738265 → 0
 {"@call":"not","args":{"value":{"@call":"g…#5d407826e0 → false
-{"@call":"not","args":{"value":{"@call":"l…#dfe7d6d154 → true
 {"@call":"not","args":{"value":{"@call":"l…#e88829d214 → false
 {"@call":"not","args":{"value":{"@call":"l…#63a1dd8dce → false
+{"@call":"not","args":{"value":{"@call":"l…#171c08ab13 → true
 {"@call":"round","args":{"digits":0,"value…#f301180927 → 38
 {"@call":"round","args":{"digits":0,"value…#9c89b08dda → 0
 {"@call":"round","args":{"digits":0,"value…#1bb1bfbc52 → 360

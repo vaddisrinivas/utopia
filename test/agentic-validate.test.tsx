@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 // The engine behind eval/agentic/validate.mts, run under vitest because the headless render uses the app's own renderer. Input env AGE_FILE, AGE_VARIANT (1|2), AGE_TARGET (app id, optional), AGE_OUT (json path).
 import { readFileSync, writeFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { staticScore, structural, PROMPTS } from "@utopia/ai/appEval";
 import { specSchema, toVariant } from "@utopia/ai/specfirst";
 import { compose } from "@utopia/ai/family";
@@ -16,7 +15,6 @@ import { similarity } from "../eval/reference/score";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 
-afterEach(cleanup);
 const e = process.env;
 describe("agentic validate", () => {
   it.runIf(!!e.AGE_FILE)("checks, renders and plays one app", async () => {

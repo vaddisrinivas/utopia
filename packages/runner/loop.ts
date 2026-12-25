@@ -1,5 +1,5 @@
 // The always-on loop. A pass drives the SAME device background path a phone runs when the system wakes it (background.ts →
-// flows.ts runInBackground): app schedules come due, `when: connector` rules poll their watch ops, `when: webhook` rules drain
+// flows.ts runSchedules, checkToEnd): app schedules come due, `when: connector` rules poll their watch ops, `when: webhook` rules drain
 // what the relay queued, and firing rules push through the headless `native` (push.mts). The loop just decides when a pass runs
 // and keeps going; it reuses, never reimplements, that logic. Injecting runBackground/now/timers keeps it testable with a fake relay.
 import type { RunnerConfig } from "./config";

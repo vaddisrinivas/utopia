@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 // @ts-expect-error tsx-only script path (a .mts import)

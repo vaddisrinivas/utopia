@@ -2,16 +2,19 @@
 // sends the whole app's data as a `sync` letter when it changes; the phone joins it into its own copy cell by cell (watchSync.ts: both devices' edits stay, a field both
 // changed keeps the phone's value here and the watch's own is kept as an open conflict, so the library's conflict screen settles it) and sends its own copy back.
 // Which apps a watch carries: the apps that say `targets.devices` has "watch", delivered once per version as `app` letters. Pure, with the device's store passed in.
-import { acked, appLetters, mergeData, outLetters, outbox, revOf, takeData, wipes, type Clash } from "@utopia/runtime/watchSync";
-import type { Conflict } from "@utopia/runtime/session/crdt";
+import { acked, appLetters, heard, known, late, mergeData, numbered, outLetters, outbox, revOf, strip, takeData, wipes, type Clash } from "@utopia/runtime/watchSync";
+import { noted, type Conflict } from "@utopia/runtime/session/crdt";
+import { restoreDemo, withoutDemo } from "@utopia/runtime/demoData";
 import { isObj } from "@utopia/util/obj";
+import { tryParse } from "@utopia/util/json";
 
 type Json = unknown;
 type Obj = Record<string, Json>;
 export type Io = {
   /** The app's data on this phone (undefined: none, or a locked app: nothing here reads a sealed app). */
   data(app: string): Obj | undefined;
-  save(app: string, data: Obj): void;
+  /** False: this device couldn't store it. */
+  save(app: string, data: Obj): boolean | void;
   /** The phone's own small store (localStorage). */
   get(k: string): string | null;
   set(k: string, v: string): void;
@@ -20,32 +23,51 @@ export type Io = {
   /** Both versions of a cell the two devices changed (library.keepBoth): `found` are the open conflicts as the library lists them. */
   keep(found: Conflict[]): void;
 };
+const SCREEN = ["view", "ui", "draft", "stats"];
 const baseKey = (app: string) => `utopia:watchBase:${app}`;
-const own = (o: Obj) => Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith("$")));
+/** What the two last agreed on, sample rows out (one kept from before this rule would read as deleted). */
+const baseOf = (io: Io, app: string) => { const b = JSON.parse(io.get(baseKey(app)) || "null") as Obj | null; return b && withoutDemo(b as never) as Obj; };
+
+const readable = (io: Io, app: string) => { const d = io.data(app); return d?.$locked ? undefined : d; }; // a shut app reads as {$locked}: that is not its data
 
 /** An app's data from the watch (the text of its `sync` letter), joined into the phone's. Returns whether the watch should hear the phone's copy back (the phone has something it lacks). */
 export function fromWatch(io: Io, app: string, text: string, now = Date.now()): boolean {
-  const mine = io.data(app);
+  const all = readable(io, app), mine = all && withoutDemo(all as never) as Obj; // sample rows stay on the phone (ADR 0077): neither sent nor taken back
   let theirs: Json;
   try { theirs = JSON.parse(text); } catch { return false; }
-  if (!mine || !isObj(theirs)) return false;
-  const r = mergeData(JSON.parse(io.get(baseKey(app)) || "null"), mine, theirs, "mine");
-  io.set(baseKey(app), JSON.stringify(r.base));
+  if (!all || !mine || !isObj(theirs) || late(io, app, theirs)) return false;
+  theirs = withoutDemo(theirs as never) as Obj;
+  const base = baseOf(io, app), r = mergeData(known(io, app, theirs, base), mine, theirs as Obj, "mine");
   if (wipes(mine, r.data)) io.backup(app);
   const next: Obj = { ...Object.fromEntries(Object.entries(mine).filter(([k]) => k.startsWith("$"))), ...r.data };
-  if (JSON.stringify(next) !== JSON.stringify(mine)) io.save(app, next);
-  if (r.clashes.length) io.keep(r.clashes.map((c) => conflict(app, c, now)));
-  return JSON.stringify(r.data) !== JSON.stringify(own(theirs));
+  if (JSON.stringify(next) !== JSON.stringify(mine) && io.save(app, restoreDemo(next as never, all as never) as Obj) === false) return false;
+  io.set(baseKey(app), JSON.stringify(r.base)); // agreed only once it is stored
+  heard(io, app, theirs, base, r.base);
+  const found = [...r.clashes, ...fromIts(io, app, (theirs as Obj).$conflicts, r.clashes)].filter((c) => !SCREEN.includes(c.path[0]!)); // the screen's own state is nobody's edit
+  if (found.length) io.keep(found.flatMap((c) => conflict(app, c, now, next)));
+  return JSON.stringify(r.data) !== JSON.stringify(strip(theirs));
 }
 
-/** A clash as an open conflict: the phone's value stands (`keep`), the watch's is `other`, at the cell's path as the library names it (app/list/id/field). */
-const conflict = (app: string, c: Clash, now: number): Conflict => ({ app, path: [app, ...c.path].join("/"), other: c.theirs, keep: c.mine, gone: c.theirs === undefined, at: now });
+/** The clashes only the watch saw (it heard the phone first), told from the phone's side; not one twice, nor one both sides found. */
+function fromIts(io: Io, app: string, list: Json, here: Clash[]): Clash[] {
+  const key = `utopia:watchClash:${app}`, kept = tryParse<unknown>(io.get(key), null), was = (k: string) => (isObj(kept) && Array.isArray(kept[k]) ? (kept[k] as string[]) : []), name = (c: Clash) => JSON.stringify([c.path, c.mine, c.theirs]);
+  const its = (Array.isArray(list) ? list : []).filter((c): c is Clash => isObj(c) && Array.isArray(c.path)), told = its.map((c) => JSON.stringify(c)), own = [...was("own"), ...here.map(name)];
+  const out = its.filter((_, i) => !was("told").includes(told[i]!)).map((c): Clash => ({ path: c.path.map(String), mine: c.theirs, theirs: c.mine })).filter((c) => { const i = own.indexOf(name(c)); if (i >= 0) own.splice(i, 1); return i < 0; });
+  if (told.length || here.length || was("own").length) io.set(key, JSON.stringify({ told, own: here.map(name).filter((n) => own.includes(n)) }));
+  return out;
+}
+/** A clash as open conflicts: the phone's value stands (`keep`), the watch's is `other`, at the cell's path as the library names it (app/list/id/field), or at each cell of a record one side deleted. */
+function conflict(app: string, c: Clash, now: number, data: Obj): Conflict[] {
+  let x: Json = data;
+  const at = ["data", app, ...c.path.map((k) => { const row = Array.isArray(x) ? (x.find((r) => isObj(r) && String(r.id) === k) as Obj | undefined) ?? { id: k } : undefined; x = row ?? (isObj(x) ? x[k] : undefined); return row ? [row.id] : k; })];
+  return noted({ app, path: [app, ...c.path].join("/"), other: c.theirs, keep: c.mine, gone: c.theirs === undefined, ...(c.mine === undefined && { keepGone: true }), at: now }, at);
+}
 
 /** What to send the watch for an app (n: the outbox count being sent): null when there is no data, else the letters (one `sync` letter, or `data` parts when it is too big) and whether an ack must clear them. */
 export function toWatch(io: Io, app: string, n: number): { big: boolean; letters: string[] } | null {
-  const d = io.data(app);
-  if (!d) return null;
-  const letters = outLetters(io, app, d, JSON.parse(io.get(baseKey(app)) || "null"), n);
+  const all = readable(io, app);
+  if (!all) return null;
+  const base = baseOf(io, app), letters = outLetters(io, app, numbered(io, app, withoutDemo(all as never), base), base, n);
   return { big: letters.length > 0 && !letters[0].includes('"t":"sync"'), letters };
 }
 
@@ -54,6 +76,7 @@ export function fromParts(io: Io, q: ReturnType<typeof outbox>, raw: string): { 
   if (acked(io, q, raw)) return { reply: false };
   let id = "";
   try { id = String(JSON.parse(raw).id); } catch { return null; }
+  if (io.data(id)?.$locked) return null; // not taken and not acknowledged: the watch sends it again
   const t = takeData(io, raw, JSON.parse(io.get(baseKey(id)) || "null"));
   if (!t) return null;
   return { ack: t.ack, reply: t.theirs ? fromWatch(io, t.app, t.theirs) : false };

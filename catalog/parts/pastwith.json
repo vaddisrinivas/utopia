@@ -1,0 +1,113 @@
+{
+ "id": "pastwith",
+ "summary": "Everything else written down under the same name, newest first, while one is open.",
+ "provides": [
+  "function:filter"
+ ],
+ "computed": {
+  "/view/past": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/{{title}}"
+      }
+     }
+    },
+    "then": [],
+    "else": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@call": "exclude",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "id": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/editing"
+               }
+              }
+             },
+             "then": "-",
+             "else": {
+              "@path": "/ui/editing"
+             }
+            }
+           }
+          }
+         }
+        },
+        "where": {
+         "{{title}}": {
+          "@path": "/draft/{{title}}"
+         }
+        }
+       }
+      },
+      "by": "{{sortKey}}",
+      "desc": true
+     }
+    }
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_past_h",
+   "f_past"
+  ],
+  "components": [
+   {
+    "id": "f_past_h",
+    "component": "Text",
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "### Also with ${/draft/{{title}}}"
+     }
+    },
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/past"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "f_past",
+    "component": "List",
+    "children": {
+     "path": "/view/past"
+    },
+    "item": {
+     "title": {
+      "$if": "text2",
+      "then": "{{text2}}",
+      "else": "{{title}}"
+     },
+     "meta": "{{meta}}"
+    }
+   }
+  ]
+ }
+}

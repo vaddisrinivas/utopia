@@ -5,10 +5,10 @@
 | | |
 | --- | --- |
 | id | `session.doc` |
-| version | **1.0.0** |
+| version | **1.1.0** |
 | owner | `packages/runtime/session/session.ts` |
 | carried by | shared lists, rooms, live play, quests, hand-off and casting: members, state document, event log, transport need |
-| schema | [1.0.0](session.doc/1.0.0.schema.json) · [latest](session.doc/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.doc/1.0.0.schema.json` |
+| schema | [1.1.0](session.doc/1.1.0.schema.json) · [latest](session.doc/latest.schema.json) · `https://apps.thetechcruise.com/contracts/session.doc/1.1.0.schema.json` |
 | goldens | `contracts/goldens/session.doc/` |
 
 ADR 0043. One model, six kinds. The event log is append-only in total order; presence is ephemeral and never part of it.
@@ -38,4 +38,5 @@ ADR 0043. One model, six kinds. The event log is append-only in total order; pre
 
 ## Published versions
 
+- [1.1.0](session.doc/1.1.0.schema.json)
 - [1.0.0](session.doc/1.0.0.schema.json)

@@ -1,0 +1,5 @@
+[
+  {"id": "kids", "name": "Kids", "about": "Only the apps you choose, no AI, no web pages, no new apps, no camera, contacts or location.", "limits": {"scope": "all", "apps": [], "deny": ["camera", "microphone", "contacts", "location"], "hosts": [], "ai": [], "sources": []}},
+  {"id": "counter", "name": "Shop counter", "about": "One app fills the screen. No AI, no new apps, no contacts or location.", "limits": {"scope": "all", "one": "", "deny": ["contacts", "location"], "ai": [], "sources": []}},
+  {"id": "staff", "name": "Staff", "about": "For a phone of someone's own: limits only this workspace's apps, never their Personal ones.", "limits": {"scope": "workspace", "deny": ["contacts", "location"]}}
+]

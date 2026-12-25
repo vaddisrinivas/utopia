@@ -1,3 +1,4 @@
+// @no-shell
 // The browser standard APIs behind the web and headset ops (packages/sync/browser.ts): each is used when present, and the next best thing when not.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { giveFile, showPlaying } from "@utopia/sync/browser";
@@ -21,9 +22,9 @@ describe("browser APIs", () => {
     expect(write).toHaveBeenCalled();
     expect(close).toHaveBeenCalled();
   });
-  it("treats a closed share sheet as done, not as an error", async () => {
+  it("says when the share sheet was closed, without an error", async () => {
     vi.stubGlobal("navigator", { canShare: () => true, share: async () => { throw Object.assign(new Error("x"), { name: "AbortError" }); } });
-    expect(await giveFile(uri, "a.txt")).toBe("shared");
+    expect(await giveFile(uri, "a.txt")).toBe("cancelled");
   });
   it("puts what plays on the media session, and does nothing without one", () => {
     const handlers: Record<string, () => void> = {}, session = { metadata: null as unknown, setActionHandler: (k: string, f: () => void) => void (handlers[k] = f) };

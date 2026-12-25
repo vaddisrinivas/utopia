@@ -1,0 +1,707 @@
+{
+ "id": "till",
+ "summary": "A till: tap things into the basket, take cash or card, take something back. A sale is one row for each thing, with the price it was sold at, so two tills never write over each other.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:moneySum",
+  "function:moneyMul",
+  "function:moneyFormat",
+  "function:groupSum",
+  "function:find",
+  "function:filter",
+  "step:each",
+  "native:haptic"
+ ],
+ "lists": {
+  "sales": {
+   "what": "text",
+   "item": "text",
+   "amount": "number",
+   "total": "number",
+   "pay": "text",
+   "kind": "text",
+   "of": "text",
+   "date": "date"
+  }
+ },
+ "data": {
+  "sales": []
+ },
+ "ui": {
+  "basket": [],
+  "row": {},
+  "sale": {},
+  "due": 0,
+  "code": ""
+ },
+ "computed": {
+  "/view/s/basket": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@path": "/ui/basket"
+    },
+    "field": "price"
+   }
+  },
+  "/view/sold": {
+   "@call": "sort",
+   "args": {
+    "by": "at",
+    "desc": true,
+    "list": {
+     "@path": "/sales"
+    }
+   }
+  },
+  "/view/soldToday": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/view/sold"
+    },
+    "where": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   }
+  },
+  "/view/s/takings": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@path": "/view/soldToday"
+    },
+    "field": "total"
+   }
+  },
+  "/view/s/takings_text": {
+   "@call": "moneyFormat",
+   "args": {
+    "value": {
+     "@path": "/view/s/takings"
+    },
+    "currency": "{{currency}}"
+   }
+  },
+  "/view/byPay": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@path": "/view/soldToday"
+    },
+    "by": "pay",
+    "field": "total"
+   }
+  },
+  "/view/byThing": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@path": "/view/sold"
+    },
+    "by": "what",
+    "field": "total"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "list",
+   "primary": {
+    "label": "Sell",
+    "action": {
+     "event": {
+      "name": "sell",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "till",
+   "component": "Card",
+   "child": "till_c",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/basket"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "till_c",
+   "component": "Column",
+   "children": [
+    "till_rows",
+    "till_sum",
+    "till_pay"
+   ]
+  },
+  {
+   "id": "till_rows",
+   "component": "List",
+   "children": {
+    "path": "/ui/basket"
+   },
+   "item": {
+    "title": "what",
+    "meta": [
+     "price"
+    ]
+   },
+   "tap": false,
+   "actions": [
+    {
+     "label": "Take out",
+     "action": {
+      "event": {
+       "name": "unsell",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "till_sum",
+   "component": "Stat",
+   "label": "To pay",
+   "value": {
+    "@call": "moneyFormat",
+    "args": {
+     "value": {
+      "@path": "/view/s/basket"
+     },
+     "currency": "{{currency}}"
+    }
+   }
+  },
+  {
+   "id": "till_pay",
+   "component": "Row",
+   "children": [
+    "pay_cash",
+    "pay_card"
+   ]
+  },
+  {
+   "id": "pay_cash",
+   "component": "Button",
+   "child": "pay_cash_t",
+   "variant": "primary",
+   "action": {
+    "event": {
+     "name": "take",
+     "context": {
+      "pay": "Cash"
+     }
+    }
+   }
+  },
+  {
+   "id": "pay_cash_t",
+   "component": "Text",
+   "text": "Take cash"
+  },
+  {
+   "id": "pay_card",
+   "component": "Button",
+   "child": "pay_card_t",
+   "action": {
+    "event": {
+     "name": "take",
+     "context": {
+      "pay": "Card"
+     }
+    }
+   }
+  },
+  {
+   "id": "pay_card_t",
+   "component": "Text",
+   "text": "Take card"
+  },
+  {
+   "$if": "has_scan",
+   "then": [
+    {
+     "id": "till_scan",
+     "component": "Button",
+     "child": "till_scan_t",
+     "action": {
+      "event": {
+       "name": "scan_sell"
+      }
+     }
+    },
+    {
+     "id": "till_scan_t",
+     "component": "Text",
+     "text": "Scan to sell"
+    }
+   ]
+  },
+  {
+   "id": "t_sales",
+   "component": "Column",
+   "children": [
+    "sold_today",
+    "sold_pay",
+    "sold",
+    "sold_things"
+   ]
+  },
+  {
+   "id": "sold_today",
+   "component": "Stat",
+   "label": "Today",
+   "value": {
+    "@path": "/view/s/takings_text"
+   }
+  },
+  {
+   "id": "sold_pay",
+   "component": "Plot",
+   "variant": "donut",
+   "title": "Today by cash and card",
+   "data": {
+    "@path": "/view/byPay"
+   }
+  },
+  {
+   "id": "sold",
+   "component": "List",
+   "children": {
+    "path": "/view/sold"
+   },
+   "item": {
+    "title": "what",
+    "sub": "kind",
+    "meta": [
+     "total",
+     "pay",
+     "date"
+    ]
+   },
+   "tap": false,
+   "actions": [
+    {
+     "label": "Take back",
+     "a11y": "Take back",
+     "visible": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "kind"
+       },
+       "b": "Sale"
+      }
+     },
+     "action": {
+      "event": {
+       "name": "take_back",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sold_things",
+   "component": "Plot",
+   "variant": "bar",
+   "title": "What sells",
+   "data": {
+    "@path": "/view/byThing"
+   }
+  }
+ ],
+ "rowActions": [
+  {
+   "$if": "bool",
+   "then": [],
+   "else": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "till",
+   "order": 18
+  },
+  {
+   "$if": "has_scan",
+   "then": {
+    "id": "till_scan",
+    "order": 28
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Sales",
+   "child": "t_sales",
+   "order": 12
+  }
+ ],
+ "widget": [
+  {
+   "label": "Today",
+   "value": "/view/s/takings_text"
+  }
+ ],
+ "actions": {
+  "sell": [
+   {
+    "set": "/ui/row",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "add": "/ui/basket",
+    "item": {
+     "item": {
+      "@path": "/ui/row/id"
+     },
+     "what": {
+      "@path": "/ui/row/{{title}}"
+     },
+     "price": {
+      "@path": "/ui/row/{{num}}"
+     }
+    }
+   },
+   {
+    "native": "haptic"
+   }
+  ],
+  "unsell": [
+   {
+    "remove": "/ui/basket",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ],
+  "take": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/basket"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing in the basket"
+     }
+    ],
+    "else": [
+     {
+      "set": "/ui/due",
+      "to": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@path": "/ui/basket"
+        },
+        "field": "price"
+       }
+      }
+     },
+     {
+      "each": {
+       "@path": "/ui/basket"
+      },
+      "do": [
+       {
+        "add": "/sales",
+        "item": {
+         "what": {
+          "@path": "/$event/item/what"
+         },
+         "item": {
+          "@path": "/$event/item/item"
+         },
+         "amount": 1,
+         "total": {
+          "@path": "/$event/item/price"
+         },
+         "pay": {
+          "@path": "/$event/pay"
+         },
+         "kind": "Sale",
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      ]
+     },
+     {
+      "set": "/ui/basket",
+      "to": []
+     },
+     {
+      "native": "haptic"
+     },
+     {
+      "toast": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "Sold for ",
+         {
+          "@call": "moneyFormat",
+          "args": {
+           "value": {
+            "@path": "/ui/due"
+           },
+           "currency": "{{currency}}"
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "take_back": [
+   {
+    "set": "/ui/sale",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/sales"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/sale/total"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/sales"
+          },
+          "where": {
+           "of": {
+            "@path": "/$event/id"
+           }
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "toast": "Already taken back"
+       }
+      ],
+      "else": [
+       {
+        "add": "/sales",
+        "item": {
+         "what": {
+          "@path": "/ui/sale/what"
+         },
+         "item": {
+          "@path": "/ui/sale/item"
+         },
+         "amount": -1,
+         "total": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "moneyMul",
+            "args": {
+             "a": {
+              "@path": "/ui/sale/total"
+             },
+             "b": -1
+            }
+           },
+           "digits": 2
+          }
+         },
+         "pay": {
+          "@path": "/ui/sale/pay"
+         },
+         "kind": "Returned",
+         "of": {
+          "@path": "/$event/id"
+         },
+         "date": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       },
+       {
+        "toast": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Give back ",
+           {
+            "@call": "moneyFormat",
+            "args": {
+             "value": {
+              "@path": "/ui/sale/total"
+             },
+             "currency": "{{currency}}"
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "scan_sell": {
+   "$if": "has_scan",
+   "then": [
+    {
+     "native": "scan",
+     "into": "/ui/code"
+    },
+    {
+     "set": "/ui/row",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/{{items}}"
+         },
+         "where": {
+          "code": {
+           "@path": "/ui/code"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/code"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/row"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "No {{item}} has this code"
+      }
+     ],
+     "else": [
+      {
+       "call": "sell",
+       "args": {
+        "id": {
+         "@path": "/ui/row/id"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

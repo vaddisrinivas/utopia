@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`rules give the same games > chess 1`] = `"cdd5397c47147110"`;
+
+exports[`rules give the same games > chess, a tangle 1`] = `"bce4e4e2e43f8996"`;
+
+exports[`rules give the same games > chess, castling both ways 1`] = `"fcbbd8a48fbde31b"`;
+
+exports[`rules give the same games > chess, castling through and out of check 1`] = `"fe2cb84e856b5810"`;
+
+exports[`rules give the same games > chess, promotion and en passant 1`] = `"a644b5a90b8c60ad"`;
+
+exports[`rules give the same games > draughts 1`] = `"9923bc181bc2e47c"`;
+
+exports[`rules give the same games > draughts, flying on eight 1`] = `"c6da4418e1e40ada"`;
+
+exports[`rules give the same games > draughts, international 1`] = `"e3235060c4ea546e"`;
+
+exports[`rules give the same games > mancala 1`] = `"4f812591ddb74794"`;
+
+exports[`rules give the same games > mancala, small 1`] = `"d56882b65d1b1ac4"`;
+
+exports[`rules give the same games > morris 1`] = `"97bfb5f5438ce839"`;

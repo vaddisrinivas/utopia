@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "agents",
+  "family": "work",
   "id": "interview-prep",
   "name": "Interview Prep",
   "icon": "microphone",
@@ -19,12 +19,18 @@
    {
     "key": "answer",
     "label": "Answer",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Behavioral",
+     "Technical",
+     "Culture",
+     "Salary"
+    ]
    },
    {
     "key": "ready",
@@ -56,393 +62,12 @@
    }
   ],
   "omit": [
-   "remind",
-   "digest",
-   "bg",
-   "lock"
+   "steps"
+  ],
+  "with": [
+   "place",
+   "gist"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/questions"
-     },
-     "field": "type"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "question",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/questions"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "here": [
-    {
-     "native": "location",
-     "into": "/draft/place"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "map": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/lat"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No place saved for this one"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/answer",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/answer"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/answer"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/question"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Question is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/questions",
-         "top": true,
-         "item": {
-          "question": {
-           "@path": "/draft/question"
-          },
-          "answer": {
-           "@path": "/draft/answer"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "ready": {
-           "@path": "/draft/ready"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/questions",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "question": {
-           "@path": "/draft/question"
-          },
-          "answer": {
-           "@path": "/draft/answer"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "ready": {
-           "@path": "/draft/ready"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Question saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎤 Interview Prep\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "question"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate key points"
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_map",
-     "component": "Button",
-     "child": "f_map_t",
-     "action": {
-      "event": {
-       "name": "map",
-       "context": {
-        "lat": {
-         "@path": "/draft/place/lat"
-        },
-        "lng": {
-         "@path": "/draft/place/lng"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate key points"
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    },
-    {
-     "id": "f_map_t",
-     "component": "Text",
-     "text": "🗺 Open in maps"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "27f54fa575e0464b"
-   }
-  },
-  "permissions": [
-   "location",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add"
-  ],
-  "data": {
-   "draft": {
-    "question": "",
-    "answer": "",
-    "type": [
-     "Behavioral"
-    ],
-    "ready": false,
-    "place": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "question"
-    ],
-    "said": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -453,7 +78,9 @@
       "question": "x",
       "answer": "x",
       "type": "x",
-      "ready": false
+      "ready": false,
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

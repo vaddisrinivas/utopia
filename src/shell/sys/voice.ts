@@ -12,7 +12,7 @@ const finish = (d: VoiceDone) => (d.open && !d.open.startsWith("voice") ? router
 
 /**
  * `utopia://voice/<open|run|add|ask>?app=…&action=…&text=…` (packages/device/voice.ts): Google Assistant's shortcuts and the iPhone's fallback
- * when Utopia wasn't running. Opening and asking go straight on; a change asks every time, since a link can come from anywhere — unless it
+ * when Utopia wasn't running. Opening goes straight on, a question waits in the assistant's box; a change asks every time, since a link can come from anywhere — unless it
  * carries this device's key (a quick action's link, packages/device/quick.ts), which runs like a tap (a destructive one still asks).
  */
 provide("voice", "What an assistant or link asked for (add, run) while it waits for a yes", () => {

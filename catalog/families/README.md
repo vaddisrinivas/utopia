@@ -59,20 +59,20 @@ The shell gives every family these, so they are left out of the 30 to 60: sync a
 
 | Family | Rivals | Features | have | config | gap |
 | --- | --- | --- | --- | --- | --- |
-| Tasks and checklists (`tasks`) | 8 | 58 | 35 | 21 | 2 |
-| Notes and journal (`notes`) | 10 | 59 | 41 | 14 | 4 |
+| Tasks and checklists (`tasks`) | 8 | 58 | 37 | 21 | 0 |
+| Notes and journal (`notes`) | 10 | 59 | 43 | 15 | 1 |
 | Money, budget and bills (`money`) | 9 | 56 | 41 | 14 | 1 |
-| Health, habits and fitness (`health`) | 13 | 60 | 30 | 23 | 7 |
-| People and contacts (`people`) | 9 | 57 | 34 | 19 | 4 |
-| Events, trips and planning (`events`) | 9 | 60 | 36 | 18 | 6 |
-| Inventory and collections (`inventory`) | 9 | 59 | 39 | 16 | 4 |
-| Food and cooking (`food`) | 9 | 60 | 29 | 26 | 5 |
-| Home, pets and garden (`home`) | 9 | 60 | 33 | 21 | 6 |
-| Study and learning (`learning`) | 9 | 60 | 39 | 18 | 3 |
-| Work and projects (`work`) | 10 | 60 | 37 | 21 | 2 |
-| Games, media and hobbies (`fun`) | 9 | 60 | 38 | 20 | 2 |
-| Play, stories and quests (`play`) | 9 | 59 | 45 | 11 | 3 |
-| **All** |  | 768 | 477 | 242 | 49 |
+| Health, habits and fitness (`health`) | 13 | 60 | 33 | 24 | 3 |
+| People and contacts (`people`) | 9 | 57 | 36 | 20 | 1 |
+| Events, trips and planning (`events`) | 9 | 60 | 39 | 18 | 3 |
+| Inventory and collections (`inventory`) | 9 | 59 | 41 | 17 | 1 |
+| Food and cooking (`food`) | 9 | 60 | 31 | 27 | 2 |
+| Home, pets and garden (`home`) | 9 | 60 | 37 | 22 | 1 |
+| Study and learning (`learning`) | 9 | 60 | 41 | 18 | 1 |
+| Work and projects (`work`) | 10 | 60 | 39 | 21 | 0 |
+| Games, media and hobbies (`fun`) | 9 | 60 | 39 | 20 | 1 |
+| Play, stories and quests (`play`) | 9 | 59 | 46 | 12 | 1 |
+| **All** |  | 768 | 503 | 249 | 16 |
 
 Most of every family is `have` or `config`: the building blocks are there, and the shallow variants come from not using them. The gaps are few, small, and shared.
 
@@ -82,30 +82,20 @@ Ties break by the number of features it fills. Size is S about an hour, M half a
 
 | # | Gap | Families | Features | Size | What | Least-code fill | Families named |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `live-activity` | 7 | 7 | M | Lock-screen timer or progress: A running timer or progress that stays on the lock screen or in the status bar (workout rest, cooking, focus, a trip leg). | Drive an ActivityKit Live Activity (iOS) and an ongoing notification with a chronometer (Android) from the same `picture` and `contributes` line widgets already use. Library: expo-widgets (already in) with ActivityKit. | tasks, health, events, food, work, play, care |
-| 2 | `persistent-alarm` | 6 | 6 | M | Alarm that rings until answered: A reminder that keeps ringing through silent and focus modes until acknowledged (medicine, wake-up, a timer). | An `alarm: true` argument on `notify`: AlarmManager.setAlarmClock on Android and AlarmKit on iOS 26; Done and Snooze buttons exist already. Standard: Android AlarmManager alarm clock, iOS AlarmKit. | tasks, health, events, food, home, care |
-| 3 | `doc-viewer` | 5 | 5 | M | In-app PDF and image viewer: Open a PDF or large picture in the app with zoom, pages and highlights (manuals, receipts, contracts, textbooks, boarding passes). | A `pdf` kind in Media: PdfRenderer (Android), PDFKit (iOS), pdf.js on the web. Library: pdf.js (Apache-2.0). | notes, inventory, home, learning, fun |
-| 4 | `fetch-pages` | 5 | 5 | M | Fetch a page, not only JSON: GET a web page, feed or calendar from a declared host and read it: readable text, schema.org data, RSS, ICS (recipes, articles, products, bookings, podcasts, shared calendars). | Give `fetch` and connectors an `as: "text"` and a `page` reader that returns title, text and JSON-LD; the hosts list and permission stay as they are. On the web the call goes through the relay, as connectors do. Standard: schema.org JSON-LD, RSS 2.0/Atom, RFC 5545; Library: @mozilla/readability (Apache-2.0), fast-xml-parser (MIT). | notes, events, food, learning, fun |
-| 5 | `vision-ask` | 5 | 5 | S | Ask the AI about a picture: Send a photo with `ask` to identify, read, count or describe it (a plant, a receipt, a dish, a card, a part). | An `image` argument on the `ask` step, passed to the provider's image input; on-device first, the cloud key only if the person set one. No new op. | money, inventory, food, home, care |
-| 6 | `data-packs` | 4 | 4 | M | Reference data packs: A read-only dataset installed once and searched offline: food nutrition, drug interactions, plant care, airports, tax tables, word lists. | A pack is signed JSON lines kept as app media and searched with `mediaSearch`; packs install like apps. Online lookups through `fetch` on a declared host stay the first choice. Standard: JSON Lines. | health, inventory, food, home |
-| 7 | `audio-transcribe` | 4 | 4 | M | Transcribe a recording: Turn a recorded or picked audio file into text on the device (meetings, lectures, voice notes, calls). | A `transcribe` mode on `dictate` that takes a file; Whisper small model through the runtime the model runner already uses; text never leaves the device. Library: whisper.cpp via whisper.rn (MIT); transformers.js on the web. | notes, learning, work, care |
-| 8 | `graph-layout` | 3 | 3 | S | Graph of linked items: Show items and their links as a graph you can pan and tap (notes, people, task dependencies, family trees). | A formula `forceLayout(nodes, links)` returns x and y; draw it with Svg or Skia, which exist. Library: d3-force (ISC). | notes, people, play |
-| 9 | `map-layers` | 3 | 3 | M | Map with routes, areas and clusters: A Map that draws lines, polygons, coloured and clustered pins and a selected pin, from app data. | Feed GeoJSON to the Map component; draw it with the renderer already used on each platform. Standard: GeoJSON; Library: MapLibre GL / maplibre-react-native (BSD). | health, events, play |
-| 10 | `nfc-write` | 3 | 3 | S | Write an NFC tag: Write a link or text to a tag so a tap opens the item or runs an action (a shelf, a plant, a card). | A `write` argument on the `nfc` op using the same module; the tag holds a `utopia://run/...` action link. Standard: NFC Forum NDEF; Library: react-native-nfc-manager (already in). | people, inventory, home |
-| 11 | `location-track` | 3 | 3 | M | Record a route: Record GPS positions while the app is in the background and keep the track (runs, rides, walks, trips, field rounds). | One `track` native op over expo-location background updates and the TaskManager task `geofence.ts` already registers; stores GeoJSON points in app data. Standard: GeoJSON LineString; Library: expo-location (already in). | health, home, field |
-| 12 | `wallet-pass` | 2 | 2 | L | Wallet passes: Read a .pkpass or add a pass (ticket, boarding pass, card, loyalty) to the phone's wallet. | Reading and showing a .pkpass is local; adding needs a certificate-signed pass, which only a server can issue, so the first step is read-only. Standard: Apple PassKit pass format; Needs a server: not planned. | people, events |
-| 13 | `contacts-bulk` | 2 | 2 | S | Whole address book: Read all contacts, groups and birthdays, find duplicates, and write a contact back; not just pick one. | A `contacts` native op beside `pickContact` on expo-contacts (already in), with the same `contacts` permission; vCard for the file route. Standard: RFC 6350 vCard; Library: expo-contacts (already in). | people, care |
-| 14 | `watch-sensors` | 2 | 2 | L | Watch workout and sensors: A session on the watch with heart rate, haptic cues and one-tap logging, sent to the phone's app (workouts, breathing, sleep, cooking timers). | One generic watch session screen described by app data (steps, timers, what to log) on the watch app that exists, reading heart rate from HealthKit workout sessions and Health Services. Standard: HealthKit HKWorkoutSession, Wear Health Services. | health, care |
-| 15 | `map-offline` | 2 | 2 | L | Offline map tiles: A downloaded map region that works with no network (trips, hikes, field work). | One PMTiles file per region kept as app media, read by the Map; the person picks the region. Standard: PMTiles single-file tile archive; Library: pmtiles (BSD). | events, field |
-| 16 | `health-more` | 1 | 1 | M | More health data, and writing it: Read more health types (HRV, blood pressure, glucose, SpO2, water, mindful minutes, cycle, nutrition) and write workouts, weight, nutrition and mindful time back. | Widen the type list and add a `write` argument to the existing `health` op; same permission, same two libraries. Library: @kingstinct/react-native-healthkit and react-native-health-connect (both already in). | health |
+| 1 | `fetch-pages` | 5 | 5 | M | Fetch a page, not only JSON: GET a web page, feed or calendar from a declared host and read it: readable text, schema.org data, RSS, ICS (recipes, articles, products, bookings, podcasts, shared calendars). | Give `fetch` and connectors an `as: "text"` and a `page` reader that returns title, text and JSON-LD; the hosts list and permission stay as they are. On the web the call goes through the relay, as connectors do. Standard: schema.org JSON-LD, RSS 2.0/Atom, RFC 5545; Library: @mozilla/readability (Apache-2.0), fast-xml-parser (MIT). | notes, events, food, learning, fun |
+| 2 | `vision-ask` | 5 | 5 | S | Ask the AI about a picture: Send a photo with `ask` to identify, read, count or describe it (a plant, a receipt, a dish, a card, a part). | An `image` argument on the `ask` step, passed to the provider's image input; on-device first, the cloud key only if the person set one. No new op. | money, inventory, food, home, care |
+| 3 | `map-layers` | 3 | 3 | M | Map with routes, areas and clusters: A Map that draws lines, polygons, coloured and clustered pins and a selected pin, from app data. | Feed GeoJSON to the Map component; draw it with the renderer already used on each platform. Standard: GeoJSON; Library: MapLibre GL / maplibre-react-native (BSD). | health, events, play |
+| 4 | `wallet-pass` | 2 | 2 | L | Wallet passes: Read a .pkpass or add a pass (ticket, boarding pass, card, loyalty) to the phone's wallet. | Reading and showing a .pkpass is local; adding needs a certificate-signed pass, which only a server can issue, so the first step is read-only. Standard: Apple PassKit pass format; Needs a server: not planned. | people, events |
+| 5 | `watch-sensors` | 2 | 2 | L | Watch workout and sensors: A session on the watch with heart rate, haptic cues and one-tap logging, sent to the phone's app (workouts, breathing, sleep, cooking timers). | One generic watch session screen described by app data (steps, timers, what to log) on the watch app that exists, reading heart rate from HealthKit workout sessions and Health Services. Standard: HealthKit HKWorkoutSession, Wear Health Services. | health, care |
+| 6 | `health-more` | 1 | 1 | M | More health data, and writing it: Read more health types (HRV, blood pressure, glucose, SpO2, water, mindful minutes, cycle, nutrition) and write workouts, weight, nutrition and mindful time back. | Widen the type list and add a `write` argument to the existing `health` op; same permission, same two libraries. Library: @kingstinct/react-native-healthkit and react-native-health-connect (both already in). | health |
 
 ### Reading the table
 
 - The first five (``interchange-formats`, `quick-add-parse`, `field-suggest`, `grid-edit`, `saved-views``) are each an hour to half a day and touch most families; build them first.
 - `fetch-pages`, `vision-ask` and `interchange-formats` are what let a family's rivals' content come in (recipes, books, bookings, plant photos, other apps' exports).
-- `location-track`, `health-more`, `watch-sensors` and `live-activity` are the device work; they need a native build (the O5 rebuild in `docs/design/blocks.md`).
+- `health-more` and `watch-sensors` are the device work left; they need a native build.
 - `wallet-pass` cannot be completed without a server that signs passes, so only its read-only half is planned.
-- Some blocks.md gaps are already filled and are `have` here (repeating reminders, `nextDate`, schedules, notification buttons, widgets, many-pin Map, media that syncs, shared spaces, health reads).
+- Some blocks.md gaps are already filled and are `have` here (repeating reminders, `nextDate`, schedules, notification buttons, widgets, many-pin Map, media that syncs, shared spaces, health reads; and since ADR 0154 a lock-screen status, alarms, route recording, offline maps, a document viewer, transcription, the address book, diagram layout, data packs and NFC writing).
 
 ## Variants by script
 

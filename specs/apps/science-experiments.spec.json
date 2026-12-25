@@ -24,7 +24,13 @@
    {
     "key": "field",
     "label": "Field",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Chem",
+     "Physics",
+     "Bio",
+     "Earth"
+    ]
    },
    {
     "key": "done",
@@ -258,11 +264,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

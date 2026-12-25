@@ -3257,6 +3257,39 @@
      }
     ]
    }
+  },
+  {
+   "name": "my total is the sum of my throws",
+   "data": {
+    "ui": {
+     "me": "Sam",
+     "room": "r"
+    },
+    "throws": [
+     {
+      "id": "a",
+      "room": "r",
+      "who": "Sam",
+      "pts": 3
+     },
+     {
+      "id": "b",
+      "room": "r",
+      "who": "Kai",
+      "pts": 5
+     },
+     {
+      "id": "c",
+      "room": "r",
+      "who": "Sam",
+      "pts": 4
+     }
+    ]
+   },
+   "run": [],
+   "expect": {
+    "/view/mytot": 7
+   }
   }
  ]
 }

@@ -96,7 +96,7 @@ newer data kept: 2
     Row#row14 align="center" stackBelow="medium"
       Ring#rin9 value=0 max=1 label="Nothing due" @accessibility={"label":"0 of 1 tasks done today"} visible=false only="wide"
       Text#tex80 text="Nothing due today. A clear day: add a task below, or enjoy the quiet." variant="caption" weight=1 visible=true
-      Row#row13 align="center" only="wide"
+      Row#row13 weight=1 align="center" only="wide"
         Stat#sta10 label="Due today" value=0 weight=1
         Stat#sta11 label="Overdue" value=0 weight=1
         Stat#sta12 label="Inbox" value=2 weight=1
@@ -121,11 +121,11 @@ newer data kept: 2
           Text#tex36 text="### Overdue · 0" weight=1
           Button#but35 action=to_today{} variant="borderless" @accessibility={"label":"Move all overdue tasks to today"}
             Text#tex34 text="Move all to today"
-        List#lis38 item={"view":"row32"} tap=false visible=false cards=false
+        List#lis38 item={"view":"row32"} tap=false visible=false cards=false @accessibility={"label":"Overdue tasks"}
           rows /view/overdue ×0
         Row#row40 align="center"
           Text#tex39 text="### ⭐ Focus" weight=1
-        List#lis41 empty="Star up to three tasks to keep them here, all day." item={"view":"row32"} tap=false emptyIcon="star-outline" cards=false
+        List#lis41 empty="Star up to three tasks to keep them here, all day." item={"view":"row32"} tap=false emptyIcon="star-outline" cards=false @accessibility={"label":"Focus tasks"}
           rows /view/focus ×2
             Row#row32 align="center"
               Button#but24 variant="borderless" action=toggle{"id":"t1"} @accessibility={"label":"Mark done: Call the plumber"}
@@ -142,7 +142,7 @@ newer data kept: 2
           Text#tex44 text="### Today" weight=1
           Button#but43 action=new{"due":"2026-03-14"} variant="borderless" @accessibility={"label":"New task for today"}
             Text#tex42 text="+ Task"
-        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming." item={"view":"row32"} tap=false emptyIcon="white-balance-sunny" cards=false
+        List#lis46 empty="A clear day. Add a task above, or pick one from Inbox or Upcoming." item={"view":"row32"} tap=false emptyIcon="white-balance-sunny" cards=false @accessibility={"label":"Today's tasks"}
           rows /view/today ×0
         Row#row52 align="center" visible=false
           Text#tex51 text="### Done today · 0" weight=1
@@ -280,7 +280,7 @@ newer data kept: 2
     Text#tex6 text="Block time for your tasks. Tap an hour to add one, dr…#dd435cdb63 variant="caption"
     Row#row33 stackBelow="medium" align="start"
       Column#col32 weight=3
-        Row#row14 align="center"
+        Row#row14 align="center" wrap=true
           Button#but9 action=prev{} variant="borderless" @accessibility={"label":"Previous"}
             Glyph#gly8 name="chevron-left" color="text" size=22
           Button#but13 action=to_now{} variant="borderless" @accessibility={"label":"Jump to today"}
@@ -378,7 +378,7 @@ newer data kept: 2
     Text#tex6 text="How much you finish, and when." variant="caption"
     Row#row26 stackBelow="medium" align="start"
       Column#col23 weight=3
-        Row#row22 align="center"
+        Row#row22 align="center" wrap=true
           Ring#rin7 value=0 max=5 label="of 5 goal today" @accessibility={"label":"0 of 5 tasks done today"}
           Row#row11 align="center"
             Stat#sta8 label="Done this week" value=20 weight=1
@@ -450,6 +450,7 @@ newer data kept: 2
         rows /view/ifPedit ×0
     TextField#tex6 label="Name" variant="shortText" value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#daebd795f5
     TextField#tex7 label="Emoji" variant="shortText" placeholder="🌿" value=""
+    CheckBox#def label="New tasks go to this list" variant="switch" value=∅ visible=true
     Button#but9 action=proj_save{} variant="primary"
       Text#tex8 text="Save"
     Button#but11 action=proj_cancel{} variant="borderless"
@@ -457,14 +458,14 @@ newer data kept: 2
 
 ## actions
 all_groups button={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 auto args={} toast=["Scheduled for 09:00"] native=[["haptic",null]]
   /ui/it = ∅
   /ui/slots = [{"mins":480,"time":"09:00","until":"17:00"}]
-  headless ok "Scheduled for 09:00" #62caed0ccb
+  headless refused "My Day: Only part of it was done, and that part is saved. Don't run it again" #ca41c0683b
 cal event={} native=[["addEvent",{"at":"T09:00","minutes":30}]]
 cancel button={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 clear_done button={} toast=["Cleared completed tasks"]
   /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#672e4abc09
   /view/chart/done = []
@@ -473,11 +474,11 @@ clear_done button={} toast=["Cleared completed tasks"]
   /view/doneList = []
   /view/s/done = 0
   /view/s/doneWeek = 0
-  headless ok "Cleared completed tasks" #66c60dca0a
+  headless ok "Cleared completed tasks" #2b958c6323
 digest args={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 dup args={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 edit button={"id":"t1"} →task
   /draft/done = false
   /draft/doneOn = ""
@@ -502,7 +503,7 @@ edit button={"id":"t1"} →task
   /view/s/steps = 2
   /view/s/stepsDone = 1
   /view/steps = [{"done":true,"id":"p1","name":"Find the boiler manual…#f1a14debec
-  headless ok "Done" #c800d82d6f
+  headless ok "Done" #a31d99f50f
 import_old button={} toast=["Brought your old tasks, reminders and day blocks into My Day"]
   /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#e80653b2a3
   /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#c8fe303f3f
@@ -530,7 +531,7 @@ import_old button={} toast=["Brought your old tasks, reminders and day blocks in
   /view/week/6/n = 1
   /view/week/6/tasks = [{"done":false,"doneOn":"","due":"2026-03-21","focus":…#9f905fb4f5
   /view/weekShown = [{"date":"2026-03-20","n":1,"tasks":[{"done":false,"do…#8226768e3f
-  headless ok "Brought your old tasks, reminders and day blocks into My Day" #c27acbc23a
+  headless ok "Brought your old tasks, reminders and day blocks into My Day" #2b958c6323
 move_down args={} toast=["Moved down (My order)"]
   /ui/sort/0 = "mine"
   /view/list/0/due = "2026-12-12"
@@ -698,7 +699,7 @@ move_down args={} toast=["Moved down (My order)"]
   /view/list/18/title = "Write a short zine"
   /view/list/18/who = ""
   /view/sortBy = "mine"
-  headless ok "Moved down (My order)" #79dc747324
+  headless refused "My Day: Only part of it was done, and that part is saved. Don't run it again" #d9c2935074
 move_up args={} toast=["Moved up (My order)"]
   /ui/sort/0 = "mine"
   /view/list/0/due = "2026-12-12"
@@ -866,26 +867,26 @@ move_up args={} toast=["Moved up (My order)"]
   /view/list/18/title = "Write a short zine"
   /view/list/18/who = ""
   /view/sortBy = "mine"
-  headless ok "Moved up (My order)" #79dc747324
+  headless refused "My Day: Only part of it was done, and that part is saved. Don't run it again" #d9c2935074
 moved args={} toast=["Moved to  "] native=[["haptic",null]]
-  headless ok "Moved to  " #c27acbc23a
+  headless refused "My Day: What it was to change isn't there, so nothing changed"
 new button={"due":"2026-03-14"} →task
   /draft/due = "2026-03-14"
   /draft/list = ["Personal"]
   /draft/mins = ["30"]
   /draft/remind = true
-  headless ok "Done" #c2dd3d1cdd
+  headless ok "Done" #5e0a22e0a9
 new_at button={} →task
   /draft/list = ["Personal"]
   /draft/mins = ["30"]
   /draft/remind = true
-  headless ok "Done" #eaf3b72468
+  headless ok "Done" #c5bdf594e3
 next button={}
   /ui/day = "2026-03-15"
   /view/d = "2026-03-15"
   /view/day = []
   /view/wk = "2026-03-15"
-  headless ok "Done" #bb4d728935
+  headless ok "Done" #1351000728
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pick_list button={"name":"Personal"}
@@ -894,33 +895,36 @@ pick_list button={"name":"Personal"}
   /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#ea5358c75e
   /view/g = "Personal"
   /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#b2d4f91a8c
-  headless ok "Done" #fd5a0aa5a9
+  headless ok "Done" #f4f5785ca6
 prev button={}
   /ui/day = "2026-03-13"
   /view/d = "2026-03-13"
   /view/day = []
   /view/wk = "2026-03-13"
-  headless ok "Done" #94f13ec8fb
+  headless ok "Done" #e45e72a896
 proj_cancel button={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 proj_del args={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 proj_edit button={"id":"j1"} →project
   /pdraft/icon = "🌿"
   /pdraft/id = "j1"
   /pdraft/name = "Personal"
+  /ui/pdef = true
   /ui/pedit = "j1"
+  /ui/pwas = true
   /view/ifPedit = [{"n":1}]
-  headless ok "Done" #22ea6d88d7
+  headless ok "Done" #43775d2b8e
 proj_new button={} →project
-  headless ok "Done" #c27acbc23a
+  /ui/pdef = false
+  /ui/pwas = false
+  headless ok "Done" #67dae96e1c
 proj_save button={} toast=["Give it a name"]
-  headless ok "Give it a name" #c27acbc23a
+  headless ok "Give it a name" #2b958c6323
 qpass args={}
-  /ui/qmin = "00"
-  headless ok "Done" #e53cbfc2cf
+  headless ok "Done" #2b958c6323
 quick button={} toast=["Type a task, like: call the plumber tomorrow 9am p1"]
-  headless ok "Type a task, like: call the plumber tomorrow 9am p1" #c27acbc23a
+  headless ok "Type a task, like: call the plumber tomorrow 9am p1" #2b958c6323
 remove args={} toast=["Deleted. Tap Undo on Today to bring it back."] native=[["notify",{"cancel":"task-"}]]
   /steps = []
   /ui/last = ∅
@@ -928,15 +932,15 @@ remove args={} toast=["Deleted. Tap Undo on Today to bring it back."] native=[["
   /view/s/steps = 0
   /view/s/stepsDone = 0
   /view/steps = []
-  headless ok "Deleted. Tap Undo on Today to bring it back." #0986d95b12
+  headless ok "Deleted. Tap Undo on Today to bring it back." #69065ca4cf
 save button={} toast=["Give it a name"]
-  headless ok "Give it a name" #c27acbc23a
+  headless ok "Give it a name" #2b958c6323
 setdue button={"n":0}
   /draft/due = "2026-03-14"
-  headless ok "Done" #d8a4c04a04
+  headless ok "Done" #2f8061e62d
 share button={} native=[["share","My day: 0 due today, 0 overdue, 0 done. Next up: ."]]
 speak button={} native=[["speak","My day: 0 due today, 0 overdue, 0 done. Next up: ."]]
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 star button={"focus":true,"id":"t1"}
   /tasks/0/focus = false
   /view/all/6/focus = false
@@ -947,19 +951,19 @@ star button={"focus":true,"id":"t1"}
   /view/list/6/focus = false
   /view/open/0/focus = false
   /view/upcoming/2/focus = false
-  headless ok "Done" #c27acbc23a
+  headless refused "My Day: What it was to change isn't there, so nothing changed"
 step_add args={} toast=["Type a step"]
-  headless ok "Type a step" #c27acbc23a
+  headless ok "Type a step" #2b958c6323
 step_del args={}
-  headless ok "Done" #c27acbc23a
+  headless ok "There was nothing to remove" #2b958c6323
 step_toggle args={}
-  headless ok "Done" #c27acbc23a
+  headless refused "My Day: What it was to change isn't there, so nothing changed"
 to_now button={}
   /ui/day = "2026-03-14"
   /view/day = []
-  headless ok "Done" #8bfd68a61d
+  headless ok "Done" #4ba57145e2
 to_today button={} toast=["Moved to today"]
-  headless ok "Moved to today" #c27acbc23a
+  headless ok "Moved to today" #2b958c6323
 toggle button={"id":"t1"} native=[["notify",{"cancel":"task-t1"}],["haptic",null]]
   /tasks/0/done = true
   /tasks/0/doneOn = "2026-03-14"
@@ -1010,12 +1014,11 @@ toggle button={"id":"t1"} native=[["notify",{"cancel":"task-t1"}],["haptic",null
   /view/s/doneWeek = 21
   /view/s/open = 18
   /view/upcoming = [{"done":false,"doneOn":"","due":"2026-12-10","focus":…#f0fcfab1d4
-  headless ok "Done" #c6d9f9f2c6
+  headless refused "My Day: Only part of it was done, and that part is saved. Don't run it again" #a66dec1327
 tpl_focus button={} toast=["Added a daily top-3 planning block"]
   /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#baa17a3372
   /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#0293a81e30
   /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#0de24cfc4e
-  /view/backlog = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#0130a1d8eb
   /view/chart/open/2/value = 9
   /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#b9c894878f
   /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#0293a81e30
@@ -1026,12 +1029,11 @@ tpl_focus button={} toast=["Added a daily top-3 planning block"]
   /view/s/open = 20
   /view/s/today = 1
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#0130a1d8eb
-  headless ok "Added a daily top-3 planning block" #80f94ce443
+  headless ok "Added a daily top-3 planning block" #21f63e6583
 tpl_morning button={} toast=["Added a morning routine"]
   /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#481c4500b9
   /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#81bf63e4aa
   /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#2d02349dc6
-  /view/backlog = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9030c3e52e
   /view/chart/open/2/value = 11
   /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#a1c9ea1a08
   /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#81bf63e4aa
@@ -1043,45 +1045,44 @@ tpl_morning button={} toast=["Added a morning routine"]
   /view/s/ring = 3
   /view/s/today = 3
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9030c3e52e
-  headless ok "Added a morning routine" #f3581add94
+  headless ok "Added a morning routine" #bf351b2906
 tpl_plug button={} toast=["Added plug-in reminders"]
-  /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#4419cfc017
-  /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#191f1e90d8
-  /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#49dd9fa4a5
-  /view/backlog = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9321864c63
+  /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#6afe0a5262
+  /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#6a9c801a5b
+  /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#153c7c1bfe
   /view/chart/open/0/value = 4
   /view/chart/open/1/value = 6
-  /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#88a2904b2e
-  /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#191f1e90d8
-  /view/open = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#49dd9fa4a5
-  /view/plan = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9321864c63
+  /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#0e48e5f7dd
+  /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#6a9c801a5b
+  /view/open = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#153c7c1bfe
+  /view/plan = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#39449d8520
   /view/s/open = 21
   /view/s/today = 1
-  /view/today = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9321864c63
-  /view/upcoming = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#230ab0e7a5
+  /view/today = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#39449d8520
+  /view/upcoming = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#ae15c42f79
   /view/week/0/n = 1
-  /view/week/0/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#fe255cef8b
-  /view/weekShown = [{"date":"2026-03-15","n":1,"tasks":[{"at":"2026-03-14…#11695a1e02
-  headless ok "Added plug-in reminders" #78b3904dc2
+  /view/week/0/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#b4fd3b9c79
+  /view/weekShown = [{"date":"2026-03-15","n":1,"tasks":[{"at":"2026-03-14…#da7639031c
+  headless ok "Added plug-in reminders" #88469813e8
 tpl_week button={} toast=["Added your weekly reset"]
-  /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#249aa5891f
-  /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#8190c411cc
-  /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#b5ce992b81
+  /tasks = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#d42bde2aac
+  /view/all = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#b8c3f64af9
+  /view/allMine = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#d1d15338c1
   /view/chart/open/0/value = 6
   /view/chart/open/1/value = 6
-  /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#740682d661
-  /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#8190c411cc
-  /view/open = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#b5ce992b81
+  /view/day = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#5d0fc61c28
+  /view/list = [{"done":false,"doneOn":"","due":"","focus":false,"id"…#b8c3f64af9
+  /view/open = [{"done":false,"doneOn":"","due":"2026-12-12","focus":…#d1d15338c1
   /view/s/open = 23
-  /view/upcoming = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#11dc49b75d
+  /view/upcoming = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#19273de0d2
   /view/week/0/n = 2
-  /view/week/0/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#ed4844a024
+  /view/week/0/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#9d90408baa
   /view/week/5/n = 1
-  /view/week/5/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#23a3d82dcc
+  /view/week/5/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#b311331f94
   /view/week/6/n = 1
-  /view/week/6/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#31f89e013a
-  /view/weekShown = [{"date":"2026-03-15","n":2,"tasks":[{"at":"2026-03-14…#6769dc2401
-  headless ok "Added your weekly reset" #706abdb604
+  /view/week/6/tasks = [{"at":"2026-03-14T15:09:26.000Z","done":false,"doneOn…#c527e7ffd9
+  /view/weekShown = [{"date":"2026-03-15","n":2,"tasks":[{"at":"2026-03-14…#b7e31a031c
+  headless ok "Added your weekly reset" #d3b8a8a88e
 triage button={"due":"2026-03-14","id":"t16","someday":false} native=[["haptic",null]]
   /tasks/15/due = "2026-03-14"
   /view/all/0/id = "t17"
@@ -1125,11 +1126,11 @@ triage button={"due":"2026-03-14","id":"t16","someday":false} native=[["haptic",
   /view/s/inbox = 1
   /view/s/today = 1
   /view/today = [{"done":false,"doneOn":"","due":"2026-03-14","focus":…#c8c064e876
-  headless ok "Done" #c27acbc23a
+  headless refused "My Day: What it was to change isn't there, so nothing changed"
 undo args={}
-  headless ok "Done" #c27acbc23a
+  headless ok "Done" #2b958c6323
 
-## expressions ×215
+## expressions ×233
 {"@call":"add","args":{"a":{"@call":"add",…#fcc5a64366 → 22
 {"@call":"add","args":{"a":{"@call":"first…#96709ee230 → 0
 {"@call":"add","args":{"a":{"@path":"/view/span"},"b":0}} → 1
@@ -1143,12 +1144,13 @@ undo args={}
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"addDays","args":{"date":{"@path"…#43d2218c15 → "2026-03-13"
 {"@call":"addDays","args":{"date":{"@path"…#d3638835b4 → "2026-03-15"
+{"@call":"and","args":{"values":[{"@call":…#0dfce52ff7 → false
 {"@call":"and","args":{"values":[{"@call":…#190df8eba4 → false
 {"@call":"and","args":{"values":[{"@path":…#0d6cce1f58 → false
 {"@call":"and","args":{"values":[{"@path":…#5d944cce9d → false
 {"@call":"and","args":{"values":[{"@path":…#6af330aa1f → false
 {"@call":"concat","args":{"values":["My da…#fddfa13540 → "My day: 0 due today, 0 overdue, 0 done. Next up: ."
-{"@call":"concat","args":{"values":["t",{"…#d795410ff1 → "t2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["t",{"…#b86c437926 → "t0000000000000033"
 {"@call":"concat","args":{"values":["task-…#7a7ec28930 → "task-"
 {"@call":"concat","args":{"values":["task-…#cd7da4bd5d → "task-"
 {"@call":"concat","args":{"values":["task-…#fb6fabe82f → "task-"
@@ -1179,7 +1181,14 @@ undo args={}
 {"@call":"eq","args":{"a":{"@call":"concat…#124cc8c519 → false
 {"@call":"eq","args":{"a":{"@call":"concat…#14b8010636 → false
 {"@call":"eq","args":{"a":{"@call":"concat…#fd7ef85d5d → true
+{"@call":"eq","args":{"a":{"@path":"/pdraf…#58ef5a018d → false
 {"@call":"filter","args":{"above":{"due":{…#107ab5e7fd → []
+{"@call":"filter","args":{"above":{"l":0},…#8563cc2753 → []
+{"@call":"filter","args":{"above":{"l":0},…#aeb0bdbadc → []
+{"@call":"filter","args":{"above":{"l":0},…#bc7ca3762b → []
+{"@call":"filter","args":{"above":{"l":0},…#b3ac30d984 → []
+{"@call":"filter","args":{"above":{"l":0},…#598185669d → []
+{"@call":"filter","args":{"above":{"l":0},…#557d2ba91d → []
 {"@call":"filter","args":{"above":{"n":0},…#12906f0871 → []
 {"@call":"filter","args":{"below":{"due":"…#a0f6a313b2 → [{"done":false,"doneOn":"","due":"","focus":fa…#f5dba14d27
 {"@call":"filter","args":{"list":{"@path":…#49abb995c0 → [{"aisle":"Meat & fish","done":false,"id":"s1"…#8ccec72097
@@ -1248,12 +1257,14 @@ undo args={}
 {"@call":"groupCount","args":{"field":"lis…#9cd0b7514c → [{"label":"Work","value":6},{"label":"Home","v…#3adcb5028f
 {"@call":"groupCount","args":{"field":"lis…#6f06f6567f → [{"label":"Home","value":3},{"label":"Work","v…#0763f3ec56
 {"@call":"gt","args":{"a":{"@call":"add","…#729aa4dc01 → false
-{"@call":"gt","args":{"a":{"@path":"/view/…#464e5fcf3a → false
+{"@call":"gt","args":{"a":{"@call":"length…#698577f774 → true
 {"@call":"gt","args":{"a":{"@path":"/view/…#3c90e470bd → false
 {"@call":"if","args":{"condition":{"@call"…#db320c3846 → null
 {"@call":"if","args":{"condition":{"@call"…#68c6656a93 → "muted"
 {"@call":"if","args":{"condition":{"@call"…#52bbf9c61f → null
 {"@call":"if","args":{"condition":{"@call"…#c4f687cd07 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#702f2f64c8 → ""
+{"@call":"if","args":{"condition":{"@call"…#026a89de4b → ! Unknown function nextDue
 {"@call":"if","args":{"condition":{"@call"…#2f9b6e911f → [{"done":false,"doneOn":"","due":"","focus":fa…#e61be26277
 {"@call":"if","args":{"condition":{"@call"…#04a15aa584 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#21932f3deb → 30
@@ -1268,6 +1279,7 @@ undo args={}
 {"@call":"if","args":{"condition":{"@call"…#d864716310 → "# New task"
 {"@call":"if","args":{"condition":{"@call"…#98a0271142 → []
 {"@call":"if","args":{"condition":{"@call"…#c26f693bfd → ""
+{"@call":"if","args":{"condition":{"@call"…#5261b3fed6 → ∅
 {"@call":"if","args":{"condition":{"@call"…#058428251e → []
 {"@call":"if","args":{"condition":{"@call"…#6d8bd8ed5f → ""
 {"@call":"if","args":{"condition":{"@call"…#c7ffa010bf → ""
@@ -1284,13 +1296,18 @@ undo args={}
 {"@call":"if","args":{"condition":{"@path"…#eab9e93918 → ! Unknown function tone
 {"@call":"if","args":{"condition":{"@path"…#2ff04c6891 → "muted"
 {"@call":"if","args":{"condition":{"@path"…#0ab70023db → "star-outline"
+{"@call":"isEmpty","args":{"value":{"@call…#44b07dcd70 → true
+{"@call":"isEmpty","args":{"value":{"@call…#a1f4ca813e → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path…#c459f9b830 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/pedit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qp/d"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qp/t"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/qt"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/qtt"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/qx/time"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/slots"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/step"}}} → true
 {"@call":"length","args":{"value":{"@path"…#a7b0ed5081 → 7
@@ -1306,7 +1323,6 @@ undo args={}
 {"@call":"nextDate","args":{"date":{"@call…#29631adde2 → "2026-03-20"
 {"@call":"nextDate","args":{"date":{"@call…#c572f76a2a → "2026-03-21"
 {"@call":"nextDate","args":{"date":{"@call…#6e6187fce4 → "2026-03-15"
-{"@call":"nextDue","args":{"due":{"@path":…#ee81fcbf3d → ! Unknown function nextDue
 {"@call":"not","args":{"value":{"@call":"e…#a293051fd7 → false
 {"@call":"not","args":{"value":{"@call":"g…#cae52d3d2b → true
 {"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
@@ -1315,11 +1331,14 @@ undo args={}
 {"@call":"not","args":{"value":{"@call":"i…#0e1e69950c → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
 {"@call":"not","args":{"value":{"@path":"/$event/focus"}}} → true
+{"@call":"not","args":{"value":{"@path":"/ui/pwas"}}} → true
 {"@call":"options","args":{"label":"name",…#f490554657 → [{"label":"Personal","value":"Personal"},{"lab…#310202f7ff
+{"@call":"or","args":{"values":[{"@call":"…#c2389ef158 → false
+{"@call":"parseText","args":{"fields":["ti…#308b538752 → {}
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#3c5a2e814f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#1bccbea1a6 → 0
-{"@call":"sort","args":{"by":"due","list":…#26619c6c48 → []
+{"@call":"sort","args":{"by":"due","list":…#06ced80a4c → []
 {"@call":"sort","args":{"by":"due","list":…#3c19c1c562 → []
 {"@call":"sort","args":{"by":"due","list":…#a8071943a3 → [{"done":false,"doneOn":"","due":"2026-12-10",…#dd5c2503ac
 {"@call":"sort","args":{"by":"due","list":…#074862730c → [{"done":false,"doneOn":"","due":"2026-12-10",…#dd5c2503ac
@@ -1339,9 +1358,9 @@ undo args={}
 {"@call":"textCut","args":{"ellipsis":"","…#283a03486f → ""
 {"@call":"textCut","args":{"ellipsis":"","…#34b4232f90 → ""
 {"@call":"today","args":{}} → "2026-03-14"
-{"@call":"upsert","args":{"by":"src","item…#a4f52d3f3f → [{"done":false,"doneOn":"","due":"2026-12-12",…#c00b559b5f
-{"@call":"upsert","args":{"by":"src","item…#16f8892ffc → [{"done":false,"doneOn":"","due":"2026-12-12",…#25bcfab445
-{"@call":"upsert","args":{"by":"src","item…#cfd0ab8f0b → [{"done":false,"doneOn":"","due":"2026-12-12",…#71e8461218
-{"@call":"upsert","args":{"by":"src","item…#e14f084c4a → [{"done":false,"doneOn":"","due":"2026-12-12",…#d0e018b6f6
-{"@call":"upsert","args":{"by":"src","item…#4836248a59 → [{"done":false,"doneOn":"","due":"2026-12-12",…#30dd0c3ef0
-{"@call":"upsert","args":{"by":"src","item…#f9d2c86448 → [{"done":false,"doneOn":"","due":"2026-12-12",…#6ef8b7a58f
+{"@call":"upsert","args":{"by":"src","item…#a4f52d3f3f → [{"done":false,"doneOn":"","due":"2026-12-12",…#e6ce392564
+{"@call":"upsert","args":{"by":"src","item…#16f8892ffc → [{"done":false,"doneOn":"","due":"2026-12-12",…#2b7d696461
+{"@call":"upsert","args":{"by":"src","item…#cfd0ab8f0b → [{"done":false,"doneOn":"","due":"2026-12-12",…#b44efef317
+{"@call":"upsert","args":{"by":"src","item…#e14f084c4a → [{"done":false,"doneOn":"","due":"2026-12-12",…#83b2de2e49
+{"@call":"upsert","args":{"by":"src","item…#4836248a59 → [{"done":false,"doneOn":"","due":"2026-12-12",…#25a1da77a6
+{"@call":"upsert","args":{"by":"src","item…#f9d2c86448 → [{"done":false,"doneOn":"","due":"2026-12-12",…#b6e809146e

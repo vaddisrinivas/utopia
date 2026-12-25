@@ -1,0 +1,20 @@
+{
+ "id": "gist",
+ "summary": "The first words of the notes under the name in the list, for entries whose notes are what you look for.",
+ "needs": [
+  "notes"
+ ],
+ "provides": [
+  "component:List"
+ ],
+ "components": [
+  {
+   "id": "list",
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{notes}}",
+    "meta": "{{meta}}"
+   }
+  }
+ ]
+}

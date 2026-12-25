@@ -232,11 +232,11 @@
       "n": 19,
       "area": "attachments",
       "name": "Open and mark up a PDF inside the app",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:docOpen",
         "native:pickFile"
-      ],
-      "gap": "doc-viewer"
+      ]
     },
     {
       "n": 20,
@@ -252,11 +252,12 @@
       "n": 21,
       "area": "fields",
       "name": "Plant care facts from a reference dataset",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:packInstall",
+        "native:packRead",
         "native:mediaSearch"
-      ],
-      "gap": "data-packs"
+      ]
     },
     {
       "n": 22,
@@ -346,11 +347,11 @@
       "n": 30,
       "area": "reminders",
       "name": "Alarm that rings until acknowledged",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:alarmSet",
         "native:notify"
-      ],
-      "gap": "persistent-alarm"
+      ]
     },
     {
       "n": 31,
@@ -387,21 +388,22 @@
       "n": 34,
       "area": "capture",
       "name": "Write an NFC tag on the plant pot or fuse box",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:nfcWrite",
         "native:nfc"
-      ],
-      "gap": "nfc-write"
+      ]
     },
     {
       "n": 35,
       "area": "capture",
       "name": "Log a trip's distance in the background",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:trackStart",
+        "native:trackStop",
         "native:location"
-      ],
-      "gap": "location-track"
+      ]
     },
     {
       "n": 36,

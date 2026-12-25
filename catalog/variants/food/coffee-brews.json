@@ -29,10 +29,38 @@
   },
   {
    "key": "score",
+   "sum": false,
    "label": "Score",
    "type": "number",
    "min": 1,
    "max": 10
+  },
+  {
+   "key": "dose",
+   "label": "Coffee",
+   "type": "number",
+   "sum": false,
+   "avg": false,
+   "min": 0,
+   "unit": "g"
+  },
+  {
+   "key": "water",
+   "label": "Water",
+   "type": "number",
+   "sum": false,
+   "avg": false,
+   "min": 0,
+   "unit": "g"
+  },
+  {
+   "key": "secs",
+   "label": "Brew time",
+   "type": "number",
+   "sum": false,
+   "avg": false,
+   "min": 0,
+   "unit": "s"
   },
   {
    "key": "notes",
@@ -41,6 +69,7 @@
   },
   {
    "key": "date",
+   "line": true,
    "label": "Date",
    "type": "date"
   }
@@ -51,21 +80,30 @@
    "method": "V60",
    "score": 9,
    "notes": "Blueberry, tea-like",
-   "date": "2026-12-15"
+   "date": "2026-12-15",
+   "dose": 15,
+   "water": 250,
+   "secs": 165
   },
   {
    "beans": "Colombia Huila",
    "method": "Aeropress",
    "score": 7,
    "notes": "Caramel, a bit flat",
-   "date": "2026-12-16"
+   "date": "2026-12-16",
+   "dose": 14,
+   "water": 220,
+   "secs": 90
   },
   {
    "beans": "House blend",
    "method": "Espresso",
    "score": 6,
    "notes": "Bitter, grind finer",
-   "date": "2026-12-17"
+   "date": "2026-12-17",
+   "dose": 18,
+   "water": 36,
+   "secs": 28
   }
  ],
  "with": [

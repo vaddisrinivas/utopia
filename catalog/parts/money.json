@@ -35,15 +35,6 @@
     "currency": "{{currency}}"
    }
   },
-  "/view/s/half": {
-   "@call": "moneyMul",
-   "args": {
-    "a": {
-     "@path": "/view/s/money"
-    },
-    "b": 0.5
-   }
-  },
   "/view/s/left": {
    "@call": "moneySub",
    "args": {
@@ -51,25 +42,8 @@
      "@path": "/settings/limit"
     },
     "b": {
-     "@path": "/view/s/money"
+     "@path": "/view/s/month"
     }
-   }
-  },
-  "/view/s/round": {
-   "@call": "moneyRound",
-   "args": {
-    "value": {
-     "@path": "/view/s/money"
-    }
-   }
-  },
-  "/view/s/plus": {
-   "@call": "moneyAdd",
-   "args": {
-    "a": {
-     "@path": "/view/s/money"
-    },
-    "b": 0
    }
   },
   "/view/months": {
@@ -78,40 +52,265 @@
     "@call": "monthly",
     "args": {
      "list": {
-      "@path": "/{{items}}"
+      "$if": "back",
+      "then": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "below": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      },
+      "else": {
+       "@path": "/{{items}}"
+      }
      },
      "date": "{{date}}",
      "field": "{{num}}",
      "months": 6
     }
    }
+  },
+  "/view/s/month": {
+   "$if": "date",
+   "then": {
+    "@call": "moneySum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "above": {
+        "{{date}}": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "month"
+           }
+          },
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "{{date}}": {
+         "$if": "back",
+         "then": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         },
+         "else": {
+          "@call": "startOf",
+          "args": {
+           "date": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "startOf",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "unit": "month"
+              }
+             },
+             "days": 32
+            }
+           },
+           "unit": "month"
+          }
+         }
+        }
+       }
+      }
+     },
+     "field": "{{num}}"
+    }
+   },
+   "else": {
+    "@path": "/view/s/money"
+   }
+  },
+  "/view/limitSays": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/settings/limit"
+      },
+      "b": 0
+     }
+    },
+    "then": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "lt",
+       "args": {
+        "a": {
+         "@path": "/view/s/left"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "moneyFormat",
+          "args": {
+           "value": {
+            "@call": "moneyMul",
+            "args": {
+             "a": {
+              "@path": "/view/s/left"
+             },
+             "b": -1
+            }
+           },
+           "currency": "{{currency}}"
+          }
+         },
+         " over the limit"
+        ]
+       }
+      },
+      "else": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "moneyFormat",
+          "args": {
+           "value": {
+            "@path": "/view/s/left"
+           },
+           "currency": "{{currency}}"
+          }
+         },
+         " left of the limit"
+        ]
+       }
+      }
+     }
+    },
+    "else": ""
+   }
+  },
+  "/view/s/ahead": {
+   "$if": "back",
+   "then": {
+    "@call": "moneySum",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "above": {
+        "{{date}}": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "field": "{{num}}"
+    }
+   }
   }
  },
  "settings": [
   {
-   "label": "Limit for the month",
+   "label": "Limit for the month (0 is none)",
    "type": "number",
    "path": "/settings/limit",
-   "default": 1000,
+   "default": 0,
    "min": 0,
    "step": 50
   }
  ],
  "components": [
   {
-   "id": "money_total",
-   "component": "Stat",
-   "label": "Total {{numLabel}}",
-   "value": {
-    "@path": "/view/s/money"
-   },
-   "currency": "{{currency}}",
-   "caption": {
-    "@call": "formatString",
-    "args": {
-     "value": "${/view/s/left} left of the limit"
+   "$if": "bool",
+   "then": {
+    "id": "money_total",
+    "component": "Stat",
+    "label": "{{totalLabel}}",
+    "value": {
+     "@path": "/view/s/money"
+    },
+    "currency": "{{currency}}",
+    "caption": {
+     "$if": "date",
+     "then": "",
+     "else": {
+      "@path": "/view/limitSays"
+     }
     }
-   }
+   },
+   "else": [
+    {
+     "$if": "date",
+     "then": [],
+     "else": {
+      "id": "money_total",
+      "component": "Stat",
+      "label": "{{totalLabel}}",
+      "value": {
+       "@path": "/view/s/money"
+      },
+      "currency": "{{currency}}",
+      "caption": {
+       "$if": "date",
+       "then": "",
+       "else": {
+        "@path": "/view/limitSays"
+       }
+      },
+      "visible": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/settings/limit"
+        },
+        "b": 0
+       }
+      }
+     }
+    }
+   ]
   },
   {
    "id": "money_months",
@@ -121,13 +320,95 @@
    "data": {
     "@path": "/view/months"
    }
+  },
+  {
+   "$if": "date",
+   "then": {
+    "id": "money_month",
+    "component": "Stat",
+    "label": "This month",
+    "value": {
+     "@path": "/view/s/month"
+    },
+    "currency": "{{currency}}",
+    "caption": {
+     "@path": "/view/limitSays"
+    }
+   }
+  },
+  {
+   "$if": "date",
+   "then": {
+    "id": "t_months",
+    "component": "Column",
+    "children": [
+     "money_months"
+    ]
+   }
+  },
+  {
+   "$if": "back",
+   "then": {
+    "id": "money_ahead",
+    "component": "Stat",
+    "label": "Coming up",
+    "value": {
+     "@path": "/view/s/ahead"
+    },
+    "currency": "{{currency}}",
+    "visible": {
+     "@call": "neq",
+     "args": {
+      "a": {
+       "@path": "/view/s/ahead"
+      },
+      "b": "0"
+     }
+    }
+   }
   }
  ],
- "tabs": [],
+ "tabs": [
+  {
+   "$if": "date",
+   "then": {
+    "title": "Months",
+    "child": "t_months",
+    "order": 89
+   }
+  }
+ ],
  "top": [
   {
-   "id": "money_total",
-   "order": 22
+   "$if": "bool",
+   "then": {
+    "id": "money_total",
+    "order": 22
+   },
+   "else": [
+    {
+     "$if": "date",
+     "then": [],
+     "else": {
+      "id": "money_total",
+      "order": 22
+     }
+    }
+   ]
+  },
+  {
+   "$if": "date",
+   "then": {
+    "id": "money_month",
+    "order": 23
+   }
+  },
+  {
+   "$if": "back",
+   "then": {
+    "id": "money_ahead",
+    "order": 23
+   }
   }
  ]
 }

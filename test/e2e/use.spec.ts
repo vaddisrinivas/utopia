@@ -11,7 +11,7 @@ const shots = join(homedir(), ".cache/utopia-shots/use1");
 mkdirSync(shots, { recursive: true });
 const shot = (p: Page, name: string) => p.screenshot({ path: join(shots, `use-${name}.png`) });
 const open = async (p: Page, id: string) => {
-  if (p.url() === "about:blank") { await p.goto(`${url}/`, { waitUntil: "networkidle" }); await p.getByLabel("Search your apps, get one, ask Utopia, or make an app").or(p.getByLabel("Search, ask or make")).first().waitFor(); }
+  if (p.url() === "about:blank") { await p.goto(`${url}/`, { waitUntil: "networkidle" }); await p.getByLabel("Search, ask or make").or(p.getByLabel("Search", { exact: true })).first().waitFor(); }
   await p.goto(`${url}/app/${id}`, { waitUntil: "networkidle" });
   await allowIfAsked(p, 8000);
   await p.getByRole("button", { name: "Home", exact: true }).first().waitFor();
@@ -53,10 +53,12 @@ test("Habits: add with Enter, tick, delete", async ({ person }) => {
   await shot(page, "habits-filled");
   await page.reload({ waitUntil: "networkidle" }); await allowIfAsked(page, 8000);
   check("the habit survives a reload", (await page.getByText("Read 10 pages").count()) > 0);
-  await page.getByRole("button", { name: "Delete habit" }).first().click();
-  const sure = page.getByRole("button", { name: /^(Delete|Yes|Remove|OK)/ });
+  const deletes = page.getByRole("button", { name: "Delete habit" }), rows = await deletes.count(); // the sample habits are listed too: delete this one's own row
+  await page.locator("div").filter({ has: page.getByText("Read 10 pages") }).filter({ has: deletes }).last().getByRole("button", { name: "Delete habit" }).click();
+  const sure = page.getByRole("button", { name: /^(Delete|Yes|Remove|OK)$/ }); // a confirmation, not another row's "Delete habit"
   if (await sure.count()) await sure.first().click();
   await expect(page.getByText("Read 10 pages")).toHaveCount(0);
+  await expect(deletes).toHaveCount(rows - 1); // and only that one
 });
 
 test("Money: add an expense by keyboard, see it in Latest spending, edit and delete it", async ({ person }) => {
@@ -98,7 +100,7 @@ test("Business Card: add a contact, search finds it", async ({ person }) => {
   await page.getByRole("button", { name: "Save card" }).click();
   await expect(page.getByText("Ada Lovelace").first()).toBeVisible();
   await shot(page, "card-filled");
-  await field(page, "Search").fill("Ada");
+  await page.getByRole("textbox", { name: "Search", exact: true }).fill("Ada"); // the sidebar has a "Search" button too
   check("search keeps the card", (await page.getByText("Ada Lovelace").count()) > 0);
 });
 
@@ -147,7 +149,7 @@ test("Discover: search narrows the list, Home opens an app", async ({ person }) 
   await expect(page.getByRole("button", { name: "Open file" }).first()).toBeVisible();
   await shot(page, "discover");
   await page.goto(`${url}/`, { waitUntil: "networkidle" });
-  await page.getByLabel("Open Money").first().click();
+  await page.getByRole("main").getByRole("button", { name: /^Money\b/ }).first().click();
   await allowIfAsked(page, 8000);
   await page.waitForURL(/\/app\/money/);
   check("Home tile opens its app", /\/app\/money/.test(page.url()));
@@ -167,7 +169,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) for (const 
     check("no duplicate accessible names", dup.length === 0, dup.join(" | "));
     const f = await layoutFaults(page);
     check("document scroll equals viewport (no second scroller)", f.scrollers <= 1, JSON.stringify(f));
-    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search, ask or make", ⌘K)
+    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search", ⌘K)
     const search = page.getByLabel("Search your apps", { exact: true });
     await expect(search).toBeVisible();
     await search.fill("zzzqqq");
@@ -192,7 +194,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) {
     await page.screenshot({ path: join(discShots2, `${w}x${h}-front.png`) });
     const seen = await page.evaluate(() => [...document.querySelectorAll("button,[role=button]")].filter((e) => /\s(Get|Open|Update)$/.test((e as HTMLElement).innerText.replace(/\s+/g, " ").trim())).filter((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.top <= innerHeight - 60; }).length);
     check("DISC3: at least two app cards show (60px or more) without scrolling", seen >= 2, `${seen} visible`);
-    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search, ask or make", ⌘K); the app search lives here now
+    await page.goto(`${url}/find`, { waitUntil: "networkidle" }); // the one global input (sidebar "Search", ⌘K); the app search lives here now
     const search = page.getByLabel("Search your apps", { exact: true });
     await expect(search).toBeVisible();
     await search.fill("Kid Bank");
@@ -203,20 +205,24 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) {
     await page.waitForTimeout(800);
     const money = await names();
     check("DISC3: a search that is a category word ('Money') matches names and descriptions, not the whole list", money.length < all, `${money.length} of ${all}`);
-    await search.fill("Kid Bank");
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: join(discShots2, `${w}x${h}-search.png`) });
-    await search.press("Enter"); // Enter takes the first row: the app is found by name and opens
-    await page.waitForURL(/\/app\//, { timeout: 8000 }).catch(() => undefined);
-    check("Enter in the global box opens the found app", /\/app\//.test(page.url()), page.url());
+    // the card first: Enter below installs Kid Bank, and a card for an app you have opens it with no sheet
     await page.goto(`${url}/discover?q=Kid%20Bank`, { waitUntil: "networkidle" }); // Discover still opens narrowed to a query
     await page.getByRole("button", { name: /Kid Bank/ }).first().click();
     await page.waitForTimeout(800);
-    check("tapping a card opens the app sheet (Get/Open and Close shown)", await page.getByRole("button", { name: /^(Get|Open|Close)/ }).count() > 0 && await page.getByLabel("Search apps", { exact: true }).count() === 0);
+    // the sheet lists what the app asks for, so its one yes is "Allow & open" beside "Cancel" (W0001-017); with nothing to list it is Get beside Close
+    check("tapping a card opens the app sheet (its yes and its no shown)", await page.getByRole("button", { name: /^(Allow & open|Get|Open)$/ }).count() > 0 && await page.getByRole("button", { name: /^(Cancel|Close)$/ }).count() > 0 && await page.getByLabel("Search apps", { exact: true }).count() === 0);
+    await page.goto(`${url}/find`, { waitUntil: "networkidle" });
+    await search.fill("Kid Bank");
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: join(discShots2, `${w}x${h}-search.png`) });
+    await search.press("Enter"); // Enter takes the first row; for an app you do not have it shows it in Discover and never installs (9376f326b)
+    await page.waitForURL(/\/discover\?q=Kid/, { timeout: 8000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+    check("Enter in the global box shows the found app, not installed", /\/discover\?q=Kid/.test(page.url()) && (await names()).some((n) => /Kid Bank.* Get$/.test(n)), page.url());
     await page.goto(`${url}/discover`, { waitUntil: "networkidle" });
     const before = (await names()).length;
     await page.getByRole("button", { name: /^All/ }).first().click();
-    await page.getByRole("radio", { name: /^Games/ }).first().click();
+    await page.getByRole("option", { name: /^Games/ }).first().click();
     await page.waitForTimeout(600);
     check("a category chip filters the list", (await names()).length !== before);
     const f = await layoutFaults(page);

@@ -19,11 +19,16 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Messy"
+    ]
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -337,11 +342,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

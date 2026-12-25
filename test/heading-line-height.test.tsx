@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }) }));
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui/index";
 import { A2uiSurface } from "@utopia/core/Surface";
 
-afterEach(cleanup);
 
 // ADR 0106 A2: a heading's line height follows its font size, so a two-line heading in a tall script doesn't overlap.
 async function px(variant: string) {

@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { b64, basicAuth, concat, hex, unb64, unutf8, utf8 } from "@utopia/util/bytes";
 import { utopiaFunctions as functions } from "@utopia/runtime/functions";

@@ -1,6 +1,7 @@
+// @no-shell
 // Recurring-date functions in local time, under three zones, across daylight-saving changes and a leap day.
 // Node re-reads process.env.TZ on assignment, so one file loops over zones.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";
 
 const call = (name: string, args: Record<string, unknown>) => U[name].run(args, undefined as never);
@@ -87,9 +88,9 @@ for (const tz of ["America/New_York", "Asia/Kolkata", "Australia/Lord_Howe"]) {
       expect(next("2026-12-07T10:30:00.000Z", "day")).toBe("2026-12-08T10:30:00.000Z");
     });
 
-    it("startOf week (Monday), month, year", () => {
+    it("startOf week (the app names Monday), month, year", () => {
       set();
-      const s = (date: string, unit: string) => call("startOf", { date, unit });
+      const s = (date: string, unit: string) => call("startOf", { date, unit, weekStart: "Mon" });
       expect(s("2026-12-07", "week")).toBe("2026-12-07");
       expect(s("2026-12-13", "week")).toBe("2026-12-07"); // Sunday
       expect(s("2026-12-14", "week")).toBe("2026-12-14");
@@ -103,6 +104,15 @@ for (const tz of ["America/New_York", "Asia/Kolkata", "Australia/Lord_Howe"]) {
       expect(s("2026-01-01", "week")).toBe("2025-12-29");
       expect(s("2026-12-07", "decade")).toBe("");
       expect(s("nope", "week")).toBe("");
+    });
+
+    it("startOf week follows the person's setting, Sunday unless chosen", () => {
+      set();
+      const s = (date: string, weekStart?: string) => call("startOf", { date, unit: "week", weekStart });
+      expect([s("2026-12-13"), s("2026-12-12")]).toEqual(["2026-12-13", "2026-12-06"]);
+      vi.stubGlobal("localStorage", { getItem: () => "6" });
+      expect([s("2026-12-13"), s("2026-12-13", "monday")]).toEqual(["2026-12-12", "2026-12-07"]);
+      vi.unstubAllGlobals();
     });
 
     it("startOf reads a datetime in local time", () => {

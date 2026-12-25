@@ -2,6 +2,7 @@
 import { router } from "expo-router";
 import { ops } from "../capabilities";
 import { toast } from "@utopia/core/ui";
+import { hand } from "@utopia/util/handed";
 import { library, type Listing } from "@utopia/device/device";
 import { nm, w } from "../strings/localize";
 
@@ -9,7 +10,7 @@ import { nm, w } from "../strings/localize";
 export const reset = (to: string) => (router.canDismiss() && router.dismissAll(), router.replace(to as never));
 
 ops("nav", {
-  go: ["Open a screen of Utopia by its route (/inbox, /settings, /app/<id>/settings, /discover)", "to:string", (a) => void router.push(String(a.to) as never)],
+  go: ["Open a screen of Utopia by its route (/inbox, /settings, /app/<id>/settings, /discover)", "to:string q?:string", (a) => void (hand(String(a.q ?? "")), router.push((a.q ? { pathname: String(a.to), params: { q: String(a.q) } } : String(a.to)) as never))], // `q`: a typed line for that screen, any characters (the chat sends it on)
   back: ["Go back, else open the route (home if none)", "to?:string", (a) => void (router.canGoBack() ? router.back() : router.replace(String(a.to ?? "/") as never))],
   home: ["Go to Home, replacing this screen", "", () => void router.replace("/")],
   close: ["Close the screens over the app you came from, else open the route (home if none)", "to?:string", (a) => void (router.canDismiss() ? router.dismissAll() : router.replace(String(a.to ?? "/") as never))],

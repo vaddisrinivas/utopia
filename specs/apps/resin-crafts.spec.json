@@ -325,18 +325,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/by",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -460,7 +448,8 @@
       "project": "x",
       "supplies": "x",
       "by": "2026-01-01",
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

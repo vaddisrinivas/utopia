@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "people",
   "id": "member-directory",
   "name": "Member Directory",
   "icon": "account-multiple-outline",
@@ -19,7 +19,13 @@
    {
     "key": "role",
     "label": "Role",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Member",
+     "Officer",
+     "Volunteer",
+     "Guest"
+    ]
    },
    {
     "key": "phone",
@@ -30,6 +36,11 @@
     "key": "email",
     "label": "Email",
     "type": "text"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,429 +49,30 @@
     "name": "Rosa Diaz",
     "role": "Officer",
     "phone": "555-0101",
-    "email": "rosa@example.org"
+    "email": "rosa@example.org",
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Ken Ito",
     "role": "Member",
     "phone": "555-0102",
-    "email": "ken@example.org"
+    "email": "ken@example.org",
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Lia Fox",
     "role": "Volunteer",
     "phone": "555-0103",
-    "email": "lia@example.org"
+    "email": "lia@example.org",
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "person",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/members"
-     },
-     "field": "role"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/members"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "role": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "who": [
-    {
-     "native": "pickContact",
-     "into": "/draft/contact"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/contact"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/draft/contact/name"
-       }
-      }
-     ]
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Name is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/members",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "role": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/role"
-            }
-           }
-          },
-          "phone": {
-           "@path": "/draft/phone"
-          },
-          "email": {
-           "@path": "/draft/email"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/members",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "role": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/role"
-            }
-           }
-          },
-          "phone": {
-           "@path": "/draft/phone"
-          },
-          "email": {
-           "@path": "/draft/email"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Member saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "👥 Member Directory\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_call",
-     "component": "Button",
-     "child": "f_call_t",
-     "action": {
-      "event": {
-       "name": "call",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_text",
-     "component": "Button",
-     "child": "f_text_t",
-     "action": {
-      "event": {
-       "name": "text",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_call_t",
-     "component": "Text",
-     "text": "📞 Call"
-    },
-    {
-     "id": "f_text_t",
-     "component": "Text",
-     "text": "💬 Text"
-    },
-    {
-     "id": "f_reach",
-     "component": "Row",
-     "children": [
-      "f_call",
-      "f_text"
-     ]
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "members": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "d631ddda203a09ab"
-   }
-  },
-  "permissions": [
-   "contacts"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "role": [
-     "Member"
-    ],
-    "phone": "",
-    "email": "",
-    "contact": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -471,7 +83,8 @@
       "name": "x",
       "role": "x",
       "phone": "x",
-      "email": "x"
+      "email": "x",
+      "notes": "x"
      }
     ]
    }

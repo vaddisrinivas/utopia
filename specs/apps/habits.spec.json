@@ -149,6 +149,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -534,15 +546,34 @@
          "then": [
           {
            "if": {
-            "@call": "eq",
+            "@call": "or",
             "args": {
-             "a": {
-              "@path": "/ui/lastDay"
-             },
-             "b": {
-              "@call": "today",
-              "args": {}
-             }
+             "values": [
+              {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/stats/lastDay"
+                },
+                "b": {
+                 "@call": "today",
+                 "args": {}
+                }
+               }
+              },
+              {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/ui/lastDay"
+                },
+                "b": {
+                 "@call": "today",
+                 "args": {}
+                }
+               }
+              }
+             ]
             }
            },
            "then": [
@@ -606,6 +637,79 @@
                         }
                        }
                       }
+                     },
+                     {
+                      "@call": "and",
+                      "args": {
+                       "values": [
+                        {
+                         "@call": "not",
+                         "args": {
+                          "value": {
+                           "@call": "isEmpty",
+                           "args": {
+                            "value": {
+                             "@path": "/$event/item/days"
+                            }
+                           }
+                          }
+                         }
+                        },
+                        {
+                         "@call": "eq",
+                         "args": {
+                          "a": {
+                           "@call": "count",
+                           "args": {
+                            "list": {
+                             "@path": "/habits"
+                            },
+                            "where": {
+                             "id": {
+                              "@path": "/$event/item/id"
+                             }
+                            },
+                            "search": {
+                             "@call": "weekday",
+                             "args": {
+                              "date": {
+                               "@call": "if",
+                               "args": {
+                                "condition": {
+                                 "@call": "isEmpty",
+                                 "args": {
+                                  "value": {
+                                   "@path": "/stats/lastDay"
+                                  }
+                                 }
+                                },
+                                "then": {
+                                 "@call": "addDays",
+                                 "args": {
+                                  "date": {
+                                   "@call": "today",
+                                   "args": {}
+                                  },
+                                  "days": -1
+                                 }
+                                },
+                                "else": {
+                                 "@path": "/stats/lastDay"
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "only": [
+                             "days"
+                            ]
+                           }
+                          },
+                          "b": 0
+                         }
+                        }
+                       ]
+                      }
                      }
                     ]
                    }
@@ -619,6 +723,13 @@
                }
               }
              ]
+            },
+            {
+             "set": "/stats/lastDay",
+             "to": {
+              "@call": "today",
+              "args": {}
+             }
             },
             {
              "set": "/ui/lastDay",
@@ -823,6 +934,15 @@
    ]
   },
   "top": {
+   "targets": {
+    "devices": [
+     "phone",
+     "tablet",
+     "desktop",
+     "web",
+     "watch"
+    ]
+   },
    "shares": [
     "habits"
    ],
@@ -840,7 +960,35 @@
      "label": "Level",
      "value": "/view/level"
     }
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "not",
+       "args": {
+        "value": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/lastDay"
+          }
+         }
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/stats/lastDay",
+        "to": {
+         "@path": "/ui/lastDay"
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share"
@@ -959,7 +1107,6 @@
       {
        "id": "stat_best",
        "component": "Stat",
-       "score": true,
        "label": "Best streak",
        "value": {
         "@path": "/view/best"
@@ -1001,11 +1148,15 @@
        "id": "progress",
        "component": "Progress",
        "value": {
-        "@path": "/stats/done"
+        "@call": "sub",
+        "args": {
+         "a": 100,
+         "b": {
+          "@path": "/view/toNext"
+         }
+        }
        },
-       "max": {
-        "@path": "/stats/total"
-       }
+       "max": 100
       },
       {
        "id": "list",
@@ -1098,6 +1249,28 @@
           }
          }
         }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "done"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "Done: ${name}"
+           }
+          },
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "Not done: ${name}"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -1179,12 +1352,117 @@
             },
             "then": "Every day",
             "else": {
-             "@call": "join",
+             "@call": "if",
              "args": {
-              "list": {
-               "@path": "days"
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@call": "join",
+                 "args": {
+                  "list": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "pickIn",
+                     "args": {
+                      "list": [
+                       {
+                        "value": "mon",
+                        "label": "Mon"
+                       },
+                       {
+                        "value": "tue",
+                        "label": "Tue"
+                       },
+                       {
+                        "value": "wed",
+                        "label": "Wed"
+                       },
+                       {
+                        "value": "thu",
+                        "label": "Thu"
+                       },
+                       {
+                        "value": "fri",
+                        "label": "Fri"
+                       },
+                       {
+                        "value": "sat",
+                        "label": "Sat"
+                       },
+                       {
+                        "value": "sun",
+                        "label": "Sun"
+                       }
+                      ],
+                      "field": "value",
+                      "values": {
+                       "@path": "days"
+                      }
+                     }
+                    },
+                    "field": "label"
+                   }
+                  },
+                  "sep": " "
+                 }
+                },
+                "b": "Mon Tue Wed Thu Fri"
+               }
               },
-              "sep": " "
+              "then": "Weekdays",
+              "else": {
+               "@call": "join",
+               "args": {
+                "list": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "pickIn",
+                   "args": {
+                    "list": [
+                     {
+                      "value": "mon",
+                      "label": "Mon"
+                     },
+                     {
+                      "value": "tue",
+                      "label": "Tue"
+                     },
+                     {
+                      "value": "wed",
+                      "label": "Wed"
+                     },
+                     {
+                      "value": "thu",
+                      "label": "Thu"
+                     },
+                     {
+                      "value": "fri",
+                      "label": "Fri"
+                     },
+                     {
+                      "value": "sat",
+                      "label": "Sat"
+                     },
+                     {
+                      "value": "sun",
+                      "label": "Sun"
+                     }
+                    ],
+                    "field": "value",
+                    "values": {
+                     "@path": "days"
+                    }
+                   }
+                  },
+                  "field": "label"
+                 }
+                },
+                "sep": " "
+               }
+              }
              }
             }
            }

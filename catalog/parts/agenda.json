@@ -1,0 +1,462 @@
+{
+ "id": "agenda",
+ "summary": "A time of day, and every week, two weeks, month or year: what is coming in the next four weeks, each date of a repeating one on its own line, and a reminder an hour before.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:occurrences",
+  "function:nextStart",
+  "function:notifyRepeat",
+  "native:notify"
+ ],
+ "perms": [
+  "notify"
+ ],
+ "extend": {
+  "shape": {
+   "at": "text",
+   "rule": "text"
+  },
+  "draft": {
+   "at": "",
+   "rule": [
+    ""
+   ]
+  }
+ },
+ "ui": {
+  "ag": ""
+ },
+ "computed": {
+  "/view/agenda": {
+   "@call": "occurrences",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "from": {
+     "@call": "today",
+     "args": {}
+    },
+    "to": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": 27
+     }
+    },
+    "dateKey": "{{date}}",
+    "timeKey": "at"
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_at",
+   "f_rule",
+   "f_at_n"
+  ],
+  "components": [
+   {
+    "id": "f_at",
+    "component": "DateTimeInput",
+    "label": "Starts at",
+    "enableDate": false,
+    "enableTime": true,
+    "value": {
+     "@path": "/draft/at"
+    }
+   },
+   {
+    "id": "f_rule",
+    "component": "ChoicePicker",
+    "displayStyle": "chips",
+    "label": "Repeats",
+    "value": {
+     "@path": "/draft/rule"
+    },
+    "options": [
+     {
+      "label": "Once",
+      "value": ""
+     },
+     {
+      "label": "Every week",
+      "value": "FREQ=WEEKLY"
+     },
+     {
+      "label": "Every 2 weeks",
+      "value": "FREQ=WEEKLY;INTERVAL=2"
+     },
+     {
+      "label": "Every month",
+      "value": "FREQ=MONTHLY"
+     },
+     {
+      "label": "Every year",
+      "value": "FREQ=YEARLY"
+     }
+    ]
+   },
+   {
+    "id": "f_at_n",
+    "component": "Text",
+    "variant": "caption",
+    "text": "With a time, the reminder comes an hour before."
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "t_ag",
+   "component": "Column",
+   "children": [
+    "ag_list",
+    "ag_none"
+   ]
+  },
+  {
+   "id": "ag_list",
+   "component": "List",
+   "children": {
+    "path": "/view/agenda",
+    "componentId": "ag_one"
+   }
+  },
+  {
+   "id": "ag_one",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "ag_t",
+    "ag_e"
+   ]
+  },
+  {
+   "id": "ag_t",
+   "component": "Text",
+   "weight": 1,
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "{{date}}"
+        },
+        "format": "short"
+       }
+      },
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "at"
+          }
+         }
+        },
+        "then": "",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           ", ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "{{date}}"
+                },
+                "T",
+                {
+                 "@path": "at"
+                }
+               ]
+              }
+             },
+             "format": "time"
+            }
+           }
+          ]
+         }
+        }
+       }
+      },
+      ": ",
+      {
+       "@path": "{{title}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ag_e",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "ag_e_t",
+   "action": {
+    "event": {
+     "name": "edit",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Edit ",
+       {
+        "@path": "{{title}}"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ag_e_t",
+   "component": "Text",
+   "text": "Edit"
+  },
+  {
+   "id": "ag_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Nothing in the next four weeks.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/agenda"
+     }
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Coming up",
+   "child": "t_ag",
+   "order": 12
+  }
+ ],
+ "hooks": {
+  "after_save": [
+   {
+    "set": "/ui/ag",
+    "to": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": {
+       "@path": "/{{items}}/0/id"
+      },
+      "else": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/ui/ag"
+    },
+    "with": {
+     "rule": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/draft/rule"
+       }
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@path": "/draft/remind"
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/at"
+           }
+          }
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "nextStart",
+            "args": {
+             "item": {
+              "date": {
+               "@path": "/draft/{{date}}"
+              },
+              "time": {
+               "@path": "/draft/at"
+              },
+              "rule": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/rule"
+                }
+               }
+              }
+             },
+             "after": {
+              "@call": "addSeconds",
+              "args": {
+               "seconds": 3600
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "native": "notify",
+      "args": {
+       "id": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{id}}-${/draft/{{title}}}"
+        }
+       },
+       "title": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{app}}: ${/draft/{{title}}}"
+        }
+       },
+       "body": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Starts at ",
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "today",
+                "args": {}
+               },
+               "T",
+               {
+                "@path": "/draft/at"
+               }
+              ]
+             }
+            },
+            "format": "time"
+           }
+          }
+         ]
+        }
+       },
+       "at": {
+        "@call": "addSeconds",
+        "args": {
+         "date": {
+          "@call": "nextStart",
+          "args": {
+           "item": {
+            "date": {
+             "@path": "/draft/{{date}}"
+            },
+            "time": {
+             "@path": "/draft/at"
+            },
+            "rule": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/rule"
+              }
+             }
+            }
+           },
+           "after": {
+            "@call": "addSeconds",
+            "args": {
+             "seconds": 3600
+            }
+           }
+          }
+         },
+         "seconds": -3600
+        }
+       },
+       "repeat": {
+        "@call": "notifyRepeat",
+        "args": {
+         "item": {
+          "rule": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/rule"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

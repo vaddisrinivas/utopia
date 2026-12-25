@@ -129,11 +129,43 @@
   "map": [
    {
     "if": {
-     "@call": "isEmpty",
+     "@call": "or",
      "args": {
-      "value": {
-       "@path": "/$event/lat"
-      }
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/lat"
+         }
+        }
+       },
+       {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/lat"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/lng"
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     },
     "then": [
@@ -157,11 +189,43 @@
   "directions": [
    {
     "if": {
-     "@call": "isEmpty",
+     "@call": "or",
      "args": {
-      "value": {
-       "@path": "/$event/lat"
-      }
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/$event/lat"
+         }
+        }
+       },
+       {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/lat"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/lng"
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       }
+      ]
      }
     },
     "then": [
@@ -197,7 +261,7 @@
    "id": "map",
    "component": "Map",
    "data": {
-    "@path": "/{{items}}"
+    "@path": "/view/mapped"
    },
    "latKey": "lat",
    "lngKey": "lng",
@@ -238,5 +302,19 @@
     }
    }
   }
- ]
+ ],
+ "computed": {
+  "/view/mapped": {
+   "@call": "exclude",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "where": {
+     "lat": 0,
+     "lng": 0
+    }
+   }
+  }
+ }
 }

@@ -1,3 +1,4 @@
+// @no-shell
 // One link grammar (LNK-C): every code kind is the same code raw, on https /open# and on https /join#, and the shell reads each back.
 import { describe, expect, it } from "vitest";
 import { asLink, findCode } from "@utopia/runtime/session/findcode";
@@ -9,7 +10,6 @@ const kinds: [string, string][] = [
   ["share", `utopia-share:${JSON.stringify({ relay: "r", code: "c", app: "a", owner: "o" })}`],
   ["sync", `utopia-sync:${JSON.stringify({ relay: "google", code: "ABCD-EFGH" })}`],
   ["live", "utopia-live:https://r.example#ABCD-EFGH-JKMN"],
-  ["workspace", "utopia-ws:eyJ2IjoxfQ-_x"],
 ];
 describe.each(kinds)("%s", (kind, code) => {
   it.each(["open", "join"])("round-trips on /%s#", (path) => {

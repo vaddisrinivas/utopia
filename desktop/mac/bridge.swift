@@ -31,10 +31,10 @@ extension UNUserNotificationCenter: Center {
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
   /// Ops that work. Each gets the message's args (an object) and replies once: a value, or nil and an error.
   var ops: [String: (_ args: [String: Any], _ reply: @escaping Reply) -> Void] = [:]
-  /// Ops named for P26 (signIn, the folder Store); until they land they answer "not yet".
-  var later = ["signIn", "pickFolder", "folderList", "folderRead", "folderWrite", "folderRemove"]
+  /// Ops named for P26 (signIn); until they land they answer "not yet".
+  var later = ["signIn"]
   /// Bumped when the bridge itself changes shape. The page reads it from ping and feature-detects, so an old shell keeps working with a new web build.
-  nonisolated static let version = 2
+  nonisolated static let version = 3 // 3: secretGet fails when the Keychain refuses, instead of answering nil
   let ctx = Ctx()
   lazy var center: Center = UNUserNotificationCenter.current()
   let nearby = Nearby()
@@ -137,9 +137,33 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     return h
   }
 
+  /// The route an incoming link or file opens: "open#<hash>" for a shared app, "app/<id>[/<screen>]" (with solo=1 if asked) for one
+  /// already installed, as the phones' router reads them. Nil for anything else.
+  nonisolated static func page(of url: URL) -> String? {
+    if let h = hash(of: url) { return "open#" + h }
+    guard url.scheme?.lowercased() == Brand.scheme, let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+    let parts = ((c.percentEncodedHost ?? "") + c.percentEncodedPath).split(separator: "/").map(String.init)
+    let plain = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.")
+    guard (2...3).contains(parts.count), parts[0] == "app", parts.allSatisfy({ $0 != "." && $0 != ".." && $0.unicodeScalars.allSatisfy(plain.contains) }) else { return nil }
+    return parts.joined(separator: "/") + (c.queryItems?.contains(URLQueryItem(name: "solo", value: "1")) == true ? "?solo=1" : "")
+  }
+
   /// The app's own scheme and host, top frame only: an iframe or another site must not reach native ops, the camera or the microphone.
   nonisolated static func trusted(scheme: String, host: String, mainFrame: Bool) -> Bool {
     mainFrame && scheme == "utopia-app" && host == "app"
+  }
+
+  enum Route { case stay, outside, refuse }
+  nonisolated static let inside: Set<String> = ["utopia-app", "about", "data", "blob"]
+
+  /// Where a navigation goes. `mainFrame` is the target's (nil: a new window). The app's own page opens other schemes outside, as before;
+  /// an embedded page browses the web in its own frame, and reaches the browser or Mail only with a web or mail address (top frame: on a click).
+  nonisolated static func route(_ scheme: String?, mainFrame: Bool?, fromMain: Bool, clicked: Bool) -> Route {
+    let s = (scheme ?? "").lowercased(), web = s == "http" || s == "https", mail = s == "mailto"
+    if inside.contains(s) { return .stay }
+    if mainFrame == false { return web ? .stay : mail && clicked ? .outside : .refuse }
+    if fromMain { return .outside }
+    return (web || mail) && (clicked || mainFrame == nil) ? .outside : .refuse
   }
 
   func handle(_ body: Any, trusted: Bool, reply: @escaping Reply) {

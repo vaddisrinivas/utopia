@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "scene",
+  "family": "travel",
   "id": "garage-pricing",
   "name": "Garage Prices",
   "icon": "office-building",
@@ -23,13 +23,16 @@
    },
    {
     "key": "hr",
-    "label": "Hr",
-    "type": "number"
+    "label": "An hour",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "day",
-    "label": "Day",
-    "type": "number"
+    "label": "A day",
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -55,188 +58,11 @@
     "day": 18
    }
   ],
-  "omit": []
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/garages"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Garage is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/garages",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "area": {
-           "@path": "/draft/area"
-          },
-          "hr": {
-           "@path": "/draft/hr"
-          },
-          "day": {
-           "@path": "/draft/day"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/garages",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "area": {
-           "@path": "/draft/area"
-          },
-          "hr": {
-           "@path": "/draft/hr"
-          },
-          "day": {
-           "@path": "/draft/day"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Garage saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🏢 Garage Prices\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "garages": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "3167b4f8454c18c4"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
+  "with": [
+   "scene3d",
+   "place",
+   "wayto"
+  ]
  },
  "tests": [
   {
@@ -247,7 +73,9 @@
       "name": "x",
       "area": "x",
       "hr": 0,
-      "day": 0
+      "day": 0,
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

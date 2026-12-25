@@ -5,7 +5,7 @@ import { toast } from "@utopia/core/ui";
 import { isGameApp } from "@utopia/spec/gameEntry";
 import { openedAt } from "@utopia/runtime/appsettings";
 import { library } from "@utopia/device/device";
-import { people } from "@utopia/runtime/session/shared";
+import { peopleOf } from "@utopia/device/shareRounds";
 import { ops, provide } from "../capabilities";
 import { nm, w } from "../strings/localize";
 import { removeMany, resetMany } from "@utopia/device/undo";
@@ -23,7 +23,7 @@ const usedText = (at: number) => {
 
 provide("library", "Every installed app as a row (id, name, icon tile, size, shared, last opened, `system` for hidden game-save apps) and the totals", () => {
   const all = library.all(), rows = all.map((a) => {
-    const id = a.utopia.id, size = sizeOf(id), at = openedAt(id), p = people(library.sharedBase(id), library.shareOf(id)), name = nm(a);
+    const id = a.utopia.id, size = sizeOf(id), at = openedAt(id), p = peopleOf(id), name = nm(a);
     return { id, name, ...tile(a), size, at, system: isGameApp(id), label: `${name} · ${sizeText(size)}`, value: id, sub: [sizeText(size), p.on ? w("shared with {n}", { n: p.count }) : "", usedText(at)].filter(Boolean).join(" · ") };
   });
   const total = rows.reduce((n, r) => n + r.size, 0);

@@ -25,6 +25,7 @@
         "id": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/id" },
         "icon": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/icon" },
         "color": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/color" },
+        "look": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/look" },
         "category": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/category" },
         "rev": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/rev" },
         "needs": { "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/needs" },

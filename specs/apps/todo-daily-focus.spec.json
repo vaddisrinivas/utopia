@@ -28,8 +28,13 @@
    },
    {
     "key": "prio",
-    "label": "Prio",
-    "type": "text"
+    "label": "Priority",
+    "type": "choice",
+    "options": [
+     "low",
+     "medium",
+     "high"
+    ]
    }
   ],
   "seed": [
@@ -55,7 +60,10 @@
     "prio": "low"
    }
   ],
-  "omit": []
+  "omit": [],
+  "with": [
+   "calendar"
+  ]
  },
  "extras": {
   "computed": {
@@ -294,18 +302,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -336,6 +332,15 @@
    ]
   },
   "top": {
+   "targets": {
+    "devices": [
+     "phone",
+     "tablet",
+     "desktop",
+     "web",
+     "watch"
+    ]
+   },
    "accepts": {
     "tasks": {
      "text": "title",
@@ -396,7 +401,8 @@
       "title": "x",
       "due": "2026-01-01",
       "done": false,
-      "prio": "x"
+      "prio": "x",
+      "remind": false
      }
     ]
    }

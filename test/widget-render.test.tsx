@@ -2,7 +2,7 @@
 // `Embed` with a `widget` (ADR 0060, ADR 0079): app X's widget inside another app, in isolation: the embedder sees none of X's data, X's widget must be shareable, a missing app shows an install hint, a tap runs X's action.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 
 const mem = vi.hoisted(() => {
@@ -13,7 +13,6 @@ vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.ap
 vi.mock("@utopia/device/home", () => ({ widget: () => null }));
 vi.mock("@utopia/runtime/capabilities", () => ({ run: mem.run }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }) }));
-afterEach(cleanup);
 
 const mount = async (host: string, widget = "cash", app = "money") => {
   const { A2uiSurface } = await import("@utopia/core/Surface");

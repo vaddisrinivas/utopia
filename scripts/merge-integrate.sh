@@ -6,6 +6,7 @@ set -uo pipefail
 L=${TMPDIR:-/tmp}/merge-integrate.$$.log
 step() { local n=$1; shift; "$@" >"$L" 2>&1 && { echo "integrate ok: $n"; return 0; }
   echo "integrate FAILED: $n  (\$ $*)"; grep -E "FAIL|Error|error|stale|differs|over" "$L" | head -8; tail -n 6 "$L"; rm -f "$L"; exit 1; }
+[[ ! -f packages/tools/kit.ts ]] || step "typecheck with the tools" bash -c '. scripts/gate-steps.sh; gate_with_tools "${TOOLS_REF:-origin/tools}" npx tsgo --noEmit'
 for c in "to-templates" "docs-ref" "features" "first-class" "spec-docs" "gen-words" "families"; do
   step "generated-current $c" npx tsx "scripts/$c.mts" --check; done
 step "contracts:check" npm run -s contracts:check

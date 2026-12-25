@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { fsrs, fsrsNext } from "@utopia/blocks/fsrs";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";

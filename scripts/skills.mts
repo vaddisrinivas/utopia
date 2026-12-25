@@ -17,7 +17,7 @@ const OUT = "packages/ai/skills.gen.ts";
 export const parse = (md: string) => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(md);
   if (!m) throw new Error("skill: no frontmatter");
-  const head = Object.fromEntries(m[1].split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
+  const head = Object.fromEntries(m[1].split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim().replace(/^"(.*)"$/, "$1")]));
   for (const k of ["name", "description", "layer", "index"]) if (!head[k]) throw new Error(`skill: frontmatter has no ${k}`);
   return { ...(head as Record<"name" | "description" | "layer" | "index", string>), body: md.slice(m[0].length).trim() };
 };
@@ -30,7 +30,7 @@ export const compactFamilies = (md: string): string => {
 };
 
 // The developer skill ends with the ops and Utopia/kit components, from the same definition the schema and reference use (packages/spec/language.yaml).
-const ABOUT = `\n## Ops and components (generated from packages/spec/language.yaml)\n\nOps: ${Object.entries(LANGUAGE.ops).map(([k, o]) => `\`${k}\` ${o.doc}`).join(" ")}\n\nComponents beyond the basic set: ${Object.entries(LANGUAGE.components).map(([k, c]) => `\`${k}\` ${c.doc}`).join(" ")}\n`;
+const ABOUT = `\n## Ops and components (generated from packages/spec/language.yaml)\n\nOps, each written \`{"op": name, …}\`: ${Object.entries(LANGUAGE.ops).map(([k, o]) => { const v2 = LANGUAGE.v2[k], renamed = Object.entries(v2.rename ?? {}).map(([a, b]) => `, \`${b}\` for ${a}`).join(""); return `\`${v2.op}\` (\`${v2.target}\`${renamed}): ${o.doc.replace(/:? `\{[^`]*\}`/g, "")}`; }).join(" ")}\n\nComponents beyond the basic set: ${Object.entries(LANGUAGE.components).map(([k, c]) => `\`${k}\` ${c.doc}`).join(" ")}\n`;
 // The building blocks' own sections (packages/capabilities/<name>/skill.md) go where the developer skill has this line.
 const CAP_MARK = /<!-- capability skills[^\n]*-->/;
 const source = Object.fromEntries(LAYERS.map((l) => [l, readFileSync(join(root, `docs/skills/${l}.md`), "utf8").replace(CAP_MARK, () => CAPS.map(skillText).filter(Boolean).join("\n\n")) + (l === "developer" ? ABOUT : "")]));

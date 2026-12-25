@@ -1,5 +1,7 @@
 package expo.modules.utopiavoice
 
+import com.google.android.gms.wearable.Wearable
+import com.google.android.gms.tasks.Tasks
 import android.app.UiModeManager
 import android.content.Context
 import android.content.pm.ActivityInfo
@@ -64,9 +66,39 @@ class UtopiaVoiceModule : Module() {
       val a = appContext.currentActivity
       JSONObject().put("car", a != null && CarDrive.isCar(a)).put("restricted", restricted).put("passenger", a != null && CarDrive.passenger(a)).toString()
     }
-    Function("setGlance") { json: String -> appContext.reactContext?.let { Glance.set(it, json) } }
+    // Settings' "Use in cars" (CarSwitch.kt)
+    Function("carsOn") { appContext.reactContext?.let { CarSwitch.on(it) } ?: false }
+    Function("setCars") { on: Boolean -> appContext.reactContext?.let { CarSwitch.set(it, on) } }
+    Function("setGlance") { json: String, watch: String -> appContext.reactContext?.let { Glance.set(it, json, watch) } }
+    // Erasing (packages/native/erase.ts): the index, the glance (also the watch's copy in the Data Layer), shortcuts, folder access and the car switch go; what is left is counted
+    AsyncFunction("wipe") {
+      val ctx = appContext.reactContext ?: throw IllegalStateException("Utopia is not running")
+      CarSwitch.set(ctx, false)
+      CarMessages.clear(ctx)
+      val files = listOf(VoiceBridge.file(ctx), Glance.file(ctx), File(ctx.filesDir, "glance.json.tmp"))
+      files.forEach { it.delete() }
+      ShortcutManagerCompat.removeAllDynamicShortcuts(ctx)
+      // a pinned shortcut is the launcher's: an app can't remove one, only turn it off
+      val pinned = { ShortcutManagerCompat.getShortcuts(ctx, ShortcutManagerCompat.FLAG_MATCH_PINNED).filter { it.isEnabled && !it.isDeclaredInManifest } }
+      pinned().map { it.id }.let { if (it.isNotEmpty()) ShortcutManagerCompat.disableShortcuts(ctx, it, null) }
+      // access to a folder the person picked is handed back; the folder and its files stay theirs
+      val held = { ctx.contentResolver.persistedUriPermissions }
+      held().forEach { p ->
+        val mode = (if (p.isReadPermission) Intent.FLAG_GRANT_READ_URI_PERMISSION else 0) or (if (p.isWritePermission) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0)
+        runCatching { ctx.contentResolver.releasePersistableUriPermission(p.uri, mode) }
+      }
+      ctx.getSharedPreferences("utopia-voice", Context.MODE_PRIVATE).edit().clear().commit()
+      runCatching { Tasks.await(Wearable.getDataClient(ctx).deleteDataItems(Uri.parse("wear://*/utopia/glance"))) } // no Play services: there is no watch
+      files.count { it.exists() } + ShortcutManagerCompat.getDynamicShortcuts(ctx).size + pinned().size + held().size + if (CarSwitch.on(ctx)) 1 else 0
+    }
     Function("reply") { id: String, json: String -> VoiceBridge.reply(id, json) }
+    // This build opens a tapped card itself (WidgetOpens): JS must not open it a second time
+    Constant("widgetOpens") { true }
     // The Actions widget's props as expo-widgets keeps them: its taps outlive a sleeping JS (src/shell/widget.android.tsx)
+    // the phone calendar's own repeat rules: expo-calendar drops their days (packages/native/calendarContacts.ts asks for the calendar first)
+    Function("eventRules") { ids: List<String> -> appContext.reactContext?.let { PhoneCalendar.rules(it, ids) } ?: emptyMap<String, String>() }
+    Function("insertEvent") { event: Map<String, Any?> -> appContext.currentActivity?.let { PhoneCalendar.insert(it, event) } ?: false }
+
     Function("widgetProps") { name: String ->
       appContext.reactContext?.getSharedPreferences("expo.modules.widgets", Context.MODE_PRIVATE)?.getString("__expo_widgets_${name}_props", null)
     }

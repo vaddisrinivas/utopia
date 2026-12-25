@@ -1,16 +1,15 @@
 // @vitest-environment jsdom
 // R5 (ADR 0073 §7): a database cell reads as a person expects: dates as dates, edit times relative, relations as chips of page titles, people by name, select and status in their colour,
 // columns keep their width and the table scrolls sideways with the first column in view. (Shaped after an imported Notion Tasks + Projects export.)
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import { propText } from "@utopia/blocks/notionView";
 import { cellText, fmtDate, fmtWhen } from "@utopia/kit/components/doc/cells";
 import "./stubs/layout";
-afterEach(cleanup);
 
 const rt = (s: string) => [{ type: "text", text: { content: s, link: null }, plain_text: s, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" }, href: null }];
 const NOW = Date.parse("2026-12-15T12:40:00.000Z");

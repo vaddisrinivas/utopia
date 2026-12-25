@@ -3,12 +3,15 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
 const resolve = config.resolver.resolveRequest;
+// Phones only: every browser has Intl.PluralRules (the polyfill is for Hermes), and HealthKit is read on iPhone alone. Kept out of the web's start-up download.
+const NOT_WEB = ["@formatjs/intl-pluralrules/", "@kingstinct/react-native-healthkit"];
 const STUB = (process.env.UTOPIA_STUB ?? "").split(",").filter(Boolean); // libraries a profile leaves out (scripts/profile.ts); each becomes scripts/off.cjs
 // Apple TV (scripts/tv.mts, ADR 0055): libraries with no tvOS build are not linked, so the tvOS bundle gets an inert stand-in (scripts/tv-off.cjs) for each
 const TVOS_OFF = process.env.EXPO_TV === "1" ? require("./scripts/tvos-off.json") : [];
 const CONDITIONS = { "@anthropic-ai/sdk": ["require", "react-native", "browser"], "jsonpath-plus": ["browser"], "bwip-js": ["browser"] }; // bwip-js: its react-native build imports react-zlib-js, which is not installed
 config.resolver.resolveRequest = (ctx, name, platform) => {
   if (STUB.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/off.cjs") }; // a custom build leaves this library out
+  if (platform === "web" && NOT_WEB.some((s) => name.startsWith(s))) return { type: "empty" };
   if (platform === "ios" && TVOS_OFF.some((s) => name === s || name.startsWith(`${s}/`))) return { type: "sourceFile", filePath: require("path").join(__dirname, "scripts/tv-off.cjs") };
   if (platform === "web" && name === "react-native-webview") return { type: "sourceFile", filePath: require("path").join(__dirname, "packages/core/webview.web.tsx") }; // 10tap-editor's iframe on web
   if (name.startsWith("cyberchef/src/")) return { type: "sourceFile", filePath: require("path").join(__dirname, "node_modules", name) }; // tools: single CyberChef ops (packages/tools/cc.ts)

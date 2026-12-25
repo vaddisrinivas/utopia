@@ -5,7 +5,7 @@ import Darwin
 import Foundation
 
 final class Port: @unchecked Sendable {
-  let fd: Int32, source: DispatchSourceRead, lock = NSLock()
+  let fd: Int32, source: DispatchSourceRead, lock = NSLock(), writing = NSLock()
   var buffer = Data()
   init(path: String, baud: Int) throws {
     let fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK)
@@ -18,22 +18,26 @@ final class Port: @unchecked Sendable {
     tcsetattr(fd, TCSANOW, &t)
     self.fd = fd
     source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: .global(qos: .utility))
-    source.setEventHandler { [unowned self] in
+    source.setEventHandler { [unowned self, unowned source] in
       var chunk = [UInt8](repeating: 0, count: 4096)
       let n = read(fd, &chunk, chunk.count)
       if n > 0 { lock.lock(); buffer.append(contentsOf: chunk[0..<n]); lock.unlock() }
+      else if n == 0 || (errno != EAGAIN && errno != EINTR) { source.cancel() } // unplugged: it stays readable for ever, so stop listening
     }
     source.setCancelHandler { close(fd) }
     source.resume()
   }
   func take() -> Data { lock.lock(); defer { lock.unlock() }; let d = buffer; buffer = Data(); return d }
+  /// Gives up after 5 s in which the device takes nothing.
   func send(_ d: Data) throws {
-    var left = d[...]
+    writing.lock(); defer { writing.unlock() }
+    var left = d[...], deadline = Date().addingTimeInterval(5)
     while !left.isEmpty {
       let n = left.withUnsafeBytes { write(fd, $0.baseAddress, left.count) }
-      if n < 0 && errno == EAGAIN { usleep(2000); continue }
+      if n < 0 && errno == EAGAIN && !source.isCancelled && Date() < deadline { usleep(2000); continue }
       guard n > 0 else { throw Refused(why: "Couldn't write to the port") }
       left = left.dropFirst(n)
+      deadline = Date().addingTimeInterval(5)
     }
   }
   func shut() { source.cancel() }
@@ -43,6 +47,7 @@ enum SerialOpen: MacOp {
   static let name = "serialOpen"
   static let native = false
   nonisolated(unsafe) static var port: Port?
+  static func letGo() { port?.shut(); port = nil }
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
     let found = ((try? FileManager.default.contentsOfDirectory(atPath: "/dev")) ?? []).filter { $0.hasPrefix("cu.") && !$0.contains("Bluetooth-Incoming") && !$0.contains("debug-console") }.sorted()
     guard !found.isEmpty else { throw Refused(why: "No serial devices found. Plug one in, then try again") }
@@ -54,7 +59,7 @@ enum SerialOpen: MacOp {
     alert.accessoryView = menu
     guard alert.runModal() == .alertFirstButtonReturn, let pick = menu.titleOfSelectedItem else { throw Refused(why: "No port was chosen") }
     port?.shut()
-    let baud = Int((a["baud"] as? Double) ?? 9600)
+    let baud = max(0, Int(num(a["baud"], 9600)))
     port = try Port(path: "/dev/" + pick, baud: baud)
     return ["baud": baud]
   }
@@ -67,7 +72,8 @@ enum SerialWrite: MacOp {
   static let native = false
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
     guard let b64 = a["data"] as? String, let d = Data(base64Encoded: b64) else { throw Refused(why: "serialWrite needs data") }
-    try opened().send(d)
+    let p = try opened()
+    try await Task.detached { try p.send(d) }.value // a slow device must not freeze the window
     return true
   }
 }
@@ -82,9 +88,7 @@ enum SerialClose: MacOp {
   static let name = "serialClose"
   static let native = false
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
-    guard let p = SerialOpen.port else { return false }
-    p.shut()
-    SerialOpen.port = nil
-    return true
+    defer { SerialOpen.letGo() }
+    return SerialOpen.port != nil
   }
 }

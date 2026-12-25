@@ -29,10 +29,12 @@
   },
   {
    "key": "num",
+   "avg": false,
    "label": "Jersey #",
    "type": "number",
    "min": 0,
-   "max": 99
+   "max": 99,
+   "sum": false
   },
   {
    "key": "paid",
@@ -41,12 +43,12 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Joined",
    "type": "date"
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Registered until",
    "type": "date"
   },
   {
@@ -98,7 +100,9 @@
   "photo",
   "files",
   "place",
-  "carousel"
+  "carousel",
+  "double",
+  "stillopen"
  ],
  "replaces": [
   "team-roster"

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "tasks",
   "id": "todo-someday-maybe",
   "name": "Someday Maybe",
   "icon": "thought-bubble-outline",
@@ -18,17 +18,23 @@
    },
    {
     "key": "why",
+    "line": true,
     "label": "Why",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "effort",
     "label": "Effort",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Small",
+     "Medium",
+     "Big"
+    ]
    },
    {
     "key": "review",
-    "label": "Review",
+    "label": "Look at it next on",
     "type": "date"
    }
   ],
@@ -54,382 +60,7 @@
     "effort": "Small",
     "review": "2026-12-14"
    }
-  ],
-  "omit": [
-   "lock",
-   "ai",
-   "bg"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/ideas"
-     },
-     "field": "effort"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "review",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/ideas"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "effort": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/why",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/why"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/why"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Idea is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/ideas",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "why": {
-           "@path": "/draft/why"
-          },
-          "effort": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/effort"
-            }
-           }
-          },
-          "review": {
-           "@path": "/draft/review"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/ideas",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "why": {
-           "@path": "/draft/why"
-          },
-          "effort": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/effort"
-            }
-           }
-          },
-          "review": {
-           "@path": "/draft/review"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/review"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "💭 ${/draft/title}"
-           }
-          },
-          "body": "Someday Maybe reminder",
-          "at": {
-           "@path": "/draft/review"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Idea saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "💭 Someday Maybe\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "💭 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/review",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate why"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate why"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "279c57c5352cf73d"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "why": "",
-    "effort": [
-     "Small"
-    ],
-    "review": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "review"
-    ],
-    "quick": "",
-    "said": "",
-    "added": "",
-    "heard": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -440,7 +71,8 @@
       "title": "x",
       "why": "x",
       "effort": "x",
-      "review": "2026-01-01"
+      "review": "2026-01-01",
+      "remind": false
      }
     ]
    }

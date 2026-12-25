@@ -1,17 +1,17 @@
 # fuel-log — Fuel Log
 
 ## data
-start #7d3f624f0c fillups:[5] vehicle:object draft:object ui:object view:object services:[3] sdraft:object vehicles:[2] settings:object $me:object
+start #d5a25d14d8 fillups:[5] vehicle:object draft:object ui:object view:object services:[3] sdraft:object vehicles:[2] settings:object $me:object
 computed /view/list = [{"cost":19.32,"day":"2026-12-05","economy":7.06,"fuel…#d287de97bd
 computed /view/full_entries = [{"cost":70.78,"day":"2026-10-27","economy":7.28,"fuel…#e30a857008
-computed /view/week_entries = [{"cost":70.78,"day":"2026-10-27","economy":7.28,"fuel…#64a1d7feed
+computed /view/week_entries = []
 computed /view/s/count = 5
 computed /view/s/full = 3
 computed /view/s/litres = 160.2
 computed /view/s/distance = 2205
 computed /view/s/cost = 255.35
-computed /view/s/week_cost = 255.35
-computed /view/s/week_litres = 160.2
+computed /view/s/week_cost = 0
+computed /view/s/week_litres = 0
 computed /view/s/avg_economy = 7.43
 computed /view/s/avg_mpg = 38
 computed /view/s/km_to_next = 430
@@ -34,6 +34,7 @@ computed /view/s/due = 1
 computed /view/s/svc_cost = 178.85
 computed /view/chart/svc = [{"label":"Oil and filter","value":89},{"label":"Tyre …#a640113c90
 computed /view/s/svc_count = 3
+computed /view/s/ahead = 255.35
 reload same; reopen same
 without /fillups: filled
 migrate 0→1: /$golden = 67; /$version = 1
@@ -59,9 +60,10 @@ newer data kept: 2
       Stat#st_cost label="Fuel spend" value=255.35
       Stat#st_distance label="Distance" value=2205 caption="km"
     Row#week_stats
-      Stat#st_week_cost label="7-day spend" value=255.35
-      Stat#st_week_litres label="7-day litres" value=160.2
+      Stat#st_week_cost label="7-day spend" value=0
+      Stat#st_week_litres label="7-day litres" value=0
       Stat#st_unit label="Shown as" value="L/100km"
+      Stat#st_ahead label="Coming up" value=255.35 visible=true
     Progress#full_progress value=3 max=5 label="3 of 5 entries marked full tank"
     Row#vfilter align="center"
       ChoicePicker#vchips displayStyle="chips" value=["Family car"] options=[{"id":"v1","label":"Family car","value":"Family car"}…#5c20ed0cfa weight=1
@@ -109,12 +111,12 @@ newer data kept: 2
               Row#s_body align="center"
                 Column#s_info weight=1
                   Text#s_title text="**Tyre rotation**"
-                  Text#s_meta text="2026-11-02 · 64000 km · Family car" variant="caption"
+                  Text#s_meta text="Mon, Nov 2 · 64000 km · Family car" variant="caption"
                   Text#s_next text="Next:  65500 km" variant="caption"
                 Text#s_cost text="35"
                 Button#s_edit variant="borderless" action=sedit{"id":"sv2"} @accessibility={"label":"Edit service"}
                   Icon#s_edit_i name="pencil-outline"
-              … 1 more rows #169e9b2cbc
+              … 1 more rows #64fa0e0a3c
           Text#sempty text="" variant="caption"
           Button#simport action=import_services{} variant="borderless"
             Text#simport_t text="Import services from Car Care"
@@ -128,7 +130,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Add fuel"
     Text#helper variant="caption" text="Use station for the place only. Put comments in notes."
-    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Shell A34" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b36110d6da
+    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Shell A34" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bc4d529c78
     ChoicePicker#in_vehicle displayStyle="chips" label="Vehicle" value=[] options=[{"id":"v1","label":"Family car","value":"Family car"}…#5c20ed0cfa
     DateTimeInput#in_day label="Date" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
     Row#numbers
@@ -158,7 +160,7 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit fuel entry"
     Text#helper variant="caption" text="Keep station, measurements and notes separate for accurate stats."
-    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Shell A34" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#b36110d6da
+    TextField#in_station label="Station" variant="shortText" value="" placeholder="e.g. Shell A34" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bc4d529c78
     ChoicePicker#in_vehicle displayStyle="chips" label="Vehicle" value=[] options=[{"id":"v1","label":"Family car","value":"Family car"}…#5c20ed0cfa
     DateTimeInput#in_day label="Date" enableDate=true enableTime=false value="" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#1294056317
     Row#numbers
@@ -253,13 +255,13 @@ all_vehicles button={}
   /ui/v = []
   /view/list = [{"cost":19.32,"day":"2026-12-05","economy":7.06,"fuel…#065b2f7779
   /view/services = [{"cost":35,"date":"2026-11-02","id":"sv2","km":64000,…#8e618615e7
-  headless ok "Done" #68783cf8e6
+  headless ok "Done" #9a590ed8d3
 back_home button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d2f01cd778
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d2f01cd778
 clear_filters button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d2f01cd778
 edit button={"id":"f5"} →edit
   /draft/cost = 19.32
   /draft/day = "2026-12-05"
@@ -275,7 +277,7 @@ edit button={"id":"f5"} →edit
   /draft/valid = true
   /draft/vehicle = ["Family car"]
   /ui/editing = "f5"
-  headless ok "Done" #16bd6e5c2c
+  headless ok "Done" #2feaedf17f
 import_services button={} toast=["Services from Car Care: 6"]
   /services = [{"cost":89,"date":"2026-09-14","id":"sv1","km":62100,…#1592ec40fe
   /view/chart/svc = [{"label":"Oil and filter","value":89},{"label":"Tyre …#819ab6f4ee
@@ -284,19 +286,19 @@ import_services button={} toast=["Services from Car Care: 6"]
   /view/s/svc_cost = 508.85
   /view/s/svc_count = 6
   /view/services = [{"at":"2026-03-14T15:09:26.000Z","cost":40,"date":"20…#8fc95f5bb9
-  headless ok "Services from Car Care: 3" #67e19d7b69
+  headless ok "Services from Car Care: 0" #d2f01cd778
 new button={} →add
   /draft/day = "2026-03-14"
   /draft/vehicle = ["Family car"]
-  headless ok "Done" #f5a13fe683
+  headless ok "Done" #2a64c49efe
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Fuel entry deleted"]
-  headless ok "Fuel entry deleted" #67e19d7b69
+  headless ok "Fuel entry deleted" #d2f01cd778
 save button={} toast=["Add station, date, litres, odometer and distance first"]
-  headless ok "Add station, date, litres, odometer and distance first" #67e19d7b69
+  headless ok "Add station, date, litres, odometer and distance first" #d2f01cd778
 scancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d2f01cd778
 sedit button={"id":"sv2"} →sedit
   /sdraft/cost = 35
   /sdraft/date = "2026-11-02"
@@ -306,36 +308,36 @@ sedit button={"id":"sv2"} →sedit
   /sdraft/nextKm = 65500
   /sdraft/vehicle = ["Family car"]
   /ui/sediting = "sv2"
-  headless ok "Done" #7168bc425c
+  headless ok "Done" #15edbdd170
 share button={} native=[["share","⛽ Fuel Log: 5 fill-ups, 160.2 L, 255.35 spent; average 7.43 L/100km (38 MPG). Service: 178.85 spent, 1 coming due."]]
 snew button={} →sadd
   /sdraft/date = "2026-03-14"
   /sdraft/km = 65210
   /sdraft/vehicle = ["Family car"]
-  headless ok "Done" #24fdf7bb96
+  headless ok "Done" #541eb9f079
 sphoto_photo button={} native=[["pickImage",{"camera":true}]]
   /sdraft/photo = "data:image/jpeg;base64,/9j/AAAA"
 sremove button={} toast=["Service deleted"] native=[["notify",{"cancel":"svc-"}]]
-  headless ok "Service deleted" #67e19d7b69
+  headless ok "Service deleted" #d2f01cd778
 ssave button={} toast=["Name the service"]
-  headless ok "Name the service" #67e19d7b69
+  headless ok "Name the service" #d2f01cd778
 vadd button={} toast=["Name the vehicle"]
-  headless ok "Name the vehicle" #67e19d7b69
+  headless ok "Name the vehicle" #d2f01cd778
 vdel button={"id":"v1"}
   /vehicles = [{"id":"v2","label":"Van","value":"Van"}]
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #d2f01cd778
 
-## expressions ×82
+## expressions ×83
 {"@call":"add","args":{"a":{"@call":"lengt…#1f3b036f9c → 1
 {"@call":"add","args":{"a":{"@path":"/draf…#fe8c73a56a → 600
-{"@call":"and","args":{"values":[{"@call":…#1def689fda → false
+{"@call":"and","args":{"values":[{"@call":…#8df2339e59 → false
 {"@call":"and","args":{"values":[{"@path":…#69ec98e6c4 → false
 {"@call":"and","args":{"values":[{"@path":…#bb017ab349 → false
-{"@call":"concat","args":{"values":["s",{"…#763db429da → "s2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["s",{"…#c73821e50d → "s0000000000000006"
 {"@call":"count","args":{"list":{"@path":"…#d3b9e3544b → 3
 {"@call":"daily","args":{"date":"day","day…#6ace32a479 → [{"label":"1/14","value":0},{"label":"1/15","v…#e23c6d22ed
 {"@call":"daysBetween","args":{"from":{"@p…#6c2de8f91b → -262
-{"@call":"filter","args":{"above":{"day":{…#dedeecd085 → [{"cost":70.78,"day":"2026-10-27","economy":7.…#64a1d7feed
+{"@call":"filter","args":{"above":{"day":{…#92ecebbdbb → []
 {"@call":"filter","args":{"above":{"nextDa…#d74811b5d8 → []
 {"@call":"filter","args":{"above":{"nextKm…#cdeceead08 → [{"cost":35,"date":"2026-11-02","id":"sv2","km…#36ae9a02bd
 {"@call":"filter","args":{"list":{"@path":…#a9f861066d → [{"cost":70.78,"day":"2026-10-27","economy":7.…#e30a857008
@@ -346,9 +348,9 @@ vdel button={"id":"v1"}
 {"@call":"formatString","args":{"value":"$…#b94b9283fe → "0 L/100km"
 {"@call":"formatString","args":{"value":"$…#67d94bef84 → "3 of 5 entries marked full tank"
 {"@call":"formatString","args":{"value":"${cost}"}} → ""
-{"@call":"formatString","args":{"value":"$…#dfe454c53d → " ·  km · {\"currentOdo\":65210,\"lastFullOdo\…#db2a520a6e
 {"@call":"formatString","args":{"value":"$…#1ba83ef817 → " ·  km · {\"currentOdo\":65210,\"lastFullOdo\…#db2a520a6e
 {"@call":"formatString","args":{"value":"$…#0f4c5fe20c → " L/100km"
+{"@call":"formatString","args":{"value":"$…#dc0f200209 → " ·  km · {\"currentOdo\":65210,\"lastFullOdo\…#db2a520a6e
 {"@call":"formatString","args":{"value":"$…#bef0f916aa → " L · "
 {"@call":"formatString","args":{"value":"*…#4ee3975eec → "**OK** · 430 km left"
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
@@ -384,11 +386,11 @@ vdel button={"id":"v1"}
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#61d9004929 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/vname"}}} → true
-{"@call":"length","args":{"max":40,"min":2…#132e311d5f → 0
 {"@call":"length","args":{"value":{"@path":"/fillups"}}} → 5
 {"@call":"length","args":{"value":{"@path":"/services"}}} → 3
 {"@call":"max","args":{"field":"km","list"…#c7a223b551 → 64000
 {"@call":"max","args":{"field":"odometer",…#372562e86a → 65210
+{"@call":"neq","args":{"a":{"@path":"/view/s/ahead"},"b":0}} → true
 {"@call":"not","args":{"value":{"@path":"/draft/valid"}}} → true
 {"@call":"numeric","args":{"max":10,"min":…#40634efee5 → {"valid":true}
 {"@call":"numeric","args":{"max":1000000,"…#7e4e345057 → {"code":"NOT_A_NUMBER","message":"Must be a nu…#2530e60d89
@@ -399,11 +401,12 @@ vdel button={"id":"v1"}
 {"@call":"required","args":{"value":{"@pat…#2dbe1af506 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":0,"value…#e774895425 → 2205
 {"@call":"round","args":{"digits":1,"value…#590a81549b → 160.2
-{"@call":"round","args":{"digits":1,"value…#3f807051a8 → 160.2
+{"@call":"round","args":{"digits":1,"value…#3f807051a8 → 0
 {"@call":"round","args":{"digits":2,"value…#fa0f362dbc → 0
+{"@call":"round","args":{"digits":2,"value…#7faba15352 → 255.35
 {"@call":"round","args":{"digits":2,"value…#2b5ef9d59d → 255.35
 {"@call":"round","args":{"digits":2,"value…#70adde660c → 178.85
-{"@call":"round","args":{"digits":2,"value…#da428296f2 → 255.35
+{"@call":"round","args":{"digits":2,"value…#da428296f2 → 0
 {"@call":"sort","args":{"by":"date","desc"…#a2ca46b63c → [{"cost":35,"date":"2026-11-02","id":"sv2","km…#e7a96726dc
 {"@call":"sort","args":{"by":"day","desc":…#5ff396f6c5 → [{"cost":19.32,"day":"2026-12-05","economy":7.…#d287de97bd
 {"@call":"sub","args":{"a":{"@path":"/vehi…#16d3e515af → 430

@@ -1050,30 +1050,23 @@
        "id": "c0_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/0"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/0"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/0"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/0"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c1",
@@ -1099,30 +1092,23 @@
        "id": "c1_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/1"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/1"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/1"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/1"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c2",
@@ -1148,30 +1134,23 @@
        "id": "c2_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/2"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/2"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/2"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/2"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "br1",
@@ -1207,30 +1186,23 @@
        "id": "c3_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/3"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/3"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/3"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/3"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c4",
@@ -1256,30 +1228,23 @@
        "id": "c4_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/4"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/4"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/4"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/4"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c5",
@@ -1305,30 +1270,23 @@
        "id": "c5_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/5"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/5"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/5"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/5"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "br2",
@@ -1364,30 +1322,23 @@
        "id": "c6_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/6"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/6"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/6"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/6"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c7",
@@ -1413,30 +1364,23 @@
        "id": "c7_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/7"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/7"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/7"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/7"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "c8",
@@ -1462,30 +1406,23 @@
        "id": "c8_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/cells/8"
-              }
-             }
-            },
-            "then": "·",
-            "else": {
-             "@path": "/cells/8"
-            }
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/cells/8"
            }
           }
-         ]
+         },
+         "then": "·",
+         "else": {
+          "@path": "/cells/8"
+         }
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "actions",

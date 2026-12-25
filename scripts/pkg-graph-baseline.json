@@ -9,12 +9,13 @@
   },
   "relCross": 0,
   "coreUp": {
-    "src/shell": 82,
+    "src/shell": 84,
     "packages/kit": 1
   },
   "utilCopies": {
     "exports": 6,
     "locals": 53,
     "siblingImports": 6
-  }
+  },
+  "coreUpWhy": "src/shell 82 -> 84 (owner, 2026-12-24): two imports, moved out again by CORE-R in the first update"
 }

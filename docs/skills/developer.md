@@ -1,6 +1,6 @@
 ---
 name: utopia-developer
-description: Use when the person asks you to make, change or fix a Utopia app (a .utopia.json file): new app, add a field or screen, fix a button that does nothing, wire a connector or permission, make `utopia-check` pass.
+description: "Use when the person asks you to make, change or fix a Utopia app (a .utopia.json file): new app, add a field or screen, fix a button that does nothing, wire a connector or permission, make `utopia-check` pass."
 layer: developer
 index: make or fix a Utopia app file (A2UI + utopia block, components, actions, data paths, permissions, utopia-check)
 ---
@@ -15,13 +15,15 @@ An app is ONE JSON file, `<id>.utopia.json`: an A2UI v1.0 screen file plus a `ut
 2. Edit the JSON. Smallest change that works.
 3. Check it: `npx utopia-check <file|dir>` (in the repo: `npm run check-app -- apps/<id>.utopia.json`). Errors mean install refuses the file; warnings mean it installs but Discover will not list it. Exit 1 on any error. Fix to zero errors and zero warnings.
 4. In the repo also run `APPS=<id> npx vitest run test/apps.[0-9].test.tsx` (renders it and presses every button).
-5. Changing an installed app inside Utopia keeps its previous version first, so the person can Undo.
+5. Give the file its own `examples` and `tests`, and keep `npm run dev -- <file>` running: it re-checks and runs them on every save (`npm run test:app -- <file>` once). `npm run new -- <id>` starts a new file.
+6. Look at it: open the link the dev command prints at phone and desktop width. The checker cannot see a screen that is ugly or cut off.
+7. Hand it over: in Utopia, **Discover → Open file**, or **Paste link** with the file's text, then Install. Changing an installed app inside Utopia keeps its previous version first, so the person can Undo.
 
 ## File shape
 
-Top level: `name`, `description`, `messages` (A2UI: one `createSurface` per screen with `surfaceId`, `catalogId: "https://utopia.dev/catalog/v1"`, `dataModel`, `components`), `utopia`.
+Top level: `spec: "2"`, `name`, `description`, `messages` (A2UI: one `createSurface` per screen with `surfaceId`, `catalogId: "https://utopia.dev/catalog/v1"`, `dataModel`, `components`), `utopia`. A file without `"spec": "2"` is refused as an old format.
 
-`utopia` block (unknown keys are flagged; `v` and `id` required): `v: 1`, `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses, set it only to say more, like a tilt game that is best on phone), `hosts` (https hostnames for `fetch`, Embed, Lottie, Media), `connectors`, `actions`, `computed`, `functions`, `lists` (field types: text, longtext, number, choice, bool, date, image, url), `shares` (top-level lists others may read), `reads` / `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `writes` (others' actions), `subscribes`, `schedule`, `widget`, `contributes`, `strings`, `dataVersion` + `migrations` (data-only ops), `needs` / `wants`, `blocks`, `types`, `accepts`.
+`utopia` block (unknown keys are flagged; `id` required): `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions` (`grants`, `hosts` for `fetch`, Embed, Lottie, Media, `connectors`, `reads`, `writes`), `data` (`schema`: lists as JSON Schema; `computed`, `model`, `types`, `shares` (top-level lists others may read), `sample`, `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `settings`, `version` + `migrations`), `actions`, `functions`, `triggers`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses), `widget`, `contributes`, `strings`, `needs` / `wants`, `blocks`.
 
 Limits: file 512 KB, 200 actions, ops nested 8 deep, scripts 2 s and 64 KB, 50 functions.
 
@@ -42,17 +44,17 @@ A screen has a component with id `root`. Children are referenced by id, and ever
 
 ## Actions (ops, run in order)
 
-`set`, `add` (`item`, `top`), `remove` (`id` or `all: true`; without either the checker errors), `patch` (`id` + `with`), `toggle`, `inc` (`by`), `move`, `reset`, `go`, `back`, `if` (`then` / `else`), `each` (`do`), `toast`, `ask` (AI; permission `ai`), `native`, `call` (another action; args at `/$event/<name>`), `script` (JS function body, sees only `args`, returns JSON, `into` a path). Migrations may use only data ops.
+Each step is `{"op": name, …}`: `append` (`path`, `item`, `top`), `remove-item` (`path`, `id` or `all: true`; without either the checker errors), `merge` (`path`, `id` + `with`), `add` (`path`, `value`: sets it), `toggle` (`path`), `increment` (`path`, `by`), `reorder`, `reset`, `go` (`screen`), `back`, `if` (`when`, `then` / `else`), `each` (`in`, `do`), `toast` (`message`), `ask` (`prompt`; AI, permission `ai`), `native` (`name`, `args`, `into`), `call` (`action`; args at `/$event/<name>`), `script` (`body`: a JS function body, sees only `args`, returns JSON, `into` a path). Migrations may use only data ops.
 
 An action is callable from outside (links, workflows, MCP, Shortcuts) when none of its ops needs the screen (`pickImage`, `scan`, `share`, `openUrl` and others do not qualify).
 
 ## Native ops and permissions
 
-`{"native": "<op>", "args": {...}, "into": "/path"}`. Permissions: ai, share, camera, location, notify, web, motion, microphone, contacts, calendar, biometrics, files, nfc, flows, sms, health, bluetooth, serial, background. Declare only what an op needs (an unused one is an error). No-permission ops: haptic, clipboard, speak, battery, play, device, network, locale, tool. `fetch` needs `web` and an https host in `hosts`. See `docs/reference/native.md`.
+`{"op": "native", "name": "<op>", "args": {...}, "into": "/path"}`. Permissions: ai, share, camera, location, notify, web, motion, microphone, contacts, calendar, biometrics, files, nfc, flows, sms, health, bluetooth, serial, background. Grant them in `utopia.permissions.grants` (in the file `notify` is `notifications`, `location` is `geolocation`, `motion` is `accelerometer`, `background` is `background-sync`). Declare only what an op needs (an unused one is an error). No-permission ops: haptic, clipboard, speak, battery, play, device, network, locale, tool. `fetch` needs `web` and an https host in `hosts`. See `docs/reference/native.md`.
 
 ## Functions and computed
 
-`{"@call": "name", "args": {...}}` anywhere a value goes: add, sub, mul, div, count, length, sum, max, filter, sort, find, eq, gt, lt, and, not, if, concat, join, formatString, formatDate, formatNumber, formatCurrency, today, addDays, daysBetween, groupCount, groupSum and more (`docs/reference/components.md`, Functions). `computed` maps a data path to a value derived from others, recomputed after every change; two computed values reading each other is an error. Own functions: `utopia.functions.<name> = {params, body}` (not a built-in name; calls nest 8 deep).
+`{"@call": "name", "args": {...}}` anywhere a value goes: add, sub, mul, div, count, length, sum, max, filter, sort, find, eq, gt, lt, and, not, if, concat, join, formatString, formatDate, formatNumber, formatCurrency, today, addDays, daysBetween, groupCount, groupSum and more (`docs/reference/components.md`, Functions). `utopia.data.computed` maps a data path to a value derived from others, recomputed after every change; two computed values reading each other is an error. Own functions: `utopia.functions.<name> = {args, body}` (`args` is a JSON Schema object) (not a built-in name; calls nest 8 deep).
 
 ## Data types (money, dates, phones, units, text)
 
@@ -60,9 +62,9 @@ Store amounts as strings, never floats; use these instead of `add`/`mul` for mon
 
 ## Data model (relations, delete rules, drafts, states, missing values)
 
-Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runtime enforces it and `utopia-check` checks it.
+Declare it in `utopia.data.model` (full guide: `docs/guide/data-model.md`); the runtime enforces it and `utopia-check` checks it.
 
-- Codes, zips, account numbers, SKUs and references to another row are type `"id"` in `utopia.lists`, never `"number"` (`"007"` stays `"007"`; an id is never summed).
+- Codes, zips, account numbers, SKUs and references to another row are type `"id"` in `utopia.data.schema` (`"x-utopia-id": true`), never `"number"` (`"007"` stays `"007"`; an id is never summed).
 - `model.<list>.relations.<field>`: `{"to": "<list>", "kind": "one-to-one|one-to-many|many-to-many", "onDelete": "block|detach|archive|cascade"}`. The field holds the target row's `id` (an array of ids for many-to-many). Default `block`. `archive` needs a bool field `archived`. Many-to-many: block or detach only. `remove` with an id follows the rule; ask `deleteImpact({of, id})` for the counts to word a confirmation.
 - `model.<list>.unique`: `[{"fields": [...], "normalize": ["trim","case","nfc","space"]}]` (default trim, case, nfc).
 - `model.<list>.required` and `checks` (`{"fields": [...], "rule": <expression over /$row/<field>>, "message"}`) run only when the op has `"submit": true`; a plain `add`/`patch` saves a draft. Show errors with `fieldError` in a component `@checks`.
@@ -80,7 +82,7 @@ Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runti
 
 ## Connectors
 
-List them in `utopia.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"native": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.
+List them in `utopia.permissions.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"op": "native", "name": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.
 
 Text-to-3D: for "make a 3D model of …" run the `make_model` command (provider `meshy` or `tripo`). It lists that service's connector in the app (and permission `web`), the person pastes their own key in Settings, Connections (never in the file), then it makes the model, downloads the glb from the provider's own file host (glTF only, 25 MB at most), keeps it as the app's file and adds a `model` node with `src: "media:f-<app>-<hash>.glb"` to the app's Scene3D or ARScene. Without a key, say so and use shapes composed from primitives instead.
 
@@ -94,35 +96,48 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 
 ```json
 {
+  "spec": "2",
   "name": "Counter",
   "description": "Tap to count.",
   "utopia": {
-    "v": 1,
     "id": "counter",
     "icon": "🔢",
     "category": "Tools",
     "actions": {
-      "up": [{ "inc": "/count", "by": 1 }, { "native": "haptic" }],
-      "reset": [{ "set": "/count", "to": 0 }]
+      "up": [{"op": "increment", "path": "/count", "by": 1}, {"op": "native", "name": "haptic"}],
+      "reset": [{"op": "add", "path": "/count", "value": 0}]
     }
   },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "count": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"] },
-        { "id": "title", "component": "Text", "text": "# Counter" },
-        { "id": "n", "component": "Stat", "label": "Count", "value": { "@path": "/count" } },
-        { "id": "plus", "component": "Button", "variant": "primary", "child": "plus_t", "action": { "event": { "name": "up" } } },
-        { "id": "plus_t", "component": "Text", "text": "Add one" },
-        { "id": "zero", "component": "Button", "child": "zero_t", "action": { "event": { "name": "reset" } } },
-        { "id": "zero_t", "component": "Text", "text": "Start over" }
-      ]
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"count": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"]},
+          {"id": "title", "component": "Text", "text": "# Counter"},
+          {"id": "n", "component": "Stat", "label": "Count", "value": {"@path": "/count"}},
+          {
+            "id": "plus",
+            "component": "Button",
+            "variant": "primary",
+            "child": "plus_t",
+            "action": {"event": {"name": "up"}}
+          },
+          {"id": "plus_t", "component": "Text", "text": "Add one"},
+          {
+            "id": "zero",
+            "component": "Button",
+            "child": "zero_t",
+            "action": {"event": {"name": "reset"}}
+          },
+          {"id": "zero_t", "component": "Text", "text": "Start over"}
+        ]
+      }
     }
-  }]
+  ]
 }
 ```
 
@@ -130,70 +145,87 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 
 ```json
 {
+  "spec": "2",
   "name": "Tasks",
   "description": "Add tasks, tick them off, see what is left.",
   "utopia": {
-    "v": 1,
     "id": "tasks-demo",
     "icon": "✅",
     "color": "#2e9e6b",
     "category": "Work",
-    "permissions": ["notify"],
-    "shares": ["tasks"],
-    "sample": ["tasks"],
-    "lists": { "tasks": { "title": "text", "done": "bool", "due": "date" } },
-    "computed": {
-      "/left": { "@call": "count", "args": { "list": { "@path": "/tasks" }, "where": { "done": false } } },
-      "/summary": { "@call": "left", "args": { "n": { "@path": "/left" } } }
+    "permissions": {"grants":["notifications"]},
+    "data": {
+      "shares": ["tasks"],
+      "sample": ["tasks"],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {"type":"object","properties":{"title":{"type":"string"},"done":{"type":"boolean"},"due":{"type":"string","format":"date"}}}
+          }
+        }
+      },
+      "computed": {"/left":{"@call":"count","args":{"list":{"@path":"/tasks"},"where":{"done":false}}},"/summary":{"@call":"left","args":{"n":{"@path":"/left"}}}}
     },
-    "functions": {
-      "left": { "params": ["n"], "body": { "@call": "formatString", "args": { "value": "${/$arg/n} left" } } }
-    },
+    "functions": {"left":{"args":{"type":"object","properties":{"n":{}}},"body":{"@call":"formatString","args":{"value":"${/$arg/n} left"}}}},
     "actions": {
       "add": [
-        { "if": { "@call": "not", "args": { "value": { "@call": "eq", "args": { "a": { "@path": "/draft" }, "b": "" } } } }, "then": [
-          { "add": "/tasks", "item": { "title": { "@path": "/draft" }, "done": false } },
-          { "set": "/draft", "to": "" },
-          { "toast": "Added" }
-        ] }
+        {
+          "op": "if",
+          "when": {"@call":"not","args":{"value":{"@call":"eq","args":{"a":{"@path":"/draft"},"b":""}}}},
+          "then": [
+            {"op":"append","path":"/tasks","item":{"title":{"@path":"/draft"},"done":false}},
+            {"op":"add","path":"/draft","value":""},
+            {"op":"toast","message":"Added"}
+          ]
+        }
       ],
-      "drop": [{ "remove": "/tasks", "id": { "@path": "/$event/id" } }],
-      "clear": [{ "remove": "/tasks", "all": true }],
-      "remind": [{ "native": "notify", "args": { "title": "Tasks", "body": "Check what is left", "at": { "@call": "addDays", "args": { "date": { "@call": "today", "args": {} }, "days": 1 } } } }]
-    }
-  },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "draft": "", "tasks": [{ "id": "t1", "at": "2026-12-01T09:00:00.000Z", "title": "Try Utopia", "done": false, "due": "2026-12-24" }] },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "left", "field", "add", "list", "remind", "clear"] },
-        { "id": "title", "component": "Text", "text": "# Tasks" },
-        { "id": "left", "component": "Stat", "label": "Tasks", "value": { "@path": "/summary" } },
-        { "id": "field", "component": "TextField", "label": "New task", "value": { "@path": "/draft" } },
-        { "id": "add", "component": "Button", "variant": "primary", "child": "add_t", "action": { "event": { "name": "add" } } },
-        { "id": "add_t", "component": "Text", "text": "Add" },
-        { "id": "list", "component": "List", "children": { "componentId": "row", "path": "/tasks" } },
-        { "id": "row", "component": "Row", "align": "center", "children": ["row_done", "row_t", "row_x"] },
-        { "id": "row_done", "component": "CheckBox", "label": "Done", "value": { "@path": "done" } },
-        { "id": "row_t", "component": "Text", "text": { "@path": "title" }, "weight": 1 },
-        { "id": "row_x", "component": "Button", "variant": "danger", "child": "row_x_t", "action": { "event": { "name": "drop", "context": { "id": { "@path": "id" } } } } },
-        { "id": "row_x_t", "component": "Text", "text": "Remove" },
-        { "id": "remind", "component": "Button", "child": "remind_t", "action": { "event": { "name": "remind" } } },
-        { "id": "remind_t", "component": "Text", "text": "Remind me tomorrow" },
-        { "id": "clear", "component": "Button", "variant": "danger", "child": "clear_t", "action": { "event": { "name": "clear" } } },
-        { "id": "clear_t", "component": "Text", "text": "Clear all" }
+      "drop": [{"op":"remove-item","path":"/tasks","id":{"@path":"/$event/id"}}],
+      "clear": [{"op":"remove-item","path":"/tasks","all":true}],
+      "remind": [
+        {
+          "op": "native",
+          "name": "notify",
+          "args": {"title":"Tasks","body":"Check what is left","at":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":1}}}
+        }
       ]
     }
-  }]
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"draft":"","tasks":[{"id":"t1","at":"2026-12-01T09:00:00.000Z","title":"Try Utopia","done":false,"due":"2026-12-24"}]},
+        "components": [
+          {"id":"root","component":"Column","children":["title","left","field","add","list","remind","clear"]},
+          {"id":"title","component":"Text","text":"# Tasks"},
+          {"id":"left","component":"Stat","label":"Tasks","value":{"@path":"/summary"}},
+          {"id":"field","component":"TextField","label":"New task","value":{"@path":"/draft"}},
+          {"id":"add","component":"Button","variant":"primary","child":"add_t","action":{"event":{"name":"add"}}},
+          {"id":"add_t","component":"Text","text":"Add"},
+          {"id":"list","component":"List","children":{"componentId":"row","path":"/tasks"}},
+          {"id":"row","component":"Row","align":"center","children":["row_done","row_t","row_x"]},
+          {"id":"row_done","component":"CheckBox","label":"Done","value":{"@path":"done"}},
+          {"id":"row_t","component":"Text","text":{"@path":"title"},"weight":1},
+          {"id":"row_x","component":"Button","variant":"danger","child":"row_x_t","action":{"event":{"name":"drop","context":{"id":{"@path":"id"}}}}},
+          {"id":"row_x_t","component":"Text","text":"Remove"},
+          {"id":"remind","component":"Button","child":"remind_t","action":{"event":{"name":"remind"}}},
+          {"id":"remind_t","component":"Text","text":"Remind me tomorrow"},
+          {"id":"clear","component":"Button","variant":"danger","child":"clear_t","action":{"event":{"name":"clear"}}},
+          {"id":"clear_t","component":"Text","text":"Clear all"}
+        ]
+      }
+    }
+  ]
 }
 ```
 
 Pattern notes: a `bool` field with a `CheckBox` bound to relative `done` toggles in place; `Remove` passes the item `id` through `context`; `remove` with `all: true` is intentional emptying and should be a `danger` button; `shares` exposes the list to other apps only after the person allows it.
 
-<!-- capability skills: generated from packages/capabilities/*/skill.md by scripts/skills.mts -->
+<!-- capability skills: generated from packages/capabilities/*/skill.md by scripts/skills.mts; the full text, with these sections, is .claude/skills/utopia-developer/SKILL.md -->
 
 ## App families (pick the family first, then a template)
 
@@ -237,7 +269,7 @@ Match the idea to one family below, start from its named template (never write a
 ### Workflows (when this happens, do that; processes with steps)
 - **Use when:** a thing moves through steps (quote, booked, done, paid), or one app should react to another.
 - **Needs:** `model.<list>.states` (steps, with the fields each move needs) inside the app; the Workflows app for cross-app rules (`permissions: ["flows"]`, Home Assistant format); an `advance` action that sets the state with `"submit": true`.
-- **Example:** `"advance": [{"patch": "/jobs", "id": {"@path": "/$event/id"}, "with": {"status": {"@path": "/$event/to"}}, "submit": true}]`.
+- **Example:** `"advance": [{"op": "merge", "path": "/jobs", "id": {"@path": "/$event/id"}, "with": {"status": {"@path": "/$event/to"}}, "submit": true}]`.
 - **Mistakes:** setting a state the `moves` table forbids (the op fails); a state with no way in; a workflow that needs the screen (`pickImage`) in a `schedule`.
 - **Start from:** `apps/client-jobs` (states), `apps/workflows` (cross-app rules), `docs/guide/workflows.md`.
 
@@ -250,7 +282,7 @@ Match the idea to one family below, start from its named template (never write a
 
 ### Quests (cooperative hunts, QR clues, shared progress)
 - **Use when:** a group finds clues by QR, code or photo; progress and points are shared.
-- **Needs:** `utopia.session` with `{"id": "hunt", "turns": "one"}`, lists `clues` (`code`, `needs`, `points`), `moves`; `permissions: ["camera","share"]`; `groupCount` on accepted moves for who found what; `shares` for the group.
+- **Needs:** `utopia.session` with `{"id": "hunt", "turns": "one"}`, lists `clues` (`code`, `needs`, `points`), `moves`; `permissions.grants: ["camera","share"]`; `groupCount` on accepted moves for who found what; `shares` for the group.
 - **Example:** clue `{"title": "Lion", "hint": "Where it roars", "code": "LION7", "needs": "", "points": 2}`; `sessionGate` on `needs` hides locked clues.
 - **Mistakes:** `scan` without `camera`; clue codes that are guessable and shown in the hint; no typed-code fallback.
 - **Start from:** `apps/quest-museum`, `quest-neighbourhood` (Forge `play: "quest"`).
@@ -272,14 +304,14 @@ Match the idea to one family below, start from its named template (never write a
 ### AAC boards (talk with pictures, for people who can't speak) (no template yet)
 - **Use when:** big tappable tiles that speak a word or sentence.
 - **Needs:** a `tiles` list (`label`, `say`, `icon`, `group`), a `List`/`Board` of large `Button`s, native `speak` (no permission), `Glyph` icons with `@accessibility` labels, a "recent" list.
-- **Example:** button `{"action": {"event": {"name": "say", "context": {"text": {"@path": "say"}}}}}`, `say: [{"native": "speak", "args": {"@path": "/$event/text"}}]`.
+- **Example:** button `{"action": {"event": {"name": "say", "context": {"text": {"@path": "say"}}}}}`, `say: [{"op": "native", "name": "speak", "args": {"@path": "/$event/text"}}]`.
 - **Mistakes:** icon-only buttons without `@accessibility.label`; small targets; tiles that need the network or AI to speak.
 - **Start from:** a Trackers list of tiles; add `speak`. Keep it offline.
 
 ### Simulations (a thing that changes over time or by chance) (no template yet)
 - **Use when:** a model you step: savings growth, a tiny ecosystem, dice odds, a what-if.
 - **Needs:** state under one path (`/sim`), a `step` action, `schedule` for automatic steps, `random`/`sessionRoll` for chance, `Plot`/`Heatmap` of history, `reset`; use `script` for non-trivial math (2 s limit).
-- **Example:** `step: [{"set": "/sim/n", "to": {"@call": "add", "args": {"a": {"@path": "/sim/n"}, "b": 1}}}, {"add": "/history", "item": {"t": {"@path": "/sim/n"}, "v": {"@path": "/sim/value"}}}]`.
+- **Example:** `step: [{"op": "add", "path": "/sim/n", "value": {"@call": "add", "args": {"a": {"@path": "/sim/n"}, "b": 1}}}, {"op": "append", "path": "/history", "item": {"t": {"@path": "/sim/n"}, "v": {"@path": "/sim/value"}}}]`.
 - **Mistakes:** unbounded history (cap with `take`); randomness without a seed when it must replay; a `schedule` action that needs the screen.
 - **Start from:** `apps/habits`-style log plus a `step`; seeds in `sessions` when you want replays.
 
@@ -293,7 +325,7 @@ Match the idea to one family below, start from its named template (never write a
 ### Music (notes, loops, practice, playlists) (no template yet)
 - **Use when:** practice logs, sequencers, metronome/loops, set lists.
 - **Needs:** `lists` for pieces/steps, native `play` (no permission) for sounds, `Countdown` or `schedule` for tempo, `microphone` + `files` only to record or import; hosts for streamed audio.
-- **Example:** `step: [{"native": "play", "args": {"@path": "/$event/url"}}]`, `hosts: ["example.com"]`.
+- **Example:** `step: [{"op": "native", "name": "play", "args": {"@path": "/$event/url"}}]`, `permissions.hosts: ["example.com"]`.
 - **Mistakes:** audio from a host not in `hosts`; `microphone` without a use; tempo from timers that stop in the background.
 - **Start from:** `apps/audio-loop`, `apps/sheet-music`, `apps/music-theory`.
 

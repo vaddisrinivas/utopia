@@ -1,0 +1,90 @@
+{
+ "id": "onceaday",
+ "summary": "A +1 that means \"done today\" (days without a habit): it counts once a day, however often and on however many devices it is tapped.",
+ "needs": [
+  "num"
+ ],
+ "counts": {
+  "field": "{{num}}"
+ },
+ "actions": {
+  "bump": [
+   {
+    "if": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/tally"
+        },
+        "where": {
+         "item": {
+          "@path": "/$event/id"
+         },
+         "once": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "b": 0
+     }
+    },
+    "then": [
+     {
+      "toast": "Today is already counted"
+     }
+    ],
+    "else": [
+     {
+      "add": "/tally",
+      "item": {
+       "item": {
+        "@path": "/$event/id"
+       },
+       "amount": 1,
+       "once": {
+        "@call": "today",
+        "args": {}
+       },
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "was": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/counted"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/id"
+              }
+             }
+            }
+           },
+           "field": "stored"
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "native": "haptic"
+     }
+    ]
+   }
+  ]
+ }
+}

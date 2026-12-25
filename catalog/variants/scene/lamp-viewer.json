@@ -16,6 +16,7 @@
   },
   {
    "key": "height",
+   "sum": false,
    "label": "Height",
    "type": "number",
    "unit": "cm",

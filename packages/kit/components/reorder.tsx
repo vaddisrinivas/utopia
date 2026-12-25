@@ -3,7 +3,7 @@
 // "Move up" / "Move down" actions. The new order is written back to the list the rows come from (or, when they are a filtered or sorted view, to `list`, the stored list, found by `id`), and "Undo" puts the old one back.
 import { useContext, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { moveRow, slotAt } from "@utopia/blocks/reorder";
+import { moveRow, slotAt, unmove } from "@utopia/blocks/reorder";
 import type { ComponentRenderer } from "@utopia/core/Surface";
 import { dragProps } from "@utopia/core/dnd";
 import { glyph } from "@utopia/ui/glyph";
@@ -16,7 +16,7 @@ type Rect = { y: number; h: number };
 type Measurable = { measureInWindow(cb: (x: number, y: number, w: number, h: number) => void): void; focus?: () => void };
 type Touch = { nativeEvent: { pageY: number } };
 type Key = { nativeEvent: { key: string; altKey?: boolean }; preventDefault?: () => void };
-const nameOf = (row: unknown) => { const r = (row && typeof row === "object" ? row : {}) as Record<string, unknown>; return String(r.title ?? r.name ?? Object.values(r).find((v) => typeof v === "string" && v.trim()) ?? ""); };
+const nameOf = (row: unknown) => { const r = (row && typeof row === "object" ? row : {}) as Record<string, unknown>; return String(r.title ?? r.name ?? Object.entries(r).find(([k, v]) => !/(^id|Id)$/.test(k) && typeof v === "string" && v.trim())?.[1] ?? ""); }; // error-ok: picks a row's name; no error is caught or folded
 
 const NONE: unknown[] = [];
 const WEB = typeof document !== "undefined";
@@ -26,13 +26,13 @@ export const Reorder: ComponentRenderer = ({ def, node }) => {
   const host = useContext(WidgetHost), collection = opt("collection"), remove = opt("remove"); // `collection`: rows can also be dragged to another app (dnd.tsx); `remove`: this app's action that deletes a row once another app took it
   const bind = { "@path": home ?? path }, held = home ? node.resolve(bind) : shown, list = Array.isArray(held) ? held : NONE; // `list`: the stored list, when the rows shown are a view of it
   const at = (i: number) => (home ? list.findIndex((x) => (x as { id?: unknown })?.id === (shown[i] as { id?: unknown })?.id) : i); // a shown row's place in the stored list
-  const kids = node.children(def.children), [drag, setDrag] = useState<{ i: number; y0: number; y: number } | null>(null), [undo, setUndo] = useState<{ prev: unknown[]; name: string } | null>(null);
+  const kids = node.children(def.children), [drag, setDrag] = useState<{ i: number; y0: number; y: number } | null>(null), [undo, setUndo] = useState<{ prev: unknown[]; from: number; name: string } | null>(null);
   const live = useRef<{ i: number; moved: boolean } | null>(null), refs = useRef(new Map<number | string, Measurable | null>()), pending = useRef<number | null>(null), [geo, setGeo] = useState<{ root: number; rows: Rect[] }>({ root: 0, rows: [] }); // geo: where the rows are on screen, measured when one is lifted
   /** Row `i` shown to `slot` (a place among the shown rows), taking the group of shown row `over`. */
   const go = (i: number, slot: number, over: number, focus: number) => {
     const from = at(i), to = slot < shown.length ? at(slot) : at(shown.length - 1) + 1, next = from < 0 || to < 0 ? null : moveRow(list, from, to, group, at(over));
     if (!next) return;
-    setUndo({ prev: list, name: nameOf(shown[i]) }); pending.current = focus; node.write(bind, next);
+    setUndo({ prev: list, from, name: nameOf(shown[i]) }); pending.current = focus; node.write(bind, next);
   };
   useEffect(() => { if (pending.current === null) return; refs.current.get(`h${pending.current}`)?.focus?.(); pending.current = null; }, [shown]); // the handle stays with its row
   useEffect(() => { if (!undo) return; const t = setTimeout(() => setUndo(null), 8000); return () => clearTimeout(t); }, [undo]);
@@ -84,7 +84,7 @@ export const Reorder: ComponentRenderer = ({ def, node }) => {
                 onStartShouldSetResponder={() => true} onResponderGrant={(e: Touch) => (lift(i, e.nativeEvent.pageY), void (live.current && (live.current.moved = true)))} onResponderTerminationRequest={() => false} // a handle drags at once, and keeps the touch
                 onResponderMove={pan.onResponderMove} onResponderRelease={pan.onResponderRelease} onResponderTerminate={pan.onResponderTerminate} onKeyDown={keyed(i, false)}
                 accessibilityActions={[{ name: "up", label: tw("Move up") }, { name: "down", label: tw("Move down") }]} onAccessibilityAction={(e) => by(i, e.nativeEvent.actionName === "up" ? -1 : 1)}
-                style={{ minWidth: theme.minTarget / 2, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", cursor: "grab" } as object}>
+                style={{ minWidth: theme.minTarget, marginRight: -theme.space(2), minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", cursor: "grab" } as object}>
                 {glyph("drag-vertical", theme.icon.lg, c.muted)}
               </View>
               <Pressable onLongPress={(e: Touch) => lift(i, e.nativeEvent.pageY)} onPressOut={letGo} delayLongPress={250} accessible={false} style={{ flex: 1, minWidth: 0 }}>{k}</Pressable>
@@ -96,7 +96,7 @@ export const Reorder: ComponentRenderer = ({ def, node }) => {
       {undo ? (
         <View role="status" style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
           <Text style={{ color: c.muted, fontSize: theme.size.sm, flex: 1 }}>{tw("Moved {name}", { name: undo.name })}</Text>
-          <Pressable role="button" onPress={() => (node.write(bind, undo.prev), setUndo(null))} style={{ minHeight: theme.minTarget, justifyContent: "center", paddingHorizontal: theme.space(3) }}><Text style={{ color: c.accent, fontWeight: "700" }}>{tw("Undo")}</Text></Pressable>
+          <Pressable role="button" onPress={() => { const back = unmove(list, undo.prev, undo.from, group); if (back) node.write(bind, back); setUndo(null); }} style={{ minHeight: theme.minTarget, justifyContent: "center", paddingHorizontal: theme.space(3) }}><Text style={{ color: c.accent, fontWeight: "700" }}>{tw("Undo")}</Text></Pressable>
         </View>
       ) : null}
     </View>

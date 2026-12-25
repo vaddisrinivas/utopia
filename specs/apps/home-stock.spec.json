@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_items": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -18,7 +31,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "room": {
@@ -45,7 +58,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "below": {
         "expires": {
@@ -71,7 +84,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "below": {
       "expires": {
@@ -88,7 +101,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "by": "room",
      "field": "qty"
@@ -98,7 +111,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      }
     }
    },
@@ -106,7 +119,7 @@
     "@call": "sum",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "field": "qty"
     }
@@ -326,20 +339,19 @@
      },
      "then": [
       {
-       "patch": "/items",
-       "id": {
-        "@path": "/$event/id"
-       },
-       "with": {
-        "qty": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/$event/qty"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
+         {
+          "@path": "/$event/id"
          }
-        }
+        ]
        }
       },
       {
@@ -374,20 +386,19 @@
    ],
    "more": [
     {
-     "patch": "/items",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "qty": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/qty"
-        },
-        "b": 1
+     "add": "/moves",
+     "item": {
+      "amount": 1,
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "down": []
      }
     }
    ],
@@ -440,6 +451,11 @@
   "lists": {
    "shop": {
     "name": "text"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -553,7 +569,8 @@
        "room": "",
        "found": {}
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -1242,6 +1259,13 @@
     "shop": [
      {
       "name": "x"
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

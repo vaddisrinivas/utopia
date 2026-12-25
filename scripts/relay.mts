@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { type HttpBindings, createAdaptorServer } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
+import { Agent as HttpsAgent } from "node:https";
 import { createRequire } from "node:module";
 import { Hono, type Context } from "hono";
 import ipaddr from "ipaddr.js";
@@ -17,6 +18,8 @@ import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
 import { blockedAddress, fwdRefusal } from "@utopia/runtime/connector";
 import { type Format, type Published, mime, render, served } from "@utopia/sync/feed";
 import { lockOf, sealTo } from "@utopia/net/hookbox";
+import { shaHex } from "@utopia/util/hash";
+import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { type Device, type Transport, apnsTransport, deliver, fcmTransport, webTransport } from "@utopia/net/push";
 import { agentGate, dispatch, type Deps, type Event, type Job, type Outcome } from "@utopia/runtime/jobs";
 import { bgDeps, bgJob } from "@utopia/ai/bgAgent";
@@ -164,11 +167,21 @@ async function hookRoute(c: Context, id: string) {
     put(hookFile(id), JSON.stringify({ lock: h.lock, q: [...q, { at: now(), box: sealTo(id, body) }] }));
     return reply(c, 202, { ok: true });
   }
-  if (req.method !== "GET") return reply(c, 405, { error: "method" });
-  const h = loadHook(id)!, q = queue(h);
-  if (lockOf(String(req.headers.get("x-hook-key") ?? "")) !== h.lock) return reply(c, 403, { error: "key" });
-  put(hookFile(id), JSON.stringify({ lock: h.lock, q: [] }));
-  return reply(c, 200, { items: q.map((x) => x.box) });
+  if (req.method !== "GET" && req.method !== "DELETE") return reply(c, 405, { error: "method" });
+  const owns = (x: Hook) => lockOf(String(req.headers.get("x-hook-key") ?? "")) === x.lock;
+  if (!owns(loadHook(id)!)) return reply(c, 403, { error: "key" });
+  if (req.method === "DELETE") { // the device recorded these: { ids } (sha256 of each box)
+    let ids: unknown;
+    try { ids = (JSON.parse((await bodyOf(req, 8192)) ?? "") as { ids?: unknown }).ids; } catch { /* refused below */ }
+    if (!Array.isArray(ids)) return reply(c, 400, { error: "ids" });
+    const h = loadHook(id)!; // read again after the body arrives, as for a post
+    put(hookFile(id), JSON.stringify({ lock: h.lock, q: queue(h).filter((x) => !ids.includes(shaHex(utf8ToBytes(x.box)))) }));
+    return reply(c, 200, { ok: true });
+  }
+  // ?keep=1: the items stay until the device acknowledges them, so a lost answer loses nothing. Without it (devices from before this) they go now.
+  const h = loadHook(id)!, q = queue(h), keep = c.req.query("keep") === "1";
+  if (!keep) put(hookFile(id), JSON.stringify({ lock: h.lock, q: [] }));
+  return reply(c, 200, { items: q.map((x) => x.box), ...(keep && { keep, at: q.map((x) => x.at) }) }); // at: when each arrived
 }
 // --- end connectors ---
 
@@ -187,14 +200,17 @@ const vapid = () => {
 };
 const pushEnv = (n: string) => process.env[n];
 function pushSenders() {
-  const out: { web?: Transport; apns?: Transport; fcm?: Transport } = { web: webTransport((s, p) => webpush.sendNotification(s, p, { vapidDetails: { subject: process.env.RELAY_PUSH_SUBJECT ?? "mailto:relay@localhost", publicKey: vapid().publicKey, privateKey: vapid().privateKey }, TTL: 3600 })) };
+  const out: { web?: Transport; apns?: Transport; fcm?: Transport } = { web: webTransport((s, p) => webpush.sendNotification(s, p, { vapidDetails: { subject: process.env.RELAY_PUSH_SUBJECT ?? "mailto:relay@localhost", publicKey: vapid().publicKey, privateKey: vapid().privateKey }, TTL: 3600, agent: publicAgent })) };
   try {
     if (process.env.RELAY_PUSH_APNS) out.apns = apnsTransport(JSON.parse(process.env.RELAY_PUSH_APNS), pushEnv, (u, i) => pinnedFetch(u as string, { ...(i as object), dispatcher: new Agent({ allowH2: true }) }) as unknown as Promise<Response>);
     if (process.env.RELAY_PUSH_FCM) out.fcm = fcmTransport(JSON.parse(process.env.RELAY_PUSH_FCM), pushEnv, fetch);
   } catch { /* a bad credential config leaves that service off; web still works */ }
   return out;
 }
-const goodSub = (s: unknown) => { const x = s as Record<string, unknown>; return x?.kind === "web" ? typeof x.endpoint === "string" && /^https:\/\//.test(x.endpoint) && typeof (x.keys as Record<string, unknown>)?.p256dh === "string" && typeof (x.keys as Record<string, unknown>)?.auth === "string" : (x?.kind === "apns" || x?.kind === "fcm") && typeof x.token === "string" && x.token.length < 512; };
+/** https to a public host name: the relay posts to it, so it is no way into the relay's own network (the lookup is checked again when it connects). */
+const publicUrl = (u: string) => { try { return !fwdRefusal(u, new URL(u).origin, []); } catch { return false; } };
+const publicAgent = new HttpsAgent({ lookup: publicOnly as never });
+const goodSub = (s: unknown) => { const x = s as Record<string, unknown>; return x?.kind === "web" ? typeof x.endpoint === "string" && publicUrl(x.endpoint) && typeof (x.keys as Record<string, unknown>)?.p256dh === "string" && typeof (x.keys as Record<string, unknown>)?.auth === "string" : (x?.kind === "apns" || x?.kind === "fcm") && typeof x.token === "string" && x.token.length < 512; };
 async function pushRoute(c: Context, id: string) {
   const req = c.req.raw;
   let b: { lock?: unknown; subs?: unknown; quiet?: unknown; box?: unknown; urgent?: unknown };
@@ -273,7 +289,7 @@ app.use("*", async (c, next) => {
 });
 // RELAY_ORIGINS="https://a.example,https://b.example" limits browsers to those pages (default: any, which is what the hosted web app needs).
 const origins = (process.env.RELAY_ORIGINS ?? "").split(",").map((o: string) => o.trim()).filter(Boolean);
-app.use("*", cors({ origin: origins.length ? (o: string) => (origins.includes(o) ? o : "") : "*", allowMethods: ["GET", "PUT", "POST", "DELETE", "OPTIONS"], allowHeaders: ["content-type", "x-hook-key", "x-pub-key"], exposeHeaders: ["x-relay-error", "mcp-session-id", "www-authenticate"] }));
+app.use("*", cors({ origin: origins.length ? (o: string) => (origins.includes(o) ? o : "") : "*", allowMethods: ["GET", "PUT", "POST", "DELETE", "OPTIONS"], allowHeaders: ["content-type", "x-hook-key", "x-pub-key"], exposeHeaders: ["date", "x-relay-error", "mcp-session-id", "www-authenticate"] }));
 // RELAY_TRUST_PROXY=<n> (default 0: off) behind n proxies you run: the client is the nth address from the right of X-Forwarded-For
 // (what your outermost proxy saw; anything further left is the caller's to forge). Off, or too short or not an address: the socket's own.
 const HOPS = Math.max(0, Math.floor(Number(process.env.RELAY_TRUST_PROXY ?? 0)) || 0);
@@ -288,17 +304,22 @@ app.use("*", rateLimiter({
   skip: (c) => c.req.path === "/health" || c.req.path === "/metrics",
 }));
 
-app.get("/health", (c) => c.json({ ok: true }));
+// `fwd`: /fwd can answer here, so the app offers "Send through my relay" (by default only built-in connectors are passed on, and there may be none).
+const forwards = FWD === "on" || (FWD === "builtin" && BUILTIN.length > 0);
+app.get("/health", (c) => c.json({ ok: true, ...(forwards && { fwd: true }) }));
 app.get("/metrics", (c) => c.text(`${[...counts].map(([k, v]) => `utopia_relay_${k} ${v}`).join("\n")}\n`, 200, { "content-type": "text/plain; version=0.0.4" })); // Prometheus text: counts and bytes, no space ids
 // --- Live play (docs/decisions/0032-play-together-live.md): a mailbox that only introduces devices ---
 // PUT /signal/<room> makes (or keeps alive) a room; POST /signal/<room>/<box> leaves a sealed letter { from, blob }; GET /signal/<room>/<box>?after=N&wait=ms hands over the letters after N
 // (and forgets the ones up to N), waiting up to `wait` for one. Memory only, never written to disk; a room goes after 15 minutes idle or 2 hours. Everything in a letter is sealed to a key
-// the relay doesn't have (the room id is a hash of the pairing code), so the relay sees only who wrote to whom and when. RELAY_MAX_SIGNAL caps the rooms (default 1000).
+// the relay doesn't have (the room id is a hash of the pairing code), so the relay sees only who wrote to whom and when. RELAY_MAX_SIGNAL caps the rooms (default 1000),
+// RELAY_MAX_SIGNAL_BYTES all letters together (default 64 MB).
 type Letter = { n: number; from: string; blob: string };
 type Box = { n: number; q: Letter[]; wake: Set<() => void> };
-const SIG_ROOMS = Number(process.env.RELAY_MAX_SIGNAL ?? 1000), SIG_IDLE = 15 * 60_000, SIG_LIFE = 2 * 3_600_000, SIG_BOXES = 16, SIG_Q = 64, SIG_BLOB = 16_384, SIG_WAIT = 25_000;
+const SIG_ROOMS = Number(process.env.RELAY_MAX_SIGNAL ?? 1000), SIG_IDLE = 15 * 60_000, SIG_LIFE = 2 * 3_600_000, SIG_BOXES = 16, SIG_Q = 64, SIG_BLOB = 16_384, SIG_WAIT = 25_000, SIG_BYTES = Number(process.env.RELAY_MAX_SIGNAL_BYTES ?? 64 << 20);
 const signal = new Map<string, { born: number; seen: number; boxes: Map<string, Box> }>();
-const sweep = () => { const now = Date.now(); for (const [id, r] of signal) if (now - r.seen > SIG_IDLE || now - r.born > SIG_LIFE) { r.boxes.forEach((b) => b.wake.forEach((w) => w())); signal.delete(id); } };
+let mailed = 0; // the size of every letter held
+const weigh = (q: Letter[]) => q.reduce((n, l) => n + l.blob.length, 0);
+const sweep = () => { const now = Date.now(); for (const [id, r] of signal) if (now - r.seen > SIG_IDLE || now - r.born > SIG_LIFE) { r.boxes.forEach((b) => { mailed -= weigh(b.q); b.wake.forEach((w) => w()); }); signal.delete(id); } };
 const BOX = /^(h|[0-9a-f]{16})$/;
 const boxOf = (r: { boxes: Map<string, Box> }, id: string) => r.boxes.get(id) ?? (r.boxes.size < SIG_BOXES ? r.boxes.set(id, { n: 0, q: [], wake: new Set() }).get(id)! : null);
 app.put("/signal/:room{[0-9a-f]{32}}", (c) => {
@@ -310,10 +331,10 @@ app.put("/signal/:room{[0-9a-f]{32}}", (c) => {
   return reply(c, 200, { ok: true });
 });
 app.post("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
-  sweep();
+  const body = await bodyOf(c.req.raw, SIG_BLOB + 256);
+  sweep(); // after the wait for the body: a room gone meanwhile takes no letter
   const r = signal.get(c.req.param("room"));
   if (!r) return reply(c, 404, { error: "no such room" }, "no such room");
-  const body = await bodyOf(c.req.raw, SIG_BLOB + 256);
   if (body === null) return reply(c, 413, { error: "too big" });
   let e: { from?: unknown; blob?: unknown };
   try { e = JSON.parse(body ?? ""); } catch { return reply(c, 400, { error: "not json" }); }
@@ -322,6 +343,8 @@ app.post("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
   const b = boxOf(r, c.req.param("box"));
   if (!b) return reply(c, 429, { error: "room full" }, "this room has too many mailboxes");
   if (b.q.length >= SIG_Q) return reply(c, 429, { error: "mailbox full" }, "this mailbox is full");
+  if (mailed + e.blob.length > SIG_BYTES) return reply(c, 507, { error: "busy" }, "this relay holds too many letters right now");
+  mailed += e.blob.length;
   r.seen = Date.now();
   b.q.push({ n: ++b.n, from: e.from, blob: e.blob });
   b.wake.forEach((w) => w());
@@ -331,9 +354,12 @@ app.get("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
   sweep();
   const r = signal.get(c.req.param("room"));
   if (!r) return reply(c, 404, { error: "no such room" }, "no such room");
-  const after = Math.max(0, Math.floor(Number(c.req.query("after"))) || 0), wait = Math.min(SIG_WAIT, Math.max(0, Number(c.req.query("wait")) || 0)), b = boxOf(r, c.req.param("box"));
+  const seen = Math.max(0, Math.floor(Number(c.req.query("after"))) || 0), wait = Math.min(SIG_WAIT, Math.max(0, Number(c.req.query("wait")) || 0)), b = boxOf(r, c.req.param("box"));
   if (!b) return reply(c, 429, { error: "room full" }, "this room has too many mailboxes");
+  const after = seen > b.n ? 0 : seen; // read in an earlier room of this name: a room made anew numbers from 1
+  mailed -= weigh(b.q);
   b.q = b.q.filter((l) => l.n > after);
+  mailed += weigh(b.q);
   if (!b.q.length && wait) await new Promise<void>((done) => { const w = () => (clearTimeout(t), b.wake.delete(w), done()), t = setTimeout(w, wait); b.wake.add(w); c.req.raw.signal?.addEventListener("abort", w); });
   r.seen = Date.now();
   return reply(c, 200, { msgs: b.q.filter((l) => l.n > after) });
@@ -346,10 +372,9 @@ app.get("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
 const jobsFile = () => process.env.RELAY_JOBS, jobsState = () => join(dir, "jobs-state.json");
 const readJobs = (): AgentJob[] => { try { const j = JSON.parse(readFileSync(jobsFile()!, "utf8")); return Array.isArray(j) ? j : []; } catch { return []; } };
 const jobDeps = (): Deps => {
-  let m: Record<string, string> = {};
-  try { m = JSON.parse(readFileSync(jobsState(), "utf8")); } catch { /* first run */ }
+  const m = read<Record<string, string>>(jobsState(), "job state") ?? {};
   return {
-    store: { get: (k) => m[k] ?? null, set: (k, v) => { m[k] = v; mkdirSync(dir, { recursive: true }); writeFileSync(jobsState(), JSON.stringify(m)); } },
+    store: { get: (k) => m[k] ?? null, set: (k, v) => { m[k] = v; put(jobsState(), JSON.stringify(m)); } },
     exec: async (cap) => ({ ok: false, text: `this relay runs no capability (${cap}) of its own` }),
     secrets: (n) => process.env[`RELAY_SECRET_${n}`], log: (l) => say("info", "job", { line: l }), gate: agentGate,
   };
@@ -361,9 +386,8 @@ type AgentJob = Job & { agent?: { name: string; grants: string[]; callsPerDay?: 
 const RELAY_WS = "relay";
 const stateShim = () => {
   if (typeof window !== "undefined") return;
-  const f = join(dir, "agent-state.json"); let m: Record<string, string> = {};
-  try { m = JSON.parse(readFileSync(f, "utf8")); } catch { /* first run */ }
-  const save = () => writeFileSync(f, JSON.stringify(m));
+  const f = join(dir, "agent-state.json"), m = read<Record<string, string>>(f, "agent state") ?? {};
+  const save = () => put(f, JSON.stringify(m));
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; save(); }, removeItem: (k: string) => { delete m[k]; save(); } } });
 };
 const webExec = async (cap: string, args: unknown, d: Deps) => {
@@ -402,7 +426,7 @@ app.post("/job/:id{[A-Za-z0-9_.-]{1,64}}", async (c) => {
   if (!jobs.length) return reply(c, 404, { error: "not found" });
   return reply(c, 200, await runJobs(jobs, { kind: "webhook", text }));
 });
-if (jobsFile()) setInterval(() => { void runJobs(readJobs().filter((j) => j.server), { kind: "time", now: Date.now() }); }, 60_000).unref();
+if (jobsFile()) setInterval(() => { void runJobs(readJobs().filter((j) => j.server), { kind: "time", now: Date.now() }).catch((e: Error) => say("error", "jobs", { why: e.message })); }, 60_000).unref();
 
 app.all("/fwd", forward);
 app.get("/push/vapid", (c) => reply(c, 200, { key: vapid().publicKey }));
@@ -451,4 +475,5 @@ app.onError((e, c) => {
 app.notFound((c) => reply(c, 404, { error: "not found" }));
 
 export const relay = createAdaptorServer({ fetch: app.fetch });
+export const routes = app.routes; // test/relay-protocol.test.ts holds docs/reference/relay-openapi.yaml to these
 if (process.argv[1]?.endsWith("relay.mts")) relay.listen(port, () => say("info", "listening", { port, dir }));

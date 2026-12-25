@@ -8,7 +8,7 @@ const num = (name: string) => Number(new RegExp(`const val ${name} = ([0-9.]+)f?
 const EPS = num("EPS_PX"), PX = num("PX_PER_DETENT"), SHIFT = num("SHIFT_PX"), GRAY = num("AMBIENT_GRAY");
 
 const detents = (acc: number, delta: number) => { const sum = acc + delta; const n = Math.trunc((sum + (sum >= 0 ? EPS : -EPS)) / PX); return [n, sum - n * PX] as const; };
-const stepped = (v: number, n: number, step: number, lo: number, hi: number) => { const s = Math.max(step, 0.001); return Math.min(hi, Math.max(lo, Math.round((v + n * s) / s) * s)); };
+const stepped = (v: number, n: number, step: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round((v + n * Math.max(step, 0.001)) * 1000) / 1000));
 const dim = (argb: number) => { const l = (0.299 * ((argb >> 16) & 255) + 0.587 * ((argb >> 8) & 255) + 0.114 * (argb & 255)) * GRAY; const g = Math.min(255, Math.max(0, Math.round(l))); return ((argb >>> 24) << 24 | g << 16 | g << 8 | g) >>> 0; };
 const shift = (m: number) => { const k = ((m % 9) + 9) % 9; return [((k % 3) - 1) * SHIFT, (Math.floor(k / 3) - 1) * SHIFT]; };
 
@@ -26,6 +26,10 @@ describe("wear rotary", () => {
     expect(stepped(3, -5, 1, 0, 100000)).toBe(0);
     expect(stepped(1, -1, 1, 1, 180)).toBe(1);
     expect(stepped(0.5, 1, 0.25, 0, 10)).toBeCloseTo(0.75);
+  });
+  it("starts from the number the app has: large, broken or below zero", () => {
+    expect([250000, 72.5, -5].map((v) => stepped(v, 1, 1, -1e9, 1e9))).toEqual([250001, 73.5, -4]);
+    expect(kt).toContain("(((value + n * step.coerceAtLeast(0.001f).toDouble()) * 1000).roundToLong() / 1000.0)"); // the rule mirrored above
   });
 });
 

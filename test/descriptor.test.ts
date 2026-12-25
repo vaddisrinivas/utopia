@@ -1,3 +1,4 @@
+// @no-shell
 // thisDevice(): this device's descriptor from facts the shell knows, and nothing that changes by the minute.
 import { describe, expect, it, vi } from "vitest";
 

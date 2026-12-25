@@ -1,3 +1,4 @@
+// @no-shell
 // scripts/size-code.mts: what counts as maintained code, and what is left out.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path

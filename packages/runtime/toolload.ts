@@ -1,11 +1,12 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { UserError } from "@utopia/util/say";
+import { library } from "@utopia/util/libraryPort";
 import { shaHex } from "@utopia/util/hash";
 import { bytesToHex } from "@noble/curves/utils.js";
 import brand from "../../brand.json";
 import cat from "./toolcatalog.json";
 import { b64 } from "@utopia/util/bytes";
-import pkg from "../../package.json";
+import app from "../../app.json";
 import { extraMirrors, fetchFirst } from "@utopia/runtime/mirrors";
 import { follows, learn, signers, stolen, verify, type Signature } from "@utopia/spec/sign";
 import { toolApps, type FileIO, type Shown } from "@utopia/runtime/toolhost";
@@ -30,6 +31,11 @@ let base = process.env.EXPO_PUBLIC_TOOLS_BASE ?? (typeof document !== "undefined
 export const setToolBase = (b: string) => void (base = b.replace(/\/$/, ""));
 /** Where to try, in order: the home site, then the mirrors. The signed index and sha256 make every origin equal. */
 const bases = () => [base, ...extraMirrors()];
+
+/** The key this build's publisher signs with ("" in a build without one). */
+export const PUBLISHER: string = cat.key;
+/** The key that would take an installed app over: signed by someone else than its publisher, or, for an unsigned copy, by anyone but this build's publisher. "" when nobody new does. */
+export const takesOver = (id: string, key?: string | null) => (key && library.get(id) && !follows(library.signer(id) || PUBLISHER, key) ? key : "");
 
 /** The family a tool ships in; undefined for a tool that doesn't exist. */
 export const familyOf = (id: string): string | undefined => (cat.fam as Record<string, string>)[id];
@@ -70,13 +76,15 @@ export const catalogDenied = (): Promise<Set<string>> => (toolApps().length ? to
 
 /** The signed index of families. Throws unless it verifies against the key(s) this app shipped with: `need` distinct pinned publishers (a second signer) must have signed it. */
 export async function toolIndex(fresh = false): Promise<Index> {
-  const idx = (await (await get("/toolpack/index.json", fresh)).json()) as Index;
+  // a 200 web page (a Wi-Fi sign-in, a proxy's own) is not the index: the next origin or the kept copy stands
+  const whole = async (r: Response) => { if (!(await r.json().catch(() => null))?.families) throw new Error("not the tool list"); };
+  const idx = (await (await get("/toolpack/index.json", fresh, whole)).json()) as Index;
   if (verify(idx) === false) throw new Error("The tools weren't signed by this app's publisher, so they were not loaded");
   learn(idx.signature?.keys);
   const pinned = [cat.key, ...((cat as { keys?: string[] }).keys ?? [])].filter(Boolean), need = (cat as { need?: number }).need ?? 1;
   const roots = new Set(signers(idx).filter((k) => !stolen(k)).flatMap((k) => pinned.filter((p) => follows(p, k))));
   if (roots.size < need) throw new Error("The tools weren't signed by this app's publisher, so they were not loaded");
-  if (idx.minApp && older(pkg.version, idx.minApp)) throw new Error(`These tools need Utopia ${idx.minApp} or newer. Update the app to use them.`);
+  if (idx.minApp && older(app.expo.version, idx.minApp)) throw new Error(`These tools need Utopia ${idx.minApp} or newer. Update the app to use them.`);
   // No going back: an older index, even one validly signed, could bring back tools a later release fixed
   const seen = Number(globalThis.localStorage?.getItem("utopia:toolpack-at") ?? 0);
   if (!(idx.at >= seen)) throw new Error("These tools are older than ones this device already has, so they were not loaded");
@@ -146,6 +154,7 @@ export async function dropFamily(fam: string): Promise<void> {
 
 /** First run on Wi-Fi: fetch and check every family once, so the tools work offline from then on. Quietly retries next launch when it can't. */
 export async function preloadTools(onWifi: () => Promise<boolean> = wifi): Promise<boolean> {
+  if (typeof caches === "undefined") return false; // a phone app: nothing here outlives the session, its tools run in a WebView with its own copy, and hashing 40 MB froze the app for seconds at a time on its first day
   const ls = globalThis.localStorage;
   if (ls?.getItem("utopia:tools-preloaded")) return false;
   try {

@@ -35,23 +35,23 @@ export const driveStore = (token: string, memo: { folder?: string } = {}): Store
     return r;
   };
   const query = (q: string, page = "") => `${API}?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&orderBy=createdTime&pageSize=1000&spaces=${memo.folder === "appDataFolder" ? "appDataFolder" : "drive"}${page && `&pageToken=${encodeURIComponent(page)}`}`;
-  let dir: Promise<string> | undefined, ids: Map<string, string> | undefined;
+  let dir: Promise<string> | undefined, ids: Map<string, string[]> | undefined; // same-named copies: the oldest counts, as on every device
   const folder = () => (dir ??= (async () => {
     if (memo.folder) return memo.folder;
     const found: string | undefined = (await (await call(query(`name = 'Utopia' and mimeType = '${DIR}' and trashed = false`))).json()).files?.[0]?.id;
     return (memo.folder = found ?? (await (await call(`${API}?fields=id`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Utopia", mimeType: DIR }) })).json()).id as string);
   })().catch((e) => ((dir = undefined), Promise.reject(e))));
   const scan = async () => {
-    const id = await folder(), map = new Map<string, string>();
+    const id = await folder(), map = new Map<string, string[]>();
     let page = "";
     do {
       const r = await (await call(query(`'${id}' in parents and mimeType != '${DIR}' and trashed = false`, page))).json();
-      for (const f of r.files ?? []) if (!map.has(f.name)) map.set(f.name, f.id); // same-named copies: the oldest, as on every device
+      for (const f of r.files ?? []) map.set(f.name, [...(map.get(f.name) ?? []), f.id]);
       page = r.nextPageToken ?? "";
     } while (page);
     return (ids = map);
   };
-  const idOf = async (n: string) => (ids ?? (await scan())).get(n);
+  const idOf = async (n: string) => (ids ?? (await scan())).get(n)?.[0];
   const get = async <T,>(n: string, as: (r: Response) => Promise<T>) => {
     const id = await idOf(n);
     return id ? call(`${API}/${id}?alt=media`).then(as, (e) => (e.status === 404 ? null : Promise.reject(e))) : null;
@@ -62,7 +62,7 @@ export const driveStore = (token: string, memo: { folder?: string } = {}): Store
     const head = `--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${type}\r\n\r\n`, tail = `\r\n--${b}--`;
     const body = typeof data === "string" ? head + data + tail : new Blob([head, data as Uint8Array<ArrayBuffer>, tail]); // a media file's bytes go up as they are
     const r = await call(`${id ? `${UPLOAD}/${id}` : UPLOAD}?uploadType=multipart&fields=id`, { method: id ? "PATCH" : "POST", headers: { "content-type": `multipart/related; boundary=${b}` }, body });
-    if (!id) ids?.set(n, (await r.json()).id);
+    if (!id) ids?.set(n, [(await r.json()).id]);
   };
   return {
     name: "Google Drive",
@@ -71,11 +71,9 @@ export const driveStore = (token: string, memo: { folder?: string } = {}): Store
     write: (n, t) => put(n, t, "application/json"),
     readBytes: (n) => get(n, async (r) => new Uint8Array(await r.arrayBuffer())),
     writeBytes: (n, b, mime) => put(n, b, mime),
-    // to Drive's trash, not gone: a removed app can still be fished out for 30 days
+    // to Drive's trash, not gone: a removed app can still be fished out for 30 days. The hidden app folder has no trash (Google refuses it there), so there it is deleted
     remove: async (n) => {
-      const id = await idOf(n);
-      if (!id) return;
-      await call(`${API}/${id}`, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
+      for (const id of (ids ?? (await scan())).get(n) ?? []) await call(`${API}/${id}`, memo.folder === "appDataFolder" ? { method: "DELETE" } : { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }) });
       ids?.delete(n);
     },
     // a blob URL: a link with the token in it could end up in an app's data and sync

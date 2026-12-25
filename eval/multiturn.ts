@@ -1,6 +1,6 @@
 // Multi-turn fix eval (MT1): a flawed app gets up to 3 follow-up messages from a scripted person; after each turn the same deterministic checks as the
 // one-shot eval run again (check, opens, scripted add / edit / run, the structural checklist) and the loop stops on pass. Pure helpers; the runner is test/eval-multiturn.test.tsx.
-export type Played = "pass" | "fail" | "n/a";
+type Played = "pass" | "fail" | "n/a";
 /** One check pass over an app: `met` / `unmet` are checklist feature ids that the structure can answer (the judge-only one is left out: no model in the checks). */
 export type Check = { valid: boolean; renders: boolean; add: Played; edit: Played; run: Played; met: string[]; unmet: string[] };
 export type Row = { id: string; kind: "fix" | "edit"; start: boolean; fixedAt: number | null; regressions: number; usd: number; ms: number; log?: { turn: number; msg: string; pass: boolean; unmet: string[]; regressed: string[]; notes?: string[] }[] };

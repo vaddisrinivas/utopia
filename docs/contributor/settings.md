@@ -67,7 +67,7 @@ Every setting has one home, in one group, with a scope. The whole map is data: `
 
 ## Adding a setting
 
-Add its object to `sections` in map.json (id, category, scope, icon, title, summary, keywords), its component to `COMPONENTS` in `src/shell/settings/index.ts`, and its words to `src/shell/strings/words/en.json` (`npx tsx scripts/gen-words.mts` fills the other languages). A new group needs a `cat.<id>` string in every language file.
+Add its object to `sections` in map.json (id, category, scope, icon, title, summary, keywords), its component to `COMPONENTS` in `src/shell/settings/index.ts`, and its words to `src/shell/strings/words/en.json` (`npx tsx scripts/gen-words.mts` fills the other languages). A new group needs a `cat.<id>` string in every `src/shell/strings/table/<lang>.json`, on its own line above the last `""` one.
 
 ## Tests
 

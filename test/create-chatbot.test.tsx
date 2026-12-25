@@ -17,7 +17,12 @@ const fetchCalls: unknown[] = [];
 beforeEach(() => {
   copied.length = 0;
   fetchCalls.length = 0;
-  vi.stubGlobal("fetch", (...a: unknown[]) => { fetchCalls.push(a); throw new Error("no network in the no-key path"); });
+  // The page's own catalog index is served, as on a reachable site: it is read once and kept (offline, each open asks again). Every call is still recorded.
+  vi.stubGlobal("fetch", async (...a: unknown[]) => {
+    fetchCalls.push(a);
+    if (/^\/catalog(-games)?\/index\.json$/.test(String(a[0]))) return new Response(JSON.stringify({ apps: [{ ...habits, url: "apps/habits.utopia.json" }] }));
+    throw new Error("no network in the no-key path");
+  });
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -28,8 +33,7 @@ const habits = compile(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"
 
 const setup = async () => {
   take.mockClear();
-  render(<><SysApp id="create" params={{ d: "an app" }} /><Toasts /></>); // no key: Create offers any chatbot
-  fireEvent.click(screen.getByRole("button", { name: /^No key\? Copy the prompt/ }));
+  render(<><SysApp id="create" params={{ d: "an app" }} /><Toasts /></>); // no key: the paste-from-any-chatbot path is open at once
   await screen.findByLabelText("Your idea");
   return take;
 };

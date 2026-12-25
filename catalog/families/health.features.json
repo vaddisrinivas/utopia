@@ -249,11 +249,12 @@
       "n": 19,
       "area": "fields",
       "name": "Food search in an offline nutrition dataset",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:packInstall",
+        "native:packRead",
         "native:mediaSearch"
-      ],
-      "gap": "data-packs"
+      ]
     },
     {
       "n": 20,
@@ -314,11 +315,11 @@
       "n": 25,
       "area": "reminders",
       "name": "Alarm that rings until acknowledged",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:alarmSet",
         "native:notify"
-      ],
-      "gap": "persistent-alarm"
+      ]
     },
     {
       "n": 26,
@@ -367,11 +368,11 @@
       "n": 30,
       "area": "devices",
       "name": "Timer on the lock screen while running",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 31,
@@ -440,11 +441,12 @@
       "n": 37,
       "area": "capture",
       "name": "Record a GPS route in the background",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:trackStart",
+        "native:trackStop",
         "native:location"
-      ],
-      "gap": "location-track"
+      ]
     },
     {
       "n": 38,

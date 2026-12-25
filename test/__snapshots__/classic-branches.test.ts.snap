@@ -1,0 +1,401 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`svgBoard > boxes: taken boxes, edges, dots > names 1`] = `
+[
+  "<rect x="-26" y="-26" width="400" height="110" rx="22" fill="#4b3626"/>",
+  "<rect x="-13" y="-13" width="374" height="84" rx="12" fill="#e7d3b0"/>",
+  "<rect x="-2" y="-2" width="62" height="62" rx="8" fill="#ffffff" fill-opacity=".85"/>",
+  "<text x="29" y="38" font-size="26" font-weight="800" text-anchor="middle" fill="#737373">&lt;</text>",
+  "<rect x="56" y="-2" width="62" height="62" rx="8" fill="#000000" fill-opacity=".85"/>",
+  "<text x="87" y="38" font-size="26" font-weight="800" text-anchor="middle" fill="#000000">2</text>",
+  "<rect x="145" y="24" width="116" height="10" rx="5" fill="#ffffff" fill-opacity="1"/>",
+  "<rect x="256" y="-29" width="10" height="116" rx="5" fill="#000" fill-opacity="0.1" stroke="#000" stroke-opacity=".08"/>",
+  "<circle cx="319" cy="29" r="9" fill="#4b3626"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="58" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="2" x="116" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="3" x="174" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="4" x="232" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="5" x="290" y="0" width="58" height="58" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > boxes: taken boxes, edges, dots > no names 1`] = `
+[
+  "<text x="29" y="38" font-size="26" font-weight="800" text-anchor="middle" fill="#737373">1</text>",
+]
+`;
+
+exports[`svgBoard > marks: last move, check, selection, origins, targets, won sub-boards > boxes 1`] = `
+[
+  "<rect x="-26" y="-26" width="168" height="110" rx="22" fill="#4b3626"/>",
+  "<rect x="-13" y="-13" width="142" height="84" rx="12" fill="#e7d3b0"/>",
+  "<rect x="58" y="0" width="58" height="58" rx="0" fill="#e6a23c" fill-opacity=".3"/>",
+  "<circle cx="29" cy="29" r="46" fill="#ff4d4d" fill-opacity=".45"/>",
+  "<rect x="61" y="3" width="52" height="52" rx="10" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="5"/>",
+  "<g transform="translate(0 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M24 24L76 76M76 24L24 76" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" filter="none"/>",
+  "</g>",
+  "<rect x="174" y="0" width="174" height="174" fill="#ffffff" fill-opacity="0.55"/>",
+  "<g transform="translate(197.2 23.200000000000003) scale(2.2)" stroke="#737373" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<path d="M18 18L82 82M82 18L18 82"/>",
+  "</g>",
+  "<rect x="348" y="0" width="174" height="174" fill="#000000" fill-opacity="0.55"/>",
+  "<g transform="translate(371.2 23.200000000000003) scale(2.2)" stroke="#000000" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<circle cx="50" cy="50" r="30"/>",
+  "</g>",
+  "<rect x="0" y="174" width="174" height="174" fill="#555" fill-opacity="0.45"/>",
+  "<circle cx="29" cy="29" r="25.52" fill="none" stroke="#e6a23c" stroke-width="3" stroke-opacity=".45" stroke-dasharray="6 7"/>",
+  "<circle cx="29" cy="29" r="25.52" fill="none" stroke="#e6a23c" stroke-width="6"/>",
+  "<circle cx="87" cy="29" r="10" fill="#e6a23c" fill-opacity=".9"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="58" height="58" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="58" y="0" width="58" height="58" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > marks: last move, check, selection, origins, targets, won sub-boards > points 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="-17" y="-17" width="234" height="134" rx="12" fill="#8a6a4b"/>",
+  "<g stroke="#2a1d12" stroke-width="3" stroke-linecap="round" opacity=".85">",
+  "<path d="M50 50V50"/>",
+  "<path d="M150 50V50"/>",
+  "<path d="M50 50H150"/>",
+  "</g>",
+  "<rect x="100" y="0" width="100" height="100" rx="50" fill="#e6a23c" fill-opacity=".3"/>",
+  "<circle cx="50" cy="50" r="46" fill="#ff4d4d" fill-opacity=".45"/>",
+  "<rect x="103" y="3" width="94" height="94" rx="50" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="5"/>",
+  "<g transform="translate(0 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M24 24L76 76M76 24L24 76" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" filter="none"/>",
+  "</g>",
+  "<rect x="300" y="0" width="300" height="300" fill="#ffffff" fill-opacity="0.55"/>",
+  "<g transform="translate(340 40) scale(2.2)" stroke="#737373" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<path d="M18 18L82 82M82 18L18 82"/>",
+  "</g>",
+  "<rect x="600" y="0" width="300" height="300" fill="#000000" fill-opacity="0.55"/>",
+  "<g transform="translate(640 40) scale(2.2)" stroke="#000000" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<circle cx="50" cy="50" r="30"/>",
+  "</g>",
+  "<rect x="0" y="300" width="300" height="300" fill="#555" fill-opacity="0.45"/>",
+  "<circle cx="50" cy="50" r="44" fill="none" stroke="#e6a23c" stroke-width="3" stroke-opacity=".45" stroke-dasharray="6 7"/>",
+  "<circle cx="50" cy="50" r="44" fill="none" stroke="#e6a23c" stroke-width="6"/>",
+  "<circle cx="150" cy="50" r="15" fill="#e6a23c" fill-opacity=".9"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > marks: last move, check, selection, origins, targets, won sub-boards > squares 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#e7d3b0"/>",
+  "<rect x="100" y="0" width="100" height="100" rx="0" fill="#e6a23c" fill-opacity=".3"/>",
+  "<circle cx="50" cy="50" r="46" fill="#ff4d4d" fill-opacity=".45"/>",
+  "<rect x="103" y="3" width="94" height="94" rx="10" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="5"/>",
+  "<g transform="translate(0 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M24 24L76 76M76 24L24 76" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" filter="none"/>",
+  "</g>",
+  "<rect x="300" y="0" width="300" height="300" fill="#ffffff" fill-opacity="0.55"/>",
+  "<g transform="translate(340 40) scale(2.2)" stroke="#737373" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<path d="M18 18L82 82M82 18L18 82"/>",
+  "</g>",
+  "<rect x="600" y="0" width="300" height="300" fill="#000000" fill-opacity="0.55"/>",
+  "<g transform="translate(640 40) scale(2.2)" stroke="#000000" fill="none" stroke-width="9" stroke-linecap="round" opacity=".9">",
+  "<circle cx="50" cy="50" r="30"/>",
+  "</g>",
+  "<rect x="0" y="300" width="300" height="300" fill="#555" fill-opacity="0.45"/>",
+  "<circle cx="50" cy="50" r="44" fill="none" stroke="#e6a23c" stroke-width="3" stroke-opacity=".45" stroke-dasharray="6 7"/>",
+  "<circle cx="50" cy="50" r="44" fill="none" stroke="#e6a23c" stroke-width="6"/>",
+  "<circle cx="150" cy="50" r="15" fill="#e6a23c" fill-opacity=".9"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > pieces of every kind, the selected one raised > reversi disc 1`] = `
+[
+  "<circle cx="50" cy="50" r="38"/>",
+  "<circle cx="50" cy="50" r="30" fill="none" stroke="#737373" stroke-opacity=".35"/>",
+]
+`;
+
+exports[`svgBoard > pieces of every kind, the selected one raised > squares 1`] = `
+[
+  "<rect x="-34" y="-34" width="1368" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="200" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="300" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="400" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="500" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="600" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="700" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="800" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="900" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="1000" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="1100" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="1200" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="3" y="3" width="94" height="94" rx="10" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-width="5"/>",
+  "<g transform="translate(0 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc up">",
+  "<circle cx="50" cy="33" r="13"/>",
+  "<path d="M39 52q11-9 22 0l5 20H34z"/>",
+  "<rect x="28" y="70" width="44" height="14" rx="5"/>",
+  "</g>",
+  "<g transform="translate(100 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M30 84h40v-9l-6-5V40h6V20h-9v7h-6v-7H45v7h-6v-7h-9v20h6v30l-6 5z"/>",
+  "</g>",
+  "<g transform="translate(200 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M50 14q15 14 9 33 9 11 4 23h8v14H29V70h8q-5-12 4-23-6-19 9-33z"/>",
+  "<path d="M44 40h12" stroke-width="3" fill="none" stroke="#737373"/>",
+  "</g>",
+  "<g transform="translate(300 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M30 84l4-22q-2-19 15-32l-5-12 12 7q23 4 20 31l-4 28z"/>",
+  "<circle cx="55" cy="38" r="3.500" fill="none" stroke="#000000"/>",
+  "</g>",
+  "<g transform="translate(400 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M27 84L22 34l17 17 11-27 11 27 17-17-5 50z"/>",
+  "<circle cx="22" cy="30" r="5"/>",
+  "<circle cx="50" cy="19" r="5"/>",
+  "<circle cx="78" cy="30" r="5"/>",
+  "</g>",
+  "<g transform="translate(500 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M30 84l5-30q15-11 30 0l5 30z"/>",
+  "<rect x="45" y="12" width="10" height="30"/>",
+  "<rect x="36" y="21" width="28" height="10"/>",
+  "</g>",
+  "<g transform="translate(600 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<circle cx="50" cy="50" r="37"/>",
+  "<circle cx="50" cy="50" r="26" fill="none" stroke="#737373" stroke-opacity=".5"/>",
+  "</g>",
+  "<g transform="translate(700 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<circle cx="50" cy="50" r="37"/>",
+  "<circle cx="50" cy="50" r="26" fill="none" stroke="#000000" stroke-opacity=".5"/>",
+  "<path d="M34 58l-3-18 12 8 7-14 7 14 12-8-3 18z" fill="#000000" stroke="none"/>",
+  "</g>",
+  "<g transform="translate(800 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<circle cx="50" cy="50" r="43"/>",
+  "<circle cx="50" cy="50" r="43" fill="url(#g0)" stroke="none"/>",
+  "</g>",
+  "<g transform="translate(900 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<circle cx="50" cy="50" r="40"/>",
+  "<circle cx="50" cy="50" r="30" fill="none" stroke="#000000" stroke-opacity=".35"/>",
+  "</g>",
+  "<g transform="translate(1000 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<path d="M24 24L76 76M76 24L24 76" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" filter="none"/>",
+  "</g>",
+  "<g transform="translate(1100 0)" fill="#000000" stroke="#000000" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "<circle cx="50" cy="50" r="27" fill="none" stroke="#000000" stroke-width="12"/>",
+  "</g>",
+  "<g transform="translate(1200 0)" fill="#ffffff" stroke="#737373" stroke-width="3" stroke-linejoin="round" filter="url(#sh)" class="pc ">",
+  "</g>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="2" x="200" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="3" x="300" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="4" x="400" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="5" x="500" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="6" x="600" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="7" x="700" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="8" x="800" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="9" x="900" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="10" x="1000" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="11" x="1100" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="12" x="1200" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > pits and stores with their seeds 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="368" rx="40" fill="#4b3626"/>",
+  "<rect x="-17" y="-17" width="234" height="334" rx="30" fill="#e7d3b0"/>",
+  "<rect x="8" y="8" width="84" height="184" rx="44" fill="#000" fill-opacity=".34"/>",
+  "<circle cx="150" cy="50" r="42" fill="#000" fill-opacity=".34"/>",
+  "<circle cx="150" cy="50" r="42" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>",
+  "<circle cx="50" cy="150" r="42" fill="#000" fill-opacity=".34"/>",
+  "<circle cx="50" cy="150" r="42" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>",
+  "<rect x="108" y="8" width="84" height="184" rx="44" fill="#000" fill-opacity=".34"/>",
+  "<circle cx="65" cy="150" r="9" fill="#efe3c8" stroke="#8a6a4b" stroke-width="1.500"/>",
+  "<circle cx="30.859507916818625" cy="197.43413320502086" r="9" fill="#efe3c8" stroke="#8a6a4b" stroke-width="1.500"/>",
+  "<text x="50" y="155" font-size="38" font-weight="800" text-anchor="middle" fill="#fff" fill-opacity="0.9" stroke="#000" stroke-opacity=".4" stroke-width="3" paint-order="stroke">2</text>",
+  "<circle cx="171.21320343559643" cy="50" r="9" fill="#efe3c8" stroke="#8a6a4b" stroke-width="1.500"/>",
+  "<text x="150" y="2" font-size="22" font-weight="800" text-anchor="middle" fill="#fff" fill-opacity="0.75" >1</text>",
+  "<text x="50" y="212" font-size="22" font-weight="800" text-anchor="middle" fill="#fff" fill-opacity="0.75" >0</text>",
+  "<text x="150" y="155" font-size="38" font-weight="800" text-anchor="middle" fill="#fff" fill-opacity="0.9" stroke="#000" stroke-opacity=".4" stroke-width="3" paint-order="stroke">0</text>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="2" x="0" y="100" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="3" x="100" y="100" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="4" x="0" y="200" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > points: morris and go lines, dots > go 1`] = `
+[
+  "<rect x="-34" y="-34" width="368" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="-17" y="-17" width="334" height="134" rx="12" fill="#8a6a4b"/>",
+  "<g stroke="#2a1d12" stroke-width="3" stroke-linecap="round" opacity=".85">",
+  "<path d="M50 50V50"/>",
+  "<path d="M150 50V50"/>",
+  "<path d="M250 50V50"/>",
+  "<path d="M50 50H250"/>",
+  "</g>",
+  "<circle cx="150" cy="50" r="7" fill="#2a1d12"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="2" x="200" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > points: morris and go lines, dots > morris 1`] = `
+[
+  "<rect x="-34" y="-34" width="368" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="-17" y="-17" width="334" height="134" rx="12" fill="#8a6a4b"/>",
+  "<g stroke="#2a1d12" stroke-width="3" stroke-linecap="round" opacity=".85">",
+  "<path d="M50 50L650 50"/>",
+  "<path d="M650 50L650 650"/>",
+  "<path d="M650 650L50 650"/>",
+  "<path d="M50 650L50 50"/>",
+  "<path d="M150 150L550 150"/>",
+  "<path d="M550 150L550 550"/>",
+  "<path d="M550 550L150 550"/>",
+  "<path d="M550 150L150 150"/>",
+  "<path d="M150 550L150 150"/>",
+  "<path d="M250 250L450 250"/>",
+  "<path d="M450 250L450 450"/>",
+  "<path d="M450 450L250 450"/>",
+  "<path d="M250 450L250 250"/>",
+  "<path d="M350 50L350 250"/>",
+  "<path d="M350 450L350 650"/>",
+  "<path d="M50 350L250 350"/>",
+  "<path d="M450 350L650 350"/>",
+  "</g>",
+  "<circle cx="50" cy="50" r="9" fill="#2a1d12"/>",
+  "<circle cx="150" cy="50" r="9" fill="#2a1d12"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="2" x="200" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > squares: shades, hints, lines and file letters > letters 1`] = `
+[
+  "<text x="6" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">a</text>",
+  "<text x="-22" y="60" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">8</text>",
+  "<text x="106" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">b</text>",
+  "<text x="-22" y="160" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">7</text>",
+  "<text x="206" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">c</text>",
+  "<text x="-22" y="260" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">6</text>",
+  "<text x="306" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">d</text>",
+  "<text x="-22" y="360" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">5</text>",
+  "<text x="406" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">e</text>",
+  "<text x="-22" y="460" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">4</text>",
+  "<text x="506" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">f</text>",
+  "<text x="-22" y="560" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">3</text>",
+  "<text x="606" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">g</text>",
+  "<text x="-22" y="660" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">2</text>",
+  "<text x="706" y="124" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">h</text>",
+  "<text x="-22" y="760" font-size="20" fill="#e9dcc0" opacity=".85" font-weight="700">1</text>",
+]
+`;
+
+exports[`svgBoard > squares: shades, hints, lines and file letters > plain 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="5" y="5" width="90" height="90" rx="10" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".85"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#e7d3b0"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > squares: shades, hints, lines and file letters > reversi ruled 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="5" y="5" width="90" height="90" rx="10" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".85"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#e7d3b0"/>",
+  "<path d="M0 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M100 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M200 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M0 0H200" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M0 100H200" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > squares: shades, hints, lines and file letters > ruled 1`] = `
+[
+  "<rect x="-34" y="-34" width="268" height="168" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>",
+  "<rect x="5" y="5" width="90" height="90" rx="10" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".85"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#e7d3b0"/>",
+  "<path d="M0 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M100 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M200 0V100" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M0 0H200" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<path d="M0 100H200" stroke="#4b3626" stroke-width="3.6" stroke-opacity="0.8"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > squares: shades, hints, lines and file letters > ultimate 1`] = `
+[
+  "<rect x="-34" y="-34" width="368" height="368" rx="22" fill="#4b3626"/>",
+  "<rect x="0" y="0" width="100" height="100" fill="#8a6a4b" fill-opacity=".92"/>",
+  "<rect x="4" y="4" width="92" height="92" fill="#e6a23c" fill-opacity=".28"/>",
+  "<rect x="100" y="0" width="100" height="100" fill="#e7d3b0"/>",
+  "<path d="M0 0V300" stroke="#4b3626" stroke-width="7" stroke-opacity="0.8"/>",
+  "<path d="M100 0V300" stroke="#4b3626" stroke-width="2" stroke-opacity="0.4"/>",
+  "<path d="M200 0V300" stroke="#4b3626" stroke-width="2" stroke-opacity="0.4"/>",
+  "<path d="M300 0V300" stroke="#4b3626" stroke-width="7" stroke-opacity="0.8"/>",
+  "<path d="M0 0H300" stroke="#4b3626" stroke-width="7" stroke-opacity="0.8"/>",
+  "<path d="M0 100H300" stroke="#4b3626" stroke-width="2" stroke-opacity="0.4"/>",
+  "<path d="M0 200H300" stroke="#4b3626" stroke-width="2" stroke-opacity="0.4"/>",
+  "<path d="M0 300H300" stroke="#4b3626" stroke-width="7" stroke-opacity="0.8"/>",
+  "<rect class="hit" data-c="0" x="0" y="0" width="100" height="100" fill="transparent"/>",
+  "<rect class="hit" data-c="1" x="100" y="0" width="100" height="100" fill="transparent"/>",
+]
+`;
+
+exports[`svgBoard > the frame: size, escaped name, the look's colours > boxes 1`] = `
+"<svg viewBox="-26 -26 110 110" role="group" aria-label="A&lt;&amp;&gt;&quot; board" xmlns="http://www.w3.org/2000/svg">
+<rect x="-26" y="-26" width="110" height="110" rx="22" fill="#4b3626"/>
+<rect x="-13" y="-13" width="84" height="84" rx="12" fill="#e7d3b0"/>
+</svg>"
+`;
+
+exports[`svgBoard > the frame: size, escaped name, the look's colours > own look 1`] = `
+"<svg viewBox="-26 -26 110 110" role="group" aria-label="A&lt;&amp;&gt;&quot; board" xmlns="http://www.w3.org/2000/svg">
+<rect x="-26" y="-26" width="110" height="110" rx="22" fill="#333333"/>
+<rect x="-13" y="-13" width="84" height="84" rx="12" fill="#222222"/>
+</svg>"
+`;
+
+exports[`svgBoard > the frame: size, escaped name, the look's colours > pits 1`] = `
+"<svg viewBox="-34 -34 168 168" role="group" aria-label="A&lt;&amp;&gt;&quot; board" xmlns="http://www.w3.org/2000/svg">
+<rect x="-34" y="-34" width="168" height="168" rx="40" fill="#4b3626"/>
+<rect x="-17" y="-17" width="134" height="134" rx="30" fill="#e7d3b0"/>
+</svg>"
+`;
+
+exports[`svgBoard > the frame: size, escaped name, the look's colours > points 1`] = `
+"<svg viewBox="-34 -34 168 168" role="group" aria-label="A&lt;&amp;&gt;&quot; board" xmlns="http://www.w3.org/2000/svg">
+<rect x="-34" y="-34" width="168" height="168" rx="22" fill="#4b3626"/>
+<rect x="-17" y="-17" width="134" height="134" rx="12" fill="#8a6a4b"/>
+<g stroke="#2a1d12" stroke-width="3" stroke-linecap="round" opacity=".85">
+<path d="M50 50V50"/>
+<path d="M50 50H50"/>
+</g>
+</svg>"
+`;
+
+exports[`svgBoard > the frame: size, escaped name, the look's colours > squares 1`] = `
+"<svg viewBox="-34 -34 168 168" role="group" aria-label="A&lt;&amp;&gt;&quot; board" xmlns="http://www.w3.org/2000/svg">
+<rect x="-34" y="-34" width="168" height="168" rx="22" fill="#4b3626"/>
+<rect x="0" y="0" width="100" height="100" fill="#8a6a4b"/>
+</svg>"
+`;

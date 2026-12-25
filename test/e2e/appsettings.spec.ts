@@ -1,8 +1,10 @@
 // Every app's settings in one place, in a real browser. Opens each installed app's page from its menu and from Settings → Apps, changes an option and sees it take effect,
 // invites from People and joins from a second device, and takes a permission back and sees the app refused.
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { allowIfAsked, body, check, relay, test, url } from "./fixtures";
 
+const DOMAIN = (JSON.parse(readFileSync("brand.json", "utf8")) as { domain: string }).domain;
 const allow = (p: Page) => allowIfAsked(p, 4000); // the consent draws a moment after the page loads
 const open = async (p: Page, id: string) => {
   await p.goto(`${url}/app/${id}`, { waitUntil: "networkidle" });
@@ -102,7 +104,7 @@ test("every app's settings page", async ({ person }) => {
   await laptop.getByRole("button", { name: "Copy link" }).waitFor({ timeout: 15000 });
   await laptop.getByRole("button", { name: "Copy link" }).click();
   const link = await laptop.evaluate(() => navigator.clipboard.readText());
-  check("People makes a utopia-invite link", /^utopia-(share|invite):/.test(link), link.slice(0, 80));
+  check("People makes an https invite link any camera or chat can open", new RegExp(`^https://${DOMAIN.replace(/\./g, "\\.")}/open#utopia-(share|invite):`).test(link), link.slice(0, 60));
   await phone.goto(url, { waitUntil: "networkidle" });
   await phone.goto(`${url}/find`, { waitUntil: "networkidle" });
   await phone.getByLabel("Search your apps", { exact: true }).fill(link);

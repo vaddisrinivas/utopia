@@ -19,7 +19,14 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sudoku",
+     "Crossword",
+     "Logic",
+     "Nonogram",
+     "Cryptic"
+    ]
    },
    {
     "key": "minutes",
@@ -277,11 +284,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

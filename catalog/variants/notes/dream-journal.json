@@ -72,7 +72,8 @@
   "files",
   "sketch",
   "attach",
-  "place"
+  "place",
+  "names"
  ],
  "replaces": [
   "dream-journal"

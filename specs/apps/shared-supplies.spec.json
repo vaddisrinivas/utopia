@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "shared-supplies",
   "name": "House Supplies",
   "icon": "paper-roll-outline",
@@ -19,7 +19,9 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "who",
@@ -54,103 +56,7 @@
     "who": "Alex",
     "bought": true
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/supplies"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧻 House Supplies\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "supplies": {
-     "text": "item"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "96d8fdce7793006b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -161,7 +67,15 @@
       "item": "x",
       "level": 0,
       "who": "x",
-      "bought": false
+      "bought": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

@@ -9,6 +9,7 @@
       "storage",
       "t",
       "storage.device",
+      "storage.devices",
       "storage.pickFolder",
       "storage.drive",
       "storage.drime",
@@ -23,6 +24,8 @@
       "storage.pair",
       "storage.nearby",
       "storage.pairNearby",
+      "storage.addDevice",
+      "storage.addAnswer",
       "storage.scan",
       "storage.join",
       "storage.signIn",
@@ -64,6 +67,7 @@
       }
     },
     "actions": {
+      "devices": [{"op": "native", "name": "sys.storage.devices"}],
       "choose": [
         {"op": "add", "path": "/pick", "value": {"@path": "/$event/id"}},
         {"op": "if", "when": {"@call": "eq", "args": {"a": {"@path": "/pick"}, "b": "device"}}, "then": [{"op": "native", "name": "sys.storage.device"}]}
@@ -93,6 +97,7 @@
       ],
       "routes": [{"op": "native", "name": "sys.storage.routes", "args": {"routes": {"@path": "/routes"}, "addrs": {"@path": "/addrs"}}, "into": "/rtext"}],
       "newCode": [{"op": "native", "name": "sys.storage.newCode", "into": "/code"}],
+      "joinSync": [{"op": "add", "path": "/rstate", "value": "Syncing…"}, {"op": "native", "name": "sys.storage.relaySync", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/jcode"}}, "into": "/rstate"}],
       "relaySync": [
         {"op": "add", "path": "/rstate", "value": "Syncing…"},
         {"op": "native", "name": "sys.storage.relaySync", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/rstate"}
@@ -119,6 +124,15 @@
         {"op": "add", "path": "/code", "value": {"@path": "/paired/code"}},
         {"op": "add", "path": "/rstate", "value": {"@path": "/paired/text"}}
       ],
+      "addDevice": [
+        {"op": "add", "path": "/number", "value": ""},
+        {"op": "native", "name": "sys.storage.addDevice", "into": "/rstate"}
+      ],
+      "addAnswer": [
+        {"op": "native", "name": "sys.storage.addAnswer", "args": {"number": {"@path": "/number"}}},
+        {"op": "add", "path": "/number", "value": ""}
+      ],
+      "addStop": [{"op": "native", "name": "sys.storage.addAnswer"}],
       "signIn": [{"op": "add", "path": "/gstate", "value": "Syncing…"}, {"op": "native", "name": "sys.storage.signIn", "into": "/gstate"}],
       "unlock": [{"op": "add", "path": "/gstate", "value": "Syncing…"}, {"op": "native", "name": "sys.storage.unlock", "into": "/gstate"}],
       "useCode": [
@@ -159,11 +173,12 @@
           "routes": "",
           "addrs": "",
           "rtext": "Order: nearby, peers, relay, nostr, folder",
-          "gcode": "",
+          "gcode": "", "jcode": "",
           "gclient": "",
           "saved": false,
           "signed": {"ok": false, "text": ""},
           "paired": {"code": "", "text": ""},
+          "number": "",
           "fstate": "Not connected",
           "rstate": "Not set up",
           "gstate": "",
@@ -175,14 +190,19 @@
           "folderMode": [{"id": "folder", "title": "A folder", "sub": ""}]
         },
         "components": [
-          {"id": "root", "component": "Column", "children": ["whole", "only"]},
+          {"id": "root", "component": "Column", "children": ["whole", "only", "joining"]},
           {"id": "whole", "component": "Column", "children": {"componentId": "page", "path": "/$sys/storage/whole"}},
           {"id": "only", "component": "Column", "children": {"componentId": "relayBox", "path": "/$sys/storage/only"}},
           {
             "id": "page",
             "component": "Column",
-            "children": ["inUse", "deviceOpt", "devicePanel", "relayOpt", "relayPanel", "googleOpt", "googlePanel", "folderOpt", "folderPanel"]
+            "children": ["harmL", "inUse", "deviceOpt", "devicePanel", "relayOpt", "relayPanel", "googleOpt", "googlePanel", "folderOpt", "folderPanel"]
           },
+          {"id": "harmL", "component": "Column", "children": {"componentId": "harm", "path": "/$sys/storage/harm"}},
+          {"id": "harm", "component": "Column", "children": ["harmT", "harmB"]},
+          {"id": "harmT", "component": "Text", "text": {"@path": "text"}},
+          {"id": "harmB", "component": "Button", "child": "harmBT", "action": {"event": {"name": "devices"}}, "variant": "primary"},
+          {"id": "harmBT", "component": "Text", "text": "Open Devices"},
           {"id": "inUse", "component": "Column", "children": ["inUseTitle", "inUseText"]},
           {"id": "inUseTitle", "component": "Text", "text": "In use now"},
           {"id": "inUseText", "component": "Text", "text": {"@path": "/$sys/storage/inUse"}, "variant": "caption"},
@@ -233,12 +253,19 @@
           {"id": "keptTitle", "component": "Text", "text": "Browser storage"},
           {"id": "keptText", "component": "Text", "text": {"@path": "/$sys/storage/kept"}, "variant": "caption"},
           {"id": "relayPanel", "component": "Column", "children": {"componentId": "relayBox", "path": "/relayOn"}},
+          {"id": "joining", "component": "Column", "children": {"componentId": "joinBox", "path": "/$sys/storage/joining"}},
+          {"id": "joinBox", "component": "Card", "child": "joinCol"},
+          {"id": "joinCol", "component": "Column", "children": ["joinTitle", "jcode", "jbtn", "jstate"]},
+          {"id": "joinTitle", "component": "Text", "variant": "h3", "text": "All your devices"},
+          {"id": "jcode", "component": "TextField", "variant": "url", "autoFocus": true, "placeholder": "Sync code from your other device", "value": {"@path": "/jcode"}, "@accessibility": {"label": "Sync code"}},
+          {"id": "jbtn", "component": "Button", "variant": "primary", "child": "syncNowText", "action": {"event": {"name": "joinSync"}}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/jcode"}}}}}, "message": "Type the sync code"}]},
+          {"id": "jstate", "component": "Text", "variant": "caption", "text": {"@path": "/rstate"}},
           {"id": "relayBox", "component": "Card", "child": "relayCol"},
-          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "codeRow", "syncRow", "warn", "radios", "unpaired", "relayMore", "relayRest"]},
+          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "codeRow", "syncRow", "warn", "radios", "unpaired", "addClosed", "addOpen", "addAsk", "relayMore", "relayRest"]},
           {
             "id": "relayIntro",
             "component": "Text",
-            "text": "Tap Pair here, then scan it on your other device, or type the same code. Write the code down: if you lose every device, it gets everything back.",
+            "text": "Tap Pair here, then scan it on your other device, or type the same code. Write the code down: if you lose every device, it gets everything back. With device keys on it doesn't: then you need a recovery key, from Settings › Devices.",
             "variant": "caption"
           },
           {"id": "codeRow", "component": "Row", "align": "center", "children": ["code", "newBtn"]},
@@ -261,7 +288,8 @@
           {"id": "pairModal", "component": "Modal", "trigger": "pairBtn", "content": "pairBox"},
           {"id": "pairBtn", "component": "Button", "child": "pairBtnText", "action": {"event": {"name": "pair"}}, "variant": "borderless"},
           {"id": "pairBtnText", "component": "Text", "text": "Pair"},
-          {"id": "pairBox", "component": "Column", "children": ["pairTitle", "pairQR"], "align": "center"},
+          {"id": "pairBox", "component": "Column", "children": ["pairTitle", "pairWarn", "pairQR"], "align": "center"},
+          {"id": "pairWarn", "component": "Text", "text": {"@path": "/$sys/storage/pairWarn"}},
           {"id": "pairTitle", "component": "Text", "text": "Scan on your other device to sync"},
           {"id": "pairQR", "component": "QR", "value": {"@path": "/pairText"}, "size": 240},
           {"id": "scans", "component": "Row", "children": {"componentId": "scanBtn", "path": "/cantPair"}},
@@ -287,6 +315,21 @@
             "action": {"event": {"name": "nearby", "context": {"on": {"@path": "near"}}}},
             "@accessibility": {"label": "Find my devices nearby"}
           },
+          {"id": "addClosed", "component": "Column", "children": {"componentId": "addBtn", "path": "/$sys/storage/addClosed"}},
+          {"id": "addBtn", "component": "Button", "child": "addBtnText", "action": {"event": {"name": "addDevice"}}, "variant": "borderless"},
+          {"id": "addBtnText", "component": "Text", "text": {"@path": "/$sys/t/pair.add"}},
+          {"id": "addOpen", "component": "Column", "children": {"componentId": "addOpenCol", "path": "/$sys/storage/addOpen"}},
+          {"id": "addOpenCol", "component": "Column", "children": ["addWaiting", "addCancel"]},
+          {"id": "addWaiting", "component": "Text", "text": {"@path": "/$sys/t/pair.waiting"}, "variant": "caption"},
+          {"id": "addCancel", "component": "Button", "child": "addCancelText", "action": {"event": {"name": "addStop"}}, "variant": "borderless"},
+          {"id": "addCancelText", "component": "Text", "text": {"@path": "/$sys/t/pair.cancel"}},
+          {"id": "addAsk", "component": "Column", "children": {"componentId": "addAskCol", "path": "/$sys/storage/addAsk"}},
+          {"id": "addAskCol", "component": "Column", "children": ["addClaims", "addWarn", "addNumber", "addOk"]},
+          {"id": "addWarn", "component": "Text", "text": {"@path": "/$sys/storage/addWarn"}},
+          {"id": "addClaims", "component": "Text", "text": {"@path": "claims"}},
+          {"id": "addNumber", "component": "TextField", "placeholder": {"@path": "/$sys/t/pair.number"}, "value": {"@path": "/number"}},
+          {"id": "addOk", "component": "Button", "child": "addOkText", "action": {"event": {"name": "addAnswer"}}},
+          {"id": "addOkText", "component": "Text", "text": {"@path": "/$sys/t/pair.confirm"}},
           {"id": "unpaired", "component": "Column", "children": {"componentId": "pairNearBtn", "path": "/$sys/storage/unpaired"}},
           {"id": "pairNearBtn", "component": "Button", "child": "pairNearBtnText", "action": {"event": {"name": "pairNearby"}}, "variant": "borderless"},
           {"id": "pairNearBtnText", "component": "Text", "text": "Pair nearby"},
@@ -341,7 +384,7 @@
             "component": "TextField",
             "variant": "url",
             "weight": 1,
-            "placeholder": "A shared app's link (utopia-share:…)",
+            "placeholder": "A shared app's link",
             "value": {"@path": "/link"},
             "@accessibility": {"label": "Shared app link"}
           },
@@ -410,7 +453,7 @@
           {"id": "gpairModal", "component": "Modal", "trigger": "gpairBtn", "content": "gpairBox"},
           {"id": "gpairBtn", "component": "Button", "variant": "borderless", "child": "gpairText", "action": {"event": {"name": "noop"}}},
           {"id": "gpairText", "component": "Text", "text": "Pair"},
-          {"id": "gpairBox", "component": "Column", "children": ["pairTitle", "gpairQR"], "align": "center"},
+          {"id": "gpairBox", "component": "Column", "children": ["pairTitle", "pairWarn", "gpairQR"], "align": "center"},
           {"id": "gpairQR", "component": "QR", "value": {"@path": "pair"}, "size": 240},
           {"id": "passkeyWeb", "component": "Row", "children": {"componentId": "passkeyBtn", "path": "/$sys/storage/web"}},
           {"id": "passkeyBtn", "component": "Button", "child": "passkeyBtnText", "action": {"event": {"name": "passkey"}}, "variant": "borderless"},
@@ -490,9 +533,10 @@
           {
             "id": "folder",
             "component": "Column",
-            "children": ["folderIntro", "folderBtns", "folderState", "driveBtn", "driveNote", "folderMore", "folderRest"]
+            "children": ["folderIntro", "folderBtns", "folderState", "shut", "driveBtn", "driveNote", "folderMore", "folderRest"]
           },
           {"id": "folderIntro", "component": "Text", "text": "Pick the same folder on your other devices.", "variant": "caption"},
+          {"id": "shut", "component": "Column", "children": {"componentId": "note", "path": "/$sys/storage/shut"}},
           {"id": "folderBtns", "component": "Row", "align": "center", "children": ["chooseBtn", "folderSets"]},
           {"id": "chooseBtn", "component": "Button", "child": "chooseBtnText", "action": {"event": {"name": "pickFolder"}}, "variant": "primary"},
           {"id": "chooseBtnText", "component": "Text", "text": {"@path": "/$sys/storage/choose"}},

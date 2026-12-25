@@ -1,9 +1,10 @@
 import { diffWordsWithSpace } from "diff";
-import { isSealed, toStore, unseal } from "./applock";
+import { isLocked, isSealed, isShut, toStore, unseal } from "./applock";
 import { smallAI } from "@utopia/ai/brain";
+import { aiClosed } from "@utopia/ai/ai";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { extractJson } from "@utopia/ai/extract";
-import { w } from "@utopia/util/say";
+import { UserError, w } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";
 import { same } from "@utopia/util/json";
 
@@ -28,6 +29,7 @@ function walk(a: Json, b: Json, label = "", depth = 0, out: [string, Json, Json]
 }
 /** Both versions of a conflict, opened (a locked app's need it unlocked), as fields. */
 export function compare(c: Conflict): View {
+  if (isShut(c.app)) return { locked: true, fields: [] }; // versions from before the lock are plain: hidden all the same
   let a = c.keep, b = c.other;
   if (isSealed(a) || isSealed(b)) {
     try {
@@ -44,6 +46,13 @@ export function compare(c: Conflict): View {
 
 /** Markdown-safe text: every ASCII punctuation mark escaped, so a record's words never become formatting or links. */
 const esc = (t: string) => t.replace(/[!-/:-@[-`{-~]/g, "\\$&");
+const LETTER = /[^\s\p{P}\p{S}]/u;
+/** `t` in bold, the spaces around it outside. Markdown reads `a**-b` and `b-**a` as text, so a punctuation mark that would stand between the bold's mark and a letter stays outside too. */
+const bold = (t: string, before = "", after = "") => {
+  const at = LETTER.test(before) && !/^\s/.test(t) ? /^[\p{P}\p{S}]*/u : /^\s*/, to = LETTER.test(after) && !/\s$/.test(t) ? /[\p{P}\p{S}]*$/u : /\s*$/;
+  const a = at.exec(t)![0], rest = t.slice(a.length), z = to.exec(rest)![0], mid = rest.slice(0, rest.length - z.length);
+  return esc(a) + (mid && `**${esc(mid)}**`) + esc(z);
+};
 const PLAIN = /^(?:-?\d+(?:[.,]\d+)?|\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+Z?)?|true|false)$/;
 /**
  * The two sides of a field as markdown, with the words only that side has in **bold** (text only: a number, a date or a yes/no is shown as it is).
@@ -51,14 +60,12 @@ const PLAIN = /^(?:-?\d+(?:[.,]\d+)?|\d{4}-\d{2}-\d{2}(?:[T ][\d:.]+Z?)?|true|fa
  */
 export function marked(keep: string, other: string, none = "(nothing)"): [string, string] {
   if (!keep || !other || PLAIN.test(keep) || PLAIN.test(other)) return [keep ? esc(keep) : none, other ? esc(other) : none];
-  let k = "", o = "";
-  for (const p of diffWordsWithSpace(other, keep)) {
-    const t = esc(p.value), bold = (s: string) => s.replace(/^(\s*)(\S[\s\S]*?)(\s*)$/, "$1**$2**$3"); // the marks hug the words, the spaces stay outside
-    if (p.added) k += bold(t);
-    else if (p.removed) o += bold(t);
-    else (k += t), (o += t);
-  }
-  return [k, o];
+  const parts = diffWordsWithSpace(other, keep);
+  const side = (gone: "added" | "removed") => {
+    const mine = parts.filter((p) => !p[gone]);
+    return mine.map((p, i) => (p.added || p.removed ? bold(p.value, mine[i - 1]?.value.at(-1), mine[i + 1]?.value[0]) : esc(p.value))).join("");
+  };
+  return [side("removed"), side("added")];
 }
 
 /** The value a Combine starts from: both versions put together (an object keeps every field, this one winning a clash; lists keep every item; two texts, one under the other). */
@@ -95,7 +102,8 @@ export function value(c: Conflict, text: string): Json {
 const SYSTEM = 'You merge two versions of one record from a person\'s app that two of their devices changed at the same time. Combine them so nothing either one added is lost, keeping each one\'s wording. Reply with JSON only: {"merged": <the merged value, the same shape as the versions>}. If they cannot be combined, choose the better one as it is.';
 /** Asks the person's own assistant (the one they set up; nothing new is contacted) for a merge of the two versions, and only of these two. Returns the proposal as text for the Combine box. Never applied here. */
 export async function propose(c: Conflict): Promise<string> {
-  if (isSealed(c.keep) || isSealed(c.other)) throw new Error(w("A locked app's data is never sent to an AI"));
+  if (isLocked(c.app) || isSealed(c.keep) || isSealed(c.other)) throw new Error(w("A locked app's data is never sent to an AI"));
+  if (aiClosed(c.app)) throw new UserError("AI is turned off for this app by whoever manages this device");
   const ai = smallAI(JSON.stringify([c.keep, c.other]).length);
   if (!ai) throw new Error(w("Set up an AI first (Settings → AI)"));
   const a = c.keepGone ? "(deleted)" : JSON.stringify(c.keep), b = c.gone ? "(deleted)" : JSON.stringify(c.other);
@@ -104,13 +112,15 @@ export async function propose(c: Conflict): Promise<string> {
   return typeof got.merged === "string" ? got.merged : JSON.stringify(got.merged, null, 2);
 }
 
-/** Conflicts of one record (same app and row; each differing field is its own conflict). An older row with no cell stands alone. */
-export const recordOf = (c: Conflict) => (c.row !== undefined ? `${c.app}\0${c.row}` : c.id ?? c.path);
+/** Conflicts of one record (same app and row, or the record crdt.ts settles whole; each differing field is its own conflict). An older row with no cell stands alone. */
+export const recordOf = (c: Conflict) => (c.row !== undefined ? `${c.app}\0${(c as { g?: string }).g ?? c.row}` : c.id ?? c.path);
+/** A record's `id` is held so it settles whole, but it is no field a person chooses: left out beside any other. */
+export const shown = (of: Conflict[]) => (of.some((c) => c.cell !== "id") ? of.filter((c) => c.cell !== "id") : of);
 /** Conflicts grouped per record, in the order of their first appearance. */
 export function byRecord(list: Conflict[]): Conflict[][] {
   const out = new Map<string, Conflict[]>();
   for (const c of list) out.set(recordOf(c), [...(out.get(recordOf(c)) ?? []), c]);
-  return [...out.values()];
+  return [...out.values()].map(shown);
 }
 /** The field a conflict is about: the last part of its path. */
 export const fieldOf = (c: Conflict) => (c.row !== undefined ? c.path.split("/").pop() ?? c.path : "");

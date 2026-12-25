@@ -19,12 +19,19 @@
    {
     "key": "subject",
     "label": "Subject",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Maths",
+     "Science",
+     "English",
+     "History"
+    ]
    },
    {
     "key": "score",
     "label": "Score",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "retry",
@@ -271,11 +278,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

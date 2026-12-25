@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "library-holds",
   "name": "Library Holds",
   "icon": "school",
@@ -24,12 +24,22 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "On hold",
+     "Borrowed",
+     "Returned"
+    ]
    },
    {
     "key": "renewed",
     "label": "Renewed",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,62 +48,32 @@
     "title": "Braiding Sweetgrass",
     "due": "2026-12-01",
     "status": "Borrowed",
-    "renewed": false
+    "renewed": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "title": "The Overstory",
     "due": "2026-12-10",
     "status": "On hold",
-    "renewed": false
+    "renewed": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "title": "Lincoln in the Bardo",
     "due": "2026-11-20",
     "status": "Returned",
-    "renewed": true
+    "renewed": true,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "scan",
+   "codesearch"
   ]
  },
  "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/holds"
-     },
-     "field": "status"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "due",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/holds"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
   "actions": {
    "scan": [
     {
@@ -161,349 +141,12 @@
       }
      ]
     }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🏫 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Title is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/holds",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "renewed": {
-           "@path": "/draft/renewed"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/holds",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "due": {
-           "@path": "/draft/due"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "renewed": {
-           "@path": "/draft/renewed"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/due"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🏫 ${/draft/title}"
-           }
-          },
-          "body": "Library Holds reminder",
-          "at": {
-           "@path": "/draft/due"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Hold saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🏫 Library Holds\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/title"
-        },
-        "at": {
-         "@path": "/draft/due"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
    ]
   },
   "top": {
    "hosts": [
     "openlibrary.org"
-   ],
-   "accepts": {
-    "holds": {
-     "text": "title",
-     "date": "due"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "b76c2584f396913c"
-   }
+   ]
   },
   "permissions": [
    "camera",
@@ -511,39 +154,78 @@
    "notify",
    "calendar"
   ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "due": "",
-    "status": [
-     "On hold"
-    ],
-    "renewed": false,
-    "remind": false,
-    "code": ""
+  "computed": {
+   "/view/s/late": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@path": "/holds"
+         },
+         "where": {
+          "status": "Returned"
+         }
+        }
+       },
+       "below": {
+        "due": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     }
+    }
    },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "due"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
+   "/view/s/soon": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@path": "/holds"
+         },
+         "where": {
+          "status": "Returned"
+         }
+        }
+       },
+       "above": {
+        "due": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "due": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 8
+         }
+        }
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -556,7 +238,10 @@
       "title": "x",
       "due": "2026-01-01",
       "status": "x",
-      "renewed": false
+      "renewed": false,
+      "notes": "x",
+      "code": "x",
+      "remind": false
      }
     ]
    }

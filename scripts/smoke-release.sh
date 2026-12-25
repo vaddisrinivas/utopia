@@ -1,6 +1,6 @@
 #!/bin/bash
 # A smoke test per release artifact, after it is built and before it is published:
-#   scripts/smoke-release.sh apk <file> <version> <package id>   it parses, is the right app and version, and verifies under signature scheme v2 or v3
+#   scripts/smoke-release.sh apk <file> <version> <package id>   it parses, is the right app and version, verifies under signature scheme v2 or v3, and has the signer ANDROID_CERT_SHA256 names, when set
 #   scripts/smoke-release.sh aab <file>                          it is an intact bundle with a manifest
 #   scripts/smoke-release.sh dmg <file> <version>                it mounts; the app inside is the right version, a Mach-O binary, and its signature verifies
 #   scripts/smoke-release.sh site <url>                          the live site answers, serves the service worker and a tool pack index
@@ -18,6 +18,10 @@ case "${1:-}" in
     case "$B" in *"versionName='$v'"*) ;; *) fail "$f is not version $v: $B" ;; esac
     S=$(sdk apksigner); [ -n "$S" ] || fail "apksigner not found"
     "$S" verify --verbose "$f" | grep -Eq 'Verified using v[23] scheme \(.*\): true' || fail "$f has no valid v2 or v3 signature"
+    if [ -n "${ANDROID_CERT_SHA256:-}" ]; then # installed phones update only from the same key; the value is app links' (keytool's AA:BB, a list)
+      got=$("$S" verify --print-certs "$f" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+      [ -n "$got" ] && printf '%s\n' "$ANDROID_CERT_SHA256" | tr -d : | tr 'A-F, ' 'a-f\n\n' | grep -qxF "$got" || fail "$f is signed with another key than ANDROID_CERT_SHA256 names: no installed phone could update to it"
+    fi
     echo "smoke: $f is $id $v, signed" ;;
   aab)
     unzip -tq "$2" >/dev/null || fail "$2 is a damaged zip"

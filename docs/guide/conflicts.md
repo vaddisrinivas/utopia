@@ -7,6 +7,8 @@ summary: When two of your devices change the same thing, Utopia keeps both versi
 
 Sync never throws a version away. If two of your devices change the same thing before they meet (you edit a note on your phone and on your Mac, or one device deletes what the other edited), the newer change stays in place and Utopia keeps the other version beside it. It stays there, on every device, until you choose.
 
+**Counts:** if two devices change the same number apart and end on different numbers (one tapped **+1** once, the other twice), that is a conflict too: you see both and pick one. If both end on the same number (each tapped **+1** once, 5 became 6 on both), Utopia sees one value and doesn't ask: the count is 6, not 7. Put the number right by hand if both should count.
+
 ## Where to find them
 
 - **Home**: the Inbox badge counts every conflict still open.
@@ -26,7 +28,7 @@ Your choice is a normal edit: it syncs to all your devices. **Settled recently**
 
 ## Locked apps
 
-A locked app's data stays sealed in conflicts too. Both versions stay sealed on every device; to compare them, open the app and unlock it first. Utopia never shows or sends a locked app's data to an AI.
+An app with its own lock is put together when you unlock it: what each device added or changed stays, and only a field both changed is asked. Until then its data stays sealed, and Utopia shows no names from it. If you turn the lock off on one device while another still uses it, the app is locked again; unlock it and turn the lock off once more. Utopia never shows or sends a locked app's data to an AI.
 
 ## Shared rows with their own roles
 
@@ -39,6 +41,3 @@ When you merge a backup into data you already have, your values stay and the bac
 ## What is kept, and for how long
 
 An open conflict is never dropped: not by age, not by size, not by compaction. Once you settle one, Utopia keeps its record for a year (200 at most) so you can undo. Devices on an older Utopia cannot sync with this version until updated, so they cannot lose an open conflict by mistake.
-
-## Per-record roles on sync (wired)
-A share's slice may carry `rules` (`recordRoles`, ADR 0088). On each push `syncShare` checks this device's changes to rows with `guardRows` as `Share.me`: a refused edit or delete is put back before it is sent and returned in `conflicts` (path `table/row`), so it appears in Conflicts and nothing is lost. Lists of `{id}` rows are checked; other data is not. Only the pushing device is checked, not what other members wrote.

@@ -628,7 +628,7 @@
            "values": [
             "s",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -970,7 +970,7 @@
            "values": [
             "f",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]

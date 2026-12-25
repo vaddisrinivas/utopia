@@ -1,0 +1,344 @@
+{
+ "id": "talks",
+ "summary": "Keeping in touch: who you have not talked to for a while, one tap when you did, and what you talked about.",
+ "needs": [
+  "back"
+ ],
+ "provides": [
+  "function:filter",
+  "function:addDays"
+ ],
+ "lists": {
+  "talks": {
+   "item": "id",
+   "date": "date",
+   "note": "text"
+  }
+ },
+ "data": {
+  "talks": [],
+  "settings": {
+   "quiet": 30
+  }
+ },
+ "ui": {
+  "said": ""
+ },
+ "computed": {
+  "/view/quiet": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": {
+          "@call": "sub",
+          "args": {
+           "a": 0,
+           "b": {
+            "@path": "/settings/quiet"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "by": "{{date}}"
+   }
+  },
+  "/view/talks": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/talks"
+      },
+      "where": {
+       "item": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": "-",
+         "else": {
+          "@path": "/ui/editing"
+         }
+        }
+       }
+      }
+     }
+    },
+    "by": "date",
+    "desc": true
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_quiet",
+   "component": "Column",
+   "children": [
+    "qu_n",
+    "qu_none",
+    "quiet"
+   ]
+  },
+  {
+   "id": "qu_n",
+   "component": "Slider",
+   "label": "Not for this many days",
+   "min": 7,
+   "max": 180,
+   "steps": 173,
+   "value": {
+    "@path": "/settings/quiet"
+   }
+  },
+  {
+   "id": "qu_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "You talked to everyone in that time.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/quiet"
+     }
+    }
+   }
+  },
+  {
+   "id": "quiet",
+   "component": "List",
+   "children": {
+    "path": "/view/quiet"
+   },
+   "item": {
+    "title": "{{title}}",
+    "meta": [
+     "{{date}}"
+    ]
+   },
+   "primary": {
+    "label": "Talked today",
+    "action": {
+     "event": {
+      "name": "talked",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Keep in touch",
+   "child": "t_quiet",
+   "order": 13
+  }
+ ],
+ "rowActions": [
+  {
+   "label": "Talked today",
+   "action": {
+    "event": {
+     "name": "talked",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "form": {
+  "edit": [
+   "f_talk_h",
+   "f_talk_in",
+   "f_talk_go",
+   "f_talks"
+  ],
+  "components": [
+   {
+    "id": "f_talk_h",
+    "component": "Text",
+    "text": "### What you talked about"
+   },
+   {
+    "id": "f_talk_in",
+    "component": "TextField",
+    "label": "Today",
+    "value": {
+     "@path": "/ui/said"
+    }
+   },
+   {
+    "id": "f_talk_go",
+    "component": "Button",
+    "child": "f_talk_go_t",
+    "action": {
+     "event": {
+      "name": "talk_note"
+     }
+    }
+   },
+   {
+    "id": "f_talk_go_t",
+    "component": "Text",
+    "text": "Write it down"
+   },
+   {
+    "id": "f_talks",
+    "component": "List",
+    "children": {
+     "path": "/view/talks"
+    },
+    "item": {
+     "title": "note",
+     "meta": [
+      "date"
+     ]
+    }
+   }
+  ]
+ },
+ "actions": {
+  "talked": [
+   {
+    "add": "/talks",
+    "item": {
+     "item": {
+      "@path": "/$event/id"
+     },
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "note": "Talked"
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "{{date}}": {
+      "@call": "today",
+      "args": {}
+     },
+     "{{bool}}": false
+    }
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "Written down"
+   }
+  ],
+  "talk_note": [
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/said"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "add": "/talks",
+      "item": {
+       "item": {
+        "@path": "/ui/editing"
+       },
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "note": {
+        "@path": "/ui/said"
+       }
+      }
+     },
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/ui/editing"
+      },
+      "with": {
+       "{{date}}": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     },
+     {
+      "set": "/draft/{{date}}",
+      "to": {
+       "@call": "today",
+       "args": {}
+      }
+     },
+     {
+      "set": "/ui/said",
+      "to": ""
+     },
+     {
+      "toast": "Written down"
+     }
+    ]
+   }
+  ]
+ }
+}

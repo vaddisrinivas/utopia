@@ -109,20 +109,20 @@ branch button={} toast=["Branched: the first session is untouched"]
   /view/cur = {"at":"2026-03-14T15:09:26.000Z","id":"b11803582","nam…#50106cc416
   /view/live/sid = "b11803582"
   /view/s/sid = "b11803582"
-  headless ok "Branched: the first session is untouched" #32010a15f1
+  headless ok "Branched: the first session is untouched" #d0fa50ad0a
 choose button={"gives":"lantern","to":"a2"} native=[["haptic",null]]
   /moves = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"a2",…#a078b8f370
   /view/live/rejected = [{"by":"","id":"-1-","why":"not a player"}]
   /view/mine = [{"at":"2026-03-14T15:09:26.000Z","by":"","data":"a2",…#a078b8f370
   /view/nrej = 1
   /view/s/rejected = [{"by":"","id":"-1-","why":"not a player"}]
-  headless ok "Done" #3f02529cd2
+  headless ok "Done" #c9bb19d621
 close button={}
-  headless ok "Done" #e8f80509f6
+  headless ok "Done" #aeb5761c30
 delChoice button={"id":"a1-1"}
   /choices = [{"gives":"","id":"a1-2","label":"Leave it","needs":""…#448a85f901
   /view/opts = [{"gives":"","id":"a1-2","label":"Leave it","needs":""…#e33717c102
-  headless ok "Done" #e8f80509f6
+  headless ok "Done" #aeb5761c30
 delScene button={"id":"a1"}
   /scenes = [{"alt":"The lantern glows warm, and the door swings o…#c976bf490d
   /view/alt = 0
@@ -140,27 +140,27 @@ delScene button={"id":"a1"}
   /view/scene/text = "The lantern shows a door in the bridge stones. A cold…#2250b3aafa
   /view/scene/title = "The cellar"
   /view/text = "The lantern shows a door in the bridge stones. A cold…#2250b3aafa
-  headless ok "Done" #e8f80509f6
+  headless ok "Done" #aeb5761c30
 editScene button={"id":"a1"}
   /draft/sc/alt = ""
   /draft/sc/altIf = ""
   /draft/sc/id = "a1"
   /draft/sc/text = "You find a lantern on the old bridge. It flickers as …#a8aca6e8ab
   /draft/sc/title = "The lantern"
-  headless ok "Done" #2e936a8b71
+  headless ok "Done" #5a0e198b00
 exportAll button={} native=[["shareFile",{"name":"story-branching-all.jsonl","text":"\n"}]]
 exportOne button={} native=[["shareFile",{"name":"story-branching-session.jsonl","text":"\n"}]]
 now button={}
-  headless ok "Done" #e8f80509f6
+  headless ok "Done" #aeb5761c30
 open args={} →play
   /ui/sid = ∅
-  headless ok "Done" #75c689d23f
+  headless ok "Done" #f8f3096329
 saveChoice button={}
   /choices = [{"gives":"lantern","id":"a1-1","label":"Take it","nee…#6cddd3ea40
-  headless ok "Done" #97d3dca0eb
+  headless ok "Done" #459001d22e
 saveScene button={}
   /scenes = [{"alt":"","altIf":"","id":"a1","text":"You find a lan…#1f67dd90c5
-  headless ok "Done" #fa3be99fac
+  headless ok "Done" #7edfcbc7a6
 start button={} →play native=[["haptic",null]]
   /draft/id = "g521493124"
   /draft/seed = "521493124"
@@ -177,10 +177,10 @@ start button={} →play native=[["haptic",null]]
   /view/s/seed = "521493124"
   /view/s/sid = "g521493124"
   /view/s/waiting/0 = "Me"
-  headless ok "Done" #bf5d5d2147
+  headless ok "Done" #4815fd8005
 view args={}
   /ui/at = ∅
-  headless ok "Done" #0aefec0c1d
+  headless ok "Done" #be73852718
 
 ## expressions ×39
 {"@call":"concat","args":{"values":["",{"@…#b870d5eb4d → "466286009"

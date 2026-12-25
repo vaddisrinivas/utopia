@@ -440,16 +440,29 @@
       {
        "set": "/ws/tmp",
        "to": {
-        "@call": "readIcs",
+        "@call": "importIcs",
         "args": {
+         "list": {
+          "@path": "/events"
+         },
          "text": {
           "@path": "/ws/picked/text"
-         }
+         },
+         "title": "title",
+         "date": "date"
         }
        }
       },
       {
-       "toast": "Calendar file read"
+       "set": "/events",
+       "to": {
+        "@path": "/ws/tmp/events"
+       }
+      },
+      {
+       "toast": {
+        "@path": "/ws/tmp/said"
+       }
       }
      ]
     }
@@ -2384,7 +2397,6 @@
         "sr",
         "sf",
         "sm",
-        "se",
         "sfl",
         "sl"
        ]
@@ -2585,12 +2597,6 @@
        "size": 180
       },
       {
-       "id": "se",
-       "component": "Embed",
-       "url": "https://utopia.dev/guide/workspace",
-       "height": 120
-      },
-      {
        "id": "sfl",
        "component": "Row",
        "children": [
@@ -2673,5 +2679,122 @@
    "utopia"
   ]
  },
- "tests": []
+ "tests": [
+  {
+   "name": "smoke: opens on example data",
+   "data": {
+    "tasks": [
+     {
+      "title": "x",
+      "stage": "x",
+      "owner": "x",
+      "due": "2026-01-01",
+      "priority": "x",
+      "points": 0
+     }
+    ],
+    "events": [
+     {
+      "title": "x",
+      "date": "2026-01-01",
+      "time": "x",
+      "mins": 0,
+      "place": "x",
+      "notes": "x"
+     }
+    ],
+    "people": [
+     {
+      "name": "x",
+      "phone": "x",
+      "email": "x",
+      "company": "x",
+      "notes": "x"
+     }
+    ],
+    "ledger": [
+     {
+      "name": "x",
+      "amount": 0,
+      "kind": "x",
+      "cat": "x",
+      "date": "2026-01-01"
+     }
+    ]
+   }
+  },
+  {
+   "name": "done moves only that task",
+   "data": {
+    "tasks": [
+     {
+      "id": "a",
+      "title": "Task a",
+      "stage": "Todo",
+      "owner": "Ana",
+      "due": "2026-12-18",
+      "priority": "High",
+      "points": 3
+     },
+     {
+      "id": "b",
+      "title": "Task b",
+      "stage": "Todo",
+      "owner": "Ana",
+      "due": "2026-12-18",
+      "priority": "High",
+      "points": 3
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "ws_task_done",
+     "event": {
+      "id": "a"
+     }
+    }
+   ],
+   "expect": {
+    "/tasks/0/stage": "Done",
+    "/tasks/1/stage": "Todo"
+   }
+  },
+  {
+   "name": "money in and out are the ledger's sums",
+   "data": {
+    "ledger": [
+     {
+      "id": "a",
+      "name": "a",
+      "amount": 100,
+      "kind": "Income",
+      "cat": "Work",
+      "date": "2026-12-01"
+     },
+     {
+      "id": "b",
+      "name": "b",
+      "amount": 30,
+      "kind": "Expense",
+      "cat": "Work",
+      "date": "2026-12-01"
+     },
+     {
+      "id": "c",
+      "name": "c",
+      "amount": 5,
+      "kind": "Income",
+      "cat": "Work",
+      "date": "2026-12-01"
+     }
+    ]
+   },
+   "run": [],
+   "expect": {
+    "/view/ws/in": 105,
+    "/view/ws/out": 30
+   }
+  }
+ ]
 }

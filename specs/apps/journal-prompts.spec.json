@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "notes",
   "id": "journal-prompts",
   "name": "Journal Prompts",
   "icon": "book-open-page-variant-outline",
@@ -19,17 +19,30 @@
    {
     "key": "theme",
     "label": "Theme",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Gratitude",
+     "Fear",
+     "Goals",
+     "Relationships",
+     "Body"
+    ]
    },
    {
     "key": "min",
-    "label": "Min",
-    "type": "number"
+    "label": "Minutes",
+    "type": "number",
+    "unit": "min"
    },
    {
     "key": "done",
     "label": "Done",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -54,221 +67,7 @@
     "min": 5,
     "done": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/prompts"
-     },
-     "by": "theme",
-     "field": "min"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "prompt",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/prompts"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "theme": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/prompt"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Prompt is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/prompts",
-         "top": true,
-         "item": {
-          "prompt": {
-           "@path": "/draft/prompt"
-          },
-          "theme": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/theme"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/prompts",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "prompt": {
-           "@path": "/draft/prompt"
-          },
-          "theme": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/theme"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Prompt saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📖 Journal Prompts\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "prompt"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "prompts": {
-     "text": "prompt"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "64e3ba19878ac38e"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "prompt": "",
-    "theme": [
-     "Gratitude"
-    ],
-    "min": 3,
-    "done": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "prompt"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -279,7 +78,9 @@
       "prompt": "x",
       "theme": "x",
       "min": 0,
-      "done": false
+      "done": false,
+      "notes": "x",
+      "pinned": false
      }
     ]
    }

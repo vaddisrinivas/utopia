@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "sewing-patterns",
   "name": "Sewing Patterns",
   "icon": "needle",
@@ -24,12 +24,19 @@
    {
     "key": "yards",
     "label": "Yards",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "sewn",
     "label": "Sewn",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,123 +45,33 @@
     "pattern": "Linen shirt",
     "fabric": "Natural linen",
     "yards": 3,
-    "sewn": true
+    "sewn": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "pattern": "Wrap skirt",
     "fabric": "Cotton twill",
     "yards": 2,
-    "sewn": false
+    "sewn": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "pattern": "Tote bag",
     "fabric": "Canvas",
     "yards": 1,
-    "sewn": false
+    "sewn": false,
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "stillopen"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "pattern",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/makes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧵 Sewing Patterns\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "pattern"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "makes": {
-     "text": "pattern"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "10b36f0a8c60091d"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "pattern": "",
-    "fabric": "",
-    "yards": 1,
-    "sewn": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "pattern"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -165,7 +82,9 @@
       "pattern": "x",
       "fabric": "x",
       "yards": 0,
-      "sewn": false
+      "sewn": false,
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

@@ -44,7 +44,7 @@ Search above, or start here:
 - [Share into Utopia](share-into.md): send things from other apps into a list.
 - [Sharing and roles](sharing.md): live shared data with other people.
 - [Recipient requests](recipient-requests.md): a person an app is shared with asks for a change instead of editing.
-- [Calls](calls.md): voice and video, up to 4 people.
+- [Calls](calls.md): voice and video calls are not built yet.
 - [Agents Studio](agents.md): save agents with tools and a schedule.
 - [Background runs](background-runs.md) and the [always-on runner](runner.md).
 - [Bots and scripts](bots.md): a bot on another computer reads and adds to one shared app.
@@ -55,7 +55,7 @@ Search above, or start here:
 - [Home screen and widgets](home.md)
 - [Themes and accessibility](themes-accessibility.md)
 - [Accessibility conformance (WCAG 2.2 AA)](accessibility-conformance.md)
-- [Languages](languages.md): eleven languages, right to left, Translate this app.
+- [Languages](languages.md): languages, right to left, Translate this app.
 - [One app only](one-app.md) and [child apps](child-apps.md)
 
 ## Device features

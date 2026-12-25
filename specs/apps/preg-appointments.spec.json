@@ -24,7 +24,13 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Midwife",
+     "Scan",
+     "Blood test",
+     "Class"
+    ]
    },
    {
     "key": "notes",
@@ -59,6 +65,9 @@
    "lock",
    "ai",
    "bg"
+  ],
+  "with": [
+   "calendar"
   ]
  },
  "extras": {
@@ -367,18 +376,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -472,7 +469,8 @@
       "name": "x",
       "date": "2026-01-01",
       "kind": "x",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

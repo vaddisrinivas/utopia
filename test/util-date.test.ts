@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { atNoon, hhmm, localDay, pad2, utcDay, ymd } from "@utopia/util/date";
+import { hhmm, localDay, pad2, utcDay, ymd } from "@utopia/util/date";
 
 const tz = process.env.TZ;
 afterEach(() => { process.env.TZ = tz; });
@@ -25,13 +25,7 @@ describe("util/date day keys", () => {
   });
 });
 
-describe("util/date pad2, hhmm, atNoon", () => {
+describe("util/date pad2, hhmm", () => {
   it("pads", () => { expect(pad2(5)).toBe("05"); expect(pad2(12)).toBe("12"); expect(pad2("7")).toBe("07"); });
   it("hhmm from minutes", () => { expect(hhmm(0)).toBe("00:00"); expect(hhmm(75)).toBe("01:15"); expect(hhmm(1439)).toBe("23:59"); });
-  it("atNoon is local noon of the day", () => {
-    process.env.TZ = "Pacific/Auckland";
-    const d = atNoon("2026-03-01");
-    expect(d.getHours()).toBe(12);
-    expect(ymd(d)).toBe("2026-03-01");
-  });
 });

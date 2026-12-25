@@ -119,7 +119,7 @@ Per-feature support (camera, NFC, health and more) is in the [devices guide](doc
 
 Ten flagship apps together exercise the whole platform; a script lists any feature none of them use (`npx tsx scripts/features.mts --coverage`). Each also ships level variants (`-simple`, `-glance`, `-pro`, `-shared`, `-ai`) next to the main file.
 
-Screenshots are the real apps in the web build with "Try with sample data" loaded.
+Screenshots are the real apps in the web build with "Show me an example" loaded.
 
 <table>
 <tr><td align="center"><a href="apps/workspace.utopia.json"><img src="docs/readme/apps/workspace-390.png" width="200" alt="Workspace app with sample data"></a><br><sub><b>Workspace</b></sub></td><td align="center"><a href="apps/party-game.utopia.json"><img src="docs/readme/apps/party-game-390.png" width="200" alt="Odd Pack app with sample data"></a><br><sub><b>Odd Pack</b></sub></td><td align="center"><a href="apps/home-finder.utopia.json"><img src="docs/readme/apps/home-finder-390.png" width="200" alt="Home finder app with sample data"></a><br><sub><b>Home finder</b></sub></td></tr>
@@ -679,7 +679,7 @@ npm run check-app -- my-app.utopia.json   # validate (same as utopia-check); exi
 - **Consent first.** The consent screen lists the permissions an app declares, the data it reads from other apps and the hosts it loads from. Undeclared native calls are refused at run time.
 - **Declared hosts.** `fetch`, `Embed` and `Lottie` reach only the `https` hosts in the app's `hosts`.
 - **Signing and pinning.** ed25519; devices pin the publisher per app and refuse an update signed by someone else or changed after signing.
-- **Private sync.** AES-GCM with a key derived from your sync code (Argon2id), or from per-device keys if you turn them on. Relays see ciphertext, a random id and a revision number. Secrets and connected accounts travel sealed, to your own devices only.
+- **Private sync.** AES-GCM with a key derived from your sync code (Argon2id), or from per-device keys if you turn them on. Relays see ciphertext, a random id and a revision number. Keys and connected accounts never leave the device you added them on.
 
 Report a problem through [SECURITY.md](SECURITY.md). What is protected, and what is not: the [threat model](docs/THREAT-MODEL.md) and [known limits](docs/guide/known-limits.md).
 
@@ -707,7 +707,7 @@ Single source: [docs/roadmap.json](docs/roadmap.json), written here by `npx tsx 
 - Devices working together: hand-off, second screens, mixed groups: *in progress*. The shared shapes are written as contracts; the shell does not use them yet.
 - Signed and notarized Mac and iOS builds: *in progress*. Build scripts exist; signing needs the owner's Apple accounts.
 - 2.8 natives: calls, media trim and render, AR physics, spatial audio, game haptics: *in progress*. Contracts and ops are merged (ADR 0083, 0084, 0086, 0087); each ships with a guide page.
-- Per-record roles on merge and recipient requests: *in progress*. Roles are enforced when records merge (ADR 0088); a recipient can ask for a change instead of editing.
+- Per-record roles on merge and recipient requests: *in progress*. Per-record roles restrict nothing today (ADR 0125); a recipient can ask for a change instead of editing.
 - Handing a shared app to another owner: *planned*. Today the person who shares an app stays its owner.
 - OS home-screen widgets and Live Activities: *planned*. Today's widgets live on Utopia's own home; the watch has a tile and a complication.
 - A bundled on-device model for chat: *planned*. Today: the AI you bring, or the browser's own model where it has one.

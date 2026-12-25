@@ -30,13 +30,13 @@ export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: ty
       if (!r.last_page || page >= r.last_page) return out;
     }
   };
-  let dir: Promise<number> | undefined, ids: Map<string, FileEntry> | undefined;
+  let dir: Promise<number> | undefined, ids: Map<string, FileEntry[]> | undefined; // every copy of a name, newest first
   const folder = () => (dir ??= (async () => {
     if (memo.folder) return memo.folder;
     const found = (await entries({ type: "folder" })).filter((e) => e.type === "folder" && e.name === "Utopia" && !e.parent_id).sort((a, b) => a.id - b.id)[0];
     return (memo.folder = found?.id ?? (await call("POST", "/folders", { query: { workspaceId: ME }, json: { name: "Utopia", parentId: null } })).folder.id);
   })().catch((e) => ((dir = undefined), Promise.reject(e))));
-  const scan = async (again = true): Promise<Map<string, FileEntry>> => {
+  const scan = async (again = true): Promise<Map<string, FileEntry[]>> => {
     const id = await folder();
     const all = await entries({ folderId: String(id) }).catch((e) => {
       if (!(again && e instanceof DrimeError && e.status === 404)) throw e;
@@ -45,24 +45,24 @@ export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: ty
       return null;
     });
     if (!all) return scan(false);
-    const map = new Map<string, FileEntry>();
-    for (const e of all) if (e.type !== "folder" && e.name && e.parent_id === id && (map.get(e.name)?.id ?? -1) < e.id) map.set(e.name, e);
+    const map = new Map<string, FileEntry[]>();
+    for (const e of all.sort((a, b) => b.id - a.id)) if (e.type !== "folder" && e.name && e.parent_id === id) map.set(e.name, [...(map.get(e.name) ?? []), e]);
     return (ids = map);
   };
-  const entry = async (n: string) => (ids ?? (await scan())).get(n);
+  const copies = async (n: string) => (ids ?? (await scan())).get(n) ?? [];
   // gone since the listing: replaced by a newer copy (another device wrote it), so look once more
   const get = async (n: string, again = true): Promise<Response | null> => {
-    const e = await entry(n);
+    const e = (await copies(n))[0];
     const r = e?.hash ? await call<Response>("GET", `/file-entries/download/${encodeURIComponent(e.hash)}`, { raw: true }).catch((x) => (x instanceof DrimeError && x.status === 404 ? null : Promise.reject(x))) : null;
     return r || !e || !again ? r : (await scan(), get(n, false));
   };
   const trash = (e: FileEntry) => call("POST", "/file-entries/delete", { json: { entryIds: [e.id], deleteForever: false } }); // Drime's trash, not gone
   const put = async (n: string, data: Uint8Array) => {
-    const old = await entry(n);
+    const old = await copies(n);
     const r = await call<{ fileEntry?: FileEntry }>("POST", "/uploads", { form: { file: data, parentId: await folder(), relativePath: n, workspaceId: ME } });
     if (!r.fileEntry?.id) throw new Error(`Drime didn't keep ${n}`);
-    ids?.set(n, r.fileEntry);
-    if (old) await trash(old).catch(() => undefined); // left over, the newer copy still wins everywhere
+    ids?.set(n, [r.fileEntry]);
+    for (const e of old) await trash(e).catch(() => undefined); // left over, the newer copy still wins everywhere
   };
   return {
     name: "Drime",
@@ -75,9 +75,8 @@ export const drimeStore = (token: string, memo: { folder?: number } = {}, f?: ty
     },
     writeBytes: (n, b) => put(n, b),
     remove: async (n) => {
-      const e = await entry(n);
-      if (!e) return;
-      await trash(e);
+      // every copy, oldest first: one left behind would be read as the file again, and a failure here leaves the newest
+      for (const e of [...(await copies(n))].reverse()) await trash(e);
       ids?.delete(n);
     },
     // a blob URL, as for Drive: a link that needs the token could end up in an app's data and sync. Phones have none: "".

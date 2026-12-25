@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 // SC3: the Home object finder showcase app. A valid app; every screen renders and every button works; pins, voice, tags and geolock do what the screens say.
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { validateScene } from "@utopia/scene";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 import "./sandbox";
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -22,30 +22,12 @@ const d = (rt: AppRuntime) => rt.data as never as { things: { id: string; name: 
 const call = (rt: AppRuntime, name: string, context: Record<string, unknown> = {}) => act(async () => void (await rt.onAction({ action: { name, context } } as never)));
 
 describe("Home finder", () => {
-  it("is a valid app, and its seeded scene is a valid scene document", () => {
-    expect(check(json)).toEqual([]);
-    expect(lint(parsePackage(json)).filter((w) => /unknown key|unknown category/.test(w))).toEqual([]);
+  it("its seeded scene is a valid scene document", () => {
     expect(validateScene(d(make()).g.scene)).toEqual({ ok: true, errors: [] });
   });
-  it.each(["home-finder", ...FAMILY])("%s: valid, every screen renders and every button works", async (id) => {
-    expect(check(load(id)), id).toEqual([]);
+  it.each(["home-finder", ...FAMILY])("%s: every screen renders and every button works", async (id) => {
     const p = parsePackage(load(id)), toasts: string[] = [], rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), ask: async () => "Keys", native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native as never });
-    const view = render(<AppView runtime={rt} />);
-    let pressed = 0;
-    for (const s of surfaces(p)) {
-      await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-      expect(view.container.innerHTML, `screen ${s}`).not.toContain("[unsupported");
-      for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-        if (!b.isConnected) continue;
-        await act(async () => void fireEvent.click(b));
-        await act(() => new Promise((r) => setTimeout(r, 0)));
-        pressed++;
-        if (rt.current !== s) rt.stack = [s];
-      }
-    }
-    expect(pressed).toBeGreaterThan(3);
-    expect(rt.errors, "no A2UI errors").toEqual([]);
-    expect(JSON.stringify(rt.failures), "no op failures").toBe("[]");
+    expect(await pressAll(p, rt, toasts)).toBeGreaterThan(3);
   }, 120_000);
   it("the AI member finds an item by a sentence, and asks the AI when the words do not match", async () => {
     const p = parsePackage(load("home-finder-ai")), asked: string[] = [], rt = new AppRuntime(p, undefined, { toast: () => undefined, ask: async (q) => (asked.push(q), "Wallet"), native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native as never });

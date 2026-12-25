@@ -5,7 +5,7 @@
  "icon": "emoticon-happy-outline",
  "color": "#facc15",
  "category": "Health",
- "desc": "Rate mood daily with a few notes.",
+ "desc": "Rate your mood daily with a few notes and see the trend.",
  "item": "checkin",
  "items": "checkins",
  "tip": "Check in at noon and night.",
@@ -23,6 +23,7 @@
   },
   {
    "key": "score",
+   "sum": false,
    "label": "Mood score",
    "type": "number",
    "min": 1,
@@ -79,7 +80,9 @@
  "with": [
   "healthdata",
   "voice",
-  "place"
+  "place",
+  "trend",
+  "report"
  ],
  "replaces": [
   "mood-daily-checkin"

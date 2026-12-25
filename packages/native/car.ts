@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 type Sub = { remove(): void };
-type Native = { car?(): string; addListener(e: "drive", f: (r: { restricted: boolean }) => void): Sub };
+type Native = { car?(): string; carsOn?(): boolean; setCars?(on: boolean): void; addListener(e: "drive", f: (r: { restricted: boolean }) => void): Sub };
 export type CarState = { car: boolean; restricted: boolean; passenger: boolean };
 
 const mod = requireOptionalNativeModule<Native>("UtopiaVoice");
@@ -16,6 +16,10 @@ const NONE: CarState = { car: false, restricted: false, passenger: false };
 export const readCar = (): CarState => {
   try { return { ...NONE, ...(JSON.parse(mod?.car?.() ?? "{}") as Partial<CarState>) }; } catch { return NONE; }
 };
+
+/** "Use in cars": off until the person switches it on. undefined where there is no such switch (web, an iPhone build without CarPlay, a build without the module). */
+export const carsAllowed = (): boolean | undefined => mod?.carsOn?.() ?? undefined; // iOS answers null without the entitlement
+export const allowCars = (on: boolean) => mod?.setCars?.(on);
 
 /** Where this is running: in a car or not, whether the car restricts this screen now, whether it is a passenger's. Read again when the car says it changed and when the app returns. */
 export function useCar(): CarState {

@@ -54,8 +54,10 @@ export function parseEntry(input: unknown): GameEntry {
 
 /** A game's id: its name and a short hash of its repository, so a new commit keeps the saves and two games named alike stay apart. */
 export const gameId = (e: Pick<GameEntry, "name" | "repo">) => `${slug(e.name)}-${shaHex(new TextEncoder().encode(e.repo), 6)}`;
-/** The hidden apps that hold a game's saves, scores and room (src/games/store.ts) are named `wg-…`: lists of the person's apps leave them out. */
-export const isGameApp = (id: string) => id.startsWith("wg-");
+/** The hidden apps that hold a game's saves, scores and room (src/games/store.ts) are named `wg-…`: lists of the person's apps leave them out, as they do a shared workspace's list. */
+export const isGameApp = (id: string) => id.startsWith("wg-") || isWorkspaceList(id);
+/** A shared workspace's list of apps (ADR 0167): `ws-` and the workspace's id, 16 hex characters (`newId`). The templates `ws-date-title` and the like are ordinary apps. */
+export const isWorkspaceList = (id: string) => /^ws-[0-9a-f]{16}$/.test(id);
 export const hex = (b: Uint8Array) => shaHex(b);
 
 /** What a game would like, in plain lines: the permission screen shows exactly these, and the runtime grants nothing more. */

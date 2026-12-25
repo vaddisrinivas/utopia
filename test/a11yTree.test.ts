@@ -1,3 +1,4 @@
+// @no-shell
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { auditTree, dumpTree, type A11yTree } from "../scripts/lib/a11y-tree";

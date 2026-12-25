@@ -7,8 +7,9 @@ import { z } from "zod";
 import { brandErrors, type Brand } from "../packages/util/brandErrors";
 import { ROUTES } from "../packages/sync/routes";
 import { CAP_BUILD } from "../packages/capabilities";
-import { PERMISSIONS } from "../packages/spec/src/format";
-import type { Manifest } from "@utopia/net/build";
+import { LIMITS, PERMISSIONS } from "../packages/spec/src/format";
+import { LANGUAGES } from "../src/shell/strings/tables";
+import { hostOf, type Manifest } from "@utopia/net/build";
 
 export const PLATFORMS = ["android-apk", "android-aab", "mac-dmg", "ios", "web"] as const;
 /** The AI providers a build can include: a key's prefix picks one (ai.ts), `device` is the browser's own model, `custom` any server address. */
@@ -59,6 +60,8 @@ export const profileSchema = z.strictObject({
     maxApps: z.number().int().positive().describe("Most apps that can be installed").optional(),
     aiPerDay: z.number().int().min(0).describe("Most AI requests a day; 0 = none").optional(),
     actionsPerRun: z.number().int().positive().describe("Most steps one run of an app's actions may take").optional(),
+    fileKB: z.number().int().positive().max(LIMITS.fileKB, `fileKB: a build can only lower the ${LIMITS.fileKB} KB app file limit`).describe("Largest app file, in KB; can only be lower than the stock limit").optional(),
+    bridgeKB: z.number().int().positive().max(LIMITS.bridgeKB, `bridgeKB: a build can only lower the ${LIMITS.bridgeKB} KB bridge message limit`).describe("Largest message an embedded page may send, in KB; can only be lower than the stock limit").optional(),
   }).optional(),
   controls: z.strictObject({
     deny: z.array(z.enum(PERMISSIONS)).describe("Permissions no app can use. A profile can lock one off, never on: the permission prompt stays").optional(),
@@ -71,6 +74,7 @@ export const profileSchema = z.strictObject({
   branding: z.strictObject({
     name: z.string(), slug: z.string(), id: z.string(), macId: z.string(), scheme: z.string(), domain: z.string(), repo: z.string(),
     google: z.strictObject({ web: z.string(), ios: z.string(), android: z.string() }), pushProjectId: z.string(),
+    locale: z.string().describe("The language the app opens in (a code like fr); the person's own choice still wins"), relay: host.describe("The sync relay a new install starts with; must be one the build allows"),
   }).partial().describe("brand.json fields for this build; ids (OAuth, push) are never in the repo and stay optional").optional(),
   extensions: z.record(z.string().regex(/^(billing|oauth|x-[a-z0-9-]+)$/, "extensions: billing, oauth or x-<name>"), z.unknown()).refine(noSecrets, "extensions: no secret, password, token or private-key fields; they are copied into the app")
     .describe("Reserved for 3.0 billing and OAuth sign-in. Public settings only.").optional(),
@@ -81,18 +85,22 @@ export type Profile = z.infer<typeof profileSchema>;
 export function profileErrors(p: unknown, brand?: Brand): string[] {
   const r = profileSchema.safeParse(p);
   if (!r.success) return [...new Set(r.error.issues.map((i) => `${i.path.join(".") || "profile"}: ${i.message}`))];
-  const { branding, controls, apps } = r.data, out: string[] = [];
+  const { branding, controls, apps, limits } = r.data, out: string[] = [];
   if (brand) out.push(...brandErrors(brandOf(r.data, brand)));
   if (controls?.solo && controls.lock) out.push("controls: pick solo or lock, not both");
   for (const a of [controls?.solo, controls?.lock]) if (a && apps?.allow && !apps.allow.includes(a)) out.push(`controls: ${a} must be in apps.allow`);
   for (const a of apps?.starters ?? []) if (apps?.allow && !apps.allow.includes(a)) out.push(`apps: starter ${a} must be in apps.allow`);
+  if (branding?.locale && !(branding.locale in LANGUAGES)) out.push(`branding: locale ${branding.locale} is not a language Utopia has (${Object.keys(LANGUAGES).join(", ")})`);
+  const rel = branding?.relay;
+  if (rel && controls?.relays && !controls.relays.some((x) => hostOf(x) === hostOf(rel))) out.push(`branding: relay ${rel} must be in controls.relays`);
+  if (rel && limits?.egress && !limits.egress.some((x) => hostOf(x) === hostOf(rel))) out.push(`branding: relay ${rel} must be in limits.egress`);
   if (branding?.id && branding.id === (branding.macId ?? brand?.macId)) out.push("branding: macId must differ from id");
   return out;
 }
 
 /** The repo's brand.json with the profile's branding, starters and controls laid over (bundle.* are what the shell already reads). */
 function brandOf(p: Profile, brand: Brand): Brand {
-  const b = { ...brand, ...p.branding, bundle: { ...brand.bundle } } as Brand & { bundle: NonNullable<Brand["bundle"]> };
+  const { locale: _l, relay: _r, ...own } = p.branding ?? {}, b = { ...brand, ...own, bundle: { ...brand.bundle } } as Brand & { bundle: NonNullable<Brand["bundle"]> };
   if (p.apps?.starters) b.bundle.starters = p.apps.starters;
   if (p.controls?.hide) b.bundle.hide = [...new Set([...(b.bundle.hide ?? []), ...p.controls.hide])];
   if (p.controls?.solo) b.bundle.solo = p.controls.solo;
@@ -114,6 +122,7 @@ export function planOf(p: Profile, brand: Brand) {
     v: 1, name: p.name, ...(p.description && { about: p.description }),
     features: { ...(f.natives && { natives: f.natives }), ...(f.connectors && { connectors: f.connectors }), ...(f.sync && { sync: f.sync }), ...(f.ai && { ai: f.ai }) },
     ...(p.apps?.allow && { apps: p.apps.allow }), limits: p.limits ?? {}, controls: { ...(deny.length && { deny }), ...(p.controls?.relays && { relays: p.controls.relays }), ...(p.controls?.sources && { sources: p.controls.sources }) },
+    ...(p.branding?.locale || p.branding?.relay ? { defaults: { ...(p.branding.locale && { locale: p.branding.locale }), ...(p.branding.relay && { relay: p.branding.relay.includes("://") ? p.branding.relay : `https://${p.branding.relay}` }) } } : {}),
     ...(p.extensions && { extensions: p.extensions }),
   };
   return { brand: brandOf(p, brand), drop, stub, manifest, out: { natives: offNatives, sync: offSync, ai: offAi } };
@@ -133,6 +142,7 @@ export function summary(p: Profile, plan: Plan): string[] {
     `connectors   ${f.connectors ? some(f.connectors) : "all"}`,
     `apps         ${m.apps ? `only ${some(m.apps)}` : "all"}${p.apps?.starters ? `; start with ${some(p.apps.starters)}` : ""}`,
     `limits       ${Object.keys(l).length ? Object.entries(l).map(([k, v]) => `${k} ${Array.isArray(v) ? some(v) : v}`).join("; ") : "none"}`,
+    `defaults     ${m.defaults ? Object.entries(m.defaults).map(([k, v]) => `${k} ${v}`).join("; ") : "none"}`,
     `controls     ${[c.deny && `no ${c.deny.join("/")}`, c.relays && `relays ${c.relays.join("/") || "none"}`, c.sources && `catalogs ${c.sources.join("/") || "none"}`, p.controls?.hide && `hide ${p.controls.hide.join("/")}`, p.controls?.solo && `solo ${p.controls.solo}`, p.controls?.lock && `kiosk ${p.controls.lock}`].filter(Boolean).join("; ") || "none"}`,
     `bundle       ${plan.stub.length ? `libraries left out: ${plan.stub.join(", ")}` : "every library stays"}; ${plan.drop.length} config plugins dropped`,
     `signing      the manifest and SHA256SUMS are signed with your local key; store keys come from your environment (docs/guide/custom-builds.md)`,

@@ -20,7 +20,7 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 
 | Id | Version | Surface | Owner |
 | --- | --- | --- | --- |
-| `app.file` | 2.16.0 | app | packages/spec/src/format.ts |
+| `app.file` | 2.17.0 | app | packages/spec/src/format.ts |
 | `app.pack` | 1.0.0 | app | packages/native/pack.ts |
 | `app.preset` | 1.0.0 | app | packages/runtime/presets.ts |
 | `app.session` | 1.0.0 | app | packages/runtime/session/session.ts |
@@ -33,14 +33,14 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `game.move` | 1.0.0 | game | games/move/schema.ts |
 | `game.tap` | 1.0.0 | game | games/tap/schema.ts |
 | `game.board` | 1.1.0 | game | games/board/schema.ts |
-| `data.sync.snapshot` | 3.0.0 | data | packages/runtime/session/crdt.ts |
+| `data.sync.snapshot` | 4.0.0 | data | packages/runtime/session/crdt.ts |
 | `data.backup` | 1.0.0 | data | packages/device/backup.ts |
 | `data.backup.sealed` | 1.0.0 | data | packages/device/backup.ts |
 | `data.conflict` | 1.1.0 | data | packages/runtime/session/crdt.ts |
 | `data.trash` | 1.0.0 | data | packages/device/device.ts |
 | `data.sync-diag` | 1.0.0 | data | packages/sync/syncStatus.ts |
 | `data.share-link` | 1.0.0 | data | packages/runtime/session/shared.ts |
-| `data.share-members` | 1.1.0 | data | packages/runtime/session/session.ts |
+| `data.share-members` | 1.2.0 | data | packages/runtime/session/session.ts |
 | `tool.pack-index` | 1.0.0 | tool | packages/runtime/toolload.ts |
 | `tool.compat` | 1.0.0 | tool | .github/workflows/release.yml |
 | `tool.result` | 1.0.0 | tool | packages/runtime/toolhost.ts |
@@ -52,8 +52,8 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `action.pipeline-run` | 1.0.0 | action | packages/runner/pipeline.ts |
 | `capability.descriptor` | 1.0.0 | capability | packages/runtime/capabilities.ts |
 | `device.descriptor` | 1.0.0 | device | packages/runtime/targets.ts |
-| `session.doc` | 1.0.0 | session | packages/runtime/session/session.ts |
-| `session.invite` | 1.0.0 | session | packages/runtime/session/invite.ts |
+| `session.doc` | 1.1.0 | session | packages/runtime/session/session.ts |
+| `session.invite` | 1.1.0 | session | packages/runtime/session/invite.ts |
 | `job.envelope` | 1.0.0 | job | packages/runner/pipeline.ts |
 | `auth.token` | 1.0.0 | auth | packages/runtime/perms.ts |
 | `egress.entry` | 1.0.0 | egress | packages/net/egress.ts |

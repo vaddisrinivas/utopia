@@ -5,7 +5,7 @@
  "icon": "calendar-month-outline",
  "color": "#4c8c5a",
  "category": "Food",
- "desc": "Plan dinners for the week.",
+ "desc": "Plan dinners for the next seven days and put them on one shopping list.",
  "item": "meal",
  "items": "meals",
  "tip": "Plan around leftovers.",
@@ -77,7 +77,11 @@
   "files",
   "pick",
   "carousel",
-  "lookup"
+  "lookup",
+  "ingredients",
+  "servings",
+  "weekplan",
+  "eaters"
  ],
  "replaces": [
   "weekly-menu"

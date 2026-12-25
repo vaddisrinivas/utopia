@@ -62,7 +62,7 @@ describe("Food: older data opens", () => {
     const apps = {
       "nutri-recipe-box": { recipes: [{ id: "a", name: "Quinoa bowl", kcal: 480, mins: 25, type: "Lunch" }] },
       "healthy-recipes": { recipes: [{ id: "b", name: "Lentil soup", type: "Dinner", minutes: 40, servings: 4, kcal: 310, protein: 18, photo: "", steps: "Simmer." }],
-        ingredients: [{ id: "i1", recipe: "Lentil soup", qty: 250, unit: "g", name: "Red lentils" }, { id: "i2", recipe: "Other", qty: 1, unit: "", name: "Nope" }] },
+        ingredients: [{ id: "i1", recipe: "b", qty: 250, unit: "g", name: "Red lentils" }, { id: "i2", recipe: "z", qty: 1, unit: "", name: "Nope" }] },
       "nutri-meal-plan-week": { meals: [{ id: "c", name: "Oats", date: "2026-12-14", slot: "Breakfast", kcal: 340, protein: 14, carbs: 52, fat: 9 }] },
       "planner-week-meals": { meals: [{ id: "d", title: "Pasta night", day: "Fri", type: "Dinner" }] },
       "calorie-log": { foods: [{ id: "e", food: "Toast", date: "2026-12-12", kcal: 120, meal: "Breakfast", protein: 3, carbs: 14, fat: 6 }] },
@@ -81,6 +81,18 @@ describe("Food: older data opens", () => {
     expect(rt.read("/imported")).toBe(true);
     expect(rt.read("/view/oldOffer")).toBe(false); // the offer goes away: nothing is brought in twice
   });
+});
+
+it("Recipe Box's own recipes come in with their ingredients, two of one name each with its own", async () => {
+  library.install(food());
+  const box = structuredClone(initialData(parsePackage(JSON.parse(readFileSync("apps/healthy-recipes.utopia.json", "utf8"))))) as Record<string, Row[]>, first = box.recipes[0];
+  box.recipes.push({ ...first, id: "twin" });
+  box.ingredients.push({ id: "t1", recipe: "twin", qty: 1, unit: "", name: "Only in the twin" });
+  const rt = open(undefined, () => ({ "healthy-recipes": box }));
+  await rt.call("bring_old");
+  const came = rows(rt, "/recipes").filter((r) => r.name === first.name).map((r) => (r.ingredients as Row[]).map((i) => i.name));
+  expect(came).toContainEqual(["Only in the twin"]);
+  expect(came).toContainEqual(box.ingredients.filter((i) => i.recipe === first.id).map((i) => i.name));
 });
 
 describe("Food: key flows", () => {
@@ -118,7 +130,7 @@ describe("Food: key flows", () => {
     await rt.call("open_recipe", { id: "r3" });
     await rt.call("serves_more"); // 5 servings of a 4-serving recipe: x1.25
     await rt.call("recipe_to_shop");
-    const rice = () => rows(rt, "/shopping").find((r) => r.name === "Basmati rice")!;
+    const rice = () => rows(rt, "/view/moved_shopping").find((r) => r.name === "Basmati rice")!;
     expect(rice().qty).toBe(375);
     expect(rows(rt, "/shopping").length).toBe(before + 9); // nine ingredients, none there yet
     await rt.call("recipe_to_shop");

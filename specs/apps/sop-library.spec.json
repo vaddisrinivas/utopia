@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "work",
   "id": "sop-library",
   "name": "SOP Library",
   "icon": "bookshelf",
@@ -19,12 +19,18 @@
    {
     "key": "steps",
     "label": "Steps",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Opening",
+     "Closing",
+     "Orders",
+     "Support"
+    ]
    },
    {
     "key": "reviewed",
@@ -56,393 +62,14 @@
    }
   ],
   "omit": [
-   "lock",
-   "ai",
-   "remind",
-   "digest",
-   "bg"
+   "steps"
+  ],
+  "with": [
+   "codesearch",
+   "scan",
+   "photo",
+   "gist"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/procedures"
-     },
-     "field": "area"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/procedures"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "area": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/steps",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/steps"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/steps"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Procedure is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/procedures",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "steps": {
-           "@path": "/draft/steps"
-          },
-          "area": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/area"
-            }
-           }
-          },
-          "reviewed": {
-           "@path": "/draft/reviewed"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/procedures",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "steps": {
-           "@path": "/draft/steps"
-          },
-          "area": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/area"
-            }
-           }
-          },
-          "reviewed": {
-           "@path": "/draft/reviewed"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Procedure saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📚 SOP Library\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate steps"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate steps"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "474edbf089fd0486"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "steps": "",
-    "area": [
-     "Opening"
-    ],
-    "reviewed": false,
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "said": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -453,7 +80,9 @@
       "title": "x",
       "steps": "x",
       "area": "x",
-      "reviewed": false
+      "reviewed": false,
+      "photo": "x",
+      "code": "x"
      }
     ]
    }

@@ -24,7 +24,13 @@
    {
     "key": "deck",
     "label": "Deck",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Biology",
+     "History",
+     "Maths",
+     "Languages"
+    ]
    },
    {
     "key": "mastered",
@@ -233,11 +239,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -38,7 +38,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Added on",
    "type": "date"
   },
   {
@@ -80,7 +80,9 @@
   "place",
   "attach",
   "files",
-  "carousel"
+  "carousel",
+  "double",
+  "lent"
  ],
  "replaces": [
   "vinyl-collection"

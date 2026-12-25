@@ -1,3 +1,4 @@
+// @no-shell
 // The always-on runner (scripts/runner.mts + packages/runner/*): config, the headless store, the push seam for N7, and the loop driven
 // against a fake relay. No device/native code is loaded here; the loop is exercised with a fake runBackground and fake fetch.
 import { describe, expect, it, vi } from "vitest";

@@ -19,13 +19,21 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Show",
+     "Song",
+     "Video",
+     "Podcast",
+     "Book"
+    ]
    },
    {
     "key": "understood",
     "label": "Understood",
     "type": "number",
-    "unit": "%"
+    "unit": "%",
+    "sum": false
    },
    {
     "key": "rewatch",
@@ -220,11 +228,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

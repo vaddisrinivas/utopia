@@ -12,7 +12,9 @@
    "height": 280,
    "autoRotate": true,
    "environment": "studio",
-   "label": "{{app}}: a 3D view of your {{items}}",
+   "@accessibility": {
+    "label": "{{app}}: a 3D view of your {{items}}"
+   },
    "camera": {
     "kind": "orbit",
     "position": [

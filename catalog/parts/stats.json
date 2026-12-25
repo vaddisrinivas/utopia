@@ -20,7 +20,10 @@
   "function:today",
   "function:max",
   "function:percent",
-  "function:weekday"
+  "function:weekday",
+  "function:startOf",
+  "function:filter",
+  "function:concat"
  ],
  "computed": {
   "/view/s/done": {
@@ -83,7 +86,75 @@
      },
      "date": "{{date}}",
      "days": 14,
-     "field": "{{num}}"
+     "field": "{{sumNum}}"
+    }
+   }
+  },
+  "/view/inweek": {
+   "$if": "back",
+   "then": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "above": {
+      "{{date}}": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "startOf",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "unit": "week"
+            }
+           },
+           "days": -1
+          }
+         },
+         "~"
+        ]
+       }
+      }
+     },
+     "below": {
+      "{{date}}": {
+       "$if": "has_money",
+       "then": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       },
+       "else": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "startOf",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "unit": "week"
+          }
+         },
+         "days": 7
+        }
+       }
+      }
+     }
     }
    }
   },
@@ -93,19 +164,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/{{items}}"
-     },
-     "above": {
-      "{{date}}": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -7
-       }
-      }
+      "@path": "/view/inweek"
      }
     }
    }
@@ -150,13 +209,25 @@
    "then": {
     "$if": "num",
     "then": {
-     "@call": "groupSum",
-     "args": {
-      "list": {
-       "@path": "/{{items}}"
-      },
-      "by": "{{choice}}",
-      "field": "{{num}}"
+     "$if": "sumNum",
+     "then": {
+      "@call": "groupSum",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "by": "{{choice}}",
+       "field": "{{num}}"
+      }
+     },
+     "else": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "field": "{{choice}}"
+      }
      }
     },
     "else": {
@@ -195,6 +266,19 @@
      }
     }
    }
+  },
+  "/view/per": {
+   "$if": "lone",
+   "then": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "by": "{{title}}",
+     "field": "{{num}}"
+    }
+   }
   }
  },
  "components": [
@@ -223,6 +307,10 @@
     {
      "$if": "date",
      "then": "heat"
+    },
+    {
+     "$if": "lone",
+     "then": "per"
     },
     "stats_note"
    ]
@@ -301,7 +389,7 @@
     "id": "chart",
     "component": "Plot",
     "variant": "donut",
-    "title": "By {{choiceLabel}}",
+    "title": "{{byWhat}}",
     "data": {
      "@path": "/view/chart"
     }
@@ -327,7 +415,19 @@
    "text": {
     "@call": "formatString",
     "args": {
-     "value": "${/view/s/count} {{items}}{{statsTail}}"
+     "value": "${/view/s/count} {{many}}{{statsTail}}"
+    }
+   }
+  },
+  {
+   "$if": "lone",
+   "then": {
+    "id": "per",
+    "component": "Plot",
+    "variant": "bar",
+    "title": "{{numLabel}} by {{titleLabel}}",
+    "data": {
+     "@path": "/view/per"
     }
    }
   }

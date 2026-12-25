@@ -9,6 +9,8 @@ export const hostOk = (url: string, hosts: readonly string[]) => {
     return false;
   }
 };
+/** The host an address names, for a "blocked" note; a half-written one ("https://") comes back as written instead of throwing. */
+export const hostName = (url: string) => { try { return new URL(url, "file:///").hostname || "that file"; } catch { return url; } }; // error-ok: render fallback, not a message
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const at = (o: unknown, path: string): unknown => path.split(".").reduce<unknown>((v, k) => (v && typeof v === "object" ? (v as Record<string, unknown>)[k] : undefined), o);
 

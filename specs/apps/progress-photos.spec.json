@@ -24,7 +24,12 @@
    {
     "key": "view",
     "label": "View",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Front",
+     "Side",
+     "Back"
+    ]
    },
    {
     "key": "taken",
@@ -311,18 +316,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -444,7 +437,8 @@
       "note": "x",
       "date": "2026-01-01",
       "view": "x",
-      "taken": false
+      "taken": false,
+      "remind": false
      }
     ]
    }

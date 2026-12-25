@@ -1,0 +1,102 @@
+{
+ "id": "clash",
+ "summary": "Says while you type when two of them overlap: another one starts before this one ends. The day one ends and the next begins is no overlap.",
+ "needs": [
+  "date",
+  "end"
+ ],
+ "provides": [
+  "function:filter"
+ ],
+ "computed": {
+  "/view/clash": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "id": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": "-",
+         "else": {
+          "@path": "/ui/editing"
+         }
+        }
+       }
+      }
+     }
+    },
+    "above": {
+     "{{end}}": {
+      "@path": "/draft/{{date}}"
+     }
+    },
+    "below": {
+     "{{date}}": {
+      "@path": "/draft/{{end}}"
+     }
+    }
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_clash"
+  ],
+  "components": [
+   {
+    "id": "f_clash",
+    "component": "Text",
+    "text": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Overlaps with: ",
+       {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@path": "/view/clash"
+           },
+           "field": "{{title}}"
+          }
+         },
+         "sep": ", "
+        }
+       }
+      ]
+     }
+    },
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/clash"
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

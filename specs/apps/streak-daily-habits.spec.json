@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "streak-daily-habits",
   "name": "Habit Streaks",
   "icon": "fire",
   "color": "#f97316",
   "category": "Health",
-  "desc": "Track daily habits and streak length.",
+  "desc": "Tick your daily habits and see how many days in a row.",
   "item": "habit",
   "items": "habits",
   "fields": [
@@ -17,15 +17,24 @@
     "type": "text"
    },
    {
+    "key": "done",
+    "label": "Done today",
+    "type": "bool"
+   },
+   {
     "key": "days",
-    "label": "Days",
-    "type": "number"
+    "label": "Days typed",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "best",
-    "label": "Best",
+    "label": "Best typed",
     "type": "number",
-    "unit": "days"
+    "unit": "days",
+    "sum": false,
+    "avg": false
    }
   ],
   "seed": [
@@ -48,201 +57,11 @@
     "best": 14
    }
   ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "habit",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/habits"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "bump": [
-    {
-     "patch": "/habits",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "days": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
-     }
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔥 Habit Streaks\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "habit"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "home": [
-    {
-     "id": "r_body",
-     "component": "Row",
-     "align": "center",
-     "children": [
-      "r_info"
-     ]
-    },
-    {
-     "id": "r_info",
-     "component": "Column",
-     "weight": 1,
-     "children": [
-      "r_title",
-      "r_meta"
-     ]
-    },
-    {
-     "id": "r_title",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "**${habit}**"
-      }
-     }
-    },
-    {
-     "id": "r_meta",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "${days} days · ${best} days"
-      }
-     },
-     "variant": "caption"
-    }
-   ]
-  },
-  "props": {
-   "home": {
-    "list": {
-     "item": {
-      "view": "r_body"
-     },
-     "primary": {
-      "label": "+1",
-      "action": {
-       "event": {
-        "name": "bump",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "v": {
-          "@path": "days"
-         }
-        }
-       }
-      }
-     },
-     "actions": [
-      {
-       "label": "Edit",
-       "action": {
-        "event": {
-         "name": "edit",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "a11y": "Edit habit"
-      }
-     ]
-    }
-   }
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "8e4372bd47cf785b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
+  "with": [
+   "ticklog",
+   "clock"
   ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "habit"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
+  "kind": "counter"
  },
  "tests": [
   {
@@ -251,8 +70,30 @@
     "habits": [
      {
       "habit": "x",
+      "done": false,
       "days": 0,
-      "best": 0
+      "best": 0,
+      "counted": "x",
+      "clock": "x",
+      "doneOn": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
+     }
+    ],
+    "ticks": [
+     {
+      "of": "x",
+      "what": "x",
+      "day": "2026-01-01",
+      "amount": 0
      }
     ]
    }

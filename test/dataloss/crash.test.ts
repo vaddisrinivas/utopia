@@ -34,7 +34,7 @@ const oldOrNew = () => {
   const d = library.data("habits") as { habits?: { id: string }[] } | undefined, has = (id: string) => !!d?.habits?.some((h) => h.id === id);
   expect(same(d, OLD) || same(d, NEW) || (has("a") && has("b")), `habits data is neither old, new nor their union: ${JSON.stringify(d)}`).toBe(true); // (a merge's result is the union)
 };
-const syncKeeps = () => { library.nearTake({ crdt: crdt.load().getMergeableContent() }); oldOrNew(); };
+const syncKeeps = () => { library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() }); oldOrNew(); };
 
 describe("crash and disk-full injection", () => {
   beforeEach(() => fresh());
@@ -47,7 +47,7 @@ describe("crash and disk-full injection", () => {
     everyWrite("replace from a backup", mode, () => restoreBackup(parseBackup(JSON.stringify({ ...makeBackup(), data: { habits: NEW } })), "replace"), () => {
       oldOrNew();
       const h = library.history("habits");
-      if (!same(library.data("habits"), OLD) || h.length) expect(h.length === 0 || h.some((k) => same(k.data, OLD))).toBe(true); // what was replaced is in History
+      if (!same(library.data("habits"), OLD)) expect(h.some((k) => same(k.data, OLD)), `replaced data is not in History (${h.length} kept)`).toBe(true); // what was replaced is in History
     });
     everyWrite("merge a backup", mode, () => restoreBackup(parseBackup(JSON.stringify({ ...makeBackup(), data: { habits: NEW } })), "merge"), () => { oldOrNew(); syncKeeps(); });
     everyWrite("restore from History", mode, () => library.restore("habits", library.history("habits")[1].at), () => oldOrNew(), () => { setup(); library.save("habits", NEW); library.keep("habits", "t"); library.save("habits", OLD); library.keep("habits", "t2"); });
@@ -55,7 +55,7 @@ describe("crash and disk-full injection", () => {
       const other = crdt.seed({ data: { habits: OLD } });
       crdt.edit(other, { data: { habits: OLD } }, { data: { habits: NEW } }, () => Date.now() + 1000);
       library.nearTake(crdt.wire(other));
-    }, () => { oldOrNew(); library.nearTake({ crdt: crdt.load().getMergeableContent() }); oldOrNew(); });
+    }, () => { oldOrNew(); library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() }); oldOrNew(); });
     everyWrite("settle a conflict", mode, () => library.settle(library.conflicts()[0].id!, "other"), () => {
       const c = library.conflicts().find((x) => x.app === "habits");
       expect(c, "the conflict is still there, settled or open").toBeTruthy();
@@ -63,7 +63,7 @@ describe("crash and disk-full injection", () => {
       expect(["mine", "theirs"]).toContain(d?.note); // one of the two, never neither
     }, () => {
       setup();
-      library.nearTake({ crdt: crdt.load().getMergeableContent() }); // a first round: the base
+      library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() }); // a first round: the base
       library.save("habits", { ...OLD, note: "mine" });
       const other = crdt.seed({ data: { habits: OLD } });
       crdt.edit(other, { data: { habits: OLD } }, { data: { habits: { ...OLD, note: "theirs" } } }, () => Date.now() + 5000);
@@ -92,9 +92,9 @@ describe("storage faults give an error or a banner and leave the original", () =
   });
   it("a corrupted sync store (utopia:crdt) costs only the open conflicts' local copy: the library still holds every app's data, and the next sync round restores the rest from the other devices", () => {
     setup();
-    library.nearTake({ crdt: crdt.load().getMergeableContent() });
+    library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
     disk.store.set("utopia:crdt", '{"truncat');
-    expect(() => library.nearTake({ crdt: crdt.load().getMergeableContent() })).not.toThrow();
+    expect(() => library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() })).not.toThrow();
     expect(library.data("habits")).toEqual(OLD);
   });
   it("a backup file that is truncated or the wrong shape is refused before anything changes", () => {

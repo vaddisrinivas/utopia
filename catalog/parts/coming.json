@@ -1,0 +1,68 @@
+{
+ "id": "coming",
+ "summary": "How many people are coming: everyone who said yes, and whom they bring.",
+ "needs": [
+  "choice",
+  "num"
+ ],
+ "provides": [
+  "function:sum",
+  "function:add"
+ ],
+ "computed": {
+  "/view/s/coming": {
+   "@call": "add",
+   "args": {
+    "a": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{choice}}": "Yes"
+        }
+       }
+      }
+     }
+    },
+    "b": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{choice}}": "Yes"
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "st_coming",
+   "component": "Stat",
+   "label": "People coming",
+   "value": {
+    "@path": "/view/s/coming"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "st_coming",
+   "order": 19
+  }
+ ]
+}

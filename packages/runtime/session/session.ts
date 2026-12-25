@@ -136,7 +136,8 @@ export const sessionFunctions: Record<string, A2uiFunction> = {
 export type SessionDoc = z.infer<typeof sessionDoc>;
 export type Role = SessionDoc["members"][string]["role"];
 /** id → role, public key, name; `pass` is the guest's capability token, sealed to that member's key (tokens.ts). */
-export type Members = Record<string, { role: Role; key: string; name?: string; pass?: string }>;
+/** `offer`: the owner wants to hand the share to this person. `standIn`: may ask to take over. `heir`: a device of the owner's own (named by its device key), takes over at once. */
+export type Members = Record<string, { role: Role; key: string; name?: string; pass?: string; offer?: { until: number }; standIn?: true; heir?: string; /** the last order for a managed device (managedRounds.ts) */ order?: string }>;
 /** `id` keys the row, so two devices that each add an event both keep it when the lists merge. */
 export type SessionEvent = { id: string; seq: number; at: number; by: string; kind: string; data: string };
 /** The one place that says who may do what; the signatures in shared.ts enforce it. */

@@ -10,7 +10,7 @@ Back to the [contributor guide](index.md).
 | `packages/runtime/`, `sync/`, `device/`, `ai/`, `blocks/` (was `src/utopia`) | Package format re-exports and validation, runtime, device bridge (`device.ts`), signing, sync (`crdt.ts`, `sync.ts`, `nostr.ts`), folder sync, workflows (`flows.ts`), registry, agent, AI client, MCP and OAuth glue | `package.ts` has the highest fan-in |
 | `src/app/` | expo-router screens: home, app, create, chat, settings, open, scan, share, discover, inbox, data, docs | Routes only; non-route code lives elsewhere |
 | `src/shell/` | Shell components and logic: chat, folders, settings catalog, system apps (`sys`), the docs viewer (`docs/`) | |
-| `packages/spec/` | `@utopia/spec` workspace: JSON Schema, format constants (`src/format.ts`), types, the `utopia-check` CLI | [ADR 0008](../decisions/0008-npm-workspaces.md) |
+| `packages/spec/` | `@utopia/spec` workspace: JSON Schema, format constants (`packages/spec/src/format.ts`), types, the `utopia-check` CLI | [ADR 0008](../decisions/0008-npm-workspaces.md) |
 | `packages/tools/` | `@utopia/tools` workspace: 1,115 offline tools as glue over libraries; `list.json`, `register.ts`, the host for phones, web and Mac | Loaded on demand; [ADR 0017](../decisions/0017-tools-on-demand-own-branch.md) |
 | `packages/native/` | The native op table (`registry.ts`, `defineNative`; 2.8 ops via `registerOps2_8`, typed `unsupported` until a lane adds a run), device features, widgets, players, secrets, share | Per-platform `.web`/`.native` splits |
 | `packages/runner/` | The always-on runner and the MCP server, driving the same device code as a phone in the background | [Runner guide](../guide/runner.md) |
@@ -39,7 +39,7 @@ Wear screens (`plugins/wear`): lists use Scaffold with TimeText (scrolls away in
 
 The format's connector, contributes, model and session types live in `packages/spec/src/parts.ts`, so `@utopia/spec` imports nothing from other packages; runtime and sync re-export them.
 
-`@utopia/core` and `@utopia/a2ui` (ADR 0098) replace `src/renderer` and `src/a2ui`. Cycle breakers: the block packs (`blocks.ts`) live in `packages/spec/src`, the toast channel in `packages/util/toast.ts`, `SkiaDraw.tsx` in `packages/native`, the extension registry in `packages/core/registry.ts`; `@utopia/kit` (the extension components) is imported by `src/shell/host.ts`, not by core.
+`@utopia/core` and `@utopia/a2ui` (ADR 0098) replace `src/renderer` and `src/a2ui`. Cycle breakers: the block packs (`blocks.ts`) live in `packages/spec/src`, the toast channel in `packages/util/toast.ts`, `SkiaDraw.tsx` in `packages/native`, the extension registry in `packages/kit/registry.ts`; `@utopia/kit` (the extension components) is imported by `src/shell/host.ts`, not by core.
 
 Eleven one-line re-export stubs are gone (ADR 0097, lane CA1): `contracts/schemas.ts`, `contracts/registry.ts` and `src/app/_layout.tsx` import the owner paths and every contract `owner` names the real file; `scripts/pkg-graph.mjs` BLOCKED keeps only `device/nativeExports`, `runtime/natives`, `core/utopiaCatalog`, `core/basicCatalog` (each still hides a cycle edge).
 

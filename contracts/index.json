@@ -5,11 +5,11 @@
       "id": "app.file",
       "surface": "app",
       "title": "App file (.utopia.json)",
-      "version": "2.16.0",
+      "version": "2.17.0",
       "owner": "packages/spec/src/format.ts",
       "carries": "apps/*.utopia.json, the catalog, share and install, backups",
-      "schema": "docs/contracts/app.file/2.16.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/app.file/2.16.0.schema.json",
+      "schema": "docs/contracts/app.file/2.17.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/app.file/2.17.0.schema.json",
       "published": [
         "1.6.1",
         "1.7.0",
@@ -37,7 +37,8 @@
         "2.13.0",
         "2.14.0",
         "2.15.0",
-        "2.16.0"
+        "2.16.0",
+        "2.17.0"
       ],
       "compat": {
         "minor": "Add an optional field, op, component, permission or capability; widen what a field accepts. An older Utopia still opens the app (`needs`/`wants` name what it lacks).",
@@ -299,14 +300,15 @@
       "id": "data.sync.snapshot",
       "surface": "data",
       "title": "Sync content (TinyBase CRDT wire)",
-      "version": "3.0.0",
+      "version": "4.0.0",
       "owner": "packages/runtime/session/crdt.ts",
       "carries": "what `wire` hands another device, inside the sealed ut* blob; old snapshots with no `crdt` are filled in",
-      "schema": "docs/contracts/data.sync.snapshot/3.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/3.0.0.schema.json",
+      "schema": "docs/contracts/data.sync.snapshot/4.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/4.0.0.schema.json",
       "published": [
         "2.0.0",
-        "3.0.0"
+        "3.0.0",
+        "4.0.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
@@ -320,6 +322,10 @@
         },
         {
           "from": 2,
+          "test": "test/contracts.conformance.test.ts"
+        },
+        {
+          "from": 3,
           "test": "test/contracts.conformance.test.ts"
         }
       ],
@@ -450,14 +456,15 @@
       "id": "data.share-members",
       "surface": "data",
       "title": "Shared-space roster",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "owner": "packages/runtime/session/session.ts",
       "carries": "the `members` of a shared space's slice",
-      "schema": "docs/contracts/data.share-members/1.1.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json",
+      "schema": "docs/contracts/data.share-members/1.2.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/data.share-members/1.2.0.schema.json",
       "published": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
@@ -691,13 +698,14 @@
       "id": "session.doc",
       "surface": "session",
       "title": "Session document",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "packages/runtime/session/session.ts",
       "carries": "shared lists, rooms, live play, quests, hand-off and casting: members, state document, event log, transport need",
-      "schema": "docs/contracts/session.doc/1.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/session.doc/1.0.0.schema.json",
+      "schema": "docs/contracts/session.doc/1.1.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/session.doc/1.1.0.schema.json",
       "published": [
-        "1.0.0"
+        "1.0.0",
+        "1.1.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
@@ -711,13 +719,14 @@
       "id": "session.invite",
       "surface": "session",
       "title": "Session invite",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "owner": "packages/runtime/session/invite.ts",
       "carries": "a QR, short code, link or nearby advertisement, sealed with the code",
-      "schema": "docs/contracts/session.invite/1.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/session.invite/1.0.0.schema.json",
+      "schema": "docs/contracts/session.invite/1.1.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/session.invite/1.1.0.schema.json",
       "published": [
-        "1.0.0"
+        "1.0.0",
+        "1.1.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",

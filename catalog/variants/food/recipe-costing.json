@@ -5,7 +5,7 @@
  "icon": "cake-variant-outline",
  "color": "#ff8fab",
  "category": "Food",
- "desc": "Work out cost per serving for menu items.",
+ "desc": "Write down what each menu item costs you per serving.",
  "item": "recipe",
  "items": "recipes",
  "tip": "Price at 3x ingredient cost.",
@@ -17,6 +17,7 @@
   },
   {
    "key": "cost",
+   "sum": false,
    "label": "Cost per serving",
    "type": "number",
    "unit": "$"

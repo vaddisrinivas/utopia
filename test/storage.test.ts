@@ -1,3 +1,4 @@
+// @no-shell
 // Web storage: big keys in IndexedDB behind an in-memory mirror, a one-time move out of localStorage, failed saves reaching a listener, and tabs kept in step.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,7 +17,7 @@ vi.mock("idb-keyval", () => {
   };
 });
 const { UserError } = await import("@utopia/util/say");
-const { big, mirror, onChanged, onSaveFailed, saveFailed, storageUsed } = await import("@utopia/sync/storage");
+const { big, mirror, onChanged, onSaveFailed, saveFailed } = await import("@utopia/sync/storage");
 
 /** BroadcastChannel between mirrors in one process: never back to the sender, a task later, or held to arrive late. */
 let open: Channel[] = [], held: (() => void)[] | null = null;
@@ -69,9 +70,22 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+describe("a start that couldn't open IndexedDB", () => {
+  it("does not lose what IndexedDB held when the next start brings its saves across", async () => {
+    idb.m.set("utopia:data:notes", '{"pages":[1,2,3]}');
+    const real = local();
+    idb.broken = true;
+    (await mirror(real)).setItem("utopia:data:notes", '{"pages":[4]}');
+    idb.broken = false;
+    const s = await mirror(real);
+    expect(s.getItem("utopia:data:notes")).toBe('{"pages":[4]}');
+    expect(s.getItem("utopia:bad:utopia:data:notes")).toBe('{"pages":[1,2,3]}'); // where an export of unreadable keys finds it
+  });
+});
+
 describe("which keys move to IndexedDB", () => {
   it("apps, their data, the repo, sync bases, the inbox and history; never the settings read before first paint", () => {
-    ["utopia:pkg:notes", "utopia:data:notes", "utopia:history:notes", "utopia:repo", "utopia:syncBase", "utopia:folderBase", "utopia:inbox"].forEach((k) => expect(big(k)).toBe(true));
+    ["utopia:pkg:notes", "utopia:data:notes", "utopia:history:notes", "utopia:repo", "utopia:syncBase", "utopia:unsent", "utopia:folderBase", "utopia:inbox"].forEach((k) => expect(big(k)).toBe(true));
     ["utopia:theme", "utopia:lock", "utopia:home", "utopia:inboxSeen", "utopia:apps", "utopia:sync", "utopia:dav", "utopia:signer:notes", "utopia:repos", "other"].forEach((k) => expect(big(k)).toBe(false));
   });
 });
@@ -138,11 +152,6 @@ describe("the mirror", () => {
     const real = local({ "utopia:data:notes": "{}" });
     await mirror(real);
     expect(real.getItem("utopia:data:notes")).toBe("{}");
-  });
-
-  it("counts what's saved", async () => {
-    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: await mirror(local({ "utopia:home": "list", "utopia:data:a": "12345" })) });
-    expect((await storageUsed()).used).toBe("utopia:home".length + 4 + "utopia:data:a".length + 5);
   });
 });
 

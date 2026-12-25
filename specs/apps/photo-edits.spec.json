@@ -31,7 +31,8 @@
    {
     "key": "rating",
     "label": "Rating",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "exported",
@@ -119,11 +120,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

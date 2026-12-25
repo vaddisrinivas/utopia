@@ -50,9 +50,11 @@ const Patch = z.strictObject({
 export type SpecPatch = z.infer<typeof Patch>;
 export const patchJsonSchema = () => z.toJSONSchema(Patch) as Record<string, unknown>;
 export function applyPatch(s: Spec, p: SpecPatch): Spec {
-  let out = s;
-  for (const f of p.add) out = addField(out, { ...f, min: null, max: null });
-  for (const k of p.remove) out = removeField(out, k);
+  const adds = p.add.map((f) => ({ ...f, min: null, max: null })), gone = p.remove.filter((k) => !adds.some((f) => f.key === k));
+  let out = withFields(s, s.fields.map((f) => (p.remove.includes(f.key) && adds.find((a) => a.key === f.key)) || f)); // the same key removed and added: the new field takes its place
+  for (const k of gone) out = removeField(out, k); // first, so a full spec has room
+  for (const f of adds) out = addField(out, f);
+  for (const k of gone) out = removeField(out, k); // the last field can go once another is there
   out = renameApp(out, p.name);
   return specSchema([s.family]).parse(out); // still a valid spec, or this throws and the caller keeps the old one
 }

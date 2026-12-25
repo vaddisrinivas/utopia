@@ -1318,6 +1318,16 @@
     "data.stats",
     "text.regex-extract",
     "util.barcode-scan"
+   ],
+   "settings": [
+    {
+     "label": "Energy a day",
+     "type": "number",
+     "path": "/settings/kcal",
+     "min": 500,
+     "max": 8000,
+     "unit": "kcal"
+    }
    ]
   },
   "permissions": [
@@ -2140,10 +2150,7 @@
        }
       ],
       "settings": {
-       "kcal": 2000,
-       "protein": 120,
-       "carbs": 230,
-       "fat": 65
+       "kcal": 2000
       },
       "fx": {
        "tot": {

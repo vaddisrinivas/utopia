@@ -349,11 +349,11 @@
       "n": 31,
       "area": "playback",
       "name": "Read an ebook or PDF in the app",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:docOpen",
         "native:pickFile"
-      ],
-      "gap": "doc-viewer"
+      ]
     },
     {
       "n": 32,

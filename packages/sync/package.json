@@ -9,7 +9,6 @@
     "@utopia/drime": "*",
     "@utopia/net": "*",
     "@utopia/runtime": "*",
-    "@utopia/spec": "*",
     "@utopia/util": "*"
   },
   "exports": {

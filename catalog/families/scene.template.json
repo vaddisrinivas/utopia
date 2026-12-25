@@ -9,8 +9,12 @@
   "core",
   "quick",
   "stats",
+  "calendar",
   "scene3d",
   "history",
   "share"
+ ],
+ "optIn": [
+  "calendar"
  ]
 }

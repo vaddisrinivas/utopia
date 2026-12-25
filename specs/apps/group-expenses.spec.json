@@ -31,7 +31,7 @@
        "field": "net"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/total": {
@@ -46,7 +46,7 @@
        "field": "base"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/week": {
@@ -66,10 +66,28 @@
            "@call": "addDays",
            "args": {
             "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
              "@call": "today",
              "args": {}
             },
-            "days": -7
+            "days": 1
            }
           }
          }
@@ -78,7 +96,7 @@
        "field": "base"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/count": {
@@ -137,7 +155,7 @@
        "field": "base"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/groupCount": {
@@ -234,7 +252,9 @@
        }
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/draftPeopleCount": {
@@ -274,7 +294,9 @@
        "else": 0
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/draftSharesTotal": {
@@ -289,7 +311,7 @@
        "field": "share"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/meText": {
@@ -301,7 +323,7 @@
        "a": {
         "@path": "/view/s/me"
        },
-       "b": -0.005
+       "b": -0.0005
       }
      },
      "then": "You owe the group. Tap Settle up to see who to pay.",
@@ -314,12 +336,82 @@
          "a": {
           "@path": "/view/s/me"
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": "The group owes you. Settle up when everyone is ready.",
        "else": "You're all square with the group."
       }
+     }
+    }
+   },
+   "/view/digits": {
+    "@call": "coins",
+    "args": {
+     "cur": {
+      "@path": "/settings/currency/0"
+     }
+    }
+   },
+   "/view/ddigits": {
+    "@call": "coins",
+    "args": {
+     "cur": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/currency"
+           }
+          }
+         }
+        }
+       },
+       "then": {
+        "@path": "/settings/currency/0"
+       },
+       "else": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/draft/currency"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "/view/s/ahead": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/expenses"
+         },
+         "above": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       },
+       "field": "base"
+      }
+     },
+     "digits": {
+      "@path": "/view/digits"
      }
     }
    }
@@ -591,7 +683,9 @@
            }
           }
          },
-         "digits": 2
+         "digits": {
+          "@path": "/view/digits"
+         }
         }
        }
       },
@@ -699,7 +793,9 @@
             "value": {
              "@path": "/draft/amount"
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/ddigits"
+            }
            }
           },
           "currency": {
@@ -772,11 +868,26 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@call": "isEmpty",
+             "@call": "and",
              "args": {
-              "value": {
-               "@path": "/draft/date"
-              }
+              "values": [
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/draft/date"
+                 }
+                }
+               },
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/editing"
+                 }
+                }
+               }
+              ]
              }
             },
             "then": {
@@ -857,7 +968,9 @@
             "value": {
              "@path": "/draft/amount"
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/ddigits"
+            }
            }
           },
           "currency": {
@@ -930,11 +1043,26 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@call": "isEmpty",
+             "@call": "and",
              "args": {
-              "value": {
-               "@path": "/draft/date"
-              }
+              "values": [
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/draft/date"
+                 }
+                }
+               },
+               {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/editing"
+                 }
+                }
+               }
+              ]
              }
             },
             "then": {
@@ -1094,7 +1222,9 @@
                   "b": -1
                  }
                 },
-                "digits": 2
+                "digits": {
+                 "@path": "/view/digits"
+                }
                }
               }
              }
@@ -1144,7 +1274,9 @@
                 "b": -1
                }
               },
-              "digits": 2
+              "digits": {
+               "@path": "/view/digits"
+              }
              }
             }
            }
@@ -1190,7 +1322,7 @@
             "b": -1
            }
           },
-          "digits": 2
+          "digits": 3
          }
         }
        }
@@ -1437,7 +1569,7 @@
               "b": -1
              }
             },
-            "digits": 2
+            "digits": 3
            }
           }
          }
@@ -1573,7 +1705,7 @@
             "field": "net"
            }
           },
-          "digits": 2
+          "digits": 3
          }
         }
        }
@@ -1591,7 +1723,7 @@
           "@path": "/ui/bal"
          },
          "below": {
-          "net": -0.005
+          "net": -0.0005
          }
         }
        },
@@ -1619,7 +1751,7 @@
            "b": -1
           }
          },
-         "digits": 2
+         "digits": 3
         }
        }
       },
@@ -1634,7 +1766,7 @@
             "@path": "/ui/bal"
            },
            "above": {
-            "net": 0.005
+            "net": 0.0005
            }
           }
          },
@@ -1692,7 +1824,7 @@
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          }
         },
@@ -1703,7 +1835,7 @@
            "a": {
             "@path": "/ui/pay"
            },
-           "b": 0.005
+           "b": 0.0005
           }
          },
          "then": [
@@ -1741,7 +1873,7 @@
                 }
                }
               },
-              "digits": 2
+              "digits": 3
              }
             }
            }
@@ -1762,7 +1894,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            }
           }
@@ -2008,7 +2140,9 @@
          "value": {
           "@path": "/pay/amount"
          },
-         "digits": 2
+         "digits": {
+          "@path": "/view/digits"
+         }
         }
        }
       },
@@ -2176,7 +2310,7 @@
          "b": -1
         }
        },
-       "digits": 2
+       "digits": 3
       }
      }
     },
@@ -2207,7 +2341,7 @@
              "a": {
               "@path": "/ui/amt"
              },
-             "b": 0.005
+             "b": 0.0005
             }
            }
           }
@@ -2298,7 +2432,7 @@
             "field": "net"
            }
           },
-          "digits": 2
+          "digits": 3
          }
         }
        }
@@ -2316,7 +2450,7 @@
           "@path": "/ui/bal"
          },
          "below": {
-          "net": -0.005
+          "net": -0.0005
          }
         }
        },
@@ -2344,7 +2478,7 @@
            "b": -1
           }
          },
-         "digits": 2
+         "digits": 3
         }
        }
       },
@@ -2359,7 +2493,7 @@
             "@path": "/ui/bal"
            },
            "above": {
-            "net": 0.005
+            "net": 0.0005
            }
           }
          },
@@ -2417,7 +2551,7 @@
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          }
         },
@@ -2428,7 +2562,7 @@
            "a": {
             "@path": "/ui/pay"
            },
-           "b": 0.005
+           "b": 0.0005
           }
          },
          "then": [
@@ -2466,7 +2600,7 @@
                 }
                }
               },
-              "digits": 2
+              "digits": 3
              }
             }
            }
@@ -2487,7 +2621,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            }
           }
@@ -2692,7 +2826,7 @@
                "field": "net"
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
            "b": 0
@@ -2952,6 +3086,72 @@
      "text": "what",
      "date": "date",
      "file": "photo"
+    }
+   },
+   "functions": {
+    "coins": {
+     "params": [
+      "cur"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         },
+         "b": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1.1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         }
+        }
+       },
+       "then": 0,
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           },
+           "b": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1.001,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           }
+          }
+         },
+         "then": 2,
+         "else": 3
+        }
+       }
+      }
+     }
     }
    }
   },
@@ -3319,7 +3519,7 @@
        "cat": [
         "Food"
        ],
-       "date": "2026-12-07",
+       "date": "",
        "group": [
         ""
        ],
@@ -3331,7 +3531,7 @@
        ],
        "to": [],
        "amount": 0,
-       "date": "2026-12-07",
+       "date": "",
        "note": ""
       },
       "ui": {
@@ -3429,7 +3629,8 @@
        "children": [
         "st_me",
         "st_total",
-        "st_week"
+        "st_week",
+        "st_ahead"
        ],
        "align": "center"
       },
@@ -3485,6 +3686,32 @@
        }
       },
       {
+       "id": "st_ahead",
+       "component": "Stat",
+       "label": "Coming up",
+       "value": {
+        "@call": "formatCurrency",
+        "args": {
+         "value": {
+          "@path": "/view/s/ahead"
+         },
+         "currency": {
+          "@path": "/settings/currency/0"
+         },
+         "decimals": 0
+        }
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/view/s/ahead"
+         },
+         "b": 0
+        }
+       }
+      },
+      {
        "id": "me_card",
        "component": "Card",
        "child": "me_body"
@@ -3518,7 +3745,7 @@
            "a": {
             "@path": "/view/s/me"
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": "You owe",
@@ -3531,7 +3758,7 @@
              "a": {
               "@path": "/view/s/me"
              },
-             "b": 0.005
+             "b": 0.0005
             }
            },
            "then": "You're owed",
@@ -3549,7 +3776,7 @@
            "a": {
             "@path": "/view/s/me"
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": "bad",
@@ -3562,7 +3789,7 @@
              "a": {
               "@path": "/view/s/me"
              },
-             "b": 0.005
+             "b": 0.0005
             }
            },
            "then": "good",
@@ -3763,7 +3990,7 @@
              "field": "net"
             }
            },
-           "b": 0.005
+           "b": 0.0005
           }
          },
          "then": "good",
@@ -3792,7 +4019,7 @@
                "field": "net"
               }
              },
-             "b": -0.005
+             "b": -0.0005
             }
            },
            "then": "bad",
@@ -4439,6 +4666,7 @@
         "in_cur",
         "in_rate",
         "conv",
+        "qadd",
         "in_payer",
         "in_group",
         "in_cat",
@@ -4941,7 +5169,20 @@
          "name": "remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "del_t",
@@ -4977,6 +5218,55 @@
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "qadd",
+       "component": "Row",
+       "children": [
+        "qadd_in",
+        "qadd_b"
+       ],
+       "align": "end",
+       "visible": {
+        "@call": "lt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/members"
+           }
+          }
+         },
+         "b": 2
+        }
+       }
+      },
+      {
+       "id": "qadd_in",
+       "component": "TextField",
+       "label": "New member",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/newMember"
+       },
+       "placeholder": "First name",
+       "weight": 1
+      },
+      {
+       "id": "qadd_b",
+       "component": "Button",
+       "child": "qadd_t",
+       "action": {
+        "event": {
+         "name": "add_member"
+        }
+       }
+      },
+      {
+       "id": "qadd_t",
+       "component": "Text",
+       "text": "Add person"
       }
      ]
     }

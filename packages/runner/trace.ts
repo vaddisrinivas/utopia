@@ -1,5 +1,6 @@
 // What a workflow run did, step by step, and why it took the branch it took (docs/guide/workflows.md): kept on the run in Your data.
 import type { JsonObject } from "@utopia/a2ui";
+import { unsent } from "@utopia/net/fetch";
 
 /** One step of a run: done, failed (with the reason) or skipped (never reached). */
 export type StepRec = { n: number; label: string; status: "done" | "failed" | "skipped"; text?: string };
@@ -58,8 +59,8 @@ export function firstRun(flow: string, item: JsonObject, before?: JsonObject, no
   try { globalThis.localStorage.setItem(KEYS, JSON.stringify([...seen, [key, now]].slice(-KEEP))); } catch { /* a full store only costs the check */ }
   return true;
 }
-/** A failure that came from the network, not from the step: worth trying again. */
-export const transient = (e: unknown) => /network|fetch failed|timed? ?out|\b(429|5\d\d)\b|unavailable|ECONN/i.test(e instanceof Error ? e.message : String(e));
+/** A failure worth trying again from here: the request certainly never left. Anything else may have been acted on; a connector's own `retry` handles what is safe to repeat. */
+export const transient = unsent;
 /** Runs `go`, trying again after each wait while the failure is transient (1 s, then 4 s): bounded, so a dead network ends in the inbox, not a loop. */
 export async function retry<T>(go: () => Promise<T>, waits: number[] = [1000, 4000]): Promise<T> {
   for (let i = 0; ; i++) {

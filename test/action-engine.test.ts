@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @no-shell
 // The one action engine (ADR 0041): args, consent per caller, run, output, for a plugin capability, a native call and an app action.
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";

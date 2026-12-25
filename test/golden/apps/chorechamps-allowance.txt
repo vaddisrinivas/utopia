@@ -1,57 +1,123 @@
 # chorechamps-allowance — Pocket Money
 
 ## data
-start #b8deb8902a entrys:[3] draft:object ui:object view:object $me:object
+start #752553cb0e entrys:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#2ad0262866
 computed /view/s/count = 3
 computed /view/base = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902
-computed /view/s/total = 10
+computed /view/s/total = 2
 computed /view/s/avg = 3.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 10
-computed /view/s/dow = "sat"
-computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
-computed /view/md = "# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance"
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/chart = [{"label":"Earned","value":5},{"label":"Spent","value"…#f84cbee246
+computed /view/s/dow = "sat"
+computed /view/s/money = "2"
+computed /view/s/money_text = "$2.00"
+computed /view/s/left = "0"
+computed /view/months = [{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
+computed /view/s/month = "0"
+computed /view/limitSays = ""
+computed /view/s/ahead = "2"
+computed /view/open = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902
+computed /view/in = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#2ca0e19673
+computed /view/out = [{"amount":3,"day":"2026-12-03","id":"s2","kind":"Spen…#98e3d25b12
+computed /view/day = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Piggy bank, Sticker book, Weekly allowance"
+computed /view/md = "# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance"
+computed /view/shown/count = 3
+computed /view/shown/total = 2
+computed /view/shown/week = 0
 reload same; reopen same
 without /entrys: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Pocket Money" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entrys"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Entry"
-    Row#stats
-      Stat#st_count label="Entrys" value=3
-      Stat#st_total label="Total Amount" value=10 caption="$"
-      Stat#st_week label="This week" value=10 caption="$"
-    Tabs#tabs tabs=["Entrys","Stats","More"]
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
+      Stat#st_count label="Entries" value=3
+      Stat#st_total label="Earned less spent" value=2 caption="$, Saved is not counted"
+      Stat#st_week label="Same, last 7 days" value=0 caption="$"
+    Stat#money_month label="This month" value="0" currency="USD" caption="" visible=true
+    Stat#money_ahead label="Coming up" value="2" currency="USD" visible=true
+    Tabs#tabs tabs=["Entries","Board","Calendar","Table","Order","Chart",…#4c0382dadf visible=true
       tab 0:
         Column#t_list
-          TextField#search label="Search" placeholder="Find entrys…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["day"] options=[{"label":"Note","value":"note"},{"label":"Day","value…#30b3861104
-          List#list item={"meta":["day","amount","kind"],"sub":"kind","title":"note"}
+          TextField#search label="Search" placeholder="Find entries…" value=""
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Earned","value":…#8f21bad9f5
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["day"] options=[{"label":"Note","value":"note"},{"label":"Day","value…#842e50638d
+          List#list item={"meta":["day","amount","kind"],"title":"note"}
             rows /view/list ×3
-              item title=["Piggy bank"] sub=["Saved"] meta=["2026-12-05",2,"Saved"]
-              … 2 more rows #595fa989a0
+              item title=["Piggy bank"] meta=["2026-12-05",2,"Saved"]
+              … 2 more rows #865213cdfe
             primary "Edit" action=edit{"id":"s3"}
             action "Duplicate" action=dup{"amount":2,"day":"2026-12-05","id":"s3","kind…#cc0db1964e
             action "Delete" action=delete_row{"id":"s3"}
           Text#empty variant="caption" text=""
       tab 1:
-        Column#t_stats
-          Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-          Heatmap#heat title="Entrys by day" data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 dateKey="day" weeks=12
-          Text#stats_note variant="caption" text="3 entrys"
+        Column#t_board
+          Board#board data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 columns=[{"label":"Earned","name":"Earned","value":"Earned"},{…#9ddfa691cb field="kind" titleKey="note" due="day" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Entries board: hold a card and drag it to another column"}
       tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 dateKey="day" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its entrys."
+          List#day item={"meta":["day","amount","kind"],"title":"note"}
+            rows /view/day ×3
+              item title=["Weekly allowance"] meta=["2026-12-01",5,"Earned"]
+              … 2 more rows #0390b4315f
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"day","label":"Day"},{"e…#5315aed2ad grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#503b4533aa
+            rows /view/list ×3
+              item title=["Piggy bank"] edit=[null] meta=["2026-12-05",2,"Saved"]
+              … 2 more rows #5b09d9eec8
+            primary "Edit" action=edit{"id":"s3"}
+      tab 4:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /entrys ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Weekly allowance" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #aed1f565a9
+      tab 5:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"day","type":"temporal"},"y"…#2f5e02e7cc data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 width=360 height=220
+      tab 6:
+        Column#t_months
+          Plot#money_months variant="columns" title="Amount by month" data=[{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
+      tab 7:
+        Column#t_stats
+          Plot#trend variant="columns" title="Spent, last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#chart variant="donut" title="Amount by Kind" data=[{"label":"Earned","value":5},{"label":"Spent","value"…#f84cbee246
+          Heatmap#heat title="Entries by day" data=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 dateKey="day" weeks=12
+          Text#stats_note variant="caption" text="3 entries"
+      tab 8:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -61,71 +127,95 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New entry"
-    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
-    TextField#in_amount label="Amount ($)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value="Earned" placeholder="e.g. Earned"
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469 suggest=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 suggestKey="note" visible=true
+    DateTimeInput#in_day label="Day" enableDate=true quick=false value="" visible=true
+    TextField#in_amount label="Amount ($)" variant="number" value=0 visible=true
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#52616e4b9c visible=true
+    CheckBox#f_remind label="Remind me on the Day" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit entry"
-    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
-    TextField#in_amount label="Amount ($)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value="Earned" placeholder="e.g. Earned"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Weekly allowance" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469 suggest=[{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902 suggestKey="note" visible=true
+    DateTimeInput#in_day label="Day" enableDate=true quick=false value="" visible=true
+    TextField#in_amount label="Amount ($)" variant="number" value=0 visible=true
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Earned"] options=[{"label":"Earned","value":"Earned"},{"label":"Spent",…#52616e4b9c visible=true
+    CheckBox#f_remind label="Remind me on the Day" value=false visible=true
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete entry"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💰 "}]]
-  /ui/added = "added"
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #c8154de246
+after_save args={}
+  headless ok "Done" #6835accfa1
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Pocket Money: "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #6835accfa1
 delete_row button={"id":"s3"} toast=["Entry deleted"]
   /entrys = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#18db80724a
+  /view/ai_names = "Sticker book, Weekly allowance"
   /view/base = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#18db80724a
   /view/chart = [{"label":"Earned","value":5},{"label":"Spent","value":3}]
+  /view/day = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#18db80724a
   /view/list = [{"amount":3,"day":"2026-12-03","id":"s2","kind":"Spen…#d9017f84d7
   /view/md = "# Pocket Money\n\n- Sticker book\n- Weekly allowance"
+  /view/open = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#18db80724a
   /view/s/avg = 4
   /view/s/count = 2
-  /view/s/total = 8
-  /view/s/week = 8
-  headless ok "Entry deleted" #67e19d7b69
+  /view/shown/count = 2
+  headless ok "Entry deleted" #6835accfa1
 dup button={"amount":2,"day":"2026-12-05","id":"s3","kind":"Saved","note":"Piggy bank"} toast=["Entry copied"] native=[["haptic",null]]
-  /entrys = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#bdb39c5319
-  /view/base = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#bdb39c5319
+  /entrys = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#795acdff92
+  /view/ai_names = "Piggy bank, Piggy bank, Sticker book, Weekly allowance"
+  /view/base = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#795acdff92
   /view/chart/0/label = "Saved"
   /view/chart/0/value = 4
   /view/chart/1/label = "Earned"
   /view/chart/1/value = 5
   /view/chart/2/label = "Spent"
   /view/chart/2/value = 3
-  /view/list = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#7e9b6db8d6
+  /view/day = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#795acdff92
+  /view/list = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#4f9ffd96cc
   /view/md = "# Pocket Money\n\n- Piggy bank\n- Piggy bank\n- Stick…#ef1d4e04e7
+  /view/open = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#795acdff92
   /view/s/avg = 3
   /view/s/count = 4
-  /view/s/total = 12
-  /view/s/week = 12
-  headless ok "Entry copied" #dddacee1c9
+  /view/shown/count = 4
+  headless ok "Entry copied" #229d57a2de
 edit button={"id":"s3"} →edit
   /draft/amount = 2
   /draft/day = "2026-12-05"
@@ -135,42 +225,142 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /ui/editing = "s3"
   /view/history/0/item = {"amount":2,"day":"2026-12-05","id":"s3","kind":"Saved…#cc0db1964e
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #8db52f7271
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /entrys/0/amount = 3
+  /entrys/0/day = "2026-12-03"
+  /entrys/0/id = "s2"
+  /entrys/0/kind = "Spent"
+  /entrys/0/note = "Sticker book"
+  /entrys/1/amount = 5
+  /entrys/1/day = "2026-12-01"
+  /entrys/1/id = "s1"
+  /entrys/1/kind = "Earned"
+  /entrys/1/note = "Weekly allowance"
+  /view/base/0/amount = 3
+  /view/base/0/day = "2026-12-03"
+  /view/base/0/id = "s2"
+  /view/base/0/kind = "Spent"
+  /view/base/0/note = "Sticker book"
+  /view/base/1/amount = 5
+  /view/base/1/day = "2026-12-01"
+  /view/base/1/id = "s1"
+  /view/base/1/kind = "Earned"
+  /view/base/1/note = "Weekly allowance"
+  /view/chart/0/label = "Spent"
+  /view/chart/0/value = 3
+  /view/chart/1/label = "Earned"
+  /view/chart/1/value = 5
+  /view/day/0/amount = 3
+  /view/day/0/day = "2026-12-03"
+  /view/day/0/id = "s2"
+  /view/day/0/kind = "Spent"
+  /view/day/0/note = "Sticker book"
+  /view/day/1/amount = 5
+  /view/day/1/day = "2026-12-01"
+  /view/day/1/id = "s1"
+  /view/day/1/kind = "Earned"
+  /view/day/1/note = "Weekly allowance"
+  /view/open/0/amount = 3
+  /view/open/0/day = "2026-12-03"
+  /view/open/0/id = "s2"
+  /view/open/0/kind = "Spent"
+  /view/open/0/note = "Sticker book"
+  /view/open/1/amount = 5
+  /view/open/1/day = "2026-12-01"
+  /view/open/1/id = "s1"
+  /view/open/1/kind = "Earned"
+  /view/open/1/note = "Weekly allowance"
+  headless refused "Pocket Money: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Pocket Money: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #7fddf2b783
+  headless ok "Done" #e9122c39bf
 pdf button={} native=[["pdf",{"text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance","title":"Pocket Money"}]]
 print button={} native=[["print",{"text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance","title":"Pocket Money"}]]
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #67e19d7b69
-save button={} toast=["What is required"]
-  headless ok "What is required" #67e19d7b69
+  headless ok "Entry deleted" #6835accfa1
+row_add args={} native=[["haptic",null]]
+  /entrys = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#8c02257790
+  /view/ai_names = "Piggy bank, Sticker book, Weekly allowance, New entry"
+  /view/base = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#8c02257790
+  /view/day = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#8c02257790
+  /view/in = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#d48012da96
+  /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#5ac33ce10f
+  /view/md = "# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Wee…#2ae8675c4e
+  /view/open = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#8c02257790
+  /view/s/avg = 2.5
+  /view/s/count = 4
+  /view/shown/count = 4
+  headless ok "Done" #26abc7e122
+save button={} toast=["Note is required"]
+  headless ok "Note is required" #6835accfa1
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"chorechamps-allowance.md","text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance"}]]
-share button={} native=[["share","💰 Pocket Money\n• Piggy bank\n• Sticker book\n• Weekly allowance"]]
+share button={} native=[["share","Pocket Money\n• Piggy bank\n• Sticker book\n• Weekly allowance"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /entrys = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#72671016a2
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Piggy bank, Sticker book, Weekly allowance, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#72671016a2
+  /view/chart = [{"label":"—","value":0},{"label":"Earned","value":5},…#546b539564
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#72671016a2
+  /view/in = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7e548203d6
+  /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#b68a687de4
+  /view/md = "# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Wee…#6f496ae298
+  /view/open = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#72671016a2
+  /view/s/count = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×24
+## expressions ×48
+{"@call":"and","args":{"values":[{"@call":…#5381339bbe → true
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Poc…#f0e098dffa → "# Pocket Money\n\n- Piggy bank\n- Sticker boo…#f26c2a1974
-{"@call":"concat","args":{"values":["💰 Poc…#767fe3e7b1 → "💰 Pocket Money\n• Piggy bank\n• Sticker book\…#67230d424c
-{"@call":"daily","args":{"date":"day","day…#b33ca86f58 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"concat","args":{"values":["Pocke…#4475cf9c5e → "Pocket Money\n• Piggy bank\n• Sticker book\n• Weekly allowance"
+{"@call":"daily","args":{"date":"day","day…#09314452a0 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"exclude","args":{"list":{"@call"…#5fdefcbe62 → [{"amount":5,"day":"2026-12-01","id":"s1","kin…#2ca0e19673
+{"@call":"filter","args":{"above":{"day":{…#cbe35961ae → []
+{"@call":"filter","args":{"list":{"@path":…#c4907f91b1 → [{"amount":5,"day":"2026-12-01","id":"s1","kin…#9f3cddc902
 {"@call":"find","args":{"id":{"@path":"/$e…#99fccfe693 → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Earned"
-{"@call":"formatString","args":{"value":"$…#638e749f9a → "3 entrys"
-{"@call":"formatString","args":{"value":"💰…#5c8f7bb5f8 → "💰 "
-{"@call":"formatString","args":{"value":"💰 ${/draft/note}"}} → "💰 "
+{"@call":"formatString","args":{"value":"$…#cb70b5b9ce → "3 entries"
+{"@call":"formatString","args":{"value":"F…#a979b699b4 → "From these entrys what should I do next, and …#4f0ca6dce0
+{"@call":"formatString","args":{"value":"I…#046330f7c8 → "In three short lines summarize my entrys: Pig…#24bfd67402
+{"@call":"formatString","args":{"value":"P…#7473f89bfc → "Pocket Money: "
+{"@call":"formatString","args":{"value":"P…#4dfe0b1181 → "Pocket Money: "
+{"@call":"formatString","args":{"value":"c…#1662d48a58 → "chorechamps-allowance-"
 {"@call":"groupSum","args":{"by":"kind","f…#8ab45e170f → [{"label":"Earned","value":5},{"label":"Spent"…#f84cbee246
+{"@call":"if","args":{"condition":{"@call"…#91c59e6a42 → [{"amount":2,"day":"2026-12-05","id":"s3","kin…#2ad0262866
+{"@call":"if","args":{"condition":{"@call"…#0156c22b20 → ""
 {"@call":"if","args":{"condition":{"@call"…#a5cd6e7eeb → ""
+{"@call":"if","args":{"condition":{"@call"…#72abbf8377 → "Pick a day to see its entrys."
 {"@call":"if","args":{"condition":{"@call"…#f76e5b65de → "day"
+{"@call":"if","args":{"condition":{"@path"…#99a8d23236 → [{"amount":5,"day":"2026-12-01","id":"s1","kin…#9f3cddc902
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 2
+{"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#89be79dd7c → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#e3c8e02dd7 → "Piggy bank, Sticker book, Weekly allowance"
 {"@call":"length","args":{"value":{"@path":"/entrys"}}} → 3
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$2.00"
+{"@call":"moneySub","args":{"a":{"@call":"…#40233e1ebe → "0"
+{"@call":"moneySub","args":{"a":{"@call":"…#260bf351f8 → "2"
+{"@call":"moneySub","args":{"a":{"@call":"…#56d2b2ffb4 → "2"
+{"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "0"
+{"@call":"monthly","args":{"date":"day","f…#da5e994b72 → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#cad1ecc3d3 → true
+{"@call":"pickIn","args":{"field":"kind","…#3bfc8ef6f5 → [{"amount":3,"day":"2026-12-03","id":"s2","kin…#98e3d25b12
 {"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#3712872900 → 3.3
-{"@call":"round","args":{"digits":2,"value…#ce0139aa66 → 10
-{"@call":"round","args":{"digits":2,"value…#47b48f6ded → 10
-{"@call":"sort","args":{"by":"day","desc":…#325848a108 → [{"amount":2,"day":"2026-12-05","id":"s3","kin…#2ad0262866
+{"@call":"round","args":{"digits":2,"value…#64423bcb99 → 2
+{"@call":"round","args":{"digits":2,"value…#a6878ce741 → 0
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

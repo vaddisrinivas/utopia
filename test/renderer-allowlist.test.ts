@@ -38,7 +38,6 @@ const ALLOWED = new Set([
   "tvRoot.tsx",
   "ui.tsx",
   "webview.web.tsx",
-  "week.ts",
   "when.ts",
   "windows.ts"
 ]);

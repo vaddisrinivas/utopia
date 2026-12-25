@@ -86,7 +86,7 @@ describe("language packs", () => {
   it("refuses a broken pack with what is wrong", () => {
     expect(() => installPack("{")).toThrow(/JSON/);
     expect(() => installPack(JSON.stringify({ ...pack, code: "X!" }))).toThrow(/code/);
-    expect(() => installPack(JSON.stringify({ ...pack, strings: { "nope.key": "x" } }))).toThrow(/not an English key/);
+    expect(installPack(JSON.stringify({ ...pack, strings: { ...pack.strings, "launch.box": "x" } }))).toBe(pack.code); // a pack saved by an older version names a dropped word
     expect(() => installPack(JSON.stringify({ ...pack, strings: { "sources.got": "{apps} {zzz}" } }))).toThrow(/placeholders/);
   });
 });

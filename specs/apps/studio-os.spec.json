@@ -324,6 +324,18 @@
             "days": -7
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -6117,7 +6129,12 @@
       {
        "id": "text1",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/cl/c}"
+        }
+       }
       },
       {
        "id": "stat2",
@@ -7897,7 +7914,12 @@
       {
        "id": "text26",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/pj/name}"
+        }
+       }
       },
       {
        "id": "text27",
@@ -8882,6 +8904,7 @@
         "text20",
         "text21",
         "row24",
+        "qclient",
         "row29",
         "card16",
         "choicepicker1",
@@ -9404,6 +9427,35 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "qclient",
+       "component": "Button",
+       "child": "qclient_t",
+       "action": {
+        "event": {
+         "name": "new_client"
+        }
+       },
+       "visible": {
+        "@call": "lt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/clients"
+           }
+          }
+         },
+         "b": 1
+        }
+       }
+      },
+      {
+       "id": "qclient_t",
+       "component": "Text",
+       "text": "New client"
       }
      ]
     }

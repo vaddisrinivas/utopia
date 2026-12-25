@@ -9,6 +9,11 @@ if (args.includes("--migrate")) {
   process.exit(0);
 }
 
+if (args.includes("--help") || args.includes("-h")) {
+  console.log("usage: npm run format:app -- [file] [--capabilities] [--migrate]   the app file format this Utopia reads, and what a file needs of it");
+  process.exit(0);
+}
+
 const file = args.find((a) => !a.startsWith("--"));
 const v = formatVersion(file ? loadApp(file) : undefined);
 console.log(`format: ${v.format}`);

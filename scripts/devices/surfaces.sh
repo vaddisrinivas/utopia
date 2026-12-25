@@ -4,7 +4,8 @@
 # (made once from the installed Wear OS / Android TV image), installs, and shoots into review/devices/surfaces; never touches a phone.
 # Wear: a sample glance is put in the watch app's files (the phone can't be paired with an emulator), then the list, tile and complication.
 # TV: the launcher, the app, and D-pad focus moving. Car: Android Auto's head unit needs a phone with the full Android Auto app (a Google
-# sign-in on the emulator), so the same Car App Library screens are shot on the Android Automotive emulator instead.
+# sign-in on the emulator), so the same Car App Library screens are shot on the Android Automotive emulator instead. The car part needs the APK
+# built with UTOPIA_CARS=1 (plugins/car.js): a phone build has no car activity.
 set -u; cd "$(dirname "$0")/../.."; . scripts/devices/common.sh "$@"
 start surfaces 1; OS=- # shots are saved for a look, not compared
 SDK=${ANDROID_HOME:-$HOME/Library/Android/sdk} ABI=$([ "$(uname -m)" = arm64 ] && echo arm64-v8a || echo x86_64)

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "timetrack-time-audit",
   "name": "Time Audit",
   "icon": "magnify",
@@ -23,13 +23,21 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
-    "type": "number"
+    "label": "Minutes",
+    "type": "number",
+    "unit": "min"
    },
    {
     "key": "cat",
-    "label": "Cat",
-    "type": "text"
+    "label": "Category",
+    "type": "choice",
+    "options": [
+     "Work",
+     "Rest",
+     "Social",
+     "Chores",
+     "Learning"
+    ]
    }
   ],
   "seed": [
@@ -56,365 +64,11 @@
    }
   ],
   "omit": [
-   "arplace"
+   "badge"
+  ],
+  "with": [
+   "timer"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/slots"
-     },
-     "by": "cat",
-     "field": "mins"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/slots"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "cat": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/slots"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "mins"
-      }
-     },
-     "digits": 2
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🔍 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/what"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Activity is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/slots",
-         "top": true,
-         "item": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "cat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cat"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/slots",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "cat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cat"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🔍 ${/draft/what}"
-           }
-          },
-          "body": "Time Audit reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Slot saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔍 Time Audit\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "what"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/what"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "9f3ef01d6bbb6e02"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "what": "",
-    "date": "",
-    "mins": 0,
-    "cat": [
-     "Work"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -425,7 +79,8 @@
       "what": "x",
       "date": "2026-01-01",
       "mins": 0,
-      "cat": "x"
+      "cat": "x",
+      "remind": false
      }
     ]
    }

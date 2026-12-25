@@ -21,6 +21,7 @@
       "main": [{"op": "add", "path": "/step", "value": "main"}],
       "scan": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/scan"}}],
       "storage": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/settings/storage"}}],
+      "join": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/settings/storage?join=1"}}],
       "backup": [{"op": "native", "name": "sys.intro.go", "args": {"to": "/settings/backup"}}],
       "way": [{"op": "native", "name": "sys.intro.way", "args": {"i": {"@path": "/$event/i"}}}]
     }
@@ -62,7 +63,7 @@
           {"id": "pairBody", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.pairBody"}},
           {"id": "scan", "component": "Button", "variant": "primary", "child": "scanText", "action": {"event": {"name": "scan"}}},
           {"id": "scanText", "component": "Text", "text": {"@path": "/$sys/t/intro.scan"}},
-          {"id": "typeCode", "component": "Button", "child": "typeCodeText", "action": {"event": {"name": "storage"}}},
+          {"id": "typeCode", "component": "Button", "child": "typeCodeText", "action": {"event": {"name": "join"}}},
           {"id": "typeCodeText", "component": "Text", "text": {"@path": "/$sys/t/intro.code"}},
           {"id": "lost", "component": "Column", "children": {"componentId": "lostCol", "path": "/isLost"}},
           {"id": "lostCol", "component": "Column", "children": ["lostTitle", "lostBody", "google", "backup", "code", "back"]},

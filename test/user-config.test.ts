@@ -1,3 +1,4 @@
+// @no-shell
 // The user's config document (ADR 0065): config.read / config.write through execute, migrations, debug flag fed by the legacy switches.
 import { beforeEach, expect, it } from "vitest";
 import { execute } from "@utopia/runtime/capabilities";

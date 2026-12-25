@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "field",
+  "family": "work",
   "id": "hiring-pipeline",
   "name": "Hiring Pipeline",
   "icon": "briefcase",
   "color": "#355070",
   "category": "Work",
-  "desc": "Candidates for open roles and their interview stage.",
+  "desc": "Candidates for open roles: the stage, the next interview, the CV and what is still to do.",
   "item": "candidate",
   "items": "candidates",
   "fields": [
@@ -19,17 +19,26 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "New",
+     "Phone",
+     "Onsite",
+     "Offer",
+     "Hired",
+     "Passed"
+    ]
    },
    {
     "key": "interview",
-    "label": "Interview",
+    "label": "Next interview",
     "type": "date"
    },
    {
     "key": "notes",
+    "line": true,
     "label": "Notes",
-    "type": "text"
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -56,475 +65,14 @@
    }
   ],
   "with": [
-   "person"
+   "person",
+   "attach",
+   "actionitems",
+   "gist"
   ],
   "omit": [
-   "bg",
-   "lock"
+   "badge"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/s/soon": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/candidates"
-     },
-     "above": {
-      "interview": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -1
-       }
-      }
-     },
-     "below": {
-      "interview": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 8
-       }
-      }
-     }
-    }
-   },
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/candidates"
-     },
-     "field": "stage"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "interview",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/candidates"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "stage": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/notes",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/notes"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/notes"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Candidate is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/candidates",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "interview": {
-           "@path": "/draft/interview"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/candidates",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "interview": {
-           "@path": "/draft/interview"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/interview"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🧑‍💼 ${/draft/name}"
-           }
-          },
-          "body": "Hiring Pipeline reminder",
-          "at": {
-           "@path": "/draft/interview"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Candidate saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧑‍💼 Hiring Pipeline\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🧑‍💼 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/interview",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate notes"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "81c99a746cd49623"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "mail",
-   "row_add",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "stage": [
-     "New"
-    ],
-    "interview": "",
-    "notes": "",
-    "contact": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "interview"
-    ],
-    "quick": "",
-    "added": "",
-    "said": "",
-    "heard": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -535,7 +83,18 @@
       "name": "x",
       "stage": "x",
       "interview": "2026-01-01",
-      "notes": "x"
+      "notes": "x",
+      "file": "x",
+      "remind": false
+     }
+    ],
+    "actionitems": [
+     {
+      "parent": "x",
+      "name": "x",
+      "who": "x",
+      "due": "2026-01-01",
+      "done": false
      }
     ]
    }

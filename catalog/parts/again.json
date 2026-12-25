@@ -1,0 +1,465 @@
+{
+ "id": "again",
+ "summary": "A list that is used again: untick everything for the next time, and keep the list under a name to bring it back later.",
+ "needs": [
+  "bool"
+ ],
+ "provides": [
+  "step:each",
+  "function:exclude"
+ ],
+ "lists": {
+  "kits": {
+   "name": "text"
+  },
+  "kitrows": {
+   "kit": "id",
+   "name": "text"
+  }
+ },
+ "data": {
+  "kits": [],
+  "kitrows": []
+ },
+ "ui": {
+  "kitName": "",
+  "kit": ""
+ },
+ "computed": {
+  "/view/s/togo": {
+   "@call": "count",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{bool}}": true
+      }
+     }
+    }
+   }
+  },
+  "/view/ticked": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "where": {
+     "{{bool}}": true
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "ag_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "ag_say",
+    "ag_go"
+   ],
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/{{items}}"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ag_say",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/view/s/togo"
+       },
+       "b": 0
+      }
+     },
+     "then": "Everything is ticked",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/view/s/togo} still to go"
+      }
+     }
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "ag_go",
+   "component": "Button",
+   "child": "ag_go_t",
+   "action": {
+    "event": {
+     "name": "again"
+    }
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/ticked"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ag_go_t",
+   "component": "Text",
+   "text": "Untick all"
+  },
+  {
+   "id": "t_kits",
+   "component": "Column",
+   "children": [
+    "kt_say",
+    "kt_list",
+    "kt_row"
+   ]
+  },
+  {
+   "id": "kt_say",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/kits"
+       }
+      }
+     },
+     "then": "Keep the list you have now under a name, like Beach or Work trip. Next time, bring it back with one tap.",
+     "else": "Use adds what is missing from your list, not ticked. Nothing you have is taken away."
+    }
+   },
+   "variant": "caption"
+  },
+  {
+   "id": "kt_list",
+   "component": "List",
+   "children": {
+    "path": "/kits"
+   },
+   "item": {
+    "title": "name"
+   },
+   "tap": false,
+   "primary": {
+    "label": "Use",
+    "action": {
+     "event": {
+      "name": "kit_use",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Delete",
+     "danger": true,
+     "action": {
+      "event": {
+       "name": "kit_del",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "kt_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "kt_in",
+    "kt_add"
+   ]
+  },
+  {
+   "id": "kt_in",
+   "component": "TextField",
+   "label": "Name for this list",
+   "value": {
+    "@path": "/ui/kitName"
+   },
+   "weight": 1
+  },
+  {
+   "id": "kt_add",
+   "component": "Button",
+   "child": "kt_add_t",
+   "action": {
+    "event": {
+     "name": "kit_keep"
+    }
+   }
+  },
+  {
+   "id": "kt_add_t",
+   "component": "Text",
+   "text": "Keep this list"
+  }
+ ],
+ "top": [
+  {
+   "id": "ag_row",
+   "order": 17
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Ready lists",
+   "child": "t_kits",
+   "order": 12
+  }
+ ],
+ "actions": {
+  "again": [
+   {
+    "each": {
+     "@path": "/view/ticked"
+    },
+    "do": [
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/$event/item/id"
+      },
+      "with": {
+       "{{bool}}": false
+      }
+     }
+    ]
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "All unticked, ready for the next time"
+   }
+  ],
+  "kit_row": [
+   {
+    "add": "/kitrows",
+    "item": {
+     "kit": {
+      "@path": "/ui/kit"
+     },
+     "name": {
+      "@path": "/$event/{{title}}"
+     },
+     "row": "{{rowItem}}"
+    }
+   }
+  ],
+  "kit_keep": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/kitName"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Give the list a name"
+     }
+    ],
+    "else": [
+     {
+      "if": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/{{items}}"
+        }
+       }
+      },
+      "then": [
+       {
+        "toast": "There is nothing in the list yet"
+       }
+      ],
+      "else": [
+       {
+        "add": "/kits",
+        "top": true,
+        "item": {
+         "name": {
+          "@path": "/ui/kitName"
+         }
+        }
+       },
+       {
+        "set": "/ui/kit",
+        "to": {
+         "@path": "/kits/0/id"
+        }
+       },
+       {
+        "each": {
+         "@path": "/{{items}}"
+        },
+        "do": [
+         {
+          "call": "kit_row",
+          "args": {
+           "@path": "/$event/item"
+          }
+         }
+        ]
+       },
+       {
+        "set": "/ui/kitName",
+        "to": ""
+       },
+       {
+        "toast": "List kept"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "kit_take": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{rowItem}}"
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/{{items}}/0/id"
+    },
+    "with": {
+     "{{bool}}": false
+    }
+   }
+  ],
+  "kit_use": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/kitrows"
+      },
+      "where": {
+       "kit": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    "do": [
+     {
+      "if": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "{{title}}": {
+            "@path": "/$event/item/name"
+           }
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "call": "kit_take",
+        "args": {
+         "@path": "/$event/item/row"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "The list is ready"
+   }
+  ],
+  "kit_del": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/kitrows"
+      },
+      "where": {
+       "kit": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    "do": [
+     {
+      "remove": "/kitrows",
+      "id": {
+       "@path": "/$event/item/id"
+      }
+     }
+    ]
+   },
+   {
+    "remove": "/kits",
+    "id": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "toast": "List deleted"
+   }
+  ]
+ }
+}

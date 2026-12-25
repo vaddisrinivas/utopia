@@ -23,13 +23,17 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
     "key": "signed",
     "label": "Signed",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Yes",
+     "No"
+    ]
    }
   ],
   "seed": [
@@ -101,24 +105,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/entrys"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "mins"
       }
@@ -329,18 +316,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -423,7 +398,8 @@
       "book": "x",
       "day": "2026-01-01",
       "mins": 0,
-      "signed": "x"
+      "signed": "x",
+      "remind": false
      }
     ]
    }

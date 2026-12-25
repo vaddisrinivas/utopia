@@ -21,7 +21,9 @@
    "type": "number",
    "min": 1,
    "max": 10,
-   "unit": "players"
+   "unit": "players",
+   "sum": false,
+   "avg": false
   },
   {
    "key": "weight",
@@ -40,7 +42,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Last played",
    "type": "date"
   },
   {
@@ -82,7 +84,10 @@
   "place",
   "attach",
   "files",
-  "carousel"
+  "carousel",
+  "players",
+  "double",
+  "lent"
  ],
  "replaces": [
   "board-games"

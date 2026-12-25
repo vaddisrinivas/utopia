@@ -1,3 +1,4 @@
+// @no-shell
 // The code blocks in the guides cannot rot: every JSON block parses; a whole app file passes validate() and its own examples/tests;
 // a fragment (a few data-model or logic keys) is merged into a small valid app and must still pass check(); a connector or brand fragment goes through its own checker;
 // every YAML block parses; every command names an npm script or a file that exists. Add a block to a guide and it is covered here.

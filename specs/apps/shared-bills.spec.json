@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "shared-bills",
   "name": "Shared Bills",
   "icon": "abacus",
@@ -25,7 +25,13 @@
    {
     "key": "payer",
     "label": "Payer",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Alex",
+     "Sam",
+     "Jo",
+     "Kim"
+    ]
    },
    {
     "key": "settled",
@@ -56,220 +62,10 @@
     "settled": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money",
+   "shares"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/bills"
-     },
-     "by": "payer",
-     "field": "total"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "bill",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/bills"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "payer": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/bill"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Bill is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/bills",
-         "top": true,
-         "item": {
-          "bill": {
-           "@path": "/draft/bill"
-          },
-          "total": {
-           "@path": "/draft/total"
-          },
-          "payer": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/payer"
-            }
-           }
-          },
-          "settled": {
-           "@path": "/draft/settled"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/bills",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "bill": {
-           "@path": "/draft/bill"
-          },
-          "total": {
-           "@path": "/draft/total"
-          },
-          "payer": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/payer"
-            }
-           }
-          },
-          "settled": {
-           "@path": "/draft/settled"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Bill saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧮 Shared Bills\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "bill"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "bills": {
-     "text": "bill"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "28f34f77c5e2e869"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "bill": "",
-    "total": 0,
-    "payer": [
-     "Alex"
-    ],
-    "settled": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "bill"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -281,6 +77,11 @@
       "total": 0,
       "payer": "x",
       "settled": false
+     }
+    ],
+    "people": [
+     {
+      "name": "x"
      }
     ]
    }

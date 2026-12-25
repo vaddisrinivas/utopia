@@ -14,4 +14,5 @@ paths = [
 ]
 # the first-class matrix names each platform's API as `api: "a=VibrationEffect;i=UIImpactFeedbackGenerator;..."`: class names, not keys
 regexTarget = "line"
-regexes = ['''api: "a=[A-Za-z]''']
+# test/visuals.floor.json lists each app's screen state names; this one reads like a key but is not
+regexes = ['''api: "a=[A-Za-z]''', '''(?m)^"quarter-okrs": \["columns\+keyresults"''']

@@ -44,7 +44,7 @@ This needs no key and no network from Utopia.
 
 ## Apps and workflows as YAML
 
-Anywhere Utopia reads an app or a workflow, it reads JSON or YAML: **Discover → Open an app** (paste a link, a file address ending `.utopia.yaml` or `.utopia.json`, or the app's text), the file picker, a shared or opened file (`.utopia.yaml`, `.utopia.yml` or `.utopia.json`), and the dev tools (`npx tsx scripts/dev.mts app.utopia.yaml`, `scripts/format.mts`). YAML is easier to write and to read; JSON is what Utopia stores, shares and signs. Nothing changes for apps already in JSON.
+Anywhere Utopia reads an app or a workflow, it reads JSON or YAML: **Discover → Paste link** (paste a link, a file address ending `.utopia.yaml` or `.utopia.json`, or the app's text), the file picker, a shared or opened file (`.utopia.yaml`, `.utopia.yml` or `.utopia.json`), and the dev tools (`npx tsx scripts/dev.mts app.utopia.yaml`, `scripts/format.mts`). YAML is easier to write and to read; JSON is what Utopia stores, shares and signs. Nothing changes for apps already in JSON.
 
 Convert files in bulk with `npx tsx scripts/yaml.mts <files or folders>`: `.json` becomes `.yaml`, and `.yaml` or `.yml` becomes `.json`. Add `--to yaml` or `--to json` to choose, and `--out <folder>` to put the results elsewhere. Originals are never changed.
 

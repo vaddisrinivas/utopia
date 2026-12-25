@@ -5264,8 +5264,8 @@
      "ev": "packages/native/device.ts (react-native)"
     },
     "web": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "cell": "web",
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "missing",
@@ -5304,8 +5304,8 @@
      "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
     },
     "headset": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "cell": "web",
+     "ev": "packages/native/device.ts"
     }
    }
   },
@@ -5716,8 +5716,8 @@
      "ev": "packages/native/device.ts (react-native)"
     },
     "web": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "cell": "web",
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "missing",
@@ -5756,8 +5756,8 @@
      "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
     },
     "headset": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "cell": "web",
+     "ev": "packages/native/device.ts"
     }
    }
   },
@@ -6241,7 +6241,7 @@
     },
     "mac": {
      "cell": "native",
-     "ev": "desktop/mac/bridge.swift"
+     "ev": "desktop/mac/ops/Folder.swift"
     },
     "windows": {
      "cell": "web",
@@ -6578,19 +6578,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "mac": {
      "cell": "native",
@@ -6653,19 +6653,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "mac": {
      "cell": "native",
@@ -6673,11 +6673,11 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-print, expo-sharing)"
+     "ev": "packages/native/device.ts (expo-print, expo-sharing, expo-file-system)"
     },
     "tvAndroid": {
      "cell": "n/a",
@@ -7748,11 +7748,11 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/nfc.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/nfc.ts"
     },
     "ipados": {
      "cell": "n/a",
@@ -7760,7 +7760,7 @@
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/nfc.ts"
     },
     "mac": {
      "cell": "n/a",
@@ -7823,31 +7823,31 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts"
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "web": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts"
+     "cell": "web",
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "mac": {
      "cell": "native",
-     "ev": "desktop/mac/bridge.swift"
+     "ev": "desktop/mac/ops/Folder.swift"
     },
     "windows": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts"
+     "cell": "web",
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "linux": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts"
+     "cell": "web",
+     "ev": "packages/native/device.ts (expo-file-system)"
     },
     "tvAndroid": {
      "cell": "n/a",
@@ -7874,8 +7874,8 @@
      "ev": "no files on this platform"
     },
     "headset": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts"
+     "cell": "native",
+     "ev": "packages/native/device.ts (expo-file-system) (the headset's own browser: File System Access)"
     }
    }
   },
@@ -8040,8 +8040,8 @@
      "ev": "packages/native/device.ts"
     },
     "web": {
-     "cell": "missing",
-     "ev": "packages/native/device.ts"
+     "cell": "n/a",
+     "ev": "no health on this platform"
     },
     "mac": {
      "cell": "n/a",
@@ -9453,6 +9453,1665 @@
    }
   },
   {
+   "kind": "op",
+   "id": "liveStart",
+   "feature": "live-status",
+   "api": {
+    "android": "ongoing notification",
+    "ios": "ActivityKit",
+    "web": "Notification",
+    "ipados": "ActivityKit",
+    "tvAndroid": "ongoing notification",
+    "tvos": "ActivityKit",
+    "headset": "Notification"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/liveLayout.ios.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/live.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/live.ts (the headset's own browser: Notification)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "liveUpdate",
+   "feature": "live-status",
+   "api": {
+    "android": "ongoing notification",
+    "ios": "ActivityKit",
+    "web": "Notification",
+    "ipados": "ActivityKit",
+    "tvAndroid": "ongoing notification",
+    "tvos": "ActivityKit",
+    "headset": "Notification"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/liveLayout.ios.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/live.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/live.ts (the headset's own browser: Notification)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "liveEnd",
+   "feature": "live-status",
+   "api": {
+    "android": "ongoing notification",
+    "ios": "ActivityKit",
+    "web": "Notification",
+    "ipados": "ActivityKit",
+    "tvAndroid": "ongoing notification",
+    "tvos": "ActivityKit",
+    "headset": "Notification"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/liveLayout.ios.tsx"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/live.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/live.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/live.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/live.ts (the headset's own browser: Notification)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "alarmSet",
+   "feature": "alarms",
+   "api": {
+    "android": "AlarmManager.setAlarmClock",
+    "ios": "AlarmKit (iOS 26)",
+    "ipados": "AlarmKit (iOS 26)",
+    "tvAndroid": "AlarmManager.setAlarmClock",
+    "tvos": "AlarmKit (iOS 26)"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "modules/utopia-device/android/src/main/java/expo/modules/utopiadevice/Alarms.kt"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "modules/utopia-device/ios/Alarms.swift"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "alarmCancel",
+   "feature": "alarms",
+   "api": {
+    "android": "AlarmManager.setAlarmClock",
+    "ios": "AlarmKit (iOS 26)",
+    "ipados": "AlarmKit (iOS 26)",
+    "tvAndroid": "AlarmManager.setAlarmClock",
+    "tvos": "AlarmKit (iOS 26)"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "modules/utopia-device/android/src/main/java/expo/modules/utopiadevice/Alarms.kt"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "modules/utopia-device/ios/Alarms.swift"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/alarm.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/alarm.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "trackStart",
+   "feature": "route-recording",
+   "api": {
+    "android": "location foreground service",
+    "ios": "Core Location background updates",
+    "web": "Geolocation.watchPosition",
+    "ipados": "Core Location background updates",
+    "tvAndroid": "location foreground service",
+    "tvos": "Core Location background updates",
+    "headset": "Geolocation.watchPosition"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "tvAndroid": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "tvos": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "trackRoute",
+   "feature": "route-recording",
+   "api": {
+    "android": "location foreground service",
+    "ios": "Core Location background updates",
+    "web": "Geolocation.watchPosition",
+    "ipados": "Core Location background updates",
+    "tvAndroid": "location foreground service",
+    "tvos": "Core Location background updates",
+    "headset": "Geolocation.watchPosition"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "tvAndroid": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "tvos": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "trackStop",
+   "feature": "route-recording",
+   "api": {
+    "android": "location foreground service",
+    "ios": "Core Location background updates",
+    "web": "Geolocation.watchPosition",
+    "ipados": "Core Location background updates",
+    "tvAndroid": "location foreground service",
+    "tvos": "Core Location background updates",
+    "headset": "Geolocation.watchPosition"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/trackOps.ts"
+    },
+    "tvAndroid": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "tvos": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "n/a",
+     "ev": "no gps on this platform"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "healthWrite",
+   "feature": "health-write",
+   "api": {
+    "android": "Health Connect",
+    "ios": "HealthKit",
+    "ipados": "HealthKit",
+    "tvAndroid": "Health Connect",
+    "tvos": "HealthKit"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/healthWrite.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/healthWrite.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/healthWrite.ts"
+    },
+    "web": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "mac": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "windows": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "linux": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "tvAndroid": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "tvos": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "carplay": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    },
+    "headset": {
+     "cell": "n/a",
+     "ev": "no health on this platform"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "mapRegionAdd",
+   "feature": "maps-offline",
+   "api": {
+    "web": "Cache Storage",
+    "headset": "Cache Storage"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts (the headset's own browser: Cache Storage)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "mapRegions",
+   "feature": "maps-offline",
+   "api": {
+    "web": "Cache Storage",
+    "headset": "Cache Storage"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts (the headset's own browser: Cache Storage)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "mapRegionRemove",
+   "feature": "maps-offline",
+   "api": {
+    "web": "Cache Storage",
+    "headset": "Cache Storage"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/regions.ts (the headset's own browser: Cache Storage)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "packInstall",
+   "feature": "data-packs",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "packList",
+   "feature": "data-packs",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "packRead",
+   "feature": "data-packs",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "packRemove",
+   "feature": "data-packs",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/dataPacks.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "packages/native/dataPacks.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "docOpen",
+   "feature": "doc-preview",
+   "api": {
+    "android": "ACTION_VIEW and FileProvider",
+    "ios": "QLPreviewController",
+    "web": "window.open",
+    "ipados": "QLPreviewController",
+    "tvAndroid": "ACTION_VIEW and FileProvider",
+    "tvos": "QLPreviewController",
+    "headset": "window.open"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "modules/utopia-device/android/src/main/java/expo/modules/utopiadevice/UtopiaDeviceModule.kt"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "modules/utopia-device/ios/Preview.swift"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/docView.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/docView.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/docView.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/docView.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/docView.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/docView.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/docView.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/docView.ts (the headset's own browser: window.open)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "visionAsk",
+   "feature": "vision",
+   "api": {
+    "android": "text and codes only",
+    "ios": "Vision",
+    "web": "Shape Detection API",
+    "ipados": "Vision",
+    "tvAndroid": "text and codes only",
+    "tvos": "Vision",
+    "headset": "Shape Detection API"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/vision.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "modules/utopia-device/ios/Labels.swift"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/vision.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/vision.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/vision.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/vision.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/vision.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/vision.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/vision.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "native",
+     "ev": "packages/native/vision.ts (the headset's own browser: Shape Detection API)"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "graphLayout",
+   "feature": "graph-layout",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/graphLayout.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "packages/native/graphLayout.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "transcribe",
+   "feature": "transcribe",
+   "api": {
+    "android": "SpeechRecognizer EXTRA_AUDIO_SOURCE",
+    "ios": "SFSpeechURLRecognitionRequest",
+    "ipados": "SFSpeechURLRecognitionRequest",
+    "tvAndroid": "SpeechRecognizer EXTRA_AUDIO_SOURCE",
+    "tvos": "SFSpeechURLRecognitionRequest"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "modules/utopia-device/android/src/main/java/expo/modules/utopiadevice/Decode.kt"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/transcribe.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/transcribe.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "contactsExport",
+   "feature": "contacts-bulk",
+   "api": {
+    "android": "ContactsContract (read)",
+    "ios": "Contacts",
+    "ipados": "Contacts",
+    "tvAndroid": "ContactsContract (read)",
+    "tvos": "Contacts"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "contactsImport",
+   "feature": "contacts-bulk",
+   "api": {
+    "android": "ContactsContract (read)",
+    "ios": "Contacts",
+    "ipados": "Contacts",
+    "tvAndroid": "ContactsContract (read)",
+    "tvos": "Contacts"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "contactsMerge",
+   "feature": "contacts-bulk",
+   "api": {
+    "android": "ContactsContract (read)",
+    "ios": "Contacts",
+    "ipados": "Contacts",
+    "tvAndroid": "ContactsContract (read)",
+    "tvos": "Contacts"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "web": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "mac": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "windows": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "linux": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "tvos": {
+     "cell": "native",
+     "ev": "packages/native/contactsBulk.ts"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "the watch and car apps draw the glance and ask the phone; this op is not on the wrist yet"
+    },
+    "headset": {
+     "cell": "missing",
+     "ev": "packages/native/contactsBulk.ts"
+    }
+   }
+  },
+  {
+   "kind": "op",
+   "id": "nfcWrite",
+   "feature": "nfc-write",
+   "api": {
+    "android": "NfcAdapter",
+    "ios": "Core NFC",
+    "web": "Web NFC",
+    "ipados": "Core NFC",
+    "tvAndroid": "NfcAdapter",
+    "tvos": "Core NFC",
+    "headset": "Web NFC"
+   },
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "packages/native/nfcWrite.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "packages/native/nfcWrite.ts"
+    },
+    "ipados": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "packages/native/nfcWrite.ts"
+    },
+    "mac": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "windows": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "linux": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "tvAndroid": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "tvos": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "wearos": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "watchos": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "auto": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "carplay": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    },
+    "headset": {
+     "cell": "n/a",
+     "ev": "no nfc on this platform"
+    }
+   }
+  },
+  {
    "kind": "capability",
    "id": "accessibility",
    "feature": "shell",
@@ -9935,7 +11594,7 @@
     },
     "mac": {
      "cell": "native",
-     "ev": "desktop/mac/bridge.swift"
+     "ev": "desktop/mac/ops/Folder.swift"
     },
     "windows": {
      "cell": "web",
@@ -11546,7 +13205,7 @@
     },
     "mac": {
      "cell": "native",
-     "ev": "desktop/mac/bridge.swift"
+     "ev": "desktop/mac/ops/Folder.swift"
     },
     "windows": {
      "cell": "web",
@@ -12250,6 +13909,70 @@
   },
   {
    "kind": "capability",
+   "id": "managed",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/sys/managed.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/sys/managed.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
    "id": "modes",
    "feature": "shell",
    "api": {},
@@ -12698,6 +14421,70 @@
   },
   {
    "kind": "capability",
+   "id": "over",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/capabilities.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/capabilities.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
    "id": "page",
    "feature": "shell",
    "api": {},
@@ -13077,6 +14864,70 @@
     "headset": {
      "cell": "web",
      "ev": "src/shell/sys/quick.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
+   "id": "removal",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/sys/removal.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/sys/removal.ts"
     }
    }
   },
@@ -13777,7 +15628,7 @@
     },
     "mac": {
      "cell": "native",
-     "ev": "desktop/mac/bridge.swift"
+     "ev": "desktop/mac/ops/Folder.swift"
     },
     "windows": {
      "cell": "web",
@@ -14557,12 +16408,12 @@
      "ev": "no code for it yet"
     },
     "ios": {
-     "cell": "missing",
-     "ev": "no code for it yet"
+     "cell": "native",
+     "ev": "packages/native/liveLayout.ios.tsx"
     },
     "ipados": {
-     "cell": "missing",
-     "ev": "no code for it yet"
+     "cell": "native",
+     "ev": "packages/native/liveLayout.ios.tsx"
     },
     "web": {
      "cell": "n/a",
@@ -14905,15 +16756,15 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "app.json"
+     "ev": "app.config.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "app.json"
+     "ev": "app.config.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "app.json"
+     "ev": "app.config.ts"
     },
     "web": {
      "cell": "web",
@@ -15181,7 +17032,7 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "modules/utopia-watch/android/src/main/java/expo/modules/utopiawatch/UtopiaWatchModule.kt"
+     "ev": "modules/utopia-watch/android/src/main/java/expo/modules/utopiawatch/LetterBox.kt"
     },
     "ios": {
      "cell": "native",

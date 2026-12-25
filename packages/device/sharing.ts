@@ -1,17 +1,23 @@
+import { staysIn } from "@utopia/net/manage";
 import { isLocked } from "@utopia/sync/applock";
 import { Inflate, strFromU8, strToU8 } from "fflate";
 import { unb64 } from "@utopia/util/bytes";
 import { fullApp } from "@utopia/blocks/shortForm";
 import { parseText } from "@utopia/blocks/yaml";
 import { BRAND } from "@utopia/util/brand";
-import { LIMITS, breaksFor, extraAsks, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
+import { LIMITS, breaksFor, dataVersionOf, extraAsks, olderThan, tooNew, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { autofix } from "@utopia/ai/autofix";
+import { forgetAllowed } from "@utopia/runtime/connectors";
 import { downloadText, hostName } from "./appFile";
 import * as crdt from "@utopia/runtime/session/crdt";
-import { admit, follows, rev, type Signed } from "@utopia/spec/sign";
+import { admit, contentOf, follows, rev, type Signed } from "@utopia/spec/sign";
+import { readJson, writeJson } from "@utopia/util/store";
+import { lower } from "@utopia/net/build";
 import { netFetch } from "@utopia/net/fetch";
-import { UserError } from "@utopia/util/say";
-import { library } from "@utopia/util/libraryPort";
+import { decimal, UserError } from "@utopia/util/say";
+import { isObj } from "@utopia/util/obj";
+import { newId } from "@utopia/util/id";
+import { library, noFit } from "@utopia/util/libraryPort";
 import { openHash } from "./link";
 
 type JsonObject = NonNullable<Parameters<typeof library.save>[1]>;
@@ -21,16 +27,19 @@ const get = netFetch("shell");
 /** The public web address every share link starts with, on every device: a camera or a browser opens it, and the app takes over where it is installed (app.config.ts). */
 export const webBase = () => `https://${BRAND.domain}`;
 /** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
-export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string; /** what autofix repaired in the file before it was accepted */ fixed?: string[] };
+export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string; /** what autofix repaired in the file before it was accepted */ fixed?: string[]; /** the address of the source's listing it was got from */ from?: string };
+/** Whether the app here is still the very file got from this listing of an app source, by its content and not the rev it claims. Unknown (got before 2.8.8, or changed since) is no. */
+export const cameFrom = (id: string, url?: string) => { const was = url && readJson<{ url?: string; file?: string } | null>(`utopia:from:${id}`, null), p = library.get(id); return !!was && !!p && was.url === url && was.file === contentOf(p); };
+/** Notes the listing the app here was just got from. No room for the note: its next update asks. */
+export const noteFrom = (id: string, url?: string) => void (url && writeJson(`utopia:from:${id}`, { url, file: contentOf(library.get(id)!) }));
 /** `…/open#z<deflated JSON>`: the app, or `{pkg, data}` when sharing data too. */
-export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => `${webBase()}/open${openHash(pkg, data)}`; // a link carries the spec 2 file
-/** The most a QR carries and still scans on a phone camera. A longer app link goes to the relay instead: the QR then holds a short code link. */
+export const linkFor = (pkg: UtopiaPackage, data?: JsonObject) => { if (data) staysIn(pkg.utopia.id, pkg.name); return `${webBase()}/open${openHash(pkg, data)}`; }; // a link carries the spec 2 file
+/** The most a QR carries and still scans on a phone camera. */
 export const QR_MAX = 1800;
-/** What a QR shows: the app's own https link when it fits, else `pointer()` (a short-code link, the app put on the relay first). */
-export const qrText = (url: string, pointer: () => Promise<string>) => (url.length <= QR_MAX ? url : pointer());
 /** What an app may carry in from anywhere (file, link, address, pasted text): the file limit, one constant for every road in. */
-const IN_BYTES = LIMITS.fileKB * 1024;
-const tooBig = (bytes?: number) => new UserError("This is too big to open: {mb} MB; the limit is {max} MB. Split the app, or share it as a file or backup instead", { mb: bytes ? (bytes / 2 ** 20).toFixed(1) : `over ${LIMITS.fileKB / 1024}`, max: LIMITS.fileKB / 1024 });
+const FILE_KB = lower("fileKB", LIMITS.fileKB), IN_BYTES = FILE_KB * 1024;
+const mb = (kb: number) => decimal(kb / 1024);
+const tooBig = (bytes?: number) => new UserError("This is too big to open: {mb} MB; the limit is {max} MB. Split the app, or share it as a file or backup instead", { mb: bytes ? decimal(bytes / 2 ** 20, 1) : `> ${mb(FILE_KB)}`, max: mb(FILE_KB) });
 /** Inflates a little at a time and stops past the limit: a small link can't balloon. */
 const inflateCapped = (z: Uint8Array) => {
   const out: Uint8Array[] = [];
@@ -94,14 +103,10 @@ export const probe = (text: string): Probe | null => {
 };
 /**
  * PIPE1: every way an app arrives goes read -> validate (parsePackage, in sharedOf) -> decide (incoming) -> install (receive); only `read` differs by source.
- * `invite` joins a share instead (library.join) and returns its app id. A Drive or GitHub address is a `url`: fromAny rewrites it with directLink.
+ * A Drive or GitHub address is a `url`: fromAny rewrites it with directLink.
  */
-export type Source = { kind: "link" | "qr" | "file" | "text" | "url" | "drive" | "invite"; input: string };
+export type Source = { kind: "link" | "qr" | "file" | "text" | "url" | "drive"; input: string };
 export const readSource = async (s: Source): Promise<Shared> => (s.kind === "link" || s.kind === "qr" ? fromLink(s.input) : fromAny(s.input));
-export async function installPipeline(s: Source, how: Choice = {}): Promise<string> {
-  if (s.kind === "invite") return (await library.join(s.input.trim())).app;
-  return receive(await readSource(s), how);
-}
 /** Items per list in some data: what a link carries, shown before it's taken in. */
 export const counts = (d?: JsonObject) => Object.entries(d ?? {}).flatMap(([k, v]) => (Array.isArray(v) ? [[k, v.length] as const] : []));
 
@@ -118,21 +123,34 @@ export function incoming(pkg: UtopiaPackage): Incoming {
 }
 /** The person's answer: another app on an installed id replaces it or sits beside it; data it carries is added, swapped in, or left out. */
 export type Choice = { app?: "replace" | "both"; data?: "add" | "replace" | "ignore"; /** yes: move the data of the apps it says it replaces into it */ fold?: boolean };
+/** Workflows' data from someone else: each rule marked so that it waits for review (guard.ts), and none in `yamlIn`, which the engine takes as the person's own. */
+const toReview = ({ yamlIn: _, flows, ...d }: JsonObject): JsonObject => ({ ...d, ...(Array.isArray(flows) && { flows: (flows.filter(isObj) as JsonObject[]).map((f) => ({ id: newId(), ...f, from: "link" })) }) }) as JsonObject;
+/** Refuses an app older than what is here, and data too new for the app: nothing could open it. */
+function mustOpen(pkg: Shared["pkg"], sent: Shared["data"], what: ReturnType<typeof incoming>, both: boolean, how: Choice) {
+  const here = both ? undefined : library.data(pkg.utopia.id);
+  const back = what.have && what.kind !== "same" && !both && (dataVersionOf(pkg) < dataVersionOf(what.have) || (olderThan(pkg, here) && !olderThan(what.have, here))); // what is here would be too new for it
+  if (back || (how.data && how.data !== "ignore" && tooNew(pkg, sent, here))) throw new UserError(noFit(pkg.name));
+}
 /** Take in something shared, as chosen. Nothing replaces another app without `app`, and data is only kept when `data` says so. Returns where it landed. */
-export const receive = ({ pkg, data, why }: Shared, how: Choice = {}) => {
+export const receive = ({ pkg, data: sent, why, from }: Shared, how: Choice = {}) => {
   const what = incoming(pkg), app = what.kind === "other" ? how.app : undefined;
   if (what.kind === "other" && !app) throw new UserError("You already have an app with {name}'s id: choose Replace or Keep both", { name: pkg.name });
-  const id = app === "both" ? what.copy : pkg.utopia.id;
+  mustOpen(pkg, sent, what, app === "both", how);
+  const id = app === "both" ? what.copy : pkg.utopia.id, data = sent && id === "workflows" ? toReview(sent) : sent;
   if (app === "both") {
     const { signature: _, ...copy } = pkg as Signed; // its signature covered the old id
     library.install({ ...copy, name: `${pkg.name} ${id.slice(pkg.utopia.id.length + 1)}`, utopia: { ...pkg.utopia, id } });
   } else if (what.kind !== "same") {
     library.install(pkg, why ?? (app === "replace" ? "Before a replace" : "Before an update"), how.fold); // keeps the old app and data; refuses to replace a pinned app with another publisher's
-    if (app === "replace") library.revoke(id); // your data stays; the new app asks again
+    if (app === "replace") library.revoke(id), forgetAllowed(id); // your data stays; the new app asks again
+    noteFrom(id, from);
   }
   if (what.kind === "same" && data && (how.data === "add" || how.data === "replace")) library.keep(id, "Before an import"); // a new file was kept above (or there was nothing)
-  if (data && how.data === "add") library.save(id, crdt.union(library.data(id) ?? {}, data) as JsonObject);
-  if (data && how.data === "replace") library.save(id, data);
+  if (data && how.data === "add") {
+    const out = library.change(id, (now) => crdt.union(now, data) as JsonObject);
+    if (!out.ok) throw new UserError(out.text);
+  }
+  if (data && how.data === "replace" && library.save(id, data) === false) throw new UserError("Nothing was saved in {name}: what you had is kept", { name: pkg.name }); // a whole replace
   return id;
 };
 /** Debounced `probe` for typing: resolves undefined when a newer keystroke came in meanwhile, so the note only follows the last one. */

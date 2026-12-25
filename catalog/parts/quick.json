@@ -79,10 +79,7 @@
         "text": {
          "@path": "/ui/quick"
         },
-        "fields": [
-         "{{title}}",
-         "{{date}}"
-        ]
+        "fields": "{{shape}}"
        }
       }
      },

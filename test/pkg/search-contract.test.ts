@@ -1,12 +1,12 @@
 // @utopia/search contract: ShardedSearch index/query/remove, persistence round trip, the hash embedder and cosine.
 import { describe, expect, it } from "vitest";
-import { ShardedSearch, backfill, follow, hashEmbedder, memoryPersist } from "@utopia/search";
+import { ShardedSearch, hashEmbedder, memoryPersist } from "@utopia/search";
 import { cosine } from "@utopia/search/embed";
 
 describe("search exports", () => {
   it("has the expected kinds", () => {
     expect(typeof ShardedSearch).toBe("function");
-    for (const f of [backfill, follow, memoryPersist, cosine]) expect(typeof f).toBe("function");
+    for (const f of [memoryPersist, cosine]) expect(typeof f).toBe("function");
     expect(typeof hashEmbedder).toBe("object");
   });
 });

@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_items": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/guess": {
     "@call": "if",
     "args": {
@@ -197,7 +210,7 @@
         "@call": "filter",
         "args": {
          "list": {
-          "@path": "/items"
+          "@path": "/view/moved_items"
          },
          "where": {
           "got": false,
@@ -235,7 +248,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "got": true,
@@ -261,7 +274,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "got": false
@@ -365,7 +378,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      }
     }
    },
@@ -373,7 +386,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "where": {
       "got": true
@@ -387,7 +400,7 @@
       "@call": "length",
       "args": {
        "value": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        }
       }
      },
@@ -395,7 +408,7 @@
       "@call": "count",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "got": true
@@ -414,7 +427,7 @@
         "@call": "filter",
         "args": {
          "list": {
-          "@path": "/items"
+          "@path": "/view/moved_items"
          },
          "where": {
           "got": false
@@ -593,7 +606,7 @@
                 "@call": "filter",
                 "args": {
                  "list": {
-                  "@path": "/items"
+                  "@path": "/view/moved_items"
                  },
                  "where": {
                   "name": {
@@ -614,87 +627,64 @@
        },
        "then": [
         {
-         "patch": "/items",
-         "id": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@call": "pluck",
-            "args": {
-             "list": {
-              "@call": "filter",
-              "args": {
-               "list": {
-                "@path": "/items"
-               },
-               "where": {
-                "name": {
-                 "@path": "/draft/name"
-                },
-                "got": false
-               }
-              }
-             },
-             "field": "id"
-            }
-           }
-          }
-         },
-         "with": {
-          "qty": {
-           "@call": "add",
+         "add": "/moves",
+         "item": {
+          "amount": {
+           "@call": "if",
            "args": {
-            "a": {
-             "@call": "first",
+            "condition": {
+             "@call": "gt",
              "args": {
-              "value": {
-               "@call": "pluck",
-               "args": {
-                "list": {
-                 "@call": "filter",
-                 "args": {
-                  "list": {
-                   "@path": "/items"
-                  },
-                  "where": {
-                   "name": {
-                    "@path": "/draft/name"
-                   },
-                   "got": false
-                  }
-                 }
-                },
-                "field": "qty"
-               }
-              }
+              "a": {
+               "@path": "/draft/qty"
+              },
+              "b": 0
              }
             },
-            "b": {
-             "@call": "if",
+            "then": {
+             "@call": "add",
              "args": {
-              "condition": {
-               "@call": "gt",
-               "args": {
-                "a": {
-                 "@path": "/draft/qty"
-                },
-                "b": 0
-               }
+              "a": {
+               "@path": "/draft/qty"
               },
-              "then": {
-               "@call": "add",
-               "args": {
-                "a": {
-                 "@path": "/draft/qty"
-                },
-                "b": 0
-               }
-              },
-              "else": 1
+              "b": 0
+             }
+            },
+            "else": 1
+           }
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "up": [
+           {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/view/moved_items"
+                 },
+                 "where": {
+                  "name": {
+                   "@path": "/draft/name"
+                  },
+                  "got": false
+                 }
+                }
+               },
+               "field": "id"
+              }
              }
             }
            }
-          }
+          ],
+          "down": []
          }
         },
         {
@@ -885,7 +875,38 @@
    "dictate": [
     {
      "native": "dictate",
-     "into": "/draft/name"
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/name",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/name"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/name"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
     },
     {
      "set": "/draft/aisle",
@@ -894,7 +915,7 @@
    ],
    "scan": [
     {
-     "set": "/draft/code",
+     "set": "/ui/code",
      "to": ""
     },
     {
@@ -903,14 +924,14 @@
     },
     {
      "native": "scan",
-     "into": "/draft/code"
+     "into": "/ui/code"
     },
     {
      "if": {
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/draft/code"
+        "@path": "/ui/code"
        }
       }
      },
@@ -924,12 +945,18 @@
        "native": "haptic"
       },
       {
+       "set": "/draft/code",
+       "to": {
+        "@path": "/ui/code"
+       }
+      },
+      {
        "native": "fetch",
        "args": {
         "url": {
          "@call": "formatString",
          "args": {
-          "value": "https://world.openfoodfacts.org/api/v2/product/${/draft/code}.json?fields=product_name"
+          "value": "https://world.openfoodfacts.org/api/v2/product/${/ui/code}.json?fields=product_name"
          }
         }
        },
@@ -1021,12 +1048,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/qty"
      }
     },
     {
@@ -1235,27 +1268,42 @@
            "@path": "/draft/name"
           },
           "qty": {
-           "@call": "if",
+           "@call": "unmoved",
            "args": {
-            "condition": {
-             "@call": "gt",
+            "list": {
+             "@path": "/view/moved_items"
+            },
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "field": "qty",
+            "to": {
+             "@call": "if",
              "args": {
-              "a": {
-               "@path": "/draft/qty"
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@path": "/draft/qty"
+                },
+                "b": 0
+               }
               },
-              "b": 0
+              "then": {
+               "@call": "add",
+               "args": {
+                "a": {
+                 "@path": "/draft/qty"
+                },
+                "b": 0
+               }
+              },
+              "else": 1
              }
             },
-            "then": {
-             "@call": "add",
-             "args": {
-              "a": {
-               "@path": "/draft/qty"
-              },
-              "b": 0
-             }
-            },
-            "else": 1
+            "was": {
+             "@path": "/ui/was"
+            }
            }
           },
           "aisle": {
@@ -1462,7 +1510,7 @@
            "@call": "length",
            "args": {
             "value": {
-             "@path": "/items"
+             "@path": "/view/moved_items"
             }
            }
           },
@@ -1476,7 +1524,7 @@
            "@call": "count",
            "args": {
             "list": {
-             "@path": "/items"
+             "@path": "/view/moved_items"
             },
             "where": {
              "got": false
@@ -1556,7 +1604,7 @@
         "@call": "filter",
         "args": {
          "list": {
-          "@path": "/items"
+          "@path": "/view/moved_items"
          },
          "where": {
           "got": false
@@ -1598,7 +1646,7 @@
                    "@call": "filter",
                    "args": {
                     "list": {
-                     "@path": "/items"
+                     "@path": "/view/moved_items"
                     },
                     "where": {
                      "got": false
@@ -1632,7 +1680,7 @@
       "@call": "count",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "name": {
@@ -2249,7 +2297,7 @@
             "@call": "count",
             "args": {
              "list": {
-              "@path": "/items"
+              "@path": "/view/moved_items"
              },
              "where": {
               "name": {
@@ -2509,7 +2557,7 @@
               "@call": "count",
               "args": {
                "list": {
-                "@path": "/items"
+                "@path": "/view/moved_items"
                },
                "where": {
                 "name": {
@@ -2753,6 +2801,11 @@
     "name": "text",
     "date": "date",
     "ings": "choice"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -3268,7 +3321,8 @@
        "meal": "",
        "found": {}
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -3773,7 +3827,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/items"
+            "@path": "/view/moved_items"
            }
           }
          },
@@ -5363,6 +5417,13 @@
       "name": "x",
       "date": "2026-01-01",
       "ings": "x"
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { publishOSIndex } from "@utopia/sync/osSearch";
 import { catalog } from "@utopia/runtime/bundled";
 import { hiddenRoute } from "@utopia/device/bundle";
 import { library } from "@utopia/device/device";
@@ -8,14 +7,16 @@ import { ShardedSearch } from "@utopia/search";
 import { shownApps } from "@utopia/device/modes";
 import { boxHits, type DataHit, type Hit } from "@utopia/runtime/onebox";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { buildIndex, osItems } from "@utopia/runtime/search";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "@utopia/util/failure";
+import { hand } from "@utopia/util/handed";
+import { isShut } from "@utopia/runtime/shut";
 import { openCode } from "../incoming";
 import { t as tr } from "../strings";
 import { localize, w } from "../strings/localize";
 import { tile, lazyApp } from "./kit";
 import { settingsHits } from "./sections";
+import { log } from "@utopia/net/log";
 const app = lazyApp("find");
 
 let q = "", store: UtopiaPackage[] = [], failed = ""; // what is typed, the apps to get, and why the last tap failed
@@ -28,6 +29,7 @@ const CODE: Record<string, [string, string, string]> = {
 const index = new ShardedSearch(), rows = new Map<string, DataHit>();
 let extra: DataHit[] = [];
 const reindex = async () => {
+  index.unload(); rows.clear(); // only what is there now: nothing deleted, or of an app locked again, stays findable
   for (const app of shownApps(installed())) {
     if (!library.granted(app.utopia.id)) continue;
     for (const [key, items] of lists(app)) for (const [n, item] of items.entries()) {
@@ -39,7 +41,7 @@ const reindex = async () => {
     }
   }
 };
-const similar = async (line: string) => (line ? (await index.query(line, { limit: 8, semantic: true })).flatMap((h) => rows.get(`${h.collection}\0${h.id}`) ?? []) : []);
+const similar = async (line: string) => (line ? (await index.query(line, { limit: 8, semantic: true })).flatMap((h) => rows.get(`${h.collection}\0${h.id}`) ?? []).filter((h) => !isShut(h.app.utopia.id)) : []);
 const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
 const dedupe = (h: DataHit[]) => h.filter((x, i) => h.findIndex((y) => y.app === x.app && y.key === x.key && y.id === x.id) === i);
 const hits = (): Hit[] => {
@@ -62,7 +64,7 @@ const pick = async (h?: Hit) => {
     const line = q.trim(), to = (path: "/chat" | "/create", key: string) => router.push(line ? { pathname: path, params: { [key]: line } } : path);
     if (h.kind === "app" || h.kind === "data") go(h.kind === "app" ? h.app.utopia.id : h.hit.app.utopia.id);
     else if (h.kind === "get") { library.install(await library.fetchApp(h.app), undefined, true); go(h.app.utopia.id); }
-    else if (h.kind === "ask") to("/chat", "q");
+    else if (h.kind === "ask") { hand(line); to("/chat", "q"); }
     else if (h.kind === "create") to("/create", "d");
     else if (h.kind === "code") await openCode(line);
     else if (h.kind === "go") router.push(h.to as never);
@@ -77,11 +79,11 @@ provide("find", "The one box: what the typed line finds (apps, apps to get, item
   return { q, rows: all.map((h, i) => ({ i, ...row(h), head: group(h) && group(h) !== (all[i - 1] && group(all[i - 1])) ? [{ text: group(h) }] : [] })), failed: failed ? [{ text: failed }] : [] };
 }, {
   reset: (p) => { q = p?.q ?? ""; failed = ""; extra = []; },
-  warm: () => Promise.all([catalog().then((x) => void (store = x)), publishOSIndex(osItems(buildIndex(installed()))).catch(() => undefined), reindex().catch(() => undefined)]).then(() => undefined), // the OS search gets the index once per visit
+  warm: () => Promise.all([catalog().then((x) => void (store = x)), reindex().catch((e: unknown) => log("", "sync", `search index not built: ${String(e)}`))]).then(() => undefined),
 });
 ops("find", {
-  type: ["Set the line typed in the box", "q:string", async (a) => { q = String(a.q ?? ""); failed = ""; extra = await similar(q.trim()).catch(() => []); }],
+  type: ["Set the line typed in the box", "q:string", async (a) => { q = String(a.q ?? ""); failed = ""; router.setParams?.({ q }); extra = await similar(q.trim()).catch(() => []); }],
   pick: ["Take the row at index i (open, get, join, ask, create)", "i:number", (a) => pick(hits()[Number(a.i)])],
-  first: ["Take the first row (Enter)", "", () => pick(hits()[0])],
+  first: ["Take the first row (Enter)", "", () => { const h = hits()[0]; return h?.kind === "get" ? router.push({ pathname: "/discover", params: { q: h.app.name } }) : pick(h); }], // Enter never installs
 });
 export const find = system("find", app, () => ({ q }));

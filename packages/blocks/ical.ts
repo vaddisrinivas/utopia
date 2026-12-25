@@ -3,4 +3,6 @@
 import type Real from "ical.js";
 import { lazyLib } from "@utopia/util/lazyLib";
 const lib = lazyLib(() => import("ical.js").then((m) => m.default));
+/** For an async caller that must not meet `Loading`. */
+export const loadIcal = () => lib.start();
 export const ICAL = new Proxy({} as typeof Real, { get: (_, k) => lib.use()[k as keyof typeof Real] });

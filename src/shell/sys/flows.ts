@@ -1,5 +1,5 @@
-import { flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "@utopia/runner/flows";
-import { approve, held, reviewLines, standing } from "@utopia/net/guard";
+import { approveFlow, cantRun, flowRuns, heldFlows, revokeFlow, testFlow, type Flow } from "@utopia/runner/flows";
+import { held, reviewLines, standing } from "@utopia/net/guard";
 import { scheduleText, whileOpen } from "@utopia/runner/schedule";
 import { summary } from "@utopia/runner/trace";
 import { library } from "@utopia/device/device";
@@ -17,7 +17,7 @@ const rules = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter(
 
 /** `/data`: where your data flows (what each app shares, reads from others, and whether workflows and links may use it), your workflow rules with a dry-run Test each, your apps' schedules, and the last runs. */
 provide("flows", "What each app shares and reads, your workflow rules with their dry runs, apps' schedules and the last runs", () => {
-    const runs = flowRuns().slice(0, 20), timed = library.all().flatMap((a) => schedules(a).map((s) => ({ id: a.utopia.id, name: nm(a), sub: scheduleText(s) })));
+    const runs = flowRuns().slice(0, 20), timed = library.all().flatMap((a) => schedules(library.narrow(a)).map((s) => ({ id: a.utopia.id, name: nm(a), sub: scheduleText(s) })));
     return {
       apps: library.all().map((a) => { // a summary; each row opens the app's page, where workflows, reads and links are switched (ADR 0029)
         const u = a.utopia, id = u.id, off = (u.uses ?? []).filter((x) => links.isOff(id, x));
@@ -29,7 +29,7 @@ provide("flows", "What each app shares and reads, your workflow rules with their
           links: one(callable([a]).length, { text: linksOn(id) ? w("Links can run its actions") : w("Links can't run its actions") }),
         };
       }),
-      rules: [...rules(), ...heldFlows().filter((f) => !rules().some((r) => r.id === f.id))].map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: [held(f as never) ? w("Waiting for your review: it doesn't run until you approve.") : "", ...reviewLines(f as never), tried[f.id] ?? ""].filter(Boolean).join("\n"), review: one(held(f as never), {}), allowed: one(standing(f as never) && reviewLines(f as never).some((l) => l.startsWith("Can't")), {}) })), noRules: one(!rules().length && !heldFlows().length, {}),
+      rules: [...rules(), ...heldFlows().filter((f) => !rules().some((r) => r.id === f.id))].map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: [held(f as never) ? w("Waiting for your review: it doesn't run until you approve.") : "", cantRun(f), ...reviewLines(f as never), tried[f.id] ?? ""].filter(Boolean).join("\n"), review: one(held(f as never), { id: f.id }), allowed: one(standing(f as never) && reviewLines(f as never).some((l) => l.startsWith("Can't")), { id: f.id }) })), noRules: one(!rules().length && !heldFlows().length, {}),
       timed, whileOpen: one(timed.length, { text: whileOpen() }),
       runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: [`${r.text} · ${new Date(r.at).toLocaleString(locale())}${r.by ? ` · ${w("started by: {by}", { by: r.by })}` : ""}`, summary(r.trace)].filter(Boolean).join("\n"), failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),
@@ -42,7 +42,7 @@ ops("flows", {
       const r = testFlow(f);
       tried[f.id] = r.ok ? r.text : `Would fail: ${r.text}`;
   }],
-  approve: ["Approve a held workflow", "id:string", (a) => { const f = heldFlows().find((r) => r.id === a.id); if (f) approve(f as never, true); }],
+  approve: ["Approve a held workflow", "id:string", (a) => approveFlow(String(a.id))],
   revoke: ["Revoke a workflow", "id:string", (a) => revokeFlow(String(a.id))],
   refresh: ["Read everything again", "", () => undefined],
 });

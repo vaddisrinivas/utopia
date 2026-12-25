@@ -127,7 +127,6 @@
       "component": "Game",
       "label": "Moss Marble: Tilt to roll the marble (arrow keys work too) to the yellow ring.",
       "width": 300,
-      "height": 420,
       "score": {
        "@path": "/score"
       },

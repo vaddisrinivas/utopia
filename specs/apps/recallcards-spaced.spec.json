@@ -23,13 +23,19 @@
    },
    {
     "key": "box",
+    "sum": false,
     "label": "Box",
     "type": "number"
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "New",
+     "Learning",
+     "Review"
+    ]
    }
   ],
   "seed": [
@@ -57,6 +63,9 @@
   ],
   "omit": [
    "arplace"
+  ],
+  "with": [
+   "calendar"
   ]
  },
  "extras": {
@@ -312,18 +321,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -446,7 +443,8 @@
       "topic": "x",
       "due": "2026-01-01",
       "box": 0,
-      "status": "x"
+      "status": "x",
+      "remind": false
      }
     ]
    }

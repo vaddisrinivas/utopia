@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "sponsor-pledges",
   "name": "Pledges",
   "icon": "ribbon",
@@ -18,8 +18,9 @@
    },
    {
     "key": "amt",
-    "label": "Amt",
-    "type": "number"
+    "label": "Amount",
+    "type": "number",
+    "unit": "$"
    },
    {
     "key": "date",
@@ -55,320 +56,10 @@
     "got": true
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money",
+   "unsettled"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pledges"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/pledges"
-     },
-     "date": "date",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🎗️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/donor"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Donor is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/pledges",
-         "top": true,
-         "item": {
-          "donor": {
-           "@path": "/draft/donor"
-          },
-          "amt": {
-           "@path": "/draft/amt"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "got": {
-           "@path": "/draft/got"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/pledges",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "donor": {
-           "@path": "/draft/donor"
-          },
-          "amt": {
-           "@path": "/draft/amt"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "got": {
-           "@path": "/draft/got"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🎗️ ${/draft/donor}"
-           }
-          },
-          "body": "Pledges reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Pledge saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎗️ Pledges\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "donor"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/donor"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "pledges": {
-     "text": "donor",
-     "date": "date"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "28b2fc2868df43b6"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "donor": "",
-    "amt": 0,
-    "date": "",
-    "got": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -379,10 +70,20 @@
       "donor": "x",
       "amt": 0,
       "date": "2026-01-01",
-      "got": false
+      "got": false,
+      "remind": false
      }
     ]
    }
   }
- ]
+ ],
+ "extras": {
+  "props": {
+   "home": {
+    "unsettled": {
+     "label": "Still to come"
+    }
+   }
+  }
+ }
 }

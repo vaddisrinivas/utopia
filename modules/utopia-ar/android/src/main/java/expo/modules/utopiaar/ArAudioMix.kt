@@ -7,7 +7,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * The numbers behind spatial sound on Android: the scene's own inverse-distance level (packages/scene/audio.ts, so a scene sounds alike everywhere) and an equal-power left/right pan from
+ * The numbers behind spatial sound on Android: the scene's own inverse-distance level (the same everywhere) and an equal-power left/right pan from
  * where the source is to the listener's right. Pure maths over column-major 4x4 matrices (ARCore's Pose.toMatrix), so it runs anywhere.
  */
 object ArAudioMix {

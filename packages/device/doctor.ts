@@ -1,10 +1,11 @@
+import { lower } from "@utopia/net/build";
 import { LIMITS } from "@utopia/runtime/package";
 import { parseJson } from "@utopia/util/json";
 import { UserError } from "@utopia/util/say";
 import { directLink } from "./sharing";
 
 /** What a person can do about a refused open/add/join; the screen draws one button per fix. */
-export type Fix = "retry-direct" | "trim" | "sample" | "copy";
+export type Fix = "retry-direct" | "copy";
 /** What the doctor was handed: the text it read (if any), where it came from, the size, and the error the road in threw. */
 export type Seen = { text?: string; bytes?: number; source?: string; error?: unknown };
 /** `saw` and `rule` are UserErrors (English template + values) so the screen localizes them with `said`; `fixes` are the buttons that apply. */
@@ -37,7 +38,7 @@ export const diagnose = (s: Seen): Diagnosis => {
   const kind = !text && !s.bytes ? "empty" : head.startsWith("<") ? "web page" : text.startsWith("PK") ? "zip archive" : /^(\u0089PNG|�?PNG|GIF8|ÿØ)/.test(text) ? "image" : /^[{[]/.test(head) ? "JSON" : /^[\w"'-]+\s*:/m.test(head) ? "YAML" : "text";
   const saw = new UserError("{kind}, {kb} KB{from}", { kind, kb: kb(bytes), from: from ? ` from ${from}` : "" });
   const fix = (rule: UserError, fixes: Fix[] = []): Diagnosis => ({ saw, rule, fixes: [...fixes, "copy"], ...(s.source && directLink(s.source) !== s.source ? { link: directLink(s.source) } : {}) });
-  if (bytes > LIMITS.fileKB * 1024) return fix(new UserError("Over the size limit: {kb} KB, the limit is {max} KB", { kb: kb(bytes), max: LIMITS.fileKB }), kind === "JSON" && head.startsWith("[") ? ["trim"] : []);
+  if (bytes > lower("fileKB", LIMITS.fileKB) * 1024) return fix(new UserError("Over the size limit: {kb} KB, the limit is {max} KB", { kb: kb(bytes), max: lower("fileKB", LIMITS.fileKB) }));
   if (kind === "web page") return fix(new UserError("A web page, not an app file: the address gave a page, so no app was found in it"), s.source && directLink(s.source) !== s.source ? ["retry-direct"] : []);
   if (kind === "zip archive" || kind === "image") return fix(new UserError("Wrong format: a {kind} is not an app file; apps are .utopia.json or .utopia.yaml", { kind }));
   if (kind === "JSON") {
@@ -45,7 +46,7 @@ export const diagnose = (s: Seen): Diagnosis => {
       const at = jsonPosition(text, (e as Error).message);
       return fix(new UserError(at ? "Damaged JSON at position {at} (line {line})" : "Damaged JSON", { at: at ?? "", line: at ? text.slice(0, Number(at)).split("\n").length : "" }));
     }
-    if (head.startsWith("[")) return fix(new UserError("A bare list, not an app: an app file is an object with a name and screens"), ["sample"]);
+    if (head.startsWith("[")) return fix(new UserError("A bare list, not an app: an app file is an object with a name and screens"));
   }
   if (err && (err.message.includes("blocks it") || err.message.includes("said "))) return fix(new UserError("The address could not be read from here: {why}", { why: err.message }), s.source && directLink(s.source) !== s.source ? ["retry-direct"] : []);
   return fix(err ?? new UserError("No rule named: the file was read but not accepted"));

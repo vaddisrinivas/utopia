@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "reward-chart",
   "name": "Reward Chart",
   "icon": "trophy",
@@ -24,7 +24,9 @@
    {
     "key": "stars",
     "label": "Stars",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "note",
@@ -55,388 +57,10 @@
     "note": "Sticker pack"
    }
   ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/stars"
-     },
-     "by": "kid",
-     "field": "stars"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "goal",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/stars"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kid": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "bump": [
-    {
-     "patch": "/stars",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "stars": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
-     }
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/goal"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Goal is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/stars",
-         "top": true,
-         "item": {
-          "goal": {
-           "@path": "/draft/goal"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "stars": {
-           "@path": "/draft/stars"
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/stars",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "goal": {
-           "@path": "/draft/goal"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "stars": {
-           "@path": "/draft/stars"
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Star saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🏆 Reward Chart\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "goal"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "home": [
-    {
-     "id": "r_body",
-     "component": "Row",
-     "align": "center",
-     "children": [
-      "r_photo",
-      "r_info"
-     ]
-    },
-    {
-     "id": "r_photo",
-     "component": "Image",
-     "variant": "avatar",
-     "url": {
-      "@path": "photo"
-     },
-     "description": {
-      "@call": "formatString",
-      "args": {
-       "value": "${goal}"
-      }
-     }
-    },
-    {
-     "id": "r_info",
-     "component": "Column",
-     "weight": 1,
-     "children": [
-      "r_title",
-      "r_meta"
-     ]
-    },
-    {
-     "id": "r_title",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "**${goal}**"
-      }
-     }
-    },
-    {
-     "id": "r_meta",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "${kid} · ${stars} · ${note}"
-      }
-     },
-     "variant": "caption"
-    }
-   ]
-  },
-  "props": {
-   "home": {
-    "list": {
-     "item": {
-      "view": "r_body"
-     },
-     "primary": {
-      "label": "+1",
-      "action": {
-       "event": {
-        "name": "bump",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "v": {
-          "@path": "stars"
-         }
-        }
-       }
-      }
-     },
-     "actions": [
-      {
-       "label": "Edit",
-       "action": {
-        "event": {
-         "name": "edit",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "a11y": "Edit star"
-      }
-     ]
-    }
-   }
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "0bd60176566537de"
-   }
-  },
-  "permissions": [
-   "camera"
+  "with": [
+   "photo"
   ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "goal": "",
-    "kid": [
-     "Sam"
-    ],
-    "stars": 0,
-    "note": "",
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "goal"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "kind": "counter"
  },
  "tests": [
   {
@@ -447,7 +71,19 @@
       "goal": "x",
       "kid": "x",
       "stars": 0,
-      "note": "x"
+      "note": "x",
+      "counted": "x",
+      "photo": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

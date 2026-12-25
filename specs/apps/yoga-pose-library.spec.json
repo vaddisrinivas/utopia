@@ -19,12 +19,18 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Beginner",
+     "Intermediate",
+     "Advanced"
+    ]
    },
    {
     "key": "secs",
-    "label": "Secs",
-    "type": "number"
+    "label": "Seconds",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "notes",
@@ -309,11 +315,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

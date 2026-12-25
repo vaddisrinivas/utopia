@@ -6,6 +6,8 @@ import { createWidget, type WidgetEnvironment } from "expo-widgets";
 import { AppState } from "react-native";
 import { library } from "@utopia/util/libraryPort";
 import { withPictures } from "./widgetPics";
+import { log } from "@utopia/net/log";
+import { onRules } from "@utopia/net/rules";
 import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNodes";
 import { page } from "@utopia/device/page";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
@@ -62,7 +64,7 @@ const Actions = (p: ActProps, env: WidgetEnvironment) => {
   const n = env.widgetFamily === "systemLarge" ? 8 : env.widgetFamily === "systemMedium" ? 4 : 2, items = (p.items ?? []).slice(0, n);
   if (!items.length) return <Text modifiers={[font({ size: 13 }), foregroundStyle(c.muted), bg, widgetURL(p.home)]}>Add quick actions in Utopia: Settings → Quick actions.</Text>;
   const press = (k: string) => (() => ({ tapped: [...(p.tapped ?? []).slice(-19), { k, at: Date.now() }], said: "…" })) as () => void;
-  const btn = (a: ActProps["items"][number]) => <Button key={a.key} label={a.label} onPress={press(a.key)} modifiers={[buttonStyle("bordered"), frame({ maxWidth: 1000 }), lineLimit(1)]} />;
+  const btn = (a: ActProps["items"][number]) => <Button key={a.key} target={a.key} label={a.label} onPress={press(a.key)} modifiers={[buttonStyle("bordered"), frame({ maxWidth: 1000 }), lineLimit(1)]} />;
   const rows = n === 2 ? items.map((a) => [a]) : items.reduce<ActProps["items"][]>((r, a, i) => (i % 2 ? r[r.length - 1].push(a) : r.push([a]), r), []);
   return (
     <VStack spacing={6} modifiers={[fill, bg]}>
@@ -98,7 +100,7 @@ const Utopia = (p: UProps, env: WidgetEnvironment) => {
         <VStack key={i} alignment="leading" spacing={2}>{x.items.slice(0, lock ? 2 : 4).map((it, j) => <Text key={j} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(1)]}>{`• ${it}`}</Text>)}</VStack>
       ) : x.t === "chart" ? <Text key={i} modifiers={[font({ size: 11 }), foregroundStyle(c.muted), lineLimit(1)]}>{x.points.join(" · ")}</Text>
         : <Text key={i} modifiers={[font({ size: 13 }), foregroundStyle(c.text), lineLimit(2)]}>{x.text}</Text>)}
-      {lock ? null : w.buttons.map((b) => <Button key={b.k} label={p.armed === b.k ? "Tap again" : b.label} onPress={press(b.k, b.confirm)} modifiers={[buttonStyle("bordered"), frame({ minHeight: 32 })]} />)}
+      {lock ? null : w.buttons.map((b) => <Button key={b.k} target={b.confirm ? undefined : b.k} label={p.armed === b.k ? "Tap again" : b.label} onPress={press(b.k, b.confirm)} modifiers={[buttonStyle("bordered"), frame({ minHeight: 32 })]} />)}
       {[w.aiLeft].filter((x) => x !== undefined && !lock).map((x) => <Text key="ai" modifiers={[font({ size: 10 }), foregroundStyle(c.muted)]}>{`AI: ${x} left today`}</Text>)}
       <Spacer />
     </VStack>
@@ -108,7 +110,7 @@ const Utopia = (p: UProps, env: WidgetEnvironment) => {
 };
 const utopia = createWidget<UProps>("Utopia", Utopia, { v: 1, at: 0, widgets: [], look, home: link(), tapped: [], armed: "", said: "" });
 let lastW = "";
-const pushWidgets = () => { const s = widgetsSnapshot(8, quickKey), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void utopia.updateSnapshot({ ...s, look, home: link(), tapped: [], armed: "", said: "" }); } };
+const pushWidgets = () => { const s = widgetsSnapshot(8, quickKey), key = JSON.stringify(s.widgets); if (key !== lastW) { lastW = key; void tapsOnUtopia().then((tapped) => utopia.updateSnapshot({ ...s, look, home: link(), tapped, armed: "", said: "" }), (e) => { lastW = ""; log("", "workflow", `couldn't redraw the widget: ${String(e)}`); }); } };
 const tapsOnUtopia = async (): Promise<Tap[]> => ((await utopia.getTimeline()).at(-1)?.props.tapped ?? []);
 
 let last = "", timer: ReturnType<typeof setTimeout> | undefined;
@@ -120,15 +122,27 @@ const push = () => {
   void withPictures(s).then((r) => widget.updateSnapshot({ ...r, look, home: link() })); // a picture line is drawn first (widgetPics.ts)
 };
 
+/** An erase: each widget keeps what it was last handed, so each is handed nothing. */
+export async function emptyWidgets() {
+  clearTimeout(timer);
+  last = lastW = "";
+  const none = { v: 1 as const, at: Date.now(), look, home: link() };
+  await Promise.all([
+    widget.updateSnapshot({ ...none, apps: [] }),
+    utopia.updateSnapshot({ ...none, widgets: [], tapped: [], armed: "", said: "" }),
+    actions.updateSnapshot({ items: [], tapped: [], said: "", look, home: link() }),
+  ]);
+}
+
 /** Keeps the widget current: on start, after saves (debounced; a pinned app may read another's data), a pin or unpin, and on leaving Utopia (formulas read today()). */
 export function startWidget() {
   const soon = () => (clearTimeout(timer), (timer = setTimeout(() => (push(), pushWidgets()), 1500)));
   const offSave = library.onSave(() => void (library.pinned().length && soon()));
-  const offHome = onHome(soon);
+  const offHome = onHome(soon), offRules = onRules(() => (push(), pushWidgets())); // an app closed here: its rows go at once
   const away = AppState.addEventListener("change", (s) => void (s === "background" && push()));
   push(); pushWidgets();
   const offPage = page.on(() => setTimeout(pushWidgets, 1500));
   const offActions = startActions((a) => actions.updateSnapshot({ ...a, look, home: link() }), tapsOnIos);
   const offUtopia = startActions(() => ((lastW = ""), pushWidgets()), tapsOnUtopia, "Utopia"); // a widget's buttons run through the same tap path, then the widget redraws
-  return () => (offPage(), offSave(), offHome(), away.remove(), offActions(), offUtopia(), clearTimeout(timer));
+  return () => (offRules(), offPage(), offSave(), offHome(), away.remove(), offActions(), offUtopia(), clearTimeout(timer));
 }

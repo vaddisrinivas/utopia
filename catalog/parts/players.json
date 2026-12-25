@@ -1,0 +1,96 @@
+{
+ "id": "players",
+ "summary": "How many are playing: only the games that fit that many people.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:filter"
+ ],
+ "ui": {
+  "players": ""
+ },
+ "computed": {
+  "/view/base": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/ui/players"
+      },
+      "b": 0
+     }
+    },
+    "then": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "below": {
+       "$if": "num2",
+       "then": {
+        "{{num}}": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@path": "/ui/players"
+          },
+          "b": 1
+         }
+        }
+       }
+      },
+      "above": {
+       "$if": "num2",
+       "then": {
+        "{{num2}}": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@path": "/ui/players"
+          },
+          "b": 1
+         }
+        }
+       },
+       "else": {
+        "{{num}}": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@path": "/ui/players"
+          },
+          "b": 1
+         }
+        }
+       }
+      }
+     }
+    },
+    "else": {
+     "@path": "/{{items}}"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "players",
+   "component": "TextField",
+   "variant": "number",
+   "label": "How many are playing?",
+   "value": {
+    "@path": "/ui/players"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "players",
+   "order": 24
+  }
+ ]
+}

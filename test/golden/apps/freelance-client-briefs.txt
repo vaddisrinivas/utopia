@@ -1,61 +1,103 @@
 # freelance-client-briefs — Client Briefs
 
 ## data
-start #b204d0e5e8 briefs:[3] draft:object ui:object view:object $me:object
+start #1f8d60389b briefs:[3] columns:[4] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"client":"Acme","due":"2026-12-10","id":"s2","kind":…#be5ac0050b
 computed /view/s/count = 3
 computed /view/base = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8
-computed /view/s/late = 0
+computed /view/next = [{"client":"Acme","due":"2026-12-10","id":"s2","kind":…#d469598741
+computed /view/s/days = 271
 computed /view/s/soon = 0
-computed /view/s/dow = "sat"
-computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
-computed /view/md = "# Client Briefs\n\n- Acme\n- Nova\n- Orbit"
 computed /view/chart = [{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
+computed /view/s/dow = "sat"
+computed /view/day = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Acme, Nova, Orbit"
+computed /view/md = "# Client Briefs\n\n- Acme\n- Nova\n- Orbit"
+computed /view/shown/count = 3
+computed /view/shown/soon = 0
 reload same; reopen same
 without /briefs: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Client Briefs" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share briefs"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share briefs"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Brief"
-    Badge#late_badge text="0 late" tone="warn" visible=false
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Countdown#cd label="Acme in 271 days" to="2026-12-10" visible=true
+    Row#stats visible=true
       Stat#st_count label="Briefs" value=3
       Stat#st_soon label="Next 7 days" value=0
-    Tabs#tabs tabs=["Briefs","Table","Stats","More"]
+    Tabs#tabs tabs=["Briefs","Board","Calendar","Table","Order","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find briefs…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["due"] options=[{"label":"Client","value":"client"},{"label":"Due","value":"due"}]
-          List#list item={"meta":["due","scope","kind"],"sub":"scope","title":"client"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Design","value":…#7416b8731b
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["due"] options=[{"label":"Client","value":"client"},{"label":"Due","v…#cb0c7dbb0c
+          List#list item={"avatar":"client","meta":["due","scope","kind"],"sub"…#84703c3b04
             rows /view/list ×3
-              item title=["Acme"] sub=["3 articles"] meta=["2026-12-10","3 articles","Writing"]
-              … 2 more rows #f984e30333
+              item title=["Acme"] sub=["3 articles"] meta=["2026-12-10","3 articles","Writing"] avatar=["Acme"]
+              … 2 more rows #e355952a06
             primary "Edit" action=edit{"id":"s2"}
             action "Duplicate" action=dup{"client":"Acme","due":"2026-12-10","id":"s2",…#258692f45d
+            action "Read aloud" action=speak{"more":"3 articles","text":"Acme"}
             action "Delete" action=delete_row{"id":"s2"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 columns=[{"label":"Design","name":"Design","value":"Design"},{…#d5b958bd48 field="kind" titleKey="client" due="due" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Briefs board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 dateKey="due" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its briefs."
+          List#day item={"meta":["due","scope","kind"],"title":"client"}
+            rows /view/day ×3
+              item title=["Nova"] meta=["2026-12-14","5 pages","Design"]
+              … 2 more rows #759097de09
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
         Column#t_tbl
-          List#tbl item={"edit":true,"meta":[{"field":"due","label":"Due"},{"e…#1d43a93446 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#ee8487e32e
+          List#tbl item={"edit":true,"meta":[{"field":"due","label":"Due"},{"f…#24d486c807 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#ee8487e32e
             rows /view/list ×3
               item title=["Acme"] edit=[null] meta=["2026-12-10","3 articles","Writing"]
               … 2 more rows #a4ebed0ffd
             primary "Edit" action=edit{"id":"s2"}
-      tab 2:
+      tab 4:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /briefs ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Nova" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #95c3d0605f
+      tab 5:
         Column#t_stats
+          Plot#chart variant="donut" title="By Kind" data=[{"label":"Design","value":1},{"label":"Writing","valu…#da0de4d0b7
           Heatmap#heat title="Briefs by day" data=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 dateKey="due" weeks=12
           Text#stats_note variant="caption" text="3 briefs"
-      tab 3:
+      tab 6:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -71,156 +113,264 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New brief"
-    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
-    DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_scope label="Scope" variant="shortText" value="" placeholder="e.g. 5 pages"
-    TextField#in_kind label="Kind" variant="shortText" value="Design" placeholder="e.g. Design"
-    Text#f_contact variant="caption" text=""
-    Button#f_who action=who{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf suggest=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 suggestKey="client" visible=true
+    DateTimeInput#in_due label="Due" enableDate=true quick=false value="" visible=true
+    TextField#in_scope label="Scope" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate scope"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Writing…#55f29a06fa visible=true
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
       Text#f_who_t text="Pick from contacts"
-    CheckBox#f_remind label="Remind me on the Due" value=false
-    Button#save variant="primary" action=save{}
+    Text#f_file_t variant="caption" text="No file attached" visible=true
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{} visible=true
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Due" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate scope"
 
 ## screen edit
   Column#root
     Text#title text="## Edit brief"
-    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf
-    DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_scope label="Scope" variant="shortText" value="" placeholder="e.g. 5 pages"
-    TextField#in_kind label="Kind" variant="shortText" value="Design" placeholder="e.g. Design"
-    Text#f_contact variant="caption" text=""
-    Button#f_who action=who{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_client label="Client" variant="shortText" value="" placeholder="e.g. Nova" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#922ef210cf suggest=[{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#bbd470dfd8 suggestKey="client" visible=true
+    DateTimeInput#in_due label="Due" enableDate=true quick=false value="" visible=true
+    TextField#in_scope label="Scope" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate scope"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Design"] options=[{"label":"Design","value":"Design"},{"label":"Writing…#55f29a06fa visible=true
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
       Text#f_who_t text="Pick from contacts"
-    CheckBox#f_remind label="Remind me on the Due" value=false
-    Row#f_reach
+    Text#f_file_t variant="caption" text="No file attached" visible=true
+    Media#f_file url="" title="Attachment" height=160 visible=false
+    Button#f_file_pick action=pick_attach{} visible=true
+      Text#f_file_pick_t text="Attach a file"
+    CheckBox#f_remind label="Remind me on the Due" value=false visible=true
+    Row#f_reach visible=true
       Button#f_call action=call{}
         Text#f_call_t text="Call"
       Button#f_text action=text{}
         Text#f_text_t text="Text"
       Button#f_mail action=mail{}
         Text#f_mail_t text="Email"
-    Button#f_cal action=calendar{"at":"","title":""}
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
       Text#f_cal_t text="Add to calendar"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete brief"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_dict action=dictate{}
-      Text#f_dict_t text="🎙 Dictate scope"
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #1edd6c1d74
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📨 "}]]
-  /ui/added = "added"
-call button={} toast=["No phone number saved — pick from contacts"]
+  headless ok "Done" #4d8bbfc136
+after_save args={}
+  headless ok "Done" #7e1d53e657
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+bg_sync args={} native=[["background",{"off":true,"run":"digest"}]]
+  headless ok "Done" #7e1d53e657
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Client Briefs: "}]]
+  /ui/added = true
+call button={} toast=["No phone number saved. Pick from contacts."]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #7e1d53e657
 delete_row button={"id":"s2"} toast=["Brief deleted"]
   /briefs = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#c6ba69a4d4
+  /view/ai_names = "Nova, Orbit"
   /view/base = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#c6ba69a4d4
   /view/chart = [{"label":"Design","value":1},{"label":"Video","value":1}]
+  /view/day = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#c6ba69a4d4
   /view/list = [{"client":"Nova","due":"2026-12-14","id":"s1","kind":…#c6ba69a4d4
   /view/md = "# Client Briefs\n\n- Nova\n- Orbit"
+  /view/next/0/client = "Nova"
+  /view/next/0/due = "2026-12-14"
+  /view/next/0/id = "s1"
+  /view/next/0/kind = "Design"
+  /view/next/0/scope = "5 pages"
   /view/s/count = 2
-  headless ok "Brief deleted" #67e19d7b69
+  /view/s/days = 275
+  /view/shown/count = 2
+  headless ok "Brief deleted" #7e1d53e657
 dictate button={} native=[["dictate",null]]
   /draft/scope = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
+digest args={}
+  headless ok "Done" #7e1d53e657
 dup button={"client":"Acme","due":"2026-12-10","id":"s2","kind":"Writing"…#258692f45d toast=["Brief copied"] native=[["haptic",null]]
   /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#30771e722e
+  /view/ai_names = "Acme, Acme, Nova, Orbit"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#30771e722e
   /view/chart/0/label = "Writing"
   /view/chart/0/value = 2
   /view/chart/1/label = "Design"
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#30771e722e
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"Acme","due…#7348e692ed
   /view/md = "# Client Briefs\n\n- Acme\n- Acme\n- Nova\n- Orbit"
+  /view/next/0/at = "2026-03-14T15:09:26.000Z"
+  /view/next/0/id = "0000000000000003"
   /view/s/count = 4
-  headless ok "Brief copied" #5fe0ceba50
+  /view/shown/count = 4
+  headless ok "Brief copied" #9b58f583e4
 edit button={"id":"s2"} →edit
   /draft/client = "Acme"
   /draft/contact = ∅
   /draft/due = "2026-12-10"
+  /draft/file = ∅
   /draft/id = "s2"
   /draft/kind = "Writing"
   /draft/remind = ∅
   /draft/scope = "3 articles"
   /ui/editing = "s2"
   /view/history/0/item = {"client":"Acme","due":"2026-12-10","id":"s2","kind":"…#258692f45d
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #d152134ce4
 live button={} native=[["invite",null]]
 mail button={} toast=["No email saved. Pick from contacts."]
+move_down button={"id":"s1"}
+  /briefs/0/client = "Acme"
+  /briefs/0/due = "2026-12-10"
+  /briefs/0/id = "s2"
+  /briefs/0/kind = "Writing"
+  /briefs/0/scope = "3 articles"
+  /briefs/1/client = "Nova"
+  /briefs/1/due = "2026-12-14"
+  /briefs/1/id = "s1"
+  /briefs/1/kind = "Design"
+  /briefs/1/scope = "5 pages"
+  /view/base/0/client = "Acme"
+  /view/base/0/due = "2026-12-10"
+  /view/base/0/id = "s2"
+  /view/base/0/kind = "Writing"
+  /view/base/0/scope = "3 articles"
+  /view/base/1/client = "Nova"
+  /view/base/1/due = "2026-12-14"
+  /view/base/1/id = "s1"
+  /view/base/1/kind = "Design"
+  /view/base/1/scope = "5 pages"
+  /view/chart/0/label = "Writing"
+  /view/chart/1/label = "Design"
+  /view/day/0/client = "Acme"
+  /view/day/0/due = "2026-12-10"
+  /view/day/0/id = "s2"
+  /view/day/0/kind = "Writing"
+  /view/day/0/scope = "3 articles"
+  /view/day/1/client = "Nova"
+  /view/day/1/due = "2026-12-14"
+  /view/day/1/id = "s1"
+  /view/day/1/kind = "Design"
+  /view/day/1/scope = "5 pages"
+  headless refused "Client Briefs: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Client Briefs: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #c7b49a0642
+  headless ok "Done" #efe757a40a
 pdf button={} native=[["pdf",{"text":"# Client Briefs\n\n- Acme\n- Nova\n- Orbit","title":"Client Briefs"}]]
+pick_attach button={} native=[["pickFile",null]]
+  /draft/file = "file:///docs/a.pdf"
+  /ui/picked/name = "a.pdf"
+  /ui/picked/size = 1200
+  /ui/picked/uri = "file:///docs/a.pdf"
 print button={} native=[["print",{"text":"# Client Briefs\n\n- Acme\n- Nova\n- Orbit","title":"Client Briefs"}]]
 remove button={} toast=["Brief deleted"]
-  headless ok "Brief deleted" #67e19d7b69
+  headless ok "Brief deleted" #7e1d53e657
 row_add args={} native=[["haptic",null]]
-  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#a4235c2167
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#a4235c2167
-  /view/chart = [{"label":"","value":1},{"label":"Design","value":1},{…#e85197414f
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#3ede240993
+  /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#13bc99ba1d
+  /view/ai_names = "New brief, Acme, Nova, Orbit"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#13bc99ba1d
+  /view/chart/0/value = 2
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#13bc99ba1d
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"New brief"…#8e7d432cfb
   /view/md = "# Client Briefs\n\n- New brief\n- Acme\n- Nova\n- Orbit"
   /view/s/count = 4
-  /view/s/late = 1
-  headless ok "Done" #fe53ca3e0e
+  /view/shown/count = 4
+  headless ok "Done" #0b620b1915
 save button={} toast=["Client is required"]
-  headless ok "Client is required" #67e19d7b69
+  headless ok "Client is required" #7e1d53e657
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"freelance-client-briefs.md","text":"# Client Briefs\n\n- Acme\n- Nova\n- Orbit"}]]
-share button={} native=[["share","📨 Client Briefs\n• Acme\n• Nova\n• Orbit"]]
+share button={} native=[["share","Client Briefs\n• Acme\n• Nova\n• Orbit"]]
+speak button={"more":"3 articles","text":"Acme"} native=[["speak","Acme. 3 articles"]]
+  headless ok "Done" #7e1d53e657
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /briefs = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#528b33b537
   /ui/said = "two lattes and a croissant"
+  /view/ai_names = "two lattes and a croissant, Acme, Nova, Orbit"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#528b33b537
   /view/chart = [{"label":"—","value":1},{"label":"Design","value":1},…#9cb01fcd71
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#528b33b537
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","client":"two lattes…#8cb8c99492
   /view/md = "# Client Briefs\n\n- two lattes and a croissant\n- Ac…#500d913d0a
   /view/s/count = 4
-text button={} toast=["No phone number saved — pick from contacts"]
+  /view/shown/count = 4
+text button={} toast=["No phone number saved. Pick from contacts."]
+unlock button={} native=[["unlock",null]]
+  /$open = true
 who button={} native=[["pickContact",null]]
   /draft/client = "Ada Lovelace"
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
 
-## expressions ×29
+## expressions ×46
 {"@call":"and","args":{"values":[{"@call":…#3091c2e955 → false
+{"@call":"and","args":{"values":[{"@call":…#d50f618981 → false
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Cli…#47376ee6f0 → "# Client Briefs\n\n- Acme\n- Nova\n- Orbit"
-{"@call":"concat","args":{"values":["📨 Cli…#5a25d854ee → "📨 Client Briefs\n• Acme\n• Nova\n• Orbit"
+{"@call":"concat","args":{"values":["Clien…#f8303e5561 → "Client Briefs\n• Acme\n• Nova\n• Orbit"
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
 {"@call":"concat","args":{"values":[{"@pat…#3e6b133a85 → ""
 {"@call":"count","args":{"above":{"due":{"…#13d9898661 → 0
-{"@call":"count","args":{"below":{"due":{"…#4a84ee87b7 → 0
+{"@call":"dateDiff","args":{"from":{"@call…#ac4a4fc908 → 271
+{"@call":"filter","args":{"list":{"@path":…#449e582baa → [{"client":"Nova","due":"2026-12-14","id":"s1"…#bbd470dfd8
 {"@call":"find","args":{"id":{"@path":"/$e…#6e398b5f58 → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Design"
 {"@call":"formatString","args":{"value":"$…#b5db25d987 → "3 briefs"
-{"@call":"formatString","args":{"value":"$…#074c9ea7a7 → "0 late"
-{"@call":"formatString","args":{"value":"📨…#ae6efd970e → "📨 "
-{"@call":"formatString","args":{"value":"📨…#5cd85a21fd → "📨 "
+{"@call":"formatString","args":{"value":"$…#9a8a3f3207 → "0 briefs in the next 7 days"
+{"@call":"formatString","args":{"value":"C…#13388c8b4b → "Client Briefs: "
+{"@call":"formatString","args":{"value":"C…#e37cb0b1ee → "Client Briefs: "
+{"@call":"formatString","args":{"value":"F…#b6755566a8 → "From these briefs what should I do next, and …#bffafe85ee
+{"@call":"formatString","args":{"value":"I…#405a0605d5 → "In three short lines summarize my briefs: Acme, Nova, Orbit"
+{"@call":"formatString","args":{"value":"f…#11785d36e1 → "freelance-client-briefs-"
 {"@call":"groupCount","args":{"field":"kin…#411ba9ef81 → [{"label":"Design","value":1},{"label":"Writin…#da0de4d0b7
-{"@call":"gt","args":{"a":{"@path":"/view/s/late"},"b":0}} → false
+{"@call":"gt","args":{"a":{"@path":"/view/s/soon"},"b":0}} → false
+{"@call":"if","args":{"condition":{"@call"…#91c59e6a42 → [{"client":"Acme","due":"2026-12-10","id":"s2"…#be5ac0050b
 {"@call":"if","args":{"condition":{"@call"…#05cb89e368 → ""
 {"@call":"if","args":{"condition":{"@call"…#6f39af4a94 → ""
+{"@call":"if","args":{"condition":{"@call"…#d4e9a73e05 → "No file attached"
+{"@call":"if","args":{"condition":{"@call"…#c5d397f17b → "Pick a day to see its briefs."
 {"@call":"if","args":{"condition":{"@call"…#612ffc7fe3 → "due"
+{"@call":"if","args":{"condition":{"@call"…#b13d2710a0 → "Acme in 271 days"
+{"@call":"if","args":{"condition":{"@call"…#4059ec22bf → "2026-12-10"
+{"@call":"if","args":{"condition":{"@path"…#43b26db9ab → [{"client":"Nova","due":"2026-12-14","id":"s1"…#bbd470dfd8
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#708cc76111 → 0
 {"@call":"isEmpty","args":{"value":{"@path…#376ab647dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#2577c52b34 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#95c5c9ccaa → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#85b877cc72 → "Acme, Nova, Orbit"
 {"@call":"length","args":{"value":{"@path":"/briefs"}}} → 3
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"required","args":{"value":{"@pat…#52f9f199bf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"due","desc":…#e21f3f0e06 → [{"client":"Acme","due":"2026-12-10","id":"s2"…#be5ac0050b
+{"@call":"take","args":{"list":{"@call":"s…#b99e8d4b54 → [{"client":"Acme","due":"2026-12-10","id":"s2"…#d469598741
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

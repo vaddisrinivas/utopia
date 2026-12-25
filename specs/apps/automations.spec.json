@@ -8,7 +8,7 @@
    "automations-glance"
   ],
   "name": "Automations",
-  "desc": "When something happens (a time, a place, the battery, an app's data, a connector, a webhook, your voice), do steps across your apps. Every rule is shown in plain words, can be dry-run, logged and undone.",
+  "desc": "When something happens (a time, a place, the battery, an app's data, a connector, a webhook, your voice), do steps across your apps. Every rule is shown in plain words, can be dry-run, and every run is logged.",
   "icon": "robot-outline",
   "color": "#7c3aed",
   "category": "Tools"
@@ -182,9 +182,6 @@
      }
     },
     {
-     "inc": "/ui/ran"
-    },
-    {
      "set": "/ui/last",
      "to": {
       "@path": "/$event/name"
@@ -205,7 +202,7 @@
       "result": {
        "@call": "formatString",
        "args": {
-        "value": "Done: ${/$event/then}"
+        "value": "Reminded you: ${/$event/then}"
        }
       },
       "undone": false
@@ -232,52 +229,6 @@
        "@path": "/$event/name"
       }
      }
-    }
-   ],
-   "undo_last": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/last"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Nothing to undo"
-      }
-     ],
-     "else": [
-      {
-       "add": "/history",
-       "top": true,
-       "item": {
-        "at": {
-         "@call": "today",
-         "args": {}
-        },
-        "rule": {
-         "@path": "/ui/last"
-        },
-        "kind": "undone",
-        "result": "Put back what the last run changed",
-        "undone": true
-       }
-      },
-      {
-       "inc": "/ui/ran",
-       "by": -1
-      },
-      {
-       "set": "/ui/last",
-       "to": ""
-      },
-      {
-       "toast": "Last run undone"
-      }
-     ]
     }
    ],
    "duplicate_rule": [
@@ -371,7 +322,17 @@
    "words": [
     {
      "if": {
-      "@path": "/ui/draft/name"
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/draft/name"
+         }
+        }
+       }
+      }
      },
      "then": [
       {
@@ -401,37 +362,69 @@
    ],
    "daily_check": [
     {
-     "patch": "/rules",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "runs": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/runs"
-        },
-        "b": 1
+     "each": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/rules"
+       },
+       "where": {
+        "enabled": true,
+        "when": "time"
        }
       }
-     }
-    },
-    {
-     "add": "/history",
-     "top": true,
-     "item": {
-      "at": {
-       "@call": "today",
-       "args": {}
+     },
+     "do": [
+      {
+       "patch": "/rules",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "runs": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@path": "/$event/item/runs"
+          },
+          "b": 1
+         }
+        }
+       }
       },
-      "rule": {
-       "@path": "/$event/name"
+      {
+       "add": "/history",
+       "top": true,
+       "item": {
+        "at": {
+         "@call": "today",
+         "args": {}
+        },
+        "rule": {
+         "@path": "/$event/item/name"
+        },
+        "kind": "ran",
+        "result": {
+         "@call": "formatString",
+         "args": {
+          "value": "Reminded you: ${/$event/item/then}"
+         }
+        },
+        "undone": false
+       }
       },
-      "kind": "ran",
-      "result": "Started by voice or Shortcuts",
-      "undone": false
-     }
+      {
+       "native": "notify",
+       "args": {
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/$event/item/name} ran"
+         }
+        }
+       }
+      }
+     ]
     }
    ],
    "pause_all": [
@@ -516,10 +509,6 @@
     "n": {
      "action": "new_rule",
      "label": "New rule"
-    },
-    "u": {
-     "action": "undo_last",
-     "label": "Undo last run"
     },
     "h": {
      "action": "show_history",
@@ -611,7 +600,19 @@
        "component": "Stat",
        "label": "Runs today",
        "value": {
-        "@path": "/ui/ran"
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/history"
+         },
+         "where": {
+          "kind": "ran",
+          "at": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
        }
       },
       {
@@ -660,21 +661,6 @@
        "action": {
         "event": {
          "name": "show_history"
-        }
-       }
-      },
-      {
-       "id": "b_undo_t",
-       "component": "Text",
-       "text": "Undo last run"
-      },
-      {
-       "id": "b_undo",
-       "component": "Button",
-       "child": "b_undo_t",
-       "action": {
-        "event": {
-         "name": "undo_last"
         }
        }
       },
@@ -1006,7 +992,6 @@
        "id": "bar2",
        "component": "Row",
        "children": [
-        "b_undo",
         "b_stop"
        ],
        "align": "center",
@@ -1172,7 +1157,7 @@
         "rule": "Morning briefing",
         "kind": "ran",
         "result": "Sent 1 notification",
-        "undone": true
+        "undone": false
        }
       ],
       "ui": {
@@ -1188,7 +1173,6 @@
        "plan": "",
        "said": "",
        "last": "",
-       "ran": 1,
        "more": false
       }
      }
@@ -1628,6 +1612,55 @@
       "undone": false
      }
     ]
+   }
+  },
+  {
+   "name": "pause all switches every rule off and keeps them",
+   "data": {
+    "rules": [
+     {
+      "id": "a",
+      "name": "a",
+      "when": "time",
+      "detail": "",
+      "cond": "",
+      "then": "",
+      "perms": "",
+      "enabled": true,
+      "runs": 0
+     },
+     {
+      "id": "b",
+      "name": "b",
+      "when": "time",
+      "detail": "",
+      "cond": "",
+      "then": "",
+      "perms": "",
+      "enabled": true,
+      "runs": 0
+     },
+     {
+      "id": "c",
+      "name": "c",
+      "when": "time",
+      "detail": "",
+      "cond": "",
+      "then": "",
+      "perms": "",
+      "enabled": false,
+      "runs": 0
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "pause_all"
+    }
+   ],
+   "expect": {
+    "/view/on": 0,
+    "/view/n": 3
    }
   }
  ]

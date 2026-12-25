@@ -75,7 +75,7 @@ export function extract(app: J): Blueprint {
     const required = all.find((c) => Array.isArray(c["@checks"]) && li === 0 && fields.some((f) => draftKey(c) === f.key))?.value as J | undefined;
     const reqKey = required && typeof required["@path"] === "string" ? (required["@path"] as string).slice(7) : undefined;
     const title = fields.find((f) => f.key === reqKey && (f.kind === "text" || f.kind === "longtext"))?.key ?? fields.find((f) => f.kind === "text")?.key ?? fields.find((f) => f.kind === "longtext")?.key ?? fields[0]?.key ?? "";
-    const add = li === 0 ? all.find((c) => c.component === "Text" && typeof c.text === "string" && /^\+ \S/.test(c.text as string))?.text as string | undefined : undefined;
+    const add = li === 0 ? all.find((c) => c.component === "Text" && typeof c.text === "string" && /^\+ (?!Add$)\S/.test(c.text as string))?.text as string | undefined : undefined; // a bare "+ Add" (a long name shortened to fit) names nothing
     const noun = add ? add.slice(2).trim() : cap(singular(key.replace(/[-_]+/g, " ")));
     const seed = Array.isArray(seedModel[key]) ? (seedModel[key] as unknown[]).filter(isObj) : [];
     return { key, noun, title, fields, seed };
@@ -86,7 +86,8 @@ export function extract(app: J): Blueprint {
 
 // ---------- shape: what makes templates the same ----------
 /** The kinds of a list's fields, with the title first: the signature two lists must share (±) to be one template. */
-export const kindsOf = (l: Listing): string[] => l.fields.map((f) => (f.key === l.title ? "title" : f.kind === "slider" ? "number" : f.kind === "longtext" ? "text" : f.kind === "url" || f.kind === "email" || f.kind === "phone" ? "text" : f.kind)).sort();
+// "remind" is the tick that asks for a reminder (ADR 0089 apps keep it with the row), not part of what a record holds.
+export const kindsOf = (l: Listing): string[] => l.fields.filter((f) => f.key !== "remind").map((f) => (f.key === l.title ? "title" : f.kind === "slider" ? "number" : f.kind === "longtext" ? "text" : f.kind === "url" || f.kind === "email" || f.kind === "phone" ? "text" : f.kind)).sort();
 export const shapeOf = (b: Blueprint): string => kindsOf(b.lists[0]).join(",");
 
 /** The generic blueprint of a shape: what the template file is made from. */

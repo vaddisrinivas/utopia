@@ -18,13 +18,21 @@
    },
    {
     "key": "dist",
-    "label": "Dist",
-    "type": "text"
+    "label": "Distance",
+    "type": "choice",
+    "options": [
+     "5K",
+     "10K",
+     "Half",
+     "Fun run"
+    ]
    },
    {
     "key": "bib",
+    "avg": false,
     "label": "Bib",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "picked",
@@ -219,11 +227,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

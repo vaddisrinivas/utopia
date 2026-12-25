@@ -1,14 +1,14 @@
 # daily-journal — Daily Journal
 
 ## data
-start #0214685a4b entries:[6] prompts:[8] streak:object draft:object ui:object view:object $me:object
+start #ca27075c9a entries:[6] prompts:[8] streak:object draft:object ui:object view:object $me:object
 computed /view/list = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
 computed /view/entry = ∅
 computed /view/day = [{"body":"Long walk by the river, **read for an hour**…#ef52694d4e
 computed /view/yearAgo = []
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/count = 6
-computed /view/s/week = 5
+computed /view/s/week = 0
 computed /view/s/avg = 6.8
 computed /view/s/streak = 4
 computed /view/mj = {"body":"Laughed a lot. Should do this **every month**…#2db938c8c2
@@ -38,8 +38,8 @@ newer data kept: 2
               Button#pr_ai action=ai_prompt{} variant="borderless" @accessibility={"label":"Ask the AI for a prompt"}
                 Text#pr_ai_t text="✨ AI"
         Row#stats
-          Stat#st_streak score=true label="Streak" value=4 caption="days"
-          Stat#st_week label="This week" value=5 caption="entries"
+          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_week label="This week" value=0 caption="entries"
           Stat#st_avg label="Avg mood" value=6.8 caption="of 10"
         ChoicePicker#tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Work","value":"W…#8dc959a303
         TextField#search label="Search" value="" placeholder="Find entries…"
@@ -153,23 +153,23 @@ ai_prompt button={}
   /ui/prompt = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #a9ab061768
+  headless ok "Done" #2202f4f923
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #55b442edcb
+  headless ok "Done" #1730c7e112
 from_prompt button={} →edit
   /draft/body = "_What made today different from yesterday?_\n\n"
   /draft/date = "2026-03-14"
-  headless ok "Done" #168d31eb8e
+  headless ok "Done" #100822b722
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this entry"}]]
 new button={} →edit
   /draft/date = "2026-03-14"
-  headless ok "Done" #b7e74c2b59
+  headless ok "Done" #7e3214730d
 next_prompt button={}
-  headless ok "Done" #44236a88ed
+  headless ok "Done" #56aa13a4fe
 open button={"id":"s1","locked":false} →entry
   /ui/open = "s1"
   /view/entry = {"body":"Long walk by the river, **read for an hour**,…#ad22778ad7
@@ -181,19 +181,19 @@ place button={} native=[["location",null],["fetch",{"url":"https://api.open-mete
   /draft/weather = "☀️ 0°C"
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #11e3cafcbb
+  headless ok "Done" #77f21ff261
 reflect button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #a9ab061768
+  headless ok "Pick a day and time first" #2202f4f923
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #a9ab061768
+  headless ok "Entry deleted" #2202f4f923
 save button={} toast=["Headline is required"]
-  headless ok "Headline is required" #a9ab061768
+  headless ok "Headline is required" #2202f4f923
 share button={} native=[["share","🖋️  · \n\n"]]
 unphoto button={}
-  headless ok "Done" #a9ab061768
+  headless ok "Done" #2202f4f923
 week_ai button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -201,7 +201,7 @@ week_ai button={}
 ## expressions ×50
 {"@call":"concat","args":{"values":[{"@cal…#ec542fdf8e → "☀️ 0°C"
 {"@call":"concat","args":{"values":[{"@pat…#d2b5589e39 → ""
-{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 5
+{"@call":"count","args":{"above":{"date":{…#8342f98b0a → 0
 {"@call":"daily","args":{"date":"date","da…#ec68135068 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"eq","args":{"a":{"@path":"/draft…#60ec446cae → false
 {"@call":"eq","args":{"a":{"@path":"/strea…#bb9202f704 → false
@@ -209,7 +209,7 @@ week_ai button={}
 {"@call":"filter","args":{"list":{"@path":…#1fb4b0c7c6 → []
 {"@call":"filter","args":{"list":{"@path":…#cf50ad1a27 → [{"body":"Long walk by the river, **read for a…#ef52694d4e
 {"@call":"find","args":{"id":{"@path":"/ui…#017b02a39a → null
-{"@call":"first","args":{"value":{"@call":…#58d36a871d → "What did you learn today?"
+{"@call":"first","args":{"value":{"@call":…#58d36a871d → "What drained you today, and what helped?"
 {"@call":"first","args":{"value":{"@call":…#d929555d45 → {"body":"Laughed a lot. Should do this **every…#2db938c8c2
 {"@call":"formatString","args":{"value":"#…#1259b79737 → "# "
 {"@call":"formatString","args":{"value":"$…#4b933ee081 → " · mood /10 ·   "

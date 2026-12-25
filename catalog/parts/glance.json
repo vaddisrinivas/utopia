@@ -38,7 +38,8 @@
  "accepts": {
   "{{items}}": {
    "text": "{{title}}",
-   "date": "{{date}}"
+   "date": "{{date}}",
+   "url": "{{url}}"
   }
  },
  "actions": {

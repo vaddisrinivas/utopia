@@ -4,7 +4,7 @@
 
 | id | version | surface | owner | minor allows | major needs |
 | --- | --- | --- | --- | --- | --- |
-| [`app.file`](app.file.md) | 2.16.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
+| [`app.file`](app.file.md) | 2.17.0 | app | `packages/spec/src/format.ts` | add optional | migration + no-loss test |
 | [`app.pack`](app.pack.md) | 1.0.0 | app | `packages/native/pack.ts` | add optional | migration + no-loss test |
 | [`app.preset`](app.preset.md) | 1.0.0 | app | `packages/runtime/presets.ts` | add optional | migration + no-loss test |
 | [`app.session`](app.session.md) | 1.0.0 | app | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
@@ -17,14 +17,14 @@
 | [`game.move`](game.move.md) | 1.0.0 | game | `games/move/schema.ts` | add optional | migration + no-loss test |
 | [`game.tap`](game.tap.md) | 1.0.0 | game | `games/tap/schema.ts` | add optional | migration + no-loss test |
 | [`game.board`](game.board.md) | 1.1.0 | game | `games/board/schema.ts` | add optional | migration + no-loss test |
-| [`data.sync.snapshot`](data.sync.snapshot.md) | 3.0.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
+| [`data.sync.snapshot`](data.sync.snapshot.md) | 4.0.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
 | [`data.backup`](data.backup.md) | 1.0.0 | data | `packages/device/backup.ts` | add optional | migration + no-loss test |
 | [`data.backup.sealed`](data.backup.sealed.md) | 1.0.0 | data | `packages/device/backup.ts` | add optional | migration + no-loss test |
 | [`data.conflict`](data.conflict.md) | 1.1.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
 | [`data.trash`](data.trash.md) | 1.0.0 | data | `packages/device/device.ts` | add optional | migration + no-loss test |
 | [`data.sync-diag`](data.sync-diag.md) | 1.0.0 | data | `packages/sync/syncStatus.ts` | add optional | migration + no-loss test |
 | [`data.share-link`](data.share-link.md) | 1.0.0 | data | `packages/runtime/session/shared.ts` | add optional | migration + no-loss test |
-| [`data.share-members`](data.share-members.md) | 1.1.0 | data | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
+| [`data.share-members`](data.share-members.md) | 1.2.0 | data | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
 | [`tool.pack-index`](tool.pack-index.md) | 1.0.0 | tool | `packages/runtime/toolload.ts` | add optional | migration + no-loss test |
 | [`tool.compat`](tool.compat.md) | 1.0.0 | tool | `.github/workflows/release.yml` | add optional | migration + no-loss test |
 | [`tool.result`](tool.result.md) | 1.0.0 | tool | `packages/runtime/toolhost.ts` | add optional | migration + no-loss test |
@@ -36,8 +36,8 @@
 | [`action.pipeline-run`](action.pipeline-run.md) | 1.0.0 | action | `packages/runner/pipeline.ts` | add optional | migration + no-loss test |
 | [`capability.descriptor`](capability.descriptor.md) | 1.0.0 | capability | `packages/runtime/capabilities.ts` | add optional | migration + no-loss test |
 | [`device.descriptor`](device.descriptor.md) | 1.0.0 | device | `packages/runtime/targets.ts` | add optional | migration + no-loss test |
-| [`session.doc`](session.doc.md) | 1.0.0 | session | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
-| [`session.invite`](session.invite.md) | 1.0.0 | session | `packages/runtime/session/invite.ts` | add optional | migration + no-loss test |
+| [`session.doc`](session.doc.md) | 1.1.0 | session | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
+| [`session.invite`](session.invite.md) | 1.1.0 | session | `packages/runtime/session/invite.ts` | add optional | migration + no-loss test |
 | [`job.envelope`](job.envelope.md) | 1.0.0 | job | `packages/runner/pipeline.ts` | add optional | migration + no-loss test |
 | [`auth.token`](auth.token.md) | 1.0.0 | auth | `packages/runtime/perms.ts` | add optional | migration + no-loss test |
 | [`egress.entry`](egress.entry.md) | 1.0.0 | egress | `packages/net/egress.ts` | add optional | migration + no-loss test |

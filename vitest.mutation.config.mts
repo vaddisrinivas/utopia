@@ -10,7 +10,7 @@ export default defineConfig({
     projects: undefined,
     include: ["test/{crdt,crdtProps,crdtCompact,sync,sign,keys,recovery,install,history,accepts,model,schema,types,computed,lists,migrations,contracts,corpus,fuzz,fuzz-regressions}.test.{ts,tsx}"],
     env: { FC_RUNS: "20" },
-    setupFiles: [], // no retries: a flaky test would hide a surviving mutant
+    setupFiles: ["test/setup/app.ts"], // the library port and the words, as every test gets; not quarantine.ts: a retried flaky test would hide a surviving mutant
     coverage: undefined,
   },
 });

@@ -1,3 +1,4 @@
+// @no-shell
 // Sign-in on expo-auth-session (packages/runtime/oauth.ts): the library does PKCE and the code trade; we map its answer to a Cred.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Connector } from "@utopia/runtime/connector";

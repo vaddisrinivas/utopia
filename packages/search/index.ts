@@ -2,7 +2,7 @@
 // stays ~10-30k docs); shards are persisted and loaded lazily on first query/write; a query fans out to the shards and merges by score.
 import { fold } from "@utopia/util/text";
 import MiniSearch from "minisearch";
-import type { Adapter, Change, Doc, Search, SearchHit } from "../../spec/v3/storage";
+import type { Doc, Search, SearchHit } from "../../spec/v3/storage";
 import { cosine, hashEmbedder, type Embedder } from "./embed";
 import { hash32 } from "@utopia/util/hash";
 import { b64 as bytesB64, unb64 as bytesUnb64 } from "@utopia/util/bytes";
@@ -107,30 +107,4 @@ export class ShardedSearch implements Search {
 
   /** Drop in-memory shards (they reload lazily). Flush first to keep changes. */
   unload() { this.shards = new Array(this.n); }
-}
-
-/** Keep `search` current from an adapter's change events (L09 subscribe); `fieldsOf` says which fields of a collection are searchable. Returns unsubscribe. */
-export function follow(search: Search, adapter: Adapter, fieldsOf: (collection: string) => string[] | undefined, prefix = ""): () => void {
-  let chain = Promise.resolve();
-  return adapter.subscribe((c: Change) => {
-    const f = fieldsOf(c.collection);
-    if (!f) return;
-    chain = chain.then(async () => {
-      if (c.kind === "del") return search.remove(prefix + c.collection, c.id);
-      const d = await adapter.get(c.collection, c.id);
-      if (d) await search.index(prefix + c.collection, d, f); else await search.remove(prefix + c.collection, c.id);
-    }).catch(() => undefined);
-  });
-}
-
-/** Index every doc of a collection (first run); pages through `query` so a phone never holds it all. Yields to the event loop between pages. */
-export async function backfill(search: Search, adapter: Adapter, collection: string, fields: string[], prefix = "", page = 500): Promise<number> {
-  let cursor: string | undefined, n = 0;
-  do {
-    const r = await adapter.query(collection, { limit: page, cursor });
-    for (const d of r.rows) { await search.index(prefix + collection, d, fields); n++; }
-    cursor = r.cursor;
-    await new Promise((res) => setTimeout(res, 0));
-  } while (cursor);
-  return n;
 }

@@ -3,6 +3,7 @@
 // a formula this file cannot read (or a rollup whose relation is not here) leaves the value it already had (a Notion import keeps Notion's answer), never an error on screen.
 import type { Database, DateValue, FormulaValue, Page, PropertySchema, PropertyValue, RollupValue } from "./notion";
 import { utcDay } from "@utopia/util/date";
+import { DAY, step } from "@utopia/util/recur";
 import { plain } from "./notionView";
 
 export type Db = { schema: { id?: string; properties: Record<string, PropertySchema> }; rows: Page[] };
@@ -19,15 +20,12 @@ const mk = (t: number, full = true): D => ({ d: iso(t, full) });
 const num = (v: V): number => (typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : typeof v === "string" && v.trim() !== "" ? Number(v) : isD(v) ? ms(v) : NaN);
 const text = (v: V): string => (v === null ? "" : typeof v === "string" ? v : typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 1e10) / 1e10)) : typeof v === "boolean" ? String(v) : isD(v) ? v.d : v.map(text).join(", "));
 const truthy = (v: V): boolean => (Array.isArray(v) ? v.length > 0 : isD(v) ? true : !!v);
-const DAY = 864e5;
 const UNIT: Record<string, number> = { milliseconds: 1, seconds: 1e3, minutes: 6e4, hours: 36e5, days: DAY, weeks: 7 * DAY };
 const unit = (u: V) => { const s = text(u).toLowerCase(); return s.endsWith("s") ? s : `${s}s`; };
 function months(a: number, b: number): number { const x = new Date(a), y = new Date(b); let m = (x.getUTCFullYear() - y.getUTCFullYear()) * 12 + x.getUTCMonth() - y.getUTCMonth(); if (m > 0 && x.getUTCDate() < y.getUTCDate()) m--; else if (m < 0 && x.getUTCDate() > y.getUTCDate()) m++; return m; }
 function shift(t: number, n: number, u: string): number {
   if (u in UNIT) return t + n * UNIT[u];
-  const x = new Date(t), k = u === "years" ? n * 12 : u === "quarters" ? n * 3 : n;
-  x.setUTCMonth(x.getUTCMonth() + k);
-  return x.getTime();
+  return step(t, "month", u === "years" ? n * 12 : u === "quarters" ? n * 3 : n);
 }
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function fmtDate(t: number, f: string): string {
@@ -57,10 +55,6 @@ const FN: Record<string, Fn> = {
   dateAdd: (d, n, u) => { const full = isD(d) && d.d.length > 10, t = shift(ms(d), num(n), unit(u)); return mk(t, full); }, dateSubtract: (d, n, u) => { const full = isD(d) && d.d.length > 10, t = shift(ms(d), -num(n), unit(u)); return mk(t, full); },
   dateBetween: (a, b, u) => { const x = ms(a), y = ms(b), k = unit(u); const n = k in UNIT ? (x - y) / UNIT[k] : k === "years" ? months(x, y) / 12 : k === "quarters" ? months(x, y) / 3 : months(x, y); return Math.trunc(n) || 0; },
 };
-/** What is wrong with a formula as typed, in plain words, or "" when it reads fine (for the formula box under a property). */
-export function formulaError(src: string): string { try { compile(src); return ""; } catch (e) { return (e as Error).message; } }
-/** The functions this reader knows (the Notion subset), for a formula editor's hints and for tests. */
-export const FORMULA_FUNCTIONS: readonly string[] = [...Object.keys(FN), "prop", "if", "ifs", "now", "today"];
 
 type Code = (c: Ctx) => V;
 const TOKEN = /\s*(?:(\d+\.?\d*(?:e[+-]?\d+)?)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_][\w]*)|(==|!=|<=|>=|&&|\|\||[-+*/%^<>()?:,.!]))/giy;

@@ -1,0 +1,1460 @@
+{
+ "id": "ingredients",
+ "summary": "Ingredients with amounts, scaled to how many people eat, and one shopping list from any number of dishes: the same thing in the same unit is one line. Adding a dish twice changes nothing.",
+ "provides": [
+  "step:each",
+  "function:groupSum",
+  "function:round",
+  "function:capitalize"
+ ],
+ "perms": [
+  "share"
+ ],
+ "lists": {
+  "shopping": {
+   "name": "text",
+   "qty": "number",
+   "unit": "text",
+   "key": "text",
+   "of": "text",
+   "done": "bool"
+  }
+ },
+ "data": {
+  "shopping": []
+ },
+ "ui": {
+  "ing": {
+   "name": "",
+   "qty": 0,
+   "unit": ""
+  },
+  "buy": "",
+  "r": {},
+  "factor": 1,
+  "sid": "",
+  "txt": ""
+ },
+ "extend": {
+  "shape": {
+   "made": "text"
+  },
+  "draft": {
+   "made": "",
+   "ingredients": []
+  },
+  "carry": [
+   "ingredients"
+  ]
+ },
+ "computed": {
+  "/view/factor2": {
+   "$if": "has_servings",
+   "then": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/serves"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/cook"
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": {
+      "@call": "div",
+      "args": {
+       "a": {
+        "@path": "/draft/cook"
+       },
+       "b": {
+        "@path": "/draft/serves"
+       }
+      }
+     },
+     "else": 1
+    }
+   },
+   "else": {
+    "$if": "num2",
+    "then": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/draft/{{num}}"
+           },
+           "b": 0
+          }
+         },
+         {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/draft/{{num2}}"
+           },
+           "b": 0
+          }
+         }
+        ]
+       }
+      },
+      "then": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@path": "/draft/{{num2}}"
+        },
+        "b": {
+         "@path": "/draft/{{num}}"
+        }
+       }
+      },
+      "else": 1
+     }
+    },
+    "else": 1
+   }
+  },
+  "/view/tobuy": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/shopping"
+        },
+        "where": {
+         "done": false
+        }
+       }
+      },
+      "by": "key"
+     }
+    },
+    "by": "key",
+    "field": "qty"
+   }
+  },
+  "/view/bought": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/shopping"
+        },
+        "where": {
+         "done": true
+        }
+       }
+      },
+      "by": "key"
+     }
+    },
+    "by": "key",
+    "field": "qty"
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_ing_h",
+   "f_ing_list",
+   "f_ing_none",
+   "f_ing_row",
+   "f_ing_add"
+  ],
+  "components": [
+   {
+    "id": "f_ing_h",
+    "component": "Text",
+    "text": "### Ingredients"
+   },
+   {
+    "id": "f_ing_list",
+    "component": "List",
+    "children": {
+     "path": "/draft/ingredients",
+     "componentId": "f_ing"
+    }
+   },
+   {
+    "id": "f_ing",
+    "component": "Row",
+    "align": "center",
+    "children": [
+     "f_ing_what",
+     "f_ing_del"
+    ]
+   },
+   {
+    "id": "f_ing_what",
+    "component": "Text",
+    "text": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@path": "name"
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "qty"
+             },
+             "b": {
+              "@path": "/view/factor2"
+             }
+            }
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            ": ",
+            {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "mul",
+               "args": {
+                "a": {
+                 "@path": "qty"
+                },
+                "b": {
+                 "@path": "/view/factor2"
+                }
+               }
+              },
+              "digits": 2
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "unit"
+                }
+               }
+              },
+              "then": "",
+              "else": " "
+             }
+            },
+            {
+             "@path": "unit"
+            }
+           ]
+          }
+         },
+         "else": ""
+        }
+       }
+      ]
+     }
+    },
+    "weight": 1
+   },
+   {
+    "id": "f_ing_del",
+    "component": "Button",
+    "child": "f_ing_del_t",
+    "variant": "borderless",
+    "action": {
+     "event": {
+      "name": "ing_del",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    },
+    "@accessibility": {
+     "label": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Remove ",
+        {
+         "@path": "name"
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "id": "f_ing_del_t",
+    "component": "Text",
+    "text": "Remove"
+   },
+   {
+    "id": "f_ing_none",
+    "component": "Text",
+    "variant": "caption",
+    "text": "Add them one at a time: they go on the shopping list with their amounts.",
+    "visible": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/draft/ingredients"
+      }
+     }
+    }
+   },
+   {
+    "id": "f_ing_row",
+    "component": "Row",
+    "align": "center",
+    "children": [
+     "f_ing_name",
+     "f_ing_qty",
+     "f_ing_unit"
+    ]
+   },
+   {
+    "id": "f_ing_name",
+    "component": "TextField",
+    "label": "Ingredient",
+    "placeholder": "e.g. Flour",
+    "weight": 2,
+    "value": {
+     "@path": "/ui/ing/name"
+    }
+   },
+   {
+    "id": "f_ing_qty",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Amount",
+    "weight": 1,
+    "value": {
+     "@path": "/ui/ing/qty"
+    }
+   },
+   {
+    "id": "f_ing_unit",
+    "component": "TextField",
+    "label": "Unit",
+    "placeholder": "g",
+    "weight": 1,
+    "value": {
+     "@path": "/ui/ing/unit"
+    }
+   },
+   {
+    "id": "f_ing_add",
+    "component": "Button",
+    "child": "f_ing_add_t",
+    "action": {
+     "event": {
+      "name": "ing_add"
+     }
+    }
+   },
+   {
+    "id": "f_ing_add_t",
+    "component": "Text",
+    "text": "Add ingredient"
+   }
+  ]
+ },
+ "rowActions": [
+  {
+   "label": "Put on shopping list",
+   "action": {
+    "event": {
+     "name": "shop_one",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "t_shop",
+   "component": "Column",
+   "children": [
+    "sh_row",
+    "sh_buy",
+    "sh_none",
+    "sh_got_h",
+    "sh_got",
+    "sh_clear",
+    "sh_send"
+   ]
+  },
+  {
+   "id": "sh_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "sh_in",
+    "sh_add"
+   ]
+  },
+  {
+   "id": "sh_in",
+   "component": "TextField",
+   "label": "Add to the list",
+   "placeholder": "e.g. Kitchen paper",
+   "weight": 1,
+   "value": {
+    "@path": "/ui/buy"
+   }
+  },
+  {
+   "id": "sh_add",
+   "component": "Button",
+   "child": "sh_add_t",
+   "action": {
+    "event": {
+     "name": "shop_own"
+    }
+   }
+  },
+  {
+   "id": "sh_add_t",
+   "component": "Text",
+   "text": "Put on the list"
+  },
+  {
+   "id": "sh_buy",
+   "component": "List",
+   "children": {
+    "path": "/view/tobuy",
+    "componentId": "sh_b"
+   }
+  },
+  {
+   "id": "sh_b",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "sh_b_t",
+    "sh_b_got",
+    "sh_b_del"
+   ]
+  },
+  {
+   "id": "sh_b_t",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "label"
+      },
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "value"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           ": ",
+           {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@path": "value"
+             },
+             "digits": 2
+            }
+           }
+          ]
+         }
+        },
+        "else": ""
+       }
+      }
+     ]
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "sh_b_got",
+   "component": "Button",
+   "child": "sh_b_got_t",
+   "action": {
+    "event": {
+     "name": "shop_tick",
+     "context": {
+      "key": {
+       "@path": "label"
+      },
+      "to": true
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Got ",
+       {
+        "@path": "label"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_b_got_t",
+   "component": "Text",
+   "text": "Got it"
+  },
+  {
+   "id": "sh_b_del",
+   "component": "Button",
+   "child": "sh_b_del_t",
+   "variant": "borderless",
+   "action": {
+    "event": {
+     "name": "shop_drop",
+     "context": {
+      "key": {
+       "@path": "label"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Remove ",
+       {
+        "@path": "label"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_b_del_t",
+   "component": "Text",
+   "text": "Remove"
+  },
+  {
+   "id": "sh_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Nothing to buy. Use Put on shopping list on a {{item}}, or type something above.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/tobuy"
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_got_h",
+   "component": "Text",
+   "text": "### Got it",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/bought"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_got",
+   "component": "List",
+   "children": {
+    "path": "/view/bought",
+    "componentId": "sh_g"
+   }
+  },
+  {
+   "id": "sh_g",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "sh_g_t",
+    "sh_g_back"
+   ]
+  },
+  {
+   "id": "sh_g_t",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "label"
+      },
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "value"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           ": ",
+           {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@path": "value"
+             },
+             "digits": 2
+            }
+           }
+          ]
+         }
+        },
+        "else": ""
+       }
+      }
+     ]
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "sh_g_back",
+   "component": "Button",
+   "child": "sh_g_back_t",
+   "variant": "borderless",
+   "action": {
+    "event": {
+     "name": "shop_tick",
+     "context": {
+      "key": {
+       "@path": "label"
+      },
+      "to": false
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Put back ",
+       {
+        "@path": "label"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_g_back_t",
+   "component": "Text",
+   "text": "Put back"
+  },
+  {
+   "id": "sh_clear",
+   "component": "Button",
+   "child": "sh_clear_t",
+   "action": {
+    "event": {
+     "name": "shop_clear"
+    }
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/bought"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_clear_t",
+   "component": "Text",
+   "text": "Clear what you got"
+  },
+  {
+   "id": "sh_send",
+   "component": "Button",
+   "child": "sh_send_t",
+   "action": {
+    "event": {
+     "name": "shop_send"
+    }
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/tobuy"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "sh_send_t",
+   "component": "Text",
+   "text": "Send the list"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Shopping",
+   "child": "t_shop",
+   "order": 12
+  }
+ ],
+ "actions": {
+  "ing_add": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/ing/name"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type an ingredient"
+     }
+    ],
+    "else": [
+     {
+      "if": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/ingredients"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/draft/ingredients",
+        "to": []
+       }
+      ]
+     },
+     {
+      "add": "/draft/ingredients",
+      "item": {
+       "name": {
+        "@call": "capitalize",
+        "args": {
+         "text": {
+          "@path": "/ui/ing/name"
+         }
+        }
+       },
+       "qty": {
+        "@path": "/ui/ing/qty"
+       },
+       "unit": {
+        "@path": "/ui/ing/unit"
+       }
+      }
+     },
+     {
+      "set": "/draft/made",
+      "to": {
+       "@call": "join",
+       "args": {
+        "list": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@path": "/draft/ingredients"
+          },
+          "field": "name"
+         }
+        },
+        "sep": ", "
+       }
+      }
+     },
+     {
+      "reset": "/ui/ing"
+     }
+    ]
+   }
+  ],
+  "ing_del": [
+   {
+    "remove": "/draft/ingredients",
+    "id": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "set": "/draft/made",
+    "to": {
+     "@call": "join",
+     "args": {
+      "list": {
+       "@call": "pluck",
+       "args": {
+        "list": {
+         "@path": "/draft/ingredients"
+        },
+        "field": "name"
+       }
+      },
+      "sep": ", "
+     }
+    }
+   }
+  ],
+  "shop_lines": [
+   {
+    "set": "/ui/r",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "set": "/ui/factor",
+    "to": {
+     "$if": "has_servings",
+     "then": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/ui/r/serves"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/ui/r/cook"
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       },
+       "then": {
+        "@call": "div",
+        "args": {
+         "a": {
+          "@path": "/ui/r/cook"
+         },
+         "b": {
+          "@path": "/ui/r/serves"
+         }
+        }
+       },
+       "else": 1
+      }
+     },
+     "else": {
+      "$if": "num2",
+      "then": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "and",
+         "args": {
+          "values": [
+           {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/ui/r/{{num}}"
+             },
+             "b": 0
+            }
+           },
+           {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/ui/r/{{num2}}"
+             },
+             "b": 0
+            }
+           }
+          ]
+         }
+        },
+        "then": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/ui/r/{{num2}}"
+          },
+          "b": {
+           "@path": "/ui/r/{{num}}"
+          }
+         }
+        },
+        "else": 1
+       }
+      },
+      "else": 1
+     }
+    }
+   },
+   {
+    "each": {
+     "@path": "/ui/r/ingredients"
+    },
+    "do": [
+     {
+      "set": "/ui/sid",
+      "to": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/ui/r/id}-${/$event/item/id}"
+       }
+      }
+     },
+     {
+      "if": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "find",
+         "args": {
+          "list": {
+           "@path": "/shopping"
+          },
+          "id": {
+           "@path": "/ui/sid"
+          }
+         }
+        }
+       }
+      },
+      "then": [
+       {
+        "add": "/shopping",
+        "item": {
+         "id": {
+          "@path": "/ui/sid"
+         },
+         "name": {
+          "@path": "/$event/item/name"
+         },
+         "qty": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/$event/item/qty"
+             },
+             "b": {
+              "@path": "/ui/factor"
+             }
+            }
+           },
+           "digits": 2
+          }
+         },
+         "unit": {
+          "@path": "/$event/item/unit"
+         },
+         "key": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/$event/item/name"
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/$event/item/unit"
+                }
+               }
+              },
+              "then": "",
+              "else": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 " (",
+                 {
+                  "@path": "/$event/item/unit"
+                 },
+                 ")"
+                ]
+               }
+              }
+             }
+            }
+           ]
+          }
+         },
+         "of": {
+          "@path": "/$event/id"
+         },
+         "done": false
+        }
+       }
+      ],
+      "else": [
+       {
+        "if": {
+         "@call": "or",
+         "args": {
+          "values": [
+           {
+            "@path": "/$event/again"
+           },
+           {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/shopping"
+               },
+               "where": {
+                "id": {
+                 "@path": "/ui/sid"
+                },
+                "done": true
+               }
+              }
+             }
+            }
+           }
+          ]
+         }
+        },
+        "then": [
+         {
+          "patch": "/shopping",
+          "id": {
+           "@path": "/ui/sid"
+          },
+          "with": {
+           "name": {
+            "@path": "/$event/item/name"
+           },
+           "qty": {
+            "@call": "round",
+            "args": {
+             "value": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/$event/item/qty"
+               },
+               "b": {
+                "@path": "/ui/factor"
+               }
+              }
+             },
+             "digits": 2
+            }
+           },
+           "unit": {
+            "@path": "/$event/item/unit"
+           },
+           "key": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@path": "/$event/item/name"
+              },
+              {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/$event/item/unit"
+                  }
+                 }
+                },
+                "then": "",
+                "else": {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   " (",
+                   {
+                    "@path": "/$event/item/unit"
+                   },
+                   ")"
+                  ]
+                 }
+                }
+               }
+              }
+             ]
+            }
+           },
+           "done": false
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "shop_one": [
+   {
+    "call": "shop_lines",
+    "args": {
+     "id": {
+      "@path": "/$event/id"
+     },
+     "again": true
+    }
+   },
+   {
+    "toast": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/r/ingredients"
+        }
+       }
+      },
+      "then": "No ingredients yet: edit the {{item}} and add them",
+      "else": "On the shopping list"
+     }
+    }
+   }
+  ],
+  "shop_own": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/buy"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type what to buy"
+     }
+    ],
+    "else": [
+     {
+      "add": "/shopping",
+      "item": {
+       "name": {
+        "@call": "capitalize",
+        "args": {
+         "text": {
+          "@path": "/ui/buy"
+         }
+        }
+       },
+       "qty": 0,
+       "unit": "",
+       "key": {
+        "@call": "capitalize",
+        "args": {
+         "text": {
+          "@path": "/ui/buy"
+         }
+        }
+       },
+       "of": "",
+       "done": false
+      }
+     },
+     {
+      "set": "/ui/buy",
+      "to": ""
+     }
+    ]
+   }
+  ],
+  "shop_tick": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "key": {
+        "@path": "/$event/key"
+       },
+       "done": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/$event/to"
+         }
+        }
+       }
+      }
+     }
+    },
+    "do": [
+     {
+      "patch": "/shopping",
+      "id": {
+       "@path": "/$event/item/id"
+      },
+      "with": {
+       "done": {
+        "@path": "/$event/to"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "native": "haptic"
+   }
+  ],
+  "shop_drop": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "key": {
+        "@path": "/$event/key"
+       },
+       "done": false
+      }
+     }
+    },
+    "do": [
+     {
+      "remove": "/shopping",
+      "id": {
+       "@path": "/$event/item/id"
+      }
+     }
+    ]
+   }
+  ],
+  "shop_clear": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/shopping"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "do": [
+     {
+      "remove": "/shopping",
+      "id": {
+       "@path": "/$event/item/id"
+      }
+     }
+    ]
+   },
+   {
+    "toast": "Cleared"
+   }
+  ],
+  "shop_send": [
+   {
+    "set": "/ui/txt",
+    "to": "Shopping list"
+   },
+   {
+    "each": {
+     "@path": "/view/tobuy"
+    },
+    "do": [
+     {
+      "set": "/ui/txt",
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/ui/txt"
+         },
+         "\n• ",
+         {
+          "@path": "/$event/item/label"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/$event/item/value"
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              ": ",
+              {
+               "@call": "round",
+               "args": {
+                "value": {
+                 "@path": "/$event/item/value"
+                },
+                "digits": 2
+               }
+              }
+             ]
+            }
+           },
+           "else": ""
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "native": "share",
+    "args": {
+     "@path": "/ui/txt"
+    }
+   }
+  ]
+ }
+}

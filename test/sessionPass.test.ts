@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+// @no-shell
 // ADR 0043/0044/0047, finished: guests get a pass when the owner lets them in; it is limited to their role; the owner's own devices' passes verify; an invite's uses are counted.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { approve, enable, publish, requests, roots, round, signer, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import { confirm, matchFor, approve, enable, publish, requests, roots, round, signer, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
 import { make, read, spend } from "@utopia/runtime/session/invite";
 import { joinShare, newShare, passOf, passes, sessionId, shareText } from "@utopia/runtime/session/shared";
 import { keygen, keyOf } from "@utopia/spec/sign";
@@ -65,8 +66,10 @@ describe("this person's own devices", () => {
     const io = relay(), a = keep(), b = keep(), code = "fold-ring-code-aaaa";
     await enable(a, code, io, "Mac");
     await round(b, code, io, "Phone");
-    await approve(a, io, (await requests(a.s!, io))[0].id);
+    const [{ id }] = await requests(a.s!, io);
+    await approve(a, io, id);
     await round(b, code, io, "Phone");
+    confirm(b, matchFor(a.s!, id));
     await publish(a, io, { ...facts, name: "Mac" });
     await publish(b, io, facts);
     await round(a, code, io, "Mac");
@@ -90,11 +93,7 @@ describe("invites", () => {
     expect(() => spend(late.id, T0 + 16 * 60_000)).toThrow(/expired/);
     expect(() => spend("never-made-here")).not.toThrow(); // an old link or another device's invite isn't counted
   });
-  it("old share links and live codes still read and join", () => {
-    const c = newShare("http://relay", "notes"), old = `utopia-share:${JSON.stringify({ relay: c.relay, code: c.code, app: "notes", owner: c.owner })}`;
-    expect(joinShare(old)).toMatchObject({ app: "notes", owner: c.owner, role: "viewer" });
-    expect(joinShare(old).inv).toBeUndefined();
-    expect(joinShare(shareText(c)).inv).toBeTruthy();
-    expect(read("utopia-live:http://r#ABCD-EFGH-JKMN")).toMatchObject({ legacy: true, transport: "realtime" });
+  it("a share's link names its invite", () => {
+    expect(joinShare(shareText(newShare("http://relay", "notes"))).inv).toBeTruthy();
   });
 });

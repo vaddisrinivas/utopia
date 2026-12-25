@@ -1,0 +1,281 @@
+{
+ "id": "stock",
+ "summary": "What is left of each thing: what was there, less every sale since, or since the last count. Nothing stores the result, so two people can sell and count at once and the number is still right.",
+ "counts": {
+  "field": "stock",
+  "less": "/sales"
+ },
+ "provides": [
+  "function:targets",
+  "function:filter",
+  "component:Badge"
+ ],
+ "lists": {
+  "sales": {
+   "what": "text",
+   "item": "text",
+   "amount": "number",
+   "total": "number",
+   "pay": "text",
+   "kind": "text",
+   "of": "text",
+   "date": "date"
+  }
+ },
+ "data": {
+  "sales": []
+ },
+ "ui": {
+  "counted": 0,
+  "had": {}
+ },
+ "extend": {
+  "shape": {
+   "stock": "number",
+   "low": "number"
+  },
+  "draft": {
+   "stock": 0,
+   "low": 0
+  }
+ },
+ "computed": {
+  "/view/reorder": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "targets",
+     "args": {
+      "list": {
+       "@path": "/view/counted"
+      },
+      "goal": "low",
+      "saved": "stock"
+     }
+    },
+    "above": {
+     "left": 0
+    }
+   }
+  },
+  "/view/s/reorder": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/reorder"
+    }
+   }
+  },
+  "/view/leftNow": {
+   "@call": "find",
+   "args": {
+    "list": {
+     "@path": "/view/counted"
+    },
+    "id": {
+     "@path": "/ui/editing"
+    }
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_stock",
+   "f_low"
+  ],
+  "edit": [
+   "f_left",
+   "f_count",
+   "f_count_go"
+  ],
+  "components": [
+   {
+    "id": "f_stock",
+    "component": "TextField",
+    "variant": "number",
+    "label": "In stock",
+    "value": {
+     "@path": "/draft/stock"
+    },
+    "visible": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "id": "f_low",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Reorder below",
+    "value": {
+     "@path": "/draft/low"
+    }
+   },
+   {
+    "id": "f_left",
+    "component": "Text",
+    "text": {
+     "@call": "formatString",
+     "args": {
+      "value": "${/view/leftNow/stock} in stock"
+     }
+    }
+   },
+   {
+    "id": "f_count",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Count now",
+    "value": {
+     "@path": "/ui/counted"
+    }
+   },
+   {
+    "id": "f_count_go",
+    "component": "Button",
+    "child": "f_count_go_t",
+    "action": {
+     "event": {
+      "name": "count_set"
+     }
+    }
+   },
+   {
+    "id": "f_count_go_t",
+    "component": "Text",
+    "text": "Set the count"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "list",
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": [
+     "{{*meta}}",
+     {
+      "field": "stock",
+      "label": "In stock"
+     }
+    ]
+   }
+  },
+  {
+   "id": "low",
+   "component": "Badge",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "To reorder: ${/view/s/reorder}"
+    }
+   },
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/view/s/reorder"
+     },
+     "b": 0
+    }
+   }
+  },
+  {
+   "id": "t_reorder",
+   "component": "Column",
+   "children": [
+    "re_list",
+    "re_none"
+   ]
+  },
+  {
+   "id": "re_list",
+   "component": "List",
+   "children": {
+    "path": "/view/reorder"
+   },
+   "item": {
+    "title": "{{title}}",
+    "meta": [
+     {
+      "field": "saved",
+      "label": "In stock"
+     },
+     {
+      "field": "low",
+      "label": "Reorder below"
+     }
+    ]
+   },
+   "primary": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "re_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Everything is above its level.",
+   "visible": {
+    "@call": "eq",
+    "args": {
+     "a": {
+      "@path": "/view/s/reorder"
+     },
+     "b": 0
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "low",
+   "order": 19
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Reorder",
+   "child": "t_reorder",
+   "order": 14
+  }
+ ],
+ "actions": {
+  "count_set": [
+   {
+    "call": "count_is",
+    "args": {
+     "id": {
+      "@path": "/ui/editing"
+     },
+     "to": {
+      "@path": "/ui/counted"
+     }
+    }
+   },
+   {
+    "set": "/ui/counted",
+    "to": 0
+   },
+   {
+    "toast": "Counted"
+   }
+  ]
+ }
+}

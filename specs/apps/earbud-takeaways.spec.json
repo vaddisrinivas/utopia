@@ -29,7 +29,8 @@
    {
     "key": "rating",
     "label": "Rating",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -320,18 +321,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/heard",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -421,7 +410,8 @@
       "episode": "x",
       "idea": "x",
       "heard": "2026-01-01",
-      "rating": 0
+      "rating": 0,
+      "remind": false
      }
     ]
    }

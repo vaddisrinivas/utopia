@@ -24,12 +24,19 @@
    {
     "key": "team",
     "label": "Team",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Red",
+     "Blue",
+     "Green",
+     "Gold"
+    ]
    },
    {
     "key": "rank",
     "label": "Rank",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -284,11 +291,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

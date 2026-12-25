@@ -19,7 +19,14 @@
    {
     "key": "skill",
     "label": "Skill",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Passing",
+     "Shooting",
+     "Defense",
+     "Speed",
+     "Teamwork"
+    ]
    },
    {
     "key": "players",
@@ -320,11 +327,6 @@
        }
       }
      ]
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

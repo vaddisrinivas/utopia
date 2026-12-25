@@ -7,7 +7,11 @@
   "desc": "Chat with groups, replies, reactions and voice notes; calls; watch parties in sync; read-aloud and voice reply for the car; who is online.",
   "icon": "forum-outline",
   "color": "#0ea5e9",
-  "category": "Social"
+  "category": "Social",
+  "replaces": [
+   "live-hub-glance",
+   "live-hub-simple"
+  ]
  },
  "extras": {
   "computed": {
@@ -398,7 +402,32 @@
       {
        "set": "/ui/draft",
        "to": {
-        "@path": "/ui/heard"
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/ui/draft"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ui/draft"
+              }
+             }
+            },
+            "then": "",
+            "else": " "
+           }
+          },
+          {
+           "@path": "/ui/heard"
+          }
+         ]
+        }
        }
       }
      ]
@@ -3536,6 +3565,36 @@
       "url": "x"
      }
     ]
+   }
+  },
+  {
+   "name": "unread and online are counted from the rows",
+   "data": {
+    "rooms": [
+     {
+      "id": "a",
+      "unread": 2
+     },
+     {
+      "id": "b",
+      "unread": 3
+     }
+    ],
+    "people": [
+     {
+      "id": "p",
+      "status": "online"
+     },
+     {
+      "id": "q",
+      "status": "away"
+     }
+    ]
+   },
+   "run": [],
+   "expect": {
+    "/view/unread": 5,
+    "/view/online": 1
    }
   }
  ]

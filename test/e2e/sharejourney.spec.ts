@@ -8,7 +8,7 @@ import jsQR from "jsqr";
 import type { Page } from "@playwright/test";
 import { allowIfAsked, check, confirmSync, relay, sample, step, test, url } from "./fixtures";
 import { httpMail } from "../../packages/sync/live";
-import { putShort } from "../../packages/sync/shortcode";
+import { putShort, shortLink, shortMail } from "../../packages/sync/shortcode";
 
 const { PNG } = createRequire(`${process.cwd()}/`)("pngjs") as { PNG: { sync: { read(b: Buffer): { data: Uint8Array; width: number; height: number } } } }; // comes with Playwright
 const APP = "group-expenses", SIZES = [{ name: "phone 390x844", width: 390, height: 844 }, { name: "desktop 1280x800", width: 1280, height: 800 }];
@@ -16,6 +16,23 @@ const DOMAIN = (JSON.parse(readFileSync("brand.json", "utf8")) as { domain: stri
 const clip = (p: Page) => p.evaluate(() => (window as unknown as { __clip?: string }).__clip ?? "");
 const openApp = async (p: Page) => { await p.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(p, 1500); await sample(p); };
 const menu = async (p: Page, item: string) => { await p.getByRole("button", { name: "App menu" }).click(); await p.getByText(item, { exact: true }).click(); };
+/** Shares an app live from its settings, as its owner would, and returns the invite its Copy link gives. */
+const inviteOf = async (p: Page, app: string) => {
+  await p.goto(`${url}/app/${app}`, { waitUntil: "networkidle" });
+  await allowIfAsked(p, 3000);
+  await p.goto(`${url}/app/${app}/settings?section=people`, { waitUntil: "networkidle" });
+  await p.getByLabel("Relay URL").fill(relay);
+  await p.getByRole("button", { name: "Start sharing" }).click();
+  await p.getByRole("button", { name: "Copy link" }).click();
+  return (await clip(p)).replace(/^https?:\/\/[^#]+#/, "");
+};
+/** Pairs a device with the relay (none is built in, so a code never guesses one), like a person would: a sync link in the one box. A code of its own: a shared one would sync another run's apps onto this "new" friend. */
+const pair = async (p: Page) => {
+  await p.goto(`${url}/find`, { waitUntil: "load" });
+  await p.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: `friend-${randomUUID()}` })}`);
+  await p.keyboard.press("Enter");
+  await confirmSync(p);
+};
 /** The text a QR on screen says, read from its pixels the way a camera would. */
 const readQr = async (p: Page) => {
   const svg = await p.locator("svg").filter({ has: p.locator("path") }).last().evaluate((e) => e.outerHTML);
@@ -49,7 +66,7 @@ for (const size of SIZES) {
       await openApp(a.page);
       await menu(a.page, "QR code");
       const text = await readQr(a.page);
-      check("the QR says an https address on the public web base", /^https:\/\/\S+$/.test(text) && text.startsWith(`https://${DOMAIN}/open#`), text.slice(0, 60));
+      check("the QR says the app's https address on the public web base, without its data (86b1bef37)", text === `https://${DOMAIN}/app/${APP}`, text.slice(0, 60));
     });
 
     test("short code: typed into the one box, it joins the share it stands for", async ({ person }) => {
@@ -61,21 +78,28 @@ for (const size of SIZES) {
       await a.page.getByRole("button", { name: "Start sharing" }).click();
       await a.page.getByRole("button", { name: "Copy link" }).click();
       const invite = (await clip(a.page)).replace(/^https?:\/\/[^#]+#/, "");
-      const code = await putShort((c) => httpMail(relay, `short/${c}`, undefined, 0), [invite]); // what the share sheet does for a code
-      // A code needs this device's relay (no relay is built in, so a code never guesses one): pair it like a person would, with a sync link in the one box.
-      await b.page.goto(`${url}/find`, { waitUntil: "load" });
-      await b.page.getByLabel("Search your apps", { exact: true }).fill(`utopia-sync:${JSON.stringify({ relay, code: `friend-${randomUUID()}` })}`); // a code of its own: a shared one would sync another run's apps onto this "new" friend
-      await b.page.keyboard.press("Enter");
-      await confirmSync(b.page);
+      const code = await putShort(shortMail(relay), [invite]); // what the share sheet does for a code
+      await pair(b.page);
       await b.page.goto(url, { waitUntil: "networkidle" });
-      await b.page.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
-      await b.page.getByLabel("Search your apps", { exact: true }).fill(`${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase());
+      await b.page.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).first().click();
+      await b.page.getByLabel("Search your apps", { exact: true }).fill(`${code.slice(0, code.length / 2)}-${code.slice(code.length / 2)}`.toLowerCase());
       await b.page.getByRole("button", { name: /^Join with this share code/ }).waitFor();
       await b.page.keyboard.press("Enter");
       await b.page.waitForURL(new RegExp(`/app/${APP}`), { timeout: 20000 });
     });
 
-    // The one share sheet for a workspace and for Personal is not built yet (the code is: packages/device/shareScope.ts, tested in test/quirk1-share.test.ts).
-    test.fixme("workspace and Personal share from the share sheet, and the other side opens the right screen", async () => {});
+    // Several apps under one code, which older versions could make (joinCode in packages/device/shareScope.ts, tested in test/quirk1-share.test.ts).
+    // Only this receiving half can be reached by a person: no screen makes one, so the code is made here the way it makes one.
+    test("a code for several apps: its link asks nothing, joins them all and opens Home with them on it", async ({ person }) => {
+      const a = await person({ label: "owner", clip: true, viewport: size }), b = await person({ label: "friend", viewport: size });
+      const invites = [await inviteOf(a.page, APP), await inviteOf(a.page, "club-dues")];
+      const code = await putShort(shortMail(relay), invites);
+      await pair(b.page);
+      await b.page.goto(local(shortLink(DOMAIN, code)), { waitUntil: "networkidle" });
+      await b.page.waitForURL((u) => u.pathname === "/", { timeout: 20000 });
+      for (const name of ["Group Expenses", "Club Dues"]) await step(`${name} is on the friend's Home`, () => b.page.getByRole("button", { name: new RegExp(`^${name}`) }).filter({ visible: true }).first().waitFor());
+      const ids = await b.page.evaluate(() => JSON.parse(localStorage.getItem("utopia:apps") ?? "[]") as string[]);
+      check("both apps are installed", [APP, "club-dues"].every((id) => ids.includes(id)), ids.join());
+    });
   });
 }

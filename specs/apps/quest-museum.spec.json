@@ -477,36 +477,22 @@
      ],
      "else": [
       {
-       "native": "pickImage",
-       "args": {
-        "camera": true
-       },
-       "into": "/draft/photo"
+       "set": "/ui/ok",
+       "to": false
       },
       {
-       "if": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/draft/photo"
-           }
-          }
-         }
-        }
+       "each": {
+        "@path": "/view/live/players"
        },
-       "then": [
+       "do": [
         {
-         "add": "/moves",
-         "item": {
-          "@call": "sessionMove",
+         "if": {
+          "@call": "eq",
           "args": {
-           "state": {
-            "@path": "/view/live"
+           "a": {
+            "@path": "/$event/item"
            },
-           "by": {
+           "b": {
             "@call": "if",
             "args": {
              "condition": {
@@ -534,22 +520,119 @@
               "@path": "/view/live/players/0"
              }
             }
-           },
-           "type": {
-            "@path": "/$event/id"
-           },
-           "data": {
-            "@path": "/draft/photo"
            }
           }
-         }
+         },
+         "then": [
+          {
+           "set": "/ui/ok",
+           "to": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/ui/ok"
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/view/live/done"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "pickImage",
+         "args": {
+          "camera": true
+         },
+         "into": "/draft/photo"
         },
         {
-         "set": "/draft/photo",
-         "to": ""
-        },
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/draft/photo"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "add": "/moves",
+           "item": {
+            "@call": "sessionMove",
+            "args": {
+             "state": {
+              "@path": "/view/live"
+             },
+             "by": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/meSel"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               },
+               "else": {
+                "@path": "/view/live/players/0"
+               }
+              }
+             },
+             "type": {
+              "@path": "/$event/id"
+             },
+             "data": {
+              "@path": "/draft/photo"
+             }
+            }
+           }
+          },
+          {
+           "set": "/draft/photo",
+           "to": ""
+          },
+          {
+           "native": "haptic"
+          }
+         ]
+        }
+       ],
+       "else": [
         {
-         "native": "haptic"
+         "toast": "Not added: that player isn't in this hunt, or it is over."
         }
        ]
       }
@@ -633,65 +716,148 @@
        },
        "then": [
         {
-         "add": "/moves",
-         "item": {
-          "@call": "sessionMove",
-          "args": {
-           "state": {
-            "@path": "/view/live"
-           },
-           "by": {
-            "@call": "if",
+         "set": "/ui/ok",
+         "to": false
+        },
+        {
+         "each": {
+          "@path": "/view/live/players"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
             "args": {
-             "condition": {
-              "@call": "not",
+             "a": {
+              "@path": "/$event/item"
+             },
+             "b": {
+              "@call": "if",
               "args": {
-               "value": {
-                "@call": "isEmpty",
+               "condition": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/meSel"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": {
+                "@call": "first",
                 "args": {
                  "value": {
                   "@path": "/ui/meSel"
                  }
                 }
+               },
+               "else": {
+                "@path": "/view/live/players/0"
                }
               }
-             },
-             "then": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/meSel"
-               }
-              }
-             },
-             "else": {
-              "@path": "/view/live/players/0"
              }
             }
            },
-           "type": {
-            "@path": "/draft/hit/id"
-           },
-           "data": {
-            "@path": "/draft/code"
+           "then": [
+            {
+             "set": "/ui/ok",
+             "to": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "if": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@path": "/ui/ok"
+            },
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@path": "/view/live/done"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "add": "/moves",
+           "item": {
+            "@call": "sessionMove",
+            "args": {
+             "state": {
+              "@path": "/view/live"
+             },
+             "by": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/meSel"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               },
+               "else": {
+                "@path": "/view/live/players/0"
+               }
+              }
+             },
+             "type": {
+              "@path": "/draft/hit/id"
+             },
+             "data": {
+              "@path": "/draft/code"
+             }
+            }
+           }
+          },
+          {
+           "set": "/draft/code",
+           "to": ""
+          },
+          {
+           "native": "haptic"
+          },
+          {
+           "toast": {
+            "@call": "formatString",
+            "args": {
+             "value": "Found: ${/draft/hit/title}"
+            }
            }
           }
-         }
-        },
-        {
-         "set": "/draft/code",
-         "to": ""
-        },
-        {
-         "native": "haptic"
-        },
-        {
-         "toast": {
-          "@call": "formatString",
-          "args": {
-           "value": "Found: ${/draft/hit/title}"
+         ],
+         "else": [
+          {
+           "toast": "Not added: that player isn't in this hunt, or it is over."
           }
-         }
+         ]
         }
        ],
        "else": [
@@ -1136,9 +1302,25 @@
          },
          "then": "The end.",
          "else": {
-          "@call": "formatString",
+          "@call": "concat",
           "args": {
-           "value": "Team: ${/view/s/players} · found ${/view/nfound} of ${/view/total}"
+           "values": [
+            "Team: ",
+            {
+             "@call": "join",
+             "args": {
+              "list": {
+               "@path": "/view/s/players"
+              }
+             }
+            },
+            {
+             "@call": "formatString",
+             "args": {
+              "value": " · found ${/view/nfound} of ${/view/total}"
+             }
+            }
+           ]
           }
          }
         }

@@ -4,6 +4,7 @@ import type { Block } from "./notion";
 import { isDb, isSynced, kids, mapBlocks, noteBlocks, walk, type Rec } from "./notionTree";
 import { isLive, refreshDb, type Db, type Lookup } from "./notionCalc";
 import { runDaily } from "./notionAct";
+import { same } from "@utopia/util/json";
 
 type Note = Rec & { id?: string; children?: Block[] };
 
@@ -32,7 +33,6 @@ const refreshNote = (notes: readonly unknown[], i: number, now: number): Note =>
 };
 const liveBlocks = (blocks: Block[] | undefined) => { for (const b of walk(blocks)) if (isDb(b) || isSynced(b)) return true; return false; };
 const hasRollup = (blocks: Block[] | undefined) => { for (const b of walk(blocks)) if (isDb(b) && Object.values(b.child_database.database.schema.properties).some((s) => s.type === "rollup")) return true; return false; };
-const same = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /** Synced blocks: the group of a block is its source's id. The copy someone just edited is the truth; every other member takes its content. */
 function mirror(notes: Note[], changed: number[]): Note[] {

@@ -6,18 +6,18 @@ Block (component) implementations and the rendering helpers the renderer compose
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/blocks/<path>`, importer count):
 
-- `notion` (26)
+- `notion` (33)
+- `scene3d` (22)
 - `yaml` (22)
-- `scene3d` (21)
+- `editor` (15)
+- `calendar` (14)
+- `notionCatalog` (12)
 - `shortForm` (11)
-- `csvText` (10)
-- `editor` (9)
-- `notionCatalog` (9)
+- `csvText` (9)
 - `types` (9)
-- `gameDef` (8)
-- `calendar` (6)
-- `game` (6)
-- `notionView` (6)
+- `draw` (8)
+- `ical` (8)
+- `gameDef` (7)
 - … 45 more
 
 ## Dependencies

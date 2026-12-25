@@ -100,8 +100,9 @@ class AppGlance : ComponentActivity() {
   @Composable
   private fun Dial(n: JSONObject, app: String, close: () -> Unit) {
     var value by remember { mutableStateOf(n.optDouble("value", 0.0).toFloat()) }
+    val low = remember { if (value < 0f) -Float.MAX_VALUE else 0f } // only a number that began below zero goes below it
     val stepSize = n.optDouble("step", 1.0).toFloat().coerceAtLeast(0.001f)
-    RotaryStepper(value, 0f, 100_000f, stepSize, { value = it }) {
+    RotaryStepper(value, low, Float.MAX_VALUE, stepSize, { value = it }) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val said = if (value % 1f == 0f) value.toInt().toString() else value.toString()
         val send = { Phone.ask(this@AppGlance, JSONObject().put("do", "run").put("app", n.optString("app", app)).put("action", n.optString("action")).put("text", said)); close() }
@@ -150,7 +151,8 @@ class AppGlance : ComponentActivity() {
         for (i in pts.indices) drawCircle(line, 5f, at(i))
       }
     }
-    "map" -> Chip(onClick = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${n.optDouble("lat")},${n.optDouble("lon")}?q=${n.optDouble("lat")},${n.optDouble("lon")}(${Uri.encode(n.optString("name"))})"))) },
+    "map" -> Chip(onClick = { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${n.optDouble("lat")},${n.optDouble("lon")}?q=${n.optDouble("lat")},${n.optDouble("lon")}(${Uri.encode(n.optString("name"))})"))) }
+        .onFailure { Phone.say(this@AppGlance, "No maps app on this watch") } },
       label = { Text(n.optString("name")) }, secondaryLabel = { Text(Places.away(this@AppGlance, n.optDouble("lat"), n.optDouble("lon"))) }, modifier = Modifier.fillMaxWidth(0.9f))
     "stepper" -> Chip(onClick = { stepping = n }, label = { Text(n.optString("label")) }, secondaryLabel = { Text("Turn the bezel") }, modifier = Modifier.fillMaxWidth(0.9f))
     "input" -> Chip(onClick = {

@@ -11,6 +11,33 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/stats/best"
+      }
+     ]
+    }
+   },
    "/view/mname": {
     "@call": "formatDate",
     "args": {
@@ -1984,7 +2011,7 @@
         "@call": "lt",
         "args": {
          "a": {
-          "@path": "/stats/best"
+          "@path": "/view/top_stats"
          },
          "b": 6
         }
@@ -2601,7 +2628,7 @@
             "@path": "/stats/streak"
            },
            "b": {
-            "@path": "/stats/best"
+            "@path": "/view/top_stats"
            }
           }
          },
@@ -2610,6 +2637,15 @@
            "set": "/stats/best",
            "to": {
             "@path": "/stats/streak"
+           }
+          },
+          {
+           "add": "/records",
+           "item": {
+            "of": "stats",
+            "v": {
+             "@path": "/stats/best"
+            }
            }
           }
          ]
@@ -3510,7 +3546,34 @@
      "label": "Streak (days)",
      "value": "/view/streak"
     }
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "stats",
+         "v": {
+          "@path": "/stats/best"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -3885,7 +3948,8 @@
        "question": "What should I focus on next week?",
        "ai": ""
       },
-      "view": {}
+      "view": {},
+      "records": []
      },
      "components": [
       {
@@ -5398,7 +5462,7 @@
        "component": "Stat",
        "label": "Best streak",
        "value": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        },
        "caption": "days"
       },

@@ -11,6 +11,21 @@
  },
  "extras": {
   "computed": {
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/doses"
+     },
+     "field": "stock",
+     "add": {
+      "@path": "/tally"
+     },
+     "less": {
+      "@path": "/log"
+     }
+    }
+   },
    "/view/log": {
     "@call": "filter",
     "args": {
@@ -66,6 +81,18 @@
         "days": -14
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -87,6 +114,18 @@
          "args": {}
         },
         "days": -14
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
        }
       }
      }
@@ -149,7 +188,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/doses"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -211,7 +250,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/doses"
+        "@path": "/view/counted"
        },
        "where": {
         "person": {
@@ -245,7 +284,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/doses"
+      "@path": "/view/counted"
      },
      "where": {
       "last": {
@@ -281,7 +320,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/doses"
+      "@path": "/view/counted"
      },
      "where": {
       "person": {
@@ -319,7 +358,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/doses"
+      "@path": "/view/counted"
      },
      "below": {
       "stock": {
@@ -345,6 +384,17 @@
    "/view/now": {
     "@call": "today",
     "args": {}
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
+     }
+    }
    }
   },
   "actions": {
@@ -400,7 +450,7 @@
            "values": [
             "d",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -465,6 +515,37 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/draft/stock"
+             },
+             "b": {
+              "@path": "/ui/was"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/stock"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/doses",
          "id": {
           "@path": "/ui/editing"
@@ -497,9 +578,6 @@
              "@path": "/draft/person"
             }
            }
-          },
-          "stock": {
-           "@path": "/draft/stock"
           },
           "refillAt": {
            "@path": "/draft/refillAt"
@@ -555,15 +633,33 @@
            }
           },
           "title": {
-           "@call": "formatString",
+           "@call": "if",
            "args": {
-            "value": "💊 ${/draft/name} ${/draft/mg} mg"
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": "💊 ${/draft/name} ${/draft/mg} mg"
+             }
+            },
+            "else": "Time for a reminder"
            }
           },
           "body": {
-           "@call": "formatString",
+           "@call": "if",
            "args": {
-            "value": "${first(value: ${/draft/time})} dose${if(condition: ${isEmpty(value: ${/draft/notes})}, then: '', else: ' · ')}${/draft/notes}"
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": "${first(value: ${/draft/time})} dose${if(condition: ${isEmpty(value: ${/draft/notes})}, then: '', else: ' · ')}${/draft/notes}"
+             }
+            },
+            "else": "Open the app to see what for."
            }
           },
           "at": {
@@ -647,12 +743,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/doses"
+        "@path": "/view/counted"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/stock"
      }
     },
     {
@@ -794,22 +896,117 @@
      },
      "then": [
       {
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/log"
+             },
+             "where": {
+              "id": {
+               "@call": "formatString",
+               "args": {
+                "value": "${/$event/id}-${today()}"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "b": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/log"
+             },
+             "where": {
+              "id": {
+               "@call": "formatString",
+               "args": {
+                "value": "${/$event/id}-${today()}"
+               }
+              },
+              "amount": 1
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "remove": "/tally",
+         "id": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/$event/id}-${today()}"
+          }
+         }
+        },
+        {
+         "add": "/tally",
+         "item": {
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/id}-${today()}"
+           }
+          },
+          "item": {
+           "@path": "/$event/id"
+          },
+          "amount": 1,
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "was": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/view/counted"
+                },
+                "where": {
+                 "id": {
+                  "@path": "/$event/id"
+                 }
+                }
+               }
+              },
+              "field": "stored"
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
        "patch": "/doses",
        "id": {
         "@path": "/$event/id"
        },
        "with": {
         "taken": false,
-        "last": "",
-        "stock": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@path": "/$event/stock"
-          },
-          "b": 1
-         }
-        }
+        "last": ""
        }
       },
       {
@@ -841,15 +1038,6 @@
         "last": {
          "@call": "today",
          "args": {}
-        },
-        "stock": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/$event/stock"
-          },
-          "b": 1
-         }
         }
        }
       },
@@ -888,6 +1076,34 @@
         "status": "Taken",
         "person": {
          "@path": "/$event/person"
+        },
+        "item": {
+         "@path": "/$event/id"
+        },
+        "amount": 1,
+        "was": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/view/counted"
+              },
+              "where": {
+               "id": {
+                "@path": "/$event/id"
+               }
+              }
+             }
+            },
+            "field": "stored"
+           }
+          }
+         }
         }
        }
       },
@@ -926,15 +1142,33 @@
            }
           },
           "title": {
-           "@call": "formatString",
+           "@call": "if",
            "args": {
-            "value": "💊 Refill ${/$event/name}"
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": "💊 Refill ${/$event/name}"
+             }
+            },
+            "else": "Time for a reminder"
            }
           },
           "body": {
-           "@call": "formatString",
+           "@call": "if",
            "args": {
-            "value": "${sub(a: ${/$event/stock}, b: 1)} left."
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": "${sub(a: ${/$event/stock}, b: 1)} left."
+             }
+            },
+            "else": "Open the app to see what for."
            }
           },
           "inSeconds": 5
@@ -1045,7 +1279,7 @@
     },
     {
      "each": {
-      "@path": "/doses"
+      "@path": "/view/counted"
      },
      "do": [
       {
@@ -1135,6 +1369,200 @@
      "set": "/ui/f",
      "to": []
     }
+   ],
+   "names_done": [
+    {
+     "each": {
+      "@path": "/view/counted"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/$event/item/remind"
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/$event/item/clock"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "dose-",
+             {
+              "@path": "/$event/item/id"
+             }
+            ]
+           }
+          },
+          "title": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": "💊 ${/$event/item/name} ${/$event/item/mg} mg"
+             }
+            },
+            "else": "Time for a reminder"
+           }
+          },
+          "body": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@path": "/$event/item/time"
+               },
+               " dose"
+              ]
+             }
+            },
+            "else": "Open the app to see what for."
+           }
+          },
+          "at": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@call": "today",
+              "args": {}
+             },
+             "T",
+             {
+              "@path": "/$event/item/clock"
+             }
+            ]
+           }
+          },
+          "repeat": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/$event/item/days"
+              }
+             }
+            },
+            "then": "day",
+            "else": {
+             "@path": "/$event/item/days"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "add": "/tally",
+     "item": {
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "patch": "/doses",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    }
    ]
   },
   "lists": {
@@ -1150,7 +1578,8 @@
     "remind": "bool",
     "notes": "longtext",
     "taken": "bool",
-    "last": "date"
+    "last": "date",
+    "counted": "text"
    },
    "log": {
     "dose": "text",
@@ -1158,16 +1587,28 @@
     "date": "date",
     "slot": "text",
     "status": "text",
-    "person": "text"
+    "person": "text",
+    "item": "text",
+    "amount": "number",
+    "was": "number"
    },
    "people": {
     "label": "text",
     "value": "text"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "was": "number"
    }
   },
   "top": {
    "shares": [
-    "doses"
+    "doses",
+    "log",
+    "tally"
    ],
    "settings": [
     {
@@ -1175,6 +1616,14 @@
      "type": "number",
      "path": "/settings/low",
      "default": 7
+    },
+    {
+     "label": "Show names in reminders",
+     "type": "switch",
+     "path": "/settings/names",
+     "default": false,
+     "hint": "Off: a reminder says only that it is time. Others can read a lock screen.",
+     "run": "names_done"
     }
    ],
    "widget": [
@@ -1359,9 +1808,12 @@
        "who": [],
        "editing": "",
        "pname": "",
-       "report": ""
+       "report": "",
+       "was": 0,
+       "std": {}
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -1369,6 +1821,7 @@
        "component": "Column",
        "children": [
         "head",
+        "ap",
         "tip",
         "stats",
         "ring",
@@ -1728,9 +2181,7 @@
        "component": "Row",
        "children": [
         "r_check",
-        "r_info",
-        "r_tag",
-        "r_edit"
+        "r_info"
        ],
        "align": "center"
       },
@@ -1799,6 +2250,7 @@
        "component": "Column",
        "children": [
         "r_title",
+        "r_slot",
         "r_meta",
         "r_stock"
        ],
@@ -1835,6 +2287,15 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "r_slot",
+       "component": "Row",
+       "children": [
+        "r_tag",
+        "r_edit"
+       ],
+       "align": "center"
       },
       {
        "id": "r_tag",
@@ -1878,7 +2339,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/doses"
+            "@path": "/view/counted"
            }
           }
          },
@@ -2043,6 +2504,134 @@
            }
           }
          ]
+        }
+       }
+      },
+      {
+       "id": "ap",
+       "component": "Column",
+       "children": [
+        "ap_list"
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/apart"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_list",
+       "component": "List",
+       "children": {
+        "path": "/view/apart",
+        "componentId": "ap_one"
+       }
+      },
+      {
+       "id": "ap_one",
+       "component": "Column",
+       "children": [
+        "ap_t",
+        "ap_q",
+        "ap_row"
+       ]
+      },
+      {
+       "id": "ap_t",
+       "component": "Text",
+       "text": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "**",
+          {
+           "@path": "name"
+          },
+          "**"
+         ]
+        }
+       }
+      },
+      {
+       "id": "ap_q",
+       "component": "Text",
+       "text": "Two of your devices had different numbers. Which is right?"
+      },
+      {
+       "id": "ap_row",
+       "component": "Row",
+       "children": [
+        "ap_a",
+        "ap_b"
+       ]
+      },
+      {
+       "id": "ap_a",
+       "component": "Button",
+       "child": "ap_a_t",
+       "weight": 1,
+       "action": {
+        "event": {
+         "name": "count_is",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "to": {
+           "@path": "stock"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_a_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatNumber",
+        "args": {
+         "value": {
+          "@path": "stock"
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_b",
+       "component": "Button",
+       "child": "ap_b_t",
+       "weight": 1,
+       "action": {
+        "event": {
+         "name": "count_is",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "to": {
+           "@path": "other"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_b_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatNumber",
+        "args": {
+         "value": {
+          "@path": "other"
+         }
         }
        }
       }
@@ -2698,7 +3287,8 @@
       "remind": false,
       "notes": "x",
       "taken": false,
-      "last": "2026-01-01"
+      "last": "2026-01-01",
+      "counted": "x"
      }
     ],
     "log": [
@@ -2708,13 +3298,25 @@
       "date": "2026-01-01",
       "slot": "x",
       "status": "x",
-      "person": "x"
+      "person": "x",
+      "item": "x",
+      "amount": 0,
+      "was": 0
      }
     ],
     "people": [
      {
       "label": "x",
       "value": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "was": 0
      }
     ]
    }

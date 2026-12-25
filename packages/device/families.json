@@ -13,7 +13,7 @@
     {"id":"food","label":"Food and cooking","icon":"silverware-fork-knife","words":"\\b(food|recipes?|meals?|groceries|grocer\\w*|cook\\w*|kitchen|menu|coffee|tea|wine|beer|bake\\w*|bakery|chef)\\b"},
     {"id":"home","label":"Home, pets and garden","icon":"home","words":"\\b(home|hearth|house\\w*|pets?|plants?|garden\\w*|car|bike|appliance|meter|maintenance|repair|fuel|tires?|aquarium|lawn|furniture|move|moving|laundry)\\b"},
     {"id":"learning","label":"Study and learning","icon":"school","words":"\\b(study|courses?|flashcards?|gradebook|reading|books?|lessons?|language|lingo|quiz|exam|homework|school|class\\w*|learn\\w*|vocab\\w*|practice)\\b"},
-    {"id":"work","label":"Work and projects","icon":"briefcase-outline","words":"\\b(projects?|kanban|hiring|jobs?|jobapp|time|timesheet|support|tickets?|sales|freelance|leads?|pipeline|okrs?|sprint|release|roadmap|candidates?|business|shop|store|orders?|ad|ads|campaign\\w*)\\b"},
+    {"id":"work","label":"Work and projects","icon":"briefcase-outline","words":"\\b(projects?|kanban|hiring|jobs?|jobapp|time|timesheet|support|tickets?|sales|freelance|leads?|pipeline|okrs?|sprint|release|roadmap|candidates?|business|ad|ads|campaign\\w*)\\b"},
     {"id":"fun","label":"Games, media and hobbies","icon":"gamepad-variant-outline","words":"\\b(game\\w*|music|movies?|anime|shows?|hobby|hobbies|photo\\w*|art|draw\\w*|podcasts?|audio\\w*|video|film|sketch\\w*|craft\\w*|puzzle\\w*|trivia|fish\\w*|bird\\w*|sport\\w*)\\b"},
     {"id":"shop","label":"Shop and sell","icon":"storefront-outline","words":"\\b(shop|store|cart|checkout|orders?|merchant|pos)\\b"},
     {"id":"care","label":"Care circles and caregiving","icon":"hand-heart-outline","words":"\\b(care-circle|caregiv\\w*|carer|eldercare|dependents?)\\b"},

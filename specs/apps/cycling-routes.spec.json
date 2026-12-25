@@ -19,7 +19,13 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Road",
+     "Gravel",
+     "Trail",
+     "Mixed"
+    ]
    },
    {
     "key": "km",
@@ -262,11 +268,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 // The TimeGrid block: blocks where their times are, all-day items on top, a tap runs the item's action, an empty hour reports
 // its date and time, and the screen-reader actions move a block (the same path a drag takes).
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 const EVENTS = [
   { id: "a", title: "Standup", date: "2026-12-07", time: "09:00", mins: 15, kind: "Work" },
   { id: "b", title: "Review", date: "2026-12-07", time: "09:00", mins: 60, kind: "Work" },
@@ -17,12 +16,12 @@ const EVENTS = [
 ];
 const MOVED = [{ set: "/ui/last", to: { "@path": "/ui/drop" } }];
 const APPLY = [...MOVED, { patch: "/events", id: { "@path": "/ui/drop/id" }, with: { "@call": "moveOne", args: { item: { "@call": "find", args: { list: { "@path": "/events" }, id: { "@path": "/ui/drop/id" } } }, occ: { "@path": "/ui/drop/occ" }, to: { "@path": "/ui/drop" } } } }];
-const show = (moved: unknown[] = MOVED) => {
+const show = (moved: unknown[] = MOVED, events: unknown[] = EVENTS, endHour = 18) => {
   const pkg = parsePackage({
     name: "T", description: "t", utopia: { v: 1, id: "t", actions: { open: [{ set: "/ui/opened", to: { "@path": "/$event/id" } }], add: [{ set: "/ui/added", to: { "@path": "/ui/slot" } }], moved } },
-    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { events: EVENTS, ui: { day: "2026-12-07", slot: {}, drop: {}, opened: "", added: {}, last: {} } }, components: [
+    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { events, ui: { day: "2026-12-07", slot: {}, drop: {}, opened: "", added: {}, last: {} } }, components: [
       { id: "root", component: "Column", children: ["g"] },
-      { id: "g", component: "TimeGrid", data: { "@path": "/events" }, date: { "@path": "/ui/day" }, days: 7, startHour: 8, endHour: 18, workStart: 9, workEnd: 17,
+      { id: "g", component: "TimeGrid", data: { "@path": "/events" }, date: { "@path": "/ui/day" }, days: 7, startHour: 8, endHour, workStart: 9, workEnd: 17,
         action: { event: { name: "open", context: { id: { "@path": "id" } } } }, slot: { "@path": "/ui/slot" }, onSlot: { event: { name: "add" } }, moved: { "@path": "/ui/drop" }, onMove: { event: { name: "moved" } } },
     ] } }],
   });
@@ -87,5 +86,10 @@ describe("TimeGrid", () => {
     await drag("Review, 09:00–10:00", 44);
     await drag("Review, 10:00–11:00", 44);
     expect(screen.getByLabelText("Review, 11:00–12:00")).toBeTruthy();
+  });
+  it("a block running past the last hour shown keeps its whole length when moved (KIT-2)", async () => {
+    const rt = show(MOVED, [{ id: "n", title: "Night", date: "2026-12-07", time: "22:00", mins: 120 }], 23);
+    await act(async () => fireEvent.keyDown(screen.getByLabelText("Night, 22:00–23:00"), { key: "ArrowRight", altKey: true }));
+    expect((rt.data as { ui: { last: unknown } }).ui.last).toMatchObject({ date: "2026-12-08", time: "22:00", mins: 120 });
   });
 });

@@ -23,13 +23,19 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
     "key": "medium",
     "label": "Medium",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Pencil",
+     "Ink",
+     "Watercolour",
+     "Digital"
+    ]
    }
   ],
   "seed": [
@@ -57,7 +63,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "plural": "sketches"
  },
  "extras": {
   "computed": {
@@ -101,24 +108,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/sketchs"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "mins"
       }
@@ -430,18 +420,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -667,7 +645,8 @@
       "title": "x",
       "day": "2026-01-01",
       "mins": 0,
-      "medium": "x"
+      "medium": "x",
+      "remind": false
      }
     ]
    }

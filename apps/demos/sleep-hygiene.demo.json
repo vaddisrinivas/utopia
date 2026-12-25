@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Sleep Hygiene: Nightly checklist for better sleep."
+   "text": "Sleep Hygiene: A checklist for the evening, with a daily reminder."
   },
   {
    "do": "open",
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Read from Health"
+    "label": "Unlock"
    }
   },
   {
@@ -128,7 +128,7 @@
   },
   {
    "do": "caption",
-   "text": "Reset each evening."
+   "text": "Untick them each evening."
   },
   {
    "do": "caption",

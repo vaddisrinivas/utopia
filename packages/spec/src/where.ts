@@ -1,5 +1,6 @@
 // Where a check()/lint() message points: the action, component, list or utopia key it names. Shared by the JSON and YAML language servers and the CLI (ADR 0077):
 // each gives `at` (a node by key path) and `comp` (a component node by id); this works out which one a message names.
+/** @public used by packages/tools, which knip skips in a tree without the tools overlay */
 export function locate<T>(message: string, at: (...p: string[]) => T | undefined, comp: (id: string) => T | undefined): T | undefined {
   const m = (re: RegExp) => re.exec(message)?.[1];
   const action = m(/^(?:action|function|call) "?([\w-]+)/) ?? m(/^action ([\w-]+)/);

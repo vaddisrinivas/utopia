@@ -65,7 +65,9 @@
             "height": 220,
             "autoRotate": true,
             "environment": "sunset",
-            "label": "A turning loaf of bread",
+            "@accessibility": {
+              "label": "A turning loaf of bread"
+            },
             "camera": {
               "kind": "orbit",
               "position": [

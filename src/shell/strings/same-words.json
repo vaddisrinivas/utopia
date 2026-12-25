@@ -1,0 +1,18 @@
+{
+ "UTC": {"why": "the name of the time zone everywhere"},
+ "PDF": {"why": "the name of the file kind everywhere"},
+ "New York": {"in": ["de", "fr", "id"], "why": "the city has this name there"},
+ "London": {"in": ["de", "id"], "why": "the city has this name there"},
+ "Tokyo": {"in": ["fr", "id"], "why": "the city has this name there"},
+ "Budget": {"in": ["de", "fr"], "why": "the same word there"},
+ "Manual": {"in": ["es", "id", "pt"], "why": "the same word there"},
+ "Signature": {"in": ["fr"], "why": "the same word there"},
+ "Edit": {"in": ["id"], "why": "the same word there"},
+ "Total": {"in": ["es", "fr", "id", "pt"], "why": "the same word there"},
+ "Text": {"in": ["de"], "why": "the same word there"},
+ "Email": {"in": ["id"], "why": "the same word there"},
+ "Photo": {"in": ["fr"], "why": "the same word there"},
+ "(in": {"in": ["de"], "why": "the same word there"},
+ "Plan": {"in": ["de", "es", "fr"], "why": "the same word there"},
+ "Client": {"in": ["fr"], "why": "the same word there"}
+}

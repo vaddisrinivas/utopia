@@ -15,19 +15,35 @@ export default function make({ size = 8, flying = false, menBackward = false } =
     for (let k = a + st; k !== z; k += st) out.push(k);
     return out;
   };
+  // the enemy a piece at (x, y) would jump going (dx, dy): the next cell, or for a flying king the first piece down the line
+  const victim = (b, t, x, y, dx, dy, far) => {
+    let cx = x + dx, cy = y + dy;
+    if (far) while (inb(cx, cy) && !b[cy * n + cx]) { cx += dx; cy += dy; }
+    if (!inb(cx, cy)) return null;
+    const v = b[cy * n + cx];
+    return v && v <= 4 && owner(v) !== t ? [cx, cy] : null;
+  };
+  const steps = (b, i, king, fwd, out) => {
+    const x = i % n, y = (i / n) | 0;
+    for (const [dx, dy] of DIRS) {
+      if (!king && dy !== fwd) continue;
+      for (let sx = x + dx, sy = y + dy; inb(sx, sy) && !b[sy * n + sx]; sx += dx, sy += dy) {
+        out.push([i, sy * n + sx]);
+        if (!(king && flying)) break;
+      }
+    }
+  };
   const gen = (core) => {
     let out = memo.get(core);
     if (out) return out;
-    const b = core.b.slice(), t = core.t, fwd = t ? 1 : -1, caps = [], steps = [];
+    const b = core.b.slice(), t = core.t, fwd = t ? 1 : -1, caps = [], quiet = [];
     const jump = (x, y, king, path) => {
       let any = false;
       for (const [dx, dy] of DIRS) {
         if (!king && !menBackward && dy !== fwd) continue;
-        let cx = x + dx, cy = y + dy;
-        if (king && flying) while (inb(cx, cy) && !b[cy * n + cx]) { cx += dx; cy += dy; }
-        if (!inb(cx, cy)) continue;
-        const e = cy * n + cx, v = b[e];
-        if (!v || v > 4 || owner(v) === t) continue;
+        const at = victim(b, t, x, y, dx, dy, king && flying);
+        if (!at) continue;
+        const [cx, cy] = at, e = cy * n + cx, v = b[e];
         const crown = !king && cy + dy === crownRow(t);
         for (let lx = cx + dx, ly = cy + dy; inb(lx, ly) && !b[ly * n + lx]; lx += dx, ly += dy) {
           b[e] = 5; any = true; // 5 = captured, still blocks until the chain is over
@@ -42,18 +58,11 @@ export default function make({ size = 8, flying = false, menBackward = false } =
     for (let i = 0; i < n * n; i++) {
       const v = b[i];
       if (!v || v > 4 || owner(v) !== t) continue;
-      const x = i % n, y = (i / n) | 0, king = v > 2;
-      b[i] = 0; jump(x, y, king, [i]); b[i] = v;
-      if (caps.length) continue;
-      for (const [dx, dy] of DIRS) {
-        if (!king && dy !== fwd) continue;
-        for (let sx = x + dx, sy = y + dy; inb(sx, sy) && !b[sy * n + sx]; sx += dx, sy += dy) {
-          steps.push([i, sy * n + sx]);
-          if (!(king && flying)) break;
-        }
-      }
+      const king = v > 2;
+      b[i] = 0; jump(i % n, (i / n) | 0, king, [i]); b[i] = v;
+      if (!caps.length) steps(b, i, king, fwd, quiet);
     }
-    out = caps.length ? caps : steps;
+    out = caps.length ? caps : quiet;
     memo.set(core, out);
     return out;
   };

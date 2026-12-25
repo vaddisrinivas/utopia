@@ -58,20 +58,20 @@ A tap runs the action and the widget shows the answer. One that takes something 
 
 ## Folders
 
-1. Long-press an app and choose **Move to…**.
-2. Pick a folder, or **New folder** and give it a name.
-3. To take an app out, **Move to… → Out of <folder>**.
+1. Long-press an app and choose **Move to a folder**.
+2. Pick a folder, or type a **New folder name** and choose **Create**.
+3. To take an app out, **Move to a folder → Out of its folder**.
 
-Long-press a folder to **Rename folder** or **Delete folder**. Deleting a folder puts its apps back on the home screen, and you can undo it.
+Long-press a folder to **Rename** or **Delete folder**. Deleting a folder puts its apps back on the home screen, and you can undo it.
 
 The built-in Tools folder can't be renamed or deleted.
 
 ## Your own icon for any app
 
-1. Long-press an app and choose **Change icon**.
-2. Pick a mode: a **Glyph** from the icon grid, an **Emoji**, or an **Image** from your photos.
+1. Open the app, then its menu → **Icon**.
+2. Type or paste an emoji and choose **Use emoji**, or **Choose a photo** from your photos.
 3. Pick a colour, or keep the app's own.
-4. **Save**. **Reset** goes back to the app's icon.
+4. **Done**. **Reset** goes back to the app's icon.
 
 Your icon shows on the home grid, dock, folders, sidebar, search results, the app's header and the lock screen. It is not stored in the app, so updates keep it.
 

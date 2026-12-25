@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "quote-builder",
   "name": "Quote Builder",
   "icon": "abacus",
@@ -19,12 +19,19 @@
    {
     "key": "amount",
     "label": "Amount",
-    "type": "number"
+    "type": "number",
+    "unit": "$"
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Draft",
+     "Sent",
+     "Accepted",
+     "Declined"
+    ]
    },
    {
     "key": "sent",
@@ -55,363 +62,9 @@
     "sent": "2026-12-05"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/quotes"
-     },
-     "by": "status",
-     "field": "amount"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "sent",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/quotes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/quotes"
-         },
-         "above": {
-          "sent": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "amount"
-      }
-     },
-     "digits": 2
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🧮 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/project"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Project is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/quotes",
-         "top": true,
-         "item": {
-          "project": {
-           "@path": "/draft/project"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "sent": {
-           "@path": "/draft/sent"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/quotes",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "project": {
-           "@path": "/draft/project"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "sent": {
-           "@path": "/draft/sent"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/sent"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🧮 ${/draft/project}"
-           }
-          },
-          "body": "Quote Builder reminder",
-          "at": {
-           "@path": "/draft/sent"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Quote saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧮 Quote Builder\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "project"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/sent",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/project"
-        },
-        "at": {
-         "@path": "/draft/sent"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "925059179024c6e9"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "project": "",
-    "amount": 0,
-    "status": [
-     "Draft"
-    ],
-    "sent": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "sent"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -422,7 +75,8 @@
       "project": "x",
       "amount": 0,
       "status": "x",
-      "sent": "2026-01-01"
+      "sent": "2026-01-01",
+      "remind": false
      }
     ]
    }

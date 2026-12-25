@@ -16,6 +16,7 @@
   },
   {
    "key": "width",
+   "sum": false,
    "label": "Width",
    "type": "number",
    "unit": "cm",

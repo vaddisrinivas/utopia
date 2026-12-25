@@ -133,6 +133,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -1163,7 +1175,7 @@
      "value": "/view/s/due"
     },
     {
-     "label": "Touches this week",
+     "label": "Touches · 7 days",
      "value": "/view/s/week"
     },
     {
@@ -3110,7 +3122,8 @@
       "next": "2026-01-01",
       "every": 0,
       "note": "x",
-      "photo": "x"
+      "photo": "x",
+      "remind": false
      }
     ],
     "touches": [

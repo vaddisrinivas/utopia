@@ -185,7 +185,7 @@ An app lists the connectors it uses in \`utopia.connectors\`: one of your MCP se
 
 Beyond \`path\`, \`method\`, \`query\`, \`body\`, \`type\` and \`pick\`, an op may have:
 
-- \`page\`: \`{"type": "cursor", "param": "after", "next": "meta.next", "max": 5}\`. \`cursor\` sends the answer's \`next\` field back as \`param\`; \`link\` follows the URL in \`next\` (else the Link header's \`rel="next"\`) and never leaves the base; \`page\` counts up \`param\`. Stops at \`max\` (5, at most 50). The pages come back as one list.
+- \`page\`: \`{"type": "cursor", "param": "after", "next": "meta.next", "max": 5}\`. \`cursor\` sends the answer's \`next\` field back as \`param\`; \`link\` follows the URL in \`next\` (else the Link header's \`rel="next"\`) and never leaves the base; \`page\` counts up \`param\`. Stops at \`max\` (5, at most 50); with \`"all": true\` a list that goes past that fails instead of coming back short (for a sync, where a missing entry means deleted). The pages come back as one list.
 - \`map\`: the picked answer, each item of a list, reshaped with an A2UI value read against it: \`{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "\${name}!"}}}\`.
 - \`form\`: a multipart form (\`{"kind": "{kind}", "file": "{data}"}\`); an argument of bytes becomes a file part named by the \`name\` and \`mime\` arguments. A \`body\` that is only \`"{data}"\` with bytes sends the file itself.
 - \`as\`: \`"bytes"\`: the answer comes back as bytes, up to 25 MB.
@@ -257,7 +257,7 @@ export const parse = (md: string): Meta => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(md), head = Object.fromEntries((m?.[1] ?? "").split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   return { title: head.title ?? "", summary: head.summary ?? "", body: (m ? md.slice(m[0].length) : md).replace(/<!--[\s\S]*?-->\n*/g, "").trim() };
 };
-const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "app-logic", "action-links", "home", "themes-accessibility", "accessibility-conformance", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "bots", "mcp", "health", "barcodes", "devices"];
+const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "app-logic", "action-links", "home", "themes-accessibility", "accessibility-conformance", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "managed-devices", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "bots", "mcp", "health", "barcodes", "devices"];
 /** A PNG's width and height, from its IHDR chunk. Screenshots are PNG only. */
 const size = (f: string): [number, number] => {
   const b = readFileSync(f);

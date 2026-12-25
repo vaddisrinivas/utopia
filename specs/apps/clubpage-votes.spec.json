@@ -25,7 +25,15 @@
    {
     "key": "genre",
     "label": "Genre",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Fantasy",
+     "Mystery",
+     "Sci-Fi",
+     "Romance",
+     "History",
+     "Memoir"
+    ]
    }
   ],
   "seed": [
@@ -50,7 +58,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "votes"
  },
  "extras": {
   "computed": {
@@ -58,7 +67,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/candidates"
+      "@path": "/view/counted"
      },
      "by": "genre",
      "field": "votes"
@@ -73,7 +82,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/candidates"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -188,20 +197,12 @@
    ],
    "bump": [
     {
-     "patch": "/candidates",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "votes": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -260,6 +261,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/votes"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/votes"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/candidates",
          "id": {
           "@path": "/ui/editing"
@@ -267,9 +294,6 @@
          "with": {
           "title": {
            "@path": "/draft/title"
-          },
-          "votes": {
-           "@path": "/draft/votes"
           },
           "genre": {
            "@call": "first",
@@ -331,11 +355,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },
@@ -574,7 +593,18 @@
      {
       "title": "x",
       "votes": 0,
-      "genre": "x"
+      "genre": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

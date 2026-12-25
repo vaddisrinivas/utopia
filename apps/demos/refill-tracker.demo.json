@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Refill Tracker: Never run out of prescriptions."
+   "text": "Refill Tracker: Write down when each prescription needs a refill, and which are ordered."
   },
   {
    "do": "open",
@@ -83,7 +83,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Prescription"
+    "label": "+ Add"
    }
   },
   {

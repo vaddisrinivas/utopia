@@ -19,7 +19,8 @@
    {
     "key": "ph",
     "label": "Ph",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "date",
@@ -335,18 +336,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -437,7 +426,8 @@
       "ph": 0,
       "date": "2026-01-01",
       "clear": false,
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

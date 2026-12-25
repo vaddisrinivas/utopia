@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Pet Vet Visits: Log vet visits, treatments and next checks."
+   "text": "Pet Vet Visits: Log vet visits, treatments and what they cost."
   },
   {
    "do": "open",

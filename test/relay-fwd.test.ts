@@ -1,5 +1,7 @@
+// @no-shell
 // /fwd past the name check (scripts/relay.mts, RELAY_FWD=on): every address a name resolves to must be public, and the socket opens to a checked one.
 import { mkdtempSync } from "node:fs";
+import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { blockedAddress } from "@utopia/runtime/connector";
@@ -17,7 +19,8 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise<void>((r) => relay.close(() => r())));
 
-const fwd = (url = "https://service.example.com/api") => fetch(`${base}/fwd`, { method: "POST", body: JSON.stringify({ url, base: "https://service.example.com", method: "GET", headers: {} }) });
+/** A name ending in .test: the shared guard (setup/noOutside.ts) lets it through, so the refusal is the relay's own. */
+const fwd = (port: number) => fetch(`${base}/fwd`, { method: "POST", body: JSON.stringify({ url: `https://service.test:${port}/api`, base: `https://service.test:${port}`, method: "GET", headers: {} }) });
 
 describe("blockedAddress", () => {
   it.each(["10.1.2.3", "172.16.0.1", "192.168.1.1", "127.0.0.1", "169.254.169.254", "100.64.0.1", "100.100.100.200", "0.0.0.0", "224.0.0.1", "255.255.255.255", "::", "::1", "fe80::1", "fc00::1", "fd00:ec2::254", "ff02::1", "::ffff:10.0.0.1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "not an address"])("%s is refused", (ip) => {
@@ -43,14 +46,22 @@ describe("the default", () => {
 });
 
 describe("/fwd to a name that resolves somewhere private", () => {
+  let hits = 0; const near = createServer((c) => { hits += 1; c.destroy(); }), at = () => (near.address() as { port: number }).port;
+  beforeAll(() => new Promise<void>((r) => near.listen(0, "127.0.0.1", r)));
+  afterAll(() => void near.close());
+  it("control: whoever connects is counted", async () => {
+    await new Promise<void>((r) => connect(at(), "127.0.0.1").on("close", () => r()).on("error", () => undefined));
+    expect(hits).toBe(1);
+  });
   it.each([
     ["a private address", [{ address: "10.0.0.5", family: 4 }]],
     ["the cloud metadata address", [{ address: "169.254.169.254", family: 4 }]],
+    ["loopback", [{ address: "127.0.0.1", family: 4 }]],
     ["loopback over IPv6", [{ address: "::1", family: 6 }]],
-    ["one public and one private address (rebinding mix)", [{ address: "93.184.216.34", family: 4 }, { address: "192.168.0.9", family: 4 }]],
-  ])("is refused for %s", async (_n, list) => {
-    answers.list = list;
-    const r = await fwd();
-    expect([r.status, r.headers.get("x-relay-error")]).toEqual([403, "not a public host"]);
+    ["one public and one private address (rebinding mix)", [{ address: "93.184.216.34", family: 4 }, { address: "127.0.0.1", family: 4 }]],
+  ])("is refused for %s, before anything connects", async (_n, list) => {
+    answers.list = list; hits = 0;
+    const r = await fwd(at());
+    expect([r.status, r.headers.get("x-relay-error"), hits]).toEqual([403, "not a public host", 0]);
   });
 });

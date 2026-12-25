@@ -1,3 +1,4 @@
+// @no-shell
 // Docs and scripts stay in step: every npm script the docs name exists, and the generated known-limits page and README roadmap are current.
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";

@@ -1,3 +1,4 @@
+// @no-shell
 // ADR 0065: execute() = validate -> route -> run; data.* / file.read through a storage adapter; old ops unchanged.
 import { beforeEach, describe, expect, it } from "vitest";
 import { execute, useStorage, offer, clear } from "@utopia/runtime/capabilities";

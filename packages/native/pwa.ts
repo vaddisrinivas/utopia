@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import { theme } from "@utopia/theme/theme";
 import { afterHome } from "@utopia/util/lazyLib";
 import { BASE_URL } from "@utopia/util/baseUrl";
+import { log } from "@utopia/net/log";
 
 /** On the web, Utopia installs like an app (Add to Home Screen / Install) and opens offline. */
 export function installable() {
@@ -18,5 +19,5 @@ export function installable() {
   head("meta", { name: "apple-mobile-web-app-title", content: "Utopia" });
   const build = document.querySelector<HTMLMetaElement>('meta[name="utopia-build"]')?.content ?? "dev"; // set by scripts/pwa.mjs
   // after Home is up and the device idle: the install downloads the whole build (ADR 0063) and must not compete with the first load. Offline works from the next visit.
-  afterHome(() => void navigator.serviceWorker?.register(`${base}/sw.js?v=${build}`, { scope: `${base}/` }).catch(() => undefined), { delay: 2500 });
+  afterHome(() => void navigator.serviceWorker?.register(`${base}/sw.js?v=${build}`, { scope: `${base}/` }).catch((e: unknown) => log("", "sync", `offline copy not set up: ${String(e)}`)), { delay: 2500 });
 }

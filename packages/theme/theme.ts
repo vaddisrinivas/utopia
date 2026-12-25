@@ -262,7 +262,7 @@ const density = read(DENSITY_KEY) ? pickDensity(read(DENSITY_KEY)) : pack?.densi
 const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : pack?.font?.family ?? (isWeb() && lookSets[pickLook(read(LOOK_KEY))].type.family !== "system" ? lookSets[pickLook(read(LOOK_KEY))].type.family : FONTS.system);
 if (pack?.font?.file) void import("expo-font").then((f) => f.loadAsync({ [pack.font!.family]: pack.font!.file! })).catch(() => undefined); // a font file: drawn in the system font until it arrives
 /** The saved text scale and whether high contrast is on (both read once, like the appearance keys). */
-const textScale = pickScale(read(TEXT_SCALE_KEY));
+let textScale = pickScale(read(TEXT_SCALE_KEY));
 const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));
 /** One object for the life of the app, the chosen palette with the look's colours and the chosen accent laid over it, then a high-contrast boost if on: `const c = theme.color` stays current. */
 const accentId = pickAccent(read(ACCENT_KEY));
@@ -280,7 +280,8 @@ const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink || ((globalTh
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
 const px = (n: number) => Math.round(n * scaleFactor(textScale) * tk("type", "factor", isTV() ? "tv" : "phone")); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
 const sz = (k: keyof NonNullable<LookTokens["size"]>) => L.size?.[k] ?? dim("size", k); // a look may set its own scale; classic keeps the file's
-const size = { xs: px(sz("xs")), sm: px(sz("sm")), md: px(sz("md")), lg: px(sz("lg")), xl: px(sz("xl")) };
+const sizes = () => ({ xs: px(sz("xs")), sm: px(sz("sm")), md: px(sz("md")), lg: px(sz("lg")), xl: px(sz("xl")) }), size = sizes();
+const fonts = () => ({ body: size.lg, caption: size.sm, /** the app's own page title */ title: px(sz("title")), /** a big figure */ h1: px(sz("h1")), /** a section heading, and the title of a chart */ h2: px(sz("h2")), h3: px(sz("h3")) });
 const step = densityStep(density);
 const round = { ...(tokens.round as { sm: number; md: number; lg: number; pill: number }), sm: L.round.sm, md: L.round.md, lg: L.round.lg, ...pack?.round };
 
@@ -394,8 +395,15 @@ export const theme = {
   nav: { rail: dim("nav", "rail"), tab: dim("nav", "tab"), title: dim("nav", "title") },
   /** Whether Cards tip toward the pointer or the phone's tilt unless one says otherwise: only when the theme pack opts in. */
   depth: pack?.depth === true,
-  font: { body: size.lg, caption: size.sm, /** the app's own page title */ title: px(sz("title")), /** a big figure */ h1: px(sz("h1")), /** a section heading, and the title of a chart */ h2: px(sz("h2")), h3: px(sz("h3")) },
+  font: fonts(),
 } as const;
+/** A text size chosen while Utopia runs: the same `theme.size` and `theme.font` objects take the new numbers; the caller draws the screens again (no reload). A style made once outside a component must read them when drawn. */
+export const setTextScale = (saved: string | null): void => {
+  textScale = pickScale(saved);
+  Object.assign(theme.size, sizes());
+  Object.assign(theme.font, fonts());
+  (theme as { textScale: TextScale }).textScale = textScale;
+};
 
 /** An app's colour as drawn on the current surface (icon tiles, widget bars): 3:1 or better, whichever palette is on. */
 /** `hex` with an alpha channel of `a` (0 to 1). */
@@ -405,3 +413,14 @@ export const appColor = (hex: string) => readable(hex, color.solidSurface);
 /** An app's own accent from its `color`, nudged to 4.5:1 on the palette's surfaces with black or white text on it; nothing when the person chose an accent, a theme pack brings one, e-ink is on, or the colour isn't #rrggbb (those keep the palette's own). */
 export const tinted = (hex?: string): { accent: string; accentText: string } | null =>
   okHex(hex) && accentId === "default" && !pack?.accent && !eink ? accentOf(hex, mode) : null;
+
+/** An app's own page colours, #rrggbb, for light and for dark. */
+export type AppColours = Partial<Record<"light" | "dark", { bg: string; text: string; muted?: string; accent?: string }>>;
+/** An app's own page colours for the mode the person is in (`utopia.look`, ADR 0155), or null for the palette's own: when the app has none for this mode, its words would be hard to read on its page or on a card (4.5:1),
+ * or the person's own look (high contrast, e-ink, a theme pack) wins. Muted words and the accent are nudged until they read. */
+export const appPalette = (look?: AppColours): { bg: string; text: string; muted: string; accent: string } | null => {
+  const own = look?.[mode], under = [own?.bg ?? "", color.solidSurface, color.solidRaised];
+  if (!own || !okHex(own.bg) || !okHex(own.text) || highContrast || eink || pack || under.some((b) => contrast(own.text, b) < 4.5)) return null;
+  const on = (hex: string) => under.reduce((h, b) => readable(h, b, 4.5), hex);
+  return { bg: own.bg, text: own.text, muted: on(okHex(own.muted) ? own.muted : color.muted), accent: on(tinted(own.accent)?.accent ?? color.accent) };
+};

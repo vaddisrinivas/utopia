@@ -30,4 +30,4 @@ A watch earns its place by what it does on the wrist (a run, a timer, a tap on a
 
 ## Consequences
 
-`packages/device/watchmail.ts` and `src/shell/watchmail.ts` are the phone's end; `targets/watch` and `plugins/wear` gain the parts above. The watch target adds Maps (MapKit) and Swift Charts to its frameworks; HealthKit gets a write type for workouts and routes.
+`packages/device/watchmail.ts` and `packages/device/watchPost.ts` are the phone's end; `targets/watch` and `plugins/wear` gain the parts above. The watch target adds Maps (MapKit) and Swift Charts to its frameworks; HealthKit gets a write type for workouts and routes.

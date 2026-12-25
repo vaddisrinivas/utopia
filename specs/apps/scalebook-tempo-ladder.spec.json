@@ -24,7 +24,8 @@
    {
     "key": "bpm",
     "label": "Bpm",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "clean",
@@ -86,24 +87,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/passages"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "bpm"
       }
@@ -362,18 +346,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -540,7 +512,8 @@
       "passage": "x",
       "day": "2026-01-01",
       "bpm": 0,
-      "clean": 0
+      "clean": 0,
+      "remind": false
      }
     ]
    }

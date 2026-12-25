@@ -19,12 +19,17 @@
    {
     "key": "side",
     "label": "Side",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "White",
+     "Black"
+    ]
    },
    {
     "key": "winrate",
-    "label": "Winrate",
-    "type": "number"
+    "label": "Win rate",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "drilled",
@@ -219,11 +224,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

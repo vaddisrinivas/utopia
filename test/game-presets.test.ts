@@ -1,3 +1,4 @@
+// @no-shell
 // Card and turn games as data (packages/blocks/gamePresets.ts): a memory-pairs game and a sequence-echo game that really play, through taps only.
 import { describe, expect, it } from "vitest";
 import { Game } from "@utopia/blocks/game";

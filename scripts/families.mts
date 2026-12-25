@@ -45,6 +45,8 @@ function generate(write: boolean): number {
 }
 
 export const COVERAGE = "catalog/families/coverage.md";
+/** The parts a family is made of; care, turns and the like are whole app files and have none. */
+const partsOf = (family: string): string[] => (existsSync(`catalog/families/${family}.template.json`) ? loadTemplate(family).parts : undefined) ?? [];
 /** Per family: what the template wires (every part it lists), and what its apps wire on average. */
 export function report() {
   const rows: string[] = [], low: string[] = [];
@@ -52,9 +54,9 @@ export function report() {
   const floorFile = "catalog/families/coverage.floor.json", floor: Record<string, { template: number; apps: number; bestApp: number }> = existsSync(floorFile) ? JSON.parse(readFileSync(floorFile, "utf8")) : {};
   const variants = variantFiles().map((f) => ({ f, v: readVariant(f) }));
   for (const fam of FAMILIES.filter((x) => x.id !== "3d")) {
-    const m = matrix(fam.id), t = existsSync(`catalog/families/${fam.id}.template.json`) ? loadTemplate(fam.id) : null;
+    const m = matrix(fam.id), wired = partsOf(fam.id);
     const buildable = m.features.filter((x) => x.status !== "gap");
-    const tpl = t ? covered(m, provided(t.parts)) : [];
+    const tpl = wired.length ? covered(m, provided(wired)) : [];
     const mine = variants.filter((x) => x.v.family === fam.id);
     const counts = mine.map(({ v }) => covered(m, provided(applied(loadTemplate(fam.id), v))).length), per = counts.map((c) => c / buildable.length);
     const avg = per.length ? per.reduce((a, b) => a + b, 0) / per.length : 0, best = per.length ? Math.max(...per) : 0;
@@ -63,7 +65,7 @@ export function report() {
     floor[fam.id] = { template: Math.max(floor[fam.id]?.template ?? 0, tpl.length), apps: Math.max(floor[fam.id]?.apps ?? 0, mine.length), bestApp: Math.max(floor[fam.id]?.bestApp ?? 0, ...counts, 0) };
     rows.push(`| ${fam.label} (\`${fam.id}\`) | ${m.features.length} | ${buildable.length} | ${tpl.length} | ${buildable.length ? Math.round((100 * tpl.length) / buildable.length) : 0}% | ${mine.length} | ${Math.round(100 * best)}% | ${Math.round(100 * avg)}% |`);
     const miss = buildable.filter((x) => !tpl.includes(x));
-    low.push(`### ${fam.label} (\`${fam.id}\`): ${tpl.length} of ${buildable.length}\n\n${miss.length ? miss.map((x) => `- ${x.n}. ${x.name} (${x.status}): ${(x.uses ?? []).filter((u) => !provided(t?.parts ?? []).has(u)).join(", ")}`).join("\n") : "Every feature that can be built is wired."}\n`);
+    low.push(`### ${fam.label} (\`${fam.id}\`): ${tpl.length} of ${buildable.length}\n\n${miss.length ? miss.map((x) => `- ${x.n}. ${x.name} (${x.status}): ${(x.uses ?? []).filter((u) => !provided(wired).has(u)).join(", ")}`).join("\n") : "Every feature that can be built is wired."}\n`);
   }
   const text = `# Family coverage
 

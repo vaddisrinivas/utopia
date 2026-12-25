@@ -1,4 +1,6 @@
-import type { ComponentType } from "react";
+import { type ComponentType } from "react";
+import { shortcuts } from "../keys";
+import { caught, elsewhere as go } from "../../shellui/Caught";
 import { listed, SECTION_META, type SectionMeta } from "./catalog";
 import { contributing } from "@utopia/device/home";
 import { settingsOf } from "@utopia/runtime/contributes";
@@ -11,15 +13,18 @@ type SectionProps = { say: (m: string) => void; changed: () => void };
 /** A section's registration: its metadata (from catalog.ts) plus the component that renders it. */
 export type SectionEntry = SectionMeta & { Component: ComponentType<SectionProps> };
 
+/** Nothing to show here: the link lands on Settings' start page, or on the screen of its own where a build has one. */
+const elsewhere = (id: string) => go(SECTION_META.find((m) => m.id === id)?.href ?? "/settings");
+
 /** Section id -> its component. The keys must cover every id in SECTION_META (checked where SECTIONS is built). */
 const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   home: system("home"),
   appearance: system("appearance"),
-  design: () => null, // opens its own screen (/design)
+  design: () => elsewhere("design"), // a screen of its own (/design), in debug builds only
   accessibility: system("accessibility"),
   language: system("language"),
   ai: system("ai"),
-  shortcuts: system("shortcuts"),
+  shortcuts: system("shortcuts"), // phones have none (keys.ts): see SECTIONS
   apps: system("applist"),
   features: system("features"),
   lock: system("lock"),
@@ -52,8 +57,9 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
 export const SECTIONS: SectionEntry[] = SECTION_META.map((m) => {
   const Component = COMPONENTS[m.id];
   if (!Component) throw new Error(`settings: no component for section "${m.id}"`);
-  return { ...m, Component };
+  const none = () => m.id === "shortcuts" && !shortcuts().length;
+  return { ...m, Component: (p: SectionProps) => (none() ? elsewhere(m.id) : caught(Component, p)) };
 });
 
 /** The sections to list now: the system ones the shell profile shows (utopia/bundle.ts), then one row per installed, allowed app that adds a screen (`contributes.settings`). */
-const sections = (): SectionMeta[] => listed(settingsOf(contributing()), hidden);
+export const sections = (): SectionMeta[] => listed(settingsOf(contributing()), (w) => hidden(w) || (w === "settings/shortcuts" && !shortcuts().length));

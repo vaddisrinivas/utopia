@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "tabletop-wishlist",
   "name": "Next Buy",
   "icon": "shopping-outline",
@@ -25,12 +25,22 @@
    {
     "key": "priority",
     "label": "Priority",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "High",
+     "Medium",
+     "Low"
+    ]
    },
    {
     "key": "owned",
     "label": "Owned",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -39,240 +49,32 @@
     "title": "Ark Nova",
     "price": 55,
     "priority": "High",
-    "owned": false
+    "owned": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "title": "Cascadia",
     "price": 32,
     "priority": "Medium",
-    "owned": false
+    "owned": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "title": "Sushi Go",
     "price": 12,
     "priority": "Low",
-    "owned": true
+    "owned": true,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "plural": "wishes",
+  "with": [
+   "unsettled",
+   "stillopen",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/wishs"
-     },
-     "by": "priority",
-     "field": "price"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/wishs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "priority": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Game is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/wishs",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "price": {
-           "@path": "/draft/price"
-          },
-          "priority": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/priority"
-            }
-           }
-          },
-          "owned": {
-           "@path": "/draft/owned"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/wishs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "price": {
-           "@path": "/draft/price"
-          },
-          "priority": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/priority"
-            }
-           }
-          },
-          "owned": {
-           "@path": "/draft/owned"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Wish saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🛍️ Next Buy\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "wishs": {
-     "text": "title"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "959174b7718fd89a"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "price": 0,
-    "priority": [
-     "High"
-    ],
-    "owned": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -283,7 +85,8 @@
       "title": "x",
       "price": 0,
       "priority": "x",
-      "owned": false
+      "owned": false,
+      "notes": "x"
      }
     ]
    }

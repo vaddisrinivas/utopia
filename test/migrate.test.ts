@@ -1,9 +1,10 @@
+// @no-shell
 // Versioned app data and the spec 2 -> 3 path (ADR 0066, 0065, 0069): declared migrations on load and on sync receive are idempotent and never lose data;
 // spec 2 -> 3 matches its goldens; utopia-check warns on deprecated fields.
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { adapterMigrations, applyStep, backupOf, confirmSynced, migrateData, migrateOnReceive, registerMigrationFn, type Spec } from "@utopia/spec/src/migrate";
+import { adapterMigrations, applyStep, backupOf, confirmSynced, migrateData, registerMigrationFn, type Spec } from "@utopia/spec/src/migrate";
 import { DEPRECATED, deprecations, v2to3 } from "@utopia/spec/src/deprecated";
 import { appFiles } from "../scripts/lib/catalog";
 
@@ -52,11 +53,8 @@ describe("data migrations", () => {
   });
   it("data from a newer app is left alone; unversioned data counts as version 0", () => {
     const newer = { $version: 9, x: 1 };
-    expect(migrateOnReceive(newer, SPEC)).toMatchObject({ ok: true, changed: false, newer: true, data: newer });
+    expect(migrateData(newer, SPEC)).toMatchObject({ ok: true, changed: false, newer: true, data: newer });
     expect(migrateData({ title: "t" }, { version: 1, steps: { "1": [{ do: "default", path: "/n", value: 0 }] } }).data).toMatchObject({ $version: 1, n: 0 });
-  });
-  it("sync receive migrates an old device's data the same way", () => {
-    expect(migrateOnReceive(v1, SPEC).data).toEqual(migrateData(v1, SPEC).data);
   });
   it("the same steps are ADR 0066 adapter migrations", () => {
     const ms = adapterMigrations({ "1": [], "2": [{ do: "rename", from: "/q", to: "/front" }, { do: "default", path: "/star", value: false }], "3": [] });
@@ -108,4 +106,39 @@ describe("deprecations", () => {
     expect(out).toMatch(/warning: \/spec is deprecated since 2\.7.*removed in 2\.9/);
     expect(execFileSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "--upgrade", "apps/action-items.utopia.json"], { encoding: "utf8" })).toMatch(/spec 2 -> 3/);
   }, 60_000);
+});
+
+describe("moves between a value and its own child", () => {
+  const move = (data: Record<string, unknown>, from: string, to: string) => applyStep(data, { do: "rename", from, to });
+  const run = (data: Record<string, unknown>, from: string, to: string) => migrateData(data, { version: 2, steps: { "2": [{ do: "move", from, to }] } });
+
+  it("moving a field into its own child keeps the value", () => {
+    expect(move({ a: "x" }, "/a", "/a/b")).toEqual({ a: { b: "x" } });
+    expect(move({ a: { c: 1 } }, "/a", "/a/b")).toEqual({ a: { b: { c: 1 } } });
+    expect(move(move({ a: "x" }, "/a", "/a/b"), "/a", "/a/b")).toEqual({ a: { b: "x" } });
+  });
+  it("wraps every list item in place", () => {
+    expect(move({ l: ["x", "y", "z"] }, "/l/*", "/l/*/name")).toEqual({ l: [{ name: "x" }, { name: "y" }, { name: "z" }] });
+    expect(move({ l: [{ a: 1 }, { a: 2 }] }, "/l/*/a", "/l/*/a/b")).toEqual({ l: [{ a: { b: 1 } }, { a: { b: 2 } }] });
+  });
+  it("splitting a field into its own children keeps every part", () => {
+    expect(applyStep({ a: "Ada Lovelace" }, { do: "split", from: "/a", to: ["/a/first", "/a/last"] })).toEqual({ a: { first: "Ada", last: "Lovelace" } });
+  });
+  it("moving an only child up into its parent keeps the value", () => {
+    expect(move({ a: { b: "x" } }, "/a/b", "/a")).toEqual({ a: "x" });
+    expect(move({ l: [{ m: { t: 1 } }, { m: { t: 2 } }] }, "/l/*/m/t", "/l/*/m")).toEqual({ l: [{ m: 1 }, { m: 2 }] });
+    expect(move(move({ a: { b: "x" } }, "/a/b", "/a"), "/a/b", "/a")).toEqual({ a: "x" });
+  });
+  it("fails and returns the original data when a move would overwrite something else", () => {
+    for (const [data, from, to] of [
+      [{ a: { b: "x", c: "keep" } }, "/a/b", "/a"],
+      [{ x: "move me", y: "keep" }, "/x", "/y/z"],
+    ] as const) {
+      const r = run(data, from, to);
+      expect(r.ok).toBe(false);
+      expect(r.data).toBe(data);
+    }
+    const split = migrateData({ a: { n: "Ada Lovelace" } }, { version: 2, steps: { "2": [{ do: "split", from: "/a/n", to: ["/a", "/last"] }] } });
+    expect(split.ok).toBe(false);
+  });
 });

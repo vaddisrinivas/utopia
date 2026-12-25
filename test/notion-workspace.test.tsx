@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // R5 (ADR 0073 §7, ADR 0070): the Workspace editor and database page, driven the way a person does: type, `/`, shortcuts, Enter/Backspace/Tab, drag, undo, peek, view tabs, long pages.
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import * as E from "@utopia/blocks/editor";
 import * as D from "@utopia/blocks/notionEdit";
 import type { Block, Page } from "@utopia/blocks/notion";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import "./stubs/layout";
-afterEach(cleanup);
 // jsdom has no Element.scrollTo (what a ScrollView calls): put the offset on scrollTop and say it scrolled.
 Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions | number) { if (o && typeof o === "object") { this.scrollTop = o.top ?? this.scrollTop; this.dispatchEvent(new Event("scroll")); } } as never;
 

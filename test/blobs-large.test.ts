@@ -1,6 +1,7 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { blobKey } from "@utopia/sync/blobs";
-import { CHUNK, fetchLarge, fetchRange, largeSize, putLarge } from "@utopia/sync/blobs/chunks";
+import { CHUNK, fetchLarge, fetchRange, putLarge } from "@utopia/sync/blobs/chunks";
 import { sum, type Store } from "@utopia/sync/folder";
 import { space } from "@utopia/runtime/session/sync";
 
@@ -18,7 +19,6 @@ describe("large files: chunked, encrypted, deduplicated, partly downloadable", (
     const s = memory();
     expect(await putLarge(s, key, n, big)).toEqual({ big: false, sent: 3 });
     expect(Object.keys(s.bytes).every((k) => /^u-[0-9a-f]{32}\.bin$/.test(k))).toBe(true);
-    expect(await largeSize(s, key, n)).toBe(big.length);
     expect(await fetchLarge(s, key, n)).toEqual(big);
   });
   it("uploading again, or from a second device, sends nothing", async () => {
@@ -28,10 +28,10 @@ describe("large files: chunked, encrypted, deduplicated, partly downloadable", (
     expect((await putLarge(s, key, n, big)).sent).toBe(0);
     expect(s.writes).toHaveLength(w);
   });
-  it("the same piece in two files is stored once", async () => {
+  it("the same piece in two files is stored for each, so one can go without the other (ADR 0147)", async () => {
     const s = memory(), b2 = big.slice(), m2 = `f-video-${sum((b2[b2.length - 1] ^= 1, b2))}.mp4`;
     await putLarge(s, key, n, big);
-    expect((await putLarge(s, key, m2, b2)).sent).toBe(1); // only the changed last piece
+    expect((await putLarge(s, key, m2, b2)).sent).toBe(3);
   });
   it("a range fetches only the pieces it touches", async () => {
     const s = memory();

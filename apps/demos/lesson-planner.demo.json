@@ -101,7 +101,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Send as calendar file"
+    "label": "+ Plan"
    }
   },
   {
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Read a calendar file"
+    "label": "Edit"
    }
   },
   {

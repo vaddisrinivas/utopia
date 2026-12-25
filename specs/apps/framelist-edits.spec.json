@@ -24,7 +24,12 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "To cull",
+     "Editing",
+     "Exported"
+    ]
    },
    {
     "key": "count",
@@ -57,6 +62,9 @@
   ],
   "omit": [
    "arplace"
+  ],
+  "with": [
+   "calendar"
   ]
  },
  "extras": {
@@ -312,18 +320,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -448,7 +444,8 @@
       "name": "x",
       "due": "2026-01-01",
       "status": "x",
-      "count": 0
+      "count": 0,
+      "remind": false
      }
     ]
    }

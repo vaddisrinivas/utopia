@@ -24,7 +24,14 @@
    {
     "key": "genre",
     "label": "Genre",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Fiction",
+     "Non-fiction",
+     "Sci-fi",
+     "Biography",
+     "Other"
+    ]
    },
    {
     "key": "read",
@@ -334,11 +341,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

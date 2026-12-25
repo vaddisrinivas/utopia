@@ -185,10 +185,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -220,10 +244,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -243,10 +291,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -274,10 +346,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -300,10 +396,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -1564,6 +1684,20 @@
        ],
        "else": [
         {
+         "set": "/ui/was",
+         "to": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/lifts"
+           },
+           "id": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        },
+        {
          "patch": "/lifts",
          "id": {
           "@path": "/ui/editing"
@@ -1640,8 +1774,40 @@
            "@path": "/draft/warm"
           }
          }
+        },
+        {
+         "call": "pr_check",
+         "args": {
+          "name": {
+           "@path": "/ui/was/name"
+          },
+          "kg": {
+           "@path": "/ui/was/kg"
+          }
+         }
         }
        ]
+      },
+      {
+       "set": "/ui/cur",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/exercises"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/name"
+            }
+           }
+          }
+         }
+        }
+       }
       },
       {
        "if": {
@@ -1785,9 +1951,34 @@
    ],
    "remove_log": [
     {
+     "set": "/ui/was",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/lifts"
+       },
+       "id": {
+        "@path": "/ui/editing"
+       }
+      }
+     }
+    },
+    {
      "remove": "/lifts",
      "id": {
       "@path": "/ui/editing"
+     }
+    },
+    {
+     "call": "pr_check",
+     "args": {
+      "name": {
+       "@path": "/ui/was/name"
+      },
+      "kg": {
+       "@path": "/ui/was/kg"
+      }
      }
     },
     {
@@ -1802,6 +1993,148 @@
     },
     {
      "toast": "Set deleted"
+    }
+   ],
+   "pr_check": [
+    {
+     "set": "/ui/pr",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/exercises"
+         },
+         "where": {
+          "name": {
+           "@path": "/$event/name"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$event/name"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/pr"
+          }
+         }
+        },
+        {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/$event/kg"
+          },
+          "b": {
+           "@path": "/ui/pr/pr"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "set": "/ui/sets",
+       "to": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/lifts"
+           },
+           "where": {
+            "name": {
+             "@path": "/$event/name"
+            }
+           }
+          }
+         },
+         "where": {
+          "warm": true
+         }
+        }
+       }
+      },
+      {
+       "patch": "/exercises",
+       "id": {
+        "@path": "/ui/pr/id"
+       },
+       "with": {
+        "pr": {
+         "@call": "max",
+         "args": {
+          "list": {
+           "@path": "/ui/sets"
+          },
+          "field": "kg"
+         }
+        },
+        "e1rm": {
+         "@call": "max",
+         "args": {
+          "list": {
+           "@path": "/ui/sets"
+          },
+          "field": "e1rm"
+         }
+        },
+        "prdate": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/ui/sets"
+              },
+              "where": {
+               "kg": {
+                "@call": "max",
+                "args": {
+                 "list": {
+                  "@path": "/ui/sets"
+                 },
+                 "field": "kg"
+                }
+               }
+              }
+             }
+            },
+            "field": "date"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
     }
    ],
    "cancel_log": [
@@ -8606,7 +8939,20 @@
          "name": "remove_log"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -8844,7 +9190,20 @@
          "name": "lib_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/xedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -9657,7 +10016,20 @@
          "name": "body_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/bedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",

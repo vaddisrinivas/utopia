@@ -1,16 +1,16 @@
 # photo-edits — Edit Queue
 
 ## data
-start #efa7cae978 photos:[3] draft:object ui:object view:object $me:object
+start #a5c293e098 photos:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "photo"
 computed /view/desc = false
 computed /view/list = [{"exported":true,"id":"s2","photo":"Aunt's portrait",…#efb53299a2
 computed /view/s/count = 3
 computed /view/base = [{"exported":false,"id":"s1","photo":"Harbour dusk","p…#0d00a912d7
 computed /view/s/done = 1
-computed /view/s/total = 12
+computed /view/s/total = 3
 computed /view/s/avg = 4
-computed /view/chart = [{"label":"Moody","value":4},{"label":"Natural","value…#bfa064a3e7
+computed /view/chart = [{"label":"Moody","value":1},{"label":"Natural","value…#ec3a6f771a
 computed /view/s/pct = 33
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Edit Queue\n\n- Aunt's portrait\n- Harbour dusk\n- Rainy tram"
@@ -49,7 +49,7 @@ newer data kept: 2
       tab 1:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Exported"
-          Plot#chart variant="donut" title="By Preset" data=[{"label":"Moody","value":4},{"label":"Natural","value…#bfa064a3e7
+          Plot#chart variant="donut" title="By Preset" data=[{"label":"Moody","value":1},{"label":"Natural","value…#ec3a6f771a
           Text#stats_note variant="caption" text="3 photos"
       tab 2:
         Column#t_more
@@ -85,7 +85,7 @@ newer data kept: 2
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -95,34 +95,33 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #ecd839e188
 delete_row button={"id":"s2"} toast=["Photo deleted"]
   /photos = [{"exported":false,"id":"s1","photo":"Harbour dusk","p…#e93b7b30d2
   /view/base = [{"exported":false,"id":"s1","photo":"Harbour dusk","p…#e93b7b30d2
-  /view/chart = [{"label":"Moody","value":4},{"label":"B&W","value":3}]
+  /view/chart = [{"label":"Moody","value":1},{"label":"B&W","value":1}]
   /view/list = [{"exported":false,"id":"s1","photo":"Harbour dusk","p…#e93b7b30d2
   /view/md = "# Edit Queue\n\n- Harbour dusk\n- Rainy tram"
   /view/s/avg = 3.5
   /view/s/count = 2
   /view/s/done = 0
   /view/s/pct = 0
-  /view/s/total = 7
-  headless ok "Photo deleted" #67e19d7b69
+  /view/s/total = 2
+  headless ok "Photo deleted" #ecd839e188
 dup button={"exported":true,"id":"s2","photo":"Aunt's portrait","preset":…#39d7763ee8 toast=["Photo copied"] native=[["haptic",null]]
   /photos = [{"at":"2026-03-14T15:09:26.000Z","exported":true,"id"…#5be1726908
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","exported":true,"id"…#5be1726908
   /view/chart/0/label = "Natural"
-  /view/chart/0/value = 10
+  /view/chart/0/value = 2
   /view/chart/1/label = "Moody"
-  /view/chart/1/value = 4
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","exported":true,"id"…#4aa236d246
   /view/md = "# Edit Queue\n\n- Aunt's portrait\n- Aunt's portrait\…#1fcf339554
   /view/s/avg = 4.3
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  /view/s/total = 17
-  headless ok "Photo copied" #c5cb2597d9
+  /view/s/total = 4
+  headless ok "Photo copied" #19b2808db4
 edit button={"id":"s2"} →edit
   /draft/exported = true
   /draft/id = "s2"
@@ -131,16 +130,16 @@ edit button={"id":"s2"} →edit
   /draft/rating = 5
   /ui/editing = "s2"
   /view/history/0/item = {"exported":true,"id":"s2","photo":"Aunt's portrait","…#39d7763ee8
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #b757bd932e
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #ecd839e188
 pdf button={} native=[["pdf",{"text":"# Edit Queue\n\n- Aunt's portrait\n- Harbour dusk\n- Rainy tram","title":"Edit Queue"}]]
 print button={} native=[["print",{"text":"# Edit Queue\n\n- Aunt's portrait\n- Harbour dusk\n- Rainy tram","title":"Edit Queue"}]]
 remove button={} toast=["Photo deleted"]
-  headless ok "Photo deleted" #67e19d7b69
+  headless ok "Photo deleted" #ecd839e188
 save button={} toast=["Photo is required"]
-  headless ok "Photo is required" #67e19d7b69
+  headless ok "Photo is required" #ecd839e188
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"photo-edits.md","text":"# Edit Queue\n\n- Aunt's portrait\n- Harbour dusk\n- Rainy tram"}]]
 share button={} native=[["share","🖼️ Edit Queue\n• Aunt's portrait\n• Harbour dusk\n• Rainy tram"]]
 toggle button={"id":"s2","v":true} native=[["haptic",null]]
@@ -149,19 +148,20 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
   /view/list/0/exported = false
   /view/s/done = 0
   /view/s/pct = 0
-  headless ok "Done" #67e19d7b69
+  headless refused "Edit Queue: What it was to change isn't there, so nothing changed"
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Edi…#c7ab247e8f → "# Edit Queue\n\n- Aunt's portrait\n- Harbour …#5b98e9528f
 {"@call":"concat","args":{"values":["🖼️ Ed…#dfa48b65f4 → "🖼️ Edit Queue\n• Aunt's portrait\n• Harbour dusk\n• Rainy tram"
 {"@call":"count","args":{"list":{"@path":"…#d4d4ed9bb6 → 1
+{"@call":"count","args":{"list":{"@path":"/photos"}}} → 3
 {"@call":"find","args":{"id":{"@path":"/$e…#79475a82c8 → null
 {"@call":"first","args":{"value":{"@path":"/draft/preset"}}} → "Moody"
 {"@call":"formatString","args":{"value":"$…#731758a101 → "3 photos"
 {"@call":"formatString","args":{"value":"$…#3d4add92c6 → "1 of 3 Exported"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"groupSum","args":{"by":"preset",…#7450106db1 → [{"label":"Moody","value":4},{"label":"Natural…#bfa064a3e7
+{"@call":"groupCount","args":{"field":"pre…#16bf7f9f46 → [{"label":"Moody","value":1},{"label":"Natural…#ec3a6f771a
 {"@call":"if","args":{"condition":{"@call"…#8bcc743b78 → ""
 {"@call":"if","args":{"condition":{"@call"…#a2bd4b5cb7 → "photo"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
@@ -175,5 +175,4 @@ toggle button={"id":"s2","v":true} native=[["haptic",null]]
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#0b7f8c7c66 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5ffae8861c → 4
-{"@call":"round","args":{"digits":2,"value…#7ef9ccab39 → 12
-{"@call":"sort","args":{"by":"photo","desc…#66e6c161eb → [{"exported":true,"id":"s2","photo":"Aunt's po…#efb53299a2
+{"@call":"sort","args":{"by":{"@path":"/vi…#1b5094663e → [{"exported":true,"id":"s2","photo":"Aunt's po…#efb53299a2

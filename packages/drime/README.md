@@ -6,7 +6,7 @@ Drime cloud client and store: REST client typed from openapi.yaml.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/drime/<path>`, importer count):
 
-- `store` (6)
+- `store` (7)
 - `client` (2, tests only)
 
 ## Dependencies

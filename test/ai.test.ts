@@ -1,5 +1,5 @@
 // Which server a setting reaches, and what it sends: one OpenAI-style request, Claude's own, or the browser's model.
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEVICE, ask, client } from "@utopia/ai/ai";
 
 const calls: { url: string; headers: Record<string, string>; body: any }[] = [];
@@ -9,6 +9,7 @@ const answer = (json: object) => vi.stubGlobal("fetch", async (url: string, init
 });
 const openaiReply = { choices: [{ finish_reason: "stop", message: { content: "OK" } }] };
 afterEach(() => { calls.length = 0; vi.unstubAllGlobals(); });
+beforeEach(() => vi.stubGlobal("localStorage", { getItem: () => null })); // ask() looks up which server is set, to see whether it is allowed here
 
 it("nothing set means no AI", () => expect(client()).toBeNull());
 

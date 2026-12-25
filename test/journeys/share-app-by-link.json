@@ -7,8 +7,8 @@
   "twoDevice": true,
   "steps": [
     { "do": "open", "target": "utopia://app/notes" },
-    { "do": "tap", "target": "Share" },
-    { "do": "expect", "text": "https://" },
+    { "do": "tap", "target": "App menu" },
+    { "do": "tap", "target": "Share link" },
     { "do": "open", "target": "{{shared-url}}" },
     { "do": "expect", "text": "Notes" }
   ]

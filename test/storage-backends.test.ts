@@ -143,7 +143,8 @@ describe("backups", () => {
     await backupTo(s, backupText(), 10, new Date(2026, 11, 1));
     const bad: Store = { ...s, read: async (n) => ((await s.read(n)) ?? "").slice(0, -3) };
     await expect(backupTo(bad, backupText(), 1, new Date(2026, 11, 2))).rejects.toThrow(/Couldn't save/);
-    expect(await listBackups(s)).toHaveLength(2); // the failed one is left, nothing older was trimmed
+    expect((await s.list()).filter((n) => n.startsWith("utopia-backup-"))).toHaveLength(2); // the failed one is left, nothing older was trimmed
+    expect(await listBackups(s)).toEqual(["utopia-backup-2026-12-01-000000.json"]); // and it doesn't count as a backup
   });
 
   it("restores one app as it was at a time, undoably", async () => {

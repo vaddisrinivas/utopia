@@ -19,7 +19,14 @@
    {
     "key": "art",
     "label": "Art",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Judo",
+     "BJJ",
+     "Karate",
+     "Muay Thai",
+     "Taekwondo"
+    ]
    },
    {
     "key": "reps",
@@ -234,11 +241,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

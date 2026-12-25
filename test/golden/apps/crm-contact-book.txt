@@ -1,18 +1,18 @@
 # crm-contact-book — Contact Book
 
 ## data
-start #cb52ae946e contacts:[4] touches:[4] draft:object ui:object view:object $me:object
+start #4c31df7266 contacts:[4] touches:[4] draft:object ui:object view:object $me:object
 computed /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#7f34eb3787
 computed /view/due = []
 computed /view/p = ∅
 computed /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#e4609a8ac8
 computed /view/s/count = 4
 computed /view/s/due = 0
-computed /view/s/week = 4
+computed /view/s/week = 0
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/groups = [{"label":"Client","value":1},{"label":"Lead","value":…#212b3e96d8
-computed /view/my_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a
-computed /view/my_sig = "Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 …#0a41494913
+computed /view/my_vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\nTEL;TYPE…#a80fd49c0c
+computed /view/my_sig = "\n · \n · \n"
 reload same; reopen same
 without /contacts: filled
 migrate 0→1: /$golden = 34; /$version = 1
@@ -29,7 +29,7 @@ newer data kept: 2
     Row#stats align="center"
       Stat#st_count label="Contacts" value=4
       Stat#st_due label="Reach out" value=0
-      Stat#st_week label="Touches · 7 days" value=4
+      Stat#st_week label="Touches · 7 days" value=0
     Card#due_card
       Column#due_col
         Text#due_t text="### Reach out"
@@ -64,8 +64,8 @@ newer data kept: 2
     Card#me_card
       Column#me_col align="center"
         Text#me_t text="### My card"
-        QR#me_qr value="BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nORG:Analyt…#83722e746a size=160
-        Text#me_name text="Ada Lovelace · scan to save" variant="caption"
+        QR#me_qr value="BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\nTEL;TYPE…#a80fd49c0c size=160
+        Text#me_name text="Set up your card in Business Card to show it here." variant="caption"
         Button#me_sig action=copy_sig{} variant="borderless"
           Text#me_sig_t text="Copy my email signature"
     Column#charts
@@ -184,12 +184,12 @@ newer data kept: 2
       Text#cancel_t text="Cancel"
 
 ## actions
-calendar button={} native=[["addEvent",{"title":"📇 "}]]
-  /ui/added = "added"
+calendar button={} toast=["📅 Added to your calendar"] native=[["addEvent",{"title":"📇 "}]]
+  /ui/added = true
 call button={} toast=["No phone number saved"]
 cancel button={}
-  headless ok "Done" #a467c27f1a
-copy_sig button={} toast=["Signature copied"] native=[["clipboard","Ada Lovelace\nFounder & CEO · Analytical Engines\n+1 555 0100 · ada@example.com\nhttps://example.com"]]
+  headless ok "Done" #2c78dd58a2
+copy_sig button={} toast=["Signature copied"] native=[["clipboard","\n · \n · \n"]]
 dictate button={} native=[["dictate",null]]
   /draft/note = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -208,8 +208,9 @@ edit button={} →edit
   /draft/note = ∅
   /draft/phone = ∅
   /draft/photo = ∅
+  /draft/remind = ∅
   /draft/role = ∅
-  headless ok "Done" #2d8427b664
+  headless ok "Done" #a323b3ee08
 from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026…#abcd750943 toast=["Added Grace Hopper"] native=[["haptic",null]]
   /contacts = [{"at":"2026-03-14T15:09:26.000Z","company":"Navy Labs…#08a796fee6
   /view/groups/0/label = "Lead"
@@ -217,41 +218,39 @@ from_card button={"company":"Navy Labs","email":"grace@example.com","met":"2026�
   /view/groups/1/label = "Client"
   /view/list = [{"company":"Nova","email":"ana@example.com","every":1…#88088355eb
   /view/s/count = 5
-  headless ok "Added Sample" #7519726532
+  headless ok "Added Sample" #42a435878d
 log button={} toast=["Logged"] native=[["haptic",null]]
   /touches = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#f0e870a6be
   /view/hist = [{"contact":"s2","date":"2026-12-04","id":"t2","kind":…#5d98fe768b
-  /view/s/week = 5
+  /view/s/week = 1
   /view/trend/13/value = 1
-  headless ok "Logged" #53a9d918ef
+  headless refused "Contact Book: Only part of it was done, and that part is save…#17daad24cd #1cd8b84c65
 log_del button={"id":"t2"}
   /touches = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#c2e5ad7f83
-  /view/s/week = 3
-  headless ok "Done" #a467c27f1a
+  headless ok "Done" #2c78dd58a2
 mail button={} toast=["No email saved"]
 new button={} →add
   /draft/last = "2026-03-14"
-  headless ok "Done" #ed5f958319
+  headless ok "Done" #0c52033d34
 open button={"id":"s1"} →person
   /ui/open = "s1"
   /view/hist = [{"contact":"s1","date":"2026-12-02","id":"t1","kind":…#f03d3f9767
   /view/p = {"company":"Nova","email":"ana@example.com","every":14…#d878eae3bd
-  headless ok "Done" #d2f7db53ec
+  headless ok "Done" #870f55d2b3
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
-remind button={} toast=["🔔 Reminder set"] native=[["notify",{"title":"📇 Reach out to "}]]
-  headless ok "🔔 Reminder set" #a467c27f1a
+remind button={} toast=["🔔 Reminder set"] native=[["notify",{"id":"crm-contact-book:📇 Reach out to ","title":"📇 Reach out to "}]]
+  headless ok "🔔 Reminder set" #2c78dd58a2
 remove button={} toast=["Contact deleted"]
   /touches = []
   /view/hist = []
-  /view/s/week = 0
-  headless ok "Contact deleted" #97656a98f2
+  headless ok "Contact deleted" #2c78dd58a2
 save button={} toast=["Add a name first"]
-  headless ok "Add a name first" #a467c27f1a
+  headless ok "Add a name first" #2c78dd58a2
 share button={} native=[["share","📇 Contacts to reach out to\n• "]]
 snooze args={} toast=["Moved a week out"]
-  headless ok "Moved a week out" #a467c27f1a
+  headless refused "Contact Book: Only part of it was done, and that part is save…#17daad24cd #2c78dd58a2
 text button={} toast=["No phone number saved"]
 who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
@@ -259,7 +258,7 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
   /draft/name = "Ada Lovelace"
   /draft/phone = "+15550100"
 
-## expressions ×55
+## expressions ×57
 {"@call":"add","args":{"a":{"@call":"first…#ddb4333a8c → 0
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"and","args":{"values":[{"@path":…#ca1b582dfe → false
@@ -267,13 +266,13 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
 {"@call":"concat","args":{"values":[{"@pat…#f367c67c19 → ""
 {"@call":"concat","args":{"values":[{"@pat…#74bbf7d04f → ""
 {"@call":"concat","args":{"values":[{"@pat…#224c2a780f → ""
-{"@call":"count","args":{"above":{"date":{…#71c26e9de4 → 4
+{"@call":"count","args":{"above":{"date":{…#a3ba67d032 → 0
 {"@call":"daily","args":{"date":"date","da…#0c96e6ea39 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"find","args":{"id":{"@path":"/ui…#3256779705 → null
 {"@call":"first","args":{"value":{"@path":"/draft/group"}}} → "Client"
 {"@call":"first","args":{"value":{"@path":"/ui/kind"}}} → "Call"
 {"@call":"formatString","args":{"value":"#…#d5f36697b1 → "## "
-{"@call":"formatString","args":{"value":"$…#64b520655a → "Ada Lovelace\nFounder & CEO · Analytical Engi…#0a41494913
+{"@call":"formatString","args":{"value":"$…#64b520655a → "\n · \n · \n"
 {"@call":"formatString","args":{"value":"$…#5369503327 → " is already here"
 {"@call":"formatString","args":{"value":"$…#f33c90920b → " · \n · "
 {"@call":"formatString","args":{"value":"$…#d57eaed3c3 → " ·  · last "
@@ -283,9 +282,11 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"A…#c22306ce67 → "Add  to contacts"
 {"@call":"formatString","args":{"value":"A…#fbaee81fdf → "Added "
-{"@call":"formatString","args":{"value":"B…#a64488eac0 → "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nOR…#83722e746a
+{"@call":"formatString","args":{"value":"B…#a64488eac0 → "BEGIN:VCARD\nVERSION:3.0\nFN:\nORG:\nTITLE:\n…#a80fd49c0c
 {"@call":"formatString","args":{"value":"H…#573b40e18d → "Hi ,\n\n"
 {"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
+{"@call":"formatString","args":{"value":"c…#5c08b0b1ac → "crm-contact-book:📇 Reach out to "
+{"@call":"formatString","args":{"value":"c…#d45d8365d1 → "crm-contact-book:📇 Reach out to "
 {"@call":"formatString","args":{"value":"📇…#94e0621dd2 → "📇 "
 {"@call":"formatString","args":{"value":"📇…#63194ea83e → "📇 Reach out to "
 {"@call":"formatString","args":{"value":"📇…#9d9ffdd688 → "📇 Reach out to "
@@ -295,7 +296,7 @@ who button={} toast=["Filled from your contacts"] native=[["pickContact",null]]
 {"@call":"if","args":{"condition":{"@call"…#50cd0d0a97 → "Logged"
 {"@call":"if","args":{"condition":{"@call"…#994f126ea1 → null
 {"@call":"if","args":{"condition":{"@call"…#b80bb1411d → ""
-{"@call":"if","args":{"condition":{"@call"…#bc1ee23e0c → "Ada Lovelace · scan to save"
+{"@call":"if","args":{"condition":{"@call"…#bc1ee23e0c → "Set up your card in Business Card to show it here."
 {"@call":"if","args":{"condition":{"@call"…#0f2767232e → ""
 {"@call":"if","args":{"condition":{"@call"…#e2f3bbbec3 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#921faddc4f → "All caught up. 🎉"

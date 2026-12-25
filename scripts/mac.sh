@@ -20,7 +20,7 @@
 # - Folder: pick a folder for an app's files, quit and relaunch → it is still picked and still lists its files (pickFolder isn't in the app yet: note what happens).
 # - Menus: View → Reload (⌘R), Actual Size (⌘0), Zoom In (⌘+ and ⌘=), Zoom Out (⌘-); Window → Minimize, Zoom, Bring All to Front; Help → the README opens in the browser;
 #   ⌘, opens Settings, ⌘N opens Create (not while one-app mode is on); ⌘K and ⌘1-9 still work and ⌘, in a text field opens Settings once. The app menu's top line shows the version.
-# - Hosted build (desktop/mac/site.swift): online, launch → within a minute `~/Library/Caches/<bundle id>/web` holds the hosted build and the app menu says "hosted build … from <date>"
+# - Hosted build (desktop/mac/site.swift): online, launch → within a minute `~/Library/Application Support/<bundle id>/web` holds the hosted build and the app menu says "hosted build … from <date>"
 #   after ⌘R or a relaunch. Turn Wi-Fi off and open it fresh (first ever launch, no cache): it opens from the copy inside ("built in"). With a cache, offline: it opens from the cache.
 #   Delete one file in the cache's _expo folder, go offline, launch: it opens from the copy inside, not a broken page. Nothing outside the two folders runs; native ops (reminders) work either way.
 # - Offline launch (the installed app): quit, Wi-Fi off, open → the app opens and apps work.
@@ -58,7 +58,7 @@ FRAMEWORKS="-framework Cocoa -framework WebKit -framework Network -framework Cor
 
 # First the page ↔ app bridge: the app's page gets answers; iframes and other origins get an error and run nothing.
 CHECK=$(mktemp -d)
-swiftc -parse-as-library "$BRAND_SWIFT" $OPS desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift desktop/mac/check.swift -o "$CHECK/check" $FRAMEWORKS -target "$TARGET"
+swiftc -parse-as-library "$BRAND_SWIFT" $OPS desktop/mac/bridge.swift desktop/mac/site.swift modules/utopia-nearby/ios/Nearby.swift desktop/mac/check.swift desktop/mac/checkFolder.swift -o "$CHECK/check" $FRAMEWORKS -target "$TARGET"
 "$CHECK/check" desktop/mac/shim.js
 rm -rf "$CHECK"
 [ "${1:-}" = check ] && exit 0
@@ -79,6 +79,10 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/Utopia.icns" && rm -rf "$ICONSET"
 
+# The hosted build is taken only with a list signed by one of these keys (desktop/mac/site.swift; public halves, brand.json
+# siteKeys), and none signed before this build's commit. No keys: the app serves its built-in copy only.
+SITE_KEYS=$(brand "(b.siteKeys||[]).map(k=>'<string>'+k+'</string>').join('')")
+SITE_FLOOR=$(($(git log -1 --format=%ct) * 1000))
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -92,6 +96,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>UtopiaWebBuild</key><string>${BUILD:-unknown}</string>
+  <key>UtopiaSiteKeys</key><array>$SITE_KEYS</array>
+  <key>UtopiaSiteFloor</key><integer>$SITE_FLOOR</integer>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>

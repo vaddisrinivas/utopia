@@ -1,0 +1,250 @@
+// @vitest-environment jsdom
+// System screens that lost or gave away something on one tap (analysis SHELL1), each driven through its app's own events.
+import { readFileSync } from "node:fs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+const copied: string[] = [];
+vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => void copied.push(s) }));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
+const said: string[] = [];
+vi.doMock("@utopia/core/ui", () => ({ toast: (m: string) => said.push(m) }));
+let shared = "shared"; // what the share sheet answers
+vi.doMock("@utopia/sync/browser", async (real) => ({ ...(await real<object>()), giveFile: async () => shared }));
+vi.doMock("@utopia/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" }));
+const { removed } = await import("../src/shell/sys/removed");
+const { library } = await import("@utopia/device/device");
+const { parsePackage } = await import("@utopia/runtime/package");
+const { AppRuntime } = await import("@utopia/runtime/runtime");
+
+const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
+/** A headless system app: events run its ops, as SysApp does. */
+const open = (sys: typeof removed, route: Record<string, string> = {}) => {
+  const rt = new AppRuntime(parsePackage(sys.app, true), undefined, {
+    sys: () => sys.mount!(route),
+    native: async (kind, args) => { try { return await sys.run!(kind.slice(4), (args ?? {}) as Record<string, unknown>, route); } finally { rt.relink(); } },
+  });
+  return { rt, press: (name: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } } as never) };
+};
+
+beforeEach(() => (localStorage.clear(), (said.length = 0), (shared = "shared"), library.ids().forEach(library.remove), library.emptyTrash()));
+
+describe("removed apps", () => {
+  it("SHELL1-1: deleting them for good asks first", async () => {
+    library.install(load("habits"));
+    library.remove("habits");
+    const a = open(removed);
+    await a.press("empty");
+    expect(library.trash()).toHaveLength(1);
+    await a.press("cancel");
+    await a.press("empty");
+    await a.press("confirm");
+    expect(library.trash()).toHaveLength(0);
+  });
+});
+
+describe("a closed share sheet", () => {
+  it("SHELL1-7: Back up, then remove everything keeps every app when no file was saved, and asks before removing", async () => {
+    const { privacy } = await import("../src/shell/sys/privacy");
+    library.install(load("habits"));
+    const a = open(privacy);
+    shared = "cancelled";
+    await a.press("deleteMine");
+    expect(library.ids()).toEqual(["habits"]);
+    expect(a.rt.data.ask).toBeFalsy();
+    shared = "shared";
+    await a.press("deleteMine");
+    expect(library.ids()).toEqual(["habits"]); // a phone's sheet never says: the person does
+    await a.press("confirm");
+    expect(library.ids()).toEqual([]);
+  });
+
+  it("SHELL1-8: a closed share sheet is not recorded as a backup", async () => {
+    const { backupNow, plan } = await import("@utopia/device/backups");
+    library.install(load("habits"));
+    shared = "cancelled";
+    await expect(backupNow()).rejects.toThrow(/no new backup/);
+    expect(plan().last).toBeUndefined();
+    shared = "shared";
+    await backupNow();
+    expect(plan().last).toBeTruthy();
+  });
+});
+
+describe("a ninth skill", () => {
+  const skill = (i: number) => ({ name: `skill-${i}`, description: "d", body: "b" });
+  const eight = [1, 2, 3, 4, 5, 6, 7, 8];
+  it("SHELL1-2: an app's ninth skill is refused, not dropped; the same name still replaces", async () => {
+    const { appsettings } = await import("../src/shell/sys/appsettings"), { ownLayer } = await import("@utopia/ai/layers");
+    library.install(load("habits"));
+    const add = async (i: number, body = "b") => appsettings.run!("appsettings.skillAdd", { ...skill(i), body }, { id: "habits" });
+    for (const i of eight) await add(i);
+    await expect(add(9)).rejects.toThrow(/8 skills/);
+    await add(3, "new");
+    expect(ownLayer("habits").skills!.map((k) => k.name).sort()).toEqual(eight.map((i) => `skill-${i}`));
+  });
+  it("SHELL1-2: your own ninth skill is refused, and the oldest stays; a name that would be dropped is refused too", async () => {
+    const { ai } = await import("../src/shell/sys/ai"), { userLayer } = await import("@utopia/ai/layers");
+    const add = async (a: object) => ai.run!("ai.skillAdd", a as never);
+    for (const i of eight) await add(skill(i));
+    await expect(add(skill(9))).rejects.toThrow(/8 skills/);
+    await expect(add({ name: "Not A Name", body: "b" })).rejects.toThrow(/dashes/);
+    expect(userLayer().skills![0].name).toBe("skill-1");
+    expect(userLayer().skills).toHaveLength(8);
+  });
+});
+
+describe("the WebDAV field", () => {
+  const login = { url: "https://nas.example/dav/", user: "ann", pass: "p#w?1" };
+  const saved = async () => (await import("@utopia/net/secrets")).secret("dav");
+  const set = async (v: object) => (await import("@utopia/net/secrets")).setSecret("dav", JSON.stringify(v));
+  const dav = async (url: string) => (await import("../src/shell/sys/storage")).storage.run!("storage.dav", { url });
+  beforeEach(() => vi.stubGlobal("fetch", async () => { throw new Error("offline"); }));
+
+  it("SHELL1-5: the field opens on the address alone, and pressing the button on it keeps the password", async () => {
+    await set(login);
+    const { storage } = await import("../src/shell/sys/storage");
+    const field = (storage.app as { messages: { createSurface: { dataModel: { dav: string } } }[] }).messages[0].createSurface.dataModel.dav;
+    expect(field).toBe(login.url);
+    await dav(field);
+    expect(JSON.parse(await saved())).toEqual(login);
+  });
+  it("SHELL1-6: an address that does not parse, or an empty field over a connector, erases nothing", async () => {
+    await set(login);
+    await dav("nas.local/x");
+    expect(JSON.parse(await saved())).toEqual(login);
+    await dav("");
+    expect(await saved()).toBe("");
+    const conn = { url: "https://s3.example/", user: "", pass: "k", connector: { id: "x" } };
+    await set(conn);
+    await dav("");
+    expect(JSON.parse(await saved())).toEqual(conn);
+  });
+});
+
+describe("a change request for a locked app", () => {
+  it("SHELL1-10: Accept leaves it open instead of declining it", async () => {
+    const { requests, addRequest } = await import("../src/shell/sys/requests"), { makeRequests } = await import("@utopia/sync/requests");
+    library.install(load("habits"));
+    addRequest({ id: "r1", app: "habits", record: "a", from: "Bo", at: 1, base: {}, change: { name: "x" }, status: "open" } as never);
+    const shut = vi.spyOn(library, "data").mockReturnValue({ $locked: true } as never);
+    const out = (await requests.run!("requests.accept", { id: "r1" })) as { msg: string }[];
+    shut.mockRestore();
+    expect(out[0].msg).toMatch(/Unlock/);
+    expect(makeRequests(localStorage).list()[0].status).toBe("open");
+  });
+});
+
+describe("the doctor's fixes", () => {
+  it("SHELL1-11: every fix it offers does something and says so", async () => {
+    const { doctor, refused } = await import("../src/shell/sys/doctor"), { LIMITS } = await import("@utopia/runtime/package");
+    for (const seen of [{ text: '[{"a":1}]' }, { text: "[" + "x".repeat(LIMITS.fileKB * 1024) + "]" }, { text: "<html>", source: "https://drive.google.com/file/d/abc/view" }]) {
+      refused(seen);
+      const fixes = (doctor.state!() as { fixes: { id: string }[] }).fixes;
+      for (const f of fixes) {
+        copied.length = said.length = 0;
+        await doctor.run!("doctor.fix", { id: f.id });
+        expect([f.id, copied.length, said.length]).toEqual([f.id, 1, 1]);
+      }
+    }
+  });
+});
+
+describe("Check for new devices", () => {
+  it("SHELL1-12: says when it could not ask", async () => {
+    vi.doMock("@utopia/sync/devicesync", async (real) => ({ ...(await real<object>()), asks: async () => { throw new Error("offline"); } }));
+    const { devices } = await import("../src/shell/sys/devices");
+    await expect(async () => devices.run!("devices.asks", {})).rejects.toThrow("offline");
+  });
+});
+
+describe("Undo on Home", () => {
+  it("SHELL1-13: takes back the typing first, then the move before it", async () => {
+    await import("../src/shell/sys/page");
+    const { scope } = await import("../src/shell/capabilities"), { page } = await import("@utopia/device/page");
+    const run = scope(["page.edit", "page.move", "page.text", "page.undo"], true).run;
+    page.set([{ id: "h", type: "heading", text: "one" }, { id: "t", type: "text", text: "" }]);
+    const now = () => page.get().map((b) => `${b.id}:${(b as { text: string }).text}`);
+    run("page.edit", { on: true });
+    run("page.move", { id: "t", to: "h" });
+    for (const text of ["a", "ab", "abc"]) run("page.text", { id: "t", text });
+    run("page.undo");
+    expect(now()).toEqual(["t:", "h:one"]);
+    run("page.undo");
+    expect(now()).toEqual(["h:one", "t:"]);
+  });
+});
+
+describe("sharing and devices", () => {
+  it("SHELL1-14: Stop sharing, removing a person and removing a device each ask first", async () => {
+    const actions = (id: string) => JSON.parse(readFileSync(`apps/system/${id}.utopia.json`, "utf8")).utopia.actions;
+    const sent: [string, unknown][] = [];
+    const run = async (id: string) => {
+      const p = parsePackage(JSON.parse(readFileSync(`apps/system/${id}.utopia.json`, "utf8")), true);
+      return new AppRuntime(p, undefined, { native: async (k, a) => void sent.push([k, a]) });
+    };
+    expect(actions("appsettings").leave ?? actions("appsettings").removeMember).toBeUndefined(); // no one-tap road is left
+    const s = await run("appsettings"), ask = async (context: object) => {
+      sent.length = 0;
+      await s.call("ask", context as never);
+      expect(sent).toEqual([]);
+      await s.call("confirm");
+      return sent;
+    };
+    expect(await ask({ what: "leave", yes: "Stop sharing" })).toMatchObject([["sys.people.leave", undefined]]);
+    expect(await ask({ what: "member", m: "m1", yes: "Bo" })).toMatchObject([["sys.people.remove", { m: "m1" }]]);
+    const d = await run("devices");
+    sent.length = 0;
+    await d.call("remove", { id: "d1" });
+    expect(sent).toEqual([["sys.devices.remove", { id: "d1" }]]); // only opens the question
+    await d.call("removeGo");
+    expect(sent.map(([k]) => k)).toEqual(["sys.devices.remove", "sys.removal.go"]);
+  });
+});
+
+describe("sharing into Utopia", () => {
+  it("NET-10: a save that was refused says so, notes nothing and keeps the shared text", async () => {
+    const { share } = await import("../src/shell/sys/share"), { router } = await import("expo-router");
+    library.install(load("habits"));
+    const refused = vi.spyOn(library, "save").mockReturnValue(false as never), notes = library.inbox().length;
+    await expect(async () => share.run!("share.save", { app: "habits", key: "habits" }, { text: "keep me" })).rejects.toThrow(/wasn't saved/);
+    refused.mockRestore();
+    expect(library.inbox()).toHaveLength(notes);
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe("what an app asks for", () => {
+  it("NET-11: a tool it uses is not listed as another app's data", async () => {
+    const { open: screen } = await import("../src/shell/sys/open"), { take } = await import("../src/shell/incoming");
+    const habits = load("habits");
+    library.install(habits);
+    take({ pkg: { ...habits, name: "Other", utopia: { ...habits.utopia, uses: ["data.filter", "food/meals"] } } } as never, "replace");
+    const { router } = await import("expo-router"), to = vi.mocked(router.replace).mock.lastCall![0] as unknown as { params: { k: string } };
+    screen.reset!({ k: to.params.k });
+    const asks = JSON.stringify(screen.state!());
+    expect(asks).toContain("Can also read these apps if you add them later: Food."); // not installed, so never "your Food"
+    expect(asks).not.toContain("Read your");
+    expect(asks).not.toContain("data.filter");
+  });
+});
+
+describe("saving what was shared or answered, with the real library", () => {
+  it("a stored save is not reported as a failure; a refused write is", async () => {
+    const { share } = await import("../src/shell/sys/share"), { saveNote } = await import("@utopia/device/saveAnswer"), { router } = await import("expo-router");
+    library.install(load("habits"));
+    const app = library.get("habits")!, rows = () => (library.data("habits")!.habits as unknown[]).length;
+    await share.run!("share.save", { app: "habits", key: "habits" }, { text: "shared" });
+    expect(router.replace).toHaveBeenCalled();
+    const n = rows();
+    expect(saveNote(app, "habits", "answered")).toBe(app.name);
+    expect(rows()).toBe(n + 1);
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    try {
+      expect(() => saveNote(app, "habits", "lost")).toThrow(/wasn't saved/);
+      await expect(async () => share.run!("share.save", { app: "habits", key: "habits" }, { text: "lost" })).rejects.toThrow(/wasn't saved/);
+    } finally { full.mockRestore(); }
+    expect(rows()).toBe(n + 1);
+  });
+});

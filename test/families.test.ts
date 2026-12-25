@@ -12,6 +12,7 @@ describe("families", () => {
     expect(familyOf(app("crm-contact-book")).id).toBe("people");
     expect(familyOf(app("zzz", "Zzz", "Money")).id).toBe("money"); // nothing in the words: the category
     expect(familyOf(app("zzz", "Zzz")).id).toBe(OTHER.id);
+    for (const id of ["shop-till", "shop-orders", "pre-orders"]) expect(familyOf(app(id)).id).toBe("shop"); // "work" had these words first, so Shop was empty
   });
   it("puts every catalog app in one of the families, and none is left in 'More apps'", () => {
     const groups = byFamily(catalogApps());

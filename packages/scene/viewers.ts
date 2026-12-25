@@ -1,5 +1,5 @@
 // Adapters from the scene to what each thin viewer takes. ARKit and ARCore get the nodes (the engine builds their USDZ or glb files, as before) and the pictures to track;
-// the 2D fallback gets flat shapes seen from above. WebXR reads the scene directly (spatial.ts, audio.ts) through the same engine.
+// the 2D fallback gets flat shapes seen from above. WebXR reads the scene directly through the same engine.
 import { worldPoses, type Entity, type Poses, type SceneDoc } from "./index";
 import { compose, IDENTITY, toEulerDeg, type Pose } from "./math";
 import type { Node3D, TrackedImage } from "@utopia/blocks/scene3d";

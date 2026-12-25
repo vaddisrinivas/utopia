@@ -1,42 +1,57 @@
 # kids-activities — Kids Activities
 
 ## data
-start #b9e38864c4 activities:[3] draft:object ui:object view:object $me:object
+start #1c20b910c5 activities:[3] steps:[0] columns:[7] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#1b00c76c24
 computed /view/s/count = 3
 computed /view/base = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e
 computed /view/s/done = 1
+computed /view/chart = [{"label":"Sat","value":1},{"label":"Tue","value":1},{…#bd4816f0bb
 computed /view/s/pct = 33
+computed /view/names = [{"label":"Everyone","value":""},{"label":"Ava","value…#d44851bf3b
+computed /view/each = [{"label":"Sam","value":1},{"label":"Ava","value":2}]
+computed /view/mapped = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e
+computed /view/steps = []
+computed /view/s/steps_done = 0
+computed /view/finished = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true}]
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Football, Piano, Swimming"
 computed /view/md = "# Kids Activities\n\n- Football\n- Piano\n- Swimming"
-computed /view/chart = [{"label":"Sam","value":1},{"label":"Ava","value":2}]
+computed /view/shown/count = 3
+computed /view/shown/done = 1
 reload same; reopen same
 without /activities: filled
-migrate 0→1: /$golden = 28; /$version = 1
+migrate 0→1: /$golden = 57; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Kids Activities" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share activities"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share activities"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Activity"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Activities" value=3
       Stat#st_done label="Paid" value="1/3"
-    Row#quick_row align="center"
+    ChoicePicker#whose displayStyle="chips" label="Kid" value=[""] options=[{"label":"Everyone","value":""},{"label":"Ava","value…#d44851bf3b visible=true
+    Row#quick_row align="center" visible=true
       TextField#quick_f label="Quick add" placeholder="e.g. Football tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Activities","Stats","More"]
+    Tabs#tabs tabs=["Activities","Board","Map","Finished","By Kid","Table…#0d4934acf9 visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find activities…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"}]
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Mon","value":"Mo…#9f77228b02
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Day","value…#521d2e3b66
           List#list item={"meta":["kid","day"],"sub":"kid","title":"name"}
             rows /view/list ×3
               item title=["Football"] sub=["Sam"] meta=["Sam","Sat"]
@@ -44,14 +59,58 @@ newer data kept: 2
             primary "Reopen" action=toggle{"id":"s1","v":true}
             action "Edit" action=edit{"id":"s1"}
             action "Duplicate" action=dup{"day":"Sat","id":"s1","kid":"Sam","name":"Foo…#e73a5b9f1c
+            action "Directions" action=directions{}
+            action "Read aloud" action=speak{"text":"Football"}
             action "Delete" action=delete_row{"id":"s1"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e columns=[{"label":"Mon","name":"Mon","value":"Mon"},{"label":"…#51e48bf7f4 field="day" titleKey="name" assignee="kid" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Activities board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_map
+          Map#map data=[{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e latKey="lat" lngKey="lng" titleKey="name" action=edit{}
+      tab 3:
+        Column#t_done
+          Text#done_say variant="caption" text="Newest first."
+          List#finished item={"meta":["done_at"],"sub":"kid","title":"name"}
+            rows /view/finished ×1
+              item title=["Football"] sub=["Sam"] meta=[null]
+            primary "Reopen" action=toggle{"id":"s1","v":true}
+            action "Edit" action=edit{"id":"s1"}
+      tab 4:
+        Plot#each variant="bar" title="Activities by Kid" data=[{"label":"Sam","value":1},{"label":"Ava","value":2}]
+      tab 5:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"kid","l…#dce9a79fc0 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#9769b42285
+            rows /view/list ×3
+              item title=["Football"] edit=[null] meta=["Sam","Sat",true]
+              … 2 more rows #b0ca37a168
+            primary "Edit" action=edit{"id":"s1"}
+      tab 6:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /activities ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Football" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #2bef2d76f3
+      tab 7:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Paid"
+          Plot#chart variant="donut" title="By Day" data=[{"label":"Sat","value":1},{"label":"Tue","value":1},{…#bd4816f0bb
           Text#stats_note variant="caption" text="3 activities"
-      tab 2:
+      tab 8:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -61,112 +120,326 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New activity"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
-    TextField#in_day label="Day" variant="shortText" value="Mon" placeholder="e.g. Sat"
-    CheckBox#in_paid label="Paid" value=false
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e suggestKey="name" visible=true
+    TextField#in_kid label="Kid" variant="shortText" value="" placeholder="e.g. Sam" visible=true
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7 visible=true
+    CheckBox#in_paid label="Paid" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
+      Text#f_who_t text="Pick from contacts"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit activity"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_kid label="Kid" variant="shortText" value="Sam" placeholder="e.g. Sam"
-    TextField#in_day label="Day" variant="shortText" value="Mon" placeholder="e.g. Sat"
-    CheckBox#in_paid label="Paid" value=false
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Football" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#60a3251e3e suggestKey="name" visible=true
+    TextField#in_kid label="Kid" variant="shortText" value="" placeholder="e.g. Sam" visible=true
+    ChoicePicker#in_day label="Day" displayStyle="chips" value=["Mon"] options=[{"label":"Mon","value":"Mon"},{"label":"Tue","value":…#ba11807fc7 visible=true
+    CheckBox#in_paid label="Paid" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
+      Text#f_here_t text="Use my location"
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
+      Text#f_who_t text="Pick from contacts"
+    Button#f_map action=map{} visible=true
+      Text#f_map_t text="Open in maps"
+    Row#f_reach visible=true
+      Button#f_call action=call{}
+        Text#f_call_t text="Call"
+      Button#f_text action=text{}
+        Text#f_text_t text="Text"
+      Button#f_mail action=mail{}
+        Text#f_mail_t text="Email"
+    Text#f_steps_h text="### Steps" visible=true
+    Progress#f_steps_p value=0 max=0 visible=true
+    List#f_steps visible=true
+      rows /view/steps ×0
+    Row#f_step_row align="center" visible=true
+      TextField#f_step_in label="Add a step" value="" weight=1
+      Button#f_step_add action=step_add{}
+        Text#f_step_add_t text="Add"
+    Text#f_done_at variant="caption" visible=false text="Done on "
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete activity"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #a52c5b9f82
+after_save args={}
+  /activities/0/done_at = ""
+  /ui/kept = "s1"
+  /view/base/0/done_at = ""
+  /view/finished/0/done_at = ""
+  /view/list/0/done_at = ""
+  /view/mapped/0/done_at = ""
+  headless refused "Kids Activities: Only part of it was done, and that part is s…#aafcc5957a #1bbf1f5348
+after_toggle args={}
+  headless refused "Kids Activities: What it was to change isn't there, so nothing changed"
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+call button={} toast=["No phone number saved. Pick from contacts."]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3fc7b1b428
 delete_row button={"id":"s1"} toast=["Activity deleted"]
   /activities = [{"day":"Tue","id":"s2","kid":"Ava","name":"Swimming",…#da7097d52f
+  /view/ai_names = "Piano, Swimming"
   /view/base = [{"day":"Tue","id":"s2","kid":"Ava","name":"Swimming",…#da7097d52f
-  /view/chart = [{"label":"Ava","value":2}]
+  /view/chart = [{"label":"Tue","value":1},{"label":"Thu","value":1}]
+  /view/each = [{"label":"Ava","value":2}]
+  /view/finished = []
   /view/list = [{"day":"Thu","id":"s3","kid":"Ava","name":"Piano","pa…#65b7048f03
+  /view/mapped = [{"day":"Tue","id":"s2","kid":"Ava","name":"Swimming",…#da7097d52f
   /view/md = "# Kids Activities\n\n- Piano\n- Swimming"
+  /view/names = [{"label":"Everyone","value":""},{"label":"Ava","value":"Ava"}]
   /view/s/count = 2
   /view/s/done = 0
   /view/s/pct = 0
-  headless ok "Activity deleted" #67e19d7b69
+  /view/shown/count = 2
+  /view/shown/done = 0
+  headless ok "Activity deleted" #3fc7b1b428
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+directions button={} toast=["No place saved for this one"]
 dup button={"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true} toast=["Activity copied"] native=[["haptic",null]]
-  /activities = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#f9135042c5
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#f9135042c5
+  /activities = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#359fb12d6e
+  /view/ai_names = "Football, Football, Piano, Swimming"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#359fb12d6e
   /view/chart/0/value = 2
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#2fb019732d
+  /view/each/0/value = 2
+  /view/finished = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#fa2952ccdf
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#e24ba256b5
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","day":"Sat","id":"00…#359fb12d6e
   /view/md = "# Kids Activities\n\n- Football\n- Football\n- Piano\n- Swimming"
   /view/s/count = 4
   /view/s/done = 2
   /view/s/pct = 50
-  headless ok "Activity copied" #ff113f887b
+  /view/shown/count = 4
+  /view/shown/done = 2
+  headless ok "Activity copied" #1546c30c26
 edit button={"id":"s1"} →edit
+  /draft/contact = ∅
   /draft/day = "Sat"
+  /draft/done_at = ∅
   /draft/id = "s1"
+  /draft/kid = "Sam"
+  /draft/lat = ∅
+  /draft/lng = ∅
   /draft/name = "Football"
+  /draft/notes = ∅
   /draft/paid = true
+  /draft/place = ∅
   /ui/editing = "s1"
   /view/history/0/item = {"day":"Sat","id":"s1","kid":"Sam","name":"Football","paid":true}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #ce3723bbda
+here button={} native=[["location",null],["haptic",null]]
+  /draft/lat = 47.6062
+  /draft/lng = -122.3321
+  /draft/place = {"lat":47.6062,"lng":-122.3321}
+  headless ok "Done" #4278d5004d
 live button={} native=[["invite",null]]
+mail button={} toast=["No email saved. Pick from contacts."]
+map button={} toast=["No place saved for this one"]
+move_down button={"id":"s1"}
+  /activities/0/day = "Tue"
+  /activities/0/id = "s2"
+  /activities/0/kid = "Ava"
+  /activities/0/name = "Swimming"
+  /activities/0/paid = false
+  /activities/1/day = "Sat"
+  /activities/1/id = "s1"
+  /activities/1/kid = "Sam"
+  /activities/1/name = "Football"
+  /activities/1/paid = true
+  /view/base/0/day = "Tue"
+  /view/base/0/id = "s2"
+  /view/base/0/kid = "Ava"
+  /view/base/0/name = "Swimming"
+  /view/base/0/paid = false
+  /view/base/1/day = "Sat"
+  /view/base/1/id = "s1"
+  /view/base/1/kid = "Sam"
+  /view/base/1/name = "Football"
+  /view/base/1/paid = true
+  /view/chart/0/label = "Tue"
+  /view/chart/1/label = "Sat"
+  /view/each/0/label = "Ava"
+  /view/each/0/value = 2
+  /view/each/1/label = "Sam"
+  /view/each/1/value = 1
+  /view/mapped/0/day = "Tue"
+  /view/mapped/0/id = "s2"
+  /view/mapped/0/kid = "Ava"
+  /view/mapped/0/name = "Swimming"
+  /view/mapped/0/paid = false
+  /view/mapped/1/day = "Sat"
+  /view/mapped/1/id = "s1"
+  /view/mapped/1/kid = "Sam"
+  /view/mapped/1/name = "Football"
+  /view/mapped/1/paid = true
+  headless refused "Kids Activities: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Kids Activities: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3fc7b1b428
 pdf button={} native=[["pdf",{"text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming","title":"Kids Activities"}]]
 print button={} native=[["print",{"text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming","title":"Kids Activities"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #3fc7b1b428
 remove button={} toast=["Activity deleted"]
-  headless ok "Activity deleted" #67e19d7b69
-save button={} toast=["Activity is required"]
-  headless ok "Activity is required" #67e19d7b69
+  headless ok "Activity deleted" #3fc7b1b428
+row_add args={} native=[["haptic",null]]
+  /activities = [{"at":"2026-03-14T15:09:26.000Z","contact":"","day":"…#237653c8c5
+  /view/ai_names = "Football, New activity, Piano, Swimming"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","contact":"","day":"…#237653c8c5
+  /view/chart = [{"label":"Mon","value":1},{"label":"Sat","value":1},{…#6459dc53e7
+  /view/each = [{"label":"","value":1},{"label":"Sam","value":1},{"la…#d7ef76ee2b
+  /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#c86e270769
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","contact":"","day":"…#237653c8c5
+  /view/md = "# Kids Activities\n\n- Football\n- New activity\n- Piano\n- Swimming"
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/count = 4
+  headless ok "Done" #4dcfda38d5
+save button={} toast=["Name is required"]
+  headless ok "Name is required" #3fc7b1b428
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"kids-activities.md","text":"# Kids Activities\n\n- Football\n- Piano\n- Swimming"}]]
-share button={} native=[["share","⚽ Kids Activities\n• Football\n• Piano\n• Swimming"]]
+share button={} native=[["share","Kids Activities\n• Football\n• Piano\n• Swimming"]]
+speak button={"text":"Football"} native=[["speak","Football. "]]
+  headless ok "Done" #3fc7b1b428
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /activities = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f8c202210f
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Football, Piano, Swimming, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f8c202210f
+  /view/chart = [{"label":"—","value":1},{"label":"Sat","value":1},{"l…#3c7a1555b2
+  /view/each = [{"label":"—","value":1},{"label":"Sam","value":1},{"l…#cf133f80e2
+  /view/list = [{"day":"Sat","id":"s1","kid":"Sam","name":"Football",…#bd0f1fe244
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f8c202210f
+  /view/md = "# Kids Activities\n\n- Football\n- Piano\n- Swimming\…#53b49bec45
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/count = 4
+step_add button={} toast=["Save the activity first, then add steps"]
+  headless ok "Save the activity first, then add steps" #3fc7b1b428
+step_del args={}
+  headless ok "There was nothing to remove" #3fc7b1b428
+step_toggle args={}
+  headless refused "Kids Activities: What it was to change isn't there, so nothing changed"
+text button={} toast=["No phone number saved. Pick from contacts."]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
+  /activities/0/done_at = ""
   /activities/0/paid = false
+  /view/base/0/done_at = ""
   /view/base/0/paid = false
+  /view/finished = []
+  /view/list/0/done_at = ""
   /view/list/0/paid = false
+  /view/mapped/0/done_at = ""
+  /view/mapped/0/paid = false
   /view/s/done = 0
   /view/s/pct = 0
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 0
+  headless refused "Kids Activities: What it was to change isn't there, so nothing changed"
+unlock button={} native=[["unlock",null]]
+  /$open = true
+who button={} native=[["pickContact",null]]
+  /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
+  /draft/kid = "Ada Lovelace"
 
-## expressions ×25
+## expressions ×58
+{"@call":"and","args":{"values":[{"@call":…#fae59d47ac → false
+{"@call":"and","args":{"values":[{"@call":…#6e898ec84a → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Kid…#05b1da2782 → "# Kids Activities\n\n- Football\n- Piano\n- Swimming"
-{"@call":"concat","args":{"values":["⚽ Kid…#5da69274a7 → "⚽ Kids Activities\n• Football\n• Piano\n• Swimming"
+{"@call":"concat","args":{"values":["Kids …#3ab728c80a → "Kids Activities\n• Football\n• Piano\n• Swimming"
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
 {"@call":"count","args":{"list":{"@path":"…#f031338e4d → 1
+{"@call":"count","args":{"list":{"@path":"…#016903894a → 0
+{"@call":"exclude","args":{"list":{"@path"…#5a306e4b47 → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#60a3251e3e
+{"@call":"filter","args":{"list":{"@path":…#f7a61b3e72 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#d5dd44bbc7 → null
 {"@call":"first","args":{"value":{"@path":"/draft/day"}}} → "Mon"
-{"@call":"first","args":{"value":{"@path":"/draft/kid"}}} → "Sam"
+{"@call":"folders","args":{"all":"Everyone…#5556839c60 → [{"label":"Everyone","value":""},{"label":"Ava…#d44851bf3b
 {"@call":"formatString","args":{"value":"$…#5fd9536637 → "3 activities"
 {"@call":"formatString","args":{"value":"$…#4c7466345a → "1 of 3 Paid"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"D…#8774434f6d → "Done on "
+{"@call":"formatString","args":{"value":"F…#b0162cd30e → "From these activities what should I do next, …#5aa7732c0f
+{"@call":"formatString","args":{"value":"I…#eb7b793466 → "In three short lines summarize my activities:…#1af969fab5
+{"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
+{"@call":"groupCount","args":{"field":"day…#badf990009 → [{"label":"Sat","value":1},{"label":"Tue","val…#bd4816f0bb
 {"@call":"groupCount","args":{"field":"kid…#f1755893da → [{"label":"Sam","value":1},{"label":"Ava","value":2}]
+{"@call":"if","args":{"condition":{"@call"…#1e197c4dce → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#1b00c76c24
 {"@call":"if","args":{"condition":{"@call"…#c897fd9073 → ""
+{"@call":"if","args":{"condition":{"@call"…#6f39af4a94 → ""
+{"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
+{"@call":"if","args":{"condition":{"@call"…#20a92b6196 → "s1"
 {"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
+{"@call":"if","args":{"condition":{"@call"…#0a093957cd → "Newest first."
+{"@call":"if","args":{"condition":{"@path"…#6f21847612 → "2026-03-14"
+{"@call":"if","args":{"condition":{"@path"…#0c2d79eb34 → ""
+{"@call":"if","args":{"condition":{"@path"…#2b57482a2b → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#60a3251e3e
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 1
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
+{"@call":"if","args":{"condition":{"@path"…#5871f1826c → "checkbox-blank-outline"
 {"@call":"if","args":{"condition":{"@path"…#e7fdcddce4 → "Done"
+{"@call":"isEmpty","args":{"value":{"@path…#376ab647dd → true
+{"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#5b84b6943c → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#6776606a8d → "Football, Piano, Swimming"
 {"@call":"length","args":{"value":{"@path":"/activities"}}} → 3
+{"@call":"length","args":{"value":{"@path":"/view/steps"}}} → 0
+{"@call":"not","args":{"value":{"@call":"i…#47686c0437 → false
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
-{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
+{"@call":"or","args":{"values":[{"@call":"…#be72f74a1d → true
+{"@call":"parseText","args":{"fields":{"da…#966941fcc9 → {}
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"name","desc"…#a4c1a31121 → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#1b00c76c24
+{"@call":"take","args":{"list":{"@call":"s…#1b2a881e7a → [{"day":"Sat","id":"s1","kid":"Sam","name":"Fo…#0e936de044

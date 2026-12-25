@@ -282,18 +282,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -380,7 +368,8 @@
       "band": "x",
       "day": "2026-01-01",
       "best": "x",
-      "songs": 0
+      "songs": 0,
+      "remind": false
      }
     ]
    }

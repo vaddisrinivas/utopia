@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "coinbox-coins",
   "name": "Coin Box",
   "icon": "circle-multiple-outline",
@@ -18,19 +18,32 @@
    },
    {
     "key": "year",
+    "avg": false,
     "label": "Year",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "grade",
     "label": "Grade",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Good",
+     "Fine",
+     "Very fine",
+     "Uncirculated"
+    ]
    },
    {
     "key": "value",
     "label": "Value",
     "type": "number",
     "unit": "$"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -39,295 +52,31 @@
     "name": "Penny",
     "year": 1943,
     "grade": "Fine",
-    "value": 3
+    "value": 3,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Silver dollar",
     "year": 1921,
     "grade": "Very fine",
-    "value": 40
+    "value": 40,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Dime",
     "year": 1964,
     "grade": "Good",
-    "value": 2
+    "value": 2,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "money",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/coins"
-     },
-     "by": "grade",
-     "field": "year"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/coins"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "grade": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Coin is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/coins",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "grade": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/grade"
-            }
-           }
-          },
-          "value": {
-           "@path": "/draft/value"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/coins",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "grade": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/grade"
-            }
-           }
-          },
-          "value": {
-           "@path": "/draft/value"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Coin saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🪙 Coin Box\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "coins": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "b81fd5ca34055aec"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "year": 1700,
-    "grade": [
-     "Good"
-    ],
-    "value": 0,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -338,7 +87,9 @@
       "name": "x",
       "year": 0,
       "grade": "x",
-      "value": 0
+      "value": 0,
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

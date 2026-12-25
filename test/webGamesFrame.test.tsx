@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 // The frame itself (src/games/Frame.dom.tsx): the iframe's exact attributes, and that only its own frame is answered.
 import { readFileSync } from "node:fs";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import Frame from "../src/games/Frame.dom";
 
-afterEach(cleanup);
 const open = async (call = vi.fn(async () => ({ utopia: 1, id: 1, value: "ok" })), allow = "", shell?: string) => {
   URL.createObjectURL = vi.fn(() => "blob:null/frame");
   URL.revokeObjectURL = vi.fn();
@@ -34,6 +33,22 @@ describe("the game's iframe", () => {
     await from(mine, "null", { utopia: 1, id: 2, op: "load" });
     expect(call).toHaveBeenCalledWith({ utopia: 1, id: 2, op: "load" });
     expect(post).toHaveBeenCalledWith({ utopia: 1, id: 1, value: "ok" }, "*");
+  });
+  it("joining a friend's room or scores asks in the bar outside the frame, naming the relay: nothing goes out before Join", async () => {
+    const { call, frame } = await open(), mine = frame.contentWindow!, post = vi.fn();
+    Object.defineProperty(mine, "postMessage", { value: post });
+    const { newShare, shareText } = await import("@utopia/runtime/session/shared");
+    const join = (id: number, relay: string) => act(async () => void window.dispatchEvent(new MessageEvent("message", { source: mine, origin: "null", data: { utopia: 1, id, op: "join", kind: "room", invite: shareText(newShare(relay, "wg-x-room")) } })));
+    await join(1, "nostr:wss://a.example/x,wss://b.example");
+    expect(screen.getByText("Join a game through a.example, b.example?")).toBeTruthy();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "No" })));
+    expect(call).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledWith({ utopia: 1, id: 1, error: "Not joined" }, "*");
+    await join(2, "");
+    expect(screen.getByText("Join a game through public relays?")).toBeTruthy();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Join" })));
+    expect(call).toHaveBeenCalledWith(expect.objectContaining({ op: "join", kind: "room" }));
+    expect(screen.queryByRole("button", { name: "Join" })).toBeNull();
   });
   it("on the web is an empty page of this site that asks for the game and is handed it on every load (the site's own policy would block a blob)", async () => {
     const { frame } = await open(undefined, "", "/game-frame.html");

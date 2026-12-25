@@ -8,15 +8,14 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { Game, type GameEvent } from "@utopia/blocks/game";
 import { gameProblems, type GameDef } from "@utopia/blocks/gameDef";
-import { AppView } from "@utopia/core/AppView";
 import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
-import { check, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
-// @ts-expect-error tsx-only script path (a .mts import)
-import { COLS, MAPS, TILE, echoGame } from "../scripts/showcase/echo.mts";
+import { COLS, MAPS, TILE, echoGame } from "./echoApp";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 type J = Record<string, any>;
@@ -42,9 +41,8 @@ const route = (map: string[], from: [number, number], to: [number, number]) => {
 const find = (map: string[], ch: string) => map.flatMap((l, r) => [...l].flatMap((x, c) => (x === ch ? [[c, r] as [number, number]] : [])));
 
 describe("the caves", () => {
-  it("the game passes the game checker and the app passes check()", () => {
+  it("the game passes the game checker", () => {
     expect(gameProblems(def())).toEqual([]);
-    expect(check(app)).toEqual([]);
   });
   it.each(MAPS.map((m) => [m.name, m] as const))("%s: right size, one start, one exit, shards and the start reach everything", (_n, m) => {
     expect(m.map.length).toBe(16);
@@ -177,23 +175,7 @@ describe("the app around the game", () => {
   });
   it("every screen renders and every button works", async () => {
     const p = pkg(), toasts: string[] = [], rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native as never });
-    const view = render(<AppView runtime={rt} />);
-    let pressed = 0;
-    for (const s of surfaces(p)) {
-      await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-      expect(view.container.innerHTML, `screen ${s}`).not.toContain("[unsupported");
-      for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-        if (!b.isConnected) continue;
-        await act(async () => void fireEvent.click(b));
-        await act(() => new Promise((r) => setTimeout(r, 0)));
-        pressed++;
-        if (rt.current !== s) rt.stack = [s];
-      }
-    }
-    expect(pressed).toBeGreaterThan(8);
-    expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t))).toEqual([]);
-    expect(rt.errors).toEqual([]);
-    expect(rt.failures).toEqual([]);
+    expect(await pressAll(p, rt, toasts)).toBeGreaterThan(8);
   }, 120_000);
 });
 

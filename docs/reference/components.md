@@ -130,7 +130,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `moneyAdd, moneySub, moneyMul(a, b)` | exact decimal strings: moneyAdd("0.1", "0.2") is "0.3" |
 | `moneySum(list, field?)` | exact sum of a field (or of a list of amounts) |
 | `moneyRound(value, digits?, mode?)` | default 2 digits, half-even; mode even, up, down, floor, ceil |
-| `moneyFormat(value, currency, locale?)` | "$1,234.50" via Intl, rounded to the currency's digits |
+| `moneyFormat(value, currency, locale?)` | "$1,234.50" via Intl, rounded to the currency's digits; currency "auto" or none is the device's own |
 | `dateKind(value)` | date, datetime, instant, duration, month ("2027-03"), year, approx ("~1990"), or "" |
 | `dateAdd, dateSub(value, by, zone?)` | by is "P1M", "PT90M" or {days: 2}; keeps the kind; instants use calendar units in zone |
 | `dateDiff(from, to, unit?, zone?)` | "P14D"; with unit a whole number; both the same kind |
@@ -171,6 +171,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `categorize` | any |
 | `concat` | string |
 | `count` | number |
+| `counted` | any |
 | `csv` | string |
 | `daily` | any |
 | `dateAdd` | string |
@@ -232,6 +233,9 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `itemHistory` | any |
 | `join` | string |
 | `length` | number |
+| `link` | any |
+| `linkId` | any |
+| `linked` | any |
 | `linksTo` | any |
 | `lt` | boolean |
 | `makeRule` | string |
@@ -248,6 +252,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `moneySum` | string |
 | `monthly` | any |
 | `moveOne` | any |
+| `moved` | any |
 | `mul` | number |
 | `neq` | boolean |
 | `newId` | string |
@@ -278,6 +283,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `readFile` | any |
 | `readIcs` | any |
 | `recordErrors` | any |
+| `recount` | string |
 | `regex` | validationResult |
 | `required` | validationResult |
 | `rollover` | any |
@@ -296,6 +302,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `startOf` | string |
 | `statement` | any |
 | `statementColumns` | any |
+| `streak` | number |
 | `sub` | number |
 | `sum` | number |
 | `syncMake` | any |
@@ -314,6 +321,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `uid` | string |
 | `unitConvert` | number |
 | `unitFormat` | string |
+| `unmoved` | any |
 | `upiLink` | string |
 | `upsert` | any |
 | `urlCheck` | validationResult |

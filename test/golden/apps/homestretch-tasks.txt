@@ -30,7 +30,7 @@ newer data kept: 2
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share homework"}
         Icon#share_i name="share"
       Button#add action=new{} variant="primary"
-        Text#add_t text="+ Assignment"
+        Text#add_t text="+ Add"
     Row#quick_row align="end"
       TextField#quick_in label="Quick add" placeholder="maths worksheet due Friday, high" value="" weight=1
       Button#quick_b action=quick{}
@@ -43,7 +43,7 @@ newer data kept: 2
     Tabs#tabs tabs=["Today","All","Calendar","Done"]
       tab 0:
         Column#t_today
-          List#today item={"view":"r_body"} tap=false
+          List#today item={"view":"r_body"} tap=false cards=false
             rows /view/today ×0
           Text#today_e text="Nothing due today. 🎉" variant="caption"
       tab 1:
@@ -55,46 +55,46 @@ newer data kept: 2
             Button#g_all action=all_groups{} variant="borderless"
               Text#g_all_t text="All"
           TextField#search label="Search" placeholder="Search names, tags, notes…" value=""
-          List#open item={"view":"r_body"} tap=false
+          List#open item={"view":"r_body"} tap=false cards=false
             rows /view/open ×5
               Row#r_body align="center"
                 Button#r_check action=toggle{"done":false,"due":"2026-12-07","id":"s4","na…#453cc46897 variant="borderless" @accessibility={"label":"Done"}
                   Text#r_check_t text="⬜️"
                 Column#r_info weight=1
                   Text#r_title text="**Spelling practice** ↻"
-                  Text#r_meta text="English · due 2026-12-07 17:00 " variant="caption"
+                  Text#r_meta text="English · due Dec 7 17:00 " variant="caption"
                 Badge#r_pri text="Low" tone="muted"
                 Button#r_edit variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Open assignment"}
                   Icon#r_edit_i name="pencil-outline"
-              … 4 more rows #adcbd32ef2
+              … 4 more rows #3b2857702a
           Text#open_e text="" variant="caption"
           Plot#chart variant="donut" title="Open by subject" data=[{"label":"Maths","value":1},{"label":"English","value…#b35fe94b79
       tab 2:
         Column#t_cal
           Calendar#cal data=[{"done":false,"due":"2026-12-08","id":"s1","notes":""…#d3ffde86aa dateKey="due" value=""
-          List#day item={"view":"r_body"} tap=false
+          List#day item={"view":"r_body"} tap=false cards=false
             rows /view/day ×6
               Row#r_body align="center"
                 Button#r_check action=toggle{"done":false,"due":"2026-12-08","id":"s1","na…#54e3e59eed variant="borderless" @accessibility={"label":"Done"}
                   Text#r_check_t text="⬜️"
                 Column#r_info weight=1
                   Text#r_title text="**Fractions worksheet**"
-                  Text#r_meta text="Maths · due 2026-12-08 08:00 #worksheet" variant="caption"
+                  Text#r_meta text="Maths · due Dec 8 08:00 #worksheet" variant="caption"
                 Badge#r_pri text="High" tone="bad"
                 Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Open assignment"}
                   Icon#r_edit_i name="pencil-outline"
-              … 5 more rows #ff21f63983
+              … 5 more rows #17680331c7
           Text#day_e text="" variant="caption"
       tab 3:
         Column#t_done
-          List#done item={"view":"r_body"} tap=false
+          List#done item={"view":"r_body"} tap=false cards=false
             rows /view/doneList ×1
               Row#r_body align="center"
                 Button#r_check action=toggle{"done":true,"due":"2026-12-07","id":"s3","nam…#72458ef1d6 variant="borderless" @accessibility={"label":"Done"}
                   Text#r_check_t text="✅"
                 Column#r_info weight=1
                   Text#r_title text="~~Plant diagram~~"
-                  Text#r_meta text="Science · due 2026-12-07  #drawing" variant="caption"
+                  Text#r_meta text="Science · due Dec 7  #drawing" variant="caption"
                 Badge#r_pri text="Medium" tone="warn"
                 Button#r_edit variant="borderless" action=edit{"id":"s3"} @accessibility={"label":"Open assignment"}
                   Icon#r_edit_i name="pencil-outline"
@@ -171,10 +171,10 @@ newer data kept: 2
 
 ## actions
 all_groups button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #207f4043db
 calendar button={} toast=["Pick a due date first"]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #207f4043db
 edit button={"id":"s4"} →edit
   /draft/due = "2026-12-07"
   /draft/id = "s4"
@@ -187,7 +187,7 @@ edit button={"id":"s4"} →edit
   /view/s/steps = 0
   /view/s/stepsDone = 0
   /view/steps = []
-  headless ok "Done" #3f0bb4f550
+  headless ok "Done" #05f72477d4
 move_down button={} toast=["Moved down (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/done = false
@@ -315,7 +315,7 @@ move_down button={} toast=["Moved down (My order)"]
   /view/upcoming/4/subject = "Languages"
   /view/upcoming/4/tags = "#quiz"
   /view/upcoming/4/task = "French vocab quiz"
-  headless ok "Moved down (My order)" #d717c2534a
+  headless refused "Homework Hub: Only part of it was done, and that part is save…#96606c92a0 #54443eb299
 move_up button={} toast=["Moved up (My order)"]
   /ui/sort/0 = "mine"
   /view/all/0/done = false
@@ -443,36 +443,36 @@ move_up button={} toast=["Moved up (My order)"]
   /view/upcoming/4/subject = "Languages"
   /view/upcoming/4/tags = "#quiz"
   /view/upcoming/4/task = "French vocab quiz"
-  headless ok "Moved up (My order)" #d717c2534a
+  headless refused "Homework Hub: Only part of it was done, and that part is save…#96606c92a0 #54443eb299
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #c7b49a0642
+  headless ok "Done" #14b9134b90
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quick button={} toast=["Type it like: maths worksheet due Friday, high"]
-  headless ok "Type it like: maths worksheet due Friday, high" #67e19d7b69
+  headless ok "Type it like: maths worksheet due Friday, high" #207f4043db
 remove button={} toast=["Assignment deleted"] native=[["notify",{"cancel":"hw-"}]]
   /steps = []
   /view/s/steps = 0
   /view/s/stepsDone = 0
   /view/steps = []
-  headless ok "Assignment deleted" #ed50f460cb
+  headless ok "Assignment deleted" #207f4043db
 save button={} toast=["Give it a name"]
-  headless ok "Give it a name" #67e19d7b69
+  headless ok "Give it a name" #207f4043db
 share button={} native=[["share","📚 Homework: 5 to do, 0 overdue.\n• Spelling practice\n• Fractions worksheet\n• French vocab quiz\n• Book report\n• Volcano project"]]
 step_add button={} toast=["Type a step"]
-  headless ok "Type a step" #67e19d7b69
+  headless ok "Type a step" #207f4043db
 step_del button={"id":"p1"}
   /steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
   /view/s/steps = 4
   /view/s/stepsDone = 1
   /view/steps = [{"done":false,"id":"p2","name":"Build the model","par…#8f114154af
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #207f4043db
 step_toggle button={"done":true,"id":"p1"}
   /steps/0/done = false
   /view/s/stepsDone = 1
   /view/steps/0/done = false
-  headless ok "Done" #67e19d7b69
+  headless refused "Homework Hub: What it was to change isn't there, so nothing changed"
 toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#453cc46897 toast=["Done. Next one due 2026-12-08"] native=[["notify",{"at":"2026-12-08T17:00","body":"Due today","id":"hw-s4","title":"📌 Spelling practice"}],["haptic",null]]
   /assignments/3/due = "2026-12-08"
   /ui/next = "2026-12-08"
@@ -522,14 +522,14 @@ toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#
   /view/upcoming/1/tags = ""
   /view/upcoming/1/task = "Spelling practice"
   /view/upcoming/1/time = "17:00"
-  headless ok "Done" #67e19d7b69
+  headless refused "Homework Hub: What it was to change isn't there, so nothing changed"
 
 ## expressions ×64
 {"@call":"and","args":{"values":[{"@call":…#3c4cc22761 → false
 {"@call":"and","args":{"values":[{"@path":…#eeeb4afcf0 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
-{"@call":"concat","args":{"values":["t",{"…#d795410ff1 → "t2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":[{"@cal…#81f8e145c7 → " · due   "
+{"@call":"concat","args":{"values":["t",{"…#b86c437926 → "t0000000000000004"
+{"@call":"concat","args":{"values":[{"@cal…#64bef343b6 → " · due   "
 {"@call":"concat","args":{"values":[{"@cal…#c969e36955 → "📚 Homework: 5 to do, 0 overdue.\n• Spelling p…#67eeb29dce
 {"@call":"count","args":{"above":{"due":""…#44ff86056d → 0
 {"@call":"count","args":{"list":{"@path":"…#3a0a2a5f9e → 5
@@ -563,7 +563,7 @@ toggle button={"done":false,"due":"2026-12-07","id":"s4","name":"Spelling pr…#
 {"@call":"if","args":{"condition":{"@call"…#6223b73d97 → "muted"
 {"@call":"if","args":{"condition":{"@call"…#619f6bc960 → ""
 {"@call":"if","args":{"condition":{"@call"…#1c6880d709 → ""
-{"@call":"if","args":{"condition":{"@call"…#0e826c21a7 → "Nothing due today. 🎉"
+{"@call":"if","args":{"condition":{"@call"…#a82ec1cc00 → "Nothing due today. 🎉"
 {"@call":"if","args":{"condition":{"@call"…#d748d3ac48 → ""
 {"@call":"if","args":{"condition":{"@call"…#e46c796bf1 → ["Maths"]
 {"@call":"if","args":{"condition":{"@call"…#6117bcf0ba → "2026-03-14"

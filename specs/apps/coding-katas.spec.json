@@ -18,8 +18,15 @@
    },
    {
     "key": "lang",
-    "label": "Lang",
-    "type": "text"
+    "label": "Language",
+    "type": "choice",
+    "options": [
+     "Python",
+     "Rust",
+     "TypeScript",
+     "Go",
+     "SQL"
+    ]
    },
    {
     "key": "minutes",
@@ -219,11 +226,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

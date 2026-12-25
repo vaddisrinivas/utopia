@@ -18,12 +18,17 @@
    },
    {
     "key": "col",
-    "label": "Col",
-    "type": "text"
+    "label": "Column",
+    "type": "choice",
+    "options": [
+     "To try",
+     "Cooking",
+     "Favorite"
+    ]
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    }
   ],
@@ -220,11 +225,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

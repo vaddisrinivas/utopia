@@ -1,23 +1,26 @@
 # baby-diaper-tally — Nappy Tally
 
 ## data
-start #768a87c6e0 changes:[3] draft:object ui:object view:object $me:object
+start #09ef45464c changes:[3] tally:[0] draft:object ui:object view:object $me:object
+computed /view/counted = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#aaf7636411
+computed /view/apart = []
 computed /view/sortBy = "date"
 computed /view/desc = true
-computed /view/list = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#dfb72be624
+computed /view/list = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#aaf7636411
 computed /view/s/count = 3
-computed /view/base = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#dfb72be624
+computed /view/base = [{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#aaf7636411
 computed /view/s/total = 7
 computed /view/s/avg = 2.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
+computed /view/inweek = []
+computed /view/s/week = 0
+computed /view/chart = [{"label":"Wet","value":5},{"label":"Both","value":2}]
 computed /view/s/dow = "sat"
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Nappy Tally\n\n- Morning\n- Afternoon\n- Night"
-computed /view/chart = [{"label":"Wet","value":5},{"label":"Both","value":2}]
 reload same; reopen same
 without /changes: filled
-migrate 0→1: /$golden = 25; /$version = 1
+migrate 0→1: /$golden = 31; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -28,10 +31,13 @@ newer data kept: 2
         Icon#share_i name="share-variant-outline"
       Button#add variant="primary" action=new{}
         Text#add_t text="+ Change"
+    Column#ap visible=false
+      List#ap_list
+        rows /view/apart ×0
     Row#stats
       Stat#st_count label="Changes" value=3
       Stat#st_total label="Total Count" value=7 caption="x"
-      Stat#st_week label="This week" value=3 caption="x"
+      Stat#st_week label="This week" value=0
     Row#quick_row align="center"
       TextField#quick_f label="Quick add" placeholder="e.g. Morning tomorrow" value="" weight=1
       Button#quick_go action=quick{}
@@ -40,7 +46,8 @@ newer data kept: 2
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find changes…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Name","value":"name"},{"label":"Date","valu…#5f14ce979d
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Wet","value":"We…#71c6d467f9
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Name","value":"name"},{"label":"Date","valu…#0abae2266e
           List#list item={"view":"r_body"}
             rows /view/list ×3
               Row#r_body align="center"
@@ -55,7 +62,8 @@ newer data kept: 2
       tab 1:
         Column#t_stats
           Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-          Heatmap#heat title="Changes by day" data=[{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#dfb72be624 dateKey="date" weeks=12
+          Plot#chart variant="donut" title="Count by Kind" data=[{"label":"Wet","value":5},{"label":"Both","value":2}]
+          Heatmap#heat title="Changes by day" data=[{"count":3,"date":"2026-12-01","id":"s1","kind":"Wet"…#aaf7636411 dateKey="date" weeks=12
           Text#stats_note variant="caption" text="3 changes"
       tab 2:
         Column#t_more
@@ -75,7 +83,8 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_count label="Count (x)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value="Wet" placeholder="e.g. Wet"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Wet"] options=[{"label":"Wet","value":"Wet"},{"label":"Dirty","value…#caa20bf964
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -87,11 +96,12 @@ newer data kept: 2
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Morning" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
     TextField#in_count label="Count (x)" variant="number" value=0
-    TextField#in_kind label="Kind" variant="shortText" value="Wet" placeholder="e.g. Wet"
+    ChoicePicker#in_kind label="Kind" displayStyle="chips" value=["Wet"] options=[{"label":"Wet","value":"Wet"},{"label":"Dirty","value…#caa20bf964
+    CheckBox#f_remind label="Remind me on the date" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -103,68 +113,88 @@ newer data kept: 2
 
 ## actions
 bump button={"id":"s1","v":3} native=[["haptic",null]]
-  /changes/0/count = 4
+  /tally = [{"amount":1,"at":"2026-03-14T15:09:26.000Z","date":"2…#3008211425
   /view/base/0/count = 4
   /view/chart/0/value = 6
+  /view/counted/0/count = 4
   /view/list/0/count = 4
   /view/s/avg = 2.7
   /view/s/total = 8
-  headless ok "Done" #67e19d7b69
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🧷 "}]]
-  /ui/added = "added"
+  headless ok "Done" #dd8102b56e
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"🧷 "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #41ec407cc7
+count_add args={}
+  /tally = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#e1e1598edf
+  headless ok "Done" #01d99aa2b2
+count_is args={}
+  /tally = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","date":"2…#0488c0ea09
+  headless refused "Nappy Tally: Only part of it was done, and that part is saved…#f5a4f2eb6b #d6e5069753
 edit button={"id":"s1"} →edit
   /draft/count = 3
   /draft/date = "2026-12-01"
   /draft/id = "s1"
+  /draft/kind = "Wet"
   /draft/name = "Morning"
   /draft/remind = ∅
+  /draft/stored = 3
   /ui/editing = "s1"
+  /ui/was = 3
   /view/history/0/item = {"count":3,"date":"2026-12-01","id":"s1","kind":"Wet","name":"Morning"}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #e6d80b040b
 live button={} native=[["invite",null]]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #688dcf15f0
 pdf button={} native=[["pdf",{"text":"# Nappy Tally\n\n- Morning\n- Afternoon\n- Night","title":"Nappy Tally"}]]
 print button={} native=[["print",{"text":"# Nappy Tally\n\n- Morning\n- Afternoon\n- Night","title":"Nappy Tally"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #41ec407cc7
 remove button={} toast=["Change deleted"]
-  headless ok "Change deleted" #67e19d7b69
+  headless ok "Change deleted" #41ec407cc7
 save button={} toast=["Type is required"]
-  headless ok "Type is required" #67e19d7b69
+  headless ok "Type is required" #41ec407cc7
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"baby-diaper-tally.md","text":"# Nappy Tally\n\n- Morning\n- Afternoon\n- Night"}]]
 share button={} native=[["share","🧷 Nappy Tally\n• Morning\n• Afternoon\n• Night"]]
 
-## expressions ×29
-{"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
+## expressions ×39
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"concat","args":{"values":["# Nap…#3d5e96d9dd → "# Nappy Tally\n\n- Morning\n- Afternoon\n- Night"
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
 {"@call":"concat","args":{"values":["🧷 Nap…#e4460831ac → "🧷 Nappy Tally\n• Morning\n• Afternoon\n• Night"
-{"@call":"count","args":{"above":{"date":{…#8449eb68db → 3
-{"@call":"daily","args":{"date":"date","da…#eec32d42c5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
-{"@call":"find","args":{"id":{"@path":"/$e…#6287c4bb1f → null
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
+{"@call":"counted","args":{"add":{"@path":…#4e07ef94f3 → [{"count":3,"date":"2026-12-01","id":"s1","kin…#aaf7636411
+{"@call":"daily","args":{"date":"date","da…#55516784cc → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"date":…#93fb9cb794 → []
+{"@call":"filter","args":{"list":{"@path":…#010894e10c → []
+{"@call":"find","args":{"id":{"@path":"/$e…#f77095b904 → null
+{"@call":"first","args":{"value":{"@call":…#d44e0dbecd → 3
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "Wet"
+{"@call":"formatNumber","args":{"value":{"@path":"count"}}} → "NaN"
+{"@call":"formatNumber","args":{"value":{"@path":"other"}}} → "NaN"
 {"@call":"formatString","args":{"value":"$…#a2f39b0286 → "3 changes"
 {"@call":"formatString","args":{"value":"$…#e15b71c572 → " ·  x · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
+{"@call":"formatString","args":{"value":"b…#8080902436 → "baby-diaper-tally:🧷 "
 {"@call":"formatString","args":{"value":"🧷…#038c7343d0 → "🧷 "
 {"@call":"formatString","args":{"value":"🧷 ${/draft/name}"}} → "🧷 "
-{"@call":"groupSum","args":{"by":"kind","f…#fc1c6fdcf2 → [{"label":"Wet","value":5},{"label":"Both","value":2}]
-{"@call":"if","args":{"condition":{"@call"…#1a178eb846 → ""
+{"@call":"groupSum","args":{"by":"kind","f…#ab63f8d4d0 → [{"label":"Wet","value":5},{"label":"Both","value":2}]
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
+{"@call":"if","args":{"condition":{"@call"…#cbc0970213 → ""
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#56834f41f4 → [{"at":"","changed":[],"item":null,"why":"now"}]
-{"@call":"length","args":{"value":{"@path":"/changes"}}} → 3
+{"@call":"length","args":{"value":{"@path"…#e5343b9efe → 3
+{"@call":"neq","args":{"a":{"@path":"/draf…#0c21a76d66 → true
+{"@call":"not","args":{"value":{"@call":"i…#5229f9c72c → false
 {"@call":"or","args":{"values":[{"@call":"…#fc77ecffae → true
-{"@call":"parseText","args":{"fields":["na…#1d6069b877 → {}
+{"@call":"parseText","args":{"fields":{"co…#bac381fa12 → {}
+{"@call":"recount","args":{"to":{"@path":"…#7d861bc98c → "0"
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"round","args":{"digits":1,"value…#ff9188a042 → 2.3
-{"@call":"round","args":{"digits":2,"value…#cdbbaad911 → 7
-{"@call":"sort","args":{"by":"date","desc"…#95a95f9b2a → [{"count":3,"date":"2026-12-01","id":"s1","kin…#dfb72be624
+{"@call":"round","args":{"digits":1,"value…#4e7fdf8d61 → 2.3
+{"@call":"round","args":{"digits":2,"value…#eb3be9921e → 7
+{"@call":"sort","args":{"by":{"@path":"/vi…#8842acb21a → [{"count":3,"date":"2026-12-01","id":"s1","kin…#aaf7636411
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

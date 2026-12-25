@@ -1,0 +1,52 @@
+{
+ "id": "dial",
+ "summary": "Call the number kept with an item, straight from the list.",
+ "needs": [
+  "phone"
+ ],
+ "provides": [
+  "native:call"
+ ],
+ "rowActions": [
+  {
+   "label": "Call",
+   "action": {
+    "event": {
+     "name": "dial",
+     "context": {
+      "phone": {
+       "@path": "phone"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "dial": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/$event/phone"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "No phone number saved"
+     }
+    ],
+    "else": [
+     {
+      "native": "call",
+      "args": {
+       "@path": "/$event/phone"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

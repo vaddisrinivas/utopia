@@ -19,7 +19,13 @@
    {
     "key": "grip",
     "label": "Grip",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Overhand",
+     "Underhand",
+     "Neutral",
+     "Wide"
+    ]
    },
    {
     "key": "reps",
@@ -228,11 +234,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

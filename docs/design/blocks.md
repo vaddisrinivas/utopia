@@ -249,6 +249,7 @@ Board lines for TASKS.md:
 Wave 5 · Lane device · Size M · Needs O5 to check on phones
 - **Do:**
   - `notify` args gain `id` (the same id replaces), `repeat` (`day`, `week`, `month`, `year`, or weekdays like `["mon","thu"]`) and `cancel: "<id>"`; it returns the id. Phones: expo-notifications daily, weekly and calendar triggers. iOS keeps only the soonest 64 pending: keep the full list in `utopia:reminders`, schedule the soonest, top up on open.
+  - A repeating reminder keeps its clock time wherever the device goes (09:00 stays 09:00 after a flight). An app ties one to a zone, such as a meeting, with `"zone": "Asia/Kolkata"`. One-time reminders and snoozes are moments ([ADR 0133](../decisions/0133-a-reminder-keeps-its-wall-time.md)).
   - Android 13+: ask for notifications at the first `notify`. Android 14+: if exact alarms aren't allowed, schedule anyway (may be late) and say so once, with a button to the system switch.
   - Web: show through the service worker's `showNotification` (Android Chrome refuses `new Notification`); timers while the tab is open; on open, anything missed goes to the inbox with its time. Every fired reminder lands in the inbox on every platform.
   - The Features page row tests a repeat and a cancel.
@@ -256,7 +257,7 @@ Wave 5 · Lane device · Size M · Needs O5 to check on phones
 
 ### P3 · Recurring dates in formulas
 Wave 5 · Lane package (with `packages/runtime/functions.ts`) · Size S
-- **Do:** `nextDate(date, every, from?)` (`every`: day, week, month, year, `"2 weeks"`, or a weekday list), `startOf(date, "week"|"month"|"year")`, `weekday(date)`, `formatDate(date, "short"|"long"|"time")`, all in local time; month ends clamp (31 Jan + 1 month = end of Feb). A line each in the `SYSTEM` prompt and the README.
+- **Do:** `nextDate(date, every, from?)` (`every`: day, week, month, year, `"2 weeks"`, or a weekday list), `startOf(date, "week"|"month"|"year", weekStart?)` (a week starts on the person's first day, Sunday unless chosen; `weekStart: "Mon"` pins it), `weekday(date)`, `formatDate(date, "short"|"long"|"time")`, all in local time; month ends clamp (31 Jan + 1 month = end of Feb). A line each in the `SYSTEM` prompt and the README.
 - **Done when:** tests under three time zones, across a daylight-saving change and a leap day.
 
 ### P4 · App schedules and one headless runner

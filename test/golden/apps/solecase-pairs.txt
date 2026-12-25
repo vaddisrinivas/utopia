@@ -1,55 +1,100 @@
 # solecase-pairs — Sole Case
 
 ## data
-start #6eecca08c5 pairs:[3] draft:object ui:object view:object $me:object
+start #09688d4f5e pairs:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
-computed /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#f734d2d8a6
+computed /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#bfdc1e0d7f
 computed /view/s/count = 3
-computed /view/base = [{"brand":"White/Green","id":"s1","name":"Court Classi…#33f983fec5
-computed /view/s/total = 27
-computed /view/s/avg = 9
+computed /view/base = [{"brand":"White/Green","id":"s1","name":"Court Classi…#e89ecafb54
+computed /view/s/total = 320
+computed /view/s/avg = 106.7
+computed /view/per = [{"label":"Court Classic","value":90},{"label":"Trail …#2c53c25e7b
+computed /view/same = []
+computed /view/s/money = "320"
+computed /view/s/money_text = "$320.00"
+computed /view/s/left = "-320"
+computed /view/s/month = "320"
+computed /view/limitSays = ""
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Court Classic, High Top, Trail Runner"
 computed /view/md = "# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"
+computed /view/shown/count = 3
+computed /view/shown/total = 320
+computed /view/shown/avg = 106.7
 reload same; reopen same
 without /pairs: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Sole Case" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pairs"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share pairs"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Pair"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Pairs" value=3
-      Stat#st_total label="Total Size" value=27
-      Stat#st_avg label="Avg Size" value=9
-    Row#quick_row align="center"
+      Stat#st_total label="Total Paid" value=320 caption="$"
+      Stat#st_avg label="Avg Paid" value=106.7 caption="$"
+    Stat#money_total label="Total Paid" value="320" currency="USD" caption="" visible=false
+    Row#quick_row align="center" visible=true
       TextField#quick_f label="Quick add" placeholder="e.g. Court Classic tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Pairs","Stats","More"]
+    Tabs#tabs tabs=["Pairs","Table","Order","Chart","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find pairs…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Size","valu…#6219adaf0b
-          List#list item={"meta":["brand","size","paid"],"sub":"brand","title":"name"}
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Size","valu…#26b0eec9a8
+          List#list item={"image":"photo","meta":["brand","size","paid"],"sub":…#4889f63c6e
             rows /view/list ×3
-              item title=["Court Classic"] sub=["White/Green"] meta=["White/Green",9,90]
-              … 2 more rows #ce63ef0263
+              item title=["Court Classic"] sub=["White/Green"] meta=["White/Green",9,90] image=[null]
+              … 2 more rows #35812cc64e
             primary "Edit" action=edit{"id":"s1"}
-            action "Duplicate" action=dup{"brand":"White/Green","id":"s1","name":"Court…#44ab02eceb
+            action "Duplicate" action=dup{"brand":"White/Green","id":"s1","name":"Court…#65f6516728
+            action "Read aloud" action=speak{"more":"","text":"Court Classic"}
             action "Delete" action=delete_row{"id":"s1"}
           Text#empty variant="caption" text=""
       tab 1:
-        Column#t_stats
-          Text#stats_note variant="caption" text="3 pairs"
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"brand",…#4e1ed6ffb2 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#c76db22393
+            rows /view/list ×3
+              item title=["Court Classic"] edit=[null] meta=["White/Green",9,90]
+              … 2 more rows #ac37cd1c7c
+            primary "Edit" action=edit{"id":"s1"}
       tab 2:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /pairs ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Court Classic" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #bb62c0ba8c
+      tab 3:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"name","type":"nominal"},"y"…#57b8838033 data=[{"brand":"White/Green","id":"s1","name":"Court Classi…#e89ecafb54 width=360 height=220
+      tab 4:
+        Column#t_stats
+          Plot#per variant="bar" title="Paid by Name" data=[{"label":"Court Classic","value":90},{"label":"Trail …#2c53c25e7b
+          Text#stats_note variant="caption" text="3 pairs"
+      tab 5:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -59,94 +104,229 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New pair"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green"
-    TextField#in_size label="Size" variant="number" value=3
-    TextField#in_paid label="Paid" variant="number" value=0
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"brand":"White/Green","id":"s1","name":"Court Classi…#e89ecafb54 suggestKey="name" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green" visible=true
+    TextField#in_size label="Size" variant="number" value=0 visible=true
+    TextField#in_paid label="Paid ($)" variant="number" value=0 visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit pair"
-    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green"
-    TextField#in_size label="Size" variant="number" value=3
-    TextField#in_paid label="Paid" variant="number" value=0
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Court Classic" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d suggest=[{"brand":"White/Green","id":"s1","name":"Court Classi…#e89ecafb54 suggestKey="name" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_brand label="Brand" variant="shortText" value="" placeholder="e.g. White/Green" visible=true
+    TextField#in_size label="Size" variant="number" value=0 visible=true
+    TextField#in_paid label="Paid ($)" variant="number" value=0 visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete pair"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #74cc297bce
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #37196eed6a
 delete_row button={"id":"s1"} toast=["Pair deleted"]
-  /pairs = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#336e828ece
-  /view/base = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#336e828ece
-  /view/list = [{"brand":"Black","id":"s3","name":"High Top","paid":1…#a4cf87e7a8
+  /pairs = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#417a0f18f4
+  /view/ai_names = "High Top, Trail Runner"
+  /view/base = [{"brand":"Grey/Orange","id":"s2","name":"Trail Runner…#417a0f18f4
+  /view/list = [{"brand":"Black","id":"s3","name":"High Top","notes":…#a6b65311ea
   /view/md = "# Sole Case\n\n- High Top\n- Trail Runner"
+  /view/per = [{"label":"Trail Runner","value":120},{"label":"High Top","value":110}]
+  /view/s/avg = 115
   /view/s/count = 2
-  /view/s/total = 18
-  headless ok "Pair deleted" #67e19d7b69
-dup button={"brand":"White/Green","id":"s1","name":"Court Classic","paid":90,"size":9} toast=["Pair copied"] native=[["haptic",null]]
-  /pairs = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#242aa0b5b1
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#242aa0b5b1
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#956c697b83
+  /view/s/left = "-230"
+  /view/s/money = "230"
+  /view/s/money_text = "$230.00"
+  /view/s/month = "230"
+  /view/s/total = 230
+  /view/shown/avg = 115
+  /view/shown/count = 2
+  /view/shown/total = 230
+  headless ok "Pair deleted" #37196eed6a
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+dup button={"brand":"White/Green","id":"s1","name":"Court Classic","notes…#65f6516728 toast=["Pair copied"] native=[["haptic",null]]
+  /pairs = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#24c828e813
+  /view/ai_names = "Court Classic, Court Classic, High Top, Trail Runner"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#24c828e813
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","brand":"White/Green…#115ac7b86a
   /view/md = "# Sole Case\n\n- Court Classic\n- Court Classic\n- Hi…#f875760a68
+  /view/per/0/value = 180
+  /view/s/avg = 102.5
   /view/s/count = 4
-  /view/s/total = 36
-  headless ok "Pair copied" #d184f5aaa0
+  /view/s/left = "-410"
+  /view/s/money = "410"
+  /view/s/money_text = "$410.00"
+  /view/s/month = "410"
+  /view/s/total = 410
+  /view/shown/avg = 102.5
+  /view/shown/count = 4
+  /view/shown/total = 410
+  headless ok "Pair copied" #482090c7d1
 edit button={"id":"s1"} →edit
   /draft/brand = "White/Green"
   /draft/id = "s1"
   /draft/name = "Court Classic"
   /draft/paid = 90
+  /draft/photo = ∅
   /draft/size = 9
   /ui/editing = "s1"
-  /view/history/0/item = {"brand":"White/Green","id":"s1","name":"Court Classic…#44ab02eceb
-  headless ok "Done" #e12a2c567e
+  /view/history/0/item = {"brand":"White/Green","id":"s1","name":"Court Classic…#65f6516728
+  headless ok "Done" #f59e4e8625
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /pairs/0/brand = "Grey/Orange"
+  /pairs/0/id = "s2"
+  /pairs/0/name = "Trail Runner"
+  /pairs/0/paid = 120
+  /pairs/1/brand = "White/Green"
+  /pairs/1/id = "s1"
+  /pairs/1/name = "Court Classic"
+  /pairs/1/paid = 90
+  /view/base/0/brand = "Grey/Orange"
+  /view/base/0/id = "s2"
+  /view/base/0/name = "Trail Runner"
+  /view/base/0/paid = 120
+  /view/base/1/brand = "White/Green"
+  /view/base/1/id = "s1"
+  /view/base/1/name = "Court Classic"
+  /view/base/1/paid = 90
+  /view/per/0/label = "Trail Runner"
+  /view/per/0/value = 120
+  /view/per/1/label = "Court Classic"
+  /view/per/1/value = 90
+  headless refused "Sole Case: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Sole Case: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #37196eed6a
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #37196eed6a
 pdf button={} native=[["pdf",{"text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner","title":"Sole Case"}]]
+photo button={} native=[["pickImage",{"camera":true}]]
+  /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner","title":"Sole Case"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #37196eed6a
 remove button={} toast=["Pair deleted"]
-  headless ok "Pair deleted" #67e19d7b69
-save button={} toast=["Pair is required"]
-  headless ok "Pair is required" #67e19d7b69
+  headless ok "Pair deleted" #37196eed6a
+row_add args={} native=[["haptic",null]]
+  /pairs = [{"at":"2026-03-14T15:09:26.000Z","brand":"","id":"000…#cde512d33b
+  /view/ai_names = "Court Classic, High Top, New pair, Trail Runner"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","brand":"","id":"000…#cde512d33b
+  /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#d2a42f2231
+  /view/md = "# Sole Case\n\n- Court Classic\n- High Top\n- New pair\n- Trail Runner"
+  /view/per = [{"label":"New pair","value":0},{"label":"Court Classi…#e473415ff9
+  /view/s/avg = 80
+  /view/s/count = 4
+  /view/shown/avg = 80
+  /view/shown/count = 4
+  headless ok "Done" #c4c0a16840
+save button={} toast=["Name is required"]
+  headless ok "Name is required" #37196eed6a
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"solecase-pairs.md","text":"# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"}]]
-share button={} native=[["share","👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"]]
+share button={} native=[["share","Sole Case\n• Court Classic\n• High Top\n• Trail Runner"]]
+speak button={"more":"","text":"Court Classic"} native=[["speak","Court Classic. "]]
+  headless ok "Done" #37196eed6a
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /pairs = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#697401b909
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Court Classic, High Top, Trail Runner, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#697401b909
+  /view/list = [{"brand":"White/Green","id":"s1","name":"Court Classi…#e4549fb5ec
+  /view/md = "# Sole Case\n\n- Court Classic\n- High Top\n- Trail R…#011e5d3aa8
+  /view/per = [{"label":"two lattes and a croissant","value":0},{"la…#ede4fb8cdf
+  /view/s/count = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×17
+## expressions ×40
+{"@call":"and","args":{"values":[{"@call":…#d6468ea3d8 → false
+{"@call":"and","args":{"values":[{"@call":…#4764c6c487 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Sol…#38a6d7ae73 → "# Sole Case\n\n- Court Classic\n- High Top\n- Trail Runner"
-{"@call":"concat","args":{"values":["👟 Sol…#a2d91fc7f7 → "👟 Sole Case\n• Court Classic\n• High Top\n• Trail Runner"
+{"@call":"concat","args":{"values":["In th…#b52e41a609 → "In the list already: "
+{"@call":"concat","args":{"values":["Sole …#9e91f5b0da → "Sole Case\n• Court Classic\n• High Top\n• Trail Runner"
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
 {"@call":"find","args":{"id":{"@path":"/$e…#5ea003214e → null
 {"@call":"formatString","args":{"value":"$…#1fe04c9251 → "3 pairs"
+{"@call":"formatString","args":{"value":"F…#c8706c26b5 → "From these pairs what should I do next, and w…#857f624536
+{"@call":"formatString","args":{"value":"I…#8d7d3c3244 → "In three short lines summarize my pairs: Cour…#2e11622d0d
+{"@call":"groupSum","args":{"by":"name","f…#780f99c636 → [{"label":"Court Classic","value":90},{"label"…#2c53c25e7b
+{"@call":"if","args":{"condition":{"@call"…#040ddc7a48 → [{"brand":"White/Green","id":"s1","name":"Cour…#bfdc1e0d7f
+{"@call":"if","args":{"condition":{"@call"…#d70bf229e1 → []
+{"@call":"if","args":{"condition":{"@call"…#0156c22b20 → ""
 {"@call":"if","args":{"condition":{"@call"…#2f204ed7c8 → ""
 {"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
+{"@call":"if","args":{"condition":{"@path"…#4c0c12bb23 → [{"brand":"White/Green","id":"s1","name":"Cour…#e89ecafb54
+{"@call":"if","args":{"condition":{"@path"…#9e60ee92f3 → 106.7
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 320
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#6e70601693 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#6776606a8d → "Court Classic, High Top, Trail Runner"
 {"@call":"length","args":{"value":{"@path":"/pairs"}}} → 3
-{"@call":"or","args":{"values":[{"@call":"…#9bf8872647 → false
-{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$320.00"
+{"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "-320"
+{"@call":"moneySum","args":{"field":"paid"…#cbfca6766d → "320"
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#efc1e9bcd2 → false
+{"@call":"parseText","args":{"fields":{"br…#cbad4ebb76 → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"round","args":{"digits":1,"value…#5f31352785 → 9
-{"@call":"round","args":{"digits":2,"value…#504e367600 → 27
-{"@call":"sort","args":{"by":"name","desc"…#d77b373652 → [{"brand":"White/Green","id":"s1","name":"Cour…#f734d2d8a6
+{"@call":"round","args":{"digits":1,"value…#7dbbd0b4d1 → 106.7
+{"@call":"round","args":{"digits":2,"value…#f18ab438b7 → 320

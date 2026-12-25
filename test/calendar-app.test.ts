@@ -4,7 +4,7 @@
 import { compile } from "../scripts/lib/catalog";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "fs";
-import { runJs } from "@utopia/tools/chef-g-p-jsrun";
+import { runScript } from "@utopia/runtime/wasm/script";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "./support/v1";
 import { registerTools } from "@utopia/runtime/toolhost";
@@ -16,7 +16,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("@utopia/device/device");
 vi.setConfig({ testTimeout: 90_000 }); // an action that edits many events recomputes the whole app after each step
-registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy, limit) => runJs(code, { globals, busy, ...limit }) });
+registerTools({ apps: () => [], group: () => undefined, run: () => null, script: runScript });
 
 type Row = Record<string, unknown>;
 const ID = "planner-event-calendar";

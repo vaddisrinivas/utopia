@@ -19,7 +19,14 @@
    {
     "key": "subj",
     "label": "Subj",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Math",
+     "Reading",
+     "Science",
+     "Spanish",
+     "Test prep"
+    ]
    },
    {
     "key": "date",
@@ -29,7 +36,8 @@
    {
     "key": "rate",
     "label": "Rate",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "paid",
@@ -424,18 +432,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -607,7 +603,8 @@
       "subj": "x",
       "date": "2026-01-01",
       "rate": 0,
-      "paid": false
+      "paid": false,
+      "remind": false
      }
     ]
    }

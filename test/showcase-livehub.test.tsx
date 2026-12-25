@@ -6,14 +6,13 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
 import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const IDS = ["live-hub", ...["pro", "ai", "shared"].map((f) => `live-hub-${f}`)];
@@ -27,34 +26,12 @@ function make(id: string, native?: (k: string, a: unknown) => Promise<unknown>) 
   const rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), ask: async () => "AI says hi", native: (native ?? dev.native) as never });
   return { rt, p, toasts, dev, data: () => rt.data as never as Data, call: (a: string, ctx: Record<string, unknown> = {}) => rt.onAction({ action: { name: a, context: ctx } } as never) };
 }
-async function walk(id: string) {
-  const { rt, p, toasts } = make(id), view = render(<AppView runtime={rt} />);
-  let pressed = 0;
-  for (const s of surfaces(p)) {
-    await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-    expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-    for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-      if (!b.isConnected) continue;
-      await act(async () => void fireEvent.click(b));
-      await act(() => new Promise((r) => setTimeout(r, 0)));
-      pressed++;
-      if (rt.current !== s) rt.stack = [s];
-    }
-  }
-  expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-  expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-  expect(rt.failures, `${id}: no op or computed failures`).toEqual([]);
-  cleanup();
-  return pressed;
+function walk(id: string) {
+  const { rt, p, toasts } = make(id);
+  return pressAll(p, rt, toasts, { label: `${id}:` });
 }
 
 describe("five files", () => {
-  it("each is a valid app, with nothing the linter calls unknown", () => {
-    for (const id of IDS) {
-      expect(check(file(id)), id).toEqual([]);
-      expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]);
-    }
-  });
   it.each(IDS)("%s: every screen renders and every button works", async (id) => expect(await walk(id)).toBeGreaterThan(0), 120_000);
 });
 

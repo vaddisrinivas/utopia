@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // ADR 0091: components and layouts from packages/kit, `when`, layout tokens, container `onPress`, and theme tokens for sizes.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Text } from "react-native";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
 import { A2uiSurface, type RendererCatalog } from "@utopia/core/Surface";
@@ -12,7 +12,6 @@ import { theme } from "@utopia/theme/theme";
 import tokens from "@utopia/spec/v2/theme.tokens.json";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 
-afterEach(cleanup);
 defineComponent({ name: "Hello", doc: "says hello", props: { type: "object", properties: { who: { type: "string" } } }, render: ({ def }) => <Text>{`hello ${def.who}`}</Text> });
 
 function mount(components: unknown[], extra = true) {

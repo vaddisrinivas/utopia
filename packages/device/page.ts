@@ -1,6 +1,6 @@
 // Home's page (ADR 0060): stored as a user document (this device, `utopia:page`; each replaced copy kept in `utopia:page:history`), the default page made from the
 // installed apps, the templates, and the catalog's widgets (published like apps, checked by the same gate before they are installed).
-import { apply, clean, did, fresh, merge, SIZES, type Block, type Hist, type Page, type Template } from "@utopia/blocks/page";
+import { apply, clean, did, merge, SIZES, type Block, type Page, type Template } from "@utopia/blocks/page";
 import { newId } from "@utopia/util/id";
 import { library } from "./device";
 import { onHome } from "./home";
@@ -68,5 +68,4 @@ export const page = {
   },
   on: (f: () => void) => { SEEN.add(f); const off = onHome(f); return () => { SEEN.delete(f); off(); }; },
 };
-export const initial = (): { page: Page; hist: Hist } => ({ page: page.get(), hist: fresh() });
 export { did, SIZES };

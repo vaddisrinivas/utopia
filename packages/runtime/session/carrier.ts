@@ -4,7 +4,7 @@ import type { Transport as Need } from "@utopia/spec/src/format";
 import type { SessionDoc } from "./session";
 
 export type { Need };
-export type Carrier = "sync" | "mailbox" | "webrtc" | "nearby";
+type Carrier = "sync" | "mailbox" | "webrtc" | "nearby";
 /** What this device can reach right now. */
 export type Reach = { relay?: boolean; rtc?: boolean; nearby?: boolean };
 /** `carrier` is absent when nothing honest can carry the need; `why` then says so in plain words. `via` is set when a fallback was used. `extra`: nearby could also carry it. */
@@ -18,7 +18,7 @@ export const needOf = (kind: SessionDoc["kind"], declared?: Need): Need => decla
 const BY_NEED: Record<Need, Carrier> = { eventual: "sync", turn: "mailbox", realtime: "webrtc", nearby: "nearby" };
 const NO_RELAY = "This needs a relay: set up Sync in Settings first";
 const NO_RTC = "This device can't play live: it has no WebRTC";
-export const NO_NEARBY = "Nothing nearby to connect to";
+const NO_NEARBY = "Nothing nearby to connect to";
 
 /** The carrier for a need: the nearest one that works. Realtime never falls back to the relay (ADR 0032); nearby falls back to the relay mailbox, with a note. */
 export function carrier(need: Need, r: Reach): Pick {

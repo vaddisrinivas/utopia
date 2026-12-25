@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- an automation is whatever YAML a person wrote: it is read defensively, and flows.ts runs the typed result */
 import { newId } from "@utopia/util/id";
 import { pad2 } from "@utopia/util/date";
+import { UserError } from "@utopia/util/say";
 import { parseText, toYaml } from "@utopia/blocks/yaml";
 import type { Flow, Step } from "./flows";
 
@@ -21,6 +22,7 @@ const list = (v: any): any[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
 const tgt = (t: any): string | undefined => (typeof t === "string" ? t : t?.entity_id);
 const v = (name: string) => ({ var: name });
 const day = (d: unknown) => String(d).slice(0, 3).toLowerCase();
+const clockOf = (t: unknown) => String(t).replace(/^(\d):/, "0$1:").slice(0, 5); // "8:00" and "08:00:00" are "08:00"
 
 /** True for a rule written in the automation format. */
 export const isAutomation = (f: any) => !!f && typeof f === "object" && !!(f.trigger || f.triggers || f.action || f.actions || f.condition || f.conditions);
@@ -41,7 +43,7 @@ export function cond(c: any): unknown {
     return { and: parts };
   }
   if (k === "time") {
-    const t = v("now.time"), a = c.after && String(c.after).slice(0, 5), b = c.before && String(c.before).slice(0, 5);
+    const t = v("now.time"), a = c.after && clockOf(c.after), b = c.before && clockOf(c.before);
     const clock = a && b ? { [a <= b ? "and" : "or"]: [{ ">=": [t, a] }, { "<": [t, b] }] } : a ? { ">=": [t, a] } : b ? { "<": [t, b] } : true;
     return c.weekday ? { and: [clock, { in: [v("now.weekday"), list(c.weekday).map(day)] }] } : clock;
   }
@@ -53,17 +55,19 @@ export function cond(c: any): unknown {
 function trig(t: any): Partial<Flow> & { also?: unknown } {
   const { trigger: p0, platform, id: _id, ...r } = t ?? {}, p = p0 ?? platform;
   if (!p) throw new Error("A trigger needs a `trigger:` (time, state, numeric_state, zone, event, webhook, template…).");
-  const on = tgt(r.entity_id ?? r.on), field = r.attribute ?? r.field;
+  const on = tgt(r.entity_id ?? r.on), field = r.attribute ?? r.field, no = /state$/.test(p) && ["for", "not_from", "not_to"].find((k) => k in r);
+  if (no) throw no === "for" ? new UserError("`for` isn't supported in a trigger. Take it out and put a `delay` first in the actions.") : new UserError("`{key}` isn't supported in a trigger. Take it out and check the value in `conditions`.", { key: no });
   switch (p) {
-    case "time": return { when: "time", every: r.every ?? (r.weekday || r.days ? "week" : "day"), at: String(r.at ?? "00:00").slice(0, 5), days: r.days ?? (r.weekday && list(r.weekday)) };
+    case "time": return { when: "time", every: r.every ?? (r.weekday || r.days ? "week" : "day"), at: clockOf(r.at ?? "00:00"), days: r.days ?? (r.weekday && list(r.weekday)) };
     case "time_pattern": {
       const n = (x: unknown) => /^\/(\d+)$/.exec(String(x ?? ""))?.[1];
+      if (r.every_minutes) return { when: "time_pattern", every_minutes: Number(r.every_minutes) }; // as toAutomation writes an older rule
       if (n(r.minutes) || n(r.hours)) return { when: "time_pattern", every_minutes: n(r.minutes) ? +n(r.minutes)! : +n(r.hours)! * 60 };
       return { when: "time", every: r.hours == null ? "hour" : "day", at: `${pad2(r.hours ?? 0)}:${pad2(r.minutes ?? 0)}` };
     }
     case "state":
-      if (r.to !== undefined && !field) throw new Error("A state trigger with `to` needs an `attribute`: the field that changes.");
-      return { when: r.event ?? "changed", on, field, is: r.to === undefined ? undefined : String(r.to) };
+      if ((r.to !== undefined || r.from !== undefined) && !field) throw new Error("A state trigger with `from` or `to` needs an `attribute`: the field that changes.");
+      return { when: r.event ?? "changed", on, field, is: r.to === undefined ? undefined : String(r.to), also: r.from === undefined ? undefined : { in: [{ cat: v(`before.${field}`) }, list(r.from).map(String)] } };
     case "numeric_state":
       if (on === "battery") return { when: "battery", below: r.below, above: r.above };
       if (!field) throw new Error("A numeric_state trigger needs an `attribute` (or `entity_id: battery`).");
@@ -110,14 +114,14 @@ function act(a: any): Step[] {
 
 /** An automation as the rules flows.ts runs: one per trigger (`id`, or `id#2`…), all with its conditions and actions. Throws what's wrong, in plain words. */
 export function fromAutomation(a: Flow): Flow[] {
-  const ts = list(a.triggers ?? a.trigger), name = a.alias ?? a.name ?? a.id ?? "", own = list(a.conditions ?? a.condition);
+  const ts = list(a.triggers ?? a.trigger).flatMap((t, i) => (Array.isArray(t?.at) ? t.at : [undefined]).map((at: unknown) => ({ ...t, ...(at !== undefined && { at }), id: t?.id ?? String(i) }))), name = a.alias ?? a.name ?? a.id ?? "", own = list(a.conditions ?? a.condition);
   const id = a.id ?? (String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || undefined);
   if (!id) throw new Error("An automation needs an `id` or an `alias`.");
   if (!ts.length) throw new Error(`${name || id}: needs a trigger.`);
   const steps = [...(a.variables ? [{ variables: a.variables } as Step] : []), ...acts(list(a.actions ?? a.action))];
   return ts.map((t, i) => {
     const { also, ...w } = trig(t), c = [own.length ? cond(own) : undefined, also].filter((x) => x !== undefined);
-    return { ...w, id: ts.length > 1 ? `${id}#${i + 1}` : id, name, enabled: a.enabled ?? a.initial_state, device: a.device, mode: a.mode ?? "single", max: a.max, tid: String(t?.id ?? i), if: (c.length > 1 ? { and: c } : c[0]) as never, steps };
+    return { ...w, id: ts.length > 1 ? `${id}#${i + 1}` : id, name, enabled: a.enabled ?? a.initial_state, device: a.device, mode: a.mode ?? "single", max: a.max, tid: String(t.id), if: (c.length > 1 ? { and: c } : c[0]) as never, steps };
   });
 }
 
@@ -147,11 +151,11 @@ export function toAutomation(f: Flow): Record<string, unknown> {
   return clean({ alias: f.name, id: f.id, enabled: f.enabled, device: f.device, triggers: [trigger], conditions: f.if === undefined ? undefined : [{ condition: "template", value_template: f.if }], actions: [...own, ...(f.steps ?? [])].map(back) });
 }
 
-/** The rules as YAML, each in the automation format. */
-export const flowsYaml = (flows: Flow[]) => toYaml(flows.map(toAutomation));
-/** Text (YAML or JSON) typed or pasted in: a list replaces the rules; one rule is added (or replaces the one with its `id`). Throws what's wrong with any of it. */
-export function applyYaml(text: string, have: Flow[]): Flow[] {
-  const v = parseText(text), got = list(v).filter((x) => x && typeof x === "object").map((x: Flow) => ({ ...x, id: x.id ?? newId() }));
+/** The rules as YAML, each in the automation format; `note` gives a comment to put above one. */
+export const flowsYaml = (flows: Flow[], note: (f: Flow) => string = () => "") => flows.map((f) => note(f).replace(/^(?=.)/gm, "# ").replace(/(.)$/, "$1\n") + toYaml([toAutomation(f)])).join("") || toYaml([]);
+/** Text (YAML or JSON) typed or pasted in, or a rule as the app's form made it: a list replaces the rules; one rule is added (or replaces the one with its `id`). Throws what's wrong with any of it. */
+export function applyYaml(text: unknown, have: Flow[]): Flow[] {
+  const v = typeof text === "string" ? parseText(text) : text, got = list(v).filter((x) => x && typeof x === "object").map((x: Flow) => ({ ...x, id: x.id ?? newId() }));
   if (!got.length) throw new Error("There is no rule in that text.");
   for (const f of got) if (isAutomation(f)) fromAutomation(f);
   return Array.isArray(v) ? got : [...have.filter((h) => !got.some((g) => g.id === h.id)), ...got];

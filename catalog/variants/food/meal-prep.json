@@ -5,7 +5,7 @@
  "icon": "food-apple-outline",
  "color": "#6bb36a",
  "category": "Food",
- "desc": "Plan batch meals for the week.",
+ "desc": "Plan batch meals for the week and shop for them once.",
  "item": "meal",
  "items": "meals",
  "tip": "Prep Sunday, tick off as packed.",
@@ -25,7 +25,9 @@
     "Tue",
     "Wed",
     "Thu",
-    "Fri"
+    "Fri",
+    "Sat",
+    "Sun"
    ]
   },
   {
@@ -86,7 +88,11 @@
   "files",
   "pick",
   "carousel",
-  "lookup"
+  "lookup",
+  "ingredients",
+  "servings",
+  "weekplan",
+  "eaters"
  ],
  "replaces": [
   "meal-prep"

@@ -1,2 +1,2 @@
 export { Intro } from "../shellui/sysHost";
-export { introSeen, introDue, introWays, showIntro } from "./introState";
+export { introDue, introWays, showIntro } from "./introState";

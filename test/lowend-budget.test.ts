@@ -1,3 +1,4 @@
+// @no-shell
 // Moto G60 budgets (ADR 0067): what an app costs to open on a phone ~6x slower than this Mac (Moto G60: Snapdragon 732G, 4 GB; measured
 // as 4-6x on JS-bound work), as a test. Per app: JSON size on disk, and CPU ms to parse + compile + lint + start the runtime (the first screen's
 // data step, before any pixels). Budgets are on the Mac number x MOTO; the worst apps are named so a slowdown or a bloat fails here.
@@ -7,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { fullFiles, compile } from "../scripts/lib/catalog";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-const MOTO = 6, FIRST_SCREEN_MS = 400, TOTAL_MB = 18.4, /* 17 → 18.4 (GF3): FX0 regenerated 98 family apps with their full part set, +1.6 MB (~16 KB each); catalog now 18.3 MB */ APP_KB = 450, APPS_OVER_200KB = 10;
+const MOTO = 6, FIRST_SCREEN_MS = 400, TOTAL_MB = 26.6, /* 18.6 -> 26.6 (owner, 2026-12-24): apps became apps of a family (FREEZE/catalog-size.md) */ /* 18.4 → 18.6 (front desk decision, 2026-12-22): the 2.8.8 fixes, about 600 bytes in each of 718 apps; catalog now 18.59 MB. */ /* 17 → 18.4 (GF3): FX0 regenerated 98 family apps with their full part set, +1.6 MB (~16 KB each); catalog now 18.3 MB */ APP_KB = 450, APPS_OVER_200KB = 10;
 const REF_MS = 80; // see perf-budget.test.ts: how slow this machine is right now, never below 1
 const load = (() => { let best = Infinity; for (let i = 0; i < 5; i++) { const t = process.cpuUsage(); let x = 0; for (let j = 0; j < 2e5; j++) x += JSON.parse(JSON.stringify({ j, s: "abcdefgh".repeat(4) })).j; const { user, system } = process.cpuUsage(t); best = Math.min(best, (user + system) / 1000); } return Math.max(1, best / REF_MS); })();
 

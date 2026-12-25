@@ -1,3 +1,4 @@
+// @no-shell
 // Every family x every device class (FAM1, ADR 0089): declared or derived, never an unexplained gap; compiled variants pass the device lints.
 import { readFileSync } from "node:fs";
 import Ajv from "ajv/dist/2020";

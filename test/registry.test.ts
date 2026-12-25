@@ -1,3 +1,4 @@
+// @no-shell
 // ADR 0068: signed static registry index, scan, review queue, ratings.
 import { describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";

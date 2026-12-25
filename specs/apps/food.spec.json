@@ -11,6 +11,32 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_shopping": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/shopping"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
+   "/view/moved_pantry": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/pantry"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/wk0": {
     "@call": "addDays",
     "args": {
@@ -21,7 +47,8 @@
         "@call": "today",
         "args": {}
        },
-       "unit": "week"
+       "unit": "week",
+       "weekStart": "Mon"
       }
      },
      "days": {
@@ -983,7 +1010,7 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@path": "/shopping"
+      "@path": "/view/moved_shopping"
      },
      "by": "aisle"
     }
@@ -992,7 +1019,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/shopping"
+      "@path": "/view/moved_shopping"
      },
      "where": {
       "done": false
@@ -1003,7 +1030,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/shopping"
+      "@path": "/view/moved_shopping"
      },
      "where": {
       "done": true
@@ -1043,7 +1070,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/shopping"
+      "@path": "/view/moved_shopping"
      }
     }
    },
@@ -1074,7 +1101,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/pantry"
+        "@path": "/view/moved_pantry"
        },
        "below": {
         "expires": {
@@ -1105,7 +1132,7 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@path": "/pantry"
+      "@path": "/view/moved_pantry"
      },
      "by": "name"
     }
@@ -1114,7 +1141,7 @@
     "@call": "pluck",
     "args": {
      "list": {
-      "@path": "/pantry"
+      "@path": "/view/moved_pantry"
      },
      "field": "name"
     }
@@ -1515,7 +1542,7 @@
             "@call": "filter",
             "args": {
              "list": {
-              "@path": "/shopping"
+              "@path": "/view/moved_shopping"
              },
              "where": {
               "name": {
@@ -1593,36 +1620,35 @@
          ],
          "else": [
           {
-           "patch": "/shopping",
-           "id": {
-            "@path": "/ui/hit/id"
-           },
-           "with": {
-            "qty": {
+           "add": "/moves",
+           "item": {
+            "amount": {
              "@call": "round",
              "args": {
               "value": {
-               "@call": "add",
+               "@call": "mul",
                "args": {
                 "a": {
-                 "@path": "/ui/hit/qty"
+                 "@path": "/$event/item/qty"
                 },
                 "b": {
-                 "@call": "mul",
-                 "args": {
-                  "a": {
-                   "@path": "/$event/item/qty"
-                  },
-                  "b": {
-                   "@path": "/ui/f"
-                  }
-                 }
+                 "@path": "/ui/f"
                 }
                }
               },
               "digits": 2
              }
-            }
+            },
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "up": [
+             {
+              "@path": "/ui/hit/id"
+             }
+            ],
+            "down": []
            }
           }
          ]
@@ -2388,10 +2414,50 @@
    ],
    "undo_delete": [
     {
-     "add": "/recipes",
-     "item": {
-      "@path": "/ui/undo"
-     }
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/undo/id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "find",
+           "args": {
+            "list": {
+             "@path": "/recipes"
+            },
+            "id": {
+             "@path": "/ui/undo/id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "add": "/recipes",
+       "item": {
+        "@path": "/ui/undo"
+       }
+      }
+     ]
     },
     {
      "set": "/ui/undo",
@@ -3687,20 +3753,19 @@
      ],
      "else": [
       {
-       "patch": "/pantry",
-       "id": {
-        "@path": "/$event/id"
-       },
-       "with": {
-        "qty": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/$event/qty"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
+         {
+          "@path": "/$event/id"
          }
-        }
+        ]
        }
       }
      ]
@@ -5049,7 +5114,7 @@
          },
          "where": {
           "recipe": {
-           "@path": "/$event/item/name"
+           "@path": "/$event/item/id"
           }
          }
         }
@@ -7277,6 +7342,11 @@
     "fiber": "number",
     "sodium": "number",
     "sugar": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -8264,7 +8334,8 @@
               "@call": "today",
               "args": {}
              },
-             "unit": "week"
+             "unit": "week",
+             "weekStart": "Mon"
             }
            },
            "days": 0
@@ -8292,7 +8363,8 @@
                 "@call": "today",
                 "args": {}
                },
-               "unit": "week"
+               "unit": "week",
+               "weekStart": "Mon"
               }
              },
              "days": 1
@@ -8320,7 +8392,8 @@
                   "@call": "today",
                   "args": {}
                  },
-                 "unit": "week"
+                 "unit": "week",
+                 "weekStart": "Mon"
                 }
                },
                "days": 2
@@ -8348,7 +8421,8 @@
                     "@call": "today",
                     "args": {}
                    },
-                   "unit": "week"
+                   "unit": "week",
+                   "weekStart": "Mon"
                   }
                  },
                  "days": 3
@@ -8376,7 +8450,8 @@
                       "@call": "today",
                       "args": {}
                      },
-                     "unit": "week"
+                     "unit": "week",
+                     "weekStart": "Mon"
                     }
                    },
                    "days": 4
@@ -8404,7 +8479,8 @@
                         "@call": "today",
                         "args": {}
                        },
-                       "unit": "week"
+                       "unit": "week",
+                       "weekStart": "Mon"
                       }
                      },
                      "days": 5
@@ -8432,7 +8508,8 @@
                           "@call": "today",
                           "args": {}
                          },
-                         "unit": "week"
+                         "unit": "week",
+                         "weekStart": "Mon"
                         }
                        },
                        "days": 6
@@ -8464,7 +8541,8 @@
                             "@call": "today",
                             "args": {}
                            },
-                           "unit": "week"
+                           "unit": "week",
+                           "weekStart": "Mon"
                           }
                          },
                          "days": 0
@@ -8531,7 +8609,83 @@
    "x-utopia-generated": {
     "family": "listed",
     "spec": "b5314014e4fbde28"
-   }
+   },
+   "settings": [
+    {
+     "label": "Units",
+     "type": "choice",
+     "path": "/settings/units",
+     "options": [
+      {
+       "label": "Metric",
+       "value": "metric"
+      },
+      {
+       "label": "US and imperial",
+       "value": "imperial"
+      }
+     ]
+    },
+    {
+     "label": "Energy a day",
+     "type": "number",
+     "path": "/settings/kcal",
+     "min": 500,
+     "max": 8000,
+     "unit": "kcal"
+    },
+    {
+     "label": "Protein a day",
+     "type": "number",
+     "path": "/settings/protein",
+     "min": 10,
+     "max": 500,
+     "unit": "g"
+    },
+    {
+     "label": "Carbs a day",
+     "type": "number",
+     "path": "/settings/carbs",
+     "min": 10,
+     "max": 1000,
+     "unit": "g"
+    },
+    {
+     "label": "Fat a day",
+     "type": "number",
+     "path": "/settings/fat",
+     "min": 10,
+     "max": 500,
+     "unit": "g"
+    },
+    {
+     "label": "Servings in a new recipe",
+     "type": "number",
+     "path": "/settings/servings",
+     "min": 1,
+     "max": 24
+    },
+    {
+     "label": "Show nutrition",
+     "type": "switch",
+     "path": "/settings/showNutrition"
+    },
+    {
+     "label": "Keep the screen on while cooking",
+     "type": "switch",
+     "path": "/settings/screenOn"
+    },
+    {
+     "label": "Notify when a timer ends",
+     "type": "switch",
+     "path": "/settings/timerNotify"
+    },
+    {
+     "label": "Ask about dinner when none is planned",
+     "type": "switch",
+     "path": "/settings/dinnerNudge"
+    }
+   ]
   },
   "permissions": [
    "ai",
@@ -10915,7 +11069,8 @@
        "text": "",
        "bc": "",
        "est": {}
-      }
+      },
+      "moves": []
      }
     }
    },
@@ -11104,10 +11259,21 @@
        "id": "rr_in",
        "component": "Column",
        "children": [
+        "rr_nm",
         "rr_m",
         "rr_t"
        ],
        "weight": 1
+      },
+      {
+       "id": "rr_nm",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
       },
       {
        "id": "rr_fav_i",
@@ -11119,7 +11285,7 @@
           "@path": "fav"
          },
          "then": "star",
-         "else": "star-off-outline"
+         "else": "star-outline"
         }
        }
       },
@@ -11645,9 +11811,20 @@
        "id": "pm_i",
        "component": "Column",
        "children": [
-        "pm_slot"
+        "pm_slot",
+        "pm_nm"
        ],
        "weight": 1
+      },
+      {
+       "id": "pm_nm",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
       },
       {
        "id": "pm_k",
@@ -11766,7 +11943,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d0"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -11915,7 +12109,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d1"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -12064,7 +12275,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d2"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -12213,7 +12441,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d3"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -12362,7 +12607,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d4"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -12511,7 +12773,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d5"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -12660,7 +12939,24 @@
         }
        },
        "@accessibility": {
-        "label": "Add a meal"
+        "label": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Add a meal",
+           ": ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "@path": "/view/d6"
+             },
+             "format": "EEE d"
+            }
+           }
+          ]
+         }
+        }
        }
       },
       {
@@ -17458,8 +17754,19 @@
        "id": "pr_c",
        "component": "Column",
        "children": [
+        "pr_nm",
         "pr_m"
        ]
+      },
+      {
+       "id": "pr_nm",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}**"
+        }
+       }
       },
       {
        "id": "p_list",
@@ -19373,7 +19680,45 @@
       "sodium": 0,
       "sugar": 0
      }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
+     }
     ]
+   }
+  },
+  {
+   "name": "a favourite changes only that recipe",
+   "data": {
+    "recipes": [
+     {
+      "id": "a",
+      "name": "A",
+      "fav": false
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "fav": false
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "fav",
+     "event": {
+      "id": "a",
+      "fav": false
+     }
+    }
+   ],
+   "expect": {
+    "/recipes/0/fav": true,
+    "/recipes/1/fav": false,
+    "/view/favs": 1
    }
   }
  ]

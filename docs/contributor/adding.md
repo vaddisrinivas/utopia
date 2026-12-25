@@ -11,7 +11,7 @@ The Utopia and kit components and the ops are defined once, in [`packages/spec/l
 **A component**
 1. One entry under `components:` in `language.yaml`: `group` (`utopia` or `kit`) and `doc`.
 2. The handler: the presenter in `packages/core/` (`utopiaCatalog.tsx` for Utopia's own, `kit.tsx` for a library-backed one), a few lines over a library where you can.
-3. `npm run docs` (generates; then `npm run check`). Use it in the showcase app so `test/apps.test.tsx` renders it. A button with only an icon needs a label; `lint()` warns.
+3. `npm run docs` (generates; then `npm run check`). Use it in the showcase app so `test/apps.[0-9].test.tsx` renders it. A button with only an icon needs a label; `lint()` warns.
 
 **An op** (an action step; add one only when no combination works)
 1. One entry under `ops:` in `language.yaml`: `doc`, `target` (the schema of its own key), `props` (its other keys, as schema), `required`, and `data: true` if a migration may use it.
@@ -74,8 +74,8 @@ Blocks not yet in a folder still live in `language.yaml`, `prompt.ts` and `packa
 ## A tool
 
 1. Add the tool in `packages/tools/` as glue over a maintained library (call CyberChef operations directly where you can). Keep ids stable: apps reference them.
-2. Include tests with known-correct outputs (see `test/tools-*.test.ts` and `test/toolHarness.ts`).
-3. Run `npx tsx scripts/tools-list.mts` to rewrite `packages/tools/list.json`; `test/tools.test.ts` fails while it is stale.
+2. Include tests with known-correct outputs (see `test/tools-*.test.ts` on the `tools` branch; `npm run tools:dev` lays it over a checkout).
+3. Run `npx tsx scripts/tools-list.mts` to rewrite `packages/tools/list.json`; its test on that branch fails while it is stale.
 4. New tool dependencies go on the `tools` branch and must pass its `npx tsx scripts/tools-licences.mts` ([dependency policy](../maintainer/dependencies.md)).
 
 ## A Settings section
@@ -84,7 +84,7 @@ Settings sections are A2UI packages under `apps/system`, listed in `src/shell/se
 
 ## A connector or a workflow trigger
 
-Connectors are MCP servers the user adds; the catalogue of known ones is `packages/connectors/index.ts`. A trigger lives in `packages/runner/flows.ts`. Both must appear in the guide (`docs/guide/connectors.md`, `docs/guide/workflows.md`) and the yaml.
+Connectors are MCP servers the user adds; the catalogue of known ones is `packages/runtime/connectors.ts`. A trigger lives in `packages/runner/flows.ts`. Both must appear in the guide (`docs/guide/connectors.md`, `docs/guide/workflows.md`) and the yaml.
 
 ## An app
 
@@ -99,7 +99,3 @@ Big choice? Copy a record in [decisions](../decisions/index.md) and add a row.
 Throw `new UserError("That address said {status}", { status })` (packages/util/say.ts), never a template literal. The shell shows it with `said(e)` (src/shell/strings/localize.ts), which renders it through `w()`; add the English to `words/en.json` and run `scripts/gen-words.mts`. Other errors show their own first line, never a stock sentence that hides the cause.
 
 `scripts/error-taxonomy.mts` counts the error sites that hide their cause (raw `throw new Error("sentence")`, a `catch` that swaps the caught error for a fixed sentence, a regex that folds several causes into one) into `docs/error-taxonomy.json`. `test/error-taxonomy.test.ts` fails on any new one, with file:line. Fix it with `UserError`, or mark an internal error `// error-ok: <reason>`. When you convert sites, run `node scripts/error-taxonomy.mts --write` so the baseline shrinks.
-
-## App graph
-
-`node scripts/app-graph.mjs` lists apps nothing else names (dead) and groups of apps with the same data-model keys and action names (fold candidates); it changes nothing. A group is only a candidate: fold two apps only when their variants differ in wording and seed rows alone (same family, same fields). Name the old id in the survivor's `"replaces"` in `catalog/variants/<family>/<id>.json`, delete the old variant and app, and run `npx tsx scripts/families.mts --generate --only=<id>`; saved data, grants and links move to the survivor. Apps with a `specs/apps/` file are pinned in `test/golden/levels.json`, so folding one needs the owner's golden edit. `test/contract-kit.test.ts` runs check, install-keeps-rows, first-open, offline and version over every app.

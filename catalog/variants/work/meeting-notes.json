@@ -1,0 +1,69 @@
+{
+ "family": "work",
+ "id": "meeting-notes",
+ "name": "Meeting Notes",
+ "icon": "note-edit-outline",
+ "color": "#546de5",
+ "category": "Work",
+ "desc": "Quick notes and decisions from every meeting.",
+ "item": "meeting",
+ "items": "meetings",
+ "fields": [
+  {
+   "key": "title",
+   "label": "Title",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "type",
+   "label": "Type",
+   "type": "choice",
+   "options": [
+    "1:1",
+    "Team",
+    "Client",
+    "Planning"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "title": "Weekly sync",
+   "date": "2026-12-02",
+   "type": "Team",
+   "notes": "Ship v2 by Friday. Sam owns QA."
+  },
+  {
+   "id": "s2",
+   "title": "Client kickoff",
+   "date": "2026-12-04",
+   "type": "Client",
+   "notes": "Scope agreed. Budget capped at 8k."
+  },
+  {
+   "id": "s3",
+   "title": "1:1 with Jo",
+   "date": "2026-12-05",
+   "type": "1:1",
+   "notes": "Wants more design ownership."
+  }
+ ],
+ "omit": [
+  "badge"
+ ],
+ "with": [
+  "actionitems",
+  "gist"
+ ]
+}

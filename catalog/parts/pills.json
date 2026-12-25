@@ -1,0 +1,311 @@
+{
+ "id": "pills",
+ "summary": "How many are left in the box: what was there less every dose ticked. Nothing stores 'left', so two people can tick at once and it is still right.",
+ "needs": [
+  "bool"
+ ],
+ "provides": [
+  "function:targets",
+  "component:Badge"
+ ],
+ "settings": [
+  {
+   "label": "Say so when this many are left",
+   "type": "number",
+   "path": "/settings/lowpills",
+   "default": 7,
+   "min": 0,
+   "step": 1
+  }
+ ],
+ "extend": {
+  "shape": {
+   "box": "number",
+   "pertime": "number"
+  },
+  "draft": {
+   "box": 0,
+   "pertime": 1
+  }
+ },
+ "ui": {
+  "pack": 0
+ },
+ "computed": {
+  "/view/box": {
+   "@call": "targets",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "box": 0
+      }
+     }
+    },
+    "goal": "box",
+    "from": {
+     "@path": "/ticks"
+    },
+    "match": "of",
+    "key": "id"
+   }
+  },
+  "/view/lowbox": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/view/box"
+    },
+    "below": {
+     "left": {
+      "@call": "add",
+      "args": {
+       "a": {
+        "@path": "/settings/lowpills"
+       },
+       "b": 1
+      }
+     }
+    }
+   }
+  },
+  "/view/s/lowbox": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/lowbox"
+    }
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_pertime",
+   "f_box"
+  ],
+  "edit": [
+   "f_pack",
+   "f_pack_go"
+  ],
+  "components": [
+   {
+    "id": "f_pertime",
+    "component": "TextField",
+    "variant": "number",
+    "label": "How many each time",
+    "value": {
+     "@path": "/draft/pertime"
+    }
+   },
+   {
+    "id": "f_box",
+    "component": "TextField",
+    "variant": "number",
+    "label": "In the box now",
+    "value": {
+     "@path": "/draft/box"
+    },
+    "visible": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "id": "f_pack",
+    "component": "TextField",
+    "variant": "number",
+    "label": "New pack: how many",
+    "value": {
+     "@path": "/ui/pack"
+    }
+   },
+   {
+    "id": "f_pack_go",
+    "component": "Button",
+    "child": "f_pack_go_t",
+    "action": {
+     "event": {
+      "name": "pack_add"
+     }
+    }
+   },
+   {
+    "id": "f_pack_go_t",
+    "component": "Text",
+    "text": "Add the pack"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "pl_badge",
+   "component": "Badge",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "Running low: ${/view/s/lowbox}"
+    }
+   },
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/view/s/lowbox"
+     },
+     "b": 0
+    }
+   }
+  },
+  {
+   "id": "t_box",
+   "component": "Column",
+   "children": [
+    "pl_list",
+    "pl_none"
+   ]
+  },
+  {
+   "id": "pl_list",
+   "component": "List",
+   "children": {
+    "path": "/view/box",
+    "componentId": "pl_one"
+   }
+  },
+  {
+   "id": "pl_one",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "{{title}}"
+      },
+      ": ",
+      {
+       "@path": "left"
+      },
+      " left",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "pertime"
+          },
+          "b": 1
+         }
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           ", ",
+           {
+            "@path": "pertime"
+           },
+           " each time"
+          ]
+         }
+        },
+        "else": ""
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "pl_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Edit a {{item}} and add a pack to count what is left.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/box"
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "pl_badge",
+   "order": 19
+  }
+ ],
+ "tabs": [
+  {
+   "title": "In the box",
+   "child": "t_box",
+   "order": 14
+  }
+ ],
+ "actions": {
+  "pack_add": [
+   {
+    "if": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/ui/pack"
+      },
+      "b": 0
+     }
+    },
+    "then": [
+     {
+      "set": "/draft/box",
+      "to": {
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/draft/box"
+        },
+        "b": {
+         "@path": "/ui/pack"
+        }
+       }
+      }
+     },
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/ui/editing"
+      },
+      "with": {
+       "box": {
+        "@path": "/draft/box"
+       }
+      }
+     },
+     {
+      "set": "/ui/pack",
+      "to": 0
+     },
+     {
+      "toast": "Pack added"
+     }
+    ],
+    "else": [
+     {
+      "toast": "Type how many are in the pack"
+     }
+    ]
+   }
+  ]
+ }
+}

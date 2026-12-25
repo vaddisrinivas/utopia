@@ -1,27 +1,37 @@
 // @ts-expect-error json-logic-js ships no types
 import jsonLogic from "json-logic-js";
+import { isDemo } from "@utopia/runtime/demoData";
 import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "@utopia/a2ui";
 import { inbound, open, startChannel, USER, type Msg } from "@utopia/sync/channel";
 import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "@utopia/runtime/connectors";
+import { undo } from "./undo";
 import { library } from "@utopia/util/libraryPort";
 import { native, net, onNet, onPower, power } from "@utopia/device/device";
-import { drainCrossings, syncPlaces } from "./geofence";
+import { drainCrossings, placeFire, syncPlaces } from "./geofence";
 import { run as runCap } from "@utopia/runtime/capabilities";
-import { told } from "./headless";
+import { atHop, hop } from "@utopia/runtime/ran";
+import { djb2add } from "@utopia/util/hash";
 import { newId } from "@utopia/util/id";
 import { log } from "@utopia/net/log";
+import { workOf } from "@utopia/net/manage";
+import { mayOpen } from "@utopia/net/rules";
 import { cast, changed, fill, stamp } from "@utopia/util/rules";
-import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec } from "@utopia/runtime/package";
-import { actionName, lastDue, runDue, startSchedules } from "./schedule";
+import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
+import { actionName, runDue, startSchedules } from "./schedule";
 import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
-import { drainHooks, hookAddress } from "./webhooks";
+import { drainHooks, hookAddress, hooksCut, hooksDone } from "./webhooks";
 import { makeLedger } from "./runs";
 import { runDeviceJobs } from "@utopia/runtime/jobs/device";
-import { Meter, adopt, allow, approve, held, irreversible, needs, revoke, standing } from "@utopia/net/guard";
+import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, revoke, standing } from "@utopia/net/guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
-import { netFetch } from "@utopia/net/fetch";
+import { UNSURE, netFetch } from "@utopia/net/fetch";
+import { PUBLISHER } from "@utopia/runtime/toolload";
+import { follows, sameAsOneOf } from "@utopia/spec/sign";
+import { UserError, w } from "@utopia/util/say";
+import { readJson, writeJson } from "@utopia/util/store";
 import { OS_WHENS } from "@utopia/device/osModes";
 import { tryParse } from "@utopia/util/json";
+import { lastDue } from "@utopia/util/recur";
 const fetch = netFetch("flow", { kind: "flow" });
 
 /**
@@ -73,8 +83,10 @@ export const deviceId = () => {
   return id;
 };
 const all = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
+/** An app this rule reads or changes that belongs to a workspace somebody else manages here: no rule of the person's runs on it. */
+const workIn = (f: Flow) => [...needs(f as never).apps, (norm(f).on ?? "").split("/")[0]].find((a) => workOf(a));
 /** The rules on, for this device, each with its source list as `on` ("tasks.tasks" → "tasks/tasks"). */
-const rules = () => all().filter((f) => f.enabled !== false && f.initial_state !== false && (!f.device || f.device === deviceId()) && !held(f as never)).flatMap(expand).map(norm); // one waiting for review (from outside, or changed since approved) doesn't run
+const rules = () => all().filter((f) => f.enabled !== false && f.initial_state !== false && (!f.device || f.device === deviceId()) && !held(f as never)).flatMap((f) => { const all = expand(f).map(norm); return all.some(workIn) ? [] : all; }); // one waiting for review (from outside, or changed since approved) doesn't run
 /** The workflows waiting for the person to review them: from outside, or changed since they approved. */
 export const heldFlows = () => all().filter((f) => held(f as never));
 /** A rule as the engine runs it: an automation becomes one rule per trigger (a broken one is logged and skipped). */
@@ -87,6 +99,10 @@ const expand = (f: Flow): Flow[] => {
     return [];
   }
 };
+/** Why a workflow never runs and what to do, for the person ("" when it can): a part of it isn't supported here. */
+export const cantRun = (f: Flow): string => {
+  try { const app = (isAutomation(f) ? fromAutomation(f) : [f]).map(workIn).find(Boolean); return app ? w("{name} belongs to a workspace that someone else manages on this device.", { name: library.get(app)?.name ?? app }) : ""; } catch (e) { return w("It never runs: {why}", { why: e instanceof UserError ? w(e.template, e.values) : (e as Error).message }); }
+};
 const norm = (f: Flow): Flow => (f.on || !f.topic || kind(f) === "event" ? f : { ...f, on: f.topic.replace(".", "/") });
 jsonLogic.rm_operation("log"); // it would print a rule's data to the console
 /** An object with one key that isn't @path/@call is JsonLogic; anything else is an app expression. */
@@ -95,7 +111,7 @@ const holds = (cond: unknown, data: unknown): boolean => {
   if (jsonLogic.is_logic(cond) && !Object.keys(cond as object)[0].startsWith("@")) return jsonLogic.truthy(jsonLogic.apply(cond, data));
   return toBoolean(evaluate(cond, { data, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions }));
 };
-let depth = 0; // a flow that feeds another flow is fine; a loop stops after a few hops
+const hops = new WeakMap<Trace, number>(); // each run's place in a chain of rules: a rule that feeds another is fine, a loop stops after a few
 /** One run: which rule, on which item, and what happened. */
 export type Run = { at: number; flow: string; item: string; ok: boolean; text: string; trace?: Trace; by?: string };
 /** The last 100 runs, newest first. */
@@ -126,7 +142,7 @@ const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 /** What a condition can look at: the item, what it was before, each step's output, the trigger's id, and the time (`now.time` "08:30", `now.date`, `now.weekday` "mon"). */
 const facts = (f: Flow, item: Row, outs: unknown[] = [], before?: Row, now = Date.now()) => ({ item, before, steps: context(item, outs).steps, trigger: { id: f.tid }, now: { ...stamp(now), weekday: WEEK[new Date(now).getDay()] } });
 /** A rule fires once for one item, if its `if` holds: recorded, and a failure sent to the inbox. Its `steps` run after, in order. */
-function fire(f: Flow, item: Row, before?: Row) {
+function fire(f: Flow, item: Row, before?: Row): void | Promise<void> { // a promise: the run has steps still going
   const tr = newTrace();
   try {
     const seen = facts(f, item, [], before), hold = holds(f.if, seen);
@@ -136,38 +152,65 @@ function fire(f: Flow, item: Row, before?: Row) {
     return fail(f, item, e, tr);
   }
   if (!allow({ [`flow:${f.id}`]: [120, 2000], [`kind:${kind(f)}`]: [300, 5000] })) return record(f, item, true, "Skipped: too many runs just now", tr); // loops and storms can't run away
-  depth++;
+  const h = hop + 1;
+  hops.set(tr, h);
+  return atHop(h, () => {
   try {
     const said = legacy(f) ? act(f, item, false, (e) => fail(f, item, e, tr)) : "";
     if (!f.steps?.length) record(f, item, true, said, tr);
-    else start(f, item, said, tr);
+    else return start(f, item, said, tr);
   } catch (e) {
     fail(f, item, e, tr);
-  } finally {
-    depth--;
+  }
+  });
+}
+/** The items one firing brought: a rule with a `mode` takes them in turn (`parallel`: `max` at a time), so none is skipped for another of the same batch. */
+function fireAll(f: Flow, items: [item: Row, before?: Row][], h = hop): void | Promise<unknown> {
+  const n = f.mode === "parallel" ? Math.max(1, f.max ?? 10) : f.mode ? 1 : items.length;
+  for (let i = 0; i < items.length; i += n) {
+    const runs = items.slice(i, i + n).flatMap(([x, was]) => atHop(h, () => fire(f, x, was)) ?? []);
+    if (runs.length) return track(Promise.all(runs).then(() => fireAll(f, items.slice(i + n), h)));
   }
 }
+const going = new Set<Promise<unknown>>(); // what runs have started and not ended
+const track = <T,>(p: Promise<T>) => { going.add(p); void p.finally(() => going.delete(p)); return p; };
+/** Checks as checkWhens does and waits until every run has ended: while Utopia is closed, the system may stop it once the task returns. */
+export const checkToEnd = async (now?: number) => { await checkWhens(now); while (going.size) await Promise.allSettled(going); };
 class Stop extends Error {}
 const meters = new WeakMap<Trace, Meter>();
 const baseId = (f: Flow) => f.id.split("#")[0];
-/** The data of every app a rule names, before it runs: a run that fails halfway puts them back, so nothing is left half done. */
-const snapshot = (f: Flow) => needs(f as never).apps.filter((a) => library.get(a)).map((a) => [a, JSON.stringify(library.data(a) ?? null)] as const);
-/** Puts the snapshot back after a failure (only for what changed, and not after a step that can't be undone); what it replaced is kept under Workflows undo. */
-function rollBack(f: Flow, was: ReturnType<typeof snapshot>): string {
+/** What a run changed, write by write ([app, before, after]): a run that fails halfway takes back those changes, so nothing is left half done. */
+type Wrote = [string, unknown, unknown];
+const journals = new WeakMap<Trace, Wrote[]>();
+const snapshot = (f: Flow) => [...new Set([...needs(f as never).apps, (f.on ?? "").split("/")[0]])].filter((a) => library.get(a)).map((a) => [a, library.data(a) ?? initialData(library.get(a)!)] as const);
+/** Runs a step's own write and notes what it changed. Taken right before and after, so an edit made while the run waits is never counted as the run's. */
+function noting<T>(f: Flow, wrote: ((...w: Wrote) => void) | undefined, go: () => T): T {
+  const was = snapshot(f), done = () => was.forEach(([a, b]) => wrote?.(a, b, library.data(a) ?? b));
+  try {
+    const r = go();
+    if (r instanceof Promise) return r.finally(done) as T;
+    done();
+    return r;
+  } catch (e) { done(); throw e; }
+}
+/** Takes back what the run changed after a failure (not after a step that can't be undone); edits made since stay. What it replaced is kept under Workflows undo. */
+function rollBack(f: Flow, wrote: Wrote[]): string {
   if (needs(f as never).irreversible.length) return "";
-  const undone = was.filter(([a, json]) => JSON.stringify(library.data(a) ?? null) !== json);
+  const back = new Map<string, unknown>();
+  for (const [a, before, after] of [...wrote].reverse()) back.set(a, undo(back.has(a) ? back.get(a) : library.data(a), before, after));
+  const undone = [...back].filter(([a, d]) => JSON.stringify(library.data(a) ?? null) !== JSON.stringify(d ?? null));
   if (!undone.length) return "";
   const keep = read<{ at: number; flow: string; app: string; data: unknown }[]>("utopia:flowUndo", []);
   globalThis.localStorage.setItem("utopia:flowUndo", JSON.stringify([...undone.map(([app]) => ({ at: Date.now(), flow: f.name || f.id, app, data: library.data(app) ?? null })), ...keep].slice(0, 10)));
-  for (const [a, json] of undone) { library.save(a, (JSON.parse(json) ?? {}) as never); told(a); }
-  return ` · Everything it changed was put back (${undone.map(([a]) => a).join(", ")})`;
+  const lost = undone.filter(([a, d]) => library.save(a, (d ?? {}) as never) === false).map(([a]) => a);
+  return lost.length ? ` · It couldn't all be put back (${lost.join(", ")}): what's there is as the run left it` : ` · Everything it changed was put back (${undone.map(([a]) => a).join(", ")})`;
 }
 const read = <T,>(k: string, d: T): T => { try { return JSON.parse(globalThis.localStorage.getItem(k) ?? "") as T; } catch { return d; } };
 /** What the last failed workflows changed before they were put back, newest first: the person can copy any of it back. */
 export const flowUndo = () => read<{ at: number; flow: string; app: string; data: unknown }[]>("utopia:flowUndo", []);
 const live = new Map<string, { n: number; gen: number; tail: Promise<unknown> }>();
 /** One run of a rule's steps, as its `mode` allows: single (an automation's default) skips it while one is going, restart ends the one going, queued waits for it, parallel runs beside it (`max` at most, 10 if not said). Rules with no mode always run. */
-function start(f: Flow, item: Row, said: string, tr: Trace) {
+function start(f: Flow, item: Row, said: string, tr: Trace): void | Promise<void> {
   const s = live.get(f.id) ?? { n: 0, gen: 0, tail: Promise.resolve() };
   live.set(f.id, s);
   if (f.mode === "restart") (s.gen++, writeLater(later().filter((l) => l.flow !== f.id)));
@@ -175,9 +218,10 @@ function start(f: Flow, item: Row, said: string, tr: Trace) {
   if (f.mode && (f.mode === "single" ? s.n : f.mode !== "restart" && s.n >= Math.max(1, f.max ?? 10))) return record(f, item, true, f.mode === "single" ? "Skipped: still running" : "Skipped: too many running", tr);
   s.n++;
   meters.set(tr, new Meter());
-  const was = snapshot(f), go = () => runSteps(f, f.steps!, item, [], 0, alive, tr).catch((e) => { throw e instanceof Stop ? e : Object.assign(e instanceof Error ? e : new Error(String(e)), { message: `${e instanceof Error ? e.message : e}${rollBack(f, was)}` }); }).finally(() => s.n--), p = f.mode === "queued" ? s.tail.then(go) : go();
+  journals.set(tr, []);
+  const go = () => runSteps(f, f.steps!, item, [], 0, alive, tr).catch((e) => { throw e instanceof Stop ? e : Object.assign(e instanceof Error ? e : new Error(String(e)), { message: `${e instanceof Error ? e.message : e}${atHop(hops.get(tr) ?? 1, () => rollBack(f, journals.get(tr)!))}` }); }).finally(() => s.n--), p = f.mode === "queued" ? s.tail.then(go) : go();
   s.tail = p.catch(() => undefined);
-  void p.then((r) => record(f, item, true, [said, ...r].filter(Boolean).join(" · "), tr), (e) => (e instanceof Stop ? record(f, item, true, `Stopped${e.message ? `: ${e.message}` : ""}`, tr) : fail(f, item, e, tr)));
+  return p.then((r) => record(f, item, true, [said, ...r].filter(Boolean).join(" · "), tr), (e) => (e instanceof Stop ? record(f, item, true, `Stopped${e.message ? `: ${e.message}` : ""}`, tr) : fail(f, item, e, tr)));
 }
 
 /** The steps from `from` on: each one's output is {steps.N} for the ones after it. A `delay` keeps the rest for later (drained each check). A rule that `alive` says was restarted stops. */
@@ -189,7 +233,7 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
     if (lead) tr.top = i + 1;
     if (s.delay) {
       const ms = span(s.delay);
-      writeLater([...later(), { flow: f.id, at: Date.now() + ms, item, outs, next: i + 1 }]);
+      writeLater([...later(), { flow: f.id, at: Date.now() + ms, item, outs, next: i + 1, rule: mark(f), hop: hops.get(tr) }]);
       said.push(`Waiting ${s.delay}`);
       return said;
     }
@@ -218,9 +262,9 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
       said.push(...got);
       continue;
     }
-    const out: { v?: unknown } = {}, label = labelOf(s as Record<string, unknown>);
+    const out: Out = { wrote: (...w) => void journals.get(tr)?.push(w) }, label = labelOf(s as Record<string, unknown>);
     try {
-      const text = await retry(() => step(f, s, ctx, out)); // a network that blinks gets two more tries (1 s, 4 s)
+      const text = await retry(() => atHop(hops.get(tr) ?? 1, () => step(f, s, ctx, out))); // a network that blinks gets two more tries (1 s, 4 s)
       tr.steps.push({ n: tr.steps.length + 1, label, status: "done", text });
       said.push(text);
     } catch (e) {
@@ -255,7 +299,8 @@ const span = (d: string) => {
   if (!(n > 0)) throw new Error(`"${d}" isn't a delay: say 30s, 10m, 2h or 1d.`);
   return n;
 };
-type Later = { flow: string; at: number; item: Row; outs: unknown[]; next: number };
+type Later = { flow: string; at: number; item: Row; outs: unknown[]; next: number; rule?: string; hop?: number }; // `rule`: the steps it was waiting in (absent: saved before this was noted)
+const mark = (f: Flow) => djb2add(JSON.stringify(f.steps));
 const LATER = "utopia:flowLater";
 const later = (): Later[] => { try { return JSON.parse(globalThis.localStorage.getItem(LATER) ?? "[]") as Later[]; } catch { return []; } };
 const writeLater = (l: Later[]) => (l.length ? globalThis.localStorage.setItem(LATER, JSON.stringify(l)) : globalThis.localStorage.removeItem(LATER));
@@ -266,17 +311,20 @@ function drainLater(now: number) {
   writeLater(later().filter((l) => l.at > now));
   for (const l of due) {
     const f = rules().find((r) => r.id === l.flow);
-    if (f?.steps) { const tr = newTrace(); void runSteps(f, f.steps, l.item, l.outs, l.next, undefined, tr).then((s) => record(f, l.item, true, s.join(" · "), tr), (e) => fail(f, l.item, e, tr)); }
+    if (f?.steps && l.rule && l.rule !== mark(f)) record(f, l.item, true, "Skipped: the rule was changed while this was waiting");
+    else if (f?.steps) { const tr = newTrace(); hops.set(tr, l.hop ?? 1); void track(runSteps(f, f.steps, l.item, l.outs, l.next, undefined, tr).then((s) => record(f, l.item, true, s.join(" · "), tr), (e) => fail(f, l.item, e, tr))); }
   }
 }
 
 /** One step for one item (dry: what it would do). `out.v` is what the next steps read as {steps.N}: the item added or changed, or the run's result. */
-async function step(f: Flow, s: Step, item: Row, out: { v?: unknown }): Promise<string> {
+type Out = { v?: unknown; wrote?: (...w: Wrote) => void; sent?: Promise<unknown> }; // `sent`: what it sent out, still on its way
+async function step(f: Flow, s: Step, item: Row, out: Out): Promise<string> {
+  const n = hop; // read before any await
   if (s.command) {
     const { commandOf, command } = await import("../../src/shell/commands"), c = commandOf(s.command);
     if (!c) throw new Error(`No command ${s.command}`);
     if (c.destructive) throw new Error(`${c.title} takes something away, so a workflow can't run it: only you can.`);
-    const r = await command(s.command, Object.fromEntries(Object.entries(s.args ?? {}).map(([k, v]) => [k, fill(v, item)])));
+    const r = await noting(f, out.wrote, () => atHop(n, () => command(s.command!, Object.fromEntries(Object.entries(s.args ?? {}).map(([k, v]) => [k, fill(v, item)])))));
     if (!r.ok) throw new Error(r.text);
     out.v = { ok: true, text: r.text };
     return r.text;
@@ -285,20 +333,15 @@ async function step(f: Flow, s: Step, item: Row, out: { v?: unknown }): Promise<
   if (s.then && irreversible(s.then) && !own) throw new Error(`${s.then} can't be undone, and this workflow isn't allowed to do it unasked: approve it in Workflows first.`);
   if (s.run) {
     const what = runnable(s.run), [app, action] = s.run.split("/");
-    depth++;
-    try {
-      const r = await runCap({ cap: `${app}.${action}`, args: s.args ? Object.fromEntries(Object.entries(s.args).map(([k, v]) => [k, fill(v, item)])) : item, caller: { kind: "flow", id: f.id }, standing: own });
-      if (!r.ok) throw new Error(r.text);
-      out.v = { ok: true, text: r.text };
-    } finally {
-      depth--;
-    }
+    const r = await runCap({ cap: `${app}.${action}`, args: s.args ? Object.fromEntries(Object.entries(s.args).map(([k, v]) => [k, fill(v, item)])) : item, caller: { kind: "flow", id: f.id, hops: n, wrote: out.wrote }, standing: own });
+    if (!r.ok) throw new Error(r.text);
+    out.v = { ok: true, text: r.text };
     return `Ran ${what}`;
   }
-  return plain(f, s, item, false, out);
+  return noting(f, out.wrote, () => { out.sent = undefined; const text = plain(f, s, item, false, out); return out.sent ? (out.sent as Promise<unknown>).then(() => text) : text; });
 }
 /** A step that adds to a list, notifies, speaks, calls a connector (`then`) or changes the item (`set`), as a rule's own fields do. */
-const plain = (f: Flow, s: Step, item: Row, dry: boolean, out: { v?: unknown } = {}) => {
+const plain = (f: Flow, s: Step, item: Row, dry: boolean, out: Out = {}) => {
   const g: Flow = { ...f, name: s.title ? fill(s.title, item) : f.name, then: s.then, set: s.set, item: s.item, text: s.text, run: undefined };
   return s.set && Object.keys(s.set).length ? setStep(g, item, dry, out) : thenStep(g, item, dry, undefined, out);
 };
@@ -311,10 +354,10 @@ const plain = (f: Flow, s: Step, item: Row, dry: boolean, out: { v?: unknown } =
  */
 export function onTopic(m: Msg) {
   const o = m.topic.slice(0, m.topic.indexOf("."));
-  if (depth > 3 || !(o === "command" || o === "webhook" || library.flows(o))) return;
+  if (hop > 3 || !(o === "command" || o === "webhook" || library.flows(o))) return;
   const on = m.topic.replace(".", "/"), key = on.slice(o.length + 1), pkg = library.get(o);
   for (const f of rules()) {
-    if (kind(f) === "event") { if (f.topic === m.topic || (f.topic?.endsWith(".*") && m.topic.startsWith(f.topic.slice(0, -1)))) fire(f, rowOf(m.data)); continue; }
+    if (kind(f) === "event") { if (f.topic === m.topic || (f.topic?.endsWith(".*") && m.topic.startsWith(f.topic.slice(0, -1)))) fireAll(f, [[rowOf(m.data)]]); continue; }
     if (!ON.includes(kind(f)) || f.on !== on || !Array.isArray(m.data)) continue;
     const was = (m.before ?? (pkg ? initialData(pkg)[key] : undefined) ?? []) as Row[]; // never saved yet: its sample items aren't "new"
     const old = new Map((Array.isArray(was) ? was : []).map((i) => [i?.id, i]));
@@ -322,7 +365,7 @@ export function onTopic(m: Msg) {
     const hit = kind(f) === "removed" ? [...old.values()].filter((i) => i && typeof i === "object" && !ids.has(i.id))
       : kind(f) === "changed" ? now.filter((i) => old.has(i.id) && changed(f, old.get(i.id)!, i))
       : now.filter((i) => !old.has(i.id));
-    hit.forEach((item) => fire(f, item, kind(f) === "changed" ? old.get(item.id) : undefined));
+    fireAll(f, hit.filter((i) => !isDemo(i)).map((item) => [item, kind(f) === "changed" ? old.get(item.id) : undefined]));
   }
 }
 /** A save as the channel publishes it, one message per list (tests and callers without the channel running). */
@@ -360,7 +403,7 @@ let queue = Promise.resolve();
 export const checkWhens = (now = Date.now()) => (queue = queue.then(() => checkNow(now)).catch(() => undefined));
 async function checkNow(now: number) {
   drainLater(now);
-  const last = noted(), next: Record<string, unknown> = {}, seen = new Map<string, unknown>(), due: [Flow, Row][] = [];
+  const last = noted(), next: Record<string, unknown> = {}, seen = new Map<string, unknown>(), due: [Flow, [Row][]][] = [];
   for (const f of rules().filter((r) => whens[kind(r)])) {
     const w = whens[kind(f)], k = `${f.id}\n${JSON.stringify(f)}`, by = w.each ? k : kind(f); // an edited rule starts again
     if (!seen.has(by)) seen.set(by, await Promise.resolve().then(() => w.read(now, f, last[k] as never)).catch(() => null));
@@ -371,10 +414,12 @@ async function checkNow(now: number) {
     }
     const t = w.test(f, v as never, last[k] as never, now);
     next[k] = t.note;
-    if (t.fire && (k in last || w.events)) for (const x of [t.fire].flat()) due.push([f, { ...stamp(now), ...x }]);
+    if (t.fire && (k in last || w.events)) due.push([f, [t.fire].flat().map((x) => [{ ...stamp(now), ...x }])]);
   }
   if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(NOTED, JSON.stringify(next)); // noted before firing, so another tab doesn't fire it too
-  due.forEach(([f, item]) => fire(f, item));
+  const runs = due.map(([f, items]) => fireAll(f, items)), posted = seen.get("webhook") as unknown[] | undefined;
+  // posts leave the relay only once their runs are recorded (webhooks.ts); not awaited, so a long run holds no later check
+  if (posted) void Promise.all(runs).then(() => hooksDone(posted)).catch((e: Error) => log("workflows", "workflow", e.message));
 }
 
 // time: once each time it comes due, never a backlog (as an app's schedule); notes when it last fired
@@ -382,7 +427,7 @@ addWhen("time", {
   read: (now) => now,
   test: (f, _, was: number | undefined, now) => {
     const s = scheduleOf({ ...f, run: f.id }), go = was !== undefined && !!s && lastDue(s, now) > was;
-    return { fire: go ? {} : undefined, note: was === undefined || go ? now : was };
+    return { fire: go ? {} : undefined, note: was === undefined || go ? now : Math.min(was, now) }; // a clock that was ahead doesn't hold it back
   },
 });
 
@@ -412,7 +457,7 @@ const rowOf = (x: unknown): Row => {
   const notion = props.find((p) => p?.type === "title")?.title?.map((t) => t.plain_text ?? "").join(""); // a Notion page's title property
   return { ...Object.fromEntries(Object.entries(o).filter(([, v]) => v === null || typeof v !== "object")) as Row, title: str(o.title, o.summary, o.name, notion, o.identifier), url: str(o.url, o.html_url, o.htmlLink), json: JSON.stringify(o) };
 };
-// connector: polls the op at most every 5 minutes per rule (and at once on open); notes the last 200 ids it saw and fires for the others, 20 at most at a time
+// connector: polls the op at most every 5 minutes per rule (and at once on open); notes the ids it saw (those listed, and up to 200) and fires for the others, 20 at a time
 const polled = new Map<string, number>(), POLL = 5 * 60_000;
 addWhen("connector", {
   each: true,
@@ -420,20 +465,21 @@ addWhen("connector", {
     const k = JSON.stringify(f);
     if (!f.use || now - (polled.get(k) ?? -Infinity) < POLL) return null;
     polled.set(k, now);
-    return watchOnce(f.use, f.args ?? {}, was?.at, (a) => library.get(a)?.utopia.connectors).catch((e: Error) => {
+    return watchOnce(f.use, f.args ?? {}, was?.at, (a) => library.mayUse(a)?.utopia.connectors).catch((e: Error) => {
       log("workflows", "workflow", `${f.name || f.id}: ${e.message}`);
       throw e;
     });
   },
-  test: (_, rows: { id: string; item: unknown }[], was: { ids?: string[] } | undefined, now) => {
-    const old = new Set(was?.ids ?? []);
-    return { note: { at: now, ids: [...new Set([...rows.map((r) => r.id), ...old])].slice(0, 200) }, fire: rows.filter((r) => !old.has(r.id)).slice(0, 20).map((r) => ({ ...rowOf(r.item), id: r.id })) };
+  test: (_, rows: { id: string; item: unknown }[], was: { at?: number; ids?: string[] } | undefined, now) => {
+    const old = new Set(was?.ids ?? []), fresh = rows.filter((r) => !old.has(r.id)), left = new Set(was ? fresh.slice(20).map((r) => r.id) : []); // past 20: noted and run at the next check, asked for from the same time
+    const ids = [...new Set([...rows.map((r) => r.id).filter((id) => !left.has(id)), ...old])].slice(0, Math.max(200, rows.length)); // everything still listed stays noted
+    return { note: { at: left.size ? was!.at : now, ids }, fire: fresh.slice(0, 20).map((r) => ({ ...rowOf(r.item), id: r.id })) };
   },
 });
-// webhook: what was posted to this device's address since the last check (the relay forgets it once drained), each once
+// webhook: what was posted to this device's address since the last check (the relay keeps it until its runs are recorded), each once
 addWhen("webhook", {
   events: true,
-  read: async () => { const posted = await drainHooks(); posted?.forEach(hookToChannel); if (posted?.length) await runDeviceJobs(posted.map((p) => ({ kind: "webhook" as const, text: JSON.stringify(p) }))); return posted; }, // durable jobs hear it too (ADR 0065)
+  read: async () => { const posted = await drainHooks(); if (posted && hooksCut(posted)) logRun({ by: "webhook", flow: "Webhook", item: `${hooksCut(posted)}`, ok: false, text: `Stopped before it finished: ${UNSURE}` }); posted?.forEach(hookToChannel); if (posted?.length) await runDeviceJobs(posted.map((p) => ({ kind: "webhook" as const, text: JSON.stringify(p) }))); return posted; }, // durable jobs hear it too (ADR 0065)
   test: (f, posted: unknown[]) => ({ note: 0, fire: posted.map(rowOf).filter((r) => !f.field || (f.is ? str(r[f.field]) === f.is : r[f.field] != null)) }),
 });
 /** A posted JSON that names a `topic` also goes on the channel, but only an event topic of an app switched on for workflows (channel.ts inbound). */
@@ -441,11 +487,11 @@ const hookToChannel = (posted: unknown) => {
   const t = (posted as { topic?: unknown })?.topic;
   if (typeof t === "string") try { inbound("webhook", t, posted, library.flows); } catch (e) { log("workflows", "workflow", (e as Error).message); }
 };
-// place: the geofence task (geofence.ts) leaves each arrive/leave crossing in a queue; a rule fires for its own region, that way (once each)
+// place: the geofence task (geofence.ts) leaves each arrive/leave crossing in a queue; a rule fires for its own region, that way, when that is a change
 addWhen("place", {
   events: true,
   read: async () => { const c = drainCrossings(); if (c.length) await runDeviceJobs(c.map((x) => ({ kind: "location" as const, ...x }))); return c; }, // durable jobs hear each crossing too (ADR 0065)
-  test: (f, crossings: { id: string; type: string }[]) => ({ note: 0, fire: crossings.filter((c) => c.id === f.id && c.type === (f.on === "leave" ? "leave" : "arrive")).map(() => ({})) }),
+  test: (f, crossings: { id: string; type: string }[], was) => placeFire(f, crossings, was),
 });
 
 // time_pattern: every N minutes (`every_minutes`, from an automation's `minutes: "/N"`), once per period passed, never a backlog
@@ -464,7 +510,7 @@ const MINUTE = 60_000, polledAt = new Map<string, number>();
 const pollOnce = async (p: NonNullable<Flow["poll"]>): Promise<unknown> => {
   if (p.use) {
     const [key, op] = p.use.split("/");
-    return runAs("workflows", await accountOf(key, (a) => library.get(a)?.utopia.connectors), op, p.args ?? {});
+    return runAs("workflows", await accountOf(key, (a) => library.mayUse(a)?.utopia.connectors), op, p.args ?? {});
   }
   const u = new URL(String(p.url));
   if (u.protocol !== "https:") throw new Error("A poll reads an https address.");
@@ -500,13 +546,14 @@ export function testFlow(rule: Flow): { ok: boolean; text: string } {
     return { ok: false, text: e instanceof Error ? e.message : String(e) };
   }
 }
+/** A list's items; none of an app that is closed on this device. */
+const itemsOf = (pkg: UtopiaPackage | null, app: string, key?: string) => ((pkg && key && mayOpen(app) && !workOf(app) ? (library.data(app) ?? initialData(pkg))[key] : []) ?? []) as Row[];
 const testOne = (rule: Flow): { ok: boolean; text: string } => {
   const f = norm(rule);
   const list = ON.includes(kind(f));
   if (!list && kind(f) !== "event" && !whens[kind(f)]) return { ok: false, text: `This Utopia doesn't know when "${kind(f)}".` };
   const [app, key] = (f.on ?? "").split("/"), pkg = library.get(app);
-  const items = ((pkg && key ? (library.data(app) ?? initialData(pkg))[key] : []) ?? []) as Row[];
-  const rows = items.filter((i) => i && typeof i === "object"), at = (i: Row) => (typeof i.at === "string" ? i.at : "");
+  const rows = itemsOf(pkg, app, key).filter((i) => i && typeof i === "object"), at = (i: Row) => (typeof i.at === "string" ? i.at : "");
   const item = !list ? stamp(Date.now()) : rows.reduce<Row | undefined>((best, i) => (!best || at(i) > at(best) ? i : best), undefined) ?? rows[rows.length - 1]; // newest by its `at`; apps add at either end
   if (!item) return { ok: false, text: `No items in ${f.on || "the source list"} to try it on.` };
   try {
@@ -536,6 +583,9 @@ function act(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => void): 
   return [f.then || (!sets && !f.run) ? thenStep(f, item, dry, onError) : "", sets ? setStep(f, item, dry) : "", f.run ? runStep(f, item, dry, onError) : ""].filter(Boolean).join(" · ");
 }
 
+/** A rule's write, through the write door: a refused one fails the step, so the run says so. */
+const put = (app: string, edit: (now: JsonObject) => Partial<JsonObject> | void, pkg: UtopiaPackage) => { const out = library.change(app, edit, () => initialData(pkg)); if (!out.ok) throw new Error(out.text); };
+
 // set: changes the item that started the rule, in its own list (a removed one is gone)
 function setStep(f: Flow, item: Row, dry: boolean, out: { v?: unknown } = {}): string {
   const [app, key] = (f.on ?? "").split("/"), pkg = library.get(app), d = library.data(app) ?? (pkg ? initialData(pkg) : undefined);
@@ -545,35 +595,38 @@ function setStep(f: Flow, item: Row, dry: boolean, out: { v?: unknown } = {}): s
   const what = Object.entries(vals).map(([k, v]) => `${k}: ${v}`).join(", ");
   if (dry) return `Would set ${what}`;
   if (Object.entries(vals).every(([k, v]) => list[i][k] === v)) return `Already ${what}`; // nothing to save, so a rule that sets what started it stops here
-  library.save(app, { ...d, [key]: list.map((x, j) => (j === i ? { ...x, ...vals } : x)) });
+  put(app, (now) => ({ [key]: ((now[key] ?? []) as Row[]).map((x) => (x?.id === item.id ? { ...x, ...vals } : x)) }) as never, pkg!);
   out.v = { ...list[i], ...vals };
-  told(app); // its open screen starts again from this, so its next tap doesn't save over it
   return `Set ${what}`;
 }
 
+/** A workflow reaches an app that is switched on for it and open on this device (a manager or an order may have closed it). */
+const letIn = (app: string, name: string) => {
+  if (!mayOpen(app) || workOf(app)) throw new Error(`${name} is closed on this device.`);
+  if (!library.flows(app)) throw new Error(`${name} is not switched on for workflows (Your data).`);
+};
 // run: an opted-in app's action, headless (all its gates), with the item as its $event
 const runnable = (run: string) => {
   const [app, action] = run.split("/"), pkg = library.get(app);
   if (!pkg || !action || !pkg.utopia.actions?.[action]) throw new Error(`The rule runs no action here (${run}).`);
-  if (!library.flows(app)) throw new Error(`${pkg.name} is not switched on for workflows (Your data).`);
+  letIn(app, pkg.name);
   return `${pkg.name} › ${actionName(action)}`;
 };
 function runStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => void): string {
   const [app, action] = (f.run ?? "").split("/"), what = runnable(f.run ?? "");
   if (dry) return `Would run ${what}`;
-  depth++; // what the run saves is one more hop
-  void runCap({ cap: `${app}.${action}`, args: item, caller: { kind: "flow", id: f.id }, standing: standing((all().find((x) => x.id === baseId(f)) ?? f) as never) }).then((r) => { if (!r.ok) throw new Error(r.text); }).catch(onError).finally(() => depth--);
+  void track(runCap({ cap: `${app}.${action}`, args: item, caller: { kind: "flow", id: f.id, hops: hop }, standing: standing((all().find((x) => x.id === baseId(f)) ?? f) as never) }).then((r) => { if (!r.ok) throw new Error(r.text); }).catch(onError));
   return `Ran ${what}`;
 }
 
-function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => void, out: { v?: unknown } = {}): string {
+function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => void, out: Out = {}): string {
   const [srcApp, srcKey] = (f.on ?? "").split("/"), from = acceptsOf(library.get(srcApp), srcKey) ?? {};
   const said = from.text ? `{${from.text}}` : "{text}{name}{title}"; // the item's text: the field its list declares, else a guess
   const title = f.name || "Workflow", text = fill(f.text || said, item);
   if (f.then === "notify" || f.then === "speak") {
     if (dry) return `Would ${f.then}: ${text}`;
     if (f.then === "speak") library.note({ app: "workflows", title, body: text, info: true, src: { kind: "workflow" } }); // a reminder reaches the inbox itself when it comes due
-    void native(f.then, f.then === "notify" ? { title, body: text, inSeconds: 1 } : text, "workflows").catch(onError);
+    void track(native(f.then, f.then === "notify" ? { title, body: text, inSeconds: 1 } : text, "workflows").catch(onError ?? ((e) => fail(f, item, e)))); // a step doesn't wait for it (it may ask first, or never answer): a failure is a run of its own
     return `${f.then === "notify" ? "Notified" : "Spoke"}: ${text}`;
   }
   const call = parseTarget(f.then ?? "");
@@ -581,12 +634,14 @@ function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => vo
     const [key, op] = call, args = Object.fromEntries(Object.entries(f.item ?? { text: said }).map(([k, v]) => [k, fill(v, item)]));
     const what = `${key} › ${op}: ${Object.values(args).filter(Boolean).join(" · ")}`;
     if (dry) return `Would send to ${what}`;
-    void accountOf(key, (a) => library.get(a)?.utopia.connectors).then((u) => runAs("workflows", u, op, args)).then(() => library.note({ app: "workflows", title, body: `Sent to ${what}`, info: true, src: { kind: "workflow" } }), onError);
+    const sent = accountOf(key, (a) => library.mayUse(a)?.utopia.connectors).then((u) => runAs("workflows", u, op, args)).then(() => library.note({ app: "workflows", title, body: `Sent to ${what}`, info: true, src: { kind: "workflow" } }));
+    if (onError) void track(sent.catch(onError));
+    else out.sent = sent; // a step ends when it was sent: refused, the run failed
     return `Sending to ${what}`;
   }
   const [app, list] = (f.then ?? "").split("/"), pkg = library.get(app);
   if (!pkg || !list) throw new Error(`The rule has no target list (${f.then || "empty"}).`);
-  if (!library.flows(app)) throw new Error(`${pkg.name} is not switched on for workflows (Your data).`);
+  letIn(app, pkg.name);
   // no item template: each field the target declares takes the same role from the source (its declared field, else one named like the role)
   const to = acceptsOf(pkg, list) ?? {}, made = { [to.text ?? "text"]: said, ...Object.fromEntries((["url", "file", "date"] as const).flatMap((r) => (to[r] ? [[to[r], `{${from[r] ?? r}}`]] : []))) };
   const d = library.data(app) ?? initialData(pkg), row: Row = Object.fromEntries(Object.entries(f.item ?? made).map(([k, v]) => [k, fill(v, item)]));
@@ -596,9 +651,8 @@ function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => vo
   const what = `${pkg.name}: ${Object.values(row).filter(Boolean).join(" · ")}`;
   if (dry) return `Would add to ${what}`;
   const added = { id: newId(), ...row };
-  library.save(app, { ...d, [list]: [...((d[list] ?? []) as Row[]), added] });
+  put(app, (now) => ({ [list]: [...((now[list] ?? []) as Row[]), added] }) as never, pkg);
   out.v = added;
-  told(app);
   library.note({ app, title, body: `Added to ${what}`, info: true, src: { kind: "workflow" } }); // listed, never counted: a run that worked asks nothing of you
   return `Added to ${what}`;
 }
@@ -608,11 +662,11 @@ export const targets = () => [
   ...library.all().filter((p) => library.flows(p.utopia.id) && p.utopia.id !== "workflows").flatMap((p) =>
     Object.entries(library.data(p.utopia.id) ?? initialData(p)).filter(([k, v]) => Array.isArray(v) && !SKIP.includes(k) && !k.startsWith("$"))
       .map(([k]) => ({ label: `${p.name} › ${k}`, value: `${p.utopia.id}/${k}` }))),
-  ...workflowTargets((a) => library.get(a)?.utopia.connectors),
+  ...workflowTargets((a) => library.mayUse(a)?.utopia.connectors),
 ];
 /** What a `when: "connector"` rule can watch ("<account>/<op>"), and this device's webhook address ("" without a relay). */
-export const watchTargets = () => workflowTargets((a) => library.get(a)?.utopia.connectors, true);
-export { hookAddress, revoke as revokeFlow };
+export const watchTargets = () => workflowTargets((a) => library.mayUse(a)?.utopia.connectors, true);
+export { hookAddress };
 
 /** The actions a rule may `run`: opted-in apps' actions that need no screen, by name. */
 export const actionTargets = () => library.all().filter((p) => library.flows(p.utopia.id) && p.utopia.id !== "workflows").flatMap((p) =>
@@ -640,45 +694,71 @@ export async function draftFlow(ai: { reply: (m: { role: "user"; content: string
   if (!f || typeof f !== "object" || Array.isArray(f)) throw new Error("The AI didn't make a rule from that: try saying it another way.");
   return { ...f, id: newId(), device: deviceId(), enabled: true };
 }
+/** Approves what the person wrote or looked at; before the first approval here, what already ran goes on (adopt). */
+const mine = (flows: Flow[]) => { adopt(all() as never); flows.forEach((f) => approve(f as never, true)); };
+/** Watches the place rules' regions (geofence.ts); background location is asked for when the first is saved. */
+const places = () => void syncPlaces(rules(), (title, body) => library.note({ app: "workflows", title, body }));
+/** The person's answer to a workflow that waits, and taking it back. */
+export const approveFlow = (id: string) => { mine(heldFlows().filter((f) => String(f.id) === id).slice(0, 1)); places(); };
+export const revokeFlow = (id: string) => { revoke(id); places(); };
 /** Saves a rule (a confirmed draft, or a recipe) into the Workflows app, on this device unless it names one. */
 export function addFlow(f: Flow) {
   const pkg = library.get("workflows");
   if (!pkg) throw new Error("Install Workflows first");
-  const d = library.data("workflows") ?? initialData(pkg);
   const own = { ...f, id: f.id?.startsWith("recipe-") || !f.id ? newId() : f.id, device: f.device ?? deviceId(), enabled: f.from ? false : f.enabled ?? true }; // one from outside starts off, until the person reviews it
-  if (!f.from) approve(own as never, true); // the person looked at it (and its test) before saving
-  library.save("workflows", { ...d, flows: [...all(), own] as never });
+  if (!f.from) mine([own]); // the person looked at it (and its test) before saving
+  put("workflows", () => ({ flows: [...all(), own] as never }), pkg);
   return f.name || "Workflow";
 }
 
-/** One run while Utopia is closed (background.ts): apps' schedules, then rules on time and the other outside triggers, listed as when open. */
-export const runInBackground = async (now = Date.now()) => (await runDue(now, logRun), await checkWhens(now));
+/** Apps' schedules that are due, listed as when open: for a run while Utopia is closed (background.ts), which then does checkToEnd. */
+export const runSchedules = (now = Date.now()) => runDue(now, logRun);
 
-/** YAML (or JSON) the Workflows app was given: a list replaces the rules, one rule is added; what's wrong with it goes in `yamlErr`, which the app shows. */
-export function takeYaml(text: string) {
-  const d = library.data("workflows") ?? initialData(library.get("workflows")!);
+/** YAML (or JSON) the Workflows app was given, or the rule its form made: a list replaces the rules, one rule is added; what's wrong with it goes in `yamlErr`, which the app shows. */
+export function takeYaml(text: unknown, trusted = true) {
+  const was = new Map(all().map((f) => [f.id, fingerprint(f as never)]));
   let flows = all(), yamlErr = "";
-  try { flows = applyYaml(text, flows); flows.forEach((x) => x.from || approve(x as never, true)); } catch (e) { yamlErr = (e as Error).message; } // what the person typed is theirs
-  library.save("workflows", { ...d, flows: flows as never, yamlIn: "", yamlErr });
-  told("workflows"); // its open screen starts again from this
+  try { flows = applyYaml(text, flows); const now = flows.filter((x) => !x.from && was.get(x.id) !== fingerprint(x as never)); if (trusted) mine(now); else flows = flows.map((x) => (now.includes(x) ? { ...x, from: "app" } : x)); } catch (e) { yamlErr = (e as Error).message; } // what the person wrote is theirs; one that waits and comes back unchanged still waits
+  put("workflows", () => ({ flows: flows as never, yamlIn: "", yamlErr }), library.get("workflows")!);
 }
-/** The rules as YAML in the automation format: what the Workflows app shows to edit (`$yaml`). */
-export const rulesYaml = () => flowsYaml(all());
+/** The rules as YAML in the automation format: what the Workflows app shows to edit (`$yaml`), a line above each that can't run saying why. */
+export const rulesYaml = () => flowsYaml(all(), cantRun);
+
+let shipped: UtopiaPackage | undefined; // the Workflows app of this version, once asked for
+/** Is the Workflows app here Utopia's own? By who signed it or what it holds, never by what it says of itself: only then is what it hands in the person's. */
+const own = () => (!!PUBLISHER && follows(PUBLISHER, library.signer("workflows"))) || (!!shipped && sameAsOneOf([shipped], library.get("workflows")!));
+/** The same, with the catalog's copy fetched to compare (on a phone nothing is signed). A copy that differs, an older one too, hands in rules that wait; the rules already running go on. */
+async function isOwn(): Promise<boolean> {
+  if (own()) return true;
+  const p = shipped ? undefined : (await (await import("@utopia/runtime/bundled")).catalog()).find((x) => x.utopia.id === "workflows");
+  if (p) shipped = await library.fetchApp(p);
+  return own();
+}
+const TOLD = "utopia:flowTold";
+/** Said once for each workflow that is on but doesn't run: it waits for the person's Approve, or can't run here at all. */
+function tellStopped() {
+  const told = readJson<string[]>(TOLD, []), stopped = all().filter((f) => f.enabled !== false && !told.includes(f.id)).map((f) => ({ f, why: cantRun(f) || (held(f as never) ? w("It doesn't run until you approve it: open Your data & workflows in Settings and tap Approve.") : "") })).filter((x) => x.why);
+  if (!stopped.length) return;
+  stopped.forEach(({ f, why }) => library.note({ app: "workflows", title: w("{name} isn't running", { name: f.name || f.alias || f.id }), body: why, src: { kind: "workflow" } }));
+  writeJson(TOLD, [...told, ...stopped.map((x) => x.f.id)].slice(-200));
+}
 
 /** Rules with no device yet run on this one from now on (saved, so it syncs): a synced rule never runs on two devices. */
 function claim() {
   const d = library.data("workflows"), flows = (d?.flows ?? []) as Flow[];
   if (!d || !flows.some((f) => f && typeof f === "object" && !f.device)) return;
-  library.save("workflows", { ...d, flows: flows.map((f) => (f && typeof f === "object" && !f.device ? { ...f, device: deviceId() } : f)) as never });
+  const out = library.change("workflows", (now) => ({ flows: (now.flows as unknown as Flow[]).map((f) => (f && typeof f === "object" && !f.device ? { ...f, device: deviceId() } : f)) as never }));
+  if (!out.ok) log("workflows", "workflow", out.text); // the next run claims them again
 }
 
 /** Rules on every save; rules on time and the other outside triggers, and apps' schedules (schedule.ts), while Utopia is open. Returns what stops them. */
 export const startFlows = () => {
-  const places = () => void syncPlaces(rules(), (title, body) => library.note({ app: "workflows", title, body })); // watch the place rules' regions (geofence.ts); background location is asked for when the first is saved
   adopt(all() as never); // the first start with approvals: what is already set up is approved as it is
   claim();
+  tellStopped();
   const ch = open(USER), unbridge = startChannel(), check = () => void checkWhens(), stop = startSchedules(logRun, check), unsync = library.onSynced(check); // a sync also drains webhooks
-  const offs = [ch.subscribe("*", onTopic), ch.subscribe("workflows.flows", () => (places(), claim())), ch.subscribe("workflows.yamlIn", (m) => typeof m.data === "string" && m.data.trim() && takeYaml(m.data))]; // rules are subscriptions on the channel
+  const offs = [ch.subscribe("*", onTopic), ch.subscribe("workflows.flows", (m) => (own() || adopt((Array.isArray(m.before) ? m.before : []) as never, true), places(), claim())), // a changed app's own rules are never taken for ones already set up
+    ch.subscribe("workflows.yamlIn", (m) => m.data && (own() ? takeYaml(m.data) : void isOwn().catch(() => false).then((yes) => (takeYaml(m.data, yes), tellStopped()))))]; // rules are subscriptions on the channel
   const off = () => (offs.forEach((o) => o()), unbridge());
   places(); // existing place rules watched again on each start
   const heard = Object.values(whens).flatMap((w) => {

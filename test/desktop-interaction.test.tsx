@@ -2,13 +2,12 @@
 // R4 (ADR 0070, ADR 0073): shortcuts an app declares fire; a record dragged between apps moves through data.*; the clipboard round-trips rich text and an app item; Embed draws a view of another app, isolated.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Adapter, Doc } from "../spec/v3/storage";
 
 const notes = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
-vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (id === "notes" ? notes : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
-vi.mock("@utopia/device/home", () => ({ widget: () => null }));
-afterEach(cleanup);
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (id === "notes" ? notes : id === "calendar" ? { name: "calendar", utopia: { id } } : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
+vi.mock("@utopia/device/home", () => ({ widget: () => null, linked: (p: { utopia: { id: string } }) => (p.utopia.id === "calendar" ? { notes: { pages: [] } } : {}) })); // calendar may read notes (ADR 0129; test/embed-permission.test.tsx has the rule itself)
 
 const { AppView } = await import("@utopia/core/AppView");
 const { AppRuntime } = await import("@utopia/runtime/runtime");

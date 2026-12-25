@@ -4,14 +4,16 @@ import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { fromSlash, make } from "../../packages/blocks/editor";
 import { allowIfAsked, check, sample, test, url } from "./fixtures";
+import { squeezed } from "./squeezed";
 
 const shots = join(homedir(), ".cache/utopia-shots/R11");
 mkdirSync(shots, { recursive: true });
 const shot = (p: Page, name: string) => p.screenshot({ path: join(shots, `${name}.png`) });
 const ed = (page: Page) => page.frameLocator("iframe[title=Editor]"); // the editor is one page in an iframe (web) or WebView (phones): the same everywhere
 const texts = async (page: Page) => [await ed(page).locator(".ProseMirror").innerText()]; // (old list reader below)
-const open = async (page: Page) => { await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); await allowIfAsked(page, 12000); await page.getByRole("button", { name: "New note" }).waitFor(); };
+const open = async (page: Page) => { await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); await allowIfAsked(page, 12000); await page.getByRole("button", { name: "New note" }).first().waitFor(); };
 
 test("Notes: + Note, a title, / heading, - bullet, a property, reload keeps it", async ({ person }) => {
   const { page } = await person();
@@ -19,13 +21,13 @@ test("Notes: + Note, a title, / heading, - bullet, a property, reload keeps it",
   await open(page);
   await shot(page, "01-home-page-tree");
   check("the sidebar is a page tree", (await page.getByRole("list", { name: "Pages" }).count()) === 1);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").waitFor();
   check("the page has no form fields or TEXT box", (await page.getByLabel("Folder", { exact: true }).count()) === 0 && (await page.getByRole("button", { name: "Save" }).count()) === 0);
   await page.getByLabel("Title").fill("Trip plan");
   await ed(page).locator(".ProseMirror").click();
   await page.keyboard.type("/head");
-  await ed(page).getByRole("option", { name: "Heading 1" }).click();
+  await ed(page).getByRole("option", { name: /^Heading 1/ }).click();
   await page.keyboard.type("Packing");
   await page.keyboard.press("Enter");
   await page.keyboard.type("- ");
@@ -37,13 +39,14 @@ test("Notes: + Note, a title, / heading, - bullet, a property, reload keeps it",
   await page.getByLabel("Add tag").fill("Travel");
   await page.getByLabel("Add tag").press("Enter");
   await shot(page, "02-new-note-page");
-  await ed(page).locator(".ProseMirror").click({ position: { x: 300, y: 250 } }); await page.keyboard.press("End"); await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
+  await ed(page).locator(".ProseMirror").click({ position: { x: 300, y: 150 } }); await page.keyboard.press("End"); await page.keyboard.press("Enter"); await page.keyboard.press("Enter");
   await page.keyboard.type("/sketch");
-  await ed(page).getByRole("option", { name: "Sketch" }).click();
+  await ed(page).getByRole("option", { name: /^Drawing/ }).click();
   await ed(page).getByLabel(/Drawing, 0 strokes/).waitFor();
+  await ed(page).getByLabel(/Drawing, 0 strokes/).scrollIntoViewIfNeeded(); await page.waitForTimeout(600); // the page grows to hold the new block: measure once it stands still
   const box = (await ed(page).getByLabel(/Drawing, 0 strokes/).boundingBox())!;
   await page.mouse.move(box.x + 30, box.y + 30); await page.mouse.down(); await page.mouse.move(box.x + 120, box.y + 80, { steps: 8 }); await page.mouse.up();
-  check("a sketch block takes a stroke", (await ed(page).getByLabel(/Drawing, 1 stroke/).count()) === 1);
+  await expect(ed(page).getByLabel(/Drawing, 1 stroke/), "a sketch block takes a stroke").toHaveCount(1);
   await shot(page, "08-sketch-block");
   await page.reload({ waitUntil: "networkidle" });
   await allowIfAsked(page, 12000);
@@ -64,12 +67,12 @@ test("Notes: an old note (Markdown text) opens as blocks, with its table and lin
   await page.getByRole("button", { name: "Launch plan" }).first().click();
   await page.getByLabel("Title").waitFor();
   check("its text became blocks", (await texts(page)).join("|").includes("Ship the"));
-  check("its table is a table", (await ed(page).getByRole("table", { name: "Table" }).count()) === 1);
+  check("its table is a table", (await ed(page).getByRole("table").count()) === 1);
   await page.waitForTimeout(800);
   await shot(page, "04-migrated-launch-plan");
 });
 
-test("Notes: a database template opens as a page with view tabs, and /database adds one", async ({ person }) => {
+test("Notes: a database template opens as a page with view tabs", async ({ person }) => {
   const { page } = await person();
   await page.setViewportSize({ width: 1100, height: 900 });
   await open(page); await sample(page);
@@ -86,14 +89,14 @@ test("Notes: [[ opens the page picker, a pick links the page; tags filter the si
   const { page } = await person();
   await page.setViewportSize({ width: 1100, height: 900 });
   await open(page); await sample(page);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").fill("Hub");
   await ed(page).locator(".ProseMirror").click();
   await page.keyboard.type("See [[Launch");
-  await ed(page).getByRole("listbox", { name: "Pages" }).waitFor();
+  await ed(page).getByRole("listbox").waitFor();
   await shot(page, "07-double-bracket-picker");
   await ed(page).getByRole("option", { name: "Launch plan" }).click();
-  check("the pick is a link to the page", (await texts(page)).join("|").includes("Launch plan"));
+  check("the pick is a link to the page, the typed [[ gone", (await ed(page).getByRole("link", { name: "Launch plan" }).count()) === 1 && !(await texts(page)).join("|").includes("[["), (await texts(page)).join("|"));
   await page.getByRole("button", { name: "Add a property", exact: true }).click();
   await page.getByRole("button", { name: /Add a property: Tags/ }).click();
   await page.getByLabel("Add tag").fill("Work");
@@ -108,25 +111,26 @@ test("Notes: a database inside the page splits it in chunks; the caret moves bet
   const { page } = await person();
   await page.setViewportSize({ width: 1100, height: 1000 });
   await open(page); await sample(page);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").fill("Chunks");
   const frames = page.locator("iframe[title=Editor]");
   await frames.first().contentFrame().locator(".ProseMirror").click();
   await page.keyboard.type("Above the table");
-  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1500);
   await page.keyboard.type("/datab");
-  await frames.first().contentFrame().getByRole("option", { name: "Database" }).click();
+  await ed(page).getByRole("option", { name: /^Database/ }).click();
   await page.getByRole("tab", { name: "Table" }).waitFor();
   check("the database sits between two editors", (await frames.count()) === 2 && (await page.getByRole("tab", { name: "Table" }).count()) === 1);
   await frames.nth(1).contentFrame().locator(".ProseMirror").click();
   await page.keyboard.type("Below the table");
-  const from = () => frames.nth(1).contentFrame().locator(".ProseMirror").evaluate((el) => (el as unknown as { editor: { state: { selection: { from: number } } } }).editor.state.selection.from);
-  for (let n = 0; n < 30 && (await from()) > 1; n++) await page.keyboard.press("ArrowLeft"); // the caret to the start of "Below the table" (Home scrolls on a Mac)
+  await expect(frames.nth(1).contentFrame().locator(".ProseMirror")).toHaveText("Below the table");
+  const at = () => frames.nth(1).contentFrame().locator(".ProseMirror").evaluate((el) => (el as unknown as { editor: { state: { selection: { $from: { parentOffset: number } } } } }).editor.state.selection.$from.parentOffset);
+  for (let n = await at(); n > 0; n--) { await page.keyboard.press("ArrowLeft"); await expect.poll(at).toBe(n - 1); } // the caret to the start (Home scrolls on a Mac), one step at a time: the editor learns of the caret a moment after the key
   await page.keyboard.press("ArrowUp");
   await frames.first().contentFrame().locator(".ProseMirror-focused").waitFor(); // the caret has crossed into the upper chunk
   await page.keyboard.type("!");
+  await expect(frames.first().contentFrame().locator(".ProseMirror"), "ArrowUp at the start of the lower chunk reaches the end of the upper one").toHaveText("Above the table!");
   await page.waitForTimeout(600);
-  check("ArrowUp at the start of the lower chunk reaches the upper one", ((await frames.first().contentFrame().locator(".ProseMirror").innerText()).includes("!")) || !(await frames.nth(1).contentFrame().locator(".ProseMirror").innerText()).includes("!"));
   await shot(page, "10-database-between-chunks");
   await page.reload({ waitUntil: "networkidle" });
   await allowIfAsked(page, 12000);
@@ -141,7 +145,7 @@ test("Notes: the editor grows with its text, arrows move the caret, the / menu i
   const { page } = await person();
   await page.setViewportSize({ width: 1100, height: 700 });
   await open(page);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").fill("Keys");
   const pm = ed(page).locator(".ProseMirror");
   await pm.click();
@@ -168,14 +172,14 @@ test("Notes: the editor grows with its text, arrows move the caret, the / menu i
   const menu = ed(page).getByRole("listbox");
   await menu.waitFor();
   await page.keyboard.press("ArrowDown");
-  check("the / menu selection follows the arrow keys", (await menu.getByRole("option", { selected: true }).getAttribute("aria-label")) === "Heading 1");
+  check("the / menu selection follows the arrow keys", (await menu.getByRole("option", { selected: true }).innerText()).startsWith("Heading 2"));
   const mb = (await menu.boundingBox())!, fb = (await f.boundingBox())!;
   check("the menu is not clipped by the editor", mb.y + mb.height <= fb.y + fb.height + 1, `${mb.y + mb.height} ${fb.y + fb.height}`);
   await page.keyboard.press("Enter");
-  check("Enter picks the item", (await pm.locator("h1").count()) === 1 && (await menu.count()) === 0);
+  await expect(pm.locator("h2"), "Enter picks the item").toHaveCount(1); await expect(menu).toHaveCount(0);
   await page.keyboard.type("/"); await menu.waitFor(); await page.keyboard.press("Escape");
-  check("Escape closes the menu", (await menu.count()) === 0);
-  check("the page has one back arrow", (await page.getByRole("button", { name: /^Back/ }).count()) <= 1 && (await page.getByRole("button", { name: "Back to notes" }).count()) === 0);
+  await expect(menu, "Escape closes the menu").toHaveCount(0);
+  check("the page has one way back to the notes", (await page.getByRole("button", { name: "Back to notes" }).count()) === 1); // the bar's arrow, when there is one, leaves the app
   await page.getByRole("button", { name: "Add cover" }).first().click();
   const cover = page.getByLabel("Cover", { exact: true }).first();
   const cb = (await cover.boundingBox())!;
@@ -197,4 +201,64 @@ test("Notes: the editor grows with its text, arrows move the caret, the / menu i
     await page.screenshot({ path: join(process.env.R94_SHOTS, `${n}-slash.png`) });
     await page.keyboard.press("Escape"); await page.keyboard.press("Backspace");
   }
+});
+
+for (const [size, viewport] of [["desktop", { width: 1280, height: 900 }], ["phone", { width: 390, height: 844 }]] as const) test(`Notes: a database in a note keeps its rows when a line comes in above it, and one inside a toggle opens (${size})`, async ({ person }) => { // BROWSER-46
+  const { page } = await person({ viewport });
+  const table = (name: string) => page.getByRole("tab", { name, exact: true }), text = (i: number) => page.locator("iframe[title=Editor]").nth(i).contentFrame().locator(".ProseMirror");
+  type Saved = { title: string; children: { type: string; children?: Saved["children"]; child_database?: { database: { rows: unknown[] } } }[] };
+  const saved = () => page.evaluate(() => (JSON.parse(localStorage.getItem("utopia:data:notes") ?? "{}").pages ?? []) as Saved[]);
+  const trip = async () => (await saved()).find((n) => n.title === "Trip")?.children ?? [];
+  const rows = (b: Saved["children"]) => b.find((x) => x.type === "child_database")?.child_database?.database.rows.length ?? 0;
+  const addRow = async (name: string) => {
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    const side = page.getByRole("dialog").last(), row = side.getByLabel("Title", { exact: true }); // exact: the table behind has "Edit title" buttons; the row opens at the side, inside the note or over it
+    await row.fill(name); await side.getByRole("button", { name: "Close" }).click(); await expect(row).toHaveCount(0);
+    await expect(page.getByText(name, { exact: true }).first(), `the row "${name}" shows`).toBeVisible();
+  };
+  const reads = async (where: string) => { // nothing cut off, nothing squeezed
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${where}: the page isn't wider than the screen`, wide <= 0, `${wide}px`);
+    for (const b of [table("Table"), table("Board"), table("List"), page.getByRole("button", { name: "New", exact: true })]) {
+      await b.scrollIntoViewIfNeeded(); const r = (await b.boundingBox())!;
+      check(`${where}: ${await b.innerText()} stands whole on the screen`, r.x >= 0 && r.x + r.width <= viewport.width && r.y >= 0 && r.y + r.height <= viewport.height, JSON.stringify(r));
+    }
+    expect.soft(await page.evaluate(squeezed, 0), `${where}: no squeezed words`).toEqual([]);
+  };
+  await open(page);
+  await page.getByRole("button", { name: "New note" }).first().click();
+  await page.getByLabel("Title").fill("Trip");
+  await text(0).click(); await page.keyboard.type("Things to pack");
+  await page.keyboard.type("/datab"); await ed(page).getByRole("option", { name: /^Database/ }).click();
+  await table("Table").waitFor();
+  await text(1).click(); await page.keyboard.type("Leave at eight");
+  await addRow("Tent");
+  await text(0).click(); await page.keyboard.press("End"); await page.keyboard.press("Enter"); await page.keyboard.type("Ask Sam for the stove");
+  await expect.poll(async () => (await trip()).findIndex((b) => b.type === "child_database"), { message: "the line above has moved the database down" }).toBe(2);
+  await addRow("Stove");
+  await expect.poll(async () => rows(await trip()), { message: "both rows are in this note's database" }).toBe(2);
+  await expect(page.getByText("Tent", { exact: true }).first()).toBeVisible();
+  await expect(text(0)).toContainText("Things to pack"); await expect(text(0)).toContainText("Ask Sam for the stove"); await expect(text(1)).toHaveText("Leave at eight");
+  check("no other note got a database", (await saved()).every((n) => n.title === "Trip" || !JSON.stringify(n.children ?? []).includes("Stove")));
+  await reads("a database in a note"); await shot(page, `11-database-${size}`);
+  await table("Board").click(); await expect(page.getByText("Stove", { exact: true }).first()).toBeVisible();
+
+  // Only an import brings a database inside a toggle, so one is put into the saved note
+  await page.goto(`${url}/find`, { waitUntil: "networkidle" });
+  const inside = fromSlash("database", (s) => s) as unknown as { child_database: { title: string } }; inside.child_database.title = "Meals";
+  await page.evaluate((toggle) => {
+    const key = "utopia:data:notes", d = JSON.parse(localStorage.getItem(key)!), note = d.pages.find((n: { title: string }) => n.title === "Trip");
+    note.children = [toggle]; localStorage.setItem(key, JSON.stringify(d));
+  }, { ...make("toggle", "Food"), children: [inside], has_children: true });
+  await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); await allowIfAsked(page, 12000);
+  if (!(await page.getByLabel("Title").isVisible())) await page.getByRole("button", { name: "Trip" }).first().click();
+  const card = ed(page).getByRole("button", { name: /Meals/ });
+  if (!(await card.isVisible())) await ed(page).locator(".bn-toggle-button").click(); // a toggle starts folded
+  await card.click();
+  const over = page.getByRole("dialog", { name: "Database" }); await over.waitFor();
+  await reads("a database from inside a toggle"); await shot(page, `12-database-in-toggle-${size}`);
+  await addRow("Soup");
+  await expect.poll(async () => rows((await trip())[0]?.children ?? []), { message: "the row is in the toggle's database" }).toBe(1);
+  await over.getByRole("button", { name: "Close" }).first().click(); await expect(over).toHaveCount(0);
+  await expect(card).toBeVisible();
 });

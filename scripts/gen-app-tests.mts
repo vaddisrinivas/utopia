@@ -2,6 +2,7 @@
 //   tsx scripts/gen-app-tests.mts [id…]   write `tests` into specs/apps/<id>.spec.json (then run spec-build)  |   --check   exit 1 if any spec's smoke test is stale
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { makeApp, type Spec } from "./spec-build.mts";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { v1to2 } from "@utopia/spec/src/v1to2";
 import { runCases, type AppTest } from "./devkit.mts";
 
@@ -26,6 +27,7 @@ export const smoke = (s: Spec): AppTest => {
 };
 
 if (process.argv[1]?.endsWith("gen-app-tests.mts")) {
+  await loadTypes(); // the money and date functions, as an open app has them
   const dir = "specs/apps", check = process.argv.includes("--check"), ids = process.argv.slice(2).filter((x) => !x.startsWith("--")), bad: string[] = [];
   let n = 0;
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".spec.json") && (!ids.length || ids.includes(x.replace(".spec.json", "")))).sort()) {

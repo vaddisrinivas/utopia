@@ -1,3 +1,4 @@
+// @no-shell
 // @isolate: reads module-level state other files change when files share a worker (the key ring; natives other tests register; globalThis.location), so it gets its own module graph (vitest.config.mts DIRTY)
 // Signed packages: tampering is caught, and updates must come from the same publisher.
 import { vi } from "vitest";

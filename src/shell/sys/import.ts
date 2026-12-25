@@ -1,9 +1,13 @@
+import { isShut } from "@utopia/runtime/shut";
 import { toast } from "@utopia/core/ui";
 import { tell } from "@utopia/util/changes";
 import { library } from "@utopia/device/device";
 import { csvLists, parseImport, withItems } from "@utopia/import/csvApp";
+import { icsSkipped } from "@utopia/blocks/calendar";
+import { loadIcal } from "@utopia/blocks/ical";
 import { toImport, SOURCES, type Import, type ImportRow, type Source } from "@utopia/import";
 import { pickBytes, pickText } from "@utopia/sync/files";
+import { locale } from "@utopia/core/host";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
@@ -11,11 +15,15 @@ import { refused } from "./doctor";
 import { lazyApp } from "./kit";
 const app = lazyApp("import");
 const SHOWN = 4;
+/** Imported rows go in through the write door: the list as it is now, and a refusal is said. */
+const put = (id: string, list: string, items: Import["items"], how: "append" | "replace") => isShut(id) ? { ok: false as const, text: w("{name} is closed on this device", { name: library.get(id)?.name ?? id }) } : library.change(id, (now) => ({ [list]: withItems(now, list, items, how)[list] }));
 /** One import in progress: where from, its rows, then the app and list it lands in and the preview. Parsers are pure; only this reads a file or writes data. */
-let s: { src?: Source; rows?: ImportRow[]; file?: string; app?: string; list?: string; imp?: Import; err?: string; sure?: boolean } = {};
+let s: { src?: Source; rows?: ImportRow[]; file?: string; bad?: { title: string; why?: string }[]; app?: string; list?: string; imp?: Import; err?: string; sure?: boolean } = {};
 const many = (n: number) => w(n === 1 ? "1 row" : "{n} rows", { n });
 const pkg = () => library.all().find((a) => a.utopia.id === s.app);
-const lists = () => { const p = pkg(); return p ? csvLists(p, library.data(s.app!)) : []; };
+/** The rows whose number stayed as text: said, never guessed at. */
+const notRead = (u: Import["unread"]) => (u.length ? [{ text: w("Not understood, kept as text: {things}.", { things: u.slice(0, 8).map((x) => `${w("row {n}", { n: x.row })}, ${x.field} “${x.text}”`).join("; ") + (u.length > 8 ? `; ${w("and {p1} more", { p1: u.length - 8 })}` : "") }) }] : []);
+const lists = () => { const p = pkg(); return p && !isShut(s.app!) ? csvLists(p, library.data(s.app!)) : []; };
 
 /** Settings › Import: pick where the data comes from, a file, then the app and list it lands in; preview, then append or replace. */
 provide("import", "The import in progress: where from, the picked file, the app and list it lands in, and the preview", () => {
@@ -30,7 +38,7 @@ provide("import", "The import in progress: where from, the picked file, the app 
       none: src && p && !ls.length && !imp ? [{}] : [],
       preview: imp ? [{
         summary: w("{rows} for {list}. Matched: {fields}.", { rows: many(imp.items.length), list, fields: imp.mapped.join(", ") }),
-        skipped: imp.unknown.length ? [{ text: w("Skipped, no matching field: {fields}.", { fields: imp.unknown.join(", ") }) }] : [],
+        skipped: [...(imp.unknown.length ? [{ text: w("Skipped, no matching field: {fields}.", { fields: imp.unknown.join(", ") }) }] : []), ...notRead(imp.unread), ...(s.bad?.length ? [{ text: w("Could not be read, left out: {things}.", { things: s.bad.slice(0, 8).map((b) => `“${b.title}”${b.why ? ` (${b.why})` : ""}`).join("; ") + (s.bad.length > 8 ? `; ${w("and {p1} more", { p1: s.bad.length - 8 })}` : "") }) }] : [])],
         lost: imp.lost.length ? [{ text: w("Not kept: {things}.", { things: imp.lost.map((l) => w(l)).join(", ") }) }] : [],
         head: imp.mapped.map((m) => ({ v: `**${m}**` })),
         rows: imp.items.slice(0, SHOWN).map((it) => ({ cells: imp.mapped.map((m) => ({ v: it[m] === undefined ? "" : String(it[m]) })) })),
@@ -42,7 +50,7 @@ provide("import", "The import in progress: where from, the picked file, the app 
 }, { reset: () => void (s = {}) });
 const pickList = (name: string) => {
       s = { ...s, list: name, imp: undefined, err: "" };
-      try { s.imp = toImport(pkg()!, library.data(s.app!), s.list!, s.rows!, s.src); } catch (e) { s.err = (e as Error).message; }
+      try { s.imp = toImport(pkg()!, library.data(s.app!), s.list!, s.rows!, s.src, locale()); } catch (e) { s.err = (e as Error).message; }
 };
 ops("import", {
   pick: ["Pick an export file for a source; reads and parses it", "id:string", async (a) => {
@@ -51,16 +59,17 @@ ops("import", {
       try {
         const data = source.bytes ? await pickBytes(source.types) : await pickText(source.types);
         if (data === null) return;
-        const rows = typeof data === "string" ? source.parse(data) : source.bytes!(data);
+        if (source.id === "ical" || source.id === "vcard") await loadIcal(); // the reader arrives after Home (ADR 0063)
+        const rows = typeof data === "string" ? source.parse(data, locale()) : source.bytes!(data);
         if (!rows.length) return void (s.err = w("That file had nothing to import."));
-        s = { src: source, rows, file: w(rows.length === 1 ? "1 item" : "{n} items", { n: rows.length }) };
+        s = { src: source, rows, bad: source.id === "ical" && typeof data === "string" ? icsSkipped(data) : (rows as { skipped?: { title: string; why?: string }[] }).skipped, file: w(rows.length === 1 ? "1 item" : "{n} items", { n: rows.length }) };
       } catch (e) {
         s.err = (e as Error).message || w("That file couldn't be read.");
       }
   }],
   reset: ["Start over", "", () => void (s = {})],
   app: ["Choose the app the data lands in", "id:string", (a) => {
-      s = { src: s.src, rows: s.rows, file: s.file, app: String(a.id) };
+      s = { src: s.src, rows: s.rows, file: s.file, bad: s.bad, app: String(a.id) };
       const ls = lists();
       if (ls.length === 1) pickList(ls[0]);
   }],
@@ -71,7 +80,8 @@ ops("import", {
       const { imp, list = "", app: id = "" } = s, how = a.how === "replace" ? "replace" : "append";
       if (!imp || !pkg()) return;
       library.keep(id, "Before an import");
-      library.save(id, withItems(library.data(id), list, imp.items, how));
+      const out = put(id, list, imp.items, how);
+      if (!out.ok) return void (s.err = out.text); // the preview stays, to try again
       toast(w(how === "replace" ? "Replaced {rows} in {list}" : "Added {rows} in {list}", { rows: many(imp.items.length), list }));
       s = {};
       tell();
@@ -83,10 +93,11 @@ ops("import", {
     try {
       const text = p && await pickText(["text/csv", "text/comma-separated-values", "text/plain"]);
       if (!p || text === null) return;
-      const { items } = parseImport(p, library.data(id), list, text);
+      const { items, unread } = parseImport(p, library.data(id), list, text, locale());
       library.keep(id, "Before a CSV import");
-      library.save(id, withItems(library.data(id), list, items, "append"));
-      toast(w("Added {rows} in {list}", { rows: many(items.length), list }));
+      const out = put(id, list, items, "append");
+      if (!out.ok) return void toast(out.text);
+      toast([w("Added {rows} in {list}", { rows: many(items.length), list }), ...notRead(unread).map((n) => n.text)].join(". "));
       tell();
     } catch (e) { refused({ error: e }); toast((e as Error).message || w("That file couldn't be read.")); }
   }],

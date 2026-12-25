@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { fitView, mapPins } from "@utopia/kit/components/standard";
 import { CATALOG_ID } from "@utopia/runtime/package";
@@ -9,7 +9,6 @@ import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
 vi.mock("expo-image", async (orig) => ({ ...(await orig<object>()), Image: (p: { source: { uri: string } }) => createElement("img", { src: p.source.uri }) }));
-afterEach(cleanup);
 
 const place = (name: string, lat: unknown, lng: unknown) => ({ id: name, name, lat, lng });
 const PLACES = [place("Paris", 48.85, 2.35), place("Berlin", 52.52, 13.4), place("Broken", "x", 1), place("Null", null, null), place("Far", 91, 0), place("Rome", "41.9", "12.5")];
@@ -34,13 +33,13 @@ describe("Map pins", () => {
 });
 
 describe("Map component", () => {
-  const show = (map: object, rows: unknown[] = PLACES, hosts = ["openstreetmap.org"]) => {
+  const show = (map: object, rows: unknown[] = PLACES, hosts = ["openstreetmap.org"], native: (kind: string) => unknown = () => undefined) => {
     const pkg = parsePackage({
       name: "T", description: "t", utopia: { v: 1, id: "t", permissions: ["web"], hosts, actions: { pick: [] } },
       messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { places: rows }, components: [{ id: "root", component: "Column", children: ["m"] }, { id: "m", component: "Map", ...map }] } }],
     });
     expect(check(pkg)).toEqual([]);
-    const onAction = vi.fn(), rt = new AppRuntime(pkg, undefined, { save: () => undefined, native: async () => undefined });
+    const onAction = vi.fn(), rt = new AppRuntime(pkg, undefined, { save: () => undefined, native: async (k: string) => native(k) });
     rt.onAction = onAction;
     render(<AppView runtime={rt} />);
     return onAction;
@@ -64,6 +63,15 @@ describe("Map component", () => {
     expect(screen.queryByLabelText("Broken")).toBeNull();
     expect([...document.querySelectorAll("img")].every((i) => i.getAttribute("src")!.startsWith("https://tile.openstreetmap.org/"))).toBe(true);
     expect(screen.getByText("© OpenStreetMap")).toBeTruthy();
+  });
+  it("a saved part is drawn from this device at a zoom it has, with its own maker's name, and asks the network for nothing", async () => {
+    vi.stubGlobal("caches", { open: async () => ({ match: async (k: string) => (k.includes("/__maps/trip-1/12/") ? new Response("png") : undefined) }) });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:tile");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    show({ lat: 48.85, lng: 2.35, zoom: 16, region: "Paris" }, PLACES, ["openstreetmap.org"], (k) => (k === "mapRegions" ? [{ name: "Paris", minZoom: 10, maxZoom: 12, attribution: "© Example", dir: "trip-1" }] : undefined));
+    expect(await screen.findByText("© Example")).toBeTruthy();
+    await vi.waitFor(() => expect([...document.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(Array(9).fill("blob:tile")));
+    vi.unstubAllGlobals();
   });
   it("tapping a pin sends the action with that item as context", () => {
     const onAction = show(many);

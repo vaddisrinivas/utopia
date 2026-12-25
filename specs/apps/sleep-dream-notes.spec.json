@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "notes",
   "id": "sleep-dream-notes",
   "name": "Dream Notes",
   "icon": "thought-bubble-outline",
@@ -24,12 +24,19 @@
    {
     "key": "tone",
     "label": "Tone",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Happy",
+     "Neutral",
+     "Strange",
+     "Scary"
+    ]
    },
    {
     "key": "notes",
+    "line": true,
     "label": "Notes",
-    "type": "text"
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,381 +62,13 @@
     "notes": "Wore a hat"
    }
   ],
-  "omit": [
-   "lock",
-   "ai",
-   "bg"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/dreams"
-     },
-     "field": "tone"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/dreams"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "tone": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/notes",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/notes"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/notes"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Dream is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/dreams",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "tone": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/tone"
-            }
-           }
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/dreams",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "tone": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/tone"
-            }
-           }
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "💭 ${/draft/name}"
-           }
-          },
-          "body": "Dream Notes reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Dream saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "💭 Dream Notes\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "💭 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate details"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate details"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "9593077155d2b294"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
+  "with": [
+   "voice"
   ],
-  "data": {
-   "draft": {
-    "name": "",
-    "date": "",
-    "tone": [
-     "Happy"
-    ],
-    "notes": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "quick": "",
-    "said": "",
-    "added": "",
-    "heard": "",
-    "found": {},
-    "day": ""
-   }
-  }
+  "omit": [
+   "remind",
+   "remindnext"
+  ]
  },
  "tests": [
   {
@@ -440,7 +79,10 @@
       "name": "x",
       "date": "2026-01-01",
       "tone": "x",
-      "notes": "x"
+      "notes": "x",
+      "pinned": false,
+      "audio": "x",
+      "remind": false
      }
     ]
    }

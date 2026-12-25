@@ -11,6 +11,33 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/stats/best"
+      }
+     ]
+    }
+   },
    "/courseOpts": {
     "@call": "options",
     "args": {
@@ -389,6 +416,18 @@
             "days": -31
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -419,6 +458,18 @@
             "days": -31
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -440,6 +491,18 @@
              "args": {}
             },
             "days": -31
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
            }
           }
          }
@@ -1922,10 +1985,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -2019,10 +2106,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -2114,9 +2225,18 @@
            "@path": "/stats/streak"
           },
           {
-           "@path": "/stats/best"
+           "@path": "/view/top_stats"
           }
          ]
+        }
+       }
+      },
+      {
+       "add": "/records",
+       "item": {
+        "of": "stats",
+        "v": {
+         "@path": "/stats/best"
         }
        }
       },
@@ -2387,7 +2507,18 @@
         "q": {
          "@path": "/$event/q"
         },
-        "mode": "srs"
+        "mode": "srs",
+        "studentId": {
+         "@call": "linkId",
+         "args": {
+          "list": {
+           "@path": "/students"
+          },
+          "name": {
+           "@path": "/view/me"
+          }
+         }
+        }
        }
       },
       {
@@ -2762,7 +2893,7 @@
            "values": [
             "co",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -2907,7 +3038,7 @@
        "values": [
         "co",
         {
-         "@call": "now",
+         "@call": "newId",
          "args": {}
         }
        ]
@@ -3733,6 +3864,17 @@
         "date": {
          "@call": "today",
          "args": {}
+        },
+        "studentId": {
+         "@call": "linkId",
+         "args": {
+          "list": {
+           "@path": "/students"
+          },
+          "name": {
+           "@path": "/view/me"
+          }
+         }
         }
        }
       }
@@ -3863,7 +4005,7 @@
            "values": [
             "z",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -5027,6 +5169,17 @@
       },
       "pct": {
        "@path": "/view/qz/pct"
+      },
+      "studentId": {
+       "@call": "linkId",
+       "args": {
+        "list": {
+         "@path": "/students"
+        },
+        "name": {
+         "@path": "/view/me"
+        }
+       }
       }
      },
      "top": true
@@ -5425,7 +5578,18 @@
           "else": 1
          }
         },
-        "mode": "learn"
+        "mode": "learn",
+        "studentId": {
+         "@call": "linkId",
+         "args": {
+          "list": {
+           "@path": "/students"
+          },
+          "name": {
+           "@path": "/view/me"
+          }
+         }
+        }
        }
       },
       {
@@ -5911,7 +6075,18 @@
              "args": {}
             },
             "q": 4,
-            "mode": "match"
+            "mode": "match",
+            "studentId": {
+             "@call": "linkId",
+             "args": {
+              "list": {
+               "@path": "/students"
+              },
+              "name": {
+               "@path": "/view/me"
+              }
+             }
+            }
            }
           },
           {
@@ -6260,6 +6435,111 @@
         }
        ],
        "else": [
+        {
+         "set": "/reviews",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/reviews"
+           },
+           "field": "student",
+           "to": {
+            "@path": "/students"
+           },
+           "id": {
+            "@path": "/ui/editing/student"
+           },
+           "name": {
+            "@path": "/draft/student/name"
+           }
+          }
+         }
+        },
+        {
+         "set": "/attempts",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/attempts"
+           },
+           "field": "student",
+           "to": {
+            "@path": "/students"
+           },
+           "id": {
+            "@path": "/ui/editing/student"
+           },
+           "name": {
+            "@path": "/draft/student/name"
+           }
+          }
+         }
+        },
+        {
+         "set": "/progress",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/progress"
+           },
+           "field": "student",
+           "to": {
+            "@path": "/students"
+           },
+           "id": {
+            "@path": "/ui/editing/student"
+           },
+           "name": {
+            "@path": "/draft/student/name"
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/students"
+                 },
+                 "where": {
+                  "id": {
+                   "@path": "/ui/editing/student"
+                  }
+                 }
+                }
+               },
+               "field": "name"
+              }
+             }
+            }
+           },
+           "b": {
+            "@path": "/settings/student"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/settings/student",
+           "to": {
+            "@path": "/draft/student/name"
+           }
+          }
+         ]
+        },
         {
          "patch": "/students",
          "id": {
@@ -6638,7 +6918,7 @@
              "values": [
               "co",
               {
-               "@call": "now",
+               "@call": "newId",
                "args": {}
               }
              ]
@@ -6859,7 +7139,7 @@
        "values": [
         "co",
         {
-         "@call": "now",
+         "@call": "newId",
          "args": {}
         }
        ]
@@ -7218,146 +7498,7 @@
     "progress",
     "students"
    ],
-   "dataVersion": 1,
-   "migrations": {
-    "1": [
-     {
-      "each": {
-       "@path": "/cards"
-      },
-      "do": [
-       {
-        "patch": "/cards",
-        "id": {
-         "@path": "/$event/item/id"
-        },
-        "with": {
-         "kind": "basic",
-         "pre": "",
-         "post": "",
-         "image": "",
-         "tags": "",
-         "star": false,
-         "sus": false,
-         "seen": {
-          "@call": "add",
-          "args": {
-           "a": {
-            "@path": "/$event/item/reps"
-           },
-           "b": {
-            "@path": "/$event/item/lapses"
-           }
-          }
-         },
-         "ord": {
-          "@call": "if",
-          "args": {
-           "condition": {
-            "@call": "gt",
-            "args": {
-             "a": {
-              "@call": "add",
-              "args": {
-               "a": {
-                "@path": "/$event/item/reps"
-               },
-               "b": {
-                "@path": "/$event/item/lapses"
-               }
-              }
-             },
-             "b": 0
-            }
-           },
-           "then": {
-            "@path": "/$event/item/due"
-           },
-           "else": "z"
-          }
-         }
-        }
-       }
-      ]
-     },
-     {
-      "each": {
-       "@path": "/reviews"
-      },
-      "do": [
-       {
-        "patch": "/reviews",
-        "id": {
-         "@path": "/$event/item/id"
-        },
-        "with": {
-         "mode": "srs",
-         "course": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@call": "pluck",
-            "args": {
-             "list": {
-              "@call": "filter",
-              "args": {
-               "list": {
-                "@path": "/cards"
-               },
-               "where": {
-                "id": {
-                 "@path": "/$event/item/card"
-                }
-               }
-              }
-             },
-             "field": "course"
-            }
-           }
-          }
-         }
-        }
-       }
-      ]
-     },
-     {
-      "each": {
-       "@path": "/assignments"
-      },
-      "do": [
-       {
-        "patch": "/assignments",
-        "id": {
-         "@path": "/$event/item/id"
-        },
-        "with": {
-         "quiz": ""
-        }
-       }
-      ]
-     },
-     {
-      "each": {
-       "@path": "/courses"
-      },
-      "do": [
-       {
-        "patch": "/courses",
-        "id": {
-         "@path": "/$event/item/id"
-        },
-        "with": {
-         "emoji": ""
-        }
-       }
-      ]
-     },
-     {
-      "set": "/nav",
-      "to": []
-     }
-    ]
-   },
+   "dataVersion": 3,
    "model": {
     "courses": {
      "required": [
@@ -8541,7 +8682,286 @@
       "due": "due"
      }
     }
-   }
+   },
+   "migrations": {
+    "1": [
+     {
+      "each": {
+       "@path": "/cards"
+      },
+      "do": [
+       {
+        "patch": "/cards",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "kind": "basic",
+         "pre": "",
+         "post": "",
+         "image": "",
+         "tags": "",
+         "star": false,
+         "sus": false,
+         "seen": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@path": "/$event/item/reps"
+           },
+           "b": {
+            "@path": "/$event/item/lapses"
+           }
+          }
+         },
+         "ord": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@call": "add",
+              "args": {
+               "a": {
+                "@path": "/$event/item/reps"
+               },
+               "b": {
+                "@path": "/$event/item/lapses"
+               }
+              }
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@path": "/$event/item/due"
+           },
+           "else": "z"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "each": {
+       "@path": "/reviews"
+      },
+      "do": [
+       {
+        "patch": "/reviews",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "mode": "srs",
+         "course": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/cards"
+               },
+               "where": {
+                "id": {
+                 "@path": "/$event/item/card"
+                }
+               }
+              }
+             },
+             "field": "course"
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "each": {
+       "@path": "/assignments"
+      },
+      "do": [
+       {
+        "patch": "/assignments",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "quiz": ""
+        }
+       }
+      ]
+     },
+     {
+      "each": {
+       "@path": "/courses"
+      },
+      "do": [
+       {
+        "patch": "/courses",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "emoji": ""
+        }
+       }
+      ]
+     },
+     {
+      "set": "/nav",
+      "to": []
+     }
+    ],
+    "2": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "stats",
+         "v": {
+          "@path": "/stats/best"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/reviews"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/reviews",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/reviews"
+          },
+          "field": "student",
+          "to": {
+           "@path": "/students"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/attempts"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/attempts",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/attempts"
+          },
+          "field": "student",
+          "to": {
+           "@path": "/students"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/progress"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/progress",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/progress"
+          },
+          "field": "student",
+          "to": {
+           "@path": "/students"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "settings": [
+    {
+     "label": "Show the back of a card first",
+     "type": "switch",
+     "path": "/settings/reverse"
+    },
+    {
+     "label": "Cards a day to aim for",
+     "type": "number",
+     "path": "/settings/dailyGoal",
+     "min": 1,
+     "max": 500
+    },
+    {
+     "label": "New cards a day",
+     "type": "number",
+     "path": "/settings/newPerDay",
+     "min": 0,
+     "max": 200
+    },
+    {
+     "label": "Questions in a practice test",
+     "type": "number",
+     "path": "/settings/testLength",
+     "min": 2,
+     "max": 100
+    },
+    {
+     "label": "Remind when cards are due",
+     "type": "switch",
+     "path": "/settings/remind"
+    }
+   ]
   },
   "permissions": [
    "notify",
@@ -8884,7 +9304,7 @@
          ]
         }
        },
-       "caption": "remembered",
+       "caption": "kept",
        "weight": 1
       },
       {
@@ -8972,8 +9392,7 @@
        "component": "Column",
        "children": [
         "t18",
-        "t19",
-        "row17"
+        "t19"
        ],
        "weight": 1
       },
@@ -9721,6 +10140,7 @@
         "col4",
         "g12",
         "row21",
+        "row17",
         "card61",
         "row27",
         "l38",
@@ -9739,7 +10159,6 @@
        "dailyGoal": 20,
        "newPerDay": 10,
        "reverse": false,
-       "typed": false,
        "testLength": 10,
        "remind": true
       },
@@ -12035,7 +12454,8 @@
         "msg": "",
         "cards": []
        }
-      }
+      },
+      "records": []
      }
     }
    },
@@ -12741,27 +13161,15 @@
        "align": "center"
       },
       {
-       "id": "card41",
-       "component": "Card",
-       "child": "row40"
-      },
-      {
        "id": "l42",
        "component": "List",
        "children": {
         "path": "/templates"
        },
        "item": {
-        "view": "row5"
+        "view": "row40"
        },
-       "primary": {
-        "label": "New deck",
-        "action": {
-         "event": {
-          "name": "new_course"
-         }
-        }
-       }
+       "tap": false
       },
       {
        "id": "root",
@@ -19074,7 +19482,7 @@
        "component": "Stat",
        "label": "Best streak",
        "value": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        },
        "caption": "days",
        "weight": 1
@@ -21067,11 +21475,18 @@
            "@call": "count",
            "args": {
             "list": {
-             "@path": "/reviews"
-            },
-            "where": {
-             "student": {
-              "@path": "name"
+             "@call": "linked",
+             "args": {
+              "list": {
+               "@path": "/reviews"
+              },
+              "field": "student",
+              "id": {
+               "@path": "id"
+              },
+              "name": {
+               "@path": "name"
+              }
              }
             },
             "above": {
@@ -21079,10 +21494,34 @@
               "@call": "addDays",
               "args": {
                "date": {
-                "@call": "today",
-                "args": {}
+                "@call": "startOf",
+                "args": {
+                 "date": {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "unit": "week"
+                }
                },
-               "days": -7
+               "days": -1
+              }
+             }
+            },
+            "below": {
+             "date": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@call": "startOf",
+                "args": {
+                 "date": {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "unit": "week"
+                }
+               },
+               "days": 7
               }
              }
             }
@@ -21099,11 +21538,18 @@
                "@call": "count",
                "args": {
                 "list": {
-                 "@path": "/attempts"
-                },
-                "where": {
-                 "student": {
-                  "@path": "name"
+                 "@call": "linked",
+                 "args": {
+                  "list": {
+                   "@path": "/attempts"
+                  },
+                  "field": "student",
+                  "id": {
+                   "@path": "id"
+                  },
+                  "name": {
+                   "@path": "name"
+                  }
                  }
                 }
                }
@@ -21122,15 +21568,17 @@
                   "@call": "avg",
                   "args": {
                    "list": {
-                    "@call": "filter",
+                    "@call": "linked",
                     "args": {
                      "list": {
                       "@path": "/attempts"
                      },
-                     "where": {
-                      "student": {
-                       "@path": "name"
-                      }
+                     "field": "student",
+                     "id": {
+                      "@path": "id"
+                     },
+                     "name": {
+                      "@path": "name"
                      }
                     }
                    },
@@ -22252,6 +22700,7 @@
    "blocks",
    "widget",
    "functions",
+   "settings",
    "actions",
    "schedule",
    "accepts",

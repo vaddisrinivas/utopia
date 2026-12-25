@@ -18,13 +18,20 @@
    },
    {
     "key": "secs",
-    "label": "Secs",
-    "type": "number"
+    "label": "Seconds",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Legs",
+     "Core",
+     "Arms",
+     "Full body"
+    ]
    },
    {
     "key": "done",
@@ -233,11 +240,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

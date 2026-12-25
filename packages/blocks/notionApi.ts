@@ -168,7 +168,8 @@ export type ExportOptions = {
 };
 const emptyState = (): ExportState => ({ ids: {}, done: [] });
 const richOf = (s: string) => [{ type: "text", text: { content: s } }];
-const titleOf = (p: Page) => plainTitle((Object.values(p.properties).find((v) => v.type === "title") as any)?.title) || "Untitled";
+const titleRich = (p: Page): RichText => (Object.values(p.properties).find((v) => v.type === "title") as any)?.title;
+const titleOf = (p: Page) => plainTitle(titleRich(p)) || "Untitled";
 
 /** Database properties Notion can create on its own (status becomes select; people and rollups of others come in a second pass). */
 function baseSchema(db: Database): Record<string, unknown> {
@@ -205,14 +206,19 @@ function writeValues(db: Database, row: Page): Record<string, unknown> {
   return out;
 }
 
-/** Writes an export into the person's workspace as NEW pages under `parent`; resumable via `state`. Never edits or replaces an existing page. */
-export async function exportToNotion(api: NotionApi, x: NotionExport, o: ExportOptions): Promise<ExportResult> {
+/** One export under way: what a saved state already has, and how each step is noted. */
+function exportRun(api: NotionApi, o: ExportOptions) {
   const state: ExportState = o.state ? { ids: { ...o.state.ids }, done: [...o.state.done] } : emptyState();
   const created: Created[] = [], skipped: string[] = [];
   const has = (k: string) => state.done.includes(k);
-  const save = async (k: string) => { if (!state.done.includes(k)) state.done.push(k); await o.onState?.(state); };
-  const made = async (c: Created, key: string) => { state.ids[key] = c.id; created.push(c); await o.onCreate?.(c); await save(`made:${key}`); };
-
+  const save = async (k: string) => { if (!has(k)) state.done.push(k); await o.onState?.(state); };
+  /** A page or database is made once: a resumed export skips what it has. */
+  const make = async (key: string, kind: Created["kind"], title: string, path: string, body: () => Record<string, unknown>) => {
+    if (has(`made:${key}`)) return;
+    const r = await api.req<any>("POST", path, body());
+    const c: Created = { kind, id: r.id, title, url: r.url };
+    state.ids[key] = c.id; created.push(c); await o.onCreate?.(c); await save(`made:${key}`);
+  };
   const appendBlocks = async (parentId: string, blocks: Block[]) => {
     for (let i = 0; i < blocks.length; i += 100) {
       const slice = blocks.slice(i, i + 100), pairs = slice.map((b) => [b, inline(b, skipped)] as const).filter(([, c]) => c);
@@ -221,82 +227,82 @@ export async function exportToNotion(api: NotionApi, x: NotionExport, o: ExportO
       for (let j = 0; j < pairs.length; j++) if (pairs[j][0].children?.length && !inlineKids.has(pairs[j][0].type)) await appendBlocks(r.results[j].id, pairs[j][0].children!);
     }
   };
+  /** The blocks under a page made under `key`, once. */
+  const fill = async (key: string, children: Block[] | undefined) => {
+    if (!children?.length || has(`blocks:${key}`)) return;
+    await appendBlocks(state.ids[key], children);
+    await save(`blocks:${key}`);
+  };
+  return { api, state, created, skipped, has, save, make, fill };
+}
+type Run = ReturnType<typeof exportRun>;
 
-  const rootKey = "root";
-  if (!has(`made:${rootKey}`)) {
-    const p = await api.req<any>("POST", "/pages", { parent: { type: "page_id", page_id: o.parent }, properties: { title: { title: richOf(o.title ?? `Imported from Utopia ${utcDay()}`) } } });
-    await made({ kind: "page", id: p.id, title: o.title ?? "Imported from Utopia", url: p.url }, rootKey);
+/** The relations of a database, or (after all relations exist) its rollups and formulas, which name them. */
+function schemaProps(pass: "relation" | "calc", db: Database, ids: Record<string, string>, skipped: string[]): Record<string, unknown> {
+  const props: Record<string, unknown> = {};
+  for (const [name, p] of Object.entries(db.properties) as [string, PropertySchema][]) {
+    if (pass === "relation" && p.type === "relation") { const to = ids[`db:${p.relation.database_id}`]; if (to) props[name] = { relation: { database_id: to, type: "single_property", single_property: {} } }; else skipped.push(`relation ${name} (its database is not in this export)`); }
+    if (pass === "calc" && p.type === "rollup") props[name] = { rollup: { relation_property_name: p.rollup.relation_property_name, rollup_property_name: p.rollup.rollup_property_name, function: p.rollup.function } };
+    if (pass === "calc" && p.type === "formula") props[name] = { formula: { expression: p.formula.expression } };
   }
-  const root = created[0] ?? { kind: "page" as const, id: state.ids[rootKey], title: o.title ?? "" };
-  const rootId = state.ids[rootKey];
+  return props;
+}
+
+/** A row's relation values, pointing at the new pages; rows that aren't in the export are left out. */
+function relationValues(db: Database, row: Page, ids: Record<string, string>, pageIds: Map<string, string>): Record<string, unknown> {
+  const props: Record<string, unknown> = {};
+  for (const [name, v] of Object.entries(row.properties)) {
+    if (v.type !== "relation" || db.properties[name]?.type !== "relation" || !ids[`db:${(db.properties[name] as any).relation.database_id}`]) continue;
+    const to = v.relation.map((r) => pageIds.get(r.id)).filter(Boolean);
+    if (to.length) props[name] = { relation: to.map((id) => ({ id })) };
+  }
+  return props;
+}
+
+async function addSchema(run: Run, pass: "relation" | "calc", db: Database) {
+  const k = `schema:${pass}:${db.id}`;
+  if (run.has(k)) return;
+  for (const [name, def] of Object.entries(schemaProps(pass, db, run.state.ids, run.skipped))) try { await run.api.req("PATCH", `/databases/${run.state.ids[`db:${db.id}`]}`, { properties: { [name]: def } }); } catch (e) { run.skipped.push(`property ${name} of ${plainTitle(db.title)}: ${(e as Error).message}`); }
+  await run.save(k);
+}
+
+async function writeRow(run: Run, db: Database, row: Page) {
+  const key = `row:${row.id}`;
+  await run.make(key, "page", titleOf(row), "/pages", () => ({ parent: { type: "database_id", database_id: run.state.ids[`db:${db.id}`] }, properties: writeValues(db, row), ...(row.icon?.type === "emoji" ? { icon: row.icon } : {}), ...(row.cover?.type === "external" ? { cover: { type: "external", external: { url: row.cover.external.url } } } : {}) }));
+  await run.fill(key, row.children);
+}
+
+async function linkRow(run: Run, db: Database, row: Page, pageIds: Map<string, string>) {
+  const k = `rel:${row.id}`;
+  if (run.has(k)) return;
+  const props = relationValues(db, row, run.state.ids, pageIds);
+  if (Object.keys(props).length) await run.api.req("PATCH", `/pages/${run.state.ids[`row:${row.id}`]}`, { properties: props });
+  await run.save(k);
+}
+
+/** Writes an export into the person's workspace as NEW pages under `parent`; resumable via `state`. Never edits or replaces an existing page. */
+export async function exportToNotion(api: NotionApi, x: NotionExport, o: ExportOptions): Promise<ExportResult> {
+  const run = exportRun(api, o), { state, created, skipped } = run;
+  await run.make("root", "page", o.title ?? "Imported from Utopia", "/pages", () => ({ parent: { type: "page_id", page_id: o.parent }, properties: { title: { title: richOf(o.title ?? `Imported from Utopia ${utcDay()}`) } } }));
+  const root = created[0] ?? { kind: "page" as const, id: state.ids.root, title: o.title ?? "" };
+  const rootId = state.ids.root;
 
   // 1. databases with the properties Notion can create alone
-  for (const { database: db } of x.databases) {
-    if (has(`made:db:${db.id}`)) continue;
-    const r = await api.req<any>("POST", "/databases", { parent: { type: "page_id", page_id: rootId }, title: db.title.length ? cleanRich(db.title) : richOf("Untitled"), ...(db.icon?.type === "emoji" ? { icon: db.icon } : {}), properties: baseSchema(db) });
-    await made({ kind: "database", id: r.id, title: plainTitle(db.title) || "Untitled", url: r.url }, `db:${db.id}`);
-  }
-  // 2. relations, then rollups and formulas (they name the relations)
-  for (const pass of ["relation", "calc"] as const) for (const { database: db } of x.databases) {
-    const k = `schema:${pass}:${db.id}`;
-    if (has(k)) continue;
-    const props: Record<string, unknown> = {};
-    for (const [name, p] of Object.entries(db.properties) as [string, PropertySchema][]) {
-      if (pass === "relation" && p.type === "relation") { const to = state.ids[`db:${p.relation.database_id}`]; if (to) props[name] = { relation: { database_id: to, type: "single_property", single_property: {} } }; else skipped.push(`relation ${name} (its database is not in this export)`); }
-      if (pass === "calc" && p.type === "rollup") props[name] = { rollup: { relation_property_name: p.rollup.relation_property_name, rollup_property_name: p.rollup.rollup_property_name, function: p.rollup.function } };
-      if (pass === "calc" && p.type === "formula") props[name] = { formula: { expression: p.formula.expression } };
-    }
-    for (const [name, def] of Object.entries(props)) try { await api.req("PATCH", `/databases/${state.ids[`db:${db.id}`]}`, { properties: { [name]: def } }); } catch (e) { skipped.push(`property ${name} of ${plainTitle(db.title)}: ${(e as Error).message}`); }
-    await save(k);
-  }
+  for (const { database: db } of x.databases) await run.make(`db:${db.id}`, "database", plainTitle(db.title) || "Untitled", "/databases", () => ({ parent: { type: "page_id", page_id: rootId }, title: db.title.length ? cleanRich(db.title) : richOf("Untitled"), ...(db.icon?.type === "emoji" ? { icon: db.icon } : {}), properties: baseSchema(db) }));
+  // 2. relations, then rollups and formulas
+  for (const pass of ["relation", "calc"] as const) for (const { database: db } of x.databases) await addSchema(run, pass, db);
   // 3. rows (+ blocks)
-  const pageIds = new Map<string, string>();
-  for (const { database: db, rows } of x.databases) for (const row of rows) {
-    const key = `row:${row.id}`;
-    if (!has(`made:${key}`)) {
-      const r = await api.req<any>("POST", "/pages", { parent: { type: "database_id", database_id: state.ids[`db:${db.id}`] }, properties: writeValues(db, row), ...(row.icon?.type === "emoji" ? { icon: row.icon } : {}), ...(row.cover?.type === "external" ? { cover: { type: "external", external: { url: row.cover.external.url } } } : {}) });
-      await made({ kind: "page", id: r.id, title: titleOf(row), url: r.url }, key);
-    }
-    pageIds.set(row.id, state.ids[key]);
-    if (row.children?.length && !has(`blocks:${key}`)) { await appendBlocks(state.ids[key], row.children); await save(`blocks:${key}`); }
-  }
+  const rows = x.databases.flatMap(({ database: db, rows }) => rows.map((row) => ({ db, row }))), pageIds = new Map<string, string>();
+  for (const { db, row } of rows) { await writeRow(run, db, row); pageIds.set(row.id, state.ids[`row:${row.id}`]); }
   // 4. relation values, now that every row has its new id
-  for (const { database: db, rows } of x.databases) for (const row of rows) {
-    const k = `rel:${row.id}`;
-    if (has(k)) continue;
-    const props: Record<string, unknown> = {};
-    for (const [name, v] of Object.entries(row.properties)) if (v.type === "relation" && db.properties[name]?.type === "relation" && state.ids[`db:${(db.properties[name] as any).relation.database_id}`]) {
-      const ids = v.relation.map((r) => pageIds.get(r.id)).filter(Boolean);
-      if (ids.length) props[name] = { relation: ids.map((id) => ({ id })) };
-    }
-    if (Object.keys(props).length) await api.req("PATCH", `/pages/${state.ids[`row:${row.id}`]}`, { properties: props });
-    await save(k);
-  }
+  for (const { db, row } of rows) await linkRow(run, db, row, pageIds);
   // 5. loose pages
   for (const p of x.pages) {
     const key = `page:${p.id}`;
-    if (!has(`made:${key}`)) {
-      const r = await api.req<any>("POST", "/pages", { parent: { type: "page_id", page_id: rootId }, properties: { title: { title: cleanRich((Object.values(p.properties).find((v) => v.type === "title") as any)?.title) } }, ...(p.icon?.type === "emoji" ? { icon: p.icon } : {}) });
-      await made({ kind: "page", id: r.id, title: titleOf(p), url: r.url }, key);
-    }
-    if (p.children?.length && !has(`blocks:${key}`)) { await appendBlocks(state.ids[key], p.children); await save(`blocks:${key}`); }
+    await run.make(key, "page", titleOf(p), "/pages", () => ({ parent: { type: "page_id", page_id: rootId }, properties: { title: { title: cleanRich(titleRich(p)) } }, ...(p.icon?.type === "emoji" ? { icon: p.icon } : {}) }));
+    await run.fill(key, p.children);
   }
   return { root: { ...root, id: rootId, url: created.find((c) => c.id === rootId)?.url }, created, skipped: [...new Set(skipped)], state };
-}
-
-/** Moves every page or database in a ledger to Notion's trash, one by one; returns the ids now archived (verified by reading each back). */
-export async function archiveAll(api: NotionApi, ids: { id: string; kind: "page" | "database" }[]): Promise<{ archived: string[]; failed: string[] }> {
-  const archived: string[] = [], failed: string[] = [];
-  for (const { id, kind } of ids) {
-    const path = `/${kind === "page" ? "pages" : "databases"}/${id}`;
-    try {
-      const cur = await api.req<{ archived?: boolean; in_trash?: boolean }>("GET", path);
-      if (!(cur.archived || cur.in_trash)) await api.req("PATCH", path, { archived: true });
-      const v = await api.req<{ archived?: boolean; in_trash?: boolean }>("GET", path);
-      (v.archived || v.in_trash ? archived : failed).push(id);
-    } catch { failed.push(id); }
-  }
-  return { archived, failed };
 }
 
 // ---- any Utopia app -> Notion JSON ----

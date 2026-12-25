@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // Home's page (ADR 0060, ADR 0079): Home is a JSON system app (apps/system/start.utopia.json) on the generic GridLayout. Edit mode turns on, a tap selects a cell, move/resize/remove/Undo
 // change the stored page, the widget sheet adds a widget, and a text block edits in place.
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { withSample } from "@utopia/runtime/demoData";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { View } from "react-native";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import "@utopia/tools/register";
 
@@ -28,9 +29,9 @@ const blocks = () => page.get();
 beforeEach(() => {
   disk.clear();
   ["notes", "money"].forEach((id) => library.install(load(id)));
+  library.save("money", withSample(load("money"), undefined)); // the examples, as a person asks for them
   page.set([{ id: "h", type: "heading", text: "Today" }, { id: "t", type: "text", text: "Hello" }, { id: "w", type: "widget", app: "money", widget: "glance", size: "m" }]);
 });
-afterEach(cleanup);
 
 const open = async () => {
   render(<SysApp id="start" />);
@@ -96,5 +97,22 @@ describe("New widget (a JSON system app)", () => {
     await act(async () => fireEvent.change(screen.getByLabelText("What to read"), { target: { value: "/balance" } }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Preview" })));
     expect(await screen.findAllByRole("button", { name: /^Allow reading/ })).toBeTruthy();
+  });
+  it("the sample row comes after everything else, only once Home rests, and asks before it clears", async () => {
+    const samples = () => ((library.data("money")?.expenses as { $demo?: unknown }[] | undefined) ?? []).length;
+    render(<SysApp id="start" />);
+    const edit = await screen.findByText("Edit Home");
+    if (!screen.queryByRole("button", { name: "Clear sample data" })) await waitFor(() => expect(screen.getByRole("button", { name: "Clear sample data" })).toBeTruthy(), { timeout: 5000 });
+    const clear = screen.getByRole("button", { name: "Clear sample data" });
+    expect(edit.compareDocumentPosition(clear) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const before = samples();
+    await act(async () => fireEvent.click(clear));
+    await screen.findByText("Clear the sample data of every app?");
+    expect(samples()).toBe(before);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Cancel" })));
+    expect(samples()).toBe(before);
+    await act(async () => fireEvent.click(clear));
+    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Clear sample data" }).at(-1)!));
+    await waitFor(() => expect(clear.isConnected).toBe(false));
   });
 });

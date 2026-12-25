@@ -11,6 +11,71 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/stats/best"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "min",
+      "args": {
+       "list": {
+        "@path": "/games"
+       },
+       "field": "moves"
+      }
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "min",
+          "args": {
+           "list": {
+            "@path": "/games"
+           },
+           "field": "moves"
+          }
+         },
+         "b": 0
+        }
+       },
+       "then": {
+        "@call": "min",
+        "args": {
+         "list": [
+          {
+           "@call": "min",
+           "args": {
+            "list": {
+             "@path": "/games"
+            },
+            "field": "moves"
+           }
+          },
+          {
+           "@path": "/stats/best"
+          }
+         ]
+        }
+       },
+       "else": {
+        "@path": "/stats/best"
+       }
+      }
+     }
+    }
+   },
    "/view/r0": {
     "@call": "filter",
     "args": {
@@ -62,14 +127,14 @@
       "@call": "eq",
       "args": {
        "a": {
-        "@path": "/ui/best"
+        "@path": "/view/top_stats"
        },
        "b": 0
       }
      },
      "then": "—",
      "else": {
-      "@path": "/ui/best"
+      "@path": "/view/top_stats"
      }
     }
    },
@@ -274,7 +339,7 @@
              "inc": "/ui/party"
             },
             {
-             "set": "/ui/best",
+             "set": "/stats/best",
              "to": {
               "@call": "if",
               "args": {
@@ -286,7 +351,7 @@
                    "@call": "eq",
                    "args": {
                     "a": {
-                     "@path": "/ui/best"
+                     "@path": "/view/top_stats"
                     },
                     "b": 0
                    }
@@ -298,7 +363,7 @@
                      "@path": "/ui/moves"
                     },
                     "b": {
-                     "@path": "/ui/best"
+                     "@path": "/view/top_stats"
                     }
                    }
                   }
@@ -309,7 +374,7 @@
                 "@path": "/ui/moves"
                },
                "else": {
-                "@path": "/ui/best"
+                "@path": "/view/top_stats"
                }
               }
              }
@@ -3349,11 +3414,13 @@
        "wait": false,
        "moves": 0,
        "pairs": 0,
-       "best": 0,
        "party": 0,
        "pick": {}
       },
-      "view": {}
+      "view": {},
+      "stats": {
+       "best": 0
+      }
      },
      "components": [
       {
@@ -3500,42 +3567,40 @@
         }
        },
        "@accessibility": {
-        "label": "Card"
+        "label": {
+         "@call": "formatString",
+         "args": {
+          "value": "Card ${id}"
+         }
+        }
        }
       },
       {
        "id": "tile_t",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "## ",
-          {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "or",
-             "args": {
-              "values": [
-               {
-                "@path": "up"
-               },
-               {
-                "@path": "done"
-               }
-              ]
-             }
+         "condition": {
+          "@call": "or",
+          "args": {
+           "values": [
+            {
+             "@path": "up"
             },
-            "then": {
-             "@path": "s"
-            },
-            "else": "❔"
-           }
+            {
+             "@path": "done"
+            }
+           ]
           }
-         ]
+         },
+         "then": {
+          "@path": "s"
+         },
+         "else": "❔"
         }
-       }
+       },
+       "variant": "h2"
       },
       {
        "id": "hint",
@@ -3631,7 +3696,33 @@
    "description",
    "utopia",
    "messages"
-  ]
+  ],
+  "top": {
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/ui/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "set": "/stats/best",
+        "to": {
+         "@path": "/ui/best"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
  },
  "tests": [
   {

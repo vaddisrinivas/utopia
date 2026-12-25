@@ -1,7 +1,10 @@
+// @no-shell
+// @isolate: a device identity left by a file run before in the same worker makes every merge note what this device has seen and whom to ask, which differ
+// from one side to the other until both have synced. The properties here are the merge alone; the last one gives the devices identities of their own.
 // Property tests for the CRDT merge (packages/runtime/session/crdt.ts): random edits on random devices, merged in random orders, must converge.
 import { isDeepStrictEqual } from "node:util";
 import fc from "fast-check";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import * as crdt from "@utopia/runtime/session/crdt";
 
 type S = Record<string, any>;
@@ -91,4 +94,25 @@ describe("crdt merge properties", () => {
       return got === w && same(merge(early, later), merge(later, early)) && !items.some((i) => i.id === 1);
     },
   ), runs));
+  // Last: identities stay set once given.
+  it("devices with identities of their own go quiet holding the same, with the same devices and seen-marks", () => fc.assert(fc.property(
+    fc.tuple(ops, ops, ops), fc.array(fc.tuple(fc.nat(2), fc.nat(2)), { maxLength: 8 }),
+    (all, pairs) => {
+      const id = (i: number) => crdt.identify(`dev-${i}`, `Device ${i}`);
+      const devs = all.map((o, i) => (id(i), device(o)));
+      const pull = (a: number, b: number) => { if (a !== b) { id(a); devs[a] = merge(devs[a]!, devs[b]!); } };
+      for (const [a, b] of pairs) pull(a, b);
+      for (let r = 0; r < 2; r++) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) pull(a, b);
+      // table "d" (what each device has seen; deletions rest on it) without the time each row was written, as it travels
+      const seen = (s: (typeof devs)[number]) => Object.entries((JSON.parse(JSON.stringify(s.getMergeableContent())) as [[{ d?: [Record<string, [Record<string, [unknown]>]>] }]])[0][0].d?.[0] ?? {})
+        .map(([d, [row]]) => [d, Object.entries(row).map(([k, [v]]) => [k, v]).sort()]).sort();
+      const quiet = devs.map((d) => JSON.stringify(d.getMergeableContentHashes()));
+      for (let a = 0; a < 3; a++) pull(a, (a + 1) % 3);
+      expect(devs.map((d) => JSON.stringify(d.getMergeableContentHashes()))).toEqual(quiet); // one more round writes nothing, not even a time
+      for (const d of devs) expect(seen(d)).toEqual(seen(devs[0]!));
+      // an edit that changes nothing (shrunk case: seed -70652625, one device only deletes extra.k1, which never was) leaves no mark, so ask only when some edit changed something
+      if (all.some((o) => o.reduce((w, x) => { const n = apply(w.cur, x); return { cur: n, changed: w.changed || !isDeepStrictEqual(n, w.cur) }; }, { cur: BASE, changed: false }).changed)) expect(JSON.stringify(seen(devs[0]!))).toMatch(/\["t","[^"]+"\]/); // and marks are really there
+      return devs.every((d) => same(d, devs[0]!));
+    },
+  ), { numRuns: 50 }), 120_000);
 });

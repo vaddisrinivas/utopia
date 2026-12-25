@@ -19,11 +19,17 @@
    {
     "key": "style",
     "label": "Style",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Vinyasa",
+     "Yin",
+     "Hatha",
+     "Restorative"
+    ]
    },
    {
     "key": "min",
-    "label": "Min",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -219,11 +225,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

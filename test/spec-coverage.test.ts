@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { compile } from "../scripts/lib/catalog";
 import { buildSpec, makeApp } from "../scripts/spec-build.mjs";
-import { decompile, diff, extras, withExtras } from "@utopia/ai/decompile";
+import { decompile, diff, extras, withExtras } from "../scripts/lib/decompile";
 import { compose } from "../scripts/lib/familygen.mjs";
 
 const specs = existsSync("specs/apps") ? readdirSync("specs/apps").filter((f) => f.endsWith(".spec.json")) : [];

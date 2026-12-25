@@ -2,11 +2,12 @@ import "./nav";
 import * as Clipboard from "expo-clipboard";
 import { BRAND } from "@utopia/util/brand";
 import { library } from "@utopia/device/device";
+import { installed } from "@utopia/device/home";
 import { report, diag, waiting, type SyncState, type Why } from "@utopia/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { nm, w } from "../strings/localize";
-import { one, lazyApp } from "./kit";
+import { fail, one, lazyApp } from "./kit";
 const app = lazyApp("sync");
 
 const when = (t?: number) => (t ? new Date(t).toLocaleString(locale()) : w("never"));
@@ -17,6 +18,9 @@ export const STATE: Record<SyncState, { icon: string; label: () => string }> = {
   waiting: { icon: "clock-outline", label: () => w("Waiting to sync") },
   conflicted: { icon: "alert-outline", label: () => w("Conflicted") },
 };
+export const folderBusy = "A file in your folder keeps changing. Nothing is lost, and sync tries again by itself.";
+/** No route did a round and none failed: what to do about it. */
+export const notSynced = () => (library.folderBusy ? folderBusy : library.syncConfig()?.relay === "google" ? "Not synced: sign in to Google again" : "Not synced: none of your devices or relays could be reached");
 const HELD = "An edit from another device is held back because its clock is ahead of this one. Check the date and time on your devices.";
 const said = (why: Why | undefined, msg?: string) => (why === "held" ? w(HELD) : msg ? w(msg) : "");
 
@@ -41,11 +45,11 @@ provide("sync", "Where the data is overall and per app, last success and error, 
       { text: d.probe ? (d.probe.up ? w("Relay: reachable ({ms} ms)", { ms: d.probe.ms }) : w("Relay: can't be reached")) : w("Relay: not checked") },
       ...one(library.syncedVia(), { text: w("Route: {via}", { via: library.syncedVia() }) }),
     ],
-    apps: library.all().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${STATE[s.state].label()}${waiting(on, s.pending) ? ` · ${w("{n} waiting", { n: waiting(on, s.pending) })}` : ""}` }; }),
+    apps: installed().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${STATE[s.state].label()}${waiting(on, s.pending) ? ` · ${w("{n} waiting", { n: waiting(on, s.pending) })}` : ""}` }; }),
   };
 });
 ops("sync", {
-  now: ["Sync now; says whether it worked", "", async () => { if (!library.syncConfig() && !library.folderAt()) return w("Sync is off"); try { await library.sync(true); return w("✓ Synced"); } catch (e) { return `✗ ${(e as Error).message}`; } }, "string"],
+  now: ["Sync now; says whether it worked", "", async () => { if (!library.syncConfig() && !library.folderAt()) return w("Sync is off"); try { return (await library.sync(true)) ? w("✓ Synced") : w(notSynced()); } catch (e) { return fail(e); } }, "string"],
   check: ["Check whether the relay can be reached", "", async () => { const r = await library.probe(); return r ? (r.up ? w("Relay: reachable ({ms} ms)", { ms: r.ms }) : w("Relay: can't be reached")) : w("Relay: not checked"); }, "string"],
   copy: ["Copy sync diagnostics: states and counts only, no code, address, app name or data", "", async () => {
     const { all } = library.dataStates();

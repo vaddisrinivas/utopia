@@ -39,3 +39,5 @@ glTF is the open, widely tooled 3D standard; JSON scenes need no new runtime and
 ## Note (R7, 2026-12-15)
 
 `plugins/appleLlmSpotlight.js` is a temporary prebuild patch: @react-native-ai/apple 0.13.0 compiles `SpotlightSearchTool`, which the Xcode 27.2 SDK does not define, so the full iOS scheme failed. Remove the plugin (and its `app.json` entry) when upstream builds on the current SDK.
+
+Removed in 2.8.8: nothing imported @react-native-ai/apple (on-device AI goes through modules/utopia-voice), so the package and the patch plugin are gone.

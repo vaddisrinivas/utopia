@@ -1,3 +1,4 @@
+// @no-shell
 // AI1 · prompt-injection guard (ADR 0065): data an agent reads can't command it; risky tools need a tap.
 import { describe, expect, it } from "vitest";
 import { asData, instructionLike, tapped } from "@utopia/runtime/guard";

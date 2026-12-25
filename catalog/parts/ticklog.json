@@ -1,0 +1,360 @@
+{
+ "id": "ticklog",
+ "summary": "Each tick is written down with its day, so there is a history: which days, how often each, and how many days in a row.",
+ "needs": [
+  "bool"
+ ],
+ "provides": [
+  "function:streak",
+  "function:daily",
+  "component:Plot"
+ ],
+ "lists": {
+  "ticks": {
+   "of": "text",
+   "what": "text",
+   "day": "date",
+   "amount": "number"
+  }
+ },
+ "data": {
+  "ticks": []
+ },
+ "computed": {
+  "/view/s/run": {
+   "@call": "streak",
+   "args": {
+    "list": {
+     "@path": "/ticks"
+    },
+    "date": "day"
+   }
+  },
+  "/view/tickdays": {
+   "@call": "daily",
+   "args": {
+    "list": {
+     "@path": "/ticks"
+    },
+    "date": "day",
+    "days": 14
+   }
+  },
+  "/view/tickeach": {
+   "@call": "groupCount",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/ticks"
+      },
+      "above": {
+       "day": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -14
+        }
+       }
+      }
+     }
+    },
+    "field": "what"
+   }
+  },
+  "/view/ticked": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/ticks"
+      },
+      "by": "day",
+      "desc": true
+     }
+    },
+    "n": 60
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_log",
+   "component": "Column",
+   "children": [
+    "tl_run",
+    "tl_plot",
+    "tl_h",
+    "tl_each",
+    "tl_none",
+    "tl_h2",
+    "tl_list"
+   ]
+  },
+  {
+   "id": "tl_run",
+   "component": "Stat",
+   "label": "Days in a row",
+   "value": {
+    "@path": "/view/s/run"
+   },
+   "caption": "with at least one ticked"
+  },
+  {
+   "id": "tl_plot",
+   "component": "Plot",
+   "variant": "columns",
+   "title": "Ticked each day, 14 days",
+   "data": {
+    "@path": "/view/tickdays"
+   }
+  },
+  {
+   "id": "tl_h",
+   "component": "Text",
+   "text": "### Last 14 days",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/tickeach"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "tl_each",
+   "component": "List",
+   "children": {
+    "path": "/view/tickeach",
+    "componentId": "tl_e"
+   }
+  },
+  {
+   "id": "tl_e",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "label"
+      },
+      ": ",
+      {
+       "@path": "value"
+      },
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "value"
+          },
+          "b": 1
+         }
+        },
+        "then": " time",
+        "else": " times"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "tl_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Tick one and it is written down here with its day.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/ticks"
+     }
+    }
+   }
+  },
+  {
+   "id": "tl_h2",
+   "component": "Text",
+   "text": "### Every tick",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ticks"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "tl_list",
+   "component": "List",
+   "children": {
+    "path": "/view/ticked",
+    "componentId": "tl_l"
+   }
+  },
+  {
+   "id": "tl_l",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@call": "formatDate",
+       "args": {
+        "value": {
+         "@path": "day"
+        },
+        "format": "EEE, MMM d"
+       }
+      },
+      ": ",
+      {
+       "@path": "what"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "History",
+   "child": "t_log",
+   "order": 13
+  }
+ ],
+ "ui": {
+  "tk": {}
+ },
+ "hooks": {
+  "after_toggle": [
+   {
+    "set": "/ui/tk",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "find",
+         "args": {
+          "list": {
+           "@path": "/ticks"
+          },
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/id}-${today()}"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "remove": "/ticks",
+      "id": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/$event/id}-${today()}"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@path": "/$event/v"
+      }
+     }
+    },
+    "then": [
+     {
+      "add": "/ticks",
+      "item": {
+       "id": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/$event/id}-${today()}"
+        }
+       },
+       "of": {
+        "@path": "/$event/id"
+       },
+       "what": {
+        "@path": "/ui/tk/{{title}}"
+       },
+       "day": {
+        "@call": "today",
+        "args": {}
+       },
+       "amount": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/tk/pertime"
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@path": "/ui/tk/pertime"
+         },
+         "else": 1
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -19,12 +19,23 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Character",
+     "Animal",
+     "Scene",
+     "Object"
+    ]
    },
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ]
    },
    {
     "key": "drawn",
@@ -271,11 +282,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

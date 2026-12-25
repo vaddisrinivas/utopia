@@ -26,14 +26,26 @@ import kotlin.concurrent.thread
 // Your devices nearby (packages/sync/nearbyHere.ts), as modules/utopia-nearby/ios/Nearby.swift does it on Apple: NsdManager
 // _utopia._tcp with the rotating tag in its TXT record, a TCP socket carrying JSON lines, and Bluetooth LE advertising the
 // Utopia service UUID plus the tag as a second UUID (in the scan response). Holds no keys: tags and lines are opaque here.
+/** An iPhone's packet has no room for the tag's UUID: its first 6 bytes are its 8-letter name (Nearby.swift). */
+internal fun tagNamed(name: String?): String? {
+  if (name?.length != 8) return null
+  val b = runCatching { java.util.Base64.getDecoder().decode(name) }.getOrNull() ?: return null
+  return if (b.size == 6) b.joinToString("") { "%02x".format(it) } else null
+}
+
 class UtopiaNearbyModule : Module() {
   private val type = "_utopia._tcp"
   private val service = ParcelUuid.fromString("6F1B2C3D-0A5E-4E7B-9C1D-7574F0A1B2C3")
   private val ctx get() = appContext.reactContext ?: throw IllegalStateException("No context")
   private val nsd get() = ctx.getSystemService(Context.NSD_SERVICE) as NsdManager
   private val resolving = Executors.newSingleThreadExecutor() // NsdManager resolves one service at a time
-  private val writing = Executors.newSingleThreadExecutor() // lines go out in order, and a close after the lines before it
-  private val conns = ConcurrentHashMap<String, Socket>()
+  // Not compiled, not run (lane PAIR). One writer per connection: a peer that stops reading holds up only its own.
+  private class Conn(val socket: Socket, val incoming: Boolean) {
+    val writer = Executors.newSingleThreadExecutor() // lines go out in order, and a close after the lines before it
+    @Volatile var sent = false // the app has answered on it
+  }
+  private val closer = Executors.newSingleThreadScheduledExecutor()
+  private val conns = ConcurrentHashMap<String, Conn>()
   private val peers = ConcurrentHashMap<String, Pair<InetAddress, Int>>()
   private var server: ServerSocket? = null
   private var name = ""
@@ -70,10 +82,11 @@ class UtopiaNearbyModule : Module() {
       conn
     }
     Function("send") { conn: String, line: String ->
-      val s = conns[conn] ?: return@Function
-      writing.execute { try { s.getOutputStream().apply { write((line + "\n").toByteArray()); flush() } } catch (e: Exception) { drop(conn) } }
+      val c = conns[conn] ?: return@Function
+      c.sent = true
+      write(c) { try { c.socket.getOutputStream().apply { write((line + "\n").toByteArray()); flush() } } catch (e: Exception) { drop(conn) } }
     }
-    Function("close") { conn: String -> writing.execute { drop(conn) } }
+    Function("close") { conn: String -> close(conn) }
   }
 
   private fun start(tag: String?, pair: String?, ble: Boolean) {
@@ -126,16 +139,45 @@ class UtopiaNearbyModule : Module() {
   }
 
   private fun adopt(conn: String, s: Socket, incoming: Boolean) {
-    conns[conn] = s
+    if (incoming && conns.values.count { it.incoming } >= 8) { try { s.close() } catch (e: Exception) {}; return }
+    val c = Conn(s, incoming)
+    conns[conn] = c
     if (incoming) emit("conn", mapOf("conn" to conn))
     thread {
-      try { s.getInputStream().bufferedReader().forEachLine { emit("line", mapOf("conn" to conn, "line" to it)) } } catch (e: Exception) {}
+      try { read(c) { emit("line", mapOf("conn" to conn, "line" to it)) } } catch (e: Exception) {}
       drop(conn)
     }
   }
+  // Lines in, up to 64 KB each on a connection that came in and has had no answer yet, else 64 MB; a longer one ends it.
+  private fun read(c: Conn, line: (String) -> Unit) {
+    val input = c.socket.getInputStream()
+    val buf = ByteArray(1 shl 16)
+    val held = java.io.ByteArrayOutputStream()
+    while (true) {
+      val n = input.read(buf)
+      if (n < 0) return
+      var from = 0
+      for (i in 0 until n) if (buf[i] == '\n'.code.toByte()) {
+        held.write(buf, from, i - from)
+        line(held.toString("UTF-8"))
+        held.reset()
+        from = i + 1
+      }
+      held.write(buf, from, n - from)
+      if (held.size() > (if (c.incoming && !c.sent) 1 shl 16 else 64 shl 20)) return
+    }
+  }
+  private fun write(c: Conn, job: () -> Unit) { try { c.writer.execute(job) } catch (e: java.util.concurrent.RejectedExecutionException) {} }
+  // After the lines before it; a write that is stuck is cut off after 5 s.
+  private fun close(conn: String) {
+    val c = conns[conn] ?: return
+    write(c) { drop(conn) }
+    closer.schedule({ drop(conn) }, 5, java.util.concurrent.TimeUnit.SECONDS)
+  }
   private fun drop(conn: String) {
-    val s = conns.remove(conn) ?: return
-    try { s.close() } catch (e: Exception) {}
+    val c = conns.remove(conn) ?: return
+    try { c.socket.close() } catch (e: Exception) {}
+    c.writer.shutdown()
     emit("closed", mapOf("conn" to conn))
   }
 
@@ -153,8 +195,9 @@ class UtopiaNearbyModule : Module() {
       }
       scan = object : ScanCallback() {
         override fun onScanResult(type: Int, r: ScanResult) {
-          val t = r.scanRecord?.serviceUuids?.firstOrNull { it != service } ?: return
-          emit("peer", mapOf("id" to r.device.address, "via" to "ble", "tag" to t.toString().replace("-", "").lowercase()))
+          val rec = r.scanRecord ?: return
+          val t = rec.serviceUuids?.firstOrNull { it != service }?.toString()?.replace("-", "")?.lowercase() ?: tagNamed(rec.deviceName) ?: return
+          emit("peer", mapOf("id" to r.device.address, "via" to "ble", "tag" to t))
         }
       }
       bt.bluetoothLeScanner?.startScan(listOf(ScanFilter.Builder().setServiceUuid(service).build()), ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_POWER).build(), scan)
@@ -169,6 +212,6 @@ class UtopiaNearbyModule : Module() {
     try { adv?.let { bt?.bluetoothLeAdvertiser?.stopAdvertising(it) }; scan?.let { bt?.bluetoothLeScanner?.stopScan(it) } } catch (e: Exception) {}
     adv = null; scan = null
     try { server?.close() } catch (e: Exception) {}; server = null
-    conns.keys.toList().forEach(::drop); peers.clear()
+    conns.keys.toList().forEach(::close); peers.clear()
   }
 }

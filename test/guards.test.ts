@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it, vi } from "vitest";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { AppRuntime, type RuntimeHost } from "@utopia/runtime/runtime";

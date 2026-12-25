@@ -8,7 +8,7 @@
  "desc": "Know what's low in the pantry before shopping.",
  "item": "staple",
  "items": "staples",
- "tip": "Update qty after each shop.",
+ "tip": "Say how many to keep; what is below is under To buy.",
  "fields": [
   {
    "key": "name",
@@ -35,13 +35,22 @@
    "max": 20
   },
   {
+   "key": "keep",
+   "label": "Keep at least",
+   "type": "number",
+   "min": 0,
+   "max": 20,
+   "sum": false,
+   "avg": false
+  },
+  {
    "key": "low",
    "label": "Running low",
    "type": "bool"
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Checked on",
    "type": "date"
   },
   {
@@ -57,7 +66,8 @@
    "qty": 3,
    "low": false,
    "date": "2026-12-15",
-   "notes": ""
+   "notes": "",
+   "keep": 2
   },
   {
    "name": "Chopped tomatoes",
@@ -65,7 +75,8 @@
    "qty": 1,
    "low": true,
    "date": "2026-12-16",
-   "notes": ""
+   "notes": "",
+   "keep": 3
   },
   {
    "name": "Flour",
@@ -73,7 +84,8 @@
    "qty": 1,
    "low": true,
    "date": "2026-12-17",
-   "notes": ""
+   "notes": "",
+   "keep": 2
   },
   {
    "name": "Cumin",
@@ -81,7 +93,8 @@
    "qty": 1,
    "low": false,
    "date": "2026-12-18",
-   "notes": ""
+   "notes": "",
+   "keep": 1
   }
  ],
  "with": [
@@ -91,7 +104,9 @@
   "place",
   "attach",
   "files",
-  "carousel"
+  "carousel",
+  "double",
+  "restock"
  ],
  "replaces": [
   "pantry-stock"

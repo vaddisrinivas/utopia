@@ -1,0 +1,870 @@
+{
+ "id": "shares",
+ "summary": "A cost shared by everyone in equal parts: who paid, and the fewest payments that settle it, with no cent lost.",
+ "needs": [
+  "num",
+  "choice"
+ ],
+ "provides": [
+  "function:moneyRound",
+  "function:options",
+  "step:each"
+ ],
+ "lists": {
+  "people": {
+   "name": "text"
+  }
+ },
+ "data": {
+  "people": []
+ },
+ "ui": {
+  "person": "",
+  "bal": [],
+  "plan": [],
+  "tot": 0,
+  "each": 0,
+  "spare": 0,
+  "left": 0,
+  "pay": 0,
+  "d": {},
+  "done": ""
+ },
+ "computed": {
+  "/view/open": {
+   "$if": "bool",
+   "then": {
+    "@call": "exclude",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "where": {
+      "{{bool}}": true
+     }
+    }
+   },
+   "else": {
+    "@path": "/{{items}}"
+   }
+  },
+  "/view/names": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/people"
+      }
+     }
+    },
+    "then": {
+     "@call": "options",
+     "args": {
+      "list": "{{choiceValues}}"
+     }
+    },
+    "else": {
+     "@call": "options",
+     "args": {
+      "list": {
+       "@path": "/people"
+      },
+      "label": "name"
+     }
+    }
+   }
+  },
+  "/view/s/shared": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@path": "/view/open"
+    },
+    "field": "{{num}}"
+   }
+  },
+  "/view/s/settlecur": "{{currency}}",
+  "/view/s/coindigits": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@call": "moneyFormat",
+       "args": {
+        "value": 1,
+        "currency": {
+         "@path": "/view/s/settlecur"
+        }
+       }
+      },
+      "b": {
+       "@call": "moneyFormat",
+       "args": {
+        "value": 1.1,
+        "currency": {
+         "@path": "/view/s/settlecur"
+        }
+       }
+      }
+     }
+    },
+    "then": 0,
+    "else": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "moneyFormat",
+         "args": {
+          "value": 1,
+          "currency": {
+           "@path": "/view/s/settlecur"
+          }
+         }
+        },
+        "b": {
+         "@call": "moneyFormat",
+         "args": {
+          "value": 1.001,
+          "currency": {
+           "@path": "/view/s/settlecur"
+          }
+         }
+        }
+       }
+      },
+      "then": 2,
+      "else": 3
+     }
+    }
+   }
+  },
+  "/view/s/coin": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/view/s/coindigits"
+      },
+      "b": 0
+     }
+    },
+    "then": 1,
+    "else": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/view/s/coindigits"
+        },
+        "b": 2
+       }
+      },
+      "then": 0.01,
+      "else": 0.001
+     }
+    }
+   }
+  }
+ },
+ "form": {
+  "components": [
+   {
+    "id": "in_{{choice}}",
+    "options": {
+     "@path": "/view/names"
+    }
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "t_owe",
+   "component": "Column",
+   "children": [
+    "ow_go",
+    "ow_list",
+    "ow_h",
+    "ow_people",
+    "ow_row"
+   ]
+  },
+  {
+   "id": "ow_go",
+   "component": "Button",
+   "child": "ow_go_t",
+   "variant": "primary",
+   "action": {
+    "event": {
+     "name": "settle"
+    }
+   }
+  },
+  {
+   "id": "ow_go_t",
+   "component": "Text",
+   "text": "Work out who owes whom"
+  },
+  {
+   "id": "ow_list",
+   "component": "List",
+   "children": {
+    "path": "/ui/plan",
+    "componentId": "ow_line"
+   },
+   "visible": {
+    "@call": "eq",
+    "args": {
+     "a": {
+      "@path": "/ui/done"
+     },
+     "b": {
+      "@path": "/view/s/shared"
+     }
+    }
+   }
+  },
+  {
+   "id": "ow_line",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "from"
+      },
+      " owes ",
+      {
+       "@path": "to"
+      },
+      " ",
+      {
+       "@call": "moneyFormat",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": "{{currency}}"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ow_h",
+   "component": "Text",
+   "text": "### People"
+  },
+  {
+   "id": "ow_people",
+   "component": "List",
+   "children": {
+    "path": "/people"
+   },
+   "item": {
+    "title": "name"
+   },
+   "tap": false,
+   "actions": [
+    {
+     "label": "Remove",
+     "danger": true,
+     "action": {
+      "event": {
+       "name": "person_del",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ow_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "ow_in",
+    "ow_add"
+   ]
+  },
+  {
+   "id": "ow_in",
+   "component": "TextField",
+   "label": "Add a person",
+   "value": {
+    "@path": "/ui/person"
+   },
+   "weight": 1
+  },
+  {
+   "id": "ow_add",
+   "component": "Button",
+   "child": "ow_add_t",
+   "action": {
+    "event": {
+     "name": "person_add"
+    }
+   }
+  },
+  {
+   "id": "ow_add_t",
+   "component": "Text",
+   "text": "Add person"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Who owes whom",
+   "child": "t_owe",
+   "order": 12
+  }
+ ],
+ "actions": {
+  "person_add": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/person"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type a name"
+     }
+    ],
+    "else": [
+     {
+      "add": "/people",
+      "item": {
+       "name": {
+        "@path": "/ui/person"
+       }
+      }
+     },
+     {
+      "set": "/ui/person",
+      "to": ""
+     }
+    ]
+   }
+  ],
+  "person_del": [
+   {
+    "remove": "/people",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ],
+  "settle": [
+   {
+    "set": "/ui/bal",
+    "to": []
+   },
+   {
+    "set": "/ui/plan",
+    "to": []
+   },
+   {
+    "if": {
+     "@call": "neq",
+     "args": {
+      "a": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "moneySum",
+         "args": {
+          "list": {
+           "@path": "/view/open"
+          },
+          "field": "{{num}}"
+         }
+        },
+        "digits": 6
+       }
+      },
+      "b": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "moneySum",
+         "args": {
+          "list": {
+           "@call": "pickIn",
+           "args": {
+            "list": {
+             "@path": "/view/open"
+            },
+            "field": "{{choice}}",
+            "values": {
+             "@call": "pluck",
+             "args": {
+              "list": {
+               "@path": "/view/names"
+              },
+              "field": "value"
+             }
+            }
+           }
+          },
+          "field": "{{num}}"
+         }
+        },
+        "digits": 6
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Someone who paid is not under People. Add them first."
+     }
+    ],
+    "else": [
+     {
+      "each": {
+       "@path": "/view/names"
+      },
+      "do": [
+       {
+        "add": "/ui/bal",
+        "item": {
+         "name": {
+          "@path": "/$event/item/value"
+         },
+         "net": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "moneySum",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/view/open"
+               },
+               "where": {
+                "{{choice}}": {
+                 "@path": "/$event/item/value"
+                }
+               }
+              }
+             },
+             "field": "{{num}}"
+            }
+           },
+           "digits": {
+            "@path": "/view/s/coindigits"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "set": "/ui/tot",
+      "to": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@path": "/ui/bal"
+        },
+        "field": "net"
+       }
+      }
+     },
+     {
+      "set": "/ui/each",
+      "to": {
+       "@call": "moneyRound",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/ui/tot"
+          },
+          "b": {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/view/names"
+            }
+           }
+          }
+         }
+        },
+        "digits": {
+         "@path": "/view/s/coindigits"
+        },
+        "mode": "floor"
+       }
+      }
+     },
+     {
+      "set": "/ui/spare",
+      "to": {
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@call": "moneySub",
+           "args": {
+            "a": {
+             "@path": "/ui/tot"
+            },
+            "b": {
+             "@call": "moneyMul",
+             "args": {
+              "a": {
+               "@path": "/ui/each"
+              },
+              "b": {
+               "@call": "length",
+               "args": {
+                "value": {
+                 "@path": "/view/names"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "b": {
+           "@path": "/view/s/coin"
+          }
+         }
+        },
+        "digits": 0
+       }
+      }
+     },
+     {
+      "each": {
+       "@path": "/ui/bal"
+      },
+      "do": [
+       {
+        "patch": "/ui/bal",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "net": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "moneySub",
+            "args": {
+             "a": {
+              "@call": "moneySub",
+              "args": {
+               "a": {
+                "@path": "/$event/item/net"
+               },
+               "b": {
+                "@path": "/ui/each"
+               }
+              }
+             },
+             "b": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "lt",
+                "args": {
+                 "a": {
+                  "@path": "/$event/index"
+                 },
+                 "b": {
+                  "@path": "/ui/spare"
+                 }
+                }
+               },
+               "then": {
+                "@path": "/view/s/coin"
+               },
+               "else": 0
+              }
+             }
+            }
+           },
+           "digits": {
+            "@path": "/view/s/coindigits"
+           }
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "each": {
+       "@call": "sort",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/ui/bal"
+          },
+          "below": {
+           "net": 0
+          }
+         }
+        },
+        "by": "net"
+       }
+      },
+      "do": [
+       {
+        "set": "/ui/d",
+        "to": {
+         "@path": "/$event/item"
+        }
+       },
+       {
+        "set": "/ui/left",
+        "to": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "moneyMul",
+           "args": {
+            "a": {
+             "@path": "/ui/d/net"
+            },
+            "b": -1
+           }
+          },
+          "digits": {
+           "@path": "/view/s/coindigits"
+          }
+         }
+        }
+       },
+       {
+        "each": {
+         "@call": "sort",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/ui/bal"
+            },
+            "above": {
+             "net": 0
+            }
+           }
+          },
+          "by": "net",
+          "desc": true
+         }
+        },
+        "do": [
+         {
+          "set": "/ui/pay",
+          "to": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@path": "/ui/left"
+                },
+                "b": {
+                 "@call": "moneySum",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/ui/bal"
+                    },
+                    "where": {
+                     "id": {
+                      "@path": "/$event/item/id"
+                     }
+                    }
+                   }
+                  },
+                  "field": "net"
+                 }
+                }
+               }
+              },
+              "then": {
+               "@path": "/ui/left"
+              },
+              "else": {
+               "@call": "moneySum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/ui/bal"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/$event/item/id"
+                   }
+                  }
+                 }
+                },
+                "field": "net"
+               }
+              }
+             }
+            },
+            "digits": {
+             "@path": "/view/s/coindigits"
+            }
+           }
+          }
+         },
+         {
+          "if": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/ui/pay"
+            },
+            "b": {
+             "@call": "div",
+             "args": {
+              "a": {
+               "@path": "/view/s/coin"
+              },
+              "b": 2
+             }
+            }
+           }
+          },
+          "then": [
+           {
+            "add": "/ui/plan",
+            "item": {
+             "from": {
+              "@path": "/ui/d/name"
+             },
+             "to": {
+              "@path": "/$event/item/name"
+             },
+             "amount": {
+              "@path": "/ui/pay"
+             }
+            }
+           },
+           {
+            "patch": "/ui/bal",
+            "id": {
+             "@path": "/$event/item/id"
+            },
+            "with": {
+             "net": {
+              "@call": "round",
+              "args": {
+               "value": {
+                "@call": "moneySub",
+                "args": {
+                 "a": {
+                  "@call": "moneySum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/ui/bal"
+                     },
+                     "where": {
+                      "id": {
+                       "@path": "/$event/item/id"
+                      }
+                     }
+                    }
+                   },
+                   "field": "net"
+                  }
+                 },
+                 "b": {
+                  "@path": "/ui/pay"
+                 }
+                }
+               },
+               "digits": {
+                "@path": "/view/s/coindigits"
+               }
+              }
+             }
+            }
+           },
+           {
+            "set": "/ui/left",
+            "to": {
+             "@call": "round",
+             "args": {
+              "value": {
+               "@call": "moneySub",
+               "args": {
+                "a": {
+                 "@path": "/ui/left"
+                },
+                "b": {
+                 "@path": "/ui/pay"
+                }
+               }
+              },
+              "digits": {
+               "@path": "/view/s/coindigits"
+              }
+             }
+            }
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "set": "/ui/done",
+      "to": {
+       "@path": "/view/s/shared"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

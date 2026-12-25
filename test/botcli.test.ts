@@ -102,12 +102,23 @@ describe("utopia, the headless bot command", () => {
     on("rogue");
     await library.join(link, "Rogue");
     expect(library.shareOf("habits")!.role).toBe("viewer");
-    library.save("habits", { ...library.data("habits")!, habits: [{ id: "x", name: "Forged" }] }); // drops everyone else's, too
+    const me = library.shareOf("habits")!.me;
+    const forge = async (name: string, why: RegExp) => {
+      on("rogue");
+      const data = { ...library.data("habits")!, habits: [{ id: "x", name }] }; // drops everyone else's, too
+      expect(() => library.save("habits", data)).toThrow(why); // the first door, in words
+      store.set("utopia:data:habits", JSON.stringify(data)); // round that door, as a changed app would
+      expect(names()).toEqual([name]);
+      await Promise.allSettled([library.syncShared("habits")]); // sent or refused: what counts is what the owner has
+      on("owner");
+      await library.syncShared("habits");
+      expect(names()).toEqual(["Run", "Stretch", "Swim", "Walk", "Yoga"]);
+    };
+    await forge("Forged", /Waiting for the owner to let you in/); // not let in yet
+    await library.admit("habits", me, "viewer");
+    on("rogue");
     await library.syncShared("habits");
-    on("owner");
-    await library.syncShared("habits");
-    expect(names()).not.toContain("Forged");
-    expect(names()).toContain("Run");
+    await forge("Forged again", /You can read .*, not change it/); // let in, to read only
   });
 
   it("is out once the owner removes it, and keeps its copy", async () => {

@@ -110,6 +110,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -128,6 +140,18 @@
          "args": {}
         },
         "days": -14
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
        }
       }
      }
@@ -1932,10 +1956,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -2383,6 +2431,18 @@
              "args": {}
             },
             "days": -7
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
            }
           }
          }
@@ -5059,7 +5119,7 @@
      "label": "Remind me when the routine should start",
      "type": "switch",
      "path": "/cfg/remind",
-     "default": true,
+     "default": false,
      "run": "save_settings"
     },
     {
@@ -5541,7 +5601,7 @@
        "goal": 8,
        "bedtime": "22:45",
        "wake": "06:45",
-       "remind": true,
+       "remind": false,
        "nudge": false,
        "breaths": 3,
        "sound_name": "",
@@ -5697,9 +5757,31 @@
        "id": "hs",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${/view/total_mins} min routine · bed **${/cfg/bedtime}** · reminder **${/view/bt/rem}**"
+         "values": [
+          {
+           "@call": "formatString",
+           "args": {
+            "value": "${/view/total_mins} min routine · bed **${/cfg/bedtime}**"
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/cfg/remind"
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · reminder **${/view/bt/rem}**"
+             }
+            },
+            "else": ""
+           }
+          }
+         ]
         }
        }
       },
@@ -6641,7 +6723,20 @@
          "name": "remove_step"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing_step"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -6938,7 +7033,20 @@
          "name": "remove_ev"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",

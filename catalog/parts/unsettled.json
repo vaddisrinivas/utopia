@@ -1,0 +1,53 @@
+{
+ "id": "unsettled",
+ "summary": "What is still to come: the total of the entries not ticked yet.",
+ "needs": [
+  "num",
+  "bool"
+ ],
+ "provides": [
+  "function:moneySum",
+  "function:moneyFormat"
+ ],
+ "computed": {
+  "/view/s/unsettled": {
+   "@call": "moneyFormat",
+   "args": {
+    "value": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{bool}}": true
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "currency": "{{currency}}"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "unsettled",
+   "component": "Stat",
+   "label": "Not yet {{boolLabel}}",
+   "value": {
+    "@path": "/view/s/unsettled"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "unsettled",
+   "order": 21
+  }
+ ]
+}

@@ -18,13 +18,19 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    },
    {
     "key": "focus",
     "label": "Focus",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Energy",
+     "Calm",
+     "Flexibility",
+     "Strength"
+    ]
    },
    {
     "key": "notes",
@@ -259,11 +265,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

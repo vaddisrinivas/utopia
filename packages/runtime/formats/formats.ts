@@ -2,6 +2,7 @@
 // Pure and sync, so a formula can call them (`readFile`, `writeFile` in packages/runtime/functions.ts). A binary file (FIT) goes in and out as base64 text.
 // Standards: vCard RFC 6350 and iCalendar RFC 5545 (ical.js), GPX 1.1 (fast-xml-parser), FIT (fit-file-parser), schema.org/Recipe JSON-LD, YAML front matter (yaml).
 import { ICAL } from "@utopia/blocks/ical";
+import { amountText } from "@utopia/util/decimal";
 import { lazyLib } from "@utopia/util/lazyLib";
 import { XMLBuilder, XMLParser } from "fast-xml-parser";
 import { parse as yamlParse, stringify as yamlStringify } from "yaml";
@@ -11,6 +12,7 @@ import { readIcs, writeIcs } from "@utopia/blocks/calendar";
 import { b64 as toBase64, unb64 as fromBase64 } from "@utopia/util/bytes";
 import { parseCsv, toCsv } from "@utopia/blocks/csvText";
 import { parseCsvRows } from "./csv";
+import { ankiText } from "./apkg";
 import { MORE } from "./more";
 
 const fitLib = lazyLib(() => import("fit-file-parser")); // 0.5 MB, only for .fit files: loaded after Home or at the first one (ADR 0063)
@@ -150,21 +152,26 @@ const linear: Format = {
 const anki: Format = {
   id: "anki", label: "Anki", ext: "txt", mime: "text/tab-separated-values",
   read: (d) => {
-    const lines = text(d).split(/\r?\n/), dir = lines.filter((l) => l.startsWith("#")).join("\n"), sep = /#separator:(\w+)/.exec(dir)?.[1] ?? "tab", tagCol = Number(/#tags column:(\d+)/.exec(dir)?.[1] ?? 0);
-    return parseCsv(lines.filter((l) => !l.startsWith("#")).join("\n"), sep === "tab" ? "\t" : sep === "semicolon" ? ";" : sep === "comma" ? "," : sep === "space" ? " " : "|").filter((r) => r.some(Boolean)).map((r) => clean({ front: r[0], back: r[1], labels: tagCol ? words(r[tagCol - 1]) : [] }));
+    const lines = text(d).split(/\r?\n/), dir = lines.filter((l) => l.startsWith("#")).join("\n"), sep = /#separator:(\w+)/.exec(dir)?.[1].toLowerCase() ?? "tab", html = /#html:true/i.test(dir);
+    // Anki says in the header which columns are not the note's fields; front and back are the first two that are left
+    const at = (k: string) => Number(new RegExp(`#${k} column:(\\d+)`).exec(dir)?.[1] ?? 0), tagCol = at("tags"), deckCol = at("deck"), guidCol = at("guid"), meta = [tagCol, deckCol, guidCol, at("notetype")];
+    return parseCsv(lines.filter((l) => !l.startsWith("#")).join("\n"), sep === "tab" ? "\t" : sep === "semicolon" ? ";" : sep === "comma" ? "," : sep === "space" ? " " : "|").filter((r) => r.some(Boolean)).map((r) => {
+      const [front, back] = r.filter((_, i) => !meta.includes(i + 1)).map((v) => (html ? ankiText(v) : v));
+      return clean({ externalId: r[guidCol - 1], deck: r[deckCol - 1], front, back, labels: tagCol ? words(r[tagCol - 1]) : [] });
+    });
   },
   write: (rows) => `#separator:tab\n#html:false\n#tags column:3\n${toCsv(rows.map((r) => [r.front ?? r.title ?? r.question, r.back ?? r.text ?? r.answer, arr(r.labels).join(" ")]), "\t")}\n`,
 };
 const GOODREADS = ["Book Id", "Title", "Author", "ISBN13", "My Rating", "Number of Pages", "Year Published", "Date Read", "Date Added", "Bookshelves", "Exclusive Shelf", "My Review"];
 const goodreads: Format = {
   id: "goodreads", label: "Goodreads", ext: "csv", mime: "text/csv",
-  read: (d) => parseCsvRows(text(d)).map((r) => clean({ externalId: r["Book Id"], title: r.Title, author: r.Author, isbn: str(r.ISBN13).replace(/[="]/g, ""), rating: Number(r["My Rating"]) || "", pages: Number(r["Number of Pages"]) || "", year: Number(r["Year Published"]) || "", finished: str(r["Date Read"]).replace(/\//g, "-"), added: str(r["Date Added"]).replace(/\//g, "-"), status: r["Exclusive Shelf"], labels: csv(r.Bookshelves), notes: r["My Review"] })),
+  read: (d) => parseCsvRows(text(d)).map((r) => clean({ externalId: r["Book Id"], title: r.Title, author: r.Author, isbn: str(r.ISBN13).replace(/[="]/g, ""), rating: Number(amountText(r["My Rating"]) ?? 0) || "", pages: Number(amountText(r["Number of Pages"]) ?? 0) || "", year: Number(r["Year Published"]) || "", finished: str(r["Date Read"]).replace(/\//g, "-"), added: str(r["Date Added"]).replace(/\//g, "-"), status: r["Exclusive Shelf"], labels: csv(r.Bookshelves), notes: r["My Review"] })),
   write: (rows) => csvOut(GOODREADS, rows, (r) => [r.externalId ?? r.id, r.title, r.author, r.isbn, r.rating, r.pages, r.year, r.finished, r.added, arr(r.labels).join(", "), r.status, r.notes]),
 };
 const LETTERBOXD = ["Date", "Name", "Year", "Letterboxd URI", "Rating", "Rewatch", "Tags", "Watched Date"];
 const letterboxd: Format = {
   id: "letterboxd", label: "Letterboxd", ext: "csv", mime: "text/csv",
-  read: (d) => parseCsvRows(text(d)).map((r) => clean({ externalId: r["Letterboxd URI"], title: r.Name, year: Number(r.Year) || "", rating: Number(r.Rating) || "", watched: r["Watched Date"] ?? r.Date, rewatch: col(r, "Rewatch") === "Yes" || "", labels: csv(r.Tags), url: r["Letterboxd URI"] })),
+  read: (d) => parseCsvRows(text(d)).map((r) => clean({ externalId: r["Letterboxd URI"], title: r.Name, year: Number(r.Year) || "", rating: Number(amountText(r.Rating) ?? 0) || "", watched: r["Watched Date"] ?? r.Date, rewatch: col(r, "Rewatch") === "Yes" || "", labels: csv(r.Tags), url: r["Letterboxd URI"] })),
   write: (rows) => csvOut(LETTERBOXD, rows, (r) => [r.added ?? r.watched, r.title, r.year, r.url, r.rating, r.rewatch ? "Yes" : "", arr(r.labels).join(", "), r.watched]),
 };
 

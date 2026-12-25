@@ -85,7 +85,10 @@ case $cmd in
     [[ -z $gen ]] || echo "note: generated/dependency files changed (dropped at merge, regenerated): $gen"
     L="$root/scripts/lane-lock.sh"  # one of 3 machine-wide slots
     export LANE_CHECK=1  # tests that only assert a generated file is current (capabilities.json, language.gen, golden catalog) skip: the merge regenerates them
-    q typecheck $L npx tsgo --noEmit  # TypeScript native preview: ~4s vs tsc ~53s; same result on this repo
+    # TypeScript native preview: ~4s vs tsc ~53s; same result on this repo. With the tools laid over, so an export they need cannot vanish unseen until the gate.
+    if [[ -f packages/tools/kit.ts ]]; then q typecheck $L bash -c '. "$1/scripts/gate-steps.sh"; gate_with_tools "${TOOLS_REF:-origin/tools}" npx tsgo --noEmit' _ "$root"
+    else q typecheck $L npx tsgo --noEmit; fi
+    q size-code npm run -s size:code  # early: a failing test below must not hide it until the gate
     q brand npm run -s brand:check  # the release gate's brand check, ~1s: app identity only from brand.json (every showcase generator once hard-coded the schema URL)
     # Tests: the lane's own test files + tests that import a changed module directly (not transitive: that pulled ~2,800 tests per lane and 30-min lock queues). The merge's pregate runs the wider set.
     src=$(changed "$wt" | sort -u | grep -E '\.(ts|tsx|mts|js|mjs)$' | grep -vE "$GEN|^test/" || true)
@@ -101,7 +104,7 @@ case $cmd in
     [[ -z $tests ]] || q tests $L npx vitest run --maxWorkers=4 --passWithNoTests $tests
     # Generators in --check mode (what the gate's vitest asserts); all run, failures list the command to fix. Read-only except docs-ref/features/first-class, whose outputs are generated files dropped at merge.
     gf=()
-    for c in "npx tsx scripts/to-templates.mts --check" "npx tsx scripts/docs-ref.mts --check" "npx tsx scripts/features.mts --check" "npx tsx scripts/first-class.mts --check" "npx tsx scripts/spec-docs.mts --check" "npx tsx scripts/gen-words.mts --check" "npm run -s contracts:check" "npm run -s size:code" "npx tsx scripts/families.mts --check"; do
+    for c in "npx tsx scripts/to-templates.mts --check" "npx tsx scripts/docs-ref.mts --check" "npx tsx scripts/features.mts --check" "npx tsx scripts/first-class.mts --check" "npx tsx scripts/spec-docs.mts --check" "npx tsx scripts/gen-words.mts --check" "npm run -s contracts:check" "npx tsx scripts/families.mts --check"; do
       q "gen-$(echo "${c#npx tsx scripts/}" | tr -c 'a-z0-9\n' '-')" bash -c "$c" || { echo "  fix: $c  (drop --check to regenerate)"; gf+=("$c"); }
     done
     [[ ${#gf[@]} -eq 0 ]] || { echo "check $id: ${#gf[@]} generator check(s) failed"; exit 1; }
@@ -124,7 +127,7 @@ case $cmd in
     if bad tools_overlay; then echo "verify: every test skipped (needs tools overlay)" >&2; fails+=("every_test(skipped)"); else step "every test" npx vitest run --maxWorkers=4; fi
     if [[ $e2e == run ]]; then
       if bad tools_overlay; then fails+=("web_build(skipped)"); else step "web build" bash -c ". scripts/gate-steps.sh; gate_web_build"; fi
-      if bad web_build || bad "web_build(skipped)"; then fails+=("browser_checks(skipped)"); else step "browser checks" npm run -s e2e; step "browser: every app" npx playwright test --project=apps; fi
+      if bad web_build || bad "web_build(skipped)"; then fails+=("browser_checks(skipped)"); else step "browser checks" npm run -s e2e; step "browser checks: more suites" npm run -s e2e:more; step "browser: every app" npx playwright test --project=apps; fi
     else echo "verify: web build + browser checks $e2e" >&2; fi
     [[ ${#fails[@]} -eq 0 ]] || { echo "verify: ${#fails[@]} failed: ${fails[*]}"; exit 1; }
     echo "verify since ${2:-}: ok" ;;
@@ -169,7 +172,7 @@ case $cmd in
     UPDATE_CAPABILITIES=1 regen "$root/scripts/lane-lock.sh" npx vitest run test/capabilities.test.ts
     for g in first-class features; do [[ -f $M/scripts/$g.mts ]] && regen npx tsx scripts/$g.mts; done  # again: they read language.gen and the capabilities regenerated just above (order made the integrate check fail)
     git -C "$M" diff --name-only HEAD | grep -qE '^(apps/|packages/(forge|runtime|spec|core|a2ui)/|src/renderer/|src/a2ui/)' && regen "$root/scripts/lane-lock.sh" npx vitest run test/golden. -t catalog -u
-    git -C "$M" add -A src/shell/docs packages/docs packages/ai/skills.gen.ts .claude/skills docs/reference docs/contracts packages/runtime/contracts.gen.ts profiles/profile.schema.json test/golden contracts/index.json packages/spec packages/capabilities/registry.gen.ts src/renderer/capabilities.gen.ts test/golden/catalog.txt 2>/dev/null || true
+    (cd "$M" && . "$root/scripts/gate-steps.sh" && git_add_present . src/shell/docs packages/docs packages/ai/skills.gen.ts .claude/skills docs/reference docs/contracts packages/runtime/contracts.gen.ts profiles/profile.schema.json test/golden contracts/index.json packages/spec packages/capabilities/registry.gen.ts src/renderer/capabilities.gen.ts test/golden/catalog.txt) >>"$ML" 2>&1 || { tail -n 5 "$ML"; echo "merge $id aborted: staging the generated files failed (log $ML); main checkout untouched"; drop; exit 1; }
     # integration BEFORE the commit, on the regenerated tree: stale generated files, size:code, guard tests (and MERGE_BUNDLE=1: bundle budget); first error aborts, main checkout untouched
     (cd "$M" && bash scripts/merge-integrate.sh) >>"$ML" 2>&1 || { grep -E "^integrate" "$ML" | tail -n 12; echo "merge $id aborted: integrate failed (log $ML); main checkout untouched"; drop; exit 1; }
     UTOPIA_LANE_MERGE=1 git -C "$M" commit -q -m "$id: $title${adr:+ ($adr)}" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"

@@ -32,7 +32,7 @@ export const useIn = (key?: unknown, how: "translateY" | "scale" = "translateY",
   useEffect(() => {
     if (on) v.setValue(+still);
     if (still) v.setValue(+on);
-    else Animated.timing(v, { toValue: +on, delay: on ? Math.min(n, 8) * m.stagger : 0, duration: m.base, easing: Easing.bezier(...(m.curve.match(/-?\d*\.?\d+/g)!.map(Number) as [number, number, number, number])), useNativeDriver: !isWeb() }).start();
+    else Animated.timing(v, { toValue: +on, delay: on ? Math.min(n, 8) * m.stagger : 0, duration: m.base, easing: Easing.bezier(...(m.curve.match(/-?\d*\.?\d+/g)!.map(Number) as [number, number, number, number])), useNativeDriver: !isWeb() }).start(({ finished }) => { if (finished) v.setValue(+on); }); // the native driver leaves React's copy at the start value: set the end, or a later commit can draw it (an invisible screen on iOS)
   }, [v, still, key, on, n, m]);
   return { opacity: v, transform: [{ [how]: v.interpolate({ inputRange: [0, 1], outputRange: how === "scale" ? [0.98, 1] : [m.distance, 0] }) }] } as object;
 };

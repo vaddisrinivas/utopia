@@ -87,7 +87,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Key result"
+    "label": "+ Add"
    }
   },
   {

@@ -1,6 +1,6 @@
 {
  "id": "lock",
- "summary": "Ask for Face ID or a fingerprint before showing the list, if the person turns it on.",
+ "summary": "Ask for Face ID or a fingerprint each time the app opens, before showing anything of it, if the person turns it on.",
  "needs": [],
  "provides": [
   "native:unlock",
@@ -11,8 +11,8 @@
  "perms": [
   "biometrics"
  ],
- "ui": {
-  "open": false
+ "data": {
+  "$open": false
  },
  "settings": [
   {
@@ -34,7 +34,7 @@
       "@call": "not",
       "args": {
        "value": {
-        "@path": "/ui/open"
+        "@path": "/$open"
        }
       }
      }
@@ -43,17 +43,6 @@
   }
  },
  "components": [
-  {
-   "id": "t_list",
-   "visible": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@path": "/view/locked"
-     }
-    }
-   }
-  },
   {
    "id": "lock_row",
    "component": "Row",
@@ -90,7 +79,7 @@
   "unlock": [
    {
     "native": "unlock",
-    "into": "/ui/open"
+    "into": "/$open"
    }
   ]
  }

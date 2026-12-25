@@ -70,7 +70,7 @@ Errors mean Utopia refuses to install the file; the message names the component,
 
 ## Open it
 
-Run `npm run web`, then **Discover → Open an app** and paste the file's text (or its address). Utopia shows what the app asks for, then installs it. On a phone, share the file to Utopia.
+Run `npm run web`, then **Discover → Paste link** and paste the file's text (or its address), or **Open file**. Utopia shows what the app asks for, then installs it. On a phone, share the file to Utopia.
 
 ## Grow it
 

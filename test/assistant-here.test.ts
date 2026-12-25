@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { hereText } from "@utopia/ai/here";
 import { addSpend, spendOf, spendText } from "@utopia/runtime/spend";
 
-vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (id === "budget" ? { name: "Budget" } : null) } }));
+vi.mock("@utopia/device/device", () => ({ library: { aiUrl: () => "", key: () => "", get: (id: string) => (id === "budget" ? { name: "Budget" } : null) } }));
 beforeEach(() => {
   const m = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });

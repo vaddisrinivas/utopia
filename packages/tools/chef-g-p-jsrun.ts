@@ -31,22 +31,36 @@ class Scope {
 }
 
 const patternNames = (p: Node | null): string[] => !p ? [] : p.type === "Identifier" ? [p.name] : p.type === "ObjectPattern" ? p.properties.flatMap((q: Node) => patternNames(q.type === "RestElement" ? q.argument : q.value)) : p.type === "ArrayPattern" ? p.elements.flatMap(patternNames) : p.type === "AssignmentPattern" ? patternNames(p.left) : p.type === "RestElement" ? patternNames(p.argument) : [];
+const VAR_BODIES: Record<string, (s: Node) => Node[]> = {
+  IfStatement: (s) => [s.consequent, s.alternate], ForStatement: (s) => [s.init, s.body], ForInStatement: (s) => [s.left, s.body], ForOfStatement: (s) => [s.left, s.body],
+  WhileStatement: (s) => [s.body], DoWhileStatement: (s) => [s.body], LabeledStatement: (s) => [s.body], BlockStatement: (s) => s.body,
+  TryStatement: (s) => [s.block, s.handler?.body, s.finalizer], SwitchStatement: (s) => s.cases.flatMap((c: Node) => c.consequent),
+};
 function varNames(stmts: Node[], out: string[] = []): string[] {
   for (const s of stmts) {
     if (!s) continue;
-    switch (s.type) {
-      case "VariableDeclaration": if (s.kind === "var") s.declarations.forEach((d: Node) => out.push(...patternNames(d.id))); break;
-      case "IfStatement": varNames([s.consequent, s.alternate], out); break;
-      case "ForStatement": varNames([s.init, s.body], out); break;
-      case "ForInStatement": case "ForOfStatement": varNames([s.left, s.body], out); break;
-      case "WhileStatement": case "DoWhileStatement": case "LabeledStatement": varNames([s.body], out); break;
-      case "BlockStatement": varNames(s.body, out); break;
-      case "TryStatement": varNames([s.block, s.handler?.body, s.finalizer], out); break;
-      case "SwitchStatement": s.cases.forEach((c: Node) => varNames(c.consequent, out)); break;
-    }
+    if (s.type === "VariableDeclaration") { if (s.kind === "var") s.declarations.forEach((d: Node) => out.push(...patternNames(d.id))); }
+    else if (VAR_BODIES[s.type]) varNames(VAR_BODIES[s.type](s), out);
   }
   return out;
 }
+
+const BINOPS: Record<string, (a: any, b: any) => any> = {
+  "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => a / b, "%": (a, b) => a % b, "**": (a, b) => a ** b,
+  "==": (a, b) => a == b, "!=": (a, b) => a != b, "===": (a, b) => a === b, "!==": (a, b) => a !== b, // eslint-disable-line eqeqeq
+  "<": (a, b) => a < b, ">": (a, b) => a > b, "<=": (a, b) => a <= b, ">=": (a, b) => a >= b,
+  "<<": (a, b) => a << b, ">>": (a, b) => a >> b, ">>>": (a, b) => a >>> b, "&": (a, b) => a & b, "|": (a, b) => a | b, "^": (a, b) => a ^ b,
+  in: (a, b) => { if (b === null || typeof b !== "object" && typeof b !== "function") throw new TypeError(`Cannot use 'in' operator to search for '${String(a)}' in ${b}`); return a in b; },
+  instanceof: (a, b) => { if (typeof b !== "function") throw new TypeError("Right-hand side of 'instanceof' is not callable"); return a instanceof b; },
+};
+function binop(op: string, a: any, b: any): any {
+  if (!BINOPS[op]) throw new SyntaxError(`Unknown operator ${op}`);
+  return BINOPS[op](a, b);
+}
+
+const UNARY: Record<string, (v: any) => any> = { "!": (v) => !v, "-": (v) => -v, "+": (v) => +v, "~": (v) => ~v, typeof: (v) => typeof v, void: () => undefined };
+/** `&&`, `||` and `??` (and their `=` forms): true when the left value is the answer and the right side is not run. */
+const settled = (op: string, a: any) => (op.startsWith("&&") ? !a : op.startsWith("||") ? !!a : a !== null && a !== undefined);
 
 export type RunResult = { output: string[]; value?: string; error?: unknown };
 
@@ -65,7 +79,13 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
 
   // ----- drivers -----
   const runSync = (g: Gen) => { const r = g.next(); if (!r.done) throw new SyntaxError("await/yield is only valid in async functions and generators"); return r.value; };
-  const runAsync = (g: Gen) => new Promise((res, rej) => {
+  // A promise rejected with no stack left ends a Node process: an async call starts only with this much to spare.
+  const room = (n: number): number => n && room(n - 1);
+  const runAsync = (g: Gen) => {
+    try { room(1000); } catch (e) { return Promise.reject(e); }
+    return settle(g);
+  };
+  const settle = (g: Gen) => new Promise((res, rej) => {
     const go = (method: "next" | "throw", arg?: any) => {
       let r: IteratorResult<Sig, any>;
       try { r = g[method](arg); } catch (e) { rej(e); return; }
@@ -130,35 +150,36 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
   const fnName = (k: any, prefix = "") => (prefix ? prefix + " " : "") + (typeof k === "symbol" ? `[${k.description ?? ""}]` : String(k));
 
   // ----- classes -----
-  function* makeClass(n: Node, scope: Scope, nameHint = ""): Gen {
-    const name = n.id?.name ?? nameHint;
-    const cscope = new Scope(scope, scope.ctx);
-    cscope.privates = new Map();
-    if (n.id) cscope.declare(n.id.name, "const", undefined, false);
-    const parent = n.superClass ? yield* ev(n.superClass, scope) : undefined;
-    if (n.superClass && parent !== null && typeof parent !== "function") throw new TypeError(`Class extends value ${inspect(parent)} is not a constructor or null`);
-    const members: Node[] = n.body.body, ctorNode = members.find((m) => m.kind === "constructor")?.value;
-    const instanceFields: [any, Node][] = [];
-    const store = new WeakMap<object, Map<string, any>>();
-    const initFields = (obj: any) => {
-      store.set(obj, store.get(obj) ?? new Map());
-      for (const [key, f] of instanceFields) {
-        const ctx: Ctx = { thisValue: obj, thisInit: true, newTarget: undefined, home: C.prototype, fnArgs: [] };
-        const v = f.value ? runSync(named(f.value, new Scope(cscope, ctx), typeof key === "string" ? key.replace(/^#/, "") : "")) : undefined;
-        if (typeof key === "string" && key[0] === "#" && f.key.type === "PrivateIdentifier") store.get(obj)!.set(key.slice(1), v);
-        else Object.defineProperty(obj, key, { value: v, enumerable: true, writable: true, configurable: true });
-      }
-    };
-    const construct = (args: any[], newTarget: any) => {
-      const derived = !!n.superClass;
-      const ctx: Ctx = { thisValue: undefined, thisInit: !derived, newTarget, home: C.prototype, fnArgs: args, derived: derived ? { parent, init: initFields } : undefined };
-      if (!derived) { ctx.thisValue = Object.create(newTarget.prototype); initFields(ctx.thisValue); }
-      if (ctorNode) { const r = invoke(ctorNode, cscope, ctx, args, C); if (r !== null && (typeof r === "object" || typeof r === "function")) return r; }
-      else if (derived) { if (parent === null) throw new TypeError("Super constructor null of anonymous class is not a constructor"); ctx.thisValue = Reflect.construct(parent, args, newTarget); ctx.thisInit = true; initFields(ctx.thisValue); }
-      if (!ctx.thisInit) throw new ReferenceError("Must call super constructor in derived class before accessing 'this' or returning from derived constructor");
-      return ctx.thisValue;
-    };
-    const C: any = function (this: any, ...args: any[]) { if (!new.target) throw new TypeError(`Class constructor ${name} cannot be invoked without 'new'`); return construct(args, new.target); };
+  type Klass = { n: Node; name: string; cscope: Scope; parent: any; ctorNode?: Node; fields: [any, Node][]; store: WeakMap<object, Map<string, any>>; C: any; proto: any; statics: (() => void)[] };
+  /** A scope whose `this` is `obj`, for field initializers and static blocks. */
+  const memberScope = (k: Klass, obj: any, home: any) => new Scope(k.cscope, { thisValue: obj, thisInit: true, newTarget: undefined, home, fnArgs: [] });
+  const fieldValue = (k: Klass, value: Node | null, obj: any, home: any, name: string) => (value ? runSync(named(value, memberScope(k, obj, home), name)) : undefined);
+  const defineField = (obj: any, key: any, v: any) => Object.defineProperty(obj, key, { value: v, enumerable: true, writable: true, configurable: true });
+  function initFields(k: Klass, obj: any) {
+    k.store.set(obj, k.store.get(obj) ?? new Map());
+    for (const [key, f] of k.fields) {
+      const v = fieldValue(k, f.value, obj, k.C.prototype, typeof key === "string" ? key.replace(/^#/, "") : "");
+      if (typeof key === "string" && key[0] === "#" && f.key.type === "PrivateIdentifier") k.store.get(obj)!.set(key.slice(1), v);
+      else defineField(obj, key, v);
+    }
+  }
+  function superless(k: Klass, ctx: Ctx, args: any[], newTarget: any) {
+    if (k.parent === null) throw new TypeError("Super constructor null of anonymous class is not a constructor");
+    ctx.thisValue = Reflect.construct(k.parent, args, newTarget); ctx.thisInit = true; initFields(k, ctx.thisValue);
+  }
+  function construct(k: Klass, args: any[], newTarget: any) {
+    const derived = !!k.n.superClass;
+    const ctx: Ctx = { thisValue: undefined, thisInit: !derived, newTarget, home: k.C.prototype, fnArgs: args, derived: derived ? { parent: k.parent, init: (o) => initFields(k, o) } : undefined };
+    if (!derived) { ctx.thisValue = Object.create(newTarget.prototype); initFields(k, ctx.thisValue); }
+    if (k.ctorNode) { const r = invoke(k.ctorNode, k.cscope, ctx, args, k.C); if (r !== null && (typeof r === "object" || typeof r === "function")) return r; }
+    else if (derived) superless(k, ctx, args, newTarget);
+    if (!ctx.thisInit) throw new ReferenceError("Must call super constructor in derived class before accessing 'this' or returning from derived constructor");
+    return ctx.thisValue;
+  }
+  /** The constructor function and its prototype, chained to the superclass. */
+  function classObject(k: Klass) {
+    const { n, name, parent, ctorNode } = k;
+    const C: any = function (this: any, ...args: any[]) { if (!new.target) throw new TypeError(`Class constructor ${name} cannot be invoked without 'new'`); return construct(k, args, new.target); };
     classes.add(C);
     Object.defineProperty(C, "name", { value: name });
     Object.defineProperty(C, "length", { value: ctorNode ? ctorNode.params.length : 0 });
@@ -166,34 +187,57 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
     Object.defineProperty(proto, "constructor", { value: C, writable: true, configurable: true });
     Object.defineProperty(C, "prototype", { value: proto, writable: false });
     if (n.superClass && parent !== null) Object.setPrototypeOf(C, parent);
-    const statics: (() => void)[] = [];
-    for (const m of members) {
-      if (m.type === "StaticBlock") { statics.push(() => { const ctx: Ctx = { thisValue: C, thisInit: true, newTarget: undefined, home: C, fnArgs: [] }; const s = new Scope(cscope, ctx); declareBlock(m.body, s); runSync(execList(m.body, s)); }); continue; }
-      if (m.kind === "constructor") continue;
-      const isPriv = m.key.type === "PrivateIdentifier", key = yield* keyOf(m.key, m.computed, cscope), target = m.static ? C : proto;
-      if (m.type === "PropertyDefinition") {
-        if (m.static) statics.push(() => {
-          const ctx: Ctx = { thisValue: C, thisInit: true, newTarget: undefined, home: C, fnArgs: [] };
-          const v = m.value ? runSync(named(m.value, new Scope(cscope, ctx), String(key).replace(/^#/, ""))) : undefined;
-          if (isPriv) store.get(C)!.set(key.slice(1), v); else Object.defineProperty(C, key, { value: v, enumerable: true, writable: true, configurable: true });
-        });
-        else instanceFields.push([key, m]);
-        continue;
-      }
-      const f = makeFunction(m.value, cscope, fnName(key, m.kind === "get" || m.kind === "set" ? m.kind : ""), target);
-      if (isPriv) {
-        const pname = key.slice(1), prev = cscope.privates.get(pname);
-        cscope.privates.set(pname, m.kind === "method" ? { kind: "method", value: f, store } : ({ kind: "get", ...(prev ?? {}), [m.kind]: f, store } as Priv));
-        continue;
-      }
-      if (m.kind === "get" || m.kind === "set") Object.defineProperty(target, key, { ...Object.getOwnPropertyDescriptor(target, key), [m.kind]: f, configurable: true, enumerable: false });
-      else Object.defineProperty(target, key, { value: f, writable: true, configurable: true, enumerable: false });
-    }
-    for (const m of members) if (m.type === "PropertyDefinition" && m.key.type === "PrivateIdentifier") cscope.privates.set(m.key.name, { kind: "field", store });
+    k.C = C; k.proto = proto;
+  }
+  function staticBlock(k: Klass, m: Node) {
+    k.statics.push(() => { const s = memberScope(k, k.C, k.C); declareBlock(m.body, s); runSync(execList(m.body, s)); });
+  }
+  function fieldMember(k: Klass, m: Node, key: any) {
+    if (!m.static) { k.fields.push([key, m]); return; }
+    k.statics.push(() => {
+      const v = fieldValue(k, m.value, k.C, k.C, String(key).replace(/^#/, ""));
+      if (m.key.type === "PrivateIdentifier") k.store.get(k.C)!.set(key.slice(1), v); else defineField(k.C, key, v);
+    });
+  }
+  function method(k: Klass, m: Node, key: any) {
+    const target = m.static ? k.C : k.proto, accessor = m.kind === "get" || m.kind === "set";
+    const f = makeFunction(m.value, k.cscope, fnName(key, accessor ? m.kind : ""), target);
+    if (m.key.type === "PrivateIdentifier") {
+      const pname = key.slice(1), privates = k.cscope.privates!;
+      privates.set(pname, m.kind === "method" ? { kind: "method", value: f, store: k.store } : ({ kind: "get", ...(privates.get(pname) ?? {}), [m.kind]: f, store: k.store } as Priv));
+    } else if (accessor) Object.defineProperty(target, key, { ...Object.getOwnPropertyDescriptor(target, key), [m.kind]: f, configurable: true, enumerable: false });
+    else Object.defineProperty(target, key, { value: f, writable: true, configurable: true, enumerable: false });
+  }
+  function* member(k: Klass, m: Node): Gen<void> {
+    if (m.type === "StaticBlock") return staticBlock(k, m);
+    if (m.kind === "constructor") return;
+    const key = yield* keyOf(m.key, m.computed, k.cscope);
+    if (m.type === "PropertyDefinition") fieldMember(k, m, key); else method(k, m, key);
+  }
+  /** After the members: private fields are known to every method, then the class binds its own name and runs what is static. */
+  function finishClass(k: Klass, members: Node[]) {
+    const { n, cscope, store, C } = k;
+    for (const m of members) if (m.type === "PropertyDefinition" && m.key.type === "PrivateIdentifier") cscope.privates!.set(m.key.name, { kind: "field", store });
     if (members.some((m) => m.static && m.key?.type === "PrivateIdentifier")) store.set(C, new Map());
     if (n.id) { const b = cscope.vars.get(n.id.name)!; b.value = C; b.init = true; }
-    for (const s of statics) s();
-    return C;
+    for (const s of k.statics) s();
+  }
+  function* superOf(n: Node, scope: Scope): Gen {
+    if (!n.superClass) return undefined;
+    const parent = yield* ev(n.superClass, scope);
+    if (parent !== null && typeof parent !== "function") throw new TypeError(`Class extends value ${inspect(parent)} is not a constructor or null`);
+    return parent;
+  }
+  function* makeClass(n: Node, scope: Scope, nameHint = ""): Gen {
+    const cscope = new Scope(scope, scope.ctx);
+    cscope.privates = new Map();
+    if (n.id) cscope.declare(n.id.name, "const", undefined, false);
+    const members: Node[] = n.body.body;
+    const k: Klass = { n, name: n.id?.name ?? nameHint, cscope, parent: yield* superOf(n, scope), ctorNode: members.find((m) => m.kind === "constructor")?.value, fields: [], store: new WeakMap(), C: undefined, proto: undefined, statics: [] };
+    classObject(k);
+    for (const m of members) yield* member(k, m);
+    finishClass(k, members);
+    return k.C;
   }
   const privGet = (obj: any, name: string, scope: Scope) => {
     const p = scope.private_(name);
@@ -220,39 +264,42 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
     if (b.kind === "const") throw new TypeError("Assignment to constant variable.");
     b.value = v;
   }
+  function* bindDefault(p: Node, v: any, scope: Scope, mode: string): Gen<void> {
+    yield* bind(p.left, v === undefined ? yield* named(p.right, scope, p.left.type === "Identifier" ? p.left.name : "") : v, scope, mode);
+  }
+  function* bindArray(p: Node, v: any, scope: Scope, mode: string): Gen<void> {
+    if (v === null || v === undefined || typeof v[Symbol.iterator] !== "function") throw new TypeError(`${inspect(v)} is not iterable`);
+    const it = v[Symbol.iterator]();
+    let done = false;
+    try {
+      for (const el of p.elements) {
+        if (el?.type === "RestElement") { const rest: any[] = []; for (let r = it.next(); !r.done; r = it.next()) rest.push(r.value); done = true; yield* bind(el.argument, rest, scope, mode); break; }
+        const r = done ? { done: true, value: undefined } : it.next();
+        if (r.done) done = true;
+        if (el) yield* bind(el, r.value, scope, mode);
+      }
+    } finally { if (!done) it.return?.(); }
+  }
+  const restOf = (v: any, used: any[]) => { const rest: any = {}; for (const k of Reflect.ownKeys(Object(v))) if (!used.includes(k) && Object.getOwnPropertyDescriptor(v, k)?.enumerable) rest[k] = v[k]; return rest; };
+  function* bindObject(p: Node, v: any, scope: Scope, mode: string): Gen<void> {
+    if (v === null || v === undefined) throw new TypeError(`Cannot destructure '${v}' as it is ${v}.`);
+    const used: any[] = [];
+    for (const prop of p.properties) {
+      if (prop.type === "RestElement") { yield* bind(prop.argument, restOf(v, used), scope, mode); continue; }
+      const key = yield* keyOf(prop.key, prop.computed, scope);
+      used.push(key);
+      yield* bind(prop.value, guard(v[key]), scope, mode);
+    }
+  }
+  const BINDERS: Record<string, (p: Node, v: any, scope: Scope, mode: string) => Gen<void>> = {
+    *Identifier(p, v, scope, mode) { setName(p.name, v, scope, mode); },
+    *MemberExpression(p, v, scope) { (yield* ref(p, scope)).set(v); },
+    AssignmentPattern: bindDefault, ArrayPattern: bindArray, ObjectPattern: bindObject,
+  };
   function* bind(p: Node, v: any, scope: Scope, mode: string): Gen<void> {
     step();
-    switch (p.type) {
-      case "Identifier": setName(p.name, v, scope, mode); return;
-      case "MemberExpression": { const r = yield* ref(p, scope); r.set(v); return; }
-      case "AssignmentPattern": yield* bind(p.left, v === undefined ? yield* named(p.right, scope, p.left.type === "Identifier" ? p.left.name : "") : v, scope, mode); return;
-      case "ArrayPattern": {
-        if (v === null || v === undefined || typeof v[Symbol.iterator] !== "function") throw new TypeError(`${inspect(v)} is not iterable`);
-        const it = v[Symbol.iterator]();
-        let done = false;
-        try {
-          for (const el of p.elements) {
-            if (el?.type === "RestElement") { const rest: any[] = []; for (let r = it.next(); !r.done; r = it.next()) rest.push(r.value); done = true; yield* bind(el.argument, rest, scope, mode); break; }
-            const r = done ? { done: true, value: undefined } : it.next();
-            if (r.done) done = true;
-            if (el) yield* bind(el, r.value, scope, mode);
-          }
-        } finally { if (!done) it.return?.(); }
-        return;
-      }
-      case "ObjectPattern": {
-        if (v === null || v === undefined) throw new TypeError(`Cannot destructure '${v}' as it is ${v}.`);
-        const used: any[] = [];
-        for (const prop of p.properties) {
-          if (prop.type === "RestElement") { const rest: any = {}; for (const k of Reflect.ownKeys(Object(v))) if (!used.includes(k) && Object.getOwnPropertyDescriptor(v, k)?.enumerable) rest[k] = v[k]; yield* bind(prop.argument, rest, scope, mode); continue; }
-          const key = yield* keyOf(prop.key, prop.computed, scope);
-          used.push(key);
-          yield* bind(prop.value, guard(v[key]), scope, mode);
-        }
-        return;
-      }
-    }
-    throw new SyntaxError(`Cannot bind to ${p.type}`);
+    if (!BINDERS[p.type]) throw new SyntaxError(`Cannot bind to ${p.type}`);
+    yield* BINDERS[p.type](p, v, scope, mode);
   }
   function declareBlock(stmts: Node[], scope: Scope) {
     for (const s of stmts) {
@@ -296,113 +343,141 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
     if (c.k === "continue") return !c.label || labels.includes(c.label) ? "continue" : "exit";
     return c.k === "return" ? "exit" : null;
   };
-  function* exec(s: Node, scope: Scope, labels: string[] = []): Gen<C> {
-    step();
-    switch (s.type) {
-      case "ExpressionStatement": return { k: "normal", v: yield* ev(s.expression, scope) };
-      case "VariableDeclaration":
-        for (const d of s.declarations) {
-          if (!d.init && s.kind === "var") continue;
-          const v = d.init ? yield* named(d.init, scope, d.id.type === "Identifier" ? d.id.name : "") : undefined;
-          yield* bind(d.id, v, scope, s.kind === "var" ? "assign" : s.kind);
-        }
-        return NORMAL;
-      case "FunctionDeclaration": case "EmptyStatement": case "DebuggerStatement": return NORMAL;
-      case "ClassDeclaration": { const C = yield* makeClass(s, scope); setName(s.id.name, C, scope, "let"); return NORMAL; }
-      case "ReturnStatement": return { k: "return", v: s.argument ? yield* ev(s.argument, scope) : undefined };
-      case "BreakStatement": return { k: "break", label: s.label?.name };
-      case "ContinueStatement": return { k: "continue", label: s.label?.name };
-      case "ThrowStatement": throw yield* ev(s.argument, scope);
-      case "BlockStatement": return yield* block(s.body, scope);
-      case "IfStatement": return (yield* ev(s.test, scope)) ? yield* exec(s.consequent, scope) : s.alternate ? yield* exec(s.alternate, scope) : NORMAL;
-      case "LabeledStatement": { const c = yield* exec(s.body, scope, [...labels, s.label.name]); return c.k === "break" && c.label === s.label.name ? NORMAL : c; }
-      case "WhileStatement": case "DoWhileStatement": {
-        let v: any;
-        for (let first = true; ; first = false) {
-          if (!(first && s.type === "DoWhileStatement") && !(yield* ev(s.test, scope))) break;
-          const c = yield* exec(s.body, scope), d = loopDone(c, labels);
-          if (c.v !== undefined) v = c.v;
-          if (d === "break") break;
-          if (d === "exit") return c;
-        }
-        return { k: "normal", v };
-      }
-      case "ForStatement": {
-        const loop = new Scope(scope, scope.ctx), perIter = s.init?.type === "VariableDeclaration" && s.init.kind !== "var" ? s.init.declarations.flatMap((d: Node) => patternNames(d.id)) : [];
-        if (s.init?.type === "VariableDeclaration") { declareBlock([s.init], loop); yield* exec(s.init, loop); } else if (s.init) yield* ev(s.init, loop);
-        let iter = loop, v: any;
-        const copy = () => { const n = new Scope(scope, scope.ctx); for (const name of perIter) n.vars.set(name, { ...iter.vars.get(name)! }); return n; };
-        if (perIter.length) iter = copy();
-        for (;;) {
-          if (s.test && !(yield* ev(s.test, iter))) break;
-          const c = yield* exec(s.body, iter), d = loopDone(c, labels);
-          if (c.v !== undefined) v = c.v;
-          if (d === "break") break;
-          if (d === "exit") return c;
-          if (perIter.length) iter = copy();
-          if (s.update) yield* ev(s.update, iter);
-        }
-        return { k: "normal", v };
-      }
-      case "ForInStatement": case "ForOfStatement": {
-        const right = yield* ev(s.right, scope);
-        let it: any;
-        if (s.type === "ForInStatement") { const keys: string[] = []; for (const key in right) keys.push(key); it = keys[Symbol.iterator](); }
-        else if (s.await) it = (right?.[Symbol.asyncIterator] ?? right?.[Symbol.iterator])?.call(right);
-        else { if (right === null || right === undefined || typeof right[Symbol.iterator] !== "function") throw new TypeError(`${text(s.right)} is not iterable`); it = right[Symbol.iterator](); }
-        let v: any, done = false;
-        try {
-          for (;;) {
-            let r = it.next();
-            if (s.type === "ForOfStatement" && s.await) r = yield { await: r };
-            if (r.done) { done = true; break; }
-            const value = s.type === "ForOfStatement" && s.await ? yield { await: r.value } : r.value;
-            const iter = new Scope(scope, scope.ctx);
-            if (s.left.type === "VariableDeclaration") {
-              if (s.left.kind !== "var") patternNames(s.left.declarations[0].id).forEach((n) => iter.declare(n, s.left.kind, undefined, false));
-              yield* bind(s.left.declarations[0].id, value, iter, s.left.kind === "var" ? "assign" : s.left.kind);
-            } else yield* bind(s.left, value, iter, "assign");
-            const c = yield* exec(s.body, iter), d = loopDone(c, labels);
-            if (c.v !== undefined) v = c.v;
-            if (d === "break") break;
-            if (d === "exit") return c;
-          }
-        } finally { if (!done) it.return?.(); }
-        return { k: "normal", v };
-      }
-      case "TryStatement": {
-        let c: C = NORMAL;
-        try { c = yield* block(s.block.body, scope); }
-        catch (e) {
-          if (e instanceof Halt || !s.handler) throw e;
-          const cs = new Scope(scope, scope.ctx);
-          if (s.handler.param) { patternNames(s.handler.param).forEach((n) => cs.declare(n, "let", undefined, true)); yield* bind(s.handler.param, e, cs, "let"); }
-          c = yield* block(s.handler.body.body, cs);
-        } finally {
-          if (s.finalizer && !halted) { const f = yield* block(s.finalizer.body, scope); if (f.k !== "normal") return f; }
-        }
-        return c;
-      }
-      case "SwitchStatement": {
-        const d = yield* ev(s.discriminant, scope), inner = new Scope(scope, scope.ctx);
-        s.cases.forEach((c: Node) => declareBlock(c.consequent, inner));
-        let start = -1;
-        for (let i = 0; i < s.cases.length && start < 0; i++) if (s.cases[i].test && (yield* ev(s.cases[i].test, inner)) === d) start = i;
-        if (start < 0) start = s.cases.findIndex((c: Node) => !c.test);
-        if (start < 0) return NORMAL;
-        let v: any;
-        for (let i = start; i < s.cases.length; i++) {
-          const c = yield* execList(s.cases[i].consequent, inner);
-          if (c.v !== undefined) v = c.v;
-          if (c.k === "break" && !c.label) return { k: "normal", v };
-          if (c.k !== "normal") return c;
-        }
-        return { k: "normal", v };
-      }
-      case "WithStatement": throw new SyntaxError("'with' is not supported in the playground");
-      case "ImportDeclaration": case "ExportNamedDeclaration": case "ExportDefaultDeclaration": case "ExportAllDeclaration": throw new SyntaxError("import/export are not available in the playground");
+  /** One turn of a loop's body: its completion, what the loop does next, and the loop's value so far. */
+  function* turn(body: Node, scope: Scope, labels: string[], was: any): Gen<{ c: C; d: ReturnType<typeof loopDone>; v: any }> {
+    const c = yield* exec(body, scope);
+    return { c, d: loopDone(c, labels), v: c.v !== undefined ? c.v : was };
+  }
+  function* whileLoop(s: Node, scope: Scope, labels: string[]): Gen<C> {
+    let v: any;
+    for (let first = true; ; first = false) {
+      if (!(first && s.type === "DoWhileStatement") && !(yield* ev(s.test, scope))) break;
+      const t = yield* turn(s.body, scope, labels, v);
+      v = t.v;
+      if (t.d === "break") break;
+      if (t.d === "exit") return t.c;
     }
-    throw new SyntaxError(`Unsupported statement ${s.type}`);
+    return { k: "normal", v };
+  }
+  function* forInit(s: Node, loop: Scope): Gen<void> {
+    if (s.init?.type === "VariableDeclaration") { declareBlock([s.init], loop); yield* exec(s.init, loop); }
+    else if (s.init) yield* ev(s.init, loop);
+  }
+  function* forLoop(s: Node, scope: Scope, labels: string[]): Gen<C> {
+    const loop = new Scope(scope, scope.ctx), perIter = s.init?.type === "VariableDeclaration" && s.init.kind !== "var" ? s.init.declarations.flatMap((d: Node) => patternNames(d.id)) : [];
+    yield* forInit(s, loop);
+    let iter = loop, v: any;
+    // each turn gets its own copy of the `let` names, so a closure keeps the value of its turn
+    const copy = () => { if (!perIter.length) return; const n = new Scope(scope, scope.ctx); for (const name of perIter) n.vars.set(name, { ...iter.vars.get(name)! }); iter = n; };
+    copy();
+    for (;;) {
+      if (s.test && !(yield* ev(s.test, iter))) break;
+      const t = yield* turn(s.body, iter, labels, v);
+      v = t.v;
+      if (t.d === "break") break;
+      if (t.d === "exit") return t.c;
+      copy();
+      if (s.update) yield* ev(s.update, iter);
+    }
+    return { k: "normal", v };
+  }
+  /** What a for-in walks (the keys) or a for-of walks (the value's own iterator, async first for `for await`). */
+  function iterate(s: Node, right: any): any {
+    if (s.type === "ForInStatement") { const keys: string[] = []; for (const key in right) keys.push(key); return keys[Symbol.iterator](); }
+    if (s.await) return (right?.[Symbol.asyncIterator] ?? right?.[Symbol.iterator])?.call(right);
+    if (right === null || right === undefined || typeof right[Symbol.iterator] !== "function") throw new TypeError(`${text(s.right)} is not iterable`);
+    return right[Symbol.iterator]();
+  }
+  function* bindLeft(left: Node, value: any, iter: Scope): Gen<void> {
+    if (left.type !== "VariableDeclaration") { yield* bind(left, value, iter, "assign"); return; }
+    if (left.kind !== "var") patternNames(left.declarations[0].id).forEach((n) => iter.declare(n, left.kind, undefined, false));
+    yield* bind(left.declarations[0].id, value, iter, left.kind === "var" ? "assign" : left.kind);
+  }
+  function* forEachLoop(s: Node, scope: Scope, labels: string[]): Gen<C> {
+    const it = iterate(s, yield* ev(s.right, scope)), isAwait = s.type === "ForOfStatement" && s.await;
+    let v: any, done = false;
+    try {
+      for (;;) {
+        let r = it.next();
+        if (isAwait) r = yield { await: r };
+        if (r.done) { done = true; break; }
+        const value = isAwait ? yield { await: r.value } : r.value;
+        const iter = new Scope(scope, scope.ctx);
+        yield* bindLeft(s.left, value, iter);
+        const t = yield* turn(s.body, iter, labels, v);
+        v = t.v;
+        if (t.d === "break") break;
+        if (t.d === "exit") return t.c;
+      }
+    } finally { if (!done) it.return?.(); }
+    return { k: "normal", v };
+  }
+  function* handle(h: Node, error: unknown, scope: Scope): Gen<C> {
+    const cs = new Scope(scope, scope.ctx);
+    if (h.param) { patternNames(h.param).forEach((n) => cs.declare(n, "let", undefined, true)); yield* bind(h.param, error, cs, "let"); }
+    return yield* block(h.body.body, cs);
+  }
+  function* tryStatement(s: Node, scope: Scope): Gen<C> {
+    let c: C = NORMAL;
+    try { c = yield* block(s.block.body, scope); }
+    catch (e) {
+      if (e instanceof Halt || !s.handler) throw e;
+      c = yield* handle(s.handler, e, scope);
+    } finally {
+      if (s.finalizer && !halted) { const f = yield* block(s.finalizer.body, scope); if (f.k !== "normal") return f; }
+    }
+    return c;
+  }
+  /** The first case that matches, else `default`, else none (-1). */
+  function* caseOf(cases: Node[], d: unknown, scope: Scope): Gen<number> {
+    for (let i = 0; i < cases.length; i++) if (cases[i].test && (yield* ev(cases[i].test, scope)) === d) return i;
+    return cases.findIndex((c: Node) => !c.test);
+  }
+  function* switchStatement(s: Node, scope: Scope): Gen<C> {
+    const d = yield* ev(s.discriminant, scope), inner = new Scope(scope, scope.ctx);
+    s.cases.forEach((c: Node) => declareBlock(c.consequent, inner));
+    const start = yield* caseOf(s.cases, d, inner);
+    if (start < 0) return NORMAL;
+    let v: any;
+    for (let i = start; i < s.cases.length; i++) {
+      const c = yield* execList(s.cases[i].consequent, inner);
+      if (c.v !== undefined) v = c.v;
+      if (c.k === "break" && !c.label) return { k: "normal", v };
+      if (c.k !== "normal") return c;
+    }
+    return { k: "normal", v };
+  }
+  function* declaration(s: Node, scope: Scope): Gen<C> {
+    for (const d of s.declarations) {
+      if (!d.init && s.kind === "var") continue;
+      const v = d.init ? yield* named(d.init, scope, d.id.type === "Identifier" ? d.id.name : "") : undefined;
+      yield* bind(d.id, v, scope, s.kind === "var" ? "assign" : s.kind);
+    }
+    return NORMAL;
+  }
+  const noModules = function* (): Gen<C> { throw new SyntaxError("import/export are not available in the playground"); };
+  const nothing = function* (): Gen<C> { return NORMAL; };
+  const STATEMENTS: Record<string, (s: Node, scope: Scope, labels: string[]) => Gen<C>> = {
+    *ExpressionStatement(s, scope) { return { k: "normal", v: yield* ev(s.expression, scope) }; },
+    VariableDeclaration: declaration,
+    FunctionDeclaration: nothing, EmptyStatement: nothing, DebuggerStatement: nothing,
+    *ClassDeclaration(s, scope) { setName(s.id.name, yield* makeClass(s, scope), scope, "let"); return NORMAL; },
+    *ReturnStatement(s, scope) { return { k: "return", v: s.argument ? yield* ev(s.argument, scope) : undefined }; },
+    *BreakStatement(s) { return { k: "break", label: s.label?.name }; },
+    *ContinueStatement(s) { return { k: "continue", label: s.label?.name }; },
+    *ThrowStatement(s, scope) { throw yield* ev(s.argument, scope); },
+    *BlockStatement(s, scope) { return yield* block(s.body, scope); },
+    *IfStatement(s, scope) { const branch = (yield* ev(s.test, scope)) ? s.consequent : s.alternate; return branch ? yield* exec(branch, scope) : NORMAL; },
+    *LabeledStatement(s, scope, labels) { const c = yield* exec(s.body, scope, [...labels, s.label.name]); return c.k === "break" && c.label === s.label.name ? { k: "normal", v: c.v } : c; },
+    WhileStatement: whileLoop, DoWhileStatement: whileLoop, ForStatement: forLoop, ForInStatement: forEachLoop, ForOfStatement: forEachLoop,
+    TryStatement: tryStatement, SwitchStatement: switchStatement,
+    *WithStatement() { throw new SyntaxError("'with' is not supported in the playground"); },
+    ImportDeclaration: noModules, ExportNamedDeclaration: noModules, ExportDefaultDeclaration: noModules, ExportAllDeclaration: noModules,
+  };
+  function exec(s: Node, scope: Scope, labels: string[] = []): Gen<C> {
+    step();
+    if (!STATEMENTS[s.type]) throw new SyntaxError(`Unsupported statement ${s.type}`);
+    return STATEMENTS[s.type](s, scope, labels);
   }
 
   // ----- expressions -----
@@ -411,181 +486,210 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
     for (const a of list) if (a.type === "SpreadElement") out.push(...(yield* ev(a.argument, scope))); else out.push(yield* ev(a, scope));
     return out;
   }
-  const binop = (op: string, a: any, b: any): any => {
-    switch (op) {
-      case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return a / b; case "%": return a % b; case "**": return a ** b;
-      case "==": return a == b; case "!=": return a != b; case "===": return a === b; case "!==": return a !== b; // eslint-disable-line eqeqeq
-      case "<": return a < b; case ">": return a > b; case "<=": return a <= b; case ">=": return a >= b;
-      case "<<": return a << b; case ">>": return a >> b; case ">>>": return a >>> b; case "&": return a & b; case "|": return a | b; case "^": return a ^ b;
-      case "in": if (b === null || typeof b !== "object" && typeof b !== "function") throw new TypeError(`Cannot use 'in' operator to search for '${String(a)}' in ${b}`); return a in b;
-      case "instanceof": if (typeof b !== "function") throw new TypeError("Right-hand side of 'instanceof' is not callable"); return a instanceof b;
-    }
-    throw new SyntaxError(`Unknown operator ${op}`);
-  };
+  function* superCall(n: Node, scope: Scope): Gen {
+    const ctx = scope.ctx;
+    if (!ctx.derived) throw new SyntaxError("'super' keyword unexpected here");
+    if (ctx.thisInit) throw new ReferenceError("Super constructor may only be called once");
+    const a = yield* args(n.arguments, scope);
+    if (ctx.derived.parent === null) throw new TypeError("Super constructor null of anonymous class is not a constructor");
+    ctx.thisValue = Reflect.construct(ctx.derived.parent, a, ctx.newTarget); ctx.thisInit = true;
+    ctx.derived.init(ctx.thisValue);
+    return undefined;
+  }
+  /** The function a call or a tag names, with the `this` it is called on. */
+  function* callee(c: Node, scope: Scope): Gen<{ fn: any; thisArg?: any }> {
+    if (c.type !== "MemberExpression") return { fn: yield* ev(c, scope) };
+    const r = yield* ref(c, scope);
+    return { fn: r.get(), thisArg: c.object.type === "Super" ? scope.ctx.thisValue : r.thisArg };
+  }
   function* call(n: Node, scope: Scope): Gen {
     const c = n.callee;
-    if (c.type === "Super") {
-      const ctx = scope.ctx;
-      if (!ctx.derived) throw new SyntaxError("'super' keyword unexpected here");
-      if (ctx.thisInit) throw new ReferenceError("Super constructor may only be called once");
-      const a = yield* args(n.arguments, scope);
-      if (ctx.derived.parent === null) throw new TypeError("Super constructor null of anonymous class is not a constructor");
-      ctx.thisValue = Reflect.construct(ctx.derived.parent, a, ctx.newTarget); ctx.thisInit = true;
-      ctx.derived.init(ctx.thisValue);
-      return undefined;
-    }
-    let fn: any, thisArg: any;
-    if (c.type === "MemberExpression") {
-      const r = yield* ref(c, scope);
-      fn = r.get(); thisArg = c.object.type === "Super" ? scope.ctx.thisValue : r.thisArg;
-    } else fn = yield* ev(c, scope);
+    if (c.type === "Super") return yield* superCall(n, scope);
+    const { fn, thisArg } = yield* callee(c, scope);
     if (n.optional && (fn === null || fn === undefined)) throw new Short();
     const a = yield* args(n.arguments, scope);
     if (typeof fn !== "function") throw new TypeError(`${text(c)} is not a function`);
     return guard(Reflect.apply(fn, thisArg, a));
   }
-  function* ev(n: Node, scope: Scope): Gen {
-    step();
-    switch (n.type) {
-      case "Literal": return n.regex ? new RegExp(n.regex.pattern, n.regex.flags) : n.bigint !== undefined ? BigInt(n.bigint) : n.value;
-      case "Identifier": return lookup(n.name, scope);
-      case "ThisExpression": if (!scope.ctx.thisInit) throw new ReferenceError("Must call super constructor in derived class before accessing 'this' or returning from derived constructor"); return scope.ctx.thisValue;
-      case "TemplateLiteral": { let s = n.quasis[0].value.cooked; for (let i = 0; i < n.expressions.length; i++) s += `${yield* ev(n.expressions[i], scope)}` + n.quasis[i + 1].value.cooked; return s; }
-      case "TaggedTemplateExpression": {
-        let strings = templates.get(n);
-        if (!strings) { strings = Object.freeze(Object.defineProperty(n.quasi.quasis.map((q: Node) => q.value.cooked ?? undefined), "raw", { value: Object.freeze(n.quasi.quasis.map((q: Node) => q.value.raw)) })); templates.set(n, strings); }
-        const values: any[] = [];
-        for (const e of n.quasi.expressions) values.push(yield* ev(e, scope));
-        let fn: any, thisArg: any;
-        if (n.tag.type === "MemberExpression") { const r = yield* ref(n.tag, scope); fn = r.get(); thisArg = r.thisArg; } else fn = yield* ev(n.tag, scope);
-        if (typeof fn !== "function") throw new TypeError(`${text(n.tag)} is not a function`);
-        return guard(Reflect.apply(fn, thisArg, [strings, ...values]));
-      }
-      case "ArrayExpression": {
-        const out: any[] = [];
-        for (const e of n.elements) { if (e === null) out.length++; else if (e.type === "SpreadElement") out.push(...(yield* ev(e.argument, scope))); else out.push(yield* ev(e, scope)); }
-        return out;
-      }
-      case "ObjectExpression": {
-        const o: any = {};
-        for (const p of n.properties) {
-          if (p.type === "SpreadElement") { Object.assign(o, yield* ev(p.argument, scope)); continue; }
-          const key = yield* keyOf(p.key, p.computed, scope);
-          if (p.kind === "get" || p.kind === "set") { Object.defineProperty(o, key, { ...Object.getOwnPropertyDescriptor(o, key), [p.kind]: makeFunction(p.value, scope, fnName(key, p.kind), o), enumerable: true, configurable: true }); continue; }
-          if (!p.computed && !p.shorthand && !p.method && key === "__proto__") { const proto = yield* ev(p.value, scope); if (proto === null || typeof proto === "object") Object.setPrototypeOf(o, proto); continue; }
-          const v = p.method ? makeFunction(p.value, scope, fnName(key), o) : yield* named(p.value, scope, typeof key === "string" ? key : "");
-          Object.defineProperty(o, key, { value: v, enumerable: true, writable: true, configurable: true });
-        }
-        return o;
-      }
-      case "FunctionExpression": case "ArrowFunctionExpression": return makeFunction(n, scope);
-      case "ClassExpression": return yield* makeClass(n, scope);
-      case "UnaryExpression": {
-        if (n.operator === "typeof" && n.argument.type === "Identifier" && !scope.find(n.argument.name)) return "undefined";
-        if (n.operator === "delete") {
-          if (n.argument.type !== "MemberExpression") return n.argument.type !== "Identifier";
-          const obj = yield* ev(n.argument.object, scope), key = yield* keyOf(n.argument.property, n.argument.computed, scope);
-          return delete obj[key];
-        }
-        const v = yield* ev(n.argument, scope);
-        switch (n.operator) { case "!": return !v; case "-": return -v; case "+": return +v; case "~": return ~v; case "typeof": return typeof v; case "void": return undefined; }
-        break;
-      }
-      case "UpdateExpression": {
-        const r = yield* ref(n.argument, scope);
-        let t = r.get();
-        const old = n.operator === "++" ? t++ : t--;
-        r.set(t);
-        return n.prefix ? t : old;
-      }
-      case "BinaryExpression": {
-        if (n.left.type === "PrivateIdentifier") { const obj = yield* ev(n.right, scope); return scope.private_(n.left.name).store.has(obj); }
-        const a = yield* ev(n.left, scope), b = yield* ev(n.right, scope);
-        return binop(n.operator, a, b);
-      }
-      case "LogicalExpression": {
-        const a = yield* ev(n.left, scope);
-        if (n.operator === "&&" ? !a : n.operator === "||" ? a : a !== null && a !== undefined) return a;
-        return yield* ev(n.right, scope);
-      }
-      case "AssignmentExpression": {
-        if (n.operator === "=") {
-          if (n.left.type === "ObjectPattern" || n.left.type === "ArrayPattern") { const v = yield* ev(n.right, scope); yield* bind(n.left, v, scope, "assign"); return v; }
-          const r = yield* ref(n.left, scope), v = yield* named(n.right, scope, n.left.type === "Identifier" ? n.left.name : "");
-          r.set(v); return v;
-        }
-        const r = yield* ref(n.left, scope), cur = r.get();
-        if (n.operator === "&&=" || n.operator === "||=" || n.operator === "??=") {
-          if (n.operator === "&&=" ? !cur : n.operator === "||=" ? cur : cur !== null && cur !== undefined) return cur;
-          const v = yield* named(n.right, scope, n.left.type === "Identifier" ? n.left.name : ""); r.set(v); return v;
-        }
-        const v = binop(n.operator.slice(0, -1), cur, yield* ev(n.right, scope));
-        r.set(v); return v;
-      }
-      case "ConditionalExpression": return (yield* ev(n.test, scope)) ? yield* ev(n.consequent, scope) : yield* ev(n.alternate, scope);
-      case "SequenceExpression": { let v: any; for (const e of n.expressions) v = yield* ev(e, scope); return v; }
-      case "MemberExpression": return (yield* ref(n, scope)).get();
-      case "ChainExpression": try { return yield* ev(n.expression, scope); } catch (e) { if (e instanceof Short) return undefined; throw e; }
-      case "CallExpression": return yield* call(n, scope);
-      case "NewExpression": {
-        const C = yield* ev(n.callee, scope), a = yield* args(n.arguments, scope);
-        if (typeof C !== "function") throw new TypeError(`${text(n.callee)} is not a constructor`);
-        return guard(Reflect.construct(C, a));
-      }
-      case "AwaitExpression": return yield { await: yield* ev(n.argument, scope) };
-      case "YieldExpression": {
-        const v = n.argument ? yield* ev(n.argument, scope) : undefined;
-        if (!n.delegate) return yield { yield: v };
-        const it = v[Symbol.iterator]();
-        let r = it.next();
-        while (!r.done) { const sent = yield { yield: r.value }; r = it.next(sent); }
-        return r.value;
-      }
-      case "MetaProperty": return n.meta.name === "new" ? scope.ctx.newTarget : undefined;
-      case "ImportExpression": return Promise.reject(new Error("import() is not available in the playground"));
-      case "Super": throw new SyntaxError("'super' keyword unexpected here");
+  /** A tagged template's strings: one frozen array for each place in the source. */
+  function stringsOf(n: Node): any {
+    let strings = templates.get(n);
+    if (!strings) { strings = Object.freeze(Object.defineProperty(n.quasi.quasis.map((q: Node) => q.value.cooked ?? undefined), "raw", { value: Object.freeze(n.quasi.quasis.map((q: Node) => q.value.raw)) })); templates.set(n, strings); }
+    return strings;
+  }
+  function* tagged(n: Node, scope: Scope): Gen {
+    const strings = stringsOf(n), values: any[] = [];
+    for (const e of n.quasi.expressions) values.push(yield* ev(e, scope));
+    // unlike a call, a tag on `super.x` keeps the `this` the reference itself has
+    let fn: any, thisArg: any;
+    if (n.tag.type === "MemberExpression") { const r = yield* ref(n.tag, scope); fn = r.get(); thisArg = r.thisArg; } else fn = yield* ev(n.tag, scope);
+    if (typeof fn !== "function") throw new TypeError(`${text(n.tag)} is not a function`);
+    return guard(Reflect.apply(fn, thisArg, [strings, ...values]));
+  }
+  function* arrayExpression(n: Node, scope: Scope): Gen {
+    const out: any[] = [];
+    for (const e of n.elements) { if (e === null) out.length++; else if (e.type === "SpreadElement") out.push(...(yield* ev(e.argument, scope))); else out.push(yield* ev(e, scope)); }
+    return out;
+  }
+  const isProtoKey = (p: Node, key: unknown) => !p.computed && !p.shorthand && !p.method && key === "__proto__";
+  function* property(o: any, p: Node, scope: Scope): Gen<void> {
+    if (p.type === "SpreadElement") { Object.assign(o, yield* ev(p.argument, scope)); return; }
+    const key = yield* keyOf(p.key, p.computed, scope);
+    if (p.kind === "get" || p.kind === "set") { Object.defineProperty(o, key, { ...Object.getOwnPropertyDescriptor(o, key), [p.kind]: makeFunction(p.value, scope, fnName(key, p.kind), o), enumerable: true, configurable: true }); return; }
+    if (isProtoKey(p, key)) { const proto = yield* ev(p.value, scope); if (proto === null || typeof proto === "object") Object.setPrototypeOf(o, proto); return; }
+    const v = p.method ? makeFunction(p.value, scope, fnName(key), o) : yield* named(p.value, scope, typeof key === "string" ? key : "");
+    defineField(o, key, v);
+  }
+  function* objectExpression(n: Node, scope: Scope): Gen {
+    const o: any = {};
+    for (const p of n.properties) yield* property(o, p, scope);
+    return o;
+  }
+  function* deletion(target: Node, scope: Scope): Gen {
+    if (target.type !== "MemberExpression") return target.type !== "Identifier";
+    const obj = yield* ev(target.object, scope), key = yield* keyOf(target.property, target.computed, scope);
+    return delete obj[key];
+  }
+  function* unary(n: Node, scope: Scope): Gen {
+    if (n.operator === "typeof" && n.argument.type === "Identifier" && !scope.find(n.argument.name)) return "undefined";
+    if (n.operator === "delete") return yield* deletion(n.argument, scope);
+    const v = yield* ev(n.argument, scope);
+    if (!UNARY[n.operator]) throw new SyntaxError(`Unsupported expression ${n.type}`);
+    return UNARY[n.operator](v);
+  }
+  function* assign(n: Node, scope: Scope): Gen {
+    if (n.left.type === "ObjectPattern" || n.left.type === "ArrayPattern") { const v = yield* ev(n.right, scope); yield* bind(n.left, v, scope, "assign"); return v; }
+    const r = yield* ref(n.left, scope), v = yield* named(n.right, scope, n.left.type === "Identifier" ? n.left.name : "");
+    r.set(v); return v;
+  }
+  function* compoundAssign(n: Node, scope: Scope): Gen {
+    const r = yield* ref(n.left, scope), cur = r.get();
+    if (n.operator === "&&=" || n.operator === "||=" || n.operator === "??=") {
+      if (settled(n.operator, cur)) return cur;
+      const v = yield* named(n.right, scope, n.left.type === "Identifier" ? n.left.name : ""); r.set(v); return v;
     }
-    throw new SyntaxError(`Unsupported expression ${n.type}`);
+    const v = binop(n.operator.slice(0, -1), cur, yield* ev(n.right, scope));
+    r.set(v); return v;
+  }
+  function* yieldExpression(n: Node, scope: Scope): Gen {
+    const v = n.argument ? yield* ev(n.argument, scope) : undefined;
+    if (!n.delegate) return yield { yield: v };
+    const it = v[Symbol.iterator]();
+    let r = it.next();
+    while (!r.done) { const sent = yield { yield: r.value }; r = it.next(sent); }
+    return r.value;
+  }
+  const EXPRESSIONS: Record<string, (n: Node, scope: Scope) => Gen> = {
+    *Literal(n) { return n.regex ? new RegExp(n.regex.pattern, n.regex.flags) : n.bigint !== undefined ? BigInt(n.bigint) : n.value; },
+    *Identifier(n, scope) { return lookup(n.name, scope); },
+    *ThisExpression(_n, scope) { if (!scope.ctx.thisInit) throw new ReferenceError("Must call super constructor in derived class before accessing 'this' or returning from derived constructor"); return scope.ctx.thisValue; },
+    *TemplateLiteral(n, scope) { let s = n.quasis[0].value.cooked; for (let i = 0; i < n.expressions.length; i++) s += `${yield* ev(n.expressions[i], scope)}` + n.quasis[i + 1].value.cooked; return s; },
+    TaggedTemplateExpression: tagged, ArrayExpression: arrayExpression, ObjectExpression: objectExpression,
+    *FunctionExpression(n, scope) { return makeFunction(n, scope); },
+    *ArrowFunctionExpression(n, scope) { return makeFunction(n, scope); },
+    ClassExpression: makeClass, UnaryExpression: unary,
+    *UpdateExpression(n, scope) {
+      const r = yield* ref(n.argument, scope);
+      let t = r.get();
+      const old = n.operator === "++" ? t++ : t--;
+      r.set(t);
+      return n.prefix ? t : old;
+    },
+    *BinaryExpression(n, scope) {
+      if (n.left.type === "PrivateIdentifier") { const obj = yield* ev(n.right, scope); return scope.private_(n.left.name).store.has(obj); }
+      const a = yield* ev(n.left, scope), b = yield* ev(n.right, scope);
+      return binop(n.operator, a, b);
+    },
+    *LogicalExpression(n, scope) { const a = yield* ev(n.left, scope); return settled(n.operator, a) ? a : yield* ev(n.right, scope); },
+    *AssignmentExpression(n, scope) { return yield* (n.operator === "=" ? assign : compoundAssign)(n, scope); },
+    *ConditionalExpression(n, scope) { return (yield* ev(n.test, scope)) ? yield* ev(n.consequent, scope) : yield* ev(n.alternate, scope); },
+    *SequenceExpression(n, scope) { let v: any; for (const e of n.expressions) v = yield* ev(e, scope); return v; },
+    *MemberExpression(n, scope) { return (yield* ref(n, scope)).get(); },
+    *ChainExpression(n, scope) { try { return yield* ev(n.expression, scope); } catch (e) { if (e instanceof Short) return undefined; throw e; } },
+    CallExpression: call,
+    *NewExpression(n, scope) {
+      const C = yield* ev(n.callee, scope), a = yield* args(n.arguments, scope);
+      if (typeof C !== "function") throw new TypeError(`${text(n.callee)} is not a constructor`);
+      return guard(Reflect.construct(C, a));
+    },
+    *AwaitExpression(n, scope) { return yield { await: yield* ev(n.argument, scope) }; },
+    YieldExpression: yieldExpression,
+    *MetaProperty(n, scope) { return n.meta.name === "new" ? scope.ctx.newTarget : undefined; },
+    *ImportExpression() { return Promise.reject(new Error("import() is not available in the playground")); },
+    *Super() { throw new SyntaxError("'super' keyword unexpected here"); },
+  };
+  function ev(n: Node, scope: Scope): Gen {
+    step();
+    if (!EXPRESSIONS[n.type]) throw new SyntaxError(`Unsupported expression ${n.type}`);
+    return EXPRESSIONS[n.type](n, scope);
   }
 
   // ----- console and timers -----
-  const inspect = (v: any, depth = 0, seen: any[] = []): string => {
-    const nested = depth > 0;
-    if (typeof v === "string") return nested ? `'${v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n")}'` : v;
-    if (typeof v === "number") return Object.is(v, -0) ? "-0" : String(v);
-    if (typeof v === "bigint") return `${v}n`;
-    if (typeof v === "symbol") return v.toString();
-    if (v === null || v === undefined || typeof v === "boolean") return String(v);
-    if (typeof v === "function") return classes.has(v) ? `[class ${v.name || "(anonymous)"}${Object.getPrototypeOf(v) !== Function.prototype && Object.getPrototypeOf(v)?.name ? ` extends ${Object.getPrototypeOf(v).name}` : ""}]` : `[Function: ${v.name || "(anonymous)"}]`;
-    if (seen.includes(v)) return "[Circular *1]";
+  const quote = (v: string) => `'${v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n")}'`;
+  const PRIMITIVES: Record<string, (v: any, nested: boolean) => string> = {
+    string: (v, nested) => (nested ? quote(v) : v),
+    number: (v) => (Object.is(v, -0) ? "-0" : String(v)),
+    bigint: (v) => `${v}n`,
+    symbol: (v) => v.toString(),
+    boolean: (v) => String(v),
+    undefined: (v) => String(v),
+    function: (v) => (classes.has(v) ? inspectClass(v) : `[Function: ${v.name || "(anonymous)"}]`),
+  };
+  const inspectClass = (v: any) => {
+    const up = Object.getPrototypeOf(v);
+    return `[class ${v.name || "(anonymous)"}${up !== Function.prototype && up?.name ? ` extends ${up.name}` : ""}]`;
+  };
+  /** Objects that print as one piece. */
+  function asValue(v: any): string | undefined {
     if (v instanceof Error) return `${v.name}: ${v.message}`;
     if (v instanceof Date) return isNaN(+v) ? "Invalid Date" : v.toISOString();
     if (v instanceof RegExp) return String(v);
     if (v instanceof Promise) return "Promise { <pending or settled> }";
+    return undefined;
+  }
+  type Show = (x: unknown) => string;
+  type Wrap = (open: string, items: string[], close: string, prefix?: string) => string;
+  const wrapAt = (depth: number): Wrap => (open, items, close, prefix = "") => {
+    if (!items.length) return `${prefix}${open}${close}`;
+    const one = `${prefix}${open} ${items.join(", ")} ${close}`;
+    return one.length <= 72 && !one.includes("\n") ? one : `${prefix}${open}\n${items.map((x) => "  ".repeat(depth + 1) + x).join(",\n")}\n${"  ".repeat(depth)}${close}`;
+  };
+  function arrayItems(v: any[], show: Show): string[] {
+    const items: string[] = [];
+    let holes = 0;
+    const gap = () => { if (holes) items.push(`<${holes} empty item${holes > 1 ? "s" : ""}>`); holes = 0; };
+    for (let i = 0; i < Math.min(v.length, 100); i++) { if (!(i in v)) { holes++; continue; } gap(); items.push(show(v[i])); }
+    gap();
+    if (v.length > 100) items.push(`... ${v.length - 100} more items`);
+    return items;
+  }
+  const keyLabel = (k: string | symbol) => (typeof k === "symbol" ? `[${k.toString()}]` : /^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`);
+  const described = (d: PropertyDescriptor, show: Show) => (d.get || d.set ? `[${d.get && d.set ? "Getter/Setter" : d.get ? "Getter" : "Setter"}]` : show(d.value));
+  function className(v: object): string {
+    const proto = Object.getPrototypeOf(v);
+    if (proto === null) return "[Object: null prototype] ";
+    return proto !== Object.prototype && proto.constructor?.name ? proto.constructor.name + " " : "";
+  }
+  function ownItems(v: any, show: Show): string[] {
+    return Reflect.ownKeys(v).filter((k) => Object.getOwnPropertyDescriptor(v, k)!.enumerable).map((k) => `${keyLabel(k)}: ${described(Object.getOwnPropertyDescriptor(v, k)!, show)}`);
+  }
+  function collection(v: any, show: Show, wrap: Wrap): string {
+    if (Array.isArray(v)) return wrap("[", arrayItems(v, show), "]");
+    if (v instanceof Map) return wrap("{", [...v].map(([a, b]) => `${show(a)} => ${show(b)}`), "}", `Map(${v.size}) `);
+    if (v instanceof Set) return wrap("{", [...v].map(show), "}", `Set(${v.size}) `);
+    if (ArrayBuffer.isView(v)) return wrap("[", Array.from(v as any, show), "]", `${v.constructor.name}(${(v as any).length}) `);
+    return wrap("{", ownItems(v, show), "}", className(v));
+  }
+  const inspect = (v: any, depth = 0, seen: any[] = []): string => {
+    if (v === null) return "null";
+    const primitive = PRIMITIVES[typeof v];
+    if (primitive) return primitive(v, depth > 0);
+    if (seen.includes(v)) return "[Circular *1]";
+    const whole = asValue(v);
+    if (whole !== undefined) return whole;
     if (depth > 2) return Array.isArray(v) ? "[Array]" : "[Object]";
     const s2 = [...seen, v];
-    const wrap = (open: string, items: string[], close: string, prefix = "") => {
-      if (!items.length) return `${prefix}${open}${close}`;
-      const one = `${prefix}${open} ${items.join(", ")} ${close}`;
-      return one.length <= 72 && !one.includes("\n") ? one : `${prefix}${open}\n${items.map((x) => "  ".repeat(depth + 1) + x).join(",\n")}\n${"  ".repeat(depth)}${close}`;
-    };
-    if (Array.isArray(v)) {
-      const items: string[] = [];
-      let holes = 0;
-      for (let i = 0; i < Math.min(v.length, 100); i++) { if (!(i in v)) { holes++; continue; } if (holes) { items.push(`<${holes} empty item${holes > 1 ? "s" : ""}>`); holes = 0; } items.push(inspect(v[i], depth + 1, s2)); }
-      if (holes) items.push(`<${holes} empty item${holes > 1 ? "s" : ""}>`);
-      if (v.length > 100) items.push(`... ${v.length - 100} more items`);
-      return wrap("[", items, "]");
-    }
-    if (v instanceof Map) return wrap("{", [...v].map(([a, b]) => `${inspect(a, depth + 1, s2)} => ${inspect(b, depth + 1, s2)}`), "}", `Map(${v.size}) `);
-    if (v instanceof Set) return wrap("{", [...v].map((a) => inspect(a, depth + 1, s2)), "}", `Set(${v.size}) `);
-    if (ArrayBuffer.isView(v)) return wrap("[", Array.from(v as any, (x: any) => inspect(x, depth + 1, s2)), "]", `${v.constructor.name}(${(v as any).length}) `);
-    const proto = Object.getPrototypeOf(v), cname = proto === null ? "[Object: null prototype] " : proto !== Object.prototype && proto.constructor?.name ? proto.constructor.name + " " : "";
-    const items = Reflect.ownKeys(v).filter((k) => Object.getOwnPropertyDescriptor(v, k)!.enumerable).map((k) => {
-      const d = Object.getOwnPropertyDescriptor(v, k)!, key = typeof k === "symbol" ? `[${k.toString()}]` : /^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`;
-      return `${key}: ${d.get || d.set ? `[${d.get && d.set ? "Getter/Setter" : d.get ? "Getter" : "Setter"}]` : inspect(d.value, depth + 1, s2)}`;
-    });
-    return wrap("{", items, "}", cname);
+    return collection(v, (x) => inspect(x, depth + 1, s2), wrapAt(depth));
   };
   const format = (a: any[]) => {
     if (typeof a[0] === "string" && /%[sdifjoOc%]/.test(a[0])) {
@@ -638,25 +742,31 @@ export async function runJs(code: string, opt: { maxSteps?: number; maxMs?: numb
   // ----- run -----
   const result: RunResult = { output };
   const tick = () => new Promise<void>((r) => ((globalThis as any).setTimeout ? (globalThis as any).setTimeout(r, 0) : Promise.resolve().then(r)));
+  function fire() {
+    timers.sort((a, b) => a.at - b.at || a.seq - b.seq);
+    const t = timers.shift()!;
+    clock = t.at;
+    if (t.every) timers.push({ ...t, at: clock + t.every, seq: ++seq });
+    try { if (typeof t.fn === "function") t.fn(...t.args); } catch (e) { if (e instanceof Halt) throw e; output.push(`Uncaught ${inspect(e)}`); }
+  }
+  /** The virtual event loop: until the program is done and no timer is left, at most 10,000 turns. */
+  async function drain(done: () => boolean, failed: () => unknown) {
+    for (let n = 0, idle = 0; n < 10000; n++) {
+      await tick();
+      if (halted) throw halted;
+      if (failed() !== undefined) throw failed();
+      if (timers.length) { idle = 0; fire(); }
+      else if (done() || (!opt.busy?.() && ++idle > 50)) return;
+    }
+  }
   try {
     const program = parse(code, "module");
     const scope = new Scope(root, topCtx);
     for (const n of varNames(program.body)) scope.declare(n, "var", undefined);
     declareBlock(program.body, scope);
-    let done = false, failed: unknown, idle = 0;
+    let done = false, failed: unknown;
     runAsync(execList(program.body, scope)).then((c: any) => { done = true; if (c.v !== undefined) result.value = typeof c.v === "string" ? inspect(c.v, 1) : inspect(c.v); }, (e) => { done = true; failed = e ?? new Error("rejected"); });
-    for (let n = 0; n < 10000; n++) {
-      await tick();
-      if (halted) throw halted;
-      if (failed !== undefined) throw failed;
-      if (!timers.length) { if (done || (!opt.busy?.() && ++idle > 50)) break; continue; }
-      idle = 0;
-      timers.sort((a, b) => a.at - b.at || a.seq - b.seq);
-      const t = timers.shift()!;
-      clock = t.at;
-      if (t.every) timers.push({ ...t, at: clock + t.every, seq: ++seq });
-      try { if (typeof t.fn === "function") t.fn(...t.args); } catch (e) { if (e instanceof Halt) throw e; output.push(`Uncaught ${inspect(e)}`); }
-    }
+    await drain(() => done, () => failed);
     if (!done) output.push("(the program is still waiting on a promise that never settled)");
     if (timers.length) output.push("(stopped: timers were still pending after 10,000 runs)");
   } catch (e) {

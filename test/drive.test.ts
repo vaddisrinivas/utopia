@@ -67,6 +67,8 @@ describe("Google Drive folder", () => {
     expect(await s.read("utopia.json")).toBe("old");
     await s.write("utopia.json", "new");
     expect(g.files.filter((f) => f.name === "utopia.json").map((f) => f.body)).toEqual(["new", "late"]);
+    await s.remove("utopia.json"); // every copy: one left over would come back as the file
+    expect(await driveStore("tok").list()).toEqual([]);
   });
 
   it("a second write of a name updates it, even from a store that never listed", async () => {

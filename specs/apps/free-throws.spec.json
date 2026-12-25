@@ -19,7 +19,13 @@
    {
     "key": "spot",
     "label": "Spot",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Line",
+     "Elbow",
+     "Corner",
+     "Three"
+    ]
    },
    {
     "key": "made",
@@ -228,11 +234,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

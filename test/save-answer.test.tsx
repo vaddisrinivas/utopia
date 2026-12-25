@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
-const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), allowed: new Set<string>() }));
+const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), allowed: new Set<string>(), full: false }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("@utopia/device/device", () => ({
-  library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), granted: (id: string) => mem.allowed.has(id), usage: () => ({}), note: () => undefined },
+  library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => (mem.full ? false : (mem.data.set(id, d), true)), granted: (id: string) => mem.allowed.has(id), usage: () => ({}), note: () => undefined },
   native: async () => undefined,
 }));
 const { ideaOf, createRoute, noteTargets, saveNote } = await import("@utopia/device/saveAnswer");
@@ -62,6 +62,13 @@ describe("Save as a note", () => {
     install(tasks);
     saveNote(tasks, "tasks", "Call the garage");
     expect(top("todo-inbox-zero", "tasks")).toMatchObject({ title: "Call the garage" });
+  });
+  it("says that it wasn't saved when the device couldn't store it", () => {
+    const idea = withAccepts(load("idea-inbox"), { ideas: { text: "detail" } });
+    install(idea);
+    mem.full = true;
+    try { expect(() => saveNote(idea, "ideas", "x")).toThrow("It wasn't saved in Idea Inbox: this device couldn't store it"); } finally { mem.full = false; }
+    expect(mem.data.has("idea-inbox")).toBe(false);
   });
   it("offers nothing when no app can take text", () => expect(noteTargets("x")).toEqual([]));
 });

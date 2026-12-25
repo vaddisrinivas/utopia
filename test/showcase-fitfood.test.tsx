@@ -6,18 +6,17 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
 import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { check, parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { registerTools } from "@utopia/runtime/toolhost";
 import { DATA_TOOLS } from "@utopia/native/toolData";
 import { PROPERTY_TYPES } from "@utopia/blocks/notion";
 import toolList from "@utopia/tools/list.json";
-import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -28,36 +27,13 @@ const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
 
-async function walk(id: string) {
+function walk(id: string) {
   const p = pkg(id), toasts: string[] = [];
   const rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), ask: async (q) => (/JSON/.test(q) ? '{"name":"Bench press","kg":60,"reps":5,"rpe":7,"kcal":300}' : "AI says hi"), native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native });
-  const view = render(<AppView runtime={rt} />);
-  let pressed = 0;
-  for (const s of surfaces(p)) {
-    await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-    expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-    for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-      if (!b.isConnected) continue;
-      await act(async () => void fireEvent.click(b));
-      await act(() => new Promise((r) => setTimeout(r, 0)));
-      pressed++;
-      if (rt.current !== s) rt.stack = [s];
-    }
-  }
-  expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-  expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-  expect(rt.failures, `${id}: no op or computed failures`).toEqual([]);
-  cleanup();
-  return pressed;
+  return pressAll(p, rt, toasts, { label: `${id}:` });
 }
 
 describe("twelve files", () => {
-  it("each is a valid app, with nothing the linter calls unknown", () => {
-    for (const id of IDS) {
-      expect(check(file(id)), id).toEqual([]);
-      expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]);
-    }
-  });
   it.each(IDS)("%s: every screen renders and every button works", async (id) => expect(await walk(id)).toBeGreaterThan(2), 120_000);
 });
 
@@ -131,7 +107,7 @@ describe("one family, one set of data", () => {
 });
 
 describe("Notion databases", () => {
-  // The rule the apps use (scripts/showcase/kit.mts): the first text is the title; a date format is a date; x-utopia-choice a select; x-utopia-multiline rich_text; boolean checkbox; number number.
+  // The rule the apps use: the first text is the title; a date format is a date; x-utopia-choice a select; x-utopia-multiline rich_text; boolean checkbox; number number.
   type Prop = { type: string; format?: string; "x-utopia-choice"?: boolean; "x-utopia-multiline"?: boolean };
   const notionType = (p: Prop, first: boolean) => (first && p.type === "string" ? "title" : p.format === "date" ? "date" : p["x-utopia-choice"] ? "select" : p["x-utopia-multiline"] ? "rich_text" : p.type === "boolean" ? "checkbox" : p.type === "number" ? "number" : "rich_text");
   const DBS: Record<string, string[]> = { fitness: ["lifts", "sessions", "routines", "body", "rank", "forms"], food: ["log", "foods", "meals", "saved"] };

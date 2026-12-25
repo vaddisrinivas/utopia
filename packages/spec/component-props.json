@@ -122,5 +122,346 @@
   "label",
   "quick",
   "value"
+ ],
+ "AppPreview": [
+  "app"
+ ],
+ "ARScene": [
+  "autoRotate",
+  "background",
+  "camera",
+  "environment",
+  "gestures",
+  "height",
+  "images",
+  "lights",
+  "nodes",
+  "planes",
+  "scene",
+  "viewInRoom",
+  "vr",
+  "width"
+ ],
+ "Avatar": [
+  "color",
+  "glyph",
+  "icon",
+  "name",
+  "size",
+  "url"
+ ],
+ "Badge": [
+  "icon",
+  "text",
+  "tone"
+ ],
+ "Board": [
+  "add",
+  "addTo",
+  "assignee",
+  "board",
+  "boardField",
+  "checkKey",
+  "checks",
+  "columns",
+  "data",
+  "defaultBoard",
+  "due",
+  "editColumns",
+  "field",
+  "labels",
+  "open",
+  "rules",
+  "search",
+  "titleKey",
+  "where"
+ ],
+ "Calendar": [
+  "action",
+  "data",
+  "dateKey",
+  "month",
+  "value"
+ ],
+ "Carousel": [
+  "action",
+  "captionKey",
+  "data",
+  "imageKey",
+  "titleKey"
+ ],
+ "Chart": [
+  "currency",
+  "data",
+  "keys",
+  "labelKey",
+  "leftKey",
+  "rightKey",
+  "title",
+  "valueKey",
+  "variant"
+ ],
+ "Confetti": [
+  "when"
+ ],
+ "Countdown": [
+  "action",
+  "label",
+  "to"
+ ],
+ "Disclosure": [
+  "child",
+  "open",
+  "title"
+ ],
+ "Embed": [
+  "asset",
+  "height",
+  "html",
+  "url"
+ ],
+ "Game": [
+  "autoplay",
+  "game",
+  "label",
+  "level",
+  "onEnd",
+  "score",
+  "width"
+ ],
+ "Glass": [
+  "child",
+  "intensity"
+ ],
+ "Glyph": [
+  "color",
+  "name",
+  "size"
+ ],
+ "Gradient": [
+  "child",
+  "colors"
+ ],
+ "GridLayout": [
+  "bar",
+  "edit",
+  "items",
+  "onMove",
+  "selected",
+  "template"
+ ],
+ "Heatmap": [
+  "data",
+  "dateKey",
+  "end",
+  "title",
+  "weeks"
+ ],
+ "Lottie": [
+  "loop",
+  "size",
+  "url"
+ ],
+ "Map": [
+  "action",
+  "data",
+  "lat",
+  "latKey",
+  "lng",
+  "lngKey",
+  "region",
+  "titleKey",
+  "zoom"
+ ],
+ "Markdown": [
+  "link",
+  "linkAction",
+  "text"
+ ],
+ "Media": [
+  "height",
+  "loop",
+  "title",
+  "url"
+ ],
+ "Pad": [
+  "label",
+  "max",
+  "min",
+  "onChange",
+  "size",
+  "x",
+  "y",
+  "yMax",
+  "yMin"
+ ],
+ "Page": [
+  "children",
+  "wide"
+ ],
+ "Plot": [
+  "currency",
+  "data",
+  "keys",
+  "labelKey",
+  "leftKey",
+  "rightKey",
+  "title",
+  "valueKey",
+  "variant"
+ ],
+ "Plot3D": [
+  "autoRotate",
+  "data",
+  "height",
+  "kind",
+  "onTap",
+  "seriesKey",
+  "title",
+  "width",
+  "xKey",
+  "xLabel",
+  "yKey",
+  "yLabel",
+  "zKey",
+  "zLabel"
+ ],
+ "Progress": [
+  "label",
+  "max",
+  "value"
+ ],
+ "QR": [
+  "kind",
+  "size",
+  "text",
+  "value"
+ ],
+ "RichText": [
+  "changeAction",
+  "children",
+  "compact",
+  "imageAction",
+  "label",
+  "link",
+  "linkAction",
+  "listDepth",
+  "listNumber",
+  "mode",
+  "placeholder",
+  "richText",
+  "value",
+  "variant"
+ ],
+ "Ring": [
+  "color",
+  "label",
+  "max",
+  "size",
+  "value"
+ ],
+ "Rive": [
+  "events",
+  "height",
+  "inputs",
+  "machine",
+  "url",
+  "width"
+ ],
+ "Scene3D": [
+  "autoRotate",
+  "background",
+  "camera",
+  "environment",
+  "gestures",
+  "height",
+  "images",
+  "lights",
+  "nodes",
+  "planes",
+  "scene",
+  "viewInRoom",
+  "vr",
+  "width"
+ ],
+ "Section": [
+  "action",
+  "children",
+  "title"
+ ],
+ "Sketch": [
+  "label",
+  "readOnly",
+  "value"
+ ],
+ "Skia": [
+  "background",
+  "draw",
+  "height",
+  "onDrag",
+  "onTap",
+  "width"
+ ],
+ "Stat": [
+  "caption",
+  "currency",
+  "label",
+  "value"
+ ],
+ "Svg": [
+  "height",
+  "svg",
+  "values",
+  "width"
+ ],
+ "Thumb3D": [
+  "background",
+  "camera",
+  "environment",
+  "height",
+  "label",
+  "nodes",
+  "src",
+  "width"
+ ],
+ "TimeGrid": [
+  "action",
+  "colorKey",
+  "data",
+  "date",
+  "dateKey",
+  "days",
+  "endHour",
+  "endKey",
+  "hourHeight",
+  "layout",
+  "minsKey",
+  "moved",
+  "onDay",
+  "onMove",
+  "onSlot",
+  "slot",
+  "snap",
+  "startHour",
+  "timeKey",
+  "titleKey",
+  "value",
+  "workEnd",
+  "workStart",
+  "zone2"
+ ],
+ "VegaChart": [
+  "data",
+  "height",
+  "spec",
+  "width"
+ ],
+ "Waveform": [
+  "end",
+  "label",
+  "max",
+  "onChange",
+  "peaks",
+  "start"
  ]
 }

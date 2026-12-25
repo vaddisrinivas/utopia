@@ -4,7 +4,7 @@
   "family": "listed",
   "id": "automations-pro",
   "name": "Automations Pro",
-  "desc": "All rules, dry runs, undo, and a history you can filter by what happened.",
+  "desc": "All rules, dry runs, and a history you can filter by what happened.",
   "icon": "robot-industrial-outline",
   "color": "#7c3aed",
   "category": "Tools"
@@ -218,9 +218,6 @@
      }
     },
     {
-     "inc": "/ui/ran"
-    },
-    {
      "set": "/ui/last",
      "to": {
       "@path": "/$event/name"
@@ -241,7 +238,7 @@
       "result": {
        "@call": "formatString",
        "args": {
-        "value": "Done: ${/$event/then}"
+        "value": "Reminded you: ${/$event/then}"
        }
       },
       "undone": false
@@ -268,52 +265,6 @@
        "@path": "/$event/name"
       }
      }
-    }
-   ],
-   "undo_last": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/last"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Nothing to undo"
-      }
-     ],
-     "else": [
-      {
-       "add": "/history",
-       "top": true,
-       "item": {
-        "at": {
-         "@call": "today",
-         "args": {}
-        },
-        "rule": {
-         "@path": "/ui/last"
-        },
-        "kind": "undone",
-        "result": "Put back what the last run changed",
-        "undone": true
-       }
-      },
-      {
-       "inc": "/ui/ran",
-       "by": -1
-      },
-      {
-       "set": "/ui/last",
-       "to": ""
-      },
-      {
-       "toast": "Last run undone"
-      }
-     ]
     }
    ],
    "drop_rule": [
@@ -536,8 +487,7 @@
        "children": [
         "b_new",
         "b_hist",
-        "b_stop",
-        "b_undo"
+        "b_stop"
        ],
        "align": "center"
       },
@@ -584,21 +534,6 @@
        "action": {
         "event": {
          "name": "pause_all"
-        }
-       }
-      },
-      {
-       "id": "b_undo_t",
-       "component": "Text",
-       "text": "Undo last run"
-      },
-      {
-       "id": "b_undo",
-       "component": "Button",
-       "child": "b_undo_t",
-       "action": {
-        "event": {
-         "name": "undo_last"
         }
        }
       },
@@ -1044,7 +979,7 @@
         "rule": "Morning briefing",
         "kind": "ran",
         "result": "Sent 1 notification",
-        "undone": true
+        "undone": false
        }
       ],
       "ui": {
@@ -1060,7 +995,6 @@
        "plan": "",
        "said": "",
        "last": "",
-       "ran": 1,
        "more": false,
        "say": "",
        "kindSel": [
@@ -1140,10 +1074,6 @@
         {
          "label": "dry run",
          "value": "dry run"
-        },
-        {
-         "label": "undone",
-         "value": "undone"
         }
        ]
       },

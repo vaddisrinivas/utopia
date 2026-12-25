@@ -287,11 +287,11 @@
       "n": 25,
       "area": "reminders",
       "name": "Alarm that rings until acknowledged",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:alarmSet",
         "native:notify"
-      ],
-      "gap": "persistent-alarm"
+      ]
     },
     {
       "n": 26,
@@ -606,11 +606,11 @@
       "n": 56,
       "area": "devices",
       "name": "Timer on the lock screen while running",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 57,

@@ -272,18 +272,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/depart",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -369,7 +357,8 @@
       "place": "x",
       "depart": "2026-01-01",
       "seats": 0,
-      "set": false
+      "set": false,
+      "remind": false
      }
     ]
    }

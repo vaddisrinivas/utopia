@@ -1,15 +1,15 @@
 # quizzard-bank — Quizzard
 
 ## data
-start #6cc9aed3be questions:[3] draft:object ui:object view:object $me:object
+start #45c93bc522 questions:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "q"
 computed /view/desc = false
 computed /view/list = [{"a":"Canberra","cat":"Geography","diff":"Medium","id…#4b53d92757
 computed /view/s/count = 3
 computed /view/base = [{"a":"Canberra","cat":"Geography","diff":"Medium","id…#4b53d92757
+computed /view/chart = [{"label":"Geography","value":1},{"label":"Science","v…#25733e45c3
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Quizzard\n\n- Capital of Australia?\n- Chemical sym…#15f7aab437
-computed /view/chart = [{"label":"Geography","value":1},{"label":"Science","v…#25733e45c3
 reload same; reopen same
 without /questions: filled
 migrate 0→1: /$golden = 27; /$version = 1
@@ -29,7 +29,8 @@ newer data kept: 2
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find questions…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["q"] options=[{"label":"Q","value":"q"}]
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Science","value"…#7e5b6eef21
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["q"] options=[{"label":"Q","value":"q"},{"label":"Category","value":"cat"}]
           List#list item={"meta":["a","cat","diff"],"sub":"a","title":"q"}
             rows /view/list ×3
               item title=["Capital of Australia?"] sub=["Canberra"] meta=["Canberra","Geography","Medium"]
@@ -40,6 +41,7 @@ newer data kept: 2
           Text#empty variant="caption" text=""
       tab 1:
         Column#t_stats
+          Plot#chart variant="donut" title="By Category" data=[{"label":"Geography","value":1},{"label":"Science","v…#25733e45c3
           Text#stats_note variant="caption" text="3 questions"
       tab 2:
         Column#t_more
@@ -58,8 +60,8 @@ newer data kept: 2
     Text#title text="## New question"
     TextField#in_q label="Q" variant="shortText" value="" placeholder="e.g. Capital of Australia?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ee9ed0546
     TextField#in_a label="A" variant="shortText" value="" placeholder="e.g. Canberra"
-    TextField#in_cat label="Cat" variant="shortText" value="Science" placeholder="e.g. Geography"
-    TextField#in_diff label="Diff" variant="shortText" value="Easy" placeholder="e.g. Medium"
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    ChoicePicker#in_diff label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -70,12 +72,12 @@ newer data kept: 2
     Text#title text="## Edit question"
     TextField#in_q label="Q" variant="shortText" value="" placeholder="e.g. Capital of Australia?" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5ee9ed0546
     TextField#in_a label="A" variant="shortText" value="" placeholder="e.g. Canberra"
-    TextField#in_cat label="Cat" variant="shortText" value="Science" placeholder="e.g. Geography"
-    TextField#in_diff label="Diff" variant="shortText" value="Easy" placeholder="e.g. Medium"
+    ChoicePicker#in_cat label="Category" displayStyle="chips" value=["Science"] options=[{"label":"Science","value":"Science"},{"label":"Histo…#22518bb8c9
+    ChoicePicker#in_diff label="Difficulty" displayStyle="chips" value=["Easy"] options=[{"label":"Easy","value":"Easy"},{"label":"Medium","va…#0d440b324a
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -85,7 +87,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #db4b00eca7
 delete_row button={"id":"s1"} toast=["Question deleted"]
   /questions = [{"a":"Au","cat":"Science","diff":"Easy","id":"s2","q"…#72ffa35e03
   /view/base = [{"a":"Au","cat":"Science","diff":"Easy","id":"s2","q"…#72ffa35e03
@@ -93,7 +95,7 @@ delete_row button={"id":"s1"} toast=["Question deleted"]
   /view/list = [{"a":"Au","cat":"Science","diff":"Easy","id":"s2","q"…#72ffa35e03
   /view/md = "# Quizzard\n\n- Chemical symbol for gold?\n- Who directed Jaws?"
   /view/s/count = 2
-  headless ok "Question deleted" #67e19d7b69
+  headless ok "Question deleted" #db4b00eca7
 dup button={"a":"Canberra","cat":"Geography","diff":"Medium","id":"s1","q…#1550e9b4f3 toast=["Question copied"] native=[["haptic",null]]
   /questions = [{"a":"Canberra","at":"2026-03-14T15:09:26.000Z","cat"…#6745b7f1f1
   /view/base = [{"a":"Canberra","at":"2026-03-14T15:09:26.000Z","cat"…#6745b7f1f1
@@ -101,7 +103,7 @@ dup button={"a":"Canberra","cat":"Geography","diff":"Medium","id":"s1","q…#155
   /view/list = [{"a":"Canberra","at":"2026-03-14T15:09:26.000Z","cat"…#6745b7f1f1
   /view/md = "# Quizzard\n\n- Capital of Australia?\n- Capital of A…#ebc5acf791
   /view/s/count = 4
-  headless ok "Question copied" #af880328da
+  headless ok "Question copied" #84d7e4806a
 edit button={"id":"s1"} →edit
   /draft/a = "Canberra"
   /draft/cat = "Geography"
@@ -110,20 +112,20 @@ edit button={"id":"s1"} →edit
   /draft/q = "Capital of Australia?"
   /ui/editing = "s1"
   /view/history/0/item = {"a":"Canberra","cat":"Geography","diff":"Medium","id"…#1550e9b4f3
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #be97918930
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #db4b00eca7
 pdf button={} native=[["pdf",{"text":"# Quizzard\n\n- Capital of Australia?\n- Chemical symbol for gold?\n- Who directed Jaws?","title":"Quizzard"}]]
 print button={} native=[["print",{"text":"# Quizzard\n\n- Capital of Australia?\n- Chemical symbol for gold?\n- Who directed Jaws?","title":"Quizzard"}]]
 remove button={} toast=["Question deleted"]
-  headless ok "Question deleted" #67e19d7b69
+  headless ok "Question deleted" #db4b00eca7
 save button={} toast=["Question is required"]
-  headless ok "Question is required" #67e19d7b69
+  headless ok "Question is required" #db4b00eca7
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"quizzard-bank.md","text":"# Quizzard\n\n- Capital of Australia?\n- Chemical symbol for gold?\n- …#2fe8014fb1
 share button={} native=[["share","🧠 Quizzard\n• Capital of Australia?\n• Chemical symbol for gold?\n• Who directed Jaws?"]]
 
-## expressions ×15
+## expressions ×16
 {"@call":"concat","args":{"values":["# Qui…#76fbdf8195 → "# Quizzard\n\n- Capital of Australia?\n- Chem…#15f7aab437
 {"@call":"concat","args":{"values":["🧠 Qui…#5a1ced014d → "🧠 Quizzard\n• Capital of Australia?\n• Chemic…#d36a1a48e7
 {"@call":"find","args":{"id":{"@path":"/$e…#efddee17ab → null
@@ -137,5 +139,6 @@ share button={} native=[["share","🧠 Quizzard\n• Capital of Australia?\n• 
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#226a7c60d3 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/questions"}}} → 3
+{"@call":"or","args":{"values":[]}} → false
 {"@call":"required","args":{"value":{"@path":"/draft/q"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"q","desc":fa…#718543fe46 → [{"a":"Canberra","cat":"Geography","diff":"Med…#4b53d92757
+{"@call":"sort","args":{"by":{"@path":"/vi…#73df4ac630 → [{"a":"Canberra","cat":"Geography","diff":"Med…#4b53d92757

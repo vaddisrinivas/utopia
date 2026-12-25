@@ -83,7 +83,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Subscription"
+    "label": "+ Add"
    }
   },
   {

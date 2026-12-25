@@ -1,5 +1,8 @@
+import { woke } from "@utopia/util/wake";
+import { heldBy } from "@utopia/net/rules";
+import { shut } from "@utopia/util/floor";
 import { Platform } from "react-native";
-import { runInBackground } from "./flows";
+import { checkToEnd, runSchedules } from "./flows";
 import { log } from "@utopia/net/log";
 import { openStorage } from "@utopia/sync/storage";
 
@@ -14,14 +17,34 @@ type Native = {
   BT: { registerTaskAsync: (name: string, o: { minimumInterval: number }) => Promise<void>; BackgroundTaskResult: { Success: number; Failed: number } };
 };
 
-/** The task body: saved data first (the web loads it; phones read it as is), then one check of everything due. True when it ran. */
+/** Waits for `p`, `seconds` at most. The timer goes when `p` is done: a runner started for one pass would stay up until it rang. */
+function atMost(seconds: number, p: Promise<unknown>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([p, new Promise<void>((ok) => { timer = setTimeout(ok, seconds * 1000); })]).finally(() => clearTimeout(timer));
+}
+
+/** The task body: saved data first (the web loads it; phones read it as is), then each part in turn. True when it ran to its end. */
 export async function backgroundRun(now = Date.now()) {
   try {
     await openStorage();
-    await import("@utopia/device/modes").then((m) => m.catchUpFocus()).catch(() => undefined); // an iPhone Focus that changed while closed (modes.ts); also registers the OS triggers (osModes.ts)
-    await runInBackground(now);
-    await import("@utopia/device/backups").then((b) => b.autoBackup(now)).catch(() => undefined); // a backup that can't run doesn't fail the rest (autoBackup notes why)
-    return true;
+    if (heldBy() || shut()) return true; // a held device, code older than its data or a first start still waiting runs nothing and reminds of nothing
+    const going = new Map<string, Promise<unknown>>();
+    let ok = true;
+    /** One part: a failure is noted; past its seconds the next one starts and this one goes on beside it, so a call that never returns holds up nothing. */
+    const part = (name: string, seconds: number, go: () => Promise<unknown>) => {
+      const p = Promise.resolve().then(go).catch((e: unknown) => (log("", "workflow", `background run, ${name}: ${String(e)}`), (ok = false))).finally(() => going.delete(name));
+      going.set(name, p);
+      return atMost(seconds, p);
+    };
+    // The system may give only about 30 s: what must not be missed first, and limits that let every part start in that time.
+    await part("reminders", 5, woke); // they top the OS's list up
+    await part("backup", 5, () => import("@utopia/device/backups").then((b) => b.autoBackup(now))); // only when one is due
+    await part("focus", 3, () => import("@utopia/device/modes").then((m) => m.catchUpFocus())); // an iPhone Focus that changed while closed (modes.ts); also registers the OS triggers (osModes.ts)
+    await part("schedules", 7, () => runSchedules(now));
+    await part("workflows", 120, () => checkToEnd(now));
+    await atMost(120, Promise.all(going.values())); // the system may stop what still runs once this returns
+    if (going.size) log("", "workflow", `background run, never ended: ${[...going.keys()].join(", ")}`);
+    return ok && !going.size;
   } catch (e) {
     log("", "workflow", `a background run failed: ${String(e)}`);
     return false;
@@ -40,5 +63,5 @@ const native = (): Native | null => {
 const n = native();
 if (n) {
   n.TM.defineTask(TASK, async () => ((await backgroundRun()) ? n.BT.BackgroundTaskResult.Success : n.BT.BackgroundTaskResult.Failed));
-  n.BT.registerTaskAsync(TASK, { minimumInterval: 15 }).catch(() => undefined); // kept across launches; registering again replaces it
+  n.BT.registerTaskAsync(TASK, { minimumInterval: 15 }).catch((e: unknown) => log("", "workflow", `background runs not registered: ${String(e)}`)); // kept across launches; registering again replaces it
 }

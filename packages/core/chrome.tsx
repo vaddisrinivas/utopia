@@ -8,17 +8,19 @@ import { Panel } from "@utopia/ui/panel";
 import { glyph } from "@utopia/ui/glyph";
 import { theme } from "@utopia/theme/theme";
 import { w } from "./host";
-import { useWindowClass } from "./layout";
+import { useWindowClass } from "./layout"; import { useAccent } from "./look";
 
-export type Act = { key: string; label: string; icon?: string; on?: boolean; run: () => void };
+export type Act = { key: string; label: string; icon?: string; on?: boolean; run: () => void; /** the accent of the app that handed it up */ tone?: { accent: string; accentText: string } };
 export type Chrome = { primary?: Act; extra: Act[]; tabs: Act[] };
 const EMPTY: Chrome = { extra: [], tabs: [] };
 let now: Chrome = EMPTY;
 const hosts = new Set<() => void>(), run = new Map<string, () => void>();
-const sig = (c: Chrome) => JSON.stringify([c.primary && [c.primary.key, c.primary.label], c.extra.map((a) => [a.key, a.label, a.icon]), c.tabs.map((a) => [a.key, a.label, a.icon, a.on])]);
-const put = (next: Chrome) => {
-  for (const a of [next.primary, ...next.extra, ...next.tabs]) if (a) run.set(a.key, a.run); // a press always runs this render's handler
-  if (sig(next) !== sig(now)) (now = next, hosts.forEach((f) => f()));
+const sig = (c: Chrome) => JSON.stringify([c.primary && [c.primary.key, c.primary.label, c.primary.tone], c.extra.map((a) => [a.key, a.label, a.icon]), c.tabs.map((a) => [a.key, a.label, a.icon, a.on, a.tone])]);
+const patch = (p: Partial<Chrome>) => {
+  for (const a of [p.primary, ...(p.extra ?? []), ...(p.tabs ?? [])]) if (a) run.set(a.key, a.run); // a press always runs this render's handler; only what is handed up now: what is already here looks itself up
+  const next = { ...now, ...p };
+  const live = (a: Act) => ({ ...a, run: () => run.get(a.key)?.() }); // the drawn button outlives the handler it was drawn with (ADR 0139)
+  if (sig(next) !== sig(now)) (now = { primary: next.primary && live(next.primary), extra: next.extra.map(live), tabs: next.tabs.map(live) }, hosts.forEach((f) => f()));
 };
 /** Set by the app route around the app it mounts: only there is something to draw what a screen hands up, so only there does a screen hand it up. */
 export const Hoist = createContext(false);
@@ -35,10 +37,9 @@ export const useChrome = (): Chrome => useSyncExternalStore((f) => (hosts.add(f)
 /** Runs a published action by key (the app frame's ⋯ menu lists the extras). */
 export const runChrome = (key: string) => run.get(key)?.();
 
-const patch = (p: Partial<Chrome>) => put({ ...now, ...p });
 /** A screen publishes its header actions (a primary one, and the rest for the ⋯ menu); they go when it unmounts. Draws nothing. */
 export function PublishHead({ primary, extra }: { primary?: Act; extra: Act[] }) {
-  useEffect(() => patch({ primary, extra })); // every render: a press runs the latest handler
+  const tone = useAccent(); useEffect(() => patch({ primary: primary && { ...primary, tone }, extra })); // every render: a press runs the latest handler
   useEffect(() => () => patch({ primary: undefined, extra: [] }), []);
   return null;
 }
@@ -50,7 +51,7 @@ export function PublishMenu({ act }: { act: Act }) {
 }
 /** A screen publishes its sections; they go when it unmounts. Draws nothing. */
 export function PublishTabs({ tabs }: { tabs: Act[] }) {
-  useEffect(() => patch({ tabs }));
+  const tone = useAccent(); useEffect(() => patch({ tabs: tabs.map((t) => ({ ...t, tone })) }));
   useEffect(() => () => patch({ tabs: [] }), []);
   return null;
 }
@@ -73,9 +74,9 @@ export function HeadPrimary({ accent, text }: { accent: string; text: string }) 
   if (!p) return null;
   const iconOnly = narrow && !!p.icon; // on a phone the pill is its icon alone, so the title keeps its room; a label with no icon is capped instead
   return (
-    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: 36, paddingHorizontal: iconOnly ? s(2.5) : s(3.5), maxWidth: narrow ? 120 : undefined, borderRadius: theme.round.pill, backgroundColor: accent, opacity: pressed ? 0.8 : 1 })}>
-      {p.icon ? glyph(p.icon, 18, text) : null}
-      {iconOnly ? null : <Text numberOfLines={1} style={{ color: text, fontSize: theme.size.md, fontWeight: "700", flexShrink: 1 }}>{p.label}</Text>}
+    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: theme.minTarget, minWidth: theme.minTarget, justifyContent: "center", paddingHorizontal: iconOnly ? s(2.5) : s(3.5), maxWidth: narrow ? 120 : undefined, borderRadius: theme.round.pill, backgroundColor: p.tone?.accent ?? accent, opacity: pressed ? 0.8 : 1 })}>
+      {p.icon ? glyph(p.icon, 18, p.tone?.accentText ?? text) : null}
+      {iconOnly ? null : <Text numberOfLines={1} style={{ color: p.tone?.accentText ?? text, fontSize: theme.size.md, fontWeight: "700", flexShrink: 1 }}>{p.label}</Text>}
     </Pressable>
   );
 }
@@ -88,7 +89,7 @@ export function TabBar({ tabs, accent, more, bottom = 0 }: { tabs: Act[]; accent
     <Panel role="tablist" variant="glass" radius={floating ? round : 0} style={[{ flexDirection: "row", paddingBottom: bottom }, floating ? { marginHorizontal: bar.inset, marginBottom: bar.inset, paddingBottom: 0, backgroundColor: c[bar.fill as "bg"] } : { borderWidth: 0, borderTopWidth: 1, backgroundColor: c.bg }]}>
       {shown.map((t) => (
         <Pressable key={t.key} role="tab" aria-selected={!!t.on} accessibilityLabel={t.label} onPress={t.run} style={({ pressed }) => ({ flex: 1, minHeight: floating ? bar.height : theme.nav.tab, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: s(1.5), opacity: pressed ? 0.7 : 1 })}>
-          {glyph(markFor(t), 22, t.on ? (floating ? c.barOn : accent) : floating ? c.barInk : c.muted)}
+          {glyph(markFor(t), 22, t.on ? (floating ? c.barOn : t.tone?.accent ?? accent) : floating ? c.barInk : c.muted)}
           <Text numberOfLines={1} style={{ color: floating ? (t.on ? c.barOn : c.barInk) : t.on ? c.text : c.muted, fontSize: theme.size.xs, fontWeight: t.on ? theme.look.type.weight.strong : "500" }}>{t.label}</Text>
         </Pressable>
       ))}
@@ -102,7 +103,7 @@ export function SideTabs({ tabs, accent }: { tabs: Act[]; accent: string }) {
     <View role="tablist" style={{ width: 200, paddingVertical: s(3), paddingHorizontal: s(2), gap: s(0.5), borderRightWidth: 1, borderColor: c.border }}>
       {tabs.map((t) => (
         <Pressable key={t.key} role="tab" aria-selected={!!t.on} onPress={t.run} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: s(2), padding: s(2), borderRadius: theme.round.sm, backgroundColor: t.on ? c.raised : hovered || pressed ? c.surface : "transparent" })}>
-          {glyph(markFor(t), 20, t.on ? accent : c.muted)}
+          {glyph(markFor(t), 20, t.on ? t.tone?.accent ?? accent : c.muted)}
           <Text numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: theme.size.md, fontWeight: t.on ? "700" : "400" }}>{t.label}</Text>
         </Pressable>
       ))}

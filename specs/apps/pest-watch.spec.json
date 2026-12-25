@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "home",
   "id": "pest-watch",
   "name": "Pest Watch",
   "icon": "bug",
@@ -19,7 +19,14 @@
    {
     "key": "where",
     "label": "Where",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Veg patch",
+     "Lawn",
+     "Kitchen",
+     "Loft",
+     "Shed"
+    ]
    },
    {
     "key": "day",
@@ -28,8 +35,9 @@
    },
    {
     "key": "action",
+    "line": true,
     "label": "Action",
-    "type": "text"
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,427 +63,13 @@
     "action": ""
    }
   ],
+  "with": [
+   "photo"
+  ],
   "omit": [
-   "lock",
-   "ai",
-   "bg"
+   "remind",
+   "remindnext"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/sightings"
-     },
-     "field": "where"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "day",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sightings"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "where": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/action",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/action"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/action"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/pest"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Pest is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/sightings",
-         "top": true,
-         "item": {
-          "pest": {
-           "@path": "/draft/pest"
-          },
-          "where": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/where"
-            }
-           }
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "action": {
-           "@path": "/draft/action"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/sightings",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "pest": {
-           "@path": "/draft/pest"
-          },
-          "where": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/where"
-            }
-           }
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "action": {
-           "@path": "/draft/action"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/day"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🐛 ${/draft/pest}"
-           }
-          },
-          "body": "Pest Watch reminder",
-          "at": {
-           "@path": "/draft/day"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Sighting saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🐛 Pest Watch\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "pest"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🐛 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate action taken"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate action taken"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "0b6dd8ea9f818f55"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add",
-   "after_save"
-  ],
-  "data": {
-   "draft": {
-    "pest": "",
-    "where": [
-     "Veg patch"
-    ],
-    "day": "",
-    "action": "",
-    "remind": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "day"
-    ],
-    "said": "",
-    "added": "",
-    "heard": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -486,7 +80,9 @@
       "pest": "x",
       "where": "x",
       "day": "2026-01-01",
-      "action": "x"
+      "action": "x",
+      "photo": "x",
+      "remind": false
      }
     ]
    }

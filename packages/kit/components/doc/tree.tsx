@@ -21,16 +21,16 @@ export const Tree: ComponentRenderer = ({ def, node }) => {
   const roots = (byParent.get("") ?? []).map((l) => grow(l, new Set())), favs = live.filter((x) => x.row.pinned);
   const go = (a: unknown, at: number) => node.dispatch(a, { path: { "@path": list }, index: at });
   const line = (l: Leaf, depth: number, key: string): React.ReactNode => {
-    const open = !shut.has(l.row.id);
+    const open = !shut.has(l.row.id), again = key.startsWith("f/") ? `, ${tw("Favourites")}` : ""; // a favourite is listed twice: its names say which one
     return (
       <View key={key}>
         <View role="listitem" aria-level={depth + 1} style={{ flexDirection: "row", alignItems: "center", paddingLeft: depth * 16, minHeight: 32, borderRadius: theme.round.sm, backgroundColor: l.row.id === sel ? c.accentSoft : "transparent" }}>
-          <Pressable role="button" aria-label={l.kids.length ? (open ? tw("Close toggle") : tw("Open toggle")) : tw("No sub-pages")} disabled={!l.kids.length} onPress={() => setShut((s) => { const n = new Set(s); if (!n.delete(l.row.id)) n.add(l.row.id); return n; })} style={{ width: 22, minHeight: 28, alignItems: "center", justifyContent: "center" }}><Text style={{ color: c.muted }} aria-hidden>{l.kids.length ? (open ? "▾" : "▸") : ""}</Text></Pressable>
-          <Pressable role="button" aria-label={l.row.title || tw("Untitled")} onPress={() => go(def.onOpen, l.at)} style={{ flex: 1, minHeight: 32, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
+          {l.kids.length ? <Pressable role="button" aria-label={`${open ? tw("Close toggle") : tw("Open toggle")} ${l.row.title || tw("Untitled")}`} onPress={() => setShut((s) => { const n = new Set(s); if (!n.delete(l.row.id)) n.add(l.row.id); return n; })} style={{ width: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" }}><Text style={{ color: c.muted }} aria-hidden>{open ? "▾" : "▸"}</Text></Pressable> : <View style={{ width: theme.minTarget }} />}
+          <Pressable role="button" aria-label={(l.row.title || tw("Untitled")) + again} onPress={() => go(def.onOpen, l.at)} style={{ flex: 1, minHeight: theme.minTarget, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
             <Text aria-hidden style={{ fontSize: theme.size.md }}>{l.row.icon || "📄"}</Text>
             <Text numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: theme.size.md }}>{l.row.title || tw("Untitled")}</Text>
           </Pressable>
-          {def.onAdd ? <Pressable role="button" aria-label={`${tw("Add a page inside")} ${l.row.title || tw("Untitled")}`} onPress={() => go(def.onAdd, l.at)} style={{ width: 28, minHeight: 28, alignItems: "center", justifyContent: "center" }}><Text style={{ color: c.muted }} aria-hidden>+</Text></Pressable> : null}
+          {def.onAdd ? <Pressable role="button" aria-label={`${tw("Add a page inside")} ${l.row.title || tw("Untitled")}${again}`} onPress={() => go(def.onAdd, l.at)} style={{ width: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" }}><Text style={{ color: c.muted }} aria-hidden>+</Text></Pressable> : null}
         </View>
         {open ? l.kids.map((k) => line(k, depth + 1, `${key}/${k.row.id}`)) : null}
       </View>
@@ -40,7 +40,7 @@ export const Tree: ComponentRenderer = ({ def, node }) => {
   const tags = count((r) => r.tags ?? []), folders = count((r) => (r.folder ? [r.folder] : [])), hits = view ? live.filter((x) => (view.kind === "tag" ? (x.row.tags ?? []).includes(view.v) : x.row.folder === view.v)) : null;
   const saved = (kind: "tag" | "folder", rows: [string, number][]) => rows.length ? <>{head(kind === "tag" ? tw("Tags") : tw("Folders"))}{rows.map(([v, n]) => {
     const on = view?.kind === kind && view.v === v;
-    return <Pressable key={`${kind}/${v}`} role="button" aria-pressed={on} aria-label={`${kind === "tag" ? tw("Tag") : tw("Folder")}: ${v}`} onPress={() => setView(on ? null : { kind, v })} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), minHeight: 28, paddingHorizontal: theme.space(2), borderRadius: theme.round.sm, backgroundColor: on ? c.accentSoft : "transparent" }}>
+    return <Pressable key={`${kind}/${v}`} role="button" aria-pressed={on} aria-label={`${kind === "tag" ? tw("Tag") : tw("Folder")}: ${v}`} onPress={() => setView(on ? null : { kind, v })} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), minHeight: theme.minTarget, paddingHorizontal: theme.space(2), borderRadius: theme.round.sm, backgroundColor: on ? c.accentSoft : "transparent" }}>
       <Text aria-hidden style={{ color: c.muted }}>{kind === "tag" ? "#" : "▸"}</Text><Text numberOfLines={1} style={{ flex: 1, color: c.text, fontSize: theme.size.sm }}>{v}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{n}</Text>
     </Pressable>; })}</> : null;
   const head = (t: string) => <Text role="heading" aria-level={3} style={{ color: c.muted, fontSize: theme.size.xs, fontWeight: "600", paddingTop: theme.space(2) }}>{t}</Text>;

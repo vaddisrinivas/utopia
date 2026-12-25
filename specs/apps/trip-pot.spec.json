@@ -140,6 +140,12 @@
      "to": {
       "@path": "/$event/name"
      }
+    },
+    {
+     "set": "/draft/paidId",
+     "to": {
+      "@path": "/$event/id"
+     }
     }
    ],
    "addCost": [
@@ -189,6 +195,20 @@
         },
         "paid": {
          "@path": "/draft/paid"
+        },
+        "paidId": {
+         "@call": "linkId",
+         "args": {
+          "list": {
+           "@path": "/people"
+          },
+          "name": {
+           "@path": "/draft/paid"
+          },
+          "id": {
+           "@path": "/draft/paidId"
+          }
+         }
         },
         "cat": {
          "@call": "first",
@@ -312,23 +332,51 @@
      ],
      "else": [
       {
-       "add": "/people",
-       "item": {
-        "name": {
-         "@path": "/draft/person"
-        }
-       }
-      },
-      {
-       "reset": "/draft/person"
-      },
-      {
-       "toast": {
-        "@call": "formatString",
+       "if": {
+        "@call": "gt",
         "args": {
-         "value": "Split ${/view/n} ways now"
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/people"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/person"
+            }
+           }
+          }
+         },
+         "b": 0
         }
-       }
+       },
+       "then": [
+        {
+         "toast": "There is already someone with that name"
+        }
+       ],
+       "else": [
+        {
+         "add": "/people",
+         "item": {
+          "name": {
+           "@path": "/draft/person"
+          }
+         }
+        },
+        {
+         "reset": "/draft/person"
+        },
+        {
+         "toast": {
+          "@call": "formatString",
+          "args": {
+           "value": "Split ${/view/n} ways now"
+          }
+         }
+        }
+       ]
       }
      ]
     }
@@ -381,7 +429,39 @@
   "top": {
    "hosts": [
     "tile.openstreetmap.org"
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/costs"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/costs",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/costs"
+          },
+          "field": "paid",
+          "to": {
+           "@path": "/people"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -706,15 +786,17 @@
              "@call": "sum",
              "args": {
               "list": {
-               "@call": "filter",
+               "@call": "linked",
                "args": {
                 "list": {
                  "@path": "/costs"
                 },
-                "where": {
-                 "paid": {
-                  "@path": "name"
-                 }
+                "field": "paid",
+                "id": {
+                 "@path": "id"
+                },
+                "name": {
+                 "@path": "name"
                 }
                }
               },
@@ -745,15 +827,17 @@
               "@call": "sum",
               "args": {
                "list": {
-                "@call": "filter",
+                "@call": "linked",
                 "args": {
                  "list": {
                   "@path": "/costs"
                  },
-                 "where": {
-                  "paid": {
-                   "@path": "name"
-                  }
+                 "field": "paid",
+                 "id": {
+                  "@path": "id"
+                 },
+                 "name": {
+                  "@path": "name"
                  }
                 }
                },
@@ -786,15 +870,17 @@
                  "@call": "sum",
                  "args": {
                   "list": {
-                   "@call": "filter",
+                   "@call": "linked",
                    "args": {
                     "list": {
                      "@path": "/costs"
                     },
-                    "where": {
-                     "paid": {
-                      "@path": "name"
-                     }
+                    "field": "paid",
+                    "id": {
+                     "@path": "id"
+                    },
+                    "name": {
+                     "@path": "name"
                     }
                    }
                   },
@@ -833,15 +919,17 @@
                  "@call": "sum",
                  "args": {
                   "list": {
-                   "@call": "filter",
+                   "@call": "linked",
                    "args": {
                     "list": {
                      "@path": "/costs"
                     },
-                    "where": {
-                     "paid": {
-                      "@path": "name"
-                     }
+                    "field": "paid",
+                    "id": {
+                     "@path": "id"
+                    },
+                    "name": {
+                     "@path": "name"
                     }
                    }
                   },
@@ -871,15 +959,17 @@
               "@call": "sum",
               "args": {
                "list": {
-                "@call": "filter",
+                "@call": "linked",
                 "args": {
                  "list": {
                   "@path": "/costs"
                  },
-                 "where": {
-                  "paid": {
-                   "@path": "name"
-                  }
+                 "field": "paid",
+                 "id": {
+                  "@path": "id"
+                 },
+                 "name": {
+                  "@path": "name"
                  }
                 }
                },
@@ -980,6 +1070,9 @@
          "context": {
           "name": {
            "@path": "name"
+          },
+          "id": {
+           "@path": "id"
           }
          }
         }

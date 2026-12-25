@@ -33,12 +33,12 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Give on",
    "type": "date"
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Order by",
    "type": "date"
   },
   {
@@ -77,11 +77,14 @@
   }
  ],
  "with": [
+  "whose",
   "person",
   "photo",
   "files",
   "place",
-  "carousel"
+  "carousel",
+  "unsettled",
+  "stillopen"
  ],
  "replaces": [
   "gift-ideas"

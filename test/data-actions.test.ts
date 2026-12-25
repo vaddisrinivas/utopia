@@ -133,10 +133,8 @@ describe("codemod: a hand-written filter becomes the data tool", () => {
     messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { all: [{ id: "1", kind: "a", n: 1 }, { id: "2", kind: "b", n: 2 }, { id: "3", kind: "a", n: 3 }], out: [] }, components: [{ id: "root", component: "Text", text: "x" }] } }],
   }) as unknown as UtopiaPackage;
   const apps = [mk("c1", "kind", "a", { "@path": "/all" }), mk("c2", "n", 2, { "@path": "/all" }), mk("c3", "kind", "zzz", { "@path": "/all" })];
-  const sandbox = async (code: string, globals: Record<string, unknown>) => { let v: unknown; new Function("args", "__done", code)(globals.args, (x: unknown) => (v = x)); void v; return { output: [] }; };
   const runApp = async (pkg: UtopiaPackage) => {
-    registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => [], js: async (code, g) => (new Function(...Object.keys(g), code)(...Object.values(g)), { output: [] }) });
-    void sandbox;
+    registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => [], script: async (body, args) => JSON.stringify(new Function("args", body)(args)) }); // a stand-in for the sandbox: this test compares a script with the data tool
     library.install(pkg);
     let out: unknown;
     const rt = new AppRuntime(pkg, undefined, { native: async (kind, a) => { const r = await execute<unknown>("tool.call", { tool: (a as { id: string }).id, input: (a as { input: Record<string, unknown> }).input }, { kind: "app", id: pkg.utopia.id }); if (!r.ok) throw new Error(r.text); return r.value; }, save: (d) => (out = d.out) });

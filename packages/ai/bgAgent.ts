@@ -5,10 +5,9 @@ import { agents, grantAllows } from "@utopia/runtime/perms";
 import { fire, type Deps, type Event, type Job, type Outcome, type Step, type Trigger } from "@utopia/runtime/jobs";
 import { tapped } from "@utopia/runtime/guard";
 import { inbox, type Held } from "./inbox";
-import { audit, auditLog, unattendedFor, type Entry } from "@utopia/runtime/safety";
+import { audit, pointOf, unattendedFor, usedToday, type Entry, type Points } from "@utopia/runtime/safety";
 
 export type BgAgent = { ws: string; agent: string; id: string; trigger: Trigger; steps: Step[] };
-const DAY = 86_400_000;
 /** The job the engine runs for a background agent: its caller is the agent (`job:agent:<id>` in the audit trail). */
 export const bgJob = (a: BgAgent): Job => ({ id: `${a.agent}:${a.id}`, app: `agent:${a.agent}`, trigger: a.trigger, steps: a.steps });
 
@@ -16,9 +15,9 @@ export const bgJob = (a: BgAgent): Job => ({ id: `${a.agent}:${a.id}`, app: `age
 export type BgPorts = { keep?: (app: string) => Entry["undo"] };
 const appOf = (cap: string) => (cap.includes(".") ? cap.slice(0, cap.indexOf(".")) : "");
 
-/** Wrap job deps so each step obeys the agent's grants, budget and inbox. */
+/** For one firing: wraps job deps so each step obeys the agent's grants, budget and inbox. */
 export function bgDeps(a: BgAgent, base: Deps, ports: BgPorts = {}): Deps {
-  const who = `job:agent:${a.agent}`;
+  const who = `job:agent:${a.agent}`, points: Points = new Map();
   return {
     ...base,
     exec: async (cap, args, caller) => {
@@ -28,10 +27,10 @@ export function bgDeps(a: BgAgent, base: Deps, ports: BgPorts = {}): Deps {
       if (!grantAllows(member.grants, cap)) { audit({ who, cap, ok: false, why: "not granted" }); return { ok: false, text: `${member.name} isn't granted ${cap}.` }; }
       if (tapped(cap)) { inbox.hold(who, cap, args); return { ok: true, text: `${cap} is waiting for your tap.`, value: { held: true } }; }
       const per = member.budget?.callsPerDay;
-      if (per !== undefined && auditLog().filter((e) => e.who === who && e.ok && Date.now() - e.at < DAY).length >= per) return { ok: false, text: `${member.name} has reached its limit for today.` };
+      if (per !== undefined && usedToday((x) => x === who) >= per) return { ok: false, text: `${member.name} has reached its limit for today.` };
       unattendedFor(who, member.grants);
       try {
-        const undo = appOf(cap) ? ports.keep?.(appOf(cap)) : undefined, r = await base.exec(cap, args, caller);
+        const undo = appOf(cap) && ports.keep ? pointOf(appOf(cap), points, ports.keep) : undefined, r = await base.exec(cap, args, caller);
         if (undo && r.ok) audit({ who, cap, ok: true, undo });
         return r;
       } finally { unattendedFor(who, null); }

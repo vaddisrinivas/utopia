@@ -5,6 +5,7 @@ import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const fg = vi.hoisted(() => ({ on: (_: string) => undefined as unknown }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web" }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: (_: string, f: (s: string) => unknown) => ((fg.on = f), { remove() {} }) } })) }));
+vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // managed devices ship switched off; the workplace case needs them on
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 
 const store = new Map<string, string>();
@@ -12,8 +13,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { library } = await import("@utopia/device/device");
 const { perms } = await import("@utopia/runtime/perms");
 const { flowRuns, startFlows } = await import("@utopia/runner/flows");
-const { onRan, runHeadless } = await import("@utopia/runner/headless");
-const { lastDue, runDue, scheduleText, actionName } = await import("@utopia/runner/schedule");
+const { runHeadless } = await import("@utopia/runner/headless");
+const { runDue, scheduleText, actionName } = await import("@utopia/runner/schedule");
+const { lastDue } = await import("@utopia/util/recur");
 const { SYSTEM } = await import("@utopia/ai/prompt");
 
 const actions = {
@@ -132,8 +134,8 @@ describe("across daylight saving (New York: 8 March and 1 November 2026)", () =>
 describe("runs while Utopia is open", () => {
   let stop: () => void;
   const data = () => library.data("day") as { done: number; resets: number; seen?: unknown };
-  const install = (schedule: unknown, permissions = ["notify", "camera"], grant = true) => {
-    library.install(app(schedule, permissions, { ...actions, ...failing }));
+  const install = (schedule: unknown, permissions = ["notify", "camera"], grant = true, more: object = {}) => {
+    library.install(app(schedule, permissions, { ...actions, ...failing, ...more }));
     library.save("day", { done: 3, resets: 0, code: "" });
     if (grant) library.grant("day");
   };
@@ -149,7 +151,7 @@ describe("runs while Utopia is open", () => {
     install([{ run: "resetDay", at: "00:00" }]);
     stop = startFlows(); // runs due entries at once: none yet, as nothing has been seen before
     expect(data()).toEqual({ done: 3, resets: 0, code: "" });
-    const heard: string[] = [], saved: string[] = [], off = [onRan((id) => heard.push(id)), library.onSave((id) => saved.push(id))];
+    const heard: string[] = [], saved: string[] = [], off = [library.onChange((c) => c.why === "save" && heard.push(c.id)), library.onSave((id) => saved.push(id))];
     expect(await runDue(at(2026, 12, 7, 23, 59))).toBe(0); // not due: today's 00:00 came before it was seen
     expect(await runDue(at(2026, 12, 8))).toBe(1); // Tuesday 00:00
     expect(data()).toEqual({ done: 0, resets: 1, code: "" });
@@ -181,6 +183,33 @@ describe("runs while Utopia is open", () => {
     expect(await runDue(at(2026, 12, 8, 1))).toBe(1); // halfway again
     expect(flowRuns()[0]).toMatchObject({ item: "Halfway", ok: false });
     expect(library.inbox()).toHaveLength(1);
+  });
+
+  it("an app whose schedule never returns holds up no other; it is listed as failed, runs again next time, and saves nothing if it comes back late", async () => {
+    const { natives } = await import("@utopia/native/registry"), back: ((v: unknown) => void)[] = [];
+    const slow = vi.spyOn(natives.get("device")!, "run").mockImplementation(() => new Promise((r) => void back.push(r)) as never);
+    install([{ run: "seen", every: "hour" }], undefined, true, { seen: [{ native: "device", into: "/seen" }, { inc: "/resets" }] });
+    const other = app([{ run: "resetDay", every: "hour" }]);
+    library.install({ ...other, name: "Other", utopia: { ...other.utopia, id: "other" } } as never);
+    library.grant("other");
+    const others = () => (library.data("other") as { resets?: number } | undefined)?.resets ?? 0, mine = () => flowRuns().filter((r) => r.flow === "Day schedule");
+    await runDue(at(2026, 12, 7, 10));
+    const first = runDue(at(2026, 12, 7, 11));
+    await vi.advanceTimersByTimeAsync(1000);
+    void runDue(at(2026, 12, 7, 12)); // the next check, the first still going: Other's turn comes, Day's waits
+    await vi.advanceTimersByTimeAsync(1000);
+    expect([others(), back.length]).toEqual([2, 1]);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(await first).toBe(2);
+    expect(mine()).toMatchObject([{ ok: false, text: "Stopped: this run took too long" }]);
+    void runDue(at(2026, 12, 7, 12, 10));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(back.length).toBe(2);
+    back.forEach((r) => r({ os: "x" })); // the one given up comes back beside the new one: only the new one counts
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(data().resets).toBe(1);
+    expect(mine().map((r) => r.ok)).toEqual([true, false]);
+    slow.mockRestore();
   });
 
   it("a native you switched off is refused and nothing is saved; a native that needs the screen never runs", async () => {
@@ -222,6 +251,20 @@ describe("runs while Utopia is open", () => {
     expect(data().resets).toBe(1);
     expect(await call({ run: "resetDay", off: true })).toEqual([]);
     expect(await runDue(at(2026, 12, 9))).toBe(0);
+  });
+  it("a workplace app's run that comes due before the phone's first unlock runs once after it; one its group closed is passed over", async () => {
+    const { heardHere } = await import("@utopia/net/rules"), { takeRules } = await import("@utopia/net/manage"), { keygen, sign } = await import("@utopia/spec/sign"), boss = keygen(), was = { ...heardHere };
+    const ask = (has: boolean, unsure: boolean) => void Object.assign(heardHere, { has: () => has, unsure: () => unsure });
+    try {
+      ask(true, false); install([{ run: "resetDay", at: "00:00" }]);
+      store.set("utopia:wsIds", '["shop"]'); store.set("utopia:ws:shop", '{"id":"shop","apps":["day"]}');
+      expect(takeRules(sign({ v: 1 as const, ws: "shop", wsName: "Shop", holds: ["day"], by: "Asha", to: "me", n: 1, group: "g", name: "Counter", limits: { scope: "workspace" as const } }, boss.secret), boss.key, "me")).toBe("");
+      expect(await runDue(at(2026, 12, 7, 11))).toBe(0); // first sight only counts
+      ask(false, true); expect(await runDue(at(2026, 12, 8))).toBe(0);
+      ask(true, false); expect(await runDue(at(2026, 12, 8, 1))).toBe(1); expect(await runDue(at(2026, 12, 8, 2))).toBe(0);
+      ask(false, false); expect(await runDue(at(2026, 12, 9))).toBe(0); // read, and nobody was asked: another phone
+      ask(true, false); expect(await runDue(at(2026, 12, 9, 1))).toBe(0);
+    } finally { Object.assign(heardHere, was); }
   });
   it("an app that isn't allowed yet doesn't run what it asked for", async () => {
     const { natives } = await import("@utopia/native/registry");

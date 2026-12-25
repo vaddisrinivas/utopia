@@ -19,12 +19,24 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "News",
+     "Comedy",
+     "Science",
+     "Crime",
+     "Business"
+    ]
    },
    {
     "key": "freq",
-    "label": "Freq",
-    "type": "text"
+    "label": "Frequency",
+    "type": "choice",
+    "options": [
+     "Daily",
+     "Weekly",
+     "Monthly"
+    ]
    },
    {
     "key": "active",
@@ -228,11 +240,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

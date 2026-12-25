@@ -1,0 +1,105 @@
+{
+ "id": "pin",
+ "summary": "Keep an item at the top, above the list, until it is let go.",
+ "provides": [
+  "component:CheckBox",
+  "function:filter"
+ ],
+ "extend": {
+  "shape": {
+   "pinned": "bool"
+  },
+  "draft": {
+   "pinned": false
+  }
+ },
+ "computed": {
+  "/view/pinned": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/view/base"
+    },
+    "where": {
+     "pinned": true
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "pins",
+   "component": "Column",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/pinned"
+       }
+      }
+     }
+    }
+   },
+   "children": [
+    "pins_h",
+    "pinned"
+   ]
+  },
+  {
+   "id": "pins_h",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Kept at the top"
+  },
+  {
+   "id": "pinned",
+   "component": "List",
+   "children": {
+    "path": "/view/pinned"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": "{{meta}}"
+   },
+   "primary": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "pins",
+   "order": 28
+  }
+ ],
+ "form": {
+  "fields": [
+   "f_pinned"
+  ],
+  "components": [
+   {
+    "id": "f_pinned",
+    "component": "CheckBox",
+    "label": "Keep at the top",
+    "value": {
+     "@path": "/draft/pinned"
+    }
+   }
+  ]
+ }
+}

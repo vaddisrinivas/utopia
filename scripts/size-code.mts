@@ -22,6 +22,18 @@ export function reasonMissing(before: Record<string, unknown> | undefined, now: 
   const up = ["baseline", "packages", "maxJump"].filter((k) => Number(now[k] ?? 0) > Number(before[k] ?? 0));
   return up.length && (!now.why || now.why === before.why) ? `scripts/size-budget.json raises ${up.join(", ")} without a new "why": say what the lines are for` : undefined;
 }
+/** Where the lines came from: `git diff --numstat` text to the folders that grew, largest first. */
+export function grew(numstat: string, only?: string): string {
+  const by: Record<string, number> = {};
+  for (const l of numstat.split("\n")) {
+    const [add, del, f] = l.split("\t");
+    if (!f || add === "-" || ["skip", "tests", "apps"].includes(area(f)) || (only && area(f) !== only)) continue;
+    const dir = f.split("/").slice(0, -1).slice(0, 2).join("/") || ".";
+    by[dir] = (by[dir] ?? 0) + Number(add) - Number(del);
+  }
+  const top = Object.entries(by).filter(([, n]) => n > 0).sort(([, x], [, y]) => y - x).slice(0, 5);
+  return top.length ? ` Grew since master: ${top.map(([d, n]) => `${d}/ +${n}`).join(", ")}.` : "";
+}
 export const lines = (text: string) => text.split("\n").filter((l) => l.trim()).length;
 
 export function measure(files: string[], read: (f: string) => string) {
@@ -45,6 +57,8 @@ if (process.argv[1]?.endsWith("size-code.mts")) {
   console.log(`${"total".padEnd(14)} ${String(m.total).padStart(8)}  (baseline ${budget.baseline}, may grow ${budget.maxJump} before this fails)\n${"apps (data)".padEnd(14)} ${String(m.apps).padStart(8)}  (counted apart)\n${"tests".padEnd(14)} ${String(m.tests).padStart(8)}  (counted apart)`);
   // src/ is the core (ADR 0059: the renderer, A2UI, the routes, boot) and the shell around it (ADR 0036); packages/ is everything else that is code. Each has its own budget, about 3% over what it is:
   // a feature that is a JSON app or a package should not show up in src/ at all, so growth there fails first.
-  for (const k of ["src", "packages"] as const) if (budget[k] && (m.code[k] ?? 0) > budget[k]!) { console.error(`::error::${k}/ is ${m.code[k]} lines, over its budget of ${budget[k]}${k === "src" ? ": core is frozen (docs/decisions/0059-core-freeze.md); is this a JSON app or a package instead?" : ": is that what this change should cost? If so, raise it in scripts/size-budget.json and say why."}`); process.exitCode = 1; }
-  if (m.total > budget.baseline + budget.maxJump) { console.error(`::error::maintained code is ${m.total - budget.baseline} lines over the baseline (limit ${budget.maxJump}): is that what this change should cost? If so, raise "baseline" in scripts/size-budget.json and say why.`); process.exit(1); }
+  let numstat = "";
+  try { numstat = execFileSync("git", ["diff", "--numstat", "--no-renames", "master...HEAD"], { encoding: "utf8", maxBuffer: 1 << 26, stdio: ["ignore", "pipe", "ignore"] }); } catch { /* no master here */ }
+  for (const k of ["src", "packages"] as const) if (budget[k] && (m.code[k] ?? 0) > budget[k]!) { console.error(`::error::${k}/ is ${m.code[k]} lines, over its budget of ${budget[k]} by ${m.code[k]! - budget[k]!}${k === "src" ? ": core is frozen (docs/decisions/0059-core-freeze.md); is this a JSON app or a package instead?" : ": is that what this change should cost? If so, raise it in scripts/size-budget.json and say why."}${grew(numstat, k)}`); process.exitCode = 1; }
+  if (m.total > budget.baseline + budget.maxJump) { console.error(`::error::maintained code is ${m.total - budget.baseline} lines over the baseline (limit ${budget.maxJump}): is that what this change should cost? If so, raise "baseline" in scripts/size-budget.json and say why. That is ${m.total - budget.baseline - budget.maxJump} over.${grew(numstat)}`); process.exit(1); }
 }

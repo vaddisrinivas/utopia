@@ -287,18 +287,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/out",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -418,7 +406,8 @@
       "gear": "x",
       "who": "x",
       "out": "2026-01-01",
-      "back": false
+      "back": false,
+      "remind": false
      }
     ]
    }

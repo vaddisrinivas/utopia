@@ -13,6 +13,8 @@ import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "@utopia/spec
 import { allowOf, verifyFiles, type Needs } from "./sandbox";
 import type { UtopiaPackage } from "@utopia/spec/src/format";
 import { netFetch } from "@utopia/net/fetch";
+import { mayOpen } from "@utopia/net/rules";
+import { UserError } from "@utopia/util/say";
 const fetch = netFetch("games");
 
 type Saved = { entry: GameEntry; files: Record<string, string>; reviewed: boolean; signer: string; at: number };
@@ -78,6 +80,7 @@ export async function fromCatalog(url: string, get: Get = (u) => fetch(u)): Prom
 
 /** The files as bytes, hashes checked again: what the runtime runs. A change on disk since they were added refuses to run. */
 export function filesOf(id: string): { entry: GameEntry; files: Map<string, Uint8Array>; reviewed: boolean } {
+  if (!mayOpen(id)) throw new UserError("This app is turned off here");
   const s = saved(id);
   if (!s) throw new Error("This game isn't on this device");
   const files = new Map(Object.entries(s.files).map(([p, d]) => [p, unb64(d)] as const));

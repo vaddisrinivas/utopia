@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // R3 (ADR 0070, ADR 0073): the Notion catalog renders: each block from a Notion block tree, and each of the seven views bound to /notion/databases/<id>.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import type { Block, Database, Page, RichText } from "@utopia/blocks/notion";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES } from "@utopia/blocks/notionCatalog";
 import { databaseToA2ui, toA2ui } from "@utopia/blocks/toA2ui";
 import { aggregate, rowsOf } from "@utopia/blocks/notionView";
 import "./stubs/layout";
-afterEach(cleanup);
 const open = vi.hoisted(() => vi.fn());
 vi.mock("react-native", async (orig) => { const rn = await orig<typeof import("react-native")>(); return { ...rn, Linking: { ...rn.Linking, openURL: open } }; });
 
@@ -114,5 +113,15 @@ describe("numbered lists and equations (R5, ADR 0073 §7)", () => {
     await mount([{ id: "root", component: "Column", children: tree.root }, ...tree.components]);
     await vi.waitFor(() => expect(document.querySelector("[data-math=katex] math")).not.toBeNull());
     expect(document.querySelector("[data-math=katex]")!.getAttribute("aria-label")).toBe("x^2+1");
+  });
+});
+
+describe("GalleryView covers", () => {
+  it("loads a cover from this device, and none from a host the app never declared", async () => {
+    const cover = (p: Page, url: string) => ({ ...p, cover: { type: "external", external: { url } } }) as Page;
+    const m = databaseToA2ui(db, [cover(ROWS[0], "https://elsewhere.example/c.png"), cover(ROWS[1], "data:image/png;base64,iVBORw0KGgo=")], "GalleryView" as "TableView", "v");
+    await mount([{ id: "root", component: "Column", children: [m.components[0].id] }, ...m.components], m.dataModel);
+    expect(document.body.innerHTML).toContain("data:image/png");
+    expect(document.body.innerHTML).not.toContain("elsewhere.example");
   });
 });

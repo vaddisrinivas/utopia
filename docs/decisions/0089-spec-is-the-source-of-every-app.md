@@ -9,7 +9,7 @@ Model-made apps pass the reference eval at 10% as full JSON (EV2), 38% without s
 
 ## Decision
 
-A spec (`specs/<id>.spec.json`: a family variant, the shape `compose()` reads) is the source; `apps/<id>.utopia.json` is compiled output, marked `x-utopia-generated`, rebuilt by script with a `--check` drift test. A decompiler (`packages/ai/decompile.ts`) turns an existing app into a spec; an app converts only when compose(decompile(app)) keeps its id, list and field names and types, seed, permissions, action names and screens. Others stay hand-written (full-JSON escape hatch) and are listed in `docs/roadmap/reports/SPEC1-coverage.md`. New families and parts are data in `catalog/`.
+A spec (`specs/<id>.spec.json`: a family variant, the shape `compose()` reads) is the source; `apps/<id>.utopia.json` is compiled output, marked `x-utopia-generated`, rebuilt by script with a `--check` drift test. A decompiler (`scripts/lib/decompile.ts`) turns an existing app into a spec; an app converts only when compose(decompile(app)) keeps its id, list and field names and types, seed, permissions, action names and screens. Others stay hand-written (full-JSON escape hatch) and are listed in `docs/roadmap/reports/SPEC1-coverage.md`. New families and parts are data in `catalog/`.
 
 ## Why
 

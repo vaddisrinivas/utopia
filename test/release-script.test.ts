@@ -6,15 +6,17 @@ import { join } from 'node:path'
 
 // Hermetic: a throwaway repo, stub gh/curl/git-remote via PATH, stage commands stubbed via REL_CMD_*. Nothing real is pushed.
 let R = '', env: Record<string, string> = {}
+// the caller's release settings (RELEASE_*, MIRROR_*, REL_*) must not reach the script under test
+const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(RELEASE|MIRROR|REL)_/.test(k)))
 const sh = (c: string, cwd = R) => execFileSync('bash', ['-c', c], { cwd, encoding: 'utf8' })
-const run = (...a: string[]) => spawnSync('bash', ['scripts/release.sh', ...a], { cwd: R, env: { ...process.env, ...env }, encoding: 'utf8' })
+const run = (...a: string[]) => spawnSync('bash', ['scripts/release.sh', ...a], { cwd: R, env: { ...base, ...env } as NodeJS.ProcessEnv, encoding: 'utf8' })
 beforeEach(() => {
   R = mkdtempSync(join(tmpdir(), 'rel-')); const bin = join(R, 'bin'); mkdirSync(bin); mkdirSync(join(R, 'scripts'))
   copyFileSync(join(__dirname, '../scripts/release.sh'), join(R, 'scripts/release.sh'))
   writeFileSync(join(R, 'package.json'), '{"version":"9.9.9"}'); writeFileSync(join(R, 'app.json'), '{"expo":{"version":"9.9.9"}}')
   const stub = (n: string, body: string) => { writeFileSync(join(bin, n), `#!/bin/bash\necho "${n} $*" >>"${R}/calls.log"\n${body}\n`); chmodSync(join(bin, n), 0o755) }
   stub('gh', 'case "$1" in run) [ "$2" = list ] && echo 4242; exit 0;; *) exit 0;; esac')
-  stub('curl', 'echo 9.9.9')
+  stub('curl', `echo '{"version":"9.9.9"}'`)
   stub('mirror', 'exit 0')
   sh('git init -q -b master && git config user.email a@example.com && git config user.name t && git add package.json app.json scripts && git commit -qm init && git remote add origin ' + R + '/o.git && git init -q --bare o.git && git push -q origin master:main 2>/dev/null; git commit -q --allow-empty -m "snap\n\nMirror-Of: ' + '0'.repeat(40) + '"; git push -q origin master:main')
   env = { PATH: `${bin}:${process.env.PATH}`, RELEASE_STATE_DIR: join(R, 'state'), REL_CMD_build: 'true', REL_CMD_vitest: 'true', REL_CMD_bundle: 'true', REL_CMD_pregate: 'true', REL_CMD_smoke: 'true', REL_CMD_mirror: 'mirror', REL_CMD_ipa: 'true' }
@@ -34,17 +36,50 @@ describe('release.sh', () => {
     run('v9.9.9', '--dry'); writeFileSync(join(R, 'package.json'), '{"version":"9.9.9","x":1}'); expect(run('v9.9.9', '--go').stderr).toMatch(/dirty/)
     expect(run('v9.9.9').status).toBe(2)
   })
+  it('RELEASE_OWNER_SKIP: go runs without a dry pass, says so, and records none; empty is as today', () => {
+    writeFileSync(join(R, 'bin/mirror'), `#!/bin/bash\n[ -z "$RELEASE_OWNER_SKIP" ] || echo "SKIP: every test (owner's decision: $RELEASE_OWNER_SKIP)" >&2\n`)
+    env.RELEASE_OWNER_SKIP = ''; const no = run('v9.9.9', '--go'); expect(no.status).toBe(1); expect(no.stderr).toMatch(/no passing --dry/)
+    env.RELEASE_OWNER_SKIP = 'ship it'; const r = run('v9.9.9', '--go'); expect(r.status).toBe(0)
+    for (const s of ["SKIP dry run (owner's decision: ship it)", "SKIP: every test (owner's decision: ship it)"]) expect(r.stdout).toContain(s)
+    expect(r.stderr).toContain("SKIP dry run (owner's decision: ship it)")
+    expect(JSON.parse(readFileSync(join(R, 'state/v9.9.9.json'), 'utf8'))).not.toHaveProperty('dry_sha')
+    delete env.RELEASE_OWNER_SKIP; expect(run('v9.9.9', '--go').stderr).toMatch(/no passing --dry/)
+  })
+  it('RELEASE_STOP_BEFORE=tag stops after CI; a re-run without it resumes, keeping the done steps even with no dry_sha', () => {
+    Object.assign(env, { RELEASE_OWNER_SKIP: 'ship it', RELEASE_STOP_BEFORE: 'tag' })
+    const r = run('v9.9.9', '--go'); expect(r.status).toBe(1); expect(r.stdout).toContain('STATUS: stopped before tag (asked); re-run --go resumes')
+    expect(sh('git tag -l v9.9.9')).toBe(''); expect(readFileSync(join(R, 'calls.log'), 'utf8')).not.toMatch(/gh workflow run/)
+    delete env.RELEASE_STOP_BEFORE; const r2 = run('v9.9.9', '--go'); expect(r2.status).toBe(0)
+    expect(r2.stdout).toMatch(/SKIP mirror\.sh master --push \(already done\)[\s\S]*SKIP CI passes[\s\S]*PASS annotated tag/)
+  })
   it('go runs every step, never force-pushes, and a re-run skips done steps', () => {
     run('v9.9.9', '--dry'); const r = run('v9.9.9', '--go'); expect(r.stdout + r.stderr).toMatch(/released v9\.9\.9/)
     expect(r.stderr).toMatch(/ABOUT TO: annotated tag/); expect(sh('git tag -l v9.9.9').trim()).toBe('v9.9.9')
-    const calls = readFileSync(join(R, 'calls.log'), 'utf8'); expect(calls).toMatch(/gh workflow run release.yml --ref main -f tag=v9.9.9/); expect(calls).toMatch(/gh run watch 4242 --exit-status/); expect(calls).not.toMatch(/force|-f origin/)
+    const calls = readFileSync(join(R, 'calls.log'), 'utf8'); expect(calls).toMatch(/gh workflow run release.yml --ref main -f tag=v9.9.9/); expect(calls).toMatch(/gh run watch 4242 --exit-status/); expect(calls).toMatch(/gh run list --workflow ci\.yml[^]*gh run watch[^]*gh workflow run release/); expect(calls).not.toMatch(/force|-f origin/)
     const n = calls.split('\n').filter((l) => l.startsWith('gh workflow')).length
     const r2 = run('v9.9.9', '--go'); expect(r2.stdout).toMatch(/SKIP gh workflow run/); expect(readFileSync(join(R, 'calls.log'), 'utf8').split('\n').filter((l) => l.startsWith('gh workflow')).length).toBe(n)
   })
+  it('go does not dispatch the release while CI has not passed on the snapshot', () => {
+    run('v9.9.9', '--dry'); writeFileSync(join(R, 'bin/gh'), `#!/bin/bash\necho "gh $*" >>"${R}/calls.log"\n[ "$2" = list ] && echo 4242\n[ "$2" = watch ] && exit 1\nexit 0\n`)
+    const r = run('v9.9.9', '--go'); expect(r.status).toBe(1); expect(r.stdout).toMatch(/FAIL CI passes/); expect(readFileSync(join(R, 'calls.log'), 'utf8')).not.toMatch(/gh workflow run/)
+  })
   it('resumes at the failed step (watch fails, then passes) reusing the run id', () => {
-    run('v9.9.9', '--dry'); writeFileSync(join(R, 'bin/gh'), `#!/bin/bash\necho "gh $*" >>"${R}/calls.log"\n[ "$2" = list ] && echo 4242\n[ "$2" = watch ] && [ ! -f "${R}/ok" ] && exit 1\nexit 0\n`)
+    run('v9.9.9', '--dry'); writeFileSync(join(R, 'bin/gh'), `#!/bin/bash\necho "gh $*" >>"${R}/calls.log"\n[ "$2" = list ] && echo 4242\n[ "$2" = watch ] && [ -f "${R}/dispatched" ] && [ ! -f "${R}/ok" ] && exit 1\n[ "$1" = workflow ] && touch "${R}/dispatched"\nexit 0\n`)
     const r = run('v9.9.9', '--go'); expect(r.status).toBe(1); expect(r.stdout).toMatch(/FAIL gh run watch/)
     writeFileSync(join(R, 'ok'), ''); const r2 = run('v9.9.9', '--go'); expect(r2.status).toBe(0); expect(r2.stdout).toMatch(/SKIP gh workflow run/)
     expect(existsSync(join(R, 'state/v9.9.9.json'))).toBe(true)
+  })
+  it('the live check asks version.json for the version (AUDIT285-28)', () => {
+    writeFileSync(join(R, 'bin/curl'), `#!/bin/bash\ncase "$*" in *version.json*) echo '{"version":"9.9.9"}';; *) echo '<!doctype html>';; esac\n`)
+    run('v9.9.9', '--dry'); expect(run('v9.9.9', '--go').stdout).toMatch(/released v9\.9\.9/)
+  })
+  it('a fix after a red CI is published and tagged afresh, and a tag on another commit is never reused (REL-5)', () => {
+    writeFileSync(join(R, 'bin/mirror'), `#!/bin/bash\necho "mirror $*" >>"${R}/calls.log"\n[ "$1" = --push ] || exit 0\ngit push -q origin "$(git commit-tree 'HEAD^{tree}' -p origin/main -m "snap $(git rev-parse HEAD)" -m "Mirror-Of: $(git rev-parse HEAD)"):main"\n`)
+    const gh = (watch: number) => writeFileSync(join(R, 'bin/gh'), `#!/bin/bash\necho "gh $*" >>"${R}/calls.log"\n[ "$2" = list ] && echo 4242\n[ "$2" = watch ] && exit ${watch}\nexit 0\n`)
+    gh(1); run('v9.9.9', '--dry'); expect(run('v9.9.9', '--go').stdout).toMatch(/FAIL CI passes/); expect(sh('git tag -l v9.9.9')).toBe('') // red CI leaves no tag
+    sh('git commit -q --allow-empty -m fix'); gh(0); run('v9.9.9', '--dry'); expect(run('v9.9.9', '--go').stdout).toMatch(/released v9\.9\.9/)
+    expect(readFileSync(join(R, 'calls.log'), 'utf8').match(/mirror .*--push/g)).toHaveLength(2)
+    expect(sh('git log -1 --format=%B v9.9.9')).toContain(sh('git rev-parse HEAD').trim())
+    sh('git commit -q --allow-empty -m again'); run('v9.9.9', '--dry'); const r = run('v9.9.9', '--go'); expect(r.status).toBe(1); expect(r.stdout).toMatch(/already names another commit/)
   })
 })

@@ -159,30 +159,30 @@ newer data kept: 2
 
 ## actions
 add_group button={} toast=["Type a language name"]
-  headless ok "Type a language name" #67e19d7b69
+  headless ok "Type a language name" #8ccc34611c
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#92b739f888
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #6ad409f252
+  headless refused "Lingo Lane: Only part of it was done, and that part is saved.…#9cd9084820 #881c8a1267
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"due":"2026-12-06","example":"Das Café ist sehr gemüt…#7605d04da8
   /view/due = [{"due":"2026-12-06","example":"Das Café ist sehr gemü…#b173c5772f
-  headless ok "Studying ahead: every card counts" #84bb41edb2
+  headless ok "Studying ahead: every card counts" #7fb5291ca5
 all_groups button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #8ccc34611c
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #8ccc34611c
 dictate button={} native=[["dictate",null]]
   /draft/meaning = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#2fceef63f3
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#8ee6597fbb
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #8205ddf2b0
+  headless refused "Lingo Lane: Only part of it was done, and that part is saved.…#9cd9084820 #a0d94d3c27
 edit button={"id":"s5"} →edit
   /draft/due = "2026-12-11"
   /draft/example = "Schönen Feierabend!"
@@ -193,15 +193,15 @@ edit button={"id":"s5"} →edit
   /draft/seen = ""
   /draft/word = "Feierabend"
   /ui/editing = "s5"
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #4b365739c1
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#b58aa4ef1e
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#f564eac062
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #388c312fa2
+  headless refused "Lingo Lane: Only part of it was done, and that part is saved.…#9cd9084820 #c8af6f47d3
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #8ccc34611c
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
@@ -215,9 +215,9 @@ quiz button={} →quiz
   /quiz/q/photo = ""
   /quiz/q/seen = ""
   /quiz/q/word = "biblioteca"
-  headless ok "Done" #adc157a05a
+  headless ok "Add at least two words to quiz yourself" #8ccc34611c
 quiz_next button={}
-  /quiz/opts = [{"due":"2027-01-05","example":"木漏れ日がきれいだ。","id":"s7",…#17d85623bc
+  /quiz/opts = [{"due":"2026-12-07","example":"J'aime flâner le diman…#66aac6f71e
   /quiz/q/due = "2027-01-05"
   /quiz/q/example = "木漏れ日がきれいだ。"
   /quiz/q/id = "s7"
@@ -227,29 +227,29 @@ quiz_next button={}
   /quiz/q/photo = ""
   /quiz/q/seen = ""
   /quiz/q/word = "木漏れ日 (komorebi)"
-  headless ok "Done" #f2410d0f26
+  headless ok "Done" #9c85d1c762
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
   /quiz/total = 1
-  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#65b2c89696
+  /reviews = [{"date":"2026-12-02","id":"v12020","ok":true},{"date"…#208a72ea3e
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #6fb3320221
+  headless ok "✗ It's “”" #fb97b587da
 remove button={} toast=["Word deleted"]
-  headless ok "Word deleted" #67e19d7b69
+  headless ok "Word deleted" #8ccc34611c
 save button={} toast=["Write the word first"]
-  headless ok "Write the word first" #67e19d7b69
+  headless ok "Write the word first" #8ccc34611c
 say button={"text":"Feierabend"} native=[["speak","Feierabend"]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #8ccc34611c
 share button={} native=[["share","🗣️ Lingo Lane\n• Feierabend — end of the work day\n• biblioteca — library\n• boulangerie — bakery\n• flâner — to stroll\n• gemütlic…#551976c3ae
   /ui/out = "🗣️ Lingo Lane\n• Feierabend — end of the work day\n• …#734f815f46
 show button={}
   /ui/shown = true
-  headless ok "Done" #3d630ad9f6
+  headless ok "Done" #3a75328057
 study button={} →study
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #8ccc34611c
 
 ## expressions ×57
 {"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"
@@ -307,5 +307,5 @@ study button={} →study
 {"@call":"sort","args":{"by":"due","desc":…#1eb613dd9f → []
 {"@call":"sort","args":{"by":"label","desc…#e44cfac82a → [{"label":"0","value":2},{"label":"1","value":…#eb684baef6
 {"@call":"sort","args":{"by":"word","desc"…#25c76180e2 → [{"due":"2026-12-11","example":"Schönen Feiera…#b202a99fe2
-{"@call":"take","args":{"list":{"@call":"s…#3a72760c55 → [{"due":"2026-12-06","example":"Das Café ist s…#377422480e
+{"@call":"take","args":{"list":{"@call":"s…#3a72760c55 → [{"due":"2027-01-05","example":"木漏れ日がきれいだ。","i…#17d85623bc
 {"@call":"today","args":{}} → "2026-03-14"

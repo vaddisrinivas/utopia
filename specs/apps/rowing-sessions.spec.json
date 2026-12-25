@@ -29,7 +29,11 @@
    {
     "key": "where",
     "label": "Where",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Erg",
+     "Water"
+    ]
    }
   ],
   "seed": [
@@ -101,24 +105,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/sessions"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "m"
       }
@@ -329,18 +316,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -422,7 +397,8 @@
       "piece": "x",
       "date": "2026-01-01",
       "m": 0,
-      "where": "x"
+      "where": "x",
+      "remind": false
      }
     ]
    }

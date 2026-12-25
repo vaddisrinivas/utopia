@@ -7,6 +7,15 @@ import { defineConfig } from "vitest/config";
 const DIRTY = /@vitest-environment|@isolate|\bvi\.(mock|doMock|stubGlobal|stubEnv|resetModules|spyOn|useFakeTimers|unstubAll|importActual)|globalThis|localStorage|process\.(env|chdir|cwd)|\blibrary\.|setLanguage|import\(|\bnet\.|setTimeout|Date\.now|Math\.random|\.web\b/;
 const shared = readdirSync("test").filter((f) => f.endsWith(".test.ts") && !DIRTY.test(readFileSync(`test/${f}`, "utf8"))).map((f) => `test/${f}`);
 
+// The files that take minutes each (2.8.8: up to ~40). A local run, so scripts/mirror.sh, runs every case of them. Only ci.yml sets UTOPIA_LONG, because GitHub's runners
+// cannot finish them: "skip" leaves them out of a job, "only" runs just them, and the job's -t picks a fixed selection of their cases.
+export const LONG = [
+  ...["once-attack", "own-word", "lock-table", "back-again-287", "attack3-clock", "share-during-round", "made-here", "keys-start-over", "stamp-twice", "share-rounds", "lock-two"],
+  ...["dataloss/twoTabs", "dataloss/locks"],
+  ...["own-sync", "no-own-sync", "folder", "workspace", "workspace-own-sync"].map((n) => `dataloss/share-answers-${n}`),
+].map((n) => `test/${n}.test.ts`);
+const skipped = process.env.UTOPIA_LONG === "skip" ? LONG : [], only = process.env.UTOPIA_LONG === "only";
+
 // Renderer tests run React Native components through react-native-web in jsdom.
 export default defineConfig({
   resolve: {
@@ -14,6 +23,7 @@ export default defineConfig({
       { find: /^cyberchef\/(src\/.*)$/, replacement: `${import.meta.dirname}/node_modules/cyberchef/$1` }, // tools: single CyberChef ops (packages/tools/cc.ts)
       { find: /^@utopia\/([^/]+)\/(.*)$/, replacement: `${import.meta.dirname}/packages/$1/$2` }, // extensionless like the old relative path, so .web.ts is probed first and vi.mock("../packages/native/x") still matches
       { find: /^react-native$/, replacement: "react-native-web" },
+      { find: /^expo-sqlite\/localStorage\/install$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` }, // tests bring their own localStorage; the real one does not load under Node
       { find: /^(expo-(brightness|constants|device|keep-awake|localization|media-library|network|print)|react-native-nfc-manager)$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` },
       { find: /^react-native-reanimated$/, replacement: `${import.meta.dirname}/test/stubs/reanimated.tsx` },
       { find: /^(@expo\/vector-icons(\/MaterialCommunityIcons)?|expo-image|@react-native-community\/slider|expo-blur|expo-linear-gradient|expo-video|lottie-react-native|react-native-(calendars|confetti-cannon|gifted-charts|markdown-display|qrcode-svg|svg|webview))$/, replacement: `${import.meta.dirname}/test/stubs/ui.tsx` },
@@ -24,10 +34,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    projects: [
-      { extends: true, test: { name: "shared", include: [...shared, "games/*/test/**/*.test.js"], isolate: false } }, // games/<id>/ rules engines: pure JS, sealed bundles
-      { extends: true, test: { name: "isolated", include: ["test/**/*.test.{ts,tsx}"], exclude: [...shared, "**/node_modules/**", ...(process.env.UTOPIA_PKG ? [] : ["test/pkg/**"])] } }, // test/pkg: per-package contract tests, advisory, run only by `npm run test:pkg`
-    ],
+    ...(only ? { include: LONG } : { projects: [
+      { extends: true, test: { name: "shared", include: [...shared, "games/*/test/**/*.test.js"], exclude: [...skipped, "**/node_modules/**"], isolate: false } }, // games/<id>/ rules engines: pure JS, sealed bundles
+      { extends: true, test: { name: "isolated", include: ["test/**/*.test.{ts,tsx}"], exclude: [...shared, ...skipped, "**/node_modules/**"] } },
+    ] }),
     setupFiles: ["test/setup/quarantine.ts", "test/setup/app.ts"], // a flaky file listed in test/quarantine.json is retried
     env: { UTOPIA_COVERAGE: process.argv.includes("--coverage") ? "1" : "" }, // timing tests mean little under instrumentation (the shards run them plain)
     testTimeout: 20000, // the tools' JS sandbox (quickjs) starts slower on CI runners than 5 s

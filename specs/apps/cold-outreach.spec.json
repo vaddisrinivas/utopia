@@ -296,6 +296,10 @@
      "reset": "/draft"
     },
     {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "set": "/draft/date",
      "to": {
       "@call": "today",

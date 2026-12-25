@@ -11,6 +11,18 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_waterlog": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/waterlog"
+     },
+     "field": "glasses",
+     "rows": {
+      "@path": "/moves"
+     }
+    }
+   },
    "/view/dow": {
     "@call": "formatDate",
     "args": {
@@ -637,11 +649,25 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/ingredients"
+      "@path": "/view/ingsOf"
      },
      "where": {
       "recipe": {
-       "@path": "/rcp/name"
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/redit"
+          }
+         }
+        },
+        "then": {
+         "@path": "/rcp/name"
+        },
+        "else": ""
+       }
       }
      }
     }
@@ -653,7 +679,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/waterlog"
+        "@path": "/view/moved_waterlog"
        },
        "where": {
         "date": {
@@ -666,23 +692,31 @@
     }
    },
    "/view/s/water": {
-    "@call": "sum",
+    "@call": "max",
     "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/waterlog"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
+     "list": [
+      0,
+      {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/moved_waterlog"
+          },
+          "where": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         }
+        },
+        "field": "glasses"
        }
       }
-     },
-     "field": "glasses"
+     ]
     }
    },
    "/view/s/burnToday": {
@@ -1058,6 +1092,19 @@
      },
      "digits": 1
     }
+   },
+   "/view/ingsOf": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/ingredients"
+     },
+     "where": {
+      "recipeId": {
+       "@path": "/ui/redit"
+      }
+     }
+    }
    }
   },
   "actions": {
@@ -1414,7 +1461,38 @@
    "dictate": [
     {
      "native": "dictate",
-     "into": "/ui/say"
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/ui/say",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/ui/say"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/say"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
     }
    ],
    "ai_est": [
@@ -1961,49 +2039,98 @@
    ],
    "plan_rm": [
     {
-     "each": {
-      "@call": "filter",
+     "set": "/ui/gone",
+     "to": {
+      "@call": "find",
       "args": {
        "list": {
-        "@path": "/shop"
+        "@path": "/meals"
        },
-       "where": {
-        "recipe": {
-         "@path": "/draft/name"
-        },
-        "date": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     },
-     "do": [
-      {
-       "remove": "/shop",
        "id": {
-        "@path": "/$event/item/id"
+        "@path": "/ui/editing"
        }
       }
-     ]
-    },
-    {
-     "remove": "/meals",
-     "id": {
-      "@path": "/ui/editing"
      }
     },
     {
-     "reset": "/draft"
-    },
-    {
-     "set": "/ui/editing",
-     "to": ""
-    },
-    {
-     "back": true
-    },
-    {
-     "toast": "Meal removed"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/gone/name"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/gone/date"
+         }
+        }
+       },
+       "then": [],
+       "else": [
+        {
+         "each": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@call": "linked",
+            "args": {
+             "list": {
+              "@path": "/shop"
+             },
+             "field": "recipe",
+             "id": {
+              "@path": "/ui/gone/recipeId"
+             },
+             "name": {
+              "@path": "/ui/gone/name"
+             }
+            }
+           },
+           "where": {
+            "date": {
+             "@path": "/ui/gone/date"
+            }
+           }
+          }
+         },
+         "do": [
+          {
+           "remove": "/shop",
+           "id": {
+            "@path": "/$event/item/id"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "remove": "/meals",
+       "id": {
+        "@path": "/ui/editing"
+       }
+      },
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Meal removed"
+      }
+     ]
     }
    ],
    "plan_cancel": [
@@ -2193,8 +2320,20 @@
       "fat": {
        "@path": "/$event/fat"
       },
-      "eaten": false
+      "eaten": false,
+      "recipeId": {
+       "@path": "/$event/id"
+      }
      }
+    },
+    {
+     "set": "/ui/pid",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "call": "take_ingredients"
     },
     {
      "each": {
@@ -2204,8 +2343,8 @@
         "@path": "/ingredients"
        },
        "where": {
-        "recipe": {
-         "@path": "/$event/name"
+        "recipeId": {
+         "@path": "/$event/id"
         }
        }
       }
@@ -2221,7 +2360,10 @@
          "@path": "/$event/item/qty"
         },
         "recipe": {
-         "@path": "/$event/item/recipe"
+         "@path": "/$event/name"
+        },
+        "recipeId": {
+         "@path": "/$event/id"
         },
         "date": {
          "@path": "/view/day"
@@ -2267,6 +2409,15 @@
      "to": {
       "@path": "/$event/id"
      }
+    },
+    {
+     "set": "/ui/pid",
+     "to": {
+      "@path": "/ui/redit"
+     }
+    },
+    {
+     "call": "take_ingredients"
     },
     {
      "set": "/rcp",
@@ -2354,6 +2505,36 @@
            "@path": "/rcp/fat"
           }
          }
+        },
+        {
+         "set": "/ui/pid",
+         "to": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/recipes"
+               },
+               "where": {
+                "name": {
+                 "@path": "/rcp/name"
+                }
+               }
+              }
+             },
+             "field": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "call": "take_ingredients"
         }
        ],
        "else": [
@@ -2390,6 +2571,34 @@
            "@path": "/rcp/fat"
           }
          }
+        },
+        {
+         "each": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ingredients"
+           },
+           "where": {
+            "recipeId": {
+             "@path": "/ui/redit"
+            }
+           }
+          }
+         },
+         "do": [
+          {
+           "patch": "/ingredients",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "recipe": {
+             "@path": "/rcp/name"
+            }
+           }
+          }
+         ]
         }
        ]
       },
@@ -2417,46 +2626,82 @@
    ],
    "rcp_rm": [
     {
-     "each": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/ingredients"
-       },
-       "where": {
-        "recipe": {
-         "@path": "/rcp/name"
-        }
-       }
-      }
-     },
-     "do": [
-      {
-       "remove": "/ingredients",
-       "id": {
-        "@path": "/$event/item/id"
-       }
-      }
-     ]
-    },
-    {
-     "remove": "/recipes",
-     "id": {
+     "set": "/ui/pid",
+     "to": {
       "@path": "/ui/redit"
      }
     },
     {
-     "reset": "/rcp"
+     "call": "take_ingredients"
     },
     {
-     "set": "/ui/redit",
-     "to": ""
+     "set": "/ui/gone",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/recipes"
+       },
+       "id": {
+        "@path": "/ui/redit"
+       }
+      }
+     }
     },
     {
-     "back": true
-    },
-    {
-     "toast": "Recipe deleted"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/gone/name"
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/ingredients"
+         },
+         "where": {
+          "recipeId": {
+           "@path": "/ui/redit"
+          }
+         }
+        }
+       },
+       "do": [
+        {
+         "remove": "/ingredients",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      },
+      {
+       "remove": "/recipes",
+       "id": {
+        "@path": "/ui/redit"
+       }
+      },
+      {
+       "reset": "/rcp"
+      },
+      {
+       "set": "/ui/redit",
+       "to": ""
+      },
+      {
+       "back": true
+      },
+      {
+       "toast": "Recipe deleted"
+      }
+     ]
     }
    ],
    "rcp_cancel": [
@@ -2516,6 +2761,9 @@
           },
           "qty": {
            "@path": "/ing/qty"
+          },
+          "recipeId": {
+           "@path": "/ui/redit"
           }
          }
         },
@@ -2687,20 +2935,19 @@
      ],
      "else": [
       {
-       "patch": "/waterlog",
-       "id": {
-        "@path": "/view/wt/id"
-       },
-       "with": {
-        "glasses": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@path": "/view/wt/glasses"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [
+         {
+          "@path": "/view/wt/id"
          }
-        }
+        ],
+        "down": []
        }
       }
      ]
@@ -2732,7 +2979,7 @@
          "@call": "gt",
          "args": {
           "a": {
-           "@path": "/view/wt/glasses"
+           "@path": "/view/s/water"
           },
           "b": 0
          }
@@ -2742,20 +2989,19 @@
      },
      "then": [
       {
-       "patch": "/waterlog",
-       "id": {
-        "@path": "/view/wt/id"
-       },
-       "with": {
-        "glasses": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/view/wt/glasses"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
+         {
+          "@path": "/view/wt/id"
          }
-        }
+        ]
        }
       }
      ]
@@ -3270,6 +3516,267 @@
     {
      "toast": "Reminders saved"
     }
+   ],
+   "take_ingredients": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/recipes"
+             },
+             "where": {
+              "id": {
+               "@path": "/ui/pid"
+              }
+             }
+            }
+           },
+           "field": "name"
+          }
+         }
+        }
+       }
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "if": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/recipes"
+           },
+           "where": {
+            "name": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/recipes"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/ui/pid"
+                   }
+                  }
+                 }
+                },
+                "field": "name"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "b": 1
+        }
+       },
+       "then": [
+        {
+         "each": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/ingredients"
+           },
+           "where": {
+            "recipe": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/recipes"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/ui/pid"
+                   }
+                  }
+                 }
+                },
+                "field": "name"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/recipeId"
+             }
+            }
+           },
+           "then": [
+            {
+             "if": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/ingredients"
+                 },
+                 "where": {
+                  "recipeId": {
+                   "@path": "/ui/pid"
+                  },
+                  "item": {
+                   "@path": "/$event/item/item"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "then": [
+              {
+               "patch": "/ingredients",
+               "id": {
+                "@path": "/$event/item/id"
+               },
+               "with": {
+                "recipeId": {
+                 "@path": "/ui/pid"
+                }
+               }
+              }
+             ],
+             "else": []
+            }
+           ],
+           "else": []
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ingredients"
+             },
+             "where": {
+              "recipeId": {
+               "@path": "/ui/pid"
+              }
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "each": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/ingredients"
+             },
+             "where": {
+              "recipe": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/recipes"
+                    },
+                    "where": {
+                     "id": {
+                      "@path": "/ui/pid"
+                     }
+                    }
+                   }
+                  },
+                  "field": "name"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "do": [
+            {
+             "if": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/$event/item/recipeId"
+               }
+              }
+             },
+             "then": [
+              {
+               "add": "/ingredients",
+               "item": {
+                "recipe": {
+                 "@path": "/$event/item/recipe"
+                },
+                "recipeId": {
+                 "@path": "/ui/pid"
+                },
+                "item": {
+                 "@path": "/$event/item/item"
+                },
+                "qty": {
+                 "@path": "/$event/item/qty"
+                }
+               }
+              }
+             ],
+             "else": []
+            }
+           ]
+          }
+         ],
+         "else": []
+        }
+       ]
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -3295,6 +3802,7 @@
    },
    "ingredients": {
     "recipe": "text",
+    "recipeId": "text",
     "item": "text",
     "qty": "text"
    },
@@ -3328,6 +3836,11 @@
     "start": "text",
     "end": "text",
     "goal": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -3361,6 +3874,204 @@
      "text": "name",
      "date": "date"
     }
+   },
+   "dataVersion": 3,
+   "migrations": {
+    "2": [
+     {
+      "each": {
+       "@path": "/ingredients"
+      },
+      "do": [
+       {
+        "if": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$event/item/recipeId"
+          }
+         }
+        },
+        "then": [
+         {
+          "if": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/$event/item/recipe"
+            }
+           }
+          },
+          "then": [],
+          "else": [
+           {
+            "if": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": {
+                 "@path": "/recipes"
+                },
+                "where": {
+                 "name": {
+                  "@path": "/$event/item/recipe"
+                 }
+                }
+               }
+              },
+              "b": 1
+             }
+            },
+            "then": [
+             {
+              "if": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/ingredients"
+                  },
+                  "where": {
+                   "recipeId": {
+                    "@call": "first",
+                    "args": {
+                     "value": {
+                      "@call": "pluck",
+                      "args": {
+                       "list": {
+                        "@call": "filter",
+                        "args": {
+                         "list": {
+                          "@path": "/recipes"
+                         },
+                         "where": {
+                          "name": {
+                           "@path": "/$event/item/recipe"
+                          }
+                         }
+                        }
+                       },
+                       "field": "id"
+                      }
+                     }
+                    }
+                   },
+                   "item": {
+                    "@path": "/$event/item/item"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "then": [
+               {
+                "patch": "/ingredients",
+                "id": {
+                 "@path": "/$event/item/id"
+                },
+                "with": {
+                 "recipeId": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@call": "pluck",
+                    "args": {
+                     "list": {
+                      "@call": "filter",
+                      "args": {
+                       "list": {
+                        "@path": "/recipes"
+                       },
+                       "where": {
+                        "name": {
+                         "@path": "/$event/item/recipe"
+                        }
+                       }
+                      }
+                     },
+                     "field": "id"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              ],
+              "else": []
+             }
+            ],
+            "else": []
+           }
+          ]
+         }
+        ],
+        "else": []
+       }
+      ]
+     }
+    ],
+    "3": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/shop"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/shop",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/shop"
+          },
+          "field": "recipe",
+          "to": {
+           "@path": "/recipes"
+          }
+         }
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/meals"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/meals",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/meals"
+          },
+          "field": "name",
+          "to": {
+           "@path": "/recipes"
+          },
+          "as": "recipeId"
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   "permissions": [
@@ -4823,7 +5534,8 @@
        ],
        "w": 0
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -5091,6 +5803,23 @@
              }
             }
            }
+          }
+         },
+         "a11y": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@path": "/view/wk0"
+             },
+             "days": {
+              "@path": "n"
+             }
+            }
+           },
+           "format": "EEEE d MMM"
           }
          }
         }
@@ -6618,7 +7347,20 @@
          "name": "plan_rm"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "del_t",
@@ -7638,7 +8380,20 @@
          "name": "rcp_rm"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/redit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "del_t",
@@ -9151,7 +9906,9 @@
    "lists",
    "widget",
    "actions",
-   "accepts"
+   "accepts",
+   "dataVersion",
+   "migrations"
   ],
   "rootOrder": [
    "name",
@@ -9191,6 +9948,7 @@
     "ingredients": [
      {
       "recipe": "x",
+      "recipeId": "x",
       "item": "x",
       "qty": "x"
      }
@@ -9236,6 +9994,13 @@
       "start": "x",
       "end": "x",
       "goal": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

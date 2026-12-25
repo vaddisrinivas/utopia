@@ -1,0 +1,296 @@
+{
+ "id": "weekreview",
+ "summary": "A look back once a week: what got done, what is late, what has no date, and the day you last looked.",
+ "needs": [
+  "future",
+  "finished"
+ ],
+ "provides": [
+  "function:count",
+  "function:addDays"
+ ],
+ "data": {
+  "reviewed": ""
+ },
+ "computed": {
+  "/view/week_done": {
+   "@call": "sort",
+   "args": {
+    "by": "done_at",
+    "desc": true,
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{finished}}": true
+      },
+      "above": {
+       "done_at": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -7
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/s/week_done": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/week_done"
+    }
+   }
+  },
+  "/view/s/undated": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/undated"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_week",
+   "component": "Column",
+   "children": [
+    "wk_when",
+    "wk_sum",
+    "wk_late_h",
+    "wk_late",
+    "wk_done_h",
+    "wk_done",
+    "wk_ok"
+   ]
+  },
+  {
+   "id": "wk_when",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/reviewed"
+       }
+      }
+     },
+     "then": "Once a week: move what is late, date what has no day, drop what no longer matters.",
+     "else": {
+      "@call": "formatString",
+      "args": {
+       "value": "Last looked through on ${formatDate(value: ${/reviewed}, format: 'EEE, MMM d')}"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "wk_sum",
+   "component": "Text",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "Last 7 days: ${/view/s/week_done} done. Now: ${/view/s/late} late, ${/view/s/undated} without a date."
+    }
+   }
+  },
+  {
+   "id": "wk_late_h",
+   "component": "Text",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/late"
+       }
+      }
+     }
+    }
+   },
+   "text": "### Late"
+  },
+  {
+   "id": "wk_late",
+   "component": "List",
+   "children": {
+    "path": "/view/late"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": "{{meta}}"
+   },
+   "primary": {
+    "label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "{{finished}}"
+      },
+      "then": "Reopen",
+      "else": "Done"
+     }
+    },
+    "action": {
+     "event": {
+      "name": "toggle",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "{{finished}}"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wk_done_h",
+   "component": "Text",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/week_done"
+       }
+      }
+     }
+    }
+   },
+   "text": "### Done in the last 7 days"
+  },
+  {
+   "id": "wk_done",
+   "component": "List",
+   "children": {
+    "path": "/view/week_done"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": [
+     "done_at"
+    ]
+   },
+   "primary": {
+    "label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "{{finished}}"
+      },
+      "then": "Reopen",
+      "else": "Done"
+     }
+    },
+    "action": {
+     "event": {
+      "name": "toggle",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "{{finished}}"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wk_ok",
+   "component": "Button",
+   "child": "wk_ok_t",
+   "action": {
+    "event": {
+     "name": "week_ok"
+    }
+   }
+  },
+  {
+   "id": "wk_ok_t",
+   "component": "Text",
+   "text": "I looked through everything"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Review",
+   "child": "t_week",
+   "order": 18
+  }
+ ],
+ "actions": {
+  "week_ok": [
+   {
+    "set": "/reviewed",
+    "to": {
+     "@call": "today",
+     "args": {}
+    }
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "See you next week"
+   }
+  ]
+ }
+}

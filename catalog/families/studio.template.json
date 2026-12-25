@@ -5,6 +5,7 @@
   "core",
   "quick",
   "stats",
+  "calendar",
   "voice",
   "timer",
   "files",
@@ -28,6 +29,7 @@
   "files",
   "awake",
   "attach",
-  "timer"
+  "timer",
+  "calendar"
  ]
 }

@@ -5,14 +5,13 @@ import Foundation
 @MainActor
 final class Fixer: NSObject, CLLocationManagerDelegate {
   static let shared = Fixer()
-  let manager = CLLocationManager()
+  var manager = CLLocationManager(), limit: UInt64 = 15_000_000_000, late: Task<Void, Never>?
   var waiting: [CheckedContinuation<CLLocation, Error>] = []
   override init() { super.init(); manager.delegate = self }
 
   func fix() async throws -> CLLocation {
     try await withCheckedThrowingContinuation { c in
       waiting.append(c)
-      Task { try? await Task.sleep(nanoseconds: 15_000_000_000); self.finish(.failure(Refused(why: "No GPS fix"))) }
       go()
     }
   }
@@ -20,10 +19,14 @@ final class Fixer: NSObject, CLLocationManagerDelegate {
     switch manager.authorizationStatus {
     case .notDetermined: manager.requestWhenInUseAuthorization()
     case .denied, .restricted: finish(.failure(Refused(why: "Location is turned off for Utopia in System Settings")))
-    default: manager.requestLocation()
+    default: // the time to answer counts from here: the person may take longer over macOS's question
+      late?.cancel()
+      late = Task { try? await Task.sleep(nanoseconds: limit); if !Task.isCancelled { self.finish(.failure(Refused(why: "No GPS fix"))) } }
+      manager.requestLocation()
     }
   }
   func finish(_ r: Result<CLLocation, Error>) {
+    late?.cancel()
     let w = waiting
     waiting = []
     for c in w { c.resume(with: r) }

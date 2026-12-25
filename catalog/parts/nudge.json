@@ -1,0 +1,45 @@
+{
+ "id": "nudge",
+ "summary": "Ask the person who has it again, in a message you send yourself.",
+ "needs": [
+  "who",
+  "finished"
+ ],
+ "provides": [
+  "native:share"
+ ],
+ "perms": [
+  "share"
+ ],
+ "rowActions": [
+  {
+   "label": "Ask again",
+   "action": {
+    "event": {
+     "name": "nudge",
+     "context": {
+      "what": {
+       "@path": "{{title}}"
+      },
+      "who": {
+       "@path": "{{who}}"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "nudge": [
+   {
+    "native": "share",
+    "args": {
+     "@call": "formatString",
+     "args": {
+      "value": "Hi ${/$event/who}, how is this going: ${/$event/what}?"
+     }
+    }
+   }
+  ]
+ }
+}

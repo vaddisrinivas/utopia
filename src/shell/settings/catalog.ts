@@ -6,7 +6,7 @@ import map from "./map.json";
 /** The groups Settings opens with (level 1), top to bottom: at most nine. A group opens its sections (level 2); a section opens its page. */
 export type Category = "you" | "workspaces" | "look" | "access" | "privacy" | "sync" | "apps" | "assistant" | "about";
 /** Who a setting is about: this device, the account (every device), the open workspace, or one app. */
-export type Scope = "device" | "account" | "workspace" | "app";
+type Scope = "device" | "account" | "workspace" | "app";
 
 /** Each group with the string key for its heading and its icon: data in map.json, the one table that orders and groups everything. */
 export const CATEGORIES = map.categories as { id: Category; title: StringKey; icon: string }[];

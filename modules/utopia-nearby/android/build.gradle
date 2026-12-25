@@ -9,3 +9,7 @@ version = '1.0.0'
 android {
   namespace "expo.modules.utopianearby"
 }
+
+dependencies {
+  testImplementation "junit:junit:4.13.2" // TagNameTest.kt
+}

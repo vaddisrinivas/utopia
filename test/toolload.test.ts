@@ -1,3 +1,4 @@
+// @no-shell
 // The tool loader's contract (packages/runtime/toolload.ts): signed family scripts are fetched on first use, checked, kept for offline, and run; anything else is refused.
 // The tools themselves are tested on the `tools` branch (test/tools*.test.ts there).
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -152,6 +153,8 @@ describe("kill switch, minimum version, second signer, mirrors, preload", () => 
   });
   it("preloads every family once, only on Wi-Fi", async () => {
     files = pack(good.secret);
+    const held = new Map<string, Response>();
+    vi.stubGlobal("caches", { open: async () => ({ match: async (u: string) => held.get(u)?.clone(), put: async (u: string, r: Response) => void held.set(u, r), delete: async (u: string) => held.delete(u) }) });
     const m = await load();
     expect(await m.preloadTools(async () => false)).toBe(false);
     expect(await m.preloadTools(async () => true)).toBe(true);
@@ -159,6 +162,15 @@ describe("kill switch, minimum version, second signer, mirrors, preload", () => 
     expect(await m.preloadTools(async () => true)).toBe(false); // done already
     expect((await m.checkFamily("fam1")).code).toContain("hello"); // kept: no network needed
   });
+});
+
+it("a phone app has nowhere to keep them and its tools run in a WebView with its own copy: 40 MB is not fetched and hashed while someone types their first note", async () => {
+  files = pack(good.secret);
+  const asked = vi.fn(globalThis.fetch);
+  vi.stubGlobal("fetch", asked);
+  vi.stubGlobal("caches", undefined);
+  expect(await (await load()).preloadTools(async () => true)).toBe(false);
+  expect(asked).not.toHaveBeenCalled();
 });
 
 describe("scripts/index-sign.mts", () => {

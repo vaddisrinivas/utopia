@@ -18,8 +18,15 @@
    },
    {
     "key": "lang",
-    "label": "Lang",
-    "type": "text"
+    "label": "Language",
+    "type": "choice",
+    "options": [
+     "Spanish",
+     "French",
+     "German",
+     "Japanese",
+     "Hindi"
+    ]
    },
    {
     "key": "date",
@@ -296,18 +303,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -395,7 +390,8 @@
       "topic": "x",
       "lang": "x",
       "date": "2026-01-01",
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

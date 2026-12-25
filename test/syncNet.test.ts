@@ -1,6 +1,6 @@
+// @no-shell
 import { beforeEach, describe, expect, it } from "vitest";
-import { answer, forward, negotiate, readEnvelope, withoutDropped } from "@utopia/sync/net/negotiate";
-import { byRtt, forgetRtt, race } from "@utopia/sync/net/race";
+import { byRtt, climbRace, forgetRtt, race } from "@utopia/sync/net/race";
 import type { Route } from "../spec/v3/sync";
 
 const rt = (kind: Route["kind"], id = "a"): Route => ({ kind, id, send: async () => {}, onMessage: () => () => {}, close() {} });
@@ -27,31 +27,6 @@ describe("race (ADR 0069)", () => {
   });
 });
 
-describe("negotiate (ADR 0069)", () => {
-  const hello = (versions: number[], features: string[] = []) => ({ t: "hello" as const, versions, features, device: "d", workspace: "w" });
-  it("picks highest shared version and shared features", () => {
-    expect(negotiate([1, 2], [2, 3])).toBe(2);
-    const a = answer(hello([1, 2], ["text", "x"]), ["text", "blobs"]);
-    expect(a.ok && a.welcome).toMatchObject({ version: 1, features: ["text"] });
-  });
-  it("no shared version: plain update-needed message", () => {
-    const a = answer(hello([2, 3]));
-    expect(a).toMatchObject({ ok: false });
-    expect(!a.ok && a.message).toMatch(/Update this device/);
-  });
-  it("dropped versions refused", () => {
-    expect(withoutDropped([1, 2], [{ version: 1, replacedBy: 2, announced: "2.7.0", dropAfterRelease: "2.9.0", notice: "" }], "2.9.1")).toEqual([2]);
-    expect(withoutDropped([1, 2], [{ version: 1, replacedBy: 2, announced: "2.7.0", dropAfterRelease: "2.9.0", notice: "" }], "2.8.0")).toEqual([1, 2]);
-  });
-  it("unknown fields and types are kept", () => {
-    const e = readEnvelope({ v: 2, t: "future", id: "1", ts: 1, body: {}, newField: { a: 1 } })!;
-    expect(e.t).toBe("future");
-    expect(forward(e, { ts: 2 })).toMatchObject({ newField: { a: 1 }, ts: 2 });
-    expect(readEnvelope("junk")).toBeUndefined();
-  });
-});
-
-import { climbRace } from "@utopia/sync/net/race";
 describe("climbRace", () => {
   it("first route to finish a round wins", async () => {
     const r = await climbRace(["relay", "nostr"], { relay: async () => { await new Promise((x) => setTimeout(x, 50)); return true; }, nostr: async () => true });

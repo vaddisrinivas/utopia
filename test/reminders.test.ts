@@ -170,6 +170,21 @@ describe("reminders on a phone", () => {
     expect(full[0]).toMatchObject({ key: "todo/r1", src: { kind: "reminder", id: "r1", due: at(7) }, expires: at(7) + 3 * 864e5 });
   });
 
+  it("Android: once exact alarms are switched on, what the OS holds late is set again", async () => {
+    os.OS = "android";
+    n.exact = { granted: false };
+    const { remind, plan } = await start();
+    await remind({ title: "Pill", at: "2030-01-08" }, "meds");
+    await vi.waitFor(() => expect(n.alert).toHaveBeenCalled());
+    const first = [...n.pending.values()][0];
+    await plan();
+    expect([...n.pending.values()][0]).toBe(first);
+    n.exact = { granted: true };
+    await plan();
+    expect(n.pending.size).toBe(1);
+    expect([...n.pending.values()][0]).not.toBe(first);
+  });
+
   it("Android: asks for notifications at the first one; without exact alarms says so once, with the switch a tap away", async () => {
     os.OS = "android";
     const { remind, reminders } = await start();

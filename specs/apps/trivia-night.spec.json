@@ -18,7 +18,7 @@
    },
    {
     "key": "pts",
-    "label": "Pts",
+    "label": "Points",
     "type": "number"
    },
    {
@@ -49,7 +49,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "pts"
  },
  "extras": {
   "computed": {
@@ -62,7 +63,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/teams"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -84,20 +85,12 @@
    ],
    "bump": [
     {
-     "patch": "/teams",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "pts": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -151,6 +144,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/pts"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/pts"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/teams",
          "id": {
           "@path": "/ui/editing"
@@ -158,9 +177,6 @@
          "with": {
           "team": {
            "@path": "/draft/team"
-          },
-          "pts": {
-           "@path": "/draft/pts"
           },
           "paid": {
            "@path": "/draft/paid"
@@ -217,11 +233,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },
@@ -450,7 +461,18 @@
      {
       "team": "x",
       "pts": 0,
-      "paid": false
+      "paid": false,
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

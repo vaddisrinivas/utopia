@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Conflicts a person can settle (Lane C1): two devices change the same thing, both versions are kept, the screens show them field by field,
 // and every way of settling (keep, keep other, combine, AI proposal, undo) is a synced edit that can be taken back.
+import MarkdownIt from "markdown-it";
 import { beforeEach, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
@@ -32,7 +33,7 @@ function clash() {
   library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
   library.grant("habits");
   library.save("habits", { note: "Buy milk" });
-  library.nearTake({ crdt: crdt.load().getMergeableContent() }); // a first round: the base
+  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() }); // a first round: the base
   const other = crdt.seed(BASE);
   library.save("habits", { note: "Buy milk and eggs" });
   crdt.identify("device-other", "iPad");
@@ -71,8 +72,17 @@ it("the comparison shows the field with the words only one side has marked, and 
   expect(String(st.keepWho)).toMatch(/^(iPad|Another device) · /);
   expect(String(st.otherWho)).toMatch(/^Web · /);
   expect(marked("Buy milk and eggs", "Buy milk")).toEqual(["Buy milk **and eggs**", "Buy milk"]);
+  expect(marked("then-typed-on-B", "typed-on-B")).toEqual(["**then**\\-typed\\-on\\-B", "typed\\-on\\-B"]);
   expect(marked("5", "7")).toEqual(["5", "7"]); // numbers are plain
   expect(marked("see [here](http://x.y)", "see")[0]).toBe("see **\\[here\\]\\(http\\:\\/\\/x\\.y\\)**"); // never formatting or links
+});
+
+// markdown-it (what the Text on the screen reads) closes a bold only where its marks meet a space or a letter the right way round.
+it.each([
+  ["then-typed-on-B", "typed-on-B"], ["then-typed-", "then-on-B"], ["then-on-B", "then-typed-"], ["a(b)c", "ac"], ["wow!great", "wow great"], ["a-b", "a+b"], ["mine **bold** too", "mine"], ["x**y", "xy"], ["今日は雨。明日", "今日は晴れ。明日"], ["*", "**"], ["Buy milk, eggs", "Buy bread, eggs"], ["one\ntwo-", "one\nthree-x"],
+])("no mark is shown as text, and nothing of the words is lost: %j and %j", (a, b) => {
+  const text = (md: string) => new MarkdownIt({ breaks: true }).parse(md, {}).flatMap((t) => (t.children ?? []).map((c) => (c.type === "softbreak" || c.type === "hardbreak" ? "\n" : c.content))).join("");
+  expect(marked(a, b).map(text)).toEqual([a, b]);
 });
 
 it("Keep that one puts the other version back, as a synced edit, and Undo takes it back", async () => {
@@ -147,13 +157,40 @@ it("a backup merged in keeps its different values beside yours, and choosing the
   expect(library.data("habits")?.note).toBe("from the backup");
 });
 
+it("a question that a shared app's round found keeps both versions, asks once, and choosing either one takes effect", () => {
+  for (const [pick, note] of [["other", "Buy bread"], ["keep", "Buy milk"]] as const) {
+    localStorage.clear();
+    library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
+    library.grant("habits"); library.save("habits", { note: "Buy milk" });
+    const share = crdt.load(), old = Date.now() - 400 * 864e5; // the share has a store of its own; what it found comes as a list
+    crdt.record(share, [{ app: "habits", path: "habits/note", row: '["data","habits"]', cell: "note", other: "Buy bread", keep: "Buy milk", at: old, keepAt: old + 1, by: "a", keepBy: "b", ids: "1a|2b" }]);
+    const listed = crdt.open(share);
+    library.keepBoth(listed);
+    for (let i = 0; i < 3; i++) library.keepBoth(crdt.open(share)); // every later round brings it again
+    expect(library.conflicts().map((c) => [c.id, c.other, c.keep, c.row, c.cell, c.done])).toEqual([[listed[0].id, "Buy bread", "Buy milk", listed[0].row, "note", undefined]]);
+    library.settle(listed[0].id!, pick);
+    expect(library.data("habits")?.note).toBe(note);
+    library.keepBoth(crdt.open(share)); // answered: the share's next round doesn't ask again
+    expect(library.conflicts().filter((c) => !c.done)).toEqual([]);
+  }
+});
+it("a question about a change from long ago stays until it is answered, however many others were", () => {
+  const s = crdt.load(), now = Date.now(), one = (i: number, at: number) => ({ app: "n", path: `n/${i}`, row: '["data","n"]', cell: String(i), other: "a", keep: "b", at, keepAt: at + 1, ids: `${i}` });
+  crdt.record(s, [one(0, now - 500 * 864e5), one(1, 2)], now);
+  const first = crdt.open(s).map((c) => c.id);
+  crdt.record(s, Array.from({ length: 250 }, (_, i) => one(i + 2, now)), now);
+  for (const c of crdt.open(s)) if (!first.includes(c.id)) crdt.resolve(s, c.id!, "keep", undefined, now);
+  crdt.compact(s, now + 400 * 864e5);
+  expect(crdt.open(s).map((c) => c.id).sort()).toEqual([...first].sort());
+});
+
 /** Two devices change two fields of the same record. */
 function clash2() {
   localStorage.clear();
   library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
   library.grant("habits");
   library.save("habits", { note: "Buy milk", extra: "a" });
-  library.nearTake({ crdt: crdt.load().getMergeableContent() });
+  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
   const base = { data: { habits: { note: "Buy milk", extra: "a" } } }, other = crdt.seed(base);
   library.save("habits", { note: "Buy milk and eggs", extra: "mine" });
   crdt.identify("device-other", "iPad");
@@ -182,4 +219,64 @@ it("a record's screen shows the other fields; settling one moves to the next; al
   for (const c of library.conflicts()) await open("conflicts").act("undo", { id: c.id! }); // every losing value is still held, so each can be taken back
   expect(library.conflicts().every((c) => !c.done)).toBe(true);
   expect(library.conflicts().every((c) => c.other !== undefined && c.keep !== undefined)).toBe(true);
+});
+
+/** This device deletes a row; another, not having seen that, ticks it later. */
+function torn() {
+  localStorage.clear();
+  library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.grant("habits");
+  const rows = [{ id: "r1", name: "Pay rent", done: false }], base = { data: { habits: { habits: rows } } };
+  library.save("habits", { habits: rows });
+  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
+  const other = crdt.seed(base);
+  library.save("habits", { habits: [] });
+  crdt.identify("device-other", "iPad");
+  crdt.edit(other, base, { data: { habits: { habits: [{ ...rows[0], done: true }] } } }, () => Date.now() + 5000);
+  library.nearTake(crdt.wire(other));
+}
+
+it("a record deleted here and edited there is one thing to settle, and its id is never shown", async () => {
+  torn();
+  const waiting = library.conflicts().filter((c) => !c.done);
+  expect(waiting.map((c) => c.cell)).toContain("id"); // held, so the record settles whole
+  const rows = open("conflicts").state().open as unknown as { id: string; title: string; sub: string }[];
+  expect(rows).toHaveLength(1);
+  expect(rows[0].sub).toMatch(/^2 fields differ: (name, done|done, name)$/);
+  expect(JSON.stringify(open("inbox").state().conflicts)).toContain("Two devices changed the same thing");
+  const s = open("conflict", { id: rows[0].id }), more = JSON.stringify(s.state().more);
+  expect(more).toContain("1 more fields");
+  expect(more).not.toMatch(/\bid\b/);
+  await s.act("keepAllTheirs");
+  expect(library.conflicts().every((c) => c.done)).toBe(true);
+});
+
+it.each(["gone", "whole"])("an entry deleted here that got a new field elsewhere: the answer leaves it %s, never a part of it, and taken back it is whole", (want) => {
+  const base = { data: { habits: { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Read" }] } } }, file = crdt.seed(base).getMergeableContent(), full = { id: "b", name: "Read", note: "Later" };
+  const [s, other] = [crdt.load(file), crdt.load(file)], list = (x: typeof s) => (crdt.snapshot(x) as typeof base).data.habits.habits.filter((r) => r.id !== "a");
+  crdt.identify("device-here", "Mac");
+  crdt.edit(s, base, { data: { habits: { habits: [base.data.habits.habits[0]] } } }, () => Date.now() - 2000);
+  crdt.wire(s);
+  crdt.identify("device-other", "iPad");
+  crdt.edit(other, base, { data: { habits: { habits: [base.data.habits.habits[0], full] } } }, () => Date.now() - 1000);
+  const sent = crdt.wire(other);
+  crdt.identify("device-here", "Mac");
+  crdt.take(s, sent);
+  const c = crdt.conflicts(s).find((x) => !x.done)!;
+  expect(list(s)).toEqual([full]);
+  crdt.resolve(s, c.id!, !!c.gone === (want === "gone") ? "other" : "keep");
+  expect([list(s), crdt.conflicts(s).filter((x) => !x.done)]).toEqual([want === "gone" ? [] : [full], []]);
+  crdt.unresolve(s, c.id!);
+  expect(list(s)).toEqual([full]);
+});
+
+it("the questions read from a store's text are those of the store itself, answered, emptied and nameless ones too", () => {
+  const s = crdt.load(), now = Date.now(), one = (i: number, more: object = {}) => ({ app: i % 2 ? "habits" : "notes", path: `habits/note${i}`, row: '["data","habits"]', cell: `note${i}`, other: `a${i}`, keep: `b${i}`, at: now - i, keepAt: now, by: "ann", keepBy: "ben", ids: `${i}`, ...more });
+  crdt.edit(s, { data: { habits: { note: "x" } } }, { data: { habits: { note: "y", list: [{ id: "a", n: 1 }] } } });
+  crdt.record(s, [one(1), one(2, { gone: true }), one(3, { keepGone: true }), one(4, { other: { deep: [1, null] } })]);
+  s.setCell("d", "ann", "n", "Ann's phone"); const [a, b] = crdt.conflicts(s);
+  s.setCell("k", a!.id!, "rs", JSON.stringify({ pick: "keep", at: now, by: "ann" })); s.setPartialRow("k", b!.id!, { a: "", p: "", o: "null", w: "null", row: "", cell: "" }); s.delCell("k", b!.id!, "lb", true);
+  const text = JSON.parse(JSON.stringify(s.getMergeableContent()));
+  expect(crdt.asksIn(text)).toEqual(crdt.conflicts(crdt.load(text))); expect(crdt.asksIn(text)).toHaveLength(4);
+  expect([crdt.asksIn(undefined), crdt.asksIn(crdt.load().getMergeableContent())]).toEqual([[], []]);
 });

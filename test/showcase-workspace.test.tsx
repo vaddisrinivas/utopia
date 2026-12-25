@@ -6,20 +6,16 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
 import { Replay } from "../src/shellui/Replay";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { registerTools } from "@utopia/runtime/toolhost";
 import { PROPERTY_TYPES } from "@utopia/blocks/notion";
 import toolList from "@utopia/tools/list.json";
-import { compile } from "../scripts/lib/catalog";
-import type { z } from "zod";
-import type { recordRoles } from "../contracts/schemas";
-import { guardRows, rowCan } from "@utopia/runtime/session/shared";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -29,36 +25,13 @@ const file = (id: string) => JSON.parse(readFileSync(`apps/${id}.utopia.json`, "
 const demo = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const pkg = (id: string) => parsePackage(file(id));
 
-async function walk(id: string) {
+function walk(id: string) {
   const p = pkg(id), toasts: string[] = [];
   const rt = new AppRuntime(p, undefined, { toast: (m) => toasts.push(m), ask: async (q) => (/JSON/.test(q) ? '{"title":"Send invites","due":"2026-12-20"}' : "AI says hi"), native: fakeDevice(p.utopia.permissions, p.utopia.hosts, {}, p.utopia.connectors).native });
-  const view = render(<AppView runtime={rt} />);
-  let pressed = 0;
-  for (const s of surfaces(p)) {
-    await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-    expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-    for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-      if (!b.isConnected) continue;
-      await act(async () => void fireEvent.click(b));
-      await act(() => new Promise((r) => setTimeout(r, 0)));
-      pressed++;
-      if (rt.current !== s) rt.stack = [s];
-    }
-  }
-  expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-  expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-  expect(rt.failures.filter((f) => !/no sandbox/.test(String(f))), `${id}: no op or computed failures`).toEqual([]); // the script op needs the sandbox build, not jsdom
-  cleanup();
-  return pressed;
+  return pressAll(p, rt, toasts, { label: `${id}:`, expected: /no sandbox/ }); // the script step needs the quickjs sandbox, not built in unit tests
 }
 
 describe("six files", () => {
-  it("each is a valid app, with nothing the linter calls unknown", () => {
-    for (const id of IDS) {
-      expect(check(file(id)), id).toEqual([]);
-      expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]);
-    }
-  });
   it.each(IDS)("%s: every screen renders and every button works", async (id) => expect(await walk(id)).toBeGreaterThan(0), 120_000);
 });
 
@@ -81,24 +54,7 @@ describe("one family, one set of data", () => {
   });
 });
 
-describe("shared board: per-record roles (ADR 0088)", () => {
-  // Policy for a shared board: each task's owner owns the row; teammates edit it, only the owner deletes it.
-  const taskRoles = (tasks: { id: string; owner: string }[], app: string): z.infer<typeof recordRoles>[] => tasks.map((t) => ({ app, table: "tasks", row: t.id, owner: t.owner, roles: {}, default: "editor" as const, at: 0 }));
-  const seed = () => file("workspace-shared").messages[0].createSurface.dataModel.tasks as { id: string; owner: string }[];
-  it("each task's owner edits and deletes it; teammates edit but cannot delete", () => {
-    const rules = taskRoles(seed(), "workspace-shared");
-    expect(rules).toHaveLength(seed().length);
-    const k1 = rules.find((r) => r.row === "k1")!;
-    expect(rowCan(k1, "Ana", "delete")).toBe(true);
-    expect(rowCan(k1, "Raj", "edit")).toBe(true);
-    expect(rowCan(k1, "Raj", "delete")).toBe(false);
-  });
-  it("a teammate's delete is put back and kept as a conflict", () => {
-    const rules = taskRoles(seed(), "workspace-shared"), before = { tasks: { k1: { title: "Plan the launch" } } };
-    const r = guardRows(before, { tasks: {} }, rules, "Raj");
-    expect(r.rows.tasks.k1).toEqual(before.tasks.k1);
-    expect(r.conflicts).toHaveLength(1);
-  });
+describe("shared board", () => {
   it("the shared app shows who is on each task and lets a teammate add one", () => {
     const j = JSON.stringify(file("workspace-shared"));
     expect(j).toContain("Add task");

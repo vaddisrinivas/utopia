@@ -4,9 +4,12 @@
 // the new ones); an iPhone Focus maps straight to a mode (fromFocus). Mode definitions should travel to your other devices (follow-up, ADR 0108);
 // which one is on stays per device.
 import { newId } from "@utopia/util/id";
+import { adopt, approve } from "@utopia/net/guard";
 import { library } from "./device";
 import { osState, startOsModes, tellModes, type OsState } from "./osModes";
 import { ls } from "@utopia/util/store";
+import { fixedLook, ruled } from "@utopia/net/manage";
+import { heldBy, mayOpen } from "@utopia/net/rules";
 
 type Step = { do: string; with?: Record<string, unknown> };
 export type Mode = {
@@ -121,16 +124,16 @@ export async function leaveMode(said?: unknown, run: Run = shell, quietly = fals
 /** What home shows in the mode on: its apps (all without a mode or a list). */
 export const shownApps = <T extends { utopia: { id: string } }>(apps: T[]): T[] => {
   const a = activeMode()?.apps;
-  return a?.length ? apps.filter((p) => a.includes(p.utopia.id)) : apps;
+  return apps.filter((p) => mayOpen(p.utopia.id) && (!a?.length || a.includes(p.utopia.id)));
 };
 /** Whether home shows this app's widget in the mode on. */
-export const showsWidget = (app: string) => { const m = activeMode(), w = m?.widgets; return !m?.plain && (!w?.length || w.includes(app)); };
+export const showsWidget = (app: string) => { const m = activeMode(), w = m?.widgets; return mayOpen(app) && !plainHome() && (!w?.length || w.includes(app)); };
 /** Whether the mode on keeps Home to the apps alone: no cards, no coming-up list, no widgets. */
-export const plainHome = () => !!activeMode()?.plain;
+export const plainHome = () => ruled("plain") || !!activeMode()?.plain;
 /** One tap to less: bigger text, no banners, no widgets or cards. Made when asked for (commands.ts simple_mode), kept like any mode. */
 export const SIMPLE: Mode = { id: "simple", name: "Simple", icon: "◻️", plain: true, quiet: true, look: { textScale: "large" } };
 /** Whether the mode on holds back this app's notifications; an urgent one (attention.ts) always comes through. */
-export const hushed = (app: string, urgency?: string) => { const m = activeMode(); return !!m?.quiet && urgency !== "urgent" && !(m.allow ?? []).includes(app); };
+export const hushed = (app: string, urgency?: string) => { const m = activeMode(); return !!heldBy() || !mayOpen(app) || (urgency !== "urgent" && (ruled("quiet") || (!!m?.quiet && !(m.allow ?? []).includes(app)))); };
 
 /**
  * An iPhone Focus with Utopia's filter (plugins/modes/UtopiaFocus.swift): iOS runs the filter when that Focus starts, with the mode
@@ -149,9 +152,11 @@ export function addModeRule(said: unknown, trigger: Record<string, unknown> & { 
   const m = modeOf(said);
   if (!m) throw new Error(`No mode ${String(said ?? "")}`);
   if (!library.get("workflows")) throw new Error("Install Workflows first: it runs what switches a mode");
-  const d = library.data("workflows") ?? { flows: [] }, flows = Array.isArray(d.flows) ? d.flows : [];
   const rule = { ...trigger, id: newId(), name: `${m.name} ${leave ? "off" : "on"}: ${trigger.when}${trigger.is ? ` ${String(trigger.is)}` : ""}`, steps: [{ command: leave ? "leave_mode" : "enter_mode", args: { mode: m.id } }], enabled: true };
-  library.save("workflows", { ...d, flows: [...flows, rule] } as never);
+  const out = library.change("workflows", (now) => ({ flows: [...(Array.isArray(now.flows) ? now.flows : []), rule as never] }));
+  if (!out.ok) throw new Error(out.text);
+  adopt((library.data("workflows")?.flows ?? []) as never);
+  approve(rule, true); // the person's own: it doesn't wait for review
   return rule;
 }
 
@@ -160,6 +165,7 @@ const followFocus = (s: OsState | null) => (s?.at ? fromFocus({ mode: s.mode ?? 
 export const catchUpFocus = async () => void (await followFocus(await osState()));
 /** While Utopia runs: iOS's Focus filter lists your modes, and a Focus that starts or ends switches its mode. Returns what stops it. */
 export function startModes() {
+  void look(fixedLook()); // what a manager fixed, should a sync have brought another choice
   tellModes(modes());
   const off = onMode(() => tellModes(modes())), os = startOsModes((s) => void followFocus(s));
   return () => (off(), os());

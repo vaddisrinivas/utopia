@@ -60,6 +60,29 @@ describe("locked data and undo", () => {
     expect(names()).toEqual(["Read", "Run"]);
   });
 
+  it("Undo of Reset data after the lock was turned on or off meanwhile follows the lock as it is now", async () => {
+    let undo = resetData("habits");
+    await library.setLock("habits", true);
+    undo();
+    expect(isLocked("habits")).toBe(true);
+    expect(stored()).not.toContain("Run");
+    expect(names()).toEqual(["Read", "Run"]);
+    undo = resetData("habits");
+    await library.setLock("habits", false);
+    undo();
+    expect(isLocked("habits")).toBe(false);
+    expect(stored()).toContain("Run");
+    expect(names()).toEqual(["Read", "Run"]);
+    undo = resetData("habits");
+    await library.setLock("habits", true);
+    relock();
+    expect(undo).toThrow("is locked"); // shut: nothing is written in the clear; History keeps the copy
+    expect(isLocked("habits")).toBe(true);
+    await unlock("habits", "Habits");
+    library.restore("habits", library.history("habits").find((h) => h.why === "Before Reset data")!.at);
+    expect(names()).toEqual(["Read", "Run"]);
+  });
+
   it("Undo of removing more than five apps brings a shut locked app back sealed, with its key", async () => {
     await library.setLock("habits", true);
     relock();
@@ -146,5 +169,22 @@ describe("media of a removed app", () => {
     expect([named(true).has(file), named(false).has(file)]).toEqual([true, false]);
     library.emptyTrash();
     expect(named(true).has(file)).toBe(false);
+  });
+});
+
+describe("sync turned off, or its code changed", () => {
+  for (const [how, code] of [["the same code again", undefined], ["a new code", "wxyz-wxyz-wxyz"]] as const) it(`what is edited and deleted in between holds: ${how}`, async () => {
+    add("late", "Swim");
+    await both();
+    library.save("habits", { habits: [{ ...run, name: "Run far" }, read, { id: "late", name: "Swim" }] });
+    await both();
+    on(A);
+    library.setSync(null);
+    library.save("habits", { habits: [{ ...run, name: "Run home" }, read] });
+    const relay = "https://relay.example.test";
+    library.setSync({ relay, code: code ?? library.vaultCode() });
+    if (code) { files.clear(); on(B); library.setSync({ relay, code }); }
+    await both();
+    for (const d of [A, B]) { on(d); expect(names()).toEqual(["Read", "Run home"]); }
   });
 });

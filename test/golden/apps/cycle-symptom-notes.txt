@@ -1,7 +1,7 @@
 # cycle-symptom-notes — Cycle Symptom Notes
 
 ## data
-start #cc6c7d2e36 periods:[4] entries:[4] draft:object pdraft:object settings:object ui:object view:object $me:object
+start #69e843abcf periods:[4] entries:[4] draft:object pdraft:object settings:object $open:boolean ui:object view:object $me:object
 computed /view/locked = false
 computed /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
 computed /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#1153ba4df4
@@ -18,7 +18,7 @@ computed /view/fertileTo = "2026-12-16"
 computed /view/ovulation = "2026-12-15"
 computed /view/s/day = -261
 computed /view/phase = "Menstrual"
-computed /view/s/week = 4
+computed /view/s/week = 0
 computed /view/s/avgLevel = 4.3
 computed /view/chart/symptoms = [{"label":"Cramps","value":1},{"label":"Headache","val…#7271ad09c1
 computed /view/chart/phase = [{"label":"Menstrual","value":10},{"label":"Luteal","v…#6634d8f731
@@ -28,7 +28,7 @@ computed /view/cal = [{"date":"2026-09-08","days":5,"flow":"Medium","id":"c…#b
 computed /view/dayEntries = [{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8
 reload same; reopen same
 without /periods: filled
-migrate 0→1: /$golden = 49; /$version = 1
+migrate 0→1: /$golden = 55; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -38,22 +38,22 @@ newer data kept: 2
       Row#head_btns align="center" justify="end"
         Button#lock action=lock_toggle{} variant="borderless"
           Text#lock_t text="🔒 Lock"
-        Button#share variant="borderless" action=share{} @accessibility={"label":"Share a summary"}
+        Button#share variant="borderless" action=share{} @accessibility={"label":"Share a summary"} visible=true
           Icon#share_i name="share"
-        Button#add action=new{} variant="primary"
+        Button#add action=new{} variant="primary" visible=true
           Text#add_t text="+ Symptom"
-    Card#pred
+    Text#pred_lock text="Entries are hidden. Tap Unlock to see them." variant="caption" visible=false
+    Card#pred visible=true
       Column#pred_body
         Text#pred_t text="### Next period in 290 days"
         Text#pred_d text="Around 2026-12-29 · cycle day -261 · Menstrual phase" variant="caption"
         Text#pred_f text="Fertile window about 2026-12-10 to 2026-12-16 (ovulat…#9676f1f0d1 variant="caption"
-        Text#pred_lock text="" variant="caption"
-    Row#stats
+    Row#stats visible=true
       Stat#st_cycle label="Avg cycle" value=28 caption="days"
       Stat#st_len label="Avg period" value=4.8 caption="days"
-      Stat#st_week label="Symptoms (7 d)" value=4
-    Heatmap#heat title="Symptom days" data=[{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8 dateKey="date" weeks=17
-    Tabs#tabs tabs=["Symptoms","Periods","Charts"]
+      Stat#st_week label="Symptoms (7 d)" value=0
+    Heatmap#heat title="Symptom days" data=[{"date":"2026-12-02","id":"s2","level":4,"mood":"😐 Ok…#eefb1eb3e8 dateKey="date" weeks=17 visible=true
+    Tabs#tabs tabs=["Symptoms","Periods","Charts"] visible=true
       tab 0:
         Column#t_e
           ChoicePicker#phases displayStyle="chips" value=[] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6
@@ -65,12 +65,12 @@ newer data kept: 2
               Row#e_body align="center"
                 Column#e_info weight=1
                   Text#e_t text="**Headache** 😐 Okay"
-                  Text#e_m text="2026-12-02 · Menstrual" variant="caption"
+                  Text#e_m text="Wed, Dec 2 · Menstrual" variant="caption"
                   Text#e_n text="" variant="caption"
                 Badge#e_lvl text="4/10" tone="warn"
                 Button#e_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit symptom"}
                   Icon#e_edit_i name="pencil-outline"
-              … 3 more rows #f62d0f9b80
+              … 3 more rows #62d1b01cf2
           Text#eempty text="" variant="caption"
       tab 1:
         Column#t_p
@@ -82,12 +82,12 @@ newer data kept: 2
             rows /view/periods ×4
               Row#p_body align="center"
                 Column#p_info weight=1
-                  Text#p_t text="**2026-12-01** · 5 days"
+                  Text#p_t text="**Tue, Dec 1** · 5 days"
                   Text#p_m text="Started at night" variant="caption"
                 Badge#p_flow text="Medium" tone="accent"
                 Button#p_edit variant="borderless" action=pedit{"id":"c4"} @accessibility={"label":"Edit period"}
                   Icon#p_edit_i name="pencil-outline"
-              … 3 more rows #d627e52315
+              … 3 more rows #986a885f4a
           Text#pempty text="" variant="caption"
       tab 2:
         Column#t_charts
@@ -100,64 +100,72 @@ newer data kept: 2
 ## screen padd
   Column#root
     Text#title text="## New period"
-    DateTimeInput#pin_date label="First day" value="" enableDate=true
-    TextField#pin_days label="Length (days)" value=5 variant="number"
-    ChoicePicker#pin_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow"
-    TextField#pin_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night"
-    Button#save action=psave{} variant="primary"
+    Button#lock action=lock_toggle{} visible=false
+      Text#lock_t text="Unlock"
+    DateTimeInput#pin_date label="First day" value="" enableDate=true visible=true
+    TextField#pin_days label="Length (days)" value=5 variant="number" visible=true
+    ChoicePicker#pin_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow" visible=true
+    TextField#pin_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night" visible=true
+    Button#save action=psave{} variant="primary" visible=true
       Text#save_t text="Save"
-    Button#cancel action=pcancel{} variant="borderless"
+    Button#cancel action=pcancel{} variant="borderless" visible=true
       Text#cancel_t text="Cancel"
 
 ## screen pedit
   Column#root
     Text#title text="## Edit period"
-    DateTimeInput#pin_date label="First day" value="" enableDate=true
-    TextField#pin_days label="Length (days)" value=5 variant="number"
-    ChoicePicker#pin_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow"
-    TextField#pin_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night"
-    Button#save action=psave{} variant="primary"
+    Button#lock action=lock_toggle{} visible=false
+      Text#lock_t text="Unlock"
+    DateTimeInput#pin_date label="First day" value="" enableDate=true visible=true
+    TextField#pin_days label="Length (days)" value=5 variant="number" visible=true
+    ChoicePicker#pin_flow displayStyle="chips" value=["Spotting"] options=[{"label":"Spotting","value":"Spotting"},{"label":"Lig…#23376ee81b label="Flow" visible=true
+    TextField#pin_name label="Note" value="" variant="shortText" placeholder="e.g. Started at night" visible=true
+    Button#save action=psave{} variant="primary" visible=true
       Text#save_t text="Save"
-    Button#del action=premove{}
+    Button#del action=premove{} visible=true
       Text#del_t text="Delete period"
-    Button#cancel action=pcancel{} variant="borderless"
+    Button#cancel action=pcancel{} variant="borderless" visible=true
       Text#cancel_t text="Cancel"
 
 ## screen add
   Column#root
     Text#title text="## New symptom"
-    TextField#in_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c
-    DateTimeInput#in_date label="Date" value="" enableDate=true
-    ChoicePicker#in_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase"
-    Slider#in_level label="Intensity (0 to 10)" value=0 min=0 max=10
-    ChoicePicker#in_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood"
-    TextField#in_notes label="Notes" value="" variant="longText"
-    Button#save action=save{} variant="primary"
+    Button#lock action=lock_toggle{} visible=false
+      Text#lock_t text="Unlock"
+    TextField#in_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c visible=true
+    DateTimeInput#in_date label="Date" value="" enableDate=true visible=true
+    ChoicePicker#in_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase" visible=true
+    Slider#in_level label="Intensity (0 to 10)" value=0 min=0 max=10 visible=true
+    ChoicePicker#in_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood" visible=true
+    TextField#in_notes label="Notes" value="" variant="longText" visible=true
+    Button#save action=save{} variant="primary" visible=true
       Text#save_t text="Save"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel action=cancel{} variant="borderless" visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit symptom"
-    TextField#in_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c
-    DateTimeInput#in_date label="Date" value="" enableDate=true
-    ChoicePicker#in_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase"
-    Slider#in_level label="Intensity (0 to 10)" value=0 min=0 max=10
-    ChoicePicker#in_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood"
-    TextField#in_notes label="Notes" value="" variant="longText"
-    Button#save action=save{} variant="primary"
+    Button#lock action=lock_toggle{} visible=false
+      Text#lock_t text="Unlock"
+    TextField#in_name label="Symptom" value="" variant="shortText" placeholder="e.g. Cramps" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#cac9f0907c visible=true
+    DateTimeInput#in_date label="Date" value="" enableDate=true visible=true
+    ChoicePicker#in_phase displayStyle="chips" value=["Menstrual"] options=[{"label":"Menstrual","value":"Menstrual"},{"label":"F…#8afb2435b6 label="Phase" visible=true
+    Slider#in_level label="Intensity (0 to 10)" value=0 min=0 max=10 visible=true
+    ChoicePicker#in_mood displayStyle="chips" value=["😊 Good"] options=[{"label":"😊 Good","value":"😊 Good"},{"label":"😐 Okay"…#00bb682f09 label="Mood" visible=true
+    TextField#in_notes label="Notes" value="" variant="longText" visible=true
+    Button#save action=save{} variant="primary" visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete symptom"
-    Button#cancel action=cancel{} variant="borderless"
+    Button#cancel action=cancel{} variant="borderless" visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
 all_phases button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #40bfe2f90b
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #40bfe2f90b
 edit button={"id":"s2"} →edit
   /draft/date = "2026-12-02"
   /draft/id = "s2"
@@ -165,8 +173,8 @@ edit button={"id":"s2"} →edit
   /draft/mood/0 = "😐 Okay"
   /draft/name = "Headache"
   /ui/editing = "s2"
-  headless ok "Done" #f2142fa8f3
-import button={} toast=["Periods copied from Period Tracker"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
+  headless ok "Done" #ca11734d72
+import button={} toast=["Periods copied from Period Tracker"] native=[["notify",{"at":"2026-12-27","body":"Open the app to see what for.","id":"next-period","title":"Time for a reminder"}]]
   /periods/0/at = "2026-03-14T15:09:26.000Z"
   /periods/1/at = "2026-03-14T15:09:26.000Z"
   /periods/2/at = "2026-03-14T15:09:26.000Z"
@@ -185,8 +193,8 @@ import button={} toast=["Periods copied from Period Tracker"] native=[["notify",
   /view/sorted/1/at = "2026-03-14T15:09:26.000Z"
   /view/sorted/2/at = "2026-03-14T15:09:26.000Z"
   /view/sorted/3/at = "2026-03-14T15:09:26.000Z"
-  headless ok "Periods copied from Period Tracker" #67e19d7b69
-lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprint"]
+  headless ok "Periods copied from Period Tracker" #40bfe2f90b
+lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprint"] native=[["unlock",{"reason":"Lock Cycle Symptom Notes"}]]
   /settings/lock = true
   /view/cal = []
   /view/dayEntries = []
@@ -195,60 +203,60 @@ lock_toggle button={} toast=["Locked: entries hidden until Face ID or fingerprin
   /view/periods = []
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #37bd275cfe
 pcancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #40bfe2f90b
 pedit button={"id":"c4"} →pedit
   /pdraft/date = "2026-12-01"
   /pdraft/flow/0 = "Medium"
   /pdraft/id = "c4"
   /pdraft/name = "Started at night"
   /ui/pediting = "c4"
-  headless ok "Done" #8b9de2bc97
+  headless ok "Done" #9f78e3e36b
 pnew button={} →padd
   /pdraft/date = "2026-03-14"
-  headless ok "Done" #dca1718767
-premove button={} toast=["Period deleted"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
-  headless ok "Period deleted" #67e19d7b69
-psave button={} toast=["Period saved"] native=[["notify",{"at":"2026-11-29","body":"Expected around 2026-12-01.","id":"next-period","title":"🌸 Period due soon"}],["haptic",null]]
-  /periods = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
-  /view/cal = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#bc4c9500e7
+  headless ok "Done" #f833a66f80
+premove button={} toast=["Period deleted"] native=[["notify",{"at":"2026-12-27","body":"Open the app to see what for.","id":"next-period","title":"Time for a reminder"}]]
+  headless ok "Period deleted" #40bfe2f90b
+psave button={} toast=["Period saved"] native=[["notify",{"at":"2026-11-29","body":"Open the app to see what for.","id":"next-period","title":"Time for a reminder"}],["haptic",null]]
+  /periods = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#a0eb923b28
+  /view/cal = [{"at":"2026-03-14T15:09:26.000Z","date":"","days":5,"…#a0eb923b28
   /view/chart/flow = [{"label":"Spotting","value":1},{"label":"Medium","val…#e7281449ef
   /view/fertileFrom = "2026-11-12"
   /view/fertileTo = "2026-11-18"
   /view/firstStart/at = "2026-03-14T15:09:26.000Z"
   /view/firstStart/date = ""
   /view/firstStart/flow = "Spotting"
-  /view/firstStart/id = "c2026-03-14T15:09:26.000Z"
+  /view/firstStart/id = "c0000000000000006"
   /view/next = "2026-12-01"
   /view/ovulation = "2026-11-17"
-  /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#f71eb9248d
+  /view/periods = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#e30dcbce4a
   /view/s/avgCycle = 0
   /view/s/count = 5
   /view/s/daysTo = 262
-  /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#f71eb9248d
-  headless ok "Period saved" #9257397c57
+  /view/sorted = [{"date":"2026-12-01","days":5,"flow":"Medium","id":"c…#e30dcbce4a
+  headless ok "Period saved" #d34707af61
 remove button={} toast=["Symptom deleted"]
-  headless ok "Symptom deleted" #67e19d7b69
+  headless ok "Symptom deleted" #40bfe2f90b
 save button={} toast=["Name the symptom"]
-  headless ok "Name the symptom" #67e19d7b69
-settings_done args={} toast=["Saved"] native=[["notify",{"at":"2026-12-27","body":"Expected around 2026-12-29.","id":"next-period","title":"🌸 Period due soon"}]]
-  headless ok "Saved" #67e19d7b69
-share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, period 4.8 days (4 logged).\nNext period around 2026-12-29; fertile window about 2026-12-10…#22f8d2f12a
+  headless ok "Name the symptom" #40bfe2f90b
+settings_done args={} toast=["Saved"] native=[["notify",{"at":"2026-12-27","body":"Open the app to see what for.","id":"next-period","title":"Time for a reminder"}]]
+  headless ok "Saved" #40bfe2f90b
+share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, period 4.8 days (4 logged).\nNext period around 2026-12-29; fertile window about 2026-12-10…#a3d71e31fb
 
-## expressions ×52
+## expressions ×53
 {"@call":"add","args":{"a":{"@call":"daysB…#8f81936344 → -261
 {"@call":"addDays","args":{"date":{"@path"…#cb0cc119b3 → "2026-12-29"
 {"@call":"addDays","args":{"date":{"@path"…#416f3ca20c → "2026-12-16"
 {"@call":"addDays","args":{"date":{"@path"…#c1846c6424 → "2026-12-15"
 {"@call":"addDays","args":{"date":{"@path"…#8b08ad4e72 → "2026-12-10"
 {"@call":"addDays","args":{"date":{"@path"…#4104991331 → "2026-12-27"
-{"@call":"and","args":{"values":[{"@path":…#61bdf20715 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#03ba420d0b → true
-{"@call":"concat","args":{"values":["c",{"…#87d4256041 → "c2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":[{"@cal…#b2f7a1052f → "🌸 Cycle summary\nAverage cycle 28 days, perio…#4fa45433f2
-{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 4
+{"@call":"concat","args":{"values":["c",{"…#b8b8d655af → "c000000000000000c"
+{"@call":"concat","args":{"values":["e",{"…#fc716a1359 → "e000000000000000d"
+{"@call":"concat","args":{"values":[{"@cal…#b2f7a1052f → "🌸 Cycle summary\nAverage cycle 28 days, perio…#577affa4bd
+{"@call":"count","args":{"above":{"date":{…#a87a31f7c6 → 0
 {"@call":"daily","args":{"date":"date","da…#84bc68208f → [{"label":"1/29","value":0},{"label":"1/30","v…#f0850db950
 {"@call":"daysBetween","args":{"from":{"@c…#6ca0d7b86b → 290
 {"@call":"filter","args":{"list":{"@path":…#b040e4d542 → [{"date":"2026-12-02","id":"s2","level":4,"moo…#eefb1eb3e8
@@ -259,12 +267,11 @@ share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, per
 {"@call":"first","args":{"value":{"@path":"/draft/phase"}}} → "Menstrual"
 {"@call":"first","args":{"value":{"@path":"/pdraft/flow"}}} → "Spotting"
 {"@call":"first","args":{"value":{"@path":"/view/sorted"}}} → {"date":"2026-12-01","days":5,"flow":"Medium",…#6c536eff98
-{"@call":"formatString","args":{"value":"$…#e019c79a11 → " · "
+{"@call":"formatString","args":{"value":"$…#2a6e34bd1a → " · "
 {"@call":"formatString","args":{"value":"${level}/10"}} → "/10"
-{"@call":"formatString","args":{"value":"*…#bf0a66a31e → "**** ·  days"
+{"@call":"formatString","args":{"value":"*…#f0503786a5 → "**** ·  days"
 {"@call":"formatString","args":{"value":"*…#adb27bab7b → "**** "
 {"@call":"formatString","args":{"value":"A…#f3aa4a56a5 → "Around 2026-12-29 · cycle day -261 · Menstrual phase"
-{"@call":"formatString","args":{"value":"E…#e177588456 → "Expected around 2026-12-29."
 {"@call":"formatString","args":{"value":"F…#5b823a0aa4 → "Fertile window about 2026-12-10 to 2026-12-16…#9676f1f0d1
 {"@call":"groupCount","args":{"field":"flo…#6aa8459585 → [{"label":"Medium","value":3},{"label":"Heavy","value":1}]
 {"@call":"groupCount","args":{"field":"nam…#baed7f1dbc → [{"label":"Cramps","value":1},{"label":"Headac…#7271ad09c1
@@ -275,7 +282,8 @@ share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, per
 {"@call":"if","args":{"condition":{"@call"…#080b57b326 → ""
 {"@call":"if","args":{"condition":{"@call"…#ff5561a891 → ""
 {"@call":"if","args":{"condition":{"@call"…#d08c071ebb → "Menstrual"
-{"@call":"if","args":{"condition":{"@path"…#1dcf42edd3 → ""
+{"@call":"if","args":{"condition":{"@path"…#8637a6e35c → "Open the app to see what for."
+{"@call":"if","args":{"condition":{"@path"…#8cdc8a49ff → "Time for a reminder"
 {"@call":"if","args":{"condition":{"@path"…#8eb87832a0 → "🔒 Lock"
 {"@call":"if","args":{"condition":{"@path"…#83239bb61c → [{"date":"2026-12-01","days":5,"flow":"Medium"…#1153ba4df4
 {"@call":"if","args":{"condition":{"@path"…#8858aa2f1a → [{"date":"2026-12-02","id":"s2","level":4,"moo…#eefb1eb3e8
@@ -284,6 +292,7 @@ share button={} native=[["share","🌸 Cycle summary\nAverage cycle 28 days, per
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#e5ca4f312a → true
 {"@call":"length","args":{"value":{"@path":"/periods"}}} → 4
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#58c2ba37d8 → 4.8
 {"@call":"round","args":{"digits":1,"value…#104da76881 → 4.3

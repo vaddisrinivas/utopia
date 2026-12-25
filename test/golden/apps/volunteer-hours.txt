@@ -1,7 +1,7 @@
 # volunteer-hours — Volunteer Hours
 
 ## data
-start #03123a8d92 entries:[3] draft:object ui:object view:object $me:object
+start #8760aa383a entries:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-11-29","hours":5,"id":"s3","org":"Park …#efd3bf03e0
@@ -10,7 +10,8 @@ computed /view/base = [{"date":"2026-11-08","hours":4,"id":"s1","org":"Food …#
 computed /view/s/total = 12
 computed /view/s/avg = 4
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 12
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/s/dow = "sat"
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter\n- Food Bank"
@@ -30,7 +31,7 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Entries" value=3
       Stat#st_total label="Total Hours" value=12
-      Stat#st_week label="This week" value=12
+      Stat#st_week label="This week" value=0
     Tabs#tabs tabs=["Entries","Table","Chart","Stats","More"]
       tab 0:
         Column#t_list
@@ -113,7 +114,7 @@ newer data kept: 2
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -125,12 +126,12 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #b4da16eda3
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"⏱️ "}]]
-  /ui/added = "added"
+  headless ok "Done" #df5d4b93f9
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"⏱️ "}]]
+  /ui/added = true
 call button={} toast=["No phone number saved — pick from contacts"]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c531a96046
 delete_row button={"id":"s3"} toast=["Entry deleted"]
   /entries = [{"date":"2026-11-08","hours":4,"id":"s1","org":"Food …#235b602080
   /view/base = [{"date":"2026-11-08","hours":4,"id":"s1","org":"Food …#235b602080
@@ -139,8 +140,7 @@ delete_row button={"id":"s3"} toast=["Entry deleted"]
   /view/s/avg = 3.5
   /view/s/count = 2
   /view/s/total = 7
-  /view/s/week = 7
-  headless ok "Entry deleted" #67e19d7b69
+  headless ok "Entry deleted" #c531a96046
 dictate button={} native=[["dictate",null]]
   /draft/what = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -152,8 +152,7 @@ dup button={"date":"2026-11-29","hours":5,"id":"s3","org":"Park Cleanup",…#de5
   /view/s/avg = 4.3
   /view/s/count = 4
   /view/s/total = 17
-  /view/s/week = 17
-  headless ok "Entry copied" #1ada3e9076
+  headless ok "Entry copied" #d6b8348009
 edit button={"id":"s3"} →edit
   /draft/contact = ∅
   /draft/date = "2026-11-29"
@@ -164,16 +163,16 @@ edit button={"id":"s3"} →edit
   /draft/what = "Trash and mulch"
   /ui/editing = "s3"
   /view/history/0/item = {"date":"2026-11-29","hours":5,"id":"s3","org":"Park C…#de5121ba7e
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #1c58ae780d
 live button={} native=[["invite",null]]
 mail button={} toast=["No email saved. Pick from contacts."]
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #78e38d9f53
 pdf button={} native=[["pdf",{"text":"# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter\n- Food Bank","title":"Volunteer Hours"}]]
 print button={} native=[["print",{"text":"# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter\n- Food Bank","title":"Volunteer Hours"}]]
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #67e19d7b69
+  headless ok "Entry deleted" #c531a96046
 row_add args={} native=[["haptic",null]]
   /entries = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#a7e919028d
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","contact":"","date":…#a7e919028d
@@ -181,32 +180,34 @@ row_add args={} native=[["haptic",null]]
   /view/md = "# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter…#dd1fb8174e
   /view/s/avg = 3
   /view/s/count = 4
-  headless ok "Done" #204cabe5b3
+  headless ok "Done" #5adca20a9f
 save button={} toast=["Organization is required"]
-  headless ok "Organization is required" #67e19d7b69
+  headless ok "Organization is required" #c531a96046
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"volunteer-hours.md","text":"# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter\n- Food Bank"}]]
 share button={} native=[["share","⏱️ Volunteer Hours\n• Park Cleanup\n• Animal Shelter\n• Food Bank"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e05826d9a3
   /ui/said = "two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#e05826d9a3
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#49de317f62
-  /view/md = "# Volunteer Hours\n\n- two lattes and a croissant\n- …#bd84ae8eca
+  /view/list = [{"date":"2026-11-29","hours":5,"id":"s3","org":"Park …#c388b7abf7
+  /view/md = "# Volunteer Hours\n\n- Park Cleanup\n- Animal Shelter…#ff0b2f2164
   /view/s/count = 4
 text button={} toast=["No phone number saved — pick from contacts"]
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/org = "Ada Lovelace"
 
-## expressions ×28
+## expressions ×30
 {"@call":"and","args":{"values":[{"@call":…#cf15709371 → false
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"concat","args":{"values":["# Vol…#99d15d7205 → "# Volunteer Hours\n\n- Park Cleanup\n- Animal…#e313f6e665
 {"@call":"concat","args":{"values":["⏱️ Vo…#e76aa8e989 → "⏱️ Volunteer Hours\n• Park Cleanup\n• Animal …#0b52aee95c
 {"@call":"concat","args":{"values":[{"@pat…#964f910eb6 → ""
 {"@call":"daily","args":{"date":"date","da…#d7b4e269f7 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"date":…#c52cb2bd48 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
 {"@call":"formatString","args":{"value":"$…#cb70b5b9ce → "3 entries"
+{"@call":"formatString","args":{"value":"v…#e82f7968f9 → "volunteer-hours:⏱️ "
 {"@call":"formatString","args":{"value":"⏱…#3f2acb4a81 → "⏱️ "
 {"@call":"formatString","args":{"value":"⏱️ ${/draft/org}"}} → "⏱️ "
 {"@call":"if","args":{"condition":{"@call"…#6f39af4a94 → ""
@@ -222,8 +223,8 @@ who button={} native=[["pickContact",null]]
 {"@call":"or","args":{"values":[{"@call":"…#2825aea005 → true
 {"@call":"required","args":{"value":{"@path":"/draft/org"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#d7a24a0738 → 4
-{"@call":"round","args":{"digits":2,"value…#352f735ca8 → 12
 {"@call":"round","args":{"digits":2,"value…#c6293af4f9 → 12
-{"@call":"sort","args":{"by":"date","desc"…#87d30d4d64 → [{"date":"2026-11-29","hours":5,"id":"s3","org…#efd3bf03e0
+{"@call":"round","args":{"digits":2,"value…#022d635b69 → 0
+{"@call":"sort","args":{"by":{"@path":"/vi…#29c532b912 → [{"date":"2026-11-29","hours":5,"id":"s3","org…#efd3bf03e0
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

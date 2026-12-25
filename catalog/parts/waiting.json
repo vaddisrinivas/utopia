@@ -1,0 +1,274 @@
+{
+ "id": "waiting",
+ "summary": "Waiting for someone: who has it, since when, and one tap to ask again.",
+ "needs": [
+  "finished"
+ ],
+ "provides": [
+  "native:share",
+  "function:filter"
+ ],
+ "perms": [
+  "share"
+ ],
+ "extend": {
+  "shape": {
+   "waiting": "text",
+   "asked": "date"
+  },
+  "draft": {
+   "waiting": "",
+   "asked": ""
+  }
+ },
+ "computed": {
+  "/view/waiting": {
+   "@call": "sort",
+   "args": {
+    "by": "asked",
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{finished}}": true
+        }
+       }
+      },
+      "above": {
+       "waiting": ""
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_wait",
+   "component": "Column",
+   "children": [
+    "w_say",
+    "waiting"
+   ]
+  },
+  {
+   "id": "w_say",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/waiting"
+       }
+      }
+     },
+     "then": "You are not waiting for anyone. Write a name in Waiting for when someone else has it.",
+     "else": "Longest first."
+    }
+   }
+  },
+  {
+   "id": "waiting",
+   "component": "List",
+   "children": {
+    "path": "/view/waiting"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "waiting",
+    "meta": [
+     "asked"
+    ]
+   },
+   "primary": {
+    "label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "{{finished}}"
+      },
+      "then": "Reopen",
+      "else": "Done"
+     }
+    },
+    "action": {
+     "event": {
+      "name": "toggle",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "{{finished}}"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Ask again",
+     "action": {
+      "event": {
+       "name": "ask_again",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "what": {
+         "@path": "{{title}}"
+        },
+        "who": {
+         "@path": "waiting"
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Waiting",
+   "child": "t_wait",
+   "order": 14
+  }
+ ],
+ "form": {
+  "fields": [
+   "f_wait"
+  ],
+  "components": [
+   {
+    "id": "f_wait",
+    "component": "TextField",
+    "label": "Waiting for",
+    "placeholder": "Who has it now",
+    "value": {
+     "@path": "/draft/waiting"
+    }
+   }
+  ]
+ },
+ "hooks": {
+  "after_save": [
+   {
+    "set": "/ui/waits",
+    "to": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": {
+       "@path": "/{{items}}/0/id"
+      },
+      "else": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/ui/waits"
+    },
+    "with": {
+     "asked": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/waiting"
+         }
+        }
+       },
+       "then": "",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/asked"
+           }
+          }
+         },
+         "then": {
+          "@call": "today",
+          "args": {}
+         },
+         "else": {
+          "@path": "/draft/asked"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "actions": {
+  "ask_again": [
+   {
+    "native": "share",
+    "args": {
+     "@call": "formatString",
+     "args": {
+      "value": "Hi ${/$event/who}, how is this going: ${/$event/what}?"
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "asked": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   }
+  ]
+ },
+ "ui": {
+  "waits": ""
+ }
+}

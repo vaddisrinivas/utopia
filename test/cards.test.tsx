@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 // The generic layout parts: Page, Section with "See all", and a card collection (a horizontal List of width Buttons): a wrapping grid at every width, never a sideways scrollbar.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { cardColumns } from "@utopia/core/layout";
 
 const win = vi.hoisted(() => ({ width: 400 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
-afterEach(cleanup);
 
 const APPS = ["Alpha", "Bravo", "Charlie", "Delta", "Echo"].map((name, i) => ({ id: `a${i}`, name }));
 const mount = async (list: Record<string, unknown>, width: number) => {

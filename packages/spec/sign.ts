@@ -36,7 +36,12 @@ const bodies = (v: object) => {
 const body = (v: object) => bodies(v).at(-1)!;
 /** Content revision: the first 12 hex of sha256 over the app as authored (no rev, no signature). Equal revs = same app. */
 export const revOf = (file: object) => { const { signature: _, cosigs: __, $schema: ____, ...pkg } = file as { signature?: unknown; cosigs?: unknown; $schema?: unknown; utopia?: { rev?: unknown } }; const { rev: ___, ...utopia } = pkg.utopia ?? {}; return shaHex(new TextEncoder().encode(canon({ ...pkg, utopia })), 12); };
+/** What a file holds, whole, whatever revision it claims or had remembered for it: what a yes, or "it came with Utopia", is decided by; never by `rev`. */
+export const contentOf = (p: object) => shaHex(bare(noRev(p)));
+export const sameAsOneOf = (known: Signed[], p: Signed) => known.some((k) => k.utopia.id === p.utopia.id && contentOf(k) === contentOf(p));
 const revs = new WeakMap<object, string>();
+/** A rev worked out before, for a file of the very same text (startersKept.ts). */
+export const revKnown = (p: Signed, r: string) => void revs.set(p, r);
 export const rev = (p: Signed) => {
   if (!revs.has(p)) revs.set(p, p.utopia.rev ?? shaHex(bare(files.get(p) ?? asFile(p)), 12));
   return revs.get(p)!;

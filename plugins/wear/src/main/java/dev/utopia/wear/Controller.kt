@@ -138,7 +138,7 @@ object Pad {
       tilt = null
     }
     val client = HealthServices.getClient(ctx).measureClient
-    if (wantHr && pulse == null && ctx.checkSelfPermission(Manifest.permission.BODY_SENSORS) == PackageManager.PERMISSION_GRANTED) {
+    if (wantHr && pulse == null && ctx.checkSelfPermission(Ops.HEART) == PackageManager.PERMISSION_GRANTED) {
       val cb = object : MeasureCallback {
         override fun onAvailabilityChanged(type: DeltaDataType<*, *>, a: Availability) {}
         override fun onDataReceived(data: DataPointContainer) {
@@ -207,7 +207,7 @@ private fun Screen(a: ComponentActivity) {
   val focus = remember { FocusRequester() }
   LaunchedEffect(Unit) { focus.requestFocus() }
   LaunchedEffect(Pad.live, Pad.parts) {
-    if (Pad.live && a.checkSelfPermission(Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED && "hr" in Pad.parts) a.requestPermissions(arrayOf(Manifest.permission.BODY_SENSORS), 1)
+    if (Pad.live && a.checkSelfPermission(Ops.HEART) != PackageManager.PERMISSION_GRANTED && "hr" in Pad.parts) a.requestPermissions(arrayOf(Ops.HEART), 1)
   }
   Box(Modifier.fillMaxSize().background(Color.Black)
     .onRotaryScrollEvent { e -> if ("crown" in Pad.parts) Pad.send(a, "axis", "id" to "crown", "x" to (e.verticalScrollPixels / 200f).coerceIn(-1f, 1f).toDouble()); true }

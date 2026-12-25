@@ -14,6 +14,10 @@ const DEV = /\bNo capability\b|is not declared in this app's capabilities|is onl
 /** A toast or banner line for a person: developer-only text becomes one plain sentence; everything else is unchanged. */
 export const plain = (m: string): string => (DEV.test(m) ? w("This app can't do that here.") : m);
 export const locale = () => hook.locale();
+/** A moment as the person's language writes it. */
+export const moment = (at: number | string) => new Date(at).toLocaleString(locale());
+/** A size or other decimal as the person's language writes it, at most two places, at least `least`. */
+export const decimal = (n: number, least = 0) => new Intl.NumberFormat(locale(), { minimumFractionDigits: least, maximumFractionDigits: least || 2 }).format(n);
 export const speechTag = () => hook.speechTag();
 export const replyIn = () => hook.replyIn();
 /** A shell string by its key (src/shell/strings/en.ts). */

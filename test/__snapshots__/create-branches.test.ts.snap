@@ -1,0 +1,628 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`talking > a change shows the app before and asks for approval 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [
+        {
+          "app": "{"name":"mine","utopia":{"id":"mine","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+        },
+      ],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [
+        {
+          "label": "Approve these changes to mine 2",
+        },
+      ],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"mine 2","utopia":{"id":"mine","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "with": "With your change",
+        },
+      ],
+      "problem": [],
+      "said": [
+        {
+          "text": "rename",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the confirm screen while a spec waits 1`] = `
+{
+  "confirm": [
+    {
+      "asked": "track",
+      "spec": "S",
+    },
+  ],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "track",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the model talking, with and without its choices > bare 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "one",
+        },
+        {
+          "text": "two",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [
+        {
+          "ask": [],
+          "notAFit": [],
+          "options": [],
+          "say": "Hm",
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the model talking, with and without its choices > full 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "one",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [
+        {
+          "ask": [
+            {
+              "text": "• a?",
+            },
+          ],
+          "notAFit": [
+            {
+              "text": "A plain list or a reminder may be enough.",
+            },
+          ],
+          "options": [
+            {
+              "label": "n: t",
+              "name": "n",
+            },
+          ],
+          "say": "Which?",
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the status while building, then the draft to install > building 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "make it",
+        },
+      ],
+      "start": [],
+      "status": [
+        {
+          "text": "Imagining…",
+        },
+      ],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the status while building, then the draft to install > built 1`] = `
+{
+  "talk": [
+    {
+      "asks": [
+        {
+          "text": "It now asks for: network: x, camera",
+        },
+      ],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [
+        {
+          "label": "Install new-app",
+        },
+      ],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"new-app","utopia":{"id":"new-app","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "with": "",
+        },
+      ],
+      "problem": [],
+      "said": [
+        {
+          "text": "make it",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > shows the status while building, then the draft to install > built with a problem 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"new-app","utopia":{"id":"new-app","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "with": "",
+        },
+      ],
+      "problem": [
+        {
+          "text": "cannot",
+        },
+      ],
+      "said": [
+        {
+          "text": "make it",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > starts with ideas, or with the app to change > changing 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [
+        {
+          "app": "{"name":"mine","utopia":{"id":"mine","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+        },
+      ],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [
+        {
+          "label": "Approve these changes to mine",
+        },
+      ],
+      "late": [],
+      "preview": [
+        {
+          "app": "{"name":"mine","utopia":{"id":"mine","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "with": "With your change",
+        },
+      ],
+      "problem": [],
+      "said": [],
+      "start": [
+        {
+          "ideas": [],
+          "note": "Describe it, then keep talking to change it. Using Claude.",
+          "title": "What should change in mine?",
+        },
+      ],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`talking > starts with ideas, or with the app to change > new 1`] = `
+{
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [],
+      "preview": [],
+      "problem": [],
+      "said": [],
+      "start": [
+        {
+          "ideas": [
+            {
+              "text": "A habit tracker with streaks and a heatmap",
+            },
+            {
+              "text": "Split trip costs with friends",
+            },
+            {
+              "text": "A recipe box with photos and a shopping list",
+            },
+            {
+              "text": "Plant watering reminders",
+            },
+            {
+              "text": "A reading log with a yearly goal ring",
+            },
+          ],
+          "note": "Describe it, then keep talking to change it. Using Claude.",
+          "title": "What should it do?",
+        },
+      ],
+      "status": [],
+      "talk": [],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > asks about the app being changed, and with a key offers the way back 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [],
+      "back": [
+        {},
+      ],
+      "errors": [],
+      "fix": [],
+      "message": [],
+      "placeholder": "“add a weekly chart”, “make it green”…",
+      "preview": [],
+      "title": "What should change in mine?",
+      "warnings": [],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > is the empty state without a key, and for an idea 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [],
+      "fix": [],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > shows one problem, several problems, a message and warnings > a clean app 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [],
+      "fix": [],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [
+        {
+          "app": "{"name":"made","utopia":{"id":"made","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "label": "Install made",
+        },
+      ],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > shows one problem, several problems, a message and warnings > an app with a warning 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [],
+      "fix": [
+        {},
+      ],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [
+        {
+          "app": "{"name":"made","utopia":{"id":"made","icon":"fire","color":"#112233","category":"Fitness"},"messages":[]}",
+          "label": "Install made",
+        },
+      ],
+      "title": "What should it do?",
+      "warnings": [
+        {
+          "head": "It works, but worth a look:",
+          "lines": [
+            {
+              "text": "• careful",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > shows one problem, several problems, a message and warnings > one problem 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [
+        {
+          "head": "The app can't be installed yet. One problem:",
+          "lines": [
+            {
+              "text": "• bad",
+            },
+          ],
+        },
+      ],
+      "fix": [
+        {},
+      ],
+      "message": [
+        {
+          "text": "said",
+        },
+      ],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+}
+`;
+
+exports[`the pasted chatbot path > shows one problem, several problems, a message and warnings > two problems, warnings without an app 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [
+        {
+          "head": "The app can't be installed yet. 2 problems:",
+          "lines": [
+            {
+              "text": "• bad",
+            },
+            {
+              "text": "• worse",
+            },
+          ],
+        },
+      ],
+      "fix": [
+        {},
+      ],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+}
+`;
+
+exports[`the templates > a family's apps: those with other ways first, then Open or Get 1`] = `
+{
+  "templates": [
+    {
+      "families": [],
+      "group": [
+        {
+          "apps": [
+            {
+              "color": "#112233",
+              "glyph": "",
+              "have": "Get",
+              "icon": "fire",
+              "id": "p-base",
+              "name": "p-base",
+              "sub": "Words",
+              "url": "",
+            },
+            {
+              "color": "#112233",
+              "glyph": "",
+              "have": "Get",
+              "icon": "fire",
+              "id": "p-two",
+              "name": "p-two",
+              "sub": "",
+              "url": "",
+            },
+            {
+              "color": "#112233",
+              "glyph": "",
+              "have": "Open",
+              "icon": "fire",
+              "id": "p-none",
+              "name": "p-none",
+              "sub": "",
+              "url": "",
+            },
+          ],
+          "label": "Health and habits",
+        },
+      ],
+      "pickNote": [],
+    },
+  ],
+}
+`;
+
+exports[`the templates > lists families, with the no-key note 1`] = `
+{
+  "gate": [
+    {},
+  ],
+  "templates": [
+    {
+      "families": [
+        {
+          "icon": "heart-outline",
+          "id": "health",
+          "label": "Health and habits",
+        },
+        {
+          "icon": "package-variant-closed",
+          "id": "inventory",
+          "label": "Inventory and collections",
+        },
+      ],
+      "group": [],
+      "pickNote": [
+        {},
+      ],
+    },
+  ],
+}
+`;

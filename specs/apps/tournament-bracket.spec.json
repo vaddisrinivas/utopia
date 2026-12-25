@@ -8,7 +8,7 @@
   "color": "#c9a227",
   "category": "Fun",
   "desc": "Track matches and winners in a tournament.",
-  "item": "matche",
+  "item": "match",
   "items": "matches",
   "fields": [
    {
@@ -19,7 +19,13 @@
    {
     "key": "round",
     "label": "Round",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Round 1",
+     "Quarter",
+     "Semi",
+     "Final"
+    ]
    },
    {
     "key": "winner",
@@ -329,18 +335,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/when",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -430,7 +424,8 @@
       "round": "x",
       "winner": "x",
       "played": false,
-      "when": "2026-01-01"
+      "when": "2026-01-01",
+      "remind": false
      }
     ]
    }

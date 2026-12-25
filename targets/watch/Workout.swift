@@ -60,8 +60,10 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
 
   func pause() { if phase == .running { session?.pause(); phase = .paused } else if phase == .paused { session?.resume(); phase = .running } }
 
-  func stop() {
-    guard let s = session, let b = builder else { return }
+  /// Ends it and offers Save or Discard: the person tapped End, or the session failed (`why`).
+  func stop(_ why: String = "") {
+    guard phase == .running || phase == .paused, let s = session, let b = builder else { return }
+    note = why
     places.stopUpdatingLocation()
     clock?.invalidate()
     s.end()
@@ -75,7 +77,7 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     if !save { b.discardWorkout(); return reset() }
     b.finishWorkout { workout, _ in
       Task { @MainActor in
-        guard let workout else { self.note = "Couldn't save"; return self.reset() }
+        guard let workout else { self.note = "Couldn't save"; return }
         r.finishRoute(with: workout, metadata: nil) { _, _ in }
         self.session = nil; self.builder = nil; self.route = nil
         self.phase = .saved; self.note = "Saved to Health"
@@ -83,7 +85,7 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     }
   }
 
-  private func reset() { session = nil; builder = nil; route = nil; phase = .idle }
+  private func reset() { session = nil; builder = nil; route = nil; phase = .idle; note = "" }
 
   nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
     Task { @MainActor in self.route?.insertRouteData(locations.filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy < 50 }) { _, _ in } }
@@ -97,12 +99,12 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
   }
   nonisolated func workoutBuilderDidCollectEvent(_ b: HKLiveWorkoutBuilder) {}
   nonisolated func workoutSession(_ s: HKWorkoutSession, didChangeTo to: HKWorkoutSessionState, from: HKWorkoutSessionState, date: Date) {}
-  nonisolated func workoutSession(_ s: HKWorkoutSession, didFailWithError error: Error) { Task { @MainActor in self.note = "The workout stopped"; self.phase = .idle } }
+  nonisolated func workoutSession(_ s: HKWorkoutSession, didFailWithError error: Error) { Task { @MainActor in self.stop("The workout stopped") } }
 }
 
 /// Pick an activity, watch the numbers, end it and choose: Save or Discard.
 struct WorkoutView: View {
-  @StateObject private var w = Workouts()
+  @ObservedObject var w: Workouts
   var body: some View {
     switch w.phase {
     case .idle, .saved:
@@ -126,6 +128,7 @@ struct WorkoutView: View {
     case .ended:
       List {
         Text("\(String(format: "%.2f km", w.meters / 1000)) · \(Duration.seconds(w.elapsed).formatted(.time(pattern: .minuteSecond)))")
+        if !w.note.isEmpty { Text(w.note).font(.footnote).foregroundStyle(.secondary) }
         Button("Save to Health") { w.finish(save: true) }
         Button("Discard", role: .destructive) { w.finish(save: false) }
       }.navigationTitle("Done")

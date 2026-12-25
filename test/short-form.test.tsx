@@ -1,17 +1,15 @@
 // @vitest-environment jsdom
 // DX2 (ADR 0077): YAML is the default app format and short form builds an app in ~50 lines.
 // Acceptance: three short apps expand, pass utopia-check and survive every button; YAML is what is saved, shared and checked, with line-accurate errors that say the fix; the converter is re-runnable.
-import { cleanup } from "@testing-library/react";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { check, parsePackage } from "@utopia/runtime/package";
 import { appYaml, parseText } from "@utopia/blocks/yaml";
 import { expand, fullApp, infer, isShort } from "@utopia/blocks/shortForm";
 import { walk } from "./walkApp";
-afterEach(cleanup);
 
 type J = Record<string, any>;
 const EXAMPLES = ["habits", "kirana-khata", "tuition-fees"], file = (id: string) => `templates/short/${id}.utopia.yaml`;

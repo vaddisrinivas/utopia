@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "ad-spend",
   "name": "Ad Spend",
   "icon": "bullhorn-variant-outline",
   "color": "#fa5252",
   "category": "Work",
-  "desc": "Compare ad campaigns by spend and leads.",
+  "desc": "Compare ad campaigns by spend and channel.",
   "item": "campaign",
   "items": "campaigns",
   "fields": [
@@ -25,7 +25,13 @@
    {
     "key": "channel",
     "label": "Channel",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Search",
+     "Social",
+     "Email",
+     "Print"
+    ]
    },
    {
     "key": "running",
@@ -57,328 +63,12 @@
    }
   ],
   "omit": [
-   "arplace"
+   "steps"
+  ],
+  "with": [
+   "money",
+   "place"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/campaigns"
-     },
-     "by": "channel",
-     "field": "spend"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/campaigns"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "channel": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "here": [
-    {
-     "native": "location",
-     "into": "/draft/place"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "map": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/lat"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No place saved for this one"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Campaign is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/campaigns",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "spend": {
-           "@path": "/draft/spend"
-          },
-          "channel": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/channel"
-            }
-           }
-          },
-          "running": {
-           "@path": "/draft/running"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/campaigns",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "spend": {
-           "@path": "/draft/spend"
-          },
-          "channel": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/channel"
-            }
-           }
-          },
-          "running": {
-           "@path": "/draft/running"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Campaign saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📢 Ad Spend\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_map",
-     "component": "Button",
-     "child": "f_map_t",
-     "action": {
-      "event": {
-       "name": "map",
-       "context": {
-        "lat": {
-         "@path": "/draft/place/lat"
-        },
-        "lng": {
-         "@path": "/draft/place/lng"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    },
-    {
-     "id": "f_map_t",
-     "component": "Text",
-     "text": "🗺 Open in maps"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "campaigns": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "aed5ca8023f1ee13"
-   }
-  },
-  "permissions": [
-   "location",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "spend": 0,
-    "channel": [
-     "Search"
-    ],
-    "running": false,
-    "place": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -389,7 +79,9 @@
       "name": "x",
       "spend": 0,
       "channel": "x",
-      "running": false
+      "running": false,
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "yarn-stash",
   "name": "Yarn Stash",
   "icon": "needle",
@@ -19,13 +19,25 @@
    {
     "key": "weight",
     "label": "Weight",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Lace",
+     "Fingering",
+     "DK",
+     "Worsted",
+     "Bulky"
+    ]
    },
    {
     "key": "skeins",
     "label": "Skeins",
     "type": "number",
     "unit": "skeins"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -33,328 +45,29 @@
     "id": "s1",
     "yarn": "Merino sage",
     "weight": "DK",
-    "skeins": 4
+    "skeins": 4,
+    "notes": ""
    },
    {
     "id": "s2",
     "yarn": "Alpaca cream",
     "weight": "Worsted",
-    "skeins": 2
+    "skeins": 2,
+    "notes": ""
    },
    {
     "id": "s3",
     "yarn": "Sock blend teal",
     "weight": "Fingering",
-    "skeins": 3
+    "skeins": 3,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/yarns"
-     },
-     "by": "weight",
-     "field": "skeins"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "yarn",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/yarns"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "weight": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "bump": [
-    {
-     "patch": "/yarns",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "skeins": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
-     }
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/yarn"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Yarn is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/yarns",
-         "top": true,
-         "item": {
-          "yarn": {
-           "@path": "/draft/yarn"
-          },
-          "weight": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/weight"
-            }
-           }
-          },
-          "skeins": {
-           "@path": "/draft/skeins"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/yarns",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "yarn": {
-           "@path": "/draft/yarn"
-          },
-          "weight": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/weight"
-            }
-           }
-          },
-          "skeins": {
-           "@path": "/draft/skeins"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Yarn saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧵 Yarn Stash\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "yarn"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "home": [
-    {
-     "id": "r_body",
-     "component": "Row",
-     "align": "center",
-     "children": [
-      "r_info"
-     ]
-    },
-    {
-     "id": "r_info",
-     "component": "Column",
-     "weight": 1,
-     "children": [
-      "r_title",
-      "r_meta"
-     ]
-    },
-    {
-     "id": "r_title",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "**${yarn}**"
-      }
-     }
-    },
-    {
-     "id": "r_meta",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "${weight} · ${skeins} skeins"
-      }
-     },
-     "variant": "caption"
-    }
-   ]
-  },
-  "props": {
-   "home": {
-    "list": {
-     "item": {
-      "view": "r_body"
-     },
-     "primary": {
-      "label": "+1",
-      "action": {
-       "event": {
-        "name": "bump",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "v": {
-          "@path": "skeins"
-         }
-        }
-       }
-      }
-     },
-     "actions": [
-      {
-       "label": "Edit",
-       "action": {
-        "event": {
-         "name": "edit",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "a11y": "Edit yarn"
-      }
-     ]
-    }
-   }
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "1a94c22e29e31504"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
+  "with": [
+   "photo",
+   "double"
   ],
-  "data": {
-   "draft": {
-    "yarn": "",
-    "weight": [
-     "Lace"
-    ],
-    "skeins": 0
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "yarn"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "kind": "counter"
  },
  "tests": [
   {
@@ -364,7 +77,20 @@
      {
       "yarn": "x",
       "weight": "x",
-      "skeins": 0
+      "skeins": 0,
+      "notes": "x",
+      "counted": "x",
+      "photo": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

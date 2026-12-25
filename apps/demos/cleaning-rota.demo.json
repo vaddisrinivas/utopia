@@ -119,7 +119,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Unlock"
+    "label": "Add"
    }
   },
   {

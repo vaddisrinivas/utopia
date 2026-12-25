@@ -29,6 +29,7 @@ static JSValue h_get(JSContext *c, JSValueConst t, int n, JSValueConst *v) { ret
 static JSValue h_set(JSContext *c, JSValueConst t, int n, JSValueConst *v) { JSValue r = h_call(c, "set", v[0], v[1]); JS_FreeValue(c, r); return JS_UNDEFINED; }
 static JSValue h_now(JSContext *c, JSValueConst t, int n, JSValueConst *v) { return JS_NewFloat64(c, ({ struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); (double)ts.tv_sec * 1000.0 + (double)(ts.tv_nsec / 1000000); })); }
 static JSValue h_random(JSContext *c, JSValueConst t, int n, JSValueConst *v) { return JS_NewFloat64(c, (double)arc4random() / 4294967296.0); }
+static JSValue h_zone(JSContext *c, JSValueConst t, int n, JSValueConst *v) { return h_call(c, "zone", JS_UNDEFINED, JS_UNDEFINED); }
 static JSValue h_fetch(JSContext *c, JSValueConst t, int n, JSValueConst *v) { JSValue r = h_call(c, "fetch", v[0], v[1]); JS_FreeValue(c, r); return JS_UNDEFINED; }
 
 
@@ -48,6 +49,7 @@ uw *uw_open(uw_host_fn host) {
   JS_SetPropertyStr(c, h, "now", JS_NewCFunction(c, h_now, "now", 0));
   JS_SetPropertyStr(c, h, "random", JS_NewCFunction(c, h_random, "random", 0));
   JS_SetPropertyStr(c, h, "fetch", JS_NewCFunction(c, h_fetch, "fetch", 2));
+  JS_SetPropertyStr(c, h, "zone", JS_NewCFunction(c, h_zone, "zone", 0));
   JS_SetPropertyStr(c, g, "host", h);
   JS_FreeValue(c, g);
   return w;

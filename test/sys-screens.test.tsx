@@ -69,6 +69,32 @@ it("data: summarises workflows per app and opens its page; dry-runs a rule, and 
   expect((s.state().rules as unknown as { tried: string }[])[0].tried).not.toBe("");
 });
 
+it("ai: undo asks once more when the app was changed after the assistant's change (AI-3)", async () => {
+  const { audit } = await import("@utopia/runtime/safety"), names = () => (library.data("habits")!.habits as { name: string }[]).map((r) => r.name);
+  library.save("habits", { habits: [{ id: "a", name: "Before" }] });
+  library.keep("habits", "Before the assistant changed it");
+  library.save("habits", { habits: [{ id: "a", name: "By the assistant" }] });
+  audit({ who: "ai:assistant", cap: "habits.edit_list", ok: true, undo: { app: "habits", at: library.history("habits")[0].at } });
+  library.save("habits", { habits: [{ id: "a", name: "By hand" }] });
+  expect(await SYSTEM.ai.ops!.undo({}, {})).toMatch(/was changed after this/);
+  expect(names()).toEqual(["By hand"]);
+  expect(await SYSTEM.ai.ops!.undo({}, {})).toBe("Undone");
+  expect(names()).toEqual(["Before"]);
+});
+
+it("find: a deleted item, or one of an app locked again, is not found (SHELL1-3)", async () => {
+  const applock = await import("@utopia/runtime/shut"), found = async () => { SYSTEM.find.reset?.({}); await SYSTEM.find.ops!.type({ q: "Mornin runn" }, {}); return JSON.stringify(SYSTEM.find.state!({})).includes("Morning running"); };
+  library.save("habits", { habits: [{ id: "a", name: "Morning running" }] });
+  await SYSTEM.find.warm?.();
+  expect(await found()).toBe(true); // misspelt: only the index finds it
+  const shut = vi.spyOn(applock, "isShut").mockReturnValue(true);
+  expect(await found()).toBe(false);
+  shut.mockRestore();
+  library.save("habits", { habits: [{ id: "b", name: "Read" }] });
+  await SYSTEM.find.warm?.();
+  expect(await found()).toBe(false);
+});
+
 it("find: the one box finds items inside apps as the query changes", async () => {
   library.save("habits", { habits: [{ id: "a", name: "Morning run" }, { id: "b", name: "Read" }] });
   await SYSTEM.find.warm?.();

@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 // AI1 · Utopia as an MCP server with per-agent grants (agents are workspace members, ADR 0062): an outside agent sees only what its grant allows,
 // risky steps wait in the inbox, every step is audited, a change can be undone; stdio serves the same tools.
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { makeMcpServer, workspaceAgent, type McpDeps } from "@utopia/ai/mcp";
 import { serveMcp } from "@utopia/runner/mcpStdio";
 import { agents, grantAllows, workspaceDeny, workspaces } from "@utopia/runtime/perms";
 import { auditLog, undoLast } from "@utopia/runtime/safety";
+import { setLibrary } from "@utopia/util/libraryPort";
 import { inbox } from "@utopia/ai/inbox";
 import type { Action } from "@utopia/runtime/registry";
 
@@ -74,6 +75,24 @@ describe("an outside agent sees only what its grant allows", () => {
     expect(done?.status).toBe("done");
     expect(ran.at(-1)).toBe("notes.send");
     expect(inbox.waiting()).toEqual([]);
+  });
+  it("a run of calls takes one place in History; a change by someone else, another agent or a pause starts a new one", async () => {
+    const data = { notes: 0 }, a = { id: "x", grants: ["*"] }, m = makeMcpServer({ ...deps(), run: async () => (data.notes++, { ok: true, text: "" }) });
+    setLibrary({ data: () => data } as never);
+    vi.useFakeTimers({ now: Date.now() });
+    try {
+      for (let i = 0; i < 8; i++) await m.callAs(a, "notes.add", {});
+      expect(kept).toEqual(["notes"]);
+      data.notes = 100; // by hand
+      await m.callAs(a, "notes.add", {});
+      expect(kept).toHaveLength(2);
+      await m.callAs({ ...a, id: "y" }, "notes.add", {});
+      expect(kept).toHaveLength(3);
+      await m.callAs({ ...a, id: "y" }, "notes.add", {});
+      vi.advanceTimersByTime(11 * 60_000);
+      await m.callAs({ ...a, id: "y" }, "notes.add", {});
+      expect(kept).toHaveLength(4);
+    } finally { vi.useRealTimers(); }
   });
   it("rejecting a held step drops it", async () => {
     const m = makeMcpServer(deps()), a = { id: "x", grants: ["*"] };

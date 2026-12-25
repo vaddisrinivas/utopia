@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "notes",
   "id": "book-quotes",
   "name": "Quote Keeper",
   "icon": "format-quote-open",
@@ -23,13 +23,20 @@
    },
    {
     "key": "page",
+    "avg": false,
     "label": "Page",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "fav",
     "label": "Fav",
     "type": "bool"
+   },
+   {
+    "key": "folder",
+    "label": "Folder",
+    "type": "text"
    }
   ],
   "seed": [
@@ -55,403 +62,20 @@
     "fav": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "scan",
+   "codesearch",
+   "isbn"
   ]
  },
  "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "quote",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/quotes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    },
-    {
-     "native": "fetch",
-     "args": {
-      "url": {
-       "@call": "formatString",
-       "args": {
-        "value": "https://openlibrary.org/isbn/${/draft/code}.json"
-       }
-      }
-     },
-     "into": "/ui/found"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/quote"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/found/title"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/quote",
-       "to": {
-        "@path": "/ui/found/title"
-       }
-      },
-      {
-       "toast": {
-        "@call": "formatString",
-        "args": {
-         "value": "Found ${/ui/found/title}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/quote"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Quote is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/quotes",
-         "top": true,
-         "item": {
-          "quote": {
-           "@path": "/draft/quote"
-          },
-          "source": {
-           "@path": "/draft/source"
-          },
-          "page": {
-           "@path": "/draft/page"
-          },
-          "fav": {
-           "@path": "/draft/fav"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/quotes",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "quote": {
-           "@path": "/draft/quote"
-          },
-          "source": {
-           "@path": "/draft/source"
-          },
-          "page": {
-           "@path": "/draft/page"
-          },
-          "fav": {
-           "@path": "/draft/fav"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Quote saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "❝ Quote Keeper\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "quote"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
   "top": {
-   "hosts": [
-    "openlibrary.org"
-   ],
    "accepts": {
     "quotes": {
      "text": "quote",
      "url": "source"
     }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "bc7f8167d07c988a"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "quote": "",
-    "source": "",
-    "page": 1,
-    "fav": false,
-    "photo": "",
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "quote"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
    }
   }
  },
@@ -464,7 +88,11 @@
       "quote": "x",
       "source": "x",
       "page": 0,
-      "fav": false
+      "fav": false,
+      "folder": "x",
+      "pinned": false,
+      "photo": "x",
+      "code": "x"
      }
     ]
    }

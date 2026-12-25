@@ -4,7 +4,7 @@ import { facts } from "./score";
 type Obj = Record<string, any>;
 export type RefApp = { id: string; name: string; description: string; family: string; category: string; bytes: number; json: Obj };
 export type RefItem = { id: string; example: string; prompt: string };
-export const MAX_TARGET = 16000, MAX_EXAMPLE = 12000;
+const MAX_TARGET = 16000, MAX_EXAMPLE = 12000;
 
 export function loadApps(dir = "apps"): RefApp[] {
   return readdirSync(dir).filter((f) => f.endsWith(".utopia.json")).sort().flatMap((f) => {
@@ -17,7 +17,7 @@ const rng = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0
 const shuffle = <T>(xs: T[], r: () => number) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /** n targets, round-robin over families (shuffled by seed) so no family dominates. Only apps with a description and a size the budget allows. */
-export function pickSet(apps: RefApp[], n: number, seed: number): RefApp[] {
+function pickSet(apps: RefApp[], n: number, seed: number): RefApp[] {
   const r = rng(seed), fams = new Map<string, RefApp[]>();
   for (const a of apps.filter((x) => x.description && x.bytes <= MAX_TARGET)) { const k = a.family === "none" ? a.category : a.family; fams.set(k, [...(fams.get(k) ?? []), a]); }
   const queues = shuffle([...fams.keys()].sort(), r).map((f) => shuffle(fams.get(f)!, r)), out: RefApp[] = [];
@@ -32,7 +32,7 @@ export function nearest(target: RefApp, apps: RefApp[]): RefApp {
   return apps.filter((a) => a.id !== target.id && a.name !== target.name && a.bytes <= MAX_EXAMPLE).map((a) => [a, sim(a)] as const).sort((x, y) => y[1] - x[1] || (x[0].id < y[0].id ? -1 : 1))[0][0];
 }
 
-export const promptFor = (a: RefApp) => `Make this app: ${a.description}`;
+const promptFor = (a: RefApp) => `Make this app: ${a.description}`;
 export const withExample = (prompt: string, ex: RefApp) => `${prompt}\n\nHere is a similar app that already works, as a reference for structure and conventions only (a different app: do not copy its content):\n${JSON.stringify(ex.json)}`;
 
 export function buildSet(n = 60, seed = 28, dir = "apps"): RefItem[] {

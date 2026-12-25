@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { EMOJI_GLYPHS } from "@utopia/ui/emojiGlyphs";
 import { glyph } from "@utopia/ui/glyph";
-import { theme, tinted } from "@utopia/theme/theme";
+import { appPalette, theme, tinted, type AppColours } from "@utopia/theme/theme";
 import { useWindowClass, type WindowClass } from "./layout";
 
 const c = theme.color;
@@ -14,17 +14,17 @@ export const InWidget = createContext<{ w: number; h: number; /** a tap on a num
 /** The open app's name and its own accent (from its `color`; the palette's when the person chose an accent, a theme pack sets one, or e-ink is on). */
 export type Look = { name: string; accent: string; accentText: string };
 const AppLook = createContext<Look | null>(null);
-export const AppLookProvider = ({ name, color, children }: { name: string; color?: string; children: ReactNode }) => {
-  const own = tinted(color);
-  return <AppLook.Provider value={{ name, accent: own?.accent ?? c.accent, accentText: own?.accentText ?? c.accentText }}>{children}</AppLook.Provider>;
+export const AppLookProvider = ({ name, color, look, children }: { name: string; color?: string; look?: AppColours; children: ReactNode }) => {
+  const pal = appPalette(look), own = tinted((pal && look?.[theme.mode]?.accent) || color), body = <AppLook.Provider value={{ name, accent: own?.accent ?? c.accent, accentText: own?.accentText ?? c.accentText }}>{children}</AppLook.Provider>;
+  return pal ? <Ink.Provider value={pal}>{body}</Ink.Provider> : body; // the page itself is painted by whoever holds it: the app's screen (shell/useApp), a draft's frame (AppPreview)
 };
 /** The accent fill and the text on it for whatever app is drawing. */
 export const useAccent = () => {
   const look = useContext(AppLook);
   return { accent: look?.accent ?? c.accent, accentText: look?.accentText ?? c.accentText };
 };
-/** The colours of marks and words on a bar that has its own fill (a look's tab bar): the tones `text`, `muted` and `accent` mean these inside it. */
-export const Ink = createContext<{ text: string; muted: string; accent: string } | null>(null);
+/** The colours of marks and words on a bar that has its own fill (a look's tab bar): the tones `text`, `muted` and `accent` mean these inside it; `bg` is the app's own page, for what must hide what is under it. */
+export const Ink = createContext<{ text: string; muted: string; accent: string; bg?: string } | null>(null);
 /** The open app's name, to tell its own title from a heading. */
 export const useAppName = () => useContext(AppLook)?.name ?? "";
 

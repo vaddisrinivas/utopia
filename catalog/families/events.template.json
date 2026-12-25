@@ -11,6 +11,12 @@
   "countdown",
   "badge",
   "stats",
+  "whose",
+  "weekplan",
+  "agenda",
+  "clash",
+  "nextyear",
+  "stillopen",
   "zone",
   "guests",
   "ics",
@@ -50,6 +56,7 @@
   "photo",
   "place",
   "person",
+  "whose",
   "scan",
   "attach",
   "voice",
@@ -57,7 +64,12 @@
   "files",
   "ics",
   "pick",
-  "carousel"
+  "carousel",
+  "agenda",
+  "clash",
+  "nextyear",
+  "stillopen",
+  "weekplan"
  ],
  "required": [
   {

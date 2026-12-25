@@ -43,7 +43,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Bought on",
    "type": "date"
   },
   {
@@ -85,7 +85,10 @@
   "place",
   "attach",
   "files",
-  "carousel"
+  "carousel",
+  "money",
+  "double",
+  "lent"
  ],
  "replaces": [
   "camera-gear"

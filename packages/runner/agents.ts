@@ -4,6 +4,7 @@ import type { Json } from "@utopia/a2ui/types";
 import type { Job } from "@utopia/sync/jobs";
 import type { Exec } from "./queue";
 import { makeLedger, type Ledger, type RunRecord } from "./runs";
+import { DAY, HOUR, passed, type Unit } from "@utopia/util/recur";
 
 export type Agent = { name: string; grants?: string; calls?: number; on?: boolean; every?: string };
 export type AgentDeps = {
@@ -12,7 +13,7 @@ export type AgentDeps = {
   needsApproval?: (cap: string) => boolean;
   note?: (n: { app: string; title: string; body: string }) => void;
 };
-const DAY = 86_400_000, EVERY: Record<string, number> = { hourly: 3_600_000, daily: DAY, weekly: 7 * DAY, monthly: 30 * DAY };
+const EVERY: Record<string, Unit | "hour"> = { hourly: "hour", daily: "day", weekly: "week", monthly: "month" };
 
 /** Run transport: an Exec that sends each tool call to the runner as a job (sync/jobs.ts `send`) with a capability token for that tool (QTOK1), so the runner's queue accepts it. */
 export const sendExec = (send: (job: Job) => Promise<string>, tokenFor: (cap: string) => string): Exec =>
@@ -56,8 +57,11 @@ export async function runAgentAll(a: Agent, args: Json = {}, d: AgentDeps = {}):
   return out;
 }
 
-/** Agents that are on and due: never run, or last run (ok or not) at least one `every` ago. This is the trigger tick the app's schedule fires. */
+/** Agents that are on and due: never run, or last run (ok or not) one `every` ago on the calendar, give or take a tick (half an hour for hourly, else an hour). This is the trigger tick the app's schedule fires. */
 export function due(agents: Agent[], ledger: Ledger, now = Date.now()): Agent[] {
-  const runs = ledger.list().filter((r) => r.source === "agent");
-  return agents.filter((a) => a.on && now - Math.max(0, ...runs.filter((r) => r.agent === a.name).map((r) => r.at)) >= (EVERY[(a.every ?? "daily").toLowerCase()] ?? DAY));
+  const runs = ledger.list().filter((r) => r.source === "agent" && r.at <= now); // one dated ahead (the clock was wrong) is no last run
+  return agents.filter((a) => {
+    const every = EVERY[(a.every ?? "daily").toLowerCase()] ?? "day";
+    return a.on && passed(Math.max(0, ...runs.filter((r) => r.agent === a.name).map((r) => r.at)), every, now, every === "hour" ? HOUR / 2 : HOUR);
+  });
 }

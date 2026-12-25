@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "hackathon-teams",
   "name": "Hackathon Teams",
   "icon": "laptop",
@@ -24,12 +24,19 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Idea",
+     "Building",
+     "Demo ready",
+     "Submitted"
+    ]
    },
    {
     "key": "size",
     "label": "Size",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -56,269 +63,11 @@
    }
   ],
   "omit": [
-   "arplace"
+   "badge"
+  ],
+  "with": [
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/teams"
-     },
-     "by": "status",
-     "field": "size"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "team",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/teams"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/team"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Team is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/teams",
-         "top": true,
-         "item": {
-          "team": {
-           "@path": "/draft/team"
-          },
-          "project": {
-           "@path": "/draft/project"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "size": {
-           "@path": "/draft/size"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/teams",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "team": {
-           "@path": "/draft/team"
-          },
-          "project": {
-           "@path": "/draft/project"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "size": {
-           "@path": "/draft/size"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Team saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "💻 Hackathon Teams\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "team"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "9e1f618db5d85b09"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "team": "",
-    "project": "",
-    "status": [
-     "Idea"
-    ],
-    "size": 1,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "team"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -329,7 +78,8 @@
       "team": "x",
       "project": "x",
       "status": "x",
-      "size": 0
+      "size": 0,
+      "photo": "x"
      }
     ]
    }

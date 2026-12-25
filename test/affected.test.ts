@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from 'vitest'
 import { affected, explain } from '../scripts/affected.mjs'
 import { plan } from '../scripts/check-pr.mjs'
@@ -38,4 +39,9 @@ describe('check:pr plan uses it', () => {
     expect(names(['tsconfig.json', 'src/x.ts'])).toContain('typecheck')
     expect(names(['packages/c/x.ts'])).toContain('typecheck')
   })
+})
+
+describe('check:pr runs the related tests of every code folder', () => {
+  it.each(['desktop/shell.ts', 'modules/x/index.ts', 'plugins/p.js', 'games/g/src/main.js'])('%s is code, with its tests', (f) =>
+    expect(plan([f]).map((s) => s[0])).toContain('vitest related'))
 })

@@ -311,18 +311,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -404,7 +392,8 @@
       "period": "x",
       "task": "x",
       "date": "2026-01-01",
-      "ready": false
+      "ready": false,
+      "remind": false
      }
     ]
    }

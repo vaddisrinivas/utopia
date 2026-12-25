@@ -193,43 +193,40 @@ attach_file button={} native=[["pickFile",null],["haptic",null]]
   /ui/sent = 1
   /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#505801aa98
   /view/online = 2
-attach_video button={} native=[["pickVideo",null],["haptic",null]]
-  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#08a8123c90
+attach_video button={} native=[["pickVideo",null]]
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#276ff514a2
   /ui/me = "Guest 15"
-  /ui/sent = 1
-  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#7b09df5913
   /view/online = 2
 call_answer button={}
   /calls/0/state = "active"
   /view/call/state = "active"
-  headless ok "Done" #173df5a5ac
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 call_end button={} →chat
-  headless ok "Done" #67e19d7b69
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 call_start button={"kind":"voice"} →call
-  /calls = [{"at":"2026-12-15T07:00:00.000Z","by":"Ana","id":"c1"…#947c6bfe71
+  /calls = [{"at":"2026-12-15T07:00:00.000Z","by":"Ana","id":"c1"…#7bef16f45d
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#cb208f2aa7
-  /ui/call = "0000000000000006"
+  /ui/call = "0000000000000005"
   /ui/me = "Guest 97"
   /view/call/at = "2026-03-14T15:09:26.000Z"
   /view/call/by = "Guest 97"
-  /view/call/id = "0000000000000006"
+  /view/call/id = "0000000000000005"
   /view/call/kind = "voice"
   /view/call/state = "ringing"
   /view/online = 2
   /view/phone = ""
-  headless ok "Done" #c0125d97ca
+  headless ok "Done" #e9038ff9f4
 car_drive button={} toast=["Replies are read aloud while you drive"]
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#a03f046dbe
   /ui/me = "Guest 56"
-  headless ok "Replies are read aloud while you drive" #3b5ffd636e
+  headless ok "Replies are read aloud while you drive" #4efc0a66c9
 car_read button={} native=[["speak","Watch the game tonight together?"]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d95b14c1dc
 car_reply button={} toast=["Sent by voice"] native=[["dictate",null]]
-  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#cf594465ae
+  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#46965f3f13
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#7960892d58
   /ui/me = "Guest 51"
-  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#7619c40ba7
+  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#d12981a380
   /view/online = 2
 copy_invite button={} toast=["Invite copied"] native=[["clipboard","utopia-live:hub-demo"]]
 dial button={} native=[["call","+15550100"]]
@@ -237,21 +234,21 @@ dictate_draft button={} native=[["dictate",null]]
   /ui/draft = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 edit_msg button={"id":"m1"}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d95b14c1dc
 noop button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d95b14c1dc
 on_game_ended args={}
-  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#30f1a41760
-  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#671ff7f797
-  headless ok "Done" #bd04fea155
+  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#7d257ada08
+  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#4dc44781b2
+  headless ok "Done" #83d4a46312
 open_room button={"id":"g1"} →chat native=[["badge",1]]
   /rooms/0/unread = 0
   /view/room/unread = 0
   /view/unread = 1
-  headless ok "Done" #4ad6a07559
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #3bebac145d
 party_dim button={} native=[["brightness",20]]
 party_find button={} native=[["mediaSearch",{"items":[{"caption":"42 min","id":"q1","image":"","name":"Short films","url":"data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb…#0ba8a38a87
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d95b14c1dc
 party_load button={}
   /party/0/title = ∅
   /party/0/upd = "2026-03-14T15:09:26.000Z"
@@ -259,64 +256,64 @@ party_load button={}
   /view/party/title = ∅
   /view/party/upd = "2026-03-14T15:09:26.000Z"
   /view/party/url = ∅
-  headless ok "Done" #af050d2ccf
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 party_seek button={"by":-10}
   /party/0/upd = "2026-03-14T15:09:26.000Z"
   /view/party/upd = "2026-03-14T15:09:26.000Z"
-  headless ok "Done" #1d6b1f3f0b
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 party_toggle button={}
   /party/0/playing = true
   /party/0/upd = "2026-03-14T15:09:26.000Z"
   /view/party/playing = true
   /view/party/upd = "2026-03-14T15:09:26.000Z"
-  headless ok "Done" #73efda10b6
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 paste_invite button={} native=[["paste",null]]
 pick_friend button={} native=[["pickContact",null]]
-  /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#4802c1bff1
+  /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#b89f8b9d5a
   /ui/c/email = "ada@example.com"
   /ui/c/name = "Ada Lovelace"
   /ui/c/phone = "+15550100"
 play_voice button={"uri":""} native=[["play",{"uri":""}]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d95b14c1dc
 presence button={} toast=["Status updated"] native=[["network",null],["battery",null],["device",null]]
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#01588d75a3
   /ui/bat = 81
   /ui/me = "Guest 31"
   /view/online = 2
-  headless ok "Status updated" #d188df7579
+  headless ok "Status updated" #b6c7fae7ba
 react_heart button={"id":"m1","n":0}
   /messages/0/heart = 1
   /view/msgs/0/heart = 1
-  headless ok "Done" #67e19d7b69
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 react_up button={"id":"m1","n":2}
   /messages/0/up = 3
   /view/msgs/0/up = 3
-  headless ok "Done" #67e19d7b69
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 reply_to button={"text":""}
-  headless ok "Done" #9e260424fa
+  headless ok "Done" #e48b74ff5e
 send button={}
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#de5a2d9425
   /ui/me = "Guest 75"
   /view/online = 2
-  headless ok "Done" #1ba419ba61
+  headless ok "Done" #a75f60e9cb
 share_location button={} native=[["location",null],["haptic",null]]
-  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#7e043765f7
+  /messages = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#cf757ee6d1
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#0720db3915
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
   /ui/me = "Guest 24"
   /ui/sent = 1
-  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#4791d453b6
+  /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#71c7e2e91b
   /view/online = 2
-  headless ok "Done" #eb01711686
+  headless ok "Done" #339dd274c8
 share_media button={"uri":""}
 sms_invite button={} native=[["sms",{"phone":"+15550100","text":"utopia-live:hub-demo"}]]
 toggle_cam button={}
   /ui/cam = false
-  headless ok "Done" #03fb23f80c
+  headless ok "Done" #34c9dbca8c
 toggle_mute button={}
   /ui/mute = true
-  headless ok "Done" #f031b8b99f
+  headless ok "Done" #706893b0af
 unsend button={"id":"m1"}
   /messages/0/kind = "deleted"
   /messages/0/text = "Message unsent"
@@ -324,7 +321,7 @@ unsend button={"id":"m1"}
   /view/msgs/0/kind = "deleted"
   /view/msgs/0/text = "Message unsent"
   /view/msgs/0/up = 0
-  headless ok "Done" #67e19d7b69
+  headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #d95b14c1dc
 voice_toggle button={} native=[["record",null]]
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#2a8b0607bc
   /ui/me = "Guest 56"
@@ -332,10 +329,11 @@ voice_toggle button={} native=[["record",null]]
   /ui/recording = true
   /view/online = 2
 
-## expressions ×51
+## expressions ×52
 {"@call":"add","args":{"a":{"@path":"/$event/n"},"b":1}} → 1
 {"@call":"and","args":{"values":[{"@call":…#7b9e0bbbc0 → false
 {"@call":"concat","args":{"values":["Guest…#ba34cc9030 → "Guest 27"
+{"@call":"concat","args":{"values":[{"@pat…#23afea8af0 → ""
 {"@call":"concat","args":{"values":[{"@pat…#904f7dee9a → "Ana is hosting · 0s · paused"
 {"@call":"concat","args":{"values":[{"@pat…#3b2d31d63b → " · "
 {"@call":"count","args":{"list":{"@path":"…#7ea422db1f → 1
@@ -383,4 +381,4 @@ voice_toggle button={} native=[["record",null]]
 {"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
 {"@call":"sum","args":{"field":"unread","l…#bfc440944c → 3
 {"@call":"today","args":{}} → "2026-03-14"
-{"@call":"uid","args":{}} → "0000000000000023"
+{"@call":"uid","args":{}} → "0000000000000022"

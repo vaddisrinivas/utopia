@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "neighbour-favours",
   "name": "Neighbour Favours",
   "icon": "handshake",
@@ -23,8 +23,12 @@
    },
    {
     "key": "dir",
-    "label": "Dir",
-    "type": "text"
+    "label": "Direction",
+    "type": "choice",
+    "options": [
+     "I owe",
+     "They owe"
+    ]
    },
    {
     "key": "settled",
@@ -54,222 +58,7 @@
     "dir": "They owe",
     "settled": true
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/favours"
-     },
-     "field": "dir"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "what",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/favours"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "dir": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/what"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Favour is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/favours",
-         "top": true,
-         "item": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "who": {
-           "@path": "/draft/who"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "settled": {
-           "@path": "/draft/settled"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/favours",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "who": {
-           "@path": "/draft/who"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "settled": {
-           "@path": "/draft/settled"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Favour saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🤝 Neighbour Favours\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "what"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "favours": {
-     "text": "what"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "c5ca7d43f5545b71"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "what": "",
-    "who": "",
-    "dir": [
-     "I owe"
-    ],
-    "settled": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "what"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -281,6 +70,13 @@
       "who": "x",
       "dir": "x",
       "settled": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

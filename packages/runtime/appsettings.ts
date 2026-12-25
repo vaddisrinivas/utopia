@@ -3,6 +3,9 @@
 import { getAt, parsePointer, setAt } from "@utopia/a2ui";
 import { library } from "@utopia/util/libraryPort";
 import { HHMM } from "@utopia/spec/src/format";
+import { UserError } from "@utopia/util/say";
+import { isShut } from "./shut";
+import { mayOpen } from "@utopia/net/rules";
 import { initialData, type SettingField, type UtopiaPackage } from "./package";
 
 const seg = (f: SettingField) => parsePointer(f.path) ?? [];
@@ -21,11 +24,15 @@ export function clean(f: SettingField, v: unknown): unknown {
   if (f.type === "choice") return choices(f).some((o) => o.value === v) ? v : undefined;
   return typeof v === "string" ? v : undefined;
 }
-/** Saves one option into the app's data (kept in History if a later update reshapes it, like any save). False when the value isn't one this field keeps. */
+/** Saves one option into the app's data (kept in History if a later update reshapes it, like any save). False when the value isn't one this field keeps; throws when the device refuses the write. */
 export function setOption(pkg: UtopiaPackage, id: string, f: SettingField, v: unknown): boolean {
+  if (f.path === "/settings/lock" && v !== true && isShut(id)) throw new UserError("Unlock {name} first", { name: pkg.name });
+  if (!mayOpen(id)) throw new UserError("{name} is closed on this device", { name: pkg.name });
   const c = clean(f, v);
   if (c === undefined) return false;
-  library.save(id, setAt(library.data(id) ?? initialData(pkg), seg(f), f.type === "choice" && Array.isArray(raw(pkg, id, f)) ? [c] : c));
+  const value = f.type === "choice" && Array.isArray(raw(pkg, id, f)) ? [c] : c;
+  const out = library.change(id, (now) => setAt(now, seg(f), value) as typeof now, () => initialData(pkg));
+  if (!out.ok) throw new Error(out.text);
   return true;
 }
 

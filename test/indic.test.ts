@@ -1,7 +1,7 @@
 // Indian languages: Telugu, Marathi, Kannada, Tamil and Hindi are complete, show Indian grouping and ₹, optionally native digits,
 // transliterate Roman typing, switch without a reload and follow the person to their other devices.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { audit } from "../src/shell/strings/check";
+import { audit } from "../scripts/strings-audit";
 
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));
 const disk = new Map<string, string>();

@@ -38,6 +38,19 @@ export default function make() {
     if (q >= 40 || hs.filter((k) => k === hs[hs.length - 1]).length >= 3) return { w: [0, 1], why: "draw" };
     return 0;
   };
+  const bad = () => { throw new Error("illegal move"); };
+  // a man put down or moved to an empty point; moving is to a neighbour, or anywhere with three men left
+  const step = (core, b, from, to) => {
+    const s = core.t, placing = core.h[s] > 0;
+    if (core.e || to === undefined || from === undefined || b[to]) bad();
+    if (!placing && (b[from] !== s + 1 || (count(b, s + 1) > 3 && !ADJ[from].includes(to)))) bad();
+    if (!placing) b[from] = 0;
+    b[to] = s + 1;
+  };
+  const take = (b, r, o) => {
+    if (r === undefined || !removable(b, o).includes(r)) bad();
+    b[r] = 0;
+  };
   return {
     cols: 7, rows: 7, style: "points",
     init: () => ({ b: new Array(24).fill(0), t: 0, h: [9, 9], q: 0, hs: [], e: 0, last: [] }),
@@ -62,18 +75,11 @@ export default function make() {
     play(core, mv) {
       const s = core.t, placing = core.h[s] > 0, base = placing ? 1 : 2;
       const to = POINT.get(mv[base - 1]), from = placing ? -1 : POINT.get(mv[0]), b = core.b.slice(), h = core.h.slice();
-      const bad = () => { throw new Error("illegal move"); };
-      if (core.e || to === undefined || from === undefined || b[to]) bad();
-      if (!placing && (b[from] !== s + 1 || (count(b, s + 1) > 3 && !ADJ[from].includes(to)))) bad();
-      if (placing) h[s]--; else b[from] = 0;
-      b[to] = s + 1;
+      step(core, b, from, to);
+      if (placing) h[s]--;
       const mill = inMill(b, to);
       if (mv.length !== base + (mill ? 1 : 0)) bad();
-      if (mill) {
-        const r = POINT.get(mv[base]);
-        if (r === undefined || !removable(b, 1 - s).includes(r)) bad();
-        b[r] = 0;
-      }
+      if (mill) take(b, POINT.get(mv[base]), 1 - s);
       const irrev = placing || mill, key = b.join("") + (1 - s);
       const hs = irrev ? [key] : [...core.hs, key], q = irrev ? 0 : core.q + 1;
       return { b, t: 1 - s, h, q, hs, e: result(b, h, s, q, hs), last: mv.slice() };

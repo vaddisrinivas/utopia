@@ -1,3 +1,4 @@
+// @no-shell
 // ADR 0065 agent safety: acceptance. A person can (1) let a job read but not change things unattended, (2) allow one change by listing it,
 // (3) cap the assistant's day and month, (4) see every step in the audit trail, (5) take its changes back.
 import { beforeEach, describe, expect, it, vi } from "vitest";

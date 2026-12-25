@@ -8,11 +8,16 @@ import { shortId } from "@utopia/util/id";
 import type { Json } from "@utopia/a2ui/types";
 import { BRAND } from "@utopia/util/brand";
 import { COMMANDS, command, type Command } from "../../src/shell/commands";
-import { isShut } from "@utopia/sync/applock";
+import { isShut } from "@utopia/runtime/shut";
 import { library } from "./device";
-import { allowed, told, type Ran } from "@utopia/runtime/ran";
+import { hand } from "@utopia/util/handed";
+import { w as say } from "@utopia/util/say";
+import { allowed, type Ran } from "@utopia/runtime/ran";
 import type { VoiceAsk } from "@utopia/runtime/contributes";
 import { lockedApp } from "./lock";
+import { withoutWork } from "@utopia/ai/ai";
+import { workOf } from "@utopia/net/manage";
+import { mayOpen } from "@utopia/net/rules";
 import { acceptsOf, initialData, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import { risky, validate } from "@utopia/runtime/registry";
 import { callable } from "@utopia/runtime/runlink";
@@ -23,7 +28,7 @@ export type VoiceApp = { id: string; name: string; icon?: string; list?: string;
 export type VoiceIndex = { v: 1; apps: VoiceApp[] };
 
 /** Apps a voice can reach: not shut behind its lock, and only the one app while Utopia is locked to it. */
-const reachable = (pkgs: UtopiaPackage[]) => pkgs.filter((p) => !isShut(p.utopia.id) && (!lockedApp() || lockedApp() === p.utopia.id));
+const reachable = (pkgs: UtopiaPackage[]) => pkgs.filter((p) => !isShut(p.utopia.id) && mayOpen(p.utopia.id) && (!lockedApp() || lockedApp() === p.utopia.id));
 
 /** The list "add" puts text in, and the field it fills: its `accepts` text role, else its first text field. */
 export function listOf(p: UtopiaPackage): { key: string; field: string } | undefined {
@@ -63,7 +68,7 @@ const findCommand = (said: string) => pick(COMMANDS, said, (c) => [c.id, c.title
 const isShell = (said = "") => !lockedApp() && [SHELL, norm(BRAND.name)].includes(norm(said));
 /** The app and the action a request names, in words, for the confirm screen. */
 export function names(r: VoiceAsk): { app: string; action: string; destructive: boolean } {
-  if (isShell(r.app)) { const c = findCommand(r.action ?? ""); return { app: BRAND.name, action: c?.title ?? r.action ?? "", destructive: !!c?.destructive }; }
+  if (isShell(r.app)) { const c = findCommand(r.action ?? ""); return { app: BRAND.name, action: c ? c.title + (c.asks?.({ app: r.text || r.args?.["arg.app"] }) ?? "") : r.action ?? "", destructive: !!c?.destructive }; }
   const pkg = findApp(r.app ?? ""), act = pkg && findAction(pkg, r.action ?? "");
   return { app: pkg?.name ?? r.app ?? "", action: act?.name ?? r.action ?? "", destructive: !!act && risky(act.action) };
 }
@@ -77,6 +82,10 @@ export type { VoiceAsk };
 export type VoiceDone = Ran & { open?: string };
 const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
 
+/** Work data stays off the watch: the assistant answers there without a managed workspace's apps, and nothing of such an app runs or names a row. */
+const hear = (ai: (text: string) => Promise<string | null>, text: string, via?: string) => (via === "watch" ? withoutWork(() => ai(text)) : ai(text));
+const refused = (name: string | undefined, pkg: UtopiaPackage | undefined, via?: string) =>
+  !pkg ? (name ? `No app called ${name} here.` : "Say which app.") : via === "watch" && workOf(pkg.utopia.id) ? say("Open Utopia on your phone for this.") : "";
 /**
  * Answers one request. `here` is true when it came through the native intents (Siri, Shortcuts, Gemini on this device), which run it
  * without asking, like a tap (`via` names the caller for consent and the log: "voice", or "watch"); a `utopia://voice/<do>` link (Assistant, a fallback) could come from anywhere, so a change opens the confirm screen.
@@ -89,12 +98,15 @@ export async function voice(r: VoiceAsk, here = false, ai?: (text: string) => Pr
   }
   if (r.do === "ask") {
     if (!text) return { ok: true, text: "Opening the assistant", open: "chat" };
-    const said = here && ai ? await ai(text).catch(() => null) : null;
-    return said ? { ok: true, text: said } : { ok: true, text: "Opening the assistant", open: `chat?${q({ q: text })}` };
+    const said = here && ai ? await hear(ai, text, via).catch(() => null) : null;
+    if (said) return { ok: true, text: said };
+    const far = via === "watch" || via === "car";
+    if (here && !far) hand(text); // the chat sends it on; a link's words, or a question from afar, only fill its box
+    return { ok: true, text: far ? say("Your question waits in Utopia on your phone.") : "Opening the assistant", open: `chat?${q({ q: text })}` };
   }
   if (isShell(r.app)) return shell(r, text, here, sure);
-  const pkg = r.app ? findApp(r.app) : undefined;
-  if (!pkg) return { ok: false, text: r.app ? `No app called ${r.app} here.` : "Say which app." };
+  const pkg = r.app ? findApp(r.app) : undefined, no = refused(r.app, pkg, via);
+  if (!pkg || no) return { ok: false, text: no };
   const id = pkg.utopia.id;
   if (r.do === "open") return { ok: true, text: `Opening ${pkg.name}`, open: `app/${id}` };
   if (!allowed(pkg)) return { ok: false, text: `${pkg.name} isn't allowed yet: open it once.`, open: `app/${id}` };
@@ -104,20 +116,23 @@ export async function voice(r: VoiceAsk, here = false, ai?: (text: string) => Pr
     if (!l) return { ok: false, text: `${pkg.name} has no list to add to.` };
     if (!text) return { ok: false, text: `Say what to add to ${pkg.name}.` };
     if (!here) return confirm;
-    const data = { ...(library.data(id) ?? initialData(pkg)) }, items = Array.isArray(data[l.key]) ? data[l.key] as Json[] : [];
-    library.save(id, { ...data, [l.key]: [...items, { id: shortId(8), at: Date.now(), [l.field]: text }] });
-    told(id);
+    const out = library.change(id, (data) => ({ [l.key]: [...(Array.isArray(data[l.key]) ? data[l.key] as Json[] : []), { id: shortId(8), at: Date.now(), [l.field]: text }] }), () => initialData(pkg));
+    if (!out.ok) return out;
     return { ok: true, text: `Added ${text} to ${pkg.name}` };
   }
   if (r.do === "check") {
-    const [key, item] = (r.item ?? "").split("/"), data = { ...(library.data(id) ?? initialData(pkg)) }, rows = data[key];
-    const at = Array.isArray(rows) ? rows.findIndex((x) => !!x && typeof x === "object" && String((x as { id?: unknown }).id) === item) : -1;
-    if (at < 0) return { ok: false, text: `That's gone from ${pkg.name}.` };
+    const [key, item] = (r.item ?? "").split("/");
+    let row: Record<string, Json> | undefined;
+    const out = library.change(id, (data) => {
+      const rows = data[key], at = Array.isArray(rows) ? rows.findIndex((x) => !!x && typeof x === "object" && String((x as { id?: unknown }).id) === item) : -1;
+      if (at < 0) return;
+      row = (rows as Record<string, Json>[])[at];
+      if (here) return { [key]: (rows as Json[]).map((x, i) => (i === at ? { ...row, done: true } : x)) };
+    }, () => initialData(pkg));
+    if (!out.ok) return out;
+    if (!row) return { ok: false, text: `That's gone from ${pkg.name}.` };
     if (!here) return { ok: false, text: `Check it off in ${pkg.name}.`, open: `app/${id}` };
-    const row = (rows as Record<string, Json>[])[at];
-    library.save(id, { ...data, [key]: (rows as Json[]).map((x, i) => (i === at ? { ...row, done: true } : x)) });
-    told(id);
-    return { ok: true, text: `Done: ${Object.values(row).find((v) => typeof v === "string" && v !== row.id && !/^\d{4}-/.test(v)) ?? "checked off"}` };
+    return { ok: true, text: `Done: ${Object.values(row).find((v) => typeof v === "string" && v !== row!.id && !/^\d{4}-/.test(v)) ?? "checked off"}` };
   }
   const act = r.action ? findAction(pkg, r.action) : undefined;
   if (!act) return { ok: false, text: r.action ? `${pkg.name} has no action ${r.action} to run.` : `Say what to run in ${pkg.name}.` };

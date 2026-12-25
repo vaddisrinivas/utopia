@@ -148,6 +148,18 @@
           "exclusiveMinimum": 0,
           "maximum": 9007199254740991,
           "description": "Most steps one run of an app's actions may take"
+        },
+        "fileKB": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 4096,
+          "description": "Largest app file, in KB; can only be lower than the stock limit"
+        },
+        "bridgeKB": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1024,
+          "description": "Largest message an embedded page may send, in KB; can only be lower than the stock limit"
         }
       },
       "additionalProperties": false
@@ -267,6 +279,16 @@
         },
         "pushProjectId": {
           "type": "string"
+        },
+        "locale": {
+          "type": "string",
+          "description": "The language the app opens in (a code like fr); the person's own choice still wins"
+        },
+        "relay": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s/]+$|^https?:\\/\\/\\S+$",
+          "description": "The sync relay a new install starts with; must be one the build allows"
         }
       },
       "additionalProperties": false,

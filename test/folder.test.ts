@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, type Snapshot, type Store } from "@utopia/sync/folder";
+import { davStore, fileName, fileOf, filesIn, folderFiles, putFiles, readFile, sum, type Snapshot, type Store, syncFolder as round } from "@utopia/sync/folder";
+import * as crdt from "@utopia/runtime/session/crdt";
 import { syncFolder } from "./folderRound";
 
 // the phone folder (expo-file-system) and the browser folder (a File System Access handle kept in idb-keyval), in memory
@@ -30,7 +31,7 @@ vi.mock("idb-keyval", () => {
       for (const n of web.keys()) yield [n, { kind: "file" }];
     },
     getFileHandle: async (n: string, o?: { create: boolean }) => {
-      if (!web.has(n) && !o?.create) throw new Error("NotFoundError");
+      if (!web.has(n) && !o?.create) throw new DOMException("no file", "NotFoundError");
       if (!web.has(n)) web.set(n, "");
       return { getFile: async () => new Blob([web.get(n) ?? ""]), createWritable: async () => ((out: BlobPart[] = []) => ({ write: async (t: BlobPart) => void out.push(t), close: async () => void web.set(n, new Blob(out)) }))() };
     },
@@ -66,6 +67,19 @@ const memory = (files: Record<string, string> = {}, bytes: Record<string, Uint8A
 const app = (id: string) => ({ name: id, description: "", messages: [], utopia: { v: 1, id } }) as unknown as Snapshot["apps"][string];
 const snap = (ids: string[], data: Snapshot["data"] = {}): Snapshot => ({ order: ids, apps: Object.fromEntries(ids.map((i) => [i, app(i)])), data, grants: {} });
 
+it("a file that can't be deleted is said, on the web and over WebDAV; one that is gone already is fine", async () => {
+  const { openFolder } = await import("@utopia/sync/store.web"), web = (await openFolder())!, { get } = await import("idb-keyval"), h = (await get("x")) as { removeEntry(n: string): Promise<void> };
+  const spy = vi.spyOn(h, "removeEntry").mockRejectedValueOnce(new DOMException("in use", "NoModificationAllowedError")).mockRejectedValueOnce(new DOMException("gone", "NotFoundError"));
+  await expect(web.remove("a")).rejects.toThrow("in use");
+  await expect(web.remove("a")).resolves.toBeUndefined();
+  spy.mockRestore();
+  let status = 423;
+  vi.stubGlobal("fetch", async () => new Response(null, { status }));
+  await expect(davStore("https://dav.test/Utopia/").remove("a")).rejects.toThrow("423");
+  status = 404;
+  await expect(davStore("https://dav.test/Utopia/").remove("a")).resolves.toBeUndefined();
+});
+
 describe("folder sync", () => {
   it("two devices meet in one folder: union of apps, data merged, files are plain JSON", async () => {
     const f = memory();
@@ -100,6 +114,28 @@ describe("folder sync", () => {
     expect(laptop.data.notes).toEqual({ pages: [{ id: "1", t: "phone" }] });
     expect(Object.keys(laptop.apps)).toEqual(["notes"]);
     expect(f.files["habits.utopia.json"]).toBeUndefined();
+  });
+  it("a file the index names and the folder doesn't show yet is on its way, not deleted", async () => {
+    for (const late of ["notes.data.json", "notes.utopia.json"]) {
+      const f = memory(), one = snap(["notes", "habits"], { notes: { pages: [{ id: "1" }] } });
+      await syncFolder(f, one, null);
+      const file = f.files[late];
+      delete f.files[late];
+      const b = await syncFolder(f, snap(["habits"]), snap(["habits"]));
+      expect([Object.keys(b.apps).sort(), b.data.notes]).toEqual([["habits", "notes"], one.data.notes]);
+      expect(JSON.parse(f.files[late])).toEqual(JSON.parse(file));
+    }
+  });
+  it("a file changed by hand against an edit here nobody has seen: both are kept, one as a conflict", async () => {
+    const f = memory(), base = await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1", t: "a" }] } }), null), index = f.files["utopia.json"];
+    f.files["notes.data.json"] = JSON.stringify({ pages: [{ id: "1", t: "by hand" }] });
+    const store = crdt.seed(base);
+    crdt.edit(store, base, { ...base, data: { notes: { pages: [{ id: "1", t: "here" }] } } });
+    expect(f.files["utopia.json"]).toBe(index);
+    await round(f, store, base);
+    const shown = (crdt.snapshot(store) as Snapshot).data.notes.pages, clash = crdt.open(store);
+    expect([JSON.stringify(shown), ...clash.flatMap((c) => [c.other, c.keep])].join()).toMatch(/here.*by hand|by hand.*here/);
+    expect(clash).toHaveLength(1);
   });
   it("a half-uploaded file stops the round instead of looking like a deletion", async () => {
     const f = memory();
@@ -210,4 +246,46 @@ describe("media files", () => {
     expect(await readFile(f, m)).toBeNull();
     expect(await folderFiles(memory({ "utopia.json": "{}" }, { [n]: bytes, "holiday.jpg": bytes }))).toEqual([{ id: "holiday.jpg", name: "holiday.jpg", url: "mem:holiday.jpg" }]);
   });
+});
+
+/** `f`, counting how often each file is read. */
+const counted = (f: ReturnType<typeof memory>) => { const reads: Record<string, number> = {}; return { reads, store: { ...f, read: async (n: string) => { reads[n] = (reads[n] ?? 0) + 1; return f.read(n); } } }; };
+const five = ["a", "b", "c", "d", "e"], notes = (x: Record<string, string> = {}) => snap(five, Object.fromEntries(five.map((id) => [id, { text: x[id] ?? id }])));
+it("only a file the round writes is looked at once more before it is written", async () => {
+  const f = memory(), was = await syncFolder(f, notes(), null), still = counted(f), one = counted(f);
+  await syncFolder(still.store, was, was); await syncFolder(one.store, notes({ a: "new" }), was);
+  const all = (r: Record<string, number>) => Object.values(r).reduce((x, y) => x + y, 0);
+  process.stderr.write(`SAID reads of a round over five apps: nothing changed ${all(still.reads)}, one app's data changed ${all(one.reads)}\n`);
+  expect(five.flatMap((id) => [still.reads[`${id}.data.json`], still.reads[`${id}.utopia.json`], one.reads[`${id}.utopia.json`]])).toEqual(five.flatMap(() => [1, 1, 1]));
+  expect(five.map((id) => one.reads[`${id}.data.json`])).toEqual([4, 1, 1, 1, 1]); // as the round begins, before its write, after it, and before the index
+});
+/** `f`, where somebody saves `text` as `n` right after the round's first look at `at`. */
+const meanwhile = (f: ReturnType<typeof memory>, at: string, n: string, text: string): Store => { let did = false; return { ...f, read: async (x) => { const t = await f.read(x); if (x === at && !did) { did = true; f.files[n] = text; } return t; } }; };
+it("a file that came after the round looked is read before it is written over", async () => {
+  const f = memory(), was = await syncFolder(f, snap(["a"]), null);
+  expect(f.files["a.data.json"]).toBeUndefined();
+  const now = await syncFolder(meanwhile(f, "a.utopia.json", "a.data.json", '{ "hand": "by hand" }'), snap(["a"], { a: { text: "mine" } }), was);
+  expect(now.data.a).toEqual({ text: "mine", hand: "by hand" });
+  expect(JSON.parse(f.files["a.data.json"]!)).toEqual(now.data.a);
+});
+it("a file saved during the round is read again before it is removed", async () => {
+  const f = memory(), was = await syncFolder(f, notes(), null), s = meanwhile(f, "a.data.json", "a.data.json", '{ "text": "by hand" }');
+  let seen = false, unseen = false;
+  await syncFolder({ ...s, read: async (n) => { const t = await s.read(n); if (t?.includes("by hand")) seen = true; return t; }, remove: async (n) => { if (n === "a.data.json" && !seen) unseen = true; await s.remove(n); } }, snap(five.slice(1), Object.fromEntries(five.slice(1).map((id) => [id, { text: id }]))), was);
+  expect([seen, unseen]).toEqual([true, false]);
+});
+it("two devices with a round at the same time, over and over: every round ends, and both edits arrive on both", async () => {
+  const ended: Record<string, number> = {};
+  for (let seed = 1; seed <= 25; seed++) {
+    let r = seed;
+    const f = memory(), start = await syncFolder(f, notes(), null), rest = async () => { for (let i = (r = (r * 16807) % 2147483647) % 4; i > 0; i--) await new Promise((ok) => setImmediate(ok)); };
+    const slow: Store = { ...f, read: async (n) => { await rest(); return f.read(n); }, write: async (n, t) => { await rest(); return f.write(n, t); }, list: async () => { await rest(); return f.list(); } };
+    const ds = [{ base: start, mine: notes({ a: "of one", b: "of one" }) }, { base: start, mine: notes({ b: "of two", c: "of two" }) }];
+    const turn = (d: (typeof ds)[number]) => syncFolder(slow, d.mine, d.base).then((now) => { d.base = d.mine = now; return "through"; }, (e: Error) => e.message.replace(/^\S+ /, "")).then((x) => (ended[x] = (ended[x] ?? 0) + 1));
+    for (let i = 0; i < 4; i++) await Promise.all(ds.map(turn));
+    for (const d of [...ds, ...ds]) await turn(d);
+    for (const d of ds) expect([d.mine.data.a, d.mine.data.c], `run ${seed}`).toEqual([{ text: "of one" }, { text: "of two" }]);
+    expect(ds[0]!.mine.data.b, `run ${seed}`).toEqual(ds[1]!.mine.data.b);
+  }
+  process.stderr.write(`SAID two at once: ${JSON.stringify(ended)}\n`);
 });

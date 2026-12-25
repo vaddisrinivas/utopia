@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`says the same of every shape of condition 1`] = `
+[
+  [
+    "computed /view/a: text is never yes: "plain"",
+  ],
+  [
+    "computed /view/a: text is never yes: "two \${/ui/name} words"",
+  ],
+  [],
+  [],
+  [
+    "computed /view/a: a list is never yes: ["a"]",
+  ],
+  [],
+  [],
+  [],
+  [
+    "computed /view/a: text is never yes: {"@path":"/ui/name"}",
+  ],
+  [
+    "computed /view/a: text is never yes: {"@path":"/ui/tab"}",
+  ],
+  [],
+  [],
+  [
+    "computed /view/a: a list is never yes: {"@path":"/ui/list"}",
+  ],
+  [],
+  [
+    "computed /view/a: typed text is never yes: {"@path":"/ui/typed"}",
+  ],
+  [
+    "computed /view/a: text is never yes: {"@path":"/ui/written"}",
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+    "computed /view/a: text is never yes: {"@call":"join","args":{}}",
+  ],
+  [],
+  [],
+  [],
+]
+`;
+
+exports[`says the same of not, and, or, eq, if, each and what ops write 1`] = `
+[
+  "action a: text is never yes: {"@path":"/$event/item/name"}",
+  "action a: text is never yes: {"@path":"/ui/written"}",
+  "computed /view/not: text is never yes: {"@path":"/ui/name"}",
+  "computed /view/and: text is never yes: {"@path":"/ui/name"}",
+  "computed /view/eq: /ui/tab is never "old"",
+  "computed /view/eq: /ui/tab is never "older"",
+  "computed /view/eq: /ui/list/0 is never "z"",
+  "computed /view/eq: /ui/list is never ["a"]",
+  "computed /view/eq: /ui/n is never false",
+  "computed /view/eq: /ui/n is never 2",
+  "computed /view/eq: /ui/name is never {"k":1}",
+  "Text rr: text is never yes: {"@path":"name"}",
+  "Text c: text is never yes: {"@path":"/ui/empty"}",
+  "Text c: text is never yes: {"@path":"/ui/set"}",
+  "Text c: text is never yes: {"@path":"/ui/obj/deep"}",
+  "Text c: /ui/set is never "u"",
+]
+`;

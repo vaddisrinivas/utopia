@@ -1,0 +1,249 @@
+{
+ "id": "taxyear",
+ "summary": "One year's entries as a table for the tax return, and as a Markdown file to send (the app's own CSV export holds every year).",
+ "needs": [
+  "num",
+  "date"
+ ],
+ "provides": [
+  "function:writeFile",
+  "native:shareFile"
+ ],
+ "perms": [
+  "files",
+  "share"
+ ],
+ "ui": {
+  "year": ""
+ },
+ "computed": {
+  "/view/taxyear": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/year"
+      }
+     }
+    },
+    "then": {
+     "@call": "formatDate",
+     "args": {
+      "value": {
+       "@call": "today",
+       "args": {}
+      },
+      "format": "yyyy"
+     }
+    },
+    "else": {
+     "@path": "/ui/year"
+    }
+   }
+  },
+  "/view/year": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "above": {
+     "{{date}}": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/view/taxyear"
+        },
+        "-"
+       ]
+      }
+     }
+    },
+    "below": {
+     "{{date}}": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/view/taxyear"
+        },
+        "~"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "/view/s/year": {
+   "$if": "has_currency",
+   "then": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/year"
+     }
+    }
+   },
+   "else": {
+    "$if": "has_signed",
+    "then": {
+     "@call": "length",
+     "args": {
+      "value": {
+       "@path": "/view/year"
+      }
+     }
+    },
+    "else": {
+     "@call": "moneyFormat",
+     "args": {
+      "value": {
+       "@call": "moneySum",
+       "args": {
+        "list": {
+         "@path": "/view/year"
+        },
+        "field": "{{num}}"
+       }
+      },
+      "currency": "{{currency}}"
+     }
+    }
+   }
+  },
+  "/view/yearCur": {
+   "$if": "has_currency",
+   "then": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/view/year"
+     },
+     "by": "cur",
+     "field": "{{num}}"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_year",
+   "component": "Column",
+   "children": [
+    "yr_in",
+    "yr_sum",
+    {
+     "$if": "has_currency",
+     "then": "yr_cur"
+    },
+    "yr_list",
+    "yr_go"
+   ]
+  },
+  {
+   "id": "yr_in",
+   "component": "TextField",
+   "label": "Tax year",
+   "placeholder": {
+    "@path": "/view/taxyear"
+   },
+   "value": {
+    "@path": "/ui/year"
+   }
+  },
+  {
+   "id": "yr_sum",
+   "component": "Stat",
+   "label": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/taxyear}: ${length(value: ${/view/year})} entries"
+    }
+   },
+   "value": {
+    "@path": "/view/s/year"
+   }
+  },
+  {
+   "$if": "has_currency",
+   "then": [
+    {
+     "id": "yr_cur",
+     "component": "List",
+     "children": {
+      "path": "/view/yearCur"
+     },
+     "item": {
+      "title": "label",
+      "meta": [
+       "value"
+      ]
+     },
+     "tap": false
+    }
+   ]
+  },
+  {
+   "id": "yr_list",
+   "component": "List",
+   "children": {
+    "path": "/view/year"
+   },
+   "item": {
+    "title": "{{title}}",
+    "meta": "{{meta}}"
+   },
+   "tap": false
+  },
+  {
+   "id": "yr_go",
+   "component": "Button",
+   "child": "yr_go_t",
+   "action": {
+    "event": {
+     "name": "year_file"
+    }
+   }
+  },
+  {
+   "id": "yr_go_t",
+   "component": "Text",
+   "text": "Send the year as Markdown"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Tax year",
+   "child": "t_year",
+   "order": 92
+  }
+ ],
+ "actions": {
+  "year_file": [
+   {
+    "native": "shareFile",
+    "args": {
+     "name": {
+      "@call": "formatString",
+      "args": {
+       "value": "{{id}}-${/view/taxyear}.md"
+      }
+     },
+     "text": {
+      "@call": "writeFile",
+      "args": {
+       "format": "markdown",
+       "list": {
+        "@path": "/view/year"
+       }
+      }
+     },
+     "mime": "text/markdown"
+    }
+   }
+  ]
+ }
+}

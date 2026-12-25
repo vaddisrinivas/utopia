@@ -57,13 +57,12 @@ From `apps/tip-and-split.utopia.json`, an action: set a value, then buzz:
 
 An action is **callable from outside** (action links, workflows' *run*, Shortcuts, Android app actions, MCP) when none of its ops needs the screen. Its arguments are the `/$event/<name>` fields it reads, typed by the list field each lands in (text when that can't be told). The registry lists what can run; each caller keeps its own consent switch. Code: `packages/runtime/registry.ts` (`actions()`, `findAction()`, `validate()`) over `callable()` in `packages/runtime/runlink.ts`.
 
-Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `arStart`, `rtcJoin`.
+Natives that need the screen, so an action using one is not callable: `pickImage`, `pickVideo`, `pickContact`, `pickFile`, `scan`, `dictate`, `record`, `unlock`, `nfc`, `smsCode`, `share`, `shareFile`, `pdf`, `print`, `clipboard`, `paste`, `addEvent`, `openUrl`, `navigate`, `settings`, `call`, `sms`, `email`, `awake`, `brightness`, `invite`, `bleScan`, `serialOpen`, `docOpen`, `nfcWrite`, `arStart`.
 
 ## Callable actions in the starter apps
 
 | App | Action | Arguments |
 | --- | --- | --- |
-| Showcase (`showcase`) | `celebrate` | — |
 | Notes (`notes`) | `go_notes` | — |
 | Notes (`notes`) | `go_books` | — |
 | Notes (`notes`) | `go_trash` | — |
@@ -79,7 +78,6 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `tag_new` | — |
 | Notes (`notes`) | `tag_del` | `id` |
 | Notes (`notes`) | `tags` | — |
-| Notes (`notes`) | `open_link` | — |
 | Notes (`notes`) | `pin` | — |
 | Notes (`notes`) | `pin_row` | `id`, `pinned` |
 | Notes (`notes`) | `speak` | — |
@@ -177,7 +175,6 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `add_cat` | — |
 | Money (`money`) | `del_cat` | `id` |
 | Money (`money`) | `use_template` | `tpl` |
-| Money (`money`) | `recalc` | — |
 | Money (`money`) | `snapshot` | — |
 | Money (`money`) | `add_rate` | — |
 | Money (`money`) | `del_rate` | `id` |
@@ -194,6 +191,7 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Money (`money`) | `bring_jars` | — |
 | Money (`money`) | `bring_purchases` | — |
 | Money (`money`) | `brought` | — |
+| Money (`money`) | `all_fields` | — |
 | Business Card (`business-card`) | `edit_me` | — |
 | Business Card (`business-card`) | `done_me` | — |
 | Business Card (`business-card`) | `new` | — |

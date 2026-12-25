@@ -1,5 +1,6 @@
 // Shared capabilities for the screens that list and act on your apps (home, app lists): the installed apps with their look and use,
 // folders, pinned games, what is new (the feed), where sync stands, opening a route, and what the app menu does.
+import { byRecord } from "@utopia/sync/conflicts";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { Dimensions, Linking, Platform } from "react-native";
@@ -8,23 +9,32 @@ import { toast } from "@utopia/core/ui";
 import { inbox } from "@utopia/ai/inbox";
 import { pinnedGames } from "../../games/hub";
 import { undoEdit } from "@utopia/ai/aiedit";
-import { library, linkFor, native, qrText, sharePackage } from "@utopia/device/device";
+import { library, linkFor, native, QR_MAX, sharePackage, webBase } from "@utopia/device/device";
+import { unlockFirst } from "@utopia/device/ownLock";
 import { shareLinkOf } from "@utopia/device/shareScope";
 import { stackOf } from "@utopia/ai/here";
-import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when } from "@utopia/device/home";
+import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, hasSamples, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when } from "@utopia/device/home";
+import { rev } from "@utopia/spec/sign";
+import { UserError } from "@utopia/util/say";
 import { plainHome, shownApps } from "@utopia/device/modes";
+import { managers } from "@utopia/net/manage";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { awayOf, hideAway, parked, saveResume } from "@utopia/device/resume";
 import { soloLive } from "@utopia/device/solo";
 import { isTV } from "@utopia/util/tv";
 import { scoped } from "@utopia/device/workspace";
 import { ops, provide } from "../capabilities";
+import { clearSamples } from "../demo";
+import { real } from "@utopia/runtime/demoData";
 import "./nav";
+import { page } from "@utopia/device/page";
+import { isEditing } from "./page";
 import { TOOLS_ID, shelve } from "../Folders";
-import { ago, t } from "../strings";
+import { ago, locale, t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
 import { removeApp } from "@utopia/device/undo";
 import { tell } from "@utopia/util/changes";
+import { afterHome } from "@utopia/util/lazyLib";
 import { tile } from "./kit";
 import { STATE } from "./sync";
 
@@ -39,12 +49,19 @@ const find = (id: unknown) => { const a = library.get(String(id)); if (!a) throw
 const rows = () => {
   const all = ranked(), at = new Map(shelve(all).shelves.flatMap((f) => f.apps.map((id) => [id, f.id] as const))), live = all.filter((a) => !archived().includes(a.utopia.id) && !at.has(a.utopia.id)), pins = live.filter((a) => library.pinned().includes(a.utopia.id));
   const fav = new Set((pins.length ? pins : live).slice(0, 4).map((a) => a.utopia.id));
-  const all2 = all.map((a) => rowOf(a, at.get(a.utopia.id), fav.has(a.utopia.id))), rec = new Set(recentOf(all2).map((r) => r.id));
+  const here = onScreen(), all2 = all.map((a) => ({ ...rowOf(a, at.get(a.utopia.id), fav.has(a.utopia.id)), here: here(a.utopia.id) })), rec = new Set(recentOf(all2).map((r) => r.id));
   return all2.map((r) => ({ ...r, recent: rec.has(r.id) }));
 };
+/** An app shows once on Home: one already there as a card, or listed by the sidebar, has no icon too (Edit Home shows them all). */
+const onScreen = () => {
+  if (isEditing() || homeStyle() !== "springboard" || isTV()) return () => false;
+  if (Dimensions.get("window").width >= 600) return () => true; // the sidebar lists every app
+  const cards = new Set(page.get().flatMap((b) => (b.type === "widget" ? [b.app] : [])));
+  return (id: string) => cards.has(id);
+};
 /** The six most recently used apps that are not pinned or in a folder: each app shows once on Home (pinned, else recent, else the grid). */
-const recentOf = (r: ReturnType<typeof rowOf>[]) => r.filter((x) => x.at && x.loose && !x.fav && !x.archived).sort((a, b) => b.at - a.at).slice(0, 6);
-provide("apps", "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), recent (shown under Recent, not in the grid), uses, at (last used), ago", rows);
+const recentOf = (r: (ReturnType<typeof rowOf> & { here: boolean })[]) => r.filter((x) => x.at && x.loose && !x.fav && !x.archived && !x.here).sort((a, b) => b.at - a.at).slice(0, 6);
+provide("apps", "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), recent (shown under Recent, not in the grid), here (already on Home as a card or in the sidebar), uses, at (last used), ago", rows);
 provide("folders", "Home folders (yours, then Tools, worked out): id, name, cover image, tools (the built-in one), count, apps", () =>
   shelve(ranked()).shelves.map((f) => ({ id: f.id, name: f.name, cover: folderCover(f.id) ?? "", tools: f.id === TOOLS_ID, count: f.list.length, apps: f.list.map((a) => rowOf(a, f.id)) })));
 provide("pinnedGames", "Games pinned to the home: key, name, accent colour", () => pinnedGames().map((g) => ({ key: g.key, name: g.name, accent: g.accent })));
@@ -52,15 +69,19 @@ provide("syncStatus", "Where your data is now: state (uploaded, device, waiting,
   const st = library.dataState(), tone = st.state === "uploaded" ? "good" : st.state === "device" ? "muted" : st.state === "waiting" ? "warn" : "bad";
   return { state: st.state, icon: STATE[st.state].icon, tone, label: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}`, to: st.state === "conflicted" ? "/conflicts" : "/settings/sync", warn: st.state === "conflicted" || st.state === "waiting" ? [{}] : [] }; // `warn`: only a state that needs you shows on the home (Settings › Storage keeps the rest)
 });
-provide("feed", "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size and the wallpaper", () => {
+let drawn: boolean | undefined; // Home's sample row comes once Home is drawn and at rest, so it never slides under a finger
+const atRest = () => { if (drawn === undefined) { drawn = false; afterHome(() => { drawn = true; tell(); }); } return false; };
+provide("feed", "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size, the wallpaper and whether sample data is shown", () => {
   const apps = mine(), use = library.usage(), plain = plainHome(), put = archived(), rank = ranked().filter((a) => !put.includes(a.utopia.id)), ids = new Set(rank.map((a) => a.utopia.id));
-  const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + library.conflicts().filter((c) => !c.done).length + inbox.waiting().length; // a step an agent waits on counts until it is answered
+  const news = library.inbox().filter((n) => !n.info && n.at > Number(globalThis.localStorage.getItem("utopia:inboxSeen") ?? 0)).length + byRecord(library.conflicts().filter((c) => !c.done)).length + inbox.waiting().length; // a step an agent waits on counts until it is answered
   const away = awayOf({ inbox: library.inbox(), changed: (since) => library.ids().filter((id) => library.history(id)[0]?.why === "Before a sync" && library.history(id)[0].at > since) });
   const soon = plain ? [] : comingUp(apps), m = gridMetrics(), now = new Date(), one = soloLive(library.get);
   return {
-    day: now.toLocaleDateString(undefined, { weekday: "long" }), date: now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }),
+    day: now.toLocaleDateString(locale(), { weekday: "long" }), date: now.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }),
     news, today: soon.filter((x) => isToday(x.date)).length, note: news || soon.some((x) => isToday(x.date)) ? [{}] : [], tvRow: isTV() ? [{}] : [], tv: isTV(), cell: isTV() ? 220 : m.min, icon: isTV() ? 88 : m.icon,
     soon: soon.map((x) => ({ key: x.key, id: x.app.utopia.id, text: x.text, line: `${when(x.date)} · ${x.app.name}` })),
+    managed: managers().flatMap((m) => (m.rules && !m.free ? [{ line: w("Managed by {name} · {group}", { name: m.rules.by, group: m.rules.name }) }] : [])),
+    sample: hasSamples() && (drawn || atRest()) ? [{}] : [],
     compact: Dimensions.get("window").width < 600 ? [{}] : [], // the sidebar (medium and up) has the one search box
     cards: plain ? [] : homeCards(apps).map((x) => ({ id: x.app.utopia.id, title: x.title, screen: x.to.screen ?? "", ...tile(x.app), line: x.stats.map((s) => `${s.value} ${s.label}`.trim()).join(" · ") })),
     away: away ? [{ since: away.since, text: [away.inbox ? w("{n} new in your inbox", { n: away.inbox }) : "", away.changed.length ? w("{n} apps changed on your other devices", { n: away.changed.length }) : ""].filter(Boolean).join(" · ") }] : [],
@@ -73,7 +94,7 @@ provide("feed", "What is new for the home: day and date, news (unseen inbox, ope
 const share = async (a: UtopiaPackage) => {
   const url = linkFor(a);
   try {
-    if (Platform.OS === "web" && navigator.share) return void (await navigator.share({ title: a.name, url }).catch(() => undefined));
+    if (Platform.OS === "web" && navigator.share) try { return await navigator.share({ title: a.name, url }); } catch (e) { if ((e as Error).name === "AbortError") return; } // a sheet that failed: the link is copied instead
     await Clipboard.setStringAsync(url); toast(t("menu.copied"));
   } catch { toast(t("menu.copyFailed")); }
 };
@@ -86,7 +107,14 @@ ops("library", {
   share: ["Share an app's link (the share sheet, else copied)", "id:string", (a) => share(find(a.id))],
   whatsapp: ["Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent", "id:string", (a) => void Linking.openURL(waLink("", `${nm(find(a.id))}\n${linkFor(find(a.id))}`))],
   shareFile: ["Share an app as a file", "id:string", (a) => sharePackage(find(a.id))],
-  qr: ["An app's link, for a QR code: with `data`, with its data in it", "id:string data?:boolean", (a) => qrText(linkFor(find(a.id), a.data ? library.data(String(a.id)) : undefined), () => shareLinkOf(String(a.id))), "string"],
+  qr: ["An app's link, for a QR code: with `data`, with its data in it, or nothing when that is too large; `live`, once the person said yes: starts a live share and gives its link", "id:string data?:boolean live?:boolean", async (a) => {
+    const id = String(a.id), app = find(id), url = linkFor(app, a.data ? real(app, await unlockFirst(id, () => library.data(id))) : undefined);
+    if (url.length <= QR_MAX) return url;
+    if (a.data) return a.live ? shareLinkOf(id) : "";
+    const own = rev({ ...app, utopia: { ...app.utopia, rev: undefined } }); // from what is in it, not what it claims
+    if ((await (await import("@utopia/runtime/bundled")).catalog()).some((p) => p.utopia.id === id && rev(p) === own)) return `${webBase()}/app/${id}`;
+    throw new UserError("Too large for a QR: share it as a link or a file");
+  }, "string"],
   park: ["Park the open app with a note, and leave it: it comes back where it was left", "id:string note?:string", (a) => {
     const stack = stackOf(String(a.id)), name = nm(find(a.id));
     if (!stack) throw new Error(w("Open {name} first", { name }));
@@ -95,6 +123,7 @@ ops("library", {
     if (router.canGoBack()) router.back();
     else router.replace("/");
   }],
+  clearSamples: ["Remove every app's sample rows; its toast has Undo", "", () => clearSamples()],
   undoAiEdit: ["Put an app back as it was before its last AI edit", "id:string", (a) => { undoEdit(String(a.id)); toast(w("{name} is back as before the AI edit", { name: find(a.id).name })); }],
   lock: ["Lock an app's data behind this device's own check, or turn the lock off", "id:string on:boolean", async (a) => {
     if (!(await library.setLock(String(a.id), !!a.on))) throw new Error(w("{name} didn't open: the check didn't pass", { name: find(a.id).name }));
@@ -107,7 +136,7 @@ ops("library", {
     if (a.photo && typeof image !== "string") return;
     setIconOverride(id, image ? { image: image as string, color } : a.emoji ? { emoji: String(a.emoji), color } : { ...cur, color });
   }],
-  grant: ["Allow an app's contributions (its home card, shared types)", "id:string", (a) => void (library.grant(String(a.id)), tell())],
+  grant: ["Allow an app's contributions (its home card, shared types)", "id:string", (a) => void (library.granted(String(a.id)) || library.grant(String(a.id)), tell())],
   revoke: ["Stop allowing an app's contributions", "id:string", (a) => void (library.revoke(String(a.id)), tell())],
   move: ["Put an app in a folder, or (no folder) out of its folder", "id:string folder?:string", (a) => { moveTo(String(a.id), a.folder ? String(a.folder) : undefined); toast(a.folder ? w("Moved {name} to {name2}", { name: find(a.id).name, name2: folders().find((f) => f.id === a.folder)?.name ?? "" }) : w("Moved {name} out", { name: find(a.id).name })); }],
   newFolder: ["Make a folder, with an app in it if given", "name:string id?:string", (a) => void newFolder(String(a.name), ...(a.id ? [String(a.id)] : []))],

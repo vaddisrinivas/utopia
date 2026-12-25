@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "bedtime-routine",
   "name": "Bedtime Routine",
   "icon": "weather-night",
@@ -23,8 +23,9 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
-    "type": "number"
+    "label": "Minutes",
+    "type": "number",
+    "unit": "min"
    },
    {
     "key": "done",
@@ -61,221 +62,7 @@
     "mins": 1,
     "done": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/steps"
-     },
-     "by": "kid",
-     "field": "mins"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "step",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/steps"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kid": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/step"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Step is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/steps",
-         "top": true,
-         "item": {
-          "step": {
-           "@path": "/draft/step"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/steps",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "step": {
-           "@path": "/draft/step"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Step saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🌙 Bedtime Routine\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "step"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "steps": {
-     "text": "step"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "fadd0c5f4aa70c5e"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "step": "",
-    "kid": [
-     "Sam"
-    ],
-    "mins": 1,
-    "done": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "step"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -286,7 +73,9 @@
       "step": "x",
       "kid": "x",
       "mins": 0,
-      "done": false
+      "done": false,
+      "done_at": "2026-01-01",
+      "doneOn": "x"
      }
     ]
    }

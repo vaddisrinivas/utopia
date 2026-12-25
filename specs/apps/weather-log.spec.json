@@ -14,12 +14,20 @@
    {
     "key": "sky",
     "label": "Sky",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Clear",
+     "Cloudy",
+     "Rain",
+     "Snow",
+     "Fog"
+    ]
    },
    {
     "key": "temp",
-    "label": "Temp",
-    "type": "number"
+    "label": "Temperature",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "date",
@@ -103,24 +111,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/readings"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "temp"
       }
@@ -368,18 +359,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -470,7 +449,8 @@
       "sky": "x",
       "temp": 0,
       "date": "2026-01-01",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

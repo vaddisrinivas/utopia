@@ -1,10 +1,10 @@
-// The play families (packages/forge/play.ts): a story and a quest run end to end through the real runtime, offline, with every step kept.
+// The play families (scripts/lib/play.ts): a story and a quest run end to end through the real runtime, offline, with every step kept.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { forgePlay, type PlaySpec } from "@utopia/forge/play";
+import { forgePlay, type PlaySpec } from "../scripts/lib/play";
 import { withPresets } from "@utopia/runtime/presets";
 import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";
 
@@ -204,5 +204,48 @@ describe("caption battle", () => {
     as(a, "Ann"); a.rt.write("/draft/cap", "late");
     await a.rt.onAction(ev("caption"));
     expect(a.toasts.at(-1)).toMatch(/writing phase/);
+  });
+});
+
+describe("a move the session would refuse", () => {
+  const act = async (m: ReturnType<typeof make>, who: string, path: string, value: string, name: string) => { m.rt.write("/ui/meSel", [who]); m.rt.write(path, value); await m.rt.onAction(ev(name)); };
+  const cap = (m: ReturnType<typeof make>, who: string, text: string) => act(m, who, "/draft/cap", text, "caption");
+  it("an accepted caption clears the box; a second one from the same player keeps its text, says why and adds nothing", async () => {
+    const m = make("party-caption-battle");
+    await begin(m, "Ann, Ben, Cy");
+    await cap(m, "Ann", "first");
+    expect(m.d().draft.cap).toBe("");
+    await cap(m, "Ann", "second");
+    expect(m.d().draft.cap).toBe("second");
+    expect(m.toasts.at(-1)).toMatch(/^Not sent/);
+    expect(m.d().moves.map((x: { data: string }) => x.data)).toEqual(["first"]);
+  });
+  it("a caption from a name that is not playing keeps its text", async () => {
+    const m = make("party-caption-battle");
+    await begin(m, "Ann, Ben, Cy");
+    await cap(m, "Zed", "mine");
+    expect(m.d().draft.cap).toBe("mine");
+    expect(m.d().moves ?? []).toEqual([]);
+  });
+  it("a caption already sent from another device, arriving late, is not sent again", async () => {
+    const m = make("party-caption-battle");
+    await begin(m, "Ann, Ben, Cy");
+    const sid = m.d().ui.sid;
+    m.rt.write("/moves", [{ id: `${sid}-1-Ann`, sid, n: 1, by: "Ann", type: "caption", data: "from the other phone" }]);
+    await cap(m, "Ann", "again");
+    expect(m.d().draft.cap).toBe("again");
+    expect(m.d().moves).toHaveLength(1);
+  });
+  it("a code from a name that is not in the hunt is kept", async () => {
+    const m = make("quest-museum");
+    await begin(m, "Ann, Ben");
+    const clue = m.d().view.todo.find((c: { code: string }) => c.code);
+    await act(m, "Zed", "/draft/code", clue.code, "found");
+    expect(m.d().draft.code).toBe(clue.code);
+    expect(m.toasts.at(-1)).toMatch(/^Not added/);
+    expect(m.d().moves ?? []).toEqual([]);
+    await act(m, "Ann", "/draft/code", clue.code, "found");
+    expect(m.d().draft.code).toBe("");
+    expect(m.d().moves).toHaveLength(1);
   });
 });

@@ -8,7 +8,8 @@ import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { sum, type Store } from "./folder";
-import { fetchLarge, putLarge } from "./blobs/chunks";
+import { fetchLarge, putLarge, removeLarge } from "./blobs/chunks";
+import { readJson, writeJson } from "@utopia/util/store";
 
 /** The most one file may be: what an app may keep as media (device.ts) is the same. */
 export const BLOB_MAX = 25 * 2 ** 20;
@@ -35,23 +36,45 @@ export function openBytes(key: Uint8Array, n: string, sealed: Uint8Array) {
   return b;
 }
 
+const LEFT = "utopia:blobsLeft";
+/** The pieces of the large file at `at` that are still to go, kept until they are gone (chunks.ts removeLarge). */
+export const leftOver = (at: string) => {
+  const all = () => readJson<Record<string, string[]>>(LEFT, {});
+  return { get: () => all()[at] ?? [], set: (names: string[]) => { const { [at]: _, ...rest } = all(); writeJson(LEFT, names.length ? { ...rest, [at]: names } : rest); } };
+};
+/** Sealed into the store; over 25 MB in sealed 4 MiB pieces (ADR 0066). False past the 2 GiB cap: it stays on this device. */
+const send = async (s: Store, key: Uint8Array, n: string, b: Uint8Array) => (b.length > BLOB_MAX ? !(await putLarge(s, key, n, b)).big : (await s.writeBytes(blobName(key, n), sealBytes(key, n, b), "application/octet-stream"), true));
+/** Moves a file sealed under earlier keys to the current one (ADR 0168): the old copies go only once the new one was read back and opened. False: not this time, and nothing is gone. */
+async function moveBlob(s: Store, key: Uint8Array, olds: Uint8Array[], n: string, get: () => Promise<Uint8Array | null>) {
+  let good = await fetchBlob(s, key, n);
+  if (!good) {
+    let b = await get();
+    for (const k of olds) b ??= await fetchBlob(s, k, n);
+    if (!b || !(await send(s, key, n, b))) return false;
+    good = await fetchBlob(s, key, n);
+  }
+  if (good) for (const k of olds) await removeLarge(s, k, n, leftOver(blobName(k, n)));
+  return !!good;
+}
+const MOVES = 3; // files moved to the current key in one round: each may be a download
+
 /**
- * Seals and uploads the named files this device holds and the store lacks. One already there (from any device) isn't sent
- * again. `stuck`: failed, tried again next round; `big`: over BLOB_MAX, never sent.
+ * Seals and uploads the named files this device holds and the store lacks. One already there (from any device) isn't sent again; one under any of `had`, the
+ * earlier keys, is moved to `key`, a few a round. `stuck`: failed, tried again next round; `big`: over 2 GiB, never sent.
  */
-export async function putBlobs(s: Store, key: Uint8Array, names: Iterable<string>, get: (n: string) => Promise<{ bytes: Uint8Array } | null>) {
+export async function putBlobs(s: Store, key: Uint8Array, names: Iterable<string>, get: (n: string) => Promise<{ bytes: Uint8Array } | null>, had: Uint8Array[] = []) {
   const todo = [...names], stuck: string[] = [], big: string[] = [];
   if (!todo.length) return { stuck, big };
-  const there = new Set(await s.list());
+  const there = new Set(await s.list()), mine = (n: string) => get(n).then((f) => f?.bytes ?? null, () => null);
+  let moves = 0;
   for (const n of todo) {
-    const at = blobName(key, n);
-    if (there.has(at)) continue;
-    const f = await get(n).catch(() => null);
-    if (!f) continue; // not on this device: the one that has it sends it
-    if (f.bytes.length > BLOB_MAX) { // ADR 0066: over 25 MB goes up in sealed 4 MiB pieces; only past the 2 GiB cap does it stay here
-      const r = await putLarge(s, key, n, f.bytes).catch(() => null);
-      if (!r) stuck.push(n); else if (r.big) big.push(n);
-    } else await s.writeBytes(at, sealBytes(key, n, f.bytes), "application/octet-stream").then(() => there.add(at), () => stuck.push(n));
+    const at = blobName(key, n), olds = had.filter((k) => { const was = blobName(k, n); return was !== at && (there.has(was) || leftOver(was).get().length); }); // or pieces of it, when a round was cut short
+    if (olds.length) {
+      if (moves++ < MOVES && !(await moveBlob(s, key, olds, n, () => mine(n)).catch(() => false))) stuck.push(n);
+      continue;
+    }
+    const b = there.has(at) ? null : await mine(n);
+    if (b) await send(s, key, n, b).then((sent) => { if (!sent) big.push(n); else there.add(at); }, () => stuck.push(n)); // null: not on this device either, and the one that has it sends it
   }
   return { stuck, big };
 }

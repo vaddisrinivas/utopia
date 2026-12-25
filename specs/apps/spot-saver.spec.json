@@ -46,13 +46,51 @@
      },
      "above": {
       "at": {
-       "@call": "addDays",
+       "@call": "dateAt",
        "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "value": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
+       }
+      }
+     },
+     "below": {
+      "at": {
+       "@call": "dateAt",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
+         }
+        },
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
        }
       }
      }
@@ -1005,6 +1043,18 @@
           "favorite": {
            "@path": "favorite"
           }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "favorite"
+          },
+          "then": "Remove from favourites",
+          "else": "Add to favourites"
          }
         }
        }

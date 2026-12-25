@@ -17,7 +17,7 @@ Constraints that already hold:
 
 - **Transport: WebRTC data channels, peer to peer, in a star.**
   - The host is the screen device. Each player opens one channel to the host. Players do not talk to each other.
-  - One channel per player, unordered and reliable: a button-up is never lost, and one late packet never holds back the next.
+  - One channel per player, ordered and reliable: a button-up is never lost, and a layout or roster never lands before an older one. The mailbox only introduces: if it goes away, connected players stay and the host makes the room again.
   - Everything is end-to-end encrypted by DTLS. The relay never sees input.
   - The browser's own `RTCPeerConnection` is used. No SDK and no media server.
 - **The relay only introduces the devices.**

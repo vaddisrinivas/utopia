@@ -1,7 +1,8 @@
+// @no-shell
 // The Mac bridge from the page's side: the real shim (desktop/mac/shim.js) over a fake WebKit handler, and no bridge at all.
 // The origin rule itself is native; desktop/mac/check.swift tests it in a real web view (scripts/mac.sh check).
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SHIM = readFileSync("desktop/mac/shim.js", "utf8");
 const g = globalThis as Record<string, unknown>;
@@ -118,5 +119,32 @@ describe("the Windows and Linux app (desktop/tauri): the same door under another
     expect(d).toMatchObject({ os: "linux", bridge: 2, native: ["clipboard"] });
     expect(d!.has("ble")).toBe(true);
     expect(d!.has("unlock")).toBe(false);
+  });
+});
+
+describe("upgrading to 2.8.8 (ADR 0169)", () => {
+  const disk = new Map<string, string>();
+  const ping = { version: "1.4.0", ops: ["ping", "spotlight"] };
+  const sent = (p: ReturnType<typeof page>) => p.postMessage.mock.calls.filter(([m]) => m.op === "spotlight").map(([m]) => m.args);
+  const start = async (fail = false) => {
+    const p = page((m) => (m.op === "ping" ? ping : fail ? Promise.reject(new Error("index busy")) : 0));
+    await (await load())();
+    await new Promise((r) => setTimeout(r, 0));
+    return p;
+  };
+  beforeEach(() => (disk.clear(), void vi.stubGlobal("localStorage", { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, v), removeItem: (k: string) => void disk.delete(k) })));
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("takes out what earlier builds put into Spotlight, once", async () => {
+    expect(sent(await start())).toEqual([{}]);
+    expect(sent(await start())).toEqual([]); // no later start pays for it
+  });
+  it("tries again at the next start when the system refused", async () => {
+    expect(sent(await start(true))).toEqual([{}]);
+    expect(sent(await start())).toEqual([{}]);
+  });
+  it("leaves the entries of a switch that is on", async () => {
+    disk.set("utopia:phonefind", JSON.stringify({ on: ["habits"], held: "x" }));
+    expect(sent(await start())).toEqual([]);
   });
 });

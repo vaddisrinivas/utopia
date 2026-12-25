@@ -4,7 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { allowIfAsked, check, test, url } from "./fixtures";
 
 const shots = join(homedir(), ".cache/utopia-shots/R12");
@@ -59,7 +59,7 @@ test("write a page: slash, shortcuts, Enter, Tab, drag handle, undo", async ({ p
   await open(page, "workspace-probe");
   await pm(page).click();
   await page.keyboard.type("/head");
-  await ed(page).getByRole("option", { name: "Heading 1" }).click();
+  await ed(page).getByRole("option", { name: /^Heading 1/ }).click();
   await page.keyboard.type("Plan");
   check("slash made a heading", (await pm(page).locator("h1").innerText()) === "Plan");
   await page.keyboard.press("Enter");
@@ -67,7 +67,7 @@ test("write a page: slash, shortcuts, Enter, Tab, drag handle, undo", async ({ p
   await page.keyboard.press("Enter");
   await page.keyboard.type("two");
   await page.keyboard.press("Tab");
-  check("Tab nests a list item", (await pm(page).locator("ul ul").count()) === 1);
+  check("Tab nests a list item", (await pm(page).locator(".bn-block-group .bn-block-group [data-content-type=bulletListItem]").allInnerTexts()).join("|") === "two");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Shift+Tab"); // out of the nest, then an empty list item ends the list
   await page.keyboard.press("Enter");
@@ -75,20 +75,21 @@ test("write a page: slash, shortcuts, Enter, Tab, drag handle, undo", async ({ p
   await page.keyboard.type("first");
   const all = await lines(page);
   check("blocks typed", ["Plan", "one", "two", "first"].every((t) => all.join("|").includes(t)), all.join("|"));
-  check("numbered item is an ordered list", (await pm(page).locator("ol li").count()) === 1);
+  check("numbered item is an ordered list", (await pm(page).locator("[data-content-type=numberedListItem]").count()) === 1);
   await page.keyboard.press("ControlOrMeta+z");
   await page.keyboard.press("ControlOrMeta+z");
   const after = (await lines(page)).join("|");
   check("undo took back typing", after.length < all.join("|").length, after);
   await pm(page).locator("h1").hover();
-  check("a drag handle shows beside the block", (await ed(page).getByLabel("Drag to move").count()) >= 1);
+  await expect(ed(page).locator('.bn-side-menu [draggable="true"]'), "a drag handle shows beside the block").toHaveCount(1);
   await page.waitForTimeout(500);
   await page.reload({ waitUntil: "networkidle" });
   await allowIfAsked(page, 3000);
   check("it survives a reload", (await lines(page)).join("|").includes("Plan"));
 });
 
-test("select blocks: the selection bar counts them, duplicates, deletes, and goes with the selection", async ({ person }) => {
+// The bar that counted and duplicated selected blocks is gone (ADR 0092: BlockNote selects and drags blocks itself); a selection has BlockNote's own toolbar and the keys.
+test("select blocks: the toolbar comes with a selection, formats and goes with it; every block formats, deletes and comes back", async ({ person }) => {
   const { page } = await person();
   await page.setViewportSize({ width: 1100, height: 800 });
   await open(page, "workspace-probe");
@@ -98,26 +99,23 @@ test("select blocks: the selection bar counts them, duplicates, deletes, and goe
   await page.keyboard.type("two");
   await page.keyboard.press("Enter");
   await page.keyboard.type("three");
-  const bar = ed(page).getByRole("toolbar", { name: "Selected blocks" });
-  check("no bar while nothing is selected", (await bar.count()) === 0);
-  await page.keyboard.press("ControlOrMeta+a");
+  const bar = ed(page).locator(".bn-formatting-toolbar"), all = async () => (await lines(page)).join("|");
+  check("no toolbar while nothing is selected", (await bar.count()) === 0);
+  await page.keyboard.press("ControlOrMeta+a"); // once: the block the caret is in
   await bar.waitFor();
-  check("the bar counts the blocks", (await bar.innerText()).includes("3 selected"), await bar.innerText());
-  await shot(page, "selection-bar");
-  await bar.getByRole("button", { name: "Duplicate" }).click();
-  check("Duplicate copies the selected blocks", (await pm(page).locator("p").count()) === 6, String(await pm(page).locator("p").count()));
-  await pm(page).locator("p").first().click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await bar.waitFor();
-  await bar.getByRole("button", { name: "Delete" }).click();
-  check("Delete removes them", (await lines(page)).length === 0 || (await lines(page)).join("") === "", (await lines(page)).join("|"));
-  await pm(page).click();
-  await page.keyboard.type("x");
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("y");
-  await page.keyboard.press("ControlOrMeta+a");
-  await bar.getByRole("button", { name: "Clear selection" }).click();
-  check("the bar is gone once the selection is", (await bar.count()) === 0);
+  await shot(page, "selection-toolbar");
+  await bar.getByRole("button", { name: "Bold" }).click();
+  await expect(pm(page).locator("p strong"), "the toolbar formats the selected block").toHaveText(["three"]);
+  await pm(page).locator("p").last().click();
+  await expect(bar, "the toolbar goes with the selection").toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+a"); await page.waitForTimeout(300);
+  await page.keyboard.press("ControlOrMeta+a"); await page.waitForTimeout(300); // again: every block
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(pm(page).locator("p strong"), "a shortcut formats every selected block").toHaveText(["one", "two", "three"]);
+  await page.keyboard.press("Backspace");
+  await expect.poll(all, "Backspace deletes them all").toBe("");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(all, "undo brings them back").toBe("one|two|three");
 });
 
 test("10,000 blocks: the page opens, scrolls to the end and stays responsive", async ({ person }) => {
@@ -155,7 +153,7 @@ test("database: tabs, inline cell, side peek, filter, scroll kept across tabs", 
   await page.waitForTimeout(400);
   await page.getByRole("tab", { name: "List" }).click();
   await page.waitForTimeout(400);
-  check("list tab keeps the scroll", (await page.getByLabel("row 700").count()) > 0 && (await page.getByLabel("row 1").count()) === 0);
+  check("list tab keeps the scroll", (await page.getByLabel("row 700").count()) > 0 && (await page.getByLabel("row 1", { exact: true }).count()) === 0, (await page.getByRole("listitem").evaluateAll((l) => l.slice(0, 3).map((e) => e.getAttribute("aria-label")))).join("|"));
   await page.getByRole("tab", { name: "Board" }).click();
   check("board tab shows", (await page.getByRole("tab", { name: "Board", selected: true }).count()) === 1);
   await shot(page, "database-board");

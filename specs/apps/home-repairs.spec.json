@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "scene",
+  "family": "home",
   "id": "home-repairs",
   "name": "Repair Queue",
   "icon": "wrench",
@@ -19,17 +19,32 @@
    {
     "key": "room",
     "label": "Room",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Kitchen",
+     "Bathroom",
+     "Bedroom",
+     "Living",
+     "Garage",
+     "Outside"
+    ]
    },
    {
     "key": "urgency",
     "label": "Urgency",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "fixed",
     "label": "Fixed",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,273 +70,12 @@
     "fixed": false
    }
   ],
-  "omit": []
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/repairs"
-     },
-     "by": "room",
-     "field": "urgency"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "issue",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/repairs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "room": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/issue"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Issue is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/repairs",
-         "top": true,
-         "item": {
-          "issue": {
-           "@path": "/draft/issue"
-          },
-          "room": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/room"
-            }
-           }
-          },
-          "urgency": {
-           "@path": "/draft/urgency"
-          },
-          "fixed": {
-           "@path": "/draft/fixed"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/repairs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "issue": {
-           "@path": "/draft/issue"
-          },
-          "room": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/room"
-            }
-           }
-          },
-          "urgency": {
-           "@path": "/draft/urgency"
-          },
-          "fixed": {
-           "@path": "/draft/fixed"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Repair saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔧 Repair Queue\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "issue"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "repairs": {
-     "text": "issue"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "e1763111d680c99c"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "issue": "",
-    "room": [
-     "Kitchen"
-    ],
-    "urgency": 1,
-    "fixed": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "issue"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "with": [
+   "photo",
+   "attach",
+   "person",
+   "scene3d"
+  ]
  },
  "tests": [
   {
@@ -332,7 +86,18 @@
       "issue": "x",
       "room": "x",
       "urgency": 0,
-      "fixed": false
+      "fixed": false,
+      "notes": "x",
+      "photo": "x",
+      "file": "x",
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

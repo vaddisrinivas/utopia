@@ -1,0 +1,104 @@
+{
+ "id": "headsup",
+ "summary": "A second reminder two weeks before the date, while there is still time to act.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "native:notify"
+ ],
+ "perms": [
+  "notify"
+ ],
+ "extend": {
+  "shape": {
+   "early": "bool"
+  },
+  "draft": {
+   "early": false
+  }
+ },
+ "form": {
+  "fields": [
+   "f_early"
+  ],
+  "components": [
+   {
+    "id": "f_early",
+    "component": "CheckBox",
+    "label": "Remind me 2 weeks before",
+    "value": {
+     "@path": "/draft/early"
+    }
+   }
+  ]
+ },
+ "hooks": {
+  "after_save": [
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@path": "/draft/early"
+       },
+       {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "daysBetween",
+          "args": {
+           "from": {
+            "@call": "today",
+            "args": {}
+           },
+           "to": {
+            "@path": "/draft/{{date}}"
+           }
+          }
+         },
+         "b": 14
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "native": "notify",
+      "args": {
+       "id": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{id}}-early-${/draft/{{title}}}"
+        }
+       },
+       "title": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{app}}: ${/draft/{{title}}}"
+        }
+       },
+       "body": {
+        "@call": "formatString",
+        "args": {
+         "value": "{{dateLabel}}: ${formatDate(value: ${/draft/{{date}}}, format: 'EEE, MMM d')}"
+        }
+       },
+       "at": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/draft/{{date}}"
+         },
+         "days": -14
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

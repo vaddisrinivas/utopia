@@ -2,6 +2,7 @@
 // Each fix is logged in `fixes` (shown in the eval rows and the repair prompt). Pure; works on the runtime shape generate() keeps.
 import { lint, neededPerms, PERMISSIONS, upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 import { HHMM } from "@utopia/spec/src/format";
+import { listNeeds } from "@utopia/spec/src/needs";
 import { isObj } from "@utopia/util/obj";
 
 type Obj = Record<string, unknown>;
@@ -48,5 +49,7 @@ export function autofix<T>(pkg: T): { pkg: T; fixes: string[] } {
     if (add.length) fixes.push(`added permissions ${add.join(", ")} (an op uses them)`);
     if (drop.length) fixes.push(`removed permissions ${drop.join(", ")} (no op needs them, or not a permission)`);
   }
+  // last: actions an older Utopia doesn't have are named in `needs`
+  const added = listNeeds(p); if (added.length) fixes.push(`listed ${added.join(", ")} in utopia/needs`);
   return { pkg: fixes.length ? (p as unknown as T) : pkg, fixes };
 }

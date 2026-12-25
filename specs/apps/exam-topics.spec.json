@@ -19,7 +19,8 @@
    {
     "key": "confidence",
     "label": "Confidence",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "exam",
@@ -282,18 +283,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/exam",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -379,7 +368,8 @@
       "topic": "x",
       "confidence": 0,
       "exam": "2026-01-01",
-      "revised": false
+      "revised": false,
+      "remind": false
      }
     ]
    }

@@ -28,3 +28,27 @@ for (const [size, width, height] of SIZES) {
     }
   });
 }
+
+// AUDIT285-18: a row added is there after a reload at once (the web keeps app data in IndexedDB, written after the click).
+test("a habit added is kept through an immediate reload", async ({ person }) => {
+  const { page: p } = await person({ viewport: { width: 390, height: 844 }, init: process.env.E2E_LOSE_SAVE ? `const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, k) { return k === "utopia:data:habits" ? this.count() : put.call(this, v, k); };` : "" }); // E2E_LOSE_SAVE: the save never reaches the disk, to see this test fail
+  await p.goto(`${url}/app/habits`);
+  const allow = p.getByRole("button", { name: "Allow & open" }), add = p.getByRole("button", { name: "New habit" });
+  await allow.or(add).first().waitFor();
+  if (await allow.isVisible()) await allow.click();
+  await add.click();
+  await p.getByRole("textbox").first().fill("Zyxwv stretch");
+  await p.getByRole("button", { name: "Add habit" }).click();
+  await p.getByText("Zyxwv stretch").first().waitFor();
+  await p.reload();
+  await add.waitFor();
+  const saved = await p.evaluate(() => ((JSON.parse(localStorage.getItem("utopia:data:habits") ?? "{}") as { habits?: { name?: string }[] }).habits ?? []).map((h) => h.name)); // the saved list: the words alone may be the form's draft
+  check("the habit is still there", saved.includes("Zyxwv stretch"), saved.join(", "));
+});
+
+// AUDIT285-26: a link to an app that is not installed yet shows its consent page or the app, never an empty screen.
+test("a cold link to an app is not a blank screen", async ({ person }) => {
+  const { page: p } = await person({ viewport: { width: 390, height: 844 } });
+  await p.goto(`${url}/app/daily-journal`);
+  check("something to read or press", await p.getByRole("button", { name: "Allow & open" }).or(p.getByText("Daily Journal").first()).first().waitFor({ timeout: 20000 }).then(() => true, () => false));
+});

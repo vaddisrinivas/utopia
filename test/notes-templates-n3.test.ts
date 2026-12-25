@@ -1,12 +1,15 @@
+// @no-shell
 // N3 (ADR 0073): the Notes templates use live formulas, rollups, buttons, daily automations, reminders, the My day linked view and the Home widget;
 // nothing the old apps (habits, my-day, journals, travel, learning-lab, studio-os, planner-event-calendar, reading-log) did is lost. Driven through the real app.
 import { compile } from "../scripts/lib/catalog";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { lint } from "@utopia/runtime/package";
 import { isDb } from "@utopia/blocks/notionTree";
 import type { Block } from "@utopia/blocks/notion";
+beforeAll(() => loadTypes(notes)); // Notes counts its week by the calendar: the date library is there before the app opens, as on the screen (useApp starts it again once it is in)
 
 type Row = Record<string, unknown>;
 const notes = compile(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")));

@@ -103,7 +103,7 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0096](0096-renderer-host-port.md) | The renderer reaches the shell only through one host port | Accepted | 2026-12-19 |
 | [0097](0097-workspace-packages.md) | Packages become npm workspaces with public surfaces; core becomes @utopia/core | Accepted | 2026-12-20 |
 | [0098](0098-core-into-packages.md) | Core becomes two packages, @utopia/a2ui and @utopia/core | Accepted | 2026-12-20 |
-| [0099](0099-device-features-port.md) | Device features: port lane/n1-device-features onto the package layout | Proposed | 2026-12-20 |
+| [0099](0099-device-features-port.md) | Device features: port lane/n1-device-features onto the package layout | Accepted | 2026-12-20 |
 | [0100](0100-caldav-carddav-ical.md) | CalDAV, CardDAV and iCal reuse what exists; CardDAV is a connector, not a block | Proposed | 2026-12-20 |
 | [0101](0101-semantic-memory.md) | Semantic memory is ADR 0066's embedder interface; a real model plugs in | Proposed | 2026-12-20 |
 | [0102](0102-a2a-server.md) | Utopia speaks A2A (Agent2Agent) as a server, over the MCP server's tools | Proposed | 2026-12-20 |
@@ -118,6 +118,56 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0111](0111-basic-helpers-live-once-in-util.md) | Basic helpers live once in packages/util | Accepted | 2026-12-21 |
 | [0112](0112-replace-handwritten-with-installed-libraries.md) | Replace hand-written modules with libraries already installed | Accepted | 2026-12-21 |
 | [0113](0113-fold-tiny-packages.md) | Fold tiny packages into the packages that use them | Accepted | 2026-12-21 |
+| [0114](0114-apps-are-data-script-is-sandboxed.md) | Apps are data; `script` is sandboxed pure logic | Accepted | 2026-12-21 |
+| [0115](0115-nostr-part-names.md) | Nostr sync parts are named by what they hold | Accepted | 2026-12-21 |
+| [0116](0116-member-lists-only-move-forward.md) | Member lists only move forward | Accepted | 2026-12-21 |
+| [0117](0117-the-nfc-tag-filter-is-a-plugin.md) | The NFC tag filter is written by a config plugin; app.config.ts is unchanged | Accepted | 2026-12-22 |
+| [0118](0118-an-arriving-screen-always-ends-visible.md) | An arriving screen always ends visible | Accepted | 2026-12-22 |
+| [0119](0119-an-apps-folder-is-its-state-machine.md) | An app's folder is its state machine | Accepted | 2026-12-22 |
+| [0120](0120-keys-move-by-hand-between-devices.md) | Keys move by hand, from one of your devices to another | Accepted | 2026-12-22 |
+| [0121](0121-a2ui-numbers-with-grouping.md) | A2UI numbers written with thousands separators | Accepted | 2026-12-22 |
+| [0122](0122-ten-symbol-share-codes.md) | Share codes have 10 symbols and go through argon2id | Accepted | 2026-12-22 |
+| [0123](0123-new-media-under-the-content-key.md) | With device keys on, new media is sealed under the content key | Accepted | 2026-12-22 |
+| [0124](0124-a-second-number-when-a-device-joins.md) | A second number when a device joins | Accepted | 2026-12-22 |
+| [0125](0125-record-roles-restrict-nothing-today.md) | Record roles restrict nothing today | Accepted | 2026-12-22 |
+| [0126](0126-introductions-sealed-to-the-joiner.md) | Play-together offers and answers are sealed to the joiner | Accepted | 2026-12-22 |
+| [0127](0127-a-lead-on-a-repeating-reminder.md) | `before` on a repeating reminder | Accepted | 2026-12-22 |
+| [0128](0128-android-goes-back-to-an-open-screen.md) | On Android a link to an open screen goes back to it | Accepted | 2026-12-22 |
+| [0129](0129-embed-reads-by-permission.md) | An embedded app is drawn only where this app may read it | Accepted | 2026-12-22 |
+| [0130](0130-no-keys-for-a-hidden-app.md) | A hidden app gets no shortcut keys | Accepted | 2026-12-22 |
+| [0131](0131-an-embedded-view-keeps-its-runtime.md) | An embedded view keeps its runtime over a redraw | Accepted | 2026-12-22 |
+| [0132](0132-a-widgets-header-opens-its-app.md) | A widget's icon and title open its app | Accepted | 2026-12-22 |
+| [0133](0133-a-reminder-keeps-its-wall-time.md) | A repeating reminder keeps its wall-clock time | Accepted | 2026-12-22 |
+| [0134](0134-the-week-starts-where-the-person-says.md) | A week starts where the person says | Accepted | 2026-12-22 |
+| [0135](0135-an-edit-from-an-older-app-version.md) | An edit made under a renamed field's old name | Accepted | 2026-12-22 |
+| [0139](0139-a-press-runs-the-latest-handler.md) | A header or tab press runs the latest handler | Accepted | 2026-12-22 |
+| [0140](0140-a-held-device-list-is-settled-by-its-person.md) | A held device list is settled by its person | Accepted | 2026-12-22 |
+| [0141](0141-a-recovery-note-that-proves-itself.md) | A recovery note that proves itself | Accepted | 2026-12-22 |
+| [0142](0142-a-covered-app-knows-it-is-covered.md) | An app covered as it opens knows it is covered | Accepted | 2026-12-22 |
+| [0143](0143-conflicts-from-before-a-lock-sealed-in-place.md) | Conflicts from before a lock are sealed in this device's file only | Accepted | 2026-12-22 |
+| [0144](0144-a-shared-copy-nobody-can-read-is-put-back-by-its-owner.md) | A shared copy nobody can read is put back by its owner's device | Accepted | 2026-12-23 |
+| [0145](0145-a-recovery-that-cannot-be-proven-asks-first.md) | A recovery that cannot be proven asks first | Accepted | 2026-12-23 |
+| [0146](0146-what-a-merge-joins-moves-and-keeps-whole.md) | What a merge joins, moves and keeps whole | Proposed | 2026-12-23 |
+| [0147](0147-a-large-files-pieces-are-its-own.md) | A large file's pieces are its own | Accepted | 2026-12-23 |
+| [0148](0148-shipped-apps-ask-at-first-use.md) | An app that came with Utopia opens at once and asks at its first use | Rejected | 2026-12-23 |
+| [0151](0151-rows-belong-by-id.md) | A row belongs to a thing by id, with its name beside it | Accepted | 2026-12-23 |
+| [0152](0152-a-release-needs-a-passed-ci-run.md) | A release needs a passed CI run; a trailer is not proof | Accepted | 2026-12-23 |
+| [0154](0154-device-features-loaded-when-used.md) | Device features load when an app uses one | Accepted | 2026-12-22 |
+| [0155](0155-an-apps-own-page-colours.md) | An app may bring its own page colours, for light and for dark | Accepted | 2026-12-23 |
+| [0159](0159-one-calendar-for-what-repeats.md) | One calendar for everything that repeats | Accepted | 2026-12-22 |
+| [0160](0160-one-table-of-what-a-snapshot-holds.md) | One table of what a library snapshot holds | Accepted | 2026-12-22 |
+| [0161](0161-an-apps-own-keys-and-one-way-back.md) | An app's own keys are in one table, and there is one way back | Accepted | 2026-12-22 |
+| [0162](0162-a-save-announces-itself.md) | A save announces itself | Accepted | 2026-12-22 |
+| [0163](0163-the-head-button-is-44-pixels.md) | The head bar's main action is as high as a finger needs | Accepted | 2026-12-23 |
+| [0164](0164-double-brackets-link-a-note-again.md) | `[[` links a note again | Proposed | 2026-12-23 |
+| [0167](0167-a-workspace-is-shared-as-one-membership.md) | A workspace is shared as one membership, and ownership can be handed over | Accepted | 2026-12-23 |
+| [0168](0168-everything-sealed-moves-on-when-a-device-is-removed.md) | Everything sealed moves on when a device is removed | Accepted | 2026-12-23 |
+| [0169](0169-phone-search.md) | An app's items in the system search, one switch per app | Accepted | 2026-12-23 |
+| [0170](0170-the-mac-app-syncs-into-a-chosen-folder.md) | The Mac app syncs into a folder the person chooses | Accepted | 2026-12-23 |
+| [0172](0172-devices-are-managed-through-their-workspace.md) | Devices are managed through the workspace they belong to | Accepted | 2026-12-23 |
+| [0173](0173-only-2-8-8-and-later-sync-with-each-other.md) | 2.8.8 syncs and shares only with 2.8.8 or later | Accepted | 2026-12-23 |
+| [0174](0174-the-shell-downloads-the-rest-signed.md) | The shell downloads the rest, signed | Proposed | 2026-12-24 |
+| [0175](0175-twenty-one-changes-to-core-recorded-afterwards.md) | Twenty-one changes to core in 2.8.8, recorded afterwards | Accepted | 2026-12-24 |
 
 ## Writing a new one
 

@@ -3,7 +3,7 @@ import Foundation
 import Security
 import SwiftUI
 
-/// The watch on its own (docs/decisions/0055-the-watch-on-its-own.md; the phone end is src/shell/watchmail.ts): with the iPhone out of reach, an LTE or Wi-Fi watch
+/// The watch on its own (docs/decisions/0055-the-watch-on-its-own.md; the phone end is packages/device/watchPost.ts): with the iPhone out of reach, an LTE or Wi-Fi watch
 /// reads the glance from, and sends its asks through, the relay's mailbox, sealed end to end (x25519, HKDF, AES-GCM, the device ring's own seal). The watch's key
 /// is made here and never leaves the Keychain; the iPhone pairs it once over WatchConnectivity and answers with the relay, a room only the two can name, the
 /// iPhone's public key and the ask key. Asks wait here until an answer comes, so a mailbox that expires in between loses nothing.
@@ -18,7 +18,7 @@ final class Mailbox: ObservableObject {
   var onSync: ((String, String) -> Void)?
   private var after = 0
   private var task: Task<Void, Never>?
-  private var pending: [String: String] { get { UserDefaults.standard.dictionary(forKey: "mailbox.pending") as? [String: String] ?? [:] } set { UserDefaults.standard.set(newValue, forKey: "mailbox.pending") } }
+  var pending: [String: String] { get { UserDefaults.standard.dictionary(forKey: "mailbox.pending") as? [String: String] ?? [:] } set { UserDefaults.standard.set(newValue, forKey: "mailbox.pending") } }
 
   func start(_ link: Link) {
     self.link = link
@@ -31,6 +31,7 @@ final class Mailbox: ObservableObject {
   func keep(_ json: String) {
     guard let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any], let relay = o["relay"] as? String, let room = o["room"] as? String, let box = o["box"] as? String,
           let phone = o["phone"] as? String, let mac = o["mac"] as? String else { return }
+    guard mac != paired?.mac, mac != UserDefaults.standard.string(forKey: "mailbox.ended") else { return } // the link repeats the one in use, or the one that was ended here
     let p = Pairing(relay: relay, room: room, box: box, phone: phone, mac: mac)
     guard p.relay.hasPrefix("https://"), let d = try? JSONEncoder().encode(p) else { status = "Needs an https relay"; return }
     UserDefaults.standard.set(d, forKey: "mailbox.pairing")
@@ -39,7 +40,11 @@ final class Mailbox: ObservableObject {
     flush() // what was changed while unpaired goes now
   }
 
-  func unpair() { task?.cancel(); UserDefaults.standard.removeObject(forKey: "mailbox.pairing"); paired = nil; status = "" }
+  /// Ends the pairing here, for good (`mailbox.ended`), and tells the iPhone.
+  func unpair() {
+    if let p = paired { UserDefaults.standard.set(p.mac, forKey: "mailbox.ended"); link?.tell(["v": 1, "t": "unpair", "room": p.room]) }
+    task?.cancel(); UserDefaults.standard.removeObject(forKey: "mailbox.pairing"); paired = nil; status = ""
+  }
 
   /// An ask for the iPhone, sealed into its mailbox; kept until an answer comes.
   func send(id: String, json: String) {
@@ -50,11 +55,11 @@ final class Mailbox: ObservableObject {
   /// Sends what is queued: each app with a change not yet sent (the runtime keeps the list, so it survives a restart and a watch that was never paired). The data goes out as a `sync` letter,
   /// sealed end to end through the relay when paired, and by the iPhone link's guaranteed queue; an app is cleared when either took it (the data is whole, so a newer letter replaces an older one).
   func flush() {
-    guard !flushing else { return }
+    guard !flushing else { again = true; return } // changed during a round: one more after it
     flushing = true
-    Task { await sendQueued(); flushing = false }
+    Task { repeat { again = false; await sendQueued() } while again; flushing = false }
   }
-  private var flushing = false
+  private var flushing = false, again = false
 
   private func sendQueued() async {
     let rt = WatchRuntime.shared
@@ -111,6 +116,7 @@ final class Mailbox: ObservableObject {
       if paired != nil { _ = await call("PUT", "") }
       return
     }
+    if msgs.isEmpty { after = 0 } // none left: from the start, as a room made anew numbers from 1
     var glance: String?
     for m in msgs {
       after = max(after, m["n"] as? Int ?? 0)
@@ -124,7 +130,7 @@ final class Mailbox: ObservableObject {
         if let id = r["data"] as? String { let d = WatchRuntime.shared.call("held", id); if !d.isEmpty { onSync?(id, d) } }
         if WatchRuntime.shared.app != nil { WatchRuntime.shared.refresh() }
       }
-      if j["t"] as? String == "done", let id = j["id"] as? String { pending[id] = nil; link?.store.said = j["text"] as? String ?? "" ; buzz() }
+      if j["t"] as? String == "done" { link?.done(j) }
     }
     if let glance { link?.store.keep(glance); status = "Updated" }
   }

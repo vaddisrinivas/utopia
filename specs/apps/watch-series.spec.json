@@ -18,13 +18,21 @@
    },
    {
     "key": "season",
+    "avg": false,
     "label": "Season",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Watching",
+     "Paused",
+     "Finished",
+     "Planned"
+    ]
    },
    {
     "key": "caughtup",
@@ -255,11 +263,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

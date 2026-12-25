@@ -282,18 +282,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -381,7 +369,8 @@
       "name": "x",
       "date": "2026-01-01",
       "km": 0,
-      "signed": false
+      "signed": false,
+      "remind": false
      }
     ]
    }

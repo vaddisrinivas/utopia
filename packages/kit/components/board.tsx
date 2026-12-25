@@ -22,9 +22,9 @@ function Pill({ text, color = c.accent }: { text: string; color?: string }) {
   return <View style={{ backgroundColor: color + "22", borderRadius: theme.round.pill, paddingHorizontal: 8, paddingVertical: 2 }}><Text style={{ color, fontSize: theme.size.xs, fontWeight: "600" }}>{text}</Text></View>;
 }
 function Tiny({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
-  return <Pressable role="button" aria-label={label} onPress={onPress} hitSlop={6} style={{ padding: 2 }}>{glyph(icon, 18, c.muted)}</Pressable>;
+  return <Pressable role="button" aria-label={label} onPress={onPress} style={{ minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" }}>{glyph(icon, 18, c.muted)}</Pressable>;
 }
-const input = { color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: theme.round.sm, paddingHorizontal: 8, paddingVertical: 4, fontSize: theme.size.md } as const;
+const input = { color: c.text, borderColor: c.border, borderWidth: 1, borderRadius: theme.round.sm, paddingHorizontal: 8, paddingVertical: 4, get fontSize() { return theme.size.md; } } as const;
 
 /**
  * `data` (bound card list), `columns` (bound list or names), `field` (the card's column, default stage), `board`/`boardField`/`defaultBoard`
@@ -91,7 +91,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
         onPress={open}
         {...hold}
         style={{ backgroundColor: c.surface, borderRadius: theme.round.md, padding: 10, gap: 6, borderWidth: 1, borderColor: c.border, opacity: drag?.id === k.id ? 0.35 : 1 }}>
-        <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold}><Text style={{ color: c.text, fontWeight: "600", fontSize: theme.size.md }}>{String(k[titleKey] ?? "")}</Text></Pressable>
+        <Pressable role="button" aria-label={`Open ${String(k[titleKey] ?? "")}`} onPress={open} {...hold} style={{ minHeight: theme.minTarget, justifyContent: "center" }}><Text style={{ color: c.text, fontWeight: "600", fontSize: theme.size.md }}>{String(k[titleKey] ?? "")}</Text></Pressable>
         {pills.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>{pills.map((p, j) => <Pill key={j} text={p} />)}</View> : null}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {person ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{glyph("account-outline", 14, c.muted)}<Text style={{ color: c.muted, fontSize: theme.size.sm }}>{person}</Text></View> : null}
@@ -115,15 +115,15 @@ export const Board: ComponentRenderer = ({ def, node }) => {
           <TextInput defaultValue={col.wip ? String(col.wip) : ""} inputMode="numeric" aria-label={tw("Work-in-progress limit")} placeholder="none" style={[input, { width: 56 }]}
             onSubmitEditing={(e) => putCols(setWip(allCols, col.name, e.nativeEvent.text ? Number(e.nativeEvent.text) : "", s.board))} />
           <View style={{ flex: 1 }} />
-          <Tiny label={tw("Move column left")} icon="arrow-left" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} />
-          <Tiny label={tw("Move column right")} icon="arrow-right" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} />
-          {n === 0 && cols.length > 1 ? <Tiny label={tw("Remove empty column")} icon="delete-outline" onPress={() => (putCols(removeColumn(allCols, cards, col.name, s)), setEditing(""))} /> : null}
+          {allCols[0]?.name !== col.name ? <Tiny label={tw("Move column left")} icon="arrow-left" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} /> : null}
+          {allCols[allCols.length - 1]?.name !== col.name ? <Tiny label={tw("Move column right")} icon="arrow-right" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} /> : null}
+          {!laid.get(col.name)?.length && cols.length > 1 ? <Tiny label={tw("Remove empty column")} icon="delete-outline" onPress={() => (putCols(removeColumn(allCols, cards, col.name, s)), setEditing(""))} /> : null /* none at all, also none that `where` hides */}
           <Tiny label={tw("Done editing column")} icon="check" onPress={() => setEditing("")} />
         </View>
       </View>
     );
     return (
-      <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => setEditing(col.name)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => setEditing(col.name)} style={{ minHeight: editable ? theme.minTarget : undefined, flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: theme.size.md, flex: 1 }}>{col.name}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{full ? glyph("alert-outline", 14, c.danger) : null}<Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: theme.size.sm }}>{n}{wip}</Text></View>
         {editable ? glyph("dots-horizontal", 18, c.muted) : null}
@@ -150,7 +150,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
         })}
         {editable ? (
           <View style={{ width: W, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, gap: 6 }}>
-            <TextInput value={adding} onChangeText={setAdding} placeholder={tw("+ Add a column")} aria-label={tw("New column name")} style={input}
+            <TextInput value={adding} onChangeText={setAdding} placeholder={tw("+ Add a column")} aria-label={tw("New column name")} style={[input, { minHeight: theme.minTarget }]}
               onSubmitEditing={() => (putCols(addColumn(allCols, adding, s.board)), setAdding(""))} />
           </View>
         ) : null}

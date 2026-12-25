@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import { acked, appLetters, assemble, LETTER, mergeData, outLetters, outbox, patched, diff, readSync, syncLetter, syncStatus, takeData, wipes } from "@utopia/runtime/watchSync";
+import { fromWatch, toWatch } from "@utopia/device/watchsync";
 
 /** ADR 0074, ADR 0069: how a watch and its phone join an app's data, queue what is unsent, and carry an app file in parts. */
 const row = (id: string, o: object = {}) => ({ id, name: id, done: false, streak: 0, ...o });
@@ -67,9 +69,9 @@ describe("outbox: changes made while unpaired are sent later, none lost", () => 
 });
 
 describe("letters", () => {
-  it("a sync letter carries the app's data without `$` keys, and refuses what will not fit", () => {
-    const l = syncLetter("habits", { habits: [row("a")], $conflicts: [1] })!;
-    expect(readSync(l)).toEqual({ app: "habits", data: JSON.stringify({ habits: [row("a")] }) });
+  it("a sync letter carries the app's data without `$` keys but for the watch's clashes, and refuses what will not fit", () => {
+    const l = syncLetter("habits", { habits: [row("a")], $version: 2, $conflicts: [1] })!;
+    expect(readSync(l)).toEqual({ app: "habits", data: JSON.stringify({ habits: [row("a")], $conflicts: [1] }) });
     expect(syncLetter("habits", { big: "x".repeat(LETTER) })).toBeNull();
     expect(readSync('{"v":2,"t":"sync","app":"a","data":"{}"}')).toBeNull();
     expect(readSync("nope")).toBeNull();
@@ -105,7 +107,7 @@ describe("the phone's end", () => {
     expect(p.now()).toEqual({ habits: [row("a", { name: "Run" }), row("b", { done: true })] });
     expect(fromWatch(p.io, "habits", JSON.stringify({ habits: [row("a", { name: "Walk" }), row("b", { done: true })] }), 7)).toBe(true); // both renamed a
     expect(p.now()).toMatchObject({ habits: [{ id: "a", name: "Run" }, {}] });
-    expect(p.found).toEqual([{ app: "habits", path: "habits/habits/a/name", other: "Walk", keep: "Run", gone: false, at: 7 }]);
+    expect(p.found).toMatchObject([{ app: "habits", path: "habits/habits/a/name", other: "Walk", keep: "Run", gone: false, at: 7, row: '["data","habits","habits",["a"]]', cell: "name" }]); // at its cell, so either can be picked
   });
   it("keeps a copy before the watch empties a table, so it can be restored", async () => {
     const { fromWatch } = await import("@utopia/device/watchsync");
@@ -204,5 +206,70 @@ describe("data too big for one letter", () => {
     expect(wipes({ items: [{ id: 1 }], n: 1 }, { items: [], n: 1 })).toBe(true);
     expect(wipes({ items: [{ id: 1 }] }, { items: [{ id: 1 }] })).toBe(false);
     expect(wipes({ items: [] }, { items: [] })).toBe(false);
+  });
+});
+
+describe("mergeData: a delete against an edit", () => {
+  it("keeps the edit on both ends, whichever deleted, and says so", () => {
+    const base = { l: [row("a"), row("b")] }, gone = { l: [row("b")] }, edited = { l: [row("a", { done: true }), row("b")] };
+    for (const [phone, watch] of [[gone, edited], [edited, gone]]) {
+      const p = mergeData(base, phone, watch, "mine"), w = mergeData(base, watch, phone, "theirs");
+      for (const x of [p, w]) { expect(x.data.l).toEqual(expect.arrayContaining(edited.l)); expect(x.clashes).toHaveLength(1); }
+      const later = mergeData(p.base, p.data, watch, "mine"); // the other end has not moved: still not a delete
+      expect(later.data.l).toEqual(expect.arrayContaining(edited.l));
+    }
+  });
+});
+
+describe("mergeData: lists that repeat an id lose no row", () => {
+  const r = (id: string | number, n?: string) => ({ id, n });
+  const both = (b: unknown, m: unknown[], t: unknown[]) => {
+    const phone = mergeData({ l: b }, { l: m }, { l: t }, "mine"), watch = mergeData({ l: b }, { l: t }, { l: m }, "theirs");
+    expect(watch.data).toEqual(phone.data);
+    const again = mergeData(phone.base, phone.data, phone.data, "mine");
+    expect(again).toMatchObject({ data: phone.data, clashes: [] });
+    return phone;
+  };
+  const held = (x: ReturnType<typeof mergeData>) => JSON.stringify([x.data, x.clashes]);
+  const two = [r("a", "one"), r("a", "two")];
+  it.each([
+    ["both sides, both add", two, [...two, r("b")], [...two, r("c")]],
+    ["one side only", [r("a", "one")], two, [r("a", "one"), r("c")]],
+    ["in the base only", two, [r("a", "two"), r("b")], [r("a", "one"), r("c")]],
+    ["one copy edited", two, [r("a", "edited"), r("a", "two")], [...two, r("c")]],
+    ["one copy deleted", two, [r("a", "two"), r("b")], [...two, r("c")]],
+    ["1 and \"1\"", [r(1, "one"), r("1", "two")], [r(1, "one"), r("1", "two"), r("b")], [r(1, "edited"), r("1", "two")]],
+    ["a row without an id", two, [...two, { n: "bare" }], [...two, r("c")]],
+  ])("%s", (_name, b, m, t) => {
+    const x = both(b, m, t), seen = held(x), was = b.map((v) => JSON.stringify(v));
+    for (const row of [...m, ...t]) if (!was.includes(JSON.stringify(row)) || (m.some((v) => JSON.stringify(v) === JSON.stringify(row)) && t.some((v) => JSON.stringify(v) === JSON.stringify(row)))) expect(seen).toContain(JSON.stringify(row));
+  });
+  it("any lists, repeated ids allowed: nothing new or still held by both is lost, and both ends agree", () => {
+    const row = fc.record({ id: fc.constantFrom<string | number>("a", "b", 1, "1"), n: fc.constantFrom("x", "y", "z") }), list = fc.array(row, { maxLength: 4 });
+    const key = (v: unknown) => JSON.stringify(v), sorted = (v: unknown) => (v as unknown[]).map(key).sort();
+    fc.assert(fc.property(list, list, list, (b, m, t) => {
+      const phone = mergeData({ l: b }, { l: m }, { l: t }, "mine"), watch = mergeData({ l: b }, { l: t }, { l: m }, "theirs");
+      expect(sorted(watch.data.l)).toEqual(sorted(phone.data.l));
+      const rows: string[] = [], walk = (v: unknown) => { if (v && typeof v === "object") { if ("id" in v) rows.push(key(v)); Object.values(v).forEach(walk); } };
+      walk(phone.data); walk(phone.clashes);
+      for (const c of phone.clashes) if (c.path.length === 3) for (const n of [c.mine, c.theirs]) rows.push(key({ id: c.path[1], n }), key({ id: Number(c.path[1]), n })); // two edits of one cell of one row
+      const ms = m.map(key), ts = t.map(key), bs = b.map(key);
+      for (const x of [...ms, ...ts]) if (!bs.includes(x) || (ms.includes(x) && ts.includes(x))) expect(rows).toContain(x);
+    }), { numRuns: 2000 });
+  });
+});
+
+describe("sample rows and the watch", () => {
+  const sample = { id: "s1", text: "Sample", $demo: true }, mine = { id: "a", text: "milk" };
+  const io = (data: Record<string, unknown>) => {
+    const kv = new Map<string, string>(), box = { data };
+    return { box, data: () => box.data, save: (_a: string, d: Record<string, unknown>) => void (box.data = d), get: (k: string) => kv.get(k) ?? null, set: (k: string, v: string) => void kv.set(k, v), backup: () => undefined, keep: () => undefined };
+  };
+  it("are never sent, and stay on the phone when the watch answers without them", () => {
+    const phone = io({ list: [sample, mine] });
+    expect(toWatch(phone, "todo", 1)!.letters.join("")).not.toContain("Sample");
+    fromWatch(phone, "todo", JSON.stringify({ list: [mine, { id: "w", text: "eggs" }] }));
+    fromWatch(phone, "todo", JSON.stringify({ list: [mine, { id: "w", text: "eggs" }, sample] }));
+    expect((phone.box.data.list as { id: string }[]).map((r) => r.id)).toEqual(["s1", "a", "w"]);
   });
 });

@@ -1,11 +1,80 @@
-// Where the app's pages come from: the copy inside the app, or the hosted web build kept in a cache folder (~/Library/Caches/<bundle id>/web).
+// Where the app's pages come from: the copy inside the app, or the hosted web build kept in a folder of its own (~/Library/Application Support/<bundle id>/web:
+// not in Caches, which macOS may empty, so the last good build opens offline too).
 // Both are served through utopia-app:// (main.swift), so a hosted page never gets its own origin and never reaches native ops (Bridge.trusted).
-// A download goes to a temp folder, is checked (index.html, sw.js and every file they name, by size), then swapped in with renames:
-// a half-downloaded build is never served. Tested by check.swift.
+// The page reaches native ops, so a hosted build is taken only with a signed list of its files (site.json, scripts/site-sign.mts): Ed25519 over the list,
+// SHA-256 of every file, checked at download, at launch and at each request. No key in the app, no list or a bad one: the app keeps what it has.
+// A download goes to a temp folder, is checked, then swapped in with renames: a half-downloaded build is never served. A build made for an older version
+// of this app, signed before one this Mac took or before the app was built, or one that needs a newer shell is neither fetched nor served. The first start after
+// an install loads no page until a signed build is here (`gated`, ADR 0174). Tested by check.swift.
+import CryptoKit
 import Foundation
 
 enum Site {
-  struct Stamp: Codable { var build: String, fetched: Date, app: String, host: String, files: [String: Int] }
+  struct Stamp: Codable { var build: String, fetched: Date, app: String, host: String }
+
+  /// What this app can run. A list that needs more is left alone.
+  static let shell = 1
+  static let listName = "site.json"
+  /// Far above a real list (a line per file).
+  static let listMax = 2_000_000
+
+  struct File: Codable { var sha256: String, size: Int }
+  /// The signed list; fields it doesn't know are ignored. `at` (ms, the signer's clock, never this Mac's) is its date and what orders builds.
+  struct List: Codable { var v: Int, at: Int, version: String, build: String, shell: Int, files: [String: File]; var next: String? }
+  /// A cache folder that passed: its stamp, list and the key that signed it.
+  struct Held { var stamp: Stamp, list: List, key: String }
+
+  /// The app's two public keys (hex: the one in use, then the spare whose private half is offline), the time the app was built, and what this Mac
+  /// remembers outside the cache. The spare's signature retires the key in use for good, and what was seen under that key stops counting.
+  /// A spare-signed list must name the key in use from then on (`next`), so the spare goes back offline. The memory belongs to one pair of keys: an app
+  /// that ships another pair starts fresh.
+  final class Trust {
+    struct Memory: Codable, Equatable {
+      var pair: [String] = [], retired: [String] = [], seen: [String: Int] = [:], next: String?
+      init() {}
+      /// A field this memory was written without is empty, never a reason to forget the rest.
+      init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        pair = try c.decodeIfPresent([String].self, forKey: .pair) ?? []
+        retired = try c.decodeIfPresent([String].self, forKey: .retired) ?? []
+        seen = try c.decodeIfPresent([String: Int].self, forKey: .seen) ?? [:]
+        next = try c.decodeIfPresent(String.self, forKey: .next)
+      }
+    }
+    let keys: [String], built: Int, save: (Memory) -> Void
+    private(set) var memory: Memory { didSet { if memory != oldValue { save(memory) } } }
+    init(keys: [String], built: Int, memory: Memory = Memory(), save: @escaping (Memory) -> Void = { _ in }) {
+      var m = memory
+      if m.pair != keys { m = Memory(); m.pair = keys }
+      (self.keys, self.built, self.memory, self.save) = (keys, built, m, save)
+    }
+
+    /// site.json is {"body": base64 of the list, "signature": {"key", "sig"}}: packages/spec/sign.ts `sign({ body })`, so the signed bytes are {"body":"..."} exactly.
+    func open(_ data: Data) throws -> (list: List, key: String) {
+      struct Envelope: Codable { struct Signature: Codable { var key: String, sig: String }; var body: String, signature: Signature }
+      let spare = keys.count == 2 && keys[0] != keys[1] ? keys[1] : nil, use = memory.next ?? keys.first
+      guard let e = try? JSONDecoder().decode(Envelope.self, from: data), e.signature.key == use || e.signature.key == spare, !memory.retired.contains(e.signature.key),
+            let raw = Site.bytes(e.signature.key), let key = try? Curve25519.Signing.PublicKey(rawRepresentation: raw), let sig = Site.bytes(e.signature.sig),
+            let body = Data(base64Encoded: e.body), body.base64EncodedString() == e.body,
+            key.isValidSignature(sig, for: Data("{\"body\":\"\(e.body)\"}".utf8)),
+            let list = try? JSONDecoder().decode(List.self, from: body), list.v == 1 else { throw Failure.unsigned }
+      if let spare, let use, e.signature.key == spare {
+        guard let next = list.next, next != spare, Site.bytes(next)?.count == 32, !memory.retired.contains(next) else { throw Failure.unsigned }
+        if list.at >= floor(spare) {
+          var m = memory
+          m.seen[spare] = list.at
+          if next != use { m.next = next; m.retired.append(use); m.seen[next] = max(list.at, m.seen[next] ?? 0) }
+          memory = m
+        }
+      }
+      return (list, e.signature.key)
+    }
+
+    /// The oldest `at` still taken from this key.
+    func floor(_ key: String) -> Int { max(built, memory.seen[key] ?? 0) }
+    /// After a list's build is in place.
+    func took(_ key: String, _ at: Int) { memory.seen[key] = max(at, memory.seen[key] ?? 0) }
+  }
 
   static let hosted = Brand.hosted
   static let stampName = "stamp.json"
@@ -29,74 +98,99 @@ enum Site {
     return p.isEmpty || p.hasSuffix("/") || parts.contains(where: { $0 == ".." || $0 == "." || $0.isEmpty }) ? nil : p
   }
 
-  /// Every local file index.html names (src and href).
-  static func refs(html: String) -> [String] {
-    let re = try! NSRegularExpression(pattern: #"(?:src|href)\s*=\s*["']([^"']+)["']"#)
-    let ns = html as NSString
-    return Array(Set(re.matches(in: html, range: NSRange(location: 0, length: ns.length)).compactMap { local(ns.substring(with: $0.range(at: 1))) })).sorted()
+  /// Signed data the page checks itself, not code: served from the app's own copy when a hosted build in the cache lacks it (a download doesn't fetch these).
+  static func signed(_ path: String) -> Bool { ["/catalog/", "/catalog-games/", "/toolpack/"].contains(where: path.hasPrefix) }
+
+  /// Made by this version of Utopia or a later one. `app` is this app's own version.
+  static func current(html: String, app: String) -> Bool {
+    guard let r = html.range(of: #"name="utopia-version" content="[0-9.]+""#, options: .regularExpression) else { return false }
+    return app.compare(String(html[r].split(separator: "\"").last ?? ""), options: .numeric) != .orderedDescending
   }
 
-  /// The files sw.js lists (pwa.mjs: every built file under _expo and assets).
-  static func listed(sw: String) -> [String] {
-    guard let r = sw.range(of: #"const FILES = \[.*?\];"#, options: .regularExpression) else { return [] }
-    let json = sw[r].dropFirst("const FILES = ".count).dropLast()
-    return ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String] ?? []).compactMap(local)
+  static func bytes(_ hex: String) -> Data? {
+    let c = Array(hex.utf8)
+    guard !c.isEmpty, c.count % 2 == 0 else { return nil }
+    let out = stride(from: 0, to: c.count, by: 2).compactMap { UInt8(String(decoding: c[$0...$0 + 1], as: UTF8.self), radix: 16) }
+    return out.count * 2 == c.count ? Data(out) : nil
   }
 
-  /// The build id pwa.mjs puts in index.html.
-  static func build(html: String) -> String? {
-    html.range(of: #"name="utopia-build" content="[^"]+""#, options: .regularExpression).map { String(html[$0].split(separator: "\"").last ?? "") }
+  static func matches(_ d: Data, _ f: File) -> Bool { d.count == f.size && SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() == f.sha256 }
+
+  /// A file of a held build, only if it is in the signed list and still has the listed bytes (the folder may have changed since launch).
+  static func read(_ file: URL, in root: URL, _ list: List) -> Data? {
+    let base = root.standardizedFileURL.path + "/", path = file.standardizedFileURL.path
+    guard path.hasPrefix(base), let want = list.files[String(path.dropFirst(base.count))], let d = try? Data(contentsOf: file), matches(d, want) else { return nil }
+    return d
   }
 
-  /// The folder holds a whole build made for this version of the app: stamp, index.html, sw.js, and every file they name, at the size recorded.
-  static func complete(_ dir: URL, app: String) -> Stamp? {
-    let fm = FileManager.default
+  /// A list this app may use: not older than what was taken or built in, made for this version or a later one, and no newer shell needed.
+  static func accept(_ data: Data, app: String, trust: Trust) throws -> (list: List, key: String) {
+    let (list, key) = try trust.open(data)
+    guard list.at >= trust.floor(key), app.compare(list.version, options: .numeric) != .orderedDescending else { throw Failure.older }
+    guard list.shell <= shell else { throw Failure.needsShell }
+    return (list, key)
+  }
+
+  /// The folder holds a whole build made for this version of the app: stamp, the signed list, and every file it names, byte for byte.
+  static func complete(_ dir: URL, app: String, trust: Trust) -> Held? {
     guard let data = try? Data(contentsOf: dir.appendingPathComponent(stampName)), let stamp = try? JSONDecoder.iso.decode(Stamp.self, from: data), stamp.app == app,
-          let index = try? String(contentsOf: dir.appendingPathComponent("index.html"), encoding: .utf8),
-          let sw = try? String(contentsOf: dir.appendingPathComponent("sw.js"), encoding: .utf8) else { return nil }
-    for f in Set(refs(html: index) + listed(sw: sw) + ["index.html", "sw.js"]) {
-      guard let want = stamp.files[f], want > 0, let size = (try? fm.attributesOfItem(atPath: dir.appendingPathComponent(f).path))?[.size] as? Int, size == want else { return nil }
-    }
-    return stamp
+          let signed = try? Data(contentsOf: dir.appendingPathComponent(listName)), let (list, key) = try? accept(signed, app: app, trust: trust),
+          list.files["index.html"] != nil, list.files.keys.allSatisfy({ read(dir.appendingPathComponent($0), in: dir, list) != nil }),
+          let index = try? String(contentsOf: dir.appendingPathComponent("index.html"), encoding: .utf8), current(html: index, app: app) else { return nil }
+    return Held(stamp: stamp, list: list, key: key)
   }
 
-  /// Launch housekeeping: a leftover temp download, or the build a session was still serving last time.
+  /// Launch housekeeping: a leftover temp download, or the build a session was still serving last time. A quit between `swap`'s two renames
+  /// left that build as the only one: it goes back instead.
   static func tidy(_ parent: URL) {
-    let fm = FileManager.default
+    let fm = FileManager.default, web = parent.appendingPathComponent("web")
+    if !fm.fileExists(atPath: web.path) { try? fm.moveItem(at: parent.appendingPathComponent("web.prev"), to: web) }
     for n in (try? fm.contentsOfDirectory(atPath: parent.path)) ?? [] where n.hasPrefix("tmp-") || n == "web.prev" { try? fm.removeItem(at: parent.appendingPathComponent(n)) }
   }
 
-  enum Failure: Error, Equatable { case notHTML, empty(String), incomplete }
+  enum Failure: Error, Equatable { case unsigned, older, needsShell, tooLarge, changed(String), incomplete }
 
-  /// Downloads the hosted build into a temp folder beside the cache and checks it; returns that folder, or nil if the cache already has this build.
-  /// Nothing is served from it until `swap`. `fetch` is the network (a fake in check.swift).
-  static func download(base: URL, into parent: URL, app: String, have: String?, fetch: (URL) async throws -> Data) async throws -> URL? {
-    func get(_ path: String) async throws -> Data {
+  /// Stops as soon as more than `max` bytes arrive, whatever the server says the length is.
+  static func get(_ url: URL, max: Int) async throws -> Data {
+    guard allowed(url) else { throw URLError(.unsupportedURL) }
+    let c = URLSessionConfiguration.ephemeral
+    c.timeoutIntervalForRequest = 15; c.timeoutIntervalForResource = 180
+    let session = URLSession(configuration: c)
+    defer { session.invalidateAndCancel() }
+    let (bytes, response) = try await session.bytes(from: url)
+    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+    var data = Data()
+    for try await b in bytes {
+      if data.count >= max { throw Failure.tooLarge }
+      data.append(b)
+    }
+    return data
+  }
+
+  /// Downloads the files of the hosted signed list into a temp folder beside the cache and checks them; returns that folder, or nil if the cache holds this
+  /// very list (`have`: its `at`), or there is no cache and the list is of the build inside the app (`inside`), whose time is then remembered. Nothing is served from it until `swap`.
+  static func download(base: URL, into parent: URL, app: String, trust: Trust, have: Int?, inside: String? = nil) async throws -> URL? {
+    func fetch(_ path: String, max: Int) async throws -> Data {
       let enc = path.split(separator: "/").map { $0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }.joined(separator: "/")
-      let d = try await fetch(URL(string: enc, relativeTo: base)!.absoluteURL)
-      if d.isEmpty { throw Failure.empty(path) }
-      return d
+      return try await get(URL(string: enc, relativeTo: base)!.absoluteURL, max: max)
     }
-    let index = try await get("index.html")
-    guard let html = String(data: index, encoding: .utf8), html.lowercased().contains("<html"), let id = build(html: html) else { throw Failure.notHTML }
-    if id == have { return nil }
-    let sw = try await get("sw.js")
-    let names = Set(refs(html: html) + listed(sw: String(decoding: sw, as: UTF8.self))).subtracting(["index.html", "sw.js"]).sorted()
+    let signed = try await fetch(listName, max: listMax)
+    let (list, key) = try accept(signed, app: app, trust: trust)
+    if list.at == have { return nil }
+    if have == nil, list.build == inside { trust.took(key, list.at); return nil }
+    guard list.files["index.html"] != nil, list.files.keys.allSatisfy({ local($0) == $0 && $0 != listName && $0 != stampName }) else { throw Failure.incomplete }
     let fm = FileManager.default, tmp = parent.appendingPathComponent("tmp-\(UUID().uuidString)")
-    var sizes: [String: Int] = [:]
-    func put(_ path: String, _ d: Data) throws {
-      let to = tmp.appendingPathComponent(path)
-      try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try d.write(to: to)
-      sizes[path] = d.count
-    }
     do {
       try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
-      try put("index.html", index)
-      try put("sw.js", sw)
-      for n in names { try put(n, try await get(n)) }
-      try JSONEncoder.iso.encode(Stamp(build: id, fetched: Date(), app: app, host: base.host ?? "", files: sizes)).write(to: tmp.appendingPathComponent(stampName))
-      guard complete(tmp, app: app) != nil else { throw Failure.incomplete }
+      for (n, want) in list.files.sorted(by: { $0.key < $1.key }) {
+        let d = try await fetch(n, max: want.size), to = tmp.appendingPathComponent(n)
+        guard matches(d, want) else { throw Failure.changed(n) }
+        try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try d.write(to: to)
+      }
+      try signed.write(to: tmp.appendingPathComponent(listName))
+      try JSONEncoder.iso.encode(Stamp(build: list.build, fetched: Date(), app: app, host: base.host ?? "")).write(to: tmp.appendingPathComponent(stampName))
+      guard complete(tmp, app: app, trust: trust) != nil else { throw Failure.incomplete }
       return tmp
     } catch { try? fm.removeItem(at: tmp); throw error }
   }
@@ -109,10 +203,27 @@ enum Site {
     do { try fm.moveItem(at: tmp, to: cache) } catch { if fm.fileExists(atPath: prev.path) { try? fm.moveItem(at: prev, to: cache) }; throw error }
   }
 
+  /// The first start after an install: no page is loaded, so nothing opens the person's data, until a signed build for this shell has been fetched
+  /// (`fetched`: the shell it was last done for) or is held. An app without keys takes no updates and has no gate.
+  static func gated(_ trust: Trust, fetched: Int, held: Held?) -> Bool { !trust.keys.isEmpty && fetched != shell && held == nil }
+
+  /// One refresh: download, put in place, remember. true: a newer build is in place; false: what is here, or inside the app, is the newest.
+  /// Throws when that couldn't be told (offline, unsigned, broken off): what was there stays.
+  @MainActor static func update(base: URL, cache: URL, app: String, trust: Trust, inside: String?, put: (URL, URL) throws -> Void = { try swap($0, cache: $1) }) async throws -> Bool {
+    let parent = cache.deletingLastPathComponent()
+    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+    guard let tmp = try await download(base: base, into: parent, app: app, trust: trust, have: complete(cache, app: app, trust: trust)?.list.at, inside: inside) else { return false }
+    do { try put(tmp, cache) } catch { try? FileManager.default.removeItem(at: tmp); throw error }
+    guard let h = complete(cache, app: app, trust: trust) else { throw Failure.incomplete }
+    trust.took(h.key, h.list.at)
+    return true
+  }
+
   /// For the app menu.
-  static func label(_ s: Stamp?, version: String, built: String? = nil) -> String {
-    guard let s else { return "Version \(version) (built in\(built.map { ", build \($0)" } ?? ""))" }
-    return "Version \(version), hosted build \(s.build) from \(s.fetched.formatted(date: .abbreviated, time: .omitted))"
+  static func label(_ s: Stamp?, version: String, built: String? = nil, newerNeeded: Bool = false) -> String {
+    let more = newerNeeded ? " · A newer \(Brand.name) app is needed for the latest update" : ""
+    guard let s else { return "Version \(version) (built in\(built.map { ", build \($0)" } ?? ""))" + more }
+    return "Version \(version), hosted build \(s.build) from \(s.fetched.formatted(date: .abbreviated, time: .omitted))" + more
   }
 }
 

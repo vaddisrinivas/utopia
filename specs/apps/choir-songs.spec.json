@@ -19,7 +19,14 @@
    {
     "key": "part",
     "label": "Part",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Soprano",
+     "Alto",
+     "Tenor",
+     "Bass",
+     "All"
+    ]
    },
    {
     "key": "learned",
@@ -296,18 +303,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -395,7 +390,8 @@
       "song": "x",
       "part": "x",
       "learned": false,
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

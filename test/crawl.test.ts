@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { dataShape, flagsFor, jsonDiff, sampleValue, stateHash, treeDiff, treeShape } from "../scripts/lib/crawl";
 

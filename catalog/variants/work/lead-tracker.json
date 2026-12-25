@@ -76,6 +76,7 @@
    "notes": ""
   }
  ],
+ "timed": true,
  "with": [
   "person",
   "files",
@@ -83,7 +84,8 @@
   "place",
   "attach",
   "timer",
-  "money"
+  "money",
+  "pipeline"
  ],
  "replaces": [
   "lead-tracker"

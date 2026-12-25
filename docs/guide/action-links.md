@@ -21,7 +21,7 @@ Example: `utopia://run/calorie-log/water_up`.
 
 ## Turn links on for an app
 
-1. Open **Settings → Data → Your data & workflows**.
+1. Open **Settings → Your data**.
 2. Find the app. Switch on **Links can run actions**. The row shows the link prefix, `utopia://run/<app>/…`. The switch appears only for apps that have actions needing no screen.
 3. The first time a link runs an action, Utopia asks **Run it** or **Not now** and shows the values it was given. Say yes once and that action runs without asking from then on.
 

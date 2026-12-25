@@ -26,6 +26,7 @@ typealias Node = [String: Any]
 final class GlanceStore: ObservableObject {
   @Published private(set) var glance: [String: Any] = [:]
   @Published var said = ""
+  func clear() { glance = [:]; said = "" }
   init() { if let j = Spec.shared.string(forKey: "glance") { glance = Self.parse(j) } }
 
   var has: Bool { glance["at"] != nil }
@@ -33,9 +34,10 @@ final class GlanceStore: ObservableObject {
   var items: [Node] { glance["items"] as? [Node] ?? [] }
   var apps: [Node] { glance["apps"] as? [Node] ?? [] }
 
-  func keep(_ json: String) {
-    let g = Self.parse(json)
-    guard g["at"] != nil else { return }
+  /// Keeps a newer glance only (the relay's copy has the same time and fewer apps); one kept from a clock over a day ahead gives way. `force`: the simulator's screens.
+  func keep(_ json: String, force: Bool = false) {
+    let g = Self.parse(json), kept = glance["at"] as? Double ?? 0
+    guard let at = g["at"] as? Double, force || at > kept || kept > (Date().timeIntervalSince1970 + 86_400) * 1000 else { return }
     glance = g
     Spec.shared.set(json, forKey: "glance")
     WidgetCenter.shared.reloadAllTimelines()
@@ -64,11 +66,17 @@ struct GlanceHome: View {
       } else {
         Text(link.reachable ? "Waiting for your iPhone." : "Open Utopia on your iPhone.").font(.footnote)
       }
-      if !store.said.isEmpty { Text(store.said).font(.footnote).foregroundStyle(.secondary) }
+      Said(store: store)
       NavigationLink("Tools") { Tools(link: link) }
     }
     .navigationTitle("Today")
   }
+}
+
+/// The last line to the person: the iPhone's answer, or what came of a timer or an alarm.
+struct Said: View {
+  @ObservedObject var store: GlanceStore
+  var body: some View { if !store.said.isEmpty { Text(store.said).font(.footnote).foregroundStyle(.secondary) } }
 }
 
 /// The one number as a ring (when it has a progress) or as plain text.
@@ -129,18 +137,19 @@ struct Checks: View {
   let keys: [String]
   let app: String
   @ObservedObject var link: Link
-  @State private var done = Set<Int>()
+  @State private var done = Set<String>() // by key: a new glance moves the rows
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       ForEach(Array(items.enumerated()), id: \.offset) { i, text in
         if i < keys.count {
-          Toggle(isOn: Binding(get: { done.contains(i) }, set: { on in
-            if on { done.insert(i); link.ask(["do": "check", "app": app, "item": keys[i]]) }
-          })) { Text(text).font(.footnote).strikethrough(done.contains(i)) }
+          Toggle(isOn: Binding(get: { done.contains(keys[i]) }, set: { on in
+            if on { done.insert(keys[i]); link.ask(["do": "check", "app": app, "item": keys[i]]) }
+          })) { Text(text).font(.footnote).strikethrough(done.contains(keys[i])) }
             .accessibilityIdentifier("CheckBox")
         } else { Text("• \(text)").font(.footnote) }
       }
     }
+    .onChange(of: keys) { done.formIntersection(keys) }
   }
 }
 
@@ -180,18 +189,18 @@ struct Place: View {
 struct Crown: View {
   let node: Node
   @ObservedObject var link: Link
-  @State private var value = 0.0
+  @State private var turns = 0.0
   @Environment(\.dismiss) private var dismiss
   var body: some View {
-    let step = max(node["step"] as? Double ?? 1, 0.001)
+    let step = max(node["step"] as? Double ?? 1, 0.001), start = node["value"] as? Double ?? 0
+    let value = ((start + turns.rounded() * step) * 1000).rounded() / 1000 // steps from the app's own number; only one that began below zero goes below it
     VStack(spacing: 8) {
       Text(node["label"] as? String ?? "").font(.footnote).foregroundStyle(.secondary)
       Text(value.formatted()).font(.system(size: 44, weight: .bold, design: .rounded)).contentTransition(.numericText())
       Button("Send") { link.ask(["do": "run", "app": node["app"] as? String ?? "", "action": node["action"] as? String ?? "", "text": value.formatted(.number.grouping(.never))]); dismiss() }.buttonStyle(.borderedProminent)
     }
     .focusable()
-    .digitalCrownRotation($value, from: 0, through: 100_000, by: step, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-    .onAppear { value = node["value"] as? Double ?? Double(node["value"] as? Int ?? 0) }
+    .digitalCrownRotation($turns, from: start < 0 ? -100_000 : -(start / step).rounded(.down), through: 100_000, by: 1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
   }
 }
 
@@ -212,7 +221,7 @@ struct Shot: View {
         AppGlance(app: a, link: link)
       case "tools": Tools(link: link)
       case "crown": Crown(node: (store.apps.first?["view"] as? [Node] ?? []).first { $0["t"] as? String == "stepper" } ?? [:], link: link)
-      case "workout": WorkoutView()
+      case "workout": WorkoutView(w: link.workouts)
       case "alarm": AlarmView(link: link)
       case "timer": TimerView(link: link)
       case "own": OnItsOwn(link: link)
@@ -220,7 +229,7 @@ struct Shot: View {
       default: GlanceHome(link: link, store: store)
       }
     }
-    .onAppear { if let j = ProcessInfo.processInfo.environment["UTOPIA_GLANCE"] { store.keep(j) } }
+    .onAppear { if let j = ProcessInfo.processInfo.environment["UTOPIA_GLANCE"] { store.keep(j, force: true) } }
   }
 }
 #endif

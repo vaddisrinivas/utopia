@@ -6,12 +6,13 @@ import { giveFile } from "./browser";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 
-/** A file goes out the way a shared app does: the Share sheet on a phone; on the web the share sheet with the file, the Save dialog or a download (browser.ts). */
+/** A file goes out the way a shared app does: the Share sheet on a phone; on the web the share sheet with the file, the Save dialog or a download (browser.ts). False: the person closed it (only the web says so). */
 export async function sendFile(name: string, text: string, mime: string, title = name) {
-  if (Platform.OS === "web") return void (await giveFile(URL.createObjectURL(new Blob([text], { type: mime })), name, mime));
+  if (Platform.OS === "web") return (await giveFile(URL.createObjectURL(new Blob([text], { type: mime })), name, mime)) !== "cancelled";
   const file = new File(Paths.cache, name);
   await file.write(text);
   await Sharing.shareAsync(file.uri, { mimeType: mime, dialogTitle: title });
+  return true;
 }
 
 /** A file picker (the system's on a phone): the picked file's text, or null when nothing was picked. */

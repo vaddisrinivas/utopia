@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "stamp-album",
   "name": "Stamp Album",
   "icon": "mailbox-outline",
@@ -23,13 +23,20 @@
    },
    {
     "key": "year",
+    "avg": false,
     "label": "Year",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "mint",
     "label": "Mint",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,265 +45,33 @@
     "stamp": "Penny Black",
     "country": "UK",
     "year": 1840,
-    "mint": false
+    "mint": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "stamp": "Inverted Jenny",
     "country": "USA",
     "year": 1918,
-    "mint": false
+    "mint": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "stamp": "Tiger 2022",
     "country": "India",
     "year": 2022,
-    "mint": true
+    "mint": true,
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "double"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "stamp",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/stamps"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/stamp"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Stamp is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/stamps",
-         "top": true,
-         "item": {
-          "stamp": {
-           "@path": "/draft/stamp"
-          },
-          "country": {
-           "@path": "/draft/country"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "mint": {
-           "@path": "/draft/mint"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/stamps",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "stamp": {
-           "@path": "/draft/stamp"
-          },
-          "country": {
-           "@path": "/draft/country"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "mint": {
-           "@path": "/draft/mint"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Stamp saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📮 Stamp Album\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "stamp"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "stamps": {
-     "text": "stamp"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "866abb7bbd278de2"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "stamp": "",
-    "country": "",
-    "year": 1840,
-    "mint": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "stamp"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -307,7 +82,9 @@
       "stamp": "x",
       "country": "x",
       "year": 0,
-      "mint": false
+      "mint": false,
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

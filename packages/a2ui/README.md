@@ -6,10 +6,10 @@
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/a2ui/<path>`, importer count):
 
-- `(package root)` (72)
+- `(package root)` (92)
 - `types` (11)
-- `functions` (5)
-- `catalog` (4)
+- `functions` (8)
+- `catalog` (5)
 - `index` (3, tests only)
 - `expressions` (2)
 - `pointer` (2)

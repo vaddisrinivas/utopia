@@ -24,7 +24,7 @@ export type ValidationResult = { valid: boolean; code?: string; message?: string
 
 const ok: ValidationResult = { valid: true };
 const fail = (code: string, message?: string): ValidationResult => ({ valid: false, code, message });
-const num = (v: unknown): number => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+const num = (v: unknown): number => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(/^\s*-?\d{1,3}(,\d{2,3})*,\d{3}(\.\d+)?\s*$/.test(v) ? v.replace(/,/g, "") : v) : NaN);
 const str = (v: unknown): string => (v === null || v === undefined ? "" : String(v));
 
 /** Static safety check for the A2UI regex dialect (partial: length, disallowed syntax, nested unbounded quantifiers). */

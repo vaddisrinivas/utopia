@@ -7,4 +7,4 @@ await import("@utopia/runner/node-register");
 // The Keychain module has no Node build: secrets go to a 0600 file instead (packages/runner/secrets.node.ts).
 const nodeSecrets = pathToFileURL(new URL("../packages/runner/secrets.node.ts", import.meta.url).pathname).href;
 registerHooks({ resolve: (spec, ctx, next) => (/(^|\/)native\/secrets$/.test(spec) ? { url: nodeSecrets, shortCircuit: true } : next(spec, ctx)) });
-await import("@utopia/runner/cli-main");
+await import("@utopia/runner/cli-main.mts"); // Node resolves a package file only by its full name

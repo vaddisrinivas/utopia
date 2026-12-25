@@ -1,6 +1,8 @@
 // Fake cloud services for tests: Google Drive v3 and Drime, in memory, as `fetch`. Shared by drive.test, drime.test and storage-backends.test.
 import { expect } from "vitest";
 
+const Plain = Response; // as a browser has it: a relay started in the same test puts its own in the global place, and that one can't be watched (packages/net/fetch.ts)
+
 /** Google Drive v3 in memory, as `fetch`: the calls driveStore makes, with drive.file's view (this app's files only). */
 export type F = { id: string; name: string; mimeType: string; parents: string[]; trashed: boolean; body: string; bin?: boolean };
 export const DIR = "application/vnd.google-apps.folder";
@@ -42,6 +44,9 @@ export const drive = (files: F[] = []) => {
       const f = { id: `d${++n}`, parents: ["root"], trashed: false, body: "", ...JSON.parse(body) };
       return files.push(f), Response.json({ id: f.id });
     }
+    const hidden = file && file.parents.includes("appDataFolder"); // no trash there
+    if (method === "DELETE" && file) return files.splice(files.indexOf(file), 1), new Plain(null, { status: 204 });
+    if (method === "PATCH" && hidden && JSON.parse(body).trashed) return Response.json({ error: { errors: [{ reason: "notSupportedForAppDataFolderFiles" }] } }, { status: 403 });
     if (method === "PATCH" && file) return Object.assign(file, JSON.parse(body)), Response.json({ id: file.id });
     return new Response(null, { status: 400 });
   };

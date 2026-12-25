@@ -1,7 +1,7 @@
 // Tests render apps without the native UI libraries: every kit library becomes a plain View that keeps its children.
 import { createElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import glyphMap from "../../node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json";
+import glyphMap from "@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json";
 // Charts show their labels and markdown shows its plain text, so tests can still find both.
 const C = (p: { children?: ReactNode; data?: { label?: string }[] }) =>
   createElement(View, null, typeof p.children === "string" ? createElement(Text, null, p.children.replace(/^#+\s+|\*\*|__|`/gm, "")) : p.children,

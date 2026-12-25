@@ -1,4 +1,6 @@
 // Splash hand-off (docs/guide/brand-assets.md): `loaded` when every script has run (the bundle is in), `done` once React has put the first screen in #root. The splash never takes taps (pointer-events:none) and fades in two phases (art out under an opaque night, then the night out; --splash-out-art/--splash-out-bg in scripts/splash.html) and is removed after both; a dialog enters only after it is gone. The first load of a browser session also waits for the drawing (2.4 s after navigation start; later loads and reduced motion do not), so the wait never exceeds 2.5 s unless the app itself is slower.
+// zod probes `new Function` once, which the page's CSP refuses and reports (ADR 0048): say so before the bundle runs.
+globalThis.__zod_globalConfig = { jitless: true };
 (function () {
   var s = document.getElementById("splash"), r = document.getElementById("root");
   if (!s || !r) return;

@@ -1,0 +1,376 @@
+{
+ "id": "dayplan",
+ "summary": "Day by day: one day's entries in order of time, and arrows to the day before and after. Opens on today, or on the next day that has something.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:sort",
+  "function:take",
+  "function:formatDate",
+  "function:groupCount"
+ ],
+ "ui": {
+  "pday": ""
+ },
+ "computed": {
+  "/view/dated": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": ""
+      }
+     }
+    },
+    "by": "{{date}}"
+   }
+  },
+  "/view/dayahead": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -1
+        }
+       }
+      }
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/dayfirst": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "by": "{{date}}",
+      "desc": true
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/pday": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/pday"
+      }
+     }
+    },
+    "then": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/view/dayahead"
+        }
+       }
+      },
+      "then": {
+       "@path": "/view/dayfirst/0/{{date}}"
+      },
+      "else": {
+       "@path": "/view/dayahead/0/{{date}}"
+      }
+     }
+    },
+    "else": {
+     "@path": "/ui/pday"
+    }
+   }
+  },
+  "/view/days": {
+   "@call": "groupCount",
+   "args": {
+    "list": {
+     "@path": "/view/dated"
+    },
+    "field": "{{date}}"
+   }
+  },
+  "/view/dayprev": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/dated"
+        },
+        "below": {
+         "{{date}}": {
+          "@path": "/view/pday"
+         }
+        }
+       }
+      },
+      "by": "{{date}}",
+      "desc": true
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/daynext": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "above": {
+       "{{date}}": {
+        "@path": "/view/pday"
+       }
+      }
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/dayno": {
+   "@call": "add",
+   "args": {
+    "a": {
+     "@call": "count",
+     "args": {
+      "list": {
+       "@path": "/view/days"
+      },
+      "below": {
+       "label": {
+        "@path": "/view/pday"
+       }
+      }
+     }
+    },
+    "b": 1
+   }
+  },
+  "/view/dayrows": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/dated"
+      },
+      "above": {
+       "{{date}}": ""
+      },
+      "where": {
+       "{{date}}": {
+        "@path": "/view/pday"
+       }
+      }
+     }
+    },
+    "by": "time",
+    "numeric": true,
+    "locale": "auto"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_day",
+   "component": "Column",
+   "children": [
+    "dp_none",
+    "dp_row",
+    "dp_list"
+   ]
+  },
+  {
+   "id": "dp_none",
+   "component": "Text",
+   "text": "Give a {{item}} a date and its day shows here.",
+   "variant": "caption",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/dated"
+     }
+    }
+   }
+  },
+  {
+   "id": "dp_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "dp_prev",
+    "dp_head",
+    "dp_next"
+   ],
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/dated"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "dp_prev",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "dp_prev_i",
+   "action": {
+    "event": {
+     "name": "day_go",
+     "context": {
+      "to": {
+       "@path": "/view/dayprev/0/{{date}}"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "Day before"
+   }
+  },
+  {
+   "id": "dp_prev_i",
+   "component": "Icon",
+   "name": "chevron-left"
+  },
+  {
+   "id": "dp_head",
+   "component": "Text",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${formatDate(value: ${/view/pday}, format: 'EEE, MMM d')} · day ${/view/dayno} of ${length(value: ${/view/days})}"
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "dp_next",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "dp_next_i",
+   "action": {
+    "event": {
+     "name": "day_go",
+     "context": {
+      "to": {
+       "@path": "/view/daynext/0/{{date}}"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "Day after"
+   }
+  },
+  {
+   "id": "dp_next_i",
+   "component": "Icon",
+   "name": "chevron-right"
+  },
+  {
+   "id": "dp_list",
+   "component": "List",
+   "children": {
+    "path": "/view/dayrows"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "{{text2}}",
+    "meta": "{{meta}}"
+   },
+   "primary": {
+    "label": "Edit",
+    "a11y": "{{editLabel}}",
+    "action": {
+     "event": {
+      "name": "edit",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Day by day",
+   "child": "t_day",
+   "order": 11
+  }
+ ],
+ "actions": {
+  "day_go": [
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/pday",
+      "to": {
+       "@path": "/$event/to"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

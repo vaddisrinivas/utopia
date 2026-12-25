@@ -179,7 +179,9 @@
             "height": 320,
             "autoRotate": true,
             "environment": "studio",
-            "label": "The model, turning",
+            "@accessibility": {
+              "label": "The model, turning"
+            },
             "nodes": [
               {
                 "id": "m",

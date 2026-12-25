@@ -19,7 +19,13 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Moderate",
+     "Hard",
+     "Brutal"
+    ]
    },
    {
     "key": "km",
@@ -262,11 +268,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

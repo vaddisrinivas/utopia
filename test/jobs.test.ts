@@ -1,3 +1,4 @@
+// @no-shell
 // ADR 0065 durable triggers + server functions: acceptance. A person can (1) have a time trigger fire a workflow once, even across a restart,
 // (2) have a webhook with a bad signature refused, (3) have a server job run with every device off under the agent limits, (4) never see a secret in output or audit.
 import { beforeEach, describe, expect, it } from "vitest";
@@ -52,6 +53,12 @@ describe("durable triggers", () => {
     const job: Job = { id: "m", app: "a", trigger: { kind: "time", everyMs: 1000 }, logic: { initial: "go", states: { go: { entry: ["note"], always: "done" }, done: { type: "final" } } }, registry: { actions: { note: { capability: "data.read", args: { x: 1 } } } } };
     expect(await fire(job, { kind: "time", now: 5000 }, deps())).toMatchObject({ fired: true, ok: true });
     expect(calls.map((c) => c.cap)).toEqual(["data.read"]);
+  });
+  it("logic that stops on an error is reported as failed, never as run", async () => {
+    const job: Job = { id: "half", app: "a", trigger: { kind: "time", everyMs: 1000 }, logic: { initial: "go", states: { go: { entry: ["boom"], type: "final" } } }, registry: { actions: { boom: () => { throw new Error("broke"); } } } };
+    const r = await fire(job, { kind: "time", now: 1000 }, deps());
+    expect(r.ok).toBe(false);
+    expect(logs.join(" ")).not.toContain("half: ran");
   });
 });
 

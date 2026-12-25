@@ -28,10 +28,29 @@ const banner = (bg) => `<?xml version="1.0" encoding="utf-8"?>
 </layer-list>
 `;
 
+// A phone restored from a backup, or set up from another phone, must not show a workplace entry before Utopia has asked whether that was
+// erased, and the car, the launcher and the widgets read these without JS. Only copies Utopia writes again at its next start: the
+// person's data stays in the backup. Kept in it although copies: alarms (sharedpref utopia-alarms, the only record of them).
+const COPIES = [["file", "voice.json"], ["file", "glance.json"], ["file", "glance.json.tmp"], ["file", "ExpoWidgets/"], ["sharedpref", "utopia-voice.xml"], ["sharedpref", "expo.modules.widgets.xml"],
+  ["sharedpref", "expo.modules.notifications.SharedPreferencesNotificationsStore.xml"]];
+const excluded = COPIES.map(([domain, at]) => `<exclude domain="${domain}" path="${at}" />`).join("");
+const xml = (body) => `<?xml version="1.0" encoding="utf-8"?>\n<!-- Made by plugins/surfaces.js -->\n${body}\n`;
+const BACKUP = {
+  utopia_data_extraction: xml(`<data-extraction-rules><cloud-backup>${excluded}</cloud-backup><device-transfer>${excluded}</device-transfer></data-extraction-rules>`), // Android 12+
+  utopia_full_backup: xml(`<full-backup-content>${excluded}</full-backup-content>`), // Android 11 and older
+};
+const backup = (config) => withAndroidManifest(config, (c) => {
+  Object.assign(c.modResults.manifest.application[0].$, { "android:dataExtractionRules": "@xml/utopia_data_extraction", "android:fullBackupContent": "@xml/utopia_full_backup" });
+  return c;
+});
+
 const files = (config) => withDangerousMod(config, ["android", (c) => {
   const root = c.modRequest.platformProjectRoot, res = path.join(root, "app/src/main/res/drawable");
   fs.mkdirSync(res, { recursive: true });
   fs.writeFileSync(path.join(res, "tv_banner.xml"), banner(c.android?.adaptiveIcon?.backgroundColor ?? "#FFFFFF"));
+  const rules = path.join(root, "app/src/main/res/xml");
+  fs.mkdirSync(rules, { recursive: true });
+  for (const [name, body] of Object.entries(BACKUP)) fs.writeFileSync(path.join(rules, `${name}.xml`), body);
   fs.cpSync(path.dirname(require.resolve("./wear/build.gradle")), path.join(root, "wear"), { recursive: true });
   fs.writeFileSync(path.join(root, "wear/app.properties"), `applicationId=${c.android.package}\nversionCode=${c.android.versionCode ?? 1}\nversionName=${c.version}\nlabel=${c.name}\n`);
   return c;
@@ -42,4 +61,4 @@ const wear = (config) => withSettingsGradle(config, (c) => {
   return c;
 });
 
-module.exports = (config) => wear(files(tv(config)));
+module.exports = (config) => wear(files(backup(tv(config))));

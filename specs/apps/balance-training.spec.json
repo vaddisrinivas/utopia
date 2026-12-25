@@ -23,13 +23,17 @@
    },
    {
     "key": "sec",
-    "label": "Sec",
+    "label": "Seconds",
     "type": "number"
    },
    {
     "key": "eyes",
     "label": "Eyes",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Open",
+     "Closed"
+    ]
    }
   ],
   "seed": [
@@ -101,24 +105,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/holds"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "sec"
       }
@@ -329,18 +316,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -424,7 +399,8 @@
       "name": "x",
       "date": "2026-01-01",
       "sec": 0,
-      "eyes": "x"
+      "eyes": "x",
+      "remind": false
      }
     ]
    }

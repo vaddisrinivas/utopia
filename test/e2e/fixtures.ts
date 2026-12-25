@@ -71,10 +71,18 @@ export const body = (p: Page) => p.textContent("body").then((x) => x ?? "");
 export const textHas = (p: Page, re: RegExp | string, timeout = 15000) =>
   p.waitForFunction(([src, flags, plain]) => (plain ? document.body.innerText.includes(src) : new RegExp(src, flags).test(document.body.innerText)), typeof re === "string" ? [re, "", true] as const : [re.source, re.flags, false] as const, { timeout }).then(() => true, () => false);
 /** The consent screen on a first open: allow it when it comes, then wait for the app. */
-/** A fresh app opens empty (ADR 0077): load its sample rows, as a person would with "Try with sample data". */
+/** A fresh app opens empty (ADR 0077): load its sample rows, as a person would with "Show me an example". */
 export async function sample(p: Page, timeout = 6000) {
-  const b = p.getByRole("button", { name: "Try with sample data" });
+  const b = p.getByRole("button", { name: "Show me an example" });
   if (await b.waitFor({ timeout }).then(() => true, () => false)) { await b.click(); await p.waitForTimeout(500); }
+}
+/** An app opens with tagged sample rows (74993eca6): take them out the way a person does, with Home's one Clear. */
+export async function clearSampleData(p: Page) {
+  await p.goto(`${url}/`, { waitUntil: "networkidle" });
+  await p.getByRole("button", { name: "Clear sample data" }).click();
+  await p.getByText("Clear the sample data of every app?").waitFor();
+  await p.getByRole("button", { name: "Clear sample data" }).last().click();
+  await p.getByRole("button", { name: "Clear sample data" }).waitFor({ state: "detached" });
 }
 /** A pasted sync code asks first (nothing is paired before the yes): answer it. */
 export async function confirmSync(p: Page) {

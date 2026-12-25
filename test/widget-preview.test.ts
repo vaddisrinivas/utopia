@@ -31,4 +31,15 @@ describe("widget preview plugin", () => {
     expect(patch(d)).toBe(0);
     expect(patch(join(d, "nothing"))).toBe(0);
   });
+  it("gives each widget its own preview", () => {
+    const d = res(), names = ["utopia_actions", "utopiapinned", "utopia"];
+    for (const n of names) writeFileSync(join(d, "xml", `${n}.xml`), provider);
+    expect(patch(d)).toBe(3);
+    const shown = names.map((n) => readFileSync(join(d, "layout", `${/@layout\/(\w+)/.exec(readFileSync(join(d, "xml", `${n}.xml`), "utf8"))![1]}.xml`), "utf8"));
+    expect(new Set(shown).size).toBe(3);
+  });
+  it("patches after every other android mod, so expo-widgets has written its provider files", () => {
+    const plugin = createRequire(import.meta.url)("../plugins/widgetPreview.js") as (c: object) => { mods?: { android?: Record<string, unknown> } };
+    expect(Object.keys(plugin({ name: "x", slug: "x" }).mods?.android ?? {})).toEqual(["finalized"]);
+  });
 });

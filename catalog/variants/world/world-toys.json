@@ -27,6 +27,7 @@
   },
   {
    "key": "best",
+   "sum": false,
    "label": "Best stack",
    "type": "number"
   },

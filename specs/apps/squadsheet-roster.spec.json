@@ -18,17 +18,25 @@
    },
    {
     "key": "num",
-    "label": "Num",
-    "type": "number"
+    "avg": false,
+    "label": "Number",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "pos",
-    "label": "Pos",
-    "type": "text"
+    "label": "Position",
+    "type": "choice",
+    "options": [
+     "Goalkeeper",
+     "Defender",
+     "Midfield",
+     "Forward"
+    ]
    },
    {
     "key": "avail",
-    "label": "Avail",
+    "label": "Available",
     "type": "bool"
    }
   ],
@@ -57,7 +65,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "face": "name"
  },
  "extras": {
   "computed": {
@@ -322,11 +331,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

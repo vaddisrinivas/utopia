@@ -4,10 +4,12 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { requireOptionalNativeModule } from "expo";
 import * as LocalAuth from "expo-local-authentication";
-import { Platform } from "react-native";
+import { isWeb } from "@utopia/util/platform";
+import { isMe } from "./proof";
+import { heldBy, ruledApp } from "@utopia/net/rules";
 import { LOCK_KEY, lockedApp, readLock } from "@utopia/runtime/soloLock";
-export { lockedApp };
 import { renewPasskey, webPasskey, webPasskeyAvailable } from "@utopia/sync/webPasskey";
+export { lockedApp };
 
 /**
  * One app only: Utopia opens straight into it and shows nothing else; Settings changes it.
@@ -33,9 +35,10 @@ const matches = (pin: string, stored: string | Salted) =>
 const read = (): Lock | null => readLock() as Lock | null;
 let passed = false; // the exit check was passed: Settings stays open until you're back in the app
 
-export const hasCode = () => !!read()?.pin;
+/** Leaving the one app takes a check: an exit code, or a manager's rule (then this device's own check). */
+export const hasCode = () => !!read()?.pin || !!ruledApp();
 /** Settings may open: there's no exit code, or it was just passed. */
-export const settingsOpen = () => passed || !hasCode();
+export const settingsOpen = () => !heldBy() && (passed || !hasCode());
 export const relock = () => void (passed = false);
 
 /** Shows only this app. An exit code is optional; with none given, the one already set stays. */
@@ -47,15 +50,18 @@ export function lockTo(app: string, pin = "") {
 }
 
 /** Face ID / fingerprint is set up here (with the phone's passcode as its fallback). */
-export const canUseFace = async () => (Platform.OS === "web" ? webPasskeyAvailable() : (await LocalAuth.hasHardwareAsync()) && (await LocalAuth.isEnrolledAsync()));
+export const canUseFace = async () => (isWeb() ? webPasskeyAvailable() : (await LocalAuth.hasHardwareAsync()) && (await LocalAuth.isEnrolledAsync()));
 
 /** The exit check: the code, or with none given Face ID / fingerprint / passcode. True when Settings may open. */
 export async function pass(pin?: string) {
+  if (heldBy()) return false; // locked as lost: only another of the person's devices opens it
   const l = read();
-  if (!l?.pin) return true;
-  const ok = pin !== undefined ? (await Promise.resolve(), matches(pin, l.pin)) : Platform.OS === "web" ? (await webPasskey()) === "ok" : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Change the app" })).success;
+  if (!l?.pin) {
+    return (passed = !ruledApp() || (await isMe("Change the app")));
+  }
+  const ok = pin !== undefined ? (await Promise.resolve(), matches(pin, l.pin)) : isWeb() ? (await webPasskey()) === "ok" : (await canUseFace()) && (await LocalAuth.authenticateAsync({ promptMessage: "Change the app" })).success;
   if (ok) {
-    if (pin !== undefined && Platform.OS === "web") void renewPasskey(); // a passkey removed from the device is made again after the code
+    if (pin !== undefined && isWeb()) void renewPasskey(); // a passkey removed from the device is made again after the code
     passed = true;
     // old unsalted entry: rewrite it in the new form now the code is known
     if (pin !== undefined && typeof l.pin === "string") globalThis.localStorage.setItem(KEY, JSON.stringify({ ...l, pin: salted(pin) } satisfies Lock));

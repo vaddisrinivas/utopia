@@ -19,7 +19,14 @@
    {
     "key": "use",
     "label": "Use",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Daily",
+     "Tempo",
+     "Long",
+     "Trail",
+     "Race"
+    ]
    },
    {
     "key": "km",
@@ -234,11 +241,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

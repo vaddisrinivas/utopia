@@ -3,7 +3,7 @@
 // The owner approves B and C as editors and D as a viewer (the short codes must match), all four converge, the viewer is refused, two people edit one field offline (nothing is lost, ADR 0022),
 // the owner removes C (new code; C keeps its copy and stops receiving), D leaves, the owner stops sharing, and sharing one app exposes no other app's data.
 import type { Page } from "@playwright/test";
-import { allowIfAsked, body, check, poll, relay, sample, step, test, textHas, url } from "./fixtures";
+import { allowIfAsked, body, check, expect, poll, relay, sample, step, test, textHas, url } from "./fixtures";
 
 test.use({ actionTimeout: 15_000 }); // a missing button fails in 15 s with its name, not at the end of the 10 minutes
 
@@ -55,14 +55,17 @@ const rename = async (p: Page, to: string) => {
   await p.getByRole("button", { name: /^Edit\b/ }).last().click(); // the oldest expense, Cabin rental
   const f = p.getByLabel("What");
   await f.fill(to);
+  await expect(f, "the form holds what was typed").toHaveValue(to);
   await p.getByRole("button", { name: "Save", exact: true }).click();
-  await poll(() => has(p, to), 8000);
+  expect(await poll(() => has(p, to), 8000), `Save stored the typed name ${to}`).toBe(true);
 };
+/** What can't be undone asks first (60c652136): the question is up, then its yes. */
+const yes = (p: Page, button: string) => p.getByRole("dialog").filter({ hasText: "This can't be undone here." }).getByRole("button", { name: button, exact: true }).click();
 const sheetText = async (p: Page) => { await openShare(p); const x = await body(p); await closeShare(p); return x; };
 const codeOf = async (p: Page) => (await sheetText(p)).match(/Waiting for the owner to add this device \(([^)]+)\)/)?.[1] ?? "";
 const joinByBox = async (p: Page, link: string) => {
   await p.goto(url, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
+  await p.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).first().click();
   await p.getByLabel("Search your apps", { exact: true }).fill(link);
   await p.getByRole("button", { name: /^Join this shared app/ }).waitFor();
   await p.keyboard.press("Enter");
@@ -79,7 +82,7 @@ const joinBySettings = async (p: Page, link: string) => {
   await p.waitForFunction((id) => !!document.body.innerText && true, APP);
 };
 /** The row of a device asking to join (or a member), then its button. */
-const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: button, exact: true });
+const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: new RegExp(`^${button}(:|$)`) });
 const allKeys = (p: Page) => p.evaluate(() => { const o: Record<string, string> = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; o[k] = localStorage.getItem(k)!; } return o; });
 /** Every other app's saved data, less its computed cache and screen state (view, ui, draft, stats) and empty lists, which change whenever a screen is looked at. */
 const otherApps = async (p: Page) => Object.fromEntries(Object.entries(await allKeys(p)).filter(([k]) => k.startsWith("utopia:data:") && k !== `utopia:data:${APP}`).map(([k, v]) => [k, JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(v)).filter(([x, y]) => !x.startsWith("$") /* ADR 0077 bookkeeping marker, set when an app opens */ && !["view", "ui", "draft", "stats"].includes(x) && !(Array.isArray(y) && !y.length))))]));
@@ -135,11 +138,12 @@ test("four people share one app", async ({ person }) => {
   await po.getByText(`Device ${codes.B} asks to join`).waitFor({ state: "hidden" });
   await rowButton(po, `Device ${codes.C} asks to join`, "Editor").click();
   await po.getByText(`Device ${codes.C} asks to join`).waitFor({ state: "hidden" });
-  await rowButton(po, `Device ${codes.D} asks to join`, "Viewer").click();
+  await rowButton(po, `Device ${codes.D} asks to join`, "Reader").click();
   await po.getByText(`Device ${codes.D} asks to join`).waitFor({ state: "hidden" });
   await closeShare(po);
-  for (const [who, p, role] of [["B", pb, "editor"], ["C", pc, "editor"], ["D", pd, "viewer"]] as const) {
+  for (const [who, p, role] of [["B", pb, "editor"], ["C", pc, "editor"], ["D", pd, "reader"]] as const) {
     await syncNow(p);
+    // a viewer is called a reader (b9a8156b0)
     check(`${who} is now a${role === "editor" ? "n" : ""} ${role}`, await poll(async () => new RegExp(`Your role: ${role}`).test(await sheetText(p)), 15000));
   }
 
@@ -163,7 +167,7 @@ test("four people share one app", async ({ person }) => {
   const winner = (await has(po, "Cabin by owner")) ? "Cabin by owner" : "Cabin by B", loser = winner === "Cabin by B" ? "Cabin by owner" : "Cabin by B";
   check("offline edits to one field converge on one version", (await has(pb, winner)) && !(await has(pb, loser)) && !(await has(po, loser)), `${winner} vs ${await expenses(po)}`);
   await po.goto(`${url}/conflicts`, { waitUntil: "networkidle" }); await pb.goto(`${url}/conflicts`, { waitUntil: "networkidle" });
-  const card = (p: Page) => p.getByText("Group Expenses · expenses › x1 › what").first().locator('xpath=ancestor::*[.//*[@role="button" and starts-with(@aria-label, "Compare and choose")]][1]').getByRole("button", { name: /^Compare and choose/ }).first(); // the row's chevron (its label names the app; the title beside it names the field)
+  const card = (p: Page) => p.getByText("Group Expenses · expenses › x1").first().locator('xpath=ancestor::*[.//*[@role="button" and starts-with(@aria-label, "Compare and choose")]][1]').getByRole("button", { name: /^Compare and choose/ }).first(); // the row's chevron (its label names the app and the record, one row per record: 086e9ac99)
   const shown = await Promise.all([po, pb].map((p) => card(p).waitFor({ timeout: 8000 }).then(() => true, () => false)));
   check("the clash on the edited field is listed as a conflict on the people who made the edits", shown.some(Boolean), (await body(po)).slice(0, 300));
   const who = shown[0] ? po : pb;
@@ -176,6 +180,7 @@ test("four people share one app", async ({ person }) => {
   // 7. the owner removes C: a new code; B and D keep working; C keeps its copy and stops receiving
   await openShare(po);
   await rowButton(po, `Device ${codes.C}`, "Remove").click();
+  await yes(po, "Remove");
   await textHas(po, "Removed", 8000);
   // the new key is made after "Removed" shows: copy again until the link is the new one (a copy made mid-rekey copies nothing or the old link)
   const clipNow = () => po.evaluate(() => (window as unknown as { __clip?: string }).__clip);
@@ -193,11 +198,13 @@ test("four people share one app", async ({ person }) => {
   // 8. D leaves; the owner stops sharing; everyone keeps a copy
   await openShare(pd);
   await pd.getByRole("button", { name: "Leave", exact: true }).click();
+  await yes(pd, "Leave");
   await textHas(pd, "isn't shared now", 8000);
   check("D leaves and keeps its copy", (await has(pd, "B dinner", "Owner coffee")) && /Share data live|Start sharing/.test(await body(pd)));
-  await converge([po], async () => !/Device [0-9A-F]{4}·[0-9A-F]{4}\s*viewer/.test(await sheetText(po)), 2);
+  await converge([po], async () => !/Device [0-9A-F]{4}·[0-9A-F]{4}\s*reader/.test(await sheetText(po)), 2);
   await openShare(po);
   await po.getByRole("button", { name: "Stop sharing" }).click();
+  await yes(po, "Stop sharing");
   await textHas(po, "isn't shared now", 8000);
   await closeShare(po).catch(() => undefined);
   await pb.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" });

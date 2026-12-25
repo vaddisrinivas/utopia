@@ -243,6 +243,13 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "go": "add"
     }
    ],

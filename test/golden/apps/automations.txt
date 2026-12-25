@@ -1,7 +1,7 @@
 # automations — Automations
 
 ## data
-start #af7ecf815e rules:[11] history:[3] ui:object $me:object view:object
+start #81b4278d37 rules:[11] history:[3] ui:object $me:object view:object
 computed /view/on = 3
 computed /view/n = 11
 reload same; reopen same
@@ -14,7 +14,7 @@ newer data kept: 2
     Text#h text="# Automations"
     Row#stats visible=true align="center"
       Stat#s_on label="Rules on" value=3 caption="of all your rules"
-      Stat#s_ran label="Runs today" value=1
+      Stat#s_ran label="Runs today" value=0
       Stat#s_last label="Last run" value=""
     Row#bar align="center"
       Button#b_new action=new_rule{} variant="primary"
@@ -24,8 +24,6 @@ newer data kept: 2
       Button#b_more action=show_more{}
         Text#b_more_t text="Details"
     Row#bar2 align="center" visible=true
-      Button#b_undo action=undo_last{}
-        Text#b_undo_t text="Undo last run"
       Button#b_stop action=pause_all{}
         Text#b_stop_t text="Pause all"
     List#rules item={"view":"rr"} tap=false
@@ -100,13 +98,14 @@ ai_step button={}
   /ui/draft/then = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 call_hook args={} native=[["connector",{"message":" ran","use":"hook.ping"}]]
-  headless ok "Done" #63cb47b2e3
+  headless ok "Done" #fd79c6a692
 clear_history button={} toast=["History cleared"]
   /history = []
-  headless ok "History cleared" #0e6b7d789e
-daily_check args={}
-  /history = [{"at":"2026-03-14","id":"0000000000000001","kind":"ra…#373933004d
-  headless ok "Done" #b47130a4a2
+  headless ok "History cleared" #fd79c6a692
+daily_check args={} native=[["notify",{"title":"Morning briefing ran"}]]
+  /history = [{"at":"2026-03-14","id":"0000000000000001","kind":"ra…#0e185618cc
+  /rules/0/runs = 5
+  headless ok "Done" #fd79c6a692
 down button={"id":"r1"}
   /rules/0/detail = "Every 15 minutes"
   /rules/0/id = "r2"
@@ -122,68 +121,70 @@ down button={"id":"r1"}
   /rules/1/runs = 4
   /rules/1/then = "Notify with today's list"
   /rules/1/when = "time"
-  headless ok "Done" #63cb47b2e3
+  headless refused "Automations: What it was to change isn't there, so nothing changed"
 drop_rule button={"id":"r1"} toast=["Rule removed"]
   /rules = [{"cond":"","detail":"Every 15 minutes","enabled":true…#d26aaf6670
   /view/n = 10
   /view/on = 2
-  headless ok "Rule removed" #63cb47b2e3
+  headless ok "Rule removed" #fd79c6a692
 dry_run button={"name":"Morning briefing","perms":"Sends you a notification",…#b6317a1210 →dry
-  /history = [{"at":"2026-03-14","id":"0000000000000004","kind":"dr…#f160f0d484
+  /history = [{"at":"2026-03-14","id":"0000000000000002","kind":"dr…#1d8e5cc6b6
   /ui/plan = "If this ran now: Notify with today's list. It would: …#dc10aa09b8
-  headless ok "Done" #155ae364da
+  headless ok "Done" #fc96552e81
 duplicate_rule args={} toast=["Copied, off until you turn it on"]
-  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#26dae4fada
+  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#845922a4fa
   /view/n = 12
-  headless ok "Copied, off until you turn it on" #a3118c2d26
+  headless ok "Copied, off until you turn it on" #96f8c1d377
 new_rule button={} →new
-  headless ok "Done" #63cb47b2e3
+  headless ok "Done" #fd79c6a692
 pause_all button={} toast=["Every rule paused"]
   /rules/0/enabled = false
   /rules/1/enabled = false
   /rules/2/enabled = false
   /view/on = 0
-  headless ok "Every rule paused" #87eee1e05d
+  headless ok "Every rule paused" #fd79c6a692
 run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran","use":"hook.ping"}]]
-  /history = [{"at":"2026-03-14","id":"000000000000000a","kind":"ra…#97328e195e
+  /history = [{"at":"2026-03-14","id":"0000000000000008","kind":"ra…#2cc846ef38
   /rules/0/runs = 5
   /ui/last = "Morning briefing"
-  /ui/ran = 2
-  headless ok "Done" #18f3c5c6e4
+  headless refused "Automations: Only part of it was done, and that part is saved…#edc2e6b850 #6f24882cd1
 save_rule button={} toast=["Name the rule first"]
-  headless ok "Name the rule first" #63cb47b2e3
+  headless ok "Name the rule first" #fd79c6a692
 show_history button={} →history
-  headless ok "Done" #63cb47b2e3
+  headless ok "Done" #fd79c6a692
 show_more button={}
   /ui/more = true
-  headless ok "Done" #656af89024
+  headless ok "Done" #46a3302d1b
 switch_rule button={"enabled":true,"id":"r1","name":"Morning briefing","perms":"S…#9629d8f730 toast=["Morning briefing: Sends you a notification"]
   /rules/0/enabled = false
   /view/on = 2
-  headless ok "Sample: Line one\nLine two" #63cb47b2e3
-undo_last button={} toast=["Nothing to undo"]
-  headless ok "Nothing to undo" #63cb47b2e3
+  headless refused "Automations: What it was to change isn't there, so nothing changed"
 up button={"id":"r1"}
-  headless ok "Done" #63cb47b2e3
+  headless refused "Automations: What it was to change isn't there, so nothing changed"
 words button={} toast=["Name the rule first"]
-  headless ok "Name the rule first" #63cb47b2e3
+  headless ok "Name the rule first" #fd79c6a692
 
-## expressions ×18
+## expressions ×23
+{"@call":"add","args":{"a":{"@path":"/$eve…#843883e008 → 1
 {"@call":"add","args":{"a":{"@path":"/$event/runs"},"b":1}} → 1
+{"@call":"count","args":{"list":{"@path":"…#b8ff7fa877 → 0
 {"@call":"count","args":{"list":{"@path":"…#d4aad98d26 → 3
+{"@call":"filter","args":{"list":{"@path":…#0480842acb → [{"cond":"","detail":"Every day at 08:00","ena…#b63bc1f61c
 {"@call":"first","args":{"value":{"@path":…#5e1723ed0f → "time"
+{"@call":"formatString","args":{"value":"$…#f4e0c16cae → " ran"
 {"@call":"formatString","args":{"value":"$…#ebc51c006a → " (copy)"
 {"@call":"formatString","args":{"value":"$…#b89d05586e → " ran"
 {"@call":"formatString","args":{"value":"$…#f8693ed0c3 → ": "
 {"@call":"formatString","args":{"value":"${rule} · ${at}"}} → " · "
-{"@call":"formatString","args":{"value":"D…#3cd6e6c3a4 → "Done: "
 {"@call":"formatString","args":{"value":"I…#c4e1917544 → "If this ran now: . It would: . Nothing has changed."
+{"@call":"formatString","args":{"value":"R…#9c6a330d08 → "Reminded you: "
+{"@call":"formatString","args":{"value":"R…#e45d941c52 → "Reminded you: "
 {"@call":"formatString","args":{"value":"W…#8da71e405b → "Write one short step for an automation named …#34af05b21a
 {"@call":"if","args":{"condition":{"@call"…#6065ed0b88 → ∅
 {"@call":"if","args":{"condition":{"@path"…#6becfe7687 → "Off"
 {"@call":"isEmpty","args":{"value":{"@path…#7776183268 → true
-{"@call":"isEmpty","args":{"value":{"@path":"/ui/last"}}} → true
 {"@call":"length","args":{"value":{"@path":"/rules"}}} → 11
 {"@call":"not","args":{"value":{"@call":"i…#3e68576eb6 → true
+{"@call":"not","args":{"value":{"@call":"i…#e2c22c4c88 → false
 {"@call":"not","args":{"value":{"@path":"/$event/enabled"}}} → true
 {"@call":"today","args":{}} → "2026-03-14"

@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { check, lint, parsePackage, validatePackage } from "@utopia/runtime/package";
 import { reviewApp } from "@utopia/runtime/review";

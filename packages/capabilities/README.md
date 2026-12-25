@@ -10,15 +10,11 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/capabilities/<
 - `compute/rows` (3)
 - `media/ops` (3)
 - `registry.gen` (3)
-- `audio3d` (2)
 - `compute/pool` (2, tests only)
 - `compute/register` (2)
 - `pure` (2)
 - `types` (2)
 - `compute/gpu` (1, tests only)
-- `compute/incremental` (1, tests only)
-- `compute/stream` (1, tests only)
-- … 1 more
 
 ## Dependencies
 

@@ -291,18 +291,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -462,7 +450,8 @@
      {
       "pair": "x",
       "day": "2026-01-01",
-      "wears": 0
+      "wears": 0,
+      "remind": false
      }
     ]
    }

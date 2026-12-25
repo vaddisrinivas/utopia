@@ -39,7 +39,9 @@
     "id": "h_row",
     "component": "Text",
     "variant": "caption",
-    "text": "${why}"
+    "text": {
+     "@path": "why"
+    }
    }
   ]
  }

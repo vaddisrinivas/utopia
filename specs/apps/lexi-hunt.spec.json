@@ -11,6 +11,33 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/stats/best"
+      }
+     ]
+    }
+   },
    "/view/typed": {
     "@call": "if",
     "args": {
@@ -474,7 +501,7 @@
                 "@path": "/stats/streak"
                },
                "b": {
-                "@path": "/stats/best"
+                "@path": "/view/top_stats"
                }
               }
              },
@@ -482,8 +509,17 @@
               "@path": "/stats/streak"
              },
              "else": {
-              "@path": "/stats/best"
+              "@path": "/view/top_stats"
              }
+            }
+           }
+          },
+          {
+           "add": "/records",
+           "item": {
+            "of": "stats",
+            "v": {
+             "@path": "/stats/best"
             }
            }
           },
@@ -1771,7 +1807,8 @@
        "party": 0,
        "pick": {}
       },
-      "view": {}
+      "view": {},
+      "records": []
      },
      "components": [
       {
@@ -2662,7 +2699,6 @@
       {
        "id": "s_s",
        "component": "Stat",
-       "score": true,
        "label": "Streak",
        "value": {
         "@path": "/stats/streak"
@@ -2670,7 +2706,7 @@
        "caption": {
         "@call": "formatString",
         "args": {
-         "value": "best ${/stats/best}"
+         "value": "best ${/view/top_stats}"
         }
        }
       },
@@ -2721,7 +2757,36 @@
    "description",
    "utopia",
    "messages"
-  ]
+  ],
+  "top": {
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "stats",
+         "v": {
+          "@path": "/stats/best"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
  },
  "tests": [
   {

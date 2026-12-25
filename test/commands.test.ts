@@ -27,6 +27,7 @@ library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", 
 // --- coverage: a state-changing call in a shell screen is a command, or says here why a person must do it themselves ---
 const VERB = /^(set|install|remove|reset|clear|forget|lock|unlock|show|stop|start|pair|backup|restore|sign|connect|toggle|move|new|delete|rename|allow|publish|import|grant|revoke|join|sync|pin|keep|save|update|use|run|share|export|apply|enable|disable)/;
 const MANUAL: Record<string, string> = {
+  allowCars: "Settings → Modes' Use in cars: whether a car sees anything of Utopia is the person's own switch, off until they turn it on (ADR 0035); an assistant must not turn it on",
   move: "Home's edit mode (R10): a block is dragged or nudged on the person's own page, one step at a time with Undo; not an action an assistant runs",
   remove: "Home's edit mode (R10): a block leaves the person's own page with Undo bringing it back; not an action an assistant runs",
   importFromNotion: "Settings → Notion: the person pastes a link or token and ticks what to bring in; the apps it makes install through the Notion screen with one Undo",
@@ -35,6 +36,7 @@ const MANUAL: Record<string, string> = {
   removeMany: "Settings → Apps' bulk remove: each app goes the way the remove-app command already takes it, with one Undo for all",
   resetMany: "Settings → Apps' bulk reset: each app empties the way the clear-data command already does, with one Undo for all",
   settingsOf: "reads the rows installed apps add to Settings; it changes nothing",
+  shownFor: "picks the text a managed device may show for an app; it changes nothing",
   setMyName: "your name is what you type at Settings → You; an assistant has nothing to set it from",
   startSyncWake: "runs once at start-up, not something a person does",
   "library.settle": "settling a conflict needs the two versions in front of you (the Compare screen); an assistant command would choose blind",
@@ -45,7 +47,7 @@ const MANUAL: Record<string, string> = {
   installNotion: "Settings → Notion: the install step of importFromNotion (same reason)", "library.granted": "read", "library.pinned": "read", "library.shareAsks": "read", "library.shareOf": "read", "library.shares": "read", "library.sharedBase": "read",
   "library.signer": "read", "library.syncedAt": "read", "library.syncedVia": "read", connectorProblems: "a check", "library.setRoutes": "the sync order is typed in Settings → Storage; sync itself is a command", lockedApp: "read", usedThisWeek: "read", starterIds: "read", connectorAsks: "read", newCode: "makes a code", newId: "makes an id", showLabels: "read",
   // the shell starting up or working underneath, not a person's action
-  startFlows: "start-up", revokeFlow: "the Revoke approval button in Data, for the person only (never the assistant)", setHere: "a screen says where it is, for the assistant (here.ts)", startModes: "start-up", startWidget: "start-up", useCar: "a hook that reads the car state", publishOSIndex: "offers the search index to the OS", shownApps: "read", showsWidget: "read", startButtons: "start-up", runQuick: "a quick action runs its own command or app action", startPushTaps: "start-up", startReminders: "start-up", "library.syncSoon": "after a change", "library.apply": "inside sync and import",
+  startFlows: "start-up", revokeFlow: "the Revoke approval button in Data, for the person only (never the assistant)", setHere: "a screen says where it is, for the assistant (here.ts)", startModes: "start-up", startWidget: "start-up", useCar: "a hook that reads the car state", publishOSIndex: "offers the search index to the OS", shownApps: "read", showsWidget: "read", startButtons: "start-up", runQuick: "a quick action runs its own command or app action", startPushTaps: "start-up", startReminders: "start-up", "library.syncSoon": "after a change", "library.grantShown": "the permission page's own Allow, for what it showed; the command is allow_app", "library.apply": "inside sync and import",
   restoreApp: "restore_backup: a picked backup is a file the person chooses", setReadable: "storage_local: a Settings → Storage switch",
   "library.keep": "History before a change (edit_list and every command that changes data keep one)", "library.save": "app data: edit_list and each app's actions",
   "library.syncFolder": "sync_now (library.sync runs it)", runLink: "links are a surface of their own", runFromLink: "links are a surface of their own", toggleOpen: "a folder opening on screen",
@@ -56,9 +58,10 @@ const MANUAL: Record<string, string> = {
   installPack: "a language file the person pastes (set_language then picks it)", removePack: "with the language pack list (set_language)",
   lockWithPasskey: "a passkey", unlockWithPasskey: "a passkey", setPasskeyOn: "a passkey", unlock: "the device's own unlock", keepStorage: "the browser's own prompt",
   restoreBackup: "a file the person picks (restore_backup opens Backup)", exportCsv: "a file the person saves", setIconOverride: "a picture the person picks", clearIconOverride: "with the icon picker", setFolderCover: "a picture the person picks",
+  "library.allowOne": "the person's yes to one new thing an updated app asks for: only on the consent page and in App settings, never an assistant call", "library.allowedWhole": "read",
   "library.setSources": "trusting a publisher: typed by the person", setRelayOn: "where server calls go: the person's choice", setFormat: "the Publish screen's own choice", showKeepNote: "a note sheet on screen",
   // live sharing with other people: the Share sheet, with names the person types
-  "library.share": "sharing with people (Share sheet)", "library.removeMember": "sharing with people", "library.syncShared": "sharing with people", shareText: "the OS share sheet", sharePackage: "the OS share sheet (share_app gives the link)",
+  "library.share": "sharing with people (Share sheet)", "library.removeMember": "sharing with people", "library.syncShared": "sharing with people", "library.shareSent": "only reads: has this share reached its relay (the Share sheet waits for it before it shows the link)", shareText: "the OS share sheet", sharePackage: "the OS share sheet (share_app gives the link)",
 };
 function uiVerbs(): Set<string> {
   const files: string[] = [], walk = (d: string) => readdirSync(d).forEach((f) => { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith(".tsx") || d.endsWith("shell/sys")) files.push(p); }); // system apps' ops are .ts
@@ -82,7 +85,7 @@ describe("every manual action is a command", () => {
   });
   it("names each command once, with a title, words and a runner", () => {
     expect(new Set(COMMANDS.map((c) => c.id)).size).toBe(COMMANDS.length);
-    for (const c of COMMANDS) { expect(c.id).toMatch(/^[a-z_]+$/); expect(c.about.length).toBeGreaterThan(10); }
+    for (const c of COMMANDS) { expect(c.id).toMatch(/^[a-z_]+$/); expect(c.about.length).toBeGreaterThan(10); expect(c.about).not.toContain("`"); } // read by a person in Settings: plain text, no markdown ticks
   });
   it("is reached by the assistant, the voice index and links", async () => {
     const t = tools(), index = voiceIndex().apps.find((a) => a.id === SHELL)!;
@@ -141,9 +144,18 @@ describe("every command reaches every surface", async () => {
 });
 
 describe("destructive steps wait for a person", () => {
+  it("the question before an app is put back says when and why its version was kept, in the person's language", async () => {
+    const { setLang } = await import("../src/shell/strings");
+    library.keep("habits", "Before an import");
+    setLang("de");
+    try { expect(COMMANDS.find((c) => c.id === "restore_version")!.asks!({ app: "habits" })).toMatch(/^, gesichert .*\(Vor einem Import\)$/); } finally { setLang(null); }
+  });
   it("asks in the chat, naming the app and the action", async () => {
     const t = tools();
-    for (const c of COMMANDS) expect(t[c.id].needsApproval, c.id).toBe(!!c.destructive);
+    for (const c of COMMANDS) { // the ones that add an app look it up first, so they answer later
+      const n = t[c.id].needsApproval;
+      expect(typeof n === "function" ? await (n as (a: object, o: never) => unknown)({ id: "x", description: "x" }, {} as never) : n, c.id).toBe(!!c.destructive);
+    }
     expect(asking("remove_app", { app: "habits" })).toBe("Remove an app: Habits?");
     expect(asking("edit_list", { app: "habits", list: "habits", remove: "a" })).toBe("Remove an item from Habits's habits?");
   });
@@ -232,4 +244,39 @@ describe("the brain", () => {
 it("chat tools still run (sanity)", async () => {
   const r = await tools().edit_list.execute!({ app: "habits", list: "habits", add: { name: "Read" } }, opts);
   expect(r).toMatchObject({ ok: true });
+});
+
+describe("what a command says is what it does", () => {
+  it("putting an app back names the version it goes to (SHELL2-4)", async () => {
+    library.save("habits", { habits: [{ id: "a", name: "Kept" }] });
+    library.keep("habits", "Before an import");
+    library.save("habits", { habits: [{ id: "a", name: "Later" }] });
+    const when = new Date(library.history("habits")[0].at).toLocaleString();
+    for (const q of [asking("restore_version", { app: "Habits" }), (await import("@utopia/device/voice")).names({ do: "run", app: SHELL, action: "restore_version", text: "habits" }).action]) {
+      expect(q).toContain(when);
+      expect(q).toContain("Before an import");
+      expect(q).not.toMatch(/last change/);
+    }
+    expect(asking("restore_version", { app: "nope" })).toContain("nope");
+  });
+  it("sync now says when nothing was synced, here and in Settings (SHELL2-5)", async () => {
+    const { sync } = await import("../src/shell/sys/sync"), round = vi.spyOn(library, "sync").mockResolvedValue(false), on = vi.spyOn(library, "syncConfig").mockReturnValue({ relay: "google", code: "c" });
+    for (const said of [(await command("sync_now")).text, await sync.ops!.now({}, {})]) expect(said).toBe("Not synced: sign in to Google again");
+    on.mockReturnValue({ relay: "https://relay.example", code: "c" });
+    expect((await command("sync_now")).text).toMatch(/^Not synced/);
+    round.mockRestore(); on.mockRestore();
+  });
+  it("signing out of Google leaves sync through another relay on (SHELL2-7)", async () => {
+    vi.doMock("@utopia/runtime/session/drive", () => ({ signOutGoogle: async () => undefined }));
+    const on = vi.spyOn(library, "syncConfig").mockReturnValue({ relay: "https://relay.example", code: "c" }), set = vi.spyOn(library, "setSync").mockReturnValue(undefined as never);
+    expect(await command("sign_out_google")).toMatchObject({ ok: true });
+    expect(set).not.toHaveBeenCalled();
+    on.mockReturnValue({ relay: "google", code: "c" });
+    await command("sign_out_google");
+    expect(set).toHaveBeenCalledWith(null);
+    on.mockRestore(); set.mockRestore();
+  });
+  it("turning One tool on waits for a yes (AI-5)", () => {
+    expect(COMMANDS.find((c) => c.id === "one_tool")!.destructive).toBe(true);
+  });
 });

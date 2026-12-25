@@ -18,6 +18,7 @@ import { DocPage } from "./docPage";
 import { BlockEditor, RichEditor } from "./lazyEditor";
 import { Tree } from "./tree";
 import { BigList } from "@utopia/core/bigList";
+import { useLoadable } from "@utopia/core/kit";
 import { KIT } from "../standard";
 import { RichText as Editor } from "../richtext";
 import type { ComponentRenderer, NodeApi } from "@utopia/core/Surface";
@@ -26,17 +27,17 @@ import { w as tw } from "@utopia/core/host";
 
 const c = theme.paper;
 /** Rows a view draws from a source that isn't in the data model (a worker or storage query): register it under the view's database path. */
-export const rowSources = new Map<string, RowSource>();
+const rowSources = new Map<string, RowSource>();
 
 const kids = (node: NodeApi, def: Record<string, unknown>): ReactNode => (def.children ? <View style={{ paddingLeft: theme.space(4), gap: theme.space(1) }}>{node.children(def.children)}</View> : null);
 const rt = (node: NodeApi, v: unknown) => node.resolve(v) as Rt | undefined;
 
-const SIZES: Record<string, number> = { heading_1: theme.font.h1, heading_2: theme.font.h2, heading_3: theme.font.h3 };
+const SIZES = (v: string) => ({ heading_1: theme.font.h1, heading_2: theme.font.h2, heading_3: theme.font.h3 } as Record<string, number>)[v];
 /** `RichText`: with `richText` it is a Notion block (paragraph, heading, list item); without, the Markdown editor the catalog always had. */
-export const RichText: ComponentRenderer = (p) => {
+const RichText: ComponentRenderer = (p) => {
   const { def, node } = p;
   if (def.richText === undefined) return <Editor {...p} />;
-  const v = String(def.variant ?? "paragraph"), size = SIZES[v];
+  const v = String(def.variant ?? "paragraph"), size = SIZES(v);
   return (
     <View style={[{ gap: theme.space(1) }, node.style]} {...node.a11y}>
       <View style={{ flexDirection: "row", gap: theme.space(2) }}>
@@ -164,7 +165,7 @@ const RecordView: ComponentRenderer = ({ def, node }) => {
           <Cell schema={props[n]} page={page} set={(raw) => edit(props[n], raw)} pick={() => def.onPick && node.dispatch(def.onPick, { path: { "@path": `${p}/rows` }, index: i }, { value: n })} />
         </View>))}
       <View style={{ height: 1, backgroundColor: c.border, marginVertical: theme.space(2) }} />
-      <BlockEditor key={page.id} value={page.children ?? []} onChange={(b) => node.write({ "@path": `${p}/rows/${i}/children` }, b)} pages={((node.resolve(def.pages) as { id: string; title?: string }[] | undefined) ?? []).map((x) => ({ id: x.id, title: x.title ?? "" }))} readOnly={false} label={tw("Page content")} />
+      <BlockEditor key={page.id} doc={page.id} value={page.children ?? []} onChange={(b) => node.write({ "@path": `${p}/rows/${i}/children` }, b)} pages={((node.resolve(def.pages) as { id: string; title?: string }[] | undefined) ?? []).map((x) => ({ id: x.id, title: x.title ?? "" }))} readOnly={false} label={tw("Page content")} />
     </View>
   );
 };
@@ -207,14 +208,14 @@ const TimelineView: ComponentRenderer = ({ def, node }) => {
   return <KIT.TimeGrid def={inner} node={{ ...n, dispatch: (_a, row) => row && open(node, def, p, bars[row.index]) }} />;
 };
 const GalleryView: ComponentRenderer = ({ def, node }) => {
-  const { p, db, rows, names } = useView(node, def), w = { small: 120, medium: 180, large: 260 }[String(def.cardSize ?? "medium") as "medium"] ?? 180;
+  const { p, db, rows, names } = useView(node, def), ok = useLoadable(), w = { small: 120, medium: 180, large: 260 }[String(def.cardSize ?? "medium") as "medium"] ?? 180;
   const cover = (r: Flat) => { const pg = db.rows[r._i], f = def.coverProperty ? pg.properties[String(def.coverProperty)] : undefined, file = (f?.type === "files" ? f.files[0] : pg.cover) as { external?: { url: string }; file?: { url: string } } | null | undefined; return file?.external?.url ?? file?.file?.url; };
   if (!rows.length) return <Empty />;
   return (
     <View style={[{ flexDirection: "row", flexWrap: "wrap", gap: theme.space(3) }, node.style]} {...node.a11y}>
       {rows.map((r) => { const img = cover(r); return (
         <Pressable key={r.id} role="button" aria-label={r.title} onPress={() => open(node, def, p, r)} style={{ width: w, borderRadius: theme.round.md, backgroundColor: c.raised, overflow: "hidden" }}>
-          {img ? <Image source={{ uri: img }} accessibilityLabel="" style={{ width: w, height: w * 0.6 }} /> : <View style={{ width: w, height: w * 0.6, backgroundColor: c.border }} />}
+          {img && ok(img) ? <Image source={{ uri: img }} accessibilityLabel="" style={{ width: w, height: w * 0.6 }} /> : <View style={{ width: w, height: w * 0.6, backgroundColor: c.border }} />}
           <View style={{ padding: theme.space(2), gap: 2 }}><Text numberOfLines={2} style={{ color: c.text, fontWeight: "600" }}>{r.title || tw("Untitled")}</Text>
             {names.slice(0, 2).map((n) => <Text key={n} numberOfLines={1} style={{ color: c.muted, fontSize: theme.size.xs }}>{propText(db.rows[r._i].properties[n])}</Text>)}</View>
         </Pressable>); })}

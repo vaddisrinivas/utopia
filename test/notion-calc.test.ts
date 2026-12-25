@@ -1,3 +1,4 @@
+// @no-shell
 // N3 (ADR 0073): formulas and rollups in Notion's own syntax, evaluated live, and a Notion import/export that keeps them.
 import { describe, expect, it } from "vitest";
 import { compile, refreshDb, rollup, type Db, type Lookup } from "@utopia/blocks/notionCalc";

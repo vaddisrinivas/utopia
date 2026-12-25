@@ -1,0 +1,319 @@
+{
+ "id": "restock",
+ "summary": "How much there is against how much there should be: what is below goes on a list with how many to buy.",
+ "needs": [
+  "num",
+  "num2"
+ ],
+ "provides": [
+  "function:targets",
+  "component:Badge"
+ ],
+ "perms": [
+  "share"
+ ],
+ "ui": {
+  "txt2": ""
+ },
+ "computed": {
+  "/view/restock": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "targets",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "goal": "{{num2}}",
+      "saved": "{{num}}"
+     }
+    },
+    "above": {
+     "left": 0
+    }
+   }
+  },
+  "/view/s/restock": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/restock"
+    }
+   }
+  }
+ },
+ "rowActions": [
+  {
+   "label": "Used one",
+   "action": {
+    "event": {
+     "name": "stock_use",
+     "context": {
+      "id": {
+       "@path": "id"
+      },
+      "v": {
+       "@path": "{{num}}"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "rs_badge",
+   "component": "Badge",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "To buy: ${/view/s/restock}"
+    }
+   },
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/view/s/restock"
+     },
+     "b": 0
+    }
+   }
+  },
+  {
+   "id": "t_rs",
+   "component": "Column",
+   "children": [
+    "rs_list",
+    "rs_none",
+    "rs_send"
+   ]
+  },
+  {
+   "id": "rs_list",
+   "component": "List",
+   "children": {
+    "path": "/view/restock",
+    "componentId": "rs_one"
+   }
+  },
+  {
+   "id": "rs_one",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "rs_t",
+    "rs_got"
+   ]
+  },
+  {
+   "id": "rs_t",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "{{title}}"
+      },
+      ": buy ",
+      {
+       "@path": "left"
+      },
+      " (",
+      {
+       "@path": "{{num}}"
+      },
+      " here, keep ",
+      {
+       "@path": "{{num2}}"
+      },
+      ")"
+     ]
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "rs_got",
+   "component": "Button",
+   "child": "rs_got_t",
+   "action": {
+    "event": {
+     "name": "stock_got",
+     "context": {
+      "id": {
+       "@path": "id"
+      },
+      "v": {
+       "@path": "{{num2}}"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Bought ",
+       {
+        "@path": "{{title}}"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "rs_got_t",
+   "component": "Text",
+   "text": "Bought"
+  },
+  {
+   "id": "rs_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Nothing is below its level.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/restock"
+     }
+    }
+   }
+  },
+  {
+   "id": "rs_send",
+   "component": "Button",
+   "child": "rs_send_t",
+   "action": {
+    "event": {
+     "name": "stock_send"
+    }
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/restock"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "rs_send_t",
+   "component": "Text",
+   "text": "Send the list"
+  }
+ ],
+ "top": [
+  {
+   "id": "rs_badge",
+   "order": 19
+  }
+ ],
+ "tabs": [
+  {
+   "title": "To buy",
+   "child": "t_rs",
+   "order": 12
+  }
+ ],
+ "counts": {
+  "field": "{{num}}",
+  "taps": true
+ },
+ "actions": {
+  "stock_use": [
+   {
+    "if": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/$event/v"
+      },
+      "b": 0
+     }
+    },
+    "then": [
+     {
+      "call": "count_add",
+      "args": {
+       "id": {
+        "@path": "/$event/id"
+       },
+       "n": -1
+      }
+     }
+    ]
+   },
+   {
+    "native": "haptic"
+   }
+  ],
+  "stock_got": [
+   {
+    "call": "count_is",
+    "args": {
+     "id": {
+      "@path": "/$event/id"
+     },
+     "to": {
+      "@path": "/$event/v"
+     }
+    }
+   },
+   {
+    "native": "haptic"
+   }
+  ],
+  "stock_send": [
+   {
+    "set": "/ui/txt2",
+    "to": "To buy"
+   },
+   {
+    "each": {
+     "@path": "/view/restock"
+    },
+    "do": [
+     {
+      "set": "/ui/txt2",
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/ui/txt2"
+         },
+         "\n• ",
+         {
+          "@path": "/$event/item/{{title}}"
+         },
+         ": ",
+         {
+          "@path": "/$event/item/left"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "native": "share",
+    "args": {
+     "@path": "/ui/txt2"
+    }
+   }
+  ]
+ }
+}

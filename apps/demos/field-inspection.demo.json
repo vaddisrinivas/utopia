@@ -78,7 +78,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Inspection"
+    "label": "+ Add"
    }
   },
   {

@@ -131,11 +131,11 @@
       "n": 9,
       "area": "views",
       "name": "Story graph for the author",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:graphLayout",
         "function:linksTo"
-      ],
-      "gap": "graph-layout"
+      ]
     },
     {
       "n": 10,
@@ -382,11 +382,11 @@
       "n": 34,
       "area": "play",
       "name": "Live activity on the lock screen during a round",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 35,

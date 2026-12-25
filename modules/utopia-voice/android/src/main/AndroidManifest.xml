@@ -10,22 +10,17 @@
         <data android:scheme="wear" android:host="*" android:pathPrefix="/utopia/ask" />
       </intent-filter>
     </service>
-    <!-- Android Auto (Car.kt): templates; IOT fits notes and lists, POI the saved places -->
-    <service android:name="expo.modules.utopiavoice.UtopiaCar" android:exported="true">
+    <!-- Android Auto (Car.kt): templates; IOT fits notes and lists, POI the saved places. This and UtopiaMedia are off until Settings' "Use in cars"
+         (CarSwitch.kt) -->
+    <service android:name="expo.modules.utopiavoice.UtopiaCar" android:enabled="false" android:exported="true">
       <intent-filter>
         <action android:name="androidx.car.app.CarAppService" />
         <category android:name="androidx.car.app.category.IOT" />
         <category android:name="androidx.car.app.category.POI" />
       </intent-filter>
     </service>
-    <!-- The same screens in Android Automotive (a car with Google built-in). No launcher entry yet, so phones show one icon: started by
-         scripts/devices/surfaces.sh on the Automotive emulator, which stands in for Android Auto's head unit -->
-    <activity android:name="androidx.car.app.activity.CarAppActivity" android:exported="true" android:launchMode="singleTask"
-      android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
-      <meta-data android:name="distractionOptimized" android:value="true" />
-    </activity>
     <!-- Media (CarAudio.kt) and messaging (CarMessages.kt): Android Auto and Automotive's own screens, not templates -->
-    <service android:name="expo.modules.utopiavoice.UtopiaMedia" android:exported="true">
+    <service android:name="expo.modules.utopiavoice.UtopiaMedia" android:enabled="false" android:exported="true">
       <intent-filter><action android:name="android.media.browse.MediaBrowserService" /></intent-filter>
     </service>
     <service android:name="expo.modules.utopiavoice.CarReply" android:exported="false" />

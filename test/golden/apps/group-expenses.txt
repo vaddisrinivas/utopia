@@ -1,10 +1,10 @@
 # group-expenses — Group Expenses
 
 ## data
-start #646843a4e2 members:[4] groups:[2] settings:object expenses:[6] splits:[27] payments:[1] draft:object pay:object ui:object view:object $me:object
+start #080d7567ab members:[4] groups:[2] settings:object expenses:[6] splits:[27] payments:[1] draft:object pay:object ui:object view:object $me:object
 computed /view/s/me = -214.33
 computed /view/s/total = 841
-computed /view/s/week = 841
+computed /view/s/week = 0
 computed /view/s/count = 6
 computed /view/inGroup = [{"amount":45,"base":45,"cat":"Food","currency":"USD",…#b006fc9ea8
 computed /view/list = [{"amount":45,"base":45,"cat":"Food","currency":"USD",…#b006fc9ea8
@@ -20,6 +20,9 @@ computed /view/draftPeopleCount = 4
 computed /view/draftShare = 0
 computed /view/draftSharesTotal = 0
 computed /view/meText = "You owe the group. Tap Settle up to see who to pay."
+computed /view/digits = 2
+computed /view/ddigits = 2
+computed /view/s/ahead = 841
 reload same; reopen same
 without /members: filled
 migrate 0→1: /$golden = 70; /$version = 1
@@ -36,7 +39,8 @@ newer data kept: 2
     Row#stats align="center"
       Stat#st_me label="My balance" value="-$214"
       Stat#st_total label="Group spend" value="$841"
-      Stat#st_week label="This week" value="$841"
+      Stat#st_week label="This week" value="$0"
+      Stat#st_ahead label="Coming up" value="$841" visible=true
     Card#me_card
       Row#me_body align="center"
         Text#me_text text="You owe the group. Tap Settle up to see who to pay." weight=1
@@ -106,10 +110,14 @@ newer data kept: 2
     ChoicePicker#in_cur label="Currency" variant="mutuallyExclusive" displayStyle="chips" value=["USD"] options=[{"label":"USD","value":"USD"},{"label":"EUR","value":…#9ae5181b94
     TextField#in_rate label="Rate: 1 USD in USD" variant="number" value=1 placeholder="1"
     Text#conv text="= $0.00 in USD. Balances are kept in USD." variant="caption"
+    Row#qadd align="end" visible=false
+      TextField#qadd_in label="New member" variant="shortText" value="" placeholder="First name" weight=1
+      Button#qadd_b action=add_member{}
+        Text#qadd_t text="Add person"
     ChoicePicker#in_payer label="Paid by" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
     ChoicePicker#in_group label="Group" variant="mutuallyExclusive" displayStyle="chips" value=[""] options=[{"id":"g1","label":"Cabin trip","value":"Cabin trip"}…#fa89e3425e
     ChoicePicker#in_cat label="Category" variant="mutuallyExclusive" displayStyle="chips" value=["Food"] options=[{"label":"🍽️ Food","value":"Food"},{"label":"🛒 Grocer…#bbeb1067bf
-    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
+    DateTimeInput#in_date label="Date" value="" enableDate=true enableTime=false
     ChoicePicker#in_split label="Split" variant="mutuallyExclusive" displayStyle="chips" value=["equal"] options=[{"label":"Equally","value":"equal"},{"label":"By shar…#bd7e744907
     Card#eq_card
       Column#eq_body
@@ -129,7 +137,7 @@ newer data kept: 2
           Text#b_photo_t text="🧾 Receipt photo"
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=remove{} variant="borderless"
+    Button#del action=remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -164,7 +172,7 @@ newer data kept: 2
     ChoicePicker#in_from label="Who paid?" variant="mutuallyExclusive" displayStyle="chips" value=["Me"] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
     ChoicePicker#in_to label="Who got it?" variant="mutuallyExclusive" displayStyle="chips" value=[] options=[{"id":"m1","label":"Me","value":"Me"},{"id":"m2","lab…#6e5f1deab0
     TextField#in_amt label="Amount (USD)" variant="number" value=0 @checks=[{"condition":{"code":"OUT_OF_RANGE","message":"Must b…#f2d44979ac
-    DateTimeInput#in_date label="Date" value="2026-12-07" enableDate=true enableTime=false
+    DateTimeInput#in_date label="Date" value="" enableDate=true enableTime=false
     TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Bank transfer"
     Button#save action=save_payment{} variant="primary"
       Text#save_t text="Save payment"
@@ -208,26 +216,26 @@ newer data kept: 2
 ## actions
 add_group button={} toast=["Type a group name first."]
   /ui/err = "Type a group name first."
-  headless ok "Type a group name first." #79f6bcaee2
+  headless ok "Type a group name first." #980ee5cfd8
 add_member button={} toast=["Type a name first."]
   /ui/err = "Type a name first."
-  headless ok "Type a name first." #d8c3d45943
+  headless ok "Type a name first." #74a0d0f9e3
 all_groups button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #56b66e50fa
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #56b66e50fa
 del_group button={"id":"g1","value":"Cabin trip"} toast=["Expenses still use Cabin trip."]
-  headless ok "Group removed." #67e19d7b69
+  headless ok "Group removed." #56b66e50fa
 del_member button={"id":"m1","value":"Me"} toast=["Me stays: that's you."]
   /ui/err = "Me stays: that's you."
-  headless ok "Removed from the group." #67e19d7b69
+  headless ok "Removed from the group." #56b66e50fa
 del_payment button={"id":"pay1"} toast=["Payment removed."]
   /payments = []
   /splits = [{"exp":"x6","id":"s1","net":-15,"person":"Me"},{"exp"…#1c5ada823e
   /view/payments = []
-  headless ok "Payment removed." #67e19d7b69
+  headless ok "Payment removed." #56b66e50fa
 done button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #56b66e50fa
 edit button={"id":"x6"} →add
   /draft/amount = 45
   /draft/date = "2026-12-05"
@@ -254,54 +262,56 @@ edit button={"id":"x6"} →add
   /view/draftPeopleCount = 3
   /view/draftShare = 15
   /view/draftSharesTotal = 45
-  headless ok "That expense is gone." #8815db9218
+  headless ok "That expense is gone." #2b2ef8b8d5
 members button={} →members
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #56b66e50fa
 new button={} →add
   /draft/date = "2026-03-14"
   /draft/shares = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3aefe9492a
   /view/draftSharesTotal = 4
-  headless ok "Done" #5b51d15fd8
+  headless ok "Done" #f737d7134f
 nudge button={"name":"Me","net":-214.32999999999998} toast=["That's you."]
   /ui/amt = 214.33
   /ui/err = "That's you."
 pay_new button={} →pay
   /pay/date = "2026-03-14"
-  headless ok "Done" #5f7fe65021
+  headless ok "Done" #791aa39586
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 record args={} toast=["Nothing to record."]
-  headless ok "Recorded: Sample paid Sample 3." #6cc0df0153
+  headless ok "Recorded: Sample paid Sample 3." #24849090b3
 remove button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #56b66e50fa
 save button={} toast=["Add what it was for."]
   /ui/err = "Add what it was for."
-  headless ok "Add what it was for." #64081ecc0f
+  headless ok "Add what it was for." #a42fc331a3
 save_payment button={} toast=["Choose who got the money."]
   /ui/err = "Choose who got the money."
-  headless ok "Choose who got the money." #8c638440c5
+  headless ok "Choose who got the money." #624b56a782
 settle_up button={} →settle
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f3f4b60314
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#bf2e7ffff5
   /ui/cur = 40.34
   /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "0000000000000016"
+  /ui/d/id = "0000000000000011"
   /ui/d/name = "Chris"
   /ui/d/net = -40.34
   /ui/pay = 40.34
-  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#634f01783f
-  headless ok "Done" #f4efec2f58
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#e4bea8c80b
+  headless ok "Done" #56b66e50fa
 share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Alex 181.17\n• Me pays Bri 33.16\n• Chris pays Bri 40.34"]]
-  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5bdb5d3caa
+  /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#f93288ce1c
   /ui/cur = 40.34
   /ui/d/at = "2026-03-14T15:09:26.000Z"
-  /ui/d/id = "0000000000000024"
+  /ui/d/id = "0000000000000018"
   /ui/d/name = "Chris"
   /ui/d/net = -40.34
   /ui/lines = ["• Me pays Alex 181.17","• Me pays Bri 33.16","• Chris pays Bri 40.34"]
   /ui/pay = 40.34
-  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#1f542bffb9
+  /ui/plan = [{"amount":181.17,"at":"2026-03-14T15:09:26.000Z","fro…#4f71332463
 
-## expressions ×113
+## expressions ×120
+{"@call":"coins","args":{"cur":{"@call":"i…#3e983e5889 → ! Unknown function coins
+{"@call":"coins","args":{"cur":{"@path":"/…#3516993aa9 → ! Unknown function coins
 {"@call":"concat","args":{"values":["**",{…#f723e85354 → "**$NaN**"
 {"@call":"concat","args":{"values":["**",{…#a84dc9ed8e → "** paid **"
 {"@call":"concat","args":{"values":["**",{…#04a376d2cc → "** pays **"
@@ -323,9 +333,10 @@ share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Al
 {"@call":"first","args":{"value":{"@path":"/draft/split"}}} → "equal"
 {"@call":"first","args":{"value":{"@path":"/pay/from"}}} → "Me"
 {"@call":"first","args":{"value":{"@path":"/pay/to"}}} → null
+{"@call":"formatCurrency","args":{"currenc…#1ed6645e3a → "$841"
 {"@call":"formatCurrency","args":{"currenc…#6ef627884b → "-$214"
 {"@call":"formatCurrency","args":{"currenc…#b98606ed66 → "$841"
-{"@call":"formatCurrency","args":{"currenc…#6132671214 → "$841"
+{"@call":"formatCurrency","args":{"currenc…#6132671214 → "$0"
 {"@call":"formatCurrency","args":{"currenc…#4852a3282c → "$0.00"
 {"@call":"formatCurrency","args":{"currenc…#f1e3b5b2b9 → "$841.00"
 {"@call":"formatCurrency","args":{"currenc…#e5c261336f → "$NaN"
@@ -341,21 +352,21 @@ share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Al
 {"@call":"formatString","args":{"value":"•…#8aa187920c → "•  pays  "
 {"@call":"gt","args":{"a":{"@call":"count"…#28946b2690 → true
 {"@call":"gt","args":{"a":{"@path":"/$even…#0d645e57f0 → false
-{"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.005}} → false
+{"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.0005}} → false
+{"@call":"if","args":{"condition":{"@call"…#bcb0baaab5 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#e0e15ee9d1 → "**Equally** ✓ who shared it?"
 {"@call":"if","args":{"condition":{"@call"…#e4fa2ce6ad → "By shares: not in use. Pick “By shares or amounts” above."
-{"@call":"if","args":{"condition":{"@call"…#dec0eee152 → " doesn't owe the group anything."
-{"@call":"if","args":{"condition":{"@call"…#bccba385d8 → ""
-{"@call":"if","args":{"condition":{"@call"…#377a435f8f → "accent"
+{"@call":"if","args":{"condition":{"@call"…#8a9015ef92 → " doesn't owe the group anything."
+{"@call":"if","args":{"condition":{"@call"…#74d15aae9e → ""
+{"@call":"if","args":{"condition":{"@call"…#450cec01a1 → "accent"
 {"@call":"if","args":{"condition":{"@call"…#5378ef6ffc → "Food"
 {"@call":"if","args":{"condition":{"@call"…#c5c46e351e → "USD"
 {"@call":"if","args":{"condition":{"@call"…#ebebebd802 → ""
 {"@call":"if","args":{"condition":{"@call"…#4fabe8bba1 → "Choose who got the money."
-{"@call":"if","args":{"condition":{"@call"…#d376e9a267 → "2026-12-07"
 {"@call":"if","args":{"condition":{"@call"…#38c062fcfe → "Add what it was for."
 {"@call":"if","args":{"condition":{"@call"…#e0b0e52c78 → ""
 {"@call":"if","args":{"condition":{"@call"…#f0ca12a014 → ""
-{"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-12-07"
+{"@call":"if","args":{"condition":{"@call"…#a583ecea3e → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#e3bbeb7784 → ""
 {"@call":"if","args":{"condition":{"@call"…#b262e2eaa8 → "## New expense"
 {"@call":"if","args":{"condition":{"@call"…#2e2c751ff5 → ""
@@ -368,46 +379,50 @@ share button={} native=[["share","💸 Group Expenses: settle up\n• Me pays Al
 {"@call":"if","args":{"condition":{"@call"…#dd57644d96 → "equal"
 {"@call":"if","args":{"condition":{"@call"…#d49f26bf74 → ""
 {"@call":"if","args":{"condition":{"@call"…#4987239ab1 → "Other"
-{"@call":"if","args":{"condition":{"@call"…#36911da9b3 → "You owe"
-{"@call":"if","args":{"condition":{"@call"…#424b9e0698 → "You owe the group. Tap Settle up to see who to pay."
-{"@call":"if","args":{"condition":{"@call"…#ca620bf8b3 → "bad"
+{"@call":"if","args":{"condition":{"@call"…#6a0843d62c → "You owe"
+{"@call":"if","args":{"condition":{"@call"…#bee814bacd → "You owe the group. Tap Settle up to see who to pay."
+{"@call":"if","args":{"condition":{"@call"…#26e9fc5fca → "bad"
 {"@call":"isEmpty","args":{"value":{"@path…#33ea63b623 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/x"}}} → false
 {"@call":"length","args":{"value":{"@path"…#229508b0a2 → 4
 {"@call":"length","args":{"value":{"@path":"/expenses"}}} → 6
 {"@call":"length","args":{"value":{"@path"…#91a0014a73 → 6
+{"@call":"lt","args":{"a":{"@call":"count"…#30a9dee4ae → false
 {"@call":"mul","args":{"a":{"@path":"/$eve…#292e7820bf → 0
 {"@call":"mul","args":{"a":{"@path":"/ui/amt"},"b":-1}} → 0
+{"@call":"neq","args":{"a":{"@path":"/view/s/ahead"},"b":0}} → true
+{"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
 {"@call":"not","args":{"value":{"@call":"i…#48480d4fdb → false
 {"@call":"numeric","args":{"max":1000000,"…#3c180a88bc → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
 {"@call":"numeric","args":{"max":1000000,"…#16cbc43469 → {"code":"OUT_OF_RANGE","message":"Must be at l…#5a57bc090f
 {"@call":"pluck","args":{"field":"value","…#c7833aceaa → ["Me","Alex","Bri","Chris"]
 {"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"round","args":{"digits":2,"value…#d3e77038d2 → 0
-{"@call":"round","args":{"digits":2,"value…#9b2be297ea → 0
-{"@call":"round","args":{"digits":2,"value…#2b3fe18e91 → 0
-{"@call":"round","args":{"digits":2,"value…#693ca430a4 → 0
-{"@call":"round","args":{"digits":2,"value…#37055ae481 → 890.99
-{"@call":"round","args":{"digits":2,"value…#b008f68394 → 0
-{"@call":"round","args":{"digits":2,"value…#a453039412 → 0
-{"@call":"round","args":{"digits":2,"value…#eacb0bb7a7 → 0
-{"@call":"round","args":{"digits":2,"value…#46ebe1398b → 0
-{"@call":"round","args":{"digits":2,"value…#9dbe6cc134 → 0
-{"@call":"round","args":{"digits":2,"value…#6e8b484a0c → 0
-{"@call":"round","args":{"digits":2,"value…#509a7ba9f0 → 841
-{"@call":"round","args":{"digits":2,"value…#410d892450 → 841
-{"@call":"round","args":{"digits":2,"value…#0de207d6b8 → 841
-{"@call":"round","args":{"digits":2,"value…#1b26be3075 → -214.33
-{"@call":"round","args":{"digits":2,"value…#ec9b6c0eb0 → 0
-{"@call":"round","args":{"digits":2,"value…#1226f76ed7 → 0
-{"@call":"round","args":{"digits":2,"value…#4370d61b5f → 0
-{"@call":"round","args":{"digits":2,"value…#0f7ce225a3 → 0
+{"@call":"round","args":{"digits":3,"value…#03502c1779 → 0
+{"@call":"round","args":{"digits":3,"value…#d211603673 → 890.99
+{"@call":"round","args":{"digits":3,"value…#a7e64063a1 → 0
+{"@call":"round","args":{"digits":3,"value…#0afc2ace1a → 0
+{"@call":"round","args":{"digits":3,"value…#11ed3aaf4a → 0
+{"@call":"round","args":{"digits":3,"value…#1d7beba827 → 0
+{"@call":"round","args":{"digits":3,"value…#9af7eb472d → 0
+{"@call":"round","args":{"digits":3,"value…#e87d9fa064 → 0
+{"@call":"round","args":{"digits":3,"value…#2b25564c0f → 841
+{"@call":"round","args":{"digits":3,"value…#a338dea2a6 → 841
+{"@call":"round","args":{"digits":3,"value…#f24a52d278 → -214.33
+{"@call":"round","args":{"digits":3,"value…#2210895ca2 → 0
+{"@call":"round","args":{"digits":3,"value…#d55fc31ec8 → 0
 {"@call":"round","args":{"digits":4,"value…#ba7ec977ed → 1
+{"@call":"round","args":{"digits":{"@path"…#3d71f6d351 → 0
+{"@call":"round","args":{"digits":{"@path"…#bae7422d34 → 0
+{"@call":"round","args":{"digits":{"@path"…#06d442b8fa → 0
+{"@call":"round","args":{"digits":{"@path"…#373b0fda21 → 0
+{"@call":"round","args":{"digits":{"@path"…#905c8e4589 → 0
+{"@call":"round","args":{"digits":{"@path"…#005e86cd88 → 841
+{"@call":"round","args":{"digits":{"@path"…#22e44668d7 → 0
 {"@call":"sort","args":{"by":"date","desc"…#abdc562618 → [{"amount":45,"base":45,"cat":"Food","currency…#b006fc9ea8
 {"@call":"sort","args":{"by":"date","desc"…#db3ab0a4d7 → [{"amount":50,"date":"2026-11-28","from":"Chri…#93263cb717
-{"@call":"sort","args":{"by":"net","desc":…#f7a8e88fa0 → []
-{"@call":"sort","args":{"by":"net","list":…#b216e46e28 → []
+{"@call":"sort","args":{"by":"net","desc":…#e685edcf29 → []
+{"@call":"sort","args":{"by":"net","list":…#7d1c171410 → []
 {"@call":"sort","args":{"by":"value","desc…#22c27221b3 → [{"label":"Stay","value":420},{"label":"Fun","…#074802d921
 {"@call":"sort","args":{"by":"value","desc…#a2170e1d22 → [{"label":"Cabin trip","value":736},{"label":"…#87f444247b
 {"@call":"sort","args":{"by":"value","desc…#22c5b4a1bf → [{"label":"Alex","value":465},{"label":"Bri","…#3a71f7dbd2

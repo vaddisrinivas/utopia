@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extras, withExtras } from "@utopia/ai/decompile";
+import { extras, withExtras } from "../scripts/lib/decompile";
 import { lost } from "../scripts/conv-gate.mjs";
 
 const app = (actions: object, computed: object, ui: object) => ({ utopia: { id: "t", actions, computed, lists: {}, permissions: [] }, messages: [{ createSurface: { surfaceId: "home", components: [], dataModel: { ui } } }] });

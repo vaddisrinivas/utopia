@@ -1,3 +1,4 @@
+// @no-shell
 // RELAY_TRUST_PROXY=<hops> (scripts/relay.mts): behind a proxy the rate-limit key is the client address from X-Forwarded-For, counted from the right.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

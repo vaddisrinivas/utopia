@@ -32,12 +32,14 @@ const isDone = (p: Page, s: PropertySchema | undefined) => { const v = s ? p.pro
 
 const matches = (b: DbBlock, id: string, sources: Linked["sources"]) => sources === undefined || sources === "*" || sources.some((s) => { const k = s.toLowerCase(); return k === b.id.toLowerCase() || k === String(b.child_database.title ?? "").toLowerCase() || k === (b.child_database.database.schema.id ?? "").toLowerCase() || k === id.toLowerCase(); });
 
+/** A deleted or locked note's rows show only in the note. */
+const shows = (n: Rec | undefined) => !!n && Array.isArray(n.children) && !n.trashed && !n.locked;
 /** The items a linked view shows, soonest first, undone before done. */
 export function linked(notes: readonly unknown[], spec: Linked, now = Date.now()): LinkRow[] {
   const today = dayOf(now), week = addDays(today, 7), out: LinkRow[] = [];
   for (const n of notes) {
-    const note = n as Rec & { id?: string; title?: string; children?: Block[]; trashed?: boolean };
-    if (!note || !Array.isArray(note.children) || note.trashed) continue;
+    const note = n as Rec & { id?: string; title?: string; children?: Block[] };
+    if (!shows(note)) continue;
     for (const b of walk(note.children)) {
       if (!isDb(b) || !matches(b, String(note.id ?? ""), spec.sources)) continue;
       const db = b.child_database.database, props = Object.values(db.schema.properties), dateP = (spec.prefer ?? []).map((k) => db.schema.properties[k]).find((s) => s?.type === "date") ?? props.find((s) => s.type === "date");
@@ -107,7 +109,7 @@ export function widgetRows(notes: readonly unknown[], now = Date.now()): { title
   const out: { title: string; db: string; day: string }[] = [];
   for (const n of notes) {
     const note = n as Rec & { children?: Block[] };
-    if (!note || !Array.isArray(note.children)) continue;
+    if (!shows(note)) continue;
     for (const b of walk(note.children)) {
       const w = isDb(b) ? (b.child_database.widget as Widget | undefined) : undefined;
       if (!isDb(b) || !w) continue;

@@ -107,11 +107,6 @@
     {
      "toast": "Set logged"
     }
-   ],
-   "start": [
-    {
-     "toast": "Workout started"
-    }
    ]
   },
   "lists": {
@@ -148,7 +143,6 @@
        "children": [
         "h",
         "nx",
-        "go",
         "f",
         "rl"
        ]
@@ -168,22 +162,6 @@
         }
        },
        "variant": "caption"
-      },
-      {
-       "id": "go_t",
-       "component": "Text",
-       "text": "Start next workout"
-      },
-      {
-       "id": "go",
-       "component": "Button",
-       "child": "go_t",
-       "action": {
-        "event": {
-         "name": "start"
-        }
-       },
-       "variant": "primary"
       },
       {
        "id": "f",

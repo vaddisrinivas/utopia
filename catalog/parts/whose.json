@@ -1,0 +1,104 @@
+{
+ "id": "whose",
+ "summary": "Whose is it: the names in use as chips, and how much is with each.",
+ "needs": [
+  "who"
+ ],
+ "provides": [
+  "function:folders",
+  "function:groupCount",
+  "function:groupSum"
+ ],
+ "ui": {
+  "whose": [
+   ""
+  ]
+ },
+ "computed": {
+  "/view/names": {
+   "@call": "folders",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "{{who}}",
+    "all": "Everyone"
+   }
+  },
+  "/view/base": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "where": {
+     "{{who}}": {
+      "@path": "/ui/whose/0"
+     }
+    }
+   }
+  },
+  "/view/each": {
+   "$if": "sumNum",
+   "then": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "by": "{{who}}",
+     "field": "{{num}}"
+    }
+   },
+   "else": {
+    "@call": "groupCount",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "field": "{{who}}"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "whose",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "{{whoLabel}}",
+   "value": {
+    "@path": "/ui/whose"
+   },
+   "options": {
+    "@path": "/view/names"
+   }
+  },
+  {
+   "id": "each",
+   "component": "Plot",
+   "variant": "bar",
+   "title": {
+    "$if": "sumNum",
+    "then": "{{numLabel}} by {{whoLabel}}",
+    "else": "{{Items}} by {{whoLabel}}"
+   },
+   "data": {
+    "@path": "/view/each"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "whose",
+   "order": 24
+  }
+ ],
+ "tabs": [
+  {
+   "title": "By {{whoLabel}}",
+   "child": "each",
+   "order": 46
+  }
+ ]
+}

@@ -28,8 +28,14 @@
    },
    {
     "key": "cond",
-    "label": "Cond",
-    "type": "text"
+    "label": "Condition",
+    "type": "choice",
+    "options": [
+     "Calm",
+     "Choppy",
+     "Cold",
+     "Current"
+    ]
    }
   ],
   "seed": [
@@ -101,24 +107,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/swims"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "m"
       }
@@ -329,18 +318,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -422,7 +399,8 @@
       "spot": "x",
       "date": "2026-01-01",
       "m": 0,
-      "cond": "x"
+      "cond": "x",
+      "remind": false
      }
     ]
    }

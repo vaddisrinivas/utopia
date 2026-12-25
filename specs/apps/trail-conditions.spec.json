@@ -18,8 +18,15 @@
    },
    {
     "key": "cond",
-    "label": "Cond",
-    "type": "text"
+    "label": "Condition",
+    "type": "choice",
+    "options": [
+     "Clear",
+     "Muddy",
+     "Snowy",
+     "Icy",
+     "Closed"
+    ]
    },
    {
     "key": "date",
@@ -378,18 +385,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -538,7 +533,8 @@
       "trail": "x",
       "cond": "x",
       "date": "2026-01-01",
-      "detail": "x"
+      "detail": "x",
+      "remind": false
      }
     ]
    }

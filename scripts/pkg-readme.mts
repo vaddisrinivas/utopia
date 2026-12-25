@@ -20,7 +20,7 @@ const PURPOSE: Record<string, string> = {
   docs: "Generated documentation content bundle (content.gen.ts) shipped with the app.",
   drime: "Drime cloud client and store: REST client typed from openapi.yaml.",
   editor: "Rich-text/page editor: block model, Notion block conversion, web view and host protocol.",
-  forge: "Pure transforms behind generated apps: the collection pattern, play specs (story, quest) and the devkit.",
+  forge: "Pure transforms behind generated apps: the collection pattern, play specs (story, quest).",
   import: "Importers that turn external files and formats into Utopia data and apps.",
   kit: "Pure, framework-free UI kit: component registry and the pure helpers behind it.",
   metrics: "Local, opt-in usage metrics: schema, counters and export; nothing leaves the device.",

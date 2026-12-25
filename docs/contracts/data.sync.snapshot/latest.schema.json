@@ -13,5 +13,5 @@
     }
   },
   "additionalProperties": {},
-  "$id": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/3.0.0.schema.json"
+  "$id": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/4.0.0.schema.json"
 }

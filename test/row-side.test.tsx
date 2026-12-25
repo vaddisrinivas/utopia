@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 // A list row with a control beside it (Settings › Modes: Turn on) never nests a button in a button; the whole row still opens on a tap.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Btn, Row } from "@utopia/core/ui";
 
-afterEach(cleanup);
 
 describe("Row side", () => {
   it("puts the control beside the pressable part, so no button holds another", () => {

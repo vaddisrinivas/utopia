@@ -1,7 +1,7 @@
 {
-  "baseline": 96900,
+  "baseline": 100518,
   "src": 17694,
-  "packages": 47900,
+  "packages": 57082,
   "maxJump": 600,
-  "why": "2.8.5.1 fix-forward (ADR 0097), owner approved 2026-12-20: master was already 601 over after the INT285 merge (96250 vs 95649); FIX2851A/B, RELSAFE1, EMBED1, PORTLEARN1 and LM2 add real fixes (share default relay, embed isolation, secrets fail-closed, AI policy, port learnings, ChoicePicker out of core). Headroom ~650 for those lanes; the next rewrite that shrinks code lowers it again. Previous: 2.8.5 batch (ADR 0097), measured by one size:code run on the finished state: packages 46487 to 47131 (+644) and baseline 94677 to 95326 (+649), owner approved for tonight lanes. Per lane (packages lines, by each lane commit): QUIRK1 26, LIMITS2/QUOTA1/RECOV1 20, POLISH1 37, VAL-C/PIPE1/CFG1/STD1 85,"
+  "why": "2.8.8, owner approved 2026-12-24: measured on the last commit, packages 57082 (was 50000), all code 100518 (was 99600). Previous: 2.8.8, owner approved 2026-12-22: the fixes from the full audit and crawl (data loss and sync, permissions and pairing, repeating dates and amounts, crashes, screens on web, phones, Mac, car and watch). Measured by size:code on the merged branch: packages 49743 (was 47900), total 99550 (was 96900 + 600). The next rewrite that shrinks code lowers it again. Previous: 2.8.5.1 fix-forward (ADR 0097), owner approved 2026-12-20: master was already 601 over after the INT285 merge (96250 vs 95649); FIX2851A/B, RELSAFE1, EMBED1, PORTLEARN1 and LM2 add real fixes (share default relay, embed isolation, secrets fail-closed, AI policy, port learnings, ChoicePicker out of core). Headroom ~650 for those lanes; the next rewrite that shrinks code lowers it again. Previous: 2.8.5 batch (ADR 0097), measured by one size:code run on the finished state: packages 46487 to 47131 (+644) and baseline 94677 to 95326 (+649), owner approved for tonight lanes. Per lane (packages lines, by each lane commit): QUIRK1 26, LIMITS2/QUOTA1/RECOV1 20, POLISH1 37, VAL-C/PIPE1/CFG1/STD1 85,"
 }

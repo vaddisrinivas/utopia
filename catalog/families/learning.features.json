@@ -333,11 +333,11 @@
       "n": 29,
       "area": "capture",
       "name": "Transcribe a lecture recording",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:transcribe",
         "native:record"
-      ],
-      "gap": "audio-transcribe"
+      ]
     },
     {
       "n": 30,
@@ -477,11 +477,11 @@
       "n": 43,
       "area": "attachments",
       "name": "Open and mark up a PDF inside the app",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:docOpen",
         "native:pickFile"
-      ],
-      "gap": "doc-viewer"
+      ]
     },
     {
       "n": 44,

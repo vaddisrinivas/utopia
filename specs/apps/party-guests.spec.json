@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "people",
   "id": "party-guests",
   "name": "Party Guests",
   "icon": "party-popper",
@@ -18,18 +18,30 @@
    },
    {
     "key": "rsvp",
-    "label": "Rsvp",
-    "type": "text"
+    "label": "RSVP",
+    "type": "choice",
+    "options": [
+     "Yes",
+     "No",
+     "Maybe",
+     "Waiting"
+    ]
    },
    {
     "key": "plus",
-    "label": "Plus",
-    "type": "number"
+    "label": "Extra guests",
+    "type": "number",
+    "avg": false
    },
    {
     "key": "diet",
     "label": "Diet",
     "type": "text"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,479 +50,43 @@
     "name": "Priya",
     "rsvp": "Yes",
     "plus": 1,
-    "diet": "Vegetarian"
+    "diet": "Vegetarian",
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Tom",
     "rsvp": "Maybe",
     "plus": 0,
-    "diet": ""
+    "diet": "",
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "The Joneses",
     "rsvp": "Yes",
     "plus": 3,
-    "diet": "Nut allergy"
+    "diet": "Nut allergy",
+    "notes": ""
    },
    {
     "id": "s4",
     "name": "Lena",
     "rsvp": "Waiting",
     "plus": 0,
-    "diet": ""
+    "diet": "",
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "person",
+   "double",
+   "coming"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/guests"
-     },
-     "by": "rsvp",
-     "field": "plus"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/guests"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "rsvp": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "who": [
-    {
-     "native": "pickContact",
-     "into": "/draft/contact"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/contact"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/draft/contact/name"
-       }
-      }
-     ]
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Guest is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/guests",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "rsvp": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/rsvp"
-            }
-           }
-          },
-          "plus": {
-           "@path": "/draft/plus"
-          },
-          "diet": {
-           "@path": "/draft/diet"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/guests",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "rsvp": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/rsvp"
-            }
-           }
-          },
-          "plus": {
-           "@path": "/draft/plus"
-          },
-          "diet": {
-           "@path": "/draft/diet"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Guest saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎉 Party Guests\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_call",
-     "component": "Button",
-     "child": "f_call_t",
-     "action": {
-      "event": {
-       "name": "call",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_text",
-     "component": "Button",
-     "child": "f_text_t",
-     "action": {
-      "event": {
-       "name": "text",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_call_t",
-     "component": "Text",
-     "text": "📞 Call"
-    },
-    {
-     "id": "f_text_t",
-     "component": "Text",
-     "text": "💬 Text"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    },
-    {
-     "id": "f_reach",
-     "component": "Row",
-     "children": [
-      "f_call",
-      "f_text"
-     ]
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "86f80d82a6e1e0cb"
-   }
-  },
-  "permissions": [
-   "camera",
-   "contacts"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "rsvp": [
-     "Yes"
-    ],
-    "plus": 0,
-    "diet": "",
-    "photo": "",
-    "contact": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -521,7 +97,9 @@
       "name": "x",
       "rsvp": "x",
       "plus": 0,
-      "diet": "x"
+      "diet": "x",
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

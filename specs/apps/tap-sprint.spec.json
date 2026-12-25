@@ -1035,7 +1035,8 @@
       {
        "id": "sp_big_t",
        "component": "Text",
-       "text": "### TAP TAP TAP"
+       "text": "TAP TAP TAP",
+       "variant": "h3"
       },
       {
        "id": "sp_go",

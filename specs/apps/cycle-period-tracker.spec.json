@@ -19,14 +19,10 @@
        "@path": "/settings/lock"
       },
       {
-       "@call": "neq",
+       "@call": "not",
        "args": {
-        "a": {
-         "@path": "/ui/open"
-        },
-        "b": {
-         "@call": "today",
-         "args": {}
+        "value": {
+         "@path": "/$open"
         }
        }
       }
@@ -362,6 +358,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -484,7 +492,7 @@
          "values": [
           "c",
           {
-           "@call": "now",
+           "@call": "newId",
            "args": {}
           }
          ]
@@ -571,11 +579,29 @@
        "native": "notify",
        "args": {
         "id": "next-period",
-        "title": "🌸 Period due soon",
-        "body": {
-         "@call": "formatString",
+        "title": {
+         "@call": "if",
          "args": {
-          "value": "Expected around ${/view/next}."
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🌸 Period due soon",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "Expected around ${/view/next}."
+           }
+          },
+          "else": "Open the app to see what for."
          }
         },
         "at": {
@@ -699,11 +725,29 @@
        "native": "notify",
        "args": {
         "id": "next-period",
-        "title": "🌸 Period due soon",
-        "body": {
-         "@call": "formatString",
+        "title": {
+         "@call": "if",
          "args": {
-          "value": "Expected around ${/view/next}."
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🌸 Period due soon",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "Expected around ${/view/next}."
+           }
+          },
+          "else": "Open the app to see what for."
          }
         },
         "at": {
@@ -812,7 +856,7 @@
            "values": [
             "e",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -1039,38 +1083,34 @@
        "args": {
         "reason": "Open Period Tracker"
        },
-       "into": "/ui/ok"
-      },
-      {
-       "if": {
-        "@path": "/ui/ok"
-       },
-       "then": [
-        {
-         "set": "/ui/open",
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
-        },
-        {
-         "set": "/ui/ok",
-         "to": false
-        }
-       ]
+       "into": "/$open"
       }
      ],
      "else": [
       {
-       "set": "/settings/lock",
-       "to": true
+       "native": "unlock",
+       "args": {
+        "reason": "Lock Period Tracker"
+       },
+       "into": "/$open"
       },
       {
-       "set": "/ui/open",
-       "to": ""
-      },
-      {
-       "toast": "Locked: entries hidden until Face ID or fingerprint"
+       "if": {
+        "@path": "/$open"
+       },
+       "then": [
+        {
+         "set": "/settings/lock",
+         "to": true
+        },
+        {
+         "set": "/$open",
+         "to": false
+        },
+        {
+         "toast": "Locked: entries hidden until Face ID or fingerprint"
+        }
+       ]
       }
      ]
     }
@@ -1101,11 +1141,29 @@
        "native": "notify",
        "args": {
         "id": "next-period",
-        "title": "🌸 Period due soon",
-        "body": {
-         "@call": "formatString",
+        "title": {
+         "@call": "if",
          "args": {
-          "value": "Expected around ${/view/next}."
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🌸 Period due soon",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "Expected around ${/view/next}."
+           }
+          },
+          "else": "Open the app to see what for."
          }
         },
         "at": {
@@ -1192,6 +1250,14 @@
      "path": "/settings/lock",
      "default": false,
      "hint": "Everything stays on this device unless you turn on sync yourself. No account."
+    },
+    {
+     "label": "Show names in reminders",
+     "type": "switch",
+     "path": "/settings/names",
+     "default": false,
+     "hint": "Off: a reminder says only that it is time. Others can read a lock screen.",
+     "run": "settings_done"
     }
    ],
    "widget": [
@@ -1316,12 +1382,11 @@
        "cycleLen": 28,
        "lock": false
       },
+      "$open": false,
       "ui": {
        "q": "",
        "f": [],
        "day": "",
-       "open": "",
-       "ok": false,
        "editing": "",
        "eediting": ""
       },
@@ -1333,6 +1398,7 @@
        "component": "Column",
        "children": [
         "head",
+        "pred_lock",
         "pred",
         "stats",
         "cal",
@@ -1402,6 +1468,14 @@
        },
        "@accessibility": {
         "label": "Share a summary"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
        }
       },
       {
@@ -1418,7 +1492,15 @@
          "name": "new"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "add_t",
@@ -1428,7 +1510,15 @@
       {
        "id": "pred",
        "component": "Card",
-       "child": "pred_body"
+       "child": "pred_body",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "pred_body",
@@ -1436,8 +1526,7 @@
        "children": [
         "pred_t",
         "pred_d",
-        "pred_f",
-        "pred_lock"
+        "pred_f"
        ]
       },
       {
@@ -1490,17 +1579,11 @@
       {
        "id": "pred_lock",
        "component": "Text",
-       "text": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@path": "/view/locked"
-         },
-         "then": "🔒 Entries are hidden. Tap Unlock to see them.",
-         "else": ""
-        }
-       },
-       "variant": "caption"
+       "text": "Entries are hidden. Tap Unlock to see them.",
+       "variant": "caption",
+       "visible": {
+        "@path": "/view/locked"
+       }
       },
       {
        "id": "stats",
@@ -1509,7 +1592,15 @@
         "st_cycle",
         "st_len",
         "st_week"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "st_cycle",
@@ -1546,6 +1637,14 @@
        "dateKey": "date",
        "value": {
         "@path": "/ui/day"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
        }
       },
       {
@@ -1570,6 +1669,14 @@
           }
          }
         }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
        }
       },
       {
@@ -1581,7 +1688,15 @@
        "item": {
         "view": "e_body"
        },
-       "tap": false
+       "tap": false,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "tabs",
@@ -1599,7 +1714,15 @@
          "title": "Charts",
          "child": "t_charts"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "t_p",
@@ -1987,6 +2110,7 @@
        "component": "Column",
        "children": [
         "title",
+        "lock",
         "in_date",
         "in_days",
         "in_flow",
@@ -2007,7 +2131,15 @@
        "value": {
         "@path": "/draft/date"
        },
-       "enableDate": true
+       "enableDate": true,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_days",
@@ -2016,7 +2148,15 @@
        "value": {
         "@path": "/draft/days"
        },
-       "variant": "number"
+       "variant": "number",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_flow",
@@ -2043,7 +2183,15 @@
          "value": "Heavy"
         }
        ],
-       "label": "Flow"
+       "label": "Flow",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_name",
@@ -2053,7 +2201,15 @@
         "@path": "/draft/name"
        },
        "variant": "shortText",
-       "placeholder": "e.g. Started at night"
+       "placeholder": "e.g. Started at night",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save",
@@ -2064,7 +2220,15 @@
          "name": "save"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save_t",
@@ -2080,12 +2244,38 @@
          "name": "cancel"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "lock",
+       "component": "Button",
+       "child": "lock_t",
+       "action": {
+        "event": {
+         "name": "lock_toggle"
+        }
+       },
+       "visible": {
+        "@path": "/view/locked"
+       }
+      },
+      {
+       "id": "lock_t",
+       "component": "Text",
+       "text": "Unlock"
       }
      ]
     }
@@ -2101,6 +2291,7 @@
        "component": "Column",
        "children": [
         "title",
+        "lock",
         "in_date",
         "in_days",
         "in_flow",
@@ -2122,7 +2313,15 @@
        "value": {
         "@path": "/draft/date"
        },
-       "enableDate": true
+       "enableDate": true,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_days",
@@ -2131,7 +2330,15 @@
        "value": {
         "@path": "/draft/days"
        },
-       "variant": "number"
+       "variant": "number",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_flow",
@@ -2158,7 +2365,15 @@
          "value": "Heavy"
         }
        ],
-       "label": "Flow"
+       "label": "Flow",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "in_name",
@@ -2168,7 +2383,15 @@
         "@path": "/draft/name"
        },
        "variant": "shortText",
-       "placeholder": "e.g. Started at night"
+       "placeholder": "e.g. Started at night",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save",
@@ -2179,7 +2402,15 @@
          "name": "save"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save_t",
@@ -2193,6 +2424,14 @@
        "action": {
         "event": {
          "name": "remove"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
         }
        }
       },
@@ -2210,12 +2449,38 @@
          "name": "cancel"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "lock",
+       "component": "Button",
+       "child": "lock_t",
+       "action": {
+        "event": {
+         "name": "lock_toggle"
+        }
+       },
+       "visible": {
+        "@path": "/view/locked"
+       }
+      },
+      {
+       "id": "lock_t",
+       "component": "Text",
+       "text": "Unlock"
       }
      ]
     }
@@ -2231,6 +2496,7 @@
        "component": "Column",
        "children": [
         "title",
+        "lock",
         "ein_name",
         "ein_date",
         "ein_phase",
@@ -2267,7 +2533,15 @@
          },
          "message": "Name the symptom"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_date",
@@ -2276,7 +2550,15 @@
        "value": {
         "@path": "/edraft/date"
        },
-       "enableDate": true
+       "enableDate": true,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_phase",
@@ -2303,7 +2585,15 @@
          "value": "Luteal"
         }
        ],
-       "label": "Phase"
+       "label": "Phase",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_level",
@@ -2313,7 +2603,15 @@
         "@path": "/edraft/level"
        },
        "min": 0,
-       "max": 10
+       "max": 10,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_mood",
@@ -2340,7 +2638,15 @@
          "value": "😠 Irritable"
         }
        ],
-       "label": "Mood"
+       "label": "Mood",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_notes",
@@ -2349,7 +2655,15 @@
        "value": {
         "@path": "/edraft/notes"
        },
-       "variant": "longText"
+       "variant": "longText",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save",
@@ -2360,7 +2674,15 @@
          "name": "esave"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save_t",
@@ -2376,12 +2698,38 @@
          "name": "ecancel"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "lock",
+       "component": "Button",
+       "child": "lock_t",
+       "action": {
+        "event": {
+         "name": "lock_toggle"
+        }
+       },
+       "visible": {
+        "@path": "/view/locked"
+       }
+      },
+      {
+       "id": "lock_t",
+       "component": "Text",
+       "text": "Unlock"
       }
      ]
     }
@@ -2397,6 +2745,7 @@
        "component": "Column",
        "children": [
         "title",
+        "lock",
         "ein_name",
         "ein_date",
         "ein_phase",
@@ -2434,7 +2783,15 @@
          },
          "message": "Name the symptom"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_date",
@@ -2443,7 +2800,15 @@
        "value": {
         "@path": "/edraft/date"
        },
-       "enableDate": true
+       "enableDate": true,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_phase",
@@ -2470,7 +2835,15 @@
          "value": "Luteal"
         }
        ],
-       "label": "Phase"
+       "label": "Phase",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_level",
@@ -2480,7 +2853,15 @@
         "@path": "/edraft/level"
        },
        "min": 0,
-       "max": 10
+       "max": 10,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_mood",
@@ -2507,7 +2888,15 @@
          "value": "😠 Irritable"
         }
        ],
-       "label": "Mood"
+       "label": "Mood",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "ein_notes",
@@ -2516,7 +2905,15 @@
        "value": {
         "@path": "/edraft/notes"
        },
-       "variant": "longText"
+       "variant": "longText",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save",
@@ -2527,7 +2924,15 @@
          "name": "esave"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "save_t",
@@ -2541,6 +2946,14 @@
        "action": {
         "event": {
          "name": "eremove"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
         }
        }
       },
@@ -2558,12 +2971,38 @@
          "name": "ecancel"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/locked"
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "lock",
+       "component": "Button",
+       "child": "lock_t",
+       "action": {
+        "event": {
+         "name": "lock_toggle"
+        }
+       },
+       "visible": {
+        "@path": "/view/locked"
+       }
+      },
+      {
+       "id": "lock_t",
+       "component": "Text",
+       "text": "Unlock"
       }
      ]
     }

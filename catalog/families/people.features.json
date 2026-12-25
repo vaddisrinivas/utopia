@@ -121,11 +121,11 @@
       "n": 8,
       "area": "views",
       "name": "Family tree or relationship graph",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:graphLayout",
         "function:linksTo"
-      ],
-      "gap": "graph-layout"
+      ]
     },
     {
       "n": 9,
@@ -315,11 +315,12 @@
       "n": 27,
       "area": "capture",
       "name": "Import the whole address book, find duplicates, write back",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:contactsImport",
+        "native:contactsMerge",
         "native:pickContact"
-      ],
-      "gap": "contacts-bulk"
+      ]
     },
     {
       "n": 28,
@@ -346,11 +347,11 @@
       "n": 30,
       "area": "capture",
       "name": "Write an NFC tag with my card",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:nfcWrite",
         "native:nfc"
-      ],
-      "gap": "nfc-write"
+      ]
     },
     {
       "n": 31,

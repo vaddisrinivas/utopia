@@ -1131,11 +1131,28 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/view/open"
-       },
-       "where": {
-        "time": "",
-        "someday": false
+        "@call": "view",
+        "args": {
+         "list": {
+          "@path": "/view/open"
+         },
+         "view": {
+          "where": {
+           "and": [
+            {
+             "!": {
+              "var": "time"
+             }
+            },
+            {
+             "!": {
+              "var": "someday"
+             }
+            }
+           ]
+          }
+         }
+        }
        },
        "below": {
         "due": {
@@ -1614,7 +1631,7 @@
            "values": [
             "t",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -2171,10 +2188,30 @@
      },
      "then": [
       {
-       "add": "/tasks",
-       "item": {
-        "@path": "/ui/last"
-       }
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/tasks"
+           },
+           "id": {
+            "@path": "/ui/last/id"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tasks",
+         "item": {
+          "@path": "/ui/last"
+         }
+        }
+       ]
       },
       {
        "each": {
@@ -2182,10 +2219,30 @@
        },
        "do": [
         {
-         "add": "/steps",
-         "item": {
-          "@path": "/$event/item"
-         }
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "find",
+            "args": {
+             "list": {
+              "@path": "/steps"
+             },
+             "id": {
+              "@path": "/$event/item/id"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "add": "/steps",
+           "item": {
+            "@path": "/$event/item"
+           }
+          }
+         ]
         }
        ]
       },
@@ -2316,15 +2373,103 @@
          }
         },
         {
-         "set": "/ui/next",
+         "set": "/ui/anchor",
          "to": {
-          "@call": "nextDue",
+          "@call": "if",
           "args": {
-           "due": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/it/anchor"
+             }
+            }
+           },
+           "then": {
             "@path": "/ui/it/due"
            },
-           "repeat": {
-            "@path": "/ui/it/repeat"
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "nextDate",
+                "args": {
+                 "date": {
+                  "@path": "/ui/it/anchor"
+                 },
+                 "every": "month",
+                 "from": {
+                  "@call": "addDays",
+                  "args": {
+                   "date": {
+                    "@path": "/ui/it/due"
+                   },
+                   "days": -1
+                  }
+                 }
+                }
+               },
+               "b": {
+                "@path": "/ui/it/due"
+               }
+              }
+             },
+             "then": {
+              "@path": "/ui/it/anchor"
+             },
+             "else": {
+              "@path": "/ui/it/due"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/ui/next",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/ui/it/repeat"
+             },
+             "b": "month"
+            }
+           },
+           "then": {
+            "@call": "nextDate",
+            "args": {
+             "date": {
+              "@path": "/ui/anchor"
+             },
+             "every": "month",
+             "from": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@path": "/ui/it/due"
+               },
+               "days": 7
+              }
+             }
+            }
+           },
+           "else": {
+            "@call": "nextDue",
+            "args": {
+             "due": {
+              "@path": "/ui/it/due"
+             },
+             "repeat": {
+              "@path": "/ui/it/repeat"
+             }
+            }
            }
           }
          }
@@ -2337,6 +2482,24 @@
          "with": {
           "due": {
            "@path": "/ui/next"
+          },
+          "anchor": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/ui/it/repeat"
+              },
+              "b": "month"
+             }
+            },
+            "then": {
+             "@path": "/ui/anchor"
+            },
+            "else": ""
+           }
           }
          }
         },
@@ -2689,451 +2852,1693 @@
    ],
    "qpass": [
     {
-     "each": {
-      "@path": "/nl/p"
-     },
-     "do": [
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            {
-             "@call": "textCut",
-             "args": {
-              "value": {
-               "@path": "/ui/qt"
-              },
-              "max": {
-               "@call": "sub",
-               "args": {
-                "a": {
-                 "@call": "textLen",
-                 "args": {
-                  "value": {
-                   "@path": "/ui/qt"
-                  }
-                 }
-                },
-                "b": {
-                 "@path": "/$event/item/l"
-                }
-               }
-              },
-              "ellipsis": ""
-             }
-            },
-            {
-             "@path": "/$event/item/w"
-            }
-           ]
-          }
-         },
-         "b": {
-          "@path": "/ui/qt"
-         }
-        }
-       },
-       "then": [
-        {
-         "set": "/ui/qt",
-         "to": {
-          "@call": "textCut",
-          "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
-            "args": {
-             "a": {
-              "@call": "textLen",
-              "args": {
-               "value": {
-                "@path": "/ui/qt"
-               }
-              }
-             },
-             "b": {
-              "@path": "/$event/item/l"
-             }
-            }
-           },
-           "ellipsis": ""
-          }
-         }
-        },
-        {
-         "set": "/ui/qp/p",
-         "to": {
-          "@path": "/$event/item/v"
-         }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/nl/r"
-     },
-     "do": [
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            {
-             "@call": "textCut",
-             "args": {
-              "value": {
-               "@path": "/ui/qt"
-              },
-              "max": {
-               "@call": "sub",
-               "args": {
-                "a": {
-                 "@call": "textLen",
-                 "args": {
-                  "value": {
-                   "@path": "/ui/qt"
-                  }
-                 }
-                },
-                "b": {
-                 "@path": "/$event/item/l"
-                }
-               }
-              },
-              "ellipsis": ""
-             }
-            },
-            {
-             "@path": "/$event/item/w"
-            }
-           ]
-          }
-         },
-         "b": {
-          "@path": "/ui/qt"
-         }
-        }
-       },
-       "then": [
-        {
-         "set": "/ui/qt",
-         "to": {
-          "@call": "textCut",
-          "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
-            "args": {
-             "a": {
-              "@call": "textLen",
-              "args": {
-               "value": {
-                "@path": "/ui/qt"
-               }
-              }
-             },
-             "b": {
-              "@path": "/$event/item/l"
-             }
-            }
-           },
-           "ellipsis": ""
-          }
-         }
-        },
-        {
-         "set": "/ui/qp/r",
-         "to": {
-          "@path": "/$event/item/v"
-         }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "set": "/ui/qt0",
-     "to": {
-      "@path": "/ui/qt"
-     }
-    },
-    {
-     "set": "/ui/qap",
-     "to": ""
-    },
-    {
-     "set": "/ui/qmin",
-     "to": "00"
-    },
-    {
-     "set": "/ui/qtt",
-     "to": ""
-    },
-    {
      "if": {
-      "@call": "eq",
+      "@call": "or",
       "args": {
-       "a": {
-        "@call": "concat",
-        "args": {
-         "values": [
-          {
-           "@call": "textCut",
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
            "args": {
             "value": {
-             "@path": "/ui/qt"
-            },
-            "max": {
-             "@call": "sub",
+             "@call": "filter",
              "args": {
-              "a": {
-               "@call": "textLen",
-               "args": {
-                "value": {
-                 "@path": "/ui/qt"
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/1"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/2/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/2"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/3/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/3"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/4/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/4"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/5/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/5"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/6/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/6"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/7/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/7"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/8/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/8"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/9/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/9"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/10/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/10"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/11/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/11"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/12/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/12"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/13/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/13"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/14/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/14"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/15/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/15"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/16/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/16"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/d/17/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/d/17"
+                 },
+                 "else": {}
                 }
                }
-              },
-              "b": 5
+              ],
+              "above": {
+               "l": 0
+              }
              }
-            },
-            "ellipsis": ""
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/1"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/2/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/2"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/3/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/3"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/4/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/4"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/5/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/5"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/6/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/6"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/7/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/7"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/r/8/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/r/8"
+                 },
+                 "else": {}
+                }
+               }
+              ],
+              "above": {
+               "l": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/p/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/p/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/p/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/p/1"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/p/2/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/p/2"
+                 },
+                 "else": {}
+                }
+               }
+              ],
+              "above": {
+               "l": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/x/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/x/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/x/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/x/1"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/x/2/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/x/2"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/x/3/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/x/3"
+                 },
+                 "else": {}
+                }
+               }
+              ],
+              "above": {
+               "l": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/ap/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/ap/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/ap/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/ap/1"
+                 },
+                 "else": {}
+                }
+               }
+              ],
+              "above": {
+               "l": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": [
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/0/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/0"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/1/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/1"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/2/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/2"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/3/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/3"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/4/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/4"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/5/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/5"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/6/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/6"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/7/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/7"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/8/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/8"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/9/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/9"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/10/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/10"
+                 },
+                 "else": {}
+                }
+               },
+               {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "gt",
+                  "args": {
+                   "a": {
+                    "@call": "count",
+                    "args": {
+                     "list": [
+                      {
+                       "t": {
+                        "@path": "/ui/qt"
+                       }
+                      }
+                     ],
+                     "search": {
+                      "@path": "/nl/h/11/w"
+                     }
+                    }
+                   },
+                   "b": 0
+                  }
+                 },
+                 "then": {
+                  "@path": "/nl/h/11"
+                 },
+                 "else": {}
+                }
+               }
+              ],
+              "above": {
+               "l": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@call": "count",
+           "args": {
+            "list": [
+             {
+              "t": {
+               "@path": "/ui/qt"
+              }
+             }
+            ],
+            "search": " noon"
            }
           },
-          " noon"
-         ]
+          "b": 0
+         }
         }
-       },
-       "b": {
-        "@path": "/ui/qt"
-       }
+       ]
       }
      },
      "then": [
       {
-       "set": "/ui/qt",
-       "to": {
-        "@call": "textCut",
+       "each": {
+        "@call": "filter",
         "args": {
-         "value": {
-          "@path": "/ui/qt"
-         },
-         "max": {
-          "@call": "sub",
-          "args": {
-           "a": {
-            "@call": "textLen",
-            "args": {
-             "value": {
-              "@path": "/ui/qt"
-             }
-            }
-           },
-           "b": 5
-          }
-         },
-         "ellipsis": ""
-        }
-       }
-      },
-      {
-       "set": "/ui/qtt",
-       "to": "12:00"
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/nl/ap"
-     },
-     "do": [
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            {
-             "@call": "textCut",
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
              "args": {
-              "value": {
-               "@path": "/ui/qt"
-              },
-              "max": {
-               "@call": "sub",
+              "a": {
+               "@call": "count",
                "args": {
-                "a": {
-                 "@call": "textLen",
-                 "args": {
-                  "value": {
+                "list": [
+                 {
+                  "t": {
                    "@path": "/ui/qt"
                   }
                  }
-                },
-                "b": {
-                 "@path": "/$event/item/l"
+                ],
+                "search": {
+                 "@path": "/nl/p/0/w"
                 }
                }
               },
-              "ellipsis": ""
+              "b": 0
              }
             },
-            {
-             "@path": "/$event/item/w"
-            }
-           ]
-          }
-         },
-         "b": {
-          "@path": "/ui/qt"
-         }
-        }
-       },
-       "then": [
-        {
-         "set": "/ui/qt",
-         "to": {
-          "@call": "textCut",
-          "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
-            "args": {
-             "a": {
-              "@call": "textLen",
-              "args": {
-               "value": {
-                "@path": "/ui/qt"
-               }
-              }
-             },
-             "b": {
-              "@path": "/$event/item/l"
-             }
-            }
-           },
-           "ellipsis": ""
-          }
-         }
-        },
-        {
-         "set": "/ui/qap",
-         "to": {
-          "@path": "/$event/item/v"
-         }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "if": {
-      "@call": "not",
-      "args": {
-       "value": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/qap"
-         }
-        }
-       }
-      }
-     },
-     "then": [
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            {
-             "@call": "textCut",
+            "then": {
+             "@path": "/nl/p/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
              "args": {
-              "value": {
-               "@path": "/ui/qt"
-              },
-              "max": {
-               "@call": "sub",
+              "a": {
+               "@call": "count",
                "args": {
-                "a": {
-                 "@call": "textLen",
-                 "args": {
-                  "value": {
+                "list": [
+                 {
+                  "t": {
                    "@path": "/ui/qt"
                   }
                  }
-                },
-                "b": 3
+                ],
+                "search": {
+                 "@path": "/nl/p/1/w"
+                }
                }
               },
-              "ellipsis": ""
+              "b": 0
              }
             },
-            ":30"
-           ]
-          }
-         },
-         "b": {
-          "@path": "/ui/qt"
-         }
-        }
-       },
-       "then": [
-        {
-         "set": "/ui/qt",
-         "to": {
-          "@call": "textCut",
-          "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
-            "args": {
-             "a": {
-              "@call": "textLen",
-              "args": {
-               "value": {
-                "@path": "/ui/qt"
+            "then": {
+             "@path": "/nl/p/1"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/p/2/w"
+                }
                }
-              }
-             },
-             "b": 3
-            }
-           },
-           "ellipsis": ""
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/p/2"
+            },
+            "else": {}
+           }
           }
+         ],
+         "above": {
+          "l": 0
          }
-        },
-        {
-         "set": "/ui/qmin",
-         "to": "30"
         }
-       ]
-      },
-      {
-       "each": {
-        "@path": "/nl/h"
        },
        "do": [
         {
@@ -3210,158 +4615,398 @@
            }
           },
           {
-           "set": "/ui/qtt",
+           "set": "/ui/qp/p",
            "to": {
-            "@call": "concat",
-            "args": {
-             "values": [
-              {
-               "@call": "if",
-               "args": {
-                "condition": {
-                 "@call": "eq",
-                 "args": {
-                  "a": {
-                   "@path": "/ui/qap"
-                  },
-                  "b": "pm"
-                 }
-                },
-                "then": {
-                 "@path": "/$event/item/pm"
-                },
-                "else": {
-                 "@path": "/$event/item/am"
-                }
-               }
-              },
-              ":",
-              {
-               "@path": "/ui/qmin"
-              }
-             ]
-            }
+            "@path": "/$event/item/v"
            }
           }
          ]
         }
        ]
-      }
-     ]
-    },
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/qtt"
-       }
-      }
-     },
-     "then": [
+      },
       {
-       "set": "/ui/qt",
-       "to": {
-        "@path": "/ui/qt0"
-       }
-      }
-     ],
-     "else": [
-      {
-       "set": "/ui/qp/t",
-       "to": {
-        "@path": "/ui/qtt"
-       }
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/nl/x"
-     },
-     "do": [
-      {
-       "if": {
-        "@call": "eq",
+       "each": {
+        "@call": "filter",
         "args": {
-         "a": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            {
-             "@call": "textCut",
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
              "args": {
-              "value": {
-               "@path": "/ui/qt"
-              },
-              "max": {
-               "@call": "sub",
+              "a": {
+               "@call": "count",
                "args": {
-                "a": {
-                 "@call": "textLen",
-                 "args": {
-                  "value": {
+                "list": [
+                 {
+                  "t": {
                    "@path": "/ui/qt"
                   }
                  }
-                },
-                "b": {
-                 "@path": "/$event/item/l"
+                ],
+                "search": {
+                 "@path": "/nl/r/0/w"
                 }
                }
               },
-              "ellipsis": ""
+              "b": 0
              }
             },
-            {
-             "@path": "/$event/item/w"
-            }
-           ]
+            "then": {
+             "@path": "/nl/r/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/1/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/1"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/2/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/2"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/3/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/3"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/4/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/4"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/5/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/5"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/6/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/6"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/7/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/7"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/r/8/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/r/8"
+            },
+            "else": {}
+           }
           }
-         },
-         "b": {
-          "@path": "/ui/qt"
+         ],
+         "above": {
+          "l": 0
          }
         }
        },
-       "then": [
+       "do": [
         {
-         "set": "/ui/qt",
-         "to": {
-          "@call": "textCut",
+         "if": {
+          "@call": "eq",
           "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
+           "a": {
+            "@call": "concat",
             "args": {
-             "a": {
-              "@call": "textLen",
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/$event/item/l"
+                  }
+                 }
+                },
+                "ellipsis": ""
+               }
+              },
+              {
+               "@path": "/$event/item/w"
+              }
+             ]
+            }
+           },
+           "b": {
+            "@path": "/ui/qt"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
+            "args": {
+             "value": {
+              "@path": "/ui/qt"
+             },
+             "max": {
+              "@call": "sub",
               "args": {
-               "value": {
-                "@path": "/ui/qt"
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": {
+                "@path": "/$event/item/l"
                }
               }
              },
-             "b": {
-              "@path": "/$event/item/l"
-             }
+             "ellipsis": ""
             }
-           },
-           "ellipsis": ""
+           }
+          },
+          {
+           "set": "/ui/qp/r",
+           "to": {
+            "@path": "/$event/item/v"
+           }
           }
-         }
+         ]
         }
        ]
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/nl/d"
-     },
-     "do": [
+      },
+      {
+       "set": "/ui/qt0",
+       "to": {
+        "@path": "/ui/qt"
+       }
+      },
+      {
+       "set": "/ui/qap",
+       "to": ""
+      },
+      {
+       "set": "/ui/qmin",
+       "to": "00"
+      },
+      {
+       "set": "/ui/qtt",
+       "to": ""
+      },
       {
        "if": {
         "@call": "eq",
@@ -3387,17 +5032,13 @@
                   }
                  }
                 },
-                "b": {
-                 "@path": "/$event/item/l"
-                }
+                "b": 5
                }
               },
               "ellipsis": ""
              }
             },
-            {
-             "@path": "/$event/item/w"
-            }
+            " noon"
            ]
           }
          },
@@ -3426,9 +5067,7 @@
                }
               }
              },
-             "b": {
-              "@path": "/$event/item/l"
-             }
+             "b": 5
             }
            },
            "ellipsis": ""
@@ -3436,87 +5075,745 @@
          }
         },
         {
-         "set": "/ui/qp/d",
-         "to": {
-          "@call": "if",
+         "set": "/ui/qtt",
+         "to": "12:00"
+        }
+       ]
+      },
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/ap/0/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/ap/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/ap/1/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/ap/1"
+            },
+            "else": {}
+           }
+          }
+         ],
+         "above": {
+          "l": 0
+         }
+        }
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
           "args": {
-           "condition": {
-            "@call": "isEmpty",
+           "a": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/$event/item/l"
+                  }
+                 }
+                },
+                "ellipsis": ""
+               }
+              },
+              {
+               "@path": "/$event/item/w"
+              }
+             ]
+            }
+           },
+           "b": {
+            "@path": "/ui/qt"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
             "args": {
              "value": {
-              "@path": "/$event/item/v"
-             }
-            }
-           },
-           "then": {
-            "@call": "today",
-            "args": {}
-           },
-           "else": {
-            "@call": "nextDate",
-            "args": {
-             "date": {
-              "@call": "today",
-              "args": {}
+              "@path": "/ui/qt"
              },
-             "every": {
-              "@path": "/$event/item/v"
-             }
+             "max": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": {
+                "@path": "/$event/item/l"
+               }
+              }
+             },
+             "ellipsis": ""
             }
+           }
+          },
+          {
+           "set": "/ui/qap",
+           "to": {
+            "@path": "/$event/item/v"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/qap"
            }
           }
          }
         }
-       ]
-      }
-     ]
-    },
-    {
-     "each": {
-      "@path": "/nl/x"
-     },
-     "do": [
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@call": "concat",
+       },
+       "then": [
+        {
+         "if": {
+          "@call": "eq",
           "args": {
-           "values": [
-            {
-             "@call": "textCut",
-             "args": {
-              "value": {
-               "@path": "/ui/qt"
+           "a": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": 3
+                 }
+                },
+                "ellipsis": ""
+               }
               },
-              "max": {
-               "@call": "sub",
+              ":30"
+             ]
+            }
+           },
+           "b": {
+            "@path": "/ui/qt"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
+            "args": {
+             "value": {
+              "@path": "/ui/qt"
+             },
+             "max": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": 3
+              }
+             },
+             "ellipsis": ""
+            }
+           }
+          },
+          {
+           "set": "/ui/qmin",
+           "to": "30"
+          }
+         ]
+        },
+        {
+         "each": {
+          "@call": "filter",
+          "args": {
+           "list": [
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
                "args": {
                 "a": {
-                 "@call": "textLen",
+                 "@call": "count",
                  "args": {
-                  "value": {
-                   "@path": "/ui/qt"
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/0/w"
                   }
                  }
                 },
-                "b": {
-                 "@path": "/$event/item/l"
-                }
+                "b": 0
                }
               },
-              "ellipsis": ""
+              "then": {
+               "@path": "/nl/h/0"
+              },
+              "else": {}
              }
             },
             {
-             "@path": "/$event/item/w"
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/1/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/1"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/2/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/2"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/3/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/3"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/4/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/4"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/5/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/5"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/6/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/6"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/7/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/7"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/8/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/8"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/9/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/9"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/10/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/10"
+              },
+              "else": {}
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@call": "count",
+                 "args": {
+                  "list": [
+                   {
+                    "t": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  ],
+                  "search": {
+                   "@path": "/nl/h/11/w"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@path": "/nl/h/11"
+              },
+              "else": {}
+             }
+            }
+           ],
+           "above": {
+            "l": 0
+           }
+          }
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "textCut",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/qt"
+                  },
+                  "max": {
+                   "@call": "sub",
+                   "args": {
+                    "a": {
+                     "@call": "textLen",
+                     "args": {
+                      "value": {
+                       "@path": "/ui/qt"
+                      }
+                     }
+                    },
+                    "b": {
+                     "@path": "/$event/item/l"
+                    }
+                   }
+                  },
+                  "ellipsis": ""
+                 }
+                },
+                {
+                 "@path": "/$event/item/w"
+                }
+               ]
+              }
+             },
+             "b": {
+              "@path": "/ui/qt"
+             }
+            }
+           },
+           "then": [
+            {
+             "set": "/ui/qt",
+             "to": {
+              "@call": "textCut",
+              "args": {
+               "value": {
+                "@path": "/ui/qt"
+               },
+               "max": {
+                "@call": "sub",
+                "args": {
+                 "a": {
+                  "@call": "textLen",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/qt"
+                   }
+                  }
+                 },
+                 "b": {
+                  "@path": "/$event/item/l"
+                 }
+                }
+               },
+               "ellipsis": ""
+              }
+             }
+            },
+            {
+             "set": "/ui/qtt",
+             "to": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "/ui/qap"
+                    },
+                    "b": "pm"
+                   }
+                  },
+                  "then": {
+                   "@path": "/$event/item/pm"
+                  },
+                  "else": {
+                   "@path": "/$event/item/am"
+                  }
+                 }
+                },
+                ":",
+                {
+                 "@path": "/ui/qmin"
+                }
+               ]
+              }
+             }
             }
            ]
           }
-         },
-         "b": {
-          "@path": "/ui/qt"
+         ]
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/qtt"
          }
         }
        },
@@ -3524,30 +5821,1095 @@
         {
          "set": "/ui/qt",
          "to": {
-          "@call": "textCut",
+          "@path": "/ui/qt0"
+         }
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/qp/t",
+         "to": {
+          "@path": "/ui/qtt"
+         }
+        }
+       ]
+      },
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/0/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/1/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/1"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/2/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/2"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/3/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/3"
+            },
+            "else": {}
+           }
+          }
+         ],
+         "above": {
+          "l": 0
+         }
+        }
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
           "args": {
-           "value": {
-            "@path": "/ui/qt"
-           },
-           "max": {
-            "@call": "sub",
+           "a": {
+            "@call": "concat",
             "args": {
-             "a": {
-              "@call": "textLen",
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/$event/item/l"
+                  }
+                 }
+                },
+                "ellipsis": ""
+               }
+              },
+              {
+               "@path": "/$event/item/w"
+              }
+             ]
+            }
+           },
+           "b": {
+            "@path": "/ui/qt"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
+            "args": {
+             "value": {
+              "@path": "/ui/qt"
+             },
+             "max": {
+              "@call": "sub",
               "args": {
-               "value": {
-                "@path": "/ui/qt"
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": {
+                "@path": "/$event/item/l"
                }
               }
              },
-             "b": {
-              "@path": "/$event/item/l"
+             "ellipsis": ""
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/0/w"
+                }
+               }
+              },
+              "b": 0
              }
+            },
+            "then": {
+             "@path": "/nl/d/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/1/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/1"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/2/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/2"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/3/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/3"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/4/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/4"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/5/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/5"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/6/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/6"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/7/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/7"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/8/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/8"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/9/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/9"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/10/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/10"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/11/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/11"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/12/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/12"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/13/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/13"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/14/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/14"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/15/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/15"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/16/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/16"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/d/17/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/d/17"
+            },
+            "else": {}
+           }
+          }
+         ],
+         "above": {
+          "l": 0
+         }
+        }
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/$event/item/l"
+                  }
+                 }
+                },
+                "ellipsis": ""
+               }
+              },
+              {
+               "@path": "/$event/item/w"
+              }
+             ]
             }
            },
-           "ellipsis": ""
+           "b": {
+            "@path": "/ui/qt"
+           }
           }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
+            "args": {
+             "value": {
+              "@path": "/ui/qt"
+             },
+             "max": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": {
+                "@path": "/$event/item/l"
+               }
+              }
+             },
+             "ellipsis": ""
+            }
+           }
+          },
+          {
+           "set": "/ui/qp/d",
+           "to": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/$event/item/v"
+               }
+              }
+             },
+             "then": {
+              "@call": "today",
+              "args": {}
+             },
+             "else": {
+              "@call": "nextDate",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "every": {
+                "@path": "/$event/item/v"
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "each": {
+        "@call": "filter",
+        "args": {
+         "list": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/0/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/0"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/1/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/1"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/2/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/2"
+            },
+            "else": {}
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": [
+                 {
+                  "t": {
+                   "@path": "/ui/qt"
+                  }
+                 }
+                ],
+                "search": {
+                 "@path": "/nl/x/3/w"
+                }
+               }
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/nl/x/3"
+            },
+            "else": {}
+           }
+          }
+         ],
+         "above": {
+          "l": 0
          }
+        }
+       },
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "textCut",
+               "args": {
+                "value": {
+                 "@path": "/ui/qt"
+                },
+                "max": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "textLen",
+                   "args": {
+                    "value": {
+                     "@path": "/ui/qt"
+                    }
+                   }
+                  },
+                  "b": {
+                   "@path": "/$event/item/l"
+                  }
+                 }
+                },
+                "ellipsis": ""
+               }
+              },
+              {
+               "@path": "/$event/item/w"
+              }
+             ]
+            }
+           },
+           "b": {
+            "@path": "/ui/qt"
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@call": "textCut",
+            "args": {
+             "value": {
+              "@path": "/ui/qt"
+             },
+             "max": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "textLen",
+                "args": {
+                 "value": {
+                  "@path": "/ui/qt"
+                 }
+                }
+               },
+               "b": {
+                "@path": "/$event/item/l"
+               }
+              }
+             },
+             "ellipsis": ""
+            }
+           }
+          }
+         ]
         }
        ]
       }
@@ -3630,6 +6992,77 @@
        ]
       },
       {
+       "set": "/ui/qx",
+       "to": {
+        "@call": "parseText",
+        "args": {
+         "text": {
+          "@path": "/ui/qt"
+         },
+         "fields": [
+          "title",
+          "date",
+          "time"
+         ]
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/qp/t"
+         }
+        }
+       },
+       "then": [
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/qx/time"
+           }
+          }
+         },
+         "then": [],
+         "else": [
+          {
+           "set": "/ui/qt",
+           "to": {
+            "@path": "/ui/qx/title"
+           }
+          },
+          {
+           "set": "/ui/qp/t",
+           "to": {
+            "@path": "/ui/qx/time"
+           }
+          },
+          {
+           "if": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/qp/d"
+             }
+            }
+           },
+           "then": [
+            {
+             "set": "/ui/qp/d",
+             "to": {
+              "@path": "/ui/qx/date"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
        "set": "/ui/qid",
        "to": {
         "@call": "concat",
@@ -3637,7 +7070,7 @@
          "values": [
           "t",
           {
-           "@call": "now",
+           "@call": "newId",
            "args": {}
           }
          ]
@@ -4215,6 +7648,14 @@
      "to": ""
     },
     {
+     "set": "/ui/pdef",
+     "to": false
+    },
+    {
+     "set": "/ui/pwas",
+     "to": false
+    },
+    {
      "go": "project"
     }
    ],
@@ -4240,6 +7681,26 @@
      }
     },
     {
+     "set": "/ui/pdef",
+     "to": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/pdraft/name"
+       },
+       "b": {
+        "@path": "/settings/defaultList"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/pwas",
+     "to": {
+      "@path": "/ui/pdef"
+     }
+    },
+    {
      "go": "project"
     }
    ],
@@ -4261,108 +7722,178 @@
      "else": [
       {
        "if": {
-        "@call": "isEmpty",
+        "@call": "gt",
         "args": {
-         "value": {
-          "@path": "/ui/pedit"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/projects",
-         "item": {
-          "name": {
-           "@path": "/pdraft/name"
-          },
-          "icon": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/pdraft/icon"
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@call": "exclude",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/projects"
+               },
+               "where": {
+                "name": {
+                 "@path": "/pdraft/name"
+                }
+               }
+              }
+             },
+             "where": {
+              "id": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/pedit"
+                  }
+                 }
+                },
+                "then": "-",
+                "else": {
+                 "@path": "/ui/pedit"
+                }
+               }
               }
              }
-            },
-            "then": "📁",
-            "else": {
-             "@path": "/pdraft/icon"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "set": "/ui/pold",
-         "to": {
-          "@call": "find",
-          "args": {
-           "list": {
-            "@path": "/projects"
-           },
-           "id": {
-            "@path": "/ui/pedit"
-           }
-          }
-         }
-        },
-        {
-         "each": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/tasks"
-           },
-           "where": {
-            "list": {
-             "@path": "/ui/pold/name"
             }
            }
           }
          },
-         "do": [
+         "b": 0
+        }
+       },
+       "then": [
+        {
+         "toast": "There's already a list with that name"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/pedit"
+           }
+          }
+         },
+         "then": [
           {
-           "patch": "/tasks",
+           "add": "/projects",
+           "item": {
+            "name": {
+             "@path": "/pdraft/name"
+            },
+            "icon": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/pdraft/icon"
+                }
+               }
+              },
+              "then": "📁",
+              "else": {
+               "@path": "/pdraft/icon"
+              }
+             }
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "set": "/ui/pold",
+           "to": {
+            "@call": "find",
+            "args": {
+             "list": {
+              "@path": "/projects"
+             },
+             "id": {
+              "@path": "/ui/pedit"
+             }
+            }
+           }
+          },
+          {
+           "each": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/tasks"
+             },
+             "where": {
+              "list": {
+               "@path": "/ui/pold/name"
+              }
+             }
+            }
+           },
+           "do": [
+            {
+             "patch": "/tasks",
+             "id": {
+              "@path": "/$event/item/id"
+             },
+             "with": {
+              "list": {
+               "@path": "/pdraft/name"
+              }
+             }
+            }
+           ]
+          },
+          {
+           "patch": "/projects",
            "id": {
-            "@path": "/$event/item/id"
+            "@path": "/ui/pedit"
            },
            "with": {
-            "list": {
+            "name": {
              "@path": "/pdraft/name"
+            },
+            "icon": {
+             "@path": "/pdraft/icon"
             }
            }
           }
          ]
         },
         {
-         "patch": "/projects",
-         "id": {
-          "@path": "/ui/pedit"
+         "if": {
+          "@path": "/ui/pdef"
          },
-         "with": {
-          "name": {
-           "@path": "/pdraft/name"
-          },
-          "icon": {
-           "@path": "/pdraft/icon"
+         "then": [
+          {
+           "set": "/settings/defaultList",
+           "to": {
+            "@path": "/pdraft/name"
+           }
           }
-         }
+         ]
+        },
+        {
+         "reset": "/pdraft"
+        },
+        {
+         "set": "/ui/pedit",
+         "to": ""
+        },
+        {
+         "back": true
         }
        ]
-      },
-      {
-       "reset": "/pdraft"
-      },
-      {
-       "set": "/ui/pedit",
-       "to": ""
-      },
-      {
-       "back": true
       }
      ]
     }
@@ -6085,7 +9616,68 @@
       "value": "/view/s/overdue"
      }
     ]
-   }
+   },
+   "settings": [
+    {
+     "label": "Tasks a day to aim for",
+     "type": "number",
+     "path": "/settings/dailyGoal",
+     "min": 1,
+     "max": 50
+    },
+    {
+     "label": "Length of a new task",
+     "type": "number",
+     "path": "/settings/defaultMins",
+     "min": 5,
+     "max": 480,
+     "unit": "min"
+    },
+    {
+     "label": "Remind when a new task is due",
+     "type": "switch",
+     "path": "/settings/remind"
+    },
+    {
+     "label": "Reminder time for tasks without one",
+     "type": "time",
+     "path": "/settings/remindAt"
+    },
+    {
+     "label": "Send a summary each day",
+     "type": "switch",
+     "path": "/settings/digest"
+    },
+    {
+     "label": "Work starts",
+     "type": "time",
+     "path": "/settings/workFrom"
+    },
+    {
+     "label": "Work ends",
+     "type": "time",
+     "path": "/settings/workTo"
+    },
+    {
+     "label": "First hour on the plan",
+     "type": "number",
+     "path": "/settings/dayStart",
+     "min": 0,
+     "max": 12
+    },
+    {
+     "label": "Last hour on the plan",
+     "type": "number",
+     "path": "/settings/dayEnd",
+     "min": 13,
+     "max": 24
+    },
+    {
+     "label": "Show done tasks on Today",
+     "type": "switch",
+     "path": "/settings/showDone"
+    }
+   ]
   },
   "permissions": [
    "calendar",
@@ -6340,6 +9932,7 @@
       {
        "id": "row13",
        "component": "Row",
+       "weight": 1,
        "children": [
         "sta10",
         "sta11",
@@ -6875,7 +10468,10 @@
          "b": 0
         }
        },
-       "cards": false
+       "cards": false,
+       "@accessibility": {
+        "label": "Overdue tasks"
+       }
       },
       {
        "id": "tex39",
@@ -6908,7 +10504,10 @@
        },
        "tap": false,
        "emptyIcon": "star-outline",
-       "cards": false
+       "cards": false,
+       "@accessibility": {
+        "label": "Focus tasks"
+       }
       },
       {
        "id": "tex42",
@@ -6967,7 +10566,10 @@
        },
        "tap": false,
        "emptyIcon": "white-balance-sunny",
-       "cards": false
+       "cards": false,
+       "@accessibility": {
+        "label": "Today's tasks"
+       }
       },
       {
        "id": "gly47",
@@ -7039,12 +10641,22 @@
        ],
        "align": "center",
        "visible": {
-        "@call": "gt",
+        "@call": "and",
         "args": {
-         "a": {
-          "@path": "/view/s/doneToday"
-         },
-         "b": 0
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/s/doneToday"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@path": "/settings/showDone"
+          }
+         ]
         }
        }
       },
@@ -7060,12 +10672,22 @@
        },
        "tap": false,
        "visible": {
-        "@call": "gt",
+        "@call": "and",
         "args": {
-         "a": {
-          "@path": "/view/s/doneToday"
-         },
-         "b": 0
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/s/doneToday"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@path": "/settings/showDone"
+          }
+         ]
         }
        },
        "emptyIcon": "check-circle-outline",
@@ -10800,7 +14422,8 @@
         "but11",
         "cho7"
        ],
-       "align": "center"
+       "align": "center",
+       "wrap": true
       },
       {
        "id": "tex15",
@@ -12213,7 +15836,8 @@
         "rin7",
         "row11"
        ],
-       "align": "center"
+       "align": "center",
+       "wrap": true
       },
       {
        "id": "col23",
@@ -13202,9 +16826,27 @@
         "row5",
         "tex6",
         "tex7",
+        "def",
         "but9",
         "but11"
        ]
+      },
+      {
+       "id": "def",
+       "component": "CheckBox",
+       "label": "New tasks go to this list",
+       "variant": "switch",
+       "value": {
+        "@path": "/ui/pdef"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/ui/pwas"
+         }
+        }
+       }
       }
      ]
     }
@@ -13278,6 +16920,48 @@
       "icon": "x"
      }
     ]
+   }
+  },
+  {
+   "name": "to plan keeps overdue tasks with an empty or missing time",
+   "data": {
+    "tasks": [
+     {
+      "id": "a",
+      "title": "empty",
+      "due": "2026-01-01",
+      "done": false,
+      "someday": false,
+      "time": ""
+     },
+     {
+      "id": "c",
+      "title": "half nine",
+      "due": "2026-01-01",
+      "done": false,
+      "someday": false,
+      "time": "09:30"
+     },
+     {
+      "id": "d",
+      "title": "midnight",
+      "due": "2026-01-01",
+      "done": false,
+      "someday": false,
+      "time": "00:00"
+     },
+     {
+      "id": "b",
+      "title": "no key",
+      "due": "2026-01-01",
+      "done": false,
+      "someday": false
+     }
+    ]
+   },
+   "expect": {
+    "/view/backlog/0/id": "a",
+    "/view/backlog/1/id": "b"
    }
   }
  ]

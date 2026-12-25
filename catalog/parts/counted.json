@@ -1,0 +1,320 @@
+{
+ "id": "counted",
+ "summary": "A number several people or devices change by amounts or through rows of another list (money in a jar, stock less sales, a +1): worked out from the number it started with and an entry for every change since, so nobody's change overwrites another's. A count of what is there is an entry too and replaces what came before it; two devices that count differently get the usual conflict to settle. A part asks for it with `counts`; saved numbers of older versions are the start.",
+ "needs": [
+  "countField"
+ ],
+ "provides": [
+  "function:counted",
+  "function:recount"
+ ],
+ "lists": {
+  "tally": {
+   "item": "text",
+   "amount": "number",
+   "to": "number",
+   "date": "date",
+   "once": "text",
+   "was": "number"
+  }
+ },
+ "data": {
+  "tally": []
+ },
+ "ui": {
+  "was": 0,
+  "std": {}
+ },
+ "computed": {
+  "/view/counted": {
+   "@call": "counted",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "{{countField}}",
+    "add": {
+     "@path": "/tally"
+    },
+    "less": {
+     "$if": "countLess",
+     "then": {
+      "@path": "{{countLess}}"
+     }
+    },
+    "below": {
+     "$if": "countBelow",
+     "then": true
+    }
+   }
+  },
+  "/view/apart": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/view/counted"
+    },
+    "where": {
+     "apart": true
+    }
+   }
+  }
+ },
+ "actions": {
+  "count_add": {
+   "$if": "countAdd",
+   "then": [
+    {
+     "add": "/tally",
+     "item": {
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": {
+       "@path": "/$event/n"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "count_is": [
+   {
+    "set": "/ui/std",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/view/counted"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "add": "/tally",
+    "item": {
+     "item": {
+      "@path": "/$event/id"
+     },
+     "amount": 0,
+     "to": {
+      "@path": "/$event/to"
+     },
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "was": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/view/counted"
+           },
+           "where": {
+            "id": {
+             "@path": "/$event/id"
+            }
+           }
+          }
+         },
+         "field": "stored"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "counted": {
+      "@call": "recount",
+      "args": {
+       "was": {
+        "@path": "/ui/std/counted"
+       },
+       "to": {
+        "@path": "/$event/to"
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "top": [
+  {
+   "id": "ap",
+   "order": 5
+  }
+ ],
+ "components": [
+  {
+   "id": "ap",
+   "component": "Column",
+   "children": [
+    "ap_list"
+   ],
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/apart"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ap_list",
+   "component": "List",
+   "children": {
+    "path": "/view/apart",
+    "componentId": "ap_one"
+   }
+  },
+  {
+   "id": "ap_one",
+   "component": "Column",
+   "children": [
+    "ap_t",
+    "ap_q",
+    "ap_row"
+   ]
+  },
+  {
+   "id": "ap_t",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "**",
+      {
+       "@path": "{{title}}"
+      },
+      "**"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ap_q",
+   "component": "Text",
+   "text": "Two of your devices had different numbers. Which is right?"
+  },
+  {
+   "id": "ap_row",
+   "component": "Row",
+   "children": [
+    "ap_a",
+    "ap_b"
+   ]
+  },
+  {
+   "id": "ap_a",
+   "component": "Button",
+   "child": "ap_a_t",
+   "weight": 1,
+   "action": {
+    "event": {
+     "name": "count_is",
+     "context": {
+      "id": {
+       "@path": "id"
+      },
+      "to": {
+       "@path": "{{countField}}"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ap_a_t",
+   "component": "Text",
+   "text": {
+    "@call": "formatNumber",
+    "args": {
+     "value": {
+      "@path": "{{countField}}"
+     }
+    }
+   }
+  },
+  {
+   "id": "ap_b",
+   "component": "Button",
+   "child": "ap_b_t",
+   "weight": 1,
+   "action": {
+    "event": {
+     "name": "count_is",
+     "context": {
+      "id": {
+       "@path": "id"
+      },
+      "to": {
+       "@path": "other"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ap_b_t",
+   "component": "Text",
+   "text": {
+    "@call": "formatNumber",
+    "args": {
+     "value": {
+      "@path": "other"
+     }
+    }
+   }
+  }
+ ]
+}

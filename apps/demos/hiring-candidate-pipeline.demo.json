@@ -87,7 +87,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "+ Candidate"
+    "label": "+ Add"
    }
   },
   {

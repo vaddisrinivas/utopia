@@ -23,6 +23,7 @@
   },
   {
    "key": "kg",
+   "sum": false,
    "label": "Weight",
    "type": "number",
    "min": 30,
@@ -58,7 +59,9 @@
  "with": [
   "healthdata",
   "voice",
-  "place"
+  "place",
+  "trend",
+  "report"
  ],
  "replaces": [
   "weight-trend"

@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { barcode } from "@utopia/blocks/barcode";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";

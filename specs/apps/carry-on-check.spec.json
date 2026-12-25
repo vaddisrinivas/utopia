@@ -41,7 +41,7 @@
    },
    {
     "key": "qty",
-    "label": "Qty",
+    "label": "Quantity",
     "type": "number"
    },
    {

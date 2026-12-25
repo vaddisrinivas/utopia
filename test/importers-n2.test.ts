@@ -1,5 +1,7 @@
 // Lane N2 importers: Anki .apkg, Evernote .enex, Garmin/Strava .tcx, Things 3 JSON, TickTick CSV, each from a small hand-written file in the real format, mapped onto a catalog app and re-imported without duplicates.
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { zipSync, strToU8 } from "fflate";
 import { describe, expect, it } from "vitest";
 import { parseV1 as parsePackage } from "./support/v1";
@@ -183,6 +185,37 @@ const TICKTICK = `"Date: 2026-12-10+0000"\n"Version: 6.0"\n"Status: 0 Normal 1 C
   `"Home","Chores","Water plants","TEXT","garden, weekly","Use the can\nnot the hose","N","2026-12-12T09:00:00+0000","2026-12-12T10:00:00+0000","TRIGGER:PT0S","RRULE:FREQ=WEEKLY;INTERVAL=1","5","0","2026-12-01T08:00:00+0000","","1","UTC","false","false","","","list","101",""\n` +
   `"Home","Chores","Shopping","CHECKLIST","","▫Milk\n▪Eggs","Y","","2026-12-14T00:00:00+0000","","","1","1","2026-12-01T08:00:00+0000","2026-12-13T18:00:00+0000","2","UTC","true","false","","","list","102",""\n` +
   `"","Inbox","Sub item","TEXT","","","N","","","","","0","2","","","3","UTC","false","false","","","list","103","101"\n`;
+
+// Hand-written from the public descriptions of the formats; no real export has been read.
+describe("one odd card or row never stops an import", () => {
+  it("a suspended or buried learning card keeps its epoch due; a card that can't be read is left out and named", async () => {
+    const { DatabaseSync } = await import("node:sqlite");
+    const dir = mkdtempSync(join(tmpdir(), "anki-")), file = join(dir, "c.anki2");
+    try {
+      copyFileSync("test/fixtures/import/collection.anki2", file);
+      const db = new DatabaseSync(file), ids = db.prepare("select id from cards order by id").all().map((c) => Number(c.id));
+      db.prepare("update cards set type = 3, queue = -1, due = 1770000000 where id = ?").run(ids[0]);
+      db.prepare("update cards set type = 2, queue = 2, due = 500000000 where id = ?").run(ids[1]); // no such date
+      db.close();
+      const rows = parseApkg(zipSync({ "collection.anki2": new Uint8Array(readFileSync(file)) }));
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({ state: 3, due: "2026-02-02T02:40:00.000Z" });
+      expect(rows.skipped).toEqual([{ title: "hablar" }]);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+  it("TickTick: an all-day date is the day in the task's zone", () => {
+    const due = (when: string, zone: string) => parseTickTick(`"List Name","Title","Due Date","Timezone","Is All Day"\n"Inbox","t","${when}","${zone}","true"\n`)[0].due;
+    expect(due("2026-03-01T18:30:00+0000", "Asia/Kolkata")).toBe("2026-03-02");
+    expect(due("2026-03-02T05:00:00+0000", "America/New_York")).toBe("2026-03-02");
+    expect(due("2026-12-14T00:00:00+0000", "UTC")).toBe("2026-12-14");
+    expect(due("2026-12-14T00:00:00+0000", "")).toBe("2026-12-14");
+    expect(due("soon", "Asia/Kolkata")).toBe("soon");
+  });
+  it("Anki text: id, note type and deck columns are not the card, and HTML becomes text", () => {
+    const file = "#separator:tab\n#html:true\n#guid column:1\n#notetype column:2\n#deck column:3\n#tags column:6\nkX3$f\tBasic\tSpanish::Verbs\t<b>hablar</b>\tto speak<br>&#99999999;\tverbs spanish\n";
+    expect(readFile("anki", file)).toEqual([{ externalId: "kX3$f", deck: "Spanish::Verbs", front: "**hablar**", back: "to speak\n&#99999999;", labels: ["verbs", "spanish"] }]);
+  });
+});
 
 describe("TickTick", () => {
   const rows = parseTickTick(TICKTICK);

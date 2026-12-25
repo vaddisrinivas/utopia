@@ -24,7 +24,8 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "achieved",
@@ -237,11 +238,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

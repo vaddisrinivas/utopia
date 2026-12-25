@@ -28,10 +28,12 @@ Each run: 1. validates the profile; 2. shows what is in, what is out, limits, co
 | `platforms` | what to build |
 | `features` | an allow-list per group; leave a group out to keep all of it. `natives`: ble, nfc, health, voice, widgets, nearby, location, contacts, calendar, camera, biometrics. `sync`: nearby, peers, relay, nostr, folder. `ai`: claude, openai, gemini, openrouter, device, custom. `connectors`: ids |
 | `apps` | `starters` (on the home screen at first run) and `allow` (only these can be installed) |
-| `limits` | `egress` hosts the app may reach, `storageMB` per app's data, `maxApps`, `aiPerDay`, `actionsPerRun` |
+| `limits` | `egress` hosts the app may reach, `storageMB` per app's data, `maxApps`, `aiPerDay`, `actionsPerRun`, `fileKB` (largest app file) and `bridgeKB` (largest message from an embedded page); the last two can only be lower than the stock limits |
 | `controls` | `deny` permissions, `relays` and `sources` (catalogs) pinned, `hide` screens, `solo` or `lock` to one app |
-| `branding` | `brand.json` fields for this build (name, ids, scheme, domain). OAuth and push ids are never in the repo: set them here, or leave them out |
+| `branding` | `brand.json` fields for this build (name, ids, scheme, domain), plus `locale` (the language a new install opens in; a code Utopia has, like `fr`) and `relay` (the sync relay a new install starts with; a bare host means https; it must be in `controls.relays` and `limits.egress` when those are set). OAuth and push ids are never in the repo: set them here, or leave them out |
 | `extensions` | reserved for 3.0 billing and OAuth sign-in. Public settings only: keys that look like a secret, password or token are refused, because this section is copied into the app |
+
+`locale` and `relay` ride in the signed manifest as `defaults` (`packages/net/build.ts`). A new install opens in `locale` instead of the phone's language (`lang()` in `src/shell/strings`) and Settings fills in `relay` when sync is off (`defaultRelay()` in `packages/device/bundle.ts`); both are only starting points, so a language or sync relay the person chose in Settings wins (a code made with Share still goes through the build's relay), and a build without them behaves as before. `fileKB` and `bridgeKB` are enforced where an app file is checked or opened and where the page bridge reads a message. A profile that leaves all four out builds exactly as before. A full small-company example is `profiles/example-small-company.json`.
 
 ## What leaving a feature out does
 

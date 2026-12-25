@@ -1,6 +1,7 @@
 // What a watch sends the phone, and what the phone tells the watch (docs/decisions/0033-watch-companions.md). The wire format is
 // ADR 0032's: one JSON object under 4 KB with `v: 1` and a type `t`. A watch's input is an `in` message with `src: "watch"`. The
 // watch apps (targets/watch, plugins/wear) and the native module (modules/utopia-watch) only carry this text; it is read here.
+import { tryParse } from "@utopia/util/json";
 const WATCH_BUTTONS = ["a", "b", "x", "y"] as const;
 type WatchInput =
   | { k: "btn"; id: (typeof WATCH_BUTTONS)[number]; down: boolean }
@@ -54,12 +55,20 @@ export function decodeAsk(raw: string): WatchAsk | null {
   return (a.do === "run" ? a.app && a.action : a.do === "check" ? a.app && a.item : a.text) ? a : null;
 }
 
-/** A watch resends an ask until it hears back, and sends it by the link and the mailbox: each id is answered once (D1: an ask that runs an action must not change records twice). The repeat answers with no text. */
-export function once(answer: (a: WatchAsk) => Promise<string>, keep = 100): (a: WatchAsk) => Promise<string> {
-  const seen = new Set<string>();
-  return async (a) => {
-    if (a.id && seen.has(a.id)) return "";
-    if (a.id) { seen.add(a.id); if (seen.size > keep) seen.delete(seen.values().next().value!); }
-    return answer(a);
+/** The ids of asks already taken, in `store` so they outlive a restart: true when this one came before, else it is noted. */
+export function askSeen(store: { get(k: string): string | null; set(k: string, v: string): void }, keep = 200) {
+  return (id: string) => {
+    if (!id) return false;
+    let ids: string[] = [];
+    ids = tryParse(store.get("utopia:watchAsks"), ids); // unreadable: start over
+    if (ids.includes(id)) return true;
+    store.set("utopia:watchAsks", JSON.stringify([...ids, id].slice(-keep)));
+    return false;
   };
 }
+
+/** A watch resends an ask until it hears back, and sends it by the link and the mailbox: each id is answered once (D1: an ask that runs an action must not change records twice). The repeat answers with no text. */
+export function once(answer: (a: WatchAsk) => Promise<string>, seen: (id: string) => boolean = askSeen(memory())): (a: WatchAsk) => Promise<string> {
+  return async (a) => (seen(a.id) ? "" : answer(a));
+}
+const memory = () => { const m = new Map<string, string>(); return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: string) => void m.set(k, v) }; };

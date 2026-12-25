@@ -1,3 +1,4 @@
+// @no-shell
 // WR6: real agent runs: allow-list, daily budget, approvals to the Inbox, ledger history, and the tick that an `every` schedule fires.
 import { describe, expect, it } from "vitest";
 import { allows, due, runAgent, runAgentAll } from "@utopia/runner/agents";

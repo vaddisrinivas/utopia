@@ -1,0 +1,27 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Wake and walk",
+  "description": "Uses actions that came with 2.17.0, and says so in utopia.needs, so an older Utopia names what it lacks.",
+  "utopia": {
+    "id": "device-actions-golden",
+    "needs": ["native:alarmSet", "native:trackStart", "native:graphLayout"],
+    "permissions": { "grants": ["notifications", "geolocation"] },
+    "actions": {
+      "wake": [{ "op": "native", "name": "alarmSet", "args": { "id": "wake", "title": "Wake up", "at": "07:30" } }],
+      "walk": [{ "op": "native", "name": "trackStart", "args": { "name": "Walk" } }],
+      "draw": [{ "op": "native", "name": "graphLayout", "args": { "nodes": ["a", "b"], "edges": [{ "from": "a", "to": "b" }] }, "into": "/drawn" }]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": { "drawn": {} },
+        "components": [{ "id": "root", "component": "Text", "text": "Hello" }]
+      }
+    }
+  ]
+}

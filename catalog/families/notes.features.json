@@ -133,11 +133,11 @@
       "n": 9,
       "area": "views",
       "name": "Graph of linked notes",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:graphLayout",
         "function:linksTo"
-      ],
-      "gap": "graph-layout"
+      ]
     },
     {
       "n": 10,
@@ -367,11 +367,11 @@
       "n": 33,
       "area": "capture",
       "name": "Record and transcribe a meeting or voice memo",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:transcribe",
         "native:record"
-      ],
-      "gap": "audio-transcribe"
+      ]
     },
     {
       "n": 34,
@@ -417,11 +417,11 @@
       "n": 38,
       "area": "attachments",
       "name": "Open and mark up a PDF inside the app",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:docOpen",
         "native:pickFile"
-      ],
-      "gap": "doc-viewer"
+      ]
     },
     {
       "n": 39,

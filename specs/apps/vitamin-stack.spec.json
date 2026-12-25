@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "vitamin-stack",
   "name": "Vitamin Stack",
   "icon": "lotion-outline",
   "color": "#f4a261",
   "category": "Health",
-  "desc": "Know what you take and why.",
+  "desc": "Tick off your daily vitamins, see what is left in the box and note why you take each.",
   "item": "supplement",
   "items": "supplements",
   "fields": [
@@ -19,17 +19,29 @@
    {
     "key": "when",
     "label": "When",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Morning",
+     "With meal",
+     "Evening"
+    ]
    },
    {
     "key": "mg",
     "label": "Mg",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "taken",
     "label": "Taken",
     "type": "bool"
+   },
+   {
+    "key": "why",
+    "label": "Why",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,7 +50,8 @@
     "name": "Vitamin D3",
     "when": "Morning",
     "mg": 25,
-    "taken": true
+    "taken": true,
+    "why": "Little sun in winter"
    },
    {
     "id": "s2",
@@ -55,387 +68,14 @@
     "taken": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "product",
+   "codesearch",
+   "ticklog",
+   "pills",
+   "clock",
+   "scan"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/supplements"
-     },
-     "by": "when",
-     "field": "mg"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/supplements"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "when": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "scan": [
-    {
-     "native": "scan",
-     "into": "/draft/code"
-    },
-    {
-     "native": "haptic"
-    },
-    {
-     "native": "fetch",
-     "args": {
-      "url": {
-       "@call": "formatString",
-       "args": {
-        "value": "https://world.openfoodfacts.org/api/v2/product/${/draft/code}.json?fields=product_name"
-       }
-      }
-     },
-     "into": "/ui/found"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/found/product/product_name"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/ui/found/product/product_name"
-       }
-      },
-      {
-       "toast": {
-        "@call": "formatString",
-        "args": {
-         "value": "Found ${/ui/found/product/product_name}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "look": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/code"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Scan a code first"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://www.google.com/search?q=${/$event/code}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Supplement is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/supplements",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "mg": {
-           "@path": "/draft/mg"
-          },
-          "taken": {
-           "@path": "/draft/taken"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/supplements",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "when": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/when"
-            }
-           }
-          },
-          "mg": {
-           "@path": "/draft/mg"
-          },
-          "taken": {
-           "@path": "/draft/taken"
-          },
-          "code": {
-           "@path": "/draft/code"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Supplement saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧴 Vitamin Stack\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_scan",
-     "component": "Button",
-     "child": "f_scan_t",
-     "action": {
-      "event": {
-       "name": "scan"
-      }
-     }
-    },
-    {
-     "id": "f_look",
-     "component": "Button",
-     "child": "f_look_t",
-     "action": {
-      "event": {
-       "name": "look",
-       "context": {
-        "code": {
-         "@path": "/draft/code"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_scan_t",
-     "component": "Text",
-     "text": "🔳 Scan barcode / QR"
-    },
-    {
-     "id": "f_look_t",
-     "component": "Text",
-     "text": "🔎 Look up code"
-    }
-   ]
-  },
-  "top": {
-   "hosts": [
-    "openfoodfacts.org"
-   ],
-   "accepts": {
-    "supplements": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "64fd0b747a74d981"
-   }
-  },
-  "permissions": [
-   "camera",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "when": [
-     "Morning"
-    ],
-    "mg": 0,
-    "taken": false,
-    "code": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -446,7 +86,21 @@
       "name": "x",
       "when": "x",
       "mg": 0,
-      "taken": false
+      "taken": false,
+      "why": "x",
+      "box": 0,
+      "pertime": 0,
+      "clock": "x",
+      "code": "x",
+      "takenOn": "x"
+     }
+    ],
+    "ticks": [
+     {
+      "of": "x",
+      "what": "x",
+      "day": "2026-01-01",
+      "amount": 0
      }
     ]
    }

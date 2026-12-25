@@ -1,0 +1,86 @@
+{
+ "id": "aisum",
+ "summary": "Ask the AI for a summary of what is written down, and only that: no advice, nothing about what it may mean.",
+ "needs": [],
+ "provides": [
+  "step:ask",
+  "permission:ai"
+ ],
+ "perms": [
+  "ai"
+ ],
+ "components": [
+  {
+   "id": "ai_row",
+   "component": "Row",
+   "children": [
+    "ai_sum"
+   ]
+  },
+  {
+   "id": "ai_sum",
+   "component": "Button",
+   "child": "ai_sum_t",
+   "action": {
+    "event": {
+     "name": "ai_summary"
+    }
+   }
+  },
+  {
+   "id": "ai_sum_t",
+   "component": "Text",
+   "text": "Summarize"
+  },
+  {
+   "id": "ai_out",
+   "component": "Text",
+   "text": {
+    "@path": "/ui/ai"
+   }
+  }
+ ],
+ "ui": {
+  "ai": ""
+ },
+ "top": [
+  {
+   "id": "ai_row",
+   "order": 60
+  },
+  {
+   "id": "ai_out",
+   "order": 61
+  }
+ ],
+ "actions": {
+  "ai_summary": [
+   {
+    "ask": {
+     "@call": "formatString",
+     "args": {
+      "value": "In three short lines say what is written down in my {{items}}. Only repeat what is there: no advice, no diagnosis, nothing about what it may mean. ${/view/ai_names}"
+     }
+    },
+    "into": "/ui/ai"
+   }
+  ]
+ },
+ "computed": {
+  "/view/ai_names": {
+   "@call": "join",
+   "args": {
+    "list": {
+     "@call": "pluck",
+     "args": {
+      "list": {
+       "@path": "/view/list"
+      },
+      "field": "{{title}}"
+     }
+    },
+    "sep": ", "
+   }
+  }
+ }
+}

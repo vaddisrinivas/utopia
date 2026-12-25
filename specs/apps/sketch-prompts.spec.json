@@ -273,18 +273,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -402,7 +390,8 @@
      {
       "prompt": "x",
       "date": "2026-01-01",
-      "drawn": false
+      "drawn": false,
+      "remind": false
      }
     ]
    }

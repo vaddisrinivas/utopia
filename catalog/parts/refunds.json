@@ -1,0 +1,95 @@
+{
+ "id": "refunds",
+ "summary": "An order set to Refunded no longer counts in the money.",
+ "needs": [
+  "num",
+  "choice"
+ ],
+ "provides": [
+  "function:exclude"
+ ],
+ "computed": {
+  "/view/s/total": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{choice}}": "Refunded"
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/s/avg": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "avg",
+     "args": {
+      "list": {
+       "@call": "exclude",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{choice}}": "Refunded"
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/trend": {
+   "$if": "back",
+   "then": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@call": "exclude",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "where": {
+        "{{choice}}": "Refunded"
+       }
+      }
+     },
+     "date": "{{date}}",
+     "days": 14,
+     "field": "{{num}}"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "$if": "back",
+   "then": {
+    "id": "trend",
+    "component": "Plot",
+    "variant": "columns",
+    "title": "Last 2 weeks, refunds left out",
+    "data": {
+     "@path": "/view/trend"
+    }
+   }
+  }
+ ]
+}

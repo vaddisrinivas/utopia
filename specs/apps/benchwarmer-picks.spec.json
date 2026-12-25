@@ -18,13 +18,23 @@
    },
    {
     "key": "pos",
-    "label": "Pos",
-    "type": "text"
+    "label": "Position",
+    "type": "choice",
+    "options": [
+     "QB",
+     "RB",
+     "WR",
+     "TE",
+     "K",
+     "DEF"
+    ]
    },
    {
     "key": "week",
+    "avg": false,
     "label": "Week",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "start",
@@ -219,11 +229,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -33,8 +33,8 @@ const { library } = await import("@utopia/device/device");
 const { assistant, languageModel } = await import("@utopia/ai/agent");
 const { meter } = await import("@utopia/ai/freehand");
 const { registerTools } = await import("@utopia/runtime/toolhost");
-const { runJs } = await import("@utopia/tools/chef-g-p-jsrun");
-registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
+const { runProgram } = await import("@utopia/runtime/wasm/program");
+registerTools({ apps: () => [], group: () => undefined, run: () => null, js: runProgram });
 
 /** The person's apps: twenty, with a little data in some. */
 const APPS = ["food", "habits", "birthday-tracker", "budget-buckets", "car-service", "expense-claims", "grocery-run", "journal-one-line", "med-daily-doses", "mood-journal", "meditation-log", "book-club", "gift-budget", "bill-due", "crm-contact-book", "emergency-contacts", "garden-planting", "dance-workouts", "doc-appointment-book", "flight-watch"];

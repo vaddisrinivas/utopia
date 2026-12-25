@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Weekly Menu: Plan dinners for the week."
+   "text": "Weekly Menu: Plan dinners for the next seven days and put them on one shopping list."
   },
   {
    "do": "open",
@@ -111,7 +111,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Keep screen on"
+    "label": "Put on the list"
    }
   },
   {

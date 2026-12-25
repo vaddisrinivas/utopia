@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // app-hotkeys: `utopia.keys` names keys for an app's own actions. The pure parts (combinations, what the shell keeps, checking) and the live part (a key runs its action, a field keeps its letters, `?` lists them).
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { useChrome } from "@utopia/core/chrome";
 import { bindings, canon, keysProblems, matches, parseCombo, show } from "@utopia/blocks/hotkeys";
@@ -9,7 +9,6 @@ import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 const ev = (key: string, o: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }> = {}) => ({ key, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...o });
 const ACTIONS = { add: [], find_item: [], done: [] };
 

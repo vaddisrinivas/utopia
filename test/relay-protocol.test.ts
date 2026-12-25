@@ -1,3 +1,4 @@
+// @no-shell
 // The relay's HTTP protocol, route by route, over real HTTP (scripts/relay.mts). Pins the status codes and bodies that devices
 // rely on, so the relay can change underneath without the devices noticing. Runs against whatever relay.mts serves.
 import { createHash } from "node:crypto";
@@ -10,8 +11,9 @@ const dir = mkdtempSync(join(tmpdir(), "relay-proto-"));
 process.env.RELAY_DIR = dir;
 process.env.RELAY_PUB = "on";
 process.env.RELAY_FWD = "on";
+process.env.RELAY_MAX_SIGNAL_BYTES = "100000";
 // @ts-expect-error tsx-only script path
-const { relay } = await import("../scripts/relay.mts");
+const { relay, routes } = await import("../scripts/relay.mts");
 
 const SPACE = "a".repeat(32), SPACE2 = "b".repeat(32), PAGE = "c".repeat(32);
 // locks are sha256 of the owner's key; the relay never sees the key itself
@@ -225,16 +227,34 @@ describe("/signal/<room>/<box>: live play introductions (ADR 0032)", () => {
   it("is memory only: nothing about a room reaches the data directory", async () => {
     expect(readdirSync(dir).filter((f) => f.includes("7".repeat(8)))).toEqual([]);
   });
+  it("a room made anew numbers from 1: a reader that had come further still gets every letter", async () => {
+    const R3 = "4".repeat(32);
+    await call(`/signal/${R3}`, { method: "PUT" });
+    for (const b of ["01", "02", "03"]) await post("h", A, b, R3);
+    expect((await json(await call(`/signal/${R3}/h?after=37`))).body.msgs).toHaveLength(3);
+  });
+  it("letters in all rooms together stay under a cap; reading makes room again", async () => {
+    const rooms = ["5", "6"].map((c) => c.repeat(32)), big = "ab".repeat(8000);
+    for (const r of rooms) await call(`/signal/${r}`, { method: "PUT" });
+    const sent = []; // the cap is 100 KB here: six letters of 16 KB
+    for (let i = 0; i < 7; i++) sent.push((await post("h", A, big, rooms[i % 2])).status);
+    expect(sent).toEqual([200, 200, 200, 200, 200, 200, 507]);
+    await call(`/signal/${rooms[0]}/h?after=3`);
+    expect((await post("h", A, big, rooms[1])).status).toBe(200);
+  });
 });
 
 describe("/health and the OpenAPI description", () => {
-  it("GET /health is 200 {ok:true}", async () => {
-    expect(await json(await call(`/health`))).toEqual({ status: 200, body: { ok: true } });
+  it("GET /health is 200 {ok:true}, and says fwd where /fwd can answer", async () => {
+    expect(await json(await call(`/health`))).toEqual({ status: 200, body: { ok: true, fwd: true } });
   });
-  it("docs/reference/relay-openapi.yaml names every route", async () => {
+  it("docs/reference/relay-openapi.yaml names every route the relay serves, and no other", async () => {
     const doc = parse(readFileSync(new URL("../docs/reference/relay-openapi.yaml", import.meta.url), "utf8")) as { openapi: string; paths: Record<string, Record<string, unknown>> };
     expect(doc.openapi).toMatch(/^3\./);
-    expect(Object.keys(doc.paths).sort()).toEqual(["/fwd", "/health", "/hook/{id}", "/metrics", "/p/{id}", "/p/{id}.ics", "/p/{id}.json", "/p/{id}.rss", "/s/{id}", "/signal/{room}", "/signal/{room}/{box}"]);
+    // one spelling for both: parameter names and /p's formats (one route, four paths) aside
+    const shape = (paths: string[]) => [...new Set(paths.map((p) => p.replace(/:\w+(\{(?:[^{}]|\{\d+(,\d+)?\})*\})?|\{\w+\}(\.\w+)?/g, "{}")))].sort();
+    const served = (routes as { path: string }[]).map((r) => r.path).filter((p) => p !== "/*"); // "/*": logging, CORS, the rate limit
+    expect(shape(Object.keys(doc.paths))).toEqual(shape(served));
     expect(Object.keys(doc.paths["/s/{id}"]!)).toEqual(expect.arrayContaining(["get", "put"]));
   });
 });

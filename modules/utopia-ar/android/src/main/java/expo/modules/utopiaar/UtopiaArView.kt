@@ -57,6 +57,11 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
 
   private fun status(state: String, note: String = "") = onStatus(mapOf("state" to state, "note" to note))
 
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    if (visibility == VISIBLE) audio?.resume() else audio?.pause()
+  }
+
   /** Starts (or restarts, when the files changed) the session. */
   fun restart() {
     val id = files.joinToString("|") { it.path } + images.joinToString(",") { it.id } + planes + scene

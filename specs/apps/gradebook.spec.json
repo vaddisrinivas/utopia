@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_tasks": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "field": "ungraded",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -208,7 +221,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/tasks"
+        "@path": "/view/moved_tasks"
        },
        "above": {
         "ungraded": 0
@@ -226,7 +239,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/tasks"
+        "@path": "/view/moved_tasks"
        },
        "above": {
         "ungraded": 0
@@ -271,7 +284,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/tasks"
+      "@path": "/view/moved_tasks"
      },
      "above": {
       "ungraded": 0
@@ -431,7 +444,7 @@
         },
         {
          "each": {
-          "@path": "/tasks"
+          "@path": "/view/moved_tasks"
          },
          "do": [
           {
@@ -464,20 +477,19 @@
            },
            "then": [
             {
-             "patch": "/tasks",
-             "id": {
-              "@path": "/$event/item/id"
-             },
-             "with": {
-              "ungraded": {
-               "@call": "sub",
-               "args": {
-                "a": {
-                 "@path": "/$event/item/ungraded"
-                },
-                "b": 1
+             "add": "/moves",
+             "item": {
+              "amount": 1,
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "up": [],
+              "down": [
+               {
+                "@path": "/$event/item/id"
                }
-              }
+              ]
              }
             }
            ]
@@ -614,7 +626,19 @@
       "@path": "/$event/id"
      },
      "with": {
-      "ungraded": 0
+      "ungraded": {
+       "@call": "unmoved",
+       "args": {
+        "list": {
+         "@path": "/view/moved_tasks"
+        },
+        "id": {
+         "@path": "/$event/id"
+        },
+        "field": "ungraded",
+        "to": 0
+       }
+      }
      }
     },
     {
@@ -641,6 +665,11 @@
     "due": "date",
     "ungraded": "number",
     "total": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -742,7 +771,8 @@
        "streak": 5
       },
       "view": {},
-      "validation": {}
+      "validation": {},
+      "moves": []
      },
      "components": [
       {
@@ -1755,6 +1785,13 @@
       "due": "2026-01-01",
       "ungraded": 0,
       "total": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

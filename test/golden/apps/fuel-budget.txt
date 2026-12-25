@@ -1,7 +1,7 @@
 # fuel-budget — Fuel Budget
 
 ## data
-start #c251298037 spends:[3] draft:object ui:object view:object $me:object
+start #b939d70ab8 spends:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#43fa4d1907
@@ -10,48 +10,111 @@ computed /view/base = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#
 computed /view/s/total = 145
 computed /view/s/avg = 48.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 145
-computed /view/s/dow = "sat"
-computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
-computed /view/md = "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/chart = [{"label":"Commute","value":48},{"label":"Trip","value…#eeb84843a2
+computed /view/s/dow = "sat"
+computed /view/s/money = "145"
+computed /view/s/money_text = "$145.00"
+computed /view/s/left = "0"
+computed /view/months = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+computed /view/s/month = "0"
+computed /view/limitSays = ""
+computed /view/s/ahead = "145"
+computed /view/day = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709
+computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Errands, Weekend trip, Commute week"
+computed /view/md = "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"
+computed /view/shown/count = 3
+computed /view/shown/total = 145
+computed /view/shown/week = 0
 reload same; reopen same
 without /spends: filled
-migrate 0→1: /$golden = 24; /$version = 1
+migrate 0→1: /$golden = 47; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Fuel Budget" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share spends"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share spends"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Spend"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Spends" value=3
       Stat#st_total label="Total Cost" value=145 caption="$"
-      Stat#st_week label="This week" value=145 caption="$"
-    Tabs#tabs tabs=["Spends","Stats","More"]
+      Stat#st_week label="This week" value=0
+    Stat#money_month label="This month" value="0" currency="USD" caption="" visible=true
+    Stat#money_ahead label="Coming up" value="145" currency="USD" visible=true
+    Tabs#tabs tabs=["Spends","Board","Calendar","Table","Order","Chart","…#b282c54566 visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find spends…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Note","value":"note"},{"label":"Date","valu…#8580adf4ce
-          List#list item={"meta":["date","cost","type"],"sub":"type","title":"note"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Commute","value"…#91e1a92f71
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Note","value":"note"},{"label":"Date","valu…#557c881efa
+          List#list item={"meta":["date","cost","type"],"title":"note"}
             rows /view/list ×3
-              item title=["Errands"] sub=["Errands"] meta=["2026-12-09",25,"Errands"]
-              … 2 more rows #f7c09445a5
+              item title=["Errands"] meta=["2026-12-09",25,"Errands"]
+              … 2 more rows #eca94f1647
             primary "Edit" action=edit{"id":"s3"}
             action "Duplicate" action=dup{"cost":25,"date":"2026-12-09","id":"s3","note…#f4f718b647
             action "Delete" action=delete_row{"id":"s3"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 columns=[{"label":"Commute","name":"Commute","value":"Commute"…#0bab2ed27b field="type" titleKey="note" due="date" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Spends board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_cal
+          Calendar#cal data=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 dateKey="date" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its spends."
+          List#day item={"meta":["date","cost","type"],"title":"note"}
+            rows /view/day ×3
+              item title=["Commute week"] meta=["2026-12-01",48,"Commute"]
+              … 2 more rows #d3953cd7d5
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"field":"date","label":"Date"},{…#c849ffae9b grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#192e36a8b1
+            rows /view/list ×3
+              item title=["Errands"] edit=[null] meta=["2026-12-09",25,"Errands"]
+              … 2 more rows #90b58fbeb6
+            primary "Edit" action=edit{"id":"s3"}
+      tab 4:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /spends ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Commute week" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #fe7876fe6c
+      tab 5:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"date","type":"temporal"},"y…#f1e5cbb99d data=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 width=360 height=220
+      tab 6:
+        Column#t_months
+          Plot#money_months variant="columns" title="Cost by month" data=[{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
+      tab 7:
         Column#t_stats
           Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+          Plot#chart variant="donut" title="Cost by Type" data=[{"label":"Commute","value":48},{"label":"Trip","value…#eeb84843a2
           Heatmap#heat title="Spends by day" data=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 dateKey="date" weeks=12
           Text#stats_note variant="caption" text="3 spends"
-      tab 2:
+      tab 8:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -61,71 +124,103 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New spend"
-    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_cost label="Cost ($)" variant="number" value=0
-    TextField#in_type label="Type" variant="shortText" value="Commute" placeholder="e.g. Commute"
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469 suggest=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 suggestKey="note" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_cost label="Cost ($)" variant="number" value=0 visible=true
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Commute"] options=[{"label":"Commute","value":"Commute"},{"label":"Erran…#3b298bb29c visible=true
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit spend"
-    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_cost label="Cost ($)" variant="number" value=0
-    TextField#in_type label="Type" variant="shortText" value="Commute" placeholder="e.g. Commute"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_note label="Note" variant="shortText" value="" placeholder="e.g. Commute week" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#dda9940469 suggest=[{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709 suggestKey="note" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_cost label="Cost ($)" variant="number" value=0 visible=true
+    ChoicePicker#in_type label="Type" displayStyle="chips" value=["Commute"] options=[{"label":"Commute","value":"Commute"},{"label":"Erran…#3b298bb29c visible=true
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
+      Text#f_cal_t text="Add to calendar"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete spend"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_cal action=calendar{"at":"","title":""}
-      Text#f_cal_t text="📅 Add to calendar"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"💸 "}]]
-  /ui/added = "added"
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #1bdec6e356
+after_save args={}
+  headless ok "Done" #0743c444e9
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Fuel Budget: "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #0743c444e9
 delete_row button={"id":"s3"} toast=["Spend deleted"]
   /spends = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#633d21a6cb
+  /view/ai_names = "Weekend trip, Commute week"
   /view/base = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#633d21a6cb
   /view/chart = [{"label":"Commute","value":48},{"label":"Trip","value":72}]
+  /view/day = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#633d21a6cb
   /view/list = [{"cost":72,"date":"2026-12-06","id":"s2","note":"Week…#b6fe99c0e3
   /view/md = "# Fuel Budget\n\n- Weekend trip\n- Commute week"
+  /view/s/ahead = "120"
   /view/s/avg = 60
   /view/s/count = 2
+  /view/s/money = "120"
+  /view/s/money_text = "$120.00"
   /view/s/total = 120
-  /view/s/week = 120
-  headless ok "Spend deleted" #67e19d7b69
+  /view/shown/count = 2
+  /view/shown/total = 120
+  headless ok "Spend deleted" #0743c444e9
 dup button={"cost":25,"date":"2026-12-09","id":"s3","note":"Errands","type":"Errands"} toast=["Spend copied"] native=[["haptic",null]]
-  /spends = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#fe551ec18e
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#fe551ec18e
+  /spends = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#7b849817c7
+  /view/ai_names = "Errands, Errands, Weekend trip, Commute week"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#7b849817c7
   /view/chart/0/label = "Errands"
   /view/chart/0/value = 50
   /view/chart/1/label = "Commute"
   /view/chart/1/value = 48
   /view/chart/2/label = "Trip"
   /view/chart/2/value = 72
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#d1e0e1d907
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#7b849817c7
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#e8bc3e3072
   /view/md = "# Fuel Budget\n\n- Errands\n- Errands\n- Weekend trip\n- Commute week"
+  /view/s/ahead = "170"
   /view/s/avg = 42.5
   /view/s/count = 4
+  /view/s/money = "170"
+  /view/s/money_text = "$170.00"
   /view/s/total = 170
-  /view/s/week = 170
-  headless ok "Spend copied" #d5906e913b
+  /view/shown/count = 4
+  /view/shown/total = 170
+  headless ok "Spend copied" #3c19b35306
 edit button={"id":"s3"} →edit
   /draft/cost = 25
   /draft/date = "2026-12-09"
@@ -135,42 +230,126 @@ edit button={"id":"s3"} →edit
   /draft/type = "Errands"
   /ui/editing = "s3"
   /view/history/0/item = {"cost":25,"date":"2026-12-09","id":"s3","note":"Erran…#f4f718b647
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #93be6924df
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /spends/0/cost = 72
+  /spends/0/date = "2026-12-06"
+  /spends/0/id = "s2"
+  /spends/0/note = "Weekend trip"
+  /spends/0/type = "Trip"
+  /spends/1/cost = 48
+  /spends/1/date = "2026-12-01"
+  /spends/1/id = "s1"
+  /spends/1/note = "Commute week"
+  /spends/1/type = "Commute"
+  /view/base/0/cost = 72
+  /view/base/0/date = "2026-12-06"
+  /view/base/0/id = "s2"
+  /view/base/0/note = "Weekend trip"
+  /view/base/0/type = "Trip"
+  /view/base/1/cost = 48
+  /view/base/1/date = "2026-12-01"
+  /view/base/1/id = "s1"
+  /view/base/1/note = "Commute week"
+  /view/base/1/type = "Commute"
+  /view/chart/0/label = "Trip"
+  /view/chart/0/value = 72
+  /view/chart/1/label = "Commute"
+  /view/chart/1/value = 48
+  /view/day/0/cost = 72
+  /view/day/0/date = "2026-12-06"
+  /view/day/0/id = "s2"
+  /view/day/0/note = "Weekend trip"
+  /view/day/0/type = "Trip"
+  /view/day/1/cost = 48
+  /view/day/1/date = "2026-12-01"
+  /view/day/1/id = "s1"
+  /view/day/1/note = "Commute week"
+  /view/day/1/type = "Commute"
+  headless refused "Fuel Budget: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Fuel Budget: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #c4e32e1380
 pdf button={} native=[["pdf",{"text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week","title":"Fuel Budget"}]]
 print button={} native=[["print",{"text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week","title":"Fuel Budget"}]]
 remove button={} toast=["Spend deleted"]
-  headless ok "Spend deleted" #67e19d7b69
+  headless ok "Spend deleted" #0743c444e9
+row_add args={} native=[["haptic",null]]
+  /spends = [{"at":"2026-03-14T15:09:26.000Z","cost":0,"date":"","…#d68354f0f0
+  /view/ai_names = "Errands, Weekend trip, Commute week, New spend"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","cost":0,"date":"","…#d68354f0f0
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","cost":0,"date":"","…#d68354f0f0
+  /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#2954f5ccc5
+  /view/md = "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute…#8f2e16f73a
+  /view/s/avg = 36.3
+  /view/s/count = 4
+  /view/shown/count = 4
+  headless ok "Done" #87296c85c9
 save button={} toast=["Note is required"]
-  headless ok "Note is required" #67e19d7b69
+  headless ok "Note is required" #0743c444e9
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"fuel-budget.md","text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"}]]
-share button={} native=[["share","💸 Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"]]
+share button={} native=[["share","Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /spends = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#06c50e5477
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Errands, Weekend trip, Commute week, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#06c50e5477
+  /view/chart = [{"label":"—","value":0},{"label":"Commute","value":48…#1b9556914f
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#06c50e5477
+  /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#a683f02b12
+  /view/md = "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute…#01b411bc28
+  /view/s/count = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×24
+## expressions ×46
+{"@call":"and","args":{"values":[{"@call":…#5381339bbe → true
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Fue…#def9a282ef → "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"
-{"@call":"concat","args":{"values":["💸 Fue…#46e2fc2f0a → "💸 Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"
+{"@call":"concat","args":{"values":["Fuel …#815d2b32a4 → "Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
 {"@call":"daily","args":{"date":"date","da…#61a9d42696 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"date":…#185f10d5ad → []
+{"@call":"filter","args":{"list":{"@path":…#5e921f0377 → [{"cost":48,"date":"2026-12-01","id":"s1","not…#748d34e709
 {"@call":"find","args":{"id":{"@path":"/$e…#ff8737b94e → null
 {"@call":"first","args":{"value":{"@path":"/draft/type"}}} → "Commute"
 {"@call":"formatString","args":{"value":"$…#e5cee93000 → "3 spends"
-{"@call":"formatString","args":{"value":"💸…#6f6fe291b8 → "💸 "
-{"@call":"formatString","args":{"value":"💸 ${/draft/note}"}} → "💸 "
+{"@call":"formatString","args":{"value":"F…#fb22aa862d → "From these spends what should I do next, and …#bfa23a6625
+{"@call":"formatString","args":{"value":"F…#9b14105b05 → "Fuel Budget: "
+{"@call":"formatString","args":{"value":"F…#aebc3979ea → "Fuel Budget: "
+{"@call":"formatString","args":{"value":"I…#32b771a9e8 → "In three short lines summarize my spends: Err…#c516623621
+{"@call":"formatString","args":{"value":"f…#19f01005ea → "fuel-budget-"
 {"@call":"groupSum","args":{"by":"type","f…#d5a7bc379d → [{"label":"Commute","value":48},{"label":"Trip…#eeb84843a2
+{"@call":"if","args":{"condition":{"@call"…#2f6f7f632c → [{"cost":25,"date":"2026-12-09","id":"s3","not…#43fa4d1907
+{"@call":"if","args":{"condition":{"@call"…#0156c22b20 → ""
 {"@call":"if","args":{"condition":{"@call"…#7e81eed19e → ""
+{"@call":"if","args":{"condition":{"@call"…#aecb8065f8 → "Pick a day to see its spends."
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
+{"@call":"if","args":{"condition":{"@path"…#d34c30f587 → [{"cost":48,"date":"2026-12-01","id":"s1","not…#748d34e709
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 145
+{"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#e5366c5a10 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#e3c8e02dd7 → "Errands, Weekend trip, Commute week"
 {"@call":"length","args":{"value":{"@path":"/spends"}}} → 3
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$145.00"
+{"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "0"
+{"@call":"moneySum","args":{"field":"cost"…#5d1a170154 → "0"
+{"@call":"moneySum","args":{"field":"cost"…#4ab4effe8f → "145"
+{"@call":"moneySum","args":{"field":"cost"…#a2e52be4a8 → "145"
+{"@call":"monthly","args":{"date":"date","…#0c8c65fa44 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#913ef8871b → true
 {"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#a74e932e3a → 48.3
-{"@call":"round","args":{"digits":2,"value…#653a49e188 → 145
 {"@call":"round","args":{"digits":2,"value…#7e391cca61 → 145
-{"@call":"sort","args":{"by":"date","desc"…#e4f3710a89 → [{"cost":25,"date":"2026-12-09","id":"s3","not…#43fa4d1907
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

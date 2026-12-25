@@ -67,7 +67,12 @@
   {
    "id": "out_t",
    "component": "Text",
-   "text": "${depth} · ${{{title}}}"
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "${depth} · ${{{title}}}"
+    }
+   }
   }
  ],
  "tabs": [

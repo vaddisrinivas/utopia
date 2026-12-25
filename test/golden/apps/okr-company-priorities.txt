@@ -1,43 +1,54 @@
 # okr-company-priorities — Priority Stack
 
 ## data
-start #8dd6d425e1 priorities:[3] draft:object ui:object view:object $me:object
+start #1737625a3d priorities:[3] handovers:[0] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "title"
 computed /view/desc = false
 computed /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#26323f41d0
 computed /view/s/count = 3
 computed /view/base = [{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#6db7ac6e10
-computed /view/s/total = 6
+computed /view/whos = [{"label":"Ana","value":"Ana"},{"label":"Mei","value":…#8c6633bc09
+computed /view/s/total = 3
 computed /view/s/avg = 2
+computed /view/chart = [{"label":"On track","value":2},{"label":"At risk","value":1}]
+computed /view/handovers = []
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Cut costs, Hire two, Launch v2"
 computed /view/md = "# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch v2"
-computed /view/chart = [{"label":"On track","value":4},{"label":"At risk","value":2}]
+computed /view/shown/count = 3
 reload same; reopen same
 without /priorities: filled
-migrate 0→1: /$golden = 28; /$version = 1
+migrate 0→1: /$golden = 61; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Priority Stack" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share priorities"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share priorities"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Priority"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Priorities" value=3
-      Stat#st_total label="Total Rank" value=6
-      Stat#st_avg label="Avg Rank" value=2
-    Row#quick_row align="center"
+    Row#bp align="center" visible=true
+      ChoicePicker#bp_pick displayStyle="chips" label="Owner" options=[{"label":"Ana","value":"Ana"},{"label":"Mei","value":…#8c6633bc09 value=[] weight=1
+      Button#bp_all action=who_all{} variant="borderless" visible=false
+        Text#bp_all_t text="Show all"
+    Row#quick_row align="center" visible=true
       TextField#quick_f label="Quick add" placeholder="e.g. Launch v2 tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Priorities","Stats","More"]
+    Tabs#tabs tabs=["Priorities","Board","Table","Order","Chart","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find priorities…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["title"] options=[{"label":"Title","value":"title"},{"label":"Rank","value":"rank"}]
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"On track","value…#4430471ea8
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["title"] options=[{"label":"Title","value":"title"},{"label":"Rank","va…#afdffe0f08
           List#list item={"meta":["owner","rank","status"],"sub":"owner","title":"title"}
             rows /view/list ×3
               item title=["Cut costs"] sub=["Raj"] meta=["Raj",2,"At risk"]
@@ -47,10 +58,41 @@ newer data kept: 2
             action "Delete" action=delete_row{"id":"s2"}
           Text#empty variant="caption" text=""
       tab 1:
-        Column#t_stats
-          Text#stats_note variant="caption" text="3 priorities"
+        Column#t_board
+          Board#board data=[{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#6db7ac6e10 columns=[{"label":"On track","name":"On track","value":"On tra…#8e2f47a122 field="status" titleKey="title" assignee="owner" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Priorities board: hold a card and drag it to another column"}
       tab 2:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"owner",…#8e6d88cef0 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#5e71000882
+            rows /view/list ×3
+              item title=["Cut costs"] edit=[null] meta=["Raj",2,"At risk"]
+              … 2 more rows #3e4cc2df82
+            primary "Edit" action=edit{"id":"s2"}
+      tab 3:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /priorities ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Launch v2" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #3381265291
+      tab 4:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"status","type":"nominal"},"…#01fdf0bcb5 data=[{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#6db7ac6e10 width=360 height=220
+      tab 5:
+        Column#t_stats
+          Plot#chart variant="donut" title="By Status" data=[{"label":"On track","value":2},{"label":"At risk","value":1}]
+          Text#stats_note variant="caption" text="3 priorities"
+      tab 6:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -60,60 +102,88 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New priority"
-    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
-    TextField#in_rank label="Rank" variant="number" value=1
-    TextField#in_status label="Status" variant="shortText" value="On track" placeholder="e.g. On track"
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854 suggest=[{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#6db7ac6e10 suggestKey="title" visible=true
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana" visible=true
+    TextField#in_rank label="Rank" variant="number" value=0 visible=true
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["On track"] options=[{"label":"On track","value":"On track"},{"label":"At …#4858b20b34 visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit priority"
-    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854
-    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana"
-    TextField#in_rank label="Rank" variant="number" value=1
-    TextField#in_status label="Status" variant="shortText" value="On track" placeholder="e.g. On track"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_title label="Title" variant="shortText" value="" placeholder="e.g. Launch v2" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#3411017854 suggest=[{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#6db7ac6e10 suggestKey="title" visible=true
+    TextField#in_owner label="Owner" variant="shortText" value="" placeholder="e.g. Ana" visible=true
+    TextField#in_rank label="Rank" variant="number" value=0 visible=true
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["On track"] options=[{"label":"On track","value":"On track"},{"label":"At …#4858b20b34 visible=true
+    Text#f_ho_h text="### Who has it" visible=true
+    List#f_ho visible=true
+      rows /view/handovers ×0
+    TextField#f_ho_to label="Hand over to" value="" visible=true
+    TextField#f_ho_note label="What they need to know" value="" visible=true
+    Button#f_ho_go action=hand_over{} visible=true
+      Text#f_ho_go_t text="Hand over"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete priority"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #1dc08e6075
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #f2af32f87e
 delete_row button={"id":"s2"} toast=["Priority deleted"]
   /priorities = [{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#ebaf079bf1
+  /view/ai_names = "Hire two, Launch v2"
   /view/base = [{"id":"s1","owner":"Ana","rank":1,"status":"On track"…#ebaf079bf1
-  /view/chart = [{"label":"On track","value":4}]
+  /view/chart = [{"label":"On track","value":2}]
   /view/list = [{"id":"s3","owner":"Mei","rank":3,"status":"On track"…#d66d9dae5b
   /view/md = "# Priority Stack\n\n- Hire two\n- Launch v2"
   /view/s/count = 2
-  /view/s/total = 4
-  headless ok "Priority deleted" #67e19d7b69
+  /view/s/total = 2
+  /view/shown/count = 2
+  /view/whos = [{"label":"Ana","value":"Ana"},{"label":"Mei","value":"Mei"}]
+  headless ok "Priority deleted" #f2af32f87e
 dup button={"id":"s2","owner":"Raj","rank":2,"status":"At risk","title":"Cut costs"} toast=["Priority copied"] native=[["haptic",null]]
-  /priorities = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5a21e7c3af
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#5a21e7c3af
+  /priorities = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#10347908eb
+  /view/ai_names = "Cut costs, Cut costs, Hire two, Launch v2"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#10347908eb
   /view/chart/0/label = "At risk"
   /view/chart/1/label = "On track"
-  /view/chart/1/value = 4
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#cb7f93936a
+  /view/chart/1/value = 2
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#b2eb5f5b85
   /view/md = "# Priority Stack\n\n- Cut costs\n- Cut costs\n- Hire two\n- Launch v2"
   /view/s/count = 4
-  /view/s/total = 8
-  headless ok "Priority copied" #6f8167788e
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Priority copied" #cdb557c454
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/owner = "Raj"
@@ -122,38 +192,112 @@ edit button={"id":"s2"} →edit
   /draft/title = "Cut costs"
   /ui/editing = "s2"
   /view/history/0/item = {"id":"s2","owner":"Raj","rank":2,"status":"At risk","…#b84ed5e8ec
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #31ffdfb3fd
+hand_over button={} toast=["Who takes it over?"]
+  headless ok "Who takes it over?" #f2af32f87e
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /priorities/0/id = "s2"
+  /priorities/0/owner = "Raj"
+  /priorities/0/rank = 2
+  /priorities/0/status = "At risk"
+  /priorities/0/title = "Cut costs"
+  /priorities/1/id = "s1"
+  /priorities/1/owner = "Ana"
+  /priorities/1/rank = 1
+  /priorities/1/status = "On track"
+  /priorities/1/title = "Launch v2"
+  /view/base/0/id = "s2"
+  /view/base/0/owner = "Raj"
+  /view/base/0/rank = 2
+  /view/base/0/status = "At risk"
+  /view/base/0/title = "Cut costs"
+  /view/base/1/id = "s1"
+  /view/base/1/owner = "Ana"
+  /view/base/1/rank = 1
+  /view/base/1/status = "On track"
+  /view/base/1/title = "Launch v2"
+  /view/chart/0/label = "At risk"
+  /view/chart/0/value = 1
+  /view/chart/1/label = "On track"
+  /view/chart/1/value = 2
+  headless refused "Priority Stack: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Priority Stack: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #f2af32f87e
 pdf button={} native=[["pdf",{"text":"# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch v2","title":"Priority Stack"}]]
 print button={} native=[["print",{"text":"# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch v2","title":"Priority Stack"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #f2af32f87e
 remove button={} toast=["Priority deleted"]
-  headless ok "Priority deleted" #67e19d7b69
-save button={} toast=["Priority is required"]
-  headless ok "Priority is required" #67e19d7b69
+  headless ok "Priority deleted" #f2af32f87e
+row_add args={} native=[["haptic",null]]
+  /priorities = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d5ae9627c5
+  /view/ai_names = "Cut costs, Hire two, Launch v2, New priority"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d5ae9627c5
+  /view/chart/0/value = 3
+  /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#e763343212
+  /view/md = "# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch…#af84edc5da
+  /view/s/avg = 1.5
+  /view/s/count = 4
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Done" #ca14feb90c
+save button={} toast=["Title is required"]
+  headless ok "Title is required" #f2af32f87e
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"okr-company-priorities.md","text":"# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch v2"}]]
-share button={} native=[["share","🏔️ Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"]]
+share button={} native=[["share","Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /priorities = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#732356f2a7
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Cut costs, Hire two, Launch v2, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#732356f2a7
+  /view/chart = [{"label":"—","value":1},{"label":"On track","value":2…#0a2a60a774
+  /view/list = [{"id":"s2","owner":"Raj","rank":2,"status":"At risk",…#3332a1f899
+  /view/md = "# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch…#1f00999bc2
+  /view/s/count = 4
+  /view/s/total = 4
+  /view/shown/count = 4
+unlock button={} native=[["unlock",null]]
+  /$open = true
+who_all button={}
+  headless ok "Done" #f2af32f87e
 
-## expressions ×19
+## expressions ×36
+{"@call":"and","args":{"values":[{"@call":…#26132f2a99 → true
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Pri…#0440410d3f → "# Priority Stack\n\n- Cut costs\n- Hire two\n- Launch v2"
-{"@call":"concat","args":{"values":["🏔️ Pr…#efd6dfbc68 → "🏔️ Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"
+{"@call":"concat","args":{"values":["Prior…#e038c2ac78 → "Priority Stack\n• Cut costs\n• Hire two\n• Launch v2"
+{"@call":"count","args":{"list":{"@path":"/priorities"}}} → 3
+{"@call":"filter","args":{"list":{"@path":…#93ebdd9c55 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#51bc42f91f → null
 {"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "On track"
+{"@call":"formatString","args":{"value":"$…#c332443c4c → " has it now"
 {"@call":"formatString","args":{"value":"$…#91e817b2c9 → "3 priorities"
-{"@call":"groupSum","args":{"by":"status",…#bfb5798e0c → [{"label":"On track","value":4},{"label":"At risk","value":2}]
+{"@call":"formatString","args":{"value":"$…#5c51f757fa → ":  → . "
+{"@call":"formatString","args":{"value":"F…#9c2d10da3f → "From these priorities what should I do next, …#bfcff4c5ee
+{"@call":"formatString","args":{"value":"I…#57d11a0b18 → "In three short lines summarize my priorities:…#3c336a628c
+{"@call":"groupCount","args":{"field":"sta…#ec829bcad8 → [{"label":"On track","value":2},{"label":"At risk","value":1}]
+{"@call":"if","args":{"condition":{"@call"…#28450ad5b7 → [{"id":"s2","owner":"Raj","rank":2,"status":"A…#26323f41d0
+{"@call":"if","args":{"condition":{"@call"…#f18439a8d1 → "Nobody"
 {"@call":"if","args":{"condition":{"@call"…#5dd86c4bbf → ""
 {"@call":"if","args":{"condition":{"@call"…#3301ec2a81 → "title"
+{"@call":"if","args":{"condition":{"@path"…#ca28854d19 → [{"id":"s1","owner":"Ana","rank":1,"status":"O…#6db7ac6e10
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#9601286675 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#fff6b05180 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#da09b2d420 → "Cut costs, Hire two, Launch v2"
 {"@call":"length","args":{"value":{"@path":"/priorities"}}} → 3
+{"@call":"not","args":{"value":{"@call":"i…#d93a4dbba0 → false
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
+{"@call":"options","args":{"label":"label"…#b6181f4f71 → [{"label":"Ana","value":"Ana"},{"label":"Mei",…#8c6633bc09
 {"@call":"or","args":{"values":[{"@call":"…#98f2b03ac8 → false
-{"@call":"parseText","args":{"fields":["ti…#499196851f → {}
+{"@call":"or","args":{"values":[{"@call":"…#513de69b1e → true
+{"@call":"parseText","args":{"fields":{"ow…#7ae14279d3 → {}
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#bfb0ecb1a8 → 2
-{"@call":"round","args":{"digits":2,"value…#171e8b3bed → 6
-{"@call":"sort","args":{"by":"title","desc…#9b3e372b8c → [{"id":"s2","owner":"Raj","rank":2,"status":"A…#26323f41d0
+{"@call":"today","args":{}} → "2026-03-14"

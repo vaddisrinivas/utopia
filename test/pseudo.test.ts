@@ -1,6 +1,6 @@
 // Language QA (L45): the pseudo-locales install as real packs; calendars follow the language through Intl.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { packProblems } from "../src/shell/strings/check";
+import { packProblems } from "../src/shell/strings/pack";
 import { pseudo, pseudoPack } from "./pseudo";
 
 vi.doMock("expo-localization", () => ({ getLocales: () => [] }));

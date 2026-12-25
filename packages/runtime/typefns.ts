@@ -1,4 +1,7 @@
 import { ExpressionError, type A2uiFunction } from "@utopia/a2ui";
+import { currencyOf } from "@utopia/a2ui/functions";
+import { amountText } from "@utopia/util/decimal";
+import { loadIcal } from "@utopia/blocks/ical";
 import type DecimalT from "decimal.js";
 import type { PhoneNumber } from "libphonenumber-js/min";
 
@@ -12,19 +15,25 @@ type Row = Record<string, unknown>;
 type Temporal = typeof import("temporal-polyfill").Temporal;
 type Convert = { (n: number): { from(u: string): { to(u: string): number } }; (): { describe(u: string): { abbr: string; measure: string } } };
 
-const L: { dec?: typeof DecimalT; tmp?: Temporal; ph?: typeof import("libphonenumber-js/min"); cv?: Convert } = {};
+const L: { ics?: true; dec?: typeof DecimalT; tmp?: Temporal; ph?: typeof import("libphonenumber-js/min"); cv?: Convert } = {};
 const LOADERS = {
   money: async () => { L.dec ??= (await import("decimal.js")).default.clone({ precision: 40, rounding: 6 }); }, // 6 = half-even
   date: async () => { L.tmp ??= (await import("temporal-polyfill")).Temporal; },
   phone: async () => { L.ph ??= await import("libphonenumber-js/min"); },
   unit: async () => { L.cv ??= ((await import("convert-units")) as unknown as { default: Convert }).default; },
+  ics: async () => { await loadIcal(); L.ics = true; }, // calendar and contact files (ical.js)
 };
 type Lib = keyof typeof LOADERS;
-const HAVE = (k: Lib) => ({ money: L.dec, date: L.tmp, phone: L.ph, unit: L.cv })[k];
+const HAVE = (k: Lib) => ({ money: L.dec, date: L.tmp, phone: L.ph, unit: L.cv, ics: L.ics })[k];
+
+// error-ok: it finds the libraries an app calls, no message
+const wanted = (pkg?: unknown) => (pkg === undefined ? (Object.keys(LOADERS) as Lib[]) : [...new Set([...JSON.stringify(pkg).matchAll(/"@call":\s*"(money|date|phone|unit|readIcs|writeIcs|importIcs|readFile|writeFile)(?=[A-Z"])/g)].map((m) => (/Ics|File/.test(m[1]) ? "ics" : m[1]) as Lib))]);
+/** True while a library this app calls is not in yet: an action waits for `loadTypes` then. */
+export const typesPending = (pkg: unknown) => wanted(pkg).some((k) => !HAVE(k));
 
 /** Load the libraries an app file calls (all of them with no argument). True when something new loaded. */
 export async function loadTypes(pkg?: unknown): Promise<boolean> {
-  const want = pkg === undefined ? (Object.keys(LOADERS) as Lib[]) : [...new Set([...JSON.stringify(pkg).matchAll(/"@call":\s*"(money|date|phone|unit)[A-Z]/g)].map((m) => m[1] as Lib))];
+  const want = wanted(pkg);
   const todo = want.filter((k) => !HAVE(k));
   await Promise.all(todo.map((k) => LOADERS[k]()));
   return todo.length > 0;
@@ -47,7 +56,7 @@ const f = (run: (a: Row, ctx: { locale?: string }) => unknown, returnType: A2uiF
 // ---- money: amounts are decimal strings; half-even rounding by default
 const dec = (fn: string, v: unknown) => {
   const D = need(L.dec, "money");
-  try { const d = new D(s(v).trim().replace(/,/g, "")); if (!d.isFinite()) throw 0; return d; } catch { return bad(fn, `"${s(v)}" is not an amount`); }
+  try { const d = new D(amountText(v)!); if (!d.isFinite()) throw 0; return d; } catch { return bad(fn, `"${s(v)}" is not an amount`); }
 };
 const MODES: Record<string, number> = { even: 6, up: 4, down: 5, floor: 3, ceil: 2 }; // decimal.js rounding modes: half-even, half-up, half-down, floor, ceil
 const round = (fn: string, v: unknown, digits: unknown, mode: unknown) => {
@@ -144,7 +153,7 @@ export const typeFunctions: Record<string, A2uiFunction> = {
   moneyRound: f(({ value, digits, mode }) => round("moneyRound", value, digits, mode).toFixed(), "string"),
   /** "₹1,234.50" in the device's language: rounded half-even to the currency's own digits first. */
   moneyFormat: f(({ value, currency, locale }, ctx) => {
-    const nf = new Intl.NumberFormat(s(locale) || ctx.locale, { style: "currency", currency: s(currency) || "USD" });
+    const nf = new Intl.NumberFormat(s(locale) || ctx.locale, { style: "currency", currency: !s(currency) || s(currency) === "auto" ? currencyOf(s(locale) || ctx.locale) : s(currency) });
     return nf.format(round("moneyFormat", value, nf.resolvedOptions().maximumFractionDigits, "even").toFixed() as unknown as number); // a decimal string: Intl formats it exactly
   }, "string"),
   // dates
@@ -170,7 +179,7 @@ export const typeFunctions: Record<string, A2uiFunction> = {
   }, "string"),
   // validators: {valid, code, message}, as input checks (@checks) or in a rule; an empty value is left to `required`
   phoneCheck: f(({ value, country }) => (s(value) === "" || phone("phoneCheck", value, country)?.isValid() ? OK : { valid: false, code: "INVALID_PHONE", message: "Enter a valid phone number" }), "validationResult"),
-  moneyCheck: f(({ value, min, max }) => { const v = s(value).trim(); if (v === "") return OK; const d = need(L.dec, "money"); let n; try { n = new d(v.replace(/,/g, "")); } catch { return { valid: false, code: "NOT_AN_AMOUNT", message: "Enter an amount like 12.50" }; } return min != null && n.lt(s(min)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at least ${s(min)}` } : max != null && n.gt(s(max)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at most ${s(max)}` } : OK; }, "validationResult"),
+  moneyCheck: f(({ value, min, max }) => { const v = s(value).trim(); if (v === "") return OK; const d = need(L.dec, "money"); let n; try { n = new d(amountText(v)!); } catch { return { valid: false, code: "NOT_AN_AMOUNT", message: "Enter an amount like 12.50" }; } return min != null && n.lt(s(min)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at least ${s(min)}` } : max != null && n.gt(s(max)) ? { valid: false, code: "OUT_OF_RANGE", message: `Must be at most ${s(max)}` } : OK; }, "validationResult"),
   dateRangeCheck: f(({ from, to, min }) => { const a = s(from), b = s(to); if (!a || !b) return OK; if (b < a) return { valid: false, code: "END_BEFORE_START", message: "The end can't be before the start" }; if (min != null && (Date.parse(b) - Date.parse(a)) / 864e5 < Number(min)) return { valid: false, code: "TOO_SHORT", message: `Must span at least ${s(min)} days` }; return OK; }, "validationResult"),
   urlCheck: f(({ value }) => { const v = s(value).trim(); if (v === "") return OK; try { return /^https?:$/.test(new URL(v).protocol) && new URL(v).hostname.includes(".") ? OK : { valid: false, code: "INVALID_URL", message: "Enter a web address like https://example.com" }; } catch { return { valid: false, code: "INVALID_URL", message: "Enter a web address like https://example.com" }; } }, "validationResult"),
   idCheck: f(({ value, kind }) => { const v = s(value).replace(/[\s-]/g, ""), k = s(kind); if (v === "") return OK; if (!(k in ID_CHECKS)) bad("idCheck", `kind is ${Object.keys(ID_CHECKS).join(", ")}`); return ID_CHECKS[k](v) ? OK : { valid: false, code: "INVALID_ID", message: `Not a valid ${k}` }; }, "validationResult"),
@@ -208,7 +217,7 @@ export const TYPE_DOC: [string, string][] = [
   ["moneyAdd, moneySub, moneyMul(a, b)", "exact decimal strings: moneyAdd(\"0.1\", \"0.2\") is \"0.3\""],
   ["moneySum(list, field?)", "exact sum of a field (or of a list of amounts)"],
   ["moneyRound(value, digits?, mode?)", "default 2 digits, half-even; mode even, up, down, floor, ceil"],
-  ["moneyFormat(value, currency, locale?)", "\"$1,234.50\" via Intl, rounded to the currency's digits"],
+  ["moneyFormat(value, currency, locale?)", "\"$1,234.50\" via Intl, rounded to the currency's digits; currency \"auto\" or none is the device's own"],
   ["dateKind(value)", "date, datetime, instant, duration, month (\"2027-03\"), year, approx (\"~1990\"), or \"\""],
   ["dateAdd, dateSub(value, by, zone?)", "by is \"P1M\", \"PT90M\" or {days: 2}; keeps the kind; instants use calendar units in zone"],
   ["dateDiff(from, to, unit?, zone?)", "\"P14D\"; with unit a whole number; both the same kind"],

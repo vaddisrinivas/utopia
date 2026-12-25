@@ -5,7 +5,7 @@ summary: Describe a whole game in JSON (entities, physics, input, rules, sounds,
 
 # Games
 
-A game is data, like every app (ADR 0002 and ADR 0023). The `Game` block takes one `game` object: the world, the things in it, how the player controls them, and the rules. Utopia runs it with a fixed-step loop and 2D physics ([planck.js](https://piqnt.com/planck.js/)). Three starter games live in `games/`: **Cairn** (stack stones), **Drift Lantern** (tilt to dodge) and **Sweet Spot** (tap on the beat).
+A game is data, like every app (ADR 0002 and ADR 0023). The `Game` block takes one `game` object: the world, the things in it, how the player controls them, and the rules. Utopia runs it with a fixed-step loop and 2D physics ([planck.js](https://piqnt.com/planck.js/)). Apps built on this block that you can open and read: **Comet Dash** (`apps/comet-dash.utopia.json`), **Memory Match** (`apps/memory-match.utopia.json`) and **Hollowtone** (`apps/echo-game.utopia.json`). The **Games** hub on home is a different thing: board games and Odd Pack, each a sealed web game.
 
 A rule is an expression in the app language (`{"@call": ..., "args": ...}` and `{"@path": ...}`), run by the same evaluator as the rest of the app. A game can call a short list of pure functions and nothing else: no `script`, no `eval`, no code of any kind. `utopia-check` names each mistake.
 

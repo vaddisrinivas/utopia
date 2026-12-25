@@ -2,7 +2,7 @@
  "id": "scale",
  "summary": "Scale amounts up or down by a factor.",
  "needs": [
-  "num"
+  "sumNum"
  ],
  "provides": [
   "function:mul",

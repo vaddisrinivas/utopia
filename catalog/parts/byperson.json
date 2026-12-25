@@ -1,0 +1,155 @@
+{
+ "id": "byperson",
+ "summary": "Whose is it: one chip for each name, and the list, the board and the table show only theirs.",
+ "needs": [
+  "text2"
+ ],
+ "provides": [
+  "function:options",
+  "function:groupCount"
+ ],
+ "ui": {
+  "who": []
+ },
+ "computed": {
+  "/view/whos": {
+   "@call": "options",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "groupCount",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "above": {
+           "{{text2}}": ""
+          }
+         }
+        },
+        "field": "{{text2}}"
+       }
+      },
+      "by": "label",
+      "locale": "auto"
+     }
+    },
+    "label": "label"
+   }
+  },
+  "/view/base": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/who"
+      }
+     }
+    },
+    "then": {
+     "@path": "/{{items}}"
+    },
+    "else": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{text2}}": {
+        "@path": "/ui/who/0"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "bp",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "bp_pick",
+    "bp_all"
+   ],
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/whos"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bp_pick",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "{{text2Label}}",
+   "options": {
+    "@path": "/view/whos"
+   },
+   "value": {
+    "@path": "/ui/who"
+   },
+   "weight": 1
+  },
+  {
+   "id": "bp_all",
+   "component": "Button",
+   "child": "bp_all_t",
+   "action": {
+    "event": {
+     "name": "who_all"
+    }
+   },
+   "variant": "borderless",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/who"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bp_all_t",
+   "component": "Text",
+   "text": "Show all"
+  }
+ ],
+ "top": [
+  {
+   "id": "bp",
+   "order": 28
+  }
+ ],
+ "actions": {
+  "who_all": [
+   {
+    "set": "/ui/who",
+    "to": []
+   }
+  ]
+ }
+}

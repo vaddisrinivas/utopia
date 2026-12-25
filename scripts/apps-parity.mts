@@ -8,6 +8,12 @@ import { join, relative, resolve } from "node:path";
 
 export type Parity = { same: number; differ: number; onlyHere: string[]; onlyThere: string[] };
 
+/** What publishing changes in an app file (it signs it and leaves the tests out) is not a difference between the two copies. */
+const content = (name: string, body: Buffer): Buffer | string => {
+  if (!name.endsWith(".utopia.json")) return body;
+  try { const { signature: _s, tests: _t, ...app } = JSON.parse(body.toString()) as Record<string, unknown>; return JSON.stringify(app); } catch { return body; }
+};
+
 /** Relative path -> sha256 of every file under `dir` (recursive); empty if `dir` is missing. */
 const hashes = (dir: string): Map<string, string> => {
   const out = new Map<string, string>();
@@ -15,7 +21,7 @@ const hashes = (dir: string): Map<string, string> => {
     for (const name of readdirSync(d)) {
       const p = join(d, name);
       if (statSync(p).isDirectory()) walk(p);
-      else out.set(relative(dir, p), createHash("sha256").update(readFileSync(p)).digest("hex"));
+      else out.set(relative(dir, p), createHash("sha256").update(content(name, readFileSync(p))).digest("hex"));
     }
   };
   try { walk(dir); } catch (e) { if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; }

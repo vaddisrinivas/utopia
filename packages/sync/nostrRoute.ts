@@ -6,5 +6,5 @@ export { isNostr } from "@utopia/runtime/session/nostrPort";
 export function nostrIo(relay: string, s: { id: string; key: Uint8Array }): Io {
   let io: Promise<Io> | undefined;
   const real = () => (io ??= import("./nostr").then((m) => m.nostrIo(relay, s)));
-  return { get: async () => (await real()).get(), put: async (rev, blob) => (await real()).put(rev, blob) };
+  return { forgets: true, get: async () => (await real()).get(), put: async (rev, blob) => (await real()).put(rev, blob) };
 }

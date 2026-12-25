@@ -9,8 +9,12 @@
   "core",
   "quick",
   "stats",
+  "calendar",
   "arplace",
   "history",
   "share"
+ ],
+ "optIn": [
+  "calendar"
  ]
 }

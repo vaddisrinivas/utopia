@@ -1,6 +1,7 @@
 // INTENT (GEN3, ADR 0089): the model writes ~300 tokens of structure, this file builds the app. One definition (the zod shape); the JSON Schema,
 // the types and the compiler all read it. The compiler lays extras (lists, model, schedule, shares, computed, actions, one surface) over the
 // `listed` shell family through withExtras, the same layer the catalog apps compile from, so the result passes check() by construction.
+import { amountText } from "@utopia/util/decimal";
 import { cap } from "@utopia/util/text";
 import { z } from "zod";
 import type { J } from "./family";
@@ -75,7 +76,7 @@ export function compileIntent(i: Intent): UtopiaPackage {
     draft[k] = { ...Object.fromEntries(e.fields.map((f, n) => [f.key, f.type === "number" ? lowest(f.key) : f.type === "date" ? sampleDate(n) : f.type === "bool" ? false : f.type === "choice" ? [f.options[0] ?? ""] : ""])), ...Object.fromEntries(rels.map((r) => [r.field, ""])), ...(st ? { [st.field]: st.start } : {}) };
     data[k] = e.seed.slice(0, 3).map((row, n) => ({
       id: `${k}${n + 1}`,
-      ...Object.fromEntries(e.fields.map((f, c) => [f.key, f.type === "number" ? Number(row[c]) || 0 : f.type === "bool" ? row[c] === "true" : f.type === "date" ? (/^\d{4}-\d\d-\d\d$/.test(row[c] ?? "") ? row[c] : "2027-01-15") : f.type === "choice" ? (f.options.includes(row[c] ?? "") ? row[c] : f.options[0] ?? "") : row[c] ?? ""])),
+      ...Object.fromEntries(e.fields.map((f, c) => [f.key, f.type === "number" ? Number(amountText(row[c]) ?? 0) : f.type === "bool" ? row[c] === "true" : f.type === "date" ? (/^\d{4}-\d\d-\d\d$/.test(row[c] ?? "") ? row[c] : "2027-01-15") : f.type === "choice" ? (f.options.includes(row[c] ?? "") ? row[c] : f.options[0] ?? "") : row[c] ?? ""])),
       ...Object.fromEntries(rels.map((r) => [r.field, `${r.to}${(n % Math.max(1, ents.get(r.to)!.seed.length)) + 1}`])),
       ...(st ? { [st.field]: st.start } : {}),
     }));

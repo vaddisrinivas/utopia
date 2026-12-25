@@ -35,31 +35,32 @@ final class Notes: NSObject, UNUserNotificationCenterDelegate {
 
   /// An alarm at a time of day: today if it is still ahead, else tomorrow. Its notification offers Snooze and Stop.
   func alarm(at when: Date) {
-    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
-      guard ok else { return }
-      let m = UNMutableNotificationContent()
-      m.title = "Alarm"
-      m.sound = .defaultCritical
-      m.categoryIdentifier = Notes.alarmCategory
-      m.interruptionLevel = .timeSensitive
-      let c = Calendar.current.dateComponents([.hour, .minute], from: when)
-      UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "utopia.alarm", content: m, trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: false)))
+    let m = UNMutableNotificationContent()
+    m.title = "Alarm"
+    m.sound = .defaultCritical
+    m.categoryIdentifier = Notes.alarmCategory
+    add("utopia.alarm", m, UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.hour, .minute], from: when), repeats: false), said: "Alarm set")
+  }
+
+  /// Schedules one notification (the first asks for the right to) and says what came of it: `said` only once the system has taken it.
+  private func add(_ id: String, _ m: UNMutableNotificationContent, _ at: UNNotificationTrigger, said: String) {
+    m.interruptionLevel = .timeSensitive
+    Task {
+      let c = UNUserNotificationCenter.current()
+      guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true, (try? await c.add(UNNotificationRequest(identifier: id, content: m, trigger: at))) != nil else { link?.store.said = "Turn on notifications for Utopia"; return }
+      link?.store.said = said
+      buzz()
     }
   }
 
-
   /// A timer: the first one asks for notifications. The notification says "time" with the wrist tap and its two actions.
   func timer(minutes: Int, label: String = "Timer") {
-    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in
-      guard ok else { return }
-      let m = UNMutableNotificationContent()
-      m.title = label
-      m.body = "\(minutes) min is up"
-      m.sound = .default
-      m.categoryIdentifier = Notes.category
-      m.interruptionLevel = .timeSensitive
-      UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "utopia.timer", content: m, trigger: UNTimeIntervalNotificationTrigger(timeInterval: Double(minutes * 60), repeats: false)))
-    }
+    let m = UNMutableNotificationContent()
+    m.title = label
+    m.body = "\(minutes) min is up"
+    m.sound = .default
+    m.categoryIdentifier = Notes.category
+    add("utopia.timer", m, UNTimeIntervalNotificationTrigger(timeInterval: Double(minutes * 60), repeats: false), said: "\(minutes) min timer set")
   }
 
   nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
@@ -77,17 +78,14 @@ final class Notes: NSObject, UNUserNotificationCenterDelegate {
 /// Dictation, timers, an alarm, a workout, the iPhone's music and heart rate in one list; the phone hears dictation as `say` ("add milk to groceries" adds, anything else asks the assistant).
 struct Tools: View {
   @ObservedObject var link: Link
-  @State private var heart = false
-
   var body: some View {
     List {
       TextFieldLink(prompt: Text("Add milk to groceries, or ask")) { Label("Speak", systemImage: "mic") } onSubmit: { link.ask(["do": "say", "text": $0]) }
-      NavigationLink { WorkoutView() } label: { Label("Workout", systemImage: "figure.run") }
+      NavigationLink { WorkoutView(w: link.workouts) } label: { Label("Workout", systemImage: "figure.run") }
       NavigationLink { NowPlayingView() } label: { Label("Now playing", systemImage: "play.circle") }
       NavigationLink { TimerView(link: link) } label: { Label("Timer", systemImage: "timer") }
       NavigationLink { AlarmView(link: link) } label: { Label("Alarm", systemImage: "alarm") }
-      Toggle(isOn: $heart) { Label(link.bpm > 0 ? "\(link.bpm) bpm" : "Heart rate", systemImage: "heart") }
-        .onChange(of: heart) { _, on in link.pulse(on) }
+      Toggle(isOn: Binding(get: { link.wantHR }, set: { link.pulse($0) })) { Label(link.bpm > 0 ? "\(link.bpm) bpm" : "Heart rate", systemImage: "heart") }
       NavigationLink { OnItsOwn(link: link) } label: { Label("Without iPhone", systemImage: "applewatch.radiowaves.left.and.right") }
     }
     .navigationTitle("Tools")
@@ -101,8 +99,10 @@ struct TimerView: View {
   var body: some View {
     VStack(spacing: 8) {
       Text("\(Int(minutes)) min").font(.system(size: 40, weight: .bold, design: .rounded))
-      Button("Start") { link.notes.timer(minutes: Int(minutes)); buzz() }.buttonStyle(.borderedProminent)
+      Button("Start") { link.notes.timer(minutes: Int(minutes)) }.buttonStyle(.borderedProminent)
+      Said(store: link.store)
     }
+    .onAppear { link.store.said = "" }
     .focusable()
     .digitalCrownRotation($minutes, from: 1, through: 180, by: 1, sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
     .navigationTitle("Timer")
@@ -116,8 +116,10 @@ struct AlarmView: View {
   var body: some View {
     VStack {
       DatePicker("Time", selection: $when, displayedComponents: .hourAndMinute)
-      Button("Set alarm") { link.notes.alarm(at: when); buzz(); link.store.said = "Alarm set" }.buttonStyle(.borderedProminent)
+      Button("Set alarm") { link.notes.alarm(at: when) }.buttonStyle(.borderedProminent)
+      Said(store: link.store)
     }
+    .onAppear { link.store.said = "" }
     .navigationTitle("Alarm")
   }
 }

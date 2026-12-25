@@ -8,6 +8,7 @@ import ConfettiCannon from "react-native-confetti-cannon";
 import Svg, { Circle } from "react-native-svg";
 import LottiePlayer from "@utopia/native/LottiePlayer";
 import { netFetch } from "@utopia/net/fetch";
+import { hostName } from "@utopia/blocks/draw";
 import { isWeb } from "@utopia/util/platform";
 import { contrast, theme } from "@utopia/theme/theme";
 import { glyph } from "@utopia/ui/glyph";
@@ -27,7 +28,7 @@ const Lottie: ComponentRenderer = ({ def, node }) => {
   const ok = allowed(url, hosts), [anim, setAnim] = useState<object | null>(null), still = useReduceMotion();
   // Both players get the animation as data: remote-URL loading is unreliable natively, and the web player must not fetch an engine.
   useEffect(() => void (ok && fetch(url).then((r) => r.json()).then(setAnim).catch(() => undefined)), [url, ok]);
-  if (!ok) return <Text style={{ color: c.muted }}>{tw("Animation blocked: {host} isn't in this app's hosts", { host: url ? new URL(url).hostname : tw("no url") })}</Text>;
+  if (!ok) return <Text style={{ color: c.muted }}>{tw("Animation blocked: {host} isn't in this app's hosts", { host: url ? hostName(url) : tw("no url") })}</Text>;
   return <View style={[{ alignItems: "center", minHeight: size }, node.style]} {...node.a11y}>{anim ? <LottiePlayer data={anim} size={size} loop={def.loop !== false} still={still} /> : null}</View>;
 };
 
@@ -55,7 +56,7 @@ const Confetti: ComponentRenderer = ({ def, node }) => {
 
 /** Live countdown to `to` (ISO date/time), or time since it when past. */
 const Countdown: ComponentRenderer = ({ def, node }) => {
-  const [now, setNow] = useState(Date.now()), to = Date.parse(node.string(def.to));
+  const [now, setNow] = useState(Date.now()), to = Date.parse(node.string(def.to).replace(/^\d{4}-\d\d-\d\d$/, "$&T00:00")); // a day alone is this place's midnight, not UTC's
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const ended = useRef(now >= to); // `action` runs once when it reaches zero: timers, game clocks
   useEffect(() => { if (now >= to && !ended.current && def.action) node.dispatch(def.action); ended.current = now >= to; }, [now, to]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -63,7 +64,7 @@ const Countdown: ComponentRenderer = ({ def, node }) => {
   return (
     <View style={[{ gap: 6 }, node.style]} {...node.a11y}>
       <Title small node={node} t={def.label} />
-      {isNaN(to) ? <Text style={{ color: c.muted }}>{tw("No date")}</Text> : (
+      {isNaN(to) ? (node.string(def.to) ? <Text style={{ color: c.muted }}>{tw("No date")}</Text> : null) : ( // nothing picked yet (a rest timer at rest): the label says enough
         <View style={{ flexDirection: "row", gap: 8 }}>
           {parts.map(([v, u]) => <View key={u} style={{ flex: 1, backgroundColor: c.raised, borderRadius: theme.radius, padding: 10, alignItems: "center" }}><Text style={{ color: c.text, fontSize: theme.font.h1, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{v}</Text><Text style={{ color: c.muted, fontSize: theme.size.xs }}>{u}{to < now ? " " + tw("ago") : ""}</Text></View>)}
         </View>
@@ -74,17 +75,17 @@ const Countdown: ComponentRenderer = ({ def, node }) => {
 
 /** Horizontal swipeable cards over a list: `data`, `imageKey`, `titleKey`, `captionKey`. */
 const Carousel: ComponentRenderer = ({ def, node }) => {
-  const k = (n: unknown, d: string) => String(n ?? d), ok = useLoadable();
+  const k = (n: unknown, d: string) => String(n ?? d), ok = useLoadable(), Card = (def.action ? Pressable : View) as typeof Pressable; // a card with nothing to do is not a button
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={232} decelerationRate="fast" contentContainerStyle={{ gap: 12 }} style={node.style} {...node.a11y}>
       {list(node, def.data).map((r, i) => (
-        <Pressable key={String(r.id ?? i)} role="button" aria-label={String(r[k(def.titleKey, "name")] ?? "")} onPress={() => def.action && node.dispatch(def.action)} style={{ width: 220, borderRadius: theme.radius + 4, overflow: "hidden", backgroundColor: c.raised }}>
+        <Card key={String(r.id ?? i)} {...(def.action ? { role: "button", "aria-label": [r[k(def.titleKey, "name")], r[k(def.captionKey, "caption")]].filter(Boolean).join(", "), onPress: () => node.dispatch(def.action, { path: def.data, index: i }) } : {})} style={{ width: 220, borderRadius: theme.radius + 4, overflow: "hidden", backgroundColor: c.raised }}>
           {r[k(def.imageKey, "image")] && ok(String(r[k(def.imageKey, "image")])) ? <Image source={{ uri: String(r[k(def.imageKey, "image")]) }} style={{ width: "100%", height: 130 }} /> : <View style={{ height: 130, alignItems: "center", justifyContent: "center", backgroundColor: PALETTE[i % PALETTE.length] + "33" }}><Text style={{ fontSize: theme.size.xl * 2 }}>{String(r.icon ?? "✨")}</Text></View>}
           <View style={{ padding: 10, gap: 2 }}>
             <Text numberOfLines={1} style={{ color: c.text, fontWeight: "600" }}>{String(r[k(def.titleKey, "name")] ?? "")}</Text>
             {r[k(def.captionKey, "caption")] !== undefined && <Text numberOfLines={2} style={{ color: c.muted, fontSize: theme.size.sm }}>{String(r[k(def.captionKey, "caption")])}</Text>}
           </View>
-        </Pressable>
+        </Card>
       ))}
     </ScrollView>
   );
@@ -103,7 +104,7 @@ const Avatar: ComponentRenderer = ({ def, node }) => {
 /** Small colored pill: `text`, `tone` (accent|good|warn|bad|muted), optional `icon`. */
 const Badge: ComponentRenderer = ({ def, node }) => {
   const col = TONES[node.string(def.tone)] ?? c.accent;
-  return <View style={[{ flexDirection: "row" }, node.style]} {...node.a11y}><View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: col + "22", borderRadius: theme.round.pill, paddingHorizontal: 10, paddingVertical: 3 }}>{def.icon ? glyph(node.string(def.icon), 13, col) : null}<Text style={{ color: col, fontSize: theme.size.sm, fontWeight: "600" }}>{node.string(def.text)}</Text></View></View>;
+  return <View style={[{ flexDirection: "row" }, node.style]} {...node.a11y}><View style={{ backgroundColor: c.solidSurface, borderRadius: theme.round.pill /* its words are read on this, whatever colour the card has */ }}><View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: col + "22", borderRadius: theme.round.pill, paddingHorizontal: 10, paddingVertical: 3 }}>{def.icon ? glyph(node.string(def.icon), 13, col) : null}<Text style={{ color: col, fontSize: theme.size.sm, fontWeight: "600" }}>{node.string(def.text)}</Text></View></View></View>;
 };
 
 /** Ring gauge: `value` of `max` with a big center number. */
@@ -113,7 +114,7 @@ const Ring: ComponentRenderer = ({ def, node }) => {
     <View style={[{ alignItems: "center", gap: 6 }, node.style]} aria-label={`${Math.round((v / max) * 100)}%`} {...node.a11y} role="progressbar" aria-valuenow={+v.toFixed(2)}>
       <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
         <Svg width={size} height={size} style={{ position: "absolute" }}>{/* a plain drawing, not a chart: nothing in it takes a tap or a place in the tab order */}
-          <Circle cx={size / 2} cy={size / 2} r={size / 2 - 6} stroke={c.solidRaised} strokeWidth={12} fill={c.solidSurface} />
+          <Circle cx={size / 2} cy={size / 2} r={size / 2 - 12} fill={c.solidSurface} /><Circle cx={size / 2} cy={size / 2} r={size / 2 - 6} stroke={c.border} strokeWidth={12} fill="none" />{/* the line colour is see-through: over the filled middle it would show as two bands */}
           <Circle cx={size / 2} cy={size / 2} r={size / 2 - 6} stroke={tone(node.string(def.color)) ?? c.accent} strokeWidth={12} fill="none" strokeDasharray={`${(v / max) * 2 * Math.PI * (size / 2 - 6)} ${2 * Math.PI * (size / 2 - 6)}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
         </Svg>
         <Text style={{ color: c.text, fontSize: size / 5, fontWeight: theme.look.type.weight.num, fontFamily: theme.look.type.num, letterSpacing: theme.look.type.track("num", size / 5) }}>{Math.round((v / max) * 100)}%</Text>

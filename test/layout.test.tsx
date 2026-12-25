@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const win = vi.hoisted(() => ({ width: 400 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
@@ -9,7 +9,6 @@ import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2
 import { columnsFor, stacked, windowClass } from "@utopia/core/layout";
 import { A2uiSurface } from "@utopia/core/Surface";
 
-afterEach(cleanup);
 
 describe("window classes (U040)", () => {
   it("cuts at 600 and 840", () => {
@@ -40,6 +39,13 @@ describe("Row hints in the renderer", () => {
     const tablet = await mount({ stackBelow: "medium" }, 900);
     const b = [...tablet.container.querySelectorAll("div")].filter((d) => d.textContent === "AB").map((d) => getComputedStyle(d).flexDirection);
     expect(b).toContain("row");
+  });
+  it("a stacked Row's `start` is about the row's tops, so the stacked children keep the full width", async () => {
+    const boxOf = (c: HTMLElement) => [...c.querySelectorAll("div")].filter((d) => d.textContent === "AB").map((d) => getComputedStyle(d)).find((x) => x.flexDirection === "column" && x.alignItems !== "");
+    const phone = await mount({ stackBelow: "medium", align: "start" }, 400);
+    expect(boxOf(phone.container)?.alignItems).toBe("stretch"); phone.unmount();
+    const centred = await mount({ stackBelow: "medium", align: "center" }, 400);
+    expect(boxOf(centred.container)?.alignItems).toBe("center");
   });
   it("columns wraps children into cells", async () => {
     const r = await mount({ columns: { compact: 1, expanded: 2 } }, 1000);
@@ -172,4 +178,21 @@ describe("weighted Row children may shrink (FIX2-layout)", () => {
     expect(inputs.length).toBe(2);
     for (const i of inputs) expect(getComputedStyle(i).minWidth).toBe("0px"); // a number field's input shrinks to its half of the row, so the stepper is not pushed off the screen (group 15)
   }, 90000);
+});
+
+describe("window resize", () => {
+  it("a Button keeps its hooks in order when the window grows past 1024", async () => {
+    win.width = 400;
+    const { basicRendererCatalog } = await import("@utopia/kit/catalog/basicCatalog");
+    const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });
+    const components = [{ id: "root", component: "Button", child: "t", action: { event: { name: "x" } } }, { id: "t", component: "Text", text: "Go" }];
+    processor.process([{ version: "1.0", createSurface: { surfaceId: "s", catalogId: BASIC_CATALOG_ID, components, dataModel: {} } }]);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const tree = () => createElement(A2uiSurface, { processor, surfaceId: "s", catalogs: [{ ...basicRendererCatalog }] });
+    const r = render(tree());
+    win.width = 1440;
+    r.rerender(tree());
+    expect(error.mock.calls.filter((c) => /order of Hooks|more hooks|fewer hooks/.test(String(c[0])))).toEqual([]);
+    error.mockRestore();
+  });
 });

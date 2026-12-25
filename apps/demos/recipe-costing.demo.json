@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Recipe Costing: Work out cost per serving for menu items."
+   "text": "Recipe Costing: Write down what each menu item costs you per serving."
   },
   {
    "do": "open",

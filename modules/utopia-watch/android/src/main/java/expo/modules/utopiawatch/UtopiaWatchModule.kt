@@ -1,12 +1,17 @@
 package expo.modules.utopiawatch
 
+import android.content.Context
 import android.os.Bundle
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.wearable.CapabilityClient
+import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
 import org.json.JSONObject
 
 /**
@@ -22,10 +27,26 @@ class UtopiaWatchModule : Module() {
     Events("message")
     OnStartObserving { WatchIn.listen { json -> sendEvent("message", Bundle().apply { putString("json", json) }) } }
     OnStopObserving { WatchIn.listen(null) }
+    Function("held") { appContext.reactContext?.let { WatchIn.held(it) } ?: emptyList<String>() }
+    Function("forget") { n: Int -> appContext.reactContext?.let { WatchIn.forget(it, n) } }
+    // Erasing (packages/native/erase.ts): the letters kept here go, and a watch with Utopia on it is told to erase itself. 0 only once it has said it did.
+    AsyncFunction("wipe") {
+      val ctx = appContext.reactContext ?: throw IllegalStateException("Utopia is not running")
+      File(ctx.filesDir, "watch-inbox.jsonl").delete()
+      val has = runCatching { Tasks.await(Wearable.getCapabilityClient(ctx).getCapability("utopia_watch", CapabilityClient.FILTER_ALL)).nodes.isNotEmpty() }.getOrDefault(false)
+      if (!has || File(ctx.filesDir, "watch-erased").exists()) return@AsyncFunction 0
+      last.clear()
+      last["erase"] = "{\"v\":1,\"t\":\"erase\"}"
+      val req = PutDataMapRequest.create("/utopia/watch/ctl").apply { dataMap.putString("erase", last["erase"]!!); dataMap.putLong("at", System.currentTimeMillis()) }
+      Tasks.await(Wearable.getDataClient(ctx).putDataItem(req.asPutDataRequest().setUrgent()))
+      1
+    }
     Function("send") { json: String ->
       val ctx = appContext.reactContext ?: return@Function
       val o = runCatching { JSONObject(json) }.getOrNull() ?: return@Function
       val t = o.optString("t").ifEmpty { return@Function }
+      last.remove("erase")
+      File(ctx.filesDir, "watch-erased").delete() // it is being given something new
       last[if (t == "sync") "sync:" + o.optString("app") else t] = json // an app's data is kept per app (ADR 0074)
       val req = PutDataMapRequest.create("/utopia/watch/ctl").apply {
         last.forEach { (k, v) -> dataMap.putString(k, v) }
@@ -36,13 +57,35 @@ class UtopiaWatchModule : Module() {
   }
 }
 
+/**
+ * Takes what the watch sends. With no JS listening (Utopia closed) a letter is written to a file that JS reads at its next start, before the
+ * watch is told it arrived (onRequest's answer). Live input is stale by then and is not kept.
+ */
 class WatchIn : WearableListenerService() {
   override fun onMessageReceived(e: MessageEvent) {
-    if (e.path == "/utopia/watch/in") on?.invoke(String(e.data))
+    if (e.path == PATH) take(this, String(e.data))
+  }
+
+  override fun onRequest(nodeId: String, path: String, request: ByteArray): Task<ByteArray>? {
+    if (path != PATH) return null
+    take(this, String(request))
+    return Tasks.forResult(ByteArray(0))
   }
 
   companion object {
-    @Volatile private var on: ((String) -> Unit)? = null
-    fun listen(f: ((String) -> Unit)?) { on = f }
+    private const val PATH = "/utopia/watch/in"
+    private var on: ((String) -> Unit)? = null
+    private fun box(ctx: Context) = LetterBox(File(ctx.filesDir, "watch-inbox.jsonl"))
+
+    @Synchronized fun listen(f: ((String) -> Unit)?) { on = f }
+    @Synchronized fun held(ctx: Context): List<String> = box(ctx).held()
+    @Synchronized fun forget(ctx: Context, n: Int) = box(ctx).forget(n)
+
+    @Synchronized private fun take(ctx: Context, json: String) {
+      if (JSONObject(json).optString("t") == "erased") return File(ctx.filesDir, "watch-erased").writeText("")
+      val f = on
+      if (f != null) f(json)
+      else if (JSONObject(json).optString("t") != "in") box(ctx).add(json)
+    }
   }
 }

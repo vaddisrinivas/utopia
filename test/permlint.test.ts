@@ -1,3 +1,4 @@
+// @no-shell
 import { catalogApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { asksMore, lint, neededPerms, type UtopiaPackage } from "@utopia/runtime/package";

@@ -1,0 +1,153 @@
+{
+ "id": "weektarget",
+ "summary": "This week, Monday to Sunday, against a target you set: what is done and what is left.",
+ "needs": [
+  "num",
+  "date"
+ ],
+ "provides": [
+  "function:startOf",
+  "function:sum"
+ ],
+ "settings": [
+  {
+   "label": "Target for a week (0 is none)",
+   "type": "number",
+   "path": "/settings/week",
+   "default": 0,
+   "min": 0,
+   "step": 1
+  }
+ ],
+ "computed": {
+  "/view/s/monday": {
+   "@call": "startOf",
+   "args": {
+    "date": {
+     "@call": "today",
+     "args": {}
+    },
+    "unit": "week"
+   }
+  },
+  "/view/s/thisweek": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "above": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@path": "/view/s/monday"
+           },
+           "days": -1
+          }
+         }
+        },
+        "below": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@path": "/view/s/monday"
+           },
+           "days": 7
+          }
+         }
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/s/weekleft": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "sub",
+     "args": {
+      "a": {
+       "@path": "/settings/week"
+      },
+      "b": {
+       "@path": "/view/s/thisweek"
+      }
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/weekSays": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/settings/week"
+      },
+      "b": 0
+     }
+    },
+    "then": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/weekleft"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/view/s/weekleft} {{numUnit}} left of ${/settings/week}"
+       }
+      },
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "Target of ${/settings/week} {{numUnit}} reached"
+       }
+      }
+     }
+    },
+    "else": "Set a target in the app's settings"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "wk",
+   "component": "Stat",
+   "label": "{{numLabel}} since Monday",
+   "value": {
+    "@path": "/view/s/thisweek"
+   },
+   "caption": {
+    "@path": "/view/weekSays"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "wk",
+   "order": 21
+  }
+ ]
+}

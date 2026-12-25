@@ -18,13 +18,7 @@
   {
    "key": "who",
    "label": "Who",
-   "type": "choice",
-   "options": [
-    "Mum",
-    "Dad",
-    "Sam",
-    "Ava"
-   ]
+   "type": "text"
   },
   {
    "key": "effort",
@@ -41,7 +35,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Due",
    "type": "date"
   },
   {
@@ -102,7 +96,8 @@
   "files",
   "voice",
   "photo",
-  "events"
+  "events",
+  "rota"
  ],
  "replaces": [
   "chore-wheel"

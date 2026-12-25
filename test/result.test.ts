@@ -1,3 +1,4 @@
+// @no-shell
 // What running an action returns (U066): ok, partial, rejected, cancelled, with the errors.
 import { describe, expect, it } from "vitest";
 import { CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";

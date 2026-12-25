@@ -24,7 +24,12 @@
    {
     "key": "difficulty",
     "label": "Difficulty",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ]
    },
    {
     "key": "learned",
@@ -218,11 +223,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

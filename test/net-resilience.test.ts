@@ -1,3 +1,4 @@
+// @no-shell
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { net, netFetch } from "@utopia/net/fetch";
 

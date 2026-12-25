@@ -1,0 +1,5 @@
+{
+  "crawl": "the every-screen crawl (about 2000 tests, hours): run on its own",
+  "games": "needs the games catalog in the build",
+  "workspace": "known fault, about 1 run in 10: after a database edit the page starts again (rows, tab and scroll as on opening), so the List tab opens at row 0"
+}

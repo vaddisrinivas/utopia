@@ -1,3 +1,4 @@
+// @no-shell
 // Bundled apps never shame or pressure: no "you're behind", "don't break your streak", "lazy", "failed" about the person. (prompt.ts tells the model the same.)
 import { readFileSync } from "node:fs";
 import { appFiles } from "../scripts/lib/catalog";

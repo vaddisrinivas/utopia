@@ -1,0 +1,1 @@
+{ "name": "utopia-device", "version": "1.0.0", "private": true, "description": "Alarms that ring through silent (AlarmKit, AlarmManager), a document preview (Quick Look, the phone's viewer), picture labels (Apple Vision) and a recording as raw sound (MediaCodec)" }

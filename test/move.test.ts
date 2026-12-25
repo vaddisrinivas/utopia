@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { check, type UtopiaPackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";

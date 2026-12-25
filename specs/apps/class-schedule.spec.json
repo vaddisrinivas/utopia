@@ -8,7 +8,7 @@
   "color": "#74c69d",
   "category": "Study",
   "desc": "Classes and sessions you teach with attendance counts.",
-  "item": "classe",
+  "item": "class",
   "items": "classes",
   "fields": [
    {
@@ -49,7 +49,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "attendees"
  },
  "extras": {
   "computed": {
@@ -62,7 +63,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/classes"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -75,7 +76,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/classes"
+      "@path": "/view/counted"
      },
      "date": "date",
      "days": 14
@@ -112,20 +113,12 @@
    ],
    "bump": [
     {
-     "patch": "/classes",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "attendees": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -176,6 +169,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/attendees"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/attendees"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/classes",
          "id": {
           "@path": "/ui/editing"
@@ -183,9 +202,6 @@
          "with": {
           "name": {
            "@path": "/draft/name"
-          },
-          "attendees": {
-           "@path": "/draft/attendees"
           },
           "date": {
            "@path": "/draft/date"
@@ -310,18 +326,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
     }
    ]
   },
@@ -483,7 +487,19 @@
      {
       "name": "x",
       "attendees": 0,
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "counted": "x",
+      "remind": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

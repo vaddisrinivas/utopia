@@ -17,11 +17,21 @@
   },
   {
    "key": "hydration",
+   "sum": false,
    "label": "Hydration",
    "type": "number",
    "min": 60,
    "max": 100,
    "unit": "%"
+  },
+  {
+   "key": "proof",
+   "label": "Proof time",
+   "type": "number",
+   "sum": false,
+   "avg": false,
+   "min": 0,
+   "unit": "h"
   },
   {
    "key": "result",
@@ -50,21 +60,24 @@
    "hydration": 75,
    "result": "Great",
    "date": "2026-11-03",
-   "notes": ""
+   "notes": "",
+   "proof": 12
   },
   {
    "bake": "Rye mix",
    "hydration": 80,
    "result": "Okay",
    "date": "2026-11-10",
-   "notes": ""
+   "notes": "",
+   "proof": 16
   },
   {
    "bake": "Seeded boule",
    "hydration": 72,
    "result": "Dense",
    "date": "2026-11-17",
-   "notes": ""
+   "notes": "",
+   "proof": 9
   }
  ],
  "with": [

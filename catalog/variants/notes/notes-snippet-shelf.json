@@ -72,7 +72,8 @@
   "files",
   "sketch",
   "attach",
-  "place"
+  "place",
+  "copytext"
  ],
  "replaces": [
   "notes-snippet-shelf"

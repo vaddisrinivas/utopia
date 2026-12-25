@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "treasurebin-stamps",
   "name": "Stamp Album Index",
   "icon": "mailbox-outline",
@@ -23,13 +23,25 @@
    },
    {
     "key": "year",
+    "avg": false,
     "label": "Year",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "cond",
-    "label": "Cond",
-    "type": "text"
+    "label": "Condition",
+    "type": "choice",
+    "options": [
+     "Mint",
+     "Used",
+     "Damaged"
+    ]
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,295 +50,33 @@
     "name": "Penny Red",
     "country": "UK",
     "year": 1841,
-    "cond": "Used"
+    "cond": "Used",
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Maple Leaf",
     "country": "Canada",
     "year": 1975,
-    "cond": "Mint"
+    "cond": "Mint",
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Blue Mauritius",
     "country": "Mauritius",
     "year": 1847,
-    "cond": "Damaged"
+    "cond": "Damaged",
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "double"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/stamps"
-     },
-     "by": "cond",
-     "field": "year"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/stamps"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "cond": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Stamp is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/stamps",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "country": {
-           "@path": "/draft/country"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/stamps",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "country": {
-           "@path": "/draft/country"
-          },
-          "year": {
-           "@path": "/draft/year"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Stamp saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📮 Stamp Album Index\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "stamps": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "15a86a7b100e0883"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "country": "",
-    "year": 1840,
-    "cond": [
-     "Mint"
-    ],
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -337,7 +87,9 @@
       "name": "x",
       "country": "x",
       "year": 0,
-      "cond": "x"
+      "cond": "x",
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

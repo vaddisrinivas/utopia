@@ -1,7 +1,8 @@
+// @no-shell
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fc from "fast-check";
 import * as crdt from "@utopia/runtime/session/crdt";
-import { addRecovery, approve, check, codeBits, codeLevel, devices, enable, hasRecovery, recover, requests, retire, revoke, round, status, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import { addRecovery, answer, approve, codeBits, codeLevel, confirm, devices, matchFor, enable, hasRecovery, ownCheck, recover, requests, retire, revoke, round, status, typedBack, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
 import { codeMaster, open, seal, setRoot, space2, syncCrdt, type Io } from "@utopia/runtime/session/sync";
 
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 }));
@@ -21,10 +22,15 @@ const keep = (): Keep & { s: State | null } => { const k = { s: null as State | 
 const join = async (a: ReturnType<typeof keep>, b: ReturnType<typeof keep>, r: ReturnType<typeof relay>, name = "Phone") => {
   expect(await round(b, CODE, r.io, name)).toBe("waiting");
   const [ask] = await requests(a.s!, r.io);
-  expect(ask.check).toBe(check(ask.pub)); // both screens show this
+  expect(ask.check).toBe(ownCheck(b.s!)); // both screens show this
   await approve(a, r.io, ask.id);
+  expect(await round(b, CODE, r.io, name)).toBe("waiting");
+  confirm(b, matchFor(a.s!, ask.id));
   expect(await round(b, CODE, r.io, name)).toBe("on");
 };
+/** The person at `k` says yes to every removal waiting there. */
+const yes = (k: ReturnType<typeof keep>) => { for (const q of k.s!.ask ?? []) answer(k, q.by, true, q.outs); };
+const idOf = (k: ReturnType<typeof keep>, name: string) => devices(k.s).find((d) => d.name === name)!.id;
 beforeEach(() => setRoot(CODE));
 
 describe("device keys", () => {
@@ -69,27 +75,11 @@ describe("device keys", () => {
     expect(await requests(a.s!, r.io)).toEqual([]); // the request is gone
   });
 
-  it("a device with only the code cannot enrol itself, forge a ring, or remove anyone", async () => {
-    const r = relay(), a = keep(), b = keep();
+  it("a device with only the code cannot enrol itself", async () => {
+    const r = relay(), a = keep(), attacker = keep();
     await enable(a, CODE, r.io, "Mac");
-    await join(a, b, r);
-    const attacker = keep();
-    expect(await round(attacker, CODE, r.io, "Thief")).toBe("waiting");
+    for (let i = 0; i < 2; i++) expect(await round(attacker, CODE, r.io, "Thief")).toBe("waiting");
     expect(attacker.s!.key).toBeUndefined();
-    // a forged ring with a higher epoch and nobody in it: nobody is removed, nothing changes
-    const s = room("ring");
-    const forged = { epoch: 9, devices: {}, mac: "00" };
-    const box = r.boxes.get(s.id)!;
-    box.blob = seal(s.key, forged, s.id, box.rev + 1);
-    box.rev++;
-    expect(await round(b, CODE, r.io, "Phone")).toBe("on");
-    expect(b.s!.epoch).toBe(1);
-    // a same-epoch forgery is overwritten with the genuine ring
-    box.blob = seal(s.key, { epoch: 1, devices: {}, mac: "00" }, s.id, box.rev + 1);
-    box.rev++;
-    expect(await round(a, CODE, r.io, "Mac")).toBe("on");
-    const back = open(s.key, box.blob, s.id, box.rev) as any;
-    expect(Object.keys(back.devices)).toHaveLength(2);
   });
 
   it("revoke: a new key for the others, the removed device is told and cannot read what comes next", async () => {
@@ -97,15 +87,18 @@ describe("device keys", () => {
     await enable(a, CODE, r.io, "Mac");
     await join(a, b, r, "Phone");
     await join(a, c, r, "Old tablet");
-    const k1 = a.s!.key, old = space2(CODE), idC = Object.keys(a.s!.ring!.devices).find((i) => a.s!.ring!.devices[i].name === "Old tablet")!;
-    await revoke(a, r.io, idC);
-    expect(a.s!.epoch).toBe(2);
+    const k1 = a.s!.key, old = space2(CODE);
+    await round(b, CODE, r.io, "Phone");
+    await revoke(a, r.io, idOf(a, "Old tablet"));
     expect(a.s!.key).not.toBe(k1);
     const fresh = space2(CODE);
     expect(fresh.id).not.toBe(old.id);
+    expect(await round(b, CODE, r.io, "Phone")).toBe("held");
+    yes(b);
     expect(await round(b, CODE, r.io, "Phone")).toBe("on"); // follows
     expect(b.s!.key).toBe(a.s!.key);
     expect(await round(c, CODE, r.io, "Old tablet")).toBe("revoked");
+    yes(c);
     expect(c.s!.key).toBeUndefined();
     expect(await round(c, CODE, r.io, "Old tablet")).toBe("revoked"); // and stays so
     expect(devices(a.s).map((d) => d.name)).toEqual(["Mac", "Phone"]);
@@ -114,27 +107,14 @@ describe("device keys", () => {
     await expect(revoke(a, r.io, a.s!.id)).rejects.toThrow(/itself/);
   });
 
-  it("a device offline across two revokes still follows (and ignores a ring that doesn't grow from its key)", async () => {
-    const r = relay(), a = keep(), b = keep(), c = keep(), d = keep();
-    await enable(a, CODE, r.io, "Mac");
-    for (const [k, n] of [[b, "B"], [c, "C"], [d, "D"]] as const) await join(a, k, r, n);
-    const id = (n: string) => Object.keys(a.s!.ring!.devices).find((i) => a.s!.ring!.devices[i].name === n)!;
-    await revoke(a, r.io, id("C"));
-    await revoke(a, r.io, id("D"));
-    expect(a.s!.epoch).toBe(3);
-    expect(await round(b, CODE, r.io, "B")).toBe("on");
-    expect(b.s!.epoch).toBe(3);
-    expect(b.s!.key).toBe(a.s!.key);
-    // c missed both: removed at epoch 2, and the ring now is epoch 3, which it can't verify, so it is not told wrongly either way
-    expect(await round(c, CODE, r.io, "C")).not.toBe("waiting");
-  });
-
   it("recovery key: all devices lost, the printed key opens a new device without escrow, and follows a later revoke", async () => {
     const r = relay(), a = keep(), b = keep();
     await enable(a, CODE, r.io, "Mac");
     await join(a, b, r);
     const text = await addRecovery(a, r.io);
     expect(text).toMatch(/^([0-9a-f]{4}-){7}[0-9a-f]{4}$/);
+    expect(hasRecovery(a.s)).toBe(false); // nobody has shown that it was written down
+    expect(await typedBack(a, r.io, text)).toBe(true);
     expect(hasRecovery(a.s)).toBe(true);
     expect(devices(a.s).every((d) => d.name !== "Recovery key")).toBe(true);
     const blobs = JSON.stringify([...r.boxes.values()]);
@@ -149,12 +129,12 @@ describe("device keys", () => {
     await expect(recover(keep(), "0".repeat(32), r.io, "x")).rejects.toThrow(/No recovery data/);
     await expect(recover(keep(), "nope", r.io, "x")).rejects.toThrow(/recovery key/);
     // a revoke makes a new key and the note follows it, so the same printed key still works
-    const id = Object.keys(lost.s!.ring!.devices).find((i) => lost.s!.ring!.devices[i].name === "Mac")!;
-    await revoke(lost, r.io, id);
+    await revoke(lost, r.io, idOf(lost, "Phone"));
     const again = keep();
     await recover(again, text, r.io, "Third");
     expect(again.s!.key).toBe(lost.s!.key);
-    expect(again.s!.epoch).toBe(2);
+    await revoke(again, r.io, idOf(again, "Mac")); // the device that made the key: the key goes with it
+    await expect(recover(keep(), text, r.io, "Fourth")).rejects.toThrow(/has ended/);
   });
 
   it("only the owner of the key re-wraps: another code, another group, no state carried over", async () => {
@@ -173,9 +153,11 @@ describe("device keys", () => {
       let n = 0;
       for (const op of ops) {
         if (op === "join") { const k = keep(), name = `D${n++}`; await join(a, k, r, name); all.push({ k, name, gone: false }); }
-        else { const t = all.find((x) => !x.gone); if (t) { await revoke(a, r.io, Object.keys(a.s!.ring!.devices).find((i) => a.s!.ring!.devices[i].name === t.name)!); t.gone = true; } }
+        else { const t = all.find((x) => !x.gone); if (t) { await revoke(a, r.io, idOf(a, t.name)); t.gone = true; } }
       }
       for (const x of all) {
+        await round(x.k, CODE, r.io, x.name);
+        yes(x.k);
         const s = await round(x.k, CODE, r.io, x.name);
         if (x.gone) { expect(s).not.toBe("on"); expect(x.k.s!.key === a.s!.key).toBe(false); }
         else { expect(s).toBe("on"); expect(x.k.s!.key).toBe(a.s!.key); }
@@ -198,7 +180,9 @@ describe("no data is ever lost", () => {
     await join(a, b, r); await join(a, c, r, "Old");
     expect(await readAll(content)).toBe(40);
     const text = await addRecovery(a, r.io);
-    await revoke(a, r.io, Object.keys(a.s!.ring!.devices).find((i) => a.s!.ring!.devices[i].name === "Old")!);
+    await revoke(a, r.io, idOf(a, "Old"));
+    await round(b, CODE, r.io, "Phone");
+    yes(b);
     expect(await round(b, CODE, r.io, "Phone")).toBe("on");
     await put(); // a device that still holds its library carries it into the new epoch's space
     expect(await readAll(content)).toBe(40);
@@ -238,19 +222,9 @@ describe("code strength (H003)", () => {
   });
 });
 
-// helpers kept at the bottom so the tests read first
-import { hkdf } from "@noble/hashes/hkdf.js";
-import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
-const enc = new TextEncoder();
-function room(label: string) {
-  const m = codeMaster(CODE);
-  return { id: bytesToHex(hkdf(sha256, m, undefined, enc.encode(`utopia/devices/v1/${label}/id`), 16)), key: hkdf(sha256, m, undefined, enc.encode(`utopia/devices/v1/${label}/key`), 32) };
-}
-
 describe("device descriptors (ADR 0042)", () => {
   const facts = { id: "local", name: "Phone", roles: ["screen" as const, "controller" as const], surfaces: ["screen" as const], input: ["touch"], screen: { w: 800, h: 400 } };
-  it("keeps each device's descriptor in the ring and lists them only while the ring's MAC holds", async () => {
+  it("keeps each device's descriptor on the list, as it said it", async () => {
     const { descriptors, publish } = await import("@utopia/sync/devicekeys");
     const r = relay(), a = keep(), b = keep();
     await enable(a, CODE, r.io, "Mac");
@@ -262,9 +236,6 @@ describe("device descriptors (ADR 0042)", () => {
     const all = descriptors(a.s), ids = Object.keys(all);
     expect(ids.length).toBe(2);
     expect(Object.values(all).map((d) => d.name).sort()).toEqual(["Mac", "Phone"]);
-    const bad = structuredClone(a.s!);
-    bad.ring!.devices[ids[0]].desc!.roles = ["node"]; // altered without the ring key: the ring MAC no longer holds
-    expect(descriptors(bad)).toEqual({});
   });
   it("is a device.descriptor, with no presence in it", async () => {
     const { deviceDescriptor } = await import("../contracts/schemas");

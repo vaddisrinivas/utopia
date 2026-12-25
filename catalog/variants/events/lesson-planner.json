@@ -29,7 +29,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Planned day",
    "type": "date"
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Ends",
    "type": "date"
   }
  ],
@@ -74,6 +74,9 @@
    "until": "2026-12-13"
   }
  ],
+ "omit": [
+  "zone"
+ ],
  "with": [
   "place",
   "ics",
@@ -81,7 +84,10 @@
   "person",
   "photo",
   "files",
-  "carousel"
+  "carousel",
+  "agenda",
+  "stillopen",
+  "weekplan"
  ],
  "replaces": [
   "lesson-planner"

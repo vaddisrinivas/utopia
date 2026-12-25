@@ -63,13 +63,15 @@ describe("snapshot before a migration, roll back together", () => {
     expect(library.history("groceries").map((k) => k.why)).toEqual(["Before an update"]);
     expect(library.history("groceries")[0].data).toEqual(old);
   });
-  it("data written by a newer version (a higher $version, fields this one lacks) is kept untouched", () => {
+  it("data written by a newer version (a higher $version, fields this one lacks) is kept untouched, and this one only reads it", () => {
     library.install(app(1, { 1: rename }));
     const newer = { $version: 5, items: [{ id: "a", name: "Milk", futureField: { deep: [1, 2] } }], futureList: [{ id: "z" }] };
-    library.save("groceries", newer);
+    store.set("utopia:data:groceries", JSON.stringify(newer)); // as a round of the person's other device leaves it: save() itself refuses a number above the app (row 427)
     const rt = open();
     expect(rt.data).toMatchObject(newer);
-    expect(library.data("groceries")).toMatchObject(newer);
+    expect(library.readOnly("groceries")).toMatch(/newer version/); // what its screen says, and why nothing can be written
+    expect(() => library.save("groceries", { ...newer, items: [] })).toThrow(/newer version/);
+    expect(library.data("groceries")).toEqual(newer);
   });
   it("later saves do not push the update snapshots out of History", () => {
     library.install(app(1, { 1: rename }));

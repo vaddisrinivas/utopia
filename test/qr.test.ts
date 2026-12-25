@@ -1,3 +1,4 @@
+// @no-shell
 import { qrCollector, qrFrames } from "@utopia/blocks/qr";
 
 describe("QR frames", () => {

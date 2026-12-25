@@ -37,7 +37,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Due",
    "type": "date"
   },
   {
@@ -87,7 +87,8 @@
   "attach",
   "voice",
   "scan",
-  "files"
+  "files",
+  "rota"
  ],
  "replaces": [
   "cleaning-rota"

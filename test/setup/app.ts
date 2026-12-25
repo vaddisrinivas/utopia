@@ -1,5 +1,6 @@
 // Runs before every test file (vitest.config.mts setupFiles): the common words of every language are loaded, so a test reads any table at once (the app loads one
 // language's words as it starts), and Skia's wasm, which only a browser can run, answers "not available" (Node would try to load the .wasm file as JavaScript).
+import "./noOutside"; // first: nothing below may reach another machine either
 import { readFileSync } from "node:fs";
 import Module from "node:module";
 import { beforeAll, expect, vi } from "vitest";
@@ -8,6 +9,7 @@ import { preloadLibs } from "@utopia/util/lazyLib";
 import { setLibrary } from "@utopia/util/libraryPort";
 import { setNative } from "@utopia/util/nativePort";
 import { loadAllSysApps } from "../../src/shell/sys/lazyApp";
+import { needsShell, reachesShell } from "./shellNeed";
 import { LANGUAGES, loadWords } from "../../src/shell/strings/tables";
 
 // The `expo` root: its entry starts Metro's hot reload in any window (jsdom), and expo 58.1's setupHMR imports "./hmr" without an extension, which
@@ -30,5 +32,10 @@ beforeAll(async () => { // a file that vi.mocks the device module gets that mock
   }
   if (/vi\.mock\(\s*["']@utopia\/device\/device["']/.test(text)) try { const d = await import("@utopia/device/device"); setLibrary(d.library); setNative(d.native); } catch { /* a mock with no `library` or `native`: the file does not use it */ }
 });
-beforeAll(() => Promise.all([preloadLibs(), loadAllSysApps(), import("../../src/shell/host")])); // the last installs the renderer host (ADR 0096) after the test file's own mocks, so its modules see them; // and every system app's package (PERF3 loads them when first opened; test/sys-lazy.test.ts covers that) // libraries the app loads after Home (ADR 0063) are ready before a test calls them
+beforeAll(() => {
+  const f = expect.getState().testPath;
+  if (f && !needsShell(readFileSync(f, "utf8"))) return;
+  const shell = !f || reachesShell(f); // the host import installs the renderer host (ADR 0096) after the test file's own mocks, so its modules see them; loadAllSysApps: every system app's package (PERF3 loads them when first opened; test/sys-lazy.test.ts covers that)
+  return Promise.all([preloadLibs(), shell && loadAllSysApps(), shell && import("../../src/shell/host")]); // libraries the app loads after Home (ADR 0063) are ready before a test calls them
+}, 120_000); // loading the shell alone can pass the default 10 s on a busy Mac
 net.retries = 0; // a failing request in a test fails once, at once (the retry is tested in test/net-resilience.test.ts)

@@ -6,11 +6,11 @@ import { gzipSync } from "node:zlib";
 
 export type Sizes = { startupKB: number; totalKB: number; largestKB: number };
 const gz = (file: string) => gzipSync(readFileSync(file)).length / 1024;
+export const startupScripts = (html: string) => [...html.matchAll(/<script(?![^>]*type="text\/lazy")[^>]*\ssrc="\/_expo\/static\/js\/web\/([^"]+)"/g)].map((m) => m[1]); // run at start-up: not type="text/lazy" (the shared chunk, scripts/pwa.mjs), which the first import() loads
 
 export function measure(dir: string): Sizes {
   const js = `${dir}/_expo/static/js/web`, files = readdirSync(js).filter((f) => f.endsWith(".js")), size = new Map(files.map((f) => [f, gz(`${js}/${f}`)]));
-  // a script marked type="text/lazy" (the shared chunk, scripts/pwa.mjs) is not run at start-up: the first import() loads it
-  const startup = [...readFileSync(`${dir}/index.html`, "utf8").matchAll(/<script(?![^>]*type="text\/lazy")[^>]*\ssrc="\/_expo\/static\/js\/web\/([^"]+)"/g)].map((m) => m[1]);
+  const startup = startupScripts(readFileSync(`${dir}/index.html`, "utf8"));
   if (!startup.length) throw new Error(`${dir}/index.html loads no scripts: is this a web build?`);
   const missing = startup.filter((f) => !size.has(f));
   if (missing.length) throw new Error(`index.html names scripts that are not in the build: ${missing.join(", ")}`);

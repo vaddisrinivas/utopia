@@ -244,11 +244,11 @@
       "n": 20,
       "area": "devices",
       "name": "Timer on the lock screen while running",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 21,
@@ -294,11 +294,11 @@
       "n": 25,
       "area": "capture",
       "name": "Record and transcribe a meeting",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:transcribe",
         "native:record"
-      ],
-      "gap": "audio-transcribe"
+      ]
     },
     {
       "n": 26,

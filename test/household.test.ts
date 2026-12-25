@@ -41,10 +41,10 @@ describe("Household", () => {
 
   it("Done earns the person's points, logs it, rotates to the next person and sets the next date", async () => {
     const a = open();
-    const pts = a.row("members", "m1").points as number;
+    const pts = a.row("view/members", "m1").points as number;
     await a.act("complete_chore", { id: "ch1" }); // Asha (order 1), every day, 5 points, rotates
     expect(a.rt.failures).toEqual([]);
-    expect(a.row("members", "m1").points).toBe(pts + 5);
+    expect(a.row("view/members", "m1").points).toBe(pts + 5);
     expect(a.row("chores", "ch1")).toMatchObject({ who: "m2", last: today });
     expect(a.row("chores", "ch1").next).toBe(ymd(new Date(Date.now() + 864e5)));
     expect((a.v<Row[]>("chorelog")[0] as Row)).toMatchObject({ chore: "Wash up after dinner", who: "Asha", points: 5, date: today });
@@ -65,10 +65,10 @@ describe("Household", () => {
 
   it("Skip passes the turn on without points", async () => {
     const a = open();
-    const pts = a.row("members", "m1").points;
+    const pts = a.row("view/members", "m1").points;
     await a.act("skip_chore", { id: "ch1" });
     expect(a.row("chores", "ch1").who).toBe("m2");
-    expect(a.row("members", "m1").points).toBe(pts);
+    expect(a.row("view/members", "m1").points).toBe(pts);
     expect(a.v<Row[]>("chorelog").some((l) => l.id === "new")).toBe(false);
   });
 
@@ -90,9 +90,9 @@ describe("Household", () => {
     await a.set("/ui/spender", ["m4"]); // Kabir has 40
     await a.act("claim", { id: "rw4" }); // 60 points
     expect(a.toasts.at(-1)).toMatch(/needs 20 more points/);
-    expect(a.row("members", "m4").points).toBe(40);
+    expect(a.row("view/members", "m4").points).toBe(40);
     await a.act("claim", { id: "rw3" }); // 40 points
-    expect(a.row("members", "m4").points).toBe(0);
+    expect(a.row("view/members", "m4").points).toBe(0);
     expect(a.v<Row[]>("claims")[0]).toMatchObject({ who: "Kabir", reward: "Stay up 30 minutes late", cost: 40 });
   });
 
@@ -132,7 +132,7 @@ describe("Household", () => {
     await a.act("restock_item", { id: "it7" });
     expect(a.v<Row[]>("shopping")).toHaveLength(n + 1);
     await a.act("use_one", { id: "it8" }); // 24 tablets, keep 10
-    expect(a.row("items", "it8")).toMatchObject({ qty: 23, low: false });
+    expect(a.v<Row[]>("view/items").find((i) => i.id === "it8")).toMatchObject({ qty: 23, low: false });
   });
 
   it("an item saves with its own label code, and low stock is worked out from the count", async () => {
@@ -195,10 +195,10 @@ describe("Household", () => {
 
     it("an old chore (no room, turn or last) can still be done, and an old item still opens", async () => {
       const a = open(structuredClone(before()));
-      const c = (a.v<Row[]>("chores")[0] as Row), who = c.who, pts = a.row("members", who as string).points as number;
+      const c = (a.v<Row[]>("chores")[0] as Row), who = c.who, pts = a.row("view/members", who as string).points as number;
       await a.act("complete_chore", { id: c.id });
       expect(a.rt.failures).toEqual([]);
-      expect(a.row("members", who as string).points).toBe(pts + (c.points as number));
+      expect(a.row("view/members", who as string).points).toBe(pts + (c.points as number));
       expect(a.row("chores", c.id as string).who).not.toBe(who);
       await a.act("open_item", { id: (a.v<Row[]>("items")[0] as Row).id });
       expect(a.rt.current).toBe("item_view");

@@ -66,11 +66,13 @@ jobs:
         run: npm ls --all >/dev/null # no unmet or conflicting peer ranges
 
   # The unit tests, in four shards on Node 22 and on the newest Node (package.json engines: 22 and up)
+  # The files that take minutes each (LONG in vitest.config.mts) are NOT run whole on GitHub, here, in coverage, data loss or pr-fast: `long-selection` below runs a fixed
+  # selection of their cases, and scripts/mirror.sh (the gate before every push) runs every case.
   test:
-    name: test (node ${{ matrix.node }}, shard ${{ matrix.shard }}/4)
+    name: test (node ${{ matrix.node }}, shard ${{ matrix.shard }}/4, without the long files)
     needs: pin
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
-    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -87,16 +89,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1 # the tools pack, checked by test/toolcontract.test.ts
+      - run: npx playwright install --with-deps --only-shell chromium # test/a11yTree.test.ts reads a page in a real browser
       - run: npx vitest run --shard="$SHARD/4" --exclude test/startup-bundle.test.ts # needs dist; the coverage job builds it
         env: { SHARD: "${{ matrix.shard }}" }
+
+  long-selection:
+    name: long files (fixed selection of cases, by name; the gate runs all)
+    needs: pin
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: only }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: eval "$TOOLS"
+      # One name pattern over all the long files: each part picks a few cases of one file (share-answers: the same four in each of its five). test/long-selection.test.ts is red
+      # when a part matches no case or a long file has none, so a renamed case cannot drop out silently. Each case keeps its own file's time limit.
+      - run: npx vitest run -t "$CASES"
+        env:
+          CASES: 'locked and unlocked again|a change nobody else touched|the other version, chosen by|deleted, then the same entry new|relay, clock 4 min behind, no image, 2 devices|lock on, its device leaves it|an hour ahead once|two sealed versions that wait|without Web Locks|could not be stored|holds up another tab|by relay: two devices on 2\.8\.7|the check sees|by name: life|between rounds; the laptop is away|his merged into hers|by relay, 2 devices > changed here, and the change back|a locked app opens under the new code|a full disk changes nothing|locked 0 then 1|that backup opens|the same edit sent again|three texts, sent in the order acd|shared alone, without own sync|in step, each adds one|while it is locked nothing shows'
 
   # The whole suite once more with the coverage floors per area (vitest.config.mts), which a shard cannot check. It runs the fuzz, long-lived data, containment,
   # corpus and perf-budget tests too (the nightly runs the fuzzers longer, the mutation tests and the 2,000-app perf run: nightly-quality.yml).
   coverage:
-    name: coverage
+    name: coverage (without the long files)
     needs: pin
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
-    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -108,15 +132,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: eval "$TOOLS" && mkdir -p public/toolpack && git archive FETCH_HEAD dist | tar -x -C public/toolpack --strip-components=1
+      - run: npx playwright install --with-deps --only-shell chromium # test/a11yTree.test.ts reads a page in a real browser
       - run: npm run -s build:web && cp dist/index.html dist/404.html # the startup-bundle test needs dist
       - run: npm run test:coverage
 
   # Nothing a person made may be lost: sync model, crash and fault injection, upgrades, destructive actions, concurrency, locked apps (docs/maintainer/data-loss-tests.md). Blocks the build.
   dataloss:
-    name: data loss
+    name: "data loss (long files: selection only)"
     needs: pin
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
-    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -216,15 +241,15 @@ jobs:
 
   # Every bundled app opened at two sizes (test/e2e/apps.spec.ts), one browser per job in parallel.
   apps:
-    name: apps (${{ matrix.browser }})
+    name: apps (${{ matrix.browser }} ${{ matrix.part }}/2)
     needs: [web, pin]
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
     env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # WebKit takes ~30 minutes for every app at two sizes
+    timeout-minutes: 45 # every app at two sizes takes 40 to 45 minutes in one job, so each browser runs in two halves
     strategy:
       fail-fast: false
-      matrix: { browser: [chromium, webkit] } # supported engines; Firefox runs on demand (--browser firefox)
+      matrix: { browser: [chromium, webkit], part: [1, 2] } # supported engines; Firefox runs on demand (--browser firefox)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -245,8 +270,8 @@ jobs:
       - run: npx playwright install --with-deps "$BROWSER"
         env: { BROWSER: "${{ matrix.browser }}" }
       - name: Every app
-        env: { PROJECT: "${{ matrix.browser == 'chromium' && 'apps' || format('apps:{0}', matrix.browser) }}" }
-        run: npx playwright test --project="$PROJECT" --workers=4
+        env: { PROJECT: "${{ matrix.browser == 'chromium' && 'apps' || format('apps:{0}', matrix.browser) }}", PART: "${{ matrix.part }}" }
+        run: npx playwright test --project="$PROJECT" --shard="$PART/2" --workers=4
 
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
   # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
@@ -257,7 +282,7 @@ jobs:
     name: pr-fast
     if: github.event_name == 'pull_request'
     needs: pin
-    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
+    env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -284,10 +309,9 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 0 } # the guard below reads every commit of the pull request
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 26 }
-      # Core is frozen (ADR 0059): a commit that changes the renderer, A2UI, the routes or the native-op registry links an Accepted ADR, in the commit or in this pull request's text.
+      # Core is frozen (ADR 0059): a commit that changes the renderer, A2UI, the routes or the native-op registry links an Accepted ADR, in that commit's message.
       - name: Core is frozen
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
           RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: node scripts/core-guard.mts "$RANGE"
       - name: Frozen after v2.7.0 (no-op until the tag)
@@ -313,7 +337,7 @@ jobs:
   ci:
     name: ci
     if: ${{ always() }}
-    needs: [pin, static, pr-fast, test, coverage, dataloss, web, e2e, apps, pr]
+    needs: [pin, static, pr-fast, test, long-selection, coverage, dataloss, web, e2e, apps, pr]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

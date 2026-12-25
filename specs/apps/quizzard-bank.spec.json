@@ -23,13 +23,25 @@
    },
    {
     "key": "cat",
-    "label": "Cat",
-    "type": "text"
+    "label": "Category",
+    "type": "choice",
+    "options": [
+     "Science",
+     "History",
+     "Geography",
+     "Movies",
+     "Sport"
+    ]
    },
    {
     "key": "diff",
-    "label": "Diff",
-    "type": "text"
+    "label": "Difficulty",
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ]
    }
   ],
   "seed": [
@@ -228,11 +240,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

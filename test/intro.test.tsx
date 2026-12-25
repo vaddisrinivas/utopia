@@ -12,6 +12,7 @@ const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const { Intro, introWays, showIntro } = await import("../src/shell/Intro");
 const { SysApp } = await import("../src/shell/sys");
+const { library } = await import("@utopia/device/device");
 const { lockTo, lockedApp, showAll } = await import("@utopia/device/lock");
 
 /** A launch on a path, once the router is ready. */
@@ -68,11 +69,34 @@ describe("first-run intro", () => {
     introWays.length = 0;
   });
 
-  it("shows once: the next launch skips it, however the first was closed", async () => {
+  it("stays due until a button answers it: a redraw (a new language) or a reload shows it again", async () => {
     await launch("/");
-    cleanup(); // closed without pressing Start
+    cleanup(); // the screens start over, as they do for a new language or a reload
+    await launch("/");
+    expect(screen.getByText("Welcome to Utopia")).toBeTruthy();
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I have another device" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "I have my sync code" })));
+    expect(push).toHaveBeenLastCalledWith("/settings/storage?join=1"); // going there is not having joined
+    cleanup();
+    await launch("/");
+    fireEvent.click(screen.getByRole("button", { name: "Start fresh" }));
+    cleanup();
     await launch("/");
     expect(screen.queryByText("Welcome to Utopia")).toBeNull();
+  });
+
+  it("is not shown on a device that already syncs", async () => {
+    library.setSync({ relay: "nostr", code: "one two three four five six" });
+    await launch("/");
+    expect(screen.queryByText("Welcome to Utopia")).toBeNull();
+    library.setSync(null);
+  });
+
+  it("the sync-code way opens one empty box for the code", async () => {
+    render(<SysApp id="storage" params={{ join: "1" }} />);
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect((screen.getByRole("textbox", { name: "Sync code" }) as HTMLInputElement).value).toBe("");
+    expect(screen.queryByText("This device only")).toBeNull();
   });
 
   it("is not shown on a link straight into an app (or any page but home), and doesn't use up the one showing", async () => {

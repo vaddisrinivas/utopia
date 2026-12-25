@@ -1,3 +1,4 @@
+// @no-shell
 // SC4: the three sports as games (real planck): a flick that aims right scores, a weak or wild one does not, and a game is the same every run.
 import { describe, expect, it } from "vitest";
 import { Game } from "@utopia/blocks/game";

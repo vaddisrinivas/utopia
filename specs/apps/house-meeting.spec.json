@@ -19,7 +19,13 @@
    {
     "key": "owner",
     "label": "Owner",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Alex",
+     "Sam",
+     "Jo",
+     "Kim"
+    ]
    },
    {
     "key": "decision",
@@ -258,11 +264,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

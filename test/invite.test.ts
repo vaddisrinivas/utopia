@@ -1,3 +1,4 @@
+// @no-shell
 // One invite and one session model (ADR 0043, 0044): old links and codes read as invites, a forged or expired one is refused, presence is never stored.
 import { describe, expect, it } from "vitest";
 import { sessionDoc, sessionInvite } from "../contracts/schemas";
@@ -27,15 +28,14 @@ describe("one invite", () => {
     expect(read(make({ ...base, ttl: -1 }).text, 0).session).toBe("s1");
     expect(() => read("utopia-sync:{}")).toThrow(/share link or invite/);
   });
-  it("a share's link is an invite; the old utopia-share link and live code still read", () => {
+  it("a share's link is an invite; an old utopia-share link says that it has ended, a live code still reads", () => {
     const c = newShare("http://relay", "groceries"), j = joinShare(shareText(c));
     expect(shareText(c)).toMatch(/^utopia-invite:/);
     expect([j.code, j.owner, j.app, j.relay, j.role]).toEqual([c.code, c.owner, "groceries", "http://relay", "viewer"]);
     const old = `utopia-share:${JSON.stringify({ relay: "http://relay", code: c.code, app: "groceries", owner: c.owner })}`;
-    expect(read(old)).toMatchObject({ legacy: true, from: c.owner, transport: "eventual" });
-    expect(joinShare(old)).toMatchObject({ code: c.code, owner: c.owner });
+    expect(() => joinShare(old)).toThrow("This link has ended. Ask for a new one");
     expect(() => joinShare(make({ ...base }).text)).toThrow("live-play"); // a game invite is not a list's
-    expect(read("utopia-live:http://r#ABCD-EFGH-JKMN")).toMatchObject({ legacy: true, session: "ABCDEFGHJKMN", relay: "http://r", transport: "realtime" });
+    expect(read("utopia-live:http://r#ABCD-EFGH-JKMN")).toMatchObject({ session: "ABCDEFGHJKMN", relay: "http://r", transport: "realtime" });
     expect(read("ABCD-EFGH-JKMN").relay).toBeUndefined();
   });
   it("a joiner never learns the owner from a stranger's invite: the owner is who signed it", () => {

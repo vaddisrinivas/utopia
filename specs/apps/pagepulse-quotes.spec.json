@@ -23,8 +23,10 @@
    },
    {
     "key": "page",
+    "avg": false,
     "label": "Page",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "saved",
@@ -320,18 +322,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/saved",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -421,7 +411,8 @@
       "quote": "x",
       "book": "x",
       "page": 0,
-      "saved": "2026-01-01"
+      "saved": "2026-01-01",
+      "remind": false
      }
     ]
    }

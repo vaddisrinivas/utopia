@@ -19,7 +19,7 @@ fun main(args: Array<String>) {
   println("summary " + scene.summary())
   check(scene.summary() == "{\"audio\":1,\"bodies\":1,\"persist\":{\"key\":\"echo\",\"scope\":\"workspace\"}}", "scene: summary matches the iOS one")
 
-  // 2. spatial audio maths: same numbers as packages/scene audioSources
+  // 2. spatial audio maths: level and pan
   val s = scene.audio[0]
   check(near(ArAudioMix.gain(s, 0.5f), 1f) && near(ArAudioMix.gain(s, 3f), 1f / 3) && ArAudioMix.gain(s, 9f) == 0f, "audio: inverse-distance gain (1 within ref, 1/3 at 3 m, 0 past max)")
   check(ArAudioMix.gain(s.copy(spatial = false, volume = 0.5f), 100f) == 0.5f, "audio: a non-spatial source is its volume at any distance")

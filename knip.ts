@@ -12,7 +12,10 @@ const config: KnipConfig = {
         "test/**/*.{ts,tsx}",
         "desktop/**/*.js",
         "targets/*/expo-target.config.js",
-        "vitest.mutation.config.mts"
+        "vitest.mutation.config.mts",
+        "vitest.mutation-demand.config.mts", // loaded by path: `npm run mutation` (scripts/mutation.mjs, Stryker)
+        "eval/agentic/validate.mts", // run by path from the script scripts/eval-agentic.mts writes
+        "test/fixtures/v287/sync.d.mts" // the types TypeScript loads beside sync.mjs
       ]
     },
     "packages/*": {
@@ -20,6 +23,10 @@ const config: KnipConfig = {
         "*.{ts,tsx,cjs}"
       ]
     },
+    // files loaded by path, beside each package's top-level entries
+    "packages/forge": { "entry": ["*.{ts,tsx,cjs}", "sdk/bin/*.mts"] }, // command-line tools, run with tsx
+    "packages/kit": { "entry": ["*.{ts,tsx,cjs}", "components/doc/editorHtml.web.ts"] }, // the bundler's web variant of editorHtml.ts
+    "packages/runtime": { "entry": ["*.{ts,tsx,cjs}", "wasm/spawn.web.ts", "wasm/workerEntry.web.ts"] }, // the web variant, and the Worker it starts by URL
     "packages/tools": {
       "ignoreDependencies": ["@utopia/ai", "@utopia/device", "@utopia/sync"],
       "entry": [
@@ -38,7 +45,6 @@ const config: KnipConfig = {
     "scripts/build-tools.mts"
   ],
   "ignoreDependencies": [
-    "@react-native-ai/apple",
     "@typescript/native-preview",
     "web-push",
     "@ai-sdk/provider",
@@ -59,13 +65,13 @@ const config: KnipConfig = {
     "zxing-wasm",
     "jsqr"
   ],
-  "ignoreUnresolved": [
-    "scripts/fast-fix.sh"
-  ],
   "ignoreBinaries": [
     "ffmpeg",
+    "openssl",
     "adb",
-    "pueue"
+    "pueue",
+    "clang", // test/native-sandbox.test.ts compiles the vendored sandbox with the system compiler
+    "clang++"
   ],
   "rules": {
     "exports": "warn",

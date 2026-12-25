@@ -27,6 +27,34 @@
       },
       "pass": {
         "type": "string"
+      },
+      "offer": {
+        "type": "object",
+        "properties": {
+          "until": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "until"
+        ],
+        "additionalProperties": {}
+      },
+      "standIn": {
+        "type": "boolean",
+        "const": true
+      },
+      "heir": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "rules": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
       }
     },
     "required": [
@@ -35,5 +63,5 @@
     ],
     "additionalProperties": {}
   },
-  "$id": "https://apps.thetechcruise.com/contracts/data.share-members/1.1.0.schema.json"
+  "$id": "https://apps.thetechcruise.com/contracts/data.share-members/1.2.0.schema.json"
 }

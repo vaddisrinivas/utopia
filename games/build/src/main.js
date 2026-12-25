@@ -206,7 +206,7 @@ function menu() {
     h("ul", {}, kit.text.rules.map((r) => h("li", {}, r))),
     h("div", { class: "row", style: "justify-content:center;flex-wrap:wrap" },
       h("button", { class: "btn primary", "data-a": "play", onclick: () => sheet.hide() }, profile.builds[kit.id]?.length ? "Keep building" : "Start building"),
-      h("button", { class: "btn", "data-a": "reset", onclick: () => (leave(), (profile.builds[kit.id] = null), load(kit, kit.build || []), sheet.hide()) }, "Start over"),
+      h("button", { class: "btn", "data-a": "reset", onclick: () => (leave(), (profile.builds[kit.id] = null), br.save(profile), load(kit, kit.build || []), sheet.hide()) }, "Start over"),
       h("button", { class: "btn", "data-a": "host", onclick: host }, "Build together")),
     h("div", { class: "row", style: "justify-content:center" }, h("input", { id: "invite", placeholder: "Paste an invite", "aria-label": "Invite", style: "min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:0 12px" }), h("button", { class: "btn", "data-a": "join", onclick: () => join($("#invite").value.trim()) }, "Join")),
     h("h3", { class: "muted", style: "margin-top:14px" }, "Kits"),

@@ -3,6 +3,7 @@
 import { library } from "@utopia/util/libraryPort";
 import { actionName, allowed, type Ran } from "./ran";
 import { lockedApp } from "./soloLock";
+import { mayOpen } from "@utopia/net/rules";
 import { needsScreen, type UtopiaPackage } from "./package";
 
 /**
@@ -54,6 +55,7 @@ export function refuse(l: RunLink, framed = false): string {
   if (framed) return "Links can't run actions from inside another page.";
   if (!pkg) return `No app ${l.app} here.`;
   if (lock && lock !== l.app) return "Utopia is set to one app only.";
+  if (!mayOpen(l.app)) return `${pkg.name} is turned off by whoever manages this device.`;
   if (!callable([pkg]).some((c) => c.action === l.action)) return `${pkg.name} has no action ${l.action} a link can run.`;
   if (!linksOn(l.app)) return `${pkg.name} doesn't let links run its actions: switch it on in Settings → Your data.`;
   if (!allowed(pkg)) return `${pkg.name} isn't allowed yet: open it once.`;

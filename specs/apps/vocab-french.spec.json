@@ -24,7 +24,13 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Travel",
+     "Food",
+     "Work",
+     "Social"
+    ]
    },
    {
     "key": "learned",
@@ -218,11 +224,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

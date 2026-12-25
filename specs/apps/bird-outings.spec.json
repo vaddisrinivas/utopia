@@ -19,7 +19,8 @@
    {
     "key": "species",
     "label": "Species",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "date",
@@ -88,24 +89,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/trips"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "species"
       }
@@ -401,18 +385,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -591,7 +563,8 @@
       "site": "x",
       "species": 0,
       "date": "2026-01-01",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

@@ -13,10 +13,12 @@ Write an app, check it, test it, open it, share it, publish it. You never write 
 ## Start in five minutes
 
 1. Read [Your first app](../guide/first-app.md): a hand-written counter, checked, opened and grown.
-2. Save it as `water.utopia.json`. The README and the [app file guide](app-file-guide.md) have the same app in full.
-3. Check it: `npm run check-app -- water.utopia.json` (errors refuse install; warnings still install).
-4. Develop it: `npm run dev water.utopia.json` re-checks on every save and runs the file's own `examples` and `tests` against the real headless runtime.
+2. Save it as `counter.utopia.json` (or let `npm run new -- counter` write it).
+3. Check it: `npm run check-app -- counter.utopia.json` (errors refuse install; warnings still install).
+4. Develop it: `npm run dev -- counter.utopia.json` re-checks on every save and runs the file's own `examples` and `tests` against the real headless runtime.
 5. Open it in Utopia (file, link or QR).
+
+The README and the [app file guide](app-file-guide.md) go on to a water app.
 
 ## The pieces
 

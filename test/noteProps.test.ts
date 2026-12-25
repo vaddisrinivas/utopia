@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { addProp, removeProp, setProp } from "../packages/blocks/noteProps";
 

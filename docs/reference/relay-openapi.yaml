@@ -22,14 +22,14 @@ servers:
 paths:
   /health:
     get:
-      summary: Liveness probe
+      summary: Liveness probe, and whether /fwd can answer here
       operationId: health
       responses:
         "200":
-          description: The relay is up.
+          description: "The relay is up. `fwd: true` only where /fwd passes calls on; the app offers \"Send through my relay\" only then."
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Ok" }
+              schema: { type: object, required: [ok], properties: { ok: { type: boolean, const: true }, fwd: { type: boolean, const: true } } }
   /metrics:
     get:
       summary: Counts for a monitor
@@ -153,13 +153,17 @@ paths:
       summary: Drain the queue (the device's key)
       operationId: drainHook
       parameters:
+        - name: keep
+          in: query
+          description: "`1`: the items stay until acknowledged with DELETE. Without it (older devices) the queue is emptied as this answers."
+          schema: { type: string, enum: ["1"] }
         - name: x-hook-key
           in: header
           required: true
           schema: { type: string }
       responses:
         "200":
-          description: Every queued item, sealed to the device; the queue is emptied.
+          description: Every queued item, sealed to the device; without `keep=1` the queue is emptied.
           content:
             application/json:
               schema:
@@ -167,8 +171,127 @@ paths:
                 required: [items]
                 properties:
                   items: { type: array, items: { type: string } }
+                  keep: { type: boolean, description: "The items are still queued: acknowledge them." }
+                  at: { type: array, items: { type: integer }, description: "With `keep=1`: when the relay received each item (ms)." }
         "403":
           description: Wrong key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      summary: Acknowledge recorded items (the device's key)
+      operationId: ackHook
+      parameters:
+        - name: x-hook-key
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [ids], properties: { ids: { type: array, items: { type: string, description: "SHA-256 (hex) of the item" } } } }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400":
+          description: "`{\"error\":\"ids\"}`: not a list of ids."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: Wrong key.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /push/vapid:
+    get:
+      summary: The relay's Web Push public key (made on first use)
+      operationId: pushKey
+      responses:
+        "200":
+          description: The VAPID public key.
+          content:
+            application/json:
+              schema: { type: object, required: [key], properties: { key: { type: string } } }
+  /push/{id}:
+    parameters:
+      - $ref: "#/components/parameters/HookId"
+    put:
+      summary: Register a device's push subscriptions
+      operationId: registerPush
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lock, subs]
+              properties:
+                lock: { $ref: "#/components/schemas/Lock" }
+                subs: { type: array, maxItems: 20, items: { type: object, description: "Web Push (`kind: web`, `endpoint`, `keys`), or `kind: apns` or `fcm` with a `token`." } }
+                quiet: { type: object, required: [from, to], properties: { from: { type: integer }, to: { type: integer }, tz: { type: integer } } }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "400":
+          description: "`json`, `subs` or `quiet`."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The id is registered to another lock.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    post:
+      summary: Forward a box the sender sealed to the device
+      operationId: sendPush
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [box]
+              properties:
+                box: { type: string, pattern: "^[0-9a-f]{120,}$", maxLength: 8192 }
+                urgent: { type: boolean, description: Sent in quiet hours too. }
+      responses:
+        "200":
+          description: How many subscriptions were sent to, and how many dead ones were dropped.
+          content:
+            application/json:
+              schema: { type: object, required: [sent, pruned], properties: { sent: { type: integer }, pruned: { type: integer }, skipped: { type: string, enum: [quiet, none] } } }
+        "400":
+          description: "`json` or `box`."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: No such device.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /job/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9_.-]{1,64}$" } }
+    post:
+      summary: Run the server jobs of this id with the posted text
+      operationId: runJob
+      description: Only where the relay's owner set RELAY_JOBS.
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        "200":
+          description: Each job's outcome, by id.
+          content:
+            application/json:
+              schema: { type: object }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413":
+          description: Body over 16 KB.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -179,7 +302,7 @@ paths:
         The call is refused unless it stays on the connector's base URL, is https and is on a public host. The answer is streamed
         back with the service's status and content type; `mcp-session-id` and `www-authenticate` pass through. A refusal names
         its reason in the `x-relay-error` header. An answer over 1 MB is cut off. RELAY_FWD defaults to `builtin` (the built-in connectors'
-        services only); `on` also allows a connector's own base, after every address its name resolves to is checked public (no private,
+        services only; there are none, so every call is refused); `on` allows a connector's own base, after every address its name resolves to is checked public (no private,
         loopback, link-local, CGNAT, ULA, multicast or metadata address) and the connection is pinned to a checked address; `off`
         disables the route. Redirects are not followed.
       operationId: forwardCall
@@ -345,11 +468,14 @@ paths:
         "429":
           description: The mailbox or the room is full.
           headers: { $ref: "#/components/headers/RelayError" }
+        "507":
+          description: All letters on this relay together are at RELAY_MAX_SIGNAL_BYTES (default 67108864).
+          headers: { $ref: "#/components/headers/RelayError" }
     get:
       summary: Read a mailbox, waiting for news
       operationId: getSignal
       description: |
-        Letters numbered after `after`; letters up to `after` are forgotten. With `wait` (milliseconds, at most 25000) the answer waits for a letter, so a device is told at once without polling.
+        Letters numbered after `after`; letters up to `after` are forgotten. An `after` past the newest letter counts as 0 (the room was made anew). With `wait` (milliseconds, at most 25000) the answer waits for a letter, so a device is told at once without polling.
       parameters:
         - { name: after, in: query, required: false, schema: { type: integer, minimum: 0 } }
         - { name: wait, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 25000 } }

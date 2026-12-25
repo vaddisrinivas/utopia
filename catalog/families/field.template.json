@@ -10,6 +10,7 @@
   "quick",
   "badge",
   "stats",
+  "calendar",
   "person",
   "photo",
   "place",
@@ -40,6 +41,7 @@
   "attach",
   "files",
   "pick",
-  "person"
+  "person",
+  "calendar"
  ]
 }

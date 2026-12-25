@@ -9,6 +9,7 @@ import { renderers as kitRenderers, frameCatalog } from "@utopia/kit";
 import { DRAW } from "@utopia/kit/components/draw";
 import { CAP_RENDERERS } from "../capabilities/index.gen";
 import { KIT } from "../components/standard";
+import { orElsewhere } from "../components/OrElsewhere";
 import { Sketch } from "../components/richtext";
 import { theme } from "@utopia/theme/theme";
 import { panelStyle } from "@utopia/ui/panel";
@@ -20,19 +21,21 @@ import { locale, w as tw } from "@utopia/core/host";
 
 const c = theme.color, ty = theme.look.type;
 
+const longWord = (label: string) => Math.max(0, ...label.split(/[\s-]+/).map((x) => [...x].length));
+
 /** Big number with a label: `{label, value, caption?, currency?}`. A short caption ("$", "km") reads as the value's unit. `currency` (an ISO code like "EUR", or "auto" for the device's) shows a numeric `value` as money, with its symbol. */
 const Stat: ComponentRenderer = ({ def, node }) => {
   const inW = useContext(InWidget), cap = def.caption === undefined ? "" : node.string(def.caption), unit = cap.length <= 4, ex = useExplain(def.value), explain = inW?.open ?? ex; // a total you can tap: "how this was worked out"; in a widget, a tap opens its app
   const Box = explain ? Pressable : View, shown = def.currency === undefined ? node.string(def.value) : money(node.string(def.value), node.string(def.currency), locale());
   const [wide, setWide] = useState(0), em = [...shown].reduce((n, ch) => n + (/[\p{L}\p{N}$]/u.test(ch) ? 0.7 : 0.4), 0) || 1;
-  const cap_ = inW ? Math.round(Math.min(inW.h * 0.55, theme.font.h1 * 1.5)) : theme.font.h1, size = wide ? Math.max(16, Math.min(cap_, Math.floor((wide - (inW ? 0 : theme.space(8)) - 4) / em))) : cap_; // a long figure shrinks to fit its tile, never past the edge
-  useTileSize(shown.length); // the grid picks its columns from the longest figure
+  const cap_ = inW ? Math.round(Math.min(inW.h * 0.55, theme.font.h1 * 1.5)) : theme.font.h1, size = wide ? Math.max(16, Math.min(cap_, Math.floor((wide - (inW ? 0 : theme.space(8)) - 4 - (unit && cap ? (cap.length + 1) * theme.size.md * 0.6 : 0)) / em))) : cap_; // a long figure shrinks to fit its tile with its unit beside it, never past the edge
+  useTileSize(Math.max(shown.length, Math.floor(longWord(node.string(def.label)) * 0.7))); // the grid picks its columns from the longest figure, or a label's longest word: a word of ten letters breaks in a third of a phone
   return (
   <Box {...(explain ? { onPress: explain, role: "button", ...(inW?.open ? {} : { accessibilityHint: tw("Shows how this was worked out") }) } : {})} onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={[inW ? { minWidth: 0, flexGrow: 1, justifyContent: "flex-end" } : [panelStyle("card"), { paddingVertical: theme.space(3.5), paddingHorizontal: theme.space(4), minWidth: 96, flexGrow: 1, overflow: "hidden" }], node.style, { flexBasis: "auto" }]} {...node.a11y}>
     <Text numberOfLines={2} style={{ color: c.muted, fontSize: theme.size.sm, fontWeight: ty.weight.label, fontFamily: ty.label, ...(ty.upper && { textTransform: "uppercase" as const, letterSpacing: ty.track("label", theme.size.sm) }) }}>{node.string(def.label)}</Text>
     <Text style={{ color: c.text, fontSize: size, lineHeight: Math.round(size * 1.15), fontWeight: ty.weight.num, fontFamily: ty.num, letterSpacing: ty.track("num", size), fontVariant: ["tabular-nums"] }}>
       {shown}
-      {unit && cap ? <Text style={{ color: c.muted, fontSize: theme.size.md, fontWeight: "600" }}> {cap}</Text> : null}
+      {unit && cap ? <Text style={{ color: c.muted, fontSize: theme.size.md, fontWeight: "600" }}>{`\u00a0${cap}`}</Text> : null}
     </Text>
     {cap && !unit ? <Text style={{ color: c.muted, fontSize: theme.size.sm }}>{cap}</Text> : null}
   </Box>
@@ -98,9 +101,12 @@ const Disclosure: ComponentRenderer = ({ def, node }) => {
   );
 };
 
+const { Image, AudioPlayer } = basicRendererCatalog.components;
+/** What shows a file an app keeps by name. */
+const FILES = { Image: orElsewhere(Image), AudioPlayer: orElsewhere(AudioPlayer), Media: orElsewhere(KIT.Media), Video: orElsewhere(KIT.Video) };
 /** Basic catalog + Utopia components, under the Utopia catalog id. */
 export const utopiaRendererCatalog: RendererCatalog = {
   id: CATALOG_ID,
-  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, Disclosure, ...KIT, ...DRAW, ...CAP_RENDERERS, Sketch, ...kitRenderers() }).map(([k, r]) => [k, withMotion(r)])),
+  components: Object.fromEntries(Object.entries({ ...basicRendererCatalog.components, Stat, Chart, Progress, Board, Page, Section, Disclosure, ...KIT, ...FILES, ...DRAW, ...CAP_RENDERERS, Sketch, ...kitRenderers() }).map(([k, r]) => [k, withMotion(r)])),
 };
 frameCatalog.current = utopiaRendererCatalog; // a Frame (the database page) draws with the same renderers

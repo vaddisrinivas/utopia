@@ -8,6 +8,7 @@ import { opened, toggleOpen } from "@utopia/device/home";
 import { lockedApp } from "@utopia/device/lock";
 import { shellOpen, soloLive } from "@utopia/device/solo";
 import { isTV } from "@utopia/util/tv";
+import { nm } from "@utopia/util/say";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { ops, provide, system } from "../capabilities";
 import { ranked, shelve, toolGroup, TOOLS_ID } from "../Folders";
@@ -35,7 +36,7 @@ const state = (p?: Params) => {
   const path = p?.path ?? "/", part = p?.part ?? "side", mark = (on: boolean) => (on ? "accent" : "muted");
   const place = ([icon, label, href]: (typeof PLACES)[number], deep: boolean) => ({ icon, label: t(label), href, on: path === href, tint: mark(path === href || (deep && path.startsWith(`${href}/`))) });
   const row = (a: UtopiaPackage, deep = false, group = "") => {
-    const id = a.utopia.id, on = path === `/app/${id}`, item = { id, href: `/app/${id}`, name: a.name, ...tile(a), on, pad: on ? [] : [{}] };
+    const id = a.utopia.id, on = path === `/app/${id}`, item = { id, href: `/app/${id}`, name: nm(a), ...tile(a), on, pad: on ? [] : [{}] };
     return { fold: [], group: one(!!group, { text: group }), app: deep ? [] : [item], deep: deep ? [{ app: [item] }] : [] };
   };
   if (part === "bottom") return { side: [], bottom: [{ tabs: places().map((x) => place(x, false)) }] };
@@ -43,7 +44,7 @@ const state = (p?: Params) => {
   return {
     bottom: [],
     side: [{
-      find: { label: t("launch.searchMake"), hint: keys.length ? keys[0][0] : "", keys: keys.length ? (/⌘/.test(keys[0][0]) ? "Meta+K" : "Control+K") : "" },
+      find: { label: t("launch.search"), hint: keys.length ? keys[0][0] : "", keys: keys.length ? (/⌘/.test(keys[0][0]) ? "Meta+K" : "Control+K") : "" },
       homeOn: path === "/", homePad: path === "/" ? [] : [{}], homeLabel: t("nav.home"),
       rows: [
         ...loose.map((a) => row(a)),

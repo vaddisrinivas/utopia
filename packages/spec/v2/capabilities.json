@@ -28,7 +28,7 @@
     },
     {
       "name": "apps",
-      "description": "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), recent (shown under Recent, not in the grid), uses, at (last used), ago",
+      "description": "Installed apps, most used first: id, name, icon, glyph, color, url (its look on the home), pinned, archived, folder (id, or empty) and loose, fav (the dock: pinned, else the 4 most used), recent (shown under Recent, not in the grid), here (already on Home as a card or in the sidebar), uses, at (last used), ago",
       "mount": "/$sys/apps",
       "privileged": true
     },
@@ -136,7 +136,7 @@
     },
     {
       "name": "feed",
-      "description": "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size and the wallpaper",
+      "description": "What is new for the home: day and date, news (unseen inbox, open conflicts), dated items soon, cards and widgets from apps, what you missed while away, parked apps, recent apps, the grid's cell size, the wallpaper and whether sample data is shown",
       "mount": "/$sys/feed",
       "privileged": true
     },
@@ -237,6 +237,12 @@
       "privileged": true
     },
     {
+      "name": "managed",
+      "description": "Who manages this device and their limits; for an owner: managed devices, groups, the open device or group, orders being asked about and the history",
+      "mount": "/$sys/managed",
+      "privileged": true
+    },
+    {
       "name": "modes",
       "description": "Modes with what each does, the one on now, and the form that is open",
       "mount": "/$sys/modes",
@@ -273,6 +279,12 @@
       "privileged": true
     },
     {
+      "name": "over",
+      "description": "Starting over with a new sync code: the step it is at, the devices still missing and what else to change; empty when there is none",
+      "mount": "/$sys/over",
+      "privileged": true
+    },
+    {
       "name": "page",
       "description": "Home's page of blocks: its cells for the grid (widgets and Home's own blocks), whether Edit mode is on, what Undo and Redo hold, the widgets and templates to add",
       "mount": "/$sys/page",
@@ -280,7 +292,7 @@
     },
     {
       "name": "people",
-      "description": "The route's app share state: a list of 0 or 1 `alone` (not shared) or `shared` with its role line, link, who asks to join and who is in",
+      "description": "The share of the route's app, or of the open workspace: a list of 0 or 1 `alone` (not shared), `within` (shared with its workspace) or `shared` with its role line, link, invitation, who asks to join, who is in, hand-over and stand-in; `confirm`: the question waiting for a yes",
       "mount": "/$sys/people",
       "privileged": true
     },
@@ -306,6 +318,12 @@
       "name": "quick",
       "description": "The quick actions (buttons), and everything a new one can do",
       "mount": "/$sys/quick",
+      "privileged": true
+    },
+    {
+      "name": "removal",
+      "description": "Removing one of your devices: the one being asked about with those it let in, removals made elsewhere to answer, devices that haven't followed, and what the removed one did in the last 14 days",
+      "mount": "/$sys/removal",
       "privileged": true
     },
     {
@@ -770,7 +788,7 @@
     },
     {
       "name": "ai.undo",
-      "description": "Take back the assistant's newest change that kept a version; says what happened",
+      "description": "Take back the assistant's newest change that kept a version; asks once more when the app was changed since; says what happened",
       "native": "sys.ai.undo",
       "privileged": true,
       "inputSchema": {
@@ -833,6 +851,18 @@
       }
     },
     {
+      "name": "appframe.eraseAgain",
+      "description": "Try again to erase what a held device still holds",
+      "native": "sys.appframe.eraseAgain",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appframe.exit",
       "description": "Leave the one app Utopia is locked to for Settings, with the exit code or this device's check; returns what went wrong, or nothing",
       "native": "sys.appframe.exit",
@@ -868,6 +898,19 @@
       }
     },
     {
+      "name": "appframe.keep",
+      "description": "No, keep it: refuse the erase of this device and its removal, after this device's own check",
+      "native": "sys.appframe.keep",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "appframe.keepSample",
       "description": "After a demo: keep its sample data",
       "native": "sys.appframe.keepSample",
@@ -884,6 +927,41 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "appframe.mine",
+      "description": "Keep an app that can only be read as a second app with its data, and open that one",
+      "native": "sys.appframe.mine",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appframe.openOwn",
+      "description": "Open the person's own things on a device whose manager locked it and was silent for 30 days: with the sync code, or this device's own check; returns what went wrong or is left to confirm",
+      "native": "sys.appframe.openOwn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
     },
     {
       "name": "appframe.retry",
@@ -919,6 +997,18 @@
       "name": "appframe.shell",
       "description": "Open Utopia's own screens from an app shown as one app",
       "native": "sys.appframe.shell",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "appframe.startAnew",
+      "description": "An erased device starts over",
+      "native": "sys.appframe.startAnew",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -1060,6 +1150,18 @@
       }
     },
     {
+      "name": "appsettings.report",
+      "description": "Share the route's app's report: its kept logs, crashes and traces, stripped of values",
+      "native": "sys.appsettings.report",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "appsettings.skillAdd",
       "description": "Add or replace one skill in the route's app's own AI notes: a kebab-case name, a one-line description and the guide text",
       "native": "sys.appsettings.skillAdd",
@@ -1104,7 +1206,7 @@
     },
     {
       "name": "appsettings.toggle",
-      "description": "Switch one thing for the route's app: what is grant, perm, read, flows, links or acct (an outside account), `key` says which",
+      "description": "Switch one thing for the route's app: what is grant, perm, read, open (new with an update), flows, find (the system search), links or acct (an outside account), `key` says which",
       "native": "sys.appsettings.toggle",
       "privileged": true,
       "inputSchema": {
@@ -1165,6 +1267,24 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "backup.bring",
+      "description": "Bring back something set aside",
+      "native": "sys.backup.bring",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
         ],
         "additionalProperties": false
       }
@@ -1239,6 +1359,25 @@
         "required": [],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "backup.key",
+      "description": "Open the backup that no key here opened with the recovery key; returns an empty string so the typed key clears",
+      "native": "sys.backup.key",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
     },
     {
       "name": "backup.moment",
@@ -1351,6 +1490,24 @@
         "type": "object",
         "properties": {},
         "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "backup.show",
+      "description": "Save or share the text of something set aside",
+      "native": "sys.backup.show",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
         "additionalProperties": false
       }
     },
@@ -1528,7 +1685,7 @@
     },
     {
       "name": "chat.send",
-      "description": "Send a message",
+      "description": "Send a message; returns the words back when they could not be sent",
       "native": "sys.chat.send",
       "privileged": true,
       "inputSchema": {
@@ -1542,7 +1699,8 @@
           "text"
         ],
         "additionalProperties": false
-      }
+      },
+      "result": "string"
     },
     {
       "name": "chat.speak",
@@ -1993,11 +2151,27 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "seen": {
+            "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "seen"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "consent.notnow",
+      "description": "Leave without allowing anything",
+      "native": "sys.consent.notnow",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -2192,6 +2366,24 @@
       }
     },
     {
+      "name": "create.keep",
+      "description": "Keep the description typed so far, so setting up the AI (or a reload) does not lose it",
+      "native": "sys.create.keep",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "create.prompt",
       "description": "Copy the prompt to paste into any chatbot",
       "native": "sys.create.prompt",
@@ -2228,14 +2420,36 @@
       }
     },
     {
+      "name": "devices.answer",
+      "description": "Compare the second number on a joining device: yes, no or check",
+      "native": "sys.devices.answer",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "devices.approve",
-      "description": "Approve a device that asked to join",
+      "description": "Approve a device that asked to join, after this device's own check",
       "native": "sys.devices.approve",
       "privileged": true,
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
+            "type": "string"
+          },
+          "key": {
             "type": "string"
           }
         },
@@ -2260,6 +2474,25 @@
       "result": "array"
     },
     {
+      "name": "devices.drop",
+      "description": "Drop a group of held changes for good (asks once more first)",
+      "native": "sys.devices.drop",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "devices.enable",
       "description": "Turn device keys on for this library",
       "native": "sys.devices.enable",
@@ -2271,6 +2504,25 @@
         "additionalProperties": false
       },
       "result": "string"
+    },
+    {
+      "name": "devices.inside",
+      "description": "What a group of held changes would change, one line each",
+      "native": "sys.devices.inside",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "array"
     },
     {
       "name": "devices.recover",
@@ -2285,6 +2537,9 @@
           },
           "key": {
             "type": "string"
+          },
+          "anyway": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2296,12 +2551,16 @@
     },
     {
       "name": "devices.recovery",
-      "description": "Make a recovery key",
+      "description": "Make a recovery key, after this device's own check; it counts once it is typed back",
       "native": "sys.devices.recovery",
       "privileged": true,
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
         "required": [],
         "additionalProperties": false
       },
@@ -2309,8 +2568,27 @@
     },
     {
       "name": "devices.remove",
-      "description": "Remove a lost device; the others follow on their next sync",
+      "description": "Ask before removing one of your devices; shows whom it let in. Removes nothing yet",
       "native": "sys.devices.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "devices.take",
+      "description": "Take a group of held changes into your library",
+      "native": "sys.devices.take",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -3334,6 +3612,18 @@
       }
     },
     {
+      "name": "library.clearSamples",
+      "description": "Remove every app's sample rows; its toast has Undo",
+      "native": "sys.library.clearSamples",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "library.deleteFolder",
       "description": "Delete a folder (its apps stay); its toast has Undo",
       "native": "sys.library.deleteFolder",
@@ -3547,7 +3837,7 @@
     },
     {
       "name": "library.qr",
-      "description": "An app's link, for a QR code: with `data`, with its data in it",
+      "description": "An app's link, for a QR code: with `data`, with its data in it, or nothing when that is too large; `live`, once the person said yes: starts a live share and gives its link",
       "native": "sys.library.qr",
       "privileged": true,
       "inputSchema": {
@@ -3557,6 +3847,9 @@
             "type": "string"
           },
           "data": {
+            "type": "boolean"
+          },
+          "live": {
             "type": "boolean"
           }
         },
@@ -3843,6 +4136,380 @@
       }
     },
     {
+      "name": "managed.agree",
+      "description": "On a joining device: agree to be managed, or not",
+      "native": "sys.managed.agree",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.app",
+      "description": "Let an app open in this group, or not",
+      "native": "sys.managed.app",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.ask",
+      "description": "Ask before an order: lock, erase or remove",
+      "native": "sys.managed.ask",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.close",
+      "description": "Back to the list; nothing asked about is done",
+      "native": "sys.managed.close",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.edit",
+      "description": "Edit a group, or start one from a ready-made set",
+      "native": "sys.managed.edit",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ws": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "set": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.every",
+      "description": "Let every app open in this group",
+      "native": "sys.managed.every",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.flip",
+      "description": "Flip one switch of the group being edited",
+      "native": "sys.managed.flip",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.go",
+      "description": "Give the order that was asked about, after this device's own check",
+      "native": "sys.managed.go",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.goOn",
+      "description": "Go on without a manager, once the owner was silent for 30 days with a connection",
+      "native": "sys.managed.goOn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ws": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.invite",
+      "description": "A QR that lets a device ask to join this group",
+      "native": "sys.managed.invite",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ws": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws",
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.leave",
+      "description": "Leave the workspace that manages this device: its apps and data go, Personal stays",
+      "native": "sys.managed.leave",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ws": {
+            "type": "string"
+          },
+          "anyway": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ws"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.letIn",
+      "description": "Show a device that asked through the QR the limits, once its number is the same as here; it is let in after its person agreed",
+      "native": "sys.managed.letIn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ws": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ws",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.move",
+      "description": "Move the open device to another group",
+      "native": "sys.managed.move",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.no",
+      "description": "Ask nothing more; nothing was done",
+      "native": "sys.managed.no",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.one",
+      "description": "Show only this app in this group, or all again",
+      "native": "sys.managed.one",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "managed.open",
+      "description": "Open one device of the list",
+      "native": "sys.managed.open",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ws": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.rename",
+      "description": "Rename the open device",
+      "native": "sys.managed.rename",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.save",
+      "description": "Save the group; its devices get the limits on their next sync",
+      "native": "sys.managed.save",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.sure",
+      "description": "The first yes: erase asks once more",
+      "native": "sys.managed.sure",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "managed.unlock",
+      "description": "Open a locked device again",
+      "native": "sys.managed.unlock",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "modes.cars",
+      "description": "Let a car show Utopia, or stop it",
+      "native": "sys.modes.cars",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "modes.open",
       "description": "Open a mode's form, or close it when it is open (\"new\": the form for a new mode)",
       "native": "sys.modes.open",
@@ -4008,6 +4675,9 @@
         "type": "object",
         "properties": {
           "to": {
+            "type": "string"
+          },
+          "q": {
             "type": "string"
           }
         },
@@ -4299,6 +4969,119 @@
         },
         "required": [
           "how"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "over.begin",
+      "description": "Remove the device being asked about and start over with a new sync code: keeps a copy, removes, makes the code; with erase its data is erased there too",
+      "native": "sys.over.begin",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "erase": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "over.came",
+      "description": "Where no list of devices is kept: this missing device has the new code now, says the person",
+      "native": "sys.over.came",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "over.do",
+      "description": "One of the steps the screen offers: go (from where it stopped; it was agreed to when it began), anyway (also when the removal can't go out), stop (only as long as the old code is in use; a removal made stays), sync, finish (the copy from before goes) or old (open that copy in Settings › Backup)",
+      "native": "sys.over.do",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "over.letIn",
+      "description": "Let one of the missing devices in on the new list",
+      "native": "sys.over.letIn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ask": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "ask"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "over.lost",
+      "description": "Where no list of devices is kept (device keys off, a Google account, a folder): open the question which devices the person keeps, before starting over. Changes nothing yet",
+      "native": "sys.over.lost",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "over.without",
+      "description": "Go on without one of the missing devices; what it hasn't sent stays on it alone",
+      "native": "sys.over.without",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -4625,9 +5408,87 @@
       }
     },
     {
+      "name": "people.anew",
+      "description": "Share this device's copy anew as its owner, after a yes",
+      "native": "sys.people.anew",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.answer",
+      "description": "Accept or decline becoming the owner",
+      "native": "sys.people.answer",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.askRemove",
+      "description": "Remove a device, after a yes that says what they keep",
+      "native": "sys.people.askRemove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "people.copy",
       "description": "Copy the share link: only send it to people you share with",
       "native": "sys.people.copy",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.follow",
+      "description": "Go with the new owner, or stay with the old one",
+      "native": "sys.people.follow",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "yes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.invite",
+      "description": "Make an invitation: a link that lets someone ask to join, for a day",
+      "native": "sys.people.invite",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4649,9 +5510,69 @@
       }
     },
     {
+      "name": "people.no",
+      "description": "No to the question on the screen",
+      "native": "sys.people.no",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.offer",
+      "description": "Offer the share to a member, after a yes: they become the owner once they accept",
+      "native": "sys.people.offer",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.refuse",
+      "description": "The owner says no to a take-over",
+      "native": "sys.people.refuse",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "people.remove",
       "description": "Remove a device; the others move to a new code on their own",
       "native": "sys.people.remove",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "m": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "m"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.standIn",
+      "description": "Name the member who may take over if the owner's devices are lost; empty for nobody",
+      "native": "sys.people.standIn",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4689,6 +5610,54 @@
       "name": "people.sync",
       "description": "Sync the shared app now",
       "native": "sys.people.sync",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.takeOver",
+      "description": "The stand-in asks to take over, after a yes",
+      "native": "sys.people.takeOver",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.uninvite",
+      "description": "Cancel the invitation: nobody can ask with it any more",
+      "native": "sys.people.uninvite",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.unoffer",
+      "description": "Take the offer to hand over back",
+      "native": "sys.people.unoffer",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "people.yes",
+      "description": "Yes to the question on the screen",
+      "native": "sys.people.yes",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -4759,7 +5728,7 @@
     },
     {
       "name": "privacy.deleteMine",
-      "description": "Save a backup file first, then remove every app: they go to Removed apps for 30 days and Undo puts them back",
+      "description": "Remove every app: they go to Removed apps for 30 days and Undo puts them back",
       "native": "sys.privacy.deleteMine",
       "privileged": true,
       "inputSchema": {
@@ -4771,7 +5740,7 @@
     },
     {
       "name": "privacy.exportMine",
-      "description": "Save everything on this device to a backup file",
+      "description": "Save everything on this device to a backup file; false when nothing was saved",
       "native": "sys.privacy.exportMine",
       "privileged": true,
       "inputSchema": {
@@ -4779,7 +5748,8 @@
         "properties": {},
         "required": [],
         "additionalProperties": false
-      }
+      },
+      "result": "boolean"
     },
     {
       "name": "privacy.forgetAll",
@@ -4964,6 +5934,289 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "removal.again",
+      "description": "Ask for a new place on your devices' list; the data here stays",
+      "native": "sys.removal.again",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.confirm",
+      "description": "Type the new recovery key back; from then on it counts",
+      "native": "sys.removal.confirm",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.done",
+      "description": "Close the list of what the removed device did",
+      "native": "sys.removal.done",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removal.go",
+      "description": "Remove it, after this device's own check; with erase its data is erased there too, once it has a connection",
+      "native": "sys.removal.go",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "erase": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.had",
+      "description": "Could somebody else have had it open: no, yes or unsure; \"\" asks again. Removes nothing",
+      "native": "sys.removal.had",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removal.instead",
+      "description": "Answer yes for a device nobody sits at, about the removals this device follows itself",
+      "native": "sys.removal.instead",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.look",
+      "description": "Look through what the removed device did again",
+      "native": "sys.removal.look",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.mine",
+      "description": "These devices are all yours (asked once after the update)",
+      "native": "sys.removal.mine",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.name",
+      "description": "Add a device you keep that isn't named in the question, by its name",
+      "native": "sys.removal.name",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removal.no",
+      "description": "Ask nothing more; nothing was removed",
+      "native": "sys.removal.no",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removal.refuse",
+      "description": "The removal made on another device wasn't you: keep everything here and send nothing",
+      "native": "sys.removal.refuse",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.send",
+      "description": "Send a removal that hasn't gone out",
+      "native": "sys.removal.send",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.tick",
+      "description": "Take a device along in the removal, or not; \"newKey\": make a new recovery key in the same step, or not",
+      "native": "sys.removal.tick",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removal.undo",
+      "description": "Undo one thing the removed device did",
+      "native": "sys.removal.undo",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.undoAll",
+      "description": "Undo everything the removed device did that can be undone from here",
+      "native": "sys.removal.undoAll",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.way",
+      "description": "On from a refusal: key makes the first recovery key right here, unlock opens the page with the switch for the browser's own check. Removes nothing",
+      "native": "sys.removal.way",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
+      "name": "removal.yes",
+      "description": "The removal made on another device was you: follow it",
+      "native": "sys.removal.yes",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
     },
     {
       "name": "removed.empty",
@@ -5264,6 +6517,35 @@
       "result": "string"
     },
     {
+      "name": "storage.addAnswer",
+      "description": "The number the new device shows; empty closes Add a device",
+      "native": "sys.storage.addAnswer",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "storage.addDevice",
+      "description": "Let one new device nearby get your sync, for two minutes; returns a status line",
+      "native": "sys.storage.addDevice",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "storage.client",
       "description": "Save your own Google OAuth client (Google Cloud's JSON, pasted)",
       "native": "sys.storage.client",
@@ -5353,6 +6635,18 @@
       "name": "storage.device",
       "description": "Keep your data on this device only: sync off",
       "native": "sys.storage.device",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "storage.devices",
+      "description": "Open Settings › Devices, where starting over begins",
+      "native": "sys.storage.devices",
       "privileged": true,
       "inputSchema": {
         "type": "object",
@@ -5910,7 +7204,7 @@
     },
     {
       "name": "workspace.assign",
-      "description": "Put an app in a workspace (or take it out, back to Personal)",
+      "description": "Put an app in a workspace (or take it out, back to Personal). In a shared one it asks first, because everyone there gets it; taken out, everyone keeps a copy",
       "native": "sys.workspace.assign",
       "privileged": true,
       "inputSchema": {
@@ -5966,8 +7260,20 @@
       }
     },
     {
+      "name": "workspace.end",
+      "description": "Leave the open shared workspace, or stop sharing it if it is yours; the apps stay here",
+      "native": "sys.workspace.end",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "workspace.leave",
-      "description": "Leave a workspace on this device: its apps are Personal's again, nothing is deleted",
+      "description": "Leave a workspace on this device: its apps are Personal's again, nothing is deleted; of one that manages this device, its apps and data go",
       "native": "sys.workspace.leave",
       "privileged": true,
       "inputSchema": {
@@ -5997,6 +7303,30 @@
       "result": "object"
     },
     {
+      "name": "workspace.moveLater",
+      "description": "Leave those shares paused for now",
+      "native": "sys.workspace.moveLater",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.moveNow",
+      "description": "Move the shares an older Utopia made to new codes: their people come along, old links end",
+      "native": "sys.workspace.moveNow",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "workspace.new",
       "description": "Make a workspace with this name and open it; returns its id",
       "native": "sys.workspace.new",
@@ -6014,6 +7344,24 @@
         "additionalProperties": false
       },
       "result": "string"
+    },
+    {
+      "name": "workspace.putBack",
+      "description": "Put back an app someone took out",
+      "native": "sys.workspace.putBack",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "workspace.rename",
@@ -6038,9 +7386,61 @@
       }
     },
     {
+      "name": "workspace.share",
+      "description": "Share the open workspace with other people, after showing what they get",
+      "native": "sys.workspace.share",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "workspace.switch",
       "description": "Open a workspace by id: Home and its apps and widgets become that workspace's",
       "native": "sys.workspace.switch",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.take",
+      "description": "Settle a shared app you have your own version of: aside (keep mine as a copy), join (mine goes on in it) or skip",
+      "native": "sys.workspace.take",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "how": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "how"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "workspace.unjoin",
+      "description": "Take back the request to join a workspace",
+      "native": "sys.workspace.unjoin",
       "privileged": true,
       "inputSchema": {
         "type": "object",

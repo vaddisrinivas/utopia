@@ -1,6 +1,7 @@
 package dev.utopia.wear
 
 import android.Manifest
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,6 +11,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.os.VibrationEffect
 import android.os.VibratorManager
 
@@ -27,25 +31,64 @@ object Ops {
     v.vibrate(VibrationEffect.createPredefined(if (ok) VibrationEffect.EFFECT_CLICK else VibrationEffect.EFFECT_DOUBLE_CLICK))
   }
 
+  /** The heart-rate permission: Wear OS 6 (API 36) replaced BODY_SENSORS. */
+  val HEART: String get() = if (Build.VERSION.SDK_INT >= 36) "android.permission.health.READ_HEART_RATE" else "android.permission.BODY_SENSORS"
+
+  fun mayNotify(ctx: Context) = Build.VERSION.SDK_INT < 33 || ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+  /** Asks for notifications, which say a timer or alarm ended; true while the question is on screen (answered with code 4). */
+  fun askToNotify(a: Activity): Boolean {
+    if (mayNotify(a)) return false
+    a.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4)
+    return true
+  }
+
+  private fun saved(ctx: Context) = ctx.getSharedPreferences("alarms", Context.MODE_PRIVATE)
+
+  /** Hands the system one timer or alarm, kept on disk so Rearm can set it again. Exact when allowed; else it may ring a few minutes late. */
+  private fun arm(ctx: Context, kind: String, at: Long, minutes: Int = 0): Boolean {
+    saved(ctx).edit().putLong(kind, at).putInt("$kind.min", minutes).apply()
+    val alarm = kind == "alarm"
+    val fire = PendingIntent.getBroadcast(ctx, if (alarm) 7 else 0, Intent(ctx, TimerDone::class.java).putExtra(if (alarm) "alarm" else "min", if (alarm) 1 else minutes), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val am = ctx.getSystemService(AlarmManager::class.java)
+    val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+    if (!exact) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
+    else if (alarm) am.setAlarmClock(AlarmManager.AlarmClockInfo(at, fire), fire)
+    else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
+    return exact
+  }
+
+  fun fired(ctx: Context, kind: String) = saved(ctx).edit().remove(kind).apply()
+
+  /** After a restart (or once exact alarms are allowed): sets again what has not rung; one missed by under an hour rings now. */
+  fun rearm(ctx: Context) {
+    for (kind in listOf("timer", "alarm")) {
+      val at = saved(ctx).getLong(kind, 0)
+      if (stillDue(at, System.currentTimeMillis())) arm(ctx, kind, at, saved(ctx).getInt("$kind.min", 0))
+    }
+  }
+
   /** A timer: when it ends the notification below tells the wrist. */
   fun timer(ctx: Context, minutes: Int) {
-    val at = System.currentTimeMillis() + minutes * 60_000L
-    ctx.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, PendingIntent.getBroadcast(ctx, 0, Intent(ctx, TimerDone::class.java).putExtra("min", minutes), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-    Phone.say(ctx, "Timer: $minutes min")
+    val exact = arm(ctx, "timer", System.currentTimeMillis() + minutes * 60_000L, minutes)
+    Phone.say(ctx, if (exact) "Timer: $minutes min" else "Timer: $minutes min. It may ring a few minutes late")
     haptic(ctx, true)
   }
 
   /** An alarm clock at the next hh:mm (today if it is still ahead, else tomorrow); it shows in the system's alarm indicator and offers Snooze and Stop. */
   fun alarm(ctx: Context, hour: Int, minute: Int) {
-    val at = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, hour); set(java.util.Calendar.MINUTE, minute); set(java.util.Calendar.SECOND, 0); if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1) }.timeInMillis
-    val fire = PendingIntent.getBroadcast(ctx, 7, Intent(ctx, TimerDone::class.java).putExtra("alarm", true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    ctx.getSystemService(AlarmManager::class.java).setAlarmClock(AlarmManager.AlarmClockInfo(at, fire), fire)
-    Phone.say(ctx, "Alarm %02d:%02d".format(hour, minute))
+    val at = nextAt(hour, minute, System.currentTimeMillis())
+    if (arm(ctx, "alarm", at)) Phone.say(ctx, "Alarm %02d:%02d".format(hour, minute))
+    else {
+      Phone.say(ctx, "Alarm %02d:%02d may ring late. Allow alarms for Utopia".format(hour, minute))
+      runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        .onFailure { Phone.say(ctx, "Allow alarms for Utopia in the watch's Settings") }
+    }
     haptic(ctx, true)
   }
 
   fun notify(ctx: Context, title: String, text: String) {
-    if (ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    if (!mayNotify(ctx)) return
     val nm = ctx.getSystemService(NotificationManager::class.java)
     nm.createNotificationChannel(NotificationChannel(CHANNEL, "Timers", NotificationManager.IMPORTANCE_HIGH))
     fun act(label: String, extra: String) = Notification.Action.Builder(null, label, PendingIntent.getBroadcast(ctx, extra.hashCode(), Intent(ctx, TimerDone::class.java).putExtra(extra, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
@@ -59,10 +102,11 @@ class TimerDone : BroadcastReceiver() {
   override fun onReceive(ctx: Context, i: Intent) {
     val nm = ctx.getSystemService(NotificationManager::class.java)
     if (i.getBooleanExtra("done", false)) return nm.cancel(1)
-    if (i.getBooleanExtra("alarm", false)) { // an alarm went off: its notification offers Snooze (9 more minutes) and Stop
+    if (i.hasExtra("alarm")) { // an alarm went off: its notification offers Snooze (9 more minutes) and Stop
       nm.createNotificationChannel(NotificationChannel("utopia.alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH))
       fun act(label: String, extra: String) = Notification.Action.Builder(null, label, PendingIntent.getBroadcast(ctx, extra.hashCode(), Intent(ctx, TimerDone::class.java).putExtra(extra, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
-      if (ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+      Ops.fired(ctx, "alarm")
+      if (Ops.mayNotify(ctx))
         nm.notify(2, Notification.Builder(ctx, "utopia.alarm").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Alarm").setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).addAction(act("Snooze 9 min", "snooze")).addAction(act("Stop", "stop")).build())
       return Ops.haptic(ctx, true)
     }
@@ -73,7 +117,13 @@ class TimerDone : BroadcastReceiver() {
       return Phone.ask(ctx, org.json.JSONObject().put("do", "check").put("app", i.getStringExtra("app")).put("item", i.getStringExtra("item")))
     }
     if (i.getBooleanExtra("again", false)) { nm.cancel(1); return Ops.timer(ctx, 1) }
+    Ops.fired(ctx, "timer")
     Ops.notify(ctx, "Timer", "${i.getIntExtra("min", 0)} min is up")
     Ops.haptic(ctx, true)
   }
+}
+
+/** A restart drops what AlarmManager held: set it again. */
+class Rearm : BroadcastReceiver() {
+  override fun onReceive(ctx: Context, i: Intent) = Ops.rearm(ctx)
 }

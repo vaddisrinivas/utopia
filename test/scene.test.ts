@@ -2,11 +2,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { arConfig, arScene, audioSources, floorMap, flat2d, physicsHints, pins, spatialAudio, toImages, toNodes, validateScene, withFindArrow, withPin, worldPoses, type AudioLike, type Pose, type SceneDoc } from "@utopia/scene";
-import { quatYaw, rotate } from "@utopia/scene/math";
+import { arConfig, arScene, flat2d, toImages, toNodes, validateScene, worldPoses, type Pose, type SceneDoc } from "@utopia/scene";
+import { quatYaw } from "@utopia/scene/math";
 
 const at = (position: [number, number, number], yaw = 0): Pose => ({ position, rotation: quatYaw(yaw), scale: [1, 1, 1] });
-const room: SceneDoc = { version: 1, mode: "ar", anchors: [{ id: "world", kind: "world" }], entities: [] };
 
 describe("scene format", () => {
   it("the spec's own schema compiles and a bad scene says why", () => {
@@ -15,16 +14,6 @@ describe("scene format", () => {
     expect(bad.ok).toBe(false);
     expect(bad.errors.join("|")).toMatch(/used twice.*ghost.*nope|ghost.*nope.*used twice|used twice/s);
     expect(validateScene({ version: 1, mode: "vr" }).ok).toBe(false);
-  });
-
-  it("Home object finder: pins persist across a save and reload, and keep their place", () => {
-    let d = withPin(room, { id: "keys", label: "Keys", position: [1, 0.8, -2], key: "home" });
-    d = withPin(d, { id: "wallet", label: "Wallet", position: [-1, 0.5, 0.5] });
-    const back: SceneDoc = JSON.parse(JSON.stringify(d));
-    expect(validateScene(back)).toEqual({ ok: true, errors: [] });
-    expect(back.persist).toEqual({ key: "home", scope: "device" });
-    expect(pins(back).map((p) => [p.label, p.position])).toEqual([["Keys", [1, 0.8, -2]], ["Wallet", [-1, 0.5, 0.5]]]);
-    expect(pins(withPin(back, { id: "keys", label: "Keys", position: [3, 0, 0] })).find((p) => p.id === "keys")!.position).toEqual([3, 0, 0]);
   });
 
   it("a tag follows a tracked object: the viewer reports a new pose and the tag moves with it", () => {
@@ -38,55 +27,13 @@ describe("scene format", () => {
     n.position!.forEach((v, i) => expect(v).toBeCloseTo([0, 0.1, 0][i], 6)); // relative to the picture: the native view puts the node on it
   });
 
-  it("find: an AR arrow points at the object and says how far; the floor map shows it and you", () => {
-    const d = withPin(room, { id: "keys", label: "Keys", position: [3, 0, -4] });
-    const cam = at([0, 1.5, 0]);
-    const f = withFindArrow(d, cam, "keys"), arrow = f.entities.find((e) => e.id === "find-arrow")!, label = f.entities.find((e) => e.id === "find-arrow-label")!;
-    expect(validateScene(f).ok).toBe(true);
-    expect(label.text).toBe("5.2 m"); // 3 right, 1.5 down, 4 ahead
-    const again = withFindArrow(f, at([0, 1.5, 0], 0.1), "keys");
-    expect(again.entities.filter((e) => e.id === "find-arrow")).toHaveLength(1);
-    // the arrow's up axis (cone tip) points at the target
-    const tip = rotate(arrow.transform!.rotation!, [0, 1, 0]), want = [3 - arrow.transform!.position![0], -arrow.transform!.position![1] + 0, -4 - arrow.transform!.position![2]];
-    const dir = tip.map((n) => n / Math.hypot(...tip)), w = want.map((n) => n / Math.hypot(...want));
-    dir.forEach((n, i) => expect(n).toBeCloseTo(w[i], 5));
-    const map = floorMap(d, { you: cam });
-    expect(validateScene(map).ok).toBe(true);
-    expect(map.entities.map((e) => e.id)).toEqual(expect.arrayContaining(["map-floor", "map-keys", "map-you"]));
-    const keys = worldPoses(map)["map-keys"];
-    expect(keys.position[0]).toBeGreaterThan(0); expect(keys.position[2]).toBeLessThan(0);
-  });
-
-  it("Echo game: sound gets louder and pans as you turn and walk; the web viewer wires panners", () => {
-    const d: SceneDoc = { version: 1, mode: "ar", environment: { background: "#000000", lighting: "none" }, assets: [{ id: "ping", type: "audio", uri: "file:///ping.wav" }], anchors: [{ id: "world", kind: "world" }],
-      entities: [{ id: "bell", kind: "audio", asset: "ping", parent: "world", transform: { position: [4, 0, 0] }, components: { audio: { loop: true, refDistance: 1, maxDistance: 10 } } }] };
-    expect(validateScene(d).ok).toBe(true);
-    const far = audioSources(d, at([0, 0, 0]))[0], near = audioSources(d, at([3, 0, 0]))[0];
-    expect(near.gain).toBeGreaterThan(far.gain);
-    expect(far.pan).toBeCloseTo(1, 5); // to the listener's right (facing -z)
-    expect(audioSources(d, at([0, 0, 0], -Math.PI / 2))[0].pan).toBeCloseTo(0, 5); // facing it: centred
-    expect(audioSources(d, at([-20, 0, 0]))[0].gain).toBe(0);
-    const log: string[] = [], v = () => ({ value: 0 });
-    const ctx: AudioLike = {
-      createPanner: () => ({ positionX: v(), positionY: v(), positionZ: v(), refDistance: 0, maxDistance: 0, rolloffFactor: 0, distanceModel: "", panningModel: "", connect: () => log.push("pan>out"), disconnect: () => log.push("pan off") }),
-      createGain: () => ({ gain: v(), connect: () => log.push("gain>pan") }), createBufferSource: () => ({ buffer: null, loop: false, connect: () => log.push("src>gain"), start: () => log.push("start"), stop: () => log.push("stop") }),
-      destination: {}, listener: { positionX: v(), positionY: v(), positionZ: v(), forwardX: v(), forwardY: v(), forwardZ: v(), upX: v(), upY: v(), upZ: v() },
-    };
-    const s = spatialAudio(ctx, d, { ping: {} });
-    s.update(at([1, 0, 0]));
-    expect(s.ids).toEqual(["bell"]); expect(ctx.listener.positionX.value).toBe(1); expect(ctx.listener.forwardZ.value).toBeCloseTo(-1);
-    s.stop(); expect(log).toContain("stop");
-  });
-
-  it("AR sports and Party game: physics hints and every viewer's view of one scene", () => {
+  it("AR sports and Party game: every viewer's view of one scene", () => {
     const d: SceneDoc = { version: 1, mode: "ar", environment: { physics: true }, anchors: [{ id: "court", kind: "plane", plane: "horizontal" }, { id: "wall", kind: "plane", plane: "vertical" }, { id: "spot", kind: "geo" }],
       entities: [
         { id: "floor", kind: "shape", shape: "plane", parent: "court", transform: { scale: [4, 1, 6] }, components: { physics: { body: "static" } } },
         { id: "ball", kind: "shape", shape: "sphere", parent: "court", transform: { position: [0, 1, 0], scale: 0.12 }, material: { color: "#ff8800" }, components: { physics: { body: "dynamic", mass: 0.6, restitution: 0.8 } } },
       ], interactions: [{ entity: "ball", trigger: "grab", action: { builtin: "set", args: { held: true } } }] };
     expect(validateScene(d).ok).toBe(true);
-    expect(physicsHints(d).map((b) => [b.id, b.body, b.mass, b.restitution])).toEqual([["floor", "static", 0, 0.3], ["ball", "dynamic", 0.6, 0.8]]);
-    expect(physicsHints({ ...d, environment: {} })).toEqual([]);
     expect(arConfig(d)).toMatchObject({ planes: "both", fallbacks: ["spot"] });
     expect(toNodes(d).map((n) => [n.id, n.kind])).toEqual([["floor", "plane"], ["ball", "sphere"]]);
     expect(flat2d(d).find((f) => f.id === "ball")).toMatchObject({ kind: "circle", color: "#ff8800" });

@@ -82,7 +82,10 @@
   "place",
   "attach",
   "files",
-  "carousel"
+  "carousel",
+  "unsettled",
+  "stillopen",
+  "double"
  ],
  "replaces": [
   "tool-wishlist"

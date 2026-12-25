@@ -26,6 +26,22 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "agent: do is history, run or tick",
     },
   },
+  "alarmCancel": {
+    "full": {
+      "err": "driver.device(...)?.alarmCancel is not a function",
+    },
+    "none": {
+      "err": "driver.device(...)?.alarmCancel is not a function",
+    },
+  },
+  "alarmSet": {
+    "full": {
+      "err": "An alarm needs a time: 07:30, or a date and a time",
+    },
+    "none": {
+      "err": "An alarm needs a time: 07:30, or a date and a time",
+    },
+  },
   "arStart": {
     "full": {
       "ok": true,
@@ -160,6 +176,30 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "No connector  in this app",
     },
   },
+  "contactsExport": {
+    "full": {
+      "err": "A browser has no address book: use a vCard file",
+    },
+    "none": {
+      "err": "A browser has no address book: use a vCard file",
+    },
+  },
+  "contactsImport": {
+    "full": {
+      "err": "That is a web address: save the file on this device first",
+    },
+    "none": {
+      "err": "Choose a file first",
+    },
+  },
+  "contactsMerge": {
+    "full": {
+      "err": "That is a web address: save the file on this device first",
+    },
+    "none": {
+      "err": "A browser has no address book: use a vCard file",
+    },
+  },
   "device": {
     "full": {
       "ok": {
@@ -186,6 +226,14 @@ exports[`native op contract > every op: result or error, with no args and with a
     },
     "none": {
       "err": "ExpoSpeechRecognitionModule.isRecognitionAvailable is not a function",
+    },
+  },
+  "docOpen": {
+    "full": {
+      "err": "window is not defined",
+    },
+    "none": {
+      "err": "Choose a file first",
     },
   },
   "dropFile": {
@@ -232,6 +280,14 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "Cannot read properties of undefined (reading 'getItem')",
     },
   },
+  "graphLayout": {
+    "full": {
+      "err": "This app has a mistake in it, for its author to fix: graphLayout needs nodes: a list of ids or {id, label?, w?, h?}",
+    },
+    "none": {
+      "err": "This app has a mistake in it, for its author to fix: graphLayout needs nodes: a list of ids or {id, label?, w?, h?}",
+    },
+  },
   "haptic": {
     "full": {
       "ok": null,
@@ -256,12 +312,44 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "Health data type must be one of steps, distance, sleep, heartRate, weight, workouts, activeEnergy",
     },
   },
+  "healthWrite": {
+    "full": {
+      "err": " can't be right: use a number from 1 to 200000",
+    },
+    "none": {
+      "err": "This app has a mistake in it, for its author to fix: healthWrite's type must be one of weight, height, bodyFat, water, heartRate, steps, sleep, workout",
+    },
+  },
   "invite": {
     "full": {
       "err": "Unknown native invite",
     },
     "none": {
       "err": "Unknown native invite",
+    },
+  },
+  "liveEnd": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'removeItem')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'removeItem')",
+    },
+  },
+  "liveStart": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'removeItem')",
+    },
+    "none": {
+      "err": "This app has a mistake in it, for its author to fix: liveStart needs a title",
+    },
+  },
+  "liveUpdate": {
+    "full": {
+      "err": "That live status isn't running: start it first",
+    },
+    "none": {
+      "err": "That live status isn't running: start it first",
     },
   },
   "locale": {
@@ -286,6 +374,30 @@ exports[`native op contract > every op: result or error, with no args and with a
     },
     "none": {
       "ok": "still running",
+    },
+  },
+  "mapRegionAdd": {
+    "full": {
+      "err": "This app has a mistake in it, for its author to fix: mapRegionAdd needs a name and the map's attribution",
+    },
+    "none": {
+      "err": "This app has a mistake in it, for its author to fix: mapRegionAdd needs a name and the map's attribution",
+    },
+  },
+  "mapRegionRemove": {
+    "full": {
+      "ok": false,
+    },
+    "none": {
+      "ok": false,
+    },
+  },
+  "mapRegions": {
+    "full": {
+      "ok": [],
+    },
+    "none": {
+      "ok": [],
     },
   },
   "media.render": {
@@ -356,6 +468,14 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "NFC isn't available in this browser",
     },
   },
+  "nfcWrite": {
+    "full": {
+      "err": "There is nothing to write on the tag",
+    },
+    "none": {
+      "err": "There is nothing to write on the tag",
+    },
+  },
   "nope": {
     "err": "Unknown native nope",
   },
@@ -381,6 +501,38 @@ exports[`native op contract > every op: result or error, with no args and with a
     },
     "none": {
       "ok": null,
+    },
+  },
+  "packInstall": {
+    "full": {
+      "err": "That address didn't give a data pack",
+    },
+    "none": {
+      "err": "This app has a mistake in it, for its author to fix: packInstall needs an https url",
+    },
+  },
+  "packList": {
+    "full": {
+      "ok": [],
+    },
+    "none": {
+      "ok": [],
+    },
+  },
+  "packRead": {
+    "full": {
+      "ok": null,
+    },
+    "none": {
+      "ok": null,
+    },
+  },
+  "packRemove": {
+    "full": {
+      "ok": false,
+    },
+    "none": {
+      "ok": false,
     },
   },
   "paste": {
@@ -599,6 +751,50 @@ exports[`native op contract > every op: result or error, with no args and with a
       "err": "requestAnimationFrame is not defined",
     },
   },
+  "trackRoute": {
+    "full": {
+      "ok": {
+        "meters": 0,
+        "points": 0,
+        "recording": false,
+        "seconds": 0,
+        "speed": 0,
+      },
+    },
+    "none": {
+      "ok": {
+        "meters": 0,
+        "points": 0,
+        "recording": false,
+        "seconds": 0,
+        "speed": 0,
+      },
+    },
+  },
+  "trackStart": {
+    "full": {
+      "err": "Cannot read properties of undefined (reading 'removeItem')",
+    },
+    "none": {
+      "err": "Cannot read properties of undefined (reading 'removeItem')",
+    },
+  },
+  "trackStop": {
+    "full": {
+      "err": "No route is being recorded",
+    },
+    "none": {
+      "err": "No route is being recorded",
+    },
+  },
+  "transcribe": {
+    "full": {
+      "err": "A browser can't turn a recording into text: open Utopia on your phone",
+    },
+    "none": {
+      "err": "Choose a recording first",
+    },
+  },
   "unlock": {
     "full": {
       "err": "Face ID / fingerprint isn't set up on this device",
@@ -619,6 +815,14 @@ exports[`native op contract > every op: result or error, with no args and with a
         "error": "unsupported",
         "op": "video.seek",
       },
+    },
+  },
+  "visionAsk": {
+    "full": {
+      "err": "That is a web address: save the file on this device first",
+    },
+    "none": {
+      "err": "Choose a picture first",
     },
   },
   "webrtc.call": {
@@ -643,6 +847,8 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "addEvent": "calendar",
   "address": "location",
   "agent": "background",
+  "alarmCancel": "notify",
+  "alarmSet": "notify",
   "arStart": "ar",
   "audio.spatial": null,
   "awake": null,
@@ -659,20 +865,32 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "call": null,
   "clipboard": null,
   "connector": "web",
+  "contactsExport": "contacts",
+  "contactsImport": "contacts",
+  "contactsMerge": "contacts",
   "device": null,
   "dictate": "microphone",
+  "docOpen": "files",
   "dropFile": "files",
   "email": null,
   "events": "calendar",
   "fetch": "web",
   "folder": "files",
+  "graphLayout": null,
   "haptic": null,
   "heading": "location",
   "health": "health",
+  "healthWrite": "health",
   "invite": null,
+  "liveEnd": "notify",
+  "liveStart": "notify",
+  "liveUpdate": "notify",
   "locale": null,
   "location": "location",
   "loop": null,
+  "mapRegionAdd": "web",
+  "mapRegionRemove": "web",
+  "mapRegions": "web",
   "media.render": null,
   "media.trim": null,
   "mediaSearch": null,
@@ -680,9 +898,14 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "navigate": null,
   "network": null,
   "nfc": "nfc",
+  "nfcWrite": "nfc",
   "notify": "notify",
   "ocr": null,
   "openUrl": "web",
+  "packInstall": "web",
+  "packList": "web",
+  "packRead": "web",
+  "packRemove": "web",
   "paste": null,
   "pdf": "share",
   "pickContact": "contacts",
@@ -710,8 +933,13 @@ exports[`native op contract > permissions: NATIVE gives each op its permission (
   "steps": "motion",
   "thumbnail": null,
   "tool": null,
+  "trackRoute": "location",
+  "trackStart": "location",
+  "trackStop": "location",
+  "transcribe": "microphone",
   "unlock": "biometrics",
   "video.seek": null,
+  "visionAsk": null,
   "webrtc.call": null,
 }
 `;

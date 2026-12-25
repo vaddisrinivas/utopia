@@ -15,7 +15,9 @@
     "icon": "delete-outline",
     "actions": {
       "restore": [{"op": "native", "name": "sys.removed.restore", "args": {"at": {"@path": "/$event/at"}}, "into": "/error"}],
-      "empty": [{"op": "native", "name": "sys.removed.empty"}]
+      "empty": [{"op": "add", "path": "/ask", "value": true}],
+      "cancel": [{"op": "add", "path": "/ask", "value": false}],
+      "confirm": [{"op": "native", "name": "sys.removed.empty"}, {"op": "add", "path": "/ask", "value": false}]
     }
   },
   "messages": [
@@ -24,9 +26,9 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"error": []},
+        "dataModel": {"error": [], "ask": false},
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "items", "emptyRow"]},
+          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "items", "emptyRow", "ask"]},
           {
             "id": "intro",
             "component": "Text",
@@ -47,7 +49,14 @@
           },
           {"id": "emptyRow", "component": "Column", "children": {"componentId": "emptyBtn", "path": "/some"}},
           {"id": "emptyBtn", "component": "Button", "variant": "borderless", "child": "emptyBtnText", "action": {"event": {"name": "empty"}}},
-          {"id": "emptyBtnText", "component": "Text", "text": "Delete them all for good"}
+          {"id": "emptyBtnText", "component": "Text", "text": "Delete them all for good"},
+          {"id": "ask", "component": "Modal", "open": {"@path": "/ask"}, "onClose": {"event": {"name": "cancel"}}, "content": "askBody"},
+          {"id": "askBody", "component": "Column", "children": ["askText", "askRow"]},
+          {"id": "askText", "component": "Text", "text": "This can't be undone here."},
+          {"id": "askRow", "component": "Row", "align": "center", "children": ["askYes", "askNo"]},
+          {"id": "askYes", "component": "Button", "variant": "danger", "child": "emptyBtnText", "action": {"event": {"name": "confirm"}}},
+          {"id": "askNo", "component": "Button", "child": "askNoText", "action": {"event": {"name": "cancel"}}},
+          {"id": "askNoText", "component": "Text", "text": "Cancel"}
         ]
       }
     }

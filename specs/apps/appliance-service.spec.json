@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "appliance-service",
   "name": "Appliance Care",
   "icon": "power-plug-outline",
@@ -19,7 +19,13 @@
    {
     "key": "task",
     "label": "Task",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Descale",
+     "Service",
+     "Deep clean",
+     "Replace part"
+    ]
    },
    {
     "key": "next",
@@ -30,6 +36,20 @@
     "key": "done",
     "label": "Done",
     "type": "bool"
+   },
+   {
+    "key": "every",
+    "label": "Comes round every",
+    "type": "number",
+    "unit": "months",
+    "min": 0,
+    "sum": false,
+    "avg": false
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,404 +58,31 @@
     "name": "Kettle",
     "task": "Descale",
     "next": "2026-11-25",
-    "done": false
+    "done": false,
+    "every": 6
    },
    {
     "id": "s2",
     "name": "Boiler",
     "task": "Service",
     "next": "2026-12-10",
-    "done": false
+    "done": false,
+    "every": 3
    },
    {
     "id": "s3",
     "name": "Dishwasher",
     "task": "Deep clean",
     "next": "2026-11-30",
-    "done": false
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/appliances"
-     },
-     "field": "task"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "next",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/appliances"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "task": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🔌 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Appliance is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/appliances",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "task": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/task"
-            }
-           }
-          },
-          "next": {
-           "@path": "/draft/next"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/appliances",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "task": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/task"
-            }
-           }
-          },
-          "next": {
-           "@path": "/draft/next"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/next"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🔌 ${/draft/name}"
-           }
-          },
-          "body": "Appliance Care reminder",
-          "at": {
-           "@path": "/draft/next"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Appliance saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔌 Appliance Care\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/next",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/next"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "appliances": {
-     "text": "name",
-     "date": "next"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "99186bd5d23cf6be"
-   }
-  },
-  "permissions": [
-   "camera",
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "task": [
-     "Descale"
-    ],
-    "next": "",
     "done": false,
-    "photo": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "next"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
+    "every": 12
    }
-  }
+  ],
+  "with": [
+   "photo",
+   "attach",
+   "person"
+  ]
  },
  "tests": [
   {
@@ -446,6 +93,19 @@
       "name": "x",
       "task": "x",
       "next": "2026-01-01",
+      "done": false,
+      "every": 0,
+      "notes": "x",
+      "photo": "x",
+      "file": "x",
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
      }
     ]

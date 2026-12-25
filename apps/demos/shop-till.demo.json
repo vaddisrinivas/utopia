@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "title": "Shop Till tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Shop Till: Sell, take things back, see what runs low and close the day. Works without internet, and on two tills at once."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a product: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/products",
+   "value": [
+    {
+     "id": "s1",
+     "name": "Mug",
+     "price": 8.5,
+     "group": "Gifts",
+     "notes": "",
+     "stock": 12,
+     "low": 4
+    },
+    {
+     "id": "s2",
+     "name": "Greeting card",
+     "price": 2.25,
+     "group": "Gifts",
+     "notes": "",
+     "stock": 40,
+     "low": 10
+    },
+    {
+     "id": "s3",
+     "name": "Lemonade",
+     "price": 3,
+     "group": "Drinks",
+     "notes": "",
+     "stock": 3,
+     "low": 6
+    },
+    {
+     "id": "demo-new",
+     "name": "Mug",
+     "price": 8.5,
+     "group": "Gifts",
+     "notes": "",
+     "stock": 12,
+     "low": 4
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Product"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Take cash"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Press Sell on a product to put it in the basket."
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

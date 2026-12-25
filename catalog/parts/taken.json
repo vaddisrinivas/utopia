@@ -1,0 +1,95 @@
+{
+ "id": "taken",
+ "summary": "Says so when the same thing is already taken for that day and time.",
+ "needs": [
+  "date",
+  "choice"
+ ],
+ "provides": [
+  "function:count"
+ ],
+ "hooks": {
+  "after_save": [
+   {
+    "if": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@call": "count",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{title}}": {
+          "@path": "/draft/{{title}}"
+         },
+         "{{date}}": {
+          "@path": "/draft/{{date}}"
+         },
+         "{{choice}}": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@path": "/draft/{{choice}}"
+           }
+          }
+         }
+        }
+       }
+      },
+      "b": 1
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/clash",
+      "to": {
+       "@call": "formatString",
+       "args": {
+        "value": "${/draft/{{title}}} is taken twice: ${formatDate(value: ${/draft/{{date}}}, format: 'EEE, MMM d')}, ${first(value: ${/draft/{{choice}}})}"
+       }
+      }
+     }
+    ],
+    "else": [
+     {
+      "set": "/ui/clash",
+      "to": ""
+     }
+    ]
+   }
+  ]
+ },
+ "ui": {
+  "taken": ""
+ },
+ "components": [
+  {
+   "id": "cl",
+   "component": "Text",
+   "text": {
+    "@path": "/ui/clash"
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/clash"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "cl",
+   "order": 16
+  }
+ ]
+}

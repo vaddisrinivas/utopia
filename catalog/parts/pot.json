@@ -1,0 +1,195 @@
+{
+ "id": "pot",
+ "summary": "An amount put into or taken out of a pot (a jar, a gift card, a budget): an entry of its own, so two people who each add 10 before they sync add 20. A number typed over the pot is a count, and two different ones are a conflict to settle.",
+ "needs": [
+  "num"
+ ],
+ "counts": {
+  "field": "{{num}}",
+  "below": true
+ },
+ "provides": [
+  "function:add",
+  "function:mul"
+ ],
+ "ui": {
+  "amount": 0
+ },
+ "form": {
+  "edit": [
+   "pot_amount",
+   "pot_do"
+  ],
+  "components": [
+   {
+    "id": "pot_amount",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Amount",
+    "value": {
+     "@path": "/ui/amount"
+    }
+   },
+   {
+    "id": "pot_do",
+    "component": "Row",
+    "children": [
+     "pot_in",
+     "pot_out"
+    ]
+   },
+   {
+    "id": "pot_in",
+    "component": "Button",
+    "child": "pot_in_t",
+    "action": {
+     "event": {
+      "name": "pot_in"
+     }
+    }
+   },
+   {
+    "id": "pot_in_t",
+    "component": "Text",
+    "text": "Add"
+   },
+   {
+    "id": "pot_out",
+    "component": "Button",
+    "child": "pot_out_t",
+    "action": {
+     "event": {
+      "name": "pot_out"
+     }
+    }
+   },
+   {
+    "id": "pot_out_t",
+    "component": "Text",
+    "text": "Take off"
+   }
+  ]
+ },
+ "actions": {
+  "pot_in": [
+   {
+    "call": "count_add",
+    "args": {
+     "id": {
+      "@path": "/ui/editing"
+     },
+     "n": {
+      "@path": "/ui/amount"
+     }
+    }
+   },
+   {
+    "set": "/draft/{{num}}",
+    "to": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/draft/{{num}}"
+      },
+      "b": {
+       "@path": "/ui/amount"
+      }
+     }
+    }
+   },
+   {
+    "set": "/ui/was",
+    "to": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/ui/was"
+      },
+      "b": {
+       "@path": "/ui/amount"
+      }
+     }
+    }
+   },
+   {
+    "set": "/ui/amount",
+    "to": 0
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "Added"
+   }
+  ],
+  "pot_out": [
+   {
+    "call": "count_add",
+    "args": {
+     "id": {
+      "@path": "/ui/editing"
+     },
+     "n": {
+      "@call": "mul",
+      "args": {
+       "a": {
+        "@path": "/ui/amount"
+       },
+       "b": -1
+      }
+     }
+    }
+   },
+   {
+    "set": "/draft/{{num}}",
+    "to": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/draft/{{num}}"
+      },
+      "b": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/ui/amount"
+        },
+        "b": -1
+       }
+      }
+     }
+    }
+   },
+   {
+    "set": "/ui/was",
+    "to": {
+     "@call": "add",
+     "args": {
+      "a": {
+       "@path": "/ui/was"
+      },
+      "b": {
+       "@call": "mul",
+       "args": {
+        "a": {
+         "@path": "/ui/amount"
+        },
+        "b": -1
+       }
+      }
+     }
+    }
+   },
+   {
+    "set": "/ui/amount",
+    "to": 0
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "Taken off"
+   }
+  ]
+ }
+}

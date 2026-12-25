@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { checkLogic, start, transaction, withRetry, type ActionPort } from "@utopia/runtime/logic";
 import { authoringLint } from "@utopia/runtime/authoring";

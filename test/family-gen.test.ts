@@ -1,3 +1,4 @@
+// @no-shell
 // The app's bundled catalog (packages/ai/family.gen.ts) matches catalog/: run `npx tsx scripts/family-gen.mts` after editing a part or template.
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";

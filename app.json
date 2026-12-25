@@ -1,13 +1,18 @@
 {
   "expo": {
-    "version": "2.8.7",
+    "version": "2.8.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "16",
+      "buildNumber": "17",
+      "infoPlist": {
+        "NSSupportsLiveActivities": true,
+        "NSAlarmKitUsageDescription": "Apps you open can set alarms that ring even when your iPhone is silent.",
+        "NSHealthUpdateUsageDescription": "Apps you open can save a weight, a workout or a night\u2019s sleep to Health when you ask."
+      },
       "privacyManifests": {
         "NSPrivacyTracking": false,
         "NSPrivacyTrackingDomains": [],
@@ -40,7 +45,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -52,6 +57,14 @@
         "android.permission.health.READ_WEIGHT",
         "android.permission.health.READ_EXERCISE",
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.WRITE_WEIGHT",
+        "android.permission.health.WRITE_HEIGHT",
+        "android.permission.health.WRITE_BODY_FAT",
+        "android.permission.health.WRITE_HYDRATION",
+        "android.permission.health.WRITE_HEART_RATE",
+        "android.permission.health.WRITE_STEPS",
+        "android.permission.health.WRITE_SLEEP",
+        "android.permission.health.WRITE_EXERCISE",
         "android.permission.NFC"
       ],
       "blockedPermissions": [
@@ -59,13 +72,6 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.WRITE_CONTACTS"
-      ],
-      "intentFilters": [
-        {
-          "action": "android.nfc.action.NDEF_DISCOVERED",
-          "category": ["android.intent.category.DEFAULT"],
-          "data": [{ "host": "run" }]
-        }
       ]
     },
     "web": {
@@ -271,14 +277,16 @@
         }
       ],
       "./plugins/widgetPreview.js",
+      "./plugins/nfc.js",
       "./plugins/gradle.js",
       "./plugins/voice.js",
       "./plugins/modes.js",
       "./plugins/nearby.js",
       "./plugins/ar.js",
-      "./plugins/appleLlmSpotlight.js",
       "./plugins/headset.js",
       "./plugins/surfaces.js",
+      "./plugins/updates.js",
+      "./plugins/watchBundle.js",
       [
         "@react-native-tvos/config-tv",
         {

@@ -1,3 +1,4 @@
+// @no-shell
 // ADR 0065, ADR 0048: spec 3 opens by running v3to2 then the spec 2 checks; v3to2 is the exact inverse of v2to3; nothing is silently lost.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

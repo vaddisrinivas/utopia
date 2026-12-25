@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Meal Prep: Plan batch meals for the week."
+   "text": "Meal Prep: Plan batch meals for the week and shop for them once."
   },
   {
    "do": "open",
@@ -101,7 +101,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Keep screen on"
+    "label": "Put on the list"
    }
   },
   {
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Pick one for me"
+    "label": "Got it"
    }
   },
   {

@@ -54,12 +54,6 @@
     "reason": "needs a local 100k-item fixture in ~/.cache"
   },
   {
-    "file": "test/storage-rich.test.ts",
-    "count": 1,
-    "class": "env",
-    "reason": "needs a local 100k-item fixture in ~/.cache"
-  },
-  {
     "file": "test/eval-batch.test.tsx",
     "count": 1,
     "class": "env",
@@ -76,5 +70,23 @@
     "count": 1,
     "class": "env",
     "reason": "needs the pueue binary on PATH"
+  },
+  {
+    "file": "test/native-sandbox.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "compiles the vendored sandbox engine: needs clang++; runs on the Mac release gate"
+  },
+  {
+    "file": "test/nativeSmoke.test.ts",
+    "count": 1,
+    "class": "env",
+    "reason": "the iOS half of scripts/native-smoke.sh is for a Mac; runs on the Mac release gate"
+  },
+  {
+    "file": "test/keys-start-over.test.ts",
+    "count": 5,
+    "class": "env",
+    "reason": "one body for every place (relay with and without device keys, Google, a folder): a case about device lists runs where there is one and the other way round, so each runs somewhere in the same suite"
   }
 ]

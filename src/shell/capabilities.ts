@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 import { seeded, type Args, type Lazy, type Params, type Sys, type SysPkg } from "./sys/kit";
 import { strings } from "./strings";
 import type { JsonObject } from "@utopia/a2ui";
+import { screens } from "@utopia/util/libraryPort";
 
 type Opt = { privileged?: boolean };
 type Provider = Opt & { kind: "provider"; about: string; read: (p?: Params) => unknown; warm?: (p?: Params) => Promise<void> | undefined | void; reset?: (p?: Params) => void };
@@ -71,6 +72,7 @@ export function scope(declared: readonly string[], system: boolean) {
 
 /** A system app on the registry: `id`'s own provider is its /$sys/<id>; its own ops (`<id>.<op>`) are its `ops`; `seed` is the first screen's starting data (read each time it opens). */
 export function system(id: string, app: SysPkg | Lazy, seed?: () => JsonObject): Sys {
+  screens.add(`sys-${id}`);
   const pkg = () => ("get" in app ? app.get() : app), declared = () => ("get" in app ? app.caps : app.utopia.capabilities ?? []); // a lazy app's capabilities are known before its package loads
   let sc: ReturnType<typeof scope> | undefined;
   const scoped = () => (sc ??= scope(declared(), true)), mine = () => declared().filter((n) => n.startsWith(`${id}.`) && REG.get(n)?.kind === "op");

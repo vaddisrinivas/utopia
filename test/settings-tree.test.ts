@@ -39,7 +39,7 @@ describe("Settings tree", () => {
   it("names the group in every language the shell speaks", () => {
     const keys = CATEGORIES.map((c) => c.title);
     for (const lang of ["ar", "de", "es", "fr", "hi", "id", "ja", "kn", "mr", "pt", "ru", "ta", "te", "zh"]) {
-      const src = readFileSync(`src/shell/strings/${lang}.ts`, "utf8");
+      const src = readFileSync(`src/shell/strings/table/${lang}.json`, "utf8");
       for (const k of keys) expect(src, `${lang} ${k}`).toContain(`"${k}":`);
     }
   });

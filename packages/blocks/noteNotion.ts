@@ -11,7 +11,7 @@ type Row = Record<string, unknown> & { id: string; title?: string; icon?: string
 const titleOf = (p: Page) => plainOf(((Object.values(p.properties).find((v) => v.type === "title") as { title?: RichText } | undefined)?.title) ?? []);
 const kindOf = (t: string): ViewType => (VIEW_TYPES.find((v) => v === t.replace(/View$/, "").toLowerCase()) ?? "table");
 const viewOf = (v: ViewSpec, i: number): View => ({ id: `v${i + 1}`, name: v.name, type: kindOf(v.type), ...((v.props ?? {}) as object) });
-const stamp = () => new Date().toISOString().slice(0, 19);
+const stamp = () => new Date().toISOString();
 const base = (id: string, title: string, icon: string, children: Block[]): Row => ({ id, icon, title, body: blocksToMd(children), children, tags: [], pinned: false, locked: false, photo: "", remind: "", updated: stamp(), created: stamp(), folder: "", color: "", sketch: "", archived: false, trashed: false, parent: "" });
 
 /** The notes a Notion export makes: one per page, one per database. `taken` ids are not reused. */

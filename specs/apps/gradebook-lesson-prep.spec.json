@@ -24,7 +24,13 @@
    {
     "key": "subject",
     "label": "Subject",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Maths",
+     "English",
+     "Science",
+     "Art"
+    ]
    },
    {
     "key": "ready",
@@ -354,18 +360,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -540,7 +534,8 @@
       "topic": "x",
       "day": "2026-01-01",
       "subject": "x",
-      "ready": false
+      "ready": false,
+      "remind": false
      }
     ]
    }

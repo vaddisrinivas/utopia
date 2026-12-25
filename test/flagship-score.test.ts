@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path (a .mts import)
 import { cited, missing, pick, scoreApp, table, run, SHOWCASE_FAMILY, type Matrix, type Score } from "../scripts/flagship-score.mts";

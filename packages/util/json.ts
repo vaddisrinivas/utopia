@@ -13,6 +13,9 @@ export const canon = (v: unknown): string =>
   : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon((v as Record<string, unknown>)[k])}`).join(",")}}`
   : JSON.stringify(v);
 
+/** Equal by value, whatever order an object's keys are in (`same` compares the serialized text, so order counts). */
+export const deepEqual = (a: unknown, b: unknown): boolean => a === b || (Array.isArray(a) ? Array.isArray(b) && a.length === b.length && a.every((v, i) => deepEqual(v, b[i]))
+  : !!a && typeof a === "object" && !!b && typeof b === "object" && !Array.isArray(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => k in b && deepEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])));
 /** Equal when they stringify alike (key order counts, undefined members do not). */
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 

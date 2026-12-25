@@ -1,0 +1,52 @@
+{
+ "id": "wayto",
+ "summary": "Find an entry on the map by its name and place, for somewhere you have not been yet (the place part saves where you stand).",
+ "needs": [],
+ "provides": [
+  "native:navigate"
+ ],
+ "rowActions": [
+  {
+   "label": "Find the way",
+   "action": {
+    "event": {
+     "name": "way",
+     "context": {
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "{{title}}"
+         },
+         {
+          "$if": "text2",
+          "then": " "
+         },
+         {
+          "$if": "text2",
+          "then": {
+           "@path": "{{text2}}"
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "way": [
+   {
+    "native": "navigate",
+    "args": {
+     "to": {
+      "@path": "/$event/to"
+     }
+    }
+   }
+  ]
+ }
+}

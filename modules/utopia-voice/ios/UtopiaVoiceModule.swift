@@ -22,11 +22,25 @@ public class UtopiaVoiceModule: Module {
     OnStopObserving { DispatchQueue.main.async { self.listening = false } }
 
     Function("setIndex") { (json: String, _: String) in
-      try json.write(to: Self.file, atomically: true, encoding: .utf8)
+      try Self.keep(json, in: Self.file)
       DispatchQueue.main.async { (NSClassFromString("UtopiaVoiceIndexed") as? NSObject.Type)?.perform(NSSelectorFromString("changed")) }
     }
     // The glance (packages/device/glance.ts) for CarPlay's screens (plugins/car/UtopiaCarPlay.swift), beside voice.json
-    Function("setGlance") { (json: String) in try json.write(to: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json"), atomically: true, encoding: .utf8) }
+    Function("setGlance") { (json: String, _: String) in try Self.keep(json, in: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json")) }
+    // "Use in cars" for CarPlay, off until switched on. nil (no switch shown) in a build without Apple's CarPlay entitlement (plugins/car.js).
+    Function("carsOn") { () -> Bool? in Bundle.main.object(forInfoDictionaryKey: "UtopiaCarPlayEntitled") as? Bool == true ? UserDefaults.standard.bool(forKey: "utopia.cars") : nil }
+    Function("setCars") { (on: Bool) in
+      UserDefaults.standard.set(on, forKey: "utopia.cars")
+      DispatchQueue.main.async { NotificationCenter.default.post(name: .init("UtopiaCarsChanged"), object: nil) }
+    }
+    // Erasing (packages/native/erase.ts): the index, the car's glance and the car switch go; what is still there is counted
+    Function("wipe") { () -> Int in
+      let files = [Self.file, Self.file.deletingLastPathComponent().appendingPathComponent("glance.json")]
+      files.forEach { try? FileManager.default.removeItem(at: $0) }
+      UserDefaults.standard.removeObject(forKey: "utopia.cars")
+      DispatchQueue.main.async { NotificationCenter.default.post(name: .init("UtopiaCarsChanged"), object: nil) }
+      return files.filter { FileManager.default.fileExists(atPath: $0.path) }.count + (UserDefaults.standard.object(forKey: "utopia.cars") == nil ? 0 : 1)
+    }
     Function("reply") { (id: String, json: String) in DispatchQueue.main.async { self.waiting.removeValue(forKey: id)?(json) } }
 
     // "available", "downloadable" (Apple Intelligence still fetching its model) or "" (an older OS, a device without it, or turned off)
@@ -63,6 +77,15 @@ public class UtopiaVoiceModule: Module {
     let id = UUID().uuidString
     waiting[id] = reply
     sendEvent("ask", ["id": id, "json": json])
+  }
+
+  /// Written out of iCloud and computer backups: the car and Siri read these without JS, so a restored phone would show a workspace's entries
+  /// before Utopia had asked whether it was erased. Written again at the next start. An atomic write makes a new file, so mark it each time.
+  private static func keep(_ json: String, in url: URL) throws {
+    try json.write(to: url, atomically: true, encoding: .utf8)
+    var url = url, values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try url.setResourceValues(values)
   }
 
   /// The App Group's voice.json when there is one (expo-widgets names it in Info.plist), else the app's own Application Support.

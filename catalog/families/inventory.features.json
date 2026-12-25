@@ -228,11 +228,11 @@
       "n": 19,
       "area": "attachments",
       "name": "Open and mark up a PDF inside the app",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:docOpen",
         "native:pickFile"
-      ],
-      "gap": "doc-viewer"
+      ]
     },
     {
       "n": 20,
@@ -279,11 +279,12 @@
       "n": 24,
       "area": "capture",
       "name": "Product from an offline reference dataset",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:packInstall",
+        "native:packRead",
         "native:mediaSearch"
-      ],
-      "gap": "data-packs"
+      ]
     },
     {
       "n": 25,
@@ -348,11 +349,11 @@
       "n": 31,
       "area": "capture",
       "name": "Write an NFC tag for a shelf",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:nfcWrite",
         "native:nfc"
-      ],
-      "gap": "nfc-write"
+      ]
     },
     {
       "n": 32,

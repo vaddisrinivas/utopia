@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 // ADR 0070 (R1): a clamped Text inside a Button gives the press to the button; the renderer reaches the device only through packages/native/registry.ts.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BASIC_CATALOG_ID, MessageProcessor, basicCatalogSpec } from "@utopia/a2ui";
 import { A2uiSurface } from "@utopia/core/Surface";
 import { basicRendererCatalog } from "@utopia/kit/catalog/basicCatalog";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 
-afterEach(cleanup);
 
 function mount(components: unknown[]) {
   const processor = new MessageProcessor({ catalogs: [basicCatalogSpec] });

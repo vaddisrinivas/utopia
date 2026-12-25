@@ -1,0 +1,334 @@
+{
+ "id": "weekplan",
+ "summary": "The next seven days, each with what is planned and a button to plan something for that day.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:range",
+  "function:addDays"
+ ],
+ "computed": {
+  "/view/week": {
+   "@call": "range",
+   "args": {
+    "n": 7
+   }
+  },
+  "/view/weekRows": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": -1
+        }
+       }
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 7
+        }
+       }
+      }
+     }
+    },
+    "by": "{{date}}"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_week",
+   "component": "Column",
+   "children": [
+    "wk_list",
+    {
+     "$if": "has_ingredients",
+     "then": "wk_shop"
+    }
+   ]
+  },
+  {
+   "id": "wk_list",
+   "component": "List",
+   "children": {
+    "path": "/view/week",
+    "componentId": "wk_day"
+   }
+  },
+  {
+   "id": "wk_day",
+   "component": "Column",
+   "children": [
+    "wk_head",
+    "wk_what"
+   ]
+  },
+  {
+   "id": "wk_head",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "wk_date",
+    "wk_plan"
+   ]
+  },
+  {
+   "id": "wk_date",
+   "component": "Text",
+   "text": {
+    "@call": "formatDate",
+    "args": {
+     "value": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "days": {
+        "@path": "n"
+       }
+      }
+     },
+     "format": "EEE, MMM d"
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "wk_plan",
+   "component": "Button",
+   "child": "wk_plan_t",
+   "variant": "borderless",
+   "action": {
+    "event": {
+     "name": "week_add",
+     "context": {
+      "n": {
+       "@path": "n"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Plan something for ",
+       {
+        "@call": "formatDate",
+        "args": {
+         "value": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": {
+            "@path": "n"
+           }
+          }
+         },
+         "format": "EEE, MMM d"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "wk_plan_t",
+   "component": "Text",
+   "text": "+ Plan"
+  },
+  {
+   "id": "wk_what",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/{{items}}"
+         },
+         "where": {
+          "{{date}}": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": {
+             "@path": "n"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "then": "Nothing planned",
+     "else": {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/{{items}}"
+           },
+           "where": {
+            "{{date}}": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": {
+               "@path": "n"
+              }
+             }
+            }
+           }
+          }
+         },
+         "field": "{{title}}"
+        }
+       },
+       "sep": ", "
+      }
+     }
+    }
+   }
+  },
+  {
+   "$if": "has_ingredients",
+   "then": [
+    {
+     "id": "wk_shop",
+     "component": "Button",
+     "child": "wk_shop_t",
+     "variant": "primary",
+     "action": {
+      "event": {
+       "name": "week_shop"
+      }
+     }
+    },
+    {
+     "id": "wk_shop_t",
+     "component": "Text",
+     "text": "Put the week on the shopping list"
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Week",
+   "child": "t_week",
+   "order": 11
+  }
+ ],
+ "actions": {
+  "week_add": [
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "set": "/draft/{{date}}",
+    "to": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "days": {
+       "@path": "/$event/n"
+      }
+     }
+    }
+   },
+   {
+    "go": "add"
+   }
+  ],
+  "week_shop": {
+   "$if": "has_ingredients",
+   "then": [
+    {
+     "each": {
+      "@path": "/view/weekRows"
+     },
+     "do": [
+      {
+       "call": "shop_lines",
+       "args": {
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "again": false
+       }
+      }
+     ]
+    },
+    {
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/weekRows"
+         }
+        }
+       },
+       "then": "Nothing is planned for these seven days",
+       "else": "The week is on the shopping list"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

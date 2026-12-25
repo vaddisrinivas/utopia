@@ -1,7 +1,7 @@
 {
   "2.7": [
     { "icon": "play-circle-outline", "title": "Show me a demo", "text": "Every app can explain itself in a short guided demo, from its ⋯ menu." },
-    { "icon": "numeric-1-circle-outline", "title": "A clear start", "text": "Apps open empty with one first step. Sample data comes only with a demo, and Start fresh removes just that." },
+    { "icon": "numeric-1-circle-outline", "title": "A clear start", "text": "New apps open with a few sample entries, marked as sample data. Clear sample data on Home removes them." },
     { "icon": "note-text-outline", "title": "A better Notes editor", "text": "Notes is rebuilt on a proven editor: blocks, formulas and linked pages." },
     { "icon": "view-grid-outline", "title": "Home and widgets", "text": "Home is a screen you can shape, and widgets follow the apps they show." }
   ],
@@ -19,5 +19,17 @@
     { "icon": "shield-check-outline", "title": "Utopia asks you first", "text": "A link, code or shared app from someone else now asks before it changes your sync, your sharing, your app data or a sign-in." },
     { "icon": "backup-restore", "title": "Fewer ways to lose data", "text": "Undo, clearing, imports and app locks keep your data, and files of apps in Recently removed stay on the device." },
     { "icon": "numeric", "title": "Amounts read correctly", "text": "Numbers written with a decimal comma, such as 4,50, are no longer read a hundred times too big." }
+  ],
+  "2.8.8": [
+    { "icon": "backup-restore", "title": "Your entries are safer", "text": "Two open tabs or two devices no longer overwrite each other's entries. If both changed the same thing, you choose. Update Utopia on all your devices: one that isn't updated can't sync until it is." },
+    { "icon": "note-text-outline", "title": "Your open form stays yours", "text": "A change from another of your devices no longer replaces what you are typing. In a shared app you can only read, it stays in the form and Save says you can only read." },
+    { "icon": "shield-check-outline", "title": "Locked means locked", "text": "Older copies and conflicts of a locked app are sealed too." },
+    { "icon": "paperclip", "title": "Backing out keeps what was there", "text": "Close the file, photo or recording window without choosing, and what the field held stays." },
+    { "icon": "puzzle-outline", "title": "Built-in apps open right away", "text": "After an update, apps that come with Utopia work at once. If one asks for more, it asks beside the app, and the new part stays off until you say yes." },
+    { "icon": "stethoscope", "title": "Messages that help", "text": "When an invite, a backup or a folder can't be read, Utopia says why and what to do." },
+    { "icon": "devices", "title": "Check your devices", "text": "After the update, open Settings → Devices and check that every device you removed is gone from the list. If one is still there, remove it again and answer the question." },
+    { "icon": "heart-pulse", "title": "Check your health entries", "text": "Some entries in Blood Pressure, Mood Check-in, Protein Tracker, Sleep Hygiene or Weight Trend marked \"From Health steps\" are step counts. Look through them and delete the ones that don't belong." },
+    { "icon": "cellphone-lock", "title": "Lost a device?", "text": "Open Settings → Devices and tap Remove beside it. Utopia asks whether somebody else could have had it open." },
+    { "icon": "key-change", "title": "Start over with a new code", "text": "If somebody else may have had one of your devices open, Settings → Devices takes you through a new sync code for the devices you keep." }
   ]
 }

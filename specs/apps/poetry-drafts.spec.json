@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "studio",
+  "family": "notes",
   "id": "poetry-drafts",
   "name": "Poetry Drafts",
   "icon": "feather",
@@ -19,11 +19,23 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Idea",
+     "Draft",
+     "Polish",
+     "Final"
+    ]
    },
    {
     "key": "lines",
+    "line": true,
     "label": "Lines",
+    "type": "longtext"
+   },
+   {
+    "key": "folder",
+    "label": "Folder",
     "type": "text"
    }
   ],
@@ -47,289 +59,9 @@
     "lines": "Fields like turning pages"
    }
   ],
-  "omit": [
-   "lock",
-   "ai",
-   "remind",
-   "digest",
-   "bg"
+  "with": [
+   "voice"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/poems"
-     },
-     "field": "stage"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/poems"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "stage": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/lines",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/lines"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/lines"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Title is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/poems",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "lines": {
-           "@path": "/draft/lines"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/poems",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "lines": {
-           "@path": "/draft/lines"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Poem saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🪶 Poetry Drafts\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate lines"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate lines"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "1db0aad5938eb513"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf",
-   "add_by_voice",
-   "speak_add"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "stage": [
-     "Idea"
-    ],
-    "lines": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "said": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -339,7 +71,10 @@
      {
       "title": "x",
       "stage": "x",
-      "lines": "x"
+      "lines": "x",
+      "folder": "x",
+      "pinned": false,
+      "audio": "x"
      }
     ]
    }

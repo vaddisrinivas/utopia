@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { lazyLib, Loading, preloadLibs, slowLink } from "@utopia/util/lazyLib";
 import { barcode, barcodeReady } from "@utopia/blocks/barcode";

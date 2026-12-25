@@ -19,11 +19,17 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Portrait",
+     "Detail",
+     "Wide",
+     "Group"
+    ]
    },
    {
     "key": "loc",
-    "label": "Loc",
+    "label": "Location",
     "type": "text"
    },
    {
@@ -218,11 +224,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

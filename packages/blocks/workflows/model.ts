@@ -50,7 +50,7 @@ export const SPECS: Spec[] = [
   b("action", "a_each", "for each", { repeat: { for_each: "#j:items", sequence: "@action:do" } }),
 ];
 /** A block holding any part this editor has no block for, as JSON text, so nothing is lost. */
-export const RAW = ["trigger", "condition", "action"].map((g) => b(g, `raw_${g}`, "other (JSON)", { json: "#json" }));
+export const RAW = ["trigger", "condition", "action", "option"].map((g) => b(g, `raw_${g}`, "other (JSON)", { json: "#json" }));
 const BY_TYPE = Object.fromEntries([...SPECS, ...RAW].map((s) => [s.type, s]));
 
 const ph = (v: unknown) => (typeof v === "string" ? /^([@#])(?:(\w+):)?(\w+)$/.exec(v) : null);
@@ -63,11 +63,6 @@ export function holes(tpl: any): { kind: string; tag?: string; name: string }[] 
 
 const list = (v: any): any[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
 const empty = (v: unknown) => v === undefined || v === "" || (Array.isArray(v) && !v.length) || (isObj(v) && !Object.keys(v).length);
-function clean(v: any): any {
-  if (Array.isArray(v)) return v.map(clean);
-  if (!isObj(v)) return v;
-  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)] as const).filter(([, x]) => !empty(x)));
-}
 const chain = (s: any): any[] => { const o = []; for (let x = s?.block; x; x = x.next?.block) o.push(x); return o; };
 
 function value(tag: string | undefined, text: string): unknown {
@@ -91,7 +86,7 @@ function out(s: any): any {
   if (s.type.startsWith("raw_")) return value("j", s.fields?.json ?? "");
   const fill = (t: any): any => {
     const m = ph(t);
-    if (!m) return isObj(t) ? Object.fromEntries(Object.entries(t).map(([k, x]) => [k, fill(x)])) : t;
+    if (!m) return isObj(t) ? Object.fromEntries(Object.entries(t).map(([k, x]) => [k, fill(x)] as const).filter(([, x]) => !empty(x))) : t;
     return m[1] === "@" ? chain(s.inputs?.[m[3]!]).map(out).filter((x) => x !== undefined) : value(m[2], String(s.fields?.[m[3]!] ?? ""));
   };
   return fill(spec.tpl);
@@ -99,17 +94,18 @@ function out(s: any): any {
 /** The automation a saved workspace shows: its workflow block, with the blocks inside as triggers, conditions and actions. */
 export function toAutomation(state: any): Record<string, any> {
   const root = (state?.blocks?.blocks ?? []).find((x: any) => x.type === "automation");
-  return root ? clean(out(root)) : {};
+  return root ? { ...out(root), ...tryParse(root.data ?? "{}", {}) } : {};
 }
 
-/** Does this part of an automation fit that template? Its first key must be there; later keys only when they hold a fixed word. */
+/** Does this part of an automation fit that template? Its first key must be there; later keys only when they hold a fixed word; nothing the block couldn't show. */
 function fits(tpl: any, o: any): boolean {
   if (!isObj(tpl)) return true;
   if (!isObj(o)) return false;
-  return Object.entries(tpl).every(([k, t], i) => {
+  return Object.keys(o).every((k) => ({ service: "action", platform: "trigger" }[k] ?? k) in tpl) && Object.entries(tpl).every(([k, t], i) => {
     const x = read(o, k);
     if (x === undefined) return i > 0 && (isObj(t) || !!ph(t));
-    return ph(t) ? true : isObj(t) ? fits(t, x) : k === "action" ? String(x).split(".")[0] === t : x === t;
+    const m = ph(t);
+    return m ? m[1] === "@" || m[2] === "j" || x === null || typeof x !== "object" : isObj(t) ? fits(t, x) : k === "action" ? String(x).split(".")[0] === t : x === t;
   });
 }
 const read = (o: any, k: string) => (k === "action" ? o?.action ?? o?.service : k === "trigger" ? o?.trigger ?? o?.platform : o?.[k]);
@@ -132,8 +128,8 @@ function into(group: string, o: any): any {
 }
 /** An automation (or a rule's older keys, as the app shows them) as a saved workspace: blocks only, the editor adds layout. */
 export function fromAutomation(a: any): any {
-  const o = { ...a, alias: a.alias ?? a.name, triggers: a.triggers ?? a.trigger, conditions: a.conditions ?? a.condition, actions: a.actions ?? a.action };
-  return { blocks: { languageVersion: 0, blocks: [{ ...into("root", o), x: 20, y: 20 }] } };
+  const { name, trigger, condition, action, ui: _, ...rest } = a, { alias = name, id, mode, triggers = trigger, conditions = condition, actions = action, ...more } = rest;
+  return { blocks: { languageVersion: 0, blocks: [{ ...into("root", { alias, id, mode, triggers, conditions, actions }), data: JSON.stringify(more), x: 20, y: 20 }] } }; // `data`: the keys no field shows, kept on the block
 }
 
 /** The automation without its layout (`ui`), and a short fingerprint of it: layout is trusted only while the workflow is as it was saved. */

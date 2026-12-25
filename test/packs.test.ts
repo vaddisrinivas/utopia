@@ -121,7 +121,7 @@ describe("Get pack", () => {
     expect(told(g)).toEqual({ done: "Got Meetings: 3 apps in Meetings, 2 rules in Workflows, off until you turn them on" });
   });
 
-  it("a rule does nothing until you turn it on", async () => {
+  it("a rule does nothing until you turn it on and approve it", async () => {
     await getPack(meetings, listings());
     ["decision-log", "meeting-action-items"].forEach((id) => library.setFlows(id, true));
     const { runFlows } = await import("@utopia/runner/flows");
@@ -129,6 +129,9 @@ describe("Get pack", () => {
     land("d1");
     expect(library.data("meeting-action-items")).toBeUndefined();
     library.save("workflows", { ...library.data("workflows")!, flows: rules().map((r) => ({ ...r, enabled: r.id === "pack:meetings:share-decisions" })) });
+    land("d1b");
+    expect(library.data("meeting-action-items")).toBeUndefined(); // from the catalog: on, but it waits for the person's review
+    (await import("@utopia/runner/flows")).approveFlow("pack:meetings:share-decisions");
     land("d2");
     expect((library.data("meeting-action-items")?.actions as { action: string }[]).at(-1)?.action).toBe("Share decision: Ship it");
   });

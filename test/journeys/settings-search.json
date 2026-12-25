@@ -6,7 +6,8 @@
   "columns": ["web", "phoneAndroid", "phoneIos", "tablet", "mac"],
   "steps": [
     { "do": "open", "target": "utopia://settings" },
-    { "do": "type", "text": "{{section-title}}" },
+    { "do": "type", "target": "Search settings", "text": "{{section-title}}" },
+    { "do": "tap", "target": "{{section-title}}" },
     { "do": "expect", "text": "{{section-title}}" }
   ]
 }

@@ -29,6 +29,7 @@
   },
   {
    "key": "progress",
+   "sum": false,
    "label": "Progress",
    "type": "number",
    "min": 0,

@@ -29,7 +29,7 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Event day",
    "type": "date"
   },
   {
@@ -39,7 +39,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Ends",
    "type": "date"
   },
   {
@@ -81,9 +81,13 @@
   "person",
   "photo",
   "files",
-  "carousel"
+  "carousel",
+  "agenda"
  ],
  "replaces": [
   "community-events"
+ ],
+ "omit": [
+  "badge"
  ]
 }

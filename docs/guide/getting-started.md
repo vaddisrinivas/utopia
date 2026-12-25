@@ -16,14 +16,17 @@ Utopia is a home for small apps: habits, notes, money, timers and more. What you
 
 ## Settings
 
-Settings is one short list in six groups. Search finds any option, even one under **More**.
+Settings is one short list in groups. Search finds any option, even one under **More**.
 
-- **Accounts & data**: Storage, Backup, Connections, Import, Your data.
-- **AI**: your key or server.
-- **Apps**: Apps, App sources, Home screen, Show as one app, Phone features, Keyboard shortcuts.
-- **Privacy & security**: Privacy (what each app may use), One app only.
-- **Look**: Appearance, Accessibility, Language.
-- **Help**: the guide, the reference, the intro again; Diagnostics.
+- **You & devices**: You, Devices.
+- **Workspaces**: Workspaces, Home screen, Requests.
+- **Look & language**: Appearance, Language, Design.
+- **Accessibility**: Accessibility, Keyboard shortcuts.
+- **Privacy & security**: Privacy, One app only.
+- **Sync & backup**: Storage, Sync, Backup, Import, Notion.
+- **Apps**: Apps, Your data, App sources, Show as one app, Modes, Quick actions.
+- **Assistant**: AI, Connections.
+- **About & help**: Help, What's new, Phone features, Diagnostics.
 
 Rare or advanced options sit under a **More** row at the end of their panel. Tap it to open them.
 
@@ -32,7 +35,7 @@ Rare or advanced options sit under a **More** row at the end of their panel. Tap
 The first time Utopia opens, a Welcome appears: tap **Start fresh**, or **I have another device** to bring your apps over.
 
 To see it again: Settings → Help → **Show the intro**.
-A starter app opens with sample rows (marked as demo). Your own rows are never replaced, and "start fresh" in an app deletes only the demo rows.
+A starter app opens empty. **Show me an example** adds a few examples, and a line says they are examples. **Clear them** removes only the ones still as they came; one you changed is yours. Examples are not counted on widgets, the watch, search or published lists, and other apps and the assistant don't see them.
 
 
 ## The home screen
@@ -63,7 +66,7 @@ Tap a row to open that app's settings (also its menu → **Settings**). There yo
 
 To remove or clear several at once, tap **Select** (or press and hold a row, or Cmd/Ctrl-click, or Shift-click for a range), tick the apps, then **Remove 3 apps** or **Clear data**. One sheet lists them and their size. **Undo** brings all of them back with their data. Press Escape or tap **Done** to leave.
 
-What an app may use is in its settings under **Permissions**; Settings → Privacy shows all apps at a glance.
+What an app may use is in its settings under **Permissions**; Settings → Privacy shows all apps at a glance. When an update to an app that comes with Utopia asks for something new, the app opens as before and the new thing stays off. Utopia asks the first time you use it, and you can switch it on in the app's settings.
 
 ## Inbox
 
@@ -75,7 +78,7 @@ The sparkle button on home opens **Ask Utopia**. Ask a question across all your 
 
 ## Language
 
-Settings → Language: **Match device**, or one of eleven languages. Changing it reloads Utopia. Utopia's screens and apps' common words change; see [Languages](languages.md), including Translate this app for the rest.
+Settings → Language: **Match device**, or another of the languages. Changing it reloads Utopia. Utopia's screens and apps' common words change; see [Languages](languages.md), including Translate this app for the rest.
 
 ## Keyboard shortcuts
 

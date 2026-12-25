@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 // ADR 0106: Disclosure (B5).
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui/index";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: 400, height: 800, scale: 1, fontScale: 1 }) }));
-afterEach(cleanup);
 
 const mount = async (components: Record<string, unknown>[], dataModel: Record<string, unknown> = {}) => {
   const { A2uiSurface } = await import("@utopia/core/Surface");

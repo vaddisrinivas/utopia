@@ -1,3 +1,4 @@
+// @no-shell
 import { afterEach, describe, expect, it } from "vitest";
 import { LOCK_KEY, lockedApp } from "../packages/runtime/soloLock";
 

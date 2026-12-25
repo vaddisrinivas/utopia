@@ -1,3 +1,4 @@
+// @no-shell
 // Which XR buttons show where, the AR failure sentence, and that the phone's in-app AR (ARScene) and the 3D scene read a node list the same way
 import { describe, expect, it } from "vitest";
 import { AR_NEEDS_SERVICES, parseNodes, parseScene, roomView, vrButtonFor } from "@utopia/blocks/scene3d";

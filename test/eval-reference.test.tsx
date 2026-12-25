@@ -3,8 +3,7 @@
 // Scored with no judge: check() clean, every screen renders, add/edit/run play, and similarity() to the real app >= PASS_SCORE. Spend stops between apps at --cap dollars.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { client, generate, type AI } from "@utopia/ai/ai";
 import { azureAI, azureFromEnv } from "../eval/provider";
 import { capped, staticScore, type Meter } from "@utopia/ai/appEval";
@@ -19,7 +18,6 @@ import { correction, passLine, type TwoTurn } from "../eval/twoturn";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 
-afterEach(cleanup);
 const args = process.env.EVAL_ARGS ? JSON.parse(process.env.EVAL_ARGS) : { model: "mock", attempts: 3, dry: true, limit: 1, cap: 30, out: "" };
 const keyFor = (m: string) => process.env[/^claude/.test(m) ? "ANTHROPIC_API_KEY" : /^gemini/.test(m) ? "GEMINI_API_KEY" : "OPENAI_API_KEY"] ?? "";
 const scrub = (t: string) => t.replace(/(sk-|AIza)[\w*-]{4,}/g, "[key]");

@@ -15,7 +15,7 @@ import { withCtx } from "@utopia/kit/components/draw";
 const GameView = lazy(() => skiaReady().then(() => import("./GameView")));
 /** What a game sound entry may add to its tone or file: a buzz and/or spoken text (ADR 0083 args, ADR 0087). */
 const KINDS = ["light", "medium", "heavy", "success", "warning", "error", "select"] as const satisfies readonly HapticKind[]; // test/feel.test.ts checks every one is in the feel table
-export type Cue = { haptic?: (typeof KINDS)[number] | number[]; speak?: string | { text: string; lang?: string; rate?: number; pitch?: number } };
+type Cue = { haptic?: (typeof KINDS)[number] | number[]; speak?: string | { text: string; lang?: string; rate?: number; pitch?: number } };
 export type CueOp = { native: "haptic" | "speak"; args: object };
 /** The native ops one sound entry asks for; anything malformed is dropped (a cue must never break a game). */
 export function cueOps(s: unknown): CueOp[] {

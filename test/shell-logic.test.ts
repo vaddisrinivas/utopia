@@ -4,7 +4,7 @@ import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { registerTools } from "@utopia/runtime/toolhost";
 import { answer, bridgedPage } from "@utopia/runtime/bridge";
-import { runJs } from "@utopia/tools/chef-g-p-jsrun";
+import { runScript } from "@utopia/runtime/wasm/script";
 
 const ev = (name: string, context = {}) => ({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } }) as never;
 const make = (utopia: Record<string, unknown>, data: Record<string, unknown> = {}, host = {}) => {
@@ -53,7 +53,7 @@ describe("call", () => {
 });
 
 describe("script", () => {
-  registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy, limit) => runJs(code, { globals, busy, ...limit }) });
+  registerTools({ apps: () => [], group: () => undefined, run: () => null, script: runScript });
   const act = (code: string, extra = {}) => make({ actions: { act: [{ script: code, args: { list: [3, 1, 2] }, into: "/out", ...extra }] } }, { out: null });
   it("runs sandboxed JS on its args and writes the JSON result", async () => {
     const { rt } = act("return { sorted: args.list.slice().sort(), n: args.list.length };");
@@ -61,10 +61,11 @@ describe("script", () => {
     expect(rt.data.out).toEqual({ sorted: [1, 2, 3], n: 3 });
   });
   it("has no network, no device, and can't escape", async () => {
-    for (const code of ["return typeof fetch + typeof process + typeof require + typeof window;", "return (() => {}).constructor('return 1')();", "return globalThis.fetch;"]) {
+    for (const code of ["return typeof fetch + typeof process + typeof require + typeof window;", "return (() => {}).constructor('return typeof process')();", "return globalThis.fetch;"]) {
       const { rt, toasts } = act(code);
       await rt.onAction(ev("act"));
       if (code.startsWith("return typeof")) expect(rt.data.out).toBe("undefinedundefinedundefinedundefined");
+      else if (code.includes("constructor")) expect(rt.data.out).toBe("undefined"); // the realm's own Function: it sees only the realm
       else { expect(rt.data.out ?? null).toBeNull(); expect(toasts.length).toBe(1); }
     }
   });

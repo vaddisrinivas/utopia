@@ -19,7 +19,13 @@
    {
     "key": "medium",
     "label": "Medium",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Gouache",
+     "Watercolour",
+     "Acrylic",
+     "Digital"
+    ]
    },
    {
     "key": "recipe",
@@ -61,7 +67,8 @@
    "remind",
    "digest",
    "bg"
-  ]
+  ],
+  "plural": "mixes"
  },
  "extras": {
   "computed": {
@@ -302,11 +309,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -24,7 +24,12 @@
    {
     "key": "difficulty",
     "label": "Difficulty",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ]
    }
   ],
   "seed": [
@@ -227,11 +232,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -15,3 +15,4 @@ Share roles (ADR 0044) are per app: an editor may change every row. 2.8 item #7 
 
 - Backward compatibility kept: no rules, no change; old builds ignore rules (they enforce app roles only).
 - Wiring `guardRows` into each device's merge round is the host's call; this lane ships the primitive and tests.
+- Withdrawn 2026-12-23: `guardRows` and the check in each push are out, as no app and no screen ever used them. The contract `data.record-roles` stays as published.

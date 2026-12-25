@@ -306,11 +306,6 @@
      ]
     }
    ],
-   "start": [
-    {
-     "toast": "Workout started"
-    }
-   ],
    "tpl_save": [
     {
      "add": "/routines",
@@ -425,6 +420,7 @@
         "e_w",
         "e_go",
         "rest",
+        "r_opts",
         "rest_r",
         "rl"
        ]
@@ -450,8 +446,7 @@
        "variant": "number",
        "value": {
         "@path": "/draft/kg"
-       },
-       "weight": 1
+       }
       },
       {
        "id": "e_r",
@@ -460,17 +455,16 @@
        "variant": "number",
        "value": {
         "@path": "/draft/reps"
-       },
-       "weight": 1
+       }
       },
       {
        "id": "e_kr",
-       "component": "Row",
+       "component": "Column",
        "children": [
         "e_k",
         "e_r"
        ],
-       "align": "center"
+       "align": "stretch"
       },
       {
        "id": "e_rpe",
@@ -758,8 +752,7 @@
        "id": "tl_r",
        "component": "Row",
        "children": [
-        "tl_n",
-        "tl_go"
+        "tl_n"
        ],
        "align": "center"
       },
@@ -770,27 +763,6 @@
         "@path": "name"
        },
        "weight": 1
-      },
-      {
-       "id": "tl_go_t",
-       "component": "Text",
-       "text": "Start"
-      },
-      {
-       "id": "tl_go",
-       "component": "Button",
-       "child": "tl_go_t",
-       "action": {
-        "event": {
-         "name": "start",
-         "context": {
-          "name": {
-           "@path": "name"
-          }
-         }
-        }
-       },
-       "variant": "primary"
       },
       {
        "id": "tn",
@@ -815,6 +787,38 @@
          "name": "tpl_save"
         }
        }
+      },
+      {
+       "id": "r_opts",
+       "component": "ChoicePicker",
+       "label": "Rest between sets",
+       "displayStyle": "chips",
+       "variant": "mutuallyExclusive",
+       "value": {
+        "@path": "/settings/restSeconds"
+       },
+       "options": [
+        {
+         "label": "1:00",
+         "value": "60"
+        },
+        {
+         "label": "1:30",
+         "value": "90"
+        },
+        {
+         "label": "2:00",
+         "value": "120"
+        },
+        {
+         "label": "3:00",
+         "value": "180"
+        },
+        {
+         "label": "4:00",
+         "value": "240"
+        }
+       ]
       }
      ],
      "dataModel": {

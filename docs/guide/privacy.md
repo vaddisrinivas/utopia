@@ -15,9 +15,13 @@ Every change is made on the app's own **Permissions** (see below), so there is o
 
 **Settings → Privacy**. Each installed app is one read-only row: what it may use, whether it is allowed, how much it used this week, who it called and who it shares with. Tap a row to open that app's settings, at **Permissions**. You can also open any app's page from **Settings → Apps**, from the app's menu → **Settings**, or by holding its icon on the home screen and tapping **Settings**.
 
+## What Utopia itself fetches
+
+Opening Discover or an app fetches the signed list of published tools, with its kill switch, from `apps.thetechcruise.com`. The request carries none of your data.
+
 ## Allowed once
 
-When you first open an app, it lists everything it asks for (its permissions, outside hosts, accounts, other apps' data) and you tap **Allow & open** once. That one approval covers all of it. Your phone or browser still asks for its own permission (camera, location) the first time the app uses it.
+When you first open an app, it lists everything it asks for (its permissions, outside hosts, accounts, other apps' data) and you tap **Allow & open** once. That one approval covers all of it. It is for the app as the page showed it: if the app changes while the page is open, nothing is allowed and the page shows the new version. Bringing an older copy back from Recently removed never restores something you took back or switched off later. Your phone or browser still asks for its own permission (camera, location) the first time the app uses it.
 
 If an update asks for something new, you are asked once, for just the new things. What you allowed before stays allowed.
 
@@ -44,7 +48,7 @@ If you share an app's data live (see [Sharing](sharing.md)), **People** on its s
 ## Clear the log
 
 - **Clear call log** under an app's **Permissions** removes one app's entries.
-- **Clear all call logs** on **Settings → Privacy** removes everything.
+- **Clear the call logs** on **Settings → Privacy** removes everything.
 
 This doesn't change what any app is allowed to do.
 
@@ -54,22 +58,22 @@ Nothing else makes a network request on your behalf. This table is checked again
 
 | Feature | What leaves | Where to | How to stop it |
 | --- | --- | --- | --- |
-| AI assistant | Your question and the context you sent with it | The AI provider you chose, with your own key | Settings → Assistant: remove the key |
+| AI assistant | Your question and the context you sent with it | The AI provider you chose, with your own key | Settings → AI: empty the key, then Save & test |
 | Live play | Sealed game moves and controller input while you host or join a live game | The relay the host chose | Leave the game; nothing is sent outside one |
-| Sync | Encrypted changes (the relay never sees plain data) | Your relay | Settings → Sync: turn off |
-| Folder and cloud storage | Encrypted library files and backups | The folder or cloud you picked | Settings → Data: remove the folder |
-| Drive services | Encrypted files | Google Drive, Drime, WebDAV, OneDrive or Dropbox, as you chose | Settings → Data: sign out |
+| Sync | Encrypted changes (the relay never sees plain data) | Your relay | Settings → Storage: This device only |
+| Folder and cloud storage | Encrypted library files and backups | The folder or cloud you picked | Settings → Storage: Forget the folder |
+| Drive services | Encrypted files | Google Drive, Drime, WebDAV, OneDrive or Dropbox, as you chose | Settings → Storage: Disconnect Google Drive or Disconnect Drime, Sign out, or This device only |
 | Connectors and MCP servers | What an allowed app asks them | The server or account you connected | The app's settings → Permissions: turn off its account |
 | Tool packs | The request for the pack file (no data of yours) | The tools host | Don't open the tool |
-| Shared spaces | Encrypted shared changes | The relay of the space | Settings → Sharing: leave the space |
-| App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → Sources: remove it |
+| Shared spaces | Encrypted shared changes | The relay of the space | The app's settings → People: Stop sharing |
+| App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → App sources: delete its line and save |
 | Publishing | The app file you publish, signed | The place you publish to | Don't publish |
 | Usage counts | Nothing. They stay here unless you copy the text and send it | You decide, by hand | Settings → Privacy: switch off, delete |
 | Crash reports | A crash report you choose to send | The address in the report sheet | Settings → Diagnostics: don't send |
 
 ### The list of hosts
 
-**Settings → Privacy → Hosts this device reached, by day** shows every outside host this device contacted in the last seven days, with a count (and how many were blocked). Every request from the shell, apps, flows, sync and the assistant goes through one gate that checks your administrator's and build's host lists first, then writes one line: the time, who asked, the host, the method, bytes out and in, and whether it was allowed. It never records the path, the query or what was sent. The log keeps the last 2000 requests, stays on this device and is never synced. **Clear this list and all call logs** empties it.
+**Settings → Privacy → Who this device has talked to, by day** shows every outside host this device contacted in the last seven days, with a count (and how many were blocked). Every request from the shell, apps, flows, sync and the assistant goes through one gate that checks your administrator's and build's host lists first, then writes one line: the time, who asked, the host, the method, bytes out and in, and whether it was allowed. It never records the path, the query or what was sent. The log keeps the last 2000 requests, stays on this device and is never synced. **Clear this list and the call logs** empties it.
 
 ## Usage counts (off by default)
 
@@ -84,8 +88,8 @@ For the people who read the files: `npx tsx scripts/metrics-report.mts file.json
 
 ## Other places to look
 
-- **Settings → Data → Your data & workflows** summarises which apps share data, which read each other's data and which can run in workflows or action links; each row opens that app's **Permissions**, where you change it.
-- **Settings → Diagnostics** lists the last 300 things that went wrong, kept on this device. Messages are stripped of any values. **Copy diagnostics** copies only those lines with app ids, versions and the build, never your data or secrets.
+- **Settings → Your data** summarises which apps share data, which read each other's data and which can run in workflows or action links; each row opens that app's **Permissions**, where you change it.
+- **Settings → Diagnostics** lists the latest 20 things that went wrong, kept on this device. Messages are stripped of any values. **Copy diagnostics** copies only those lines with app ids, versions and the build, never your data or secrets.
 - **Settings → Diagnostics → Crash reports** lists errors Utopia didn't catch (see below).
 - When you first install or open an app, a consent screen says in plain words what each permission lets it do.
 
@@ -119,7 +123,7 @@ Where it goes is set by whoever made this build, in `brand.json` (see [Fork](for
 
 ## Limits
 
-- Publishing a list to the web isn't shown on this dashboard yet. Find it under **Settings → Data → Your data & workflows → Publish a list…**.
+- Publishing a list to the web isn't shown on this dashboard yet. Find it under **Settings → Your data → Publish a list…**.
 - Only calls made through Utopia's connectors are logged. Anything an app opens in your browser isn't.
 
 Usage counts are a switch: it shows whether counting is on (off by default).

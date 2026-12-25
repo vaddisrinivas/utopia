@@ -101,7 +101,9 @@
             "height": 280,
             "environment": "night",
             "background": "#050816",
-            "label": "The Sun and five planets in a row",
+            "@accessibility": {
+              "label": "The Sun and five planets in a row"
+            },
             "camera": {
               "kind": "orbit",
               "position": [

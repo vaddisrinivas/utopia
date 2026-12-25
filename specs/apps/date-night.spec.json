@@ -19,7 +19,14 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Food",
+     "Show",
+     "Outdoors",
+     "Home",
+     "Trip"
+    ]
    },
    {
     "key": "cost",
@@ -220,11 +227,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

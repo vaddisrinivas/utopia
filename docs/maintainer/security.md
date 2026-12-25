@@ -16,7 +16,7 @@ Back to the [maintainer guide](index.md).
 | Permission and host gate on every native call | `gate()` in `packages/runtime/package.ts` | [ADR 0002](../decisions/0002-json-apps-not-code.md) |
 | Consent screen | `src/app/app/[id].tsx` | |
 | ed25519 signing, publisher pinning | `packages/sync/sign.ts`, `scripts/sign.mts`, `scripts/publish.mts` | [ADR 0016](../decisions/0016-apps-on-their-own-branch.md) |
-| End-to-end encrypted sync | `packages/sync/vault.ts`, `crdt.ts`, `sync.ts` | [ADR 0005](../decisions/0005-end-to-end-encryption.md) |
+| End-to-end encrypted sync | `packages/runtime/session/crdt.ts`, `sync.ts` | [ADR 0005](../decisions/0005-end-to-end-encryption.md) |
 | Secrets in Keychain, Keystore or an encrypted web store | `packages/native/secrets*.ts` | |
 | Web content policy (one outside script, Google sign-in, loaded only on demand) | `scripts/pwa.mjs` | |
 | Regex and expression caps | `check()` | |

@@ -1,0 +1,176 @@
+{
+ "id": "remindnext",
+ "summary": "A reminder goes when its item is ticked off, comes back when it is opened again, and moves along to the next one of a repeating item.",
+ "needs": [
+  "date",
+  "finished"
+ ],
+ "provides": [
+  "native:notify"
+ ],
+ "perms": [
+  "notify"
+ ],
+ "extend": {
+  "shape": {
+   "remind": "bool"
+  },
+  "draft": {
+   "remind": false
+  }
+ },
+ "ui": {
+  "bell": {},
+  "ring": ""
+ },
+ "hooks": {
+  "after_toggle": [
+   {
+    "set": "/ui/bell",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@path": "/ui/bell/remind"
+    },
+    "then": [
+     {
+      "set": "/ui/ring",
+      "to": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@path": "/$event/v"
+        },
+        "then": {
+         "@path": "/ui/bell/{{date}}"
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/{{items}}/0/{{title}}"
+               },
+               "b": {
+                "@path": "/ui/bell/{{title}}"
+               }
+              }
+             },
+             {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@path": "/{{items}}/0/{{finished}}"
+               }
+              }
+             }
+            ]
+           }
+          },
+          "then": {
+           "@path": "/{{items}}/0/{{date}}"
+          },
+          "else": ""
+         }
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/ring"
+             }
+            }
+           }
+          }
+         },
+         {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "daysBetween",
+            "args": {
+             "from": {
+              "@call": "today",
+              "args": {}
+             },
+             "to": {
+              "@path": "/ui/ring"
+             }
+            }
+           },
+           "b": 0
+          }
+         }
+        ]
+       }
+      },
+      "then": [
+       {
+        "native": "notify",
+        "args": {
+         "id": {
+          "@call": "formatString",
+          "args": {
+           "value": "{{id}}-${/ui/bell/{{title}}}"
+          }
+         },
+         "title": {
+          "@call": "formatString",
+          "args": {
+           "value": "{{app}}: ${/ui/bell/{{title}}}"
+          }
+         },
+         "body": "{{app}} reminder",
+         "at": {
+          "@path": "/ui/ring"
+         }
+        }
+       }
+      ],
+      "else": [
+       {
+        "native": "notify",
+        "args": {
+         "cancel": {
+          "@call": "formatString",
+          "args": {
+           "value": "{{id}}-${/ui/bell/{{title}}}"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,7 +1,8 @@
 # gradebook — Gradebook
 
 ## data
-start #0e066f4cf2 grades:[5] tasks:[4] draft:object ui:object profile:object view:object validation:object $me:object
+start #e06d75a920 grades:[5] tasks:[4] draft:object ui:object profile:object view:object validation:object moves:[0] $me:object
+computed /view/moved_tasks = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#2726cd35c6
 computed /view/list = [{"assignment":"Quiz 4","date":"2026-12-05","id":"g5",…#f0eb7ee7d6
 computed /view/s/count = 5
 computed /view/s/avg_raw = 83.6
@@ -16,9 +17,9 @@ computed /view/s/low_count = 1
 computed /view/chart/assignments = [{"label":"Argument Essay","value":2},{"label":"Quiz 4…#55891e678b
 computed /view/s/last_date = 0
 computed /view/s/days_since_last = 20526
-computed /view/tasks/open = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#38d10ce905
+computed /view/tasks/open = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#a33dd3b04f
 computed /view/tasks/overdue = []
-computed /view/tasks/next = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#38d10ce905
+computed /view/tasks/next = [{"assignment":"Lab Reflection","due":"2026-12-04","id…#a33dd3b04f
 computed /view/tasks/overdue_count = 0
 computed /view/tasks/open_submissions = 31
 computed /view/tasks/due_soon = []
@@ -27,7 +28,7 @@ computed /view/action_text = "Grade 31 remaining submission(s), soonest due firs
 computed /validation/grade_ready = false
 reload same; reopen same
 without /grades: filled
-migrate 0→1: /$golden = 49; /$version = 1
+migrate 0→1: /$golden = 55; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -130,9 +131,9 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #58daf5ec93
 clear_search args={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #58daf5ec93
 edit button={"id":"g5"} →edit
   /draft/assignment = "Quiz 4"
   /draft/date = "2026-12-05"
@@ -142,23 +143,25 @@ edit button={"id":"g5"} →edit
   /draft/student = "Ava Johnson"
   /ui/editing = "g5"
   /validation/grade_ready = true
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #2810d29f2a
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #2a6cc7bd5a
 remove button={} toast=["Grade deleted"]
-  headless ok "Grade deleted" #67e19d7b69
+  headless ok "Grade deleted" #58daf5ec93
 save button={} toast=["Complete assignment, student, score, and date before saving"]
-  headless ok "Complete assignment, student, score, and date before saving" #67e19d7b69
+  headless ok "Complete assignment, student, score, and date before saving" #58daf5ec93
 task_done button={"id":"t1"} toast=["Marked grading batch complete"]
   /tasks/0/ungraded = 0
   /view/action_text = "Grade 27 remaining submission(s), soonest due first."
-  /view/tasks/next = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
-  /view/tasks/open = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#5559191b04
+  /view/moved_tasks/0/ungraded = 0
+  /view/moved_tasks/0/ungraded_start = 0
+  /view/tasks/next = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#c6e2269e4b
+  /view/tasks/open = [{"assignment":"Vocabulary Check","due":"2026-12-06","…#c6e2269e4b
   /view/tasks/open_submissions = 27
-  headless ok "Marked grading batch complete" #67e19d7b69
+  headless refused "Gradebook: What it was to change isn't there, so nothing changed"
 
-## expressions ×42
+## expressions ×43
 {"@call":"addDays","args":{"date":{"@call"…#08e1edc25c → "2026-03-08"
 {"@call":"and","args":{"values":[{"@call":…#341f4922ed → false
 {"@call":"and","args":{"values":[{"@call":…#2ee5907647 → false
@@ -169,7 +172,7 @@ task_done button={"id":"t1"} toast=["Marked grading batch complete"]
 {"@call":"count","args":{"below":{"score":…#fda8aafe27 → 1
 {"@call":"daysBetween","args":{"from":{"@p…#7e262edd1c → 20526
 {"@call":"filter","args":{"above":{"date":…#c3e6aa91d7 → [{"assignment":"Argument Essay","date":"2026-1…#c17c6dec57
-{"@call":"filter","args":{"above":{"ungrad…#4621993163 → []
+{"@call":"filter","args":{"above":{"ungrad…#3dee938313 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#dff8b969ad → null
 {"@call":"formatString","args":{"value":"$…#647248211b → "31 ungraded submissions · 0 batch(es) due soon"
 {"@call":"formatString","args":{"value":"$…#4c6de8db44 → " · %"
@@ -188,16 +191,17 @@ task_done button={"id":"t1"} toast=["Marked grading batch complete"]
 {"@call":"length","args":{"value":{"@path"…#597e2d178f → 0
 {"@call":"length","args":{"value":{"@path"…#227a47fc97 → 5
 {"@call":"max","args":{"field":"date","lis…#88150f9803 → 0
+{"@call":"moved","args":{"field":"ungraded…#a180723ded → [{"assignment":"Lab Reflection","due":"2026-12…#2726cd35c6
 {"@call":"not","args":{"value":{"@path":"/…#46e863db26 → true
 {"@call":"numeric","args":{"max":100,"min"…#3553df9cbe → {"valid":true}
 {"@call":"required","args":{"value":{"@pat…#4aa8045485 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#0a6ebb584d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#fe33b1bd6f → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"sort","args":{"by":"date","desc"…#d158a88058 → [{"assignment":"Quiz 4","date":"2026-12-05","i…#f0eb7ee7d6
-{"@call":"sort","args":{"by":"due","desc":…#cb9013a338 → []
-{"@call":"sort","args":{"by":"due","desc":…#ff25527016 → [{"assignment":"Lab Reflection","due":"2026-12…#38d10ce905
-{"@call":"sub","args":{"a":{"@path":"/$eve…#44f334c5b7 → -1
+{"@call":"sort","args":{"by":"due","desc":…#76757a236b → []
+{"@call":"sort","args":{"by":"due","desc":…#36c1ec7201 → [{"assignment":"Lab Reflection","due":"2026-12…#a33dd3b04f
 {"@call":"sum","args":{"field":"ungraded",…#e5eabd8329 → 31
 {"@call":"take","args":{"list":{"@call":"s…#96ed92c27e → [{"assignment":"Lab Reflection","date":"2026-1…#0015eb6cdf
-{"@call":"take","args":{"list":{"@path":"/…#91f4513055 → [{"assignment":"Lab Reflection","due":"2026-12…#38d10ce905
+{"@call":"take","args":{"list":{"@path":"/…#91f4513055 → [{"assignment":"Lab Reflection","due":"2026-12…#a33dd3b04f
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"unmoved","args":{"field":"ungrad…#ef2707d733 → 0

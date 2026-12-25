@@ -596,55 +596,138 @@
        },
        "then": [
         {
-         "add": "/moves",
-         "item": {
-          "@call": "sessionMove",
-          "args": {
-           "state": {
-            "@path": "/view/live"
-           },
-           "by": {
-            "@call": "if",
+         "set": "/ui/ok",
+         "to": false
+        },
+        {
+         "each": {
+          "@path": "/view/live/waiting"
+         },
+         "do": [
+          {
+           "if": {
+            "@call": "eq",
             "args": {
-             "condition": {
-              "@call": "not",
+             "a": {
+              "@path": "/$event/item"
+             },
+             "b": {
+              "@call": "if",
               "args": {
-               "value": {
-                "@call": "isEmpty",
+               "condition": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/meSel"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": {
+                "@call": "first",
                 "args": {
                  "value": {
                   "@path": "/ui/meSel"
                  }
                 }
+               },
+               "else": {
+                "@path": "/view/live/players/0"
                }
               }
-             },
-             "then": {
-              "@call": "first",
-              "args": {
-               "value": {
-                "@path": "/ui/meSel"
-               }
-              }
-             },
-             "else": {
-              "@path": "/view/live/players/0"
              }
             }
            },
-           "type": "caption",
-           "data": {
-            "@path": "/draft/cap"
-           }
+           "then": [
+            {
+             "set": "/ui/ok",
+             "to": true
+            }
+           ]
           }
-         }
+         ]
         },
         {
-         "set": "/draft/cap",
-         "to": ""
-        },
-        {
-         "native": "haptic"
+         "if": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@path": "/ui/ok"
+            },
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@path": "/view/live/done"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "add": "/moves",
+           "item": {
+            "@call": "sessionMove",
+            "args": {
+             "state": {
+              "@path": "/view/live"
+             },
+             "by": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/meSel"
+                   }
+                  }
+                 }
+                }
+               },
+               "then": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/ui/meSel"
+                 }
+                }
+               },
+               "else": {
+                "@path": "/view/live/players/0"
+               }
+              }
+             },
+             "type": "caption",
+             "data": {
+              "@path": "/draft/cap"
+             }
+            }
+           }
+          },
+          {
+           "set": "/draft/cap",
+           "to": ""
+          },
+          {
+           "native": "haptic"
+          }
+         ],
+         "else": [
+          {
+           "toast": "Not sent: this player already sent one this round, or isn't in the game. Your text is kept."
+          }
+         ]
         }
        ],
        "else": [
@@ -1207,9 +1290,24 @@
        "id": "who",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "Round ${/view/s/round} of ${/view/s/rounds} · ${/view/s/label} · waiting for ${/view/s/waiting}"
+         "values": [
+          {
+           "@call": "formatString",
+           "args": {
+            "value": "Round ${/view/s/round} of ${/view/s/rounds} · ${/view/s/label} · waiting for "
+           }
+          },
+          {
+           "@call": "join",
+           "args": {
+            "list": {
+             "@path": "/view/s/waiting"
+            }
+           }
+          }
+         ]
         }
        },
        "variant": "caption"

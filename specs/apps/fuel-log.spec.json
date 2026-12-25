@@ -91,6 +91,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "day": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -393,16 +405,6 @@
         "value": {
          "@path": "/draft/station"
         }
-       }
-      },
-      {
-       "@call": "length",
-       "args": {
-        "value": {
-         "@path": "/draft/station"
-        },
-        "min": 2,
-        "max": 40
        }
       },
       {
@@ -779,12 +781,42 @@
       "@path": "/services"
      }
     }
+   },
+   "/view/s/ahead": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/fillups"
+         },
+         "above": {
+          "day": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       },
+       "field": "cost"
+      }
+     },
+     "digits": 2
+    }
    }
   },
   "actions": {
    "new": [
     {
      "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
     },
     {
      "set": "/draft/day",
@@ -1225,7 +1257,7 @@
            "values": [
             "s",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -2057,7 +2089,8 @@
        "children": [
         "st_week_cost",
         "st_week_litres",
-        "st_unit"
+        "st_unit",
+        "st_ahead"
        ]
       },
       {
@@ -2119,6 +2152,23 @@
            "else": "L/100km"
           }
          }
+        }
+       }
+      },
+      {
+       "id": "st_ahead",
+       "component": "Stat",
+       "label": "Coming up",
+       "value": {
+        "@path": "/view/s/ahead"
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/view/s/ahead"
+         },
+         "b": 0
         }
        }
       },
@@ -2774,19 +2824,6 @@
           }
          },
          "message": "Station is required"
-        },
-        {
-         "condition": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/draft/station"
-           },
-           "min": 2,
-           "max": 40
-          }
-         },
-         "message": "Use a short station name"
         }
        ]
       },
@@ -3135,19 +3172,6 @@
           }
          },
          "message": "Station is required"
-        },
-        {
-         "condition": {
-          "@call": "length",
-          "args": {
-           "value": {
-            "@path": "/draft/station"
-           },
-           "min": 2,
-           "max": 40
-          }
-         },
-         "message": "Use a short station name"
         }
        ]
       },

@@ -57,10 +57,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -153,6 +177,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -171,6 +207,18 @@
          "args": {}
         },
         "days": -14
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
        }
       }
      }
@@ -4064,7 +4112,7 @@
      "label": "Remind me every evening",
      "type": "switch",
      "path": "/cfg/remind",
-     "default": true,
+     "default": false,
      "run": "save_settings"
     },
     {
@@ -4497,7 +4545,7 @@
        "goal": 8,
        "bedtime": "22:45",
        "wake": "06:45",
-       "remind": true,
+       "remind": false,
        "nudge": false,
        "breaths": 2,
        "sound_name": "",
@@ -5345,8 +5393,7 @@
         "event": {
          "name": "use_clock"
         }
-       },
-       "weight": 1
+       }
       },
       {
        "id": "clock_hint",
@@ -5503,7 +5550,20 @@
          "name": "remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",

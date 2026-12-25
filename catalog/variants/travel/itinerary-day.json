@@ -1,0 +1,76 @@
+{
+ "family": "travel",
+ "id": "itinerary-day",
+ "name": "Day Itinerary",
+ "icon": "note-text-outline",
+ "color": "#3b7fb0",
+ "category": "Travel",
+ "desc": "Hour-by-hour plan for each travel day.",
+ "item": "stop",
+ "items": "stops",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "time",
+   "label": "Time",
+   "type": "text"
+  },
+  {
+   "key": "day",
+   "label": "When",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Sight",
+    "Food",
+    "Transit",
+    "Rest"
+   ]
+  },
+  {
+   "key": "cost",
+   "label": "Cost",
+   "type": "number",
+   "unit": "$"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "name": "Old town walk",
+   "day": "2026-12-14",
+   "kind": "Sight",
+   "cost": 0,
+   "time": "09:30"
+  },
+  {
+   "id": "s2",
+   "name": "Seafood lunch",
+   "day": "2026-12-14",
+   "kind": "Food",
+   "cost": 25,
+   "time": "13:00"
+  },
+  {
+   "id": "s3",
+   "name": "Tram 28",
+   "day": "2026-12-15",
+   "kind": "Transit",
+   "cost": 3,
+   "time": "16:00"
+  }
+ ],
+ "with": [
+  "dayplan",
+  "money",
+  "wayto"
+ ]
+}

@@ -1,16 +1,17 @@
 # pagepulse-quotes — Highlight Vault
 
 ## data
-start #853a17316b highlights:[3] draft:object ui:object view:object $me:object
+start #6fa4ef3bb6 highlights:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "saved"
 computed /view/desc = true
 computed /view/list = [{"book":"Wonder","id":"s3","page":90,"quote":"Be kind…#ac3035700b
 computed /view/s/count = 3
 computed /view/base = [{"book":"The Fellowship of the Ring","id":"s1","page"…#1e50f8dfe2
-computed /view/s/total = 305
+computed /view/s/total = 3
 computed /view/s/avg = 101.7
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/s/dow = "sat"
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Highlight Vault\n\n- Be kind\n- It does not do to d…#1be0d89132
@@ -26,11 +27,10 @@ newer data kept: 2
       Button#share variant="borderless" action=share{} @accessibility={"label":"Share highlights"}
         Icon#share_i name="share-variant-outline"
       Button#add variant="primary" action=new{}
-        Text#add_t text="+ Highlight"
+        Text#add_t text="+ Add"
     Row#stats
       Stat#st_count label="Highlights" value=3
-      Stat#st_total label="Total Page" value=305
-      Stat#st_week label="This week" value=3
+      Stat#st_week label="This week" value=0
     Tabs#tabs tabs=["Highlights","Stats","More"]
       tab 0:
         Column#t_list
@@ -91,7 +91,7 @@ newer data kept: 2
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -103,11 +103,11 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #e03192ee8e
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"✨ "}]]
-  /ui/added = "added"
+  headless ok "Done" #380503f367
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"✨ "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c56f4a78a6
 delete_row button={"id":"s3"} toast=["Highlight deleted"]
   /highlights = [{"book":"The Fellowship of the Ring","id":"s1","page"…#f67c4fc889
   /view/base = [{"book":"The Fellowship of the Ring","id":"s1","page"…#f67c4fc889
@@ -115,9 +115,8 @@ delete_row button={"id":"s3"} toast=["Highlight deleted"]
   /view/md = "# Highlight Vault\n\n- It does not do to dwell on dre…#24c926ddf2
   /view/s/avg = 107.5
   /view/s/count = 2
-  /view/s/total = 215
-  /view/s/week = 2
-  headless ok "Highlight deleted" #67e19d7b69
+  /view/s/total = 2
+  headless ok "Highlight deleted" #c56f4a78a6
 dictate button={} native=[["dictate",null]]
   /draft/quote = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -128,9 +127,8 @@ dup button={"book":"Wonder","id":"s3","page":90,"quote":"Be kind","saved":"2026-
   /view/md = "# Highlight Vault\n\n- Be kind\n- Be kind\n- It does …#2881edd99b
   /view/s/avg = 98.8
   /view/s/count = 4
-  /view/s/total = 395
-  /view/s/week = 4
-  headless ok "Highlight copied" #ac4b13b96d
+  /view/s/total = 4
+  headless ok "Highlight copied" #9908cdc042
 edit button={"id":"s3"} →edit
   /draft/book = "Wonder"
   /draft/id = "s3"
@@ -140,36 +138,40 @@ edit button={"id":"s3"} →edit
   /draft/saved = "2026-12-04"
   /ui/editing = "s3"
   /view/history/0/item = {"book":"Wonder","id":"s3","page":90,"quote":"Be kind"…#965e2bde3c
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #44c5bb6d46
 live button={} native=[["invite",null]]
 new button={} →add
   /draft/saved = "2026-03-14"
-  headless ok "Done" #9ab65897c0
+  headless ok "Done" #d96dc4ba01
 pdf button={} native=[["pdf",{"text":"# Highlight Vault\n\n- Be kind\n- It does not do to dwell on dreams\n- Not all those who wander are lost","title":"Highlight Vault"}]]
 print button={} native=[["print",{"text":"# Highlight Vault\n\n- Be kind\n- It does not do to dwell on dreams\n- Not all those who wander are lost","title":"Highlight Vault"}]]
 remove button={} toast=["Highlight deleted"]
-  headless ok "Highlight deleted" #67e19d7b69
+  headless ok "Highlight deleted" #c56f4a78a6
 save button={} toast=["Book is required"]
-  headless ok "Book is required" #67e19d7b69
+  headless ok "Book is required" #c56f4a78a6
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"pagepulse-quotes.md","text":"# Highlight Vault\n\n- Be kind\n- It does not do to dwell on dreams…#04c4c08a18
 share button={} native=[["share","✨ Highlight Vault\n• Wonder\n• Harry Potter 1\n• The Fellowship of the Ring"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /highlights = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#444ed79142
   /ui/said = "two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#444ed79142
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#329e33ec2d
-  /view/md = "# Highlight Vault\n\n- two lattes and a croissant\n- …#28805dd3c9
+  /view/list = [{"book":"Wonder","id":"s3","page":90,"quote":"Be kind…#f160cd361b
+  /view/md = "# Highlight Vault\n\n- Be kind\n- It does not do to d…#5b94586150
   /view/s/count = 4
+  /view/s/total = 4
 
-## expressions ×24
+## expressions ×26
 {"@call":"and","args":{"values":[{"@path":…#d7ab425b54 → false
 {"@call":"concat","args":{"values":["# Hig…#1bf3f66e2e → "# Highlight Vault\n\n- Be kind\n- It does not…#1be0d89132
 {"@call":"concat","args":{"values":["✨ Hig…#e92025b059 → "✨ Highlight Vault\n• Wonder\n• Harry Potter 1…#18b9a88022
 {"@call":"concat","args":{"values":[{"@pat…#62fc1cf28e → ""
-{"@call":"count","args":{"above":{"saved":…#c92af49fa8 → 3
+{"@call":"count","args":{"list":{"@path":"/highlights"}}} → 3
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
 {"@call":"daily","args":{"date":"saved","d…#aad6464a1c → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"saved"…#1099bb0fdd → []
 {"@call":"find","args":{"id":{"@path":"/$e…#a3e2642265 → null
 {"@call":"formatString","args":{"value":"$…#63f1ebd16b → "3 highlights"
+{"@call":"formatString","args":{"value":"p…#0e10ec87db → "pagepulse-quotes:✨ "
 {"@call":"formatString","args":{"value":"✨…#321762a7ff → "✨ "
 {"@call":"formatString","args":{"value":"✨ ${/draft/book}"}} → "✨ "
 {"@call":"if","args":{"condition":{"@call"…#43a76f11aa → ""
@@ -182,7 +184,6 @@ speak_add button={} native=[["dictate",null],["haptic",null]]
 {"@call":"or","args":{"values":[{"@call":"…#9b9a5019c0 → true
 {"@call":"required","args":{"value":{"@pat…#c956a7bcca → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#bd861e1fa5 → 101.7
-{"@call":"round","args":{"digits":2,"value…#39ad678706 → 305
-{"@call":"sort","args":{"by":"saved","desc…#361ff66c67 → [{"book":"Wonder","id":"s3","page":90,"quote":…#ac3035700b
+{"@call":"sort","args":{"by":{"@path":"/vi…#62404f37e9 → [{"book":"Wonder","id":"s3","page":90,"quote":…#ac3035700b
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

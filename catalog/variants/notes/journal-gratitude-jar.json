@@ -5,7 +5,7 @@
  "icon": "cup-outline",
  "color": "#f472b6",
  "category": "Health",
- "desc": "Record three things you are thankful for.",
+ "desc": "Write down what you are thankful for.",
  "item": "entry",
  "items": "entries",
  "tip": "Be specific.",
@@ -66,7 +66,8 @@
   "files",
   "sketch",
   "attach",
-  "place"
+  "place",
+  "names"
  ],
  "replaces": [
   "journal-gratitude-jar"

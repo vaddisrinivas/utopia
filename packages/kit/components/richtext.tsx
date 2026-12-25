@@ -20,11 +20,11 @@ const COMPACT: Format[] = ["bold", "italic", "strike", "h2", "bullet", "number",
 /** Toolbar marks that are drawn as icons of the one set (ADR 0053), never as platform emoji. */
 const TOOL_ICONS: Record<string, string> = { "☑": "checkbox-marked-outline", "•": "format-list-bulleted", "❝": "format-quote-close", "🔗": "link-variant", "📷": "camera-outline", "↶": "undo", "</>": "code-tags" };
 const LEAD_MARK = /^(?:\p{Extended_Pictographic}\uFE0F?)\s*/u;
-const Tool = ({ text: raw, name, onPress, on }: { text: string; name: string; onPress: () => void; on?: boolean }) => {
+const Tool = ({ text: raw, name, onPress, on, off }: { text: string; name: string; onPress: () => void; on?: boolean; off?: boolean }) => {
   const mark = LEAD_MARK.test(raw) ? (raw.startsWith("✏") ? "pencil-outline" : "eye-outline") : TOOL_ICONS[raw], text = LEAD_MARK.test(raw) ? raw.replace(LEAD_MARK, "") : mark ? "" : raw, ink = on ? c.accentText : c.text; // a translated "✏️ Edit" keeps its words, not its emoji
   return (
-  <Pressable role="button" aria-label={name} accessibilityLabel={name} onPress={onPress} hitSlop={4}
-    style={{ minWidth: 36, height: 34, paddingHorizontal: 8, borderRadius: theme.round.sm, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.raised }}>
+  <Pressable role="button" aria-label={name} accessibilityLabel={name} disabled={off} aria-disabled={off} onPress={onPress} hitSlop={4}
+    style={{ minWidth: theme.minTarget, height: theme.minTarget, paddingHorizontal: 8, borderRadius: theme.round.sm, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.accent : c.raised, opacity: off ? 0.4 : 1 }}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
       {mark ? glyph(mark, 18, ink) : null}
       {text ? <Text style={{ color: ink, fontWeight: text === "B" ? "800" : "600", fontStyle: text === "I" ? "italic" : "normal", textDecorationLine: text === "S" ? "line-through" : "none" }}>{text}</Text> : null}
@@ -125,9 +125,9 @@ export const Sketch: ComponentRenderer = ({ def, node }) => {
       {ro ? null : (
         <View style={{ flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {Object.entries(inks()).map(([k, [name]]) => <Pressable key={k} role="radio" aria-checked={col === k} accessibilityLabel={name} onPress={() => setCol(k)}
-            style={{ width: 28, height: 28, borderRadius: theme.round.md, backgroundColor: ink(k), borderWidth: 3, borderColor: col === k ? c.accent : c.border }} />)}
+            style={{ width: theme.minTarget, height: theme.minTarget, alignItems: "center", justifyContent: "center" }}><View style={{ width: 28, height: 28, borderRadius: theme.round.md, backgroundColor: ink(k), borderWidth: 3, borderColor: col === k ? c.accent : c.border }} /></Pressable>)}
           <View style={{ flex: 1 }} />
-          <Tool text="↶" name="Undo" onPress={() => strokes.length && node.write(def.value, sketchText(strokes.slice(0, -1)))} />
+          <Tool text="↶" name="Undo" off={!strokes.length} onPress={() => strokes.length && node.write(def.value, sketchText(strokes.slice(0, -1)))} />
           <Tool text={tw("Clear")} name="Clear the drawing" onPress={() => node.write(def.value, "")} />
         </View>
       )}

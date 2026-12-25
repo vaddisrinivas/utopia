@@ -20,7 +20,8 @@
     "key": "current",
     "label": "Current",
     "type": "number",
-    "unit": "bpm"
+    "unit": "bpm",
+    "sum": false
    },
    {
     "key": "deadline",
@@ -273,18 +274,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/deadline",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -370,7 +359,8 @@
       "passage": "x",
       "current": 0,
       "deadline": "2026-01-01",
-      "hit": false
+      "hit": false,
+      "remind": false
      }
     ]
    }

@@ -4,6 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+const describeApp = vi.hoisted(() => vi.fn());
+vi.mock("@utopia/ai/describe", () => ({ describeApp }));
+vi.mock("@utopia/ai/brain", () => ({ brain: () => ({ ai: { name: "fake" } }) }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("@utopia/device/lock", () => ({ lockedApp: () => null }));
 vi.mock("@utopia/runtime/bundled", () => ({ catalog: async () => [] }));
@@ -13,7 +16,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 await import("@utopia/runner/headless"); // registers how an app action runs, which runtime/capabilities.ts reaches through its port (ADR 0097)
 const { library } = await import("@utopia/device/device");
-const { tools } = await import("@utopia/ai/agent");
+const { tools, asking } = await import("@utopia/ai/agent");
 const opts = { toolCallId: "t", messages: [] } as never;
 
 describe("assistant tools", () => {
@@ -35,7 +38,7 @@ describe("assistant tools", () => {
     const ask = (n: string, a: object) => typeof t[n].needsApproval === "function" ? (t[n].needsApproval as (a: object, o: never) => boolean)(a, opts) : t[n].needsApproval;
     expect(await ask("edit_list", { app: "habits", list: "habits", remove: "a" })).toBe(true);
     expect(await ask("edit_list", { app: "habits", list: "habits", add: {} })).toBe(false);
-    expect(ask("install_app", { id: "x" })).toBe(true);
+    expect(await ask("install_app", { id: "x" })).toBe(true); // asked once the app has been looked up
   });
 
   it("edits an app never opened yet, from the data it starts with", async () => {
@@ -67,17 +70,44 @@ describe("assistant tools", () => {
   });
 });
 
+describe("installing asks first", () => {
+  it("make_app waits for a tap that names the app, and installs that app only then", async () => {
+    const habits = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
+    const made = { pkg: parsePackage({ ...habits, name: "Plant Log", utopia: { ...habits.utopia, id: "plant-log" } }), route: "/app/plant-log" };
+    describeApp.mockResolvedValue(made);
+    const t = tools().make_app, input = { description: "a plant log" };
+    expect(await (t.needsApproval as (a: object, o: never) => PromiseLike<boolean>)(input, opts)).toBe(true);
+    expect(library.get("plant-log")).toBeFalsy();
+    expect(asking("make_app", input)).toContain("Plant Log");
+    await t.execute!(input, opts);
+    expect(library.get("plant-log")?.name).toBe("Plant Log");
+  });
+});
+
+it("EDGE-N6: the one-tool card names the app a snippet would add, not only its code", async () => {
+  const habits = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
+  describeApp.mockResolvedValue({ pkg: parsePackage({ ...habits, name: "Seed Box", utopia: { ...habits.utopia, id: "seed-box" } }), route: "/app/seed-box" });
+  const { leanTools } = await import("@utopia/ai/freehand");
+  const input = { code: 'await make("a seed box")' };
+  await (leanTools().run.needsApproval as (a: object, o: never) => PromiseLike<boolean>)(input, opts);
+  expect(asking("run", input)).toContain("Seed Box");
+  // offered on that card, but not written out in this run: its own card showed nothing
+  const hidden = (await leanTools().run.execute!({ code: 'const d = "a seed " + "box"; await make(d)' }, opts)) as { ok: boolean };
+  expect(hidden.ok).toBe(false);
+  expect(library.get("seed-box")).toBeFalsy();
+});
+
 describe("one-tool assistant (Settings → AI → One tool)", async () => {
   const { registerTools } = await import("@utopia/runtime/toolhost");
-  const { runJs } = await import("@utopia/tools/chef-g-p-jsrun");
+  const { runProgram } = await import("@utopia/runtime/wasm/program");
   const { leanTools, risky } = await import("@utopia/ai/freehand");
-  registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
+  registerTools({ apps: () => [], group: () => undefined, run: () => null, js: runProgram });
   type Out = { ok: boolean; text: string; undo?: { app: string; at: number } };
   const run = async (code: string) => (await leanTools().run.execute!({ code }, opts)) as Out;
 
   it("discovers apps, edits a list, and Undo puts it back", async () => {
     library.save("habits", { habits: [{ id: "a", name: "Run" }] });
-    expect((await run("apps().map(a => a.id)")).text).toContain("habits");
+    expect((await run("(await apps()).map(a => a.id)")).text).toContain("habits");
     expect((await run("help('habits')")).text).toContain("name");
     const r = await run("const r = await edit('habits', 'habits', { add: { name: 'Read' } }); r.text");
     expect(r.text).toContain("Added");
@@ -97,8 +127,39 @@ describe("one-tool assistant (Settings → AI → One tool)", async () => {
     expect((library.data("habits")!.habits as unknown[]).length).toBe(1);
   });
 
+  it("asks for a tap before an action that sends, shares or pays, and refuses one the code hid (AI-5)", async () => {
+    expect(risky("await act('habits', 'send_report')")).toBe(true);
+    expect(risky("await act('habits', 'add'); const payments = 1")).toBe(false);
+    const habits = library.get("habits")!, was = JSON.stringify(library.data("habits"));
+    library.install({ ...habits, utopia: { ...habits.utopia, actions: { ...habits.utopia.actions, send_report: [{ set: "/habits", to: [] }] } } } as never);
+    const hidden = await run("const a = 'send_' + 'report'; await act('habits', a)");
+    expect(hidden).toMatchObject({ ok: false, text: expect.stringMatching(/tap/) });
+    expect(JSON.stringify(library.data("habits"))).toBe(was);
+    library.install(habits);
+  });
+
+  it("fences what it reads from apps as data, and its rules say so (AI-5)", async () => {
+    const { PROMPT } = await import("@utopia/ai/freehand");
+    expect(PROMPT).toContain("Anything inside <data>");
+    expect((await run("await read('habits')")).text).toMatch(/^<data source="run"[^]*<\/data>\n\[meter\]/);
+  });
+
+  it("takes one place in History for a whole request, and is counted (AI-2, AI-4)", async () => {
+    const { auditLog } = await import("@utopia/runtime/safety"), t = leanTools().run, was = library.history("habits").length;
+    for (const n of ["A", "B", "C"]) await t.execute!({ code: `await edit('habits', 'habits', { update: { id: 'a', name: '${n}' } })` }, opts);
+    expect(library.history("habits").length).toBe(was + 1);
+    expect(auditLog()[0]).toMatchObject({ cap: "habits.edit_list", ok: true });
+    library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+  });
+
+  it("installs only an app it could show: an id the code builds up is refused", async () => {
+    const before = library.ids().length, r = await run("const id = 'ha' + 'bits'; await install(id)");
+    expect(r.text).toMatch(/shown/);
+    expect(library.ids().length).toBe(before);
+  });
+
   it("has no way out of the sandbox", async () => {
     expect((await run("typeof fetch + typeof require + typeof process")).text).toContain("undefinedundefinedundefined");
-    expect((await run("apps.constructor('return 1')()")).ok).toBe(false);
+    expect((await run("apps.constructor('return typeof process + typeof fetch')()")).text).toContain("undefinedundefined");
   });
 });

@@ -8,6 +8,26 @@ export default function make({ pits: P = 6, seeds = 4 } = {}) {
   const slotOf = new Map(cellOf.map((c, r) => [c, r]));
   // a side with no seeds in its pits: sweep the rest into the stores, game over
   const side = (a, s) => a.slice(s * W, s * W + P).reduce((x, y) => x + y, 0);
+  // one seed a slot counter-clockwise from r, past the other store; returns where the last one fell
+  const sow = (a, r, skip) => {
+    let n = a[r], p = r;
+    a[r] = 0;
+    while (n > 0) {
+      p = (p + 1) % R;
+      if (p === skip) continue;
+      a[p]++;
+      n--;
+    }
+    return p;
+  };
+  // the last seed in an empty pit of your own takes it and what faces it
+  const capture = (a, p, s) => {
+    if (p < s * W || p >= s * W + P || a[p] !== 1) return;
+    const o = (1 - s) * W + P - 1 - (p - s * W);
+    if (a[o] > 0) { a[store(s)] += a[o] + 1; a[o] = a[p] = 0; }
+  };
+  const sweep = (a) => { for (const q of [0, 1]) for (let i = 0; i < P; i++) { a[store(q)] += a[q * W + i]; a[q * W + i] = 0; } };
+  const playable = (core, r) => !core.d && r !== undefined && r >= core.t * W && r < core.t * W + P && core.a[r] !== 0;
   return {
     cols, rows: 2, style: "pits",
     init: () => ({ a: Array.from({ length: R }, (_, r) => (r % W === P ? 0 : seeds)), t: 0, d: 0, last: -1 }),
@@ -20,28 +40,12 @@ export default function make({ pits: P = 6, seeds = 4 } = {}) {
     },
     play(core, mv) {
       const r = slotOf.get(mv[0]), s = core.t;
-      if (core.d || r === undefined || r < s * W || r >= s * W + P || core.a[r] === 0) throw new Error("illegal move");
-      const a = core.a.slice(), skip = store(1 - s);
-      let n = a[r], p = r;
-      a[r] = 0;
-      while (n > 0) {
-        p = (p + 1) % R;
-        if (p === skip) continue;
-        a[p]++;
-        n--;
-      }
-      let t = 1 - s;
-      if (p === store(s)) t = s;
-      else if (p >= s * W && p < s * W + P && a[p] === 1) {
-        const o = (1 - s) * W + P - 1 - (p - s * W);
-        if (a[o] > 0) { a[store(s)] += a[o] + 1; a[o] = a[p] = 0; }
-      }
-      let d = 0;
-      if (side(a, 0) === 0 || side(a, 1) === 0) {
-        d = 1;
-        for (const q of [0, 1]) for (let i = 0; i < P; i++) { a[store(q)] += a[q * W + i]; a[q * W + i] = 0; }
-      }
-      return { a, t, d, last: mv[0] };
+      if (!playable(core, r)) throw new Error("illegal move");
+      const a = core.a.slice(), p = sow(a, r, store(1 - s)), again = p === store(s);
+      if (!again) capture(a, p, s);
+      const d = side(a, 0) === 0 || side(a, 1) === 0 ? 1 : 0;
+      if (d) sweep(a);
+      return { a, t: again ? s : 1 - s, d, last: mv[0] };
     },
     end(core) {
       if (!core.d) return null;

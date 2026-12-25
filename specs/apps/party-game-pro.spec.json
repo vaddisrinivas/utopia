@@ -2860,7 +2860,6 @@
        "component": "Game",
        "label": "Warm-up",
        "width": 320,
-       "height": 300,
        "game": {
         "seed": 3,
         "world": {

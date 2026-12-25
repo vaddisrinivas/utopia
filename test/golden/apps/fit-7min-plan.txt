@@ -1,19 +1,19 @@
 # fit-7min-plan — Seven Minute Plan
 
 ## data
-start #b1f60f0cf1 moves:[5] draft:object ui:object view:object $me:object
+start #48b412fee0 moves:[5] draft:object ui:object view:object $me:object
 computed /view/sortBy = "name"
 computed /view/desc = false
 computed /view/list = [{"area":"Core","done":false,"id":"s4","name":"Crunche…#f2daec2020
 computed /view/s/count = 5
 computed /view/base = [{"area":"Full body","done":true,"id":"s1","name":"Jum…#c3eee62259
 computed /view/s/done = 2
-computed /view/s/total = 150
+computed /view/s/total = 5
 computed /view/s/avg = 30
+computed /view/chart = [{"label":"Full body","value":1},{"label":"Legs","valu…#5aeb106095
 computed /view/s/pct = 40
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Seven Minute Plan\n\n- Crunches\n- Jumping jacks\n-…#e3f992d63f
-computed /view/chart = [{"label":"Full body","value":30},{"label":"Legs","val…#53d36ab366
 reload same; reopen same
 without /moves: filled
 migrate 0→1: /$golden = 23; /$version = 1
@@ -30,7 +30,7 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Moves" value=5
       Stat#st_done label="Done" value="2/5"
-      Stat#st_avg label="Avg Secs" value=30
+      Stat#st_avg label="Avg Seconds" value=30
     Row#quick_row align="center"
       TextField#quick_f label="Quick add" placeholder="e.g. Jumping jacks tomorrow" value="" weight=1
       Button#quick_go action=quick{}
@@ -39,11 +39,12 @@ newer data kept: 2
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find moves…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Secs","value":"secs"}]
-          List#list item={"meta":["secs","area"],"sub":"area","title":"name"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Legs","value":"L…#efad27bb26
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["name"] options=[{"label":"Name","value":"name"},{"label":"Seconds","v…#629963235d
+          List#list item={"meta":["secs","area"],"title":"name"}
             rows /view/list ×5
-              item title=["Crunches"] sub=["Core"] meta=[30,"Core"]
-              … 4 more rows #0a5227faad
+              item title=["Crunches"] meta=[30,"Core"]
+              … 4 more rows #265da13ffb
             primary "Done" action=toggle{"id":"s4","v":false}
             action "Edit" action=edit{"id":"s4"}
             action "Duplicate" action=dup{"area":"Core","done":false,"id":"s4","name":"…#cdf0ceb578
@@ -52,6 +53,7 @@ newer data kept: 2
       tab 1:
         Column#t_stats
           Ring#progress value=2 max=5 size=92 label="2 of 5 Done"
+          Plot#chart variant="donut" title="By Area" data=[{"label":"Full body","value":1},{"label":"Legs","valu…#5aeb106095
           Text#stats_note variant="caption" text="5 moves"
       tab 2:
         Column#t_more
@@ -69,8 +71,8 @@ newer data kept: 2
   Column#root
     Text#title text="## New move"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Jumping jacks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_secs label="Secs" variant="number" value=10
-    TextField#in_area label="Area" variant="shortText" value="Legs" placeholder="e.g. Full body"
+    TextField#in_secs label="Seconds" variant="number" value=10
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Legs"] options=[{"label":"Legs","value":"Legs"},{"label":"Core","valu…#f16082beda
     CheckBox#in_done label="Done" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
@@ -81,13 +83,13 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit move"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Jumping jacks" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
-    TextField#in_secs label="Secs" variant="number" value=10
-    TextField#in_area label="Area" variant="shortText" value="Legs" placeholder="e.g. Full body"
+    TextField#in_secs label="Seconds" variant="number" value=10
+    ChoicePicker#in_area label="Area" displayStyle="chips" value=["Legs"] options=[{"label":"Legs","value":"Legs"},{"label":"Core","valu…#f16082beda
     CheckBox#in_done label="Done" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -97,32 +99,32 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #7cb2cf6409
 delete_row button={"id":"s4"} toast=["Move deleted"]
   /moves = [{"area":"Full body","done":true,"id":"s1","name":"Jum…#6eecd17218
   /view/base = [{"area":"Full body","done":true,"id":"s1","name":"Jum…#6eecd17218
-  /view/chart/3/value = 30
+  /view/chart/3/value = 1
   /view/list = [{"area":"Full body","done":true,"id":"s1","name":"Jum…#76b57e5ad4
   /view/md = "# Seven Minute Plan\n\n- Jumping jacks\n- Plank\n- Pu…#14507c2e5b
   /view/s/count = 4
   /view/s/pct = 50
-  /view/s/total = 120
-  headless ok "Move deleted" #67e19d7b69
+  /view/s/total = 4
+  headless ok "Move deleted" #7cb2cf6409
 dup button={"area":"Core","done":false,"id":"s4","name":"Crunches","secs":30} toast=["Move copied"] native=[["haptic",null]]
   /moves = [{"area":"Core","at":"2026-03-14T15:09:26.000Z","done"…#56a011f7eb
   /view/base = [{"area":"Core","at":"2026-03-14T15:09:26.000Z","done"…#56a011f7eb
   /view/chart/0/label = "Core"
-  /view/chart/0/value = 90
+  /view/chart/0/value = 3
   /view/chart/1/label = "Full body"
   /view/chart/2/label = "Legs"
   /view/chart/3/label = "Arms"
-  /view/chart/3/value = 30
+  /view/chart/3/value = 1
   /view/list = [{"area":"Core","at":"2026-03-14T15:09:26.000Z","done"…#3d336574e5
   /view/md = "# Seven Minute Plan\n\n- Crunches\n- Crunches\n- Jump…#58665d546b
   /view/s/count = 6
   /view/s/pct = 33
-  /view/s/total = 180
-  headless ok "Move copied" #4f062f5ce1
+  /view/s/total = 6
+  headless ok "Move copied" #6b19ef08c0
 edit button={"id":"s4"} →edit
   /draft/area = "Core"
   /draft/id = "s4"
@@ -130,18 +132,18 @@ edit button={"id":"s4"} →edit
   /draft/secs = 30
   /ui/editing = "s4"
   /view/history/0/item = {"area":"Core","done":false,"id":"s4","name":"Crunches","secs":30}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #45229c4adf
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #7cb2cf6409
 pdf button={} native=[["pdf",{"text":"# Seven Minute Plan\n\n- Crunches\n- Jumping jacks\n- Plank\n- Push-ups\n- Wall sit","title":"Seven Minute Plan"}]]
 print button={} native=[["print",{"text":"# Seven Minute Plan\n\n- Crunches\n- Jumping jacks\n- Plank\n- Push-ups\n- Wall sit","title":"Seven Minute Plan"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #7cb2cf6409
 remove button={} toast=["Move deleted"]
-  headless ok "Move deleted" #67e19d7b69
+  headless ok "Move deleted" #7cb2cf6409
 save button={} toast=["Move is required"]
-  headless ok "Move is required" #67e19d7b69
+  headless ok "Move is required" #7cb2cf6409
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"fit-7min-plan.md","text":"# Seven Minute Plan\n\n- Crunches\n- Jumping jacks\n- Plank\n- Push-ups\n- Wall sit"}]]
 share button={} native=[["share","⏱️ Seven Minute Plan\n• Crunches\n• Jumping jacks\n• Plank\n• Push-ups\n• Wall sit"]]
 toggle button={"id":"s4","v":false} native=[["haptic",null]]
@@ -150,19 +152,20 @@ toggle button={"id":"s4","v":false} native=[["haptic",null]]
   /view/list/0/done = true
   /view/s/done = 3
   /view/s/pct = 60
-  headless ok "Done" #67e19d7b69
+  headless refused "Seven Minute Plan: What it was to change isn't there, so nothing changed"
 
 ## expressions ×27
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Sev…#495e4fb74e → "# Seven Minute Plan\n\n- Crunches\n- Jumping …#e3f992d63f
 {"@call":"concat","args":{"values":["⏱️ Se…#67392fbe00 → "⏱️ Seven Minute Plan\n• Crunches\n• Jumping j…#7a389eea58
 {"@call":"count","args":{"list":{"@path":"…#6fadaa7097 → 2
+{"@call":"count","args":{"list":{"@path":"/moves"}}} → 5
 {"@call":"find","args":{"id":{"@path":"/$e…#3ab3f1627f → null
 {"@call":"first","args":{"value":{"@path":"/draft/area"}}} → "Legs"
 {"@call":"formatString","args":{"value":"$…#b340c51c11 → "5 moves"
 {"@call":"formatString","args":{"value":"$…#246d2aab86 → "2 of 5 Done"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/5"
-{"@call":"groupSum","args":{"by":"area","f…#70abd58442 → [{"label":"Full body","value":30},{"label":"Le…#53d36ab366
+{"@call":"groupCount","args":{"field":"are…#4147ea76fe → [{"label":"Full body","value":1},{"label":"Leg…#5aeb106095
 {"@call":"if","args":{"condition":{"@call"…#902db15b32 → ""
 {"@call":"if","args":{"condition":{"@call"…#e72de5ea1d → "name"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 5
@@ -174,9 +177,8 @@ toggle button={"id":"s4","v":false} native=[["haptic",null]]
 {"@call":"length","args":{"value":{"@path":"/moves"}}} → 5
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#7b8ed305c5 → false
-{"@call":"parseText","args":{"fields":["na…#2713ceaf36 → {}
+{"@call":"parseText","args":{"fields":{"ar…#87d6b14754 → {}
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 40
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#7eb615b09c → 30
-{"@call":"round","args":{"digits":2,"value…#c4c448fc56 → 150
-{"@call":"sort","args":{"by":"name","desc"…#566782961c → [{"area":"Core","done":false,"id":"s4","name":…#f2daec2020
+{"@call":"sort","args":{"by":{"@path":"/vi…#4f959ecf50 → [{"area":"Core","done":false,"id":"s4","name":…#f2daec2020

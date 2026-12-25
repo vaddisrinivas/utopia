@@ -24,7 +24,8 @@
    {
     "key": "stars",
     "label": "Stars",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "helper",
@@ -86,24 +87,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/bakes"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "stars"
       }
@@ -319,18 +303,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -447,7 +419,8 @@
       "name": "x",
       "day": "2026-01-01",
       "stars": 0,
-      "helper": "x"
+      "helper": "x",
+      "remind": false
      }
     ]
    }

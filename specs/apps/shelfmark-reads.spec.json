@@ -24,7 +24,12 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Want",
+     "Reading",
+     "Finished"
+    ]
    },
    {
     "key": "pages",
@@ -335,11 +340,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

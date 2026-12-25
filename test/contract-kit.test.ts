@@ -1,3 +1,4 @@
+// @no-shell
 // CONTRACT1 (+ OFFLINE1, VER1): one data-driven pass over every app in apps/. Adding an app adds no test code.
 // "First open non-empty" needs NOEMPTY1 (lane/NOEMPTY1) merged: before it a fresh start has empty seed lists.
 import { catalogV2 } from "../scripts/lib/catalog";

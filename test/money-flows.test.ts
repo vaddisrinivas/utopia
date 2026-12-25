@@ -126,8 +126,7 @@ describe("money (flagship)", () => {
     expect(travel.base).toBe(Math.round(Number(travel.balance) * 1.08 * 100) / 100);
     const idx = (a.v("rates") as Row[]).findIndex((r) => r.cur === "EUR");
     await a.set(`/rates/${idx}/rate`, 1.2);
-    await a.act("recalc");
-    expect((a.v("accounts") as Row[]).find((x) => x.id === travel.id)!.base).toBe(Number(travel.balance) * 1.2);
+    expect((a.v("view/accounts") as Row[]).find((x) => x.id === travel.id)!.base).toBe(Number(travel.balance) * 1.2);
     expect(a.v("view/s/worth") as number).toBeGreaterThan(worth);
     await a.set("/ui/rc", ["CHF"]); await a.set("/ui/rv", 1.1);
     await a.act("add_rate");
@@ -142,7 +141,7 @@ describe("money (flagship)", () => {
     expect(first.length === n || first.length === n + 1).toBe(true);
     const mine = first.find((w) => w.month === thisMonth)!;
     expect(mine).toMatchObject({ assets: a.v("view/s/assets"), debts: a.v("view/s/debts"), net: a.v("view/s/worth") });
-    await a.act("transfer"); await a.set("/accounts/0/balance", 5000); await a.act("recalc");
+    await a.act("transfer"); await a.set("/accounts/0/balance", 5000);
     await a.act("snapshot");
     const again = (a.v("worthlog") as Row[]);
     expect(again.length, "the same month is updated, not added twice").toBe(first.length);

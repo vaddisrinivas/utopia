@@ -1,3 +1,4 @@
+// @no-shell
 // Zero-config sharing: no relay typed -> the default relay, and the invite carries it.
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RELAY, joinShare, newShare, shareText } from "@utopia/runtime/session/shared";

@@ -24,7 +24,12 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Positive",
+     "Concern",
+     "Parent contacted"
+    ]
    },
    {
     "key": "detail",
@@ -393,18 +398,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -582,7 +575,8 @@
       "student": "x",
       "day": "2026-01-01",
       "kind": "x",
-      "detail": "x"
+      "detail": "x",
+      "remind": false
      }
     ]
    }

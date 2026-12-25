@@ -11,6 +11,42 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_items": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/items"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
+   "/view/members": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@call": "moved",
+      "args": {
+       "list": {
+        "@path": "/members"
+       },
+       "field": "points",
+       "rows": {
+        "@path": "/chorelog"
+       },
+       "amount": "points"
+      }
+     },
+     "field": "points",
+     "rows": {
+      "@path": "/claims"
+     },
+     "amount": "cost"
+    }
+   },
    "/nav": [
     {
      "label": "🏠 Today",
@@ -426,10 +462,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -457,7 +517,7 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@path": "/members"
+      "@path": "/view/members"
      },
      "by": "points",
      "desc": true
@@ -470,7 +530,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/members"
+        "@path": "/view/members"
        },
        "where": {
         "kid": true
@@ -494,7 +554,7 @@
     "@call": "find",
     "args": {
      "list": {
-      "@path": "/members"
+      "@path": "/view/members"
      },
      "id": {
       "@call": "first",
@@ -989,7 +1049,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "low": true
@@ -1025,7 +1085,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "where": {
         "room": {
@@ -1068,7 +1128,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      }
     }
    },
@@ -1079,7 +1139,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "field": "value"
       }
@@ -1091,7 +1151,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "above": {
       "warranty": {
@@ -1116,7 +1176,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "above": {
       "warranty": "2000-01-01"
@@ -1136,7 +1196,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "above": {
         "warranty": {
@@ -1164,7 +1224,7 @@
     "@call": "find",
     "args": {
      "list": {
-      "@path": "/items"
+      "@path": "/view/moved_items"
      },
      "id": {
       "@path": "/ui/item"
@@ -1434,6 +1494,18 @@
             ]
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -1657,6 +1729,32 @@
        "x": 1
       }
      ]
+    }
+   },
+   "/view/s/ahead": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/upkeeplog"
+         },
+         "above": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        }
+       },
+       "field": "cost"
+      }
+     },
+     "digits": 2
     }
    }
   },
@@ -2774,12 +2872,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/item/qty"
      }
     },
     {
@@ -2935,6 +3039,27 @@
        ],
        "else": [
         {
+         "set": "/ui/cand/qty",
+         "to": {
+          "@call": "unmoved",
+          "args": {
+           "list": {
+            "@path": "/view/moved_items"
+           },
+           "id": {
+            "@path": "/ui/editing/item"
+           },
+           "field": "qty",
+           "to": {
+            "@path": "/ui/cand/qty"
+           },
+           "was": {
+            "@path": "/ui/was"
+           }
+          }
+         }
+        },
+        {
          "patch": "/items",
          "id": {
           "@path": "/ui/editing/item"
@@ -3033,7 +3158,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/items"
+            "@path": "/view/moved_items"
            },
            "where": {
             "code": {
@@ -3103,7 +3228,7 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "id": {
         "@path": "/$event/id"
@@ -3112,35 +3237,40 @@
      }
     },
     {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/ui/c/qty"
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
+         {
+          "@path": "/$event/id"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
      "patch": "/items",
      "id": {
       "@path": "/$event/id"
      },
      "with": {
-      "qty": {
-       "@call": "if",
-       "args": {
-        "condition": {
-         "@call": "gt",
-         "args": {
-          "a": {
-           "@path": "/ui/c/qty"
-          },
-          "b": 0
-         }
-        },
-        "then": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/ui/c/qty"
-          },
-          "b": 1
-         }
-        },
-        "else": 0
-       }
-      },
       "low": {
        "@call": "lt",
        "args": {
@@ -3174,7 +3304,7 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/items"
+        "@path": "/view/moved_items"
        },
        "id": {
         "@path": "/$event/id"
@@ -3368,28 +3498,15 @@
       },
       "room": {
        "@path": "/ui/c/room"
-      }
+      },
+      "up": [
+       {
+        "@path": "/ui/c/who"
+       }
+      ],
+      "down": []
      },
      "top": true
-    },
-    {
-     "patch": "/members",
-     "id": {
-      "@path": "/ui/c/who"
-     },
-     "with": {
-      "points": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/ui/w/points"
-        },
-        "b": {
-         "@path": "/ui/c/points"
-        }
-       }
-      }
-     }
     },
     {
      "if": {
@@ -3868,25 +3985,6 @@
        ],
        "else": [
         {
-         "patch": "/members",
-         "id": {
-          "@path": "/ui/w/id"
-         },
-         "with": {
-          "points": {
-           "@call": "sub",
-           "args": {
-            "a": {
-             "@path": "/ui/w/points"
-            },
-            "b": {
-             "@path": "/ui/r/cost"
-            }
-           }
-          }
-         }
-        },
-        {
          "add": "/claims",
          "item": {
           "reward": {
@@ -3901,7 +3999,13 @@
           "date": {
            "@call": "today",
            "args": {}
-          }
+          },
+          "up": [],
+          "down": [
+           {
+            "@path": "/ui/w/id"
+           }
+          ]
          },
          "top": true
         },
@@ -4723,6 +4827,11 @@
     "slot": "choice",
     "recipe": "id",
     "title": "text"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -5374,7 +5483,48 @@
     "items": {
      "text": "name"
     }
-   }
+   },
+   "settings": [
+    {
+     "label": "Currency",
+     "type": "text",
+     "path": "/settings/currency",
+     "hint": "A currency code, like USD, EUR or INR"
+    },
+    {
+     "label": "Money for one point",
+     "type": "number",
+     "path": "/settings/pointValue",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "label": "Warn before a warranty ends",
+     "type": "number",
+     "path": "/settings/warrantyDays",
+     "min": 1,
+     "max": 365,
+     "unit": "days"
+    },
+    {
+     "label": "Show upkeep that is due within",
+     "type": "number",
+     "path": "/settings/upkeepDays",
+     "min": 1,
+     "max": 365,
+     "unit": "days"
+    },
+    {
+     "label": "Remind about chores and upkeep",
+     "type": "switch",
+     "path": "/settings/remind"
+    },
+    {
+     "label": "Name of your home",
+     "type": "text",
+     "path": "/settings/family"
+    }
+   ]
   },
   "permissions": [
    "share",
@@ -6343,7 +6493,8 @@
        "scan": "",
        "qrf": ""
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -6803,8 +6954,7 @@
          "value": "${points} pts"
         }
        },
-       "tone": "accent",
-       "score": true
+       "tone": "accent"
       },
       {
        "id": "g27",
@@ -6931,7 +7081,8 @@
           }
          }
         }
-       ]
+       ],
+       "cards": false
       },
       {
        "id": "t42",
@@ -7753,8 +7904,7 @@
          "value": "${points} pts"
         }
        },
-       "tone": "accent",
-       "score": true
+       "tone": "accent"
       },
       {
        "id": "g25",
@@ -8076,8 +8226,7 @@
          "value": "${points} pts"
         }
        },
-       "tone": "accent",
-       "score": true
+       "tone": "accent"
       },
       {
        "id": "g52",
@@ -9387,7 +9536,7 @@
         "@call": "count",
         "args": {
          "list": {
-          "@path": "/items"
+          "@path": "/view/moved_items"
          },
          "where": {
           "low": true
@@ -9944,13 +10093,35 @@
        "weight": 1
       },
       {
+       "id": "s_ahead",
+       "component": "Stat",
+       "label": "Coming up",
+       "value": {
+        "@path": "/view/s/ahead"
+       },
+       "weight": 1,
+       "currency": {
+        "@path": "/settings/currency"
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/view/s/ahead"
+         },
+         "b": 0
+        }
+       }
+      },
+      {
        "id": "r14",
        "component": "Row",
        "children": [
         "s10",
         "s11",
         "s12",
-        "s13"
+        "s13",
+        "s_ahead"
        ],
        "align": "stretch"
       },
@@ -11527,7 +11698,6 @@
        "data": {
         "@path": "/view/week"
        },
-       "score": true,
        "@accessibility": {
         "label": "Points earned this week by person"
        }
@@ -14057,6 +14227,13 @@
       "slot": "x",
       "recipe": "x",
       "title": "x"
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

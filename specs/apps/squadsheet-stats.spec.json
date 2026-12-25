@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_stat_lines": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/stat lines"
+     },
+     "field": "goals",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -20,7 +33,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/stat lines"
+        "@path": "/view/moved_stat_lines"
        },
        "search": {
         "@path": "/ui/q"
@@ -33,7 +46,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/stat lines"
+      "@path": "/view/moved_stat_lines"
      }
     }
    },
@@ -44,7 +57,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/stat lines"
+        "@path": "/view/moved_stat_lines"
        },
        "field": "goals"
       }
@@ -59,7 +72,7 @@
       "@call": "avg",
       "args": {
        "list": {
-        "@path": "/stat lines"
+        "@path": "/view/moved_stat_lines"
        },
        "field": "goals"
       }
@@ -122,7 +135,22 @@
            "@path": "/draft/name"
           },
           "goals": {
-           "@path": "/draft/goals"
+           "@call": "unmoved",
+           "args": {
+            "list": {
+             "@path": "/view/moved_stat_lines"
+            },
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "field": "goals",
+            "to": {
+             "@path": "/draft/goals"
+            },
+            "was": {
+             "@path": "/ui/was"
+            }
+           }
           },
           "assists": {
            "@path": "/draft/assists"
@@ -163,12 +191,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/stat lines"
+        "@path": "/view/moved_stat_lines"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/goals"
      }
     },
     {
@@ -238,25 +272,31 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "go": "add"
     }
    ],
    "bump": [
     {
-     "patch": "/stat lines",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "goals": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
+     "add": "/moves",
+     "item": {
+      "amount": 1,
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "down": []
      }
     },
     {
@@ -269,6 +309,11 @@
     "name": "text",
     "goals": "number",
     "assists": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -333,7 +378,8 @@
        "found": {},
        "day": ""
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -545,7 +591,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/stat lines"
+            "@path": "/view/moved_stat_lines"
            }
           }
          },
@@ -823,6 +869,13 @@
       "name": "x",
       "goals": 0,
       "assists": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

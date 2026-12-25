@@ -390,18 +390,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -602,7 +590,8 @@
       "student": "x",
       "day": "2026-01-01",
       "here": false,
-      "note": "x"
+      "note": "x",
+      "remind": false
      }
     ]
    }

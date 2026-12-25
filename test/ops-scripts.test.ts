@@ -1,3 +1,4 @@
+// @no-shell
 // R27B: the local load, DR and monitoring scripts (ADR 0104). Hermetic: temp dirs, no network.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

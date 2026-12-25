@@ -6,6 +6,7 @@ import { approveBg, runBg, type BgAgent } from "@utopia/ai/bgAgent";
 import { inbox } from "@utopia/ai/inbox";
 import { auditLog, undoLast } from "@utopia/runtime/safety";
 import type { Deps } from "@utopia/runtime/jobs";
+import { setLibrary } from "@utopia/util/libraryPort";
 
 const store = new Map<string, string>(), ran: string[] = [], kept: string[] = [];
 const base = (): Deps => ({ store: { get: (k) => store.get(k) ?? null, set: (k, v) => void store.set(k, v) }, exec: async (cap) => (ran.push(cap), { ok: true, text: "ok" }) });
@@ -37,6 +38,16 @@ describe("background agents", () => {
     const restored: string[] = [];
     expect(undoLast((app) => restored.push(app), 2)).toBe(2);
     expect(restored).toEqual(["notes", "notes"]);
+  });
+  it("one firing takes one place in History, the next firing another", async () => {
+    const b: BgAgent = { ...a, steps: [{ capability: "money.add" }, { capability: "money.add" }] };
+    setLibrary({ data: () => ({ ran: ran.length }) } as never);
+    await runBg(b, { kind: "time", now: 60_000 }, base(), { keep }, 60_000);
+    expect(ran).toHaveLength(2);
+    expect(kept).toEqual(["money"]);
+    localStorage.removeItem("utopia:agentcount"); localStorage.removeItem("utopia:agentlog");
+    await runBg(b, { kind: "time", now: 120_000 }, base(), { keep }, 120_000);
+    expect(kept).toEqual(["money", "money"]);
   });
   it("stops at its own daily budget", async () => {
     const b: BgAgent = { ...a, steps: [{ capability: "money.add" }, { capability: "money.add" }, { capability: "money.add" }] };

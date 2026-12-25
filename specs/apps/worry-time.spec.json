@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "worry-time",
   "name": "Worry Time",
   "icon": "clock-outline",
@@ -19,12 +19,20 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Work",
+     "Money",
+     "Health",
+     "People",
+     "Future"
+    ]
    },
    {
     "key": "chance",
     "label": "Chance",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "solved",
@@ -54,221 +62,7 @@
     "chance": 15,
     "solved": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/worries"
-     },
-     "by": "type",
-     "field": "chance"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "worry",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/worries"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/worry"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Worry is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/worries",
-         "top": true,
-         "item": {
-          "worry": {
-           "@path": "/draft/worry"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "chance": {
-           "@path": "/draft/chance"
-          },
-          "solved": {
-           "@path": "/draft/solved"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/worries",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "worry": {
-           "@path": "/draft/worry"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "chance": {
-           "@path": "/draft/chance"
-          },
-          "solved": {
-           "@path": "/draft/solved"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Worry saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🕰️ Worry Time\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "worry"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "worries": {
-     "text": "worry"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "7151201680aaab91"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "worry": "",
-    "type": [
-     "Work"
-    ],
-    "chance": 0,
-    "solved": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "worry"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {

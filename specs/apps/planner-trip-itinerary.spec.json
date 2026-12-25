@@ -1282,7 +1282,13 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@path": "/trip/budget"
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/trip/budget"
+           },
+           "b": 0
+          }
          },
          "then": {
           "@path": "/trip/budget"
@@ -2738,7 +2744,8 @@
       "booked": false,
       "ref": "x",
       "address": "x",
-      "note": "x"
+      "note": "x",
+      "remind": false
      }
     ]
    }

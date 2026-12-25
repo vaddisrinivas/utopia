@@ -6,13 +6,13 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 const m = vi.hoisted(() => ({ files: new Map<string, string>() }));
 vi.mock("@utopia/runtime/session/drive", async (real) => ({
   ...(await real<object>()),
-  appData: async () => ({ name: "Google Drive", read: async (n: string) => m.files.get(n) ?? null, write: async (n: string, t: string) => void m.files.set(n, t) }),
+  appData: async () => ({ name: "Google Drive", list: async () => [...m.files.keys()], read: async (n: string) => m.files.get(n) ?? null, write: async (n: string, t: string) => void m.files.set(n, t) }),
 }));
 const g = globalThis as Record<string, unknown>, cred = { create: vi.fn(), get: vi.fn() };
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });
 g.location = { hostname: "apps.example.test" };
 const { prfKey, passkeyPrf } = await import("@utopia/sync/webPasskey");
-const { googleOpens, googleIo, lockWithPasskey, unlockWithPasskey } = await import("@utopia/sync/google");
+const { googleOpens, googleFile, lockWithPasskey, unlockWithPasskey } = await import("@utopia/sync/google");
 const { syncOnce } = await import("./folderRound");
 
 const OUT = new Uint8Array(32).fill(7); // what the passkey's PRF gives for Utopia's salt: the same on every device it syncs to
@@ -64,7 +64,7 @@ describe("passkey PRF as the key to your sync code", () => {
 
   it("tells whether a code opens what's in Google: any code on a first device, only the right one after", async () => {
     expect(await googleOpens("abcd-efgh")).toBe(true);
-    await syncOnce((await googleIo())!, "abcd-efgh", {}, { apps: { notes: {} } });
+    await syncOnce((await googleFile(false, "abcd-efgh"))!, "abcd-efgh", {}, { apps: { notes: {} } });
     expect(await googleOpens("abcd-efgh")).toBe(true);
     expect(await googleOpens("other-code")).toBe(false);
   });

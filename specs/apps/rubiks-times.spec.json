@@ -18,6 +18,7 @@
    },
    {
     "key": "seconds",
+    "sum": false,
     "label": "Seconds",
     "type": "number"
    },
@@ -78,24 +79,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/solves"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "seconds"
       }
@@ -290,18 +274,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -379,7 +351,8 @@
      {
       "cube": "x",
       "seconds": 0,
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

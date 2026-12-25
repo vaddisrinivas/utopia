@@ -1,0 +1,149 @@
+{
+ "id": "allowance",
+ "summary": "So many a year: what is used this year and what is left of your allowance.",
+ "needs": [
+  "num",
+  "date"
+ ],
+ "provides": [
+  "function:startOf",
+  "function:sum"
+ ],
+ "settings": [
+  {
+   "label": "How many you have in a year (0 is none)",
+   "type": "number",
+   "path": "/settings/year",
+   "default": 0,
+   "min": 0,
+   "step": 1
+  }
+ ],
+ "computed": {
+  "/view/s/jan1": {
+   "@call": "concat",
+   "args": {
+    "values": [
+     {
+      "@call": "formatDate",
+      "args": {
+       "value": {
+        "@call": "today",
+        "args": {}
+       },
+       "format": "yyyy"
+      }
+     },
+     "-01-01"
+    ]
+   }
+  },
+  "/view/s/used": {
+   "@call": "sum",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/view/s/jan1"
+         },
+         "days": -1
+        }
+       }
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "yyyy"
+           }
+          },
+          "-12-32"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "field": "{{num}}"
+   }
+  },
+  "/view/usedSays": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/settings/year"
+      },
+      "b": 0
+     }
+    },
+    "then": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/used"
+        },
+        "b": {
+         "@path": "/settings/year"
+        }
+       }
+      },
+      "then": {
+       "@call": "formatString",
+       "args": {
+        "value": "${sub(a: ${/view/s/used}, b: ${/settings/year})} more than your ${/settings/year}"
+       }
+      },
+      "else": {
+       "@call": "formatString",
+       "args": {
+        "value": "${sub(a: ${/settings/year}, b: ${/view/s/used})} of ${/settings/year} left"
+       }
+      }
+     }
+    },
+    "else": "Set how many you have in the app's settings"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "al",
+   "component": "Stat",
+   "label": "{{numLabel}} this year",
+   "value": {
+    "@path": "/view/s/used"
+   },
+   "caption": {
+    "@path": "/view/usedSays"
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "al",
+   "order": 21
+  }
+ ]
+}

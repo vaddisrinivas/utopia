@@ -11,6 +11,18 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_waterlog": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/waterlog"
+     },
+     "field": "glasses",
+     "rows": {
+      "@path": "/moves"
+     }
+    }
+   },
    "/view/today": {
     "@call": "filter",
     "args": {
@@ -284,7 +296,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/waterlog"
+        "@path": "/view/moved_waterlog"
        },
        "where": {
         "date": {
@@ -297,23 +309,31 @@
     }
    },
    "/view/s/water": {
-    "@call": "sum",
+    "@call": "max",
     "args": {
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/waterlog"
-       },
-       "where": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        }
+     "list": [
+      0,
+      {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/moved_waterlog"
+          },
+          "where": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           }
+          }
+         }
+        },
+        "field": "glasses"
        }
       }
-     },
-     "field": "glasses"
+     ]
     }
    },
    "/view/streak": {
@@ -372,6 +392,18 @@
            "args": {}
           },
           "days": -7
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 1
          }
         }
        }
@@ -2003,7 +2035,38 @@
    "dictate": [
     {
      "native": "dictate",
-     "into": "/ui/say"
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/ui/say",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/ui/say"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/say"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
     }
    ],
    "ai_est": [
@@ -2207,20 +2270,19 @@
      ],
      "else": [
       {
-       "patch": "/waterlog",
-       "id": {
-        "@path": "/view/wt/id"
-       },
-       "with": {
-        "glasses": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@path": "/view/wt/glasses"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [
+         {
+          "@path": "/view/wt/id"
          }
-        }
+        ],
+        "down": []
        }
       }
      ]
@@ -2252,7 +2314,7 @@
          "@call": "gt",
          "args": {
           "a": {
-           "@path": "/view/wt/glasses"
+           "@path": "/view/s/water"
           },
           "b": 0
          }
@@ -2262,20 +2324,19 @@
      },
      "then": [
       {
-       "patch": "/waterlog",
-       "id": {
-        "@path": "/view/wt/id"
-       },
-       "with": {
-        "glasses": {
-         "@call": "sub",
-         "args": {
-          "a": {
-           "@path": "/view/wt/glasses"
-          },
-          "b": 1
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
+         {
+          "@path": "/view/wt/id"
          }
-        }
+        ]
        }
       }
      ]
@@ -2875,6 +2936,11 @@
     "start": "text",
     "end": "text",
     "goal": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -3569,7 +3635,8 @@
        ],
        "w": 0
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -5851,7 +5918,20 @@
          "name": "remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "del_t",
@@ -7309,6 +7389,13 @@
       "start": "x",
       "end": "x",
       "goal": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

@@ -6,6 +6,9 @@ export const EditorToApp = z.discriminatedUnion("t", [
   z.object({ v: z.literal(1), t: z.literal("change"), blocks: z.array(z.looseObject({ id: z.string(), type: z.string() })) }),
   z.object({ v: z.literal(1), t: z.literal("open"), id: z.string() }),
   z.object({ v: z.literal(1), t: z.literal("edge"), dir: z.enum(["prev", "next"]) }),
+  z.object({ v: z.literal(1), t: z.literal("split"), blocks: z.array(z.looseObject({ id: z.string(), type: z.string() })) }),
+  z.object({ v: z.literal(1), t: z.literal("undo") }),
   z.object({ v: z.literal(1), t: z.literal("height"), px: z.number().finite().nonnegative() }),
+  z.object({ v: z.literal(1), t: z.literal("caret"), on: z.boolean() }),
 ]);
 export type EditorToApp = z.infer<typeof EditorToApp>;

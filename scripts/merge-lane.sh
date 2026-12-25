@@ -4,7 +4,7 @@
 set -uo pipefail
 id=${1:?id}; title=${2:?title}
 root=$(git rev-parse --path-format=absolute --git-common-dir | sed 's#/.git$##'); cd "$root" || exit 1
-B="$HOME/.cache/utopia-batch"; mkdir -p "$B"; echo 0 > "$B/count"
+B="$HOME/.cache/utopia-batch"; mkdir -p "$B"
 if [[ -f $B/failed ]]; then cat "$B/failed" >> docs/roadmap/prep/verify-failures.log 2>/dev/null; rm "$B/failed"; echo "note: earlier batch verify failure saved to prep/verify-failures.log"; fi
 [[ $id == R* ]] && title=$"$title"$'\n\nnecessity: primitive'
 before=$(git rev-parse master)

@@ -19,11 +19,16 @@
    {
     "key": "result",
     "label": "Result",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Win",
+     "Loss",
+     "Tie"
+    ]
    },
    {
     "key": "pts",
-    "label": "Pts",
+    "label": "Points",
     "type": "number"
    },
    {
@@ -111,24 +116,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/games"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "pts"
       }
@@ -382,18 +370,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -486,7 +462,8 @@
       "result": "x",
       "pts": 0,
       "date": "2026-01-01",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

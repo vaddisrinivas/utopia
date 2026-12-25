@@ -66,15 +66,17 @@
     "args": {
      "by": "page",
      "list": {
-      "@call": "filter",
+      "@call": "linked",
       "args": {
        "list": {
         "@path": "/notes"
        },
-       "where": {
-        "book": {
-         "@path": "/view/b/title"
-        }
+       "field": "book",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "name": {
+        "@path": "/view/b/title"
        }
       }
      }
@@ -122,13 +124,51 @@
      },
      "above": {
       "at": {
-       "@call": "addDays",
+       "@call": "dateAt",
        "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "value": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
+       }
+      }
+     },
+     "below": {
+      "at": {
+       "@call": "dateAt",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
+         }
+        },
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
        }
       }
      }
@@ -376,6 +416,12 @@
      }
     },
     {
+     "set": "/draft/bookId",
+     "to": {
+      "@path": "/ui/book"
+     }
+    },
+    {
      "set": "/draft/page",
      "to": {
       "@path": "/view/b/page"
@@ -430,20 +476,18 @@
         "@call": "not",
         "args": {
          "value": {
-          "@call": "length",
+          "@call": "required",
           "args": {
            "value": {
             "@path": "/draft/note"
-           },
-           "min": 8,
-           "max": 2000
+           }
           }
          }
         }
        },
        "then": [
         {
-         "toast": "Add a meaningful quote or thought"
+         "toast": "Add a quote or thought first"
         }
        ],
        "else": [
@@ -485,6 +529,21 @@
              "item": {
               "book": {
                "@path": "/draft/book"
+              },
+              "bookId": {
+               "@call": "linkId",
+               "args": {
+                "list": {
+                 "@path": "/books"
+                },
+                "name": {
+                 "@path": "/draft/book"
+                },
+                "by": "title",
+                "id": {
+                 "@path": "/draft/bookId"
+                }
+               }
               },
               "note": {
                "@path": "/draft/note"
@@ -574,6 +633,21 @@
              "with": {
               "book": {
                "@path": "/draft/book"
+              },
+              "bookId": {
+               "@call": "linkId",
+               "args": {
+                "list": {
+                 "@path": "/books"
+                },
+                "name": {
+                 "@path": "/draft/book"
+                },
+                "by": "title",
+                "id": {
+                 "@path": "/draft/bookId"
+                }
+               }
               },
               "note": {
                "@path": "/draft/note"
@@ -896,6 +970,28 @@
         }
        ],
        "else": [
+        {
+         "set": "/notes",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/notes"
+           },
+           "field": "book",
+           "to": {
+            "@path": "/books"
+           },
+           "by": "title",
+           "id": {
+            "@path": "/ui/bedit"
+           },
+           "name": {
+            "@path": "/bd/title"
+           }
+          }
+         }
+        },
         {
          "patch": "/books",
          "id": {
@@ -1342,7 +1438,40 @@
      "value": "/view/s/yearBooks",
      "of": "/goal/books"
     }
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/notes"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/notes",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/notes"
+          },
+          "field": "book",
+          "to": {
+           "@path": "/books"
+          },
+          "by": "title"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -1740,7 +1869,6 @@
       {
        "id": "st_streak",
        "component": "Stat",
-       "score": true,
        "label": "Streak",
        "value": {
         "@path": "/view/s/streak"
@@ -2764,16 +2892,14 @@
        "@checks": [
         {
          "condition": {
-          "@call": "length",
+          "@call": "required",
           "args": {
            "value": {
             "@path": "/draft/note"
-           },
-           "min": 8,
-           "max": 2000
+           }
           }
          },
-         "message": "Add at least 8 characters of note text"
+         "message": "Quote or thought is required"
         }
        ]
       },
@@ -3000,16 +3126,14 @@
        "@checks": [
         {
          "condition": {
-          "@call": "length",
+          "@call": "required",
           "args": {
            "value": {
             "@path": "/draft/note"
-           },
-           "min": 8,
-           "max": 2000
+           }
           }
          },
-         "message": "Add at least 8 characters of note text"
+         "message": "Quote or thought is required"
         }
        ]
       },

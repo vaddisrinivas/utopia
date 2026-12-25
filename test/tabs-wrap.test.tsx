@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 // Tab strip at phone width (390): every label is in a wrapping row, never a clipping horizontal scroller.
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { AppView } from "@utopia/core/AppView";
 import { parseV1 } from "./support/v1";
 
-afterEach(cleanup);
 it("five tabs at 390px wrap in one tablist and all labels render", () => {
   vi.stubGlobal("innerWidth", 390);
   const titles = ["Hoop", "Putt", "Match", "Leaderboard", "Settings"];

@@ -34,7 +34,7 @@ function FormColumn({ node, ids }: { node: NodeApi; ids: unknown[] }) {
   const dictate = find("dictate");
   const mic = (field: ReactNode) => !dictate ? field : (
     <View>{field}
-      <Pressable role="button" aria-label={tw("Dictate")} onPress={() => node.dispatch(defs(dictate).action)} style={{ position: "absolute", right: 10, bottom: 10, padding: 6, borderRadius: theme.round.pill, backgroundColor: c.surface }}>{glyph("microphone-outline", 20, c.muted)}</Pressable>
+      <Pressable role="button" aria-label={tw("Dictate")} onPress={() => node.dispatch(defs(dictate).action)} style={{ position: "absolute", right: 4, bottom: 4, minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", borderRadius: theme.round.pill, backgroundColor: c.surface }}>{glyph("microphone-outline", 20, c.muted)}</Pressable>
     </View>);
   const short = (id: unknown) => kind(id) === "DateTimeInput" || kind(id) === "Slider" || (kind(id) === "TextField" && defs(id).variant === "number");
 

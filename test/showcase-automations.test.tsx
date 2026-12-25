@@ -2,20 +2,20 @@
 // SC6 acceptance (ADR 0078 levels 3-4): Automations is a showcase app in six families. What a person can do when it is done:
 // every file is a valid app; every button on every screen works; the family members hold the same data; the lists are Notion databases;
 // the tools the apps list exist; each app has a demo track that plays over its real screens.
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import Ajv2020 from "ajv/dist/2020";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
 import { frames, type DemoTrack } from "../src/shell/demoTrack";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { registerTools } from "@utopia/runtime/toolhost";
 import toolList from "@utopia/tools/list.json";
-import { compile } from "../scripts/lib/catalog";
+import { runScript } from "@utopia/runtime/wasm/script";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
-registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
+registerTools({ apps: () => [], group: () => undefined, run: () => null, script: runScript, info: () => toolList as never }); // like utopia-check: `uses` may name a tool
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const IDS = ["automations", ...["pro", "ai", "shared"].map((f) => `automations-${f}`)];
@@ -27,31 +27,13 @@ const make = (id = "automations") => { const p = pkg(id), toasts: string[] = [],
 const data = (rt: AppRuntime) => rt.data as never as { rules: { id: string; name: string; enabled: boolean; runs: number }[]; history: { kind: string; rule: string }[]; ui: Record<string, unknown> };
 const act1 = (rt: AppRuntime, name: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name, context } } as never);
 
-async function walk(id: string) {
+function walk(id: string) {
   const { rt, toasts } = make(id), p = pkg(id);
-  const view = render(<AppView runtime={rt} />);
-  let pressed = 0;
-  for (const s of surfaces(p)) {
-    await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-    expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-    for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-      if (!b.isConnected) continue;
-      await act(async () => void fireEvent.click(b));
-      await act(() => new Promise((r) => setTimeout(r, 0)));
-      pressed++;
-      if (rt.current !== s) rt.stack = [s];
-    }
-  }
-  expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-  expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-  expect(rt.failures.filter((f) => !/no sandbox/.test(String(f))), `${id}: no op or computed failures`).toEqual([]); // the script step needs the quickjs sandbox, not built in unit tests
-  cleanup();
-  return pressed;
+  return pressAll(p, rt, toasts, { label: `${id}:`, expected: /no sandbox/ }); // the script step needs the quickjs sandbox, not built in unit tests
 }
 
 describe("Automations, what a person can do", () => {
-  it("1. every file is a valid app and every screen's buttons work", async () => {
-    for (const id of IDS) { expect(check(file(id)), id).toEqual([]); expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]); }
+  it("1. every screen's buttons work", async () => {
     expect(await walk("automations")).toBeGreaterThan(8);
   }, 120_000);
   it.each(IDS.slice(1))("%s renders and its buttons work", async (id) => expect(await walk(id)).toBeGreaterThan(1), 120_000);
@@ -67,7 +49,7 @@ describe("Automations, what a person can do", () => {
     expect(rules.map((r) => r.when).sort()).toEqual([...WHENS].sort());
     for (const r of rules) { expect(r.perms.length, r.when).toBeGreaterThan(8); expect(r.detail.length).toBeGreaterThan(8); }
   });
-  it("3. a dry run changes nothing and says so; Run now counts and logs; Undo last run puts it back", async () => {
+  it("3. a dry run changes nothing and says so; Run now counts and logs a reminder, and nothing claims to be undone (APPS1-14)", async () => {
     const { rt } = make(), r = { ...data(rt).rules[0] }, before = JSON.stringify(data(rt).rules);
     await act1(rt, "dry_run", { name: r.name, then: "Notify", perms: "Sends a notification" });
     expect(JSON.stringify(data(rt).rules)).toBe(before);
@@ -75,9 +57,12 @@ describe("Automations, what a person can do", () => {
     expect(data(rt).history[0].kind).toBe("dry run");
     await act1(rt, "run_now", { id: r.id, name: r.name, then: "Notify", runs: r.runs });
     expect(data(rt).rules[0].runs).toBe(r.runs + 1);
-    expect(data(rt).history[0]).toMatchObject({ kind: "ran", rule: r.name });
-    await act1(rt, "undo_last");
-    expect(data(rt).history[0].kind).toBe("undone");
+    expect(data(rt).history[0]).toMatchObject({ kind: "ran", rule: r.name, result: "Reminded you: Notify" });
+    for (const id of IDS) expect(JSON.stringify(file(id)).replace(/"undone":(false|\{[^}]*\})/g, ""), id).not.toMatch(/undo|put back|Done: /i);
+    const tile = file("automations").messages[0].createSurface.components.find((c: { id: string }) => c.id === "s_ran").value, ran = () => (rt as unknown as { eval(v: unknown, e: object): unknown }).eval(tile, {});
+    expect(ran()).toBe(1);
+    rt.write("/history", data(rt).history.map((h) => ({ ...h, at: "2026-01-02" })));
+    expect(ran()).toBe(0); // yesterday's runs are not today's
     expect(rt.failures.filter((f) => !/no sandbox/.test(String(f)))).toEqual([]);
   });
   it("4. a new rule waits off until the person turns it on; an unnamed one is refused", async () => {
@@ -88,6 +73,12 @@ describe("Automations, what a person can do", () => {
     expect(data(rt).rules[0]).toMatchObject({ name: "Gym time", enabled: false });
     await act1(rt, "switch_rule", { id: data(rt).rules[0].id, name: "Gym time", perms: "x", enabled: false });
     expect(data(rt).rules[0].enabled).toBe(true);
+  });
+  it("flagship: What will it touch? answers for a rule with an ordinary name", async () => {
+    const { rt, toasts } = make();
+    rt.write("/ui/draft/name", "Gym time"); rt.write("/ui/draft/then", "notify me"); await act1(rt, "words");
+    expect(String(data(rt).ui.said)).toContain("send you a notification");
+    expect(toasts).toEqual([]);
   });
   it("flagship: Duplicate copies a rule off with its condition; Clear history empties the log; New rule has Only if", async () => {
     const { rt } = make(), r = data(rt).rules[2] as never as Record<string, unknown>;

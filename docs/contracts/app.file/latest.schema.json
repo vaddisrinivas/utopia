@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.16.0.schema.json",
+  "$id": "https://apps.thetechcruise.com/contracts/app.file/2.17.0.schema.json",
   "title": "Utopia app file (v2)",
   "description": "One .utopia.json file, spec 2 (ADR 0037): the screens (`messages`, ui) and a `utopia` block split into parts: data, actions, functions, tools, triggers, permissions, theme, capabilities. The keys that did not change from v1 (id, icon, color, category, rev, needs, wants, strings, targets, about, widget, contributes, blocks, session) are defined in utopia-v1.schema.json, which this file references; a v1 file is converted to this shape by packages/spec/src/v1to2.ts.",
   "type": "object",
@@ -54,6 +54,9 @@
         },
         "color": {
           "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/color"
+        },
+        "look": {
+          "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/look"
         },
         "category": {
           "$ref": "utopia-v1.schema.json#/$defs/utopia/properties/category"
@@ -2294,6 +2297,32 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
+        "hexColour": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "pageColours": {
+          "type": "object",
+          "required": [
+            "bg",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bg": {
+              "$ref": "#/$defs/hexColour"
+            },
+            "text": {
+              "$ref": "#/$defs/hexColour"
+            },
+            "muted": {
+              "$ref": "#/$defs/hexColour"
+            },
+            "accent": {
+              "$ref": "#/$defs/hexColour"
+            }
+          }
+        },
         "parts": {
           "type": "array",
           "items": {
@@ -2433,6 +2462,19 @@
             },
             "color": {
               "type": "string"
+            },
+            "look": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The app's own page colours for light and for dark (ADR 0155).",
+              "properties": {
+                "light": {
+                  "$ref": "#/$defs/pageColours"
+                },
+                "dark": {
+                  "$ref": "#/$defs/pageColours"
+                }
+              }
             },
             "category": {
               "enum": [
@@ -3925,6 +3967,30 @@
                     "background",
                     "agent",
                     "arStart",
+                    "liveStart",
+                    "liveUpdate",
+                    "liveEnd",
+                    "alarmSet",
+                    "alarmCancel",
+                    "trackStart",
+                    "trackRoute",
+                    "trackStop",
+                    "healthWrite",
+                    "mapRegionAdd",
+                    "mapRegions",
+                    "mapRegionRemove",
+                    "packInstall",
+                    "packList",
+                    "packRead",
+                    "packRemove",
+                    "docOpen",
+                    "visionAsk",
+                    "graphLayout",
+                    "transcribe",
+                    "contactsExport",
+                    "contactsImport",
+                    "contactsMerge",
+                    "nfcWrite",
                     "webrtc.call",
                     "media.render",
                     "media.trim",
@@ -4558,6 +4624,30 @@
                     "background",
                     "agent",
                     "arStart",
+                    "liveStart",
+                    "liveUpdate",
+                    "liveEnd",
+                    "alarmSet",
+                    "alarmCancel",
+                    "trackStart",
+                    "trackRoute",
+                    "trackStop",
+                    "healthWrite",
+                    "mapRegionAdd",
+                    "mapRegions",
+                    "mapRegionRemove",
+                    "packInstall",
+                    "packList",
+                    "packRead",
+                    "packRemove",
+                    "docOpen",
+                    "visionAsk",
+                    "graphLayout",
+                    "transcribe",
+                    "contactsExport",
+                    "contactsImport",
+                    "contactsMerge",
+                    "nfcWrite",
                     "webrtc.call",
                     "media.render",
                     "media.trim",

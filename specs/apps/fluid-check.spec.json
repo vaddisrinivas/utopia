@@ -14,7 +14,13 @@
    {
     "key": "fluid",
     "label": "Fluid",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Oil",
+     "Coolant",
+     "Washer",
+     "Brake"
+    ]
    },
    {
     "key": "date",
@@ -24,7 +30,12 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Low",
+     "OK",
+     "Full"
+    ]
    },
    {
     "key": "added",
@@ -102,24 +113,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/checks"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "added"
       }
@@ -340,18 +334,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -433,10 +415,12 @@
    "data": {
     "checks": [
      {
+      "title": "x",
       "fluid": "x",
       "date": "2026-01-01",
       "level": "x",
-      "added": 0
+      "added": 0,
+      "remind": false
      }
     ]
    }

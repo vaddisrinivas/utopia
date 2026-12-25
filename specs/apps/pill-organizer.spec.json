@@ -11,6 +11,18 @@
  },
  "extras": {
   "computed": {
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/meds"
+     },
+     "field": "stock",
+     "add": {
+      "@path": "/tally"
+     }
+    }
+   },
    "/view/log": {
     "@call": "filter",
     "args": {
@@ -66,6 +78,18 @@
         "days": -14
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -87,6 +111,18 @@
          "args": {}
         },
         "days": -14
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
        }
       }
      }
@@ -202,7 +238,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/meds"
+      "@path": "/view/counted"
      },
      "search": {
       "@path": "/ui/q"
@@ -267,7 +303,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/meds"
+      "@path": "/view/counted"
      },
      "below": {
       "stock": {
@@ -298,6 +334,17 @@
      },
      "by": "slot",
      "field": "count"
+    }
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
+     }
     }
    }
   },
@@ -354,7 +401,7 @@
            "values": [
             "m",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -405,6 +452,37 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/mdraft/stock"
+             },
+             "b": {
+              "@path": "/ui/was"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/mediting"
+            },
+            "to": {
+             "@path": "/mdraft/stock"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/meds",
          "id": {
           "@path": "/ui/mediting"
@@ -429,9 +507,6 @@
              "@path": "/mdraft/person"
             }
            }
-          },
-          "stock": {
-           "@path": "/mdraft/stock"
           },
           "refillAt": {
            "@path": "/mdraft/refillAt"
@@ -478,12 +553,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/meds"
+        "@path": "/view/counted"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/mdraft/stock"
      }
     },
     {
@@ -568,7 +649,7 @@
          "values": [
           "c",
           {
-           "@call": "now",
+           "@call": "newId",
            "args": {}
           }
          ]
@@ -713,8 +794,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Morning",
-        "title": "💊 Morning pills",
-        "body": "Time for the morning compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Morning pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the morning compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -782,8 +881,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Noon",
-        "title": "💊 Noon pills",
-        "body": "Time for the noon compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Noon pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the noon compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -851,8 +968,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Evening",
-        "title": "💊 Evening pills",
-        "body": "Time for the evening compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Evening pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the evening compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -920,8 +1055,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Night",
-        "title": "💊 Night pills",
-        "body": "Time for the night compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Night pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the night compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -959,8 +1112,26 @@
        "native": "notify",
        "args": {
         "id": "fill",
-        "title": "🗓️ Fill your pill box",
-        "body": "Time to refill next week's compartments.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🗓️ Fill your pill box",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time to refill next week's compartments.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1276,18 +1447,15 @@
      },
      "do": [
       {
-       "patch": "/meds",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "stock": {
-         "@call": "sub",
+       "add": "/tally",
+       "item": {
+        "item": {
+         "@path": "/$event/item/id"
+        },
+        "amount": {
+         "@call": "mul",
          "args": {
           "a": {
-           "@path": "/$event/item/stock"
-          },
-          "b": {
            "@call": "mul",
            "args": {
             "a": {
@@ -1307,6 +1475,47 @@
              }
             },
             "b": 7
+           }
+          },
+          "b": -1
+         }
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "once": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "fill-",
+           {
+            "@call": "today",
+            "args": {}
+           }
+          ]
+         }
+        },
+        "was": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/view/counted"
+              },
+              "where": {
+               "id": {
+                "@path": "/$event/item/id"
+               }
+              }
+             }
+            },
+            "field": "stored"
            }
           }
          }
@@ -1379,7 +1588,19 @@
    "import_doses": [
     {
      "each": {
-      "@path": "/$apps/med-daily-doses/doses"
+      "@call": "counted",
+      "args": {
+       "list": {
+        "@path": "/$apps/med-daily-doses/doses"
+       },
+       "field": "stock",
+       "add": {
+        "@path": "/$apps/med-daily-doses/tally"
+       },
+       "less": {
+        "@path": "/$apps/med-daily-doses/log"
+       }
+      }
      },
      "do": [
       {
@@ -1421,6 +1642,17 @@
         "code": "",
         "notes": {
          "@path": "/$event/item/notes"
+        }
+       }
+      },
+      {
+       "call": "count_is",
+       "args": {
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "to": {
+         "@path": "/$event/item/stock"
         }
        }
       }
@@ -1470,8 +1702,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Morning",
-        "title": "💊 Morning pills",
-        "body": "Time for the morning compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Morning pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the morning compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1539,8 +1789,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Noon",
-        "title": "💊 Noon pills",
-        "body": "Time for the noon compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Noon pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the noon compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1608,8 +1876,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Evening",
-        "title": "💊 Evening pills",
-        "body": "Time for the evening compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Evening pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the evening compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1677,8 +1963,26 @@
        "native": "notify",
        "args": {
         "id": "slot-Night",
-        "title": "💊 Night pills",
-        "body": "Time for the night compartment.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "💊 Night pills",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time for the night compartment.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1716,8 +2020,26 @@
        "native": "notify",
        "args": {
         "id": "fill",
-        "title": "🗓️ Fill your pill box",
-        "body": "Time to refill next week's compartments.",
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🗓️ Fill your pill box",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "Time to refill next week's compartments.",
+          "else": "Open the app to see what for."
+         }
+        },
         "at": {
          "@call": "concat",
          "args": {
@@ -1772,7 +2094,7 @@
            "@call": "pluck",
            "args": {
             "list": {
-             "@path": "/meds"
+             "@path": "/view/counted"
             },
             "field": "name"
            }
@@ -1792,7 +2114,7 @@
     },
     {
      "each": {
-      "@path": "/meds"
+      "@path": "/view/counted"
      },
      "do": [
       {
@@ -1882,6 +2204,81 @@
      "set": "/ui/f",
      "to": []
     }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "add": "/tally",
+     "item": {
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "patch": "/meds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    }
    ]
   },
   "lists": {
@@ -1902,7 +2299,8 @@
     "stock": "number",
     "refillAt": "number",
     "code": "text",
-    "notes": "longtext"
+    "notes": "longtext",
+    "counted": "text"
    },
    "log": {
     "name": "text",
@@ -1914,6 +2312,14 @@
    "people": {
     "label": "text",
     "value": "text"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "once": "text",
+    "was": "number"
    }
   },
   "top": {
@@ -1921,7 +2327,9 @@
     "meds"
    ],
    "uses": [
-    "med-daily-doses/doses"
+    "med-daily-doses/doses",
+    "med-daily-doses/log",
+    "med-daily-doses/tally"
    ],
    "settings": [
     {
@@ -1971,6 +2379,14 @@
      "type": "number",
      "path": "/settings/low",
      "default": 7
+    },
+    {
+     "label": "Show names in reminders",
+     "type": "switch",
+     "path": "/settings/names",
+     "default": false,
+     "hint": "Off: a reminder says only that it is time. Others can read a lock screen.",
+     "run": "settings_done"
     }
    ],
    "widget": [
@@ -2196,9 +2612,12 @@
        "editing": "",
        "mediting": "",
        "pname": "",
-       "report": ""
+       "report": "",
+       "was": 0,
+       "std": {}
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -2206,6 +2625,7 @@
        "component": "Column",
        "children": [
         "head",
+        "ap",
         "tip",
         "stats",
         "progress",
@@ -2903,7 +3323,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/meds"
+            "@path": "/view/counted"
            }
           }
          },
@@ -3018,6 +3438,134 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "ap",
+       "component": "Column",
+       "children": [
+        "ap_list"
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/apart"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_list",
+       "component": "List",
+       "children": {
+        "path": "/view/apart",
+        "componentId": "ap_one"
+       }
+      },
+      {
+       "id": "ap_one",
+       "component": "Column",
+       "children": [
+        "ap_t",
+        "ap_q",
+        "ap_row"
+       ]
+      },
+      {
+       "id": "ap_t",
+       "component": "Text",
+       "text": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "**",
+          {
+           "@path": "name"
+          },
+          "**"
+         ]
+        }
+       }
+      },
+      {
+       "id": "ap_q",
+       "component": "Text",
+       "text": "Two of your devices had different numbers. Which is right?"
+      },
+      {
+       "id": "ap_row",
+       "component": "Row",
+       "children": [
+        "ap_a",
+        "ap_b"
+       ]
+      },
+      {
+       "id": "ap_a",
+       "component": "Button",
+       "child": "ap_a_t",
+       "weight": 1,
+       "action": {
+        "event": {
+         "name": "count_is",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "to": {
+           "@path": "stock"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_a_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatNumber",
+        "args": {
+         "value": {
+          "@path": "stock"
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_b",
+       "component": "Button",
+       "child": "ap_b_t",
+       "weight": 1,
+       "action": {
+        "event": {
+         "name": "count_is",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "to": {
+           "@path": "other"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ap_b_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatNumber",
+        "args": {
+         "value": {
+          "@path": "other"
+         }
+        }
+       }
       }
      ]
     }
@@ -4086,7 +4634,8 @@
       "stock": 0,
       "refillAt": 0,
       "code": "x",
-      "notes": "x"
+      "notes": "x",
+      "counted": "x"
      }
     ],
     "log": [
@@ -4102,6 +4651,16 @@
      {
       "label": "x",
       "value": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

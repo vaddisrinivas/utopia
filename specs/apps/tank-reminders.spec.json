@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "travel",
   "id": "tank-reminders",
   "name": "Low Fuel Spots",
   "icon": "bell",
@@ -24,11 +24,15 @@
    {
     "key": "open",
     "label": "Open",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "24h",
+     "Day only"
+    ]
    },
    {
     "key": "fav",
-    "label": "Fav",
+    "label": "Favorite",
     "type": "bool"
    }
   ],
@@ -55,329 +59,10 @@
     "fav": true
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "place",
+   "wayto"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/spots"
-     },
-     "field": "open"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/spots"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "open": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "here": [
-    {
-     "native": "location",
-     "into": "/draft/place"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "map": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/lat"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No place saved for this one"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Stop is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/spots",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "route": {
-           "@path": "/draft/route"
-          },
-          "open": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/open"
-            }
-           }
-          },
-          "fav": {
-           "@path": "/draft/fav"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/spots",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "route": {
-           "@path": "/draft/route"
-          },
-          "open": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/open"
-            }
-           }
-          },
-          "fav": {
-           "@path": "/draft/fav"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Spot saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔔 Low Fuel Spots\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_map",
-     "component": "Button",
-     "child": "f_map_t",
-     "action": {
-      "event": {
-       "name": "map",
-       "context": {
-        "lat": {
-         "@path": "/draft/place/lat"
-        },
-        "lng": {
-         "@path": "/draft/place/lng"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    },
-    {
-     "id": "f_map_t",
-     "component": "Text",
-     "text": "🗺 Open in maps"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "spots": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "f2235d4a6b526d79"
-   }
-  },
-  "permissions": [
-   "location",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "route": "",
-    "open": [
-     "24h"
-    ],
-    "fav": false,
-    "place": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -388,7 +73,9 @@
       "name": "x",
       "route": "x",
       "open": "x",
-      "fav": false
+      "fav": false,
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

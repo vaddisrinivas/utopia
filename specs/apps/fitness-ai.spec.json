@@ -128,7 +128,8 @@
     "note": "longtext",
     "kcal": "number",
     "hr": "number",
-    "done": "bool"
+    "done": "bool",
+    "remind": "bool"
    }
   },
   "permissions": [
@@ -505,7 +506,8 @@
       "note": "x",
       "kcal": 0,
       "hr": 0,
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

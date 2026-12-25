@@ -24,7 +24,13 @@
    {
     "key": "topic",
     "label": "Topic",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Food",
+     "Travel",
+     "Greetings",
+     "Shopping"
+    ]
    },
    {
     "key": "mastered",
@@ -334,11 +340,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Night reader",
+  "description": "Sets its own page colours for light and for dark (utopia.look).",
+  "utopia": {
+    "id": "own-colours-golden",
+    "color": "#8a4b08",
+    "look": {
+      "light": { "bg": "#f5ecd7", "text": "#1b1b1b", "muted": "#4a4438", "accent": "#8a4b08" },
+      "dark": { "bg": "#001018", "text": "#e8f4f8", "muted": "#9fb8c2" }
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "main",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "components": [{ "id": "root", "component": "Text", "text": "Hello" }]
+      }
+    }
+  ]
+}

@@ -37,8 +37,9 @@ describe("kit/registry", () => {
   });
   it("defineLayout registers; layoutFor finds it by kind and match", () => {
     const l = defineLayout({ name: "ContractRow", kind: "Row", match: (n) => (n as { probe?: boolean }).probe === true, render: () => null });
-    expect(layoutFor("Row", { probe: true }, [])).toBe(l);
-    expect(layoutFor("Column", { probe: true }, [])).toBeUndefined();
+    const node = { probe: true, def: () => undefined }; // the other layouts ask a node for its definition too
+    expect(layoutFor("Row", node, [])).toBe(l);
+    expect(layoutFor("Column", node, [])).toBeUndefined();
     layouts.splice(layouts.indexOf(l), 1);
   });
 });

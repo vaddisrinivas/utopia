@@ -46,7 +46,7 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
 
     // the one box: Home's on a phone, the sidebar's on a desktop; both open the same screen
     { const { ctx, page: p } = await make("home");
-      const homeBox = p.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).last(); // a phone has Home's box; with a sidebar its box is the one (one input box)
+      const homeBox = p.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).last(); // a phone has Home's box; with a sidebar its box is the one (one input box)
       await step(at("tapping the home box opens it"), async () => { await homeBox.click(); await p.waitForURL(/\/find/); await box(p).waitFor(); check(at("tapping the home box opens it"), await focused(p)); });
       await p.keyboard.press("Escape"); // Esc is "go back" everywhere: the box is a screen of its own now, with no Cancel
       check(at("Esc leaves the box"), await p.waitForURL((u) => !/\/find/.test(u.pathname), { timeout: 5000 }).then(() => true, () => false), p.url());

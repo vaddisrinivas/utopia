@@ -1,29 +1,33 @@
-// ADR 0077 §5 (R6) acceptance: seed rows are demo data. A fresh install opens with the tagged seed rows; sample rows are tagged; start fresh deletes only tagged rows; an existing install's untouched seed rows get tagged and edited rows never do.
+// @no-shell
+// ADR 0077 §5 (R6) acceptance: seed rows are demo data. A fresh install opens empty; asked for, the seed rows come tagged; sample rows are tagged; start fresh deletes only tagged rows; an existing install's untouched seed rows get tagged and edited rows never do.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { autoTrack, demoCount, isEmpty, prepare, restoreDemo, seedLists, startData, TAGGED, withoutDemo, withSample } from "@utopia/runtime/demoData";
+import { autoTrack, demoCount, isEmpty, prepare, removable, restoreDemo, seedLists, startData, TAGGED, withoutDemo, withSample } from "@utopia/runtime/demoData";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { initialData, parsePackage } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const seed = seedLists(habits).habits;
 
 describe("demo data", () => {
-  it("a fresh install opens with the seed rows, every one tagged demo", () => {
-    const d = prepare(habits, undefined)!;
+  it("a fresh install opens empty; examples come when asked for, every one tagged demo", () => {
+    expect(prepare(habits, undefined)!.habits).toEqual([]);
+    const d = withSample(habits, undefined);
     expect((d.habits as { id: string; $demo?: boolean }[]).map((r) => r.id)).toEqual(seed.map((r) => r.id));
     expect((d.habits as { $demo?: boolean }[]).every((r) => r.$demo === true)).toBe(true);
     expect(d[TAGGED]).toBe(true);
     expect(isEmpty(habits, d)).toBe(false);
     expect((new AppRuntime(habits, d).data.habits as unknown[]).length).toBe(seed.length);
   });
-  it("every starter app opens non-empty", () => {
-    const empty = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).filter((f) => {
+  it("every starter app opens empty, and its examples are still told apart once the app holds them", () => {
+    const wrong = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).filter((f) => {
       const p = parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8")));
-      return isEmpty(p, prepare(p, undefined) ?? initialData(p));
+      if (!Object.keys(seedLists(p)).length) return false;
+      const d = withSample(p, undefined);
+      return !isEmpty(p, prepare(p, undefined)!) || demoCount(startData(p)) !== 0 || removable(p, new AppRuntime(p, d).data as never) !== demoCount(d);
     });
-    expect(empty).toEqual([]);
-  });
+    expect(wrong).toEqual([]);
+  }, 600000);
   it("seeding keeps the person's rows: saved data (even a started-fresh empty list) is never refilled or overwritten", () => {
     const mine = { id: "mine", name: "Stretch", done: false, streak: 0 };
     const kept = prepare(habits, { habits: [mine], [TAGGED]: true } as never)!;
@@ -33,8 +37,8 @@ describe("demo data", () => {
     expect((prepare(habits, { habits: [mine], log: [] } as never)!.habits as unknown[])).toContainEqual(mine);
   });
   it("data saved with nothing in it counts as never used", () => {
-    expect((prepare(habits, {} as never)!.habits as unknown[]).length).toBe(seed.length);
-    expect((prepare(habits, { $version: 1 } as never)!.habits as unknown[]).length).toBe(seed.length);
+    expect(prepare(habits, {} as never)!.habits).toEqual([]);
+    expect(prepare(habits, { $version: 1 } as never)!.habits).toEqual([]);
   });
   it("sample data is the seed, every row tagged; loading twice adds nothing", () => {
     const d = withSample(habits, prepare(habits, undefined));
@@ -43,10 +47,16 @@ describe("demo data", () => {
     expect(withSample(habits, d).habits).toEqual(d.habits);
     expect(isEmpty(habits, d)).toBe(false);
   });
+  it("a sample row whose person changed, by a word or a tick, is theirs", async () => {
+    const act = { ...habits, utopia: { ...habits.utopia, actions: { rename: [{ patch: "/habits", id: seed[0].id, with: { name: "My own" } }], tick: [{ patch: "/habits", id: seed[1].id, with: { done: true, name: seed[1].name } }] } } } as never;
+    const rt = new AppRuntime(act, withSample(habits, undefined));
+    for (const name of ["rename", "tick"]) expect(await rt.onAction({ action: { name, context: {} } } as never)).toMatchObject({ status: "ok" });
+    expect((withoutDemo(rt.data).habits as { name: string }[]).map((r) => r.name)).toEqual(["My own", seed[1].name]);
+  });
   it("start fresh deletes only demo rows", () => {
     const loaded = withSample(habits, prepare(habits, undefined));
     const mine = { id: "mine", name: "Stretch", done: false, streak: 0 };
-    const mixed = { ...loaded, habits: [...(loaded.habits as never[]), mine] } as never;
+    const mixed = { ...loaded, habits: [...(loaded.habits as never[]), mine] };
     expect(demoCount(mixed)).toBe(seed.length);
     expect(withoutDemo(mixed).habits).toEqual([mine]);
     expect(demoCount(withoutDemo(mixed))).toBe(0);
@@ -96,7 +106,7 @@ describe("sample marker", () => {
     const p = content(["demo"]);
     const d = startData(p);
     expect((d.sections as unknown[])).toHaveLength(2);
-    expect((d.demo as { $demo?: boolean }[]).map((r) => r.$demo)).toEqual([true]);
+    expect(d.demo).toEqual([]);
     expect((withSample(p, d).demo as unknown[]).length).toBe(1);
   });
   it("utopia-check warns about a list with rows that no marker names", async () => {

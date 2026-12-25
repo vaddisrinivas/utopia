@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "tasks",
   "id": "focus-blocks",
   "name": "Focus Blocks",
   "icon": "wall",
@@ -19,17 +19,34 @@
    {
     "key": "slot",
     "label": "Slot",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Morning",
+     "Midday",
+     "Afternoon",
+     "Evening"
+    ]
    },
    {
     "key": "date",
-    "label": "Date",
+    "label": "When",
     "type": "date"
    },
    {
     "key": "kept",
     "label": "Kept",
     "type": "bool"
+   },
+   {
+    "key": "repeat",
+    "label": "Repeat",
+    "type": "choice",
+    "options": [
+     "Never",
+     "Daily",
+     "Weekly",
+     "Monthly"
+    ]
    }
   ],
   "seed": [
@@ -38,353 +55,26 @@
     "goal": "Draft proposal",
     "slot": "Morning",
     "date": "2026-12-07",
-    "kept": false
+    "kept": false,
+    "repeat": "Weekly"
    },
    {
     "id": "s2",
     "goal": "Bookkeeping",
     "slot": "Afternoon",
     "date": "2026-12-08",
-    "kept": false
+    "kept": false,
+    "repeat": "Weekly"
    },
    {
     "id": "s3",
     "goal": "Outreach",
     "slot": "Midday",
     "date": "2026-12-04",
-    "kept": true
+    "kept": true,
+    "repeat": "Weekly"
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/blocks"
-     },
-     "field": "slot"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/blocks"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "slot": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🧱 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/goal"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Block goal is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/blocks",
-         "top": true,
-         "item": {
-          "goal": {
-           "@path": "/draft/goal"
-          },
-          "slot": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/slot"
-            }
-           }
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "kept": {
-           "@path": "/draft/kept"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/blocks",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "goal": {
-           "@path": "/draft/goal"
-          },
-          "slot": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/slot"
-            }
-           }
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "kept": {
-           "@path": "/draft/kept"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🧱 ${/draft/goal}"
-           }
-          },
-          "body": "Focus Blocks reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Block saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧱 Focus Blocks\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "goal"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/goal"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "blocks": {
-     "text": "goal",
-     "date": "date"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "4db58a3452c9ee0e"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "goal": "",
-    "slot": [
-     "Morning"
-    ],
-    "date": "",
-    "kept": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -395,7 +85,17 @@
       "goal": "x",
       "slot": "x",
       "date": "2026-01-01",
-      "kept": false
+      "kept": false,
+      "repeat": "x",
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

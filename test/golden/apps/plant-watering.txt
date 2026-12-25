@@ -1,7 +1,7 @@
 # plant-watering — Plant Watering
 
 ## data
-start #c5d0914c0f plants:[5] log:[4] draft:object settings:object ui:object view:object $me:object
+start #c25567e5df plants:[5] log:[4] draft:object settings:object ui:object view:object $me:object
 computed /view/list = [{"feedEvery":30,"id":"p1","intervalDays":7,"lastFed":…#d51cb26852
 computed /view/overdue = []
 computed /view/today = []
@@ -13,7 +13,7 @@ computed /view/photos = []
 computed /view/s/count = 5
 computed /view/s/due = 0
 computed /view/s/overdue = 0
-computed /view/s/week = 3
+computed /view/s/week = 0
 computed /view/chart/rooms = [{"label":"Living room","value":1},{"label":"Bathroom"…#1dea454347
 computed /view/chart/care = [{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
 computed /view/wx = "Tap ☁️ for today's rain and heat near you."
@@ -38,7 +38,7 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Plants" value=5
       Stat#st_due label="To water" value=0
-      Stat#st_week label="Waterings (7 d)" value=3
+      Stat#st_week label="Waterings (7 d)" value=0
     Progress#progress value=5 max=5
     Tabs#tabs tabs=["Schedule","All plants","History"]
       tab 0:
@@ -92,8 +92,8 @@ newer data kept: 2
           Plot#care_chart variant="bar" title="Care logged, last 30 days" data=[{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
           List#hist
             rows /log ×4
-              Text#hrow text="2026-12-06 · Water · Basil" variant="caption"
-              … 3 more rows #1e14344438
+              Text#hrow text="Sun, Dec 6 · Water · Basil" variant="caption"
+              … 3 more rows #4b1a2a7561
           Text#hempty text="" variant="caption"
 
 ## screen add
@@ -149,10 +149,10 @@ newer data kept: 2
     List#tl item={"view":"tl_body"}
       rows /view/plantLog ×4
         Column#tl_body
-          Text#tl_title text="**Water** · 2026-12-06"
+          Text#tl_title text="**Water** · Sun, Dec 6"
           Text#tl_note text="" variant="caption"
           Image#tl_img url="" description="Water photo, 2026-12-06"
-        … 3 more rows #1e617bc2b4
+        … 3 more rows #86c79305fd
     Text#tl_empty text="" variant="caption"
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
@@ -163,9 +163,9 @@ newer data kept: 2
 
 ## actions
 all_rooms button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #5163de85a6
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #5163de85a6
 edit button={"id":"p1"} →edit
   /draft/id = "p1"
   /draft/lastFed = "2026-11-15"
@@ -176,7 +176,7 @@ edit button={"id":"p1"} →edit
   /draft/notes = "Likes bright indirect light."
   /ui/editing = "p1"
   /view/plantLog = [{"date":"2026-11-27","id":"l4","kind":"Repot","name":…#5d9d3f413d
-  headless ok "Done" #b8811bf881
+  headless ok "Done" #17cae33bf3
 entry_photo button={} native=[["pickImage",{"camera":true}]]
   /ui/entry/photo = "data:image/jpeg;base64,/9j/AAAA"
 feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["🌱 Fed Monstera Deliciosa"] native=[["notify",{"at":"2026-04-13","body":"Time for fertiliser.","id":"feed-p1","title":"🌱 Feed Monstera Deliciosa"}],["haptic",null]]
@@ -189,25 +189,25 @@ feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7b11ff1918
   /view/upcoming/0/lastFed = "2026-03-14"
   /view/upcoming/0/nextFed = "2026-04-13"
-  headless ok "🌱 Fed Sample" #7ba69ce613
+  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #881341b0db
 log_care button={} toast=["Added to the timeline"] native=[["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#262d8d7322
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#725edde4a4
   /view/chart/care/29/value = 1
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#262d8d7322
-  /view/s/week = 4
-  headless ok "Added to the timeline" #6ff8f81776
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#725edde4a4
+  /view/s/week = 1
+  headless ok "Added to the timeline" #f312dff095
 new button={} →add
   /draft/lastWatered = "2026-03-14"
-  headless ok "Done" #c2bea58d1e
+  headless ok "Done" #5ed0ab17d5
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"] native=[["notify",{"cancel":"water-"}],["notify",{"cancel":"feed-"}]]
-  headless ok "Plant deleted" #67e19d7b69
+  headless ok "Plant deleted" #5163de85a6
 save button={} toast=["Name the plant"]
-  headless ok "Name the plant" #67e19d7b69
+  headless ok "Name the plant" #5163de85a6
 share button={} native=[["share","🪴 Plant Watering: 5 plants, 0 to water today.\n• "]]
 tips button={} toast=["Name the plant first"]
-  headless ok "Name the plant first" #67e19d7b69
+  headless ok "Name the plant first" #5163de85a6
 water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["💧 Watered Monstera Deliciosa"] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","id":"water-p1","title":"💧 Water Monstera Deliciosa"}],["haptic",null]]
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
   /plants/0/lastWatered = "2026-03-14"
@@ -216,14 +216,14 @@ water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8
   /view/list/0/lastWatered = "2026-03-14"
   /view/list/0/nextWatered = "2026-03-21"
   /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
-  /view/s/week = 4
+  /view/s/week = 1
   /view/upcoming/0/lastWatered = "2026-03-14"
   /view/upcoming/0/nextWatered = "2026-03-21"
-  headless ok "💧 Watered Sample" #527146f840
+  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #174242cda0
 weather button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&daily=precipitation_sum,temper…#6e4af709cf
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #2768856841
+  headless ok "Done" #1031ecb23a
 
 ## expressions ×61
 {"@call":"addDays","args":{"date":{"@call"…#1f2f68e76c → "2026-03-14"
@@ -232,9 +232,9 @@ weather button={} native=[["location",null],["fetch",{"url":"https://api.open-me
 {"@call":"addDays","args":{"date":{"@path"…#feb3ba2311 → ! Invalid time value
 {"@call":"and","args":{"values":[{"@path":…#e33fe70911 → false
 {"@call":"and","args":{"values":[{"@path":…#3de3d68a60 → false
-{"@call":"concat","args":{"values":["p",{"…#b7ccb502bc → "p2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["p",{"…#93c9d0d28e → "p000000000000000b"
 {"@call":"concat","args":{"values":[{"@cal…#fbe8d7bb2f → "🪴 Plant Watering: 5 plants, 0 to water today.\n• "
-{"@call":"count","args":{"above":{"date":{…#19fb21e51c → 3
+{"@call":"count","args":{"above":{"date":{…#0c1346e798 → 0
 {"@call":"daily","args":{"date":"date","da…#88e5700bae → [{"label":"2/13","value":0},{"label":"2/14","v…#420ffe59d3
 {"@call":"filter","args":{"above":{"nextFe…#30b3cbcbf1 → []
 {"@call":"filter","args":{"above":{"nextWa…#d89884bc91 → []
@@ -247,11 +247,11 @@ weather button={} native=[["location",null],["fetch",{"url":"https://api.open-me
 {"@call":"first","args":{"value":{"@path":…#d59680894c → "Water"
 {"@call":"formatString","args":{"value":"#…#9c93403a55 → "### Overdue (0)"
 {"@call":"formatString","args":{"value":"$…#ff7f41e9f0 → ": due today."
-{"@call":"formatString","args":{"value":"$…#98b8012513 → " ·  · "
 {"@call":"formatString","args":{"value":"$…#e8d76d4605 → "Living room: due today."
+{"@call":"formatString","args":{"value":"$…#95f1fd53a6 → " ·  · "
 {"@call":"formatString","args":{"value":"$…#2bc9f614c0 → " photo, "
 {"@call":"formatString","args":{"value":"$…#4e2586a433 → " · every  d · next "
-{"@call":"formatString","args":{"value":"*…#b72e424951 → "**** · "
+{"@call":"formatString","args":{"value":"*…#2c025f0ee3 → "**** · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"C…#2d50748340 → "Care guide for a  kept indoors ([\"Living roo…#1b6a77fcd7
 {"@call":"formatString","args":{"value":"P…#c35c2fdbdf → "Photo for "

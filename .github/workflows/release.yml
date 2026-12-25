@@ -1,9 +1,9 @@
-# A release from a version tag: push v1.2.0 (matching app.json's version) and this builds and publishes, for this repo's brand.json
+# A release from a version tag, started by hand (Run workflow) with a tag like v1.2.0 that matches app.json's version: builds and publishes, for this repo's brand.json
 # (docs/guide/fork.md): the web app on GitHub Pages, the Android APK and the Mac DMG, attached to a GitHub release.
-# Android is signed with your upload key; without these secrets the Android job fails (a release is never signed with the public debug key):
+# Android is built when the variable ANDROID_RELEASE is on, signed with your upload key; then without these secrets the job fails (never the public debug key):
 #   ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# The checks run before the push, in scripts/mirror.sh (scans, static checks, every test, the web build, the browser checks): a tag is accepted only on a
-# snapshot it pushed (a Mirror-Of trailer), and is built with the tools commit it tested (its Tools-Of trailer). This workflow only builds, smoke-tests,
+# A tag is accepted only on a snapshot scripts/mirror.sh pushed (a Mirror-Of trailer; built with the tools commit in its Tools-Of trailer) that GitHub's own
+# CI run (ci.yml, on that exact commit) passed: a trailer is text anyone can write, a passed run is not (ADR 0152). This workflow only builds, smoke-tests,
 # scans, signs, attests and publishes (docs/maintainer/release.md). The Mac app is ad-hoc signed (first open: right-click › Open).
 # iPhone/iPad: scripts/release-ios.sh on a Mac makes an unsigned .ipa (SideStore, AltStore or Sideloadly sign it on install with a free Apple ID), attached with
 # `gh release upload <tag> <file>`; a store build needs your Apple team (APPLE_TEAM_ID).
@@ -16,11 +16,11 @@ concurrency: { group: release, cancel-in-progress: false }
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
-  # The gate: the tag's commit is a snapshot mirror.sh pushed, so its checks passed. Nothing in this workflow runs them again.
+  # The gate: the tag's commit is a snapshot mirror.sh pushed, it is on main, CI passed on it, and its tools commit is on the tools branch.
   check:
     name: check
     runs-on: ubuntu-latest
-    permissions: { contents: read } # read the tag's commit
+    permissions: { contents: read, actions: read } # read the tag's commit and CI's runs on it
     outputs:
       sha: "${{ steps.gate.outputs.sha }}" # the commit every job below builds
       tools: "${{ steps.gate.outputs.tools }}" # the tools branch commit mirror.sh tested, which this release is built with and ships with
@@ -34,11 +34,27 @@ jobs:
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha) || { echo "::error::no tag or commit named $TAG"; exit 1; }
           MSG=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.message)
           grep -Eq '^Mirror-Of: [0-9a-f]{40}$' <<<"$MSG" || { echo "::error::$TAG is $SHA, which scripts/mirror.sh did not push (no Mirror-Of trailer): its checks never ran on it. Publish with scripts/mirror.sh master --push, then tag that commit."; exit 1; }
+          # the trailers are only text in a commit message: the commit must also be on main, where only who may push there can put it
+          ON=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$SHA" --jq .status) || ON=unknown
+          [[ "$ON" == behind || "$ON" == identical ]] || { echo "::error::$TAG is $SHA, which is not on main ($ON): publish to main first, then tag that commit"; exit 1; }
           T=$(sed -n 's/^Tools-Of: //p' <<<"$MSG")
           [[ "$T" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::$SHA has no Tools-Of trailer naming the tools commit mirror.sh tested: publish again with the current scripts/mirror.sh"; exit 1; }
+          ON=$(gh api "repos/$GITHUB_REPOSITORY/compare/tools...$T" --jq .status) || ON=unknown
+          [[ "$ON" == behind || "$ON" == identical ]] || { echo "::error::$SHA names tools commit $T, which is not on the tools branch ($ON)"; exit 1; }
+          RUNS=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&branch=main&event=push&status=success" --jq .total_count) || RUNS=0
+          [[ "$RUNS" =~ ^[1-9] ]] || { echo "::error::CI has not passed on $SHA: wait for its run on main to finish green (or re-run its failed jobs), then run this again"; exit 1; }
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "tools=$T" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false, ref: "${{ steps.gate.outputs.sha }}" }
+      # Who approved a core change or a budget raise is only text in the repo: list those files' last changes where the person who approves the run reads them
+      - name: Owner-only files, last changes
+        env: { GH_TOKEN: "${{ github.token }}", SHA: "${{ steps.gate.outputs.sha }}" }
+        run: |
+          echo "## Owner-only files: last changes before this release (check them before approving the publish job)" >> "$GITHUB_STEP_SUMMARY"
+          for F in docs/decisions/core-allow.yaml scripts/size-budget.json scripts/bundle-budgets.json test/core-fitness.json; do
+            echo "### $F" >> "$GITHUB_STEP_SUMMARY"
+            gh api "repos/$GITHUB_REPOSITORY/commits?sha=$SHA&path=$F&per_page=5" --jq '.[] | "- \(.sha[0:9]) \(.commit.author.date) \(.commit.message | split("\n")[0])"' >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: The tag matches app.json's version
         run: test "$TAG" = "v$(jq -r .expo.version app.json)" || { echo "::error::tag $TAG but app.json says v$(jq -r .expo.version app.json)"; exit 1; }
 
@@ -106,6 +122,7 @@ jobs:
             ~/.gradle/caches
           key: android-native-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
       - name: Smoke test the APK (and the Play bundle, when one is built)
+        env: { ANDROID_CERT_SHA256: "${{ vars.ANDROID_CERT_SHA256 }}" } # when set, the APK must be signed with one of these
         run: |
           N=$(jq -r .name brand.json)
           scripts/smoke-release.sh apk "dist-native/android/$N.apk" "${TAG#v}" "$(jq -r .id brand.json)"
@@ -136,9 +153,9 @@ jobs:
         with: { persist-credentials: false, ref: "${{ needs.check.outputs.tools }}", path: .tools }
       - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
         continue-on-error: true
-      - name: This repo ships its tool pack (a fork without a tools branch may not)
+      - name: This repo ships its tool pack and app catalog (a fork without those branches may not)
         run: |
-          test -f public/toolpack/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack is missing: no tool would load"; exit 1; }
+          test -f public/toolpack/index.json && test -f public/catalog/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack or the app catalog is missing: no tool would load, or Discover would be empty"; exit 1; }
       - run: rm -rf public/catalog/.git public/catalog-games/.git && npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs && WEB=dist scripts/mac.sh
       - run: scripts/scan-release.sh dist-mac/*.dmg && scripts/smoke-release.sh dmg dist-mac/*.dmg "${TAG#v}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -169,6 +186,7 @@ jobs:
     if: ${{ !cancelled() && needs.check.result == 'success' && needs.web.result == 'success' && needs.mac.result == 'success' && needs.sbom.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.android.result) }}
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write, attestations: write } # the release, keyless signing, build attestations
+    environment: release # with required reviewers set on it (a repository setting), nothing is published until the owner approves in GitHub
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with: { egress-policy: audit } # audit first; block with an allowlist once a few runs show the hosts (docs/maintainer/ci.md)
@@ -208,6 +226,6 @@ jobs:
             "- **Web:** $SITE" "" "Checksums are in \`SHA256SUMS\`, signed as \`SHA256SUMS.sigstore.json\`; every file has a build attestation. \`sbom.json\` lists every dependency (CycloneDX). \`$FILE-$V-toolpack.tar.gz\` is the tool pack this version shipped with (\`toolpack-compat.json\`). How to verify: docs/maintainer/release.md." > notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with: { subject-path: "rel/*" }
-      - name: Publish the release
+      - name: Create the release, as a draft
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$TAG" rel/* --title "$(jq -r .name brand.json) ${TAG#v}" --notes-file notes.md --verify-tag
+        run: gh release create "$TAG" rel/* --title "$(jq -r .name brand.json) ${TAG#v}" --notes-file notes.md --verify-tag --draft # the owner makes it public by hand

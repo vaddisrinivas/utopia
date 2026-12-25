@@ -2851,6 +2851,52 @@
      }
     ]
    }
+  },
+  {
+   "name": "deleting a prompt takes only that one",
+   "data": {
+    "prompts": [
+     {
+      "id": "a",
+      "n": 1,
+      "q": "Q a",
+      "a": "a",
+      "b": "b",
+      "c": "c",
+      "d": "d"
+     },
+     {
+      "id": "b",
+      "n": 2,
+      "q": "Q b",
+      "a": "a",
+      "b": "b",
+      "c": "c",
+      "d": "d"
+     },
+     {
+      "id": "c",
+      "n": 3,
+      "q": "Q c",
+      "a": "a",
+      "b": "b",
+      "c": "c",
+      "d": "d"
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "delPrompt",
+     "event": {
+      "id": "b"
+     }
+    }
+   ],
+   "expect": {
+    "/prompts/0/id": "a",
+    "/prompts/1/id": "c"
+   }
   }
  ]
 }

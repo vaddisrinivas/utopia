@@ -18,13 +18,22 @@
    },
    {
     "key": "table",
+    "avg": false,
     "label": "Table",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "need",
     "label": "Need",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "None",
+     "Front",
+     "Quiet",
+     "Aide",
+     "Vision"
+    ]
    }
   ],
   "seed": [
@@ -226,11 +235,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -86,6 +86,11 @@ it("when the full format fails three times, the guided way still gives an app", 
   expect((await generate(ai, "runs", undefined, undefined, FULL)).name).toBe("Run Log");
 });
 
+it("a request with a reminder or money still ends in a working app when the full format fails", async () => {
+  const { ai } = scripted("not json", "still not", "nope", JSON.stringify(filled));
+  expect((await generate(ai, "runs, and remind me every Sunday", undefined, undefined, FULL)).name).toBe("Run Log");
+});
+
 it("gives up with the problems after three bad replies", async () => {
   const { ai } = scripted("not json", "still not", "nope");
   await expect(generate(ai, "x", undefined, undefined, FULL)).rejects.toThrow(/Could not build a valid app/);

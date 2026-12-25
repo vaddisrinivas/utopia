@@ -10,9 +10,10 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { ROOT_SCOPE, evaluate } from "@utopia/a2ui/expressions";
 import { basicFunctions } from "@utopia/a2ui/functions";
 import { b64, basicAuth } from "@utopia/util/bytes";
-import { netFetch } from "@utopia/net/fetch";
+import { UNSURE, netFetch, unsent } from "@utopia/net/fetch";
 import type { Auth, Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
 import { isObj } from "@utopia/util/obj";
+import { UserError } from "@utopia/util/say";
 import { tryParse } from "@utopia/util/json";
 export type { Connector, OAuth, Op, Sign };
 /** One cap for any answer, bytes or text: a service reply is held whole in memory (and a relay passes it whole); 25 MB is far above any list a person reads. */
@@ -40,48 +41,80 @@ export const baseOk = (b: string) => {
   }
 };
 
+type Raw = Record<string, unknown>;
+const HASHES = ["sha1", "sha256", "sha512"];
+const isText = (v: unknown) => typeof v === "string" && !!v;
+const textList = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
+
+function identityProblems(c: Raw, where: string, w: string): string[] {
+  return [
+    ...(typeof c.id !== "string" || !ID.test(c.id) ? [`${where}: id must be lowercase letters, digits and -`] : []),
+    ...(!isText(c.name) ? [`${w}: needs a name`] : []),
+    ...(typeof c.base !== "string" || (c.base !== "ask" && !baseOk(c.base)) ? [`${w}: base must be an https:// URL or "ask"`] : []),
+    ...(c.transport !== undefined && c.transport !== "http" && c.transport !== "mcp" ? [`${w}: transport must be "http" or "mcp"`] : []),
+  ];
+}
+const googleScopes = (scopes: unknown) => Array.isArray(scopes) && !!scopes.length && scopes.every((s) => typeof s === "string" && s.startsWith("https://www.googleapis.com/auth/"));
+function authTypeProblems(a: unknown, w: string): string[] {
+  if (!isObj(a) || !AUTH.includes(String(a.type))) return [`${w}: auth.type must be one of ${AUTH.join(", ")}`];
+  if ((a.type === "header" || a.type === "query") && !isText(a.name)) return [`${w}: auth ${a.type} needs a name`];
+  return a.type === "google" && !googleScopes(a.scopes) ? [`${w}: auth google needs scopes`] : [];
+}
+const secureUrl = (u: unknown) => typeof u === "string" && baseOk(u);
+function oauthProblems(a: unknown, w: string): string[] {
+  if (!isObj(a) || !(a.type === "oauth" || a.oauth !== undefined)) return [];
+  const o = a.oauth;
+  if (!isObj(o) || !secureUrl(o.authorize) || !secureUrl(o.token)) return [`${w}: auth.oauth needs https authorize and token URLs`];
+  if (!isText(o.clientId)) return [`${w}: auth.oauth needs a clientId (or "ask")`];
+  return o.scopes !== undefined && !textList(o.scopes) ? [`${w}: auth.oauth scopes must be text`] : [];
+}
+const hmacSign = (sg: Raw) => sg.type === "hmac" && isText(sg.header) && (sg.alg === undefined || HASHES.includes(String(sg.alg)));
+const sigv4Sign = (sg: Raw) => sg.type === "sigv4" && isText(sg.region) && isText(sg.service);
+const retryNumber = (n: unknown) => n === undefined || (typeof n === "number" && n >= 0 && n <= 10_000);
+function optionProblems(c: Raw, w: string): string[] {
+  const sg = c.sign;
+  return [
+    ...(c.headers !== undefined && !(isObj(c.headers) && Object.values(c.headers).every((v) => typeof v === "string")) ? [`${w}: headers must be text`] : []),
+    ...(sg !== undefined && !(isObj(sg) && (hmacSign(sg) || sigv4Sign(sg))) ? [`${w}: sign must be hmac (with a header) or sigv4 (with region and service)`] : []),
+    ...(c.retry !== undefined && !(isObj(c.retry) && [c.retry.max, c.retry.base].every(retryNumber)) ? [`${w}: retry takes max and base as numbers`] : []),
+  ];
+}
+
+const badWatch = (o: Raw) => o.watch !== undefined && !(isObj(o.watch) && isText(o.watch.id) && (o.watch.since === undefined || typeof o.watch.since === "string"));
+const WATCH_NEEDS_ID = "watch needs an id field";
+function mcpOpProblem(o: Raw): string | undefined {
+  if (o.path !== undefined) return "an MCP op has no path (it names a tool)";
+  if (o.tool !== undefined && !isText(o.tool)) return "tool must name an MCP tool";
+  return badWatch(o) ? WATCH_NEEDS_ID : undefined;
+}
+const goodPage = (p: unknown) => isObj(p) && ["cursor", "link", "page"].includes(String(p.type)) && (p.type !== "cursor" || (typeof p.next === "string" && typeof p.param === "string")) && (p.max === undefined || typeof p.max === "number");
+/** What can be wrong with an HTTP op; the first one found is the one said. */
+const HTTP_OP: [(o: Raw) => unknown, string][] = [
+  [(o) => typeof o.path !== "string" || !o.path.startsWith("/"), "path must start with /"],
+  [(o) => o.method !== undefined && !METHODS.includes(String(o.method)), `method must be one of ${METHODS.join(", ")}`],
+  [badWatch, WATCH_NEEDS_ID],
+  [(o) => o.type !== undefined && (typeof o.type !== "string" || !/^[\w.+-]+\/[\w.+-]+$/.test(o.type)), "type must be a content type like text/calendar"],
+  [(o) => o.form !== undefined && !isObj(o.form), "form must be an object"],
+  [(o) => o.as !== undefined && o.as !== "bytes", 'as must be "bytes"'],
+  [(o) => o.stream !== undefined && o.stream !== "sse" && o.stream !== "ws", 'stream must be "sse" or "ws"'],
+  [(o) => o.page !== undefined && !goodPage(o.page), "page needs a type (cursor with next and param, link, or page)"],
+];
+function opProblems(k: string, o: unknown, mcp: boolean, w: string): string[] {
+  const name = /^[A-Za-z][A-Za-z0-9_]*$/.test(k) ? [] : [`${w}: op name "${k}" must be letters and digits`];
+  if (!isObj(o)) return [...name, `${w}.${k}: must be an object`];
+  const said = mcp ? mcpOpProblem(o) : HTTP_OP.find(([bad]) => bad(o))?.[1];
+  return said ? [...name, `${w}.${k}: ${said}`] : name;
+}
+function opsProblems(c: Raw, w: string): string[] {
+  if (!isObj(c.ops) || !Object.keys(c.ops).length) return [`${w}: needs ops`];
+  return Object.entries(c.ops).flatMap(([k, o]) => opProblems(k, o, c.transport === "mcp", w));
+}
+
 /** Why a connector can't be used, or [] (the package lint and the built-in list's test both read this). */
 export function connectorProblems(c: unknown, where = "connector"): string[] {
   if (!isObj(c)) return [`${where} must be an object`];
-  const out: string[] = [], w = `${where} ${String(c.id ?? "")}`.trim();
-  if (typeof c.id !== "string" || !ID.test(c.id)) out.push(`${where}: id must be lowercase letters, digits and -`);
-  if (typeof c.name !== "string" || !c.name) out.push(`${w}: needs a name`);
-  if (typeof c.base !== "string" || (c.base !== "ask" && !baseOk(c.base))) out.push(`${w}: base must be an https:// URL or "ask"`);
-  const mcp = c.transport === "mcp";
-  if (c.transport !== undefined && c.transport !== "http" && !mcp) out.push(`${w}: transport must be "http" or "mcp"`);
-  const a = c.auth;
-  if (!isObj(a) || !AUTH.includes(String(a.type))) out.push(`${w}: auth.type must be one of ${AUTH.join(", ")}`);
-  else if ((a.type === "header" || a.type === "query") && (typeof a.name !== "string" || !a.name)) out.push(`${w}: auth ${a.type} needs a name`);
-  else if (a.type === "google" && !(Array.isArray(a.scopes) && a.scopes.length && a.scopes.every((s) => typeof s === "string" && s.startsWith("https://www.googleapis.com/auth/")))) out.push(`${w}: auth google needs scopes`);
-  if (isObj(a) && (a.type === "oauth" || a.oauth !== undefined)) {
-    const o = a.oauth;
-    if (!isObj(o) || typeof o.authorize !== "string" || !baseOk(o.authorize) || typeof o.token !== "string" || !baseOk(o.token)) out.push(`${w}: auth.oauth needs https authorize and token URLs`);
-    else if (typeof o.clientId !== "string" || !o.clientId) out.push(`${w}: auth.oauth needs a clientId (or "ask")`);
-    else if (o.scopes !== undefined && !(Array.isArray(o.scopes) && o.scopes.every((s) => typeof s === "string"))) out.push(`${w}: auth.oauth scopes must be text`);
-  }
-  if (c.headers !== undefined && !(isObj(c.headers) && Object.values(c.headers).every((v) => typeof v === "string"))) out.push(`${w}: headers must be text`);
-  const sg = c.sign, hs = ["sha1", "sha256", "sha512"];
-  if (sg !== undefined && !(isObj(sg) && ((sg.type === "hmac" && typeof sg.header === "string" && sg.header && (sg.alg === undefined || hs.includes(String(sg.alg)))) || (sg.type === "sigv4" && typeof sg.region === "string" && typeof sg.service === "string" && sg.region && sg.service)))) out.push(`${w}: sign must be hmac (with a header) or sigv4 (with region and service)`);
-  if (c.retry !== undefined && !(isObj(c.retry) && [c.retry.max, c.retry.base].every((n) => n === undefined || (typeof n === "number" && n >= 0 && n <= 10_000)))) out.push(`${w}: retry takes max and base as numbers`);
-  if (!isObj(c.ops) || !Object.keys(c.ops).length) out.push(`${w}: needs ops`);
-  else for (const [k, o] of Object.entries(c.ops)) {
-    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(k)) out.push(`${w}: op name "${k}" must be letters and digits`);
-    const badWatch = (o: Record<string, unknown>) => o.watch !== undefined && !(isObj(o.watch) && typeof o.watch.id === "string" && o.watch.id && (o.watch.since === undefined || typeof o.watch.since === "string"));
-    if (!isObj(o)) out.push(`${w}.${k}: must be an object`);
-    else if (mcp) {
-      if (o.path !== undefined) out.push(`${w}.${k}: an MCP op has no path (it names a tool)`);
-      else if (o.tool !== undefined && (typeof o.tool !== "string" || !o.tool)) out.push(`${w}.${k}: tool must name an MCP tool`);
-      else if (badWatch(o)) out.push(`${w}.${k}: watch needs an id field`);
-    } else if (typeof o.path !== "string" || !o.path.startsWith("/")) out.push(`${w}.${k}: path must start with /`);
-    else if (o.method !== undefined && !METHODS.includes(String(o.method))) out.push(`${w}.${k}: method must be one of ${METHODS.join(", ")}`);
-    else if (badWatch(o)) out.push(`${w}.${k}: watch needs an id field`);
-    else if (o.type !== undefined && (typeof o.type !== "string" || !/^[\w.+-]+\/[\w.+-]+$/.test(o.type))) out.push(`${w}.${k}: type must be a content type like text/calendar`);
-    else if (o.form !== undefined && !isObj(o.form)) out.push(`${w}.${k}: form must be an object`);
-    else if (o.as !== undefined && o.as !== "bytes") out.push(`${w}.${k}: as must be "bytes"`);
-    else if (o.stream !== undefined && o.stream !== "sse" && o.stream !== "ws") out.push(`${w}.${k}: stream must be "sse" or "ws"`);
-    else if (o.page !== undefined && !(isObj(o.page) && ["cursor", "link", "page"].includes(String(o.page.type)) && (o.page.type !== "cursor" || (typeof o.page.next === "string" && typeof o.page.param === "string")) && (o.page.max === undefined || typeof o.page.max === "number"))) out.push(`${w}.${k}: page needs a type (cursor with next and param, link, or page)`);
-  }
-  return out;
+  const w = `${where} ${String(c.id ?? "")}`.trim();
+  return [...identityProblems(c, where, w), ...authTypeProblems(c.auth, w), ...oauthProblems(c.auth, w), ...optionProblems(c, w), ...opsProblems(c, w)];
 }
 
 // {arg} placeholders. A value that is only "{arg}" keeps the argument as it is (a number, a list, an object); a missing one drops its key.
@@ -172,18 +205,41 @@ export function sign(c: Connector, cred: Cred, method: string, url: URL, headers
   headers.authorization = `AWS4-HMAC-SHA256 Credential=${cred.user ?? ""}/${scope}, SignedHeaders=${names.join(";")}, Signature=${sig}`;
 }
 
-const RETRY = new Set([429, 500, 502, 503, 504]);
+const RETRY = new Set([429, 500, 502, 503, 504]), IDEMPOTENT = /^(GET|HEAD|PUT|DELETE|PROPFIND)$/;
+/** The service says it did not take the request: sending it again is safe whatever it does. */
+const notTaken = (r: Response) => r.status === 429 || (r.status === 503 && r.headers.has("retry-after"));
 /** How long to wait before trying again: the service's Retry-After (seconds, or a date), else base doubling each time; never over 30 s. */
 const delay = (r: Response, n: number, base: number) => {
   const h = r.headers.get("retry-after"), t = h ? (/^\d+(\.\d+)?$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now()) : NaN;
   return Math.min(30_000, Math.max(0, Number.isFinite(t) ? t : base * 2 ** n));
 };
+/** The answer's bytes, given up as soon as they pass the cap, not once it is all in memory; null where the runtime has no body stream. */
+async function capped(r: Response, name: string, broke: string): Promise<Uint8Array | null> {
+  const rd = r.body?.getReader?.();
+  if (!rd) return null;
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const got = await rd.read().catch((): never => { throw new Error(broke); });
+    if (got.done) break;
+    if ((n += got.value.length) > ANSWER_BYTES) {
+      await rd.cancel().catch(() => undefined); // the refusal below is the answer either way
+      throw new Error(tooBig(name, n));
+    }
+    parts.push(got.value);
+  }
+  const all = new Uint8Array(n);
+  parts.reduce((at, p) => (all.set(p, at), at + p.length), 0);
+  return all;
+}
+
 /**
  * The one network step for both transports: a direct request, or the same request in an envelope to your relay's `/fwd`
  * (which sends it on to `base`'s origin only). Fails after 15 s; the answer is read as text and refused past 1 MB (bytes: 25 MB).
- * A 429 or 5xx is tried again when the connector says `retry`.
+ * A 429 or 5xx is tried again when the connector says `retry`. A send that is not idempotent (nor `ro`) only when it certainly wasn't taken; after that its error says it may have been done (UNSURE).
  */
-async function send(c: Connector, url: string, base: string, method: string, headers: Record<string, string>, sent: Body | undefined, f: typeof fetch, via?: string, bin = false): Promise<{ r: Response; text: string; bytes?: Uint8Array }> {
+async function send(c: Connector, url: string, base: string, method: string, headers: Record<string, string>, sent: Body | undefined, f: typeof fetch, via?: string, bin = false, ro = false): Promise<{ r: Response; text: string; bytes?: Uint8Array }> {
+  const safe = ro || IDEMPOTENT.test(method), unsure = (msg: string) => (safe ? msg : `${msg}: ${UNSURE}`);
   if (via && (bin || (sent !== undefined && typeof sent !== "string"))) throw new Error("Files can't go through your relay: send them from here");
   const tries = c.retry ? (c.retry.max ?? 3) : 0;
   for (let n = 0; ; n++) {
@@ -192,23 +248,29 @@ async function send(c: Connector, url: string, base: string, method: string, hea
     try {
       r = await f(via ? `${trimSlash(via)}/fwd` : url, via ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, base, method, headers, body: sent }), signal: stop.signal } : { method, headers, body: sent as BodyInit, signal: stop.signal });
     } catch (e) {
-      throw new Error(stop.signal.aborted ? `${c.name} didn't answer` : via ? `Couldn't reach your relay: ${(e as Error).message}` : c.browser === false && typeof document !== "undefined" ? `${c.name} doesn't answer browsers: use Utopia on your phone, or send it through your relay (Settings → Connections)` : `Couldn't reach ${c.name}: ${(e as Error).message}`);
+      const why = stop.signal.aborted ? `${c.name} didn't answer` : via ? `Couldn't reach your relay: ${(e as Error).message}` : c.browser === false && typeof document !== "undefined" ? `${c.name} doesn't answer browsers: use Utopia on your phone, or send it through your relay (Settings → Connections)` : `Couldn't reach ${c.name}: ${(e as Error).message}`;
+      throw unsent(e) ? Object.assign(new Error(why), { unsent: true }) : new Error(unsure(why));
     } finally {
       clearTimeout(timer);
     }
-    if (via && r.headers.get("x-relay-error")) throw new Error(`Your relay refused it: ${r.headers.get("x-relay-error")}`);
-    if (n < tries && RETRY.has(r.status)) {
+    if (via && r.headers.get("x-relay-error")) throw new Error(((m) => (r.status >= 500 ? unsure(m) : m))(`Your relay refused it: ${r.headers.get("x-relay-error")}`));
+    if (n < tries && (safe ? RETRY.has(r.status) : notTaken(r))) {
       await new Promise((ok) => setTimeout(ok, delay(r, n, c.retry?.base ?? 500)));
       continue;
     }
-    if (bin) {
-      const bytes = new Uint8Array(await r.arrayBuffer().catch((): never => { throw new Error(`${c.name}'s answer broke off`); }));
-      if (bytes.length > ANSWER_BYTES) throw new Error(tooBig(c.name, bytes.length));
-      return { r, text: r.ok ? "" : new TextDecoder().decode(bytes.slice(0, 2000)), bytes };
+    try {
+      if (bin) {
+        const broke = `${c.name}'s answer broke off`, bytes = (await capped(r, c.name, broke)) ?? new Uint8Array(await r.arrayBuffer().catch((): never => { throw new Error(broke); }));
+        if (bytes.length > ANSWER_BYTES) throw new Error(tooBig(c.name, bytes.length));
+        return { r, text: r.ok ? "" : new TextDecoder().decode(bytes.slice(0, 2000)), bytes };
+      }
+      const broke = via ? "Your relay cut the answer off: too big or too slow" : `${c.name}'s answer broke off`, got = await capped(r, c.name, broke);
+      const text = got ? new TextDecoder().decode(got) : await r.text().catch(() => Promise.reject(new Error(broke)));
+      if (text.length > ANSWER_BYTES) throw new Error(tooBig(c.name, text.length));
+      return { r, text };
+    } catch (e) {
+      throw r.ok || r.status >= 500 ? new Error(unsure((e as Error).message)) : e;
     }
-    const text = await r.text().catch(() => Promise.reject(new Error(via ? "Your relay cut the answer off: too big or too slow" : `${c.name}'s answer broke off`)));
-    if (text.length > ANSWER_BYTES) throw new Error(tooBig(c.name, text.length));
-    return { r, text };
   }
 }
 
@@ -284,15 +346,20 @@ export async function callConnector(c: Connector, op: string, args: Record<strin
   for (let n = 1; ; n++) {
     const h = { ...headers };
     sign(c, cred, method, url, h, body);
-    const { r, text, bytes } = await send(c, url.href, base, method, h, body, f, via, o.as === "bytes");
-    const v = parse(text);
-    if (!r.ok) throw Object.assign(new Error(`${c.name} said ${r.status}${((m) => (m ? `: ${m}` : ""))(reason(v))}`), { status: r.status });
+    const { r, text, bytes } = await send(c, url.href, base, method, h, body, f, via, o.as === "bytes", o.ro);
+    const v = parse(text), may = !o.ro && !IDEMPOTENT.test(method), unsure = may ? `: ${UNSURE}` : "";
+    if (method === "DELETE" && (r.status === 404 || r.status === 410)) return null; // already gone, which is what was asked for
+    if (!r.ok) throw Object.assign(new Error(`${c.name} said ${r.status}${((m) => (m ? `: ${m}` : ""))(reason(v))}${r.status >= 500 && !notTaken(r) ? unsure : ""}`), { status: r.status });
     if (bytes) return bytes;
-    const items = shape(v, o), p = o.page;
+    let items: unknown;
+    try { items = shape(v, o); } catch (e) { throw new Error(`${(e as Error).message}${unsure}`); }
+    const p = o.page;
     if (!p) return items;
     out.push(...(Array.isArray(items) ? items : [items]));
     const nx = p.type === "page" ? (Array.isArray(items) && items.length ? n + 1 : undefined) : p.type === "cursor" ? pick(v, p.next) : ((p.next ? pick(v, p.next) : undefined) ?? linkNext(r));
-    if (n >= max || nx == null || nx === "" || nx === false) return out;
+    const more = !(nx == null || nx === "" || nx === false);
+    if (more && n >= max && p.all) throw new UserError("{name} has more than {n} entries, more than can be read: nothing was changed", { name: c.name, n: out.length }); // a cut list would read as deletions to a sync
+    if (!more || n >= max) return out;
     url = new URL(first);
     if (p.type === "link") {
       url = new URL(String(nx), first);
@@ -380,11 +447,14 @@ const mcpWire = (c: Connector, cred: Cred, st: Conn["st"]): typeof fetch => asyn
   const headers: Record<string, string> = { ...Object.fromEntries(new Headers(init.headers)), ...c.headers };
   if (st.stateless) delete headers["mcp-session-id"];
   authorize(c, cred, headers);
-  const body = String(init.body), call = "id" in JSON.parse(body);
+  const body = String(init.body), msgOut = JSON.parse(body) as { id?: unknown; method?: string; params?: { name?: string } }, call = "id" in msgOut;
+  // only a tool call changes anything, and one marked read-only doesn't
+  const ro = msgOut.method !== "tools/call" || Object.entries(c.ops).some(([k, o]) => o.ro && (o.tool ?? o.name ?? k) === msgOut.params?.name);
   let got: Awaited<ReturnType<typeof send>>;
-  try { got = await send(c, String(url), String(url), "POST", headers, body, st.f, st.via); } catch (e) { if (!call) return new Response(null, { status: 202 }); st.down = true; throw e; } // a refused notification (initialized) is no matter
+  try { got = await send(c, String(url), String(url), "POST", headers, body, st.f, st.via, false, ro); } catch (e) { if (!call) return new Response(null, { status: 202 }); st.down = true; throw e; } // a refused notification (initialized) is no matter
   const { r, text } = got, msg = mcpParse(text);
-  if (call && !r.ok || (call && !isObj(msg))) throw Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
+  const unsure = !ro && (r.ok ? !isObj(msg) : r.status >= 500 && !notTaken(r)) ? `: ${UNSURE}` : "";
+  if (call && !r.ok || (call && !isObj(msg))) throw Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}${unsure}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
   const sid = r.headers.get("mcp-session-id");
   return call ? new Response(JSON.stringify(msg), { headers: { "content-type": "application/json", ...(sid && { "mcp-session-id": sid }) } }) : new Response(null, { status: 202 });
 };

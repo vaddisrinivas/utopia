@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { compile } from "../scripts/lib/catalog";
 import { fromLink } from "@utopia/device/device";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { createRequire } from "node:module";
 
 const run = createRequire(import.meta.url)("../public/run.js") as { openLink: (t: string, base?: string) => string; fromUrl: (u: string, b?: string, f?: unknown) => Promise<string>; start: (d: unknown, l: unknown, f?: unknown) => Promise<void> };
@@ -24,7 +25,8 @@ describe("standalone web runtime page", () => {
     expect(link).toMatch(/^\.\/open#[A-Za-z0-9_-]+$/);
     const { pkg } = fromLink(link); // the web app's own open route decoding and checks
     expect(pkg.utopia.id).toBe("notes");
-    const rt = new AppRuntime(compile(JSON.parse(text)), undefined, { toast: () => {} });
+    const notes = compile(JSON.parse(text)); await loadTypes(notes); // the date library loads on demand: useApp.ts loads it and starts the app again
+    const rt = new AppRuntime(notes, undefined, { toast: () => {} });
     expect(rt.failures).toEqual([]);
     expect(Object.keys(rt.data).length).toBeGreaterThan(0);
   });

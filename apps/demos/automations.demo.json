@@ -35,16 +35,6 @@
   {
    "do": "tap",
    "target": {
-    "label": "Undo last run"
-   }
-  },
-  {
-   "do": "caption",
-   "text": "And can be undone."
-  },
-  {
-   "do": "tap",
-   "target": {
     "label": "History"
    }
   },

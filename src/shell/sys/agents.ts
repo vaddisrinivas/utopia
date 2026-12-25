@@ -2,7 +2,7 @@ import { library } from "@utopia/device/device";
 import { describeApp } from "@utopia/ai/readable";
 import { inbox } from "@utopia/ai/inbox";
 import * as Clipboard from "expo-clipboard";
-import { auditLog } from "@utopia/runtime/safety";
+import { auditLog, usedToday } from "@utopia/runtime/safety";
 import { agents, workspaces } from "@utopia/runtime/perms";
 import { actions } from "@utopia/runtime/registry";
 import { toast } from "@utopia/core/ui";
@@ -10,11 +10,11 @@ import { ops } from "../capabilities";
 import { ago } from "../strings";
 import { nm, w } from "../strings/localize";
 import { one } from "./kit";
-import { startData } from "@utopia/runtime/demoData";
+import { lists } from "@utopia/device/home";
 
 const DAY = 86_400_000, mine = (id: string) => (e: { who: string }) => e.who === `agent:${id}` || e.who === `job:agent:${id}`;
 const wsOf = (id: string) => Object.keys(workspaces.all()).find((ws) => agents.of(ws).some((m) => m.id === id));
-const nameOf = (who: string) => { const id = who.replace(/^(job:)?agent:/, ""), ws = wsOf(id); return ws ? agents.of(ws).find((m) => m.id === id)!.name : who; };
+const nameOf = (who: string) => { const id = who.replace(/^(job:)?agent:/, ""), ws = wsOf(id); return ws ? agents.of(ws).find((m) => m.id === id)!.name : nm(library.get(who.replace(/^job:/, "")), who); };
 const words = (cap: string) => cap.slice(cap.indexOf(".") + 1).replace(/[._-]+/g, " ");
 const brief = (v: unknown) => { const t = v === undefined || v === null ? "" : typeof v === "string" ? v : JSON.stringify(v); return t.length > 120 ? `${t.slice(0, 117)}…` : t; };
 /** The token an agent was made with, shown once (read by Settings › Workspaces, then dropped). */
@@ -24,7 +24,7 @@ let fresh: { name: string; token: string } | null = null;
 const called = (r: Record<string, unknown>) => { const k = ["title", "name", "text", "label"].find((f) => typeof r[f] === "string" && r[f]); return k ? String(r[k]) : ""; };
 /** A held step's arguments in plain words: a record the id names becomes its title (never raw JSON), the rest "key: value". */
 const plain = (appId: string, args: unknown) => {
-  const pkg = library.get(appId), data = pkg ? (library.data(appId) ?? startData(pkg)) : {}, rows = Object.values(data ?? {}).flatMap((v) => (Array.isArray(v) ? v : [])) as Record<string, unknown>[];
+  const pkg = library.get(appId), rows = pkg ? lists(pkg).flatMap(([, v]) => v as Record<string, unknown>[]) : [];
   let what = "";
   const rest = Object.entries(args && typeof args === "object" ? (args as Record<string, unknown>) : {}).flatMap(([k, v]) => {
     const rec = typeof v === "string" ? rows.find((r) => r && r.id === v) : undefined;
@@ -41,7 +41,7 @@ export const waitingRows = () => inbox.waiting().map((h) => {
 }).sort((a, b) => a.agent.localeCompare(b.agent)).map(({ h: _h, ...r }, i, all) => ({ ...r, head: one(!i || all[i - 1].agent !== r.agent, { text: r.agent }) }));
 /** The agents of a workspace with their grants, today's budget and latest steps. */
 export const agentRows = (ws: string) => agents.of(ws).map((m) => {
-  const log = auditLog().filter(mine(m.id)), used = log.filter((e) => e.ok && Date.now() - e.at < DAY).length, cap = m.budget?.callsPerDay;
+  const log = auditLog().filter(mine(m.id)), used = usedToday((who) => mine(m.id)({ who })), cap = m.budget?.callsPerDay;
   return {
     id: m.id, name: m.name, paused: one(m.paused, { id: m.id }), live: one(!m.paused, { id: m.id }), grants: m.grants.map((g) => ({ id: m.id, grant: g, label: w("Revoke {grant}", { grant: g }) })),
     budget: cap === undefined ? w("{used} calls today, no limit", { used }) : w("{used} of {cap} calls today, {left} left", { used, cap, left: Math.max(0, cap - used) }),

@@ -1,15 +1,15 @@
 # world-haptics — World Haptics
 
 ## data
-start #ec0f6e1ceb patterns:[3] draft:object ui:object view:object $me:object
+start #ed3e60fd23 patterns:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "pattern"
 computed /view/desc = false
 computed /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#0a729086ed
 computed /view/s/count = 3
 computed /view/base = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#f2bf451b5f
-computed /view/s/total = 17
+computed /view/s/total = 3
 computed /view/s/avg = 5.7
-computed /view/chart = [{"label":"thud","value":6},{"label":"tick","value":3}…#6dcfe2076f
+computed /view/chart = [{"label":"thud","value":1},{"label":"tick","value":1}…#4f09ef2b93
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronome"
 reload same; reopen same
@@ -28,7 +28,6 @@ newer data kept: 2
     Text#tip variant="caption" text="Set strength 1 to 10."
     Row#stats
       Stat#st_count label="Patterns" value=3
-      Stat#st_total label="Total Strength" value=17
       Stat#st_avg label="Avg Strength" value=5.7
     Tabs#tabs tabs=["Patterns","Table","Stats","More"]
       tab 0:
@@ -47,14 +46,14 @@ newer data kept: 2
           Text#empty variant="caption" text=""
       tab 1:
         Column#t_tbl
-          List#tbl item={"edit":true,"meta":[{"editable":"number","field":"str…#3daeeaef0e grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#cf535f2d7d
+          List#tbl item={"edit":true,"meta":[{"editable":"number","field":"str…#011f624447 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#cf535f2d7d
             rows /view/list ×3
               item title=["Door knock"] edit=[null] meta=[6,"thud"]
               … 2 more rows #88ad21a517
             primary "Edit" action=edit{"id":"s1"}
       tab 2:
         Column#t_stats
-          Plot#chart variant="donut" title="By Kind" data=[{"label":"thud","value":6},{"label":"tick","value":3}…#6dcfe2076f
+          Plot#chart variant="donut" title="By Kind" data=[{"label":"thud","value":1},{"label":"tick","value":1}…#4f09ef2b93
           Text#stats_note variant="caption" text="3 patterns"
       tab 3:
         Column#t_more
@@ -92,7 +91,7 @@ newer data kept: 2
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -102,29 +101,29 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #ee0c7210e2
+  headless ok "Done" #89e8c5521c
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #0ceb1e667b
 delete_row button={"id":"s1"} toast=["Pattern deleted"]
   /patterns = [{"id":"s2","kind":"tick","notes":"","pattern":"Metron…#ede9e28efc
   /view/base = [{"id":"s2","kind":"tick","notes":"","pattern":"Metron…#ede9e28efc
-  /view/chart = [{"label":"tick","value":3},{"label":"rumble","value":8}]
+  /view/chart = [{"label":"tick","value":1},{"label":"rumble","value":1}]
   /view/list = [{"id":"s3","kind":"rumble","notes":"","pattern":"Engi…#fb83072d63
   /view/md = "# World Haptics\n\n- Engine\n- Metronome"
   /view/s/avg = 5.5
   /view/s/count = 2
-  /view/s/total = 11
-  headless ok "Pattern deleted" #67e19d7b69
+  /view/s/total = 2
+  headless ok "Pattern deleted" #0ceb1e667b
 dup button={"id":"s1","kind":"thud","notes":"","pattern":"Door knock","strength":6} toast=["Pattern copied"] native=[["haptic",null]]
   /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17cb43b3a7
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#17cb43b3a7
-  /view/chart/0/value = 12
+  /view/chart/0/value = 2
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#a4e00d2cd5
   /view/md = "# World Haptics\n\n- Door knock\n- Door knock\n- Engine\n- Metronome"
   /view/s/avg = 5.8
   /view/s/count = 4
-  /view/s/total = 23
-  headless ok "Pattern copied" #38ffe8196a
+  /view/s/total = 4
+  headless ok "Pattern copied" #45fed72e9d
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/kind = "thud"
@@ -132,49 +131,51 @@ edit button={"id":"s1"} →edit
   /draft/strength = 6
   /ui/editing = "s1"
   /view/history/0/item = {"id":"s1","kind":"thud","notes":"","pattern":"Door knock","strength":6}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #7bcd8b1d6b
 feel button={} native=[["haptic",null]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #0ceb1e667b
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #0ceb1e667b
 pdf button={} native=[["pdf",{"text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome","title":"World Haptics"}]]
 print button={} native=[["print",{"text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome","title":"World Haptics"}]]
 remove button={} toast=["Pattern deleted"]
-  headless ok "Pattern deleted" #67e19d7b69
+  headless ok "Pattern deleted" #0ceb1e667b
 row_add args={} native=[["haptic",null]]
   /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#89be89e9e4
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#89be89e9e4
   /view/chart/0/label = "tick"
-  /view/chart/0/value = 3
+  /view/chart/0/value = 2
   /view/chart/1/label = "thud"
-  /view/chart/1/value = 6
   /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#8b59233363
   /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronome\n- New pattern"
   /view/s/avg = 4.3
   /view/s/count = 4
-  headless ok "Done" #aa6c45b0db
+  /view/s/total = 4
+  headless ok "Done" #a7d8c87930
 save button={} toast=["Pattern is required"]
-  headless ok "Pattern is required" #67e19d7b69
+  headless ok "Pattern is required" #0ceb1e667b
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"world-haptics.md","text":"# World Haptics\n\n- Door knock\n- Engine\n- Metronome"}]]
 share button={} native=[["share","World Haptics\n• Door knock\n• Engine\n• Metronome"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /patterns = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d1af0f5cb4
   /ui/said = "two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d1af0f5cb4
-  /view/chart = [{"label":"—","value":0},{"label":"thud","value":6},{"…#1cb3ca9518
+  /view/chart = [{"label":"—","value":1},{"label":"thud","value":1},{"…#57eb642fd9
   /view/list = [{"id":"s1","kind":"thud","notes":"","pattern":"Door k…#4d6fa89f15
   /view/md = "# World Haptics\n\n- Door knock\n- Engine\n- Metronom…#5883ed5d72
   /view/s/count = 4
+  /view/s/total = 4
 
 ## expressions ×18
 {"@call":"concat","args":{"values":["# Wor…#ed98c56575 → "# World Haptics\n\n- Door knock\n- Engine\n- Metronome"
 {"@call":"concat","args":{"values":["World…#969e453f66 → "World Haptics\n• Door knock\n• Engine\n• Metronome"
+{"@call":"count","args":{"list":{"@path":"/patterns"}}} → 3
 {"@call":"find","args":{"id":{"@path":"/$e…#18d2abe36d → null
 {"@call":"first","args":{"value":{"@path":"/draft/kind"}}} → "tick"
 {"@call":"formatString","args":{"value":"$…#746963f8bd → "3 patterns"
-{"@call":"groupSum","args":{"by":"kind","f…#a71c88c627 → [{"label":"thud","value":6},{"label":"tick","v…#6dcfe2076f
-{"@call":"if","args":{"condition":{"@call"…#8875e5ff24 → [{"id":"s1","kind":"thud","notes":"","pattern"…#0a729086ed
+{"@call":"groupCount","args":{"field":"kin…#2a525f471d → [{"label":"thud","value":1},{"label":"tick","v…#4f09ef2b93
+{"@call":"if","args":{"condition":{"@call"…#91c59e6a42 → [{"id":"s1","kind":"thud","notes":"","pattern"…#0a729086ed
 {"@call":"if","args":{"condition":{"@call"…#f3a8378f69 → ""
 {"@call":"if","args":{"condition":{"@call"…#f39f46fd54 → "pattern"
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
@@ -185,4 +186,3 @@ speak_add button={} native=[["dictate",null],["haptic",null]]
 {"@call":"or","args":{"values":[{"@call":"…#cbc0eb18c1 → false
 {"@call":"required","args":{"value":{"@pat…#d2324d53b6 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#09ba9d6dea → 5.7
-{"@call":"round","args":{"digits":2,"value…#0761928a27 → 17

@@ -1471,6 +1471,7 @@
         "scope",
         "tagf",
         "search",
+        "boards_pick",
         "boards",
         "board",
         "charts",
@@ -1927,7 +1928,6 @@
        "id": "boards",
        "component": "Row",
        "children": [
-        "boards_pick",
         "boards_new",
         "boards_add"
        ],
@@ -2863,7 +2863,8 @@
       "due": "2026-01-01",
       "cycle": 0,
       "done": "2026-01-01",
-      "photo": "x"
+      "photo": "x",
+      "remind": false
      }
     ],
     "checks": [

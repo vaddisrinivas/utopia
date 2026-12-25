@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it, vi } from "vitest";
 import { onSaveFailed, saveFailed } from "@utopia/net/failed";
 import { UserError } from "@utopia/util/say";

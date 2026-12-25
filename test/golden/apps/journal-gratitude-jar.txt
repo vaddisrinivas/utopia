@@ -1,53 +1,62 @@
 # journal-gratitude-jar — Gratitude Jar
 
 ## data
-start #0a093ad0d7 entries:[3] draft:object ui:object view:object settings:object $me:object
+start #18a88e74f2 entries:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#188bb7aa4c
 computed /view/s/count = 3
 computed /view/base = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/s/dow = "sat"
 computed /view/back = []
 computed /view/words = 0
-computed /view/folders = [{"label":"true","value":""},{"label":"Ideas","value":…#a66ea2d45e
+computed /view/folders = [{"label":"All","value":""},{"label":"Ideas","value":"…#ff64e6f0f8
+computed /view/pinned = []
+computed /view/mapped = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6
 computed /view/day = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/locked = false
 computed /view/ai_names = "Sunny commute, Sister called, Warm coffee"
 computed /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sister called\n- Warm coffee"
+computed /view/shown/count = 3
+computed /view/shown/week = 0
 reload same; reopen same
 without /entries: filled
-migrate 0→1: /$golden = 34; /$version = 1
+migrate 0→1: /$golden = 40; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Gratitude Jar" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share entries"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Entry"
     Row#lock_row visible=false
       Button#lock_btn action=unlock{}
         Text#lock_btn_t text="Unlock"
-    Text#tip variant="caption" text="Be specific."
-    Row#stats
+    Text#tip variant="caption" text="Be specific." visible=true
+    Row#stats visible=true
       Stat#st_count label="Entries" value=3
-      Stat#st_week label="This week" value=3
-    ChoicePicker#folder_chips displayStyle="chips" value=[""] options=[{"label":"true","value":""},{"label":"Ideas","value":…#a66ea2d45e
-    Tabs#tabs tabs=["Entries","Calendar","Map","Table","Order","Stats","More"]
+      Stat#st_week label="This week" value=0
+    ChoicePicker#folder_chips displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Ideas","value":"…#ff64e6f0f8 visible=true
+    Column#pins visible=false
+      Text#pins_h variant="caption" text="Kept at the top"
+      List#pinned item={"meta":["date","who","folder"],"sub":"who","title":"thing"}
+        rows /view/pinned ×0
+    Tabs#tabs tabs=["Entries","Calendar","Map","Table","Order","Stats","More"] visible=true
       tab 0:
-        Column#t_list visible=true
+        Column#t_list
           TextField#search label="Search" placeholder="Find entries…" value=""
           ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["date"] options=[{"label":"Grateful for","value":"thing"},{"label":"Da…#1ac0da8d2e
-          List#list item={"meta":["date","who","folder"],"sub":"who","title":"thing"}
+          List#list item={"image":"photo","meta":["date","who","folder"],"sub":…#a2e60618f9
             rows /view/list ×3
-              item title=["Sunny commute"] sub=["Self"] meta=["2026-12-03","Self","Ideas"]
-              … 2 more rows #d01e1afebd
+              item title=["Sunny commute"] sub=["Self"] meta=["2026-12-03","Self","Ideas"] image=[null]
+              … 2 more rows #7b5dc389ab
             primary "Edit" action=edit{"id":"s3"}
             action "Duplicate" action=dup{"date":"2026-12-03","folder":"Ideas","id":"s3…#1d53fa1153
             action "Directions" action=directions{}
@@ -79,12 +88,12 @@ newer data kept: 2
           List#arr drag=true
             rows /entries ×3
               Row#arr_row align="center"
-                Text#arr_t text="${thing}" weight=1
+                Text#arr_t text="Warm coffee" weight=1
                 Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
                   Icon#arr_up_i name="arrow-up"
                 Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
                   Icon#arr_dn_i name="arrow-down"
-              … 2 more rows #7c36787748
+              … 2 more rows #809562c046
       tab 5:
         Column#t_stats
           Plot#trend variant="columns" title="Last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
@@ -113,111 +122,120 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New entry"
-    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Warm coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116 suggest=[{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6 suggestKey="thing"
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Self"
-    TextField#in_folder label="Folder" variant="shortText" value="" placeholder="e.g. Personal"
-    RichText#in_notes label="notes" variant="longText" value="" placeholder="Write here" mode="edit"
-    Button#f_notes_dict action=dictate{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Warm coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116 suggest=[{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6 suggestKey="thing" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Self" visible=true
+    TextField#in_folder label="Folder" variant="shortText" value="" placeholder="e.g. Personal" visible=true
+    RichText#in_notes label="notes" variant="longText" value="" placeholder="Write here" mode="edit" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
       Text#f_notes_dict_t text="Dictate notes"
-    Sketch#f_sketch label="Sketch" value=""
-    Button#f_rec action=record{}
+    CheckBox#f_pinned label="Keep at the top" value=false visible=true
+    Sketch#f_sketch label="Sketch" value="" visible=true
+    Button#f_rec action=record{} visible=true
       Text#f_rec_t text="Record or stop a voice note"
     AudioPlayer#f_play url="" visible=false
-    Button#f_loop action=loop_note{}
+    Button#f_loop action=loop_note{} visible=true
       Text#f_loop_t text="Loop the note for 10 minutes"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
       Text#f_shot_t text="Photo"
-    Button#f_ocr action=ocr{}
+    Button#f_ocr action=ocr{} visible=true
       Text#f_ocr_t text="Read the words in the photo"
-    Text#f_place variant="caption" text="No place saved yet"
-    Button#f_here action=here{}
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
       Text#f_here_t text="Use my location"
-    Text#f_file_t variant="caption" text="No file attached"
+    Text#f_file_t variant="caption" text="No file attached" visible=true
     Media#f_file url="" title="Attachment" height=160 visible=false
-    Button#f_file_pick action=pick_attach{}
+    Button#f_file_pick action=pick_attach{} visible=true
       Text#f_file_pick_t text="Attach a file"
-    CheckBox#f_remind label="Remind me on the Date" value=false
-    Button#save variant="primary" action=save{}
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit entry"
-    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Warm coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116 suggest=[{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6 suggestKey="thing"
-    DateTimeInput#in_date label="Date" enableDate=true quick=false value=""
-    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Self"
-    TextField#in_folder label="Folder" variant="shortText" value="" placeholder="e.g. Personal"
-    RichText#in_notes label="notes" variant="longText" value="" placeholder="Write here" mode="edit"
-    Button#f_notes_dict action=dictate{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_thing label="Grateful for" variant="shortText" value="" placeholder="e.g. Warm coffee" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f7c1128116 suggest=[{"date":"2026-12-01","folder":"Personal","id":"s1","n…#bf2d68ada6 suggestKey="thing" visible=true
+    DateTimeInput#in_date label="Date" enableDate=true quick=false value="" visible=true
+    TextField#in_who label="Who" variant="shortText" value="" placeholder="e.g. Self" visible=true
+    TextField#in_folder label="Folder" variant="shortText" value="" placeholder="e.g. Personal" visible=true
+    RichText#in_notes label="notes" variant="longText" value="" placeholder="Write here" mode="edit" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
       Text#f_notes_dict_t text="Dictate notes"
-    Sketch#f_sketch label="Sketch" value=""
-    Button#f_rec action=record{}
+    CheckBox#f_pinned label="Keep at the top" value=false visible=true
+    Sketch#f_sketch label="Sketch" value="" visible=true
+    Button#f_rec action=record{} visible=true
       Text#f_rec_t text="Record or stop a voice note"
     AudioPlayer#f_play url="" visible=false
-    Button#f_loop action=loop_note{}
+    Button#f_loop action=loop_note{} visible=true
       Text#f_loop_t text="Loop the note for 10 minutes"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
       Text#f_shot_t text="Photo"
-    Button#f_ocr action=ocr{}
+    Button#f_ocr action=ocr{} visible=true
       Text#f_ocr_t text="Read the words in the photo"
-    Text#f_place variant="caption" text="No place saved yet"
-    Button#f_here action=here{}
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
       Text#f_here_t text="Use my location"
-    Text#f_file_t variant="caption" text="No file attached"
+    Text#f_file_t variant="caption" text="No file attached" visible=true
     Media#f_file url="" title="Attachment" height=160 visible=false
-    Button#f_file_pick action=pick_attach{}
+    Button#f_file_pick action=pick_attach{} visible=true
       Text#f_file_pick_t text="Attach a file"
-    CheckBox#f_remind label="Remind me on the Date" value=false
-    Text#f_words variant="caption" text="0 characters"
-    Text#f_back_h text="### Linked from"
-    List#f_back
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Text#f_words variant="caption" text="0 characters" visible=true
+    Text#f_back_h text="### Linked from" visible=true
+    List#f_back visible=true
       rows /view/back ×0
-    Button#f_map action=map{}
+    Button#f_map action=map{} visible=true
       Text#f_map_t text="Open in maps"
-    Button#f_cal action=calendar{"at":"","title":""}
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
       Text#f_cal_t text="Add to calendar"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete entry"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #7625a98a40
+  headless ok "Done" #2bf10ea1dd
 after_save args={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #108e21d91f
 ai_next_do button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 ai_summary button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"Gratitude Jar: "}]]
-  /ui/added = "added"
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Gratitude Jar: "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #108e21d91f
 delete_row button={"id":"s3"} toast=["Entry deleted"]
   /entries = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#1a6e9bb854
   /view/ai_names = "Sister called, Warm coffee"
   /view/base = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#1a6e9bb854
   /view/day = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#1a6e9bb854
-  /view/folders = [{"label":"true","value":""},{"label":"Personal","valu…#0a39ee2f2c
+  /view/folders = [{"label":"All","value":""},{"label":"Personal","value…#4cf2c4552d
   /view/list = [{"date":"2026-12-02","folder":"Work","id":"s2","notes…#8731f0d8c1
+  /view/mapped = [{"date":"2026-12-01","folder":"Personal","id":"s1","n…#1a6e9bb854
   /view/md = "# Gratitude Jar\n\n- Sister called\n- Warm coffee"
   /view/s/count = 2
-  /view/s/week = 2
-  headless ok "Entry deleted" #67e19d7b69
+  /view/shown/count = 2
+  headless ok "Entry deleted" #108e21d91f
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -229,10 +247,11 @@ dup button={"date":"2026-12-03","folder":"Ideas","id":"s3","notes":"","th…#1d5
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
   /view/day = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#ceed217110
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-03",…#882f3a1082
   /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sunny commute\n…#8193a4dc21
   /view/s/count = 4
-  /view/s/week = 4
-  headless ok "Entry copied" #3b26111adc
+  /view/shown/count = 4
+  headless ok "Entry copied" #307e29cf1e
 edit button={"id":"s3"} →edit
   /draft/audio = ∅
   /draft/date = "2026-12-03"
@@ -242,6 +261,7 @@ edit button={"id":"s3"} →edit
   /draft/lat = ∅
   /draft/lng = ∅
   /draft/photo = ∅
+  /draft/pinned = ∅
   /draft/place = ∅
   /draft/remind = ∅
   /draft/sketch = ∅
@@ -249,15 +269,15 @@ edit button={"id":"s3"} →edit
   /draft/who = "Self"
   /ui/editing = "s3"
   /view/history/0/item = {"date":"2026-12-03","folder":"Ideas","id":"s3","notes…#1d53fa1153
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #6bb980a71e
 here button={} native=[["location",null],["haptic",null]]
   /draft/lat = 47.6062
   /draft/lng = -122.3321
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #a95ca84695
+  headless ok "Done" #bf6e70ad17
 live button={} native=[["invite",null]]
 loop_note button={} toast=["Record a note first"]
-  headless ok "Record a note first" #67e19d7b69
+  headless ok "Record a note first" #108e21d91f
 map button={} toast=["No place saved for this one"]
 move_down button={"id":"s1"}
   /entries/0/date = "2026-12-02"
@@ -290,14 +310,24 @@ move_down button={"id":"s1"}
   /view/day/1/id = "s1"
   /view/day/1/thing = "Warm coffee"
   /view/day/1/who = "Self"
-  headless ok "Done" #67e19d7b69
+  /view/mapped/0/date = "2026-12-02"
+  /view/mapped/0/folder = "Work"
+  /view/mapped/0/id = "s2"
+  /view/mapped/0/thing = "Sister called"
+  /view/mapped/0/who = "Mia"
+  /view/mapped/1/date = "2026-12-01"
+  /view/mapped/1/folder = "Personal"
+  /view/mapped/1/id = "s1"
+  /view/mapped/1/thing = "Warm coffee"
+  /view/mapped/1/who = "Self"
+  headless refused "Gratitude Jar: What it was to change isn't there, so nothing changed"
 move_up button={"id":"s1"}
-  headless ok "Done" #67e19d7b69
+  headless refused "Gratitude Jar: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #795d8fac68
 ocr button={} toast=["Take a photo first"]
-  headless ok "Take a photo first" #67e19d7b69
+  headless ok "Take a photo first" #108e21d91f
 pdf button={} native=[["pdf",{"text":"# Gratitude Jar\n\n- Sunny commute\n- Sister called\n- Warm coffee","title":"Gratitude Jar"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
@@ -310,63 +340,75 @@ print button={} native=[["print",{"text":"# Gratitude Jar\n\n- Sunny commute\n- 
 record button={} native=[["record",null]]
   /draft/audio = "file:///docs/note.m4a"
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #67e19d7b69
+  headless ok "Entry deleted" #108e21d91f
 row_add args={} native=[["haptic",null]]
-  /entries = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
+  /entries = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#564e3128b7
   /view/ai_names = "Sunny commute, Sister called, Warm coffee, New entry"
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
-  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#fdb50ee555
-  /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#c47e112838
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#564e3128b7
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#564e3128b7
+  /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#230e3ba4e5
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","audio":"","date":""…#564e3128b7
   /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sister called\n…#88826077cd
   /view/s/count = 4
-  headless ok "Done" #ddeb3e16c1
+  /view/shown/count = 4
+  headless ok "Done" #3e2be142cc
 save button={} toast=["Grateful for is required"]
-  headless ok "Grateful for is required" #67e19d7b69
+  headless ok "Grateful for is required" #108e21d91f
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"journal-gratitude-jar.md","text":"# Gratitude Jar\n\n- Sunny commute\n- Sister called\n- Warm coffee"}]]
 share button={} native=[["share","Gratitude Jar\n• Sunny commute\n• Sister called\n• Warm coffee"]]
 speak button={"more":"","text":"Sunny commute"} native=[["speak","Sunny commute. "]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #108e21d91f
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /entries = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
   /ui/said = "two lattes and a croissant"
-  /view/ai_names = "two lattes and a croissant, Sunny commute, Sister called, Warm coffee"
+  /view/ai_names = "Sunny commute, Sister called, Warm coffee, two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
   /view/day = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#3e8b1acddf
-  /view/md = "# Gratitude Jar\n\n- two lattes and a croissant\n- Su…#cb63dafcc7
+  /view/list = [{"date":"2026-12-03","folder":"Ideas","id":"s3","note…#a0788ee8e1
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#652e503fe8
+  /view/md = "# Gratitude Jar\n\n- Sunny commute\n- Sister called\n…#0ecc4cd246
   /view/s/count = 4
+  /view/shown/count = 4
 unlock button={} native=[["unlock",null]]
-  /ui/open = true
+  /$open = true
 
-## expressions ×45
+## expressions ×52
+{"@call":"and","args":{"values":[{"@call":…#1b076dab35 → false
+{"@call":"and","args":{"values":[{"@call":…#d50f618981 → false
+{"@call":"and","args":{"values":[{"@call":…#dece90d4bd → false
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
-{"@call":"and","args":{"values":[{"@path":…#32b4fb3199 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"concat","args":{"values":["# Gra…#df3fd5272b → "# Gratitude Jar\n\n- Sunny commute\n- Sister …#83e8c4c335
 {"@call":"concat","args":{"values":["Grati…#2ad0628b09 → "Gratitude Jar\n• Sunny commute\n• Sister called\n• Warm coffee"
 {"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
 {"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
 {"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
-{"@call":"count","args":{"above":{"date":{…#d0cfa1b59d → 3
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
 {"@call":"daily","args":{"date":"date","da…#ab86a400c5 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"exclude","args":{"list":{"@path"…#35e2d67b6a → [{"date":"2026-12-01","folder":"Personal","id"…#bf2d68ada6
+{"@call":"filter","args":{"above":{"date":…#c52cb2bd48 → []
 {"@call":"filter","args":{"list":{"@path":…#cf50ad1a27 → [{"date":"2026-12-01","folder":"Personal","id"…#bf2d68ada6
+{"@call":"filter","args":{"list":{"@path":…#9db3d4dd9d → []
 {"@call":"find","args":{"id":{"@path":"/$e…#b7e169e2b5 → null
-{"@call":"folders","args":{"all":true,"fie…#2a8b5559a2 → [{"label":"true","value":""},{"label":"Ideas",…#a66ea2d45e
+{"@call":"folders","args":{"all":true,"fie…#2a8b5559a2 → [{"label":"All","value":""},{"label":"Ideas","…#ff64e6f0f8
 {"@call":"formatString","args":{"value":"$…#cb70b5b9ce → "3 entries"
 {"@call":"formatString","args":{"value":"$…#2aea8ca61e → "0 characters"
 {"@call":"formatString","args":{"value":"F…#a0b20b54bb → "From these entries what should I do next, and…#472fc7cf48
 {"@call":"formatString","args":{"value":"G…#21112ee7d0 → "Gratitude Jar: "
-{"@call":"formatString","args":{"value":"G…#c5721e4091 → "Gratitude Jar: "
 {"@call":"formatString","args":{"value":"I…#9b00483f92 → "In three short lines summarize my entries: Su…#75c4bdb8a8
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"formatString","args":{"value":"j…#eb66f64ebc → "journal-gratitude-jar-"
-{"@call":"if","args":{"condition":{"@call"…#57dae3bcb2 → [{"date":"2026-12-03","folder":"Ideas","id":"s…#188bb7aa4c
+{"@call":"if","args":{"condition":{"@call"…#040ddc7a48 → [{"date":"2026-12-03","folder":"Ideas","id":"s…#188bb7aa4c
 {"@call":"if","args":{"condition":{"@call"…#d4e9a73e05 → "No file attached"
 {"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
 {"@call":"if","args":{"condition":{"@call"…#d170e20d35 → ""
 {"@call":"if","args":{"condition":{"@call"…#8d4aba469f → "Pick a day to see its entries."
-{"@call":"if","args":{"condition":{"@call"…#a145b956a0 → [{"date":"2026-12-01","folder":"Personal","id"…#bf2d68ada6
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
-{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
+{"@call":"if","args":{"condition":{"@path"…#ce32ec63c9 → "Open the app to see what for."
+{"@call":"if","args":{"condition":{"@path"…#74502052d5 → "Time for a reminder"
+{"@call":"if","args":{"condition":{"@path"…#cdbcd9d3bb → [{"date":"2026-12-01","folder":"Personal","id"…#bf2d68ada6
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#947853a090 → true
 {"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
@@ -376,10 +418,9 @@ unlock button={} native=[["unlock",null]]
 {"@call":"join","args":{"list":{"@call":"p…#f4175db808 → "Sunny commute, Sister called, Warm coffee"
 {"@call":"length","args":{"value":{"@path":"/entries"}}} → 3
 {"@call":"linksTo","args":{"except":{"@pat…#cab027768e → []
-{"@call":"not","args":{"value":{"@call":"i…#8e6076e114 → false
-{"@call":"not","args":{"value":{"@call":"i…#ac354da97c → false
 {"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#fd927f9c99 → true
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
 {"@call":"required","args":{"value":{"@pat…#39e57434b1 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"textLen","args":{"value":{"@path…#60105bf1ef → 0
 {"@call":"today","args":{}} → "2026-03-14"

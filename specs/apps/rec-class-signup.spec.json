@@ -19,7 +19,14 @@
    {
     "key": "class",
     "label": "Class",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Yoga",
+     "Pottery",
+     "Swim",
+     "Dance",
+     "Karate"
+    ]
    },
    {
     "key": "date",
@@ -328,18 +335,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -429,7 +424,8 @@
       "name": "x",
       "class": "x",
       "date": "2026-01-01",
-      "paid": false
+      "paid": false,
+      "remind": false
      }
     ]
    }

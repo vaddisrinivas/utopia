@@ -105,10 +105,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "lastContact": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -755,8 +779,8 @@
        "profile": "",
        "notes": "",
        "tags": [],
-       "lastContact": "2026-12-06",
-       "nextFollowUp": "2026-12-20",
+       "lastContact": "",
+       "nextFollowUp": "",
        "interactions": 0,
        "favorite": false
       },
@@ -1318,6 +1342,18 @@
           "favorite": {
            "@path": "favorite"
           }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "favorite"
+          },
+          "then": "Remove from favourites",
+          "else": "Add to favourites"
          }
         }
        }

@@ -24,7 +24,13 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Training",
+     "Gear",
+     "Travel",
+     "Nutrition"
+    ]
    },
    {
     "key": "done",
@@ -64,6 +70,9 @@
   ],
   "omit": [
    "arplace"
+  ],
+  "with": [
+   "calendar"
   ]
  },
  "extras": {
@@ -378,18 +387,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -538,7 +535,8 @@
       "name": "x",
       "date": "2026-01-01",
       "kind": "x",
-      "done": false
+      "done": false,
+      "remind": false
      }
     ]
    }

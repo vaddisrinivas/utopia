@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "freelance-gig-pipeline",
   "name": "Gig Pipeline",
   "icon": "palette-outline",
@@ -19,12 +19,19 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Pitch",
+     "Active",
+     "Delivered",
+     "Paid"
+    ]
    },
    {
     "key": "rate",
     "label": "Rate",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "due",
@@ -55,338 +62,13 @@
     "due": "2026-12-02"
    }
   ],
+  "with": [
+   "money",
+   "pipeline"
+  ],
   "omit": [
-   "arplace"
+   "badge"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/gigs"
-     },
-     "by": "stage",
-     "field": "rate"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "due",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/gigs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "stage": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🎨 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/gig"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Gig is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/gigs",
-         "top": true,
-         "item": {
-          "gig": {
-           "@path": "/draft/gig"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "rate": {
-           "@path": "/draft/rate"
-          },
-          "due": {
-           "@path": "/draft/due"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/gigs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "gig": {
-           "@path": "/draft/gig"
-          },
-          "stage": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/stage"
-            }
-           }
-          },
-          "rate": {
-           "@path": "/draft/rate"
-          },
-          "due": {
-           "@path": "/draft/due"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/due"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🎨 ${/draft/gig}"
-           }
-          },
-          "body": "Gig Pipeline reminder",
-          "at": {
-           "@path": "/draft/due"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Gig saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎨 Gig Pipeline\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "gig"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/gig"
-        },
-        "at": {
-         "@path": "/draft/due"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "gigs": {
-     "text": "gig",
-     "date": "due"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "dcba8d21e4a01730"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "gig": "",
-    "stage": [
-     "Pitch"
-    ],
-    "rate": 0,
-    "due": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "due"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -397,7 +79,8 @@
       "gig": "x",
       "stage": "x",
       "rate": 0,
-      "due": "2026-01-01"
+      "due": "2026-01-01",
+      "remind": false
      }
     ]
    }

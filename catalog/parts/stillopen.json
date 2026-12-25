@@ -1,0 +1,104 @@
+{
+ "id": "stillopen",
+ "summary": "A chip that leaves only what is not ticked yet.",
+ "needs": [
+  "bool"
+ ],
+ "provides": [
+  "function:exclude"
+ ],
+ "ui": {
+  "open": [
+   ""
+  ]
+ },
+ "computed": {
+  "/view/base": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/ui/open/0"
+      },
+      "b": "open"
+     }
+    },
+    "then": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "$if": "has_whose",
+       "then": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/{{items}}"
+         },
+         "where": {
+          "{{who}}": {
+           "@path": "/ui/whose/0"
+          }
+         }
+        }
+       },
+       "else": {
+        "@path": "/{{items}}"
+       }
+      },
+      "where": {
+       "{{bool}}": true
+      }
+     }
+    },
+    "else": {
+     "$if": "has_whose",
+     "then": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "where": {
+        "{{who}}": {
+         "@path": "/ui/whose/0"
+        }
+       }
+      }
+     },
+     "else": {
+      "@path": "/{{items}}"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "open_only",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "{{boolLabel}}",
+   "value": {
+    "@path": "/ui/open"
+   },
+   "options": [
+    {
+     "label": "All",
+     "value": ""
+    },
+    {
+     "label": "Not yet",
+     "value": "open"
+    }
+   ]
+  }
+ ],
+ "top": [
+  {
+   "id": "open_only",
+   "order": 24
+  }
+ ]
+}

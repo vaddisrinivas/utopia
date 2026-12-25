@@ -116,10 +116,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -1334,7 +1358,6 @@
       {
        "id": "st_streak",
        "component": "Stat",
-       "score": true,
        "label": "Streak",
        "value": {
         "@path": "/view/s/streak"

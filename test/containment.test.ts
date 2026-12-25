@@ -100,12 +100,12 @@ describe("the relay is unreachable and Nostr is down", () => {
     vi.unstubAllGlobals();
     await stillWorks();
   });
-  it("Nostr with no relay answering: a write says so in words (never a silent success), a read finds nothing, and the apps run (a fake pool: no network)", async () => {
+  it("Nostr with no relay answering: reads and writes say so in words (never a silent success or an empty space), and the apps run (a fake pool: no network)", async () => {
     const { nostrIo } = await import("@utopia/sync/nostr");
-    const down = { querySync: async () => [], publish: () => [Promise.reject(new Error("connection failed")), Promise.reject(new Error("connection failed"))] };
+    const down = { ensureRelay: async () => { throw new Error("connection failed"); }, publish: () => [Promise.reject(new Error("connection failed")), Promise.reject(new Error("connection failed"))] };
     const io = nostrIo("nostr", { id: "space", key: new Uint8Array(32).fill(3) }, down as never);
-    expect(await io.get()).toEqual({ rev: 0 }); // nobody there: a first sync, not a crash
-    expect(plain(await io.put(0, "00ff").then(() => null, (e: unknown) => e))).toMatch(/No Nostr relay took the sync/);
+    expect(plain(await io.get().then(() => null, (e: unknown) => e))).toMatch(/none answered/); // nobody there is not "nothing there"
+    expect(plain(await io.put(0, "00ff").then(() => null, (e: unknown) => e))).toMatch(/none answered/);
     await stillWorks();
   });
 });
@@ -131,7 +131,9 @@ describe("a backup restores with everything else down", () => {
   });
   it("a damaged backup is refused in words and changes nothing", () => {
     const before = JSON.stringify(library.snapshot());
-    for (const bad of ["", "{", "[]", '{"utopia":"backup","v":1}', '{"utopia":"backup","v":2,"apps":{}}', backupText().slice(0, 200)]) expect(() => parseBackup(bad), JSON.stringify(bad).slice(0, 40)).toThrow(/Utopia backup|isn't|wrong id|encrypted/);
+    const none = "That isn't a Utopia backup", cut = "This backup file is damaged or cut short";
+    const bad: [string, string][] = [["", none], ["{", cut], ["[]", none], ['{"utopia":"backup","v":1}', none], ['{"utopia":"backup","v":99,"apps":{}}', "This backup was made by a newer Utopia"], [backupText().slice(0, 200), cut]];
+    for (const [text, why] of bad) expect(() => parseBackup(text), JSON.stringify(text).slice(0, 40)).toThrow(why);
     expect(JSON.stringify(library.snapshot())).toBe(before);
   });
 });

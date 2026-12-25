@@ -37,7 +37,9 @@
       "height": 300,
       "vr": true,
       "environment": "sunset",
-      "label": "A small room to look around",
+      "@accessibility": {
+       "label": "A small room to look around"
+      },
       "camera": {
        "kind": "first",
        "position": [

@@ -23,13 +23,20 @@
    },
    {
     "key": "temp",
-    "label": "Temp",
-    "type": "number"
+    "label": "Temperature",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "wear",
     "label": "Wear",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Light",
+     "Layers",
+     "Warm",
+     "Rain gear"
+    ]
    }
   ],
   "seed": [
@@ -322,18 +329,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -456,7 +451,8 @@
       "day": "2026-01-01",
       "place": "x",
       "temp": 0,
-      "wear": "x"
+      "wear": "x",
+      "remind": false
      }
     ]
    }

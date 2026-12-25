@@ -1,0 +1,317 @@
+{
+ "id": "dayclose",
+ "summary": "Close the day: the float and the cash taken against what is counted in the drawer.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:moneySub",
+  "function:moneyAdd"
+ ],
+ "lists": {
+  "closes": {
+   "date": "date",
+   "float": "number",
+   "cash": "number",
+   "takings": "number",
+   "counted": "number",
+   "diff": "number",
+   "says": "text"
+  }
+ },
+ "data": {
+  "closes": []
+ },
+ "ui": {
+  "float": 0,
+  "drawer": 0
+ },
+ "computed": {
+  "/view/s/cash": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/sales"
+      },
+      "where": {
+       "date": {
+        "@call": "today",
+        "args": {}
+       },
+       "pay": "Cash"
+      }
+     }
+    },
+    "field": "total"
+   }
+  },
+  "/view/s/expect": {
+   "@call": "moneyAdd",
+   "args": {
+    "a": {
+     "@path": "/ui/float"
+    },
+    "b": {
+     "@path": "/view/s/cash"
+    }
+   }
+  },
+  "/view/s/diff": {
+   "@call": "moneySub",
+   "args": {
+    "a": {
+     "@path": "/ui/drawer"
+    },
+    "b": {
+     "@path": "/view/s/expect"
+    }
+   }
+  },
+  "/view/s/diffSays": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "lt",
+     "args": {
+      "a": {
+       "@path": "/view/s/diff"
+      },
+      "b": 0
+     }
+    },
+    "then": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@call": "moneyFormat",
+        "args": {
+         "value": {
+          "@call": "moneyMul",
+          "args": {
+           "a": {
+            "@path": "/view/s/diff"
+           },
+           "b": -1
+          }
+         },
+         "currency": "{{currency}}"
+        }
+       },
+       " missing"
+      ]
+     }
+    },
+    "else": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/diff"
+        },
+        "b": 0
+       }
+      },
+      "then": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "moneyFormat",
+          "args": {
+           "value": {
+            "@path": "/view/s/diff"
+           },
+           "currency": "{{currency}}"
+          }
+         },
+         " over"
+        ]
+       }
+      },
+      "else": "The till is right"
+     }
+    }
+   }
+  },
+  "/view/closes": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@path": "/closes"
+    },
+    "by": "at",
+    "desc": true
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_day",
+   "component": "Column",
+   "children": [
+    "day_float",
+    "day_cash",
+    "day_count",
+    "day_diff",
+    "day_go",
+    "day_list"
+   ]
+  },
+  {
+   "id": "day_float",
+   "component": "TextField",
+   "variant": "number",
+   "label": "Float this morning",
+   "value": {
+    "@path": "/ui/float"
+   }
+  },
+  {
+   "id": "day_cash",
+   "component": "Stat",
+   "label": "Should be in the drawer",
+   "value": {
+    "@call": "moneyFormat",
+    "args": {
+     "value": {
+      "@path": "/view/s/expect"
+     },
+     "currency": "{{currency}}"
+    }
+   }
+  },
+  {
+   "id": "day_count",
+   "component": "TextField",
+   "variant": "number",
+   "label": "Counted",
+   "value": {
+    "@path": "/ui/drawer"
+   }
+  },
+  {
+   "id": "day_diff",
+   "component": "Text",
+   "text": {
+    "@path": "/view/s/diffSays"
+   }
+  },
+  {
+   "id": "day_go",
+   "component": "Button",
+   "child": "day_go_t",
+   "variant": "primary",
+   "action": {
+    "event": {
+     "name": "day_close"
+    }
+   }
+  },
+  {
+   "id": "day_go_t",
+   "component": "Text",
+   "text": "Close the day"
+  },
+  {
+   "id": "day_list",
+   "component": "List",
+   "children": {
+    "path": "/view/closes"
+   },
+   "item": {
+    "title": "date",
+    "sub": "says",
+    "meta": [
+     "takings"
+    ]
+   },
+   "tap": false
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Day",
+   "child": "t_day",
+   "order": 16
+  }
+ ],
+ "actions": {
+  "day_close": [
+   {
+    "add": "/closes",
+    "item": {
+     "date": {
+      "@call": "today",
+      "args": {}
+     },
+     "float": {
+      "@path": "/ui/float"
+     },
+     "cash": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@path": "/view/s/cash"
+       },
+       "digits": 2
+      }
+     },
+     "takings": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@call": "moneySum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/sales"
+           },
+           "where": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          }
+         },
+         "field": "total"
+        }
+       },
+       "digits": 2
+      }
+     },
+     "counted": {
+      "@path": "/ui/drawer"
+     },
+     "diff": {
+      "@call": "round",
+      "args": {
+       "value": {
+        "@path": "/view/s/diff"
+       },
+       "digits": 2
+      }
+     },
+     "says": {
+      "@path": "/view/s/diffSays"
+     }
+    }
+   },
+   {
+    "set": "/ui/drawer",
+    "to": 0
+   },
+   {
+    "toast": "Day closed"
+   }
+  ]
+ }
+}

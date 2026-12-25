@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "people",
   "id": "volunteer-roster",
   "name": "Volunteer Roster",
   "icon": "handshake",
@@ -19,7 +19,15 @@
    {
     "key": "skill",
     "label": "Skill",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Driving",
+     "Cooking",
+     "Teaching",
+     "Tech",
+     "Manual",
+     "Admin"
+    ]
    },
    {
     "key": "phone",
@@ -28,8 +36,13 @@
    },
    {
     "key": "free",
-    "label": "Free",
+    "label": "Free now",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,429 +51,30 @@
     "name": "Abe",
     "skill": "Driving",
     "phone": "555-0201",
-    "free": true
+    "free": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Bea",
     "skill": "Teaching",
     "phone": "555-0202",
-    "free": true
+    "free": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Cal",
     "skill": "Tech",
     "phone": "555-0203",
-    "free": false
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/volunteers"
-     },
-     "field": "skill"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/volunteers"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "skill": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "who": [
-    {
-     "native": "pickContact",
-     "into": "/draft/contact"
-    },
-    {
-     "if": {
-      "@call": "and",
-      "args": {
-       "values": [
-        {
-         "@call": "isEmpty",
-         "args": {
-          "value": {
-           "@path": "/draft/name"
-          }
-         }
-        },
-        {
-         "@call": "not",
-         "args": {
-          "value": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/contact"
-            }
-           }
-          }
-         }
-        }
-       ]
-      }
-     },
-     "then": [
-      {
-       "set": "/draft/name",
-       "to": {
-        "@path": "/draft/contact/name"
-       }
-      }
-     ]
-    }
-   ],
-   "call": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "call",
-       "args": {
-        "@path": "/$event/phone"
-       }
-      }
-     ]
-    }
-   ],
-   "text": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/phone"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No phone number saved — pick from contacts"
-      }
-     ],
-     "else": [
-      {
-       "native": "sms",
-       "args": {
-        "phone": {
-         "@path": "/$event/phone"
-        },
-        "text": ""
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Name is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/volunteers",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "skill": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/skill"
-            }
-           }
-          },
-          "phone": {
-           "@path": "/draft/phone"
-          },
-          "free": {
-           "@path": "/draft/free"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/volunteers",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "skill": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/skill"
-            }
-           }
-          },
-          "phone": {
-           "@path": "/draft/phone"
-          },
-          "free": {
-           "@path": "/draft/free"
-          },
-          "contact": {
-           "@path": "/draft/contact"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Volunteer saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧑‍🤝‍🧑 Volunteer Roster\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_who",
-     "component": "Button",
-     "child": "f_who_t",
-     "action": {
-      "event": {
-       "name": "who"
-      }
-     }
-    },
-    {
-     "id": "f_call",
-     "component": "Button",
-     "child": "f_call_t",
-     "action": {
-      "event": {
-       "name": "call",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_text",
-     "component": "Button",
-     "child": "f_text_t",
-     "action": {
-      "event": {
-       "name": "text",
-       "context": {
-        "phone": {
-         "@path": "/draft/contact/phone"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_who_t",
-     "component": "Text",
-     "text": "👤 Pick from contacts"
-    },
-    {
-     "id": "f_call_t",
-     "component": "Text",
-     "text": "📞 Call"
-    },
-    {
-     "id": "f_text_t",
-     "component": "Text",
-     "text": "💬 Text"
-    },
-    {
-     "id": "f_reach",
-     "component": "Row",
-     "children": [
-      "f_call",
-      "f_text"
-     ]
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "volunteers": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "421d0ed8782e7bef"
-   }
-  },
-  "permissions": [
-   "contacts"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "skill": [
-     "Driving"
-    ],
-    "phone": "",
     "free": false,
-    "contact": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
+    "notes": ""
    }
-  }
+  ],
+  "with": [
+   "person",
+   "double"
+  ]
  },
  "tests": [
   {
@@ -471,7 +85,8 @@
       "name": "x",
       "skill": "x",
       "phone": "x",
-      "free": false
+      "free": false,
+      "notes": "x"
      }
     ]
    }

@@ -1,10 +1,14 @@
+// @no-shell
 // Calendar math (packages/blocks/calendar.ts): repeat rules, time zones, the time grid's columns, .ics, Google's shape and the sync merge.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { describeRule, freeSlots, fromGoogle, instant, layoutDay, makeRule, mergeSync, moveOne, notifyRepeat, occurrences, readIcs, ruleDates, parseRule, skipOne, toGoogle, wall, writeIcs, addLink } from "@utopia/blocks/calendar";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";
+import { loadIcal } from "@utopia/blocks/ical";
+import { callConnector, type Connector } from "@utopia/runtime/connector";
 
 const zone = process.env.TZ;
 beforeAll(() => { process.env.TZ = "America/New_York"; });
+beforeAll(async () => { await loadIcal(); }); // the app loads it before an action or an import runs; this file does without the shell's preload
 afterAll(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
 const dates = (rule: string, start: string, last: string) => ruleDates(parseRule(rule)!, start, last);
 
@@ -214,6 +218,44 @@ describe("a read-only source (phone calendar, feed, file)", () => {
     expect(one.events.find((e) => e.id === "m")).toEqual(mine);
     const two = mergeSync(one.events, [], "device", "2026-12-10T00:00:00Z", "2026-12-01", true);
     expect(two.events.map((e) => e.title)).toEqual(["Mine"]); // the dentist left the phone calendar; yours stays
+  });
+});
+
+describe("what a sync may change or remove", () => {
+  it("sends each guest's answer back to Google", () => {
+    const guests = ["accepted", "tentative", "declined", "needsAction"].map((responseStatus, i) => ({ email: `g${i}@example.com`, responseStatus }));
+    const back = toGoogle(fromGoogle([{ id: "g1", summary: "Meet", start: { date: "2026-12-20" }, end: { date: "2026-12-21" }, attendees: guests }])[0]);
+    expect((back.attendees as { responseStatus: string }[]).map((g) => g.responseStatus)).toEqual(guests.map((g) => g.responseStatus));
+  });
+  const synced = (e: object) => ({ time: "09:00", src: "device", updated: "2026-01-01T00:00:00Z", ...e });
+  const left = (local: object[], remote: object[]) => mergeSync(local, remote, "device", "2026-12-10T00:00:00Z", "2026-12-01", true).events.map((e) => e.id);
+  it("keeps a series that ended before the window, and removes one still running that the source dropped", () => {
+    expect(left([synced({ id: "old", date: "2026-09-07", rule: "FREQ=WEEKLY;UNTIL=20261019" }), synced({ id: "counted", date: "2026-09-07", rule: "FREQ=WEEKLY;COUNT=3" }), synced({ id: "on", date: "2026-09-07", rule: "FREQ=WEEKLY" })], [])).toEqual(["old", "counted"]);
+  });
+  it("a full list from the phone removes nothing from its last day on", () => {
+    const remote = Array.from({ length: 500 }, (_, i) => synced({ id: `r${i}`, uid: `u${i}`, date: "2026-12-20" }));
+    const local = [synced({ id: "gone", date: "2026-12-05" }), synced({ id: "past-the-cut", date: "2027-06-01" }), synced({ id: "later-series", date: "2027-03-01", rule: "FREQ=WEEKLY" })];
+    expect(left(local, remote).slice(0, 2)).toEqual(["past-the-cut", "later-series"]);
+    expect(left(local, remote)).toHaveLength(502);
+  });
+});
+
+describe("nothing is read as deleted because it wasn't read", () => {
+  const ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART:20261214T150000Z\r\nSUMMARY:A\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+  it("before the .ics reader has loaded, reading says so instead of answering no events; an app that reads .ics waits for it", async () => {
+    vi.resetModules();
+    const cal = await import("@utopia/blocks/calendar");
+    expect(() => cal.readIcs(ics)).toThrow("loading");
+    vi.resetModules();
+    const cold = await import("@utopia/blocks/calendar"), types = await import("@utopia/runtime/typefns");
+    await types.loadTypes({ actions: { sync: [{ set: "/e", to: { "@call": "readIcs", args: {} } }] } });
+    expect(cold.readIcs(ics)).toHaveLength(1);
+  });
+  const list = (max: number) => ({ id: "g", name: "G", base: "https://g.test", auth: { type: "none" }, ops: { list: { path: "/e", pick: "items", page: { type: "cursor", next: "nextPageToken", param: "pageToken", max, all: true } } } }) as unknown as Connector;
+  const pages = (async (u: RequestInfo | URL) => { const n = Number(new URL(String(u)).searchParams.get("pageToken") ?? 1); return Response.json({ items: [n], ...(n < 3 ? { nextPageToken: String(n + 1) } : {}) }); }) as typeof fetch;
+  it("a list is read to its last page, and one that would be cut fails", async () => {
+    expect(await callConnector(list(3), "list", {}, {}, pages)).toEqual([1, 2, 3]);
+    await expect(callConnector(list(2), "list", {}, {}, pages)).rejects.toThrow("nothing was changed");
   });
 });
 

@@ -33,19 +33,19 @@ outside world to both, the way n8n nodes do, while apps stay JSON: no app code e
   through your relay once you turn that on (below), else they say so.
 - `watch: { "id": "<field>", "since": "<arg>" }` on an op that lists things: a Workflows rule can watch it for new items.
   `id` (a dotted path) names each item; `since`, if the service can filter, is the argument that gets the last check's time
-  (ISO). Built in: Notion `search` and `rows`, GitHub `issues` (`since`), Linear `issues`, Google Tasks `tasks` and Google
-  Calendar `events` (`since` → `updatedMin`), n8n `runs`.
+  (ISO).
 - `transport: "mcp"`: the connector is an **MCP server** (see `docs/design/mcp.md`), not a REST API. `base` is the server's
   single Streamable-HTTP endpoint, spoken by the official MCP SDK client over our own `send`; each op names an MCP `tool` instead of a `path` and calls it the same declarative way.
 
 ## Where connectors come from
 
-1. **Built in**: `packages/connectors/*.json` (Notion, GitHub, Linear, Google Tasks, Google Calendar, Google Books,
-   n8n, any webhook: Zapier, Make, Pipedream; Drime). Loaded on demand like the tools, never at start-up.
-2. **Brought by an app**: `utopia.connectors: ["notion", { …its own connector… }]`. A string names a built-in one; an
-   object is the app's own, usable by that app only. Install shows each one and its host, as it shows `hosts`.
-3. **Made from an OpenAPI spec**: `npx tsx scripts/connector.mts <spec.yaml> <id> <operationId>…` writes a connector
+1. **Brought by an app**: `utopia.connectors: [{ …its own connector… }]`, usable by that app only. Install shows each one and
+   its host, as it shows `hosts`.
+2. **Made from an OpenAPI spec**: `npx tsx scripts/connector.mts <spec.yaml> <id> <operationId>…` writes a connector
    from the operations named (Drime's is made from `packages/drime/openapi.yaml`).
+
+None are built in: the table (`packages/runtime/builtins.ts`) is empty, so a name alone (`"notion"`) finds nothing. An MCP
+server can stand in for a service.
 
 n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webhook, and n8n's 400+ nodes do the rest.
 
@@ -70,7 +70,7 @@ n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webho
   (or one within a minute of it) is refreshed; a 401 refreshes once and retries; a 401 after that, a refused refresh or
   no refresh token says "Reconnect X in Settings → Connections". One refresh per refresh token at a time (Linear rotates them).
 - Which services allow it without a secret (checked in their docs, 2026-12): **Linear** yes (PKCE makes `client_secret`
-  optional for the code and for refresh), so `linear.json` has an `oauth` block. **GitHub** no: its web flow needs the
+  optional for the code and for refresh), so a Linear connector can have an `oauth` block. **GitHub** no: its web flow needs the
   secret even with PKCE (only the device flow doesn't). **Notion** no: its token call is Basic auth with the secret. Both
   keep pasted tokens; a relay holding a secret would be the way, and isn't built.
 - Each app (and Workflows) is switched on per connector there; until then its calls fail with a message saying where.
@@ -83,7 +83,8 @@ Services with `browser: false` (Notion, Drime) refuse calls from a web page. On 
 Connections → **Send through my relay** (per device, off by default; it uses the relay address already set for sync)
 sends those calls through the relay instead: `callConnector(…, via)` posts the same request as JSON
 (`{url, base, method, headers, body}`) to `<relay>/fwd`, and `scripts/relay.mts` sends it on and streams the answer back
-with CORS. Phones and services that answer browsers never use it.
+with CORS. Phones and services that answer browsers never use it. The switch is offered only where the relay's
+`/health` says `fwd: true`.
 
 - **What the relay sees**: unlike sync, this is not end-to-end encrypted. The relay sees each call in transit: the token,
   what is sent and what comes back. It never logs or stores headers or bodies. Settings says so; use a relay you run.
@@ -91,8 +92,9 @@ with CORS. Phones and services that answer browsers never use it.
   connector's origin or a public host name (no IP literal in any form, checked with `ipaddr.js`; no `localhost`, `.local`, `.internal`, `.lan`, no dotless
   name), so the relay is no way into its own network. For a host that is not built in, the relay resolves the name (every address) and
   refuses it if any is private, loopback, link-local (cloud metadata too), CGNAT, ULA, multicast, unspecified or reserved; it then connects only to an
-  address it checked, so DNS rebinding can't swap it. No redirects are followed. `RELAY_FWD` defaults to `builtin`, which keeps it to the built-in
-  connectors' services; `RELAY_FWD=on` also allows a connector's own base (public addresses only); `RELAY_FWD=off` turns it off.
+  address it checked, so DNS rebinding can't swap it. No redirects are followed. `RELAY_FWD` defaults to `builtin`, which keeps it to built-in
+  connectors' services; there are none, so **by default the relay refuses every call**. Set `RELAY_FWD=on` to allow a connector's own base
+  (public addresses only); `RELAY_FWD=off` turns forwarding off.
   Anyone who knows the relay's address can use `/fwd` as an https forwarder: keep the relay private (e.g. on Tailscale).
 - **Caps**: as a direct call: 15 s, answers over 1 MB are cut off (the device's call fails); requests up to 2 MB.
   The relay's own refusals come back with an `x-relay-error` header: "Your relay refused it: …".
@@ -124,14 +126,18 @@ A Workflows rule can start from outside Utopia as well as from a save (`packages
   AES-GCM) and queues only the sealed copy, at most 50 per address, each kept at most 3 days. Past that: 413 or 429.
 - **What the relay sees**: what is posted, in transit, as it arrives (the service sends it plain); it stores only the
   sealed copy, which only the device can open. Anyone with the address can post to it; nobody else can read or empty it.
-- The device drains with `GET` and the drain key (header `x-hook-key`) on each check (so on open, each minute while
-  open, after a sync): the relay hands over the queue and forgets it. A post that isn't JSON arrives as `{text}`. An
-  address the relay doesn't know (a new relay) is registered again on the next drain. Drained items that no rule takes
-  are gone; nothing is drained while there is no webhook rule.
+- The device drains with `GET ?keep=1` and the drain key (header `x-hook-key`) on each check (so on open, each minute while
+  open, after a sync). The relay hands over the queue, with when each post arrived, and keeps it until the device
+  `DELETE`s those ids (SHA-256 of the sealed item), which it does once the runs are recorded. `utopia:hookSeen` holds what
+  was taken in, so a post is never run twice; one cut off mid-run is reported as such and not run again. A device without
+  `keep=1` empties the queue as before, and a relay without it answers as before (a lost answer there loses the posts).
+  A post that isn't JSON arrives as `{text}`. An address the relay doesn't know (a new relay) is registered again on the
+  next drain. Posts that no rule takes are cleared; nothing is drained while there is no webhook rule.
+- A signed post's `ts` is checked against the arrival time (5 minutes), and never more than 3 days back; signatures taken
+  are kept on the device that long (`utopia:hookSigs`).
 
 ## Not yet
 
 - Background runs (the triggers above are checked while Utopia is open, and on open).
-- Acknowledged drains: a webhook drained just before the app is killed is lost.
 - Importing n8n's own node descriptions. (MCP servers as connectors: done — `transport: "mcp"`, `docs/design/mcp.md`.)
 - OAuth for services that need a client secret (GitHub, Notion), and GitHub's device flow.

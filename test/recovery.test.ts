@@ -28,7 +28,7 @@ vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: stri
   const { rev, blob } = JSON.parse(init.body!);
   if ((had?.rev ?? 0) !== rev) return { ok: false, status: 409 };
   cloud.relay.set(id, { rev: rev + 1, blob });
-  return { ok: true, status: 200 };
+  return { ok: true, status: 200, json: async () => ({ rev: rev + 1 }) };
 });
 const PRF = new Uint8Array(32).fill(7), cred = { create: vi.fn(async () => ({ rawId: new Uint8Array([9]).buffer, getClientExtensionResults: () => ({ prf: { enabled: true } }) })), get: vi.fn(async () => ({ rawId: new Uint8Array([9]).buffer, getClientExtensionResults: () => ({ prf: { results: { first: PRF.buffer } } }) })) };
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });

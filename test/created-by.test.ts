@@ -1,3 +1,4 @@
+// @no-shell
 // A list that declares a `by` field remembers which action made each item.
 import { expect, it } from "vitest";
 import type { UtopiaPackage } from "@utopia/runtime/package";

@@ -18,8 +18,14 @@
    },
    {
     "key": "pos",
-    "label": "Pos",
-    "type": "text"
+    "label": "Position",
+    "type": "choice",
+    "options": [
+     "Start",
+     "Bench",
+     "Sub",
+     "Out"
+    ]
    },
    {
     "key": "game",
@@ -294,18 +300,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -393,7 +387,8 @@
       "player": "x",
       "pos": "x",
       "game": "x",
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

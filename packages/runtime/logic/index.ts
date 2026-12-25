@@ -12,7 +12,7 @@ export type ActionPort = {
 type Ev = { type: string; [k: string]: unknown };
 type Fn = (a: { context: Json; event: Ev }) => unknown;
 /** An action is a function, or a capability call whose args come from the context and event. */
-export type ActionImpl = Fn | { capability: string; args?: unknown | ((c: Json, e: Ev) => unknown) };
+type ActionImpl = Fn | { capability: string; args?: unknown | ((c: Json, e: Ev) => unknown) };
 export type Registry = {
   guards?: Record<string, (c: Json, e: Ev) => boolean>;
   actions?: Record<string, ActionImpl>;
@@ -33,7 +33,7 @@ export async function withRetry<T>(fn: () => Promise<T> | T, { max, delayMs = 0,
 const TX_BEGIN = "__txBegin", TX_END = "__txEnd";
 
 /** Rewrites the Utopia-only keys (`transaction`, `invoke.retry`) into plain xstate config. Pure; the input is untouched. */
-export function lower(def: Json, retries: Record<string, Retry> = {}): Json {
+function lower(def: Json, retries: Record<string, Retry> = {}): Json {
   const walk = (s: Json, path: string): Json => {
     const { transaction, states, invoke, ...rest } = s as Json & { transaction?: boolean; states?: Record<string, Json>; invoke?: Json };
     const out: Json = { ...rest };
@@ -56,7 +56,7 @@ export function lower(def: Json, retries: Record<string, Retry> = {}): Json {
 }
 
 /** Builds the xstate machine for a JSON definition. Unregistered names fail at build, not mid-run. */
-export function compile(def: Json, reg: Registry = {}, port?: ActionPort, caller = "logic"): AnyStateMachine {
+function compile(def: Json, reg: Registry = {}, port?: ActionPort, caller = "logic"): AnyStateMachine {
   const retries: Record<string, Retry> = {};
   const config = lower(def, retries);
   const stack: unknown[] = [];

@@ -4,12 +4,12 @@ import { z } from "zod";
 
 export const TrimArgs = z.object({ src: z.string(), from: z.number().min(0), to: z.number().min(0), into: z.string().optional() })
   .refine((a) => a.to > a.from, { message: "trim: `to` must be after `from`" });
-export const RenderArgs = z.object({
+const RenderArgs = z.object({
   src: z.string(), to: z.enum(["mp4", "m4a", "wav", "webm"]),
   width: z.number().int().min(1).optional(), height: z.number().int().min(1).optional(), kbps: z.number().int().min(1).optional(), into: z.string().optional(),
 });
 export type TrimArgs = z.infer<typeof TrimArgs>;
-export type RenderArgs = z.infer<typeof RenderArgs>;
+type RenderArgs = z.infer<typeof RenderArgs>;
 export type MediaResult = { uri: string } | { error: "unsupported"; op: string } | { error: "invalid"; message: string };
 /** What a platform supplies: bytes/URI in, URI out. Absent on web → typed `unsupported`. */
 export type MediaEngine = { trim?: (a: TrimArgs) => Promise<string>; render?: (a: RenderArgs) => Promise<string> };

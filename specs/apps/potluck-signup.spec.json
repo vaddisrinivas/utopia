@@ -1,14 +1,14 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "people",
   "id": "potluck-signup",
   "name": "Potluck Signup",
   "icon": "pot-steam-outline",
   "color": "#d97706",
   "category": "Social",
   "desc": "Avoid five bowls of potato salad.",
-  "item": "dishe",
+  "item": "dish",
   "items": "dishes",
   "fields": [
    {
@@ -24,7 +24,14 @@
    {
     "key": "course",
     "label": "Course",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Starter",
+     "Main",
+     "Side",
+     "Dessert",
+     "Drink"
+    ]
    },
    {
     "key": "note",
@@ -55,295 +62,10 @@
     "note": "Vegan"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/dishes"
-     },
-     "field": "course"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "dish",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/dishes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "course": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/dish"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Dish is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/dishes",
-         "top": true,
-         "item": {
-          "dish": {
-           "@path": "/draft/dish"
-          },
-          "cook": {
-           "@path": "/draft/cook"
-          },
-          "course": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/course"
-            }
-           }
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/dishes",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "dish": {
-           "@path": "/draft/dish"
-          },
-          "cook": {
-           "@path": "/draft/cook"
-          },
-          "course": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/course"
-            }
-           }
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Dish saved"
-      }
-     ]
-    }
-   ],
-   "remove": [
-    {
-     "remove": "/dishes",
-     "id": {
-      "@path": "/ui/editing"
-     }
-    },
-    {
-     "reset": "/draft"
-    },
-    {
-     "set": "/ui/editing",
-     "to": ""
-    },
-    {
-     "back": true
-    },
-    {
-     "toast": "Dish deleted"
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🍲 Potluck Signup\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "dish"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "dishes": {
-     "text": "dish"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "ccc4838aa4a9f750"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "dish": "",
-    "cook": "",
-    "course": [
-     "Starter"
-    ],
-    "note": "",
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "dish"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -354,7 +76,8 @@
       "dish": "x",
       "cook": "x",
       "course": "x",
-      "note": "x"
+      "note": "x",
+      "photo": "x"
      }
     ]
    }

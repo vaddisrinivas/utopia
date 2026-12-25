@@ -6,12 +6,13 @@
   "utopia": {
     "id": "sys-consent",
     "icon": "key",
-    "capabilities": ["consent", "consent.allow"],
+    "capabilities": ["consent", "consent.allow", "consent.notnow"],
     "data": {"computed": {
       "/moreOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [{}], "else": []}},
       "/lessOn": {"@call": "if", "args": {"condition": {"@path": "/more"}, "then": [], "else": [{}]}}
     }},
-    "actions": {"more": [{"op": "toggle", "path": "/more"}], "allow": [{"op": "native", "name": "sys.consent.allow", "args": {"id": {"@path": "/$sys/consent/id"}}}]}
+    "actions": {"more": [{"op": "toggle", "path": "/more"}], "notnow": [{"op": "native", "name": "sys.consent.notnow"}],
+      "allow": [{"op": "native", "name": "sys.consent.allow", "args": {"id": {"@path": "/$sys/consent/id"}, "seen": {"@path": "/$sys/consent/seen"}}}]}
   },
   "messages": [
     {
@@ -21,7 +22,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"more": false},
         "components": [
-          {"id": "root", "component": "Column", "align": "center", "children": ["icon", "name", "description", "about", "card", "note", "allow"]},
+          {"id": "root", "component": "Column", "align": "center", "children": ["icon", "name", "description", "about", "card", "note", "allow", "notNow"]},
           {
             "id": "icon",
             "component": "Avatar",
@@ -43,7 +44,7 @@
           {"id": "sum", "component": "Column", "children": {"componentId": "sumLine", "path": "/lessOn"}},
           {"id": "sumLine", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/sum"}},
           {"id": "detailsBtn", "component": "Button", "variant": "borderless", "child": "detailsText", "action": {"event": {"name": "more"}}},
-          {"id": "detailsText", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/consent/details"}},
+          {"id": "detailsText", "component": "Text", "text": {"@path": "/$sys/consent/details"}},
           {"id": "full", "component": "Column", "children": {"componentId": "fullBody", "path": "/moreOn"}},
           {"id": "fullBody", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/asks"}},
           {"id": "extras", "component": "Column", "children": {"componentId": "line", "path": "/$sys/consent/extras"}},
@@ -52,6 +53,8 @@
           {"id": "by", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/consent/by"}},
           {"id": "note", "component": "Text", "variant": "caption", "text": "You can change any of this later in the app's settings."},
           {"id": "allow", "component": "Button", "variant": "primary", "child": "allowText", "action": {"event": {"name": "allow"}}},
+          {"id": "notNow", "component": "Button", "variant": "borderless", "child": "notNowText", "action": {"event": {"name": "notnow"}}},
+          {"id": "notNowText", "component": "Text", "text": {"@path": "/$sys/consent/notNow"}},
           {"id": "allowText", "component": "Text", "text": {"@path": "/$sys/consent/allow"}}
         ]
       }

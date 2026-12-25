@@ -1,7 +1,7 @@
 # gift-budget — Gift Budget
 
 ## data
-start #23609cd047 gifts:[3] draft:object ui:object view:object $me:object
+start #93fd40b6e8 gifts:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "for"
 computed /view/desc = false
 computed /view/list = [{"bought":false,"cost":25,"for":"Dad","id":"s2","idea…#43d9e32347
@@ -11,45 +11,86 @@ computed /view/s/done = 1
 computed /view/s/total = 115
 computed /view/s/avg = 38.3
 computed /view/s/pct = 33
+computed /view/s/money = "115"
+computed /view/s/money_text = "$115.00"
+computed /view/s/left = "-115"
+computed /view/s/month = "115"
+computed /view/limitSays = ""
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Dad, Mum, Sis"
 computed /view/md = "# Gift Budget\n\n- Dad\n- Mum\n- Sis"
+computed /view/shown/count = 3
+computed /view/shown/done = 1
+computed /view/shown/avg = 38.3
 reload same; reopen same
 without /gifts: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 38; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Gift Budget" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gifts"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share gifts"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Gift"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Gifts" value=3
       Stat#st_done label="Bought" value="1/3"
       Stat#st_avg label="Avg Cost" value=38.3 caption="$"
-    Tabs#tabs tabs=["Gifts","Stats","More"]
+    Stat#money_total label="Total Cost" value="115" currency="USD" caption="" visible=true
+    Tabs#tabs tabs=["Gifts","Table","Order","Chart","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find gifts…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["for"] options=[{"label":"For","value":"for"},{"label":"Cost","value":"cost"}]
-          List#list item={"meta":["idea","cost"],"sub":"idea","title":"for"}
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["for"] options=[{"label":"For","value":"for"},{"label":"Cost","value"…#d909968f14
+          List#list item={"image":"photo","meta":["idea","cost"],"sub":"idea","title":"for"}
             rows /view/list ×3
-              item title=["Dad"] sub=["Gardening gloves"] meta=["Gardening gloves",25]
-              … 2 more rows #f66faf42fe
+              item title=["Dad"] sub=["Gardening gloves"] meta=["Gardening gloves",25] image=[null]
+              … 2 more rows #33377605cd
             primary "Done" action=toggle{"id":"s2","v":false}
             action "Edit" action=edit{"id":"s2"}
             action "Duplicate" action=dup{"bought":false,"cost":25,"for":"Dad","id":"s2…#d619e8d82d
             action "Delete" action=delete_row{"id":"s2"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":true,"field":"idea","…#f902f0f5fb grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#c9fc88482a
+            rows /view/list ×3
+              item title=["Dad"] edit=[null] meta=["Gardening gloves",25,false]
+              … 2 more rows #6ab7240bc2
+            primary "Edit" action=edit{"id":"s2"}
+      tab 2:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /gifts ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Mum" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #83c981d208
+      tab 3:
+        VegaChart#vega_c spec={"encoding":{"x":{"field":"for","type":"nominal"},"y":…#1d9222cad1 data=[{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#2634d24547 width=360 height=220
+      tab 4:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Bought"
           Text#stats_note variant="caption" text="3 gifts"
-      tab 2:
+      tab 5:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -59,64 +100,100 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New gift"
-    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fb0f3b99ac
-    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf"
-    TextField#in_cost label="Cost ($)" variant="number" value=0
-    CheckBox#in_bought label="Bought" value=false
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fb0f3b99ac suggest=[{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#2634d24547 suggestKey="for" visible=true
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf" visible=true
+    TextField#in_cost label="Cost ($)" variant="number" value=0 visible=true
+    CheckBox#in_bought label="Bought" value=false visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit gift"
-    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fb0f3b99ac
-    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf"
-    TextField#in_cost label="Cost ($)" variant="number" value=0
-    CheckBox#in_bought label="Bought" value=false
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_for label="For" variant="shortText" value="" placeholder="e.g. Mum" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#fb0f3b99ac suggest=[{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#2634d24547 suggestKey="for" visible=true
+    TextField#in_idea label="Idea" variant="shortText" value="" placeholder="e.g. Silk scarf" visible=true
+    TextField#in_cost label="Cost ($)" variant="number" value=0 visible=true
+    CheckBox#in_bought label="Bought" value=false visible=true
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete gift"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #fbdfa844ef
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #9ea4029947
 delete_row button={"id":"s2"} toast=["Gift deleted"]
   /gifts = [{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#f5d27ce51f
+  /view/ai_names = "Mum, Sis"
   /view/base = [{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#f5d27ce51f
   /view/list = [{"bought":true,"cost":60,"for":"Mum","id":"s1","idea"…#f5d27ce51f
   /view/md = "# Gift Budget\n\n- Mum\n- Sis"
   /view/s/avg = 45
   /view/s/count = 2
+  /view/s/left = "-90"
+  /view/s/money = "90"
+  /view/s/money_text = "$90.00"
+  /view/s/month = "90"
   /view/s/pct = 50
   /view/s/total = 90
-  headless ok "Gift deleted" #67e19d7b69
+  /view/shown/avg = 45
+  /view/shown/count = 2
+  headless ok "Gift deleted" #9ea4029947
 dup button={"bought":false,"cost":25,"for":"Dad","id":"s2","idea":"Gardening gloves"} toast=["Gift copied"] native=[["haptic",null]]
-  /gifts = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#4a39bc2e9e
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#4a39bc2e9e
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#c22c8f4a96
+  /gifts = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#5952a6a858
+  /view/ai_names = "Dad, Dad, Mum, Sis"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#5952a6a858
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#cc2ffa1637
   /view/md = "# Gift Budget\n\n- Dad\n- Dad\n- Mum\n- Sis"
   /view/s/avg = 35
   /view/s/count = 4
+  /view/s/left = "-140"
+  /view/s/money = "140"
+  /view/s/money_text = "$140.00"
+  /view/s/month = "140"
   /view/s/pct = 25
   /view/s/total = 140
-  headless ok "Gift copied" #0eaf184f30
+  /view/shown/avg = 35
+  /view/shown/count = 4
+  headless ok "Gift copied" #abfce81b25
 edit button={"id":"s2"} →edit
   /draft/cost = 25
   /draft/for = "Dad"
@@ -125,49 +202,116 @@ edit button={"id":"s2"} →edit
   /draft/photo = ∅
   /ui/editing = "s2"
   /view/history/0/item = {"bought":false,"cost":25,"for":"Dad","id":"s2","idea"…#d619e8d82d
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #b912a8269f
 live button={} native=[["invite",null]]
+move_down button={"id":"s1"}
+  /gifts/0/bought = false
+  /gifts/0/cost = 25
+  /gifts/0/for = "Dad"
+  /gifts/0/id = "s2"
+  /gifts/0/idea = "Gardening gloves"
+  /gifts/1/bought = true
+  /gifts/1/cost = 60
+  /gifts/1/for = "Mum"
+  /gifts/1/id = "s1"
+  /gifts/1/idea = "Silk scarf"
+  /view/base/0/bought = false
+  /view/base/0/cost = 25
+  /view/base/0/for = "Dad"
+  /view/base/0/id = "s2"
+  /view/base/0/idea = "Gardening gloves"
+  /view/base/1/bought = true
+  /view/base/1/cost = 60
+  /view/base/1/for = "Mum"
+  /view/base/1/id = "s1"
+  /view/base/1/idea = "Silk scarf"
+  headless refused "Gift Budget: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Gift Budget: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #9ea4029947
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #9ea4029947
 pdf button={} native=[["pdf",{"text":"# Gift Budget\n\n- Dad\n- Mum\n- Sis","title":"Gift Budget"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Gift Budget\n\n- Dad\n- Mum\n- Sis","title":"Gift Budget"}]]
 remove button={} toast=["Gift deleted"]
-  headless ok "Gift deleted" #67e19d7b69
-save button={} toast=["Gift for is required"]
-  headless ok "Gift for is required" #67e19d7b69
+  headless ok "Gift deleted" #9ea4029947
+row_add args={} native=[["haptic",null]]
+  /gifts = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#81285cbe4a
+  /view/ai_names = "Dad, Mum, New gift, Sis"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","bought":false,"cost…#81285cbe4a
+  /view/list = [{"bought":false,"cost":25,"for":"Dad","id":"s2","idea…#d065e17ba5
+  /view/md = "# Gift Budget\n\n- Dad\n- Mum\n- New gift\n- Sis"
+  /view/s/avg = 28.8
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/avg = 28.8
+  /view/shown/count = 4
+  headless ok "Done" #42d19b1f2d
+save button={} toast=["For is required"]
+  headless ok "For is required" #9ea4029947
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"gift-budget.md","text":"# Gift Budget\n\n- Dad\n- Mum\n- Sis"}]]
-share button={} native=[["share","🎁 Gift Budget\n• Dad\n• Mum\n• Sis"]]
+share button={} native=[["share","Gift Budget\n• Dad\n• Mum\n• Sis"]]
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /gifts = [{"at":"2026-03-14T15:09:26.000Z","for":"two lattes an…#380d16fce0
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Dad, Mum, Sis, two lattes and a croissant"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","for":"two lattes an…#380d16fce0
+  /view/list = [{"bought":false,"cost":25,"for":"Dad","id":"s2","idea…#f63e85d078
+  /view/md = "# Gift Budget\n\n- Dad\n- Mum\n- Sis\n- two lattes and a croissant"
+  /view/s/count = 4
+  /view/s/pct = 25
+  /view/shown/count = 4
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /gifts/1/bought = true
   /view/base/1/bought = true
   /view/list/0/bought = true
   /view/s/done = 2
   /view/s/pct = 67
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 2
+  headless refused "Gift Budget: What it was to change isn't there, so nothing changed"
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×23
+## expressions ×39
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Gif…#a08562c98d → "# Gift Budget\n\n- Dad\n- Mum\n- Sis"
-{"@call":"concat","args":{"values":["🎁 Gif…#6f01b16a01 → "🎁 Gift Budget\n• Dad\n• Mum\n• Sis"
+{"@call":"concat","args":{"values":["Gift …#c5a1f0bbb6 → "Gift Budget\n• Dad\n• Mum\n• Sis"
+{"@call":"concat","args":{"values":[{"@pat…#0525d0983c → ""
 {"@call":"count","args":{"list":{"@path":"…#7f2d7f79bc → 1
 {"@call":"find","args":{"id":{"@path":"/$e…#9dcba22f7b → null
 {"@call":"formatString","args":{"value":"$…#dca082f791 → "3 gifts"
 {"@call":"formatString","args":{"value":"$…#ad4db419d7 → "1 of 3 Bought"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
+{"@call":"formatString","args":{"value":"F…#a470028707 → "From these gifts what should I do next, and w…#1639df0e1d
+{"@call":"formatString","args":{"value":"I…#a645c81582 → "In three short lines summarize my gifts: Dad, Mum, Sis"
+{"@call":"if","args":{"condition":{"@call"…#040ddc7a48 → [{"bought":false,"cost":25,"for":"Dad","id":"s…#43d9e32347
+{"@call":"if","args":{"condition":{"@call"…#0156c22b20 → ""
 {"@call":"if","args":{"condition":{"@call"…#b6dc3f107d → ""
 {"@call":"if","args":{"condition":{"@call"…#5adfc19392 → "for"
+{"@call":"if","args":{"condition":{"@path"…#6692e7e5dd → [{"bought":true,"cost":60,"for":"Mum","id":"s1…#2634d24547
+{"@call":"if","args":{"condition":{"@path"…#9e60ee92f3 → 38.3
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 1
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#bd172b5abe → "Done"
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/for"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#069f332fba → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#593268a1d8 → "Dad, Mum, Sis"
 {"@call":"length","args":{"value":{"@path":"/gifts"}}} → 3
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$115.00"
+{"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "-115"
+{"@call":"moneySum","args":{"field":"cost"…#5ea2c8e3a7 → "115"
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#7ecd0dfc35 → false
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@path":"/draft/for"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5273acc2de → 38.3
 {"@call":"round","args":{"digits":2,"value…#92b09b51f8 → 115
-{"@call":"sort","args":{"by":"for","desc":…#bc827c14db → [{"bought":false,"cost":25,"for":"Dad","id":"s…#43d9e32347

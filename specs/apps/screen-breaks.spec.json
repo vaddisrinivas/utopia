@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "screen-breaks",
   "name": "Screen Breaks",
   "icon": "monitor",
   "color": "#0097a7",
   "category": "Health",
-  "desc": "Take regular breaks from the screen.",
+  "desc": "A daily list of breaks from the screen: tick them off, each with its own reminder.",
   "item": "break",
   "items": "breaks",
   "fields": [
@@ -19,11 +19,17 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Walk",
+     "Stretch",
+     "Water",
+     "Eyes closed"
+    ]
    },
    {
     "key": "min",
-    "label": "Min",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -55,222 +61,10 @@
     "done": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "ticklog",
+   "clock"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/breaks"
-     },
-     "by": "type",
-     "field": "min"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/breaks"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Break is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/breaks",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/breaks",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Break saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🖥️ Screen Breaks\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "breaks": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "a6c275349e85a102"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "type": [
-     "Walk"
-    ],
-    "min": 1,
-    "done": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -281,7 +75,17 @@
       "name": "x",
       "type": "x",
       "min": 0,
-      "done": false
+      "done": false,
+      "clock": "x",
+      "doneOn": "x"
+     }
+    ],
+    "ticks": [
+     {
+      "of": "x",
+      "what": "x",
+      "day": "2026-01-01",
+      "amount": 0
      }
     ]
    }

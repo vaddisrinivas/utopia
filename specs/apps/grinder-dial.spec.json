@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "food",
   "id": "grinder-dial",
   "name": "Grinder Dial",
   "icon": "cog-outline",
@@ -19,12 +19,20 @@
    {
     "key": "method",
     "label": "Method",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Espresso",
+     "Pour over",
+     "Moka",
+     "Press"
+    ]
    },
    {
     "key": "grind",
     "label": "Grind",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "note",
@@ -56,220 +64,8 @@
    }
   ],
   "omit": [
-   "arplace"
+   "lock"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/settings"
-     },
-     "by": "method",
-     "field": "grind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "bean",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/settings"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "method": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/bean"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Bean is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/settings",
-         "top": true,
-         "item": {
-          "bean": {
-           "@path": "/draft/bean"
-          },
-          "method": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/method"
-            }
-           }
-          },
-          "grind": {
-           "@path": "/draft/grind"
-          },
-          "note": {
-           "@path": "/draft/note"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/settings",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "bean": {
-           "@path": "/draft/bean"
-          },
-          "method": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/method"
-            }
-           }
-          },
-          "grind": {
-           "@path": "/draft/grind"
-          },
-          "note": {
-           "@path": "/draft/note"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Setting saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "⚙️ Grinder Dial\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "bean"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "settings": {
-     "text": "bean"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "135bec40fb05e310"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "bean": "",
-    "method": [
-     "Espresso"
-    ],
-    "grind": 0,
-    "note": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "bean"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {

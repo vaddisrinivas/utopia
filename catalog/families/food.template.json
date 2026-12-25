@@ -17,13 +17,21 @@
   "countdown",
   "badge",
   "stats",
+  "ingredients",
+  "servings",
+  "weekplan",
+  "eaters",
+  "useup",
+  "restock",
   "scale",
   "units",
   "awake",
   "timer",
   "lookup",
   "photo",
+  "codesearch",
   "scan",
+  "product",
   "place",
   "voice",
   "files",
@@ -53,6 +61,8 @@
   "keys"
  ],
  "optIn": [
+  "codesearch",
+  "product",
   "photo",
   "place",
   "scan",
@@ -63,6 +73,13 @@
   "pick",
   "carousel",
   "timer",
-  "lookup"
+  "lookup",
+  "ingredients",
+  "weekplan",
+  "eaters",
+  "useup",
+  "restock",
+  "servings",
+  "scale"
  ]
 }

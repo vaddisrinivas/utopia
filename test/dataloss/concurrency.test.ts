@@ -21,7 +21,7 @@ function relay(during?: (n: number) => void) {
       const b = JSON.parse(init.body!) as { rev: number; blob: string };
       if (b.rev !== cur.rev) return { ok: false, status: 409, json: async () => ({}) };
       spaces.set(id, { rev: cur.rev + 1, blob: b.blob });
-      return { ok: true, status: 200, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({ rev: cur.rev + 1 }) };
     }
     return { ok: true, status: 200, json: async () => cur };
   }));

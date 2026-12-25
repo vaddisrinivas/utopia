@@ -103,7 +103,7 @@
         }
       }
     },
-    "actions": {"type": [{"op": "native", "name": "sys.sections.type", "args": {"q": {"@path": "/q"}}}], "visit": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}}}]}
+    "actions": {"type": [{"op": "native", "name": "sys.sections.type", "args": {"q": {"@path": "/q"}}}], "visit": [{"op": "native", "name": "sys.nav.go", "args": {"to": {"@path": "/$event/to"}, "q": {"@path": "/$event/q"}}}]}
   },
   "messages": [
     {
@@ -141,8 +141,8 @@
           {"id": "none", "component": "Column", "children": {"componentId": "noneBox", "path": "/noneRows"}},
           {"id": "noneBox", "component": "Column", "children": ["noneText", "noneGo"]},
           {"id": "noneText", "component": "Text", "text": {"@call": "formatString", "args": {"value": "No settings match “${/q}”"}}, "variant": "caption"},
-          {"id": "noneGo", "component": "Button", "variant": "borderless", "child": "noneGoT", "action": {"event": {"name": "visit", "context": {"to": "/discover"}}}},
-          {"id": "noneGoT", "component": "Text", "text": "Find apps"},
+          {"id": "noneGo", "component": "Button", "variant": "borderless", "child": "noneGoT", "action": {"event": {"name": "visit", "context": {"to": "/chat", "q": {"@path": "/q"}}}}},
+          {"id": "noneGoT", "component": "Text", "text": "Ask Utopia"},
           {
             "id": "row",
             "component": "Button",

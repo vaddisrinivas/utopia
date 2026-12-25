@@ -333,18 +333,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -562,7 +550,8 @@
      {
       "day": "2026-01-01",
       "drawings": 0,
-      "topic": "x"
+      "topic": "x",
+      "remind": false
      }
     ]
    }

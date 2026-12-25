@@ -1,0 +1,233 @@
+{
+ "id": "sharescur",
+ "summary": "Who owes whom, one currency at a time: euros are settled in euros, and never mixed with pounds. Beside shares and currency.",
+ "needs": [
+  "num",
+  "choice"
+ ],
+ "provides": [
+  "function:groupCount",
+  "function:options"
+ ],
+ "ui": {
+  "setcur": [],
+  "doneCur": ""
+ },
+ "computed": {
+  "/view/setcur": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/setcur"
+      }
+     }
+    },
+    "then": {
+     "@path": "/view/homecur"
+    },
+    "else": {
+     "@path": "/ui/setcur/0"
+    }
+   }
+  },
+  "/view/curs": {
+   "@call": "options",
+   "args": {
+    "list": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "above": {
+         "cur": ""
+        }
+       }
+      },
+      "field": "cur"
+     }
+    },
+    "label": "label"
+   }
+  },
+  "/view/incur": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "eq",
+     "args": {
+      "a": {
+       "@path": "/view/setcur"
+      },
+      "b": {
+       "@path": "/view/homecur"
+      }
+     }
+    },
+    "then": {
+     "@path": "/view/home"
+    },
+    "else": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "cur": {
+        "@path": "/view/setcur"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/open": {
+   "$if": "bool",
+   "then": {
+    "@call": "exclude",
+    "args": {
+     "list": {
+      "@path": "/view/incur"
+     },
+     "where": {
+      "{{bool}}": true
+     }
+    }
+   },
+   "else": {
+    "@path": "/view/incur"
+   }
+  },
+  "/view/s/settlecur": {
+   "@path": "/view/setcur"
+  }
+ },
+ "components": [
+  {
+   "id": "t_owe",
+   "component": "Column",
+   "children": [
+    "ow_cur",
+    "ow_go",
+    "ow_list",
+    "ow_h",
+    "ow_people",
+    "ow_row"
+   ]
+  },
+  {
+   "id": "ow_cur",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "Settle in",
+   "options": {
+    "@path": "/view/curs"
+   },
+   "value": {
+    "@path": "/ui/setcur"
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/curs"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ow_go",
+   "action": {
+    "event": {
+     "name": "settle_in"
+    }
+   }
+  },
+  {
+   "id": "ow_list",
+   "visible": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/done"
+        },
+        "b": {
+         "@path": "/view/s/shared"
+        }
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@path": "/ui/doneCur"
+        },
+        "b": {
+         "@path": "/view/setcur"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ow_line",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "from"
+      },
+      " owes ",
+      {
+       "@path": "to"
+      },
+      " ",
+      {
+       "@call": "moneyFormat",
+       "args": {
+        "value": {
+         "@path": "amount"
+        },
+        "currency": {
+         "@path": "/view/setcur"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "actions": {
+  "settle_in": [
+   {
+    "call": "settle"
+   },
+   {
+    "set": "/ui/doneCur",
+    "to": {
+     "@path": "/view/setcur"
+    }
+   }
+  ]
+ }
+}

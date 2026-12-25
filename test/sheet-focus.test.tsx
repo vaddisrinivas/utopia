@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { expect, it } from "vitest";
 import { Sheet } from "@utopia/core/ui";
 
-afterEach(cleanup);
 
 const App = ({ open }: { open: boolean }) => (
   <div>

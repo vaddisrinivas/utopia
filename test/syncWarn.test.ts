@@ -1,3 +1,4 @@
+// @no-shell
 import { relayWarnings } from "@utopia/sync/syncWarn";
 
 const DAY = 864e5, MB = 1 << 20;

@@ -23,8 +23,15 @@
    },
    {
     "key": "lang",
-    "label": "Lang",
-    "type": "text"
+    "label": "Language",
+    "type": "choice",
+    "options": [
+     "Spanish",
+     "French",
+     "German",
+     "Japanese",
+     "Other"
+    ]
    },
    {
     "key": "clear",
@@ -258,11 +265,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

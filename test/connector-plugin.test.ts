@@ -1,3 +1,4 @@
+// @no-shell
 // L21 acceptance (ADR 0068): connectors are signed packages; installing one adds it; no client id ships in a package.
 import { afterEach, describe, expect, it } from "vitest";
 import { ed25519 } from "@noble/curves/ed25519.js";

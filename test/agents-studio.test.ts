@@ -1,3 +1,4 @@
+// @no-shell
 // WR5: Agents Studio add-agent and run history, driven through the real runtime.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

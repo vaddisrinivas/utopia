@@ -6,7 +6,7 @@
   "utopia": {
     "id": "sys-modes",
     "icon": "tune",
-    "capabilities": ["modes", "modes.open", "modes.run", "modes.save", "modes.trigger", "modes.remove"],
+    "capabilities": ["modes", "modes.open", "modes.run", "modes.save", "modes.trigger", "modes.remove", "modes.cars", "t"],
     "data": {
       "computed": {
         "/needsIs": {
@@ -62,6 +62,9 @@
       "run": [
         {"op": "native", "name": "sys.modes.run", "args": {"cmd": {"@path": "/$event/cmd"}, "mode": {"@path": "/$event/id"}}}
       ],
+      "cars": [
+        {"op": "native", "name": "sys.modes.cars", "args": {"on": {"@call": "not", "args": {"value": {"@path": "/$event/on"}}}}}
+      ],
       "quiet": [
         {"op": "add", "path": "/form/quiet", "value": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/form/quiet"}, "b": "on"}}, "then": "", "else": "on"}}}
       ],
@@ -99,7 +102,14 @@
           }
         },
         "components": [
-          {"id": "root", "component": "Section", "children": ["intro", "rows", "newEdit", "newBtn"]},
+          {"id": "root", "component": "Section", "children": ["intro", "rows", "newEdit", "newBtn", "cars"]},
+          {"id": "cars", "component": "Column", "children": {"componentId": "carsRow", "path": "/$sys/modes/cars"}},
+          {"id": "carsRow", "component": "Row", "align": "center", "children": ["carsText", "carsBtn"]},
+          {"id": "carsText", "component": "Column", "weight": 1, "children": ["carsTitle", "carsSub"]},
+          {"id": "carsTitle", "component": "Text", "text": {"@path": "/$sys/t/car.use"}},
+          {"id": "carsSub", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/car.useAbout"}},
+          {"id": "carsBtn", "component": "Button", "variant": {"@path": "kind"}, "child": "carsState", "action": {"event": {"name": "cars", "context": {"on": {"@path": "on"}}}}},
+          {"id": "carsState", "component": "Text", "text": {"@path": "state"}},
           {"id": "intro", "component": "Text", "variant": "caption", "text": "A mode changes which apps home shows, holds back other apps' notifications, sets a theme and runs commands as it starts and ends. Switch one by hand, by voice (“Run Switch a mode on in Utopia”), or by a rule."},
           {"id": "rows", "component": "Column", "children": {"componentId": "row", "path": "/$sys/modes/list"}},
           {"id": "row", "component": "Column", "children": ["rowHead", "rowEdit"]},

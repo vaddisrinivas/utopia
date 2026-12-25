@@ -57,7 +57,7 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `badge` | notify |  | Number on the app icon. |
 | `savePhoto` | camera |  | Save a photo to the library. |
 | `pickVideo` | camera | screen | Record or pick a video. |
-| `nfc` | nfc | screen | Read an NFC tag: `{id, text}`. |
+| `nfc` | nfc | screen | Read an NFC tag: `{id, text}`. One wait at a time, up to 30 seconds; `{cancel: true}` ends it. |
 | `folder` | files |  | Your files in your synced Utopia folder. |
 | `smsCode` | sms | screen | The code from the next text you approve. Android only. |
 | `connector` | web |  | Call an outside service on your account. See [Connectors](connectors.md). |
@@ -72,7 +72,7 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `bleConnect` | bluetooth |  | Connect to a device `bleScan` found: `{id}` gives `{id, name}`. |
 | `bleRead` | bluetooth |  | Read a characteristic: `{id, service, characteristic}` gives `{hex, text}`. Short ids like `180d` work. |
 | `bleWrite` | bluetooth |  | Write to a characteristic: `{id, service, characteristic, text or hex, reply?}`. |
-| `bleSubscribe` | bluetooth |  | Get a characteristic's notifications as the app's own event (`event`, default `ble`: `{id, service, characteristic, hex, text}`); `off: true` stops. |
+| `bleSubscribe` | bluetooth |  | Get a characteristic's notifications as the app's own event (`event`, default `ble`: `{id, service, characteristic, hex, text}`); a lost device sends `{id, disconnected: true}` and a failed subscription `{id, service, characteristic, error}`; `off: true` stops. |
 | `bleDisconnect` | bluetooth |  | Disconnect from a device: `{id}`. |
 | `serialOpen` | serial | screen | Open a USB serial port (you pick it): `{baud?, event?}`. Chrome and Edge only; not on phones. Needs the screen. |
 | `serialWrite` | serial |  | Send to the open port: `{text or hex}`. |
@@ -81,6 +81,30 @@ An app uses the device through `{"native": "<op>", "args": …, "into": "/path"}
 | `background` | background |  | Ask to run one of the app's actions every hour, day, week or month: `{run, every?, at?, days?}`; `off: true` stops; with no `run` it lists them. Runs like a `schedule` entry, and the app needs the `background` permission. |
 | `agent` | background |  | Runs an agent on the app's behalf: one call with a goal, the tools it may use (an allow-list), a budget and approvals; the run is kept in the runner ledger. |
 | `arStart` | ar | screen | Starts an AR session for `ARScene` (it calls this itself; apps need not): `{models?}`. Needs permission ar and the screen. |
+| `liveStart` | notify |  | Show a status that stays in view while something is under way: `{id?, title, body?, progress? (0 to 1), until?}`; gives its id. A Live Activity on iPhone (lock screen and Dynamic Island), a quiet notification that stays on Android, a notification while the page is open in a browser. A locked app shows only its name. |
+| `liveUpdate` | notify |  | Change it: `{id?, title?, body?, progress?, until?}`; what isn't given stays. |
+| `liveEnd` | notify |  | Take it away: `{id?}`. |
+| `alarmSet` | notify |  | An alarm that rings when the phone is silent: `{id?, at (07:30, or a date and time), title?, days? (mon, tue … to repeat)}` gives `{id, at, mode}`. `mode` is `alarm` on Android and iOS 26 or newer; elsewhere it is a reminder, `notification`. |
+| `alarmCancel` | notify |  | Take an alarm away: `{id?}`. |
+| `trackStart` | location |  | Record a route, also with the screen off: `{name?, accuracy? (auto, high, balanced, low)}`. With auto the battery decides how closely it follows, and an almost empty phone stops and keeps the route. One route per app, kept on this device only; a browser records while the page is open. Not for a locked app. |
+| `trackRoute` | location |  | The recording so far: `{points, meters, seconds, speed, recording}`; with `route: true` its points too, at most `max` (500). |
+| `trackStop` | location |  | Stop, and give the route: `{points, meters, seconds, speed, name, route, gpx}`. It is then forgotten here. |
+| `healthWrite` | health |  | Save to Health: `{type, value}` with type weight (kg), height (cm), bodyFat (%), water (L), heartRate or steps, and `at?`; or type sleep or workout with `start` and `end` (or `minutes`) and `kind?`. iPhone, iPad and Android only. |
+| `mapRegionAdd` | web |  | Save a part of a map for use without a network: `{name, bounds: [west, south, east, north], tiles, attribution, minZoom? (10), maxZoom? (14), event?}`. `tiles` is a picture tile address like `https://maps.example.com/{z}/{x}/{y}.png` on a host the app lists (not openstreetmap.org, which doesn't allow it); at most 6,000 tiles. Then give Map its name as `region`. |
+| `mapRegions` | web |  | The app's saved map parts: `[{name, bounds, minZoom, maxZoom, tiles, bytes, attribution}]`. |
+| `mapRegionRemove` | web |  | Delete a saved map part: `{name}`. |
+| `packInstall` | web |  | Fetch data too big to ship in the app from a host it lists, or update it: `{url, id?, key?}` gives `{id, version, key, updated}`. The file is `{id, version, name?, data}`, signed the way apps are; `key` pins its publisher. An unsigned, changed, older or someone else's file is refused. |
+| `packList` | web |  | The data packs the app holds: `[{id, version, key, bytes, at, name?}]`. |
+| `packRead` | web |  | A data pack's data, or the part at `path` (`foods.0.name`): `{id, path?}`; null when there is none. |
+| `packRemove` | web |  | Delete a data pack: `{id}`. |
+| `docOpen` | files | screen | Show a PDF, Word, Excel, PowerPoint, text or picture file: `{uri, name?, mime?}`, a file the app holds or an address on a host it lists. Quick Look on iPhone and iPad, the person's own viewer on Android; a browser shows PDFs, text and pictures and downloads the rest. Needs the screen. |
+| `visionAsk` | — |  | What a picture shows, found on the device: `{uri, tasks? (labels, text, barcodes), ask?}` gives `{labels, text, barcodes, missing, prompt}`. Labels are iPhone and iPad only; `missing` names what this device can't find. Give `prompt` to `ask` to talk about it. |
+| `graphLayout` | — |  | Where to draw a diagram: `{nodes: [id or {id, label?, w?, h?}], edges: [{from, to}], dir? (TB, BT, LR, RL), gap?}` gives `{nodes: [{id, x, y, w, h}], edges: [{from, to, points}], width, height}`. |
+| `transcribe` | microphone |  | A recording as text: `{uri, lang?, cloud?}` gives `{text}`. On the device; `cloud: true` lets the phone's own speech service use the network. iPhone, iPad and Android 13 or newer. |
+| `contactsExport` | contacts |  | The address book, or the contacts whose name has `query`, as a vCard file: `{vcard, count}`. iPhone, iPad and Android. |
+| `contactsImport` | contacts |  | Add a vCard file's contacts, leaving out those already there: `{vcard or uri, duplicates?}` gives `{added, skipped, joined, written, vcard}`. Only iPhone and iPad write to the address book; elsewhere `written` is false and `vcard` is the file to open in the contacts app. |
+| `contactsMerge` | contacts |  | The same person found twice, joined: from `{vcard or uri}`, else the address book, gives a new file `{vcard, count, merged: [{into, from}]}`. The address book isn't changed. |
+| `nfcWrite` | nfc | screen | Write an NFC tag: `{records: [text, link, or {type, value}], lock?}`, type text, url, phone, sms, email, geo, mime (with `mime`), wifi (with `ssid` and `password`) or app; gives `{written, locked}`. `lock: true` locks the tag for good. Waits up to 30 seconds; `{cancel: true}` ends it. Needs the screen. |
 | `webrtc.call` | — |  | Start or end a live audio/video call in a room with up to 3 peers (`room`, `peers`, `video`, `audio`, `ice`, `end`); a device without the feature answers a typed `unsupported` error. |
 | `media.render` | — |  | Convert a media file to mp4, m4a, wav or webm (`src`, `to`, optional `width`, `height`, `kbps`, `into`); `unsupported` where the device cannot. |
 | `media.trim` | — |  | Cut a media file between two times in seconds (`src`, `from`, `to`, optional `into`); `unsupported` where the device cannot. |
@@ -120,19 +144,19 @@ From `apps/tip-and-split.utopia.json`, a native op, with the permission it needs
 | `ai` | Ask the AI model you set up. | — |
 | `share` | Share text, files and PDFs. | `share`, `shareFile`, `pdf` |
 | `camera` | Photos, videos, scanning. | `pickImage`, `scan`, `savePhoto`, `pickVideo` |
-| `location` | Where you are, compass, address. | `location`, `heading`, `address` |
-| `notify` | Reminders and the icon badge. | `notify`, `badge` |
-| `web` | Reach listed web hosts and connectors; open links. | `openUrl`, `fetch`, `connector` |
+| `location` | Where you are, compass, address. | `location`, `heading`, `address`, `trackStart`, `trackRoute`, `trackStop` |
+| `notify` | Reminders and the icon badge. | `notify`, `badge`, `liveStart`, `liveUpdate`, `liveEnd`, `alarmSet`, `alarmCancel` |
+| `web` | Reach listed web hosts and connectors; open links. | `openUrl`, `fetch`, `connector`, `mapRegionAdd`, `mapRegions`, `mapRegionRemove`, `packInstall`, `packList`, `packRead`, `packRemove` |
 | `motion` | Steps, tilt, shake, air pressure. | `steps`, `motion`, `pressure` |
-| `microphone` | Dictation and voice notes. | `dictate`, `record` |
-| `contacts` | Pick a contact. | `pickContact` |
+| `microphone` | Dictation and voice notes. | `dictate`, `record`, `transcribe` |
+| `contacts` | Pick a contact. | `pickContact`, `contactsExport`, `contactsImport`, `contactsMerge` |
 | `calendar` | Read and add calendar events. | `addEvent`, `events` |
 | `biometrics` | Face ID / fingerprint check. | `unlock` |
-| `files` | Pick files; your Utopia folder. | `dropFile`, `pickFile`, `folder` |
-| `nfc` | Read NFC tags. | `nfc` |
+| `files` | Pick files; your Utopia folder. | `dropFile`, `pickFile`, `folder`, `docOpen` |
+| `nfc` | Read NFC tags. | `nfc`, `nfcWrite` |
 | `flows` | Take part in workflows. | — |
 | `sms` | Read a texted code (Android). | `smsCode` |
-| `health` | Read health data. | `health` |
+| `health` | Read health data. | `health`, `healthWrite` |
 | `bluetooth` | Find and talk to Bluetooth LE devices. | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` |
 | `serial` | Talk to a USB serial device (Chrome and Edge). | `serialOpen`, `serialWrite`, `serialRead`, `serialClose` |
 | `background` | Run its own actions every hour, day, week or month in the background. | `background`, `agent` |

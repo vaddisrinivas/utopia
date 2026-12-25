@@ -12,8 +12,9 @@ vi.doMock("react-native", async (orig) => ({ ...(await orig<typeof import("react
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler() {} }));
 const hold = vi.hoisted(() => ({ url: "https://relay.example.test" }));
-vi.doMock("@utopia/runtime/connectors", () => ({ myRelay: () => hold.url, pinCreds: () => undefined }));
+vi.doMock("@utopia/runtime/connectors", async (orig) => ({ ...(await orig<typeof import("@utopia/runtime/connectors")>()), myRelay: () => hold.url, pinCreds: () => undefined }));
 const { library } = await import("@utopia/device/device");
+const { onSaveFailed } = await import("@utopia/net/failed");
 const { isLocked, relock, unlock } = await import("@utopia/sync/applock");
 const { removeApp, resetData } = await import("@utopia/device/undo");
 const { isPublished, revoke, setFormat, stateOf } = await import("@utopia/sync/publish");
@@ -69,7 +70,7 @@ describe("3. no destructive step without a verified recovery copy", () => {
   it("remove: when the trash copy can't be saved the app, its data and its key stay", async () => {
     await lockIt();
     const ok = full();
-    expect(() => library.remove("habits")).toThrow(/nothing was changed/);
+    expect(() => library.remove("habits")).toThrow(/wasn't removed/);
     ok();
     expect(library.get("habits")).not.toBeNull();
     expect(library.trash()).toEqual([]);
@@ -78,7 +79,7 @@ describe("3. no destructive step without a verified recovery copy", () => {
   });
   it("reset data: when History can't be saved the data stays", () => {
     const ok = full();
-    expect(() => resetData("habits")).toThrow();
+    expect(() => resetData("habits")).toThrow(/nothing was changed/);
     ok();
     expect(library.data("habits")).toEqual(MINE);
   });
@@ -86,14 +87,17 @@ describe("3. no destructive step without a verified recovery copy", () => {
     library.keep("habits", "t");
     library.save("habits", { habits: [] });
     const ok = full();
-    expect(() => library.restore("habits", library.history("habits")[0].at)).toThrow();
+    expect(() => library.restore("habits", library.history("habits")[0].at)).toThrow(/nothing was changed/);
     ok();
     expect(library.data("habits")).toEqual({ habits: [] });
   });
-  it("a sync that drops an app (removed on another device) keeps it when the recovery copy fails", () => {
-    const ok = full();
-    expect(() => library.apply({ ...library.snapshot(), order: [], apps: {}, data: {} })).toThrow();
+  it("a sync that drops an app (removed on another device) keeps it when the recovery copy fails, and says so", () => {
+    const said = vi.fn(), off = onSaveFailed(said), ok = full();
+    library.apply({ ...library.snapshot(), order: [], apps: {}, data: {} }); // does not throw: the rest of the sync goes on
     ok();
+    off();
+    expect(said).toHaveBeenCalled();
+    expect(library.ids()).toContain("habits");
     expect(library.get("habits")).not.toBeNull();
     expect(library.data("habits")).toEqual(MINE);
   });

@@ -24,7 +24,12 @@
    {
     "key": "ease",
     "label": "Ease",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Medium",
+     "Hard"
+    ]
    },
    {
     "key": "know",
@@ -277,11 +282,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

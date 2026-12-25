@@ -101,7 +101,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "${depth} · ${parent}"
+    "label": "Unlock"
    }
   },
   {
@@ -115,7 +115,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Unlock"
+    "label": "Summarize"
    }
   },
   {

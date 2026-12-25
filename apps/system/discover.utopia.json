@@ -69,7 +69,7 @@
               }
             },
             "search": {"@path": "/q"},
-            "only": ["name", "description"]
+            "only": ["name", "description", "id"]
           }
         },
         "/headName": {
@@ -171,7 +171,7 @@
           {
             "id": "root",
             "component": "Page",
-            "children": ["tools", "packsRow", "fileFail", "linkRow", "liveNote", "linkFail", "filters", "results", "appFail"]
+            "children": ["tools", "packsRow", "fileFail", "linkRow", "liveNote", "linkFail", "appFail", "filters", "results"]
           },
           {"id": "tools", "component": "List", "direction": "horizontal", "children": ["makeBtn", "fileBtn", "linkBtn", "scanBtn", "toolsBtn", "packsBtn"]},
           {"id": "makeBtn", "component": "Button", "child": "makeBtnRow", "action": {"event": {"name": "make"}}},
@@ -337,7 +337,7 @@
           {"id": "cancel", "component": "Button", "variant": "borderless", "child": "cancelText", "action": {"event": {"name": "close"}}},
           {"id": "cancelText", "component": "Text", "text": "Cancel"},
           {"id": "get", "component": "Button", "variant": "primary", "child": "getText", "action": {"event": {"name": "get"}}},
-          {"id": "getText", "component": "Text", "text": "Get"}
+          {"id": "getText", "component": "Text", "text": {"@path": "get"}}
         ]
       }
     },

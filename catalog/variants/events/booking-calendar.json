@@ -36,7 +36,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Check-out",
    "type": "date"
   },
   {
@@ -78,7 +78,8 @@
   "person",
   "photo",
   "files",
-  "carousel"
+  "carousel",
+  "clash"
  ],
  "replaces": [
   "booking-calendar"

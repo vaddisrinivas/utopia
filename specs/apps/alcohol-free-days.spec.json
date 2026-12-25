@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_days": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/days"
+     },
+     "field": "drinks",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/now": {
     "@call": "today",
     "args": {}
@@ -44,7 +57,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/days"
+            "@path": "/view/moved_days"
            },
            "search": {
             "@path": "/ui/q"
@@ -80,7 +93,7 @@
             "@call": "filter",
             "args": {
              "list": {
-              "@path": "/days"
+              "@path": "/view/moved_days"
              },
              "search": {
               "@path": "/ui/q"
@@ -96,7 +109,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/days"
+            "@path": "/view/moved_days"
            },
            "search": {
             "@path": "/ui/q"
@@ -113,7 +126,7 @@
     "@call": "find",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "id": {
       "@call": "concat",
@@ -144,7 +157,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/days"
+            "@path": "/view/moved_days"
            },
            "where": {
             "dry": false,
@@ -268,7 +281,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "where": {
       "dry": true,
@@ -280,7 +293,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "where": {
       "date": {
@@ -293,7 +306,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      }
     }
    },
@@ -304,7 +317,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "where": {
         "dry": true,
@@ -318,7 +331,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "where": {
       "dry": true,
@@ -329,10 +342,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -345,17 +382,41 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "above": {
         "date": {
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -371,7 +432,7 @@
       "@call": "avg",
       "args": {
        "list": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "field": "urge"
       }
@@ -383,7 +444,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "date": "date",
      "field": "drinks",
@@ -394,7 +455,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/days"
+      "@path": "/view/moved_days"
      },
      "date": "date",
      "field": "urge",
@@ -408,7 +469,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "where": {
         "dry": false
@@ -478,7 +539,7 @@
                "@call": "find",
                "args": {
                 "list": {
-                 "@path": "/days"
+                 "@path": "/view/moved_days"
                 },
                 "id": {
                  "@call": "concat",
@@ -588,7 +649,22 @@
              "@path": "/draft/dry"
             },
             "drinks": {
-             "@path": "/draft/drinks"
+             "@call": "unmoved",
+             "args": {
+              "list": {
+               "@path": "/view/moved_days"
+              },
+              "id": {
+               "@path": "/ui/editing"
+              },
+              "field": "drinks",
+              "to": {
+               "@path": "/draft/drinks"
+              },
+              "was": {
+               "@path": "/ui/was"
+              }
+             }
             },
             "urge": {
              "@path": "/draft/urge"
@@ -653,12 +729,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/drinks"
      }
     },
     {
@@ -748,26 +830,81 @@
         "dry": {
          "@path": "/$event/dry"
         },
-        "drinks": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@path": "/$event/dry"
-          },
-          "then": 0,
-          "else": {
-           "@call": "add",
+        "skip": false
+       }
+      },
+      {
+       "if": {
+        "@path": "/$event/dry"
+       },
+       "then": [
+        {
+         "patch": "/days",
+         "id": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "d-",
+            {
+             "@call": "today",
+             "args": {}
+            }
+           ]
+          }
+         },
+         "with": {
+          "drinks": {
+           "@call": "unmoved",
            "args": {
-            "a": {
-             "@path": "/view/todayEntry/drinks"
+            "list": {
+             "@path": "/view/moved_days"
             },
-            "b": 1
+            "id": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "d-",
+               {
+                "@call": "today",
+                "args": {}
+               }
+              ]
+             }
+            },
+            "field": "drinks",
+            "to": 0
            }
           }
          }
-        },
-        "skip": false
-       }
+        }
+       ],
+       "else": [
+        {
+         "add": "/moves",
+         "item": {
+          "amount": 1,
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "up": [
+           {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "d-",
+              {
+               "@call": "today",
+               "args": {}
+              }
+             ]
+            }
+           }
+          ],
+          "down": []
+         }
+        }
+       ]
       }
      ],
      "else": [
@@ -794,22 +931,50 @@
         "dry": {
          "@path": "/$event/dry"
         },
-        "drinks": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@path": "/$event/dry"
-          },
-          "then": 0,
-          "else": 1
-         }
-        },
+        "drinks": 0,
         "urge": 0,
         "trigger": "None",
         "mood": "🙂 OK",
         "skip": false,
         "note": ""
        }
+      },
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/$event/dry"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/moves",
+         "item": {
+          "amount": 1,
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "up": [
+           {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "d-",
+              {
+               "@call": "today",
+               "args": {}
+              }
+             ]
+            }
+           }
+          ],
+          "down": []
+         }
+        }
+       ]
       }
      ]
     },
@@ -880,15 +1045,27 @@
        }
       },
       "drinks": {
-       "@call": "if",
+       "@call": "unmoved",
        "args": {
-        "condition": {
-         "@path": "/$event/v"
+        "list": {
+         "@path": "/view/moved_days"
         },
-        "then": {
-         "@path": "/$event/drinks"
+        "id": {
+         "@path": "/$event/id"
         },
-        "else": 0
+        "field": "drinks",
+        "to": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/$event/v"
+          },
+          "then": {
+           "@path": "/$event/drinks"
+          },
+          "else": 0
+         }
+        }
        }
       }
      }
@@ -907,11 +1084,29 @@
        "native": "notify",
        "args": {
         "id": "checkin",
-        "title": "🚫 Daily check-in",
-        "body": {
-         "@call": "formatString",
+        "title": {
+         "@call": "if",
          "args": {
-          "value": "${/view/streak} days alcohol-free. How did today go?"
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "🚫 Daily check-in",
+          "else": "Time for a reminder"
+         }
+        },
+        "body": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/view/streak} days alcohol-free. How did today go?"
+           }
+          },
+          "else": "Open the app to see what for."
          }
         },
         "at": {
@@ -968,6 +1163,11 @@
     "mood": "choice",
     "skip": "bool",
     "note": "longtext"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -997,10 +1197,10 @@
      "hint": "A date like 2026-11-01"
     },
     {
-     "label": "Daily check-in reminder (untick to pause)",
+     "label": "Daily check-in reminder",
      "type": "switch",
      "path": "/settings/remind",
-     "default": true,
+     "default": false,
      "run": "settings_save"
     },
     {
@@ -1009,6 +1209,14 @@
      "path": "/settings/time",
      "default": "21:00",
      "hint": "A day marked “not tracked” (holiday, sick) neither breaks nor adds to your run.",
+     "run": "settings_save"
+    },
+    {
+     "label": "Show names in reminders",
+     "type": "switch",
+     "path": "/settings/names",
+     "default": false,
+     "hint": "Off: a reminder says only that it is time. Others can read a lock screen.",
      "run": "settings_save"
     }
    ],
@@ -1191,7 +1399,7 @@
        "goal": 5,
        "limit": 7,
        "start": "2026-11-01",
-       "remind": true,
+       "remind": false,
        "time": "21:00",
        "best": 5
       },
@@ -1243,7 +1451,8 @@
        "editing": "",
        "day": ""
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -1633,7 +1842,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/days"
+            "@path": "/view/moved_days"
            }
           }
          },
@@ -1835,7 +2044,7 @@
        "id": "cal",
        "component": "Calendar",
        "data": {
-        "@path": "/days"
+        "@path": "/view/moved_days"
        },
        "dateKey": "date",
        "value": {
@@ -2335,6 +2544,13 @@
       "mood": "x",
       "skip": false,
       "note": "x"
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

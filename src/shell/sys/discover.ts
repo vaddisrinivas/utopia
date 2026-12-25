@@ -5,20 +5,24 @@ import curated from "@utopia/device/curated.json";
 import { EMOJI_GLYPHS } from "@utopia/ui/emojiGlyphs";
 import { looksLikeGlyph } from "@utopia/ui/glyph";
 import { toast } from "@utopia/core/ui";
+import { acceptAssistant } from "@utopia/ai/layers";
+import { asked as askedBy } from "../Consent";
 import { catalog as builtin } from "@utopia/runtime/bundled";
-import { readSource, library, pickPackage, liveProbe, type Listing, type Probe } from "@utopia/device/device";
-import { CATEGORIES, connectorAsks, schedules, type UtopiaPackage } from "@utopia/runtime/package";
+import { cameFrom, noteFrom, readSource, library, pickPackage, liveProbe, type Listing, type Probe } from "@utopia/device/device";
+import { CATEGORIES, permsAsked, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 import type { Pack } from "@utopia/native/pack";
-import { rev } from "@utopia/spec/sign";
+import { fingerprint, follows, rev, sameAsOneOf, type Signed } from "@utopia/spec/sign";
+import { PUBLISHER, takesOver } from "@utopia/runtime/toolload";
 import { fits, hereDevices, label as fitLabel, notOnLine, targetsOf, wontWork } from "@utopia/runtime/targets";
 import { why } from "@utopia/runtime/why";
 import { byFamily, familyOf } from "@utopia/device/families";
 import { take } from "../incoming";
 import { installedGames, paste } from "../../games/store";
 import { ops, provide, system } from "../capabilities";
-import { details, fresh, getPack, isGame, links, packs, rank, ruleText, signedBy, told, WORKFLOWS, folderFor, type Entry } from "@utopia/native/discover";
+import { howToFix } from "@utopia/util/failure";
+import { details, fresh, getPack, isGame, keyFor, links, packs, rank, ruleText, told, WORKFLOWS, folderFor, type Entry } from "@utopia/native/discover";
 
-import { w as tw, nm, said } from "../strings/localize";
+import { localize, w as tw, nm, said } from "../strings/localize";
 import { refused } from "./doctor";
 import { netFetch } from "@utopia/net/fetch";
 import { lazyApp } from "./kit";
@@ -26,12 +30,12 @@ const app = lazyApp("discover");
 const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
-const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0], ICON = "shape-outline"; // an app or pack without its own icon, as on home
+const ICON = "shape-outline"; // an app or pack without its own icon, as on home
 
 /** Games added here (not in any index), as listings, so they sit under Games with the catalog's. */
 const added = (): Listing[] => installedGames().map(({ id, entry }) => ({ name: entry.name, description: entry.description, utopia: { v: 1, id, icon: "gamepad-variant-outline", category: "Games", game: true }, messages: [] }) as unknown as Listing);
 // What the screen holds between ops: the catalog, packs and publisher (read on open), the open sheet, and a failure shown where it happened.
-let shipped: Listing[] = [], bundles: Pack[] = [], pub = "", loaded = false, seen = "";
+let shipped: Listing[] = [], builtIn = new Set<string>(), bundles: Pack[] = [], pub = "", loaded = false, seen = "";
 let about: { p: Listing; file?: UtopiaPackage; bad?: boolean } | null = null, pack: Pack | null = null, fail: { at: string; msg: string } | null = null;
 let pubAsk: Promise<string> | undefined, live: Probe | null = null;
 /** The fingerprint the web catalog's index says signs it (the index entries themselves carry none). */
@@ -44,54 +48,86 @@ export const stale = () => seen !== "" && seen !== sig();
 /** ADR 0027: Discover browses the curated thirty (and the tools, listed apart); a search reaches every app. */
 const CURATED = new Set(curated.ids);
 const browsed = (e: Entry) => !CURATED.size || CURATED.has(e.p.utopia.id) || e.p.utopia.id.startsWith("tool-"); // an empty curated list browses every app
-const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [p.utopia.id, p])).values()]);
-const find = (id: unknown) => ranked().find((e) => e.p.utopia.id === id)?.p;
-const label = (p: Listing, mine = installed()) => { const have = mine.get(p.utopia.id); return have === undefined ? "Get" : have === rev(p) ? "Open" : "Update"; };
+/**
+ * A source's listing on the id of an app that didn't come from it stands beside that app, as one you can get: another publisher's, or an unsigned one unless
+ * the app is known to be from that very listing. On the id of a built-in app that isn't here, only this build's own publisher takes the
+ * built-in one's place. An app pinned to a publisher takes nobody else's file, so there an unsigned listing is refused as it is installed.
+ */
+const strange = (id: string, p: Listing) => { const key = keyFor(p); return key ? !!takesOver(id, key) : library.signer(id) ? builtIn.has(id) : !cameFrom(id, p.url); };
+const apart = (p: Listing) => {
+  if (shipped.includes(p)) return false;
+  const id = p.utopia.id, have = library.get(id);
+  if (isGame(p)) return (!!have || builtIn.has(id)) && !installedGames().some((g) => g.id === id); // it opens in its own frame, never over an app; one you added keeps its row
+  return have ? strange(id, p) && rev(have) !== rev(p) : builtIn.has(id) && !follows(PUBLISHER, keyFor(p));
+};
+/** Who publishes it; the web index's signer only for its own listings. */
+const by = (p: Listing, file?: UtopiaPackage) => { const key = (file && keyFor(file)) || keyFor(p), short = key ? fingerprint(key) : shipped.includes(p) ? pub : ""; return short ? `Publisher ${short}` : "Publisher not shown"; };
+const rowId = (p: Listing) => (apart(p) ? `${p.utopia.id}@${keyFor(p) || p.url || ""}` : p.utopia.id);
+const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [rowId(p), p])).values()]);
+const find = (id: unknown) => ranked().find((e) => rowId(e.p) === id)?.p;
+const label = (p: Listing, mine = installed()) => {
+  const have = apart(p) ? undefined : mine.get(p.utopia.id);
+  return have === undefined ? "Get" : have === rev(p) ? "Open" : "Update";
+};
 const say = (at: string) => (fail?.at === at ? [{ msg: fail.msg }] : []);
 /** Gets it (if it isn't here or is older) and opens it. A failure is toasted where you are and stays at the top of the list. */
-const open = async (p: Listing) => {
+const open = async (p: Listing, shown?: UtopiaPackage) => {
   fail = null;
   try {
-    if (label(p) !== "Open") library.install(await details(p), undefined, shipped.includes(p)); // only the build's own files may take over another app unasked
+    if (label(p) !== "Open") {
+      const file = await details(p), from = shipped.includes(p) ? undefined : p.url;
+      if (apart(p) || takesOver(p.utopia.id, (file as Signed).signature?.key)) return take({ pkg: file, from }); // another publisher's: /open asks, and a Replace asks for the permissions again
+      library.install(file, undefined, shipped.includes(p)); // only the build's own files may take over another app unasked
+      noteFrom(p.utopia.id, from);
+    }
+    if (shown) allow(p.utopia.id, shown);
     router.push({ pathname: "/app/[id]", params: { id: p.utopia.id } });
   } catch (e) {
-    fail = { at: "app", msg: tw("Couldn't get {name}: {p2}", { name: p.name, p2: line(e) }) };
+    fail = { at: "app", msg: tw("Couldn't get {name}: {p2}", { name: p.name, p2: howToFix(e) }) };
     toast(fail.msg);
   }
+};
+/** Get on a sheet that listed everything is the yes: allowed exactly as listed, only for that very file. Otherwise the consent screen asks. */
+const allow = (id: string, shown: UtopiaPackage) => {
+  const got = library.get(id);
+  if (!got || !sameAsOneOf([shown], got) || library.stolen(id)) return;
+  library.grant(id);
+  if ((got.utopia as { assistant?: unknown }).assistant) acceptAssistant(id);
 };
 /** One row's fields: only what a search should match (name, description) and what the row shows (its id, icon). */
 const THERE = "\u2713"; // a row's `works` when this device is one the app is for: a mark no search matches
 /** A pack's mark: an icon of the set; an older pack's emoji is drawn as the icon that says the same (emojiGlyphs.ts), never as a platform emoji. */
 const mark = (i?: string): string => (!i ? ICON : looksLikeGlyph(i) ? i : EMOJI_GLYPHS[(i as string).replace(/[\uFE0F\u20E3]/gu, "")] ?? ICON);
-const row = (e: Entry) => ({ id: e.p.utopia.id, family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices()) ? THERE : "", name: e.name, score: e.score, updated: e.updated, description: e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
+const row = (e: Entry) => ({ id: rowId(e.p), family: familyOf(e.p).id, fit: fitLabel(targetsOf(e.p)), works: fits(targetsOf(e.p), hereDevices()) ? THERE : "", name: e.name, score: e.score, updated: e.updated, description: apart(e.p) ? `${by(e.p)}. ${e.p.description ?? ""}` : e.p.description ?? "", icon: e.p.utopia.icon ?? ICON, color: e.p.utopia.color ?? "" });
 const lines = (title: string, texts: string[], note?: string) => (texts.length ? [{ title, lines: [...texts, ...(note ? [note] : [])].map((text) => ({ text })) }] : []);
 
 /** What an app you don't have would like, before you get it. The index entry shows at once; hosts and links come with the full file. */
 const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
   const u = (file ?? p).utopia, lk = file ? links(file, library.all()) : null, runs = schedules(file ?? p), perms = u.permissions ?? [];
-  const asks = [
-    ...(perms.length ? perms.map((x) => `• ${why(x)}`) : [tw("Nothing: it only uses what you type into it.")]),
-    ...(file ? (file.utopia.hosts?.length ? [tw("• Load content from {hosts}", { hosts: file.utopia.hosts.join(", ") })] : []) : bad ? [] : [tw("Checking its web hosts and links…")]),
-    ...(file ? connectorAsks(file.utopia).map((c) => tw("• Use your {c} account (you connect it in Settings → Connections)", { c })) : []),
-  ];
+  const running = runs.map((x) => scheduleText(x));
+  const all = file ? askedBy(localize(file)).filter((l) => !running.includes(l)).map((l) => `• ${l}`) : []; // the consent screen's own lines: what Get then allows
+  const asks = file
+    ? (all.length ? all : [tw("Nothing: it only uses what you type into it.")])
+    : [...(perms.length ? perms.map((x) => `• ${why(x)}`) : [tw("Nothing: it only uses what you type into it.")]), ...(bad ? [] : [tw("Checking its web hosts and links…")])];
   const linked = lk ? [...(lk.reads.length ? [tw("Reads: {keys}", { keys: lk.reads.join(", ") })] : []), ...(lk.readBy.length ? [tw("Read by: {apps}", { apps: lk.readBy.join(", ") })] : [])] : [];
-  const key = (file && signedBy(file)) || signedBy(p) || pub, here = hereDevices(), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
+  const here = hereDevices(), wont = wontWork(file ?? p, here); // what won't work on this device: said plainly, never a block
   const fit = [fitLabel(targetsOf(file ?? p)), notOnLine(targetsOf(file ?? p)), ...wont].filter(Boolean);
   return {
     icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
-    sections: [...lines("It would like", asks), ...lines("On this device", fit.map((x) => `• ${x}`)), ...lines("Runs on its own", runs.map((x) => `• ${scheduleText(x)}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
+    sections: [...lines("It would like", asks), ...lines("On this device", fit.map((x) => `• ${x}`)), ...lines("Runs on its own", running.map((x) => `• ${x}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
     bad: bad ? [{ msg: tw("Couldn't load the full details. This is what the listing says; Get tries the download again.") }] : [],
-    publisher: key ? `Publisher ${key}` : "Publisher not shown",
+    get: !apart(p) && (all.length || running.length) ? tw("Allow & open") : "Get",
+    publisher: by(p, file),
   };
 };
 /** A pack before you get it: each app and what it asks for, the folder they go in, and its rules, which arrive switched off. */
 const packSheet = (k: Pack) => {
-  const by = new Map(ranked().map((e) => [e.p.utopia.id, e.p])), name = (id: string) => nm(library.get(id) ?? by.get(id), id), mine = folderFor(k);
+  const by = new Map(shipped.map((p) => [p.utopia.id, p])), name = (id: string) => nm(library.get(id) ?? by.get(id), id), mine = folderFor(k);
   const wf = k.rules.length > 0 && !k.apps.includes(WORKFLOWS) && !library.get(WORKFLOWS); // the rules' home comes too
   return {
     icon: mark(k.icon), name: k.name, sub: tw("Pack · {length} apps", { length: k.apps.length }), description: k.description ?? "",
     apps: [...k.apps, ...(wf ? [WORKFLOWS] : [])].map((id) => {
-      const p = library.get(id) ?? by.get(id), asks = (p?.utopia.permissions ?? []).map((x) => why(x));
+      const p = library.get(id) ?? by.get(id), asks = (p ? permsAsked(p.utopia) : []).map((x) => why(x));
       return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: `${p ? nm(p) : id}${id === WORKFLOWS && wf ? ", for the rules" : ""}`, sub: library.get(id) ? tw("You have it") : !p ? tw("Not in Discover, so it's skipped") : asks.length ? asks.join(", ") : tw("Asks for nothing") };
     }),
     folder: mine ? `Into your ${mine.name} folder.` : `A new folder on your home screen: ${k.folder}.`,
@@ -119,15 +155,15 @@ provide("discover", "Every app you can get, the built-in catalog plus your app s
     fits: [{ value: "", label: tw("Any device") }, { value: THERE, label: tw("Works on this device") }],
     families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
     // a chip's count (while searching) follows the search: the runtime counts it, as it filters the list
-    chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" }, only: ["name", "description"] } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
-    mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
+    chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" }, only: ["name", "description", "id"] } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
+    mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) && !apart(p) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
     packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: mark(k.icon), description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
     about: about ? [sheet(about)] : [], pack: pack ? [packSheet(pack)] : [],
     fail: Object.fromEntries(["file", "link", "packs", "app"].map((at) => [at, say(at)])), live: live ? [{ msg: live.msg, icon: live.ok ? "check-circle-outline" : "alert-circle-outline" }] : [], // the paste box's note under it
   };
 }, {
   reset: () => void ((about = null), (pack = null), (fail = null), (live = null)), // a sheet or a failed get from the last visit stays behind
-  warm: () => (loaded ? undefined : Promise.all([builtin().then((s) => void (shipped = s)), packs().then((k) => void (bundles = k)), indexPublisher().then((x) => void (pub = x))]).then(() => void (loaded = true))),
+  warm: () => (loaded ? undefined : Promise.all([builtin().then((s) => void ((shipped = s), (builtIn = new Set(s.map((p) => p.utopia.id))))), packs().then((k) => void (bundles = k)), indexPublisher().then((x) => void (pub = x))]).then(() => void (loaded = shipped.some((p) => !p.utopia.id.startsWith("tool-"))))), // only the built-in tools: the index could not be fetched, so the next visit asks again
 });
 ops("discover", {
   pick: ["A row or card: an app you have opens at once, a game opens its own screen, one you don't have shows its sheet (returns \"app\")", "id:string", async (a) => {
@@ -144,21 +180,21 @@ ops("discover", {
     if (!at) return;
     await details(at.p).then((f) => void (at.file = f), () => void (at.bad = true));
   }],
-  get: ["Get the app on the open sheet (or update it) and open it", "", async () => { const p = about?.p; about = null; if (p) await open(p); }],
+  get: ["Get the app on the open sheet (or update it) and open it", "", async () => { const at = about; about = null; if (at) await open(at.p, at.file); }],
   close: ["Close the open sheet", "", () => void ((about = pack = null), (fail = null))],
   showPack: ["Open a pack's sheet", "id:string", (a) => void (pack = bundles.find((k) => k.id === a.id) ?? null)],
   getPack: ["Get the open pack: its apps, its folder and its rules (switched off)", "", async () => {
     const k = pack;
     if (!k) return;
-    pack = fail = null;
+    pack = fail = null; // Utopia's packs hold Utopia's own files, never a source's listing on the same id
     toast(tw("Getting {name}…", { name: k.name }));
     try {
-      const { done, problem } = told(await getPack(k, ranked().map((e) => e.p)));
+      const { done, problem } = told(await getPack(k, shipped));
       toast(done ?? "");
       if (problem) fail = { at: "packs", msg: problem };
     } catch (e) {
       toast("");
-      fail = { at: "packs", msg: tw("Couldn't get {name}: {p2}", { name: k.name, p2: line(e) }) };
+      fail = { at: "packs", msg: tw("Couldn't get {name}: {p2}", { name: k.name, p2: howToFix(e) }) };
     }
   }],
   file: ["Pick an app file from this device", "", async () => {
@@ -167,7 +203,7 @@ ops("discover", {
       const p = await pickPackage();
       if (p) take({ pkg: p }); // a file can be another app under an id you have: asked on /open
     } catch (e) {
-      fail = { at: "file", msg: line(e) };
+      fail = { at: "file", msg: howToFix(e) };
     }
   }],
   paste: ["Add an app from a share link, the address of an app file, the app's JSON or YAML, or a game's JSON entry", "link:string", async (a) => {

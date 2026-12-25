@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "food",
   "id": "bean-shelf",
   "name": "Bean Shelf",
   "icon": "seed-outline",
@@ -19,7 +19,12 @@
    {
     "key": "roast",
     "label": "Roast",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Light",
+     "Medium",
+     "Dark"
+    ]
    },
    {
     "key": "origin",
@@ -29,7 +34,8 @@
    {
     "key": "rating",
     "label": "Rating",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -54,224 +60,7 @@
     "origin": "Brazil",
     "rating": 3
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/beans"
-     },
-     "by": "roast",
-     "field": "rating"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/beans"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "roast": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Bean is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/beans",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "roast": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/roast"
-            }
-           }
-          },
-          "origin": {
-           "@path": "/draft/origin"
-          },
-          "rating": {
-           "@path": "/draft/rating"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/beans",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "roast": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/roast"
-            }
-           }
-          },
-          "origin": {
-           "@path": "/draft/origin"
-          },
-          "rating": {
-           "@path": "/draft/rating"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Bean saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🫘 Bean Shelf\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "beans": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "37cc3401b85559d9"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "roast": [
-     "Light"
-    ],
-    "origin": "",
-    "rating": 0
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {

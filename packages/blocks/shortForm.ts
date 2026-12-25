@@ -129,7 +129,7 @@ export const fullApp = (v: unknown): unknown => {
 export function shortOf(b: Blueprint): J {
   const lists = Object.fromEntries(b.lists.map((l) => [l.key, {
     ...(l.title !== (l.fields.find((f) => f.kind === "text") ?? l.fields[0]).key ? { title: l.title } : {}),
-    fields: Object.fromEntries(l.fields.map((f) => [f.key, f.kind === "select" ? f.options ?? [] : f.money ? "money" : f.kind === "checkbox" ? "check" : f.kind === "longtext" ? "longtext" : f.kind === "date" && f.time ? "datetime" : f.kind])),
+    fields: Object.fromEntries(l.fields.map((f) => [f.key, f.kind === "select" ? f.options ?? [] : f.money ? (f.money === "INR" ? "money" : `money:${f.money}`) : f.kind === "checkbox" ? "check" : f.kind === "longtext" ? "longtext" : f.kind === "date" && f.time ? "datetime" : f.kind])),
     ...(l.seed.length ? { seed: l.seed } : {}),
   }]));
   return { name: b.name, id: b.id, icon: b.icon, color: b.color, category: b.category, ...(b.description ? { description: b.description } : {}), ...(b.tip ? { tip: b.tip } : {}), ...(b.extras ? {} : { defaults: false }), lists };

@@ -81,7 +81,7 @@ describe("list shapes", () => {
   it("every spec's starting items fit its own fields", () => {
     const bad = readdirSync("specs").filter((f) => f.endsWith(".jsonl")).flatMap((f) => readFileSync(`specs/${f}`, "utf8").split("\n").filter(Boolean).flatMap((line) => {
       const spec = JSON.parse(line);
-      if (spec.play) return []; // play specs are forged by packages/forge/play.ts (test/play.test.ts)
+      if (spec.play) return []; // play specs are forged by scripts/lib/play.ts (test/play.test.ts)
       return lint(forge(spec, f.includes("clones-")) as unknown as UtopiaPackage).filter((w) => w.startsWith("lists ")).map((w) => `${spec.id}: ${w}`);
     }));
     expect(bad).toEqual([]);

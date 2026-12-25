@@ -7,10 +7,14 @@
  },
  "parts": [
   "core",
+  "scene3d",
   "quick",
   "countdown",
   "badge",
   "stats",
+  "weektarget",
+  "whose",
+  "nudge",
   "steps",
   "timer",
   "photo",
@@ -34,7 +38,14 @@
   "vega",
   "suggest",
   "remind",
+  "headsup",
   "repeat",
+  "remindnext",
+  "today",
+  "waiting",
+  "doneat",
+  "weekreview",
+  "rota",
   "digest",
   "bg",
   "dictate",
@@ -47,6 +58,7 @@
   "keys"
  ],
  "optIn": [
+  "weektarget",
   "photo",
   "place",
   "person",
@@ -58,11 +70,19 @@
   "files",
   "ics",
   "pick",
-  "timer"
+  "timer",
+  "waiting",
+  "rota",
+  "headsup",
+  "nudge",
+  "scene3d"
  ],
  "suggested": [
   "due",
   "done",
   "notes"
+ ],
+ "keep": [
+  "remind"
  ]
 }

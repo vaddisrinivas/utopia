@@ -9,8 +9,12 @@
   "core",
   "quick",
   "stats",
+  "calendar",
   "game",
   "history",
   "share"
+ ],
+ "optIn": [
+  "calendar"
  ]
 }

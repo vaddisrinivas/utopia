@@ -13,7 +13,7 @@ An app that has the **health** permission can read health numbers your phone alr
 | --- | --- |
 | Steps | Steps per day |
 | Distance | Metres walked or run per day |
-| Sleep | Minutes asleep per day, counted on the day you woke up |
+| Sleep | Minutes asleep per day, counted on the day you woke up; being awake for under 3 hours doesn't split the night |
 | Heart rate | Average beats per minute per day |
 | Weight | Average weight in kg per day |
 | Active energy | Calories burned from activity (kcal) per day |
@@ -52,6 +52,10 @@ Open **Settings → Phone features** and tap **Test** next to **Sleep, last 7 ni
 | No, a browser has no health data | No, the Mac app has no health data | Yes, Apple Health (iPad: iPadOS 17+) | Yes, Health Connect |
 
 On web, the Mac app and Windows, a health request says "Health data isn't available here: only iPhone, iPad and Android phones have it".
+
+## Check old entries
+
+Some entries in Blood Pressure, Mood Check-in, Protein Tracker, Sleep Hygiene or Weight Trend marked "From Health steps" are step counts. Look through them and delete the ones that don't belong.
 
 ## Limits
 

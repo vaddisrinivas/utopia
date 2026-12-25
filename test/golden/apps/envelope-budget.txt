@@ -1,17 +1,21 @@
 # envelope-budget — Envelopes
 
 ## data
-start #9721fa6127 envelopes:[8] transactions:[15] income:number bills:[5] accounts:[4] draft:object tx:object bdraft:object adraft:object ui:object view:object deposits:[2] transfers:[0] rules:[0] presets:[0] imp:object tdraft:object rdraft:object sdraft:object mdraft:object $me:object
-computed /view/month = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#fba37a8b71
-computed /view/list = [{"available":120,"budget":120,"by":"","carry":0,"goal…#256bc6e396
+start #b8e674c63b envelopes:[8] transactions:[15] income:number bills:[5] accounts:[4] draft:object tx:object bdraft:object adraft:object ui:object view:object deposits:[2] transfers:[0] rules:[0] presets:[0] imp:object tdraft:object rdraft:object sdraft:object mdraft:object moves:[0] $version:number $me:object
+computed /view/all = [{"amount":86.4,"amount_start":86.4,"date":"2026-12-06…#c4c9210a07
+computed /view/envelopes = [{"budget":400,"budget_start":400,"by":"","goal":0,"id…#37f33a3d45
+computed /view/month = []
+computed /view/month_key = "2026-03"
+computed /view/day_no = 14
+computed /view/list = [{"available":120,"budget":120,"budget_start":120,"by"…#74c1449e29
 computed /view/s/count = 8
 computed /view/s/budgeted = 2350
 computed /view/s/to_assign = 250
-computed /view/s/spent = 4032.7
-computed /view/s/left = -1682.7
+computed /view/s/spent = 0
+computed /view/s/left = 2350
 computed /view/chart = [{"label":"Need","value":1850},{"label":"Want","value"…#902c33a71a
-computed /view/spent_by = [{"label":"Emergency fund","value":1800},{"label":"Ren…#457ad0ba15
-computed /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#fba37a8b71
+computed /view/spent_by = []
+computed /view/tx = [{"amount":86.4,"amount_start":86.4,"date":"2026-12-06…#c4c9210a07
 computed /view/goals = [{"budget":200,"by":"","goal":3000,"id":"s7","left":12…#8813f6c125
 computed /view/s/goals = 2
 computed /view/s/goal_total = 4200
@@ -24,7 +28,7 @@ computed /view/s/assets = 4120.25
 computed /view/s/debts = 3510.4
 computed /view/s/worth = 609.85
 computed /view/worth_chart = [{"label":"Assets","value":4120.25},{"label":"Debts","value":3510.4}]
-computed /view/accounts = [{"balance":1840.25,"id":"a1","kind":"Asset","name":"C…#1ef8aca4ee
+computed /view/accounts = [{"balance":1840.25,"balance_start":1840.25,"id":"a1",…#90095a103b
 computed /view/imp/cols = []
 computed /view/imp/map = {"amount":null,"credit":null,"date":null,"dates":"auto…#7cd3cd3940
 computed /view/imp/rows = []
@@ -35,13 +39,13 @@ computed /view/imp/s/dup = 0
 computed /view/imp/s/all = 0
 computed /view/acct_opts = [{"label":"Checking","value":"Checking"},{"label":"Sav…#0182327551
 computed /view/rep/after = "2026-02-28"
-computed /view/rep/before = "9999"
-computed /view/rep/out = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#fba37a8b71
-computed /view/rep/in = [{"account":"Checking","amount":2600,"date":"2026-12-0…#a65e624d1a
-computed /view/rep/bycat = [{"label":"Emergency fund","value":1800},{"label":"Ren…#457ad0ba15
-computed /view/rep/s/out = 4032.7
-computed /view/rep/s/in = 5200
-computed /view/rep/s/net = 1167.3
+computed /view/rep/before = "2026-03-15"
+computed /view/rep/out = []
+computed /view/rep/in = []
+computed /view/rep/bycat = []
+computed /view/rep/s/out = 0
+computed /view/rep/s/in = 0
+computed /view/rep/s/net = 0
 computed /view/rep/spent = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
 computed /view/rep/income = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
 computed /view/rep/net = [{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
@@ -49,9 +53,13 @@ computed /view/rep/worth = [{"label":"Oct","month":"2025-10","value":609.85},{"l
 computed /view/transfers = []
 computed /view/s/aom = 5
 computed /view/rec/open = 0
+computed /view/imp/s/lost = 0
+computed /view/spent = []
+computed /view/got = []
+computed /view/s/ahead = 4032.7
 reload same; reopen same
 without /envelopes: filled
-migrate 0→1: /$golden = 144; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -68,9 +76,10 @@ newer data kept: 2
       Stat#st_budgeted label="In envelopes" value="2,350.00"
       Stat#st_assign label="To assign" value="250.00"
     Row#stats2
-      Stat#st_spent label="Spent" value="4,032.70" caption="this month"
-      Stat#st_left label="Left" value="-1,682.70" caption="this month"
+      Stat#st_spent label="Spent" value="0.00" caption="this month"
+      Stat#st_left label="Left" value="2,350.00" caption="this month"
       Stat#st_due label="Bills due" value="1,361.00"
+      Stat#st_ahead label="Coming up" value="4,032.70" visible=true
     Row#nav justify="spaceBetween"
       Button#b_bills action=bills{}
         Text#b_bills_t text="🧾 Bills"
@@ -102,22 +111,22 @@ newer data kept: 2
                 Row#r_body align="center"
                   Column#r_info weight=1
                     Text#r_title text="**Eating out**"
-                    Text#r_meta text="Want · 75 of 120 spent" variant="caption"
+                    Text#r_meta text="Want · 0 of 120 spent" variant="caption"
                     Text#x_roll variant="caption" text=""
-                  Badge#r_left text="45 left" tone="good"
+                  Badge#r_left text="120 left" tone="good"
                   Button#r_spend variant="borderless" action=spend_in{"name":"Eating out"} @accessibility={"label":"Spend from this envelope"}
                     Icon#r_spend_i name="plus"
                   Button#r_edit variant="borderless" action=edit{"id":"s5"} @accessibility={"label":"Edit envelope"}
                     Icon#r_edit_i name="pencil-outline"
-                Progress#r_bar value=75 max=120
-              … 7 more rows #3d44d3ac7d
+                Progress#r_bar value=0 max=120
+              … 7 more rows #2d7f4e273a
           Text#empty text="" variant="caption"
           Card#chart_card
             Plot#chart variant="donut" title="Budget by type" data=[{"label":"Need","value":1850},{"label":"Want","value"…#902c33a71a
       tab 1:
         Column#tab_act
           Card#spent_card
-            Plot#spent_chart variant="bar" title="Spent this month by envelope" data=[{"label":"Emergency fund","value":1800},{"label":"Ren…#457ad0ba15
+            Plot#spent_chart variant="bar" title="Spent this month by envelope" data=[]
           TextField#tx_search label="Search" variant="shortText" placeholder="Find spending…" value=""
           List#tx_list item={"view":"tx_body"} tap=false
             rows /view/tx ×15
@@ -145,7 +154,7 @@ newer data kept: 2
       Text#f_dict_t text="🎙 Dictate notes"
     Button#save action=save{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=remove{} variant="borderless"
+    Button#del action=remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -154,6 +163,10 @@ newer data kept: 2
   Column#root
     Text#t text="## New spending"
     TextField#f_amount label="Amount" variant="number" value=0 placeholder="0.00" @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
+    Row#qadd align="end" visible=false
+      TextField#qadd_in label="New envelope" variant="shortText" value=∅ placeholder="e.g. Groceries" weight=1
+      Button#qadd_b action=quick_env{}
+        Text#qadd_t text="Add envelope"
     ChoicePicker#f_env label="Envelope" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6
     TextField#f_what label="What for" variant="shortText" value="" placeholder="e.g. Weekly shop"
     Text#f_hint text="No envelope picked: type what it was for and the last…#e00a2d897f variant="caption"
@@ -166,7 +179,7 @@ newer data kept: 2
     TextField#f_note label="Note" variant="longText" value=""
     Button#save action=save_tx{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=del_tx{} variant="borderless"
+    Button#del action=del_tx{} variant="borderless" visible=false
       Text#del_t text=""
     Button#b_split action=split{} variant="borderless"
       Text#b_split_t text="✂️ Split into another category"
@@ -207,11 +220,15 @@ newer data kept: 2
     TextField#f_name label="Bill" variant="shortText" value="" placeholder="e.g. Internet" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#0c0af32758
     TextField#f_amount label="Amount" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     TextField#f_day label="Due day of the month (1–31)" variant="number" value=1 @checks=[{"condition":{"valid":true},"message":"A day from 1 to 31"}]
+    Row#qadd align="end" visible=false
+      TextField#qadd_in label="New envelope" variant="shortText" value=∅ placeholder="e.g. Groceries" weight=1
+      Button#qadd_b action=quick_env{}
+        Text#qadd_t text="Add envelope"
     ChoicePicker#f_env label="Paid from" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6
     CheckBox#f_auto label="Log it by itself on its day" value=false
     Button#save action=save_bill{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=del_bill{} variant="borderless"
+    Button#del action=del_bill{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel_bill{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -258,17 +275,17 @@ newer data kept: 2
       Stat#st_debts label="Debts" value="3,510.40"
     Card#chart_card
       Plot#chart variant="bar" title="Assets vs debts" data=[{"label":"Assets","value":4120.25},{"label":"Debts","value":3510.4}]
-    Text#sub text="Type a new balance to update an account." variant="caption"
+    Text#sub text="Reconcile sets a new balance." variant="caption"
     List#list item={"view":"r_body"} tap=false
       rows /view/accounts ×4
         Row#r_body align="center"
           Column#r_info weight=1
             Text#r_name text="**Checking**"
             Badge#r_kind text="Asset" tone="good"
-          TextField#r_bal label="Balance" variant="number" value=1840.25 weight=1
+          Text#r_bal text="**1,840.25**"
           Button#r_edit variant="borderless" action=edit_acct{"id":"a1"} @accessibility={"label":"Edit account"}
             Icon#r_edit_i name="pencil-outline"
-        … 3 more rows #d95a12c49a
+        … 3 more rows #b9d9001264
       action "Reconcile" action=reconcile{"id":"a1"}
     Text#empty text="" variant="caption"
     Button#close action=done{} variant="borderless"
@@ -282,7 +299,7 @@ newer data kept: 2
     TextField#f_bal label="Balance" variant="number" value=0 @checks=[{"condition":{"valid":true},"message":"Enter a number"}]
     Button#save action=save_acct{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=del_acct{} variant="borderless"
+    Button#del action=del_acct{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel_acct{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -311,6 +328,7 @@ newer data kept: 2
     Row#stats
       Stat#st_new label="New" value=0
       Stat#st_dup label="Already here" value=0
+      Stat#st_lost label="Not read" value=0
     List#list item={"view":"r_body"}
       rows /view/imp/show ×0
     TextField#f_save label="Save these columns as a bank" variant="shortText" value="" placeholder="e.g. My bank"
@@ -324,6 +342,10 @@ newer data kept: 2
     Text#t text="## Payee rules"
     Text#sub text="When a payee has these words, imported lines go to th…#3185e8301d variant="caption"
     TextField#f_match label="When the payee has" variant="shortText" value="" placeholder="e.g. blue cup"
+    Row#qadd align="end" visible=false
+      TextField#qadd_in label="New envelope" variant="shortText" value=∅ placeholder="e.g. Groceries" weight=1
+      Button#qadd_b action=quick_env{}
+        Text#qadd_t text="Add envelope"
     ChoicePicker#f_cat label="Envelope" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Groceries","value":"Groceries"},{"label":"R…#79e27a73c6
     TextField#f_rename label="Rename the payee to (optional)" variant="shortText" value="" placeholder="e.g. Blue Cup Coffee"
     Button#add action=add_rule{} variant="primary"
@@ -339,12 +361,12 @@ newer data kept: 2
     Text#t text="## Reports"
     ChoicePicker#f_rng label="Period" displayStyle="chips" variant="mutuallyExclusive" value=["this"] options=[{"label":"This month","value":"this"},{"label":"Last …#7c48c90841
     Row#stats
-      Stat#st_out label="Spent" value="4,032.70"
-      Stat#st_in label="Income" value="5,200.00"
-      Stat#st_net label="Net" value="1,167.30"
+      Stat#st_out label="Spent" value="0.00"
+      Stat#st_in label="Income" value="0.00"
+      Stat#st_net label="Net" value="0.00"
       Stat#st_aom label="Age of money" value=5 caption="days"
     Card#c1
-      Plot#p1 variant="donut" title="Spending by envelope" data=[{"label":"Emergency fund","value":1800},{"label":"Ren…#457ad0ba15
+      Plot#p1 variant="donut" title="Spending by envelope" data=[]
     Card#c2
       Plot#p2 variant="bar" title="Spending by month" data=[{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
     Card#c3
@@ -406,70 +428,76 @@ newer data kept: 2
 ## actions
 add_money button={"name":"Emergency fund"} toast=["Added 50 to Emergency fund · 1850 saved"] native=[["haptic",null]]
   /transactions = [{"amount":50,"at":"2026-03-14T15:09:26.000Z","date":"…#f1bbf640ed
+  /view/all = [{"amount":50,"amount_start":50,"at":"2026-03-14T15:09…#3097c0d155
   /view/goals/0/left = 1150
   /view/goals/0/pct = 62
   /view/goals/0/saved = 1850
   /view/list/1/available = 150
   /view/list/1/spent = 50
-  /view/month = [{"amount":50,"at":"2026-03-14T15:09:26.000Z","date":"…#f1bbf640ed
-  /view/rep/bycat/0/value = 1850
+  /view/month = [{"amount":50,"amount_start":50,"at":"2026-03-14T15:09…#7f24ccab16
+  /view/rep/bycat = [{"label":"Emergency fund","value":50}]
   /view/rep/net/5/out = 50
   /view/rep/net/5/value = -50
-  /view/rep/out = [{"amount":50,"at":"2026-03-14T15:09:26.000Z","date":"…#f1bbf640ed
-  /view/rep/s/net = 1117.3
-  /view/rep/s/out = 4082.7
+  /view/rep/out = [{"amount":50,"amount_start":50,"at":"2026-03-14T15:09…#7f24ccab16
+  /view/rep/s/net = -50
+  /view/rep/s/out = 50
   /view/rep/spent/5/value = 50
   /view/rep/worth/0/value = 659.85
   /view/rep/worth/1/value = 659.85
   /view/rep/worth/2/value = 659.85
   /view/rep/worth/3/value = 659.85
   /view/rep/worth/4/value = 659.85
-  /view/s/left = -1732.7
-  /view/s/spent = 4082.7
-  /view/spent_by/0/value = 1850
-  /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#5dfd487852
-  headless ok "Added 50 to Sample · 50 saved" #ad877c1f56
+  /view/s/left = 2300
+  /view/s/spent = 50
+  /view/spent = [{"amount":50,"amount_start":50,"at":"2026-03-14T15:09…#7f24ccab16
+  /view/spent_by = [{"label":"Emergency fund","value":50}]
+  /view/tx = [{"amount":86.4,"amount_start":86.4,"date":"2026-12-06…#9d07a6b3ac
+  headless ok "Added 50 to Sample · 50 saved" #37934ed0c8
 add_rule button={} toast=["Enter payee words and pick a category"]
-  headless ok "Enter payee words and pick a category" #c0346c6bd5
+  headless ok "Enter payee words and pick a category" #ba191cf397
 bills button={} →bills
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 cancel button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 cancel_acct button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 cancel_bill button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 cancel_tx button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 del_acct button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 del_bill button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 del_preset args={} toast=["Bank removed"]
-  headless ok "Bank removed" #c0346c6bd5
+  headless ok "Bank removed" #ba191cf397
 del_rule args={} toast=["Rule removed"]
-  headless ok "Rule removed" #c0346c6bd5
+  headless ok "Rule removed" #ba191cf397
 del_tx button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 done button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 edit button={"id":"s5"} →envelope
   /draft/budget = 120
+  /draft/budget_start = 120
   /draft/id = "s5"
   /draft/name = "Eating out"
   /draft/notes = "Two dinners max"
   /draft/type/0 = "Want"
   /ui/editing = "s5"
-  headless ok "That envelope is gone" #c0346c6bd5
+  /ui/was = 120
+  headless ok "That envelope is gone" #ba191cf397
 edit_acct button={"id":"a1"} →account
   /adraft/balance = 1840.25
+  /adraft/balance_start = 1840.25
   /adraft/id = "a1"
   /adraft/name = "Checking"
   /ui/ea = "a1"
-  headless ok "That account is gone" #c0346c6bd5
+  /ui/was = 1840.25
+  headless ok "That account is gone" #ba191cf397
 edit_bill button={"id":"b1"} →bill
   /bdraft/amount = 1200
   /bdraft/envelope = ["Rent"]
@@ -493,10 +521,11 @@ edit_bill button={"id":"b1"} →bill
   /ui/opts/6/id = "000000000000000a"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "000000000000000b"
-  headless ok "That bill is gone" #c0346c6bd5
+  headless ok "That bill is gone" #ba191cf397
 edit_tx button={"id":"t1"} →spend
   /tx/account = [null]
   /tx/amount = 86.4
+  /tx/amount_start = 86.4
   /tx/cleared = ∅
   /tx/date = "2026-12-06"
   /tx/envelope = ["Groceries"]
@@ -520,27 +549,28 @@ edit_tx button={"id":"t1"} →spend
   /ui/opts/6/id = "0000000000000012"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "0000000000000013"
+  /ui/was = 86.4
   /ui/was_cat = "Groceries"
-  headless ok "That entry is gone" #c0346c6bd5
+  headless ok "That entry is gone" #ba191cf397
 goals button={} →goals
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 imp_go button={} toast=["Pick a file first"]
-  headless ok "Pick a file first" #c0346c6bd5
+  headless ok "Pick a file first" #ba191cf397
 imp_pick button={} toast=["That file is empty"] native=[["pickFile",{"text":true}]]
   /imp/file/name = "a.pdf"
   /imp/file/size = 1200
   /imp/file/uri = "file:///docs/a.pdf"
 imp_use args={} toast=["That bank is gone"]
   /ui/row = ∅
-  headless ok "That bank is gone" #5e3b5dbfe5
+  headless ok "That bank is gone" #9b7cc4e340
 import button={} →import
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 move_budget button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #c0346c6bd5
+  headless ok "Enter an amount" #ba191cf397
 new button={} →envelope
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 new_acct button={} →account
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 new_bill button={} →bill
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/0/id = "0000000000000014"
@@ -558,13 +588,13 @@ new_bill button={} →bill
   /ui/opts/6/id = "000000000000001a"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "000000000000001b"
-  headless ok "Done" #4e09188799
+  headless ok "Done" #4e2c6afa03
 new_goal button={} →envelope
   /draft/type/0 = "Saving"
-  headless ok "Done" #839d91ccf6
+  headless ok "Done" #dc411c988c
 pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /bills/0/paid = "2026-03"
-  /transactions = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
+  /transactions = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#ea30abd400
   /ui/bill/amount = 1200
   /ui/bill/auto = false
   /ui/bill/day = 1
@@ -572,19 +602,17 @@ pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /ui/bill/id = "b1"
   /ui/bill/name = "Rent"
   /ui/bill/paid = "2026-12"
+  /view/all = [{"amount":1200,"amount_start":1200,"at":"2026-03-14T1…#97dc05ee77
   /view/bills/0/paid = "2026-03"
   /view/list/5/available = 0
   /view/list/5/spent = 1200
-  /view/month = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
-  /view/rep/bycat/0/label = "Rent"
-  /view/rep/bycat/0/value = 2400
-  /view/rep/bycat/1/label = "Emergency fund"
-  /view/rep/bycat/1/value = 1800
+  /view/month = [{"amount":1200,"amount_start":1200,"at":"2026-03-14T1…#2a4ded0b9b
+  /view/rep/bycat = [{"label":"Rent","value":1200}]
   /view/rep/net/5/out = 1200
   /view/rep/net/5/value = -1200
-  /view/rep/out = [{"amount":1200,"at":"2026-03-14T15:09:26.000Z","date"…#98fc597889
-  /view/rep/s/net = -32.7
-  /view/rep/s/out = 5232.7
+  /view/rep/out = [{"amount":1200,"amount_start":1200,"at":"2026-03-14T1…#2a4ded0b9b
+  /view/rep/s/net = -1200
+  /view/rep/s/out = 1200
   /view/rep/spent/5/value = 1200
   /view/rep/worth/0/value = 1809.85
   /view/rep/worth/1/value = 1809.85
@@ -594,48 +622,70 @@ pay button={"id":"b1"} toast=["Paid Rent from Rent"] native=[["haptic",null]]
   /view/s/bills_due = 161
   /view/s/bills_open = 4
   /view/s/bills_paid = 1200
-  /view/s/left = -2882.7
-  /view/s/spent = 5232.7
-  /view/spent_by/0/label = "Rent"
-  /view/spent_by/0/value = 2400
-  /view/spent_by/1/label = "Emergency fund"
-  /view/spent_by/1/value = 1800
-  /view/tx = [{"amount":86.4,"date":"2026-12-06","envelope":"Grocer…#7e543afb7e
-  headless ok "That bill is gone" #3a3ccab244
+  /view/s/left = 1150
+  /view/s/spent = 1200
+  /view/spent = [{"amount":1200,"amount_start":1200,"at":"2026-03-14T1…#2a4ded0b9b
+  /view/spent_by = [{"label":"Rent","value":1200}]
+  /view/tx = [{"amount":86.4,"amount_start":86.4,"date":"2026-12-06…#cf42b49c39
+  headless ok "That bill is gone" #2e01a23769
 photo button={} native=[["pickImage",{"camera":true}]]
   /tx/photo = "data:image/jpeg;base64,/9j/AAAA"
 post_due button={}
-  headless ok "Done" #c0346c6bd5
+  /ui/last = "2026-02-28"
+  headless ok "Done" #1cccd30840
+quick_env button={} toast=["Envelope is required"]
+  headless ok "Envelope is required" #ba191cf397
 reconcile button={"id":"a1"} →reconcile
   /ui/ra/balance = 1840.25
+  /ui/ra/balance_start = 1840.25
   /ui/ra/id = "a1"
   /ui/ra/kind = "Asset"
   /ui/ra/name = "Checking"
   /ui/rbal = 1840.25
-  headless ok "Done" #0451a847fa
+  headless ok "Done" #8bdc853f23
 remove button={}
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 report button={} →report
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 rules button={} →rules
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 save button={} toast=["Envelope is required"]
-  headless ok "Envelope is required" #c0346c6bd5
+  headless ok "Envelope is required" #ba191cf397
 save_acct button={} toast=["Name the account"]
-  headless ok "Name the account" #c0346c6bd5
+  headless ok "Name the account" #ba191cf397
 save_bill button={} toast=["Name the bill"]
-  headless ok "Name the bill" #c0346c6bd5
+  headless ok "Name the bill" #ba191cf397
 save_reconcile button={} toast=["Pick an account to reconcile"]
-  headless ok "Pick an account to reconcile" #c0346c6bd5
+  headless ok "Pick an account to reconcile" #ba191cf397
 save_split button={} toast=["Split off less than the whole amount"]
-  headless ok "Split off less than the whole amount" #c0346c6bd5
+  headless ok "Split off less than the whole amount" #ba191cf397
 save_transfer button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #c0346c6bd5
+  headless ok "Enter an amount" #ba191cf397
 save_tx button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #c0346c6bd5
-share button={} native=[["share","✉️ Envelopes · spent 4,032.70 of 2,350.00 this month, 250.00 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceri…#b85977b97e
+  headless ok "Enter an amount" #ba191cf397
+share button={} native=[["share","✉️ Envelopes · spent 0.00 of 2,350.00 this month, 250.00 left to assign\n• Eating out\n• Emergency fund\n• Fun money\n• Groceries\n…#32ab3911dc
 spend button={} →spend
   /tx/date = "2026-03-14"
+  /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/0/id = "000000000000001d"
+  /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/1/id = "000000000000001e"
+  /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/2/id = "000000000000001f"
+  /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/3/id = "0000000000000020"
+  /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/4/id = "0000000000000021"
+  /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/5/id = "0000000000000022"
+  /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/6/id = "0000000000000023"
+  /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
+  /ui/opts/7/id = "0000000000000024"
+  headless ok "Done" #ab0a043cdc
+spend_in button={"name":"Eating out"} →spend
+  /tx/date = "2026-03-14"
+  /tx/envelope = ["Eating out"]
   /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/0/id = "0000000000000025"
   /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
@@ -652,73 +702,58 @@ spend button={} →spend
   /ui/opts/6/id = "000000000000002b"
   /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
   /ui/opts/7/id = "000000000000002c"
-  headless ok "Done" #49ac73bfeb
-spend_in button={"name":"Eating out"} →spend
-  /tx/date = "2026-03-14"
-  /tx/envelope = ["Eating out"]
-  /ui/opts/0/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/0/id = "0000000000000035"
-  /ui/opts/1/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/1/id = "0000000000000036"
-  /ui/opts/2/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/2/id = "0000000000000037"
-  /ui/opts/3/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/3/id = "0000000000000038"
-  /ui/opts/4/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/4/id = "0000000000000039"
-  /ui/opts/5/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/5/id = "000000000000003a"
-  /ui/opts/6/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/6/id = "000000000000003b"
-  /ui/opts/7/at = "2026-03-14T15:09:26.000Z"
-  /ui/opts/7/id = "000000000000003c"
-  headless ok "Done" #a3ecb87e80
+  headless ok "Done" #3d18a4d812
 split button={} toast=["Save it first, then split it"]
-  headless ok "Save it first, then split it" #c0346c6bd5
+  headless ok "Save it first, then split it" #ba191cf397
 transfer button={} →transfer
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 worth button={} →worth
-  headless ok "Done" #c0346c6bd5
+  headless ok "Done" #ba191cf397
 
-## expressions ×234
-{"@call":"ageOfMoney","args":{"income":{"@…#0e8134f413 → 5
+## expressions ×265
+{"@call":"add","args":{"a":{"@call":"forma…#9819df8f6c → 14
+{"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
+{"@call":"ageOfMoney","args":{"income":{"@…#4d6c4f13b7 → 5
 {"@call":"and","args":{"values":[{"@call":…#fee253ae21 → true
 {"@call":"and","args":{"values":[{"@call":…#9cdadf422d → false
 {"@call":"and","args":{"values":[{"@call":…#fe5e1b7988 → false
+{"@call":"and","args":{"values":[{"@path":…#6c7edd29bd → false
 {"@call":"bankPresets","args":{}} → [{"label":"Guess from the columns","value":"au…#25bdda3c02
 {"@call":"categorize","args":{"cat":"envel…#4c3262df7a → []
 {"@call":"concat","args":{"values":["Added…#21e83d7393 → "Added 50 to  · 4032.7 saved"
-{"@call":"concat","args":{"values":["Saved…#42bdbca4ed → "Saved · -3632.7 left in  this month"
+{"@call":"concat","args":{"values":["Saved…#f1b707fbb7 → "Saved · -3632.7 left in  this month"
 {"@call":"concat","args":{"values":[{"@cal…#d6892b71b1 → " → "
 {"@call":"concat","args":{"values":[{"@cal…#7e1762e026 → "March: 5 still to pay. Pay marks a bill paid …#54930a2708
-{"@call":"concat","args":{"values":[{"@cal…#c69b52d955 → "✉️ Envelopes · spent 4,032.70 of 2,350.00 thi…#6226731353
-{"@call":"concat","args":{"values":[{"@cal…#5033681293 → "-4032.7 left"
-{"@call":"concat","args":{"values":[{"@cal…#160dd7e830 → "4032.7 of  saved · 0%"
+{"@call":"concat","args":{"values":[{"@cal…#c69b52d955 → "✉️ Envelopes · spent 0.00 of 2,350.00 this mo…#7bbe7829ff
+{"@call":"concat","args":{"values":[{"@cal…#5033681293 → "0 left"
+{"@call":"concat","args":{"values":[{"@cal…#0447a41e03 → "4032.7 of  saved · 0%"
 {"@call":"concat","args":{"values":[{"@pat…#c905367fb9 → ""
 {"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"concat","args":{"values":[{"@pat…#3c44ae16d8 → " → "
 {"@call":"concat","args":{"values":[{"@pat…#f067ddc57a → "-"
-{"@call":"concat","args":{"values":[{"@pat…#8a79d5db78 → " · 4032.7 of  spent"
-{"@call":"count","args":{"list":{"@path":"…#d596238b16 → 0
+{"@call":"concat","args":{"values":[{"@pat…#8a79d5db78 → " · 0 of  spent"
+{"@call":"count","args":{"list":{"@call":"…#cfcce235e0 → 0
 {"@call":"count","args":{"list":{"@path":"…#b0a9f2b914 → 0
 {"@call":"eq","args":{"a":{"@path":"/$even…#c158209859 → false
 {"@call":"eq","args":{"a":{"@path":"/ui/bi…#ca36fb87b2 → false
-{"@call":"filter","args":{"above":{"date":…#1b7ec1733b → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
-{"@call":"filter","args":{"above":{"date":…#c64ba5476d → [{"account":"Checking","amount":2600,"date":"2…#a65e624d1a
-{"@call":"filter","args":{"above":{"date":…#fbd541449c → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
-{"@call":"filter","args":{"below":{"day":{…#7e370d7ca3 → []
+{"@call":"filter","args":{"above":{"date":…#14a28e5271 → []
+{"@call":"filter","args":{"above":{"date":…#c64ba5476d → []
+{"@call":"filter","args":{"above":{"date":…#c1b512f98a → []
+{"@call":"filter","args":{"below":{"date":…#7b88a804a9 → []
+{"@call":"filter","args":{"below":{"date":…#c60d2136f9 → []
+{"@call":"filter","args":{"below":{"day":{…#085a85cf55 → []
 {"@call":"filter","args":{"list":{"@path":…#85acf095b0 → [{"amount":1200,"auto":false,"day":1,"envelope…#c221292cfa
-{"@call":"filter","args":{"list":{"@path":…#3ed6436add → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
 {"@call":"filter","args":{"list":{"@path":…#2fee584698 → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
 {"@call":"filter","args":{"list":{"@path":…#aa89cfcd84 → []
-{"@call":"find","args":{"id":{"@path":"/$e…#20eeccbef0 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#5f81c17958 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#c58f7703ce → null
 {"@call":"find","args":{"id":{"@path":"/$e…#a9c7f479d2 → null
-{"@call":"find","args":{"id":{"@path":"/$e…#41187ea742 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#eb94de79bb → null
+{"@call":"find","args":{"id":{"@path":"/$e…#fc296982ed → null
+{"@call":"find","args":{"id":{"@path":"/$e…#5485a48d18 → null
 {"@call":"first","args":{"value":{"@call":…#8acc1cb73e → null
 {"@call":"first","args":{"value":{"@call":…#a973213137 → null
-{"@call":"first","args":{"value":{"@call":…#86b7cb7030 → null
-{"@call":"first","args":{"value":{"@call":…#c2de7528fd → null
+{"@call":"first","args":{"value":{"@call":…#9d082db1b7 → null
+{"@call":"first","args":{"value":{"@call":…#839dfd531d → null
 {"@call":"first","args":{"value":{"@call":…#77239cddae → "Groceries"
 {"@call":"first","args":{"value":{"@path":…#92b6c2e9ed → null
 {"@call":"first","args":{"value":{"@path":"/imp/account"}}} → null
@@ -734,10 +769,12 @@ worth button={} →worth
 {"@call":"first","args":{"value":{"@path":"/tx/account"}}} → null
 {"@call":"first","args":{"value":{"@path":"/tx/envelope"}}} → null
 {"@call":"formatDate","args":{"format":"yy…#4f8666f21f → "2026-03"
+{"@call":"formatDate","args":{"format":"yy…#3bd814d6df → ""
 {"@call":"formatNumber","args":{"decimals"…#e85c2b59ad → "2,600.00"
-{"@call":"formatNumber","args":{"decimals"…#e8de0495da → "5,200.00"
-{"@call":"formatNumber","args":{"decimals"…#ce7fe72c85 → "1,167.30"
-{"@call":"formatNumber","args":{"decimals"…#b1a1f32dbb → "4,032.70"
+{"@call":"formatNumber","args":{"decimals"…#e8de0495da → "0.00"
+{"@call":"formatNumber","args":{"decimals"…#ce7fe72c85 → "0.00"
+{"@call":"formatNumber","args":{"decimals"…#b1a1f32dbb → "0.00"
+{"@call":"formatNumber","args":{"decimals"…#3dd3bc156f → "4,032.70"
 {"@call":"formatNumber","args":{"decimals"…#3faaf26281 → "4,120.25"
 {"@call":"formatNumber","args":{"decimals"…#d89a3b1253 → "1,361.00"
 {"@call":"formatNumber","args":{"decimals"…#0f794c8b4c → "0.00"
@@ -745,20 +782,21 @@ worth button={} →worth
 {"@call":"formatNumber","args":{"decimals"…#9973b6af89 → "2,350.00"
 {"@call":"formatNumber","args":{"decimals"…#84fdf18289 → "3,510.40"
 {"@call":"formatNumber","args":{"decimals"…#b771ba2984 → "4,200.00"
-{"@call":"formatNumber","args":{"decimals"…#acafa4df75 → "-1,682.70"
-{"@call":"formatNumber","args":{"decimals"…#cf666d52b0 → "4,032.70"
+{"@call":"formatNumber","args":{"decimals"…#acafa4df75 → "2,350.00"
+{"@call":"formatNumber","args":{"decimals"…#cf666d52b0 → "0.00"
 {"@call":"formatNumber","args":{"decimals"…#6003a36441 → "250.00"
 {"@call":"formatNumber","args":{"decimals"…#231a6e1708 → "609.85"
 {"@call":"formatString","args":{"value":"#…#ad2743b6a1 → "## ✅ Reconcile "
 {"@call":"formatString","args":{"value":"$…#83a4e57c22 → " is already paid this month"
 {"@call":"formatString","args":{"value":"$…#3757f59f56 → " only has NaN a month"
-{"@call":"formatString","args":{"value":"$…#55dadcc27e → " ·  · "
-{"@call":"formatString","args":{"value":"$…#d281b155cb → " ·  · NaN"
+{"@call":"formatString","args":{"value":"$…#027c19096a → " ·  · "
 {"@call":"formatString","args":{"value":"$…#f26bdb062f → " · "
+{"@call":"formatString","args":{"value":"$…#405ddac12c → " ·  · NaN"
 {"@call":"formatString","args":{"value":"$…#09c153e8cb → "NaN · day  · "
 {"@call":"formatString","args":{"value":"$…#2e5e948260 → "NaN"
 {"@call":"formatString","args":{"value":"${name}"}} → ""
 {"@call":"formatString","args":{"value":"*…#a5686d241e → "**NaN**"
+{"@call":"formatString","args":{"value":"*…#e0e63bdfc8 → "**NaN**"
 {"@call":"formatString","args":{"value":"*…#b096780789 → "**** →  "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"**${what}**"}} → "****"
@@ -768,16 +806,22 @@ worth button={} →worth
 {"@call":"formatString","args":{"value":"P…#06a7a9117f → "Part of 0.00 for  goes to another envelope; the rest stays."
 {"@call":"formatString","args":{"value":"S…#f48ec2464c → "Split off 0.00 · 0.00 stays"
 {"@call":"formatString","args":{"value":"U…#2f64e6697f → "Using "
-{"@call":"groupSum","args":{"by":"type","f…#60653b98bf → [{"label":"Need","value":1850},{"label":"Want"…#902c33a71a
+{"@call":"groupSum","args":{"by":"type","f…#21fac55d7d → [{"label":"Need","value":1850},{"label":"Want"…#902c33a71a
+{"@call":"gt","args":{"a":{"@call":"length…#4ff9c72077 → true
 {"@call":"gt","args":{"a":{"@path":"/$even…#4ba4ce270b → false
 {"@call":"gt","args":{"a":{"@path":"/mdraf…#e11164b00c → false
 {"@call":"gt","args":{"a":{"@path":"/ui/n"},"b":0}} → false
-{"@call":"if","args":{"condition":{"@call"…#4c9bba1834 → "9999"
+{"@call":"if","args":{"condition":{"@call"…#22dd1be061 → "2026-03-15"
 {"@call":"if","args":{"condition":{"@call"…#d75e472971 → "2026-02-28"
 {"@call":"if","args":{"condition":{"@call"…#baf5e204c1 → "Reconciled: it matches"
+{"@call":"if","args":{"condition":{"@call"…#e073b24f21 → ""
+{"@call":"if","args":{"condition":{"@call"…#4e5c7470b5 → null
+{"@call":"if","args":{"condition":{"@call"…#e217672572 → ""
+{"@call":"if","args":{"condition":{"@call"…#ea69ef37cb → null
 {"@call":"if","args":{"condition":{"@call"…#452c8b6b22 → "good"
-{"@call":"if","args":{"condition":{"@call"…#50abb060d4 → "Late"
-{"@call":"if","args":{"condition":{"@call"…#41743682cf → "bad"
+{"@call":"if","args":{"condition":{"@call"…#8f3d71730d → "Late"
+{"@call":"if","args":{"condition":{"@call"…#0068cdbcc1 → "bad"
+{"@call":"if","args":{"condition":{"@call"…#d72e993e03 → ! Invalid time value
 {"@call":"if","args":{"condition":{"@call"…#81ad903923 → "**250.00** left to assign: fill an envelope or start a goal."
 {"@call":"if","args":{"condition":{"@call"…#26dbe2a253 → ""
 {"@call":"if","args":{"condition":{"@call"…#63edb34d67 → ""
@@ -834,21 +878,34 @@ worth button={} →worth
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/eb"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/etx"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/newEnv"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/ra/id"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/row/id"}}} → true
+{"@call":"length","args":{"value":{"@call"…#e0b7d87513 → 0
 {"@call":"length","args":{"value":{"@path":"/envelopes"}}} → 8
 {"@call":"length","args":{"value":{"@path":"/view/goals"}}} → 2
 {"@call":"length","args":{"value":{"@path"…#741eab8678 → 0
 {"@call":"length","args":{"value":{"@path"…#8ac2104c3c → 0
+{"@call":"link","args":{"field":"account",…#b18afe2444 → [{"account":"Checking","accountId":"a1","amoun…#c64bef9fce
+{"@call":"link","args":{"field":"account",…#bdf02141c8 → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
+{"@call":"link","args":{"field":"account",…#898ab56dbf → []
+{"@call":"linkId","args":{"list":{"@path":…#d48d7924ab → ""
+{"@call":"linkId","args":{"list":{"@path":…#4a91e32c76 → ""
+{"@call":"linkId","args":{"list":{"@path":…#9f10f12a11 → ""
+{"@call":"linked","args":{"field":"account…#fd1d924562 → []
+{"@call":"lt","args":{"a":{"@call":"count"…#27f1666c0b → false
 {"@call":"lt","args":{"a":{"@path":"/view/…#c3cb8ddef8 → true
 {"@call":"lt","args":{"a":{"@path":"/view/…#9ca3bdd4fc → true
-{"@call":"monthly","args":{"list":{"@path"…#332adcb189 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
-{"@call":"monthly","args":{"list":{"@path"…#801025dc27 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
-{"@call":"monthly","args":{"months":6,"net…#b8264125e2 → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
+{"@call":"monthly","args":{"list":{"@path"…#20122e0148 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
+{"@call":"monthly","args":{"list":{"@path"…#478b02aa97 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
+{"@call":"monthly","args":{"months":6,"net…#e612b060c7 → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
+{"@call":"moved","args":{"field":"amount",…#5586623673 → [{"amount":86.4,"amount_start":86.4,"date":"20…#c4c9210a07
+{"@call":"moved","args":{"field":"budget",…#4a9a49a0af → [{"budget":400,"budget_start":400,"by":"","goa…#37f33a3d45
 {"@call":"mul","args":{"a":{"@path":"/$eve…#240d63176b → 0
 {"@call":"neq","args":{"a":{"@path":"/$eve…#251179974f → true
 {"@call":"neq","args":{"a":{"@path":"/ui/diff"},"b":0}} → false
 {"@call":"neq","args":{"a":{"@path":"/ui/o…#23d8070d29 → true
+{"@call":"neq","args":{"a":{"@path":"/view/s/ahead"},"b":0}} → true
 {"@call":"not","args":{"value":{"@call":"a…#b8283db931 → false
 {"@call":"not","args":{"value":{"@call":"g…#cca250a749 → true
 {"@call":"not","args":{"value":{"@call":"g…#7d332cc09c → true
@@ -856,6 +913,10 @@ worth button={} →worth
 {"@call":"not","args":{"value":{"@call":"g…#d79db87a3d → true
 {"@call":"not","args":{"value":{"@call":"g…#5418e23a17 → false
 {"@call":"not","args":{"value":{"@call":"i…#3efec55113 → false
+{"@call":"not","args":{"value":{"@call":"i…#d1f250c00c → false
+{"@call":"not","args":{"value":{"@call":"i…#0e7788aaaf → false
+{"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
+{"@call":"not","args":{"value":{"@call":"i…#87bff3569a → false
 {"@call":"not","args":{"value":{"@call":"i…#e7ce1e4bc6 → false
 {"@call":"numeric","args":{"max":31,"min":…#49fc13ee8c → {"valid":true}
 {"@call":"numeric","args":{"min":0,"value"…#056ff20a14 → {"valid":true}
@@ -875,43 +936,43 @@ worth button={} →worth
 {"@call":"required","args":{"value":{"@pat…#298bae168e → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#311d7cee13 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"rollover","args":{"key":"name","…#de93624623 → [{"available":120,"budget":120,"by":"","carry"…#256bc6e396
+{"@call":"rollover","args":{"key":"name","…#8e1e8c5801 → [{"available":120,"budget":120,"budget_start":…#74c1449e29
 {"@call":"round","args":{"digits":0,"value…#4a75644e36 → 1
-{"@call":"round","args":{"digits":2,"value…#6f58707d4d → 0
-{"@call":"round","args":{"digits":2,"value…#f1fb314083 → 0
-{"@call":"round","args":{"digits":2,"value…#00ee0b165a → 0
 {"@call":"round","args":{"digits":2,"value…#c1ef04ac3a → 250
 {"@call":"round","args":{"digits":2,"value…#7bb6293da8 → 0
-{"@call":"round","args":{"digits":2,"value…#74682f505c → 0
 {"@call":"round","args":{"digits":2,"value…#a8f6802478 → 0
-{"@call":"round","args":{"digits":2,"value…#b74591ac7e → 1167.3
+{"@call":"round","args":{"digits":2,"value…#b74591ac7e → 0
 {"@call":"round","args":{"digits":2,"value…#2e9afc4ff9 → 609.85
 {"@call":"round","args":{"digits":2,"value…#a5ce2a588e → 1361
-{"@call":"round","args":{"digits":2,"value…#7c501c33cc → -1682.7
+{"@call":"round","args":{"digits":2,"value…#7c501c33cc → 2350
+{"@call":"round","args":{"digits":2,"value…#267707752e → 4032.7
 {"@call":"round","args":{"digits":2,"value…#9e03018a40 → 0
 {"@call":"round","args":{"digits":2,"value…#b0a4637e52 → 1361
-{"@call":"round","args":{"digits":2,"value…#b3d8428d46 → 4032.7
-{"@call":"round","args":{"digits":2,"value…#85bc975f11 → 5200
-{"@call":"round","args":{"digits":2,"value…#6e1ca1905a → 4032.7
-{"@call":"round","args":{"digits":2,"value…#7dcc3d6981 → 4120.25
-{"@call":"round","args":{"digits":2,"value…#d999f15bec → 3510.4
-{"@call":"round","args":{"digits":2,"value…#076ffafe14 → 2350
+{"@call":"round","args":{"digits":2,"value…#b3d8428d46 → 0
+{"@call":"round","args":{"digits":2,"value…#85bc975f11 → 0
+{"@call":"round","args":{"digits":2,"value…#6e1ca1905a → 0
+{"@call":"round","args":{"digits":2,"value…#9bb8de8fa9 → 4120.25
+{"@call":"round","args":{"digits":2,"value…#f40834745a → 3510.4
+{"@call":"round","args":{"digits":2,"value…#a4ba347b2b → 2350
 {"@call":"round","args":{"digits":2,"value…#a20efd7aaa → 4200
-{"@call":"round","args":{"digits":2,"value…#23f773e813 → 0
-{"@call":"sort","args":{"by":"date","desc"…#dafad55668 → [{"amount":86.4,"date":"2026-12-06","envelope"…#fba37a8b71
+{"@call":"sort","args":{"by":"date","desc"…#a26776f5aa → [{"amount":86.4,"amount_start":86.4,"date":"20…#c4c9210a07
 {"@call":"sort","args":{"by":"day","list":…#f0962806f5 → [{"amount":1200,"auto":false,"day":1,"envelope…#c221292cfa
-{"@call":"sort","args":{"by":"kind","list"…#c0f600297a → [{"balance":1840.25,"id":"a1","kind":"Asset","…#1ef8aca4ee
-{"@call":"sort","args":{"by":"value","desc…#ac1d8eae9b → [{"label":"Emergency fund","value":1800},{"lab…#457ad0ba15
-{"@call":"sort","args":{"by":"value","desc…#19167cde21 → [{"label":"Emergency fund","value":1800},{"lab…#457ad0ba15
+{"@call":"sort","args":{"by":"kind","list"…#92d413ed86 → [{"balance":1840.25,"balance_start":1840.25,"i…#90095a103b
+{"@call":"sort","args":{"by":"value","desc…#ac1d8eae9b → []
+{"@call":"sort","args":{"by":"value","desc…#19167cde21 → []
 {"@call":"statementColumns","args":{"text"…#3e052da53d → []
 {"@call":"sub","args":{"a":{"@call":"lengt…#6a0d38f102 → 5
-{"@call":"sum","args":{"field":"amount","l…#e4d5b48011 → 4032.7
-{"@call":"sum","args":{"field":"amount","l…#b1fdfba857 → 4032.7
+{"@call":"sum","args":{"field":"amount","l…#2df92b1684 → 4032.7
+{"@call":"sum","args":{"field":"amount","l…#b1fdfba857 → 0
 {"@call":"take","args":{"list":{"@path":"/…#f8499f4be4 → []
 {"@call":"take","args":{"list":{"@path":"/…#623f10e1c1 → []
-{"@call":"targets","args":{"from":{"@path"…#11c328004f → [{"budget":200,"by":"","goal":3000,"id":"s7","…#8813f6c125
+{"@call":"targets","args":{"from":{"@path"…#5a96df150e → [{"budget":200,"by":"","goal":3000,"id":"s7","…#8813f6c125
 {"@call":"today","args":{}} → "2026-03-14"
-{"@call":"upsert","args":{"by":"match","it…#80b5d55106 → [{"cat":null,"id":"0000000000000045","match":"","rename":""}]
-{"@call":"upsert","args":{"by":"match","it…#b004a93cca → [{"cat":null,"id":"0000000000000046","match":""}]
-{"@call":"upsert","args":{"by":"name","ite…#89f0930c51 → [{"amount":null,"credit":null,"date":null,"dat…#1e8f137a28
-{"@call":"worthTrend","args":{"income":{"@…#9e12004692 → [{"label":"Oct","month":"2025-10","value":609.…#4609acd58a
+{"@call":"unmoved","args":{"field":"amount…#6dcb13aeec → 0
+{"@call":"unmoved","args":{"field":"balanc…#65c6aa3643 → 0
+{"@call":"unmoved","args":{"field":"balanc…#100193e236 → 0
+{"@call":"unmoved","args":{"field":"budget…#2fc39f0d82 → 0
+{"@call":"upsert","args":{"by":"match","it…#80b5d55106 → [{"cat":null,"id":"000000000000002d","match":"","rename":""}]
+{"@call":"upsert","args":{"by":"match","it…#b004a93cca → [{"cat":null,"id":"000000000000002e","match":""}]
+{"@call":"upsert","args":{"by":"name","ite…#89f0930c51 → [{"amount":null,"credit":null,"date":null,"dat…#1ccef5384b
+{"@call":"worthTrend","args":{"income":{"@…#9c26767369 → [{"label":"Oct","month":"2025-10","value":609.…#4609acd58a

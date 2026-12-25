@@ -40,7 +40,12 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
     arView.session.delegate = self
     UtopiaArView.active = self
     arView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
+    NotificationCenter.default.addObserver(self, selector: #selector(left), name: UIApplication.didEnterBackgroundNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(returned), name: UIApplication.didBecomeActiveNotification, object: nil)
   }
+
+  @objc private func left() { audio.pause() }
+  @objc private func returned() { audio.resume() }
 
   deinit { arView.session.pause(); audio.stop() }
 

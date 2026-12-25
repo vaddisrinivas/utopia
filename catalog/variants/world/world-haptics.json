@@ -17,6 +17,7 @@
   },
   {
    "key": "strength",
+   "sum": false,
    "label": "Strength",
    "type": "number",
    "min": 0,

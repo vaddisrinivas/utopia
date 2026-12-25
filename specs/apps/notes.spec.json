@@ -1,6 +1,148 @@
 {
  "spec": "1",
  "variant": {
+  "uses": {
+   "extra": [
+    {
+     "id": "database-in-a-note",
+     "promise": "Put a database between the lines of a note and keep both.",
+     "rows": [
+      "component:DocPage",
+      "component:DatabasePage"
+     ],
+     "columns": [
+      "web",
+      "phoneAndroid",
+      "phoneIos",
+      "mac"
+     ],
+     "steps": [
+      {
+       "do": "open"
+      },
+      {
+       "do": "tap",
+       "target": "New note"
+      },
+      {
+       "do": "type",
+       "target": "Title",
+       "text": "Test: trip"
+      },
+      {
+       "do": "type",
+       "target": "Page content",
+       "text": "Test: above the table"
+      },
+      {
+       "do": "tap",
+       "target": "Add a database"
+      },
+      {
+       "do": "expect",
+       "text": "Board"
+      },
+      {
+       "do": "type",
+       "target": "Page content 2",
+       "text": "Test: below the table"
+      },
+      {
+       "do": "tap",
+       "target": "New"
+      },
+      {
+       "do": "type",
+       "target": "Title",
+       "text": "Test: tent"
+      },
+      {
+       "do": "tap",
+       "target": "Close"
+      },
+      {
+       "do": "tap",
+       "target": "New"
+      },
+      {
+       "do": "type",
+       "target": "Title",
+       "text": "Test: stove"
+      },
+      {
+       "do": "tap",
+       "target": "Close"
+      },
+      {
+       "do": "tap",
+       "target": "New"
+      },
+      {
+       "do": "type",
+       "target": "Title",
+       "text": "Test: map"
+      },
+      {
+       "do": "tap",
+       "target": "Close"
+      },
+      {
+       "do": "restart"
+      },
+      {
+       "do": "expect",
+       "text": "Test: above the table",
+       "before": "Test: tent",
+       "proves": [
+        "component:DocPage"
+       ]
+      },
+      {
+       "do": "expect",
+       "text": "Test: tent",
+       "proves": [
+        "component:DatabasePage"
+       ]
+      },
+      {
+       "do": "expect",
+       "text": "Test: stove",
+       "proves": [
+        "component:DatabasePage"
+       ]
+      },
+      {
+       "do": "expect",
+       "text": "Test: map",
+       "proves": [
+        "component:DatabasePage"
+       ]
+      },
+      {
+       "do": "expect",
+       "text": "Test: map",
+       "before": "Test: below the table"
+      },
+      {
+       "do": "tap",
+       "target": "Board"
+      },
+      {
+       "do": "expect",
+       "text": "Test: stove"
+      },
+      {
+       "do": "tap",
+       "target": "List"
+      },
+      {
+       "do": "expect",
+       "text": "Test: stove"
+      }
+     ]
+    }
+   ]
+  },
   "family": "listed",
   "id": "notes",
   "name": "Notes",
@@ -490,13 +632,51 @@
      },
      "above": {
       "updated": {
-       "@call": "addDays",
+       "@call": "dateAt",
        "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+        "value": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
+       }
+      }
+     },
+     "below": {
+      "updated": {
+       "@call": "dateAt",
+       "args": {
+        "value": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
+         }
+        },
+        "resolve": "later",
+        "zone": {
+         "@call": "hereZone",
+         "args": {}
+        }
        }
       }
      }
@@ -620,25 +800,20 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/books"
-         },
-         "where": {
-          "shelf": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/shelf"
-            }
-           }
+        "@path": "/books"
+       },
+       "where": {
+        "shelf": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/shelf"
           }
-         },
-         "search": {
-          "@path": "/ui/bq"
          }
         }
+       },
+       "search": {
+        "@path": "/ui/bq"
        }
       }
      },
@@ -661,15 +836,17 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@call": "filter",
+      "@call": "linked",
       "args": {
        "list": {
         "@path": "/quotes"
        },
-       "where": {
-        "book": {
-         "@path": "/view/b/title"
-        }
+       "field": "book",
+       "id": {
+        "@path": "/ui/book"
+       },
+       "name": {
+        "@path": "/view/b/title"
        }
       }
      },
@@ -816,7 +993,8 @@
      "list": {
       "@path": "/books"
      },
-     "label": "title"
+     "label": "title",
+     "value": "id"
     }
    },
    "/view/trashq": {
@@ -1048,26 +1226,24 @@
       "@path": "/view/filtering"
      },
      "then": [],
-     "else": [
-      {
-       "@call": "if",
-       "args": {
-        "condition": {
-         "@call": "gt",
-         "args": {
-          "a": {
-           "@path": "/view/s/count"
-          },
-          "b": 0
-         }
-        },
-        "then": [],
-        "else": [
-         {}
-        ]
-       }
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/count"
+         },
+         "b": 0
+        }
+       },
+       "then": [],
+       "else": [
+        {}
+       ]
       }
-     ]
+     }
     }
    }
   },
@@ -1800,27 +1976,82 @@
      ],
      "else": [
       {
-       "set": "/ui/open",
-       "to": {
-        "@path": "/ui/hit/id"
-       }
-      },
-      {
-       "set": "/ui/body",
-       "to": {
-        "@path": "/ui/hit/body"
-       }
-      },
-      {
-       "set": "/ui/ai",
-       "to": ""
-      },
-      {
-       "set": "/ui/when",
-       "to": ""
-      },
-      {
-       "go": "page"
+       "if": {
+        "@path": "/ui/hit/locked"
+       },
+       "then": [
+        {
+         "native": "unlock",
+         "args": {
+          "reason": "Open a locked note"
+         },
+         "into": "/ui/ok"
+        },
+        {
+         "if": {
+          "@path": "/ui/ok"
+         },
+         "then": [
+          {
+           "set": "/ui/ok",
+           "to": false
+          },
+          {
+           "set": "/ui/open",
+           "to": {
+            "@path": "/ui/hit/id"
+           }
+          },
+          {
+           "set": "/ui/body",
+           "to": {
+            "@path": "/ui/hit/body"
+           }
+          },
+          {
+           "set": "/ui/ai",
+           "to": ""
+          },
+          {
+           "set": "/ui/when",
+           "to": ""
+          },
+          {
+           "go": "page"
+          }
+         ],
+         "else": [
+          {
+           "toast": "Still locked"
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/open",
+         "to": {
+          "@path": "/ui/hit/id"
+         }
+        },
+        {
+         "set": "/ui/body",
+         "to": {
+          "@path": "/ui/hit/body"
+         }
+        },
+        {
+         "set": "/ui/ai",
+         "to": ""
+        },
+        {
+         "set": "/ui/when",
+         "to": ""
+        },
+        {
+         "go": "page"
+        }
+       ]
       }
      ]
     }
@@ -2280,7 +2511,9 @@
        "@path": "/view/page/tags"
       },
       "pinned": false,
-      "locked": false,
+      "locked": {
+       "@path": "/view/page/locked"
+      },
       "photo": {
        "@path": "/view/page/photo"
       },
@@ -2745,26 +2978,42 @@
     {
      "set": "/ui/recording",
      "to": {
-      "@call": "not",
+      "@call": "eq",
       "args": {
-       "value": {
-        "@path": "/ui/recording"
-       }
+       "a": {
+        "@path": "/ui/rec"
+       },
+       "b": "recording"
       }
      }
     },
     {
      "if": {
-      "@call": "not",
+      "@call": "and",
       "args": {
-       "value": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/rec"
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/ui/recording"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/rec"
+            }
+           }
+          }
          }
         }
-       }
+       ]
       }
      },
      "then": [
@@ -3513,6 +3762,28 @@
        ],
        "else": [
         {
+         "set": "/quotes",
+         "to": {
+          "@call": "link",
+          "args": {
+           "list": {
+            "@path": "/quotes"
+           },
+           "field": "book",
+           "to": {
+            "@path": "/books"
+           },
+           "by": "title",
+           "id": {
+            "@path": "/ui/bedit"
+           },
+           "name": {
+            "@path": "/bd/title"
+           }
+          }
+         }
+        },
+        {
          "patch": "/books",
          "id": {
           "@path": "/ui/bedit"
@@ -3932,6 +4203,12 @@
      }
     },
     {
+     "set": "/qd/bookId",
+     "to": {
+      "@path": "/ui/book"
+     }
+    },
+    {
      "set": "/qd/page",
      "to": {
       "@path": "/view/b/page"
@@ -3994,7 +4271,28 @@
           "@call": "first",
           "args": {
            "value": {
-            "@path": "/qd/pick"
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/books"
+               },
+               "where": {
+                "id": {
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@path": "/qd/pick"
+                  }
+                 }
+                }
+               }
+              }
+             },
+             "field": "title"
+            }
            }
           }
          }
@@ -4048,6 +4346,59 @@
             "@call": "first",
             "args": {
              "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/books"
+                 },
+                 "where": {
+                  "id": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@path": "/qd/pick"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "field": "title"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/qd/bookId",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/qd/pick"
+               }
+              }
+             }
+            }
+           },
+           "then": {
+            "@path": "/qd/bookId"
+           },
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
               "@path": "/qd/pick"
              }
             }
@@ -4071,6 +4422,21 @@
            "item": {
             "book": {
              "@path": "/qd/book"
+            },
+            "bookId": {
+             "@call": "linkId",
+             "args": {
+              "list": {
+               "@path": "/books"
+              },
+              "name": {
+               "@path": "/qd/book"
+              },
+              "by": "title",
+              "id": {
+               "@path": "/qd/bookId"
+              }
+             }
             },
             "note": {
              "@path": "/qd/note"
@@ -4104,6 +4470,21 @@
            "with": {
             "book": {
              "@path": "/qd/book"
+            },
+            "bookId": {
+             "@call": "linkId",
+             "args": {
+              "list": {
+               "@path": "/books"
+              },
+              "name": {
+               "@path": "/qd/book"
+              },
+              "by": "title",
+              "id": {
+               "@path": "/qd/bookId"
+              }
+             }
             },
             "note": {
              "@path": "/qd/note"
@@ -4759,7 +5140,83 @@
    "wants": [
     "component:DocPage",
     "component:Tree"
-   ]
+   ],
+   "settings": [
+    {
+     "label": "Sort notes by",
+     "type": "choice",
+     "path": "/settings/sort",
+     "options": [
+      {
+       "label": "Last change",
+       "value": "updated"
+      },
+      {
+       "label": "Date made",
+       "value": "created"
+      },
+      {
+       "label": "Title",
+       "value": "title"
+      }
+     ]
+    },
+    {
+     "label": "Show the start of each note in the list",
+     "type": "switch",
+     "path": "/settings/preview"
+    },
+    {
+     "label": "Folder for new notes",
+     "type": "text",
+     "path": "/settings/defaultFolder",
+     "hint": "Leave empty for none"
+    },
+    {
+     "label": "Folder for quick notes",
+     "type": "text",
+     "path": "/settings/quickFolder"
+    },
+    {
+     "label": "Tag for new notes",
+     "type": "text",
+     "path": "/settings/defaultTag",
+     "hint": "Leave empty for none"
+    }
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/quotes"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/quotes",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/quotes"
+          },
+          "field": "book",
+          "to": {
+           "@path": "/books"
+          },
+          "by": "title"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
   },
   "permissions": [
    "share",
@@ -6855,6 +7312,7 @@
        "component": "Row",
        "align": "center",
        "children": [
+        "p_back",
         "p_sp",
         "more"
        ]
@@ -8919,7 +9377,10 @@
        "value": {
         "@path": "/ui/shelf"
        },
-       "variant": "mutuallyExclusive"
+       "variant": "mutuallyExclusive",
+       "@accessibility": {
+        "label": "Shelf"
+       }
       },
       {
        "id": "blist",
@@ -9106,7 +9567,10 @@
        "value": {
         "@path": "/ui/kind"
        },
-       "variant": "mutuallyExclusive"
+       "variant": "mutuallyExclusive",
+       "@accessibility": {
+        "label": "Kind"
+       }
       },
       {
        "id": "b_q_t",
@@ -10823,6 +11287,7 @@
    "category",
    "permissions",
    "hosts",
+   "settings",
    "actions",
    "shares",
    "uses",

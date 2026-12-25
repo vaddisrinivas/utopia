@@ -60,7 +60,9 @@ describe("remote content obeys the app's hosts", () => {
     expect(document.querySelector("iframe")).toBeNull();
     cleanup();
     show(["youtube-nocookie.com"], [{ component: "Video", url: "https://youtu.be/dQw4w9WgXcQ" }]);
-    expect(document.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/dQw4w9WgXcQ");
+    expect(document.querySelector("iframe")).toBeNull(); // nothing is contacted until the person presses play
+    fireEvent.click(screen.getByRole("button", { name: /youtube-nocookie\.com/ }));
+    expect(document.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1");
   });
   it("Video", () => {
     show(["example.org"], [{ component: "Video", url: "https://cdn.example.org/v.mp4" }, { component: "Video", url: "https://evil.example.net/v.mp4" }]);
@@ -70,6 +72,8 @@ describe("remote content obeys the app's hosts", () => {
     vi.stubGlobal("location", { origin: "https://app.example.org" }); // allow-same-origin + allow-scripts would let a same-origin page lift its sandbox
     show(["example.org"], [{ component: "Embed", url: "https://cdn.example.org/p" }, { component: "Embed", url: NO }, { component: "Embed", url: "https://app.example.org/x" }]);
     expect(screen.getAllByText(/Embed blocked/).length).toBe(2);
+    expect(document.querySelectorAll("iframe").length).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: /cdn\.example\.org/ }));
     expect(document.querySelectorAll("iframe").length).toBe(1);
   });
   it("Embed asset: a page the shell carries loads on demand into the offline sandbox; an unknown name says so", async () => {

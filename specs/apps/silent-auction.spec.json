@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "silent-auction",
   "name": "Silent Auction",
   "icon": "bell",
@@ -18,8 +18,9 @@
    },
    {
     "key": "bid",
-    "label": "Bid",
-    "type": "number"
+    "label": "Highest bid",
+    "type": "number",
+    "unit": "$"
    },
    {
     "key": "bidder",
@@ -28,8 +29,13 @@
    },
    {
     "key": "sold",
-    "label": "Sold",
+    "label": "Paid and collected",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,119 +44,30 @@
     "item": "Spa day",
     "bid": 120,
     "bidder": "Cara",
-    "sold": false
+    "sold": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "item": "Signed jersey",
     "bid": 250,
     "bidder": "Dev",
-    "sold": true
+    "sold": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "item": "Dinner for 4",
     "bid": 90,
     "bidder": "Esa",
-    "sold": false
+    "sold": false,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money",
+   "stillopen"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/lots"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔔 Silent Auction\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "lots": {
-     "text": "item"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "7e1d5ff87929af6d"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -161,7 +78,8 @@
       "item": "x",
       "bid": 0,
       "bidder": "x",
-      "sold": false
+      "sold": false,
+      "notes": "x"
      }
     ]
    }

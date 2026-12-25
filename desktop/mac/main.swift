@@ -2,26 +2,29 @@
 // Pages load from utopia-app://app/ (a private scheme), so it works offline and keeps its
 // data (localStorage) between launches. Native ops for the page: bridge.swift. Build: scripts/mac.sh → dist-mac/Utopia.dmg
 import Cocoa
+import CoreSpotlight
 import UniformTypeIdentifiers
 import UserNotifications
 import WebKit
 
 /// Serves the app's pages from one of two folders, never a mix: Resources/web (the copy inside the app) or the hosted build in the cache (site.swift).
 /// Unknown paths are app routes, so they get index.html; from the cache a missing file with an extension is an error, not a page, so a build never runs
-/// half from one release and half from another. The catalog (signed data, not code) comes from the app's copy when the cache has no such file.
+/// half from one release and half from another. Signed data (Site.signed) comes from the app's copy when the cache has no such file.
 @MainActor final class Files: NSObject, WKURLSchemeHandler {
   let bundled = Bundle.main.resourceURL!.appendingPathComponent("web")
   lazy var root = bundled
-  /// The stamp of the cache folder in use; nil when the app's own copy serves.
-  var stamp: Site.Stamp?
+  /// The cache folder's build in use; nil when the app's own copy serves.
+  var held: Site.Held?
+  var stamp: Site.Stamp? { held?.stamp }
 
   func find(_ path: String, in dir: URL, routes: Bool) -> URL? {
     (routes ? [path, path + ".html", "/index.html"] : [path]).map { dir.appendingPathComponent($0) }.first { FileManager.default.fileExists(atPath: $0.path) && !$0.hasDirectoryPath }
   }
 
   /// Take a whole cache folder if there is one (a reload picks up a build fetched since launch), else the app's own copy.
-  func choose(cache: URL, app: String) {
-    if let s = Site.complete(cache, app: app) { root = cache; stamp = s } else { root = bundled; stamp = nil }
+  func choose(cache: URL, app: String, trust: Site.Trust) {
+    held = Site.complete(cache, app: app, trust: trust)
+    root = held == nil ? bundled : cache
   }
 
   /// A downloaded build replaces the cache folder. This run keeps serving what it had: the old folder, now web.prev, if that was the cache.
@@ -35,15 +38,52 @@ import WebKit
     guard let url = task.request.url else { return }
     let path = url.path.isEmpty || url.path.hasSuffix("/") ? url.path + "index.html" : url.path
     let cached = root != bundled, route = !cached || (path as NSString).pathExtension.isEmpty
-    guard let file = find(path, in: root, routes: route) ?? (cached && path.hasPrefix("/catalog/") ? find(path, in: bundled, routes: false) : nil),
-          let data = try? Data(contentsOf: file) else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
-    let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+    // From the cache, only what the signed list names, with the listed bytes (checked at each request).
+    var file = find(path, in: root, routes: route), data = file.flatMap { f in cached ? held.flatMap { Site.read(f, in: root, $0.list) } : try? Data(contentsOf: f) }
+    if data == nil, cached, Site.signed(path) { file = find(path, in: bundled, routes: false); data = file.flatMap { try? Data(contentsOf: $0) } }
+    guard let file, let data else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
+    let mime = file.pathExtension == "wasm" ? "application/wasm" : UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream" // WebKit compiles WebAssembly only under its own type
     task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": mime, "Content-Length": "\(data.count)"])!)
     task.didReceive(data)
     task.didFinish()
   }
 
   func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+}
+
+/// The first start after an install (Site.gated): this instead of any page. The words are the phones' (src/shell/held.ts).
+final class Gate: NSView {
+  private let text = NSTextField(wrappingLabelWithString: ""), busy = NSProgressIndicator(), again = NSButton(title: "Try again", target: nil, action: nil)
+
+  init(target: AnyObject, action: Selector) {
+    super.init(frame: .zero)
+    let title = NSTextField(labelWithString: "Getting \(Brand.name) ready")
+    title.font = .boldSystemFont(ofSize: 20)
+    text.alignment = .center
+    let icon = NSImageView(image: NSApp.applicationIconImage)
+    (busy.style, busy.controlSize) = (.spinning, .regular)
+    busy.isDisplayedWhenStopped = false
+    (again.target, again.action, again.keyEquivalent) = (target, action, "\r")
+    let stack = NSStackView(views: [icon, title, text, busy, again])
+    stack.orientation = .vertical
+    stack.spacing = 12
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    addSubview(stack)
+    NSLayoutConstraint.activate([stack.centerXAnchor.constraint(equalTo: centerXAnchor), stack.centerYAnchor.constraint(equalTo: centerYAnchor), text.widthAnchor.constraint(equalToConstant: 380), icon.widthAnchor.constraint(equalToConstant: 96), icon.heightAnchor.constraint(equalToConstant: 96)])
+    show()
+  }
+  required init?(coder: NSCoder) { nil }
+
+  /// Fetching (no error), or why it stopped: said only for the causes the person can cure.
+  func show(failed error: Error? = nil) {
+    var why = ""
+    if let e = error as? URLError, [.notConnectedToInternet, .dataNotAllowed].contains(e.code) { why = " There is no internet connection." }
+    if (error as? CocoaError)?.code == .fileWriteOutOfSpace { why = " There isn't enough free space." }
+    text.stringValue = error == nil ? "Getting the newest version. Your data stays on this device." : "Couldn't get the newest version. Your data is safe on this device." + why
+    again.isHidden = error == nil
+    busy.isHidden = error != nil
+    error == nil ? busy.startAnimation(nil) : busy.stopAnimation(nil)
+  }
 }
 
 final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate, UNUserNotificationCenterDelegate {
@@ -54,24 +94,32 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   /// A page asked for before the window was up (a link or file that launched the app, a clicked reminder); `opened` makes each a fresh load.
   var first = "", opened = 0
   /// scripts/devices/mac.mts drives a debug build through this, only when launched with UTOPIA_AUTOMATION set (with --screen, below):
-  /// a throwaway profile, UTOPIA_INJECT run before each page, and one command per stdin line: open <path>, size <w> <h>, js <code>, shot <file.png>.
+  /// a throwaway profile, UTOPIA_INJECT run before each page, and one command per stdin line: open <path>, size <w> <h>, js <code>, shot <file.png>, again (the gate's button), look <light|dark>.
   let env = ProcessInfo.processInfo.environment
   lazy var automated = env["UTOPIA_AUTOMATION"] != nil
   var pending = "", activity: NSObjectProtocol?
-  /// The hosted build (site.swift): fetched in the background into <caches>/<bundle id>/web, used from the next launch or ⌘R. Not in automated runs
+  /// The hosted build (site.swift): fetched in the background into <Application Support>/<bundle id>/web, used from the next launch or ⌘R. Not in automated runs
   /// (the parity and screenshot runs must see their own build) unless they pass `--hosted <url>`.
   let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev"
   let built = Bundle.main.infoDictionary?["UtopiaWebBuild"] as? String
   lazy var hostedURL = Site.hostedURL(args: CommandLine.arguments, automated: automated)
   lazy var useHosted = !automated || CommandLine.arguments.contains("--hosted")
-  lazy var caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent(Bundle.main.bundleIdentifier ?? Brand.name)
-  var cache: URL { caches.appendingPathComponent("web") }
+  lazy var updates = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(Bundle.main.bundleIdentifier ?? Brand.name)
+  var cache: URL { updates.appendingPathComponent("web") }
+  /// Up while the first start waits for the signed build: until it is gone no page is loaded.
+  var gate: Gate?
+  var fetching = false
+  /// The two keys and the app's build time are written into Info.plist when the app is built; without them no hosted build is taken.
+  lazy var trust = Site.Trust(keys: Bundle.main.infoDictionary?["UtopiaSiteFloor"] is Int ? Bundle.main.infoDictionary?["UtopiaSiteKeys"] as? [String] ?? [] : [], built: Bundle.main.infoDictionary?["UtopiaSiteFloor"] as? Int ?? 0,
+                              memory: UserDefaults.standard.data(forKey: "siteTrust").flatMap { try? JSONDecoder().decode(Site.Trust.Memory.self, from: $0) } ?? .init(),
+                              save: { UserDefaults.standard.set(try? JSONEncoder().encode($0), forKey: "siteTrust") })
+  var newerNeeded = false
   var versionItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
   func applicationWillFinishLaunching(_ note: Notification) { UNUserNotificationCenter.current().delegate = self }
 
   func applicationDidFinishLaunching(_ note: Notification) {
-    if useHosted { Site.tidy(caches); files.choose(cache: cache, app: version) }
+    if useHosted { Site.tidy(updates); files.choose(cache: cache, app: version, trust: trust) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(files, forURLScheme: "utopia-app")
     config.websiteDataStore = automated ? .nonPersistent() : .default()
@@ -93,7 +141,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
       self?.window.backgroundColor = color
       self?.window.appearance = NSAppearance(named: color.brightnessComponent < 0.5 ? .darkAqua : .aqua)
     }
-    window.contentView = web
+    if useHosted && Site.gated(trust, fetched: UserDefaults.standard.integer(forKey: "siteFetched"), held: files.held) { gate = Gate(target: self, action: #selector(tryAgain)) }
+    window.contentView = gate ?? web
     // `--screen <display id>` (checks, scripts/vdisplay.swift): open on that screen, behind whatever the person is using, no saved frame.
     let args = CommandLine.arguments, at = args.firstIndex(of: "--screen").flatMap { args.indices.contains($0 + 1) ? UInt32(args[$0 + 1]) : nil }
     let screen = at.flatMap { id in NSScreen.screens.first { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id } }
@@ -105,30 +154,43 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
       window.center()
       window.makeKeyAndOrderFront(nil)
     }
-    web.load(URLRequest(url: URL(string: "utopia-app://app/" + first)!))
+    if gate == nil { load() }
     NSApp.mainMenu = menu()
-    say("serving \(files.stamp.map { "hosted build " + $0.build } ?? "the built-in copy")")
+    say(gate != nil ? "waiting for the signed version" : "serving \(files.stamp.map { "hosted build " + $0.build } ?? "the built-in copy")")
     if useHosted { Task { await self.refresh() } }
     if automated { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "automation"); listen(web) } // no App Nap: timers keep pace
     if screen == nil && !automated { NSApp.activate(ignoringOtherApps: true) }
   }
 
-  /// Fetches the hosted build if it differs from the one in the cache (or the app's own), checks it, swaps it in. Offline or any failure: nothing changes.
-  func refresh() async {
-    try? FileManager.default.createDirectory(at: caches, withIntermediateDirectories: true)
-    let have = Site.complete(cache, app: version)?.build ?? (try? String(contentsOf: files.bundled.appendingPathComponent("index.html"), encoding: .utf8)).flatMap { Site.build(html: $0) }
-    guard let tmp = try? await Site.download(base: hostedURL, into: caches, app: version, have: have, fetch: Self.get) else { return say("hosted build: none") }
-    do { try files.adopt(tmp, cache: cache); say("hosted build: updated") } catch { try? FileManager.default.removeItem(at: tmp) }
-    versionItem.title = Site.label(Site.complete(cache, app: version), version: version, built: built)
-  }
+  func load() { web?.load(URLRequest(url: URL(string: "utopia-app://app/" + first)!)) }
 
-  nonisolated static func get(_ url: URL) async throws -> Data {
-    guard Site.allowed(url) else { throw URLError(.unsupportedURL) }
-    let c = URLSessionConfiguration.ephemeral
-    c.timeoutIntervalForRequest = 15; c.timeoutIntervalForResource = 180
-    let (data, response) = try await URLSession(configuration: c).data(from: url)
-    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-    return data
+  @objc func tryAgain() { Task { await self.refresh() } }
+
+  /// Fetches the hosted build if its signed list is not the one held, then swaps it in. Offline or any failure: nothing changes, and a gate stays up.
+  func refresh() async {
+    if fetching { return }
+    fetching = true
+    defer { fetching = false }
+    gate?.show()
+    do {
+      let updated = try await Site.update(base: hostedURL, cache: cache, app: version, trust: trust, inside: built) { try self.files.adopt($0, cache: $1) }
+      say("hosted build: \(updated ? "updated" : "none")")
+      newerNeeded = false
+      UserDefaults.standard.set(Site.shell, forKey: "siteFetched")
+      if gate != nil {
+        gate = nil
+        files.choose(cache: cache, app: version, trust: trust)
+        window.contentView = web
+        load()
+      }
+    } catch {
+      say("hosted build: none (\(error))")
+      newerNeeded = error as? Site.Failure == .needsShell
+      gate?.show(failed: error)
+    }
+    // A key retired during this refresh: what its build put on screen goes now, not at the next launch.
+    if let k = files.held?.key, trust.memory.retired.contains(k) { files.choose(cache: cache, app: version, trust: trust); web?.reload() }
+    versionItem.title = Site.label(Site.complete(cache, app: version, trust: trust)?.stamp, version: version, built: built, newerNeeded: newerNeeded)
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
@@ -145,12 +207,17 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
           let line = String(self.pending[..<nl]); self.pending.removeSubrange(...nl)
           let arg = line.drop(while: { $0 != " " }).dropFirst(), wh = arg.split(separator: " ").compactMap { Double($0) }
           switch line.prefix(while: { $0 != " " }) {
-          case "open": web.load(URLRequest(url: URL(string: "utopia-app://app\(arg)")!))
+          case "open" where self.gate == nil: web.load(URLRequest(url: URL(string: "utopia-app://app\(arg)")!))
           case "size" where wh.count == 2: // the top left stays at its screen's top left, so the window stays on that screen
             self.window.setContentSize(NSSize(width: wh[0], height: wh[1]))
             if let s = self.window.screen { self.window.setFrameTopLeftPoint(NSPoint(x: s.visibleFrame.minX, y: s.visibleFrame.maxY)) }
             self.say("size")
           case "js": web.evaluateJavaScript(String(arg)) { v, e in self.say("js \(e.map { "error \($0.localizedDescription)" } ?? String(describing: v ?? "null"))") }
+          case "again": self.tryAgain()
+          case "look": NSApp.appearance = NSAppearance(named: arg == "dark" ? .darkAqua : .aqua); self.say("look")
+          case "shot" where self.gate != nil: // no page yet: the window draws itself, with its background
+            let v = self.window.contentView!.superview!, png = v.bitmapImageRepForCachingDisplay(in: v.bounds).flatMap { r in v.cacheDisplay(in: v.bounds, to: r); return r.representation(using: .png, properties: [:]) }
+            self.say((try? png?.write(to: URL(fileURLWithPath: String(arg)))) != nil ? "shot" : "shot failed")
           case "shot": // what is drawn now: waiting for the next screen update can wait forever on a page with nothing moving
             let now = WKSnapshotConfiguration(); now.afterScreenUpdates = false
             web.takeSnapshot(with: now) { image, _ in
@@ -164,15 +231,26 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     }
   }
 
-  /// utopia://open#… links and double-clicked .utopia.json files → the open screen, which asks before anything is installed.
+  /// utopia://open#… links and double-clicked .utopia.json files → the open screen, which asks before anything is installed;
+  /// utopia://app/<id>[/<screen>] → that screen (the page itself keeps a lock or one-app mode first).
   func application(_ app: NSApplication, open urls: [URL]) {
-    if let hash = urls.compactMap(Bridge.hash).last { show("open?n=\(opened)#\(hash)") }
+    guard let page = urls.compactMap(Bridge.page).last else { return }
+    // n= makes each shared link its own page, so the same one opened twice is asked about twice
+    show(page.hasPrefix("open#") ? "open?n=\(opened)" + page.dropFirst(4) : page)
+  }
+
+  /// A Spotlight result (Spotlight.swift): its identifier is the app's link, opened like any other link.
+  func application(_ app: NSApplication, continue activity: NSUserActivity, restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void) -> Bool {
+    guard activity.activityType == CSSearchableItemActionType, let found = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let url = URL(string: found) else { return false }
+    self.application(app, open: [url])
+    return true
   }
 
   func show(_ page: String) {
     opened += 1
-    guard let web else { return first = page }
-    web.load(URLRequest(url: URL(string: "utopia-app://app/" + page)!))
+    guard web != nil, gate == nil else { return first = page } // loaded once the window, and any gate, are through
+    first = page
+    load()
     if !CommandLine.arguments.contains("--screen") { window.makeKeyAndOrderFront(nil) }
   }
 
@@ -195,11 +273,25 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   /// Links to other sites open in the default browser; the app itself stays here.
   func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
     if action.shouldPerformDownload { return decisionHandler(.download) }
-    if let url = action.request.url, url.scheme != "utopia-app", url.scheme != "about", url.scheme != "data", url.scheme != "blob" {
-      NSWorkspace.shared.open(url)
-      return decisionHandler(.cancel)
+    if let url = action.request.url, !Bridge.inside.contains(url.scheme ?? "") {
+      switch Bridge.route(url.scheme, mainFrame: action.targetFrame?.isMainFrame, fromMain: action.sourceFrame.isMainFrame, clicked: action.navigationType == .linkActivated) {
+      case .stay: break
+      case .outside: NSWorkspace.shared.open(url); return decisionHandler(.cancel)
+      case .refuse: return decisionHandler(.cancel)
+      }
     }
     decisionHandler(.allow)
+  }
+
+  /// Another page takes this one's place (not a move inside the page).
+  func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { pageGone() }
+
+  /// The page's process was ended (memory pressure, a crash): load it again rather than leave a blank window. Once in 10 s, so a page that keeps dying doesn't spin.
+  private var revived = Date.distantPast
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    guard Date().timeIntervalSince(revived) > 10 else { return }
+    revived = Date()
+    webView.reload()
   }
 
   func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -235,7 +327,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
   /// window.open (e.g. target=_blank) → default browser.
   func webView(_ webView: WKWebView, createWebViewWith config: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-    if let url = action.request.url { NSWorkspace.shared.open(url) }
+    // an embedded page's new window goes to the browser only for a web or mail address
+    if let url = action.request.url, Bridge.route(url.scheme, mainFrame: nil, fromMain: action.sourceFrame.isMainFrame, clicked: true) == .outside { NSWorkspace.shared.open(url) }
     return nil
   }
 
@@ -256,8 +349,9 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
   /// ⌘R. A build fetched since launch is taken up here.
   @objc func reload() {
-    if useHosted { files.choose(cache: cache, app: version) }
-    versionItem.title = Site.label(files.stamp, version: version, built: built)
+    if gate != nil { return tryAgain() }
+    if useHosted { files.choose(cache: cache, app: version, trust: trust) }
+    versionItem.title = Site.label(files.stamp, version: version, built: built, newerNeeded: newerNeeded)
     web?.reload()
   }
   @objc func zoom(_ item: NSMenuItem) { web.map { $0.pageZoom = item.tag == 0 ? 1 : min(3, max(0.5, $0.pageZoom + Double(item.tag) / 10)) } }
@@ -304,7 +398,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     }
     let sized = { (t: String, k: String, tag: Int) -> NSMenuItem in let i = item(t, #selector(self.zoom(_:)), k); i.tag = tag; return i }
     let alt = sized("Zoom In", "=", 1); alt.isHidden = true // ⌘= too: ⌘+ needs Shift on most keyboards
-    versionItem.title = Site.label(files.stamp, version: version, built: built)
+    versionItem.title = Site.label(files.stamp, version: version, built: built, newerNeeded: newerNeeded)
     _ = add(Brand.name, [versionItem, .separator(), item("Settings…", #selector(settings), ","), .separator(), item("Hide \(Brand.name)", #selector(NSApplication.hide(_:)), "h"), .separator(), item("Quit Utopia", #selector(NSApplication.terminate(_:)), "q")])
     _ = add("File", [item("Create an App", #selector(create), "n"), .separator(), item("Close", #selector(NSWindow.performClose(_:)), "w")])
     _ = add("Edit", [

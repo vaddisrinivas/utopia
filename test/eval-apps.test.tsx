@@ -6,8 +6,8 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { v2to1 } from "@utopia/spec/src/v1to2";
 import { appToIntent, nearest } from "@utopia/ai/intentbase";
 import { compile } from "../scripts/lib/catalog";
-import { act, cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { client, deviceAI, type AI } from "@utopia/ai/ai";
 import { azureAI, azureFromEnv, type Provider } from "../eval/provider";
@@ -18,7 +18,6 @@ import { AppRuntime } from "@utopia/runtime/runtime";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 
-afterEach(cleanup);
 type Args = { provider?: Provider; model: string; tier: string; mode: string; attempts: number; judge: string; out: string; limit?: number; prompt?: string; price?: [number, number]; dry: boolean };
 const args: Args = process.env.EVAL_ARGS ? JSON.parse(process.env.EVAL_ARGS) : { model: "mock", tier: "all", mode: "both", attempts: 3, judge: "claude-haiku-4-5", out: "", limit: 1, dry: true };
 if (process.env.EVAL_OUT) args.out = process.env.EVAL_OUT; // a durable path (e.g. the main checkout): a lane worktree is removed at merge

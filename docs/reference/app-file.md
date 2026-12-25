@@ -110,6 +110,7 @@ Spec 2 keeps the keys below in their parts: `lists`, `settings`, `computed`, `mo
 | `id` | id | The app's id: lowercase letters, digits and `-`. Data, links and sync are keyed by it. |
 | `icon` | string | One emoji, or an icon name, shown on the home screen. |
 | `color` | string | The app's colour, `#rrggbb`. |
+| `look` | object | The app's own page colours for light and for dark: `{"light": {"bg", "text", "muted"?, "accent"?}, "dark": {…}}`, each `#rrggbb`. A mode left out, words under 4.5:1 on the page or on a card, or the person's own high contrast, e-ink or theme pack: the usual colours. |
 | `category` | one of a list | Where Discover files it. |
 | `rev` | string | Content hash, set by the publisher when it signs the file. |
 | `permissions` | array | What the app may use on the device. See [Native ops and permissions](native.md). |

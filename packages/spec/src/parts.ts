@@ -17,7 +17,7 @@ export type Op = {
   /** `"bytes"`: the answer comes back as bytes (a download), not parsed. */
   as?: "bytes";
   /** More answers: `cursor` sends the answer's `next` field back as `param`; `link` follows the URL in `next` (else the Link header's rel="next"); `page` counts up `param`. Stops at `max` (5, at most 50) or when there is no next. The items of every page come back as one list. */
-  page?: { type: "cursor" | "link" | "page"; param?: string; next?: string; max?: number };
+  page?: { type: "cursor" | "link" | "page"; param?: string; next?: string; max?: number; all?: boolean };
   /** The answer (after `pick`; each item of a list) reshaped with an A2UI value: `{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "${name}!"}}}`. */
   map?: unknown;
   /** A live stream, not a call: Server-Sent Events, or a WebSocket (browsers can't set its headers: the key goes in the query). Each message is `pick`ed and `map`ped like an answer; see streamConnector. */

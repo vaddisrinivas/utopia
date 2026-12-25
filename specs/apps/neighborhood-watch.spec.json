@@ -19,7 +19,14 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Safety",
+     "Noise",
+     "Lost pet",
+     "Hazard",
+     "Other"
+    ]
    },
    {
     "key": "date",
@@ -411,18 +418,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -552,7 +547,8 @@
       "what": "x",
       "type": "x",
       "date": "2026-01-01",
-      "detail": "x"
+      "detail": "x",
+      "remind": false
      }
     ]
    }

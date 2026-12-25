@@ -127,7 +127,10 @@
     },
     "capitalize": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "text": {}
+        }
       },
       "returns": "string"
     },
@@ -161,14 +164,34 @@
           "above": {},
           "below": {},
           "list": {},
+          "only": {},
+          "search": {},
           "where": {}
         }
       },
       "returns": "number"
     },
+    "counted": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "add": {},
+          "below": {},
+          "field": {},
+          "less": {},
+          "list": {}
+        }
+      },
+      "returns": "any"
+    },
     "csv": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "keys": {},
+          "labels": {},
+          "list": {}
+        }
       },
       "returns": "string"
     },
@@ -192,7 +215,12 @@
     },
     "dateAt": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "resolve": {},
+          "value": {},
+          "zone": {}
+        }
       },
       "returns": "string"
     },
@@ -711,8 +739,10 @@
       "args": {
         "type": "object",
         "properties": {
+          "date": {},
           "list": {},
-          "text": {}
+          "text": {},
+          "title": {}
         }
       },
       "returns": "any"
@@ -813,6 +843,46 @@
         "unevaluatedProperties": false
       },
       "returns": "number"
+    },
+    "link": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "as": {},
+          "by": {},
+          "field": {},
+          "id": {},
+          "list": {},
+          "name": {},
+          "to": {},
+          "within": {}
+        }
+      },
+      "returns": "any"
+    },
+    "linkId": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "by": {},
+          "id": {},
+          "list": {},
+          "name": {}
+        }
+      },
+      "returns": "any"
+    },
+    "linked": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "field": {},
+          "id": {},
+          "list": {},
+          "name": {}
+        }
+      },
+      "returns": "any"
     },
     "linksTo": {
       "args": {
@@ -931,6 +1001,8 @@
       "args": {
         "type": "object",
         "properties": {
+          "digits": {},
+          "mode": {},
           "value": {}
         }
       },
@@ -983,6 +1055,22 @@
       },
       "returns": "any"
     },
+    "moved": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "amount": {},
+          "digits": {},
+          "field": {},
+          "home": {},
+          "least": {},
+          "list": {},
+          "rates": {},
+          "rows": {}
+        }
+      },
+      "returns": "any"
+    },
     "mul": {
       "args": {
         "type": "object",
@@ -1024,6 +1112,7 @@
       "args": {
         "type": "object",
         "properties": {
+          "after": {},
           "item": {}
         }
       },
@@ -1342,6 +1431,16 @@
       },
       "returns": "any"
     },
+    "recount": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "to": {},
+          "was": {}
+        }
+      },
+      "returns": "string"
+    },
     "regex": {
       "description": "Checks that the value matches a regular expression string.",
       "args": {
@@ -1510,7 +1609,9 @@
         "properties": {
           "by": {},
           "desc": {},
-          "list": {}
+          "list": {},
+          "locale": {},
+          "numeric": {}
         }
       },
       "returns": "any"
@@ -1520,7 +1621,8 @@
         "type": "object",
         "properties": {
           "date": {},
-          "unit": {}
+          "unit": {},
+          "weekStart": {}
         }
       },
       "returns": "string"
@@ -1531,6 +1633,7 @@
         "properties": {
           "map": {},
           "preset": {},
+          "skipped": {},
           "text": {}
         }
       },
@@ -1544,6 +1647,16 @@
         }
       },
       "returns": "any"
+    },
+    "streak": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "date": {},
+          "list": {}
+        }
+      },
+      "returns": "number"
     },
     "sub": {
       "args": {
@@ -1673,12 +1786,7 @@
     },
     "tree": {
       "args": {
-        "type": "object",
-        "properties": {
-          "collapsed": {},
-          "list": {},
-          "parent": {}
-        }
+        "type": "object"
       },
       "returns": "any"
     },
@@ -1704,6 +1812,19 @@
         "type": "object"
       },
       "returns": "string"
+    },
+    "unmoved": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "field": {},
+          "id": {},
+          "list": {},
+          "to": {},
+          "was": {}
+        }
+      },
+      "returns": "any"
     },
     "upiLink": {
       "args": {
@@ -1736,7 +1857,11 @@
     },
     "view": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "list": {},
+          "view": {}
+        }
       },
       "returns": "any"
     },
@@ -1769,7 +1894,11 @@
     },
     "writeFile": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "format": {},
+          "list": {}
+        }
       },
       "returns": "string"
     },

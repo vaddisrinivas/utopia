@@ -1,12 +1,12 @@
 // Fitness, the flagship that absorbs strength, HIIT, running, steps and yoga: its key flows driven through its own actions, and every absorbed
-// app's data carried into it through the merge plan (consolidate.ts) with nothing dropped. All data is made up.
+// app's lists and fields have a declared place in it. All data is made up.
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "fs";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { initialData, lint, type UtopiaPackage } from "@utopia/runtime/package";
+import { initialData, lint, shapeOf } from "@utopia/runtime/package";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { parseV1 as parsePackage } from "./support/v1";
-import { mergeData, planMerge } from "@utopia/ai/consolidate";
 
 type Row = Record<string, unknown>;
 const load = (id: string) => compile(JSON.parse(readFileSync(existsSync(`apps/${id}.utopia.json`) ? `apps/${id}.utopia.json` : `apps/retired/${id}.utopia.json`, "utf8")));
@@ -160,12 +160,11 @@ describe("Fitness app", () => {
   });
 });
 
-// Every near-copy this app absorbs: its lists and fields go to a list here, nothing left over. The map is the alias entry each one needs at merge time
-// (`kind` defaults for the yoga, dance and walking sources are the one thing the merge plan has no way to say).
+// Every near-copy this app absorbs: each of its lists and fields has a declared place here. (`kind` defaults for the yoga, dance and walking sources are not said by a map.)
 const ABSORBED: Record<string, Record<string, { to: string; fields?: Record<string, string> }>> = {
   "gym-lift-log": { lifts: { to: "lifts" }, exercises: { to: "exercises", fields: { ssn: "sso" } }, routines: { to: "routines" }, programs: { to: "programs" }, sessions: { to: "sessions" }, body: { to: "body" } },
   "hiit-circuits": { circuits: { to: "circuits" }, moves: { to: "moves" }, lifts: { to: "hiit_lifts" }, sessions: { to: "sessions" }, programs: { to: "hiit_programs" }, plan: { to: "plan" }, body: { to: "body" } },
-  "run-pace-log": { runs: { to: "runs" } },
+  "run-pace-log": { runs: { to: "runs" }, records: { to: "records" } },
   "gym-lifts": { lifts: { to: "lifts", fields: { lift: "name" } } },
   "gym-pr-wall": { records: { to: "exercises", fields: { kg: "pr", date: "prdate", type: "tags" } } },
   "gym-rest-timer-sets": { sets: { to: "exercises" } },
@@ -187,29 +186,50 @@ const ABSORBED: Record<string, Record<string, { to: string; fields?: Record<stri
   "fit-workout-streak": { workouts: { to: "sessions", fields: { type: "kind" } } },
 };
 
-describe("every absorbed app's data opens in Fitness", () => {
-  const full = load("fitness"); // a Fitness that has not been used yet: its lists and screens, no rows
-  const fit = parsePackage({ ...full, messages: (full.messages as any[]).map((m, i) => i ? m : { ...m, createSurface: { ...m.createSurface, dataModel: Object.fromEntries(Object.entries(m.createSurface.dataModel ?? {}).map(([k, x]) => [k, Array.isArray(x) ? [] : x])) } }) });
-  const fresh = () => initialData(fit) as Row;
-  it.each(Object.keys(ABSORBED))("%s", (id) => {
-    const old = parsePackage(load(id)), oldData = initialData(old) as Row, want = ABSORBED[id];
-    const plan = planMerge(fit, old, oldData);
-    for (const l of plan.lists) {
-      const m = want[l.from];
-      expect(m, `${id}: a map for list ${l.from}`).toBeDefined();
-      l.to = m.to;
-      for (const f of l.fields) f.to = m.fields?.[f.from] ?? f.from;
-    }
-    expect(Object.keys(want).sort()).toEqual(plan.lists.map((l) => l.from).sort());
-    const got = mergeData(plan, fresh(), oldData);
-    expect(got.dropped, `${id}: fields dropped`).toEqual([]);
-    for (const l of plan.lists) {
-      const old = (oldData[l.from] as Row[]) ?? [];
-      const into = (got.data[l.to] as Row[]).filter((r) => old.some((o) => o.id === r.id));
-      expect(into.length, `${id}.${l.from} rows carried into ${l.to}`).toBeGreaterThanOrEqual(Math.min(old.length, (got.data[l.to] as Row[]).length));
-      expect((got.data[l.to] as Row[]).length, `${id}.${l.from}`).toBeGreaterThanOrEqual(old.length);
-    }
-    const bad = plan.lists.flatMap((l) => l.fields.filter((f) => f.to && !(f.to in (fit.utopia.lists?.[l.to] ?? {}))).map((f) => `${l.from}.${f.from} -> ${l.to}.${f.to}`));
-    expect(bad, `${id}: every field lands on a declared field`).toEqual([]);
+/** What an app keeps only to add up taps from two devices, not something a person fills in: the taps wait in a list and a typed count in a mark on the row,
+ *  and `shown` is where the app has added them up. Named here one by one; any other new list or field needs a place. */
+const COUNTING: Record<string, { lists: string[]; fields: string[]; shown: string }> = { "fit-active-minutes": { lists: ["tally"], fields: ["counted"], shown: "/view/counted" } };
+const without = (names: string[], skip: string[] = []) => names.filter((x) => !skip.includes(x)).sort();
+/** Where a field of an absorbed list goes. */
+const placeOf = (id: string, l: string, f: string, declared: string[]) => ABSORBED[id][l].fields?.[f] ?? declared.find((d) => d.toLowerCase() === f.toLowerCase()) ?? f;
+
+describe("every absorbed app's data has a place in Fitness", () => {
+  const fit = parsePackage(load("fitness"));
+  /** The lists and fields of `old` that have no place in Fitness, and declared lists it no longer has. */
+  const homeless = (id: string, old: ReturnType<typeof parsePackage>): string[] => {
+    const data = initialData(old) as Row, want = ABSORBED[id], marks = COUNTING[id];
+    const lists = without([...new Set([...Object.keys(data).filter((k) => Array.isArray(data[k]) || shapeOf(old, k)), ...Object.keys(old.utopia.lists ?? {})])], marks?.lists); // also a list that is only declared, with no rows to start from
+    return [...lists.filter((l) => !want[l]), ...Object.keys(want).filter((l) => !lists.includes(l)).map((l) => `${l} (gone)`), ...lists.filter((l) => want[l]).flatMap((l) => {
+      const declared = Object.keys(shapeOf(fit, want[l].to) ?? {});
+      return without(Object.keys(shapeOf(old, l) ?? {}), marks?.fields).filter((f) => !declared.includes(placeOf(id, l, f, declared))).map((f) => `${l}.${f}`);
+    })];
+  };
+  it.each(Object.keys(ABSORBED))("%s", (id) => expect(homeless(id, parsePackage(load(id)))).toEqual([]));
+
+  it("a new list or field without a place is named, also in an app with counting marks", () => {
+    const file = JSON.parse(readFileSync("apps/fit-active-minutes.utopia.json", "utf8")), lists = file.utopia.data.schema.properties;
+    lists.sessions.items.properties.place = { type: "string" };
+    lists.friends = { type: "array", items: { type: "object", properties: { name: { type: "string" } } } };
+    expect(homeless("fit-active-minutes", parsePackage(compile(file)))).toEqual(["friends", "sessions.place"]);
+  });
+
+  it("Active Minutes: the minutes a person sees, taps and a typed count included, are the ones Fitness would hold", async () => {
+    const id = "fit-active-minutes", old = load(id), want = ABSORBED[id].sessions, marks = COUNTING[id];
+    await loadTypes(old);
+    const rt = new AppRuntime(old, { sessions: [{ id: "a", name: "Walk", date: today, mins: 30 }, { id: "b", name: "Bike", date: today, mins: 20 }] } as never, { toast: () => undefined, native: async () => undefined });
+    const act = (name: string, context: Row = {}) => rt.onAction({ action: { name, surfaceId: rt.current, sourceComponentId: "x", timestamp: "", context } } as never);
+    const at = (d: unknown, p: string) => p.split("/").filter(Boolean).reduce<unknown>((o, k) => (o as Row)?.[k], d) as Row[];
+    for (let i = 0; i < 3; i++) await act("bump", { id: "a" });
+    await act("edit", { id: "b" }); await rt.run([{ set: "/draft/mins", to: 45 } as never], {}); await act("save");
+    await act("bump", { id: "b" });
+    expect(at(rt.data, "/sessions").map((r) => r.mins)).toEqual([30, 20]); // the stored number stands still: whoever takes the list as it lies loses the taps
+    const seen = at(rt.data, "/view/list"), mins = Object.fromEntries(seen.map((r) => [r.id, r.mins]));
+    expect(mins).toEqual({ a: 33, b: 46 });
+    const declared = Object.keys(shapeOf(fit, want.to) ?? {}), filled = without(Object.keys(shapeOf(old, "sessions") ?? {}), marks.fields);
+    const moved = at(rt.data, marks.shown).map((r) => Object.fromEntries([["id", r.id], ...filled.map((f) => [placeOf(id, "sessions", f, declared), r[f]])]) as Row);
+    const there = new AppRuntime(load("fitness"), { ...initialData(fit), [want.to]: moved } as never, { toast: () => undefined, native: async () => undefined });
+    expect(Object.fromEntries(at(there.data, want.to).map((r) => [r.id, r.mins]))).toEqual(mins);
+    expect(at(there.data, want.to).map((r) => [r.name, r.date])).toEqual([["Walk", today], ["Bike", today]]);
+    const trend = JSON.stringify(at(there.data, "/hub/trend")); expect(trend).toContain("79"); // what Fitness draws from them
   });
 });

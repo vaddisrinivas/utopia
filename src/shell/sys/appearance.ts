@@ -1,5 +1,5 @@
 import { ACCENTS, DENSITIES, FONTS, LOOKS, WALLPAPER_ACCENT_KEY, installThemePack, removeThemePack, resolveAccent, theme, themePacks, type LookId } from "@utopia/theme/theme";
-import { lookThumb } from "./lookThumb";
+import { lookThumb } from "@utopia/theme/lookThumb";
 import { ops, provide, system } from "../capabilities";
 import { t, type StringKey } from "../strings";
 import { command } from "../commands";

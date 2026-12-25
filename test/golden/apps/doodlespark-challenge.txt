@@ -1,7 +1,7 @@
 # doodlespark-challenge — 30-Day Draw
 
 ## data
-start #67e8f06825 days:[3] draft:object ui:object view:object $me:object
+start #f109e5456f days:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"day":"2026-12-05","drawings":1,"id":"s3","topic":"T…#e4756077ab
@@ -10,7 +10,8 @@ computed /view/base = [{"day":"2026-12-03","drawings":1,"id":"s1","topic":"C…#
 computed /view/s/total = 4
 computed /view/s/avg = 1.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/s/week = 3
+computed /view/inweek = []
+computed /view/s/week = 0
 computed /view/s/dow = "sat"
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# 30-Day Draw\n\n- Teacup\n- Tree\n- Cat"
@@ -30,7 +31,7 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Days" value=3
       Stat#st_total label="Total Drawings" value=4
-      Stat#st_week label="This week" value=3
+      Stat#st_week label="This week" value=0
     Tabs#tabs tabs=["Days","Stats","More"]
       tab 0:
         Column#t_list
@@ -69,6 +70,7 @@ newer data kept: 2
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_drawings label="Drawings" variant="number" value=0
     TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Cat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
@@ -82,10 +84,11 @@ newer data kept: 2
     DateTimeInput#in_day label="Day" enableDate=true quick=false value=""
     TextField#in_drawings label="Drawings" variant="number" value=0
     TextField#in_topic label="Topic" variant="shortText" value="" placeholder="e.g. Cat" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#a2347abefa
+    CheckBox#f_remind label="Remind me on the date" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -106,11 +109,11 @@ bump button={"id":"s3","v":1} native=[["haptic",null]]
   /view/list/0/drawings = 2
   /view/s/avg = 1.7
   /view/s/total = 5
-  headless ok "Done" #67e19d7b69
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"📅 "}]]
-  /ui/added = "added"
+  headless refused "30-Day Draw: What it was to change isn't there, so nothing changed"
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"📅 "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #0b37161a11
 edit button={"id":"s3"} →edit
   /draft/day = "2026-12-05"
   /draft/drawings = 1
@@ -120,35 +123,37 @@ edit button={"id":"s3"} →edit
   /draft/topic = "Teacup"
   /ui/editing = "s3"
   /view/history/0/item = {"day":"2026-12-05","drawings":1,"id":"s3","topic":"Teacup"}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #c9e9b1fe4d
 here button={} native=[["location",null],["haptic",null]]
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #5f9cf24a1f
+  headless ok "Done" #6f4e9535a8
 live button={} native=[["invite",null]]
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #7fddf2b783
+  headless ok "Done" #e65f41efd2
 pdf button={} native=[["pdf",{"text":"# 30-Day Draw\n\n- Teacup\n- Tree\n- Cat","title":"30-Day Draw"}]]
 print button={} native=[["print",{"text":"# 30-Day Draw\n\n- Teacup\n- Tree\n- Cat","title":"30-Day Draw"}]]
 remove button={} toast=["Day deleted"]
-  headless ok "Day deleted" #67e19d7b69
+  headless ok "Day deleted" #0b37161a11
 save button={} toast=["Topic is required"]
-  headless ok "Topic is required" #67e19d7b69
+  headless ok "Topic is required" #0b37161a11
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"doodlespark-challenge.md","text":"# 30-Day Draw\n\n- Teacup\n- Tree\n- Cat"}]]
 share button={} native=[["share","📅 30-Day Draw\n• Teacup\n• Tree\n• Cat"]]
 
-## expressions ×27
+## expressions ×29
 {"@call":"add","args":{"a":{"@path":"/$event/v"},"b":1}} → 1
 {"@call":"and","args":{"values":[{"@path":…#596130af7e → false
 {"@call":"concat","args":{"values":["# 30-…#9f9f4195d0 → "# 30-Day Draw\n\n- Teacup\n- Tree\n- Cat"
 {"@call":"concat","args":{"values":["📅 30-…#8c53dc1a20 → "📅 30-Day Draw\n• Teacup\n• Tree\n• Cat"
-{"@call":"count","args":{"above":{"day":{"…#c72b62417a → 3
+{"@call":"count","args":{"list":{"@path":"/view/inweek"}}} → 0
 {"@call":"daily","args":{"date":"day","day…#c9d2fb4e97 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"filter","args":{"above":{"day":{…#57784f5bad → []
 {"@call":"find","args":{"id":{"@path":"/$e…#fcbfaf7bc2 → null
 {"@call":"formatString","args":{"value":"$…#52149623e2 → "3 days"
 {"@call":"formatString","args":{"value":"$…#2656506f09 → " · "
 {"@call":"formatString","args":{"value":"**${topic}**"}} → "****"
+{"@call":"formatString","args":{"value":"d…#c23cbaaf96 → "doodlespark-challenge:📅 "
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"formatString","args":{"value":"📅…#7a2416f9fb → "📅 "
 {"@call":"formatString","args":{"value":"📅…#8330452219 → "📅 "
@@ -163,6 +168,6 @@ share button={} native=[["share","📅 30-Day Draw\n• Teacup\n• Tree\n• Ca
 {"@call":"required","args":{"value":{"@pat…#f7d8f8183d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#a6e934bfd6 → 1.3
 {"@call":"round","args":{"digits":2,"value…#222c997978 → 4
-{"@call":"sort","args":{"by":"day","desc":…#0dc588d12c → [{"day":"2026-12-05","drawings":1,"id":"s3","t…#e4756077ab
+{"@call":"sort","args":{"by":{"@path":"/vi…#04f3139ad2 → [{"day":"2026-12-05","drawings":1,"id":"s3","t…#e4756077ab
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

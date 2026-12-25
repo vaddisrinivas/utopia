@@ -1,5 +1,5 @@
 // Notion database rows to the flat rows the views draw (ADR 0073, R3). Pure. A view reads the Notion objects as they are; this only flattens, filters, sorts, groups and counts.
-import type { Page, PropertySchema, PropertyValue, RichText } from "./notion";
+import type { FormulaValue, Page, PropertySchema, PropertyValue, RichText, RollupValue } from "./notion";
 
 export type Flat = Record<string, unknown> & { id: string; title: string; _i: number };
 export type Db = { schema: { properties: Record<string, PropertySchema> }; rows: Page[] };
@@ -7,32 +7,47 @@ export type Db = { schema: { properties: Record<string, PropertySchema> }; rows:
 export const plain = (rt: RichText | undefined): string => (rt ?? []).map((r) => r.plain_text ?? (r.type === "text" ? r.text.content : r.type === "equation" ? r.equation.expression : "")).join("");
 const day = (d: string | undefined | null) => (d ? d.slice(0, 10) : "");
 
+const num = (n: number | null) => (n === null ? "" : String(n));
+const yes = (on: boolean | null | undefined) => (on ? "✓" : "");
+const formulaText = (f: FormulaValue): string => {
+  if (f.type === "string") return f.string ?? "";
+  if (f.type === "number") return num(f.number);
+  if (f.type === "boolean") return yes(f.boolean);
+  return f.date ? day(f.date.start) : "";
+};
+const rollupText = (r: RollupValue): string => {
+  if (r.type === "number") return num(r.number);
+  if (r.type === "date") return r.date ? day(r.date.start) : "";
+  return String(r.array.length);
+};
+/** What a cell shows, by the property's type. */
+const TEXT: { [T in PropertyValue["type"]]: (v: Extract<PropertyValue, { type: T }>) => string } = {
+  title: (v) => plain(v.title),
+  rich_text: (v) => plain(v.rich_text),
+  number: (v) => num(v.number),
+  select: (v) => v.select?.name ?? "",
+  status: (v) => v.status?.name ?? "",
+  multi_select: (v) => v.multi_select.map((o) => o.name).join(", "),
+  date: (v) => (v.date ? day(v.date.start) + (v.date.end ? ` → ${day(v.date.end)}` : "") : ""),
+  people: (v) => v.people.map((u) => u.name ?? u.person?.email ?? u.id).join(", "),
+  files: (v) => v.files.map((f) => f.name ?? "").join(", "),
+  checkbox: (v) => yes(v.checkbox),
+  url: (v) => v.url ?? "",
+  email: (v) => v.email ?? "",
+  phone_number: (v) => v.phone_number ?? "",
+  formula: (v) => formulaText(v.formula),
+  relation: (v) => (v.relation.length ? String(v.relation.length) : ""),
+  rollup: (v) => rollupText(v.rollup),
+  created_time: (v) => v.created_time,
+  last_edited_time: (v) => v.last_edited_time,
+};
+
 /** A property value as the text a cell shows. */
 export function propText(v: PropertyValue | undefined): string {
   if (!v) return "";
   const by = v as unknown as { type: string } & Record<string, { name?: string; person?: { email?: string }; id?: string } | undefined>;
   if (by.type === "created_by" || by.type === "last_edited_by") { const u = by[by.type]; return u?.name ?? u?.person?.email ?? u?.id ?? ""; }
-  switch (v.type) {
-    case "title": return plain(v.title);
-    case "rich_text": return plain(v.rich_text);
-    case "number": return v.number === null ? "" : String(v.number);
-    case "select": return v.select?.name ?? "";
-    case "status": return v.status?.name ?? "";
-    case "multi_select": return v.multi_select.map((o) => o.name).join(", ");
-    case "date": return v.date ? day(v.date.start) + (v.date.end ? ` → ${day(v.date.end)}` : "") : "";
-    case "people": return v.people.map((u) => u.name ?? u.person?.email ?? u.id).join(", ");
-    case "files": return v.files.map((f) => f.name ?? "").join(", ");
-    case "checkbox": return v.checkbox ? "✓" : "";
-    case "url": return v.url ?? "";
-    case "email": return v.email ?? "";
-    case "phone_number": return v.phone_number ?? "";
-    case "formula": { const f = v.formula; return f.type === "string" ? (f.string ?? "") : f.type === "number" ? (f.number === null ? "" : String(f.number)) : f.type === "boolean" ? (f.boolean ? "✓" : "") : f.date ? day(f.date.start) : ""; }
-    case "relation": return v.relation.length ? String(v.relation.length) : "";
-    case "rollup": { const r = v.rollup; return r.type === "number" ? (r.number === null ? "" : String(r.number)) : r.type === "date" ? (r.date ? day(r.date.start) : "") : String(r.array.length); }
-    case "created_time": return v.created_time;
-    case "last_edited_time": return v.last_edited_time;
-    default: return "";
-  }
+  return Object.hasOwn(TEXT, v.type) ? (TEXT[v.type] as (v: PropertyValue) => string)(v) : ""; // a type this doesn't know shows nothing
 }
 /** The comparable value: numbers and checkboxes stay typed, a date is its first day. */
 const typed = (v: PropertyValue | undefined): unknown => (!v ? "" : v.type === "number" ? v.number : v.type === "checkbox" ? v.checkbox : v.type === "date" ? day(v.date?.start) : propText(v));

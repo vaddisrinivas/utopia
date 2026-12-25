@@ -1,3 +1,4 @@
+// @no-shell
 // No data loss (packages/runtime/session/crdt.ts, Lane C1): devices edit and delete the same cells offline, sync through one relay in any order, and compact over years.
 // A version is lost only if the person who replaced it had never seen it (concurrent) and the store holds it nowhere: that must never happen. Every
 // version that was not replaced by someone who had seen it is, at the end, the value in place or an open conflict.

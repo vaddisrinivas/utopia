@@ -1,0 +1,396 @@
+{
+ "id": "rota",
+ "summary": "The people of a household take turns: tick a repeating job and the next one goes to the next name. Shows how many each did.",
+ "needs": [
+  "who",
+  "repeat",
+  "date",
+  "bool"
+ ],
+ "provides": [
+  "function:groupCount",
+  "step:append",
+  "step:remove"
+ ],
+ "lists": {
+  "people": {
+   "name": "text",
+   "turn": "text"
+  }
+ },
+ "data": {
+  "people": []
+ },
+ "ui": {
+  "person": "",
+  "turn": {},
+  "last": {}
+ },
+ "computed": {
+  "/view/people": {
+   "@call": "sort",
+   "args": {
+    "by": "turn",
+    "list": {
+     "@path": "/people"
+    }
+   }
+  },
+  "/view/fair": {
+   "@call": "groupCount",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "{{bool}}": true
+      }
+     }
+    },
+    "field": "{{who}}"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_people",
+   "component": "Column",
+   "children": [
+    "pp_say",
+    "people",
+    "pp_row",
+    "fair"
+   ]
+  },
+  {
+   "id": "pp_say",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/people"
+       }
+      }
+     },
+     "then": "Add the people who take turns. Tick a repeating {{item}} and the next one goes to the next name.",
+     "else": "They take turns in this order. Tick a repeating {{item}} and the next one goes to the next name."
+    }
+   }
+  },
+  {
+   "id": "people",
+   "component": "List",
+   "children": {
+    "componentId": "pp",
+    "path": "/view/people"
+   }
+  },
+  {
+   "id": "pp",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "pp_n",
+    "pp_d"
+   ]
+  },
+  {
+   "id": "pp_n",
+   "component": "Text",
+   "weight": 1,
+   "text": {
+    "@path": "name"
+   }
+  },
+  {
+   "id": "pp_d",
+   "component": "Button",
+   "variant": "borderless",
+   "child": "pp_d_i",
+   "action": {
+    "event": {
+     "name": "person_del",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": "Remove this person"
+   }
+  },
+  {
+   "id": "pp_d_i",
+   "component": "Icon",
+   "name": "close"
+  },
+  {
+   "id": "pp_row",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "pp_in",
+    "pp_add"
+   ]
+  },
+  {
+   "id": "pp_in",
+   "component": "TextField",
+   "label": "Add a person",
+   "value": {
+    "@path": "/ui/person"
+   },
+   "weight": 1
+  },
+  {
+   "id": "pp_add",
+   "component": "Button",
+   "child": "pp_add_t",
+   "action": {
+    "event": {
+     "name": "person_add"
+    }
+   }
+  },
+  {
+   "id": "pp_add_t",
+   "component": "Text",
+   "text": "Add"
+  },
+  {
+   "id": "fair",
+   "component": "Plot",
+   "variant": "bar",
+   "title": "Done by each",
+   "data": {
+    "@path": "/view/fair"
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/fair"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Turns",
+   "child": "t_people",
+   "order": 16
+  }
+ ],
+ "hooks": {
+  "after_toggle": [
+   {
+    "set": "/ui/last",
+    "to": {
+     "@path": "/{{items}}/0"
+    }
+   },
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/$event/v"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/people"
+           }
+          }
+         }
+        }
+       },
+       {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ui/last/id"
+         },
+         "b": {
+          "@path": "/$event/id"
+         }
+        }
+       },
+       {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/last/{{title}}"
+         },
+         "b": {
+          "@path": "/ui/row/{{title}}"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/ui/last/{{bool}}"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "set": "/ui/turn",
+      "to": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/people"
+          },
+          "where": {
+           "name": {
+            "@path": "/ui/row/{{who}}"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "set": "/ui/turn",
+      "to": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/view/people"
+          },
+          "above": {
+           "turn": {
+            "@path": "/ui/turn/turn"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/turn"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/ui/turn",
+        "to": {
+         "@path": "/view/people/0"
+        }
+       }
+      ]
+     },
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/ui/last/id"
+      },
+      "with": {
+       "{{who}}": {
+        "@path": "/ui/turn/name"
+       }
+      }
+     },
+     {
+      "toast": {
+       "@call": "formatString",
+       "args": {
+        "value": "Next: ${/ui/turn/name}, ${formatDate(value: ${/ui/last/{{date}}}, format: 'EEE, MMM d')}"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "actions": {
+  "person_add": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/person"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Type a name first"
+     }
+    ],
+    "else": [
+     {
+      "add": "/people",
+      "item": {
+       "name": {
+        "@path": "/ui/person"
+       },
+       "turn": {
+        "@call": "now",
+        "args": {}
+       }
+      }
+     },
+     {
+      "set": "/ui/person",
+      "to": ""
+     }
+    ]
+   }
+  ],
+  "person_del": [
+   {
+    "remove": "/people",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ]
+ }
+}

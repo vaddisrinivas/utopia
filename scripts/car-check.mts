@@ -1,6 +1,6 @@
 // Cars on an emulator, headless (ADR 0035, docs/guide/cars.md): `npx tsx scripts/car-check.mts [--apk file] [--keep] [--serial emulator-5596]`.
 // Boots the Android Automotive AVD (utopia-car, made once from the installed android-automotive image) with no window, installs a Release build
-// made by scripts/devices/android.sh, checks what the manifest declares to a car, then sets the car's gear and speed through the vehicle HAL
+// made by `UTOPIA_CARS=1 scripts/devices/android.sh --build` (without it a build has no car screens or parked app), checks what the manifest declares to a car, then sets the car's gear and speed through the vehicle HAL
 // (`cmd car_service inject-vhal-event`) and checks the lock: parked, Utopia runs; driving, the car's restriction covers it. Screenshots: review/car/.
 // Never touches a phone: it only talks to an emulator, and shuts down what it started.
 import { execFileSync, spawn } from "node:child_process";
@@ -34,7 +34,7 @@ try {
   for (let i = 0; i < 150 && !(sh("getprop sys.boot_completed").trim() === "1" && sh("cmd car_service help").includes("inject-vhal-event")); i++) await sleep(4000);
   check(sh("getprop sys.boot_completed").trim() === "1", "the Automotive emulator booted");
   for (const k of ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]) sh(`settings put global ${k} 0`);
-  if (!existsSync(APK)) throw new Error(`no ${APK}: build it with scripts/devices/android.sh --build, or pass --apk`);
+  if (!existsSync(APK)) throw new Error(`no ${APK}: build it with UTOPIA_CARS=1 scripts/devices/android.sh --build, or pass --apk`);
   sh(`pm uninstall ${PKG}`);
   adb("install", "-g", APK);
   check(sh(`pm list packages ${PKG}`).includes(PKG), "installed");

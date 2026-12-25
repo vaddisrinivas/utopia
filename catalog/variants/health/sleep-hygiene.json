@@ -5,10 +5,10 @@
  "icon": "bed",
  "color": "#3949ab",
  "category": "Health",
- "desc": "Nightly checklist for better sleep.",
+ "desc": "A checklist for the evening, with a daily reminder.",
  "item": "habit",
  "items": "habits",
- "tip": "Reset each evening.",
+ "tip": "Untick them each evening.",
  "kind": "checklist",
  "fields": [
   {
@@ -79,7 +79,8 @@
  "with": [
   "healthdata",
   "voice",
-  "place"
+  "place",
+  "clock"
  ],
  "replaces": [
   "sleep-hygiene"

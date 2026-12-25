@@ -2,6 +2,9 @@
 import { newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSContext, type QuickJSHandle, type QuickJSRuntime } from "quickjs-emscripten";
 import { DEFAULT_LIMITS, SandboxError, type Json, type Sandbox, type SandboxLimits } from "./types";
 
+/** Node finds the engine's wasm file itself. The web build ships it as an asset, as packages/native/zxing.web.ts does (the content policy allows 'wasm-unsafe-eval'). */
+const wasmAt = (): { wasmLocation?: string } => (typeof process !== "undefined" && process.versions?.node ? {} : { wasmLocation: require("expo-asset").Asset.fromModule(require("@jitl/quickjs-wasmfile-release-sync/wasm")).uri }); // required lazily: Node never loads them
+
 type Dispatch = (name: string, args: Json[]) => Promise<Json>;
 
 export async function createEngine(names: string[], dispatch: Dispatch, limits: SandboxLimits = {}): Promise<Sandbox> {
@@ -10,7 +13,7 @@ export async function createEngine(names: string[], dispatch: Dispatch, limits: 
   // its own bounded WebAssembly.Memory: past it, malloc fails and the script gets an out-of-memory error. The wasm binary is compiled once by the engine.
   const pages = (n: number) => Math.ceil(n / 65536);
   const wasmMemory = new WebAssembly.Memory({ initial: 256, maximum: Math.max(256, pages(L.memoryBytes + (16 << 20))) });
-  const QuickJS = await newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmMemory } as never));
+  const QuickJS = await newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmMemory, ...wasmAt() } as never));
   const rt: QuickJSRuntime = QuickJS.newRuntime();
   rt.setMemoryLimit(L.memoryBytes);
   rt.setMaxStackSize(L.stackBytes);
@@ -20,16 +23,17 @@ export async function createEngine(names: string[], dispatch: Dispatch, limits: 
   const vm: QuickJSContext = rt.newContext();
   let dead = false;
 
-  const slice = <T>(f: () => T): T => { deadline = Date.now() + L.timeoutMs; try { return f(); } finally { deadline = Infinity; } };
+  const slice = <T>(f: () => T): T => { const was = deadline; deadline = Math.min(was, Date.now() + L.timeoutMs); try { return f(); } finally { deadline = was; } }; // every touch of the realm runs inside one: reading a value can run its code
   const pump = () => { // run promise jobs (after eval and after each host call settles)
     if (dead) return;
     const r = slice(() => rt.executePendingJobs());
     if (r.error) { r.error.dispose(); }
   };
+  const json = vm.getProp(vm.global, "JSON"), parse = vm.getProp(json, "parse"); // taken before the code runs, so it can't swap them
   const fromJson = (v: Json): QuickJSHandle => { // JSON -> a value in the realm (host data is data, never code)
     if (v === null || v === undefined) return vm.null;
-    const parse = vm.getProp(vm.global, "JSON"); const p = vm.getProp(parse, "parse"); const s = vm.newString(JSON.stringify(v));
-    try { return vm.unwrapResult(vm.callFunction(p, parse, s)); } finally { s.dispose(); p.dispose(); parse.dispose(); }
+    const s = vm.newString(JSON.stringify(v));
+    try { return vm.unwrapResult(vm.callFunction(parse, json, s)); } finally { s.dispose(); }
   };
 
   // The `host` object: only granted functions exist on it. Each returns a Promise settled from the host side.
@@ -39,9 +43,9 @@ export async function createEngine(names: string[], dispatch: Dispatch, limits: 
       const args = hs.map((h) => vm.dump(h) as Json);
       const d = vm.newPromise();
       dispatch(name, args).then(
-        (v) => { if (dead) return; const h = fromJson(v); d.resolve(h); h.dispose(); },
-        (e) => { if (dead) return; const h = vm.newError(String((e as Error)?.message ?? e)); d.reject(h); h.dispose(); },
-      ).then(pump);
+        (v) => { if (!dead) slice(() => { const h = fromJson(v); d.resolve(h); h.dispose(); }); },
+        (e) => { if (!dead) slice(() => { const h = vm.newError(String((e as Error)?.message ?? e)); d.reject(h); h.dispose(); }); },
+      ).then(pump, () => undefined); // cut off by the limit: the call that waits for it ends at its wall time
       return d.handle;
     });
     vm.setProp(hostObj, name, fn);
@@ -62,12 +66,12 @@ export async function createEngine(names: string[], dispatch: Dispatch, limits: 
 
   const settle = async (h: QuickJSHandle): Promise<Json> => {
     try {
-      if (vm.getPromiseState(h).type === "fulfilled" && (vm.getPromiseState(h) as { notAPromise?: boolean }).notAPromise) return vm.dump(h) as Json;
-      const p = vm.resolvePromise(h);
+      if (vm.getPromiseState(h).type === "fulfilled" && (vm.getPromiseState(h) as { notAPromise?: boolean }).notAPromise) return slice(() => vm.dump(h) as Json);
+      const p = slice(() => vm.resolvePromise(h));
       pump();
       const r = await p;
-      if (r.error) { const e = vm.dump(r.error); r.error.dispose(); throw fail(new Error(typeof e === "object" && e ? String((e as { message?: string }).message ?? JSON.stringify(e)) : String(e))); } // fail() keeps a CPU-limit interrupt a timeout, not a script error
-      const v = vm.dump(r.value) as Json; r.value.dispose();
+      if (r.error) { const e = slice(() => vm.dump(r.error)); r.error.dispose(); throw fail(new Error(typeof e === "object" && e ? String((e as { message?: string }).message ?? JSON.stringify(e)) : String(e))); } // fail() keeps a CPU-limit interrupt a timeout, not a script error
+      const v = slice(() => vm.dump(r.value) as Json); r.value.dispose();
       return v;
     } finally { h.dispose(); }
   };
@@ -96,7 +100,7 @@ export async function createEngine(names: string[], dispatch: Dispatch, limits: 
     }),
     dispose() {
       if (dead) return; dead = true;
-      try { vm.dispose(); rt.dispose(); } catch { /* handles still held by a pending call: the module frees them with the heap */ }
+      try { parse.dispose(); json.dispose(); vm.dispose(); rt.dispose(); } catch { /* handles still held by a pending call: the module frees them with the heap */ }
     },
   };
   return sb;

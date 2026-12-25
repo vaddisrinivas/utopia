@@ -1,0 +1,75 @@
+{
+ "family": "work",
+ "id": "timetrack-client-clock",
+ "name": "Client Clock",
+ "icon": "receipt",
+ "color": "#f59e0b",
+ "category": "Work",
+ "desc": "Hours for each client, a target for the week, and a bill from the hours not billed yet.",
+ "item": "session",
+ "items": "sessions",
+ "fields": [
+  {
+   "key": "task",
+   "label": "Task",
+   "type": "text"
+  },
+  {
+   "key": "client",
+   "label": "Client",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "hours",
+   "label": "Hours",
+   "type": "number",
+   "unit": "h"
+  },
+  {
+   "key": "billable",
+   "label": "Billable",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "task": "Logo work",
+   "client": "Acme",
+   "date": "2026-12-01",
+   "hours": 3,
+   "billable": true
+  },
+  {
+   "id": "s2",
+   "task": "Call",
+   "client": "Nova",
+   "date": "2026-12-02",
+   "hours": 1,
+   "billable": false
+  },
+  {
+   "id": "s3",
+   "task": "Report",
+   "client": "Acme",
+   "date": "2026-12-03",
+   "hours": 4,
+   "billable": true
+  }
+ ],
+ "face": "task",
+ "omit": [
+  "steps"
+ ],
+ "with": [
+  "timer",
+  "weektarget",
+  "bill",
+  "person"
+ ]
+}

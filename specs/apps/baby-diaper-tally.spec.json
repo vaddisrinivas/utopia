@@ -30,7 +30,12 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Wet",
+     "Dirty",
+     "Both"
+    ]
    }
   ],
   "seed": [
@@ -58,7 +63,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "count"
  },
  "extras": {
   "computed": {
@@ -66,7 +72,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/changes"
+      "@path": "/view/counted"
      },
      "by": "kind",
      "field": "count"
@@ -81,7 +87,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/changes"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -99,7 +105,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/changes"
+      "@path": "/view/counted"
      },
      "date": "date",
      "days": 14
@@ -136,20 +142,12 @@
    ],
    "bump": [
     {
-     "patch": "/changes",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "count": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -208,6 +206,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/count"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/count"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/changes",
          "id": {
           "@path": "/ui/editing"
@@ -218,9 +242,6 @@
           },
           "date": {
            "@path": "/draft/date"
-          },
-          "count": {
-           "@path": "/draft/count"
           },
           "kind": {
            "@call": "first",
@@ -329,18 +350,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
     }
    ]
   },
@@ -516,7 +525,19 @@
       "name": "x",
       "date": "2026-01-01",
       "count": 0,
-      "kind": "x"
+      "kind": "x",
+      "counted": "x",
+      "remind": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

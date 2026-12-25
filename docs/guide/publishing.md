@@ -15,7 +15,7 @@ You need a relay first: **Settings → Storage → All your devices → More**. 
 
 ### Turn it on
 
-1. Open **Settings → Data → Your data & workflows**.
+1. Open **Settings → Your data**.
 2. Tap **Publish a list…**.
 3. Find the list. Each row is "App name — list name".
 4. Turn on a format.
@@ -34,7 +34,11 @@ Each format is on or off on its own.
 
 ### Take it down
 
-Turn the formats off. When the last one goes off, the link is revoked and stops working at once. A fresh link gets a new random address, so the old one can't be guessed again.
+Turn the formats off. When the last one goes off, the link is revoked and stops working at once. This goes to the relay the list was put on, also when your sync uses another one now or is off. If that relay doesn't confirm it, you see "Still public" and can try again.
+
+A list published with version 2.8.7 or older has no relay noted. The next time you change it, Utopia first takes the page down on the relay you use now; if it never was there, a message in your inbox says that an older page may still be public and how to take it down. The list stays marked **Public** until that relay confirms it.
+
+A list whose app you removed stays public, and stays on this screen with one switch that takes it down. A fresh link gets a new random address, so the old one can't be guessed again.
 
 ### What to know
 
@@ -52,7 +56,7 @@ A source is a link to a list of app files (an `index.json`). Other people add it
 
 ### Add a source (as a reader)
 
-1. Open **Settings → Data → App sources**.
+1. Open **Settings → App sources**.
 2. Paste the address, one per line. Only `http` and `https` links count.
 3. Tap **Save & refresh**.
 

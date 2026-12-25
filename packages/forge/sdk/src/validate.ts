@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { validatePackage } from "@utopia/runtime/package";
 import { checkLogic } from "@utopia/runtime/logic/check";
+import { needsProblem } from "@utopia/spec/src/needs";
 import { moduleProblems, type Lib } from "@utopia/spec/src/modules";
 
 const V3 = ["modules", "imports", "logic", "components", "slots", "uses", "demo"];
@@ -19,5 +20,5 @@ export function validateFile(file: Record<string, unknown>, libs: Lib[] = []): s
     out.push(...moduleProblems(file, libs), ...checkLogic(file.logic));
     file = { ...Object.fromEntries(Object.entries(file).filter(([k]) => !V3.includes(k))), spec: "2" };
   }
-  return [...out, ...validatePackage(file).errors];
+  return [...out, ...validatePackage(file).errors, ...needsProblem(file)];
 }

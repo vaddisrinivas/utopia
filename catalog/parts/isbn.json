@@ -1,0 +1,88 @@
+{
+ "id": "isbn",
+ "summary": "Scan a book's barcode and its title is filled in from Open Library.",
+ "provides": [
+  "native:scan",
+  "native:fetch",
+  "permission:camera"
+ ],
+ "perms": [
+  "camera",
+  "web"
+ ],
+ "hosts": [
+  "openlibrary.org"
+ ],
+ "ui": {
+  "book": {}
+ },
+ "actions": {
+  "scan": [
+   {
+    "native": "scan",
+    "into": "/draft/code"
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "native": "fetch",
+    "args": {
+     "url": {
+      "@call": "formatString",
+      "args": {
+       "value": "https://openlibrary.org/isbn/${/draft/code}.json"
+      }
+     }
+    },
+    "into": "/ui/book"
+   },
+   {
+    "if": {
+     "@call": "and",
+     "args": {
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/{{title}}"
+         }
+        }
+       },
+       {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/book/title"
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "set": "/draft/{{title}}",
+      "to": {
+       "@path": "/ui/book/title"
+      }
+     },
+     {
+      "toast": {
+       "@call": "formatString",
+       "args": {
+        "value": "Found ${/ui/book/title}"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

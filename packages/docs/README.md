@@ -6,7 +6,8 @@ Generated documentation content bundle (content.gen.ts) shipped with the app.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/docs/<path>`, importer count):
 
-- `content.gen` (3)
+- `links` (3)
+- `content.gen` (2)
 
 ## Dependencies
 

@@ -6,4 +6,3 @@ export type { ArFile, ArImage, ArStatus, ArSupport, ArViewProps } from "./arNati
 export const arSupport = (): Promise<ArSupport> => Promise.resolve("no");
 export const NativeAr: ComponentType<ArViewProps> | null = null;
 export const arSaveWorld = (): Promise<boolean> => Promise.resolve(false);
-export const arInspect = (): Promise<null> => Promise.resolve(null);

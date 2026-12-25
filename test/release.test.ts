@@ -1,6 +1,8 @@
 // Store-ready builds (README "Store-ready builds", docs/STORE-CHECKLIST.md): local only, signed only when the owner's values are set.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 const SCRIPTS = ["scripts/release-android.sh", "scripts/release-ios.sh", "scripts/mac.sh"];
 const expo = JSON.parse(readFileSync("app.json", "utf8")).expo, brand = JSON.parse(readFileSync("brand.json", "utf8")); // the ids live in brand.json (app.config.ts)
@@ -28,6 +30,47 @@ describe("release builds", () => {
     expect(Number.isInteger(expo.android.versionCode)).toBe(true);
     expect(expo.ios.privacyManifests.NSPrivacyTracking).toBe(false);
     for (const t of expo.ios.privacyManifests.NSPrivacyAccessedAPITypes) expect(t.NSPrivacyAccessedAPITypeReasons.length).toBeGreaterThan(0);
+  });
+});
+
+describe("release-ios.sh and the git-ignored ios/ project", () => {
+  const plist = (v: string, n: string) => `<plist><dict>\n<key>CFBundleShortVersionString</key>\n<string>${v}</string>\n<key>CFBundleVersion</key>\n<string>${n}</string>\n</dict></plist>\n`;
+  // the script in a throwaway tree, every Apple tool a stub: npx writes ios/ from new.plist, xcodebuild archives whatever `built` names
+  const run = (ios: string | null, built = "ios/Utopia/Info.plist") => {
+    const dir = mkdtempSync(join(tmpdir(), "ipa-")), put = (f: string, text: string) => (mkdirSync(resolve(dir, f, ".."), { recursive: true }), writeFileSync(join(dir, f), text));
+    put("scripts/release-ios.sh", readFileSync("scripts/release-ios.sh", "utf8"));
+    put("app.json", JSON.stringify({ expo: { version: "9.1.0", ios: { buildNumber: "7" } } }));
+    put("new.plist", plist("9.1.0", "7"));
+    put("old.plist", plist("2.6.0", "7"));
+    const project = (from: string) => `mkdir -p ios/Utopia ios/Utopia.xcodeproj ios/Utopia.xcworkspace && cp ${from} ios/Utopia/Info.plist`;
+    const stubs = {
+      npx: `echo "$*" >> prebuild.log; ${project("new.plist")}`,
+      pod: "true",
+      xcodebuild: `a=dist-native/ios/Utopia.xcarchive/Products/Applications/Utopia.app; mkdir -p $a; cp ${built} $a/Info.plist`,
+      plutil: `sed -n "/<key>$2<\\/key>/{n;s/.*<string>\\(.*\\)<\\/string>.*/\\1/p;}" "$6"`,
+    };
+    for (const [n, body] of Object.entries(stubs)) (put(`bin/${n}`, `#!/bin/sh\n${body}\n`), chmodSync(join(dir, "bin", n), 0o755));
+    if (ios !== null) (execFileSync("sh", ["-c", project("new.plist")], { cwd: dir }), put("ios/Utopia/Info.plist", ios));
+    const r = spawnSync("sh", ["scripts/release-ios.sh"], { cwd: dir, env: { ...process.env, APPLE_TEAM_ID: "", PATH: `${dir}/bin:${process.env.PATH}` }, encoding: "utf8" });
+    const prebuilt = existsSync(join(dir, "prebuild.log")) ? readFileSync(join(dir, "prebuild.log"), "utf8") : "";
+    rmSync(dir, { recursive: true, force: true });
+    return { status: r.status, out: r.stdout + r.stderr, prebuilt };
+  };
+  it("a project from another version or build number is made again", () => {
+    for (const stale of [plist("2.6.0", "7"), plist("9.1.0", "6")]) {
+      const r = run(stale);
+      expect(r.prebuilt, r.out).toContain("--clean");
+      expect(r.status, r.out).toBe(0);
+    }
+  });
+  it("a project at app.json's version is kept", () => {
+    expect(run(plist("9.1.0", "7"))).toMatchObject({ status: 0, prebuilt: "" });
+    expect(run(null).status).toBe(0);
+  });
+  it("a built app stamped with another version fails the build", () => {
+    const r = run(plist("9.1.0", "7"), "old.plist");
+    expect(r.status, r.out).toBe(1);
+    expect(r.out).toContain("2.6.0");
   });
 });
 
@@ -95,5 +138,36 @@ describe("site smoke (scripts/smoke-release.sh site)", () => {
   it("the workflow passes the origin ip and the optional header secret, never a value", () => {
     const wf = readFileSync(".github/workflows/release.yml", "utf8");
     expect(wf).toMatch(/SMOKE_ORIGIN_HOST=.*github\.io/); expect(wf).toContain("secrets.SMOKE_HEADER");
+  });
+});
+
+describe("the fork guide (REL-9)", () => {
+  it("does not say a pushed tag releases while the Release workflow only starts by hand", () => {
+    const wf = readFileSync(".github/workflows/release.yml", "utf8"), guide = readFileSync("docs/guide/fork.md", "utf8");
+    if (/^\s+push:/m.test(wf)) return;
+    expect(guide + wf.split("\nname:")[0]).not.toMatch(/push(ing)? (a tag|v\d)/i);
+    expect(guide).toMatch(/Run workflow/);
+  });
+});
+
+describe("nothing goes out without the catalog, or signed with another key (REL-12)", () => {
+  it("both web-building workflows stop on a missing catalog, and the APK smoke is told the signer", () => {
+    for (const f of ["pages.yml", "release.yml"]) expect(readFileSync(`.github/workflows/${f}`, "utf8"), f).toMatch(/test -f public\/toolpack\/index\.json && test -f public\/catalog\/index\.json \|\|/);
+    expect(readFileSync(".github/workflows/release.yml", "utf8")).toMatch(/ANDROID_CERT_SHA256: "\$\{\{ vars\.ANDROID_CERT_SHA256 \}\}"[^]*?smoke-release\.sh apk/);
+  });
+  it("an APK signed with another certificate than ANDROID_CERT_SHA256 fails", () => {
+    const sdk = mkdtempSync(join(tmpdir(), "sdk-")), tools = join(sdk, "build-tools/36"), mine = "ab".repeat(32);
+    mkdirSync(tools, { recursive: true });
+    const stub = (n: string, body: string) => (writeFileSync(join(tools, n), `#!/bin/sh\n${body}\n`), chmodSync(join(tools, n), 0o755));
+    stub("aapt2", `echo "package: name='a.b' versionCode='1' versionName='1.0.0'"`);
+    stub("apksigner", `case "$*" in *--print-certs*) echo "Signer #1 certificate SHA-256 digest: ${mine}";; *) echo "Verified using v2 scheme (APK Signature Scheme v2): true";; esac`);
+    const smoke = (cert: string) => spawnSync("bash", ["scripts/smoke-release.sh", "apk", "x.apk", "1.0.0", "a.b"], { env: { ...process.env, ANDROID_HOME: sdk, ANDROID_CERT_SHA256: cert }, encoding: "utf8" });
+    const keytool = mine.toUpperCase().match(/../g)!.join(":");
+    expect(smoke("").status).toBe(0);
+    expect(smoke(`${"CD:".repeat(31)}CD, ${keytool}`).status).toBe(0);
+    const other = smoke("CD:".repeat(31) + "CD");
+    expect(other.status).toBe(1);
+    expect(other.stdout).toContain("another key");
+    rmSync(sdk, { recursive: true, force: true });
   });
 });

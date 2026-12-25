@@ -1,21 +1,24 @@
+import type { JsonObject } from "@utopia/a2ui";
+import { isObj } from "@utopia/util/obj";
+import { RESUME } from "@utopia/util/left";
 import { ls } from "@utopia/util/store";
 // Pick up where you left off (docs/guide/resume.md): the screen an app was on, a note when you parked it, and what changed while you were away.
 // Selected record, draft and form text already live in the app's saved data; this keeps the one thing that was not: where in the app you were.
 export type Resume = { stack: string[]; at: number; note?: string; parked?: boolean };
-const KEY = (id: string) => `utopia:resume:${id}`, PARKED = "utopia:parked", VISIT = "utopia:lastVisit", HIDDEN = "utopia:awayHidden";
+const PARKED = "utopia:parked", VISIT = "utopia:lastVisit", HIDDEN = "utopia:awayHidden";
 const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 
 /** Where an app was left: its screens, innermost last. Only kept when it is deeper than its first screen (or parked), so a fresh open stays fresh. */
 export function saveResume(id: string, stack: string[], note?: string, now = Date.now()) {
   const was = resumeOf(id), parked = !!note || (!!was?.parked && stack.length > 1), kept = note ?? (parked ? was?.note : undefined);
   if (stack.length < 2 && !note) return was?.parked && now - was.at < 5000 ? undefined : endResume(id); // leaving right after parking must not undo it
-  ls().setItem(KEY(id), JSON.stringify({ stack, at: now, ...(kept && { note: kept }), ...(parked && { parked: true }) } satisfies Resume));
+  ls().setItem(RESUME(id), JSON.stringify({ stack, at: now, ...(kept && { note: kept }), ...(parked && { parked: true }) } satisfies Resume));
   const list = parkedList().filter((p) => p !== id);
   ls().setItem(PARKED, JSON.stringify(parked ? [id, ...list] : list));
 }
-export const resumeOf = (id: string): Resume | null => read<Resume | null>(KEY(id), null);
+export const resumeOf = (id: string): Resume | null => read<Resume | null>(RESUME(id), null);
 export function endResume(id: string) {
-  ls().removeItem(KEY(id));
+  ls().removeItem(RESUME(id));
   ls().setItem(PARKED, JSON.stringify(parkedList().filter((p) => p !== id)));
 }
 const parkedList = () => read<string[]>(PARKED, []);
@@ -23,6 +26,10 @@ const parkedList = () => read<string[]>(PARKED, []);
 export const parked = (): { app: string; note: string; at: number }[] => parkedList().flatMap((app) => { const r = resumeOf(app); return r?.parked ? [{ app, note: r.note ?? "", at: r.at }] : []; });
 /** The saved screens that still exist in the app (it may have been updated since); empty when none do. */
 export const restorable = (r: Resume | null, screens: string[]): string[] => (r && screens.includes(r.stack[0]) ? r.stack.filter((s) => screens.includes(s)) : []);
+
+/** The app is shut by its own lock, or its open row is locked: its screen comes back only through the app's own Unlock. */
+export const lockedOpen = (d: JsonObject): boolean => (d.view as JsonObject | undefined)?.locked === true || lockedRow(d);
+export const lockedRow = (d: JsonObject): boolean => { const id = (d.ui as JsonObject | undefined)?.open; return !!id && Object.values(d).some((l) => Array.isArray(l) && l.some((r) => isObj(r) && r.id === id && r.locked === true)); };
 
 /** Away for this long and Home says what happened meanwhile. */
 export const AWAY = 4 * 36e5;

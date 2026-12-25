@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "late-payers",
   "name": "Late Payers",
   "icon": "snail",
   "color": "#b56576",
   "category": "Money",
-  "desc": "Overdue invoices with reminder history.",
+  "desc": "Overdue invoices and the last reminder you sent.",
   "item": "overdue",
   "items": "overdues",
   "fields": [
@@ -25,7 +25,13 @@
    {
     "key": "reminders",
     "label": "Reminders",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "None",
+     "First",
+     "Second",
+     "Final"
+    ]
    },
    {
     "key": "paid",
@@ -56,220 +62,10 @@
     "paid": true
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money",
+   "unsettled"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/overdues"
-     },
-     "by": "reminders",
-     "field": "owed"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "client",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/overdues"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "reminders": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/client"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Client is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/overdues",
-         "top": true,
-         "item": {
-          "client": {
-           "@path": "/draft/client"
-          },
-          "owed": {
-           "@path": "/draft/owed"
-          },
-          "reminders": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/reminders"
-            }
-           }
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/overdues",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "client": {
-           "@path": "/draft/client"
-          },
-          "owed": {
-           "@path": "/draft/owed"
-          },
-          "reminders": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/reminders"
-            }
-           }
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Overdue saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🐌 Late Payers\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "client"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "overdues": {
-     "text": "client"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "2b71ba2f7ec20251"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "client": "",
-    "owed": 0,
-    "reminders": [
-     "None"
-    ],
-    "paid": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "client"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {

@@ -1,0 +1,75 @@
+{
+ "id": "openlink",
+ "summary": "Open the address kept with an item, straight from the list.",
+ "needs": [
+  "url"
+ ],
+ "provides": [
+  "native:openUrl"
+ ],
+ "perms": [
+  "web"
+ ],
+ "rowActions": [
+  {
+   "label": "Open",
+   "action": {
+    "event": {
+     "name": "open_link",
+     "context": {
+      "url": {
+       "@path": "url"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "open_link": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/$event/url"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "No address saved"
+     }
+    ],
+    "else": [
+     {
+      "native": "openUrl",
+      "args": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "regex",
+         "args": {
+          "value": {
+           "@path": "/$event/url"
+          },
+          "pattern": "^https?://"
+         }
+        },
+        "then": {
+         "@path": "/$event/url"
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "https://${/$event/url}"
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

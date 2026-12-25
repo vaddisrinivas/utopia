@@ -3,6 +3,7 @@ import { ops, provide, system } from "../capabilities";
 import { choose, lazyApp } from "./kit";
 import { t, type StringKey } from "../strings";
 import { w } from "../strings/localize";
+import { ls } from "@utopia/util/store";
 import { pick } from "./shared";
 const app = lazyApp("accessibility");
 
@@ -17,11 +18,11 @@ provide("accessibility", "Rows of choices for text size, target size, contrast, 
   style: pick("style", ["gentle", "snappy"], (k) => ({ gentle: w("Gentle"), snappy: w("Snappy") })[k] ?? k),
 }));
 /** The one-tap large-controls preset (for a recipient who needs bigger text and touch targets): text one step under the largest, 56-point targets. */
-export type LargeControls = { scale: TextScale; target: "56" };
-export const LARGE_CONTROLS: LargeControls = { scale: "larger", target: "56" };
+type LargeControls = { scale: TextScale; target: "56" };
+const LARGE_CONTROLS: LargeControls = { scale: "larger", target: "56" };
 ops("accessibility", {
   large: ["Switch on large text and large touch targets in one tap; it saves and reloads Utopia", "", () => {
-    globalThis.localStorage.setItem(TEXT_SCALE_KEY, LARGE_CONTROLS.scale); // the second pref reloads, so the first is written straight
+    choose(TEXT_SCALE_KEY, LARGE_CONTROLS.scale, ls().getItem(TEXT_SCALE_KEY), "Accessibility changed"); // shown at once; the targets need the reload
     return choose(TARGET_SIZE_KEY, LARGE_CONTROLS.target, globalThis.localStorage.getItem(TARGET_SIZE_KEY), "Accessibility changed");
   }],
 });

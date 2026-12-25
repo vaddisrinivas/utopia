@@ -19,13 +19,21 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sweater",
+     "Socks",
+     "Scarf",
+     "Hat",
+     "Blanket"
+    ]
    },
    {
     "key": "progress",
     "label": "Progress",
     "type": "number",
-    "unit": "%"
+    "unit": "%",
+    "sum": false
    },
    {
     "key": "finished",
@@ -220,11 +228,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

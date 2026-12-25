@@ -12,7 +12,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          {"id": "root", "component": "Column", "children": {"componentId": "bad", "path": "/$sys/live.join/bad"}},
+          {"id": "root", "component": "Page", "children": {"componentId": "bad", "path": "/$sys/live.join/bad"}},
           {"id": "bad", "component": "Text", "variant": "caption", "text": {"@path": "text"}}
         ]
       }

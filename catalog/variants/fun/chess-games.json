@@ -27,6 +27,7 @@
   },
   {
    "key": "rating",
+   "sum": false,
    "label": "Opp rating",
    "type": "number",
    "min": 400,

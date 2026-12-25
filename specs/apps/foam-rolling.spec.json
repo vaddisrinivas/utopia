@@ -19,11 +19,16 @@
    {
     "key": "side",
     "label": "Side",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Left",
+     "Right",
+     "Both"
+    ]
    },
    {
     "key": "sec",
-    "label": "Sec",
+    "label": "Seconds",
     "type": "number"
    },
    {
@@ -219,11 +224,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "health",
   "id": "posture-checks",
   "name": "Posture Checks",
   "icon": "human-handsdown",
@@ -19,7 +19,13 @@
    {
     "key": "spot",
     "label": "Spot",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Desk",
+     "Car",
+     "Sofa",
+     "Phone"
+    ]
    },
    {
     "key": "times",
@@ -47,313 +53,7 @@
     "times": 4
    }
   ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/checks"
-     },
-     "by": "spot",
-     "field": "times"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "note",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/checks"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "spot": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "bump": [
-    {
-     "patch": "/checks",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "times": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
-     }
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/note"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Context is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/checks",
-         "top": true,
-         "item": {
-          "note": {
-           "@path": "/draft/note"
-          },
-          "spot": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/spot"
-            }
-           }
-          },
-          "times": {
-           "@path": "/draft/times"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/checks",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "note": {
-           "@path": "/draft/note"
-          },
-          "spot": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/spot"
-            }
-           }
-          },
-          "times": {
-           "@path": "/draft/times"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Check saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧍 Posture Checks\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "note"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "home": [
-    {
-     "id": "r_body",
-     "component": "Row",
-     "align": "center",
-     "children": [
-      "r_info"
-     ]
-    },
-    {
-     "id": "r_info",
-     "component": "Column",
-     "weight": 1,
-     "children": [
-      "r_title",
-      "r_meta"
-     ]
-    },
-    {
-     "id": "r_title",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "**${note}**"
-      }
-     }
-    },
-    {
-     "id": "r_meta",
-     "component": "Text",
-     "text": {
-      "@call": "formatString",
-      "args": {
-       "value": "${spot} · ${times} resets"
-      }
-     },
-     "variant": "caption"
-    }
-   ]
-  },
-  "props": {
-   "home": {
-    "list": {
-     "item": {
-      "view": "r_body"
-     },
-     "primary": {
-      "label": "+1",
-      "action": {
-       "event": {
-        "name": "bump",
-        "context": {
-         "id": {
-          "@path": "id"
-         },
-         "v": {
-          "@path": "times"
-         }
-        }
-       }
-      }
-     },
-     "actions": [
-      {
-       "label": "Edit",
-       "action": {
-        "event": {
-         "name": "edit",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "a11y": "Edit check"
-      }
-     ]
-    }
-   }
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "7f94306cdf301030"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "note": "",
-    "spot": [
-     "Desk"
-    ],
-    "times": 0
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "note"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "kind": "counter"
  },
  "tests": [
   {
@@ -363,7 +63,18 @@
      {
       "note": "x",
       "spot": "x",
-      "times": 0
+      "times": 0,
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

@@ -1,15 +1,16 @@
-import { newUuid } from "@utopia/util/id";
 import { CAP_NAME } from "@utopia/capabilities";
-import { NATIVE, type Permission } from "./package";
-import { permAllowed } from "@utopia/net/egress";
+import { IMPLIED, gate, NATIVE, type Permission, type UtopiaMeta } from "./package";
+import { checkBudget } from "./budget";
+import { hostAllowed, permAllowed } from "@utopia/net/egress";
+import { isObj } from "@utopia/util/obj";
 import { w } from "@utopia/util/say";
-import { b64 as bytesB64, unb64, unutf8, utf8 } from "@utopia/util/bytes";
 import { saveFailed } from "@utopia/net/failed";
 import { keygen, keyOf } from "@utopia/spec/sign";
-import { canon } from "@utopia/util/json";
 import { auditLog } from "./safety";
-import { holds as holdsInvite, sign as signInvite } from "./session/invite";
+import type { Role } from "./session/session";
 import { ls } from "@utopia/util/store";
+import { release } from "@utopia/util/held";
+import { appKeys, isOff, switched, switchedOff } from "@utopia/util/keys";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
 const LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
@@ -31,15 +32,21 @@ const put = (k: string, v: unknown) => {
   }
 };
 
+/** Told when what an app may read changes (a link switched, an app allowed or not), so what is on screen follows. */
+const watching = new Set<() => void>();
+export const onAccess = (f: () => void) => (watching.add(f), () => void watching.delete(f));
+export const accessChanged = () => watching.forEach((f) => f());
+
 const offKey = (id: string) => `utopia:nolink:${id}`;
 /** Per device: the "app/key" links an app's reads are switched off for (default on). */
 export const links = {
-  off: (reader: string): string[] => read<string[]>(offKey(reader)) ?? [],
-  isOff: (reader: string, link: string) => links.off(reader).includes(link),
+  off: (reader: string): string[] => switchedOff(ls()?.getItem(offKey(reader))),
+  isOff: (reader: string, link: string) => isOff(links.off(reader), link),
   set: (reader: string, link: string, on: boolean) => {
-    const rest = links.off(reader).filter((l) => l !== link), next = on ? rest : [...rest, link];
+    const next = switched(links.off(reader), link, on);
     if (next.length) put(offKey(reader), next);
     else ls().removeItem(offKey(reader));
+    accessChanged();
   },
 };
 
@@ -54,17 +61,20 @@ export const auditCsv = () => ["time,app,permission,change", ...audit().map((c) 
 export const refused = (app: string, perm: string) => put(AUDIT, [{ app, perm, on: false, at: Date.now() }, ...audit()].slice(0, MAX * 2));
 
 export const perms = {
-  denied: (id: string): string[] => read<string[]>(denyKey(id)) ?? [],
-  isDenied: (id: string, perm: string) => perms.denied(id).includes(perm),
+  denied: (id: string): string[] => switchedOff(ls()?.getItem(denyKey(id))),
+  isDenied: (id: string, perm: string) => isOff(perms.denied(id), perm),
   /** Switch one permission off or on for an app; no denials left removes the key. */
   allow: (id: string, perm: string, on: boolean) => {
-    const rest = perms.denied(id).filter((p) => p !== perm), next = on ? rest : [...rest, perm];
+    const next = switched(perms.denied(id), perm, on);
     if (next.length) put(denyKey(id), next);
     else ls().removeItem(denyKey(id));
     put(AUDIT, [{ app: id, perm, on, at: Date.now() }, ...audit()].slice(0, MAX * 2));
+    if (!on) release(id, perm);
   },
   /** Newest first, no arguments or values. */
   uses: (): Use[] => read<Use[]>(LOG) ?? [],
+  /** The uses of an app that came back, beside the others'. */
+  putBack: (uses: Use[]) => { if (uses.length) put(LOG, [...perms.uses(), ...uses].sort((a, b) => b.at - a.at)); },
   /** Uses of each permission by an app in the last week. */
   week: (id: string, now = Date.now()): Record<string, number> => {
     const out: Record<string, number> = {};
@@ -73,10 +83,9 @@ export const perms = {
   },
 };
 
-/** Removing an app forgets its denials, link switches and use log. */
+/** Removing an app forgets its own keys that go with it (util/keys.ts) and its use log. */
 export const forget = (id: string) => {
-  ls().removeItem(denyKey(id));
-  ls().removeItem(offKey(id));
+  appKeys("dies").forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
   const left = audit().filter((c) => c.app !== id);
   if (left.length) put(AUDIT, left);
   else ls().removeItem(AUDIT);
@@ -85,21 +94,40 @@ export const forget = (id: string) => {
   else ls().removeItem(LOG);
 };
 
-const GATED = new Set<string>(Object.values(NATIVE).filter(Boolean) as string[]);
+let gated: Set<string> | undefined; // worked out at first use: while the app loads, package.ts (which this file and it need from each other) may not be ready
+const GATED = () => (gated ??= new Set<string>([...(Object.values(NATIVE).filter(Boolean) as string[]), ...IMPLIED]));
 /** The declared permissions a switch can actually stop: the ones native calls need (ai and flows have their own controls). */
-export const switchable = (permissions: string[]) => permissions.filter((p) => GATED.has(p));
+export const switchable = (permissions: string[]) => permissions.filter((p) => GATED().has(p));
 
 /** The host's check before a native call: a refusal ("may not use …", to follow the app's name) or null; an allowed call is logged. */
 export function checkNative(id: string, kind: string): string | null {
-  const perm = NATIVE[kind as keyof typeof NATIVE];
+  const perm = IMPLIED.has(kind) ? kind : NATIVE[kind as keyof typeof NATIVE];
   if (!perm) return null;
-  if (!permAllowed(perm)) return `may not use ${perm}: your administrator turned it off`;
+  if (!permAllowed(perm, id)) return `may not use ${perm}: your administrator turned it off`;
   if (perms.isDenied(id, perm)) return `may not use ${perm}: turn it on in Settings`;
   put(LOG, [{ app: id, perm, at: Date.now() }, ...perms.uses()].slice(0, MAX));
   return null;
 }
 
-export const NAME: Partial<Record<Permission, string>> = { ...CAP_NAME, ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs" };
+const LINK_SCHEMES = /^(https?|mailto|tel):/i, APP_SCHEMES = /^(https?|mailto|tel|upi):/i; // upi: a pay link an app builds (upiLink)
+/** May this address be opened? Web ones also only where the administrator allows. */
+function addressRefusal(app: string, url: string, schemes: RegExp): string | null {
+  if (!schemes.test(url)) return "may not open that link: only web, mail, phone and pay links open";
+  return /^https?:/i.test(url) && !hostAllowed(url, app) ? "may not open that link: your administrator doesn't allow that address" : null;
+}
+/**
+ * The one check before something an app shows or does reaches outside it: a refusal ("may not …", to follow the app's name) or null.
+ * `link` is text a person taps. Anything else is a native call: what the app declared (and, for fetch, its hosts), the address it opens,
+ * the administrator's policy, the switches in Settings, then the call budget (`tool` calls are exempt). An allowed native call is logged.
+ */
+export function authorise(app: string, action: string, target: unknown, o: { meta?: UtopiaMeta; tool?: boolean } = {}): string | null {
+  const address = () => String((isObj(target) ? target.url : target) ?? "");
+  if (action === "link") return addressRefusal(app, address(), LINK_SCHEMES);
+  if (!o.meta) return `may not use ${action}: it declares nothing`;
+  return gate(o.meta, action, target) ?? (action === "openUrl" ? addressRefusal(app, address(), APP_SCHEMES) : null) ?? checkNative(app, action) ?? checkBudget(app, action, o.tool);
+}
+
+export const NAME: Partial<Record<Permission | "paste", string>> = { ...CAP_NAME, ai: "AI", web: "the web", notify: "notifications", biometrics: "biometrics", flows: "flows", nfc: "NFC", files: "files", microphone: "the microphone", camera: "the camera", location: "location", contacts: "contacts", calendar: "the calendar", motion: "motion sensors", share: "sharing", sms: "codes from texts", health: "health data", bluetooth: "Bluetooth", serial: "a USB serial device", background: "background runs", paste: "what you copied" };
 export const nameOf = (p: string) => w(NAME[p as Permission] ?? p);
 const times = (n: number) => (n === 1 ? w("once") : w("{n} times", { n }));
 /** "used the microphone 3 times this week", or "" when nothing was used. */
@@ -111,17 +139,22 @@ export const usedThisWeek = (id: string, now = Date.now()) => {
 // ADR 0062 (workspaces) + ADR 0069 (sync v1, the membership log rides the workspace session): who may run which capability in a workspace.
 // People sit in groups; a group grants capability patterns ("data.*", "notes.add", "*"; a leading "!" denies and always wins); a device belongs to a
 // person and may be limited further. Family and team are just workspaces with groups. A workspace this device holds no record of (Personal) is not gated.
-export type Workspace = { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[]; /** Its name, and the apps that belong to it (Personal holds the rest): ADR 0062 §3. */ name?: string; apps?: string[]; agents?: Record<string, AgentMember> };
+export type Workspace = { id: string; owner: string; groups: Record<string, string[]>; people: Record<string, string[]>; devices: Record<string, { person: string; only?: string[] }>; used?: string[]; /** Its name, and the apps that belong to it (Personal holds the rest): ADR 0062 §3. */ name?: string; apps?: string[]; agents?: Record<string, AgentMember>; /** Shared with other people (ADR 0167): this person's role, on every device of theirs, and the owner's key. Who is in is the share's own list. */ share?: { role: Role; owner: string } };
 /** An agent in a workspace (RELEASE-2.7 §16): its own identity (`key` is the public half of its token; the token itself is shown once and never kept), the capabilities it is granted ("!" denies), its own daily budget. */
 export type AgentMember = { name: string; key: string; grants: string[]; budget?: { callsPerDay?: number }; /** Paused: its token and its schedules do nothing until it is switched back on. */ paused?: boolean; at: number };
 const WS_IDS = "utopia:wsIds", WS_LEFT = "utopia:wsLeft", wsKey = (id: string) => `utopia:ws:${id}`;
+/** The workspaces held here; a list that can't be read is made again from the records. */
+const wsIds = (): string[] => {
+  const l = read<string[]>(WS_IDS), s = ls();
+  return l ?? (s?.getItem(WS_IDS) == null ? [] : Array.from({ length: s.length }, (_, i) => s.key(i) ?? "").filter((k) => k.startsWith(wsKey(""))).map((k) => k.slice(wsKey("").length)));
+};
 export const workspaces = {
   get: (id: string) => read<Workspace>(wsKey(id)),
-  set: (w: Workspace) => (put(wsKey(w.id), w), put(WS_IDS, [...new Set([...(read<string[]>(WS_IDS) ?? []), w.id])])),
-  /** Every workspace record this device holds (ADR 0069: they travel in the sync snapshot, so a second device enforces the same people and groups). */
-  all: () => Object.fromEntries((read<string[]>(WS_IDS) ?? []).flatMap((id) => { const w = read<Workspace>(wsKey(id)); return w ? [[id, w] as const] : []; })),
+  set: (w: Workspace) => (put(wsKey(w.id), w), put(WS_IDS, [...new Set([...wsIds(), w.id])])),
+  /** Every workspace record this device holds (ADR 0069: they travel in the sync snapshot, so a second device enforces the same people and groups). `was`: as last synced, for one that can't be read. */
+  all: (was?: Record<string, Workspace>) => Object.fromEntries(wsIds().flatMap((id) => { const w = read<Workspace>(wsKey(id)) ?? (ls().getItem(wsKey(id)) == null ? undefined : was?.[id]); return w ? [[id, w] as const] : []; })),
   /** Leave: forget the record here for good (a sync from another device does not bring it back). */
-  drop: (id: string) => { ls().removeItem(wsKey(id)); put(WS_IDS, (read<string[]>(WS_IDS) ?? []).filter((x) => x !== id)); put(WS_LEFT, [...new Set([...(read<string[]>(WS_LEFT) ?? []), id])]); },
+  drop: (id: string) => { ls().removeItem(wsKey(id)); put(WS_IDS, wsIds().filter((x) => x !== id)); put(WS_LEFT, [...new Set([...(read<string[]>(WS_LEFT) ?? []), id])]); },
   /** Takes the records another device sent: the one with more members used (invites spent) never loses to an older copy of itself. */
   take: (theirs: unknown) => { if (theirs && typeof theirs === "object") for (const [id, w] of Object.entries(theirs as Record<string, Workspace>)) if (w && w.id === id && !(read<string[]>(WS_LEFT) ?? []).includes(id) && typeof w.owner === "string" && (workspaces.get(id)?.used?.length ?? -1) <= (w.used?.length ?? 0)) workspaces.set(w); },
 };
@@ -134,7 +167,8 @@ type Caller = { kind: string; id: string; workspace?: string };
 /** Refusal text (to follow nothing: a whole sentence) or null: may this caller run `cap` in its workspace? Local callers (an app, a workflow, the AI, a job) act as the person at this device and are not gated here. */
 export function workspaceDeny(caller: Caller, cap: string): string | null {
   const ws = caller.workspace ? workspaces.get(caller.workspace) : null;
-  if (!ws || !ASKS.includes(caller.kind as never)) return null;
+  if (!ASKS.includes(caller.kind as never)) return null;
+  if (!ws) return caller.workspace && wsIds().includes(caller.workspace) ? w("This workspace's rules can't be read here, so nothing from outside runs in it.") : null; // held but damaged: closed, not open
   const ag = ws.agents?.[caller.id];
   if (ag?.paused) return `${ag.name} is paused here: ask the workspace owner.`;
   if (ag) return grantAllows(ag.grants, cap) ? null : `${ag.name} isn't granted that here: ask the workspace owner.`;
@@ -144,28 +178,6 @@ export function workspaceDeny(caller: Caller, cap: string): string | null {
   if (!ws.people[who] || matches(groups.filter((p) => p[0] === "!").map((p) => p.slice(1)), cap) || !matches(groups, cap) || (dev?.only && !matches(dev.only, cap)))
     return `${ws.people[who] ? "Your groups here don't allow that" : "You're not in this workspace"}: ask its owner.`;
   return null;
-}
-
-// Invite links: signed by the owner (or a person in the "admin" group), short-lived, usable once; accepting adds the person to the group.
-const LINK = "utopia-ws:", b64 = (s: string) => bytesB64(utf8(s), true);
-type Inv = { v: 1; id: string; ws: string; group: string; from: string; exp: number };
-/** A link that lets one person into `group` of workspace `ws` until `exp` (default 1 day). */
-export function inviteLink(ws: string, group: string, secret: string, o: { ttl?: number; now?: number } = {}): string {
-  const body: Inv = { v: 1, id: newUuid(), ws, group, from: keyOf(secret), exp: (o.now ?? Date.now()) + (o.ttl ?? 86_400_000) };
-  return LINK + b64(JSON.stringify({ ...body, sig: signInvite(secret, canon(body)) }));
-}
-/** Take `person` in through a link: an error sentence, or "" when added. A link works once (replays and expired or forged links are refused). */
-export function acceptInvite(link: string, person: string, now = Date.now()): string {
-  let inv: (Inv & { sig: string }) | undefined;
-  try { inv = JSON.parse(unutf8(unb64(link.slice(LINK.length)))); } catch { /* falls to the check below */ }
-  const ws = link.startsWith(LINK) && inv && workspaces.get(inv.ws);
-  if (!inv || !ws) return "That isn't an invite to a workspace you hold.";
-  const { sig, ...body } = inv;
-  if (!(inv.from === ws.owner || ws.people[inv.from]?.includes("admin")) || !holdsInvite(inv.from, sig, canon(body)) || !ws.groups[inv.group]) return "That invite isn't valid.";
-  if (now > inv.exp) return "That invite has expired: ask for a new one.";
-  if (ws.used?.includes(inv.id)) return "That invite was already used: ask for a new one.";
-  workspaces.set({ ...ws, used: [...(ws.used ?? []), inv.id], people: { ...ws.people, [person]: [...new Set([...(ws.people[person] ?? []), inv.group])] } });
-  return "";
 }
 
 /** Agents in workspaces: add one (its token comes back once), list, remove, find by token, and read its activity (this device's audit trail). */

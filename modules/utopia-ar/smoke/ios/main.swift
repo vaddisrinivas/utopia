@@ -35,7 +35,7 @@ check(ArScene.decode("not json") == nil && ArScene.decode("{}") == ArScene.empty
 print("summary \(scene.summary)")
 check(scene.summary == "{\"audio\":1,\"bodies\":1,\"persist\":{\"key\":\"echo\",\"scope\":\"workspace\"}}", "scene: summary")
 
-// 2. spatial audio: the same level numbers as packages/scene audioSources, and the AVAudioEngine graph
+// 2. spatial audio: the level numbers and the AVAudioEngine graph
 let s = scene.audio[0]
 check(near(ArSpatialAudio.gain(s, distance: 0.5), 1) && near(ArSpatialAudio.gain(s, distance: 3), 1.0 / 3) && ArSpatialAudio.gain(s, distance: 9) == 0, "audio: inverse-distance gain (1 within ref, 1/3 at 3 m, 0 past max)")
 var mute = s; mute.spatial = false; mute.volume = 0.5

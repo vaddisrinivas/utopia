@@ -18,8 +18,14 @@
    },
    {
     "key": "diff",
-    "label": "Diff",
-    "type": "text"
+    "label": "Difficulty",
+    "type": "choice",
+    "options": [
+     "Easy",
+     "Moderate",
+     "Hard",
+     "Epic"
+    ]
    },
    {
     "key": "miles",
@@ -262,11 +268,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

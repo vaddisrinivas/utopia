@@ -12,7 +12,9 @@ import { A2UI_VERSION, type JsonObject } from "@utopia/a2ui/types";
 import { CAPABILITIES, LEVEL, lacking, parsePackage, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { parseText } from "@utopia/blocks/yaml";
 import { majorOf, v2to1 } from "@utopia/spec/src/v1to2";
+import type { RuntimeHost } from "@utopia/runtime/runtime";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 
 export type RunStep = string | { action: string; event?: Record<string, unknown> };
 export type AppTest = { name?: string; data?: JsonObject; run?: RunStep[]; expect?: Record<string, unknown> };
@@ -50,8 +52,10 @@ const dispatch = (rt: AppRuntime, step: RunStep) => {
 };
 
 /** Open each example and run each test against a headless AppRuntime. Never evaluates app data as code. */
-export async function runCases(file: UtopiaPackage & WithCases): Promise<{ results: CaseResult[]; failed: boolean }> {
+/** `host`: what stands in for the device (a buzz or a reminder does nothing). */
+export async function runCases(file: UtopiaPackage & WithCases, host: RuntimeHost = { native: async () => undefined }): Promise<{ results: CaseResult[]; failed: boolean }> {
   const pkg = compiled(file);
+  await loadTypes(pkg); // as the app page does when it opens: without it every app with money or dates failed its own tests
   const results: CaseResult[] = [];
   const examples = Array.isArray(pkg.examples) ? pkg.examples : [];
   const tests = Array.isArray(pkg.tests) ? pkg.tests : [];
@@ -61,7 +65,7 @@ export async function runCases(file: UtopiaPackage & WithCases): Promise<{ resul
   }
   for (const [i, t] of tests.entries()) {
     const problems: string[] = [];
-    const rt = new AppRuntime(pkg, isObj(t?.data) ? t.data : undefined, { toast: () => {}, failed: () => {} });
+    const rt = new AppRuntime(pkg, isObj(t?.data) ? t.data : undefined, { ...host, toast: () => {}, failed: () => {} });
     for (const step of Array.isArray(t?.run) ? t.run : []) await dispatch(rt, step);
     problems.push(...rt.failures);
     for (const [ptr, want] of Object.entries(isObj(t?.expect) ? t.expect : {})) {

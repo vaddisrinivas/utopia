@@ -135,6 +135,55 @@ describe("relay round-trip through publish.ts", () => {
     expect((await fetch(`${hold.url}/p/${id}.rss`)).status).toBe(404);
   });
 
+  it("a page is taken down where it was put: another relay's 404, or no relay now, never passes for that (SEC-4)", async () => {
+    const one = hold.url, put = async () => { hold.url = one; await setFormat("cal", "events", "page", true); return link("cal", "events", "page"); };
+    try {
+      const url = await put();
+      hold.url = "http://127.0.0.1:9"; // sync moved to another relay
+      expect(link("cal", "events", "page")).toBe(url);
+      await setFormat("cal", "events", "page", false);
+      expect((await fetch(url)).status).toBe(404);
+      const again = await put();
+      hold.url = ""; // sync is off
+      await setFormat("cal", "events", "page", false);
+      expect((await fetch(again)).status).toBe(404);
+      const old = await put(), { relay: _, ...before } = stateOf("cal", "events")!; // published by 2.8.7: no address kept
+      localStorage.setItem("utopia:publish:cal/events", JSON.stringify(before));
+      hold.url = "";
+      await expect(revoke("cal", "events")).rejects.toThrow(/Still public/);
+      hold.url = one;
+      await expect(revoke("cal", "events", (async () => new Response("{}", { status: 404 })) as typeof fetch)).rejects.toThrow(/Still public/);
+      expect(stateOf("cal", "events")).toEqual(before);
+      await revoke("cal", "events");
+      expect((await fetch(old)).status).toBe(404);
+      expect(stateOf("cal", "events")).toBeNull();
+    } finally { hold.url = one; }
+  });
+
+  it("a page from 2.8.7 on a relay nobody noted: the person is told, its key stays, and it comes down once that relay is back", async () => {
+    const one = hold.url, notes: string[] = [];
+    let gone = true; // the relay in use now never had this page
+    Object.assign((await import("@utopia/device/device")).library, { note: (n: { body: string }) => void notes.push(n.body) });
+    await setFormat("cal", "events", "page", true);
+    const { relay: _, ...before } = stateOf("cal", "events")!, url = link("cal", "events", "page");
+    localStorage.setItem("utopia:publish:cal/events", JSON.stringify(before));
+    const two = (async (_u: string, o: RequestInit) => { if (o.method === "PUT") gone = false; return new Response("{}", { status: o.method === "DELETE" && gone ? 404 : 200 }); }) as unknown as typeof fetch;
+    try {
+      hold.url = "https://two.example";
+      await setFormat("cal", "events", "json", true, two);
+      expect(notes).toHaveLength(1);
+      expect(notes[0]).toMatch(/may still be public.*Settings → Storage/);
+      await setFormat("cal", "events", "json", false, two);
+      expect(notes).toHaveLength(1); // said once
+      await expect(setFormat("cal", "events", "page", false, two)).rejects.toThrow(/may still be public/);
+      expect(stateOf("cal", "events")).toMatchObject({ id: before.id, key: before.key });
+      hold.url = one;
+      await setFormat("cal", "events", "page", false);
+      expect((await fetch(url)).status).toBe(404);
+      expect(stateOf("cal", "events")).toBeNull();
+    } finally { hold.url = one; }
+  });
+
   it("re-publishing the same id after new data keeps serving the fresh rows", async () => {
     await setFormat("cal", "events", "json", true);
     const url = link("cal", "events", "json");

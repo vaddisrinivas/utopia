@@ -1,3 +1,4 @@
+// @no-shell
 // The first-class ratchet (owner directive 2026-12-14): no cell of docs/reference/first-class.json may get worse, and a new row may not land below native
 // on a platform that is already live where the platform has a native API. Improve a cell, then run `npx tsx scripts/first-class.mts` to lock it in.
 import { execFileSync } from "node:child_process";

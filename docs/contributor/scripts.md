@@ -39,6 +39,6 @@ Back to the [contributor guide](index.md). Moved from the README.
 
 Parity is byte-level today: `same` is 0 because utopia-apps stores transformed files. A semantic compare is a follow-up.
 
-Words: a new app string goes into `src/shell/strings/words/en.json` first (not only into a language file); run `npx tsx scripts/gen-words.mts`, then `test/strings.test.ts` and `gen-words.mts --check`.
+Words: a new app string goes into `src/shell/strings/words/en.json` first (not only into a language file); run `npx tsx scripts/gen-words.mts`, then `test/strings.test.ts` and `gen-words.mts --check`. The check also names every label of a part in `catalog/parts` that has no words in some language. A label may have holes (`{{Item}} deleted`): add it as it stands in the part, the app's own word is put in when it is shown. What is the same everywhere (UTC, PDF) goes into `src/shell/strings/same-words.json` with its reason.
 
 Release smoke: `scripts/smoke-release.sh site <url>` can connect to a GitHub Pages origin IP (`SMOKE_ORIGIN_HOST` resolved at run time, or `SMOKE_ORIGIN_IP`) instead of the Cloudflare edge; `scripts/smoke-local.sh` smokes a built `dist/` (used by `release.sh --dry`). See `docs/maintainer/release.md`.

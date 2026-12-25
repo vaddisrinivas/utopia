@@ -2,8 +2,9 @@
 // loaded on need by read_skill; and the developer skill's examples and the user skill's commands are real.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { CATALOG_ID, lint, type UtopiaPackage } from "@utopia/runtime/package";
-import { checkV1 as check } from "./support/v1";
+import { CATALOG_ID, check, lint, type UtopiaPackage } from "@utopia/runtime/package";
+import { v2to1 } from "@utopia/spec/src/v1to2";
+import { validatorV2 } from "@utopia/spec/src/validate";
 // @ts-expect-error tsx-only script path
 import { LAYERS as GEN_LAYERS, stale, want } from "../scripts/skills.mts";
 
@@ -37,7 +38,7 @@ describe("skills bundle", () => {
       expect(SKILLS.find((s) => s.layer === l)!.body, l).toContain("# Utopia");
       expect(existsSync(`.claude/skills/utopia-${l}/SKILL.md`), l).toBe(true);
       expect(Object.keys(want())).toContain(`.claude/skills/utopia-${l}/SKILL.md`);
-      expect(md(l)).toMatch(new RegExp(`^---\\nname: utopia-${l}\\ndescription: Use when .+\\nlayer: ${l}\\nindex: .+\\n---\\n`));
+      expect(md(l)).toMatch(new RegExp(`^---\\nname: utopia-${l}\\ndescription: "Use when .+"\\nlayer: ${l}\\nindex: .+\\n---\\n`));
     }
   });
 });
@@ -66,24 +67,28 @@ describe("the assistant knows its skills", () => {
   });
   it("lets the lean assistant read one from its sandbox", async () => {
     const { registerTools } = await import("@utopia/runtime/toolhost");
-    const { runJs } = await import("@utopia/tools/chef-g-p-jsrun");
+    const { runProgram } = await import("@utopia/runtime/wasm/program");
     const { leanTools } = await import("@utopia/ai/freehand");
-    registerTools({ apps: () => [], group: () => undefined, run: () => null, js: (code, globals, busy) => runJs(code, { globals, busy }) });
-    const r = (await leanTools().run.execute!({ code: "skill('maintainer').slice(0, 40)" }, opts)) as { ok: boolean; text: string };
+    registerTools({ apps: () => [], group: () => undefined, run: () => null, js: runProgram });
+    const r = (await leanTools().run.execute!({ code: "(await skill('maintainer')).slice(0, 40)" }, opts)) as { ok: boolean; text: string };
     expect(r.text).toContain("# Utopia, keeping it shippable");
   });
 });
 
 describe("what the skills say is true", () => {
   const blocks = (layer: string) => [...md(layer).matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => JSON.parse(m[1]) as UtopiaPackage);
+  const shape = validatorV2();
   /** A component shown on its own (the Scene3D examples) is put on a screen of a small app with the host and the actions the example names. */
-  const onScreen = (c: object): UtopiaPackage => ({ name: "T", description: "t", utopia: { v: 1, id: "t", permissions: ["web"], hosts: ["models.example.com"], actions: Object.fromEntries([...JSON.stringify(c).matchAll(/"event":\{"name":"(\w+)"/g)].map((m) => [m[1], [{ inc: "/n", by: 1 }]])) },
-    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { n: 0 }, components: [{ id: "root", component: "Column", children: ["c"] }, { ...c, id: "c" }] } }] } as unknown as UtopiaPackage);
-  it("the developer skill's examples pass utopia-check with no warnings", () => {
-    const found = blocks("developer").map((b) => ((b as unknown as { component?: string }).component ? onScreen(b) : b));
-    expect(found.length).toBe(9); // three apps, four Scene3D examples, a Plot3D and a Thumb3D
-    for (const p of found) { expect(check(p)).toEqual([]); expect(lint(p)).toEqual([]); }
+  const onScreen = (c: object) => ({ spec: "2", name: "T", description: "t", utopia: { id: "t", permissions: { grants: ["web"], hosts: ["models.example.com", "example.com"] }, actions: Object.fromEntries([...JSON.stringify(c).matchAll(/event":\{"name":"(\w+)"/g)].map((m) => [m[1], [{ op: "increment", path: "/n", by: 1 }]])) },
+    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { n: 0 }, components: [{ id: "root", component: "Column", children: [(c as { id: string }).id] }, c] } }] });
+  it.each(LAYERS)("every example in the %s skill passes utopia-check with no warnings", (layer) => {
+    for (const [i, b] of blocks(layer).entries()) {
+      const file = ("component" in b ? onScreen(b) : b) as never;
+      expect(check(file), `example ${i}`).toEqual([]); // the real check: an old-format file is refused
+      expect([...lint(v2to1(file) as unknown as UtopiaPackage), ...shape(file)], `example ${i}`).toEqual([]);
+    }
   });
+  it("the developer skill has its examples", () => expect(blocks("developer")).toHaveLength(9)); // three apps, four Scene3D examples, a Plot3D and a Thumb3D
   it("every command the user skill names exists", () => {
     const ids = new Set([...COMMANDS.map((c) => c.id), "list_apps", "read_app", "edit_list", "more_tools", "read_skill", "search", "open"]);
     for (const [, id] of md("user").matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)) expect(ids.has(id), id).toBe(true);

@@ -23,6 +23,7 @@
   },
   {
    "key": "pain",
+   "sum": false,
    "label": "Pain",
    "type": "number",
    "min": 1,
@@ -82,7 +83,8 @@
   "files",
   "sketch",
   "attach",
-  "place"
+  "place",
+  "names"
  ],
  "replaces": [
   "headache-diary"

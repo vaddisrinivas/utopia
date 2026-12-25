@@ -19,7 +19,14 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Design",
+     "Cutting",
+     "Assembly",
+     "Finishing",
+     "Done"
+    ]
    },
    {
     "key": "cost",
@@ -206,11 +213,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

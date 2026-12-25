@@ -76,7 +76,7 @@ class Today : ComponentActivity() {
       startActivity(Intent(this, AppGlance::class.java).putExtra("app", a.optString("id")))
     })
     list.addView(button("⏱ Timer") { startActivity(Intent(this, TimerSet::class.java)) }) // the rotary bezel sets the minutes
-    list.addView(button("⏰ Alarm") { android.app.TimePickerDialog(this, { _, h, m -> Ops.alarm(this, h, m) }, 7, 0, true).show() })
+    list.addView(button("⏰ Alarm") { android.app.TimePickerDialog(this, { _, h, m -> Ops.alarm(this, h, m); Ops.askToNotify(this) }, 7, 0, true).show() })
     list.addView(button("🏃 Workout") { startActivity(Intent(this, Workout::class.java)) })
     list.addView(button("🎵 Now playing") { startActivity(Intent(this, Media::class.java)) })
     list.addView(button(if (Mailbox.pairing(this) != null) "🌐 Own network: on" else "🌐 Use without phone") { own() })
@@ -91,7 +91,7 @@ class Today : ComponentActivity() {
   private var measuring = false
   private fun pulse() {
     if (measuring) { measuring = false; Pad.stop(this); return draw() } // the sensor runs only while this is on
-    if (checkSelfPermission(android.Manifest.permission.BODY_SENSORS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return requestPermissions(arrayOf(android.Manifest.permission.BODY_SENSORS), 2)
+    if (checkSelfPermission(Ops.HEART) != android.content.pm.PackageManager.PERMISSION_GRANTED) return requestPermissions(arrayOf(Ops.HEART), 2)
     measuring = true
     Pad.apply(this, true, true)
     list.postDelayed({ draw() }, 4000)

@@ -3,7 +3,8 @@
 // The shell lists what it has in ping, so a new web build asks before it calls, and an older shell keeps working.
 // Adding a feature is a handler in desktop/mac/ops (Swift) and desktop/tauri/src/ops (Rust); nothing here changes unless the page needs the op's own wiring.
 import { unb64 } from "@utopia/util/bytes";
-import { registerOSIndexer } from "./osSearch";
+import { phoneFind, registerOSIndexer, SWEPT } from "./osSearch";
+import { readJson, writeJson } from "@utopia/util/store";
 
 /** Ops the page may name. Which of them a given shell has is in ping's list: `has`. Anything else the shell offers is reachable with call too. */
 export type DesktopOp = "ping" | "notify" | "print" | "nearby" | "signIn" | "pickFolder" | "folderList" | "folderRead" | "folderWrite" | "folderRemove" | "unlock" | "ocr" | "ble" | "spotlight" | "loginItem" | "secretGet" | "secretSet" | "secretDel" | (string & {});
@@ -28,10 +29,14 @@ let found: Promise<Desktop | null> | undefined;
 export const desktop = () =>
   (found ??= (async () => {
     const g = globalThis as unknown as Record<string, Shim | undefined>, door = doors.find((d) => g[d.global]), b = door && g[door.global];
-    const p = (await b?.call("ping").catch(() => null)) as { version: string; bridge?: number; os?: Desktop["os"]; ops: string[]; native?: string[] } | null | undefined;
+    const p = (await b?.call("ping").catch(() => ((found = undefined), null)) /* a failed ping is asked again */) as { version: string; bridge?: number; os?: Desktop["os"]; ops: string[]; native?: string[] } | null | undefined;
     if (!b || !Array.isArray(p?.ops)) return null;
-    // Spotlight takes the search index (osSearch.ts), as Core Spotlight does on iOS
-    if (p.ops.includes("spotlight")) registerOSIndexer({ set: (items) => void b.call("spotlight", { items }), clear: () => void b.call("spotlight", {}) });
+    if (p.ops.includes("spotlight")) { // Spotlight takes what the switches allow (ADR 0169), as on iOS
+      registerOSIndexer({ set: (items) => b.call("spotlight", { items }) });
+      // once, at the first start of 2.8.8 (voice.ts asks for the bridge then): earlier builds put every allowed app's rows there unasked
+      const held = phoneFind().on.length || phoneFind().held; // a switch on: its own pass replaces the whole set
+      if (!readJson(SWEPT, false)) void (held ? Promise.resolve() : b.call("spotlight", {})).then(() => writeJson(SWEPT, true), () => undefined);
+    }
     return { ...p, os: door.os ?? p.os ?? "windows", bridge: p.bridge ?? 0, native: p.native ?? [], has: (op: DesktopOp) => p.ops.includes(op), call: <T>(op: DesktopOp, args?: object) => b.call(op, args) as Promise<T> };
   })());
 
@@ -62,6 +67,7 @@ export function desktopBle(m: Desktop) {
       id, name,
       isConnected: async () => true,
       cancelConnection: async () => void (await ble({ do: "close", id })),
+      onDisconnected: (f: () => void) => { const stop = on((e) => e.do === "lost" && e.id === id && (stop(), f())); },
       discoverAllServicesAndCharacteristics: async () => d,
       readCharacteristicForService: async (s: string, c: string) => ({ value: await ble<string>({ do: "read", id, s, c }) }),
       writeCharacteristicWithResponseForService: (s: string, c: string, v: string) => ble({ do: "write", id, s, c, data: v, reply: true }),
@@ -82,6 +88,7 @@ export function desktopBle(m: Desktop) {
       ble({ do: "scan", services }).catch((e: Error) => f(e, null));
     },
     stopDeviceScan: () => (off?.(), (off = undefined), void ble({ do: "stop" }).catch(() => undefined)),
+    cancelDeviceConnection: async (id: string) => void (await ble({ do: "close", id })),
     connectToDevice: async (id: string) => dev(id, (await ble<{ name: string }>({ do: "connect", id })).name),
   };
 }

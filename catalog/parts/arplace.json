@@ -13,7 +13,9 @@
    "component": "ARScene",
    "height": 320,
    "planes": "horizontal",
-   "label": "{{app}}: your {{items}} placed in the room",
+   "@accessibility": {
+    "label": "{{app}}: your {{items}} placed in the room"
+   },
    "nodes": "{{arNodes}}"
   }
  ],

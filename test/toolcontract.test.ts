@@ -1,3 +1,4 @@
+// @no-shell
 // The contract between this app and the built tools pack on the `tools` branch (the loader: packages/runtime/toolload.ts; the pack: packages/tools, built into dist/ there).
 // CI serves that build as public/toolpack; locally the same files come from `git show $TOOLS_REF:dist` (default origin/tools). Without either the test skips, except in CI, where it fails.
 // It checks what a release needs: the index's shape, its signature against the key the app ships with, every script's hash and size, and that the ids the app lists are the ids the pack has.

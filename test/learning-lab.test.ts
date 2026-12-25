@@ -1,3 +1,4 @@
+// @no-shell
 // Learning Lab, the flagship that absorbs flashcards, quizzes, courses and languages (ADR 0027 row 15): the key flows against the real runtime,
 // and proof that data from the build before it, and from the apps it replaces, still opens.
 import { readFileSync } from "node:fs";

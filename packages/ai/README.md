@@ -6,28 +6,28 @@ Assistant layer: model providers, agent and intent handling, prompts, skills and
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/ai/<path>`, importer count):
 
-- `ai` (34)
+- `ai` (37)
+- `agent` (16)
 - `appEval` (15)
 - `prompt` (12)
-- `agent` (8)
-- `brain` (8)
-- `family` (7)
-- `forge` (7)
-- `layers` (6)
-- `mcp` (6)
+- `family` (10)
+- `brain` (9)
+- `forge` (8)
+- `layers` (8)
+- `here` (7)
+- `inbox` (7)
+- `mcp` (7)
 - `specfirst` (6)
-- `aiedit` (5)
-- `decompile` (5)
-- … 31 more
+- … 28 more
 
 ## Dependencies
 
 - Imports: `a2ui`, `blocks`, `capabilities`, `net`, `runtime`, `search`, `spec`, `util`
-- Imported by: `device`, `import`, `native`, `runner`, `sync`, `tools`
+- Imported by: `device`, `import`, `native`, `runner`, `sync`
 
 ## Injected / ported
 
-- Injection seams (exported setters/registrars): `setCloud (brain.ts)`, `setDeviceReady (brain.ts)`, `setFamily (specedit.ts)`, `setHere (here.ts)`, `setOwnLayer (layers.ts)`, `setWebLLMLoader (webllm.ts)`, `useCatalog (family.ts)`, `withConnector (text3d.ts)` … 3 more
+- Injection seams (exported setters/registrars): `setCloud (brain.ts)`, `setDeviceReady (brain.ts)`, `setFamily (specedit.ts)`, `setHere (here.ts)`, `setOwnLayer (layers.ts)`, `setWebLLMLoader (webllm.ts)`, `useCatalog (family.ts)`, `withConnector (text3d.ts)` … 2 more
 - Platform variants: `webllm-load.web.ts`
 - Generated, do not edit: `family.gen.ts`, `family.words.gen.ts`, `skills.gen.ts`
 

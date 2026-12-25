@@ -174,42 +174,42 @@ add_file button={} toast=["Imported"] native=[["pickFile",{"keep":false}]]
   /view/n = 9
   /view/photos = 7
 add_photo button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["thumbnail",{"size":256,"uri":"data:image/jpeg;base64,/9j/AAAA"}],["haptic",null]]
-  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#5678820589
+  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#c85852a20a
   /ui/new = "data:image/jpeg;base64,/9j/AAAA"
-  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#cfa2243160
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#5b5d8db0ff
   /view/n = 9
   /view/photos = 7
 add_video button={} toast=["Nothing picked"] native=[["pickVideo",{"camera":true,"seconds":120}]]
 album_add button={} toast=["Name the album first"]
-  headless ok "Name the album first" #67e19d7b69
+  headless ok "Name the album first" #b1054ea8a9
 album_drop button={"id":"a1"}
   /albums = [{"id":"a2","name":"Family","note":""},{"id":"a3","nam…#c2fa95dca6
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1054ea8a9
 caption_ai button={} toast=["Name it first"]
-  headless ok "Name it first" #67e19d7b69
+  headless ok "Name it first" #b1054ea8a9
 caption_say button={} native=[["dictate",{}]]
   /ed/caption = "two lattes and a croissant"
   /ui/said = "two lattes and a croissant"
-collage_export button={} toast=["Collage saved to Photos"] native=[["picture",{"height":1080,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 1080 1080\"><image hr…#07e9bba54d
-  headless ok "Collage saved to Photos" #67e19d7b69
+collage_export button={} toast=["Pick at least slots A and B"]
+  headless ok "Pick at least slots A and B" #b1054ea8a9
 collage_save button={} toast=["Name the collage"]
-  headless ok "Name the collage" #67e19d7b69
-collage_share button={} native=[["picture",{"height":1080,"svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 1080 1080\"><image hr…#550919c9f8
+  headless ok "Name the collage" #b1054ea8a9
+collage_share button={} toast=["Pick at least slots A and B"]
 copy_caption button={} toast=["Caption copied"] native=[["clipboard",""]]
 delete_item button={} toast=["Deleted"] native=[["dropFile",{"uri":""}]]
-  headless ok "Deleted" #67e19d7b69
+  headless ok "Deleted" #b1054ea8a9
 export_item button={} toast=["Edits are kept with the item; the original was shared"] native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
 fav_item button={}
   /ed/fav = true
-  headless ok "Done" #77842a3b5f
+  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #3ae17f1942
 find button={} toast=["Type some words to find"]
-  headless ok "Type some words to find" #67e19d7b69
+  headless ok "Type some words to find" #b1054ea8a9
 folder button={} toast=["No files in your Utopia folder"] native=[["folder",null]]
-  headless ok "No files in your Utopia folder" #67e19d7b69
+  headless ok "No files in your Utopia folder" #b1054ea8a9
 go_albums button={} →albums
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1054ea8a9
 go_collage button={} →collage
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1054ea8a9
 open button={"id":"m1"} →item
   /ed/album = "Trip"
   /ed/albumSel/0 = "Trip"
@@ -224,7 +224,7 @@ open button={"id":"m1"} →item
   /ed/name = "Golden hour"
   /ed/uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB…#08c961a13d
   /view/ed/tint = "#ff8a0038"
-  headless ok "Done" #37108fd08e
+  headless ok "Done" #8bd51c87af
 paste_caption button={} toast=["Clipboard is empty"] native=[["paste",null]]
 pick_a button={} native=[["pickImage",{"camera":true}]]
   /ui/cl/a = "data:image/jpeg;base64,/9j/AAAA"
@@ -235,9 +235,9 @@ pick_c button={} native=[["pickImage",{"camera":true}]]
 pick_d button={} native=[["pickImage",{"camera":true}]]
   /ui/cl/d = "data:image/jpeg;base64,/9j/AAAA"
 play_item button={} native=[["play",{"title":"","uri":""}]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b1054ea8a9
 read_text button={} toast=["No text found"] native=[["ocr",{"uri":""}]]
-  headless ok "No text found" #67e19d7b69
+  headless ok "No text found" #b1054ea8a9
 rec button={} toast=["Recording saved"] native=[["record",{}]]
   /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#7c8b7e5788
   /ui/new = "file:///docs/note.m4a"
@@ -245,17 +245,18 @@ rec button={} toast=["Recording saved"] native=[["record",{}]]
   /view/list = [{"album":"Trip","caption":"Last light over the bay","…#c4a2c44011
   /view/n = 9
 save_item button={} toast=["Saved"]
-  headless ok "Saved" #67e19d7b69
+  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #b1054ea8a9
 share_all button={} native=[["share","Media studio\n• Golden hour\n• Harbour\n• Flower, slow\n• Park walk\n• Roar memo\n• Birthday card\n• Night market\n• Sunset on the pier"]]
 share_item button={} native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
 to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
-  headless ok "Saved to Photos" #67e19d7b69
+  headless ok "Saved to Photos" #b1054ea8a9
 
-## expressions ×58
+## expressions ×59
 {"@call":"concat","args":{"values":["Audio…#568ea63bdd → "Audio Mar 14, 3:09 PM"
 {"@call":"concat","args":{"values":["Media…#c59254a3e0 → "Media studio\n• Golden hour\n• Harbour\n• Flo…#8ca25caab2
 {"@call":"concat","args":{"values":["Photo…#1662b7f3e7 → "Photo Mar 14, 3:09 PM"
 {"@call":"concat","args":{"values":["Video…#bced64e8c8 → "Video Mar 14, 3:09 PM"
+{"@call":"concat","args":{"values":[{"@pat…#a66d46f02a → ""
 {"@call":"count","args":{"list":{"@path":"…#3b98c067ca → 2
 {"@call":"count","args":{"list":{"@path":"…#3442dbae9d → 1
 {"@call":"count","args":{"list":{"@path":"…#e90e9ab945 → 6
@@ -304,7 +305,7 @@ to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/said"}}} → true
 {"@call":"length","args":{"value":{"@path":"/media"}}} → 8
 {"@call":"not","args":{"value":{"@path":"/ed/fav"}}} → true
-{"@call":"or","args":{"a":{"@call":"isEmpt…#1907e87be4 → false
+{"@call":"or","args":{"values":[{"@call":"…#9c93669ba2 → true
 {"@call":"pluck","args":{"field":"uri","li…#851b030870 → ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUg…#8f07e0a3c2
 {"@call":"regex","args":{"pattern":"^data:…#ed1420b2d4 → {"code":"PATTERN_MISMATCH","message":"Value ha…#568d6850c7
 {"@call":"sort","args":{"by":"date","desc"…#bcd3163dd0 → [{"album":"Trip","caption":"Last light over th…#ddb5506eec

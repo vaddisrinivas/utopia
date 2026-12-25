@@ -8,13 +8,13 @@ import { type Listing } from "@utopia/device/device";
 import { folderOf, folders, moveTo, newFolder } from "@utopia/device/home";
 import { categoryOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 import { parsePack, ruleApps, type Pack } from "./pack";
+import { howToFix } from "@utopia/util/failure";
 import { fingerprint, type Signed } from "@utopia/spec/sign";
 import { w as tw, nm } from "@utopia/util/say";
 
 const fetch = netFetch("shell");
 declare const require: { context(dir: string, deep: boolean, re: RegExp): { keys(): string[]; (k: string): unknown } };
 const BASE = process.env.EXPO_BASE_URL ?? "", web = Platform.OS === "web";
-const line = (e: unknown) => String((e as Error)?.message ?? e).split("\n")[0];
 export const n = (k: number, one: "app" | "rule") => (one === "app" ? tw(k === 1 ? "1 app" : "{n} apps", { n: k }) : tw(k === 1 ? "1 rule" : "{n} rules", { n: k }));
 /**
  * Discover's order. The published index adds `score` (0 to 100, scripts/score.mts) and `updated` (when its file last changed,
@@ -50,6 +50,8 @@ export const details = (p: Listing) => {
   got.catch(() => full.delete(k)); // a failed download is tried again, not remembered
   return got;
 };
+/** Whose a listing or file is: the key that signed its index (library.refresh checked it), or a whole file's own (checked as it is installed). "" when neither: a card's other claims count for nothing. */
+export const keyFor = (p: Listing) => { const key = p.url ? p.by : (p as Signed).signature?.key; return typeof key === "string" ? key : ""; };
 /** Who signed the file, short: the file's own signature when it has one, else "". */
 export const signedBy = (p: UtopiaPackage) => { const k = (p as Signed).signature?.key; return k ? fingerprint(k) : ""; };
 /** Installed apps it reads (`uses`, by name) and installed apps that read it, each name once. Pure: pass `mine` = what's installed. */
@@ -80,7 +82,7 @@ export type Got = { pack: Pack; got: string[]; had: string[]; skipped: string[];
 /**
  * Gets a pack: each app the way one Get does (its full file, checked against its listing, the publisher pin), files the pack's apps
  * in its folder (yours of that name if you have one), and adds its rules to Workflows switched off (Workflows too, if you lack it).
- * Grants nothing: each app asks for what it needs when you first open it, and a rule runs only once you turn it on and allow its
+ * Grants nothing: each app asks for what it needs when you first open it, and a rule runs only once you turn it on, approve it and allow its
  * apps in Your data. Apps you have stay as they are. Getting it again files and adds nothing twice.
  */
 export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
@@ -96,7 +98,7 @@ export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
       library.install(f.value!);
       g.got.push(id);
     } catch (e) {
-      const w = by.has(id) ? tw("couldn't get it: {why}", { why: line(e).replace(/\.$/, "") }) : tw("it isn't in Discover");
+      const w = by.has(id) ? tw("couldn't get it: {why}", { why: howToFix(e).replace(/\.$/, "") }) : tw("it isn't in Discover");
       g.skipped.push(id === WORKFLOWS && !k.apps.includes(id) ? `its rules (they live in Workflows: ${w})` : `${name(id)} (${w})`);
     }
   });
@@ -104,15 +106,19 @@ export async function getPack(k: Pack, listings: Listing[]): Promise<Got> {
   if (filed.length) g.folder = mine ? (filed.forEach((id) => mine.apps.includes(id) || moveTo(id, mine.id)), mine.name) : (newFolder(k.folder, ...filed), k.folder);
   const wf = library.get(WORKFLOWS);
   if (wf && k.rules.length) {
-    const d = library.data(WORKFLOWS) ?? initialData(wf), have = ((d.flows ?? []) as Flow[]).filter(Boolean), ids = new Set(have.map((f) => f.id));
-    const add = k.rules.flatMap((r): Flow[] => {
-      const id = `pack:${k.id}:${r.id}`, gone = ruleApps(r).find((a) => !library.get(a));
-      if (ids.has(id)) return [];
-      if (gone) return (g.skipped.push(`the rule "${r.name || r.id}" (it needs ${name(gone)})`), []);
-      return [{ ...r, id, enabled: false }];
-    });
-    if (add.length) library.save(WORKFLOWS, { ...d, flows: [...have, ...add] });
-    g.rules = add.length;
+    let add: Flow[] = [];
+    const out = library.change(WORKFLOWS, (d) => {
+      const have = ((d.flows ?? []) as unknown as Flow[]).filter(Boolean), ids = new Set(have.map((f) => f.id));
+      add = k.rules.flatMap((r): Flow[] => {
+        const id = `pack:${k.id}:${r.id}`, gone = ruleApps(r).find((a) => !library.get(a));
+        if (ids.has(id)) return [];
+        if (gone) return (g.skipped.push(`the rule "${r.name || r.id}" (it needs ${name(gone)})`), []);
+        return [{ ...r, id, enabled: false, from: "catalog" }];
+      });
+      if (add.length) return { flows: [...have, ...add] as never };
+    }, () => initialData(wf));
+    if (out.ok) g.rules = add.length;
+    else g.skipped.push(`its rules (${out.text})`);
   }
   return g;
 }

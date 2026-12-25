@@ -4,8 +4,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { makeMcpServer, type McpAgent, type McpDeps } from "@utopia/ai/mcp";
+import { readSkill } from "@utopia/ai/skills";
+import { link } from "@utopia/util/brand";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST,OPTIONS", "access-control-allow-headers": "content-type,authorization,mcp-session-id,mcp-protocol-version,accept" };
 const MAX = 1 << 20;
@@ -19,9 +21,23 @@ const bodyOf = (req: IncomingMessage, max: number) => new Promise<string | null>
 });
 const errBody = (code: number, message: string) => JSON.stringify({ jsonrpc: "2.0", id: null, error: { code, message } });
 
+/** Three fixed resources: what an agent needs to write an app or use one. */
+const RESOURCES: [name: string, mimeType: string, text: () => string | Promise<string>][] = [
+  ["app.schema.json", "application/schema+json", async () => JSON.stringify((await import("@utopia/spec/src/validate")).bundleV2())], // on demand: it reads files beside itself
+  ["skills/developer.md", "text/markdown", () => readSkill("developer")],
+  ["skills/user.md", "text/markdown", () => readSkill("user")],
+];
+const instructions = () => /^## Rules that always hold\n[\s\S]*?(?=\n## )/m.exec(readSkill("user"))?.[0];
+
 /** A fresh SDK server (one per request: stateless) answering `tools/list` and `tools/call` from the tools. */
 export const sdk = (m: ReturnType<typeof makeMcpServer>, agent?: McpAgent | null) => {
-  const s = new Server(m.info, { capabilities: { tools: { listChanged: false } } });
+  const s = new Server(m.info, { capabilities: { tools: { listChanged: false }, resources: {} }, instructions: instructions() });
+  s.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: RESOURCES.map(([name, mimeType]) => ({ uri: link(name), name, mimeType })) }));
+  s.setRequestHandler(ReadResourceRequestSchema, async ({ params }) => {
+    const hit = RESOURCES.find(([name]) => params.uri === link(name));
+    if (!hit) throw new Error(`No resource ${params.uri}`); // error-ok: answered to the calling agent over MCP, not shown to a person
+    return { contents: [{ uri: params.uri, mimeType: hit[1], text: await hit[2]() }] };
+  });
   s.setRequestHandler(ListToolsRequestSchema, () => ({ tools: m.tools(agent ?? undefined) }));
   s.setRequestHandler(CallToolRequestSchema, ({ params }) => (agent ? m.callAs(agent, params.name, params.arguments ?? {}) : m.call(params.name, params.arguments ?? {})));
   return s;

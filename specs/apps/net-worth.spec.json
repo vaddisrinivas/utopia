@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "net-worth",
   "name": "Net Worth",
   "icon": "bank",
@@ -25,7 +25,13 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Cash",
+     "Invest",
+     "Property",
+     "Debt"
+    ]
    },
    {
     "key": "updated",
@@ -56,12 +62,99 @@
     "updated": "2026-12-01"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "signed"
   ]
  },
  "extras": {
   "computed": {
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/accounts"
+           },
+           "where": {
+            "kind": "Debt"
+           }
+          }
+         },
+         "field": "balance"
+        }
+       },
+       "b": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/accounts"
+           },
+           "where": {
+            "kind": "Debt"
+           }
+          }
+         },
+         "field": "balance"
+        }
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/week": {
+    "@call": "count",
+    "args": {
+     "list": {
+      "@path": "/accounts"
+     },
+     "above": {
+      "updated": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -7
+       }
+      }
+     },
+     "below": {
+      "updated": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
+     }
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/accounts"
+     },
+     "date": "updated",
+     "days": 14
+    }
+   },
    "/view/chart": {
     "@call": "groupSum",
     "args": {
@@ -71,349 +164,37 @@
      "by": "kind",
      "field": "balance"
     }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "updated",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/accounts"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/s/week": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/accounts"
-         },
-         "above": {
-          "updated": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "balance"
-      }
-     },
-     "digits": 2
-    }
    }
   },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🏦 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
+  "props": {
+   "home": {
+    "st_total": {
+     "label": "Assets less debts"
     },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Account is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/accounts",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "balance": {
-           "@path": "/draft/balance"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "updated": {
-           "@path": "/draft/updated"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/accounts",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "balance": {
-           "@path": "/draft/balance"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "updated": {
-           "@path": "/draft/updated"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/updated"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🏦 ${/draft/name}"
-           }
-          },
-          "body": "Net Worth reminder",
-          "at": {
-           "@path": "/draft/updated"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Account saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🏦 Net Worth\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/updated",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
+    "st_week": {
+     "label": "Updated in 7 days"
     },
-    {
-     "go": "add"
+    "trend": {
+     "title": "Accounts updated, last 2 weeks"
     }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/updated"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
+   }
   },
   "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "26f3af988c05550d"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "balance": 0,
-    "kind": [
-     "Cash"
-    ],
-    "updated": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "updated"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
+   "widget": [
+    {
+     "label": "Accounts",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "Assets less debts",
+     "value": "/view/s/total",
+     "unit": "$"
+    },
+    {
+     "label": "Updated in 7 days",
+     "value": "/view/s/week"
+    }
+   ]
   }
  },
  "tests": [
@@ -425,7 +206,8 @@
       "name": "x",
       "balance": 0,
       "kind": "x",
-      "updated": "2026-01-01"
+      "updated": "2026-01-01",
+      "remind": false
      }
     ]
    }

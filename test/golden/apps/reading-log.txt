@@ -1,7 +1,7 @@
 # reading-log — Reading Log
 
 ## data
-start #51b5ea80ab books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object $me:object
+start #4cc6790583 books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object $version:number $me:object
 computed /view/shelf = [{"author":"Amor Towles","cover":"","finished":"","id"…#98defa7951
 computed /view/b = ∅
 computed /view/y0 = "2025-12-31"
@@ -12,18 +12,18 @@ computed /view/s/reading = 2
 computed /view/s/yearBooks = 2
 computed /view/s/avgRating = 4.5
 computed /view/sessions = [{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1
-computed /view/bsessions = [{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1
+computed /view/bsessions = []
 computed /view/bnotes = [{"at":"2026-12-05T09:12:00Z","book":"Dune","fav":true…#1d2b353a39
 computed /view/reading = [{"author":"Frank Herbert","cover":"","finished":"","i…#bb169cfcb3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/s/today = 0
-computed /view/s/week = 235
+computed /view/s/week = 0
 computed /view/s/yearPages = 198
 computed /view/s/yearMinutes = 235
 computed /view/s/streak = 4
 reload same; reopen same
 without /books: filled
-migrate 0→1: /$golden = 47; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -57,9 +57,9 @@ newer data kept: 2
     tab 1:
       Column#t_log
         Row#l_stats
-          Stat#st_streak score=true label="Streak" value=4 caption="days"
+          Stat#st_streak label="Streak" value=4 caption="days"
           Stat#st_today label="Today" value=0 caption="min"
-          Stat#st_week label="This week" value=235 caption="min"
+          Stat#st_week label="This week" value=0 caption="min"
         Ring#l_ring value=0 max=20 size=96 label="0 of 20 minutes today"
         Chart#l_trend variant="columns" title="Minutes · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
         Heatmap#l_heat title="Reading days" data=[{"book":"Dune","date":"2026-12-06","id":"s1","minutes…#b812b705f1 dateKey="date" weeks=12
@@ -110,9 +110,9 @@ newer data kept: 2
     Text#picks_h text="Reading now:" variant="caption"
     List#picks
       rows /view/reading ×2
-        Button#pk action=pick_book{"title":"Dune"} variant="borderless"
+        Button#pk action=pick_book{"id":"b2","title":"Dune"} variant="borderless"
           Text#pk_t text="📖 Dune"
-        … 1 more rows #925a9f6dcc
+        … 1 more rows #dfddcaf597
     TextField#f_book label="Book" value="" placeholder="Title"
     Slider#f_min label="Minutes" min=5 max=120 steps=23 value=20
     TextField#f_pages label="Pages read" value=10 variant="number"
@@ -160,10 +160,8 @@ newer data kept: 2
       Text#v_log_t text="⏱ Log reading"
     Text#v_sess_h text="### Sessions"
     List#v_sess
-      rows /view/bsessions ×7
-        Text#vs_row text="Sun, Dec 6 · 30 min · 24 pages" variant="caption"
-        … 6 more rows #975eaef62c
-    Text#v_sess_empty text="" variant="caption"
+      rows /view/bsessions ×0
+    Text#v_sess_empty text="No sessions for this book yet." variant="caption"
     Text#v_notes_h text="### From Book Notes"
     List#v_notes
       rows /view/bnotes ×5
@@ -225,71 +223,71 @@ add_found args={} toast=[": added to Want to read"]
   /view/byShelf/2/label = "Reading"
   /view/byShelf/2/value = 2
   /view/shelf = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#7cefe40135
-  headless ok "Sample: added to Want to read" #9b35b05543
+  headless ok "Sample: added to Want to read" #d9d7f8280b
 book_cancel button={}
-  headless ok "Done" #b826f816e2
+  headless ok "Done" #7cc7e8b4c4
 book_edit button={} →book_edit
   /bd = ∅
-  headless ok "Done" #60e6655af1
+  headless ok "Done" #0ac847b2cc
 book_new button={} →book_edit
-  headless ok "Done" #b826f816e2
+  headless ok "Done" #7cc7e8b4c4
 book_open button={"id":"b6"} →book
   /ui/book = "b6"
   /ui/page = 90
   /view/b = {"author":"Amor Towles","cover":"","finished":"","id":…#beeb184661
   /view/bnotes = []
-  /view/bsessions = []
-  headless ok "Done" #54b253d8aa
+  headless ok "Done" #917ecdfd90
 book_remove button={} toast=["Book removed"]
-  headless ok "Book removed" #b826f816e2
+  headless ok "Book removed" #7cc7e8b4c4
 book_save button={} toast=["Add the book's title"]
-  headless ok "Add the book's title" #b826f816e2
+  headless ok "Add the book's title" #7cc7e8b4c4
 book_share button={} native=[["share","📚  by : /5\n\n"]]
 cover_photo button={} native=[["pickImage",{"camera":true}]]
   /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
 find button={} toast=["Type a title or an author"]
-  headless ok "Type a title or an author" #b826f816e2
+  headless ok "Type a title or an author" #7cc7e8b4c4
 log button={} →log
   /draft/book = "Dune"
+  /draft/bookId = "b2"
   /draft/date = "2026-03-14"
-  headless ok "Done" #c99ca1e323
+  headless ok "Done" #c63933e6e3
 log_del button={"id":"s1"}
   /sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
-  /view/bsessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
-  /view/s/week = 205
   /view/s/yearMinutes = 205
   /view/s/yearPages = 174
   /view/sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
-  headless ok "Done" #b826f816e2
+  headless ok "Done" #7cc7e8b4c4
 log_for button={} →log
   /draft/book = ∅
+  /draft/bookId = ""
   /draft/date = "2026-03-14"
-  headless ok "Done" #5df6a2a014
+  headless ok "Done" #ff11d0f83a
 log_save button={} toast=["Which book?"]
-  headless ok "Which book?" #b826f816e2
-pick_book button={"title":"Dune"}
+  headless ok "Which book?" #7cc7e8b4c4
+pick_book button={"id":"b2","title":"Dune"}
   /draft/book = "Dune"
-  headless ok "Done" #391eeae8ae
+  /draft/bookId = "b2"
+  headless ok "Done" #d8fb02dc00
 rate button={"r":1} native=[["haptic",null]]
-  headless ok "Done" #b826f816e2
+  headless refused "Reading Log: Only part of it was done, and that part is saved…#b947937d6b #7cc7e8b4c4
 recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #b826f816e2
+  headless ok "Pick a day and time first" #7cc7e8b4c4
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
   /bd/pages = ∅
   /bd/title = ∅
   /ui/code = "https://utopia.dev"
 set_page button={} toast=["On page 0"]
-  headless ok "On page 0" #b826f816e2
+  headless refused "Reading Log: Only part of it was done, and that part is saved…#b947937d6b #7cc7e8b4c4
 share_year button={} native=[["share","📖 My reading this year: 2 books, 198 pages, 235 minutes."]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
-  headless ok "Moved to Sample" #b826f816e2
+  headless refused "Reading Log: Only part of it was done, and that part is saved…#b947937d6b #7cc7e8b4c4
 
-## expressions ×86
-{"@call":"add","args":{"a":{"@call":"first…#1febe80b0f → 282
+## expressions ×88
+{"@call":"add","args":{"a":{"@call":"first…#60dc1b0938 → 282
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
 {"@call":"and","args":{"values":[{"@call":…#c60d62517e → false
 {"@call":"count","args":{"list":{"@path":"…#07dc698333 → 2
@@ -302,7 +300,7 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"filter","args":{"list":{"@path":…#5351fae40f → [{"at":"2026-12-05T09:12:00Z","book":"Dune","f…#1d2b353a39
 {"@call":"filter","args":{"list":{"@path":…#37863c61f5 → [{"author":"Frank Herbert","cover":"","finishe…#bb169cfcb3
 {"@call":"find","args":{"id":{"@path":"/ui…#8eb11152da → null
-{"@call":"first","args":{"value":{"@call":…#7bf6e32185 → "b1"
+{"@call":"first","args":{"value":{"@call":…#a0751a10af → "b2"
 {"@call":"first","args":{"value":{"@call":…#dc426b6ee9 → "Dune"
 {"@call":"first","args":{"value":{"@path":"/bd/shelf"}}} → "Want to read"
 {"@call":"formatString","args":{"value":"#…#880cb8dce5 → "# "
@@ -348,7 +346,7 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"if","args":{"condition":{"@call"…#3644679ff1 → "Picks based on the books you rated 4 or 5."
 {"@call":"if","args":{"condition":{"@call"…#032452224a → "_No review yet: tap Edit to write one._"
 {"@call":"if","args":{"condition":{"@call"…#20b5b4ed6c → ""
-{"@call":"if","args":{"condition":{"@call"…#e0ef50bb92 → ""
+{"@call":"if","args":{"condition":{"@call"…#e0ef50bb92 → "No sessions for this book yet."
 {"@call":"if","args":{"condition":{"@call"…#02f245f645 → 4
 {"@call":"if","args":{"condition":{"@call"…#7a8685c360 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#94312b2e6a → "☆"
@@ -363,14 +361,16 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
 {"@call":"join","args":{"list":{"@path":"a…#e26c127e86 → ""
 {"@call":"length","args":{"value":{"@path"…#1af687a800 → 2
+{"@call":"link","args":{"by":"title","fiel…#c975dbaff5 → [{"book":"Dune","bookId":"b2","date":"2026-12-…#b3b1a7da21
+{"@call":"linkId","args":{"by":"title","id…#f5b8177ed0 → ""
 {"@call":"not","args":{"value":{"@call":"i…#fb0c4248e1 → false
 {"@call":"pluck","args":{"field":"title","…#3123bec9c2 → ["Piranesi","Project Hail Mary"]
 {"@call":"required","args":{"value":{"@path":"/bd/title"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5f3b4e777a → 4.5
-{"@call":"sort","args":{"by":"date","desc"…#6e41de910e → [{"book":"Dune","date":"2026-12-06","id":"s1",…#b812b705f1
+{"@call":"sort","args":{"by":"date","desc"…#08dc1709c2 → []
 {"@call":"sort","args":{"by":"date","desc"…#0db323507d → [{"book":"Dune","date":"2026-12-06","id":"s1",…#b812b705f1
 {"@call":"sort","args":{"by":"title","list…#e53133bde9 → [{"author":"Amor Towles","cover":"","finished"…#98defa7951
-{"@call":"sum","args":{"field":"minutes","…#9168e161ad → 235
+{"@call":"sum","args":{"field":"minutes","…#c89b0fbdce → 0
 {"@call":"sum","args":{"field":"minutes","…#71f391d551 → 235
 {"@call":"sum","args":{"field":"minutes","…#97f5897a4f → 0
 {"@call":"sum","args":{"field":"pages","li…#65bd2da4e2 → 198

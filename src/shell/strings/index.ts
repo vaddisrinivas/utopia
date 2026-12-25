@@ -1,9 +1,11 @@
+import "../reltime"; // phones: "2 hours ago"
 import { hook } from "@utopia/util/say";
 import * as Localization from "expo-localization";
 import { pluralCategory } from "@utopia/a2ui/functions";
 import { en, type Str, type StringKey } from "./en";
-import { packProblems } from "./check";
+import { packProblems } from "./pack";
 import { LANGUAGES, PARTIAL_BELOW, loadWords, wordCoverage } from "./tables";
+import { manifest } from "@utopia/net/build";
 import { onConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
 
 export { LANGUAGES,  } from "./tables";
@@ -56,6 +58,8 @@ const watchers = new Set<() => void>();
 /** Screens redraw in the new language when this runs (a choice made here, or one that arrived from another device); `langVersion` is the snapshot for useSyncExternalStore. */
 export const onLang = (f: () => void) => (watchers.add(f), () => void watchers.delete(f));
 export const langVersion = () => ver;
+/** Every screen draws again, as after a language choice (a text size). */
+export const redraw = () => changed();
 let seen = ""; // the language and digit style last drawn (set when lang() reads them)
 const changed = () => (now = undefined, ver++, watchers.forEach((f) => f()));
 /** The Settings choice, else the device's first language we have, else English. Cached; a change clears it and redraws, no reload. */
@@ -63,7 +67,8 @@ const locales = () => { try { const l = Localization.getLocales?.(); return Arra
 export const lang = (): string => {
   if (now) return now;
   const pick = globalThis.localStorage?.getItem(LANG_KEY), device = locales().map((l) => l.languageCode).find(known);
-  now = known(pick) ? pick : (device ?? "en");
+  const build = manifest()?.defaults?.locale; // a custom build opens in its own language until the person picks one
+  now = known(pick) ? pick : known(build) ? build : (device ?? "en");
   void loadWords(now).then((first) => first && changed()); // the language's common words arrive a moment after start-up: redraw when they do
   seen = `${now}|${globalThis.localStorage?.getItem(DIGITS_KEY)}|${globalThis.localStorage?.getItem(CAL_KEY)}`;
   return now;
@@ -113,8 +118,6 @@ export const locale = () => {
   const l = lang();
   return withCal(DIGITS[l] ? `${l}-IN-u-nu-${globalThis.localStorage?.getItem(DIGITS_KEY) === "native" ? DIGITS[l] : "latn"}` : (locales().find((x) => x.languageCode === l)?.languageTag ?? l));
 };
-/** A date or time in the person's language (dates in Telugu, AM/PM as Intl words it, native digits if chosen). Nothing for an unset or bad date. */
-const fmtDate = (d: Date | number | string | undefined, o: Intl.DateTimeFormatOptions = {}) => { const x = d === undefined ? undefined : new Date(d); return x && !Number.isNaN(x.getTime()) ? x.toLocaleDateString(locale(), o) : ""; };
 /** "3 hours ago" in the person's language (Intl.RelativeTimeFormat; English words where the engine lacks it). */
 export const ago = (at: number) => {
   const s = Math.round((at - Date.now()) / 1000), a = Math.abs(s);

@@ -81,48 +81,65 @@ export function gameProblems(g: unknown, suggest: Suggest = plain): string[] {
     Object.entries(v).forEach(([k, x]) => expr(x, `${at}.${k}`, self));
   };
   const tag = (t: unknown, at: string) => { if (typeof t !== "string" || !tags.has(t)) out.push(`${at}: no entity has the tag ${exprWords(t)}${tags.size ? `; ${suggest(String(t), [...tags])}` : ", and no entity has tags yet"}`); };
-  const effects = (es: unknown, at: string, ctx: { self: boolean; ab: boolean }): void => {
+  type Ctx = { self: boolean; ab: boolean };
+  type Verb = (typeof VERBS)[number];
+  /** The one verb an effect names, or why it has none. */
+  const verbOf = (e: unknown, w: string): { e: Obj; verb: Verb } | undefined => {
+    if (!isObj(e)) return void out.push(`${w}: an effect is an object like {"score": 10}`);
+    const verbs = Object.keys(e).filter((k) => (VERBS as readonly string[]).includes(k));
+    if (verbs.length !== 1) return void out.push(`${w}: has ${verbs.length ? "several effects" : `no known effect (${Object.keys(e).join(", ") || "empty"})`}; one effect per object, from ${VERBS.join(", ")}${Object.keys(e)[0] ? `; ${suggest(Object.keys(e)[0], VERBS)}` : ""}`);
+    return { e, verb: verbs[0] as Verb };
+  };
+  /** What `set` and `inc` write to. */
+  const target = (verb: string, to: unknown, w: string, ctx: Ctx): void => {
+    if (typeof to !== "string" || !WRITABLE.test(to)) return void out.push(`${w}: ${verb} needs a path you may write: /v/<value>, /self/<field>, /a/<field>, /b/<field>, /e/<id>/<field>, /score or /level; not ${exprWords(to)}`);
+    const [root, name] = to.slice(1).split("/");
+    if (root === "v" && !values.includes(name)) out.push(`${w}: no game value "${name}"; ${values.length ? suggest(name, values) : 'declare it in "values"'}`);
+    if (root === "self" && !ctx.self) out.push(`${w}: /self is only there in a rule with "for": "<tag>"`);
+    if ((root === "a" || root === "b") && !ctx.ab) out.push(`${w}: /a and /b are only there in an "on": "collide" rule`);
+  };
+  const spawns = (s: unknown, w: string, ctx: Ctx) => {
+    if (typeof s === "string") templates.includes(s) || out.push(`${w}: no template "${s}"; ${templates.length ? suggest(s, templates) : 'declare it in "templates"'}`);
+    else if (isObj(s)) entity(s, `${w}.spawn`, ctx.self);
+    else out.push(`${w}: spawn is a template name or an entity object`);
+  };
+  const removes = (t: unknown, w: string, ctx: Ctx): void => {
+    if (isObj(t)) return tag(t.tag, `${w}.remove.tag`);
+    if (typeof t !== "string") return void out.push(`${w}: remove is "self", "a", "b", an entity id or {"tag": "<tag>"}`);
+    if ((t === "self" && !ctx.self) || ((t === "a" || t === "b") && !ctx.ab)) out.push(`${w}: "${t}" isn't there in this rule`);
+  };
+  const goes = (n: unknown, w: string) => {
+    const count = Array.isArray(def.levels) ? def.levels.length : 0;
+    if (!(n === "next" || (Number.isInteger(n) && (n as number) >= 0 && (n as number) < Math.max(count, 1)))) out.push(`${w}: level is "next" or a number from 0 to ${Math.max(count - 1, 0)}, not ${exprWords(n)}`);
+  };
+  /** What each verb's own value must be; a verb not here takes an expression or anything. */
+  const VERB_VALUE: Partial<Record<Verb, (e: Obj, w: string, ctx: Ctx) => void>> = {
+    set: (e, w, ctx) => target("set", e.set, w, ctx),
+    inc: (e, w, ctx) => target("inc", e.inc, w, ctx),
+    spawn: (e, w, ctx) => spawns(e.spawn, w, ctx),
+    remove: (e, w, ctx) => removes(e.remove, w, ctx),
+    sound: (e, w) => typeof e.sound === "string" && sounds.includes(e.sound) || out.push(`${w}: no sound ${exprWords(e.sound)}; ${sounds.length ? suggest(String(e.sound), sounds) : 'declare it in "sounds"'}`),
+    level: (e, w) => goes(e.level, w),
+  };
+  const effect = (value: unknown, w: string, ctx: Ctx): void => {
+    const one = verbOf(value, w);
+    if (!one) return;
+    const { e, verb } = one;
+    for (const k of Object.keys(e)) if (k !== verb && !VERB_KEYS[verb].includes(k)) out.push(`${w}: "${verb}" takes ${VERB_KEYS[verb].join(", ") || "no other keys"}, not "${k}"`);
+    if (verb === "if") {
+      expr(e.if, `${w}.if`, ctx.self);
+      effects(e.then, `${w}.then`, ctx);
+      if (e.else !== undefined) effects(e.else, `${w}.else`, ctx);
+      return;
+    }
+    VERB_VALUE[verb]?.(e, w, ctx);
+    for (const k of ["to", "by", "with", "count"]) k in e && expr(e[k], `${w}.${k}`, ctx.self);
+    if (verb === "score" || verb === "win" || verb === "lose") expr(e[verb], `${w}.${verb}`, ctx.self);
+  };
+  const effects = (es: unknown, at: string, ctx: Ctx): void => {
     if (!Array.isArray(es)) return void out.push(`${at}: must be a list of effects like [{"inc": "/score", "by": 1}]`);
     if (es.length > LIMITS.effects) out.push(`${at}: at most ${LIMITS.effects} effects`);
-    es.forEach((e, i) => {
-      const w = `${at}[${i}]`;
-      if (!isObj(e)) return void out.push(`${w}: an effect is an object like {"score": 10}`);
-      const verbs = Object.keys(e).filter((k) => (VERBS as readonly string[]).includes(k));
-      if (verbs.length !== 1) return void out.push(`${w}: has ${verbs.length ? "several effects" : `no known effect (${Object.keys(e).join(", ") || "empty"})`}; one effect per object, from ${VERBS.join(", ")}${Object.keys(e)[0] ? `; ${suggest(Object.keys(e)[0], VERBS)}` : ""}`);
-      const verb = verbs[0] as (typeof VERBS)[number];
-      for (const k of Object.keys(e)) if (k !== verb && !VERB_KEYS[verb].includes(k)) out.push(`${w}: "${verb}" takes ${VERB_KEYS[verb].join(", ") || "no other keys"}, not "${k}"`);
-      if (verb === "set" || verb === "inc") {
-        const to = e[verb];
-        if (typeof to !== "string" || !WRITABLE.test(to)) out.push(`${w}: ${verb} needs a path you may write: /v/<value>, /self/<field>, /a/<field>, /b/<field>, /e/<id>/<field>, /score or /level; not ${exprWords(to)}`);
-        else {
-          const [root, name] = to.slice(1).split("/");
-          if (root === "v" && !values.includes(name)) out.push(`${w}: no game value "${name}"; ${values.length ? suggest(name, values) : 'declare it in "values"'}`);
-          if (root === "self" && !ctx.self) out.push(`${w}: /self is only there in a rule with "for": "<tag>"`);
-          if ((root === "a" || root === "b") && !ctx.ab) out.push(`${w}: /a and /b are only there in an "on": "collide" rule`);
-        }
-      } else if (verb === "spawn") {
-        const s = e.spawn;
-        if (typeof s === "string") templates.includes(s) || out.push(`${w}: no template "${s}"; ${templates.length ? suggest(s, templates) : 'declare it in "templates"'}`);
-        else if (isObj(s)) entity(s, `${w}.spawn`, ctx.self);
-        else out.push(`${w}: spawn is a template name or an entity object`);
-      } else if (verb === "remove") {
-        const t = e.remove;
-        if (isObj(t)) tag(t.tag, `${w}.remove.tag`);
-        else if (typeof t !== "string") out.push(`${w}: remove is "self", "a", "b", an entity id or {"tag": "<tag>"}`);
-        else if ((t === "self" && !ctx.self) || ((t === "a" || t === "b") && !ctx.ab)) out.push(`${w}: "${t}" isn't there in this rule`);
-      } else if (verb === "sound") typeof e.sound === "string" && sounds.includes(e.sound) || out.push(`${w}: no sound ${exprWords(e.sound)}; ${sounds.length ? suggest(String(e.sound), sounds) : 'declare it in "sounds"'}`);
-      else if (verb === "level") {
-        const n = e.level, count = Array.isArray(def.levels) ? def.levels.length : 0;
-        if (!(n === "next" || (Number.isInteger(n) && (n as number) >= 0 && (n as number) < Math.max(count, 1)))) out.push(`${w}: level is "next" or a number from 0 to ${Math.max(count - 1, 0)}, not ${exprWords(n)}`);
-      } else if (verb === "if") {
-        expr(e.if, `${w}.if`, ctx.self);
-        effects(e.then, `${w}.then`, ctx);
-        if (e.else !== undefined) effects(e.else, `${w}.else`, ctx);
-        return;
-      }
-      for (const k of ["to", "by", "with", "count"]) k in e && expr(e[k], `${w}.${k}`, ctx.self);
-      if (verb === "score" || verb === "win" || verb === "lose") expr(e[verb], `${w}.${verb}`, ctx.self);
-    });
+    es.forEach((e, i) => effect(e, `${at}[${i}]`, ctx));
   };
   function entity(e: unknown, at: string, self = false) {
     if (!isObj(e)) return void out.push(`${at}: an entity is an object like {"id": "ball", "x": 10, "y": 10}`);

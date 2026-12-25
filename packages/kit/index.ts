@@ -2,6 +2,7 @@
 import "./components/form";
 import "./components/widgetGrid";
 import "./components/tile";
+import "./components/fill";
 import "./components/doc";
 import "./components/widgets";
 export { components, layouts, layoutFor, renderers, defineComponent, defineLayout } from "./registry";

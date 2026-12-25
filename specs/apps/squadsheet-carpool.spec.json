@@ -297,18 +297,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/match",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -429,7 +417,8 @@
       "driver": "x",
       "match": "2026-01-01",
       "seats": 0,
-      "confirmed": false
+      "confirmed": false,
+      "remind": false
      }
     ]
    }

@@ -18,8 +18,10 @@
    },
    {
     "key": "round",
+    "avg": false,
     "label": "Round",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "points",
@@ -246,11 +248,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

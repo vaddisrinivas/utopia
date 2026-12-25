@@ -216,6 +216,18 @@
         "days": -30
        }
       }
+     },
+     "below": {
+      "met": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -961,7 +973,7 @@
      "value": "/view/s/due"
     },
     {
-     "label": "This month",
+     "label": "Last 30 days",
      "value": "/view/s/month"
     }
    ]
@@ -980,13 +992,13 @@
      "catalogId": "https://utopia.dev/catalog/v1",
      "dataModel": {
       "me": {
-       "name": "Ada Lovelace",
-       "title": "Founder & CEO",
-       "company": "Analytical Engines",
-       "phone": "+1 555 0100",
-       "email": "ada@example.com",
-       "website": "https://example.com",
-       "tagline": "Making machines think, one punch card at a time.",
+       "name": "",
+       "title": "",
+       "company": "",
+       "phone": "",
+       "email": "",
+       "website": "",
+       "tagline": "",
        "photo": "",
        "style": [
         "Ocean"
@@ -1122,6 +1134,7 @@
        "id": "root",
        "component": "Column",
        "children": [
+        "setup",
         "hero",
         "me_actions",
         "qr_card",
@@ -1140,7 +1153,20 @@
        "colors": {
         "@path": "/view/colors"
        },
-       "child": "hero_col"
+       "child": "hero_col",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/name"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hero_col",
@@ -1273,7 +1299,20 @@
         "b_edit",
         "b_copy"
        ],
-       "justify": "spaceBetween"
+       "justify": "spaceBetween",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/name"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_share",
@@ -1325,7 +1364,20 @@
       {
        "id": "qr_card",
        "component": "Card",
-       "child": "qr_col"
+       "child": "qr_col",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/name"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "qr_col",
@@ -1429,7 +1481,7 @@
       {
        "id": "b_new_t",
        "component": "Text",
-       "text": "+ Add"
+       "text": "+ Add card"
       },
       {
        "id": "search",
@@ -1537,7 +1589,7 @@
            }
           }
          },
-         "then": "No cards yet. Scan one or tap “+ Add”.",
+         "then": "No cards yet. Scan one or tap “+ Add card”.",
          "else": {
           "@call": "if",
           "args": {
@@ -1743,6 +1795,48 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "setup",
+       "component": "Card",
+       "child": "setup_col",
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/me/name"
+         }
+        }
+       }
+      },
+      {
+       "id": "setup_col",
+       "component": "Column",
+       "children": [
+        "setup_t",
+        "setup_b"
+       ]
+      },
+      {
+       "id": "setup_t",
+       "component": "Text",
+       "text": "Add your name and how to reach you. Then you can share your card."
+      },
+      {
+       "id": "setup_b",
+       "component": "Button",
+       "child": "setup_bt",
+       "variant": "primary",
+       "action": {
+        "event": {
+         "name": "edit_me"
+        }
+       }
+      },
+      {
+       "id": "setup_bt",
+       "component": "Text",
+       "text": "Add your details"
       }
      ]
     }
@@ -1881,11 +1975,26 @@
        "@checks": [
         {
          "condition": {
-          "@call": "email",
+          "@call": "or",
           "args": {
-           "value": {
-            "@path": "/me/email"
-           }
+           "values": [
+            {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/me/email"
+              }
+             }
+            },
+            {
+             "@call": "email",
+             "args": {
+              "value": {
+               "@path": "/me/email"
+              }
+             }
+            }
+           ]
           }
          },
          "message": "That email doesn't look right"
@@ -2819,7 +2928,8 @@
       "tag": "x",
       "follow": "2026-01-01",
       "every": 0,
-      "last": "2026-01-01"
+      "last": "2026-01-01",
+      "remind": false
      }
     ],
     "log": [

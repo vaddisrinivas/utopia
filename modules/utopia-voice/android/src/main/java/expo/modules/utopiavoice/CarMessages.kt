@@ -28,7 +28,14 @@ object CarMessages {
   const val KEY = "reply"
   const val ID = "id"
 
+  /** Cars switched off: the car's notifications go, and switching on later starts from what is there then. */
+  fun clear(ctx: Context) {
+    NotificationManagerCompat.from(ctx).deleteNotificationChannel(CHANNEL)
+    ctx.getSharedPreferences("utopia.car", Context.MODE_PRIVATE).edit().clear().apply()
+  }
+
   fun post(ctx: Context, glance: JSONObject) {
+    if (!CarSwitch.on(ctx)) return
     val seen = ctx.getSharedPreferences("utopia.car", Context.MODE_PRIVATE)
     val first = !seen.contains("seen")
     val old = seen.getStringSet("seen", emptySet())!!
@@ -39,6 +46,7 @@ object CarMessages {
   }
 
   fun show(ctx: Context, id: Int, from: String, title: String, text: String) {
+    if (!CarSwitch.on(ctx)) return
     val nm = NotificationManagerCompat.from(ctx)
     if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Read aloud in the car", NotificationManager.IMPORTANCE_HIGH))
     fun intent(action: String) = Intent(ctx, CarReply::class.java).setAction(action).putExtra(ID, id)

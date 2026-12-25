@@ -79,7 +79,7 @@ Every screen, and every app, is drawn from one set of **design tokens** (`src/re
 
 The catalog is grouped into **families** (tasks, notes, money, health, people, events, inventory, food, home, study, work, games and media). **Discover** has a second row of chips for them that narrows any category.
 
-Near-duplicate apps are kept as **presets** of one base app: a small file in `apps/presets/<id>.preset.json` with `extends` (the base), `swap` (words changed everywhere, such as the name and icon) and `patch` (the rest). The catalog expands it to the full app at load, under its **old id**, so installed copies, links, shares and synced data carry on untouched. `npx tsx scripts/presets.mts make <base> <variant>…` makes one, refusing unless the expansion is byte-for-byte the file it replaces; `check` proves every preset still is.
+Near-duplicate apps are kept as **presets** of one base app: a small file in `apps/presets/<id>.preset.json` with `extends` (the base), `swap` (words changed everywhere, such as the name and icon) and `patch` (the rest). The catalog expands it to the full app at load, under its **old id**, so installed copies, links, shares and synced data carry on untouched. `test/presets.test.ts` proves every preset still expands to exactly the file it replaced.
 
 - On an app's menu, **Other ways to use this** lists the app's base and presets, each with its one-line example; picking one gets it or opens it.
 - **Create → Start from a template** takes a family, then one of its ready apps (or **Start blank**); **Change it with AI** opens Create on that app.

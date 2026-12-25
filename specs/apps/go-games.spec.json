@@ -19,12 +19,18 @@
    {
     "key": "result",
     "label": "Result",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Win",
+     "Loss",
+     "Draw"
+    ]
    },
    {
     "key": "moves",
     "label": "Moves",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "notes",
@@ -256,11 +262,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

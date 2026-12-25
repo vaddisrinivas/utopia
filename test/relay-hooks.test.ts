@@ -1,3 +1,4 @@
+// @no-shell
 // Webhook queue on the relay (scripts/relay.mts): concurrent posts are all kept; a malformed registration is 400.
 import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";

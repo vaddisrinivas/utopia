@@ -2,9 +2,9 @@
 // Shots go to ~/.cache/utopia-shots/SC8/. No uncaught page error, no console error.
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { BENIGN_CONSOLE as BENIGN, check, test, url } from "./fixtures";
-// @ts-expect-error tsx-only script path (a .mts import)
-import { COLS, MAPS, TILE } from "../../scripts/showcase/echo.mts";
+import { COLS, MAPS, TILE } from "../echoApp";
 
 const OUT = join(homedir(), ".cache/utopia-shots/SC8"), SPEED = 96;
 const grid = (MAPS[0].map as string[]), find = (ch: string) => grid.flatMap((l, r) => [...l].flatMap((x, c) => (x === ch ? [[c, r] as [number, number]] : [])));
@@ -32,10 +32,15 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
       await ctx.route((u) => !["localhost", "127.0.0.1"].includes(u.hostname), (r) => (r.request().resourceType() === "document" ? r.fulfill({ status: 200, contentType: "text/html", body: "" }) : r.abort()));
       p.on("pageerror", (e) => errors.push(`uncaught: ${e.message.slice(0, 160)}`));
       p.on("console", (m) => m.type() === "error" && !BENIGN.test(m.text()) && errors.push(`console: ${m.text().slice(0, 160)}`));
-      await p.goto(`${url}/app/echo-game`, { waitUntil: "load", timeout: 45000 });
-      const allow = p.getByRole("button", { name: "Allow & open" });
-      await allow.or(p.getByText("Hollowtone").first()).first().waitFor({ timeout: 30000 });
-      if (await allow.isVisible().catch(() => false)) await allow.click();
+      // held out of the catalog (apps/hold.json: it waits on spatial sound), so it can't be fetched by name: its file is pasted in, as a person who has it would
+      await p.goto(`${url}/discover`, { waitUntil: "load", timeout: 45000 });
+      await p.getByRole("button", { name: "Paste link" }).first().click();
+      await p.getByLabel("Link to an app").fill(readFileSync("apps/echo-game.utopia.json", "utf8"));
+      await p.getByRole("button", { name: "Install", exact: true }).click();
+      await p.getByRole("button", { name: "Allow & open" }).click();
+      await p.getByRole("button", { name: "How it works" }).waitFor({ timeout: 30000 });
+      await p.clock.install(); // the page's clock is this test's from here: a key is held for so much game time, however busy the machine is
+      await p.goto(`${url}/app/echo-game`, { waitUntil: "load", timeout: 45000 }); // installed now, and Discover's box with the whole file in it is gone from the page
       await p.getByText("How it works").first().waitFor({ timeout: 30000 });
       await p.waitForTimeout(500);
       await p.screenshot({ path: join(OUT, `title-${w}.png`) });
@@ -45,12 +50,15 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
       await p.screenshot({ path: join(OUT, `pulse-${w}.png`) });
       // cave 1 to the exit: first the shard (sealed exit otherwise), then the exit
       const start = find("P")[0], shard = find("o")[0], exit = find("X")[0];
-      const walk = async (rs: [string, number][]) => { for (const [key, n] of rs) { await p.keyboard.down(key); await p.waitForTimeout(Math.round((n * TILE / SPEED) * 1000)); await p.keyboard.up(key); await p.waitForTimeout(60); } };
+      const walk = async (rs: [string, number][]) => { for (const [key, n] of rs) { await p.keyboard.down(key); await p.clock.runFor(Math.round((n * TILE / SPEED) * 1000)); await p.keyboard.up(key); await p.clock.runFor(60); } };
+      await p.clock.pauseAt(await p.evaluate(() => Date.now() + 100));
       await walk(runs(start, shard));
       await p.keyboard.press("Space");
-      await p.waitForTimeout(300);
+      await p.clock.runFor(300);
       await p.screenshot({ path: join(OUT, `shard-${w}.png`) });
       await walk(runs(shard, exit));
+      await p.clock.runFor(800);
+      await p.clock.resume();
       await p.waitForTimeout(800);
       const level = await p.evaluate(() => document.body.innerText.match(/Cave\s*\n?\s*(\d)/)?.[1] ?? "");
       await p.screenshot({ path: join(OUT, `win-${w}.png`) });

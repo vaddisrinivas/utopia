@@ -6,4 +6,4 @@ export const OP_V2: Record<(typeof OPS)[number], { op: string; target: string; r
 export const UTOPIA_COMPONENTS = ["Stat", "Chart", "Progress", "Board", "Page", "Section", "Disclosure", "GridLayout", "AppPreview"] as const;
 export const KIT_COMPONENTS = ["Glyph", "Plot", "Calendar", "TimeGrid", "Heatmap", "QR", "Markdown", "Lottie", "Embed", "Media", "Video", "Map", "Gradient", "Glass", "Confetti", "Countdown", "Carousel", "Avatar", "Badge", "Ring", "RichText", "Waveform", "Pad", "Sketch", "Svg", "Skia", "Game", "Rive", "ARScene", "Scene3D", "Plot3D", "Thumb3D", "VegaChart"] as const;
 export const CAP_PERMISSIONS = ["ar", "rtc"] as const;
-export const CAP_SCREEN: readonly string[] = ["arStart", "rtcJoin"];
+export const CAP_SCREEN: readonly string[] = ["arStart"];

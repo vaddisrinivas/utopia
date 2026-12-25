@@ -19,7 +19,14 @@
    {
     "key": "joint",
     "label": "Joint",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Neck",
+     "Shoulders",
+     "Spine",
+     "Hips",
+     "Ankles"
+    ]
    },
    {
     "key": "reps",
@@ -221,11 +228,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
    ]
   },
   "top": {
@@ -282,7 +284,8 @@
       "name": "x",
       "joint": "x",
       "reps": 0,
-      "done": false
+      "done": false,
+      "doneOn": "x"
      }
     ]
    }

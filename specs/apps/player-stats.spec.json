@@ -8,7 +8,7 @@
   "color": "#d46a1f",
   "category": "Fitness",
   "desc": "Track game-by-game player box scores with totals, averages, filters, and player history.",
-  "item": "stat",
+  "item": "game",
   "items": "stats",
   "fields": [
    {
@@ -38,27 +38,27 @@
    },
    {
     "key": "pts",
-    "label": "Pts",
+    "label": "Points",
     "type": "number"
    },
    {
     "key": "reb",
-    "label": "Reb",
+    "label": "Rebounds",
     "type": "number"
    },
    {
     "key": "ast",
-    "label": "Ast",
+    "label": "Assists",
     "type": "number"
    },
    {
     "key": "stl",
-    "label": "Stl",
+    "label": "Steals",
     "type": "number"
    },
    {
     "key": "min",
-    "label": "Min",
+    "label": "Minutes",
     "type": "number"
    },
    {
@@ -161,7 +161,8 @@
    "lock",
    "share",
    "voiceadd"
-  ]
+  ],
+  "plural": "games"
  },
  "extras": {
   "computed": {
@@ -653,21 +654,6 @@
      "go": "player"
     }
    ],
-   "new": [
-    {
-     "reset": "/draft"
-    },
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ],
    "save": [
     {
      "if": {
@@ -905,6 +891,28 @@
       "@path": "notes"
      },
      "variant": "caption"
+    },
+    {
+     "id": "chart_pts",
+     "component": "Plot",
+     "variant": "bar",
+     "title": "Points by player",
+     "data": {
+      "@path": "/view/points_by_player"
+     },
+     "labelKey": "label",
+     "valueKey": "value"
+    },
+    {
+     "id": "chart_games",
+     "component": "Plot",
+     "variant": "bar",
+     "title": "Games logged by player",
+     "data": {
+      "@path": "/view/games_by_player"
+     },
+     "labelKey": "label",
+     "valueKey": "value"
     }
    ]
   },
@@ -944,6 +952,15 @@
         }
        }
       }
+     ]
+    },
+    "t_stats": {
+     "children": [
+      "trend",
+      "heat",
+      "chart_pts",
+      "chart_games",
+      "stats_note"
      ]
     }
    }

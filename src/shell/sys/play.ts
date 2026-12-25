@@ -5,8 +5,7 @@ import { Share } from "react-native";
 import { theme } from "@utopia/theme/theme";
 import { asks, parseEntry } from "@utopia/spec/gameEntry";
 import { isPinned, listed, openParams, progressFor, queuePick, togglePin, type Progress } from "../../games/hub";
-import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, removeGame } from "../../games/store";
-import { relay } from "@utopia/device/relay";
+import { addGame, agree, backendFor, fromCatalog, gameOf, held, installedGames, removeGame } from "../../games/store"; import { follows, verify, type Signed } from "@utopia/spec/sign"; import { PUBLISHER } from "@utopia/runtime/toolload";
 import { common, joining } from "@utopia/device/play";
 export { joining }; // the /play route reads it from here
 import { asKey, canHost, hostRoom, type Room } from "@utopia/device/tvRoom";
@@ -16,6 +15,7 @@ import { w } from "../strings/localize";
 import { tvKey } from "../tvKeys";
 import { tell } from "@utopia/util/changes";
 import { lazyApp } from "./kit";
+import { log } from "@utopia/net/log";
 const gamesApp = lazyApp("games");
 const backseatApp = lazyApp("backseat");
 const gameApp = lazyApp("game");
@@ -47,7 +47,7 @@ ops("games", {
   open: ["Open a catalog game in its engine (Continue and Play are the same)", "key:string", async (a) => {
     const g = listed().find((x) => x.key === a.key);
     if (!g) return;
-    await queuePick(g).catch(() => undefined);
+    await queuePick(g).catch((e: unknown) => log("", "action", `picked game not passed to its engine: ${String(e)}`));
     router.push({ pathname: "/game/[id]", params: openParams(g) });
   }],
   pin: ["Pin a catalog game to the home screen, or unpin it", "key:string", (a) => togglePin(String(a.key))],
@@ -62,8 +62,9 @@ ops("apps", { open: ["Open an installed app", "id:string", (a) => router.push({ 
 
 // ---- Game: its permission screen (what it would like, who made it), then the sealed frame (src/app/game/[id].tsx)
 let bad = "";
+const ours = (g: NonNullable<ReturnType<typeof gameOf>>) => g.reviewed && follows(PUBLISHER, g.signer);
 provide("game", "A game's permission screen at /game/<id>?url=<entry>: who made it, whether it is reviewed, what it would like to do", (p = {}) => {
-  const have = gameOf(p.id), from = held.get(p.id), e = have?.entry ?? (from ? parseEntry(from.entry) : null), reviewed = have ? have.reviewed : !!from?.reviewed;
+  const have = gameOf(p.id), from = held.get(p.id), e = have?.entry ?? (from ? parseEntry(from.entry) : null), reviewed = have ? ours(have) : !!from?.reviewed;
   return {
     wait: e ? [] : [{ text: bad || (p.url ? w("Opening…") : w("Game not found.")) }], lost: e || (p.url && !bad) ? [] : [{}], bad: e && bad ? [{ text: bad }] : [],
     entry: e ? [{
@@ -74,7 +75,7 @@ provide("game", "A game's permission screen at /game/<id>?url=<entry>: who made 
     }] : [],
   };
 }, {
-  warm: (p = {}) => (gameOf(p.id) || held.has(p.id) || !p.url ? undefined : fromCatalog(p.url).then((got) => void held.set(p.id, { ...got, reviewed: true }), (e) => void (bad = line(e)))),
+  warm: (p = {}) => (gameOf(p.id) || held.has(p.id) || !p.url ? undefined : fromCatalog(p.url).then((got) => void held.set(p.id, { ...got, reviewed: follows(PUBLISHER, String(verify(got.entry as Signed))) }), (e) => void (bad = line(e)))),
   reset: () => void (bad = ""),
 });
 ops("game", {

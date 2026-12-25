@@ -126,17 +126,3 @@ export function appsToNotion(apps: UtopiaApp[]): NotionExport {
   }
   return out;
 }
-
-/** Notion API objects in any order (databases, pages) into an export: pages whose parent is a database become its rows. */
-export function groupNotionObjects(objects: (Database | Page)[]): NotionExport {
-  const out: NotionExport = { databases: [], pages: [] };
-  const byId = new Map<string, NotionExport["databases"][number]>();
-  for (const o of objects) if (o.object === "database") { const d = { database: o, rows: [] as Page[] }; byId.set(o.id, d); out.databases.push(d); }
-  for (const o of objects) {
-    if (o.object !== "page") continue;
-    const p = o.parent, dbId = p && (p.type === "database_id" ? p.database_id : p.type === "data_source_id" ? p.database_id : undefined);
-    const d = dbId ? byId.get(dbId) : undefined;
-    if (d) d.rows.push(o); else out.pages.push(o);
-  }
-  return out;
-}

@@ -1,33 +1,33 @@
-// The native boundary that offers the search index to the OS: iOS Core Spotlight, Android on-device app search.
-// The payload is built in packages/runtime/search.ts (osItems) so it stays pure and unit-testable; this file only hands it
-// to a native indexer. None is linked in a worktree (no android/, ios/), so it is a no-op until the phone builds
-// (P17 iOS, P18 Android) register one with registerOSIndexer. That keeps this compile-ready everywhere.
+// The native boundary to the system's search (ADR 0169): Core Spotlight on iPhone, iPad and Mac. What it should hold is decided in
+// packages/native/phoneSearch.ts; here are only the registered indexer and the person's switches, small enough to load at start.
+// No react-native here: the Node tools reach this file through desktop.ts.
 import type { OSItem } from "@utopia/runtime/search";
+import { ls, readJson, writeJson } from "@utopia/util/store";
 
-export type OSIndexer = { set(items: OSItem[]): void | Promise<void>; clear?(): void | Promise<void> };
+/** `set` replaces everything the system holds for Utopia; an empty list takes it all out. */
+export type OSIndexer = { set(items: OSItem[]): unknown };
 let indexer: OSIndexer | null = null;
 
-/** A native build registers how to reach Core Spotlight / AppSearch; passing null unregisters it. */
+/** A native build registers how to reach the index; passing null unregisters it. */
 export const registerOSIndexer = (fn: OSIndexer | null) => void (indexer = fn);
-/** Only a native build registers an indexer (the phones, the Mac app); the web and tests have none. */
+/** An indexer is here (iPhone and iPad once phoneSearch.ts loaded, the Mac app once it answered). */
 export const osSearchAvailable = () => !!indexer;
 
-/** Hand the whole index to the OS; resolves how many items were offered (0 where unavailable). Never throws. */
-export async function publishOSIndex(items: OSItem[]): Promise<number> {
-  if (!osSearchAvailable()) return 0;
+/** True when the system now holds exactly `items`. Never throws. */
+export async function replaceOSIndex(items: OSItem[]): Promise<boolean> {
+  if (!indexer) return false;
   try {
-    await indexer!.set(items);
-    return items.length;
+    await indexer.set(items);
+    return true;
   } catch {
-    return 0; // a native failure must never break search in the app
+    return false; // a native failure must never break the app; the next pass tries again
   }
 }
 
-/** Drop everything the OS holds for this app (e.g. on sign-out or a full wipe). */
-export async function clearOSIndex(): Promise<void> {
-  try {
-    await indexer?.clear?.();
-  } catch {
-    /* best effort */
-  }
-}
+/** The switches, on this device only: `on` the apps, `held` what was last handed over. No key: every switch is off and nothing is held. */
+export const PHONE_FIND = "utopia:phonefind";
+/** Set once the Mac app has taken out what builds before 2.8.8 put into Spotlight unasked (desktop.ts). */
+export const SWEPT = "utopia:phonefind-swept";
+export type PhoneFind = { on: string[]; held?: string };
+export const phoneFind = (): PhoneFind => readJson<PhoneFind>(PHONE_FIND, { on: [] });
+export const savePhoneFind = (v: PhoneFind) => void (v.on.length || v.held ? writeJson(PHONE_FIND, v) : ls().removeItem(PHONE_FIND));

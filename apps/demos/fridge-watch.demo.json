@@ -119,7 +119,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Keep screen on"
+    "label": "Used"
    }
   },
   {

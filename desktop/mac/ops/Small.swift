@@ -39,7 +39,7 @@ enum Haptic: MacOp {
 enum Badge: MacOp {
   static let name = "badge"
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
-    let n = max(0, Int((a["count"] as? Double) ?? 0))
+    let n = max(0, Int(num(a["count"], 0).rounded()))
     NSApp.dockTile.badgeLabel = n > 0 ? String(n) : nil
     return n
   }
@@ -68,8 +68,9 @@ enum Device: MacOp {
 enum Awake: MacOp {
   static let name = "awake"
   nonisolated(unsafe) static var hold: IOPMAssertionID = 0
+  static func letGo() { if hold != 0 { IOPMAssertionRelease(hold); hold = 0 } }
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
-    if hold != 0 { IOPMAssertionRelease(hold); hold = 0 }
+    letGo()
     if a["on"] as? Bool == false { return false }
     return IOPMAssertionCreateWithName(kIOPMAssertionTypeNoDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn), "Utopia keeps the screen on" as CFString, &hold) == kIOReturnSuccess
   }

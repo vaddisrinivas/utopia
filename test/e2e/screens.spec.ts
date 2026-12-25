@@ -45,9 +45,8 @@ for (const mode of ["dark", "light"] as const)
         await ctx.clock.setSystemTime(AT); // time runs from AT while the page loads, so entrance animations (timed by Date) finish…
         await p.goto(`${url}${path}`, { waitUntil: "networkidle" });
         const allow = p.getByRole("button", { name: "Allow & open" }); // the first open of an app asks for consent
-        // the app loads after networkidle (catalog fetch, then install): wait until its consent card or its header is there, so a slow machine can't skip the click
-        if (path.startsWith("/app/")) await expect(allow.or(p.getByRole("heading", { name: "Showcase" })).first()).toBeVisible();
-        if (await allow.count()) await allow.click(), await allow.waitFor({ state: "detached" }), await p.waitForLoadState("networkidle").catch(() => {}); // the app is open once its consent screen is gone; steady() waits for the pixels
+        // Showcase is not a starter (W0001-018): the app loads after networkidle (catalog fetch, then install) and always asks first, under a header that already carries its name
+        if (path.startsWith("/app/")) await allow.click(), await allow.waitFor({ state: "detached" }), await p.waitForLoadState("networkidle").catch(() => {}); // the app is open once its consent screen is gone; steady() waits for the pixels
         await p.evaluate("document.fonts.ready.then(() => 0)"); // a string: no helper a function would pull in
         await p.waitForTimeout(1500);
         await ctx.clock.setFixedTime(AT + 60e3); // …then stops, so every countdown and clock shows the same instant

@@ -1,24 +1,26 @@
 # med-daily-doses — Daily Dose Checklist
 
 ## data
-start #79ba66a2c9 doses:[4] log:[5] people:[2] draft:object settings:object ui:object view:object $me:object
+start #56f5f63193 doses:[4] log:[5] people:[2] draft:object settings:object ui:object view:object tally:[0] $me:object
+computed /view/counted = [{"clock":"08:00","days":[],"id":"s1","last":"2026-12-…#f35dca3831
 computed /view/log = [{"date":"2026-12-07","dose":"s1","id":"s1-2026-12-07"…#980423ee79
-computed /view/s/taken14 = 4
-computed /view/s/missed14 = 1
-computed /view/s/adherence = 80
+computed /view/s/taken14 = 0
+computed /view/s/missed14 = 0
+computed /view/s/adherence = 0
 computed /view/taken = [{"date":"2026-12-07","dose":"s1","id":"s1-2026-12-07"…#e69e92ede6
 computed /view/chart/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/chart/status = [{"label":"Taken","value":4},{"label":"Missed","value":1}]
-computed /view/list = [{"clock":"08:00","days":[],"id":"s1","last":"2026-12-…#2dae3c5ed7
+computed /view/list = [{"clock":"08:00","days":[],"id":"s1","last":"2026-12-…#f35dca3831
 computed /view/s/count = 4
 computed /view/s/done = 0
 computed /view/left = []
-computed /view/low = [{"clock":"12:30","days":[],"id":"s3","last":"2026-12-…#2caf5bdeac
+computed /view/low = [{"clock":"12:30","days":[],"id":"s3","last":"2026-12-…#a4a9d287d3
 computed /view/s/low = 1
 computed /view/now = "2026-03-14"
+computed /view/apart = []
 reload same; reopen same
 without /doses: filled
-migrate 0→1: /$golden = 43; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -34,10 +36,13 @@ newer data kept: 2
           Icon#share_i name="share"
         Button#add action=new{} variant="primary"
           Text#add_t text="+ Dose"
+    Column#ap visible=false
+      List#ap_list
+        rows /view/apart ×0
     Text#tip text="Tap ⬜️ when you take a dose; Skip marks it missed. Ne…#b4d9aa3ac7 variant="caption"
     Row#stats
       Stat#st_done label="Taken today" value="0/4"
-      Stat#st_adh label="14-day adherence" value="80%"
+      Stat#st_adh label="14-day adherence" value="0%"
       Stat#st_low label="Low on stock" value=1
     Ring#ring value=0 max=4 size=92 label="0 of 4 taken"
     Text#low_t text="⚠️ Refill soon: Antihistamine" variant="caption"
@@ -59,12 +64,13 @@ newer data kept: 2
                   Text#r_check_t text="⬜️"
                 Column#r_info weight=1
                   Text#r_title text="**Blood pressure tablet** · 5 mg"
+                  Row#r_slot align="center"
+                    Badge#r_tag text="Morning" tone="accent"
+                    Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dose"}
+                      Icon#r_edit_i name="pencil-outline"
                   Text#r_meta text="08:00 · every day · Me · 🔔" variant="caption"
                   Text#r_stock text="24 left" variant="caption"
-                Badge#r_tag text="Morning" tone="accent"
-                Button#r_edit variant="borderless" action=edit{"id":"s1"} @accessibility={"label":"Edit dose"}
-                  Icon#r_edit_i name="pencil-outline"
-              … 3 more rows #0e7ab2a636
+              … 3 more rows #dbb507e9dd
             action "Skip" action=skip{"id":"s1","name":"Blood pressure tablet","per…#fb6e1187c9
           Text#empty text="" variant="caption"
       tab 1:
@@ -73,9 +79,9 @@ newer data kept: 2
           List#hlist item={"view":"lrow"}
             rows /view/log ×5
               Row#lrow align="center"
-                Text#l_t text="2026-12-07 · Morning · **Blood pressure tablet** · Me" variant="caption" weight=1
+                Text#l_t text="Mon, Dec 7 · Morning · **Blood pressure tablet** · Me" variant="caption" weight=1
                 Badge#l_s text="Taken" tone="good"
-              … 4 more rows #c92b7d4773
+              … 4 more rows #70f23424b8
           Text#hempty text="" variant="caption"
       tab 2:
         Column#t_charts
@@ -142,9 +148,13 @@ newer data kept: 2
 
 ## actions
 all_times button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3a2f847a14
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3a2f847a14
+count_is args={}
+  /tally = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","date":"2…#0fc20ffc01
+  /ui/std = ∅
+  headless refused "Daily Dose Checklist: Only part of it was done, and that part…#88ae9fd9f7 #c5ee3c0bab
 edit button={"id":"s1"} →edit
   /draft/id = "s1"
   /draft/last = "2026-12-07"
@@ -153,23 +163,27 @@ edit button={"id":"s1"} →edit
   /draft/notes = "With breakfast."
   /draft/person = ["Me"]
   /draft/stock = 24
+  /draft/stored = 24
   /draft/taken = true
   /ui/editing = "s1"
-  headless ok "Done" #6705d1f07e
+  /ui/was = 24
+  headless ok "Done" #7315b17451
+names_done args={} native=[["notify",{"at":"2026-03-14T08:00","body":"Open the app to see what for.","id":"dose-s1","repeat":"day","title":"Time for a reminder"}],["not…#7dca6e2bfb
+  headless ok "Done" #3a2f847a14
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3a2f847a14
 person_add button={} toast=["Type a name"]
-  headless ok "Type a name" #67e19d7b69
+  headless ok "Type a name" #3a2f847a14
 person_del button={"id":"u1"}
   /people = [{"id":"u2","label":"Mum","value":"Mum"}]
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #3a2f847a14
 remove button={} toast=["Dose deleted"] native=[["notify",{"cancel":"dose-"}],["notify",{"cancel":"refill-"}]]
-  headless ok "Dose deleted" #67e19d7b69
-report button={} native=[["pdf",{"text":"- **Blood pressure tablet** 5 mg, Morning (08:00) for Me. With breakfast.\n- **Vitamin D** 25 mg, Morning (08:00) for Me. \n-…#37df99b328
-  /ui/report = "- **Blood pressure tablet** 5 mg, Morning (08:00) for…#5602ee0529
+  headless ok "Dose deleted" #3a2f847a14
+report button={} native=[["pdf",{"text":"- **Blood pressure tablet** 5 mg, Morning (08:00) for Me. With breakfast.\n- **Vitamin D** 25 mg, Morning (08:00) for Me. \n-…#c41192e943
+  /ui/report = "- **Blood pressure tablet** 5 mg, Morning (08:00) for…#9f2c5fbe92
 save button={} toast=["Medication is required"]
-  headless ok "Medication is required" #67e19d7b69
-share button={} native=[["share","💊 Today: 0 of 4 doses taken. Last 14 days: 80% taken.\nStill to take:\n• "]]
+  headless ok "Medication is required" #3a2f847a14
+share button={} native=[["share","💊 Today: 0 of 4 doses taken. Last 14 days: 0% taken.\nStill to take:\n• "]]
 skip button={"id":"s1","name":"Blood pressure tablet","person":"Me","time":"Morning"} toast=["Marked missed: Blood pressure tablet"]
   /doses/0/taken = false
   /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0ad456d750
@@ -177,85 +191,100 @@ skip button={"id":"s1","name":"Blood pressure tablet","person":"Me","time":"Morn
   /view/chart/status/0/value = 2
   /view/chart/status/1/label = "Taken"
   /view/chart/status/1/value = 4
+  /view/counted/0/taken = false
   /view/list/0/taken = false
   /view/log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0ad456d750
-  /view/s/adherence = 67
-  /view/s/missed14 = 2
-  headless ok "Marked missed: Sample" #0a767bf53d
+  /view/s/missed14 = 1
+  headless refused "Daily Dose Checklist: Only part of it was done, and that part…#88ae9fd9f7 #fa6467a52a
 take button={"id":"s1","last":"2026-12-07","name":"Blood pressure tablet",…#605a2af00d native=[["haptic",null]]
   /doses/0/last = "2026-03-14"
-  /doses/0/stock = 23
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5bb1af77eb
+  /log = [{"amount":1,"at":"2026-03-14T15:09:26.000Z","date":"2…#3b778c66af
   /view/chart/daily/13/value = 1
   /view/chart/status/0/value = 5
+  /view/counted/0/last = "2026-03-14"
+  /view/counted/0/stock = 23
   /view/list/0/last = "2026-03-14"
   /view/list/0/stock = 23
-  /view/log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5bb1af77eb
-  /view/s/adherence = 83
+  /view/log = [{"amount":1,"at":"2026-03-14T15:09:26.000Z","date":"2…#3b778c66af
+  /view/s/adherence = 100
   /view/s/done = 1
-  /view/s/taken14 = 5
-  /view/taken = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f3d66bf760
-  headless ok "Undone: Sample" #67e19d7b69
+  /view/s/taken14 = 1
+  /view/taken = [{"amount":1,"at":"2026-03-14T15:09:26.000Z","date":"2…#9a36fc3eec
+  headless refused "Daily Dose Checklist: What it was to change isn't there, so nothing changed"
 who_all button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #3a2f847a14
 
-## expressions ×59
-{"@call":"add","args":{"a":{"@path":"/$event/stock"},"b":1}} → 1
+## expressions ×73
+{"@call":"and","args":{"values":[{"@path":…#30796b0128 → false
 {"@call":"and","args":{"values":[{"@path":…#d8cc0253c5 → true
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
-{"@call":"concat","args":{"values":["d",{"…#26c0b6205d → "d2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":[{"@cal…#bbe5c3d134 → "💊 Today: 0 of 4 doses taken. Last 14 days: 80…#c53314d4d4
+{"@call":"concat","args":{"values":["**",{…#cb9c04ea2b → "****"
+{"@call":"concat","args":{"values":["d",{"…#4bb8d3c843 → "d0000000000000009"
+{"@call":"concat","args":{"values":["dose-…#7462059851 → "dose-"
+{"@call":"concat","args":{"values":[{"@cal…#bbe5c3d134 → "💊 Today: 0 of 4 doses taken. Last 14 days: 0%…#874d996eb1
+{"@call":"concat","args":{"values":[{"@cal…#5e20ac2c19 → "2026-03-14T"
 {"@call":"concat","args":{"values":[{"@cal…#3e4c2e6928 → "2026-03-14T08:00"
 {"@call":"concat","args":{"values":[{"@pat…#d3386380a5 → "-  : , \n"
 {"@call":"concat","args":{"values":[{"@pat…#0b2d47059b → "- ****  mg,  () for . \n"
-{"@call":"concat","args":{"values":[{"@pat…#49f4a7d831 → "\n## Last 14 days\nTaken 4, missed 1 (80% taken).\n\n"
-{"@call":"count","args":{"above":{"date":{…#0bb890b7d5 → 1
-{"@call":"count","args":{"above":{"date":{…#d330dfd4f1 → 4
-{"@call":"count","args":{"list":{"@path":"…#8983af6e31 → 0
+{"@call":"concat","args":{"values":[{"@pat…#49f4a7d831 → "\n## Last 14 days\nTaken 0, missed 0 (0% taken).\n\n"
+{"@call":"count","args":{"above":{"date":{…#02ba49a799 → 0
+{"@call":"count","args":{"above":{"date":{…#e3c568bc3c → 0
+{"@call":"count","args":{"list":{"@path":"…#a9da4b0de5 → 0
+{"@call":"counted","args":{"add":{"@path":…#d7b22cd234 → [{"clock":"08:00","days":[],"id":"s1","last":"…#f35dca3831
 {"@call":"daily","args":{"date":"date","da…#7d57c41c75 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"eq","args":{"a":{"@path":"/$even…#92fd7939fe → false
-{"@call":"filter","args":{"below":{"last":…#9b227b803a → []
-{"@call":"filter","args":{"below":{"stock"…#f1f7b0b207 → [{"clock":"12:30","days":[],"id":"s3","last":"…#2caf5bdeac
+{"@call":"filter","args":{"below":{"last":…#699291d99c → []
+{"@call":"filter","args":{"below":{"stock"…#68aa3f6089 → [{"clock":"12:30","days":[],"id":"s3","last":"…#a4a9d287d3
 {"@call":"filter","args":{"list":{"@path":…#169ff979d6 → [{"date":"2026-12-07","dose":"s1","id":"s1-202…#980423ee79
 {"@call":"filter","args":{"list":{"@path":…#58012baeed → [{"date":"2026-12-07","dose":"s1","id":"s1-202…#e69e92ede6
-{"@call":"find","args":{"id":{"@path":"/$e…#758cc69692 → null
+{"@call":"filter","args":{"list":{"@path":…#010894e10c → []
+{"@call":"find","args":{"id":{"@path":"/$e…#f77095b904 → null
+{"@call":"first","args":{"value":{"@call":…#d44e0dbecd → 24
 {"@call":"first","args":{"value":{"@path":"/draft/person"}}} → null
 {"@call":"first","args":{"value":{"@path":"/draft/time"}}} → "Morning"
+{"@call":"formatNumber","args":{"value":{"@path":"other"}}} → "NaN"
+{"@call":"formatNumber","args":{"value":{"@path":"stock"}}} → "NaN"
 {"@call":"formatString","args":{"value":"$…#6cc987e3c6 → "-2026-03-14"
-{"@call":"formatString","args":{"value":"$…#51af616447 → "80%"
+{"@call":"formatString","args":{"value":"$…#51af616447 → "0%"
 {"@call":"formatString","args":{"value":"$…#9c051c447a → "0 of 4 taken"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "0/4"
 {"@call":"formatString","args":{"value":"$…#8ef2c20055 → " · every day · "
-{"@call":"formatString","args":{"value":"$…#f088f33f0f → " ·  · **** · "
-{"@call":"formatString","args":{"value":"$…#25f62d1df1 → "Morning dose"
+{"@call":"formatString","args":{"value":"$…#053a1971cb → " ·  · **** · "
 {"@call":"formatString","args":{"value":"$…#90c3c8397d → " left · ⚠️ refill soon"
-{"@call":"formatString","args":{"value":"$…#d083c16af6 → "-1 left."
 {"@call":"formatString","args":{"value":"*…#db57c592e8 → "**** ·  mg"
 {"@call":"formatString","args":{"value":"M…#0d9eee1eb0 → "Marked missed: "
 {"@call":"formatString","args":{"value":"U…#f9bd843416 → "Undone: "
 {"@call":"formatString","args":{"value":"d…#319c57fde0 → "dose-"
 {"@call":"formatString","args":{"value":"r…#c080735c1b → "refill-"
 {"@call":"formatString","args":{"value":"r…#fd373b4273 → "refill-"
-{"@call":"formatString","args":{"value":"💊…#b72c0670a9 → "💊  0 mg"
-{"@call":"formatString","args":{"value":"💊…#f82a2c8d4d → "💊 Refill "
 {"@call":"groupCount","args":{"field":"sta…#70844575b7 → [{"label":"Taken","value":4},{"label":"Missed","value":1}]
+{"@call":"gt","args":{"a":{"@call":"length…#5ef5772a65 → false
 {"@call":"if","args":{"condition":{"@call"…#f8f90d40a1 → "⬜️"
 {"@call":"if","args":{"condition":{"@call"…#d79ae3b455 → "bad"
-{"@call":"if","args":{"condition":{"@call"…#424502a056 → ""
+{"@call":"if","args":{"condition":{"@call"…#018e443d67 → "day"
 {"@call":"if","args":{"condition":{"@call"…#7a3b2d8981 → "day"
 {"@call":"if","args":{"condition":{"@call"…#82b6b5c143 → ""
 {"@call":"if","args":{"condition":{"@call"…#4c72c9bc0d → ""
+{"@call":"if","args":{"condition":{"@call"…#e7618e3228 → ""
+{"@call":"if","args":{"condition":{"@path"…#bd7a1b75af → "Open the app to see what for."
+{"@call":"if","args":{"condition":{"@path"…#47459a34e8 → "Open the app to see what for."
+{"@call":"if","args":{"condition":{"@path"…#6253cfda54 → "Open the app to see what for."
+{"@call":"if","args":{"condition":{"@path"…#a00d5e245f → "Time for a reminder"
+{"@call":"if","args":{"condition":{"@path"…#20fc835828 → "Time for a reminder"
+{"@call":"if","args":{"condition":{"@path"…#1bbdbd2df3 → "Time for a reminder"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 4
 {"@call":"if","args":{"condition":{"@path"…#a5e5b01077 → "⚠️ Refill soon: Antihistamine"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/pname"}}} → true
-{"@call":"length","args":{"value":{"@call"…#e45da78553 → 4
+{"@call":"length","args":{"value":{"@call"…#735a4b43ee → 4
 {"@call":"length","args":{"value":{"@path":"/view/low"}}} → 1
 {"@call":"lt","args":{"a":{"@call":"sub","…#eb40f9ef62 → true
-{"@call":"percent","args":{"total":{"@call…#d6a5a39885 → 80
+{"@call":"not","args":{"value":{"@call":"e…#7d8ff9a2dc → true
+{"@call":"not","args":{"value":{"@call":"i…#5229f9c72c → false
+{"@call":"percent","args":{"total":{"@call…#d6a5a39885 → 0
+{"@call":"recount","args":{"to":{"@path":"…#7d861bc98c → "0"
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
-{"@call":"sort","args":{"by":"clock","list…#22d026f9c1 → [{"clock":"08:00","days":[],"id":"s1","last":"…#2dae3c5ed7
-{"@call":"sub","args":{"a":{"@path":"/$event/stock"},"b":1}} → -1
+{"@call":"sort","args":{"by":"clock","list…#d33fc9a6ac → [{"clock":"08:00","days":[],"id":"s1","last":"…#f35dca3831
 {"@call":"take","args":{"list":{"@path":"/log"},"n":30}} → [{"date":"2026-12-07","dose":"s1","id":"s1-202…#980423ee79
 {"@call":"today","args":{}} → "2026-03-14"

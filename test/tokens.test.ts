@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @no-shell
 // ADR 0047: capability tokens: signed, scoped, expiring, revocable, narrowing only; checked in run().
 import { assert, constantFrom, integer, option, property, uniqueArray } from "fast-check";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,9 +37,26 @@ describe("tokens", () => {
     revoke(t);
     expect(ok(t, now)).toMatchObject({ ok: false, text: expect.stringMatching(/withdrawn/) });
     expect(ok(c, now)).toMatchObject({ ok: false, text: expect.stringMatching(/withdrawn/) });
-    revoked.take({ old: 1 });
-    expect(revoked.list()).not.toHaveProperty("old");
     vi.useRealTimers();
+  });
+  it("a withdrawn pass stays withdrawn when the clock was ahead for a while: another one withdrawn, or a sync, meanwhile", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: T0 + 1 });
+    for (const meanwhile of [() => revoke(mint({ secret: owner.secret, to: other.key, caps: ["a.b"] })), () => revoked.take({}), () => revoked.take(revoked.list())]) {
+      vi.setSystemTime(T0 + 1); localStorage.removeItem("utopia:revoked");
+      const t = mint({ secret: owner.secret, to: guest.key, caps: ["a.b"], now: T0 });
+      revoke(t);
+      vi.setSystemTime(T0 + 366 * DAY); meanwhile();
+      vi.setSystemTime(T0 + 2);
+      expect(ok(t, T0 + 2)).toMatchObject({ ok: false, text: expect.stringMatching(/withdrawn/) });
+    }
+    vi.useRealTimers();
+  });
+  it("the list ends: past its size those whose pass ends first go, and what isn't a time is left out", () => {
+    localStorage.removeItem("utopia:revoked");
+    revoked.take({ ...Object.fromEntries(Array.from({ length: 2001 }, (_, i) => [`n${i}`, T0 + i])), odd: "x" as never });
+    const l = revoked.list();
+    expect([Object.keys(l).length, "n0" in l, "n1" in l, "n2000" in l, "odd" in l]).toEqual([2000, false, true, true, false]);
+    localStorage.removeItem("utopia:revoked");
   });
   it("tampering and a foreign signer are refused", () => {
     const t = mint({ secret: owner.secret, to: guest.key, caps: ["a.b"], now: T0 }), j = JSON.parse(t);
@@ -93,7 +111,7 @@ describe("a corrupt revocation list", () => {
     const t = mint({ secret: owner.secret, to: guest.key, caps: ["notes.add"], now: T0 });
     localStorage.setItem("utopia:revoked", "{oops");
     expect(ok(t)).toMatchObject({ ok: false, text: expect.stringMatching(/revoked passes/) });
-    revoked.take({ n: T0 + DAY * 2 }, T0);
+    revoked.take({ n: T0 + DAY * 2 });
     expect(localStorage.getItem("utopia:revoked")).toBe("{oops");
   });
 });

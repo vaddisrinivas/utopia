@@ -1,0 +1,72 @@
+{
+ "id": "nextyear",
+ "summary": "It comes back every year: one tap moves it to the next time.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:nextDate"
+ ],
+ "rowActions": [
+  {
+   "label": "Next year",
+   "action": {
+    "event": {
+     "name": "next_year",
+     "context": {
+      "id": {
+       "@path": "id"
+      },
+      "d": {
+       "@path": "{{date}}"
+      },
+      "n": {
+       "$if": "num",
+       "then": {
+        "@path": "{{num}}"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "actions": {
+  "next_year": [
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "{{date}}": {
+      "@call": "nextDate",
+      "args": {
+       "date": {
+        "@path": "/$event/d"
+       },
+       "every": "year",
+       "from": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     },
+     "{{num}}": {
+      "@call": "add",
+      "args": {
+       "a": {
+        "@path": "/$event/n"
+       },
+       "b": 1
+      }
+     },
+     "{{bool}}": false
+    }
+   },
+   {
+    "toast": "Moved to next year"
+   }
+  ]
+ }
+}

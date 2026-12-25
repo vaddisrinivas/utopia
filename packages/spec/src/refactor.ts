@@ -27,70 +27,138 @@ export function parseRename(s: string): Rename {
   return { kind: kind as Rename["kind"], from, to };
 }
 
+/** One renaming under way: the copy being changed, and how many places so far. */
+type Work = { r: Rename; a: J; u: J; surfaces: J[]; comps: J[]; hit: <V>(v: V) => V };
+const walk = (v: unknown, f: (o: J) => void): void => { if (Array.isArray(v)) v.forEach((x) => walk(x, f)); else if (isObj(v)) { f(v); Object.values(v).forEach((x) => walk(x, f)); } };
+
+function renameAction({ r, a, u, hit }: Work): void {
+  const acts = isObj(u.actions) ? u.actions : {};
+  if (!(r.from in acts)) throw new Error(`no action "${r.from}"`);
+  if (r.to in acts) throw new Error(`"${r.to}" is already an action`);
+  u.actions = Object.fromEntries(Object.entries(acts).map(([k, v]) => [k === r.from ? hit(r.to) : k, v]));
+  walk(a, (o) => {
+    if (isObj(o.event) && o.event.name === r.from) o.event.name = hit(r.to);
+    if (o.call === r.from) o.call = hit(r.to);
+    if (o.run === r.from && "every" in o) o.run = hit(r.to);
+  });
+}
+
+/** Every place one component can point at another. */
+function repoint({ r, hit }: Work, c: J): void {
+  if (c.id === r.from) c.id = hit(r.to);
+  for (const k of ["child", "trigger", "content"]) if (c[k] === r.from) c[k] = hit(r.to);
+  if (Array.isArray(c.children)) c.children = c.children.map((x) => (x === r.from ? hit(r.to) : x));
+  if (isObj(c.children) && c.children.componentId === r.from) c.children.componentId = hit(r.to);
+  if (isObj(c.item) && c.item.view === r.from) c.item.view = hit(r.to); // a collection's item view (ADR 0040)
+  if (Array.isArray(c.tabs)) c.tabs.forEach((t) => isObj(t) && t.child === r.from && (t.child = hit(r.to)));
+}
+function renameComponent(w: Work): void {
+  const { r, surfaces, comps } = w;
+  if (!comps.some((c) => c.id === r.from)) throw new Error(`no component "${r.from}"`);
+  for (const s of surfaces) {
+    const own = (Array.isArray(s.components) ? s.components : []).filter(isObj) as J[], ids = new Set(own.map((c) => c.id));
+    if (!ids.has(r.from)) continue;
+    if (ids.has(r.to)) throw new Error(`"${r.to}" is already a component`);
+    for (const c of own) repoint(w, c);
+  }
+}
+
+/** The key itself, in an object that has it, keeping the order. */
+function renameKey({ r, hit }: Work, o: J): void {
+  if (!(r.from in o)) return;
+  const e = Object.entries(o);
+  for (const k of Object.keys(o)) delete o[k];
+  e.forEach(([k, v]) => { o[k === r.from ? r.to : k] = v; });
+  hit(r.to);
+}
+function renameInModel(w: Work, model: J): void {
+  const { r, hit } = w;
+  const names = (xs: unknown) => Array.isArray(xs) && xs.forEach((x, i) => x === r.from && ((xs[i] = hit(r.to)), 0));
+  names(model.required);
+  for (const k of ["unique", "checks"]) (Array.isArray(model[k]) ? model[k] as unknown[] : []).forEach((x) => isObj(x) && names(x.fields));
+  if (isObj(model.relations)) renameKey(w, model.relations);
+  if (isObj(model.states) && model.states.field === r.from) model.states.field = hit(r.to);
+  walk(model.checks, (o) => typeof o["@path"] === "string" && (o["@path"] = (o["@path"] as string).replace(new RegExp(`^/\\$row/${r.from}(?=/|$)`), () => hit(`/$row/${r.to}`))));
+}
+
+/** The lists one computed value is built from, through the views already worked out. */
+function sources(e: unknown, lists: Set<string>, views: Map<string, Set<string>>): Set<string> {
+  const own = new Set<string>();
+  for (const m of JSON.stringify(e).matchAll(/(?:"@path":"|\$\{)\/([^"}/]+)([^"}]*)/g)) {
+    const t = `/${m[1]}${m[2]}`;
+    if (lists.has(m[1])) own.add(m[1]);
+    for (const [q, l] of views) if (t === q || t.startsWith(`${q}/`)) l.forEach((x) => own.add(x));
+  }
+  return own;
+}
+/** A computed view built from this list alone (a filter, a sort, a slice of it, and views of those) has this list's rows. */
+function viewsOf(u: J, list: string): string[] {
+  const lists = new Set(Object.keys(isObj(u.lists) ? u.lists : {})), views = new Map<string, Set<string>>(), computed = Object.entries(isObj(u.computed) ? u.computed : {});
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const [p, e] of computed) {
+      const own = sources(e, lists, views);
+      if (own.size !== (views.get(p)?.size ?? 0)) { views.set(p, own); grew = true; }
+    }
+  }
+  return [...views].filter(([, l]) => l.size === 1 && l.has(list)).map(([p]) => p);
+}
+
+/** A relative path or `${field}` text in a row's template. */
+function renameRead({ r, hit }: Work, o: J): void {
+  const rel = new RegExp(`^${r.from}(?=/|$)`);
+  if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to));
+}
+function renameReadAndText(w: Work, o: J): void {
+  renameRead(w, o);
+  const tpl = new RegExp(`\\$\\{${w.r.from}(?=[/}])`, "g");
+  for (const [k, v] of Object.entries(o)) if (typeof v === "string" && tpl.test(v)) o[k] = w.hit(v.replace(tpl, `\${${w.r.to}`));
+}
+/** A collection's field name, on its own or as {field}. */
+function renameName({ r, hit }: Work, f: unknown): unknown {
+  if (f === r.from) return hit(r.to);
+  return isObj(f) && f.field === r.from ? { ...f, field: hit(r.to) } : f;
+}
+/** The row template of one list reads this list's fields by relative path. */
+function renameInList(w: Work, l: J): void {
+  const { r, hit, comps } = w, seen = new Set<unknown>();
+  const sub = (id: unknown) => {
+    const c = comps.find((x) => x.id === id);
+    if (!c || seen.has(id)) return;
+    seen.add(id);
+    walk(c, (o) => renameReadAndText(w, o));
+    [c.child, ...(Array.isArray(c.children) ? c.children : [])].forEach(sub);
+  };
+  sub((l.children as J).componentId);
+  if (!isObj(l.item)) return;
+  // a collection (ADR 0040): its item view, its field names, and its actions read the item by relative path the same way
+  sub(l.item.view);
+  for (const [k, v] of Object.entries(l.item)) if (k !== "view") l.item[k] = Array.isArray(v) ? v.map((f) => renameName(w, f)) : v === r.from ? hit(r.to) : v;
+  walk([l.primary, l.actions, l.bulk], (o) => renameRead(w, o));
+}
+
+function renameField(w: Work): void {
+  const { r, u, surfaces, comps } = w;
+  const list = r.list!, shape = isObj(u.lists) && isObj(u.lists[list]) ? u.lists[list] as J : undefined;
+  if (!shape || !(r.from in shape)) throw new Error(`list "${list}" has no declared field "${r.from}" (declare it in utopia.lists first)`);
+  if (r.to in shape) throw new Error(`"${r.to}" is already a field of ${list}`);
+  renameKey(w, shape);
+  if (isObj(u.model) && isObj(u.model[list])) renameInModel(w, u.model[list] as J);
+  for (const s of surfaces) if (isObj(s.dataModel) && Array.isArray(s.dataModel[list])) s.dataModel[list].forEach((it) => isObj(it) && renameKey(w, it));
+  walk(u.actions, (o) => { for (const [op, extra] of [["add", "item"], ["patch", "with"]] as const) if (o[op] === `/${list}` && isObj(o[extra])) renameKey(w, o[extra] as J); });
+  const mine = viewsOf(u, list), feeds = (path: unknown) => path === `/${list}` || (typeof path === "string" && mine.some((p) => path === p || path.startsWith(`${p}/`)));
+  for (const l of comps.filter((c) => c.component === "List" && isObj(c.children) && feeds(c.children.path))) renameInList(w, l);
+}
+
+const RENAMERS = { action: renameAction, component: renameComponent, field: renameField };
 /** The app with one thing renamed everywhere it is mentioned, and how many places changed. Throws if it isn't there or the new name is taken. */
 export function rename(app: unknown, r: Rename): { app: unknown; changes: number } {
   if (!NAME.test(r.to)) throw new Error(`"${r.to}" isn't a plain name`);
   const a = clone(app) as J, u = isObj(a.utopia) ? a.utopia : {};
   let n = 0;
-  const hit = <V,>(v: V): V => (n++, v);
-  const surfaces = (Array.isArray(a.messages) ? a.messages : []).flatMap((m) => (isObj(m) && isObj(m.createSurface) ? [m.createSurface] : []));
-  const comps = surfaces.flatMap((s) => (Array.isArray(s.components) ? s.components.filter(isObj) : []));
-  const walk = (v: unknown, f: (o: J) => void): void => { if (Array.isArray(v)) v.forEach((x) => walk(x, f)); else if (isObj(v)) { f(v); Object.values(v).forEach((x) => walk(x, f)); } };
-
-  if (r.kind === "action") {
-    const acts = isObj(u.actions) ? u.actions : {};
-    if (!(r.from in acts)) throw new Error(`no action "${r.from}"`);
-    if (r.to in acts) throw new Error(`"${r.to}" is already an action`);
-    u.actions = Object.fromEntries(Object.entries(acts).map(([k, v]) => [k === r.from ? hit(r.to) : k, v]));
-    walk(a, (o) => { if (isObj(o.event) && o.event.name === r.from) o.event.name = hit(r.to); if (o.call === r.from) o.call = hit(r.to); if (o.run === r.from && "every" in o) o.run = hit(r.to); });
-  } else if (r.kind === "component") {
-    const has = comps.filter((c) => c.id === r.from);
-    if (!has.length) throw new Error(`no component "${r.from}"`);
-    for (const s of surfaces) {
-      const ids = new Set((Array.isArray(s.components) ? s.components : []).filter(isObj).map((c) => c.id));
-      if (!ids.has(r.from)) continue;
-      if (ids.has(r.to)) throw new Error(`"${r.to}" is already a component`);
-      for (const c of (s.components as J[]).filter(isObj)) {
-        if (c.id === r.from) c.id = hit(r.to);
-        for (const k of ["child", "trigger", "content"]) if (c[k] === r.from) c[k] = hit(r.to);
-        if (Array.isArray(c.children)) c.children = c.children.map((x) => (x === r.from ? hit(r.to) : x));
-        if (isObj(c.children) && c.children.componentId === r.from) c.children.componentId = hit(r.to);
-        if (isObj(c.item) && c.item.view === r.from) c.item.view = hit(r.to); // a collection's item view (ADR 0040)
-        if (Array.isArray(c.tabs)) c.tabs.forEach((t) => isObj(t) && t.child === r.from && (t.child = hit(r.to)));
-      }
-    }
-  } else {
-    const list = r.list!, shape = isObj(u.lists) && isObj(u.lists[list]) ? u.lists[list] as J : undefined;
-    if (!shape || !(r.from in shape)) throw new Error(`list "${list}" has no declared field "${r.from}" (declare it in utopia.lists first)`);
-    if (r.to in shape) throw new Error(`"${r.to}" is already a field of ${list}`);
-    const key = (o: J) => { if (r.from in o) { const e = Object.entries(o); for (const k of Object.keys(o)) delete o[k]; e.forEach(([k, v]) => { o[k === r.from ? r.to : k] = v; }); n++; } };
-    key(shape);
-    const model = isObj(u.model) && isObj(u.model[list]) ? u.model[list] as J : undefined;
-    const names = (xs: unknown) => Array.isArray(xs) && xs.forEach((x, i) => x === r.from && ((xs[i] = hit(r.to)), 0));
-    if (model) {
-      names(model.required);
-      for (const k of ["unique", "checks"]) (Array.isArray(model[k]) ? model[k] as unknown[] : []).forEach((x) => isObj(x) && names(x.fields));
-      if (isObj(model.relations)) key(model.relations);
-      if (isObj(model.states) && model.states.field === r.from) model.states.field = hit(r.to);
-      walk(model.checks, (o) => typeof o["@path"] === "string" && (o["@path"] = (o["@path"] as string).replace(new RegExp(`^/\\$row/${r.from}(?=/|$)`), () => hit(`/$row/${r.to}`))));
-    }
-    for (const s of surfaces) if (isObj(s.dataModel) && Array.isArray(s.dataModel[list])) s.dataModel[list].forEach((it) => isObj(it) && key(it));
-    walk(u.actions, (o) => { for (const [op, extra] of [["add", "item"], ["patch", "with"]] as const) if (o[op] === `/${list}` && isObj(o[extra])) key(o[extra] as J); });
-    const rel = new RegExp(`^${r.from}(?=/|$)`), tpl = new RegExp(`\\$\\{${r.from}(?=[/}])`, "g");
-    // a computed view built from this list alone (a filter, a sort, a slice of it, and views of those) has this list's rows: its lists read the renamed field too
-    const lists = new Set(Object.keys(isObj(u.lists) ? u.lists : {})), from = new Map<string, Set<string>>(), view = Object.entries(isObj(u.computed) ? u.computed : {});
-    for (let grew = true; grew;) { grew = false; for (const [p, e] of view) { const own = new Set<string>(); for (const m of JSON.stringify(e).matchAll(/(?:"@path":"|\$\{)\/([^"}/]+)([^"}]*)/g)) { const t = `/${m[1]}${m[2]}`; if (lists.has(m[1])) own.add(m[1]); for (const [q, l] of from) if (t === q || t.startsWith(`${q}/`)) l.forEach((x) => own.add(x)); } if (own.size !== (from.get(p)?.size ?? 0)) { from.set(p, own); grew = true; } } }
-    const mine = [...from].filter(([, l]) => l.size === 1 && l.has(list)).map(([p]) => p), feeds = (path: unknown) => path === `/${list}` || (typeof path === "string" && mine.some((p) => path === p || path.startsWith(`${p}/`)));
-    for (const l of comps.filter((c) => c.component === "List" && isObj(c.children) && feeds(c.children.path))) { // the row template reads this list's fields by relative path
-      const seen = new Set<unknown>(), sub = (id: unknown) => { const c = comps.find((x) => x.id === id); if (!c || seen.has(id)) return; seen.add(id); walk(c, (o) => { if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to)); for (const [k, v] of Object.entries(o)) if (typeof v === "string" && tpl.test(v)) o[k] = hit(v.replace(tpl, `\${${r.to}`)); }); [c.child, ...(Array.isArray(c.children) ? c.children : [])].forEach(sub); };
-      sub((l.children as J).componentId);
-      if (isObj(l.item)) { // a collection (ADR 0040): its item view, its field names, and its actions read the item by relative path the same way
-        sub(l.item.view);
-        for (const [k, v] of Object.entries(l.item)) if (k !== "view") l.item[k] = Array.isArray(v) ? v.map((f) => (f === r.from ? hit(r.to) : isObj(f) && f.field === r.from ? { ...f, field: hit(r.to) } : f)) : v === r.from ? hit(r.to) : v;
-        walk([l.primary, l.actions, l.bulk], (o) => { if (typeof o["@path"] === "string" && rel.test(o["@path"] as string)) o["@path"] = hit((o["@path"] as string).replace(rel, r.to)); });
-      }
-    }
-  }
+  const surfaces = (Array.isArray(a.messages) ? a.messages : []).flatMap((m) => (isObj(m) && isObj(m.createSurface) ? [m.createSurface as J] : []));
+  const comps = surfaces.flatMap((s) => (Array.isArray(s.components) ? s.components.filter(isObj) as J[] : []));
+  RENAMERS[r.kind]({ r, a, u, surfaces, comps, hit: <V,>(v: V): V => (n++, v) });
   return { app: a, changes: n };
 }
 

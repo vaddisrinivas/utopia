@@ -1,6 +1,6 @@
-// NOTION1: synced blocks and buttons survive the editor untouched; copies expand to the original's children; cross-database rollups follow the relation.
+// NOTION1: synced blocks and buttons survive the editor untouched; cross-database rollups follow the relation.
 import { describe, expect, it } from "vitest";
-import { expandSynced, fromBN, toBN, type Origin } from "@utopia/editor/notionBlocks";
+import { fromBN, toBN, type Origin } from "@utopia/editor/notionBlocks";
 import { refreshDb, type Db } from "@utopia/blocks/notionCalc";
 import type { Block, Page, PropertySchema } from "@utopia/blocks/notion";
 
@@ -14,19 +14,6 @@ describe("synced blocks and buttons", () => {
     const doc = [synced("s1", null, [para("p1", "shared")]), synced("s2", "s1"), button];
     const o: Origin = new Map();
     expect(fromBN(toBN(doc, o), o)).toEqual(doc);
-  });
-  it("a copy shows the original's children, the stored copy stays a reference", () => {
-    const doc = [synced("s1", null, [para("p1", "shared")]), synced("s2", "s1")], o: Origin = new Map();
-    toBN(doc, o);
-    const out = expandSynced(doc, o);
-    expect(out[1].children?.map((c) => c.id)).toEqual(["p1"]);
-    expect(doc[1].children).toEqual([]);
-  });
-  it("cycles and missing originals leave the block alone", () => {
-    const doc = [synced("a", "b", []), synced("b", "a", []), synced("c", "zzz")], o: Origin = new Map();
-    toBN(doc, o);
-    expect(() => expandSynced(doc, o)).not.toThrow();
-    expect(expandSynced(doc, o)[2]).toBe(doc[2]);
   });
 });
 

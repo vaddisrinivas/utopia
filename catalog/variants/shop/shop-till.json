@@ -1,0 +1,75 @@
+{
+ "family": "shop",
+ "id": "shop-till",
+ "name": "Shop Till",
+ "icon": "cash-register",
+ "color": "#1d7874",
+ "category": "Work",
+ "desc": "Sell, take things back, see what runs low and close the day. Works without internet, and on two tills at once.",
+ "item": "product",
+ "items": "products",
+ "tip": "Press Sell on a product to put it in the basket.",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "price",
+   "label": "Price",
+   "type": "number",
+   "sum": false,
+   "avg": false
+  },
+  {
+   "key": "group",
+   "label": "Group",
+   "type": "choice",
+   "options": [
+    "Drinks",
+    "Food",
+    "Gifts",
+    "Other"
+   ]
+  },
+  {
+   "key": "notes",
+   "label": "Notes",
+   "type": "longtext"
+  }
+ ],
+ "seed": [
+  {
+   "name": "Mug",
+   "price": 8.5,
+   "group": "Gifts",
+   "notes": "",
+   "stock": 12,
+   "low": 4
+  },
+  {
+   "name": "Greeting card",
+   "price": 2.25,
+   "group": "Gifts",
+   "notes": "",
+   "stock": 40,
+   "low": 10
+  },
+  {
+   "name": "Lemonade",
+   "price": 3,
+   "group": "Drinks",
+   "notes": "",
+   "stock": 3,
+   "low": 6
+  }
+ ],
+ "with": [
+  "till",
+  "stock",
+  "dayclose",
+  "scan",
+  "photo"
+ ]
+}

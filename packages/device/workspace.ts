@@ -3,6 +3,10 @@
 // records in perms.ts (they travel in the sync snapshot, ADR 0069); the one open is per device.
 import { newId } from "@utopia/util/id";
 import { workspaces, type Workspace } from "@utopia/runtime/perms";
+import { dropRules } from "@utopia/net/manage";
+import { isOn } from "@utopia/util/switches";
+import { kept } from "@utopia/net/rules";
+import { UserError } from "@utopia/util/say";
 
 export const PERSONAL = "personal";
 const CUR = "utopia:wsCurrent", ls = () => globalThis.localStorage;
@@ -45,9 +49,15 @@ export function rename(id: string, name: string) {
   if (!n) throw new Error("Give the workspace a name");
   workspaces.set({ ...ws, name: n });
 }
-/** Leave: forget the workspace here; its apps are Personal's again (their data was never moved). Opens Personal when it was the open one. */
+/** Whether somebody else manages this device for the workspace, also while its person goes on without them. */
+export const managed = (id: string) => isOn("managed") && kept(id) !== undefined;
+/** Whether what is taken out of the workspace is erased here too. */
+export const erases = (id: string) => managed(id) && isOn("erase");
+/** Leave: forget the workspace here; its apps are Personal's again (their data was never moved). Opens Personal when it was the open one. A managed one is left in Settings › Devices, where its data goes. */
 export function leave(id: string) {
   if (!workspaces.get(id)) throw new Error("Personal can't be left");
+  if (managed(id)) throw new UserError("This workspace manages this device: leave it in Settings › Devices");
+  dropRules(id); // only while managing is switched off: nothing of it may count later
   workspaces.drop(id);
   if (read() === id) ls().setItem(CUR, PERSONAL);
 }

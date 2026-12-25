@@ -9,29 +9,39 @@ import { connectorProblems, type Connector, type Op } from "@utopia/runtime/conn
 
 type S = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+/** The first security scheme as a connector's auth; bearer for a scheme with no closer match. */
+function authOf(s: S | undefined): Connector["auth"] {
+  if (!s) return { type: "none" };
+  if (s.type === "http" && s.scheme === "basic") return { type: "basic" };
+  if (s.type === "apiKey" && (s.in === "header" || s.in === "query")) return { type: s.in, name: s.name };
+  return { type: "bearer" };
+}
+/** One operation of a path: its query parameters and JSON body fields as {placeholders}. */
+function callOf(path: string, method: string, item: S, op: S, deref: (x: S) => S): Op {
+  const ps = [...(item.parameters ?? []), ...(op.parameters ?? [])].map(deref);
+  const query = Object.fromEntries(ps.filter((p) => p.in === "query").map((p) => [p.name, `{${p.name}}`]));
+  const json = deref(op.requestBody ?? {}).content?.["application/json"]?.schema, props = json && deref(json).properties;
+  return {
+    ...(op.summary ? { name: String(op.summary) } : {}), method: method.toUpperCase() as Op["method"], path,
+    ...(Object.keys(query).length ? { query } : {}),
+    ...(props ? { body: Object.fromEntries(Object.keys(props).map((k) => [k, `{${k}}`])) } : {}),
+  };
+}
+
 export function fromOpenApi(text: string, id: string, name: string, picks: string[], icon?: string): Connector {
   const spec = (text.trimStart().startsWith("{") ? JSON.parse(text) : load(text)) as S;
   const deref = (x: S): S => (x?.$ref ? deref(x.$ref.split("/").slice(1).reduce((o: S, k: string) => o[k], spec)) : x);
-  const schemes = Object.values(spec.components?.securitySchemes ?? {}).map((x) => deref(x as S));
-  const s = schemes[0] ?? {};
-  const auth: Connector["auth"] = s.type === "http" && s.scheme === "basic" ? { type: "basic" } : s.type === "apiKey" && s.in === "header" ? { type: "header", name: s.name } : s.type === "apiKey" && s.in === "query" ? { type: "query", name: s.name } : schemes.length ? { type: "bearer" } : { type: "none" };
+  const scheme = Object.values(spec.components?.securitySchemes ?? {}).map((x) => deref(x as S))[0];
   const ops: Record<string, Op> = {}, want = new Map(picks.map((p) => [p.split("=")[0], p.split("=")[1] ?? p.split("=")[0]]));
   for (const [path, item] of Object.entries(spec.paths as S)) {
     for (const [method, op] of Object.entries(item as S)) {
       if (!want.has(op?.operationId)) continue;
-      const ps = [...((item as S).parameters ?? []), ...(op.parameters ?? [])].map(deref);
-      const query = Object.fromEntries(ps.filter((p) => p.in === "query").map((p) => [p.name, `{${p.name}}`]));
-      const json = deref(op.requestBody ?? {}).content?.["application/json"]?.schema, props = json && deref(json).properties;
-      ops[want.get(op.operationId)!] = {
-        ...(op.summary ? { name: String(op.summary) } : {}), method: method.toUpperCase() as Op["method"], path,
-        ...(Object.keys(query).length ? { query } : {}),
-        ...(props ? { body: Object.fromEntries(Object.keys(props).map((k) => [k, `{${k}}`])) } : {}),
-      };
+      ops[want.get(op.operationId)!] = callOf(path, method, item as S, op, deref);
       want.delete(op.operationId);
     }
   }
   if (want.size) throw new Error(`Not in the spec: ${[...want.keys()].join(", ")}`);
-  const c: Connector = { id, name, ...(icon ? { icon } : {}), base: String(spec.servers?.[0]?.url ?? "ask").replace(/\/+$/, ""), auth, ops };
+  const c: Connector = { id, name, ...(icon ? { icon } : {}), base: String(spec.servers?.[0]?.url ?? "ask").replace(/\/+$/, ""), auth: authOf(scheme), ops };
   const bad = connectorProblems(c);
   if (bad.length) throw new Error(bad.join("\n"));
   return c;

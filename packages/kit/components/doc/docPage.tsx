@@ -6,7 +6,9 @@ import { createElement, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from "react-native";
 import type { Block } from "@utopia/blocks/notion";
 import { newId } from "@utopia/util/id";
+import { fromSlash, make, textOf } from "@utopia/blocks/editor";
 import { blocksToMd, noteBlocks } from "@utopia/blocks/noteMd";
+import { dbPath, isDb, mended } from "@utopia/blocks/notionTree";
 import { PROP_TYPES, addProp, removeProp, setProp, type Prop, type PropType } from "@utopia/blocks/noteProps";
 import { theme } from "@utopia/theme/theme";
 import { DatabasePage } from "./frame";
@@ -45,7 +47,37 @@ const Small = ({ label, on, children }: { label: string; on: () => void; childre
   </Pressable>
 );
 
-function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: number; row: Row; def: Record<string, unknown> }) {
+const rowsIn = (b: Block | undefined) => (isDb(b) ? b.child_database.database.rows.length : 0);
+/** A page left with a database alone would lose its text fields: it keeps a line to write on. */
+const writable = (all: Block[]) => (all.length === 1 && isDb(all[0]) ? [...all, make("paragraph")] : all);
+/** The blocks with a new database at the end and a line under it (the empty last line, when there is one). */
+const withDb = (kids: Block[]) => { const last = kids.at(-1), spare = last?.type === "paragraph" && !textOf(last) && !last.children?.length; return [...(spare ? kids.slice(0, -1) : kids), fromSlash("database", tw), spare ? last : make("paragraph")]; };
+/** The note with its blocks in order (notionTree `mended`); one whose text was not blocks yet gets it as blocks. The same row when all is well. */
+function whole(row: Row): Row {
+  const now = Array.isArray(row.children) ? mended(row.children, row.id, () => fromSlash("database", tw)) : row.children;
+  if (!now || now === row.children) return row;
+  return { ...row, children: now.some((b) => !isDb(b)) ? now : [...(row.body ? noteBlocks(row) : [make("paragraph")]), ...now] };
+}
+function RemoveDb({ rows, on }: { rows: number; on: () => void }) {
+  const [sure, setSure] = useState(false);
+  return <View style={{ alignItems: "flex-end" }}><Small label={sure ? tw("Remove it with its rows?") : tw("Remove database")} on={() => (rows && !sure ? setSure(true) : on())} /></View>;
+}
+/** A database that stands inside another block, over the note. */
+const Over = ({ at, close, view }: { at: string | undefined; close: () => void; view: (at: string) => React.ReactNode }) => (at === undefined ? null : (
+  <View role="dialog" aria-label={tw("Database")} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 40, backgroundColor: theme.color.bg }}>
+    <Small label={tw("Close")} on={close} />
+    <View style={{ flex: 1 }}>{view(at)}</View>
+  </View>));
+
+/** The page as it is drawn: runs of text (each its own editor, named after the database above it) and the databases between them. */
+function segsOf(kids: Block[]) {
+  const segs: { n: number; from: number; to: number; db?: number; key?: string }[] = [];
+  for (let i = 0, from = 0, n = 0; i <= kids.length; i++) if (i === kids.length || kids[i].type === "child_database") { segs.push({ n: n++, from, to: i, key: from ? kids[from - 1].id : "0" }); if (i < kids.length) segs.push({ n: -1, from: i, to: i + 1, db: i }); from = i + 1; }
+  return segs;
+}
+
+function Page({ node, list, at, row: saved, def }: { node: NodeApi; list: string; at: number; row: Row; def: Record<string, unknown> }) {
+  const row = whole(saved), broken = row !== saved;
   const path = (k: string) => ({ "@path": `${list}/${at}/${k}` }), put = (k: string, v: unknown) => node.write(path(k), v);
   const narrow = useWindowDimensions().width < 600, EDGE = narrow ? 16 : theme.space(3) + 40; // one left edge for icon, title, properties, body and the footer buttons (the editor has its own 40px padding, 16px on phones: page.css)
   const [hover, setHover] = useState(false), [pickCovers, setPickCovers] = useState(false), [showIcons, setShowIcons] = useState(false), [open, setOpen] = useState<PropKey | null>(null), [adding, setAdding] = useState(false), [tag, setTag] = useState(""), [np, setNp] = useState<{ name: string; type: PropType; opts: string }>({ name: "", type: "text", opts: "" });
@@ -68,6 +100,7 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
               </View>
   );
   const migrated = Array.isArray(row.children);
+  useEffect(() => { if (broken) put("children", row.children); }, [broken, row.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // a note from before blocks: its text, photo and checklist become blocks, once
     if (migrated) return;
     const mine = checks.filter((x) => x.page === row.id), made = noteBlocks(row, mine, new Map((node.resolve({ "@path": list }) as Row[]).filter((r) => r.title).map((r) => [String(r.title).trim().toLowerCase(), r.id])));
@@ -79,15 +112,19 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
   // the editor writes the block array; the note's `updated` and its Markdown mirror follow it
   const spy: NodeApi = { ...node, write: (b, v) => {
     node.write(b, v);
-    if (Array.isArray(v) && (b as { "@path"?: string })?.["@path"] === `${list}/${at}/children`) { node.write(path("updated"), new Date().toISOString().slice(0, 19)); node.write(path("body"), v.length < 3000 ? blocksToMd(v as Block[]) : row.body ?? ""); }
+    if (Array.isArray(v) && (b as { "@path"?: string })?.["@path"] === `${list}/${at}/children`) { node.write(path("updated"), new Date().toISOString()); node.write(path("body"), v.length < 3000 ? blocksToMd(v as Block[]) : row.body ?? ""); }
   } };
   const pages = (node.resolve({ "@path": list }) as Row[] | undefined ?? []).map((r) => ({ id: r.id, title: r.title ?? "" }));
   const dbOnly = Array.isArray(row.children) && row.children.length === 1 && row.children[0].type === "child_database", wide = dbOnly ? undefined : 860, see = hover || adding || pickCovers || !WEB, Shell: React.ElementType = dbOnly ? View : ScrollView, shown = PROPS.filter((p) => filled(row, p.key) || open === p.key), hidden = PROPS.filter((p) => !shown.includes(p));
-  const openPage = def.onOpenPage ? (id: string) => { const i = (node.resolve({ "@path": list }) as Row[]).findIndex((r) => r.id === id); if (i >= 0) node.dispatch(def.onOpenPage, { path: { "@path": list }, index: i }); } : undefined;
-  const title = useRef<React.ComponentRef<typeof TextInput>>(null), foci = useRef<(((at: "start" | "end") => void) | null)[]>([]), [tall, setTall] = useState<Record<number, number>>({});
-  const kids = row.children ?? [], segs: { n: number; from: number; to: number; db?: number }[] = [];
-  for (let i = 0, from = 0, n = 0; i <= kids.length; i++) if (i === kids.length || kids[i].type === "child_database") { segs.push({ n: n++, from, to: i }); if (i < kids.length) segs.push({ n: -1, from: i, to: i + 1, db: i }); from = i + 1; }
-  const dbView = (i: number) => createElement(DatabasePage, { def: { id: `db-${i}`, component: "DatabasePage", database: { path: `${list}/${at}/children/${i}/child_database/database` }, views: { "@path": `${list}/${at}/children/${i}/child_database/views` }, inline: true } as never, node });
+  const [inner, setInner] = useState(""), innerAt = inner ? dbPath(row.children ?? [], inner) : undefined; // a database inside another block, opened over the note
+  const openNote = def.onOpenPage ? (id: string) => { const i = (node.resolve({ "@path": list }) as Row[]).findIndex((r) => r.id === id); if (i >= 0) node.dispatch(def.onOpenPage, { path: { "@path": list }, index: i }); } : undefined, openPage = (id: string) => (dbPath(row.children ?? [], id) ? setInner(id) : openNote?.(id));
+  const title = useRef<React.ComponentRef<typeof TextInput>>(null), foci = useRef<(((at: "start" | "end") => void) | null)[]>([]), [tall, setTall] = useState<Record<string, number>>({}), added = useRef("");
+  const kids = row.children ?? [], segs = segsOf(kids);
+  const save = (all: Block[]) => { added.current = all.find((x) => isDb(x) && !kids.some((k) => k.id === x.id))?.id ?? added.current; spy.write(path("children"), writable(all)); };
+  const drop = (id: string) => save(kids.filter((b) => b.id !== id));
+  const undo = () => { const b = kids.find((x) => x.id === added.current); added.current = ""; if (b && !rowsIn(b)) drop(b.id); }; // one with rows is work: only Remove takes it
+  const append = () => save(withDb(kids));
+  const dbView = (i: number | string) => createElement(DatabasePage, { def: { id: `db-${i}`, component: "DatabasePage", database: { path: `${list}/${at}/children/${i}/child_database/database` }, views: { "@path": `${list}/${at}/children/${i}/child_database/views` }, inline: true } as never, node });
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, overflow: "hidden" }} aria-label={tw("Page")} {...(WEB ? ({ onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false) } as object) : {})}>
       <Shell {...(dbOnly ? { style: { flex: 1 } } : { style: { flex: 1 }, contentContainerStyle: { flexGrow: 1 }, keyboardShouldPersistTaps: "handled" })}>
@@ -104,7 +141,7 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
           {!row.color ? <Small label={tw("Add cover")} on={() => { put("color", covers.covers[0].css); setPickCovers(true); }} /> : null}
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2) }}>
-          <TextInput ref={title} aria-label={tw("Title")} value={row.title ?? ""} placeholder={tw("Untitled")} placeholderTextColor={c.muted} onChangeText={(t) => { put("title", t); put("updated", new Date().toISOString().slice(0, 19)); }}
+          <TextInput ref={title} aria-label={tw("Title")} value={row.title ?? ""} placeholder={tw("Untitled")} placeholderTextColor={c.muted} onChangeText={(t) => { put("title", t); put("updated", new Date().toISOString()); }}
             style={{ flex: 1, color: c.text, fontFamily: theme.paperFont, fontSize: theme.font.h1, fontWeight: "700", paddingVertical: theme.space(1), ...(WEB ? { outlineStyle: "none" } : {}) } as object} />
         </View>
         {showIcons ? (
@@ -145,15 +182,20 @@ function Page({ node, list, at, row, def }: { node: NodeApi; list: string; at: n
       {migrated && !dbOnly ? ( // the page is chunks of text (each its own editor) with a database view between them where the blocks hold one
         <View style={{ paddingHorizontal: narrow ? 0 : theme.space(3) }}>
           {segs.map((g, k) => g.db === undefined ? (
-            <View key={`t${g.n}`} style={{ height: Math.max(segs.length === 1 ? 160 : 80, tall[g.n] ?? 0) }}>
-              <BlockEditor key={`${row.id}:${g.n}`} value={kids.slice(g.from, g.to)} onChange={(b) => spy.write(path("children"), [...kids.slice(0, g.from), ...b, ...kids.slice(g.to)])} pages={pages} readOnly={false} label={tw("Page content")} onOpen={openPage}
-                onEdge={(dir) => foci.current[g.n + (dir === "next" ? 1 : -1)]?.(dir === "next" ? "start" : "end")} onHeight={(h) => setTall((t) => (t[g.n] === h ? t : { ...t, [g.n]: h }))} focus={{ get current() { return foci.current[g.n] ?? null; }, set current(f) { foci.current[g.n] = f; } }} />
+            <View key={`t${g.key}`} style={{ height: Math.max(segs.length === 1 ? 160 : 80, tall[g.key!] ?? 0) }}>
+              <BlockEditor key={`${row.id}:${g.key}`} doc={`${row.id}:${g.key}`} value={kids.slice(g.from, g.to)} onChange={(b) => save([...kids.slice(0, g.from), ...b, ...kids.slice(g.to)])} onUndo={undo} pages={pages} readOnly={false} label={g.n ? `${tw("Page content")} ${g.n + 1}` : tw("Page content")} onOpen={openPage}
+                onEdge={(dir) => foci.current[g.n + (dir === "next" ? 1 : -1)]?.(dir === "next" ? "start" : "end")} onHeight={(h) => setTall((t) => (t[g.key!] === h ? t : { ...t, [g.key!]: h }))} focus={{ get current() { return foci.current[g.n] ?? null; }, set current(f) { foci.current[g.n] = f; } }} />
             </View>) : (
-            <View key={kids[g.db].id} style={{ height: 420 }}>{dbView(g.db)}</View>))}
+            <View key={kids[g.db].id}>
+              <View style={{ height: 420 }}>{dbView(g.db)}</View>
+              <RemoveDb rows={rowsIn(kids[g.db])} on={() => drop(kids[g.db!].id)} />
+            </View>))}
+          <View style={{ flexDirection: "row", paddingHorizontal: narrow ? theme.space(2) : theme.space(8) }}><Small label={tw("Add a database")} on={append}><Text style={{ color: c.muted, fontSize: theme.size.sm }}>+ {tw("Database")}</Text></Small></View>
         </View>) : null}
       {dbOnly ? <View style={{ flex: 1 }}>{dbView(0)}</View> : null}
       </View>
       </Shell>
+      <Over at={innerAt} close={() => setInner("")} view={dbView} />
     </View>
   );
 }

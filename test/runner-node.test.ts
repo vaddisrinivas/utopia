@@ -1,9 +1,10 @@
+// @no-shell
 // The runner as a device (packages/runner/node.ts, ADR 0046): pairs into the ring, publishes as a node, takes sealed jobs once, refuses strangers, dead-letters poison.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { approve, enable, requests, round, type Keep, type State } from "@utopia/sync/devicekeys";
+import { confirm, matchFor, approve, enable, requests, round, type Keep, type State } from "@utopia/sync/devicekeys";
 import { mailOf, nodes, receive, send } from "@utopia/sync/jobs";
 import { fileStore } from "@utopia/runner/store";
 import { nodeJobs, pair, rooms } from "@utopia/runner/node";
@@ -22,7 +23,10 @@ async function setup(code: string, o: Parameters<typeof nodeJobs>[3] = fast) {
   const mac = keep(), io = rooms(base), file = join(mkdtempSync(join(tmpdir(), "runner-node-")), "store.json"), store = fileStore(file);
   await enable(mac, code, io, "Mac");
   expect(await pair(store, base, code, "Pi")).toMatch(/^Waiting.*code \d{3}-\d{3}/);
-  await approve(mac, io, (await requests(mac.s!, io))[0].id);
+  const [{ id }] = await requests(mac.s!, io);
+  await approve(mac, io, id);
+  expect(await pair(store, base, undefined, "Pi")).toMatch(new RegExp(`pair ${matchFor(mac.s!, id)}`)); // nothing is used before the numbers are compared
+  expect(await pair(store, base, matchFor(mac.s!, id), "Pi")).toMatch(/^Paired/);
   expect(await pair(store, base, undefined, "Pi")).toMatch(/^Paired/); // the code is remembered in the runner's state
   const node = nodeJobs(store, base, vi.fn(), o);
   await node.run(); // publishes its descriptor

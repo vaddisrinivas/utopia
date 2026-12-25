@@ -1,14 +1,18 @@
 // Widgets (ADR 0060): an app's own (`utopia.widgets`, else one derived from its glance lines or Stat tiles), custom ones the person built or the
 // assistant wrote (a user document, never lost), the read grants a cross-app widget needs, and the isolated package a `Widget` draws.
+import { isShut, unlocked } from "@utopia/runtime/shut";
 import { check, parsePackage, CATALOG_ID, type UtopiaPackage } from "@utopia/runtime/package";
 import { schemaUrl } from "@utopia/util/brand";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { WIDGET_SIZES, type WidgetDef, type WidgetSize, type WidgetSource } from "@utopia/spec/src/format";
 import { getAt, parsePointer, setAt, type JsonObject } from "@utopia/a2ui";
 import { library } from "./device";
+import { isOurs } from "@utopia/util/libraryPort";
 import { widget as lines } from "./home";
-import { prepare } from "@utopia/runtime/demoData";
+import { prepare, withoutDemo } from "@utopia/runtime/demoData";
 import { ls } from "@utopia/util/store";
+import { log } from "@utopia/net/log";
+import { w } from "@utopia/util/say";
 
 export type { WidgetDef, WidgetSize, WidgetSource };
 /** Components a widget may use: display only, no embedding of pages, no scripts. */
@@ -116,7 +120,10 @@ export function widgetsOf(pkg: UtopiaPackage): WidgetDef[] {
   return [{ id: "glance", title: pkg.name, sizes: ["s", "m", "l", "xl"], components: comps, refresh: "change" }];
 }
 /** One app's widget by id (the first when none is named). */
-export const findWidget = (pkg: UtopiaPackage, id?: string) => widgetsOf(pkg).find((w) => !id || w.id === id);
+export const findWidget = (pkg: UtopiaPackage, id?: string): WidgetDef | undefined => {
+  const def = widgetsOf(pkg).find((w) => !id || w.id === id);
+  return def && isShut(pkg.utopia.id) ? { ...def, components: [{ id: "root", component: "Text", text: w("This app is locked.") }] } : def; // shut: it has no data to read
+};
 
 /** Every widget on the device, apps' own and custom, for the Add-widget sheet: grouped by app, custom under "yours". */
 export type Offer = { app: string; name: string; icon: string; widget: WidgetDef; custom?: true };
@@ -183,14 +190,18 @@ export const assistantBrief = (apps: { app: string; paths: string[] }[]) =>
   `Write ONE widget as JSON: {"id","title","sizes":["s","m","l","xl"],"components":[{"id":"root",...}],"sources":[{"app","paths"}]}. Parts allowed: ${[...WIDGET_COMPONENTS].join(", ")}. Bind with {"@path":"/<app>/<path>"}. Only these sources: ${apps.map((a) => `${a.app} (${a.paths.join(", ")})`).join("; ") || "none"}. No code, no actions.`;
 
 // --- reading: what a widget sees ---
+/** An app's data as a widget reads it: the person's own rows, never sample rows (ADR 0077). */
+const mine = (pkg: UtopiaPackage, saved: JsonObject | undefined) => { const d = prepare(pkg, saved); return d && unlocked(withoutDemo(d)); };
+/** All it has to show; nothing while it is shut. */
+const openData = (pkg: UtopiaPackage): JsonObject => (isShut(pkg.utopia.id) ? {} : AppRuntime.values(pkg, mine(pkg, library.data(pkg.utopia.id))));
 /** The data a widget is drawn from. Its own app (no `sources`): that app's data as it opens. Sources: only granted apps' declared paths, each at /<app>/<path>; nothing without a grant. */
 export function dataFor(def: WidgetDef, own: UtopiaPackage | undefined, widgetKey = def.id): JsonObject {
-  if (!def.sources?.length) return own ? AppRuntime.values(own, prepare(own, library.data(own.utopia.id))) : (def.sample as JsonObject | undefined) ?? {};
+  if (!def.sources?.length) return own ? openData(own) : (def.sample as JsonObject | undefined) ?? {};
   let out: JsonObject = {};
   for (const s of def.sources) {
     const pkg = library.get(s.app);
     if (!pkg || (s.app !== own?.utopia.id && !grants.has(widgetKey, s.app))) continue;
-    const d = AppRuntime.values(pkg, prepare(pkg, library.data(s.app)));
+    const d = openData(pkg);
     for (const p of s.paths) { const seg = parsePointer(p); if (seg?.length) { const v = getAt(d, seg); if (v !== undefined) out = setAt(out, [s.app, ...seg], v); } }
   }
   return !Object.keys(out).length && def.sample ? (def.sample as JsonObject) : out; // a draft's made-up data, only while nothing real can be read; custom.save drops it
@@ -202,9 +213,15 @@ export function forSize(def: WidgetDef, size: WidgetSize): WidgetDef {
   return gone.size ? { ...def, components: def.components.filter((c) => !gone.has(c.id)).map((c) => (Array.isArray(c.children) ? { ...c, children: c.children.filter((k) => !gone.has(String(k))) } : c)) } : def;
 }
 export function widgetPackage(def: WidgetDef, own?: UtopiaPackage, model?: JsonObject): UtopiaPackage {
-  const base = parsePackage(asFile(def, `widget-${def.id}`, false, model ?? (def.sample as JsonObject | undefined) ?? (def.sources?.length ? shape(def, null) : undefined))); // a source not granted stays empty, never a made-up 0
-  if (own && !def.sources?.length) base.utopia = { ...own.utopia, id: `widget-${own.utopia.id}-${def.id}`, actions: stub(def), schedule: undefined, widgets: undefined };
-  return base;
+  try {
+    const base = parsePackage(asFile(def, `widget-${def.id}`, false, model ?? (def.sample as JsonObject | undefined) ?? (def.sources?.length ? shape(def, null) : undefined))); // a source not granted stays empty, never a made-up 0
+    if (own && !def.sources?.length) base.utopia = { ...own.utopia, id: `widget-${own.utopia.id}-${def.id}`, actions: stub(def), schedule: undefined, widgets: undefined };
+    return base;
+  } catch (e) { // one widget that can't be drawn says so on its own card; it never takes the screen down
+    log(own?.utopia.id ?? "", "action", `a widget can't be drawn: ${String(e)}`);
+    const text = w("This widget can't be shown");
+    return parsePackage(asFile({ ...def, sources: undefined, sample: undefined, actions: undefined, components: [{ id: "root", component: "Text", text, variant: "caption" }] }, `widget-${def.id}`, false, {}));
+  }
 }
 /** May `host` draw this widget? Home (a system app) any; another app only one its owner marked shareable. */
-export const mayShow = (def: WidgetDef, host: string) => host.startsWith("sys-") || def.shareable === true;
+export const mayShow = (def: WidgetDef, host: string) => isOurs(host) || def.shareable === true;

@@ -1,18 +1,9 @@
 // The local slot (BACKUP1/OBS1): backups default to weekly, and with no folder or account an automatic run keeps one verified copy on this device.
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
-import type { Store } from "@utopia/sync/folder";
+import { ls, secrets } from "./backupWorld";
 
-vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
-for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
-const secrets = new Map<string, string>();
-vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) ?? "", setSecret: (n: string, v: string) => void secrets.set(n, v) }));
-let folder: Store | null = null;
-vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
-
-const ls = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
 const { library } = await import("@utopia/device/device");
 const { backupText, parseBackup } = await import("@utopia/device/backup");
 const { autoBackup, due, dueSlot, plan, readSlot, setPlan, SLOT_MAX, writeSlot } = await import("@utopia/device/backups");
@@ -59,5 +50,38 @@ describe("default-on backup to this device", () => {
     const old = readSlot();
     expect(() => writeSlot("x".repeat(SLOT_MAX + 1))).toThrow(/folder or account/);
     expect(readSlot()).toBe(old);
+  });
+});
+
+describe("the slot copy is compact (B2)", () => {
+  const big = () => ({ habits: Array.from({ length: 16_000 }, (_, i) => ({ id: `h${i}`, name: `n${i}`, done: false, streak: 1 })) });
+  const notes = () => library.inbox().filter((n) => n.app === "utopia");
+  it("a set that was too big when indented fits and restores to identical data", async () => {
+    library.save("habits", big());
+    expect(JSON.stringify(JSON.parse(backupText()), null, 1).length).toBeGreaterThan(SLOT_MAX);
+    expect(await autoBackup()).toBe(true);
+    expect(parseBackup(readSlot()!).data.habits).toEqual(big());
+  });
+  it("an exported file stays indented, and an indented old slot still restores", () => {
+    expect(backupText()).toContain('\n "apps"');
+    ls.set("utopia:backupSlot", backupText());
+    expect(parseBackup(readSlot()!).apps.habits).toBeTruthy();
+  });
+  it("a sealed slot is compact and still opens", async () => {
+    setPlan({ seal: true });
+    expect(await autoBackup()).toBe(true);
+    expect(readSlot()).not.toContain("\n");
+    expect(parseBackup(readSlot()!).data.habits).toBeTruthy();
+  });
+  it("a refused copy keeps the old one and says so in the inbox once, not on every run", async () => {
+    const now = Date.now();
+    expect(await autoBackup(now)).toBe(true);
+    const old = readSlot();
+    library.save("habits", { habits: [{ id: "a", name: "x".repeat(SLOT_MAX) }] });
+    const later = now + 8 * 24 * HOUR;
+    expect(await autoBackup(later)).toBe(false);
+    expect(await autoBackup(later + 2 * HOUR)).toBe(false);
+    expect(readSlot()).toBe(old);
+    expect(notes().filter((n) => n.title === "Backup")).toHaveLength(1);
   });
 });

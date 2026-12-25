@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "framelist-gear",
   "name": "Kit Check",
   "icon": "bag-personal-outline",
@@ -19,12 +19,24 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Body",
+     "Lens",
+     "Light",
+     "Support",
+     "Power"
+    ]
    },
    {
     "key": "packed",
     "label": "Packed",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -32,285 +44,29 @@
     "id": "s1",
     "item": "Spare battery",
     "kind": "Power",
-    "packed": true
+    "packed": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "item": "50mm lens",
     "kind": "Lens",
-    "packed": true
+    "packed": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "item": "Tripod",
     "kind": "Support",
-    "packed": false
-   }
-  ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/items"
-     },
-     "field": "kind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/items"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/item"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Item is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/items",
-         "top": true,
-         "item": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "packed": {
-           "@path": "/draft/packed"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/items",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "packed": {
-           "@path": "/draft/packed"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Item saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎒 Kit Check\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "items": {
-     "text": "item"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "eb04697472f8f121"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "item": "",
-    "kind": [
-     "Body"
-    ],
     "packed": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
+    "notes": ""
    }
-  }
+  ],
+  "with": [
+   "photo",
+   "stillopen",
+   "lent"
+  ]
  },
  "tests": [
   {
@@ -320,7 +76,21 @@
      {
       "item": "x",
       "kind": "x",
-      "packed": false
+      "packed": false,
+      "notes": "x",
+      "lent_to": "x",
+      "lent_on": "2026-01-01",
+      "back_by": "2026-01-01",
+      "photo": "x"
+     }
+    ],
+    "loans": [
+     {
+      "what": "x",
+      "item": "x",
+      "who": "x",
+      "out": "2026-01-01",
+      "back": "2026-01-01"
      }
     ]
    }

@@ -4,6 +4,8 @@
 import type { Annotations, Block, RichText } from "./notion";
 import { make, mention, plainOf, run, textOf } from "./editor";
 import { newId } from "@utopia/util/id";
+import { isDb } from "./notionTree";
+import { propText } from "./notionView";
 
 const NO: Annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default" };
 
@@ -76,6 +78,10 @@ export function mdToBlocks(md: string, titles?: Titles): Block[] {
   return out;
 }
 
+/** Rows as a Markdown table, the first one its head. */
+const grid = (rows: string[][]) => { const line = (r: string[]) => `| ${r.join(" | ")} |`; return rows.length ? [line(rows[0]), `|${rows[0].map(() => "---").join("|")}|`, ...rows.slice(1).map(line)].join("\n") : ""; };
+const tableMd = (b: Block) => grid((b.children ?? []).map((r) => ((r as unknown as { table_row: { cells: RichText[] } }).table_row.cells ?? []).map((c) => outline(c))));
+const dbMd = (b: Block) => { if (!isDb(b)) return ""; const { title, database: db } = b.child_database, cols = Object.keys(db.schema.properties), cell = (x: string) => x.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " "); return (title ? `**${title}**\n\n` : "") + grid([cols, ...db.rows.map((r) => cols.map((k) => propText(r.properties[k])))].map((r) => r.map(cell))); };
 const marker = (b: Block, n: number): string => {
   const t = outline((b as unknown as Record<string, { rich_text?: RichText }>)[b.type]?.rich_text);
   switch (b.type) {
@@ -86,12 +92,8 @@ const marker = (b: Block, n: number): string => {
     case "code": return "```" + String((b as unknown as { code: { language?: string } }).code.language === "plain text" ? "" : (b as unknown as { code: { language?: string } }).code.language ?? "") + "\n" + textOf(b) + "\n```";
     case "equation": return `$$${textOf(b)}$$`;
     case "image": { const p = (b as unknown as { image: { external?: { url: string }; file?: { url: string }; caption?: RichText } }).image; return `![${plainOf(p.caption)}](${p.external?.url ?? p.file?.url ?? ""})`; }
-    case "table": {
-      const rows = (b.children ?? []).map((r) => ((r as unknown as { table_row: { cells: RichText[] } }).table_row.cells ?? []).map((c) => outline(c)));
-      if (!rows.length) return "";
-      const line = (r: string[]) => `| ${r.join(" | ")} |`;
-      return [line(rows[0]), `|${rows[0].map(() => "---").join("|")}|`, ...rows.slice(1).map(line)].join("\n");
-    }
+    case "table": return tableMd(b);
+    case "child_database": return dbMd(b);
     default: return t;
   }
 };

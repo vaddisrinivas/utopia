@@ -18,7 +18,6 @@
    "component": "Game",
    "label": "{{app}}: slide to catch, three misses end the run",
    "width": 300,
-   "height": 460,
    "score": {
     "@path": "/score"
    },

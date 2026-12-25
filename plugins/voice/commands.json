@@ -152,6 +152,19 @@
   ]
  },
  {
+  "id": "sample_data",
+  "title": "Show or clear sample data",
+  "about": "Add every app's sample rows, or remove them; your own rows stay.",
+  "destructive": true,
+  "params": [
+   {
+    "name": "on",
+    "type": "boolean",
+    "about": "true to turn on, false to turn off"
+   }
+  ]
+ },
+ {
   "id": "clear_app_data",
   "title": "Clear an app's data",
   "about": "Empty one app's data so it starts as new; History keeps a copy.",
@@ -173,8 +186,8 @@
  },
  {
   "id": "restore_version",
-  "title": "Undo an app's last change",
-  "about": "Put an app's data back as it was before its last change (from its History).",
+  "title": "Put an app back to its last kept version",
+  "about": "Put an app's data back to the newest version in its History; everything changed since then goes too.",
   "destructive": true,
   "params": [
    {
@@ -494,7 +507,7 @@
  {
   "id": "make_mode",
   "title": "Make or change a mode",
-  "about": "A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit (`command value; command value`).",
+  "about": "A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit (command value; command value).",
   "params": [
    {
     "name": "name",
@@ -567,7 +580,7 @@
    {
     "name": "enter",
     "type": "string",
-    "about": "commands on enter, like `set_accent green; sync_now`",
+    "about": "commands on enter, like set_accent green; sync_now",
     "optional": true
    },
    {
@@ -594,7 +607,7 @@
  {
   "id": "mode_trigger",
   "title": "Switch a mode automatically",
-  "about": "A Workflows rule that switches a mode on (or off) by itself: at a time (`at` HH:MM), on a Wi-Fi network, a Bluetooth device (car, headphones), charging, or the phone's own Do Not Disturb / Focus.",
+  "about": "A Workflows rule that switches a mode on (or off) by itself: at a time (at HH:MM), on a Wi-Fi network, a Bluetooth device (car, headphones), charging, or the phone's own Do Not Disturb / Focus.",
   "params": [
    {
     "name": "mode",
@@ -809,7 +822,7 @@
  {
   "id": "pair_device",
   "title": "Pair a device",
-  "about": "Pair another of your devices on the same Wi-Fi: it shows a 6-digit number to check.",
+  "about": "Get this device added by one of yours on the same Wi-Fi: choose Add a device there and type the 6-digit number shown here.",
   "params": []
  },
  {
@@ -1132,8 +1145,8 @@
  },
  {
   "id": "set_week",
-  "title": "Week and fiscal year",
-  "about": "The first day of the week (calendars, heatmaps), the weekend days, and the month a fiscal year starts.",
+  "title": "First day of the week",
+  "about": "The first day of the week (calendars, heatmaps).",
   "params": [
    {
     "name": "first_day",
@@ -1147,20 +1160,7 @@
      "thu",
      "fri",
      "sat"
-    ],
-    "optional": true
-   },
-   {
-    "name": "weekend",
-    "type": "string",
-    "about": "weekend days, comma-separated, e.g. fri,sat",
-    "optional": true
-   },
-   {
-    "name": "fiscal_month",
-    "type": "number",
-    "about": "1 (January) to 12",
-    "optional": true
+    ]
    }
   ]
  },
@@ -1302,6 +1302,7 @@
   "id": "one_tool",
   "title": "One-tool assistant",
   "about": "Experiment: the assistant writes small scripts over your apps instead of choosing among many tools (fewer tokens).",
+  "destructive": true,
   "params": [
    {
     "name": "on",

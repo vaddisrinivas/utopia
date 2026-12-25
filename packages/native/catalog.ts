@@ -5,3 +5,4 @@ import "./serial";
 import "./background";
 import "./agentsNative";
 import "./ar";
+import "./deviceOps";

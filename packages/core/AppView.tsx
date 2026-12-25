@@ -13,13 +13,13 @@ import { WidgetHost, embedRenderer } from "./embed";
 import { GridLayout } from "./gridlayout";
 import { AppLookProvider } from "./look";
 import { useIn } from "./motion";
-import { theme } from "@utopia/theme/theme";
+import { appPalette, theme } from "@utopia/theme/theme";
 
 /** A live app inside a screen (Create's draft), never saving: `app` is the bound app file as JSON text; it starts again when the file changes. */
 const AppPreview: ComponentRenderer = ({ def, node }) => {
   const text = node.string(def.app); // JSON text: an object in the data would have its own @path and @call read as the screen's
-  const rt = useMemo(() => (text ? new AppRuntime(JSON.parse(text) as UtopiaPackage, undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
-  return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden" }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
+  const rt = useMemo(() => (text ? new AppRuntime(((p) => ({ ...p, utopia: { ...p.utopia, id: `preview-${p.utopia.id}` } }))(JSON.parse(text) as UtopiaPackage), undefined, { save: () => undefined, toast: () => undefined }) : undefined), [text]);
+  return rt ? <View style={[{ width: "100%", height: 520, borderWidth: 1, borderColor: theme.color.border, borderRadius: theme.round.lg, overflow: "hidden", backgroundColor: appPalette(rt.pkg.utopia.look)?.bg }, node.style]} {...node.a11y}><AppView runtime={rt} /></View> : null;
 };
 let built: RendererCatalog[] | undefined; // built at first draw: the catalog is installed by the composition root (ADR 0110)
 const catalogs = (): RendererCatalog[] => built ??= ((base) => CATALOG_IDS.map((id) => ({ ...base, id, components: { ...base.components, AppPreview, GridLayout, Embed: embedRenderer(catalogs, base.components.Embed!) } })))(baseCatalog()); // every catalog id an app may declare (ADR 0073) has every Utopia component
@@ -35,7 +35,7 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
   const subscribe = useCallback((l: () => void) => runtime.processor.subscribe(l), [runtime]);
   const current = useSyncExternalStore(subscribe, () => runtime.current, () => runtime.current);
   return (
-    <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color}>
+    <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color} look={runtime.pkg.utopia.look}>
       <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
         <KitBridge.Provider value={runtime}><WidgetHost.Provider value={runtime.pkg.utopia.id}>
           <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={catalogs()} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>

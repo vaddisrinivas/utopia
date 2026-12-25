@@ -2,15 +2,15 @@ import { DEVICE, ask, client, defaultModel, onDevice } from "@utopia/ai/ai";
 import { cloudAlways, cloudSet } from "@utopia/ai/brain";
 import { command } from "../commands";
 import { library } from "@utopia/device/device";
-import { auditLog, undoLast } from "@utopia/runtime/safety";
+import { auditLog, movedOn, undoLast } from "@utopia/runtime/safety";
 import { readConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
-import { userLayer } from "@utopia/ai/layers";
+import { addSkill, userLayer } from "@utopia/ai/layers";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
 import { lazyApp } from "./kit";
 const app = lazyApp("ai");
-let said = "", builtIn = ""; // the last save's test result; the browser's own model ("" where there's none)
+let sure = 0, said = "", builtIn = ""; // the undo point asked about once; the last save's test result; the browser's own model ("" where there's none)
 const s = (v: unknown) => String(v ?? ""), now = () => client(library.key().trim(), library.model().trim(), library.aiUrl().trim());
 
 /** Settings › AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save. */
@@ -26,11 +26,14 @@ ops("ai", {
   }],
   notes: ["Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)", "prompt?:string", (a) => void writeConfig("ai.prompt", s(a.prompt).slice(0, 4000))],
   skillAdd: ["Add one of your own skills for the assistant: a kebab-case name, a one-line description and the guide text", "name:string description?:string body:string", (a) => {
-    const k = userLayer().skills ?? [];
-    writeConfig("ai.skills", [...k.filter((x) => x.name !== s(a.name)), { name: s(a.name).trim(), description: s(a.description), body: s(a.body) }].slice(-8));
+    writeConfig("ai.skills", addSkill(userLayer().skills, { name: s(a.name).trim(), description: s(a.description), body: s(a.body) }));
   }],
   skillDrop: ["Remove one of your own skills by name", "name:string", (a) => void writeConfig("ai.skills", (userLayer().skills ?? []).filter((x) => x.name !== s(a.name)))],
-  undo: ["Take back the assistant's newest change that kept a version; says what happened", "", () => (undoLast((id, at) => library.restore(id, at)) ? w("Undone") : w("Nothing to undo"))],
+  undo: ["Take back the assistant's newest change that kept a version; asks once more when the app was changed since; says what happened", "", () => {
+    const u = auditLog().find((e) => e.undo)?.undo;
+    if (u && sure !== u.at && movedOn(u)) return (sure = u.at), w("{name} was changed after this. Tap again to undo those changes too.", { name: library.get(u.app)?.name ?? u.app });
+    return undoLast((id, at) => library.restore(id, at)) ? w("Undone") : w("Nothing to undo");
+  }],
   lean: ["Switch lean (one-tool) mode", "", () => command("one_tool", { on: !library.lean() })],
   cloud: ["Switch between the device's own AI first and the cloud key or server always", "", () => command("cloud_ai", { value: cloudAlways() ? "auto" : "always" })],
   save: ["Save the key, server address and model", "key:string url:string model:string", (a) => {

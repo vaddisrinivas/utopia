@@ -5,9 +5,10 @@ import { formatVersion, loadApp, parseOrThrow, runCases, validate, type WithCase
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
 const files = process.argv.slice(2);
-if (!files.length) {
-  console.log("usage: npx tsx scripts/test-app.mts <file.utopia.json>…");
-  process.exit(1);
+const asked = files.includes("--help") || files.includes("-h");
+if (!files.length || asked) {
+  console.log("usage: npm run test:app -- <file.utopia.json>…   checks each file and runs its own examples and tests; exit 1 on a failure");
+  process.exit(asked ? 0 : 1);
 }
 
 let failed = false;

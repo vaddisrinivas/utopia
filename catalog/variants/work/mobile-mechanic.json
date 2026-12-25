@@ -1,0 +1,74 @@
+{
+ "family": "work",
+ "id": "mobile-mechanic",
+ "name": "Service Calls",
+ "icon": "tools",
+ "color": "#546e7a",
+ "category": "Travel",
+ "desc": "Service calls: the job, a photo, the customer's signature and what is not paid yet.",
+ "item": "call",
+ "items": "calls",
+ "fields": [
+  {
+   "key": "job",
+   "label": "Job",
+   "type": "text"
+  },
+  {
+   "key": "cust",
+   "label": "Customer",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "amt",
+   "label": "Amount",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "paid",
+   "label": "Paid",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "job": "Oil change",
+   "cust": "Ms. Yee",
+   "date": "2026-12-02",
+   "amt": 70,
+   "paid": true
+  },
+  {
+   "id": "s2",
+   "job": "Faucet leak",
+   "cust": "Mr. Odum",
+   "date": "2026-12-03",
+   "amt": 120,
+   "paid": false
+  },
+  {
+   "id": "s3",
+   "job": "Brake pads",
+   "cust": "Zed",
+   "date": "2026-12-04",
+   "amt": 180,
+   "paid": false
+  }
+ ],
+ "with": [
+  "money",
+  "unsettled",
+  "photo",
+  "place",
+  "wayto",
+  "signoff",
+  "person"
+ ]
+}

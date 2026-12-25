@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "game-wishlist",
   "name": "Game Wishlist",
   "icon": "cart-outline",
@@ -18,18 +18,31 @@
    },
    {
     "key": "target",
-    "label": "Target",
-    "type": "number"
+    "label": "Buy below",
+    "type": "number",
+    "unit": "$",
+    "avg": false
    },
    {
     "key": "platform",
     "label": "Platform",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "PC",
+     "PS5",
+     "Switch",
+     "Xbox"
+    ]
    },
    {
     "key": "owned",
     "label": "Owned",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,237 +51,31 @@
     "game": "Silksong",
     "target": 20,
     "platform": "PC",
-    "owned": true
+    "owned": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "game": "Metroid Prime 4",
     "target": 40,
     "platform": "Switch",
-    "owned": false
+    "owned": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "game": "Astro Bot",
     "target": 30,
     "platform": "PS5",
-    "owned": false
+    "owned": false,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "unsettled",
+   "stillopen",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/games"
-     },
-     "by": "platform",
-     "field": "target"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "game",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/games"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "platform": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/game"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Game is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/games",
-         "top": true,
-         "item": {
-          "game": {
-           "@path": "/draft/game"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "platform": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/platform"
-            }
-           }
-          },
-          "owned": {
-           "@path": "/draft/owned"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/games",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "game": {
-           "@path": "/draft/game"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "platform": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/platform"
-            }
-           }
-          },
-          "owned": {
-           "@path": "/draft/owned"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Game saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🛒 Game Wishlist\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "game"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "games": {
-     "text": "game"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "09b3ff08ab2282c3"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "game": "",
-    "target": 0,
-    "platform": [
-     "PC"
-    ],
-    "owned": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "game"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -279,7 +86,8 @@
       "game": "x",
       "target": 0,
       "platform": "x",
-      "owned": false
+      "owned": false,
+      "notes": "x"
      }
     ]
    }

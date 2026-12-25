@@ -39,9 +39,11 @@ object CarGlance {
       "ring" -> numbers += n.optString("label") to "${Math.round(n.optDouble("pct", 0.0) * 100)}%"
       "stat" -> numbers += n.optString("label") to n.optString("value")
       "list" -> n.optJSONArray("items")?.let { a -> for (i in 0 until a.length()) open += a.getString(i) to "" }
-      "button" -> buttons += n
+      "button" -> if (n.optString("label").isNotBlank()) buttons += n
     }
-    return Triple(numbers, open, buttons)
+    // a row or pane title can't be blank: a number with no label shows as its value, and a blank line is left out
+    val titled = numbers.map { (k, v) -> if (k.isBlank()) v to "" else k to v }.filter { it.first.isNotBlank() }
+    return Triple(titled, open.filter { it.first.isNotBlank() }, buttons)
   }
 }
 

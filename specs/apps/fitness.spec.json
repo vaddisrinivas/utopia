@@ -11,6 +11,60 @@
  },
  "extras": {
   "computed": {
+   "/view/top_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/stats/best"
+      }
+     ]
+    }
+   },
+   "/view/top_run_stats": {
+    "@call": "max",
+    "args": {
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@call": "filter",
+         "args": {
+          "list": {
+           "@path": "/records"
+          },
+          "where": {
+           "of": "run_stats"
+          }
+         }
+        },
+        "field": "v"
+       }
+      },
+      {
+       "@path": "/run_stats/best"
+      }
+     ]
+    }
+   },
    "/view/exn": {
     "@call": "first",
     "args": {
@@ -185,10 +239,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -220,10 +298,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -243,10 +345,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -274,10 +400,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -300,10 +450,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -1986,10 +2160,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -2014,10 +2212,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -2060,10 +2282,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -2117,6 +2363,18 @@
             "days": -7
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -2168,6 +2426,18 @@
              "args": {}
             },
             "days": -7
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
            }
           }
          }
@@ -5081,7 +5351,7 @@
         "@call": "lt",
         "args": {
          "a": {
-          "@path": "/run_stats/best"
+          "@path": "/view/top_run_stats"
          },
          "b": 6
         }
@@ -5269,10 +5539,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -5570,7 +5864,7 @@
    "/hub/brief": {
     "@call": "formatString",
     "args": {
-     "value": "Workouts in the last 7 days: ${/hub/n} (${/hub/lift} lifting, ${/hub/hiit} HIIT, ${/hub/runs} runs, ${/hub/yoga} yoga). Active minutes: ${/hub/mins} of a ${/settings/activeMinutes} goal. Streak: ${/hub/streak} days. Steps today: ${/hub/stepsN} of ${/settings/stepGoal}. Km run this week: ${/run_view/s/week}."
+     "value": "Workouts this week: ${/hub/n} (${/hub/lift} lifting, ${/hub/hiit} HIIT, ${/hub/runs} runs, ${/hub/yoga} yoga). Active minutes: ${/hub/mins} of a ${/settings/activeMinutes} goal. Streak: ${/hub/streak} days. Steps today: ${/hub/stepsN} of ${/settings/stepGoal}. Km run this week: ${/run_view/s/week}."
     }
    },
    "/hub/badges": [
@@ -5582,7 +5876,7 @@
       "@call": "gt",
       "args": {
        "a": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        },
        "b": 2
       }
@@ -5596,7 +5890,7 @@
       "@call": "gt",
       "args": {
        "a": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        },
        "b": 6
       }
@@ -5682,6 +5976,18 @@
          "args": {}
         },
         "days": -7
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
        }
       }
      }
@@ -5936,10 +6242,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -6784,6 +7114,20 @@
        ],
        "else": [
         {
+         "set": "/ui/was",
+         "to": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/lifts"
+           },
+           "id": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        },
+        {
          "patch": "/lifts",
          "id": {
           "@path": "/ui/editing"
@@ -6860,8 +7204,40 @@
            "@path": "/draft/warm"
           }
          }
+        },
+        {
+         "call": "pr_check",
+         "args": {
+          "name": {
+           "@path": "/ui/was/name"
+          },
+          "kg": {
+           "@path": "/ui/was/kg"
+          }
+         }
         }
        ]
+      },
+      {
+       "set": "/ui/cur",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/exercises"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/name"
+            }
+           }
+          }
+         }
+        }
+       }
       },
       {
        "if": {
@@ -7005,9 +7381,34 @@
    ],
    "remove_log": [
     {
+     "set": "/ui/was",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/lifts"
+       },
+       "id": {
+        "@path": "/ui/editing"
+       }
+      }
+     }
+    },
+    {
      "remove": "/lifts",
      "id": {
       "@path": "/ui/editing"
+     }
+    },
+    {
+     "call": "pr_check",
+     "args": {
+      "name": {
+       "@path": "/ui/was/name"
+      },
+      "kg": {
+       "@path": "/ui/was/kg"
+      }
      }
     },
     {
@@ -7022,6 +7423,148 @@
     },
     {
      "toast": "Set deleted"
+    }
+   ],
+   "pr_check": [
+    {
+     "set": "/ui/pr",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/exercises"
+         },
+         "where": {
+          "name": {
+           "@path": "/$event/name"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/$event/name"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/pr"
+          }
+         }
+        },
+        {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/$event/kg"
+          },
+          "b": {
+           "@path": "/ui/pr/pr"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [],
+     "else": [
+      {
+       "set": "/ui/sets",
+       "to": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/lifts"
+           },
+           "where": {
+            "name": {
+             "@path": "/$event/name"
+            }
+           }
+          }
+         },
+         "where": {
+          "warm": true
+         }
+        }
+       }
+      },
+      {
+       "patch": "/exercises",
+       "id": {
+        "@path": "/ui/pr/id"
+       },
+       "with": {
+        "pr": {
+         "@call": "max",
+         "args": {
+          "list": {
+           "@path": "/ui/sets"
+          },
+          "field": "kg"
+         }
+        },
+        "e1rm": {
+         "@call": "max",
+         "args": {
+          "list": {
+           "@path": "/ui/sets"
+          },
+          "field": "e1rm"
+         }
+        },
+        "prdate": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/ui/sets"
+              },
+              "where": {
+               "kg": {
+                "@call": "max",
+                "args": {
+                 "list": {
+                  "@path": "/ui/sets"
+                 },
+                 "field": "kg"
+                }
+               }
+              }
+             }
+            },
+            "field": "date"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
     }
    ],
    "cancel_log": [
@@ -11919,6 +12462,9 @@
           },
           "notes": {
            "@path": "/run_draft/notes"
+          },
+          "remind": {
+           "@path": "/run_draft/remind"
           }
          }
         },
@@ -12038,7 +12584,7 @@
             "@path": "/run_stats/streak"
            },
            "b": {
-            "@path": "/run_stats/best"
+            "@path": "/view/top_run_stats"
            }
           }
          },
@@ -12047,6 +12593,15 @@
            "set": "/run_stats/best",
            "to": {
             "@path": "/run_stats/streak"
+           }
+          },
+          {
+           "add": "/records",
+           "item": {
+            "of": "run_stats",
+            "v": {
+             "@path": "/run_stats/best"
+            }
            }
           }
          ]
@@ -12124,6 +12679,9 @@
           },
           "notes": {
            "@path": "/run_draft/notes"
+          },
+          "remind": {
+           "@path": "/run_draft/remind"
           }
          }
         }
@@ -12999,7 +13557,7 @@
         "@path": "/stats/streak"
        },
        "b": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        }
       }
      },
@@ -13008,6 +13566,15 @@
        "set": "/stats/best",
        "to": {
         "@path": "/stats/streak"
+       }
+      },
+      {
+       "add": "/records",
+       "item": {
+        "of": "stats",
+        "v": {
+         "@path": "/stats/best"
+        }
        }
       }
      ]
@@ -13123,8 +13690,24 @@
          }
         },
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/qdraft/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/qdraft/date"
+          }
+         }
         },
         "mins": {
          "@path": "/qdraft/mins"
@@ -13141,15 +13724,34 @@
         "rpe": {
          "@path": "/qdraft/rpe"
         },
-        "score": 0
+        "score": 0,
+        "remind": {
+         "@path": "/qdraft/remind"
+        }
        }
       },
       {
        "call": "f_touch",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/qdraft/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/qdraft/date"
+          }
+         }
         }
        }
       },
@@ -13292,6 +13894,37 @@
         },
         "steps": {
          "@path": "/$event/steps"
+        },
+        "remind": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/remind"
+            },
+            "b": true
+           }
+          },
+          "then": true,
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/$event/remind"
+              },
+              "b": false
+             }
+            },
+            "then": false,
+            "else": false
+           }
+          }
+         }
         }
        }
       }
@@ -13305,6 +13938,39 @@
        "with": {
         "steps": {
          "@path": "/$event/steps"
+        },
+        "remind": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/$event/remind"
+            },
+            "b": true
+           }
+          },
+          "then": true,
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/$event/remind"
+              },
+              "b": false
+             }
+            },
+            "then": false,
+            "else": {
+             "@path": "/steps_ui/row/remind"
+            }
+           }
+          }
+         }
         }
        }
       }
@@ -13390,6 +14056,15 @@
         },
         "steps": {
          "@path": "/steps_ui/steps"
+        },
+        "remind": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/steps_ui/remind"
+          },
+          "b": true
+         }
         }
        }
       },
@@ -13400,6 +14075,10 @@
       {
        "set": "/steps_ui/date",
        "to": ""
+      },
+      {
+       "set": "/steps_ui/remind",
+       "to": false
       }
      ]
     }
@@ -13415,6 +14094,39 @@
      "set": "/steps_ui/steps",
      "to": {
       "@path": "/$event/steps"
+     }
+    },
+    {
+     "set": "/steps_ui/remind",
+     "to": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/days"
+             },
+             "where": {
+              "date": {
+               "@path": "/$event/date"
+              }
+             }
+            }
+           },
+           "field": "remind"
+          }
+         }
+        }
+       },
+       "b": true
+      }
      }
     }
    ],
@@ -14493,7 +15205,8 @@
     "note": "longtext",
     "kcal": "number",
     "hr": "number",
-    "done": "bool"
+    "done": "bool",
+    "remind": "bool"
    },
    "body": {
     "date": "date",
@@ -14566,13 +15279,15 @@
     "ptxt": "text",
     "type": "choice",
     "feel": "choice",
-    "notes": "longtext"
+    "notes": "longtext",
+    "remind": "bool"
    },
    "days": {
     "date": "date",
     "steps": "number",
     "note": "text",
-    "hit": "bool"
+    "hit": "bool",
+    "remind": "bool"
    },
    "flows": {
     "name": "text",
@@ -14642,7 +15357,138 @@
      "label": "Streak (days)",
      "value": "/hub/streak"
     }
-   ]
+   ],
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "stats",
+         "v": {
+          "@path": "/stats/best"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "if": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/run_stats/best"
+        },
+        "b": 0
+       }
+      },
+      "then": [
+       {
+        "add": "/records",
+        "item": {
+         "of": "run_stats",
+         "v": {
+          "@path": "/run_stats/best"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "settings": [
+    {
+     "label": "Lifting days a week",
+     "type": "number",
+     "path": "/settings/liftDays",
+     "min": 1,
+     "max": 7
+    },
+    {
+     "label": "Active minutes a week",
+     "type": "number",
+     "path": "/settings/activeMinutes",
+     "min": 10,
+     "max": 1500,
+     "unit": "min"
+    },
+    {
+     "label": "HIIT minutes a week",
+     "type": "number",
+     "path": "/settings/hiitMinutes",
+     "min": 10,
+     "max": 600,
+     "unit": "min"
+    },
+    {
+     "label": "Yoga minutes a week",
+     "type": "number",
+     "path": "/settings/yogaMinutes",
+     "min": 10,
+     "max": 900,
+     "unit": "min"
+    },
+    {
+     "label": "Steps a day",
+     "type": "number",
+     "path": "/settings/stepGoal",
+     "min": 1000,
+     "max": 50000
+    },
+    {
+     "label": "Running days a week",
+     "type": "number",
+     "path": "/settings/runDays",
+     "min": 1,
+     "max": 7
+    },
+    {
+     "label": "Running distance a week",
+     "type": "number",
+     "path": "/settings/runWeekKm",
+     "min": 1,
+     "max": 300,
+     "unit": "km"
+    },
+    {
+     "label": "Running distance a month",
+     "type": "number",
+     "path": "/settings/runMonthKm",
+     "min": 1,
+     "max": 1200,
+     "unit": "km"
+    },
+    {
+     "label": "Speak during a workout",
+     "type": "switch",
+     "path": "/settings/voice"
+    }
+   ],
+   "x-utopia-reminds": {
+    "runs": {
+     "on": "date",
+     "title": "name"
+    },
+    "sessions": {
+     "on": "date",
+     "title": "name"
+    },
+    "days": {
+     "on": "date",
+     "title": "note"
+    }
+   }
   },
   "permissions": [
    "share",
@@ -14774,7 +15620,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "${/hub/mins} of ${/settings/activeMinutes} min · ${/hub/streak}-day streak · best ${/stats/best}"
+         "value": "${/hub/mins} of ${/settings/activeMinutes} min · ${/hub/streak}-day streak · best ${/view/top_stats}"
         }
        }
       },
@@ -18876,7 +19722,7 @@
       ],
       "runs": [
        {
-        "id": "r1",
+        "id": "run1",
         "name": "Long run",
         "date": "2026-10-18",
         "km": 12,
@@ -18887,7 +19733,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r2",
+        "id": "run2",
         "name": "Long run",
         "date": "2026-10-25",
         "km": 14,
@@ -18898,7 +19744,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r3",
+        "id": "run3",
         "name": "Easy run",
         "date": "2026-10-28",
         "km": 5,
@@ -18909,7 +19755,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r4",
+        "id": "run4",
         "name": "Park loop",
         "date": "2026-11-02",
         "km": 6,
@@ -18920,7 +19766,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r5",
+        "id": "run5",
         "name": "Tempo by the river",
         "date": "2026-11-04",
         "km": 8,
@@ -18931,7 +19777,7 @@
         "feel": "Great"
        },
        {
-        "id": "r6",
+        "id": "run6",
         "name": "Spin class",
         "date": "2026-11-06",
         "km": 0,
@@ -18942,7 +19788,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r7",
+        "id": "run7",
         "name": "Autumn 10K",
         "date": "2026-11-08",
         "km": 10,
@@ -18954,7 +19800,7 @@
         "notes": "Course PB. Went out too fast, held on."
        },
        {
-        "id": "r8",
+        "id": "run8",
         "name": "Canal loop",
         "date": "2026-11-09",
         "km": 6,
@@ -18965,7 +19811,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r9",
+        "id": "run9",
         "name": "Track intervals",
         "date": "2026-11-11",
         "km": 8,
@@ -18977,7 +19823,7 @@
         "notes": "5 x 1k"
        },
        {
-        "id": "r10",
+        "id": "run10",
         "name": "Pool laps",
         "date": "2026-11-13",
         "km": 0,
@@ -18988,7 +19834,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r11",
+        "id": "run11",
         "name": "Long run, north trail",
         "date": "2026-11-15",
         "km": 14,
@@ -18999,7 +19845,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r12",
+        "id": "run12",
         "name": "Neighbourhood loop",
         "date": "2026-11-16",
         "km": 7,
@@ -19010,7 +19856,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r13",
+        "id": "run13",
         "name": "Tempo",
         "date": "2026-11-18",
         "km": 9,
@@ -19021,7 +19867,7 @@
         "feel": "Great"
        },
        {
-        "id": "r14",
+        "id": "run14",
         "name": "Long run",
         "date": "2026-11-22",
         "km": 16,
@@ -19033,7 +19879,7 @@
         "notes": "Legs heavy after km 12."
        },
        {
-        "id": "r15",
+        "id": "run15",
         "name": "Park loop",
         "date": "2026-11-23",
         "km": 6,
@@ -19044,7 +19890,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r16",
+        "id": "run16",
         "name": "Easy run",
         "date": "2026-11-24",
         "km": 5,
@@ -19056,7 +19902,7 @@
         "notes": "Shakeout."
        },
        {
-        "id": "r17",
+        "id": "run17",
         "name": "Hill repeats",
         "date": "2026-11-25",
         "km": 8,
@@ -19067,7 +19913,7 @@
         "feel": "Rough"
        },
        {
-        "id": "r18",
+        "id": "run18",
         "name": "Turkey Trot 5K",
         "date": "2026-11-26",
         "km": 5,
@@ -19079,7 +19925,7 @@
         "notes": "5K PB, 4:48 /km."
        },
        {
-        "id": "r19",
+        "id": "run19",
         "name": "Bike commute + intervals",
         "date": "2026-11-27",
         "km": 0,
@@ -19090,7 +19936,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r20",
+        "id": "run20",
         "name": "Long run, cutback",
         "date": "2026-11-29",
         "km": 12,
@@ -19101,7 +19947,7 @@
         "feel": "Great"
        },
        {
-        "id": "r21",
+        "id": "run21",
         "name": "Park loop",
         "date": "2026-11-30",
         "km": 7,
@@ -19112,7 +19958,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r22",
+        "id": "run22",
         "name": "Easy run",
         "date": "2026-12-01",
         "km": 5,
@@ -19123,7 +19969,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r23",
+        "id": "run23",
         "name": "Tempo",
         "date": "2026-12-02",
         "km": 9,
@@ -19135,7 +19981,7 @@
         "notes": "Even splits."
        },
        {
-        "id": "r24",
+        "id": "run24",
         "name": "Yoga flow",
         "date": "2026-12-04",
         "km": 0,
@@ -19146,7 +19992,7 @@
         "feel": "Steady"
        },
        {
-        "id": "r25",
+        "id": "run25",
         "name": "Easy run",
         "date": "2026-12-05",
         "km": 5,
@@ -19158,7 +20004,7 @@
         "notes": "Legs loosened up."
        },
        {
-        "id": "r26",
+        "id": "run26",
         "name": "Long run",
         "date": "2026-12-06",
         "km": 16,
@@ -19170,7 +20016,7 @@
         "notes": "Felt smooth all the way."
        },
        {
-        "id": "r27",
+        "id": "run27",
         "name": "Tempo run",
         "date": "2026-12-09",
         "km": 9,
@@ -19182,7 +20028,7 @@
         "notes": "Planned: marathon-pace blocks."
        },
        {
-        "id": "r28",
+        "id": "run28",
         "name": "Long run",
         "date": "2026-12-13",
         "km": 18,
@@ -19770,7 +20616,8 @@
        "feel": [
         "Steady"
        ],
-       "notes": ""
+       "notes": "",
+       "remind": false
       },
       "run_stats": {
        "streak": 3,
@@ -19825,7 +20672,9 @@
         "Walk"
        ],
        "mins": 30,
-       "rpe": 6
+       "rpe": 6,
+       "date": "",
+       "remind": false
       },
       "days": [
        {
@@ -20212,7 +21061,8 @@
        "row": {},
        "date": "",
        "steps": 0,
-       "editing": ""
+       "editing": "",
+       "remind": false
       },
       "yoga_ui": {
        "cur": {},
@@ -20428,7 +21278,8 @@
        "tpl": {
         "name": ""
        }
-      }
+      },
+      "records": []
      }
     }
    },
@@ -20892,7 +21743,7 @@
        "component": "Stat",
        "label": "Best streak",
        "value": {
-        "@path": "/stats/best"
+        "@path": "/view/top_stats"
        },
        "caption": "days"
       },
@@ -24093,7 +24944,20 @@
          "name": "remove_log"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -24331,7 +25195,20 @@
          "name": "lib_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/xedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -25144,7 +26021,20 @@
          "name": "body_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/bedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -27601,7 +28491,20 @@
          "name": "hiit_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/hiit_ui/cedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -27962,7 +28865,20 @@
          "name": "hiit_remove_lift"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/hiit_ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -28135,7 +29051,20 @@
          "name": "hiit_mv_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/hiit_ui/xedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -30223,7 +31152,7 @@
        "component": "Stat",
        "label": "Best streak",
        "value": {
-        "@path": "/run_stats/best"
+        "@path": "/view/top_run_stats"
        },
        "caption": "days"
       },
@@ -30530,6 +31459,7 @@
         "in_pace",
         "in_feel",
         "in_notes",
+        "f_remind",
         "save",
         "cancel"
        ]
@@ -30709,6 +31639,14 @@
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "f_remind",
+       "component": "CheckBox",
+       "label": "Remind me on the date",
+       "value": {
+        "@path": "/run_draft/remind"
+       }
       }
      ],
      "dataModel": {}
@@ -30733,6 +31671,7 @@
         "in_pace",
         "in_feel",
         "in_notes",
+        "f_remind",
         "save",
         "del",
         "cancel"
@@ -30929,6 +31868,14 @@
        "id": "cancel_t",
        "component": "Text",
        "text": "Cancel"
+      },
+      {
+       "id": "f_remind",
+       "component": "CheckBox",
+       "label": "Remind me on the date",
+       "value": {
+        "@path": "/run_draft/remind"
+       }
       }
      ],
      "dataModel": {}
@@ -31519,9 +32466,28 @@
         "f_kind",
         "f_mins",
         "f_rpe",
+        "f_date",
+        "f_remind",
         "save",
         "cancel"
        ]
+      },
+      {
+       "id": "f_date",
+       "component": "DateTimeInput",
+       "label": "Date",
+       "enableDate": true,
+       "value": {
+        "@path": "/qdraft/date"
+       }
+      },
+      {
+       "id": "f_remind",
+       "component": "CheckBox",
+       "label": "Remind me on the date",
+       "value": {
+        "@path": "/qdraft/remind"
+       }
       }
      ]
     }
@@ -31779,6 +32745,7 @@
         "f_h",
         "f_date",
         "f_steps",
+        "f_remind",
         "f_save",
         "f_note"
        ]
@@ -31908,6 +32875,14 @@
         "d_l",
         "d_e2"
        ]
+      },
+      {
+       "id": "f_remind",
+       "component": "CheckBox",
+       "label": "Remind me on the date",
+       "value": {
+        "@path": "/steps_ui/remind"
+       }
       }
      ]
     }
@@ -32971,7 +33946,20 @@
          "name": "yoga_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/yoga_ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -34039,7 +35027,8 @@
       "note": "x",
       "kcal": 0,
       "hr": 0,
-      "done": false
+      "done": false,
+      "remind": false
      }
     ],
     "body": [
@@ -34126,7 +35115,8 @@
       "ptxt": "x",
       "type": "x",
       "feel": "x",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ],
     "days": [
@@ -34134,7 +35124,8 @@
       "date": "2026-01-01",
       "steps": 0,
       "note": "x",
-      "hit": false
+      "hit": false,
+      "remind": false
      }
     ],
     "flows": [
@@ -34187,6 +35178,49 @@
       "note": "x"
      }
     ]
+   }
+  },
+  {
+   "name": "dropping a routine takes only that one",
+   "data": {
+    "routines": [
+     {
+      "id": "a",
+      "name": "a",
+      "program": "P",
+      "order": 1,
+      "tag": "#a",
+      "note": ""
+     },
+     {
+      "id": "b",
+      "name": "b",
+      "program": "P",
+      "order": 1,
+      "tag": "#b",
+      "note": ""
+     },
+     {
+      "id": "c",
+      "name": "c",
+      "program": "P",
+      "order": 1,
+      "tag": "#c",
+      "note": ""
+     }
+    ]
+   },
+   "run": [
+    {
+     "action": "sx_tpl_drop",
+     "event": {
+      "id": "b"
+     }
+    }
+   ],
+   "expect": {
+    "/routines/0/id": "a",
+    "/routines/1/id": "c"
    }
   }
  ]

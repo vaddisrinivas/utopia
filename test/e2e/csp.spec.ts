@@ -31,7 +31,7 @@ test("the real CSP: a Notes body types and persists (the editor page is served, 
   check("/editor/index.html is the editor page (a deploy that skipped build:editor serves the app's 404 page)", res.ok() && !(await res.text()).includes('http-equiv="Content-Security-Policy"'));
   await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" });
   await allowIfAsked(page, 12000);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").fill("CSP note");
   const pm = page.frameLocator("iframe[title=Editor]").locator(".ProseMirror");
   await pm.click();

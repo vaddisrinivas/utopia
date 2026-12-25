@@ -6,6 +6,9 @@ struct WNodeView: View {
   let n: WNode
   @ObservedObject var rt: WatchRuntime
 
+  /// The icons of the apps a watch carries; any other shows its words.
+  private static let symbols = ["skip-next": "forward.end.fill", "delete": "trash", "share-variant-outline": "square.and.arrow.up"]
+
   var body: some View {
     switch n.t {
     case "col": VStack(alignment: .leading, spacing: 4) { kids }
@@ -13,7 +16,7 @@ struct WNodeView: View {
     case "text":
       Text(n.text ?? "").font(n.style == "title" ? .headline : n.style == "caption" ? .caption2 : .footnote).foregroundStyle(n.style == "caption" ? .secondary : .primary).frame(maxWidth: .infinity, alignment: .leading)
     case "button":
-      Button { if let e = n.ev { rt.tap(e) } } label: { Text(n.label ?? "").lineLimit(1) }.buttonStyle(.bordered).disabled(n.ev == nil).accessibilityLabel(n.label ?? "")
+      Button { if let e = n.ev { rt.tap(e) } } label: { if let i = n.icon.flatMap({ Self.symbols[$0] }) { Image(systemName: i) } else { Text(n.label ?? "").lineLimit(1) } }.buttonStyle(.bordered).disabled(n.ev == nil).accessibilityLabel(n.label ?? "")
     case "check":
       Button { if let e = n.ev { rt.tap(e) } else if let w = n.w { rt.toggle(w, !(n.on ?? false)) } } label: {
         HStack { Image(systemName: n.on == true ? "checkmark.circle.fill" : "circle"); Text(n.label ?? "").frame(maxWidth: .infinity, alignment: .leading) }

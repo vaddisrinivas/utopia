@@ -21,8 +21,8 @@ function aggregate(e: unknown): { fn: string; args: Record<string, unknown> } | 
   for (const v of Object.values(e.args && isObj(e.args) ? e.args : e)) { const a = aggregate(v); if (a) return a; }
   return null;
 }
-/** A row in a few words: its title, name or text, else its first text field. */
-const labelOf = (r: Row): string => { const k = ["title", "name", "text", "label"].find((x) => typeof r[x] === "string" && r[x]); return String(k ? r[k] : Object.values(r).find((v) => typeof v === "string" && v) ?? r.id ?? "?").slice(0, 60); };
+/** A row in a few words: its title, name or text, else its first text field. Never an id (`id`, `…Id`): it means nothing to a person. */
+const labelOf = (r: Row): string => { const k = ["title", "name", "text", "label"].find((x) => typeof r[x] === "string" && r[x]); return String(k ? r[k] : Object.entries(r).find(([f, v]) => typeof v === "string" && v && f !== "id" && !f.endsWith("Id"))?.[1] ?? "?").slice(0, 60); };
 const same = (a: Row, b: Row) => (a.id !== undefined ? a.id === b.id : JSON.stringify(a) === JSON.stringify(b));
 
 type Counted = { label: string; value?: unknown };

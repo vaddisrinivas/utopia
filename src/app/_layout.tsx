@@ -1,16 +1,16 @@
 const tools = import("../../packages/tools/register"); // the built-in tools, a chunk of their own; leave this line (and `tools.then` in start) out for a Utopia without them
-import "expo-sqlite/localStorage/install"; // first: theme.ts reads the saved light/dark choice as it loads
+import "@utopia/native/storage"; // first: theme.ts reads the saved light/dark choice as it loads
 import "../shell/host"; // installs the renderer host (ADR 0096), before the renderer loads
 import { getRandomValues } from "expo-crypto";
 import { router, Stack, usePathname, useRootNavigationState, type ErrorBoundaryProps, DefaultTheme, ThemeProvider } from "expo-router";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { AppState, I18nManager, Platform, StyleSheet, View } from "react-native";
 import { ScanSheet } from "@utopia/kit/ScanSheet";
 import { Btn, H, HeadBtn, Muted, page, Row, toast, Toasts } from "@utopia/core/ui";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
 import { theme } from "@utopia/theme/theme";
-import { loadStarters } from "@utopia/runtime/bundled";
+import { loadStarters, startersNow } from "@utopia/runtime/bundled";
 import { hiddenRoute, starterIds } from "../../packages/device/bundle";
 import { firstRun } from "../../packages/device/firstRun";
 import { library } from "../../packages/device/device";
@@ -18,6 +18,7 @@ import "../../packages/runner/background"; // phones: the task that runs schedul
 import { startFlows } from "../../packages/runner/flows";
 import { visited } from "../../packages/device/resume";
 import { startButtons, startReminders } from "../../packages/native/reminders";
+import { followEntries } from "../../packages/native/follow";
 import { startPushTaps } from "../../packages/native/pushTaps";
 import { rev } from "@utopia/spec/sign";
 import { startQuickActions } from "../../packages/native/quickActions";
@@ -27,9 +28,11 @@ import { lockedApp, relock, repin, settingsOpen } from "../../packages/device/lo
 import { installable } from "../../packages/native/pwa";
 import { closeShell, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../../packages/device/solo";
 import { openStorage, takeSecretsLost } from "../../packages/sync/storage";
+import { heldAtStart, heldStep, useHeld } from "../shell/held";
 import { SaveBanner } from "../shell/SaveBanner";
 import { KeepNote } from "../shell/KeepNote";
 import { Intro } from "../shell/Intro";
+import { resultBackNotMove } from "@utopia/util/popTo";
 import { NavSlot, useRail, useTabs } from "../shell/NavSlot";
 import { installKeys } from "../shell/keys";
 import { installSkipLink } from "../shell/skipLink";
@@ -38,6 +41,7 @@ import { isTV } from "@utopia/util/tv";
 import { startWidget } from "../../packages/native/widget";
 import { startVoice } from "../shell/voice";
 import { startSyncWake } from "../../packages/sync/syncWake";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useCar } from "@utopia/native/car";
 import { SysApp } from "../shell/sys";
 import { startModes } from "../../packages/device/modes";
@@ -59,6 +63,8 @@ if (!globalThis.crypto.getRandomValues) Object.assign(globalThis.crypto, { getRa
 
 /** Start-up, once saved data is readable. */
 function start() {
+  if (heldAtStart()) return; // a held device starts nothing (Held.tsx)
+  void heldStep(); // a removed workspace half erased, a packet of unsent changes still to go
   // Arabic flips the layout, once the saved language is readable: the web page's dir now; phones from the next start (a language change reloads).
   if (Platform.OS === "web") Object.assign(globalThis.document?.documentElement ?? {}, { dir: rtl() ? "rtl" : "ltr", lang: lang() });
   if (Platform.OS === "web" && globalThis.document) { globalThis.document.documentElement.style.colorScheme = theme.mode; if (theme.look.type.family) globalThis.document.documentElement.style.fontFamily = theme.look.type.family; } // the browser's own scrollbars and fields follow the palette (no white tracks on dark)
@@ -69,6 +75,7 @@ function start() {
   void loadStarters().then((all) => { for (const p of all) {
     const have = library.get(p.utopia.id);
     if ((fresh && starterIds().includes(p.utopia.id)) || (have && rev(have) !== rev(p) && !library.signer(p.utopia.id))) library.install(p); // a copy pinned to a publisher updates from its source instead
+    if (have) library.hold(p.utopia.id, startersNow()); // what is new in it waits for a yes, the app doesn't
   } });
   if (fresh) void firstRun(); // a fork's brand.json: its own starters, AI server, one-app or kiosk mode
   void tools.then(() => { refreshToolApps(library); if (toolApps().length) afterHome(() => void import("../../packages/runtime/toolload").then((m) => m.preloadTools()), { heavy: true }); }); // built-in tools update with the app; after Home, on a good link: fetch the tools once so they work offline (ADR 0063)
@@ -80,6 +87,8 @@ function start() {
   startSyncWake(); // take in other devices' changes when the app returns to the front, the network returns, and now and then
   startVoice(); // Siri, Shortcuts, Spotlight, Assistant and Gemini: the apps and actions they offer, and what they ask
   startReminders(library.note, { onSave: library.onSave as never, drop: library.dropNotes }); // what came due while closed goes to the inbox; phones get the next ones handed to the OS
+  if (Platform.OS !== "web") void import("@utopia/native/namesOnly").then((m) => m.startNames()); // a managed workspace's app: what the system already holds of it keeps the name only
+  followEntries(); // a reminder follows its entry
   AppState.addEventListener("change", (st) => st !== "active" && visited()); // "since you were away" counts from the last time you left (resume.ts)
   startButtons((path) => router.push(`/${path}` as never), (d) => AppState.currentState === "active" && toast(d.text)); // Done, Snooze, Log, Reply, Run it: run without opening Utopia
   startPushTaps((id) => router.push(`/app/${id}` as never), (r) => r.text && toast(r.text)); // a tapped push opens the app, or runs its action link once you've allowed that app's links
@@ -91,6 +100,8 @@ wear(lockedApp() ? null : solo()); // shown as one app: the tab and Install wear
 const c = theme.color;
 void setBackgroundColorAsync(c.bg).catch(() => undefined); // behind the screens: a phone's root view (app.json's is dark), the web page's body
 
+/** Android: a link to an app already in the stack goes back to it (util/popTo.ts). */
+const noMoves: NonNullable<ComponentProps<typeof Stack>["UNSTABLE_router"]> = (router) => (Platform.OS !== "android" ? {} : { getStateForAction: (state, action, options) => resultBackNotMove(state, router.getStateForAction(state, action, options)) });
 const clear = theme.look.ambient ? "transparent" : c.bg;
 const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: clear, card: clear, border: c.border, text: c.text } }; // the router paints each screen in its theme's colour: clear, where the look draws its own page // a look with an ambient page draws it once, from the root: the screens over it are clear
 const OPEN = ["/settings", "/data", "/scan", "/oauth", "/docs"]; // one app only: where Settings can still take you (and any Help page)
@@ -99,8 +110,9 @@ export default function RootLayout() {
   const [up, setUp] = useState(!boot), v = useSyncExternalStore(onLang, langVersion); // a new language: the screens start over in it, no reload
   useEffect(() => void boot?.then(() => setUp(true)), []);
   useEffect(() => library.onSynced(refreshLang), []); // the language another device chose
+  const held = useHeld(up); // before Home, a widget, an app or a link: a held device shows only that
   const { restricted } = useCar(); // in a car that says no to this screen: the lock, and no shell under it (packages/native/car.ts)
-  return <View style={[{ flex: 1, backgroundColor: c.bg }, theme.look.ambient]}>{up && (restricted ? <View style={{ flex: 1, justifyContent: "center" }}><SysApp id="car" /></View> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && <KeepNote key={`k${v}`} />}</View>;
+  return <View style={[{ flex: 1, backgroundColor: c.bg }, theme.look.ambient]}>{up && (held ? <SafeAreaView style={{ flex: 1, padding: 24 }}><SysApp id="appframe" params={held} /></SafeAreaView> : restricted ? <View style={{ flex: 1, justifyContent: "center" }}><SysApp id="car" /></View> : <Shell key={v} />)}<SaveBanner key={`b${v}`} />{up && !held && <KeepNote key={`k${v}`} />}</View>;
 }
 
 function Shell() {
@@ -140,6 +152,7 @@ function Shell() {
         <NavSlot path={path}>
           <View role="main" style={{ flex: 1 }}>
             <Stack
+              UNSTABLE_router={noMoves}
               screenOptions={({ navigation }) => ({
                 headerStyle: { backgroundColor: clear },
                 headerTintColor: c.text,
@@ -150,6 +163,7 @@ function Shell() {
               })}
             >
               {/* One screen per app id: a deep link to another app (app/<other>) opens it fresh. Re-using the open app's screen with a new id looped "Maximum update depth" on Android. */}
+              <Stack.Screen name="index" options={{ headerShown: false }} />{/* said here too: Home set it only from inside, and a second Home from a bare link showed "index" */}
               <Stack.Screen name="app/[id]/index" getId={({ params }) => String(params?.id)} />
               <Stack.Screen name="app/[id]/[screen]" getId={({ params }) => `${params?.id}/${params?.screen}`} />
             </Stack>

@@ -65,7 +65,7 @@ Raising a budget is a decision: say why in the commit. Lowering one after a win 
 npm run build:web && cp dist/index.html dist/404.html
 npm run build:editor; EXPO_PUBLIC_UTOPIA_DEBUG=1 npx expo export -p web --output-dir review/web-debug   # for the parity suite
 npm run e2e                           # os, device, shell, tabs, parity, screens, share, onebox
-npx playwright test --project=apps    # every bundled app at two sizes
+npx playwright test --project=apps    # every bundled app at two sizes, with the layout checks
 npx playwright test --project=use     # the 10 core apps used by keyboard: add, reload, cross-app (USE1; not in npm run e2e yet; Daily Journal stays test.fail until the consent route refresh, USEFIX1)
 npx playwright test --project=xr      # also: engines, tap, board, live, appsettings, scan, games:chromium
 ```
@@ -103,7 +103,7 @@ The matrix answers one question per cell: did a test run prove this feature row 
 
 `npx tsx scripts/features.mts --matrix` prints rows, columns, covered, n/a and pending (total and per column). A native or web cell no journey declares for its column is reported as undeclared.
 
-**Add a journey.** One JSON file in `test/journeys/<id>.json`, validated by `test/journeys/journey.schema.json`: `id`, `rows`, `columns`, `steps` (`do`: `open`, `tap`, `scan`, `type`, `expect`, `assertNotice`), optional `twoDevice`. A row is `kind:id` as in `features.json` (`command:share_app`), `kind:<kind>` for all rows of a kind, `feature:<Name>`, `app:<showcase id>`, or a bare id. Adding a feature to a journey is one more entry in `rows`, no code.
+**Add a journey.** One JSON file in `test/journeys/<id>.json`, validated by `test/journeys/journey.schema.json`: `id`, `rows`, `columns`, `steps` (`do`: `open`, `tap`, `scan`, `type`, `expect`, `assertNotice`), optional `twoDevice`. `target` is a deep link for `open` and `scan` (`utopia://home`, `utopia://app/notes`) and the start of a control's name for `tap` and `type`. `{{section-title}}` runs the steps once per Settings section; `{{shared-url}}` is what the last share copied, opened by a second person when `twoDevice` is set. A row is `kind:id` as in `features.json` (`command:share_app`), `kind:<kind>` for all rows of a kind, `feature:<Name>`, `app:<showcase id>`, or a bare id. Adding a feature to a journey is one more entry in `rows`, no code.
 
 **Record a run.** A runner appends one line per journey and column to `test-results/matrix/<column>.jsonl` (git-ignored, local to the machine that ran it):
 
@@ -146,7 +146,7 @@ The pregate build stage also builds `review/web-debug` via `gate_web_debug_build
 
 ## Fast PR checks
 
-- `npm run check:pr` (`scripts/check-pr.mjs`): typecheck, ESLint on the changed files, `vitest related` on the diff vs the merge-base with `origin/main`, contracts and docs current, `size:code`. It prints wall time per step.
+- `npm run check:pr` (`scripts/check-pr.mjs`): typecheck (`tsgo`, the faster native compiler), ESLint on the changed files, `vitest related` on the diff vs the merge-base with `origin/main`, contracts and docs current, `size:code`. It prints wall time per step.
 - A docs-only diff runs nothing heavy. `npm run check:pr -- A..B` times a past diff. An apps-only diff also skips the project typecheck (`scripts/affected.mjs`: changed file to owning package to dependents; an unknown path such as a root config, lockfile, `package.json` or `scripts/` selects everything). `npm run check:pr -- --explain` or `node scripts/affected.mjs --explain A..B` prints why each package is in scope; `vitest related` stays the test selector.
 - The full suite, e2e, apps and builds stay in the release gate and run on main, tags and nightly; a pull request runs the `pr-fast` job.
 - Path gating lives inside the script, not in `paths:` filters, so the always-running `ci` summary job is the one required check and never waits on a skipped workflow.

@@ -573,6 +573,18 @@
             "day": {
              "@path": "/view/mabove"
             }
+           },
+           "below": {
+            "day": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": 1
+             }
+            }
            }
           }
          },

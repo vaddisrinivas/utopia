@@ -3439,6 +3439,47 @@
      }
     ]
    }
+  },
+  {
+   "name": "marking one thing lost leaves the others",
+   "data": {
+    "things": [
+     {
+      "id": "a",
+      "name": "a",
+      "room": "Study",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "tag": "",
+      "seen": "2026-12-01",
+      "note": "",
+      "lost": false
+     },
+     {
+      "id": "b",
+      "name": "b",
+      "room": "Study",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "tag": "",
+      "seen": "2026-12-01",
+      "note": "",
+      "lost": false
+     }
+    ],
+    "sel": "a"
+   },
+   "run": [
+    {
+     "action": "mark_lost"
+    }
+   ],
+   "expect": {
+    "/things/0/lost": true,
+    "/things/1/lost": false
+   }
   }
  ]
 }

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 // Lane S1 (ADR 0076): all shell UI is JSON, and every device boots a frozen, hash-checked bootstrap JSON. What a person can do: see no UI code in the shell, boot any device class, press every
 // button of its start screen, and still boot when a bootstrap file was edited (falling back to the phone's, and saying so).
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import ts from "typescript";
 // @ts-expect-error tsx-only script path
 import { CORE, isCore } from "../scripts/core-guard.mts";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const go = vi.fn();
 vi.doMock("expo-router", () => ({ router: { push: go, replace: go, canDismiss: () => false } }));
@@ -16,7 +16,6 @@ const { check, parsePackage } = await import("@utopia/runtime/package");
 const { DEVICES, boot, deviceOf, hashOf } = await import("@utopia/device/bootstrap");
 const manifest = JSON.parse(readFileSync("bootstrap/manifest.json", "utf8"));
 const files = Object.fromEntries(DEVICES.map((d) => [d, JSON.parse(readFileSync(`bootstrap/${d}.utopia.json`, "utf8"))]));
-afterEach(cleanup);
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]));
 

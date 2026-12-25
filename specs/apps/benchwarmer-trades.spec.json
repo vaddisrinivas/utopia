@@ -29,7 +29,13 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Idea",
+     "Offered",
+     "Accepted",
+     "Declined"
+    ]
    }
   ],
   "seed": [
@@ -218,11 +224,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

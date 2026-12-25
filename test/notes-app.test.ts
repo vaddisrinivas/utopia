@@ -1,11 +1,14 @@
+// @no-shell
 // The flagship Notes app (ADR 0027 row 1), driven through its own actions: capture, templates, search and filters, the Trash, the checklist,
 // books and highlights, and the data it absorbs from the older Notes, Quick Pad and Book Notes. All data is made up.
 import { compile } from "../scripts/lib/catalog";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "fs";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import type { JsonObject } from "@utopia/a2ui/types";
+beforeAll(() => loadTypes(notes)); // Notes counts its week by the calendar: the date library is there before the app opens, as on the screen (useApp starts it again once it is in)
 
 type Row = Record<string, unknown>;
 const load = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

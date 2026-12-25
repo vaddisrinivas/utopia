@@ -1,3 +1,4 @@
+// @no-shell
 // N2 (ADR 0073 §8): every note Notes ships with, and every template, becomes Notion blocks and reads back as the same text.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -28,7 +29,7 @@ describe("markdown <-> blocks", () => {
   });
   it("a [[link]] to a known note becomes a mention of it; an unknown one stays text", () => {
     const [p] = mdToBlocks("See [[Launch plan]] and [[Nowhere]]", titles);
-    expect(E.mentionIds(E.richOf(p))).toEqual(["p1"]);
+    expect(E.richOf(p).flatMap((r) => (r.type === "mention" ? [r.mention] : []))).toEqual([{ type: "page", page: { id: "p1" } }]);
     expect(E.textOf(p)).toBe("See Launch plan and [[Nowhere]]");
   });
   it("an old note keeps its photo and checklist rows as blocks", () => {

@@ -1,0 +1,224 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the watch's tree > draws check boxes, with the path to write when they have no action 1`] = `
+{
+  "kids": [
+    {
+      "label": "W",
+      "on": true,
+      "t": "check",
+      "w": "/on",
+    },
+    {
+      "ev": 1,
+      "label": "A",
+      "on": true,
+      "t": "check",
+    },
+    {
+      "label": "F",
+      "on": true,
+      "t": "check",
+    },
+  ],
+  "t": "col",
+}
+`;
+
+exports[`the watch's tree > draws containers, words and buttons > buttons 1`] = `
+{
+  "kids": [
+    {
+      "ev": 1,
+      "label": "Press",
+      "t": "button",
+    },
+    {
+      "label": "Lab",
+      "t": "button",
+    },
+    {
+      "label": "Go",
+      "t": "button",
+    },
+  ],
+  "t": "col",
+}
+`;
+
+exports[`the watch's tree > draws containers, words and buttons > words 1`] = `
+{
+  "kids": [
+    {
+      "kids": [
+        {
+          "style": "plain",
+          "t": "text",
+          "text": "4",
+        },
+      ],
+      "t": "row",
+    },
+    {
+      "kids": [],
+      "t": "col",
+    },
+    {
+      "style": "title",
+      "t": "text",
+      "text": "Head",
+    },
+    {
+      "style": "caption",
+      "t": "text",
+      "text": "small",
+    },
+    {
+      "style": "plain",
+      "t": "text",
+      "text": "4",
+    },
+    {
+      "style": "plain",
+      "t": "text",
+      "text": "",
+    },
+    {
+      "t": "fallback",
+      "text": "gone",
+    },
+  ],
+  "t": "col",
+}
+`;
+
+exports[`the watch's tree > draws pictures, progress, stats, dividers and says what needs the phone 1`] = `
+{
+  "kids": [
+    {
+      "alt": "alt",
+      "t": "image",
+      "url": "u",
+    },
+    {
+      "alt": "N",
+      "t": "image",
+      "url": "s",
+    },
+    {
+      "t": "divider",
+    },
+    {
+      "label": "P",
+      "max": 4,
+      "n": 3,
+      "t": "num",
+      "value": "75%",
+    },
+    {
+      "label": "",
+      "max": 1,
+      "n": 0.5,
+      "t": "num",
+      "value": "50%",
+    },
+    {
+      "label": "",
+      "max": 1,
+      "n": 9,
+      "t": "num",
+      "value": "100%",
+    },
+    {
+      "label": "S",
+      "t": "num",
+      "value": "7",
+    },
+    {
+      "t": "fallback",
+      "text": "Plot: open on your phone",
+    },
+    {
+      "t": "fallback",
+      "text": "Film",
+    },
+  ],
+  "t": "col",
+}
+`;
+
+exports[`the watch's tree > repeats a template per row, and a list with swipe actions 1`] = `
+{
+  "kids": [
+    {
+      "kids": [
+        {
+          "style": "plain",
+          "t": "text",
+          "text": "Ann",
+        },
+        {
+          "style": "plain",
+          "t": "text",
+          "text": "Bo",
+        },
+      ],
+      "t": "col",
+    },
+    {
+      "rows": [
+        {
+          "acts": [
+            {
+              "ev": 1,
+              "label": "Del",
+            },
+            {
+              "ev": 2,
+              "label": "·",
+            },
+          ],
+          "node": {
+            "style": "plain",
+            "t": "text",
+            "text": "Ann",
+          },
+        },
+        {
+          "acts": [
+            {
+              "ev": 3,
+              "label": "Del",
+            },
+            {
+              "ev": 4,
+              "label": "·",
+            },
+          ],
+          "node": {
+            "style": "plain",
+            "t": "text",
+            "text": "Bo",
+          },
+        },
+      ],
+      "t": "list",
+    },
+    {
+      "kids": [
+        {
+          "style": "plain",
+          "t": "text",
+          "text": "",
+        },
+      ],
+      "t": "col",
+    },
+    {
+      "kids": [],
+      "t": "col",
+    },
+  ],
+  "t": "col",
+}
+`;

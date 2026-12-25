@@ -1,3 +1,4 @@
+// @no-shell
 // Sync: the CRDT store keeps both devices' edits; the relay stores only ciphertext.
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -58,7 +59,7 @@ describe("encrypted sync through the relay", () => {
     expect(open(s.key, old, s.id, 3)).toEqual({ n: 1 });
     expect(seal(s.key, { n: 1 }, s.id, 3).startsWith("75743200")).toBe(true);
     expect(seal(s.key, { crdt: 1 }, s.id, 3, true).startsWith("75743300")).toBe(true);
-    expect(() => open(s.key, `75743500${"00".repeat(40)}`, s.id, 3)).toThrow(/Update this device/);
+    for (const n of [5, 7, 8, 9]) expect(() => open(s.key, `75743${n}00${"00".repeat(40)}`, s.id, 3), `ut${n}`).toThrow(/Update this device/); // every tag no build has written yet
   });
 
   it("refuses a blob replayed under another revision or space", () => {

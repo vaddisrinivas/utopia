@@ -80,6 +80,15 @@ The tools are optional: `packages/tools/register.ts` plugs in through one hook (
 
 One typed list of what apps can do, the [action registry](../design/actions.md) (`packages/runtime/registry.ts`), feeds action links, workflows, Siri and Shortcuts, Android app actions and the MCP server. Add an action once and every caller sees it. MCP both ways: [design](../design/mcp.md), [ADR 0011](../decisions/0011-mcp-sdk.md).
 
+## Harness or app
+
+Wording: front desk, 2026-12-22
+
+1. There is only one of it, or apps would compete for it (clock, notifications, camera, storage, network, keys): harness.
+2. Two apps doing it differently would confuse or harm the person (zone, week start, currency, language, undo, delete, permission wording): harness.
+3. It only has meaning inside one app (what a habit is, when a bill counts as late): app.
+4. Mixed: the app says what it wants, the harness decides how it is done safely for all; an app may differ only by saying so openly in its JSON, never by its own copy of the mechanism.
+
 ## Where to read next
 
 [Packages and folders](packages.md), [Adding things](adding.md), [Core in 2,000 lines](../design/core-2k.md), [Parity across web, iOS and Android](../design/parity.md).

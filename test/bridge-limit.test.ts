@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { answer } from "@utopia/runtime/bridge";
 import { LIMITS } from "@utopia/runtime/package";

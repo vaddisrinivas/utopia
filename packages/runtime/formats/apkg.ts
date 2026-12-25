@@ -22,15 +22,15 @@ export function ankiText(html: string): string {
     .replace(/<(?:b|strong)>([\s\S]*?)<\/(?:b|strong)>/gi, "**$1**")
     .replace(/<(?:i|em)>([\s\S]*?)<\/(?:i|em)>/gi, "*$1*")
     .replace(/<[^>]+>/g, "")
-    .replace(/&(#?\w+);/g, (m, e: string) => ENT[e] ?? (/^#\d+$/.test(e) ? String.fromCodePoint(Number(e.slice(1))) : m))
+    .replace(/&(#?\w+);/g, (m, e: string) => ENT[e] ?? (/^#\d+$/.test(e) && Number(e.slice(1)) <= 0x10ffff ? String.fromCodePoint(Number(e.slice(1))) : m))
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 const media = (html: string) => [...html.matchAll(/\[sound:([^\]]+)\]|<img[^>]*\bsrc=["']([^"']+)["']/gi)].map((m) => m[1] ?? m[2]);
 
-/** Anki's card columns as FSRS fields. `crt` is the collection's creation time (seconds): review cards are due in days after it, learning cards at an epoch second. New cards carry only their state, which is what ts-fsrs reads as new. */
-export function fsrsOf(c: { type: number; queue: number; due: number; ivl: number; factor: number; reps: number; lapses: number }, crt: number): Json {
+/** Anki's card columns as FSRS fields. `crt` is the collection's creation time (seconds): review cards are due in days after it, learning cards (suspended or buried too) at an epoch second. New cards carry only their state, which is what ts-fsrs reads as new. */
+function fsrsOf(c: { type: number; queue: number; due: number; ivl: number; factor: number; reps: number; lapses: number }, crt: number): Json {
   if (c.type === 0) return { state: 0, reps: 0, lapses: 0 };
-  const due = c.queue === 1 ? c.due * 1000 : (crt + c.due * 86400) * 1000, ivl = Math.max(c.ivl, 0), ease = c.factor ? c.factor / 1000 : 2.5;
+  const due = c.due > 1e9 ? c.due * 1000 : (crt + c.due * 86400) * 1000, ivl = Math.max(c.ivl, 0), ease = c.factor ? c.factor / 1000 : 2.5;
   const out: Json = {
     state: c.type, due: new Date(due).toISOString(), stability: Math.max(ivl, 1), reps: c.reps, lapses: c.lapses, scheduled_days: ivl, elapsed_days: 0, learning_steps: 0,
     difficulty: Math.round(Math.min(10, Math.max(1, 10 - ((ease - 1.3) * 9) / 2.2)) * 100) / 100, // ease 1.3 is the hardest, 3.5 the easiest
@@ -44,8 +44,8 @@ const REF = /\{\{\s*(?:[\w-]+:)*([^}:]+?)\s*\}\}/g;
 const shown = (tmpl: string, names: string[]) => [...tmpl.matchAll(REF)].map((m) => m[1]).filter((n) => names.includes(n));
 const cloze = (text: string, n: number, reveal: boolean) => text.replace(/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g, (_, i: string, a: string, h?: string) => (reveal || Number(i) !== n ? a : `[${h ?? "..."}]`));
 
-/** Reads an .apkg's bytes: one row per card. */
-export function parseApkg(zip: Uint8Array): ImportRow[] {
+/** Reads an .apkg's bytes: one row per card. A card that can't be read is left out and listed in `skipped`. */
+export function parseApkg(zip: Uint8Array): ImportRow[] & { skipped?: { title: string }[] } {
   const names: string[] = [], sizes = new Map<string, number>();
   unzipSync(zip, { filter: (f) => (names.push(f.name), sizes.set(f.name, f.originalSize), false) });
   const wanted = ["collection.anki21", "collection.anki2"].find((n) => names.includes(n));
@@ -61,31 +61,33 @@ export function parseApkg(zip: Uint8Array): ImportRow[] {
   if (notes.size === 1 && [...notes.values()][0][6] && /Please update to the latest Anki/i.test(str([...notes.values()][0][6]))) throw new Error("This Anki file uses the newest format. In Anki, export again with “Support older Anki versions” ticked.");
   const names2 = files.media ? obj(JSON.parse(new TextDecoder().decode(files.media))) : {}, entryOf = new Map(Object.entries(names2).map(([k, v]) => [str(v), k]));
   const want = new Set<string>();
-  const rows: ImportRow[] = [];
+  const rows: ImportRow[] = [], skipped: { title: string }[] = [];
   for (const c of db.table("cards", true)) {
     const [id, nid, did, ord, , , type, queue, due, ivl, factor, reps, lapses] = c.map((v) => (typeof v === "number" ? v : 0));
     const note = notes.get(nid);
-    if (!note) continue;
-    const model = obj(models[str(note[2])]), fields = arr(model.flds).map((f) => str(f.name)), values = str(note[6]).split("\x1f");
-    const by = (n: string) => values[fields.indexOf(n)] ?? "";
-    const tmpl = arr(model.tmpls)[ord] ?? {};
-    let q: string, a: string;
-    if (model.type === 1) { const t = values[0] ?? ""; q = cloze(t, ord + 1, false); a = [cloze(t, ord + 1, true), values[1] ?? ""].filter(Boolean).join("\n"); }
-    else {
-      const qf = shown(str(tmpl.qfmt), fields)[0] ?? fields[ord === 1 ? 1 : 0], af = shown(str(tmpl.afmt), fields).filter((n) => n !== qf).pop() ?? fields.find((n) => n !== qf) ?? "";
-      q = by(qf); a = by(af);
-    }
-    const all = values.join("\n"), used = media(all);
-    used.forEach((m) => want.add(m));
-    const deck = str(obj(decks[String(did)]).name);
-    const guid = str(note[1]);
-    const tags = str(note[5]).split(/\s+/).filter(Boolean);
-    rows.push({
-      externalId: `${guid}-${ord}`, question: ankiText(q), answer: ankiText(a), ...(deck ? { deck } : {}), ...(tags.length ? { labels: tags } : {}),
-      ...fsrsOf({ type, queue, due, ivl, factor, reps, lapses }, crt),
-      ...(used.length ? { files: used } : {}),
-      $raw: { card: { id, nid, did, ord, type, queue, due, ivl, factor, reps, lapses }, note: { id: nid, guid, model: str(model.name), fields: Object.fromEntries(fields.map((f, i) => [f, values[i] ?? ""])) } },
-    });
+    try {
+      if (!note) throw new Error();
+      const model = obj(models[str(note[2])]), fields = arr(model.flds).map((f) => str(f.name)), values = str(note[6]).split("\x1f");
+      const by = (n: string) => values[fields.indexOf(n)] ?? "";
+      const tmpl = arr(model.tmpls)[ord] ?? {};
+      let q: string, a: string;
+      if (model.type === 1) { const t = values[0] ?? ""; q = cloze(t, ord + 1, false); a = [cloze(t, ord + 1, true), values[1] ?? ""].filter(Boolean).join("\n"); }
+      else {
+        const qf = shown(str(tmpl.qfmt), fields)[0] ?? fields[ord === 1 ? 1 : 0], af = shown(str(tmpl.afmt), fields).filter((n) => n !== qf).pop() ?? fields.find((n) => n !== qf) ?? "";
+        q = by(qf); a = by(af);
+      }
+      const all = values.join("\n"), used = media(all);
+      used.forEach((m) => want.add(m));
+      const deck = str(obj(decks[String(did)]).name);
+      const guid = str(note[1]);
+      const tags = str(note[5]).split(/\s+/).filter(Boolean);
+      rows.push({
+        externalId: `${guid}-${ord}`, question: ankiText(q), answer: ankiText(a), ...(deck ? { deck } : {}), ...(tags.length ? { labels: tags } : {}),
+        ...fsrsOf({ type, queue, due, ivl, factor, reps, lapses }, crt),
+        ...(used.length ? { files: used } : {}),
+        $raw: { card: { id, nid, did, ord, type, queue, due, ivl, factor, reps, lapses }, note: { id: nid, guid, model: str(model.name), fields: Object.fromEntries(fields.map((f, i) => [f, values[i] ?? ""])) } },
+      });
+    } catch { skipped.push({ title: str(note?.[6]).split("\x1f")[0].slice(0, 40) || String(id) }); }
   }
   // media: attach the bytes of the files the notes name (one more pass over the zip, reading only those entries)
   const entries = new Set([...want].map((m) => entryOf.get(m)).filter((x): x is string => !!x));
@@ -93,5 +95,5 @@ export function parseApkg(zip: Uint8Array): ImportRow[] {
   const got = entries.size ? unzipSync(zip, { filter: (f) => entries.has(f.name) && f.originalSize <= budget && ((budget -= f.originalSize), true) }) : {};
   const attach = (m: string) => { const e = entryOf.get(m), bytes = e ? got[e] : undefined; return bytes ? { name: m, size: bytes.length, data: b64(bytes) } : { name: m, missing: true }; };
   for (const r of rows) if (Array.isArray(r.files)) r.files = (r.files as string[]).map(attach);
-  return rows;
+  return skipped.length ? Object.assign(rows, { skipped }) : rows;
 }

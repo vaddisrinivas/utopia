@@ -2,6 +2,7 @@
 // ("Folder Name","List Name","Title","Kind","Tags","Content","Is Check list","Start Date","Due Date","Reminder","Repeat","Priority","Status","Created Time","Completed Time",…,"taskId","parentId").
 // Mapped: title, notes (content), checklist (▫ open / ▪ done lines), labels (tags), due, start, rule (RRULE, plus `repeat` when it is a plain day/week/month/year), priority (1 highest, as quick add), done, list, folder, parent.
 // Every column of the row stays in `$raw`, so nothing the file said is lost.
+import { wall } from "@utopia/blocks/calendar";
 import { parseCsv } from "@utopia/blocks/csvText";
 import type { ImportRow } from "./formats";
 
@@ -28,7 +29,12 @@ export function parseTickTick(text: string): ImportRow[] {
     } else if (c.Content) row.notes = c.Content;
     const tags = (c.Tags ?? "").split(/\s*,\s*/).filter(Boolean);
     if (tags.length) row.labels = tags;
-    const day = (v: string) => (c["Is All Day"] === "true" ? v.slice(0, 10) : v);
+    // an all-day date is written as a moment (+0000): the day it is in the task's own zone, else the day as written
+    const day = (v: string) => {
+      if (c["Is All Day"] !== "true") return v;
+      try { if (c.Timezone) return wall(Date.parse(v.replace(/([+-]\d\d)(\d\d)$/, "$1:$2")), c.Timezone).date; } catch { /* unreadable */ }
+      return v.slice(0, 10);
+    };
     if (c["Due Date"]) row.due = day(c["Due Date"]);
     if (c["Start Date"]) row.start = day(c["Start Date"]);
     const rule = (c.Repeat ?? "").replace(/^(?:RRULE|ERULE):/i, "").split("\n")[0].trim();

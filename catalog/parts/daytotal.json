@@ -1,0 +1,176 @@
+{
+ "id": "daytotal",
+ "summary": "What today comes to, against a goal or a limit the person sets; yesterday starts nothing over and is still there.",
+ "needs": [
+  "back",
+  "sumNum"
+ ],
+ "provides": [
+  "function:sum",
+  "component:Progress",
+  "component:Stat"
+ ],
+ "settings": [
+  {
+   "label": "{{numLabel}} for a day (0: none)",
+   "type": "number",
+   "path": "/settings/daygoal",
+   "default": 0,
+   "min": 0,
+   "step": 1
+  }
+ ],
+ "computed": {
+  "/view/s/today": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "where": {
+         "{{date}}": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 2
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "dt",
+   "component": "Column",
+   "children": [
+    "dt_n",
+    "dt_bar",
+    {
+     "$if": "counter",
+     "then": "dt_plus"
+    }
+   ]
+  },
+  {
+   "id": "dt_n",
+   "component": "Stat",
+   "label": "{{numLabel}} today",
+   "value": {
+    "@path": "/view/s/today"
+   },
+   "caption": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/settings/daygoal"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "formatString",
+      "args": {
+       "value": "of ${/settings/daygoal} {{numUnit}}"
+      }
+     },
+     "else": "{{numUnit}}"
+    }
+   }
+  },
+  {
+   "id": "dt_bar",
+   "component": "Progress",
+   "value": {
+    "@path": "/view/s/today"
+   },
+   "max": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/settings/daygoal"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/settings/daygoal"
+     },
+     "else": 1
+    }
+   },
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/settings/daygoal"
+     },
+     "b": 0
+    }
+   }
+  },
+  {
+   "$if": "counter",
+   "then": [
+    {
+     "id": "dt_plus",
+     "component": "Button",
+     "child": "dt_plus_t",
+     "action": {
+      "event": {
+       "name": "day_plus"
+      }
+     }
+    },
+    {
+     "id": "dt_plus_t",
+     "component": "Text",
+     "text": "+1 now"
+    }
+   ]
+  }
+ ],
+ "top": [
+  {
+   "id": "dt",
+   "order": 18
+  }
+ ],
+ "actions": {
+  "day_plus": {
+   "$if": "counter",
+   "then": [
+    {
+     "add": "/{{items}}",
+     "top": true,
+     "item": {
+      "{{title}}": "{{Item}}",
+      "{{date}}": {
+       "@call": "today",
+       "args": {}
+      },
+      "{{num}}": 1
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ]
+  }
+ }
+}

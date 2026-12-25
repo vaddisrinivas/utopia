@@ -31,6 +31,15 @@ const htmlEsc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": 
 /** RFC 5545 text: backslash-escape \ ; , and newlines, then fold lines over 75 octets. */
 const ics = (s: string) => s.replace(/[\\;,]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
 const fold = (line: string) => line.match(/.{1,74}/gsu)!.join("\r\n "); // every 74 chars, continuation lines start with a space
+const dayOnly = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+/** ";VALUE=DATE:20261225" for a date with no time (an end is the day after the last), else ":<UTC instant>"; "" when unreadable. */
+const icsWhen = (v: unknown, end = false) => {
+  if (!dayOnly(v)) return icsDate(v) && `:${icsDate(v)}`;
+  const d = new Date(`${v}T00:00:00Z`);
+  if (isNaN(+d)) return "";
+  d.setUTCDate(d.getUTCDate() + (end ? 1 : 0));
+  return `;VALUE=DATE:${d.toISOString().slice(0, 10).replace(/-/g, "")}`;
+};
 const icsDate = (v: unknown) => { const d = new Date(v as string | number); return isNaN(+d) ? "" : d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
 
 /** Each format's media type and whether it's served now (a page/feed turned off, or ICS on a non-event list, is not). */
@@ -55,11 +64,11 @@ export function toIcs(p: Published, selfUrl: string): string {
   const loc = kindsOf(p, "text").find((f) => /^(location|place|where|venue)/i.test(f));
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Utopia//Publish//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${ics(p.title)}`];
   for (const it of p.items) {
-    const start = icsDate(it[startF ?? ""]);
+    const start = icsWhen(it[startF ?? ""]);
     if (!start) continue; // an event with no start can't be a VEVENT
-    const end = endF ? icsDate(it[endF]) : "";
-    lines.push("BEGIN:VEVENT", `UID:${ics(str(it.id))}@${ics(selfUrl)}`, `DTSTAMP:${icsDate(p.updated)}`, `DTSTART:${start}`);
-    if (end) lines.push(`DTEND:${end}`);
+    const end = endF ? icsWhen(it[endF], true) : "";
+    lines.push("BEGIN:VEVENT", `UID:${ics(str(it.id))}@${ics(selfUrl)}`, `DTSTAMP:${icsDate(p.updated)}`, `DTSTART${start}`);
+    if (end) lines.push(`DTEND${end}`);
     lines.push(`SUMMARY:${ics(titleOf(p, it))}`);
     if (loc && str(it[loc])) lines.push(`LOCATION:${ics(str(it[loc]))}`);
     if (bodyOf(p, it)) lines.push(`DESCRIPTION:${ics(bodyOf(p, it))}`);

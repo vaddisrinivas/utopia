@@ -19,12 +19,20 @@
    {
     "key": "service",
     "label": "Service",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Netflix",
+     "Prime",
+     "Disney",
+     "Cinema",
+     "Disc"
+    ]
    },
    {
     "key": "rating",
     "label": "Rating",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "seen",
@@ -255,11 +263,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

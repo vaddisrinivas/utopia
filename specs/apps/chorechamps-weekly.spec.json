@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "chorechamps-weekly",
   "name": "Weekly Rota",
   "icon": "calendar-outline",
   "color": "#3a7fb5",
   "category": "Family",
-  "desc": "Rotate chores between kids through the week.",
+  "desc": "Which kid does which chore on which day, ticked off afresh each week.",
   "item": "assignment",
   "items": "assignments",
   "fields": [
@@ -24,7 +24,16 @@
    {
     "key": "day",
     "label": "Day",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Mon",
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri",
+     "Sat",
+     "Sun"
+    ]
    },
    {
     "key": "done",
@@ -54,221 +63,7 @@
     "day": "Sat",
     "done": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/assignments"
-     },
-     "field": "day"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "chore",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/assignments"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "day": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/chore"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Chore is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/assignments",
-         "top": true,
-         "item": {
-          "chore": {
-           "@path": "/draft/chore"
-          },
-          "kid": {
-           "@path": "/draft/kid"
-          },
-          "day": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/day"
-            }
-           }
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/assignments",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "chore": {
-           "@path": "/draft/chore"
-          },
-          "kid": {
-           "@path": "/draft/kid"
-          },
-          "day": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/day"
-            }
-           }
-          },
-          "done": {
-           "@path": "/draft/done"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Assignment saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📆 Weekly Rota\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "chore"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "assignments": {
-     "text": "chore"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "335918c4e3f5a2de"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "chore": "",
-    "kid": "",
-    "day": [
-     "Mon"
-    ],
-    "done": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "chore"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -279,6 +74,15 @@
       "chore": "x",
       "kid": "x",
       "day": "x",
+      "done": false,
+      "done_at": "2026-01-01",
+      "doneOn": "x"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
      }
     ]

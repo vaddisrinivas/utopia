@@ -16,8 +16,10 @@ export type ToolHost = {
   run(id: string, form: Record<string, unknown>, io: FileIO, stop?: AbortSignal): Promise<Shown> | null;
   /** Every tool's id, name and inputs (the offline catalog), for the assistant. */
   info?(): { id: string; name: string; summary?: string; in: { name: string; kind?: string }[] }[];
-  /** Runs JavaScript in the tools' sandboxed interpreter: no network, no device, only `globals`. For the assistant's `run` tool. */
-  js?(code: string, globals: Record<string, unknown>, busy: () => boolean, limit?: { maxMs?: number; maxSteps?: number }): Promise<{ output: string[]; value?: string; error?: unknown }>;
+  /** Runs JavaScript in the QuickJS sandbox (./wasm/program.ts): no network, no device, only `globals`. For the assistant's `run` tool. */
+  js?(code: string, globals: Record<string, unknown>): Promise<{ output: string[]; value?: string; error?: unknown }>;
+  /** An app's `script` op: `body` with `args` in the QuickJS sandbox (./wasm/script.ts), its answer as JSON text. */
+  script?(body: string, args: unknown, maxMs: number): Promise<string | undefined>;
   /** Rendered once at the app root (phones: the hidden WebView tools run in). */
   view?: ComponentType;
 };
@@ -64,8 +66,12 @@ export function runTool(id: string, form: Record<string, unknown>, io: FileIO, l
 }
 
 export const toolInfo = () => host?.info?.() ?? [];
-export const runSandboxed = (code: string, globals: Record<string, unknown>, busy: () => boolean, limit?: { maxMs?: number; maxSteps?: number }) => host?.js?.(code, globals, busy, limit) ?? null;
+export const runSandboxed = (code: string, globals: Record<string, unknown>) => host?.js?.(code, globals) ?? null;
+export const runScript = (body: string, args: unknown, maxMs: number) => host?.script?.(body, args, maxMs) ?? null;
 export const ToolsView = () => (host?.view ? createElement(host.view) : null);
+
+/** The tool that runs code in the tools' own interpreter: a person's playground, never run for an app or the assistant. */
+export const CODE_TOOL = "javascript-playground";
 
 /** True only for an unmodified built-in tool app (same id and same package), so a look-alike can't skip consent. */
 export const isToolApp = (p: UtopiaPackage) => { const t = p.utopia.id.startsWith("tool-") && toolApps().find((a) => a.utopia.id === p.utopia.id); return !!t && JSON.stringify(t) === JSON.stringify(p); };

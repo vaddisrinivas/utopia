@@ -2,14 +2,15 @@
  "id": "timer",
  "summary": "Start and stop a timer; the minutes land in the list.",
  "needs": [
-  "num"
+  "timed"
  ],
  "provides": [
   "function:now",
   "function:dateDiff"
  ],
  "ui": {
-  "t0": ""
+  "t0": "",
+  "ran": 0
  },
  "components": [
   {
@@ -69,7 +70,7 @@
      "else": {
       "@call": "formatString",
       "args": {
-       "value": "Running since ${/ui/t0}"
+       "value": "Running since ${formatDate(value: ${/ui/t0}, format: 'MMM d, HH:mm')}"
       }
      }
     }
@@ -105,22 +106,30 @@
     ],
     "else": [
      {
+      "set": "/ui/ran",
+      "to": {
+       "@call": "dateDiff",
+       "args": {
+        "from": {
+         "@path": "/ui/t0"
+        },
+        "to": {
+         "@call": "now",
+         "args": {}
+        },
+        "unit": "minutes"
+       }
+      }
+     },
+     {
       "add": "/{{items}}",
       "top": true,
       "item": {
        "{{title}}": "Timed",
-       "{{num}}": {
-        "@call": "dateDiff",
-        "args": {
-         "from": {
-          "@path": "/ui/t0"
-         },
-         "to": {
-          "@call": "now",
-          "args": {}
-         },
-         "unit": "minutes"
-        }
+       "{{num}}": "{{timed}}",
+       "{{date}}": {
+        "@call": "today",
+        "args": {}
        }
       }
      },
@@ -133,6 +142,27 @@
      },
      {
       "toast": "Time added"
+     },
+     {
+      "$if": "has_bill",
+      "then": {
+       "patch": "/{{items}}",
+       "id": {
+        "@path": "/{{items}}/0/id"
+       },
+       "with": {
+        "{{bool}}": true
+       }
+      }
+     },
+     {
+      "$if": "has_bill",
+      "then": {
+       "call": "edit",
+       "args": {
+        "@path": "/{{items}}/0"
+       }
+      }
      }
     ]
    }

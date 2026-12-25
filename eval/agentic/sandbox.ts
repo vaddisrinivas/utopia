@@ -19,4 +19,4 @@ export function makeSandbox(src: Sources, v: Variant, root = tmpdir()): string {
 }
 export const listed = (dir: string) => readdirSync(dir).sort();
 export const read = (p: string) => readFileSync(p, "utf8");
-export const ensure = (p: string) => mkdirSync(p, { recursive: true });
+const ensure = (p: string) => mkdirSync(p, { recursive: true });

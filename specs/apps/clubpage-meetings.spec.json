@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "events",
   "id": "clubpage-meetings",
   "name": "Club Page",
   "icon": "account-multiple-outline",
@@ -18,7 +18,7 @@
    },
    {
     "key": "meets",
-    "label": "Meets",
+    "label": "Next meeting",
     "type": "date"
    },
    {
@@ -29,363 +29,53 @@
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Voting",
+     "Chosen",
+     "Met"
+    ]
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
    {
     "id": "s1",
     "book": "The Midnight Library",
-    "meets": "2026-12-12",
+    "meets": "2027-02-10",
     "host": "Anna",
-    "status": "Chosen"
+    "status": "Chosen",
+    "notes": ""
    },
    {
     "id": "s2",
     "book": "Pachinko",
-    "meets": "2027-01-09",
+    "meets": "2027-03-10",
     "host": "Ben",
-    "status": "Voting"
+    "status": "Voting",
+    "notes": ""
    },
    {
     "id": "s3",
     "book": "Station Eleven",
-    "meets": "2026-11-14",
+    "meets": "2027-01-13",
     "host": "Cara",
-    "status": "Met"
+    "status": "Met",
+    "notes": ""
    }
+  ],
+  "with": [
+   "agenda",
+   "place"
   ],
   "omit": [
-   "arplace"
+   "badge",
+   "zone"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/meetings"
-     },
-     "field": "status"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "meets",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meetings"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "👥 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/book"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Book is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/meetings",
-         "top": true,
-         "item": {
-          "book": {
-           "@path": "/draft/book"
-          },
-          "meets": {
-           "@path": "/draft/meets"
-          },
-          "host": {
-           "@path": "/draft/host"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/meetings",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "book": {
-           "@path": "/draft/book"
-          },
-          "meets": {
-           "@path": "/draft/meets"
-          },
-          "host": {
-           "@path": "/draft/host"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/meets"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "👥 ${/draft/book}"
-           }
-          },
-          "body": "Club Page reminder",
-          "at": {
-           "@path": "/draft/meets"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Meeting saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "👥 Club Page\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "book"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/meets",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/book"
-        },
-        "at": {
-         "@path": "/draft/meets"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "meetings": {
-     "text": "book",
-     "date": "meets"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "394d39ff0f78dcea"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "book": "",
-    "meets": "",
-    "host": "",
-    "status": [
-     "Voting"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "meets"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -396,7 +86,20 @@
       "book": "x",
       "meets": "2026-01-01",
       "host": "x",
-      "status": "x"
+      "status": "x",
+      "notes": "x",
+      "at": "x",
+      "rule": "x",
+      "lat": 0,
+      "lng": 0,
+      "remind": false
+     }
+    ],
+    "guests": [
+     {
+      "name": "x",
+      "reply": "x",
+      "event": "x"
      }
     ]
    }

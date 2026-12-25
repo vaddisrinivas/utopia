@@ -19,12 +19,18 @@
    {
     "key": "left",
     "label": "Left",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "service",
     "label": "Service",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "StreamA",
+     "StreamB",
+     "StreamC"
+    ]
    }
   ],
   "seed": [
@@ -49,7 +55,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "plural": "series"
  },
  "extras": {
   "computed": {
@@ -227,11 +234,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

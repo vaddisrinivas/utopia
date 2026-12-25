@@ -4,7 +4,7 @@
  "steps": [
   {
    "do": "caption",
-   "text": "Protein Tracker: Count grams of protein per meal."
+   "text": "Protein Tracker: Count grams of protein per meal and see today against your goal."
   },
   {
    "do": "open",
@@ -97,7 +97,7 @@
   {
    "do": "tap",
    "target": {
-    "label": "Read from Health"
+    "label": "+1 now"
    }
   },
   {

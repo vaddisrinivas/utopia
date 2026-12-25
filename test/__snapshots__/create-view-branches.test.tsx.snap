@@ -1,0 +1,593 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`templates, a family, and the path with no key > a broken app pasted 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [
+        {
+          "head": "The app can't be installed yet. 3 problems:",
+          "lines": [
+            {
+              "text": "• description is required",
+            },
+            {
+              "text": "• utopia needs an "id" of small letters, digits and dashes, like my-counter",
+            },
+            {
+              "text": "• messages must be a non-empty A2UI message list",
+            },
+          ],
+        },
+      ],
+      "fix": [
+        {},
+      ],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+  "confirm": [],
+  "gate": [],
+  "talk": [],
+  "templates": [],
+}
+`;
+
+exports[`templates, a family, and the path with no key > a reply with no app 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [],
+      "fix": [],
+      "message": [
+        {
+          "text": "No app found in that reply. Paste the whole reply, including the part in { }.",
+        },
+      ],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+  "confirm": [],
+  "gate": [],
+  "talk": [],
+  "templates": [],
+}
+`;
+
+exports[`templates, a family, and the path with no key > family 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [],
+  "templates": [
+    {
+      "families": [],
+      "group": [
+        {
+          "apps": [
+            {
+              "color": "",
+              "glyph": "",
+              "have": "Get",
+              "icon": "",
+              "id": "book-notes",
+              "name": "Book notes",
+              "sub": "About Book notes",
+              "url": "",
+            },
+          ],
+          "label": "Notes and journal",
+        },
+      ],
+      "pickNote": [],
+    },
+  ],
+}
+`;
+
+exports[`templates, a family, and the path with no key > no key, blank 1`] = `
+{
+  "bot": [
+    {
+      "addKey": [
+        {},
+      ],
+      "back": [],
+      "errors": [],
+      "fix": [],
+      "message": [],
+      "placeholder": "Describe the app",
+      "preview": [],
+      "title": "What should it do?",
+      "warnings": [],
+    },
+  ],
+  "confirm": [],
+  "gate": [],
+  "talk": [],
+  "templates": [],
+}
+`;
+
+exports[`templates, a family, and the path with no key > templates 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [
+    {},
+  ],
+  "talk": [],
+  "templates": [
+    {
+      "families": [
+        {
+          "icon": "note-edit-outline",
+          "id": "notes",
+          "label": "Notes and journal",
+        },
+      ],
+      "group": [],
+      "pickNote": [
+        {},
+      ],
+    },
+  ],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > a change to approve 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [
+        {
+          "app": "{"name":"Mine","description":"","messages":[],"utopia":{"v":1,"id":"mine"}}",
+        },
+      ],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"Mine too","description":"","messages":[],"utopia":{"v":1,"id":"mine"}}",
+          "with": "With your change",
+        },
+      ],
+      "problem": [
+        {
+          "text": "messages must be a non-empty A2UI message list",
+        },
+      ],
+      "said": [
+        {
+          "text": "rename",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > changing an app 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [
+        {
+          "app": "{"name":"Mine","description":"","messages":[],"utopia":{"v":1,"id":"mine"}}",
+        },
+      ],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [],
+      "preview": [
+        {
+          "app": "{"name":"Mine","description":"","messages":[],"utopia":{"v":1,"id":"mine"}}",
+          "with": "With your change",
+        },
+      ],
+      "problem": [
+        {
+          "text": "messages must be a non-empty A2UI message list",
+        },
+      ],
+      "said": [],
+      "start": [
+        {
+          "ideas": [],
+          "note": "Describe it, then keep talking to change it. Using fake.",
+          "title": "What should change in Mine?",
+        },
+      ],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > confirm 1`] = `
+{
+  "bot": [],
+  "confirm": [
+    {
+      "build": "Build Plants",
+      "cancel": "Cancel",
+      "color": "#000",
+      "families": [
+        {
+          "id": "home",
+          "label": "Home",
+        },
+        {
+          "id": "ar",
+          "label": "Ar",
+        },
+        {
+          "id": "agents",
+          "label": "Agents",
+        },
+      ],
+      "familyNote": "Build it as",
+      "familyOn": [
+        {
+          "id": "notes",
+          "label": "Notes",
+        },
+      ],
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title",
+          "remove": "Remove",
+          "type": "Text",
+        },
+      ],
+      "icon": "leaf",
+      "line": "Plants — track  with 1 fields",
+      "renamePlaceholder": "Plants",
+      "suggest": [
+        {
+          "key": "notes",
+          "label": "+ Notes (Long note)",
+        },
+        {
+          "key": "date",
+          "label": "+ Date (Date)",
+        },
+        {
+          "key": "amount",
+          "label": "+ Amount (Number)",
+        },
+        {
+          "key": "done",
+          "label": "+ Done (Yes/no)",
+        },
+      ],
+      "suggestNote": "Add a field",
+    },
+  ],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "plants",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > draft 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"Plants","description":"","messages":[],"utopia":{"v":1,"id":"plants"}}",
+          "with": "",
+        },
+      ],
+      "problem": [
+        {
+          "text": "messages must be a non-empty A2UI message list",
+        },
+      ],
+      "said": [
+        {
+          "text": "a plant log",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > error 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [
+        {
+          "text": "no luck",
+        },
+      ],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"Plants","description":"","messages":[],"utopia":{"v":1,"id":"plants"}}",
+          "with": "",
+        },
+      ],
+      "problem": [
+        {
+          "text": "messages must be a non-empty A2UI message list",
+        },
+      ],
+      "said": [
+        {
+          "text": "a plant log",
+        },
+        {
+          "text": "more",
+        },
+        {
+          "text": "again",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > question 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [
+        {
+          "app": "{"name":"Plants","description":"","messages":[],"utopia":{"v":1,"id":"plants"}}",
+          "with": "",
+        },
+      ],
+      "problem": [
+        {
+          "text": "messages must be a non-empty A2UI message list",
+        },
+      ],
+      "said": [
+        {
+          "text": "a plant log",
+        },
+        {
+          "text": "more",
+        },
+      ],
+      "start": [],
+      "status": [],
+      "talk": [
+        {
+          "ask": [
+            {
+              "text": "• indoor or out?",
+            },
+          ],
+          "notAFit": [
+            {
+              "text": "A plain list or a reminder may be enough.",
+            },
+          ],
+          "options": [
+            {
+              "label": "A: small",
+              "name": "A",
+            },
+          ],
+          "say": "Which one?",
+        },
+      ],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > start 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [
+        {},
+      ],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [],
+      "preview": [],
+      "problem": [],
+      "said": [],
+      "start": [
+        {
+          "ideas": [
+            {
+              "text": "A habit tracker with streaks and a heatmap",
+            },
+            {
+              "text": "Split trip costs with friends",
+            },
+            {
+              "text": "A recipe box with photos and a shopping list",
+            },
+            {
+              "text": "Plant watering reminders",
+            },
+            {
+              "text": "A reading log with a yearly goal ring",
+            },
+          ],
+          "note": "Describe it, then keep talking to change it. Using fake.",
+          "title": "What should it do?",
+        },
+      ],
+      "status": [],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;
+
+exports[`the conversation: asking, a question back, an error, a draft, a change, and the confirm screen > working 1`] = `
+{
+  "bot": [],
+  "confirm": [],
+  "gate": [],
+  "talk": [
+    {
+      "asks": [],
+      "before": [],
+      "bot": [],
+      "diff": [],
+      "error": [],
+      "errorKey": [],
+      "install": [],
+      "late": [
+        {},
+      ],
+      "preview": [],
+      "problem": [],
+      "said": [
+        {
+          "text": "a plant log",
+        },
+      ],
+      "start": [],
+      "status": [
+        {
+          "text": "Imagining…",
+        },
+      ],
+      "talk": [],
+    },
+  ],
+  "templates": [],
+}
+`;

@@ -15,7 +15,7 @@ const { workspaceAgent } = await import("@utopia/ai/mcp");
 const { mcpListener } = await import("@utopia/runner/mcpHttp");
 const { serveMcp } = await import("@utopia/runner/mcpStdio");
 
-const offered = new Set((process.env.UTOPIA_MCP_APPS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+const offered = new Set((process.env.UTOPIA_MCP_APPS ?? "").split(",").map((s: string) => s.trim()).filter(Boolean));
 const deps = {
   apps: () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon })),
   actions,
@@ -29,7 +29,8 @@ const deps = {
 const http = process.argv.indexOf("--http");
 if (http > 0) {
   const port = Number(process.argv[http + 1] ?? 8788);
-  createServer(mcpListener(deps)).listen(port, () => console.error(`[mcp] listening on :${port}`));
+  const host = process.env.UTOPIA_MCP_HOST || "127.0.0.1"; // the token travels over plain HTTP: this machine only, unless you name another address
+  createServer(mcpListener(deps)).listen(port, host, () => console.error(`[mcp] listening on ${host}:${port}`));
 } else {
   const agent = process.env.UTOPIA_MCP_AGENT ? workspaceAgent(process.env.UTOPIA_MCP_AGENT) : undefined;
   if (process.env.UTOPIA_MCP_AGENT && !agent) { console.error("[mcp] UTOPIA_MCP_AGENT isn't an agent in any workspace here."); process.exit(1); }

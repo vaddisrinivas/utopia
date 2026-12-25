@@ -15,6 +15,8 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 vi.mock("@utopia/device/device", () => ({
   library: {
     get: (id: string) => installed.get(id) ?? null,
+    narrow: (p: unknown) => p, // nothing here has asked for more and waits for a yes (427)
+    mayUse: (id: string) => installed.get(id) ?? null,
     granted: (id: string) => dev.grants.has(id),
     data: (id: string) => dev.datas.get(id),
     save: (id: string, d: unknown) => (dev.datas.set(id, d), dev.saved.forEach((f) => f(id))),

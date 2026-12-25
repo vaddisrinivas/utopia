@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "pixelpile-backlog",
   "name": "Pixel Pile",
   "icon": "gamepad-variant-outline",
@@ -19,18 +19,35 @@
    {
     "key": "platform",
     "label": "Platform",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Console",
+     "PC",
+     "Handheld",
+     "Mobile"
+    ]
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Backlog",
+     "Playing",
+     "Beaten",
+     "Dropped"
+    ]
    },
    {
     "key": "hours",
-    "label": "Hours",
+    "label": "Hours played",
     "type": "number",
     "unit": "h"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -39,252 +56,30 @@
     "title": "Hollow Depths",
     "platform": "PC",
     "status": "Playing",
-    "hours": 12
+    "hours": 12,
+    "notes": ""
    },
    {
     "id": "s2",
     "title": "Starfield Run",
     "platform": "Console",
     "status": "Backlog",
-    "hours": 0
+    "hours": 0,
+    "notes": ""
    },
    {
     "id": "s3",
     "title": "Tiny Kingdom",
     "platform": "Handheld",
     "status": "Beaten",
-    "hours": 18
+    "hours": 18,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "double",
+   "pick"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/games"
-     },
-     "by": "platform",
-     "field": "hours"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/games"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "platform": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Game is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/games",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "platform": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/platform"
-            }
-           }
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "hours": {
-           "@path": "/draft/hours"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/games",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "platform": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/platform"
-            }
-           }
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "hours": {
-           "@path": "/draft/hours"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Game saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎮 Pixel Pile\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "games": {
-     "text": "title"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "f38be7ae27b5971b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "platform": [
-     "Console"
-    ],
-    "status": [
-     "Backlog"
-    ],
-    "hours": 0
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -295,7 +90,8 @@
       "title": "x",
       "platform": "x",
       "status": "x",
-      "hours": 0
+      "hours": 0,
+      "notes": "x"
      }
     ]
    }

@@ -2,17 +2,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
-const dev = vi.hoisted(() => ({ apps: new Map<string, unknown>(), datas: new Map<string, unknown>(), grants: new Set<string>(), saved: new Set<(id: string, b: unknown, a: unknown) => void>(), ran: [] as unknown[][] }));
+const dev = vi.hoisted(() => ({ apps: new Map<string, unknown>(), datas: new Map<string, unknown>(), grants: new Set<string>(), saved: new Set<(id: string, b: unknown, a: unknown) => void>(), ran: [] as unknown[][], lib: {} as Record<string, unknown> }));
 const store = vi.hoisted(() => new Map<string, string>());
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
 vi.mock("@utopia/device/device", () => ({
-  library: {
-    get: (id: string) => dev.apps.get(id) ?? null,
+  library: Object.assign(dev.lib, {
+    ids: () => [],
+    get: (id: string) => dev.apps.get(id) ?? null, mayUse: (id: string) => dev.apps.get(id) ?? null,
     granted: (id: string) => dev.grants.has(id),
     data: (id: string) => dev.datas.get(id),
     save: (id: string, d: unknown) => { const b = dev.datas.get(id); dev.datas.set(id, d); dev.saved.forEach((f) => f(id, b, d)); },
     onSave: (f: (id: string, b: unknown, a: unknown) => void) => (dev.saved.add(f), () => void dev.saved.delete(f)),
-  },
+  }),
 }));
 vi.mock("@utopia/runner/headless", () => ({ runHeadless: async (...a: unknown[]) => (dev.ran.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
 const { open, can, inbound, ran, startChannel, USER, Denied } = await import("@utopia/sync/channel");
@@ -29,6 +30,22 @@ beforeEach(() => {
   dev.apps.set("reader", app("reader", { uses: ["food/meals"] }, {}));
   dev.grants.add("evil").add("reader");
   store.set("utopia:theme", "dark");
+});
+
+describe("an app installed by 2.8.7 under an id of Utopia's own", () => {
+  it("has no more rights than any app, and the person is told once", () => {
+    const notes: { title: string; body: string }[] = [];
+    Object.assign(dev.lib, { ids: () => [...dev.apps.keys()], inbox: () => notes, note: (n: (typeof notes)[0]) => void notes.push(n) });
+    dev.apps.set("shell", app("shell", { reads: ["bank.pins", "food.meals"] }));
+    dev.grants.add("shell");
+    expect(() => open("shell").read("bank.pins")).toThrow(Denied); // never shared
+    expect(Object.keys(open("shell").linked())).toEqual(["food"]); // shared and allowed, like any app
+    links.set("shell", "food.meals", false);
+    expect(open("shell").linked()).toEqual({});
+    startChannel()(); startChannel()();
+    expect(notes).toHaveLength(1);
+    expect(notes[0].title).toContain("shell");
+  });
 });
 
 describe("a hostile app", () => {

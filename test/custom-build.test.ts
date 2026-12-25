@@ -12,6 +12,7 @@ import { keygen, verify } from "@utopia/spec/sign";
 import { build, steps, sums } from "../scripts/custom.mts";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.doMock("expo-localization", () => ({ getLocales: () => [{ languageCode: "de" }] })); // the phone is set to German
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
@@ -23,7 +24,7 @@ const ok: Profile = { name: "t", platforms: ["web"] };
 
 describe("the profile schema", () => {
   it("every preset is valid, and the five asked for exist", () => {
-    expect(PRESETS.sort()).toEqual(["enterprise", "family", "full", "minimal", "offline-only"]);
+    expect(PRESETS.sort()).toEqual(["enterprise", "example-small-company", "family", "full", "minimal", "offline-only"]);
     for (const n of PRESETS) expect(profileErrors(preset(n), brand), n).toEqual([]);
   });
   it("profiles/profile.schema.json is the one made from the code", () => {
@@ -73,6 +74,23 @@ describe("what a profile turns into", () => {
     expect(plan.brand).toMatchObject({ name: "Mine", id: "com.example.mine", scheme: brand.scheme });
     expect(plan.manifest.extensions).toEqual({ oauth: { clientId: "abc" } });
     expect(summary(p, plan).join("\n")).toMatch(/ai\s+in: claude; out: openai, gemini/);
+  });
+  it("fileKB, bridgeKB, locale and relay: valid, invalid, tighten-only", () => {
+    const good: Profile = { ...ok, limits: { egress: ["r.example"], fileKB: 100, bridgeKB: 50 }, controls: { relays: ["r.example"] }, branding: { locale: "fr", relay: "r.example" } }; // a bare host is an https address in the app: sharing and sync take no other
+    expect(profileErrors(good, brand)).toEqual([]);
+    const plan = planOf(good, brand);
+    expect(plan.manifest.limits).toMatchObject({ fileKB: 100, bridgeKB: 50 });
+    expect(plan.manifest.defaults).toEqual({ locale: "fr", relay: "https://r.example" });
+    expect(plan.brand).not.toHaveProperty("locale"); expect(plan.brand).not.toHaveProperty("relay");
+    expect(summary(good, plan).join("\n")).toMatch(/defaults\s+locale fr; relay https:\/\/r\.example/);
+    expect(planOf(ok, brand).manifest).not.toHaveProperty("defaults");
+    const bad = (p: object, re: RegExp) => expect(profileErrors({ ...ok, ...p }, brand).join("\n")).toMatch(re);
+    bad({ limits: { fileKB: 4097 } }, /can only lower/);
+    bad({ limits: { bridgeKB: 1025 } }, /can only lower/);
+    bad({ limits: { fileKB: 0 } }, /fileKB/);
+    bad({ branding: { locale: "xx" } }, /locale xx is not a language/);
+    bad({ branding: { relay: "r.example" }, controls: { relays: ["other.example"] } }, /relay r\.example must be in controls\.relays/);
+    bad({ branding: { relay: "r.example" }, limits: { egress: [] } }, /relay r\.example must be in limits\.egress/);
   });
   it("each platform has its steps; shared ones run once", () => {
     const all = steps(["web", "mac-dmg", "android-apk", "android-aab"]);
@@ -164,9 +182,34 @@ describe("the app enforces its manifest", () => {
       vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", JSON.stringify(s));
     } else vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", "");
     store.clear();
-    return { b: await import("@utopia/net/build"), pol: await import("@utopia/net/egress"), perms: await import("@utopia/runtime/perms"), ai: await import("@utopia/ai/ai"), routes: await import("@utopia/sync/routes"), dev: await import("@utopia/device/device"), conns: await import("@utopia/runtime/connectors") };
+    return { b: await import("@utopia/net/build"), pol: await import("@utopia/net/egress"), perms: await import("@utopia/runtime/perms"), ai: await import("@utopia/ai/ai"), routes: await import("@utopia/sync/routes"), dev: await import("@utopia/device/device"), conns: await import("@utopia/runtime/connectors"), bundle: await import("@utopia/device/bundle"), strings: await import("../src/shell/strings") };
   };
   afterEach(() => vi.unstubAllEnvs());
+  it("a build's fileKB and bridgeKB only lower the stock limits", async () => {
+    const { b } = await use({ ...ok, limits: { fileKB: 1, bridgeKB: 1 } });
+    expect(b.limit("fileKB")).toBe(1); expect(b.limit("bridgeKB")).toBe(1);
+    const { checkV1: check } = await import("./support/v1");
+    const { answer } = await import("@utopia/runtime/bridge");
+    const app = compile(JSON.parse(readFileSync(`${ROOT}/apps/notes.utopia.json`, "utf8")));
+    expect(check(app).join("\n")).toMatch(/the limit is 1 KB/);
+    expect(JSON.parse((await answer(null, JSON.stringify({ utopia: 1, id: 7, pad: "x".repeat(2048) })))!)).toMatchObject({ id: 7, ok: false, error: expect.stringMatching(/too big/) });
+    await use(null); expect((await import("@utopia/net/build")).limit("fileKB")).toBeUndefined();
+  });
+
+  it("a build's locale and relay are what a new install starts with; the person's own choice wins; a stock build is unchanged", async () => {
+    const mine: Profile = { ...ok, branding: { locale: "fr", relay: "https://r.example" } };
+    const on = await use(mine);
+    expect(on.strings.lang()).toBe("fr"); // the build's language beats the phone's (German)
+    expect(on.bundle.defaultRelay()).toBe("https://r.example");
+    store.set(on.strings.LANG_KEY, "hi"); on.strings.setLang("hi"); // a choice in Settings
+    expect(on.strings.lang()).toBe("hi");
+    expect(on.bundle.defaultRelay()).toBe("https://r.example"); // the relay is only a default: callers read the stored choice first
+    const stock = await use(null);
+    expect(stock.strings.lang()).toBe("de"); // a stock build follows the phone
+    expect(stock.bundle.defaultRelay()).toBe("");
+    const none = await use({ ...ok, limits: { maxApps: 3 } });
+    expect(none.strings.lang()).toBe("de"); expect(none.b.manifest()).not.toHaveProperty("defaults");
+  });
 
   it("a stock build limits nothing", async () => {
     const { b, perms, ai } = await use(null);

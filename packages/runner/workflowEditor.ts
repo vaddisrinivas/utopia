@@ -3,8 +3,7 @@
  * (packages/runtime/bridge.ts). It opens a workflow from `/$apps/$yaml`, edits it as Blockly blocks (model.ts) and applies it with the app's
  * own `applyYaml` action, so the YAML box, the engine and this editor all read and write the same automation. Layout goes under `ui`.
  */
-import { slug as slugOf } from "@utopia/util/text";
-const slug = (s: string) => slugOf(s);
+import { newId } from "@utopia/util/id";
 import * as Blockly from "blockly/core";
 import * as En from "blockly/msg/en";
 import { fromAutomation as engine } from "@utopia/runner/automation";
@@ -32,17 +31,17 @@ Blockly.common.defineBlocksWithJsonArray([...SPECS, ...RAW].map(define));
 const cat = (name: string, group: string, colour: number) => ({ kind: "category", name, colour, contents: SPECS.filter((s) => s.group === group).map((s) => ({ kind: "block", type: s.type })).concat([{ kind: "block", type: `raw_${group}` }] as never) });
 const toolbox = { kind: "categoryToolbox", contents: [cat("When", "trigger", COLOUR.trigger!), cat("Only if", "condition", COLOUR.condition!), cat("Then", "action", COLOUR.action!), { kind: "category", name: "Choose option", colour: COLOUR.option, contents: [{ kind: "block", type: "o_when" }] }] };
 
-// no trashcan or zoom buttons: their icons are a sprite Blockly fetches from the web, and the page is offline (wheel and pinch zoom; drag a block to the toolbox to delete it)
-const ws = Blockly.inject($("ws"), { toolbox, sounds: false, trashcan: false, zoom: { controls: false, wheel: true, pinch: true, startScale: 0.9 }, move: { scrollbars: true, drag: true, wheel: true }, grid: { spacing: 24, length: 2, snap: true } } as never);
+// `media` is empty, not Blockly's own web address, and there are no trashcan or zoom buttons: their icons are a sprite fetched from the web, and the page is offline. The tick of a picked menu item is drawn by the page's own style (wheel and pinch zoom; drag a block to the toolbox to delete it)
+const ws = Blockly.inject($("ws"), { toolbox, media: "data:,", sounds: false, trashcan: false, zoom: { controls: false, wheel: true, pinch: true, startScale: 0.9 }, move: { scrollbars: true, drag: true, wheel: true }, grid: { spacing: 24, length: 2, snap: true } } as never);
 new ResizeObserver(() => Blockly.svgResize(ws)).observe($("ws"));
 
 const say = (text: string, bad = false) => { const e = $("msg"); e.textContent = text; e.className = bad ? "bad" : ""; };
 const state = () => Blockly.serialization.workspaces.save(ws) as any;
 
-/** The workflow as shown now: its blocks as an automation, given an id once it has a name (the id is how a later save finds it). */
+/** The workflow as shown now: its blocks as an automation, given an id of its own once it has a name (the id is how a later save finds it, so two of one name stay two). */
 function current(): Record<string, any> {
   const a = toAutomation(state());
-  if (a.alias && !a.id) { a.id = slug(a.alias) || `blocks-${Date.now().toString(36)}`; ws.getTopBlocks().find((b) => b.type === "automation")?.setFieldValue(a.id, "id"); }
+  if (a.alias && !a.id) { a.id = newId(); ws.getTopBlocks().find((b) => b.type === "automation")?.setFieldValue(a.id, "id"); }
   return a;
 }
 let busy = false;

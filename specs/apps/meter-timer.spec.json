@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "travel",
   "id": "meter-timer",
   "name": "Meter Timer",
   "icon": "timer-cog-outline",
   "color": "#d4572a",
   "category": "Travel",
-  "desc": "Parking meter expiry reminders.",
+  "desc": "What you paid for parking, where and when.",
   "item": "meter",
   "items": "meters",
   "fields": [
@@ -29,7 +29,12 @@
    {
     "key": "zone",
     "label": "Zone",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Short",
+     "Standard",
+     "Long"
+    ]
    }
   ],
   "seed": [
@@ -55,370 +60,9 @@
     "zone": "Long"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/s/soon": {
-    "@call": "count",
-    "args": {
-     "list": {
-      "@path": "/meters"
-     },
-     "above": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": -1
-       }
-      }
-     },
-     "below": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 8
-       }
-      }
-     }
-    }
-   },
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/meters"
-     },
-     "by": "zone",
-     "field": "cost"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "date",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/meters"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "zone": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "⏲️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/place"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Place is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/meters",
-         "top": true,
-         "item": {
-          "place": {
-           "@path": "/draft/place"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "cost": {
-           "@path": "/draft/cost"
-          },
-          "zone": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/zone"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/meters",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "place": {
-           "@path": "/draft/place"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "cost": {
-           "@path": "/draft/cost"
-          },
-          "zone": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/zone"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "⏲️ ${/draft/place}"
-           }
-          },
-          "body": "Meter Timer reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Meter saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "⏲️ Meter Timer\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "place"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/place"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "meters": {
-     "text": "place",
-     "date": "date"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "46e78dd79b676f22"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "place": "",
-    "date": "",
-    "cost": 0,
-    "zone": [
-     "Short"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -429,7 +73,8 @@
       "place": "x",
       "date": "2026-01-01",
       "cost": 0,
-      "zone": "x"
+      "zone": "x",
+      "remind": false
      }
     ]
    }

@@ -71,7 +71,7 @@ const one = (s: string) => (/^(.{20,160}?[.:;])(\s|$)/.exec(s.trim())?.[1] ?? s.
 const strs = (s: string) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 
 /** Names a TS constant holds: an array of strings, or an object's keys, found in src/ (a const that is not a literal gives nothing). */
-const SRC = ["packages/theme/theme.ts", "packages/core/week.ts", "src/shell/strings/index.ts", "packages/core/trial.ts", "src/shell/commands.ts"].map(read).join("\n");
+const SRC = ["packages/theme/theme.ts", "packages/util/week.ts", "src/shell/strings/index.ts", "packages/core/trial.ts", "src/shell/commands.ts"].map(read).join("\n");
 function constVals(name: string): string[] {
   const arr = new RegExp(`const ${name}\\b[^=\\n]*=\\s*\\[([^\\]]*)\\]`).exec(SRC);
   if (arr) return strs(arr[1]);
@@ -150,7 +150,7 @@ function controls(section: string): Control[] {
   return [...by].map(([id, v]) => ({ id, values: [...v] }));
 }
 function configKeys(): { id: string; about: string; values: string[] }[] {
-  const keys = [...new Set([...["packages/theme/theme.ts", "packages/core/week.ts", "packages/core/trial.ts", "src/shell/strings/index.ts", "src/shell/KeepNote.ts", "src/shell/Intro.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/(\w+_KEY) = "(utopia:[\w.]+)"/g)].map((m) => m[2])), ...["packages/runner/config.ts", "packages/sync/channel.ts", "packages/device/device.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/"(utopia:[\w.]+)"/g)].map((m) => m[1]))])];
+  const keys = [...new Set([...["packages/theme/theme.ts", "packages/util/week.ts", "packages/core/trial.ts", "src/shell/strings/index.ts", "src/shell/KeepNote.ts", "src/shell/Intro.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/(\w+_KEY) = "(utopia:[\w.]+)"/g)].map((m) => m[2])), ...["packages/runner/config.ts", "packages/sync/channel.ts", "packages/device/device.ts"].filter((p) => existsSync(join(root, p))).flatMap((p) => [...read(p).matchAll(/"(utopia:[\w.]+)"/g)].map((m) => m[1]))])];
   return keys.sort().map((k) => ({ id: k, about: "saved on this device, and synced", values: [] }));
 }
 function runnerConfig(): { id: string; about: string; values: string[] }[] {

@@ -5,23 +5,33 @@
 // A destructive command always waits for a person: the chat's Allow, or the confirm screen (src/app/voice/[do].tsx) naming it.
 // Heavy modules load when a command runs, so the list itself is cheap to read (tests, the voice index).
 import { parseText } from "@utopia/blocks/yaml";
-import { FISCAL_KEY, WEEK_START_KEY, WEEKEND_KEY } from "@utopia/core/week";
-import { dismiss, forgetDismissed, undismissed } from "./dismissed";
+import { fixedLook } from "@utopia/net/manage";
+import { WEEK_START_KEY } from "@utopia/util/week";
+import { dismiss, forgetDismissed, undismissed } from "@utopia/device/dismissed";
 import { GROUPS, keepTrial, reset, revertTrial, startTrial } from "@utopia/core/trial";
-import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, LOOK_KEY, LOOKS, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, themePacks } from "@utopia/theme/theme";
+import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, LOOK_KEY, LOOKS, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, setTextScale, themePacks } from "@utopia/theme/theme";
 import { BRAND } from "@utopia/util/brand";
+import { consent, newPublisher, offered } from "@utopia/ai/offer";
+import { takesOver } from "@utopia/runtime/toolload";
+import { asked } from "./Consent";
 import { ran } from "@utopia/sync/channel";
-import { library, linkFor } from "@utopia/device/device";
+import { library, linkFor, type Listing } from "@utopia/device/device";
+import type { Signed } from "@utopia/spec/sign";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { INDIC, lang, languages, rtl, setCalendar, setDigits, setLang } from "./strings";
+import { INDIC, lang, languages, redraw, rtl, setCalendar, setDigits, setLang } from "./strings";
 
+import { moment } from "@utopia/util/say";
 import { locale } from "./strings";
 import { w as tw } from "./strings/localize";
+
+consent.asked = asked;
 type Param = { type: "string" | "number" | "boolean"; about: string; enum?: readonly string[]; optional?: true };
 export type Command = {
   id: string; title: string; about: string; params?: Record<string, Param>;
   /** Takes away data, access or settings: always confirmed by a person first. */
   destructive?: true;
+  /** More for the question a person is asked, from the values given. */
+  asks?: (p: Record<string, unknown>) => string;
   run: (p: Record<string, unknown>) => Promise<string> | string;
 };
 
@@ -29,7 +39,7 @@ const BRAND_NAME = BRAND.name;
 const go = async (path: string) => ((await import("expo-router")).router.push(path as never), `Opened ${path}`);
 const s = (v: unknown) => String(v ?? "").trim();
 /** An installed app by id or name; throws a sentence the caller can say. */
-function appOf(said: unknown): UtopiaPackage {
+export function appOf(said: unknown): UtopiaPackage {
   const w = s(said).toLowerCase(), all = library.all();
   const p = all.find((a) => a.utopia.id === s(said)) ?? all.find((a) => a.name.toLowerCase() === w) ?? all.find((a) => a.name.toLowerCase().startsWith(w));
   if (!w || !p) throw new Error(w ? tw("No app called {p1} here", { p1: s(said) }) : tw("Say which app"));
@@ -38,9 +48,11 @@ function appOf(said: unknown): UtopiaPackage {
 const reload = (why: string) => void import("expo").then((e) => e.reloadAppAsync(why)).catch(() => undefined);
 /** A look or language choice: saved, then Utopia reloads to show it (each is read as the app starts). */
 export const pref = (key: string, v: string | null, why = "Settings changed") => {
+  v = fixedLook()[key] ?? v; // a manager's rule holds it (ADR 0172)
   if (globalThis.localStorage.getItem(key) === v) return false;
   if (v == null) globalThis.localStorage.removeItem(key); else globalThis.localStorage.setItem(key, v);
-  reload(why);
+  if (key === TEXT_SCALE_KEY) (setTextScale(v), redraw()); // shown at once: a restart was a blank screen for seconds on a phone
+  else reload(why);
   return true;
 };
 /** What try_look may try: the saved key and the name a person or the assistant says. */
@@ -50,6 +62,14 @@ const app = { app: { type: "string", about: "the app's id or name" } } as const 
 const on = { on: { type: "boolean", about: "true to turn on, false to turn off" } } as const satisfies Record<string, Param>;
 const choice = (about: string, e: readonly string[]): Record<string, Param> => ({ value: { type: "string", about, enum: e } });
 const catalogApp = async (id: string) => (await (await import("@utopia/runtime/bundled")).catalog()).find((x) => x.utopia.id === id || x.name.toLowerCase() === id.toLowerCase());
+
+/** The catalog's copy, put in. One by another publisher than the app you have is asked about on /open first. */
+const getIt = async (l: Listing, done: string) => {
+  const pkg = await library.fetchApp(l);
+  if (takesOver(pkg.utopia.id, (pkg as Signed).signature?.key)) return (await import("./incoming")).take({ pkg }), tw("You already have an app with {name}'s id: choose Replace or Keep both", { name: pkg.name });
+  library.install(pkg, undefined, true);
+  return done;
+};
 
 export const COMMANDS: Command[] = [
   // --- getting around ---
@@ -71,15 +91,14 @@ export const COMMANDS: Command[] = [
     run: async (p) => {
       const l = await catalogApp(s(p.id));
       if (!l) return tw("No app {p1} in the catalog", { p1: s(p.id) });
-      library.install(await library.fetchApp(l), undefined, true);
-      return tw("Installed {name}", { name: l.name });
+      return getIt(l, tw("Installed {name}", { name: l.name }));
     } },
   { id: "update_app", title: "Update an app", about: "Get an installed app's newest version from the catalog; its data stays.", params: app, destructive: true,
+    asks: (p) => { try { const by = newPublisher(offered("install", appOf(p.app).utopia.id)); return by && ` (${by})`; } catch { return ""; } },
     run: async (p) => {
       const a = appOf(p.app), l = await catalogApp(a.utopia.id);
       if (!l) return tw("{name} isn't in the catalog: nothing to update from", { name: a.name });
-      library.install(await library.fetchApp(l), undefined, true);
-      return tw("Updated {name}", { name: a.name });
+      return getIt(l, tw("Updated {name}", { name: a.name }));
     } },
   { id: "create_app", title: "Make an app", about: "Make a new app from a description, and install it.", params: { description: { type: "string", about: "what the app is for" } }, destructive: true,
     run: async (p) => {
@@ -109,12 +128,15 @@ export const COMMANDS: Command[] = [
     } },
   { id: "remove_app", title: "Remove an app", about: "Uninstall an app; it and its data leave this device.", params: app, destructive: true,
     run: async (p) => { const a = appOf(p.app); (await import("@utopia/device/undo")).removeApp(a.utopia.id); return tw("Removed {name}", { name: a.name }); } },
+  { id: "sample_data", title: "Show or clear sample data", about: "Add every app's sample rows, or remove them; your own rows stay.", params: on, destructive: true,
+    run: async (p) => { const d = await import("./demo"); if (p.on) library.ids().forEach(d.loadSample); else d.clearSamples(); return p.on ? tw("Added the sample data") : tw("Sample data removed"); } },
   { id: "clear_app_data", title: "Clear an app's data", about: "Empty one app's data so it starts as new; History keeps a copy.", params: app, destructive: true,
     run: async (p) => { const a = appOf(p.app); (await import("@utopia/device/undo")).resetData(a.utopia.id); return tw("Cleared {name}'s data", { name: a.name }); } },
   { id: "clear_all_data", title: "Clear all data", about: "Empty every app's data; each keeps a copy in its History.", destructive: true,
     run: async () => { const { resetMany } = await import("@utopia/device/undo"); resetMany(library.ids()); return tw("Cleared the data of {length} apps", { length: library.ids().length }); } },
-  { id: "restore_version", title: "Undo an app's last change", about: "Put an app's data back as it was before its last change (from its History).", params: app, destructive: true,
-    run: (p) => { const a = appOf(p.app), h = library.history(a.utopia.id)[0]; if (!h) return tw("{name} has no History yet", { name: a.name }); library.restore(a.utopia.id, h.at); return tw("{name} is back as it was {p2}", { name: a.name, p2: new Date(h.at).toLocaleString(locale()) }); } },
+  { id: "restore_version", title: "Put an app back to its last kept version", about: "Put an app's data back to the newest version in its History; everything changed since then goes too.", params: app, destructive: true,
+    asks: (p) => { try { const h = library.history(appOf(p.app).utopia.id)[0]; return h ? tw(", kept {time} ({why})", { time: moment(h.at), why: tw(h.why) }) : ""; } catch { return ""; } }, // error-ok: the run itself says there is no such app
+    run: async (p) => { const a = appOf(p.app), h = library.history(a.utopia.id)[0]; if (!h) return tw("{name} has no History yet", { name: a.name }); await (await import("@utopia/device/ownLock")).unlockFirst(a.utopia.id, () => library.restore(a.utopia.id, h.at)); return tw("{name} is back as it was {p2}", { name: a.name, p2: new Date(h.at).toLocaleString(locale()) }); } },
   { id: "undo_ai_edit", title: "Undo an AI edit", about: "Put an app back (file and data) as it was before its last AI edit.", params: app, destructive: true,
     run: async (p) => { const a = appOf(p.app); return (await import("@utopia/ai/aiedit")).undoEdit(a.utopia.id) ? tw("{name} is back as before the AI edit", { name: a.name }) : tw("{name} has no AI edit to undo", { name: a.name }); } },
   { id: "hide_scores", title: "Hide scores and streaks", about: "Hide streaks, scores and leaderboards in every app that marks them (no counting days, no shaming).", params: on,
@@ -146,7 +168,7 @@ export const COMMANDS: Command[] = [
     run: async (p) => { const h = await import("@utopia/device/home"), f = h.folders().find((x) => x.name.toLowerCase() === s(p.folder).toLowerCase()); if (!f) return tw("No folder {p1}", { p1: s(p.folder) }); h.deleteFolder(f.id); return tw("Deleted {name}", { name: f.name }); } },
   { id: "share_app", title: "Share an app", about: "A link anyone can open to get the app (without your data).", params: app, run: (p) => linkFor(appOf(p.app)) },
   { id: "allow_app", title: "Allow an app", about: "Let an app use what it asked for (its data from other apps, reminders and so on), as on first open.", params: app, destructive: true,
-    run: (p) => { const a = appOf(p.app); library.grant(a.utopia.id); return tw("{name} is allowed", { name: a.name }); } },
+    run: (p) => { const a = appOf(p.app); if (!library.granted(a.utopia.id)) library.grant(a.utopia.id); return tw("{name} is allowed", { name: a.name }); } },
   { id: "revoke_app", title: "Take back an app's access", about: "Take back what an app was allowed; it asks again next time.", params: app, destructive: true,
     run: (p) => { const a = appOf(p.app); library.revoke(a.utopia.id); return tw("{name} asks again next time", { name: a.name }); } },
   { id: "workflows", title: "Workflows for an app", about: "Let workflows move new items into or out of an app, or stop them.", params: { ...app, ...on }, destructive: true,
@@ -156,7 +178,7 @@ export const COMMANDS: Command[] = [
       const a = appOf(p.app), o = await import("@utopia/runtime/appsettings"), f = (await import("@utopia/runtime/package")).optionsOf(a).find((x) => x.label.toLowerCase() === s(p.option).toLowerCase());
       if (!f) return tw("{name} has no option {p1}", { name: a.name, p1: s(p.option) });
       const v = f.type === "switch" ? /^(on|true|yes|1)$/i.test(s(p.value)) : f.type === "number" ? Number(s(p.value)) : o.choices(f).find((c) => c.label.toLowerCase() === s(p.value).toLowerCase())?.value ?? s(p.value);
-      if (!o.setOption(a, a.utopia.id, f, v)) return tw("{p1} can't be {p2}", { p1: f.label, p2: s(p.value) });
+      if (!(await (await import("@utopia/device/ownLock")).setOptionAsked(a, a.utopia.id, f, v))) return tw("{p1} can't be {p2}", { p1: f.label, p2: s(p.value) });
       if (f.run) await (await import("@utopia/runner/headless")).runHeadless(a.utopia.id, f.run);
       (await import("@utopia/util/changes")).tell();
       return tw("{p1} of {name} is {p2}", { p1: f.label, name: a.name, p2: s(p.value) });
@@ -175,9 +197,9 @@ export const COMMANDS: Command[] = [
     run: async (p) => (await import("@utopia/device/modes")).enterMode(p.mode) },
   { id: "leave_mode", title: "Switch the mode off", about: "Switch off the mode that's on (only that one, when named); its exit commands run and the theme goes back.", params: { mode: { type: "string", about: "the mode's name", optional: true } },
     run: async (p) => (await import("@utopia/device/modes")).leaveMode(p.mode || undefined) },
-  { id: "make_mode", title: "Make or change a mode", about: "A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit (`command value; command value`).",
+  { id: "make_mode", title: "Make or change a mode", about: "A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit (command value; command value).",
     params: { name: { type: "string", about: "the mode's name" }, apps: { type: "string", about: "apps home shows, comma-separated (empty: all)", optional: true }, quiet: { type: "boolean", about: "hold back notifications of apps not listed", optional: true },
-      theme: { type: "string", about: "the theme while on", enum: ["system", "light", "dark"], optional: true }, density: { type: "string", about: "the density while on", enum: [...DENSITIES], optional: true }, font: { type: "string", about: "the font while on", enum: Object.keys(FONTS), optional: true }, text_size: { type: "string", about: "the text size while on", enum: [...TEXT_SCALES], optional: true }, language: { type: "string", about: "the language code while on", optional: true }, enter: { type: "string", about: "commands on enter, like `set_accent green; sync_now`", optional: true }, exit: { type: "string", about: "commands on exit", optional: true } },
+      theme: { type: "string", about: "the theme while on", enum: ["system", "light", "dark"], optional: true }, density: { type: "string", about: "the density while on", enum: [...DENSITIES], optional: true }, font: { type: "string", about: "the font while on", enum: Object.keys(FONTS), optional: true }, text_size: { type: "string", about: "the text size while on", enum: [...TEXT_SCALES], optional: true }, language: { type: "string", about: "the language code while on", optional: true }, enter: { type: "string", about: "commands on enter, like set_accent green; sync_now", optional: true }, exit: { type: "string", about: "commands on exit", optional: true } },
     run: async (p) => {
       const m = await import("@utopia/device/modes"), was = m.modeOf(p.name), list = (v: unknown) => s(v).split(",").map((x) => x.trim()).filter(Boolean).map((x) => appOf(x).utopia.id);
       const cmds = (v: unknown) => s(v).split(";").map((x) => x.trim().split(/\s+/)).filter((x) => x[0]).map(([id, ...v]) => {
@@ -193,7 +215,7 @@ export const COMMANDS: Command[] = [
     } },
   { id: "delete_mode", title: "Delete a mode", about: "Delete one of your modes (the rules that switch it stay in Workflows).", params: { mode: { type: "string", about: "the mode's name" } }, destructive: true,
     run: async (p) => { const m = await import("@utopia/device/modes"), x = m.modeOf(p.mode); if (!x) return tw("No mode {p1}", { p1: s(p.mode) }); if (m.activeMode()?.id === x.id) await m.leaveMode(); m.saveMode(null, x.id); return tw("Deleted {name}", { name: x.name }); } },
-  { id: "mode_trigger", title: "Switch a mode automatically", about: "A Workflows rule that switches a mode on (or off) by itself: at a time (`at` HH:MM), on a Wi-Fi network, a Bluetooth device (car, headphones), charging, or the phone's own Do Not Disturb / Focus.",
+  { id: "mode_trigger", title: "Switch a mode automatically", about: "A Workflows rule that switches a mode on (or off) by itself: at a time (at HH:MM), on a Wi-Fi network, a Bluetooth device (car, headphones), charging, or the phone's own Do Not Disturb / Focus.",
     params: { mode: { type: "string", about: "the mode's name" }, when: { type: "string", about: "what switches it", enum: ["time", "wifi", "bluetooth", "charging", "focus"] },
       is: { type: "string", about: "the time (HH:MM), the Wi-Fi or Bluetooth name, or the focus (dnd, priority, alarms, on)", optional: true }, off: { type: "boolean", about: "true: switch it off instead (also when that ends)", optional: true } },
     run: async (p) => {
@@ -235,7 +257,7 @@ export const COMMANDS: Command[] = [
 
   // --- sync and devices ---
   { id: "sync_now", title: "Sync now", about: "Sync your apps and data with your other devices now.",
-    run: async () => { if (!library.syncConfig()) return tw("Sync isn't set up: turn it on first (sync_on)"); await library.sync(); return tw("Synced {length} apps", { length: library.ids().length }); } },
+    run: async () => { if (!library.syncConfig()) return tw("Sync isn't set up: turn it on first (sync_on)"); return (await library.sync()) ? tw("Synced {length} apps", { length: library.ids().length }) : tw((await import("./sys/sync")).notSynced()); } },
   { id: "sync_on", title: "Turn sync on", about: "Sync through your relay with this device's sync code (the same code on each device).", destructive: true,
     run: async () => {
       const relay = library.syncConfig()?.relay || (await import("@utopia/device/bundle")).defaultRelay() || "nostr";
@@ -246,7 +268,7 @@ export const COMMANDS: Command[] = [
     } },
   { id: "sync_off", title: "Turn sync off", about: "Stop syncing this device; its data stays here.", destructive: true,
     run: async () => (library.setSync(null), (await import("@utopia/sync/nearbyHere")).stopNearby(), "Sync is off") },
-  { id: "pair_device", title: "Pair a device", about: "Pair another of your devices on the same Wi-Fi: it shows a 6-digit number to check.",
+  { id: "pair_device", title: "Pair a device", about: "Get this device added by one of yours on the same Wi-Fi: choose Add a device there and type the 6-digit number shown here.",
     run: async () => ((await (await import("@utopia/sync/nearbyHere")).pairNearby()) ? tw("Paired. Syncing…") : tw("Not paired")) },
   { id: "nearby", title: "Find my devices nearby", about: "Let your devices find each other on the local network and sync directly, or stop.", params: on,
     run: async (p) => { const n = await import("@utopia/sync/nearbyHere"); library.setNearby(!!p.on); void (p.on ? n.startNearby() : n.stopNearby()); return `Nearby ${p.on ? "on" : "off"}`; } },
@@ -297,9 +319,9 @@ export const COMMANDS: Command[] = [
     run: (p) => { const k = Object.entries(TRIAL_NAMES).find(([, x]) => x.id === s(p.setting)); if (!k) return tw("No setting {v}", { v: s(p.setting) }); startTrial(globalThis.localStorage, { [k[0]]: s(p.value) }, Math.min(300, Math.max(10, Number(p.seconds) || 30)) * 1000); reload("Trying a look"); return tw("Trying {v} for a short while: keep it or it goes back", { v: s(p.setting) }); } },
   { id: "keep_look", title: "Keep the look being tried", about: "Keep what try_look is trying.", run: () => (keepTrial(globalThis.localStorage) ? tw("Kept") : tw("Nothing is being tried")) },
   { id: "revert_look", title: "Put the tried look back", about: "Undo what try_look is trying, now.", run: () => (revertTrial(globalThis.localStorage) ? (reload("Settings restored"), tw("Put back")) : tw("Nothing is being tried")) },
-  { id: "set_week", title: "Week and fiscal year", about: "The first day of the week (calendars, heatmaps), the weekend days, and the month a fiscal year starts.",
-    params: { first_day: { type: "string", about: "the first weekday", enum: DAYS, optional: true }, weekend: { type: "string", about: "weekend days, comma-separated, e.g. fri,sat", optional: true }, fiscal_month: { type: "number", about: "1 (January) to 12", optional: true } },
-    run: (p) => { const st = globalThis.localStorage, n = (d: string) => DAYS.indexOf(d.trim().toLowerCase()); if (p.first_day) st.setItem(WEEK_START_KEY, String(n(s(p.first_day)))); if (p.weekend) st.setItem(WEEKEND_KEY, s(p.weekend).split(",").map(n).filter((x) => x >= 0).join(",")); if (p.fiscal_month) st.setItem(FISCAL_KEY, String(Math.min(12, Math.max(1, Math.round(Number(p.fiscal_month)))))); return tw("Week settings saved"); } },
+  { id: "set_week", title: "First day of the week", about: "The first day of the week (calendars, heatmaps).",
+    params: { first_day: { type: "string", about: "the first weekday", enum: DAYS } },
+    run: (p) => { globalThis.localStorage.setItem(WEEK_START_KEY, String(DAYS.indexOf(s(p.first_day).trim().toLowerCase()))); return tw("Week settings saved"); } },
   { id: "set_language", title: "Language", about: "The language Utopia speaks; device follows the phone.", params: { value: { type: "string", about: "device, or a language code (en, es, de, … or an installed pack's)" } }, // not an enum: a pack installed now is chosen at once
     run: (p) => { const l = s(p.value), was = rtl(); if (l !== "device" && !languages().includes(l)) return tw("No language {l}", { l }); setLang(l === "device" ? null : l); Object.assign(globalThis.document?.documentElement ?? {}, { lang: lang() }); if (rtl() !== was) reload("Language changed"); /* screens redraw at once; only a flip of direction restarts */ return tw("Language: {l}", { l }); } },
   { id: "set_digits", title: "Digits", about: `Dates, numbers and money in ${INDIC.join(", ")}: native digits (౧౨౩) or 123.`, params: on, run: (p) => (setDigits(!!p.on), `Native digits ${p.on ? "on" : "off"}`) },
@@ -320,9 +342,9 @@ export const COMMANDS: Command[] = [
   // --- accounts and AI ---
   { id: "sign_in_google", title: "Sign in with Google", about: "Open Your Google account to sign in; Google asks you there.", run: () => go("/settings/storage") },
   { id: "sign_out_google", title: "Sign out of Google", about: "Sign out of Google; your data stays in your Google account and here.", destructive: true,
-    run: async () => ((await (await import("@utopia/runtime/session/drive")).signOutGoogle()), library.setSync(null), "Signed out of Google") },
+    run: async () => ((await (await import("@utopia/runtime/session/drive")).signOutGoogle()), library.syncConfig()?.relay === "google" && library.setSync(null), "Signed out of Google") },
   { id: "set_ai_model", title: "AI model", about: "Which model of your AI to use (its name at your provider).", params: { model: { type: "string", about: "the model name" } }, run: (p) => (library.setModel(s(p.model)), `Model: ${s(p.model) || "default"}`) },
-  { id: "one_tool", title: "One-tool assistant", about: "Experiment: the assistant writes small scripts over your apps instead of choosing among many tools (fewer tokens).", params: { on: { type: "boolean", about: "on or off" } }, run: (p) => (library.setLean(!!p.on), `One tool: ${p.on ? "on" : "off"}`) },
+  { id: "one_tool", title: "One-tool assistant", about: "Experiment: the assistant writes small scripts over your apps instead of choosing among many tools (fewer tokens).", params: { on: { type: "boolean", about: "on or off" } }, destructive: true, run: (p) => (library.setLean(!!p.on), `One tool: ${p.on ? "on" : "off"}`) },
   { id: "cloud_ai", title: "Cloud AI", about: "Where the assistant thinks: this device first (auto), or always your own cloud key.", params: choice("auto or always", ["auto", "always"]),
     run: async (p) => ((await import("@utopia/ai/brain")).setCloud(s(p.value) === "always"), s(p.value) === "always" ? "The assistant uses your cloud key" : "The assistant uses this device's AI first") },
 

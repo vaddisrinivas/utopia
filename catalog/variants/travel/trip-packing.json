@@ -1,0 +1,78 @@
+{
+ "family": "travel",
+ "id": "trip-packing",
+ "name": "Trip Packing",
+ "icon": "bag-suitcase-outline",
+ "color": "#1d7874",
+ "category": "Travel",
+ "desc": "Pack the right things for every trip: keep a list under a name and use it again.",
+ "item": "thing",
+ "items": "things",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "cat",
+   "label": "Category",
+   "type": "choice",
+   "options": [
+    "Clothes",
+    "Toiletries",
+    "Tech",
+    "Documents",
+    "Kids",
+    "Misc"
+   ]
+  },
+  {
+   "key": "qty",
+   "label": "Quantity",
+   "type": "number",
+   "avg": false
+  },
+  {
+   "key": "packed",
+   "label": "Packed",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "name": "Passports",
+   "cat": "Documents",
+   "qty": 4,
+   "packed": false
+  },
+  {
+   "id": "s2",
+   "name": "Phone chargers",
+   "cat": "Tech",
+   "qty": 3,
+   "packed": false
+  },
+  {
+   "id": "s3",
+   "name": "Swimsuits",
+   "cat": "Clothes",
+   "qty": 4,
+   "packed": false
+  },
+  {
+   "id": "s4",
+   "name": "Sunscreen",
+   "cat": "Toiletries",
+   "qty": 1,
+   "packed": true
+  }
+ ],
+ "with": [
+  "scene3d",
+  "again",
+  "photo",
+  "place"
+ ]
+}

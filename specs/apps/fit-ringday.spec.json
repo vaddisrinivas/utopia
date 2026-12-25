@@ -19,7 +19,12 @@
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Move",
+     "Exercise",
+     "Stand"
+    ]
    },
    {
     "key": "target",
@@ -228,11 +233,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
    ]
   },
   "top": {
@@ -290,7 +290,8 @@
       "name": "x",
       "kind": "x",
       "target": 0,
-      "done": false
+      "done": false,
+      "doneOn": "x"
      }
     ]
    }

@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 // U2 per-app icon overrides: storage (glyph/emoji/image + colour), the fallback to the app's own icon, how resolveIcon
 // picks, and that a changed icon shows (the app menu's Icon sets it: test/appframe.test.tsx).
-import { cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { View } from "react-native";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
@@ -21,7 +20,6 @@ const notes: UtopiaPackage = parsePackage(JSON.parse(readFileSync("apps/notes.ut
 const ID = notes.utopia.id;
 
 beforeEach(() => disk.clear());
-afterEach(cleanup);
 
 describe("icon override storage", () => {
   it("falls back to the app's own icon and colour when nothing is set", () => {

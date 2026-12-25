@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { fromAutomation as engine, applyYaml, flowsYaml } from "@utopia/runner/automation";
 import { bare, fingerprint, fromAutomation, toAutomation, holes, SPECS } from "@utopia/blocks/workflows/model";
@@ -33,6 +34,14 @@ describe("workflow blocks", () => {
   it("keeps what it has no block for as JSON, and plain-string conditions", () => {
     const a = { alias: "Odd", id: "odd", triggers: [{ trigger: "sun", event: "sunset" }], conditions: ["{{ true }}"], actions: [{ action: "weird.thing", data: { a: 1 } }] };
     expect(round(a)).toMatchObject({ triggers: a.triggers, conditions: a.conditions, actions: a.actions });
+  });
+  it("keeps what a workflow says that no field shows", () => {
+    const a = {
+      alias: "Weekly", id: "weekly", mode: "queued", enabled: false, device: "d1", max: 3, variables: { who: "me", none: "" }, from: "link",
+      triggers: [{ trigger: "time", at: "08:00", every: "week", days: ["mon"] }, { trigger: "time_pattern", hours: "/2" }, { trigger: "time", at: ["08:00", "20:00"] }, { trigger: "state", entity_id: "tasks/tasks", attribute: "status", from: "review", to: "done" }],
+      actions: [{ action: "set_field", data: { note: "" } }, { action: "notify", target: { entity_id: "x" }, data: { message: "hi", tag: "t" } }, { choose: [{ alias: "first", conditions: [{ condition: "state", attribute: "kind", state: "a" }], sequence: [{ stop: "x", error: true }] }] }],
+    };
+    expect(round(a)).toEqual(a);
   });
   it("reads the shorter keys and Home Assistant's platform/service", () => {
     const a = { alias: "Short", id: "short", trigger: { platform: "time", at: "07:00" }, action: { service: "notify.notify", data: { message: "hi" } } };

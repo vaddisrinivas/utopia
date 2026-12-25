@@ -45,7 +45,7 @@ export const stackGame = z.strictObject({
 export type StackGame = z.infer<typeof stackGame>;
 
 /** What the schema can't say: the mistakes in a game that parses. Each names the fix. */
-export function stackGameProblems(g: StackGame): string[] {
+function pieceProblems(g: StackGame): string[] {
   const bad: string[] = [];
   const ids = g.pieces.map((p) => p.id);
   if (new Set(ids).size !== ids.length) bad.push("pieces: two pieces have the same id");
@@ -54,10 +54,17 @@ export function stackGameProblems(g: StackGame): string[] {
     if (w > g.board.width) bad.push(`piece ${p.id} is wider than the board`);
     if (new Set(p.cells.map((c) => c.join())).size !== p.cells.length) bad.push(`piece ${p.id} lists a square twice`);
   }
-  if (g.clear.kind === "match") {
-    if (g.pieces.some((p) => p.cells.length < 3)) bad.push("match clearing: a piece of fewer than 3 gems is too small to play; use 3 or more");
-    if (g.versus) bad.push("versus needs clear.kind rows: garbage is sent by clearing rows");
-  } else if (g.scoring.gem !== undefined) bad.push("scoring.gem only applies to match clearing");
+  return bad;
+}
+function clearProblems(g: StackGame): string[] {
+  if (g.clear.kind !== "match") return g.scoring.gem !== undefined ? ["scoring.gem only applies to match clearing"] : [];
+  const bad: string[] = [];
+  if (g.pieces.some((p) => p.cells.length < 3)) bad.push("match clearing: a piece of fewer than 3 gems is too small to play; use 3 or more");
+  if (g.versus) bad.push("versus needs clear.kind rows: garbage is sent by clearing rows");
+  return bad;
+}
+export function stackGameProblems(g: StackGame): string[] {
+  const bad = [...pieceProblems(g), ...clearProblems(g)];
   if (g.versus && g.goal) bad.push("versus has no goal: the first to top out loses");
   if (g.goal && !g.goal.clears && !g.goal.timeMs) bad.push("goal needs `clears` or `timeMs`");
   if (g.goal?.parMs && !g.goal.clears) bad.push("goal.parMs only applies with goal.clears");

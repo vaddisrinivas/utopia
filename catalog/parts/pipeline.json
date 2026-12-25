@@ -1,0 +1,72 @@
+{
+ "id": "pipeline",
+ "summary": "What is still open: the amounts of everything not won, lost, paid or declined yet.",
+ "needs": [
+  "num",
+  "choice"
+ ],
+ "provides": [
+  "function:pickIn",
+  "function:moneySub"
+ ],
+ "computed": {
+  "/view/closed": {
+   "@call": "pickIn",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "{{choice}}",
+    "values": [
+     "Won",
+     "Lost",
+     "Paid",
+     "Awarded",
+     "Declined",
+     "Rejected",
+     "Done"
+    ]
+   }
+  },
+  "/view/s/open": {
+   "@call": "moneySub",
+   "args": {
+    "a": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "field": "{{num}}"
+     }
+    },
+    "b": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@path": "/view/closed"
+      },
+      "field": "{{num}}"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "pl_open",
+   "component": "Stat",
+   "label": "Still open",
+   "value": {
+    "@path": "/view/s/open"
+   },
+   "currency": "{{currency}}"
+  }
+ ],
+ "top": [
+  {
+   "id": "pl_open",
+   "order": 22
+  }
+ ]
+}

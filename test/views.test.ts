@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { view } from "@utopia/runtime/views";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";

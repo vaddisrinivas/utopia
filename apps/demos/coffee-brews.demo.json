@@ -48,7 +48,10 @@
      "method": "V60",
      "score": 9,
      "notes": "Blueberry, tea-like",
-     "date": "2026-12-15"
+     "date": "2026-12-15",
+     "dose": 15,
+     "water": 250,
+     "secs": 165
     },
     {
      "id": "s2",
@@ -56,7 +59,10 @@
      "method": "Aeropress",
      "score": 7,
      "notes": "Caramel, a bit flat",
-     "date": "2026-12-16"
+     "date": "2026-12-16",
+     "dose": 14,
+     "water": 220,
+     "secs": 90
     },
     {
      "id": "s3",
@@ -64,7 +70,10 @@
      "method": "Espresso",
      "score": 6,
      "notes": "Bitter, grind finer",
-     "date": "2026-12-17"
+     "date": "2026-12-17",
+     "dose": 18,
+     "water": 36,
+     "secs": 28
     },
     {
      "id": "demo-new",
@@ -72,7 +81,10 @@
      "method": "V60",
      "score": 9,
      "notes": "Blueberry, tea-like",
-     "date": "2026-12-15"
+     "date": "2026-12-15",
+     "dose": 15,
+     "water": 250,
+     "secs": 165
     }
    ]
   },

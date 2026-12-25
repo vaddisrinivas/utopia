@@ -25,7 +25,12 @@
    {
     "key": "side",
     "label": "Side",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Left",
+     "Right",
+     "Both"
+    ]
    },
    {
     "key": "done",
@@ -220,11 +225,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

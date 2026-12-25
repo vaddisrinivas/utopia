@@ -1,28 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { incremental } from "@utopia/capabilities/compute/incremental";
-import { chunks, consume, window } from "@utopia/capabilities/compute/stream";
 import { pool } from "@utopia/capabilities/compute/pool";
 import { gpuMap } from "@utopia/capabilities/compute/gpu";
 import { registerCompute } from "@utopia/capabilities/compute/register";
 import { clear, offer } from "@utopia/runtime/capabilities";
 
 describe("compute building blocks", () => {
-  it("incremental recomputes only changed rows", () => {
-    const sum = incremental<{ n: number }, number, number>((r) => r.n * 2, (p) => [...p.values()].reduce((a, b) => a + b, 0));
-    const a = { n: 1 }, b = { n: 2 };
-    expect(sum.update(new Map([["a", a], ["b", b]]))).toEqual({ value: 6, recomputed: 2 });
-    expect(sum.update(new Map([["a", a], ["b", { n: 5 }]]))).toEqual({ value: 12, recomputed: 1 });
-    expect(sum.update(new Map([["a", a], ["b", b]])).recomputed).toBe(1);
-  });
-  it("window keeps the last N in order; consume reads a stream", async () => {
-    const w = window<number>(3); [1, 2, 3, 4, 5].forEach((v) => w.push(v));
-    expect(w.values()).toEqual([3, 4, 5]);
-    async function* src() { for (let i = 1; i <= 5; i++) yield i; }
-    let last: number[] = [];
-    expect(await consume(src(), 2, (v) => (last = v), { every: 2 })).toBe(5);
-    expect(last).toEqual([4, 5]);
-    expect([...chunks([1, 2, 3, 4, 5], 2)]).toEqual([[1, 2], [3, 4], [5]]);
-  });
   it("pool runs inline without workers and only named jobs", async () => {
     const p = pool({ inc: (x) => (x as number) + 1 }, () => undefined);
     expect(p.mode).toBe("inline");

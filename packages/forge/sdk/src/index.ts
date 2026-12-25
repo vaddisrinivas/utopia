@@ -4,8 +4,7 @@ import { KIT_COMPONENTS, UTOPIA_COMPONENTS } from "@utopia/spec/src/language.gen
 import type { Import, Module } from "@utopia/spec/src/modules";
 
 export type Json = Record<string, unknown>;
-export type Utopia = { id: string; [key: string]: unknown };
-export type { Import, Module };
+type Utopia = { id: string; [key: string]: unknown };
 
 // ---- components -------------------------------------------------------------------------------------------------
 /** One A2UI component object: `{ id, component, ...props }`. Screens hold a flat list; children name each other by id. */
@@ -37,9 +36,9 @@ export const screen = (surfaceId: string, components: Component[], opts: { dataM
 
 // ---- logic (L14 machines: pure JSON, behaviour by name) ---------------------------------------------------------
 type Names = string | string[];
-export type Transition = string | { target?: string; guard?: string; actions?: Names };
-export type Transitions = Transition | Transition[];
-export type Invoke = { id?: string; src: string; input?: unknown; onDone?: Transitions; onError?: Transitions };
+type Transition = string | { target?: string; guard?: string; actions?: Names };
+type Transitions = Transition | Transition[];
+type Invoke = { id?: string; src: string; input?: unknown; onDone?: Transitions; onError?: Transitions };
 export type StateDef = {
   type?: "atomic" | "compound" | "parallel" | "final" | "history";
   initial?: string;
@@ -63,9 +62,9 @@ export const step = (component: string, caption: string, rest: Omit<DemoStep, "c
 export const demo = (steps: DemoStep[], opts: { title?: string; sample?: Json } = {}): Demo => ({ ...opts, steps });
 
 // ---- app components, slots ----------------------------------------------------------------------------------------
-export type Prop = Json;
-export type AppComponent = { kind: "declarative"; props?: Record<string, Prop>; tree: Json[] } | { kind: "coded"; entry: string; sha256?: string; props?: Record<string, Prop>; permissions?: string[] };
-export type Slot = { accepts?: string[]; schema?: Json; max?: number };
+type Prop = Json;
+type AppComponent = { kind: "declarative"; props?: Record<string, Prop>; tree: Json[] } | { kind: "coded"; entry: string; sha256?: string; props?: Record<string, Prop>; permissions?: string[] };
+type Slot = { accepts?: string[]; schema?: Json; max?: number };
 
 // ---- the app ----------------------------------------------------------------------------------------------------
 export type AppDef = {

@@ -193,36 +193,36 @@ add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#face05ae32
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#face05ae32
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
-  headless ok "Back from the archive" #67e19d7b69
+  headless refused "Quick Pad: Only part of it was done, and that part is saved. …#bdff9609dd #c16804476a
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 check_add button={} toast=["Type an item first"]
-  headless ok "Type an item first" #67e19d7b69
+  headless ok "Type an item first" #c16804476a
 check_del button={"id":"c1"}
   /checks = [{"done":true,"id":"c2","note":"n4","text":"Brushes an…#96c7dd99c1
   /view/checks = [{"done":true,"id":"c2","note":"n4","text":"Brushes an…#96c7dd99c1
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 check_toggle button={"done":false,"id":"c1"} native=[["haptic",null]]
   /checks/0/done = true
   /view/checks/0/done = true
   /view/s/ck_done = 2
-  headless ok "Done" #67e19d7b69
+  headless refused "Quick Pad: Only part of it was done, and that part is saved. …#bdff9609dd #c16804476a
 dictate button={} native=[["dictate",null]]
   /draft/body = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 duplicate button={} toast=["Made a copy of the note"]
-  /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#928389d509
-  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#393be76d39
+  /notes = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","id…#7aafe66cfe
+  /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#88732d7d50
   /view/s/count = 6
-  headless ok "Made a copy of the note" #5907e1b276
+  headless ok "Made a copy of the note" #96439ce186
 edit button={} →edit
   /draft = ∅
-  headless ok "Done" #4ef04eaee3
+  headless ok "Done" #5e1cfdbdf5
 image_del args={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 new button={} →edit
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 open button={"body":"Guest network: **Harbor-Guest**\nPassword is on the f…#de941675b7 →note
   /ui/body = "Guest network: **Harbor-Guest**\nPassword is on the fridge."
   /ui/open = "n1"
@@ -240,23 +240,23 @@ pdf button={} native=[["pdf",{}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
-  headless ok "Unpinned" #67e19d7b69
+  headless refused "Quick Pad: Only part of it was done, and that part is saved. …#bdff9609dd #c16804476a
 quick button={} toast=["Type a note first"]
-  headless ok "Type a note first" #67e19d7b69
+  headless ok "Type a note first" #c16804476a
 record button={} toast=["Voice note added"] native=[["record",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6d8d2fba08
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6d8d2fba08
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #67e19d7b69
+  headless ok "Pick a day and time first" #c16804476a
 remove button={} toast=["Note deleted"]
-  headless ok "Note deleted" #67e19d7b69
+  headless ok "Note deleted" #c16804476a
 save button={} toast=["Give the note a title"]
-  headless ok "Give the note a title" #67e19d7b69
+  headless ok "Give the note a title" #c16804476a
 scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 share button={} native=[["share","\n\n"]]
 share_all button={} native=[["share","📝 Quick Pad\n• Gift ideas\n• Book rec\n• Call the dentist"]]
 tick args={} native=[["haptic",null]]
-  headless ok "Done" #67e19d7b69
+  headless refused "Quick Pad: Only part of it was done, and that part is saved. …#bdff9609dd #c16804476a
 tidy button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -268,7 +268,7 @@ tpl_call button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#210b87f8c3
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #4a4662edea
+  headless ok "Done" #d403d810a8
 tpl_idea button={} →note
   /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"**What:** \n…#eacdd92032
   /ui/open = "000000000000000e"
@@ -277,7 +277,7 @@ tpl_idea button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#bed9b5e900
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #16e23dbf9b
+  headless ok "Done" #4a7c4867c5
 tpl_list button={} →note
   /notes = [{"at":"2026-03-14T15:09:26.000Z","body":"Add items to…#d30ddf3b5d
   /ui/open = "0000000000000011"
@@ -286,24 +286,25 @@ tpl_list button={} →note
   /view/rest = [{"archived":false,"at":"2026-12-05T19:30:00","body":"…#8f5d94c86c
   /view/s/ck_done = 0
   /view/s/count = 6
-  headless ok "Done" #ad7cfed05b
+  headless ok "Done" #05757ac06d
 unphoto button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 use_ai button={} toast=["Note updated"]
-  headless ok "Note updated" #67e19d7b69
+  headless refused "Quick Pad: Only part of it was done, and that part is saved. …#bdff9609dd #c16804476a
 view_del button={"id":"v1"}
   /views = []
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #c16804476a
 view_save button={} toast=["Pick a folder or tag, or search, then save the view"]
-  headless ok "Pick a folder or tag, or search, then save the view" #67e19d7b69
+  headless ok "Pick a folder or tag, or search, then save the view" #c16804476a
 view_use button={"folder":"","q":"","tag":"Home"}
   /ui/label/0 = "Home"
   /view/pinned = [{"archived":false,"at":"2026-12-06T08:10:00","body":"…#73ede27a29
   /view/rest = []
-  headless ok "Done" #6743bd6045
+  headless ok "Done" #1a1e5483fd
 
 ## expressions ×73
 {"@call":"and","args":{"values":[{"@call":…#5870ac929e → true
+{"@call":"and","args":{"values":[{"@call":…#be9fe15d45 → false
 {"@call":"concat","args":{"values":["📝 Qui…#276f1b4f91 → "📝 Quick Pad\n• Gift ideas\n• Book rec\n• Call the dentist"
 {"@call":"concat","args":{"values":["🔎 ",{…#937ccf4c61 → "🔎 "
 {"@call":"concat","args":{"values":[{"@pat…#63a0073acb → ""
@@ -312,6 +313,7 @@ view_use button={"folder":"","q":"","tag":"Home"}
 {"@call":"count","args":{"above":{"remind"…#e511714486 → 1
 {"@call":"count","args":{"list":{"@path":"…#fa325f1fd5 → 1
 {"@call":"count","args":{"list":{"@path":"…#86e110633c → 2
+{"@call":"eq","args":{"a":{"@path":"/ui/re…#b258888e8a → false
 {"@call":"eq","args":{"a":{"@path":"/ui/set"},"b":"past"}} → false
 {"@call":"filter","args":{"list":{"@path":…#d10a08edba → [{"done":false,"id":"c1","note":"n4","text":"P…#ed738b8807
 {"@call":"filter","args":{"list":{"@path":…#d9830a40f2 → []
@@ -365,10 +367,8 @@ view_use button={"folder":"","q":"","tag":"Home"}
 {"@call":"length","args":{"value":{"@path":"/notes"}}} → 5
 {"@call":"linksTo","args":{"except":{"@pat…#3e8d34206c → []
 {"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
-{"@call":"not","args":{"value":{"@call":"i…#6a8596c966 → false
 {"@call":"not","args":{"value":{"@call":"i…#2d6af94fd8 → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
-{"@call":"not","args":{"value":{"@path":"/ui/recording"}}} → true
 {"@call":"not","args":{"value":{"@path":"/…#357b9f98c6 → true
 {"@call":"not","args":{"value":{"@path":"/…#5b4ebc281b → true
 {"@call":"not","args":{"value":{"@path":"/…#f7fc1f1cc1 → true

@@ -46,7 +46,7 @@ async function got(id: string) {
   expect(links.length, `${id}: at least two links inside the pack`).toBeGreaterThanOrEqual(2);
   for (const a of links.map((u) => k.apps.find((x) => (app(x).utopia.uses ?? []).includes(u))!)) expect(linked(app(a)), `${a} reads nothing before you allow it`).toEqual({});
   k.apps.forEach((a) => library.grant(a));
-  k.apps.forEach((a) => library.save(a, initialData(app(a)) as never)); // opened once: a fresh app starts empty (ADR 0077), these checks count its sample rows
+  k.apps.forEach((a) => library.save(a, { ...initialData(app(a)), $demoTagged: true } as never)); // the starting rows as the person's own: widgets and Home never count sample rows (ADR 0077)
   for (const a of k.apps) expect(widget(app(a))?.stats.length, `${a} has a home widget`).toBeGreaterThan(0);
   return k;
 }

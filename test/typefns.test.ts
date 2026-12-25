@@ -1,3 +1,4 @@
+// @no-shell
 import { beforeAll, describe, expect, it } from "vitest";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";
 import { graphemes, loadTypes, typeCallProblems } from "@utopia/runtime/typefns";
@@ -27,6 +28,8 @@ describe("money", () => {
     expect(run("moneyFormat", { value: "1234.5", currency: "USD" })).toBe("$1,234.50");
     expect(run("moneyFormat", { value: "1234.565", currency: "USD" })).toBe("$1,234.56");
     expect(run("moneyFormat", { value: "1234.5", currency: "JPY" })).toBe("¥1,234");
+    expect(run("moneyFormat", { value: "1234.5", locale: "en-GB" })).toBe("£1,234.50"); // none named: the device's own, as formatCurrency's "auto"
+    expect(run("moneyFormat", { value: "1234.5", currency: "auto", locale: "de-DE" })).toContain("€");
     expect(run("moneyFormat", { value: "1234567.5", currency: "INR", locale: "en-IN" })).toBe("₹12,34,567.50");
   });
   it("refuses what is not an amount", () => {
@@ -211,4 +214,12 @@ describe("sort in a language's order (U020)", () => {
     expect(order({ locale: "auto", numeric: true })).toEqual(["apple", "Åsa", "item 2", "item 10", "zebra"]);
     expect(order({ locale: "sv", desc: true })[0]).toBe("Åsa");
   });
+});
+
+it("sort: a row without the field sorts like a blank one, so the others stay in order (RUN-4)", () => {
+  for (const none of [{}, { d: "" }]) {
+    const rows = [{ d: "2026-03-01" }, none, { d: "2026-01-01" }], got = (desc: boolean) => (U.sort.run({ list: rows, by: "d", desc }, {} as never) as { d?: string }[]).map((r) => r.d || "none");
+    expect(got(false)).toEqual(["none", "2026-01-01", "2026-03-01"]);
+    expect(got(true)).toEqual(["2026-03-01", "2026-01-01", "none"]);
+  }
 });

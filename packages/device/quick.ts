@@ -1,4 +1,4 @@
-import { shortId } from "@utopia/util/id";
+import { secretId, shortId } from "@utopia/util/id";
 // Quick actions (docs/guide/voice.md, "Widgets, notifications and shortcuts"): commands and app actions the person picked, each with its
 // values fixed, so a tap runs it outside Utopia's screens — the Actions widget (src/shell/widget.*.tsx), Android launcher shortcuts and
 // Routines (modules/utopia-voice pushes them), and links. Each is a voice request (voice.ts), run as a tap on this device: a destructive
@@ -6,6 +6,8 @@ import { shortId } from "@utopia/util/id";
 import { link } from "@utopia/util/brand";
 import type { Command } from "../../src/shell/commands";
 import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
+import { usable } from "@utopia/runtime/ran";
+import { workOf } from "@utopia/net/manage";
 import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
 import { ls } from "@utopia/util/store";
@@ -28,7 +30,10 @@ export const quick = (): Quick[] => {
   try { const l = JSON.parse(ls().getItem(KEY) ?? "[]"); return Array.isArray(l) ? l : []; } catch { return []; }
 };
 /** The person's quick actions, then the shortcuts installed, allowed apps add (`utopia.contributes.shortcuts`; they leave with the app). */
-export const withApps = (): Quick[] => [...quick(), ...shortcutsOf(contributors(library.all(), library.granted))];
+const plainly = (ask: VoiceAsk) => { const n = names(ask); return [n.action, n.app].filter(Boolean).join(" · "); };
+const all = (): Quick[] => [...quick(), ...shortcutsOf(contributors(library.all(), usable))];
+/** As the system is told of them: one for a managed workspace's app by the action's and the app's name, since the person's own label can name an entry. */
+export const withApps = (): Quick[] => all().map((q) => (workOf(q.ask.app ?? "") ? { ...q, label: plainly(q.ask) } : q));
 const save = (l: Quick[]) => (ls().setItem(KEY, JSON.stringify(l)), hear.forEach((f) => f()));
 export const onQuick = (f: () => void) => (hear.add(f), () => void hear.delete(f));
 
@@ -40,7 +45,7 @@ export function addQuick(ask: VoiceAsk, label?: string): Quick {
 }
 export const removeQuick = (key: string) => save(quick().filter((q) => q.key !== key));
 /** One by its key or its label as said. */
-export const quickOf = (said: string) => withApps().find((q) => [q.key, q.label, q.phrase].some((x) => x?.toLowerCase() === said.trim().toLowerCase()));
+export const quickOf = (said: string) => all().find((q) => [q.key, q.label, q.phrase].some((x) => x?.toLowerCase() === said.trim().toLowerCase()));
 
 /**
  * This device's key: a link carrying it runs like a tap (Android shortcuts and Routines, a widget's fallback), any other link opens the
@@ -48,7 +53,7 @@ export const quickOf = (said: string) => withApps().find((q) => [q.key, q.label,
  */
 export function trustKey() {
   let k = ls().getItem(TRUST);
-  if (!k) ls().setItem(TRUST, (k = Array.from({ length: 4 }, () => shortId(8)).join("")));
+  if (!k) ls().setItem(TRUST, (k = secretId(16)));
   return k;
 }
 /** The quick action as a `<scheme>://voice/<do>?…&key=…` link. */
@@ -60,11 +65,11 @@ export const linkOf = (q: Quick) => {
 /** Runs one as a tap here. `open` (a screen, or the confirm screen for a destructive one) is for the caller to show. */
 export const runQuick = (q: Quick): Promise<VoiceDone> => voice(q.ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
 
-/** Widget buttons tapped while Utopia slept: each `{k, at}` once, oldest first (`at` past the last one run). */
-export async function runTapped(tapped: { k: string; at: number }[] = [], done: (d: VoiceDone, q: Quick) => void) {
-  const last = Number(ls().getItem(RAN)) || 0, todo = tapped.filter((t) => t.at > last).sort((a, b) => a.at - b.at);
+/** Widget buttons tapped while Utopia slept: each `{k, at}` once, oldest first (`at` past the last one run by that widget, `source`). */
+export async function runTapped(tapped: { k: string; at: number }[] = [], done: (d: VoiceDone, q: Quick) => void, source?: string) {
+  const mark = source ? `${RAN}:${source}` : RAN, last = Number(ls().getItem(mark) ?? ls().getItem(RAN)) || 0, todo = tapped.filter((t) => t.at > last).sort((a, b) => a.at - b.at);
   if (!todo.length) return;
-  ls().setItem(RAN, String(todo[todo.length - 1].at));
+  ls().setItem(mark, String(todo[todo.length - 1].at));
   for (const t of todo) { const q = withApps().find((x) => x.key === t.k); if (q) done(await runQuick(q), q); }
 }
 

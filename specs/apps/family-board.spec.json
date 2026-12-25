@@ -1550,7 +1550,7 @@
         "f_t",
         "who_h",
         "who",
-        "who_b",
+        "who_for",
         "f_d",
         "f_tm",
         "kind",
@@ -1647,7 +1647,7 @@
        "variant": "caption"
       },
       {
-       "id": "who_b",
+       "id": "who_for",
        "component": "Badge",
        "text": {
         "@call": "formatString",

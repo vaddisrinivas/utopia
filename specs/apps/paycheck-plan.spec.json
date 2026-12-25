@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "paycheck-plan",
   "name": "Paycheck Plan",
   "icon": "calendar-month-outline",
@@ -25,7 +25,12 @@
    {
     "key": "payday",
     "label": "Payday",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "1st",
+     "15th",
+     "Bonus"
+    ]
    },
    {
     "key": "funded",
@@ -56,222 +61,10 @@
     "funded": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "money",
+   "unsettled"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/lines"
-     },
-     "by": "payday",
-     "field": "amount"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/lines"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "payday": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/item"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Spend on is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/lines",
-         "top": true,
-         "item": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "payday": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/payday"
-            }
-           }
-          },
-          "funded": {
-           "@path": "/draft/funded"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/lines",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "payday": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/payday"
-            }
-           }
-          },
-          "funded": {
-           "@path": "/draft/funded"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Line saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🗓️ Paycheck Plan\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "lines": {
-     "text": "item"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "ca38948ea1f524ef"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "item": "",
-    "amount": 0,
-    "payday": [
-     "1st"
-    ],
-    "funded": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {

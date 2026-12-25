@@ -44,6 +44,24 @@ const outcome = async (kind: string, args: unknown) => {
   }
 };
 
+describe("events", () => {
+  it("a caller that asks for the most gets each repeating series once, so none is crowded out", async () => {
+    const cal = await import("expo-calendar/legacy"), { Platform } = await import("react-native"), os = Platform.OS;
+    (Platform as { OS: string }).OS = "ios";
+    const day = (i: number) => new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString();
+    const showing = (id: string, i: number, rule?: object) => ({ id, title: id, startDate: day(i), endDate: day(i), recurrenceRule: rule ?? null });
+    const list = [...["a", "b", "c"].flatMap((id) => Array.from({ length: 200 }, (_, i) => showing(id, i, { frequency: "daily" }))), showing("last", 364)];
+    vi.mocked(cal.requestCalendarPermissionsAsync).mockResolvedValue({ status: "granted" } as never);
+    vi.mocked(cal.getCalendarsAsync).mockResolvedValue([]);
+    vi.mocked(cal.getEventsAsync).mockResolvedValue(list as never);
+    const read = async (max: number) => ((await native("events", { days: 365, max }, "t")) as { id: string }[]).map((e) => e.id);
+    expect(await read(500)).toEqual(["a", "b", "c", "last"]);
+    expect(await read(4)).toEqual(["a", "b", "c", "a"]); // asked for a few showings: showings, as before
+    vi.mocked(cal.requestCalendarPermissionsAsync).mockReset();
+    (Platform as { OS: string }).OS = os;
+  });
+});
+
 describe("native op contract", () => {
   it("every op: result or error, with no args and with a full set", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5); // random and clock-based ids (reminders) stay the same run to run

@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 // TextField `quickAdd`: Enter writes the typed line as fields to a path, then runs `onSubmit`. QR `kind` draws a barcode.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 
-afterEach(cleanup);
 const show = (components: Record<string, unknown>[], data: Record<string, unknown> = {}) => {
   const pkg = parsePackage({
     name: "T", description: "t", utopia: { v: 1, id: "t", actions: { added: [{ set: "/ui/ran", to: "yes" }] } },

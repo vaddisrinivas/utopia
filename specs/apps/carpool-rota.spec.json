@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "carpool-rota",
   "name": "Carpool Rota",
   "icon": "car",
@@ -18,12 +18,18 @@
    },
    {
     "key": "dir",
-    "label": "Dir",
-    "type": "text"
+    "label": "Trip",
+    "type": "choice",
+    "options": [
+     "Morning",
+     "Afternoon",
+     "Practice",
+     "Game"
+    ]
    },
    {
     "key": "day",
-    "label": "Day",
+    "label": "When",
     "type": "date"
    },
    {
@@ -34,7 +40,18 @@
    {
     "key": "seats",
     "label": "Seats",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
+   },
+   {
+    "key": "repeat",
+    "label": "Repeat",
+    "type": "choice",
+    "options": [
+     "Never",
+     "Weekly"
+    ]
    }
   ],
   "seed": [
@@ -44,7 +61,8 @@
     "dir": "Morning",
     "day": "2026-11-30",
     "done": true,
-    "seats": 3
+    "seats": 3,
+    "repeat": "Weekly"
    },
    {
     "id": "s2",
@@ -52,7 +70,8 @@
     "dir": "Afternoon",
     "day": "2026-11-30",
     "done": false,
-    "seats": 4
+    "seats": 4,
+    "repeat": "Weekly"
    },
    {
     "id": "s3",
@@ -60,505 +79,16 @@
     "dir": "Practice",
     "day": "2026-12-02",
     "done": false,
-    "seats": 2
+    "seats": 2,
+    "repeat": "Weekly"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "dayplan",
+   "photo",
+   "place",
+   "rota"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/rides"
-     },
-     "by": "dir",
-     "field": "seats"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "day",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/rides"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "dir": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/rides"
-     },
-     "date": "day",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "here": [
-    {
-     "native": "location",
-     "into": "/draft/place"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "map": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/lat"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No place saved for this one"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🚗 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/driver"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Driver is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/rides",
-         "top": true,
-         "item": {
-          "driver": {
-           "@path": "/draft/driver"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "seats": {
-           "@path": "/draft/seats"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/rides",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "driver": {
-           "@path": "/draft/driver"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "seats": {
-           "@path": "/draft/seats"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/day"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🚗 ${/draft/driver}"
-           }
-          },
-          "body": "Carpool Rota reminder",
-          "at": {
-           "@path": "/draft/day"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Ride saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🚗 Carpool Rota\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "driver"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/driver"
-        },
-        "at": {
-         "@path": "/draft/day"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_map",
-     "component": "Button",
-     "child": "f_map_t",
-     "action": {
-      "event": {
-       "name": "map",
-       "context": {
-        "lat": {
-         "@path": "/draft/place/lat"
-        },
-        "lng": {
-         "@path": "/draft/place/lng"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    },
-    {
-     "id": "f_map_t",
-     "component": "Text",
-     "text": "🗺 Open in maps"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "rides": {
-     "text": "driver",
-     "date": "day"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "a4042cb46174bcef"
-   }
-  },
-  "permissions": [
-   "camera",
-   "location",
-   "web",
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "driver": "",
-    "dir": [
-     "Morning"
-    ],
-    "day": "",
-    "done": false,
-    "seats": 0,
-    "photo": "",
-    "place": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "day"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -570,7 +100,26 @@
       "dir": "x",
       "day": "2026-01-01",
       "done": false,
-      "seats": 0
+      "seats": 0,
+      "repeat": "x",
+      "photo": "x",
+      "lat": 0,
+      "lng": 0,
+      "remind": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
+     }
+    ],
+    "people": [
+     {
+      "name": "x",
+      "turn": "x"
      }
     ]
    }

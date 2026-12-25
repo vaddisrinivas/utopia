@@ -63,7 +63,9 @@
         0
        ]
       },
-      "label": "A 3D desk lamp you can turn around",
+      "@accessibility": {
+       "label": "A 3D desk lamp you can turn around"
+      },
       "nodes": [
        {
         "id": "floor",

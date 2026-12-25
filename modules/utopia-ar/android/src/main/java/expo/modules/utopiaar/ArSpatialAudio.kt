@@ -33,6 +33,13 @@ class ArSpatialAudio(private val context: Context) {
 
   fun start() { for (p in players.values) runCatching { p.start() } }
 
+  private var paused = emptyList<MediaPlayer>()
+
+  /** Silent while the app is out of sight; resume() restarts only what pause() stopped (a finished one-shot stays finished). */
+  fun pause() { val now = players.values.filter { runCatching { it.isPlaying }.getOrDefault(false) }; now.forEach { runCatching { it.pause() } }; paused = paused + now }
+
+  fun resume() { paused.forEach { runCatching { it.start() } }; paused = emptyList() }
+
   /** `listener` and `right`: the camera's position and right axis in world; `anchors`: anchor label to world matrix (column-major). */
   fun update(listener: FloatArray, right: FloatArray, anchors: Map<String, FloatArray>) {
     for ((id, s) in sources) {
@@ -46,7 +53,7 @@ class ArSpatialAudio(private val context: Context) {
 
   fun stop() {
     for (p in players.values) runCatching { p.stop(); p.release() }
-    players.clear(); sources.clear()
+    players.clear(); sources.clear(); paused = emptyList()
   }
 
   /** What the graph holds, for a check without a speaker: sources wired, skipped ids, and whether the system spatializer is there and on. */

@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 // Multi-turn fix eval runner (eval/multiturn.ts has the logic). Runs only with MT_ARGS (scripts/eval-multiturn.mts sets it): never in CI, never offline.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { loadTypes } from "@utopia/runtime/typefns";
 import { generate, client, type AI } from "@utopia/ai/ai";
 import { capped, PROMPTS, staticScore, structural } from "@utopia/ai/appEval";
@@ -13,7 +12,6 @@ import { upgrade, type UtopiaPackage } from "@utopia/runtime/package";
 import { fakeDevice } from "./fakeDevice";
 import { dom } from "./support/evalDom";
 
-afterEach(cleanup);
 type Args = { model: string; out: string; only?: string[]; rows?: string; cap: number; price: [number, number] };
 const args: Args | null = process.env.MT_ARGS ? JSON.parse(process.env.MT_ARGS) : null;
 const tok = { inTok: 0, outTok: 0 };

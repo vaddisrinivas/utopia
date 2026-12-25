@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "food",
   "id": "sauce-shelf",
   "name": "Sauce Shelf",
   "icon": "cup-outline",
   "color": "#a83232",
   "category": "Food",
-  "desc": "Sauces and dressings you can make and store.",
+  "desc": "Sauces you made, and how many days each still keeps.",
   "item": "sauce",
   "items": "sauces",
   "fields": [
@@ -23,13 +23,20 @@
    },
    {
     "key": "keep",
-    "label": "Keep",
-    "type": "number"
+    "sum": false,
+    "label": "Keeps (days)",
+    "type": "number",
+    "avg": false
    },
    {
     "key": "heat",
     "label": "Heat",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Mild",
+     "Medium",
+     "Hot"
+    ]
    }
   ],
   "seed": [
@@ -55,350 +62,9 @@
     "heat": "Medium"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "useup"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/sauces"
-     },
-     "by": "heat",
-     "field": "keep"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "made",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/sauces"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "heat": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/sauces"
-     },
-     "date": "made",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🫙 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Sauce is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/sauces",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "made": {
-           "@path": "/draft/made"
-          },
-          "keep": {
-           "@path": "/draft/keep"
-          },
-          "heat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/heat"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/sauces",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "made": {
-           "@path": "/draft/made"
-          },
-          "keep": {
-           "@path": "/draft/keep"
-          },
-          "heat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/heat"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/made"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🫙 ${/draft/name}"
-           }
-          },
-          "body": "Sauce Shelf reminder",
-          "at": {
-           "@path": "/draft/made"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Sauce saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🫙 Sauce Shelf\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/made",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/made"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "sauces": {
-     "text": "name",
-     "date": "made"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "419af47aa2112878"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "made": "",
-    "keep": 0,
-    "heat": [
-     "Mild"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "made"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -409,7 +75,8 @@
       "name": "x",
       "made": "2026-01-01",
       "keep": 0,
-      "heat": "x"
+      "heat": "x",
+      "remind": false
      }
     ]
    }

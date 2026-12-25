@@ -12,18 +12,19 @@ import mitt from "mitt";
 import type { JsonObject } from "@utopia/a2ui";
 import { library } from "@utopia/util/libraryPort";
 import { log } from "@utopia/net/log";
-import { asks } from "@utopia/runtime/package";
+import { asks, RESERVED } from "@utopia/runtime/package";
 export { asks, asksAny } from "@utopia/runtime/package";
 import { links } from "@utopia/runtime/perms";
+import { workOf } from "@utopia/net/manage";
+import { mayOpen } from "@utopia/net/rules";
+import { isShut } from "@utopia/runtime/shut";
 import { w } from "@utopia/util/say";
-import { startData } from "@utopia/runtime/demoData";
+import { real, startData } from "@utopia/runtime/demoData";
 
 export type Msg = { topic: string; from: string; data: unknown; before?: unknown };
 export type Verb = "read" | "write" | "publish" | "subscribe" | "call";
 /** The shell, and anything acting as the person (the assistant runs shell commands): no walls but secrets. */
-export const USER = "shell";
-/** Topic owners that are never an app. */
-const RESERVED = new Set([USER, "settings", "command", "secret", "webhook", "mcp"]);
+export const USER = "$shell"; // no app id can hold a "$", so an app called "shell" (2.8.7 took one) is an app like any other
 /** The settings apps may be granted: the look and the language. Nothing else in the store is reachable as a setting. */
 const SETTINGS = ["theme", "accent", "density", "font", "look", "textScale", "highContrast", "reduceMotion", "lang"];
 
@@ -35,13 +36,13 @@ const matches = (pattern: string, topic: string) => pattern === topic || pattern
 /** Off in Settings → the app's links (older switches name a use as "food/meals"). */
 const off = (app: string, topic: string) => links.isOff(app, topic) || links.isOff(app, topic.replace(".", "/"));
 const granted = (app: string, kind: keyof ReturnType<typeof asks>, topic: string) => {
-  const p = library.get(app);
-  return !!p && library.granted(app) && asks(p.utopia)[kind].some((g) => matches(g, topic)) && !off(app, topic);
+  const p = library.mayUse(app);
+  return !!p && library.granted(app) && !workOf(split(topic)[0], app) && asks(p.utopia)[kind].some((g) => matches(g, topic)) && !off(app, topic);
 };
 /** The other side's consent: an app's list is readable by others only if it `shares` it; settings only from the list above. */
 const offered = (topic: string) => {
   const [o, k] = split(topic);
-  return o === "settings" ? SETTINGS.includes(k) : !!library.get(o)?.utopia.shares?.includes(k);
+  return o === "settings" ? SETTINGS.includes(k) : !!library.mayUse(o)?.utopia.shares?.includes(k);
 };
 
 /** The one place that says who may do what on which topic. */
@@ -70,12 +71,15 @@ const on = (pattern: string, f: (m: Msg) => void) => {
 };
 const emit = (m: Msg) => bus.emit(m.topic, m);
 
+/** Another app's, shut by its lock: it gives nothing until it is opened. Closed on this device by a manager or an order: not to a workflow or the shell either, and nothing goes in. An app's own reads and its last save go on. */
+const closed = (app: string, topic: string) => { const [o] = split(topic); return app !== o && !!library.get(o) && (app === USER ? !mayOpen(o) : isShut(o) || workOf(o, app)); };
+const enter = (app: string, topic: string) => { if (closed(app, topic)) throw new Denied(`${library.get(split(topic)[0])?.name} is closed on this device`); };
 const value = (topic: string): unknown => {
   const [o, k] = split(topic);
   if (o === "secret") return { handle: `secret:${k}` };
   if (o === "settings") return globalThis.localStorage?.getItem(`utopia:${k}`) ?? null;
   const p = library.get(o);
-  return p ? ((library.data(o) ?? startData(p))[k] ?? null) : null;
+  return p ? (real(p, library.data(o))[k] ?? null) : null;
 };
 const put = (topic: string, v: unknown) => {
   const [o, k] = split(topic);
@@ -95,25 +99,25 @@ const deny = (app: string, verb: Verb, topic: string) => {
 export function open(app: string) {
   const me = {
     can: (verb: Verb, topic: string) => can(app, verb, topic),
-    read: (topic: string) => (deny(app, "read", topic), value(topic)),
-    write: (topic: string, v: unknown) => (deny(app, "write", topic), put(topic, v)),
+    read: (topic: string) => (deny(app, "read", topic), closed(app, topic) ? null : value(topic)),
+    write: (topic: string, v: unknown) => (deny(app, "write", topic), enter(app, topic), put(topic, v)),
     /** One item (by id) out of a list, or the whole list's items with no id. */
     remove: (topic: string, id?: string) => {
-      deny(app, "write", topic);
+      deny(app, "write", topic); enter(app, topic);
       const list = value(topic);
       put(topic, id === undefined ? [] : (Array.isArray(list) ? list : []).filter((x) => (x as { id?: string })?.id !== id));
     },
     /** The app's whole data, as its screen saves it: only its own. */
     save: (data: JsonObject) => {
       if (RESERVED.has(app) || !library.get(app)) throw new Denied(`${app} has no data of its own`);
-      library.save(app, data);
+      return library.save(app, data);
     },
     publish: (event: string, data?: unknown) => {
       const topic = event.includes(".") ? event : `${app}.${event}`;
       deny(app, "publish", topic);
       emit({ topic, from: app, data: data ?? null });
     },
-    subscribe: (topic: string, f: (m: Msg) => void) => (deny(app, "subscribe", topic), on(topic, f)),
+    subscribe: (topic: string, f: (m: Msg) => void) => (deny(app, "subscribe", topic), on(topic, (m) => void (closed(app, m.topic) || f(m)))),
     /** Another app's action (`writes: ["tasks.add"]`): the only way to change its data. Runs headless, with all its own gates. */
     call: async (topic: string, event: Record<string, unknown> = {}) => {
       deny(app, "call", topic);
@@ -122,10 +126,10 @@ export function open(app: string) {
     },
     /** Other apps' granted lists, as a screen mounts them at /$apps/<app>/<key>. */
     linked: (): JsonObject => {
-      const out: Record<string, Record<string, unknown>> = {}, p = library.get(app);
+      const out: Record<string, Record<string, unknown>> = {}, p = library.mayUse(app);
       for (const g of p ? asks(p.utopia).reads : []) {
-        const [o, k] = split(g), keys = k === "*" ? (library.get(o)?.utopia.shares ?? []) : [k];
-        for (const key of keys) if (o !== app && o !== "settings" && o !== "secret" && can(app, "read", `${o}.${key}`)) (out[o] ??= {})[key] = value(`${o}.${key}`);
+        const [o, k] = split(g), keys = k === "*" ? (library.mayUse(o)?.utopia.shares ?? []) : [k];
+        for (const key of keys) if (o !== app && o !== "settings" && o !== "secret" && can(app, "read", `${o}.${key}`)) (out[o] ??= {})[key] = closed(app, g) ? null : value(`${o}.${key}`);
       }
       return out as JsonObject;
     },
@@ -145,6 +149,7 @@ export const askLines = (a: { reads?: string[]; writes?: string[]; subscribes?: 
 export function inbound(source: "webhook" | "mcp", topic: string, data: unknown, allowed: (app: string) => boolean) {
   const [o, rest] = split(topic);
   if (!rest || RESERVED.has(o) || !library.get(o) || !allowed(o) || library.get(o)?.utopia.shares?.includes(rest)) throw new Denied(`${source} may not publish to ${topic}`); // events only: never over a list
+  enter(USER, topic);
   emit({ topic, from: source, data });
 }
 
@@ -154,6 +159,10 @@ export const ran = (id: string, ok: boolean) => emit({ topic: `command.${id}`, f
 let bridged: (() => void) | null = null;
 /** Publishes every save, one message per list that changed, from then on. Once per start; returns what stops it. */
 export function startChannel() {
+  for (const id of library.ids().filter((x) => RESERVED.has(x))) {
+    const title = w("{name} uses a name that is Utopia's own", { name: library.get(id)?.name ?? id });
+    if (!library.inbox().some((n) => n.title === title)) library.note({ app: "utopia", title, body: w("An earlier version let it in. It could read lists other apps never shared; now it gets only what you allow and they share. If you don't know this app, remove it.") });
+  }
   bridged ??= library.onSave((id, before, after) => {
     for (const k of new Set([...Object.keys(before ?? {}), ...Object.keys(after)])) {
       if (k.startsWith("$") || JSON.stringify(before?.[k]) === JSON.stringify(after[k])) continue;

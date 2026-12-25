@@ -4,6 +4,7 @@ import { readConfig } from "@utopia/runtime/appsettingsConfig";
 import { asData } from "@utopia/runtime/guard";
 import { library } from "@utopia/util/libraryPort";
 import { ls } from "@utopia/util/store";
+import { UserError } from "@utopia/util/say";
 
 export type Skill = { name: string; description: string; body: string };
 export type Layer = { prompt?: string; skills?: Skill[] };
@@ -42,6 +43,14 @@ export function setOwnLayer(id: string, next: Layer) {
   const l = clean(next), u = { ...a.utopia } as Record<string, unknown>;
   if (hasLayer(l)) u.assistant = { ...(l.prompt ? { prompt: l.prompt } : {}), ...(l.skills?.length ? { skills: l.skills } : {}) }; else delete u.assistant;
   library.install({ ...a, utopia: u } as typeof a);
+}
+
+/** `list` with `k` added, or replacing the one of its name. A throw keeps the form's typed text: `clean` would drop a ninth or a badly named one unsaid. */
+export function addSkill(list: Skill[] = [], k: Skill): Skill[] {
+  const rest = list.filter((x) => x.name !== k.name);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(k.name)) throw new UserError("A skill name is lower-case words joined by dashes.");
+  if (rest.length >= CAP.skills) throw new UserError("You can keep {n} skills: remove one first", { n: CAP.skills });
+  return [...rest, k];
 }
 
 /** `system` plus the person's notes and the app's notes; the app's, being from outside, are fenced as data. Nothing set: `system` itself. */

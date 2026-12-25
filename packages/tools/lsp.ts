@@ -49,16 +49,22 @@ function yamlDiagnostics(doc: TextDocument): Diagnostic[] {
   return [...out, ...lint(v2to1(l.app as Record<string, unknown>) as unknown as UtopiaPackage).map((message) => ({ message, severity: 2 as const, range: at(whereInYaml(l, message)), source: "utopia-lint" }))];
 }
 
+const ID_KEYS = new Set(["child", "componentId", "trigger", "content"]);
+/** What a string points at, by where it stands: an action's name, or a component's id (a list entry, or one of ID_KEYS). */
+function targetOf(root: Node, name: string, path: (string | number)[]): Node | undefined {
+  const key = path.at(-1);
+  if ((key === "name" && path.at(-2) === "event") || key === "call" || key === "run") return findNodeAtLocation(root, ["utopia", "actions", name])?.parent;
+  if (typeof key !== "number" && !ID_KEYS.has(key!)) return undefined;
+  const c = componentNode(root, name);
+  return c && prop(c, "id");
+}
 /** Go to definition: an action name (a button's event, a `call`, a schedule's `run`) → the action; a component id used as child/children → its definition. */
 export function definition(doc: TextDocument, pos: Position) {
   if (doc.languageId === "yaml") return null;
   const root = parseTree(doc.getText());
   const here = root && findNodeAtOffset(root, doc.offsetAt(pos), true);
   if (!root || here?.type !== "string") return null;
-  const name = String(here.value), path = getNodePath(here), key = path.at(-1);
-  const target = (key === "name" && path.at(-2) === "event") || key === "call" || key === "run" ? findNodeAtLocation(root, ["utopia", "actions", name])?.parent
-    : typeof key === "number" || key === "child" || key === "componentId" || key === "trigger" || key === "content" ? componentNode(root, name) && prop(componentNode(root, name)!, "id")
-    : undefined;
+  const target = targetOf(root, String(here.value), getNodePath(here));
   return target ? { uri: doc.uri, range: range(doc, target) } : null;
 }
 

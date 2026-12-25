@@ -776,7 +776,7 @@
       {
        "id": "qr",
        "component": "QR",
-       "value": "https://utopia.dev/a/showcase"
+       "value": "utopia://app/showcase"
       },
       {
        "id": "notes_card",

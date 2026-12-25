@@ -1,3 +1,4 @@
+// @no-shell
 // N3 (ADR 0073): database buttons and daily automations, synced blocks, linked views, date reminders, Home widget rows.
 import { describe, expect, it } from "vitest";
 import { make } from "@utopia/blocks/editor";

@@ -1,4 +1,4 @@
-// play { url | data (base64), mime?, title? } → plays it (AVPlayer) and shows it in Now Playing with Play / Pause on the media keys (MediaPlayer).
+// play { url | data (base64), mime?, title? } → plays it (AVPlayer), and says { do: "end" } when it is over; play { stop: true } ends it; and shows it in Now Playing with Play / Pause on the media keys (MediaPlayer).
 // record → "recording"; again → { data, mime } of what was said (AVAudioRecorder). dictate { lang? } → the words said, as text (Speech); the page's {"native": "dictate"} comes here.
 import AVFoundation
 import Foundation
@@ -9,15 +9,27 @@ enum Play: MacOp {
   static let name = "play"
   static let native = false
   nonisolated(unsafe) static var player: AVPlayer?
+  nonisolated(unsafe) static var over: NSObjectProtocol?
+  static func stop() {
+    guard player != nil else { return }
+    player?.pause()
+    player = nil
+    over.map(NotificationCenter.default.removeObserver)
+    over = nil
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+  }
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
+    if a["stop"] as? Bool == true { stop(); return nil }
     let url: URL
     if let s = a["url"] as? String, let u = URL(string: s) { url = u }
     else if let b64 = a["data"] as? String, let d = Data(base64Encoded: b64) {
       url = FileManager.default.temporaryDirectory.appendingPathComponent("utopia-play-\(UUID().uuidString).\((a["mime"] as? String)?.split(separator: "/").last.map(String.init) ?? "m4a")")
       try d.write(to: url)
     } else { throw Refused(why: "play needs a url or audio") }
-    player?.pause()
-    player = AVPlayer(url: url)
+    stop()
+    let item = AVPlayerItem(url: url)
+    over = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in MainActor.assumeIsolated { stop(); ctx.emit("play", ["do": "end"]) } }
+    player = AVPlayer(playerItem: item)
     player?.play()
     MPNowPlayingInfoCenter.default().nowPlayingInfo = [MPMediaItemPropertyTitle: (a["title"] as? String) ?? "Utopia"]
     let keys = MPRemoteCommandCenter.shared()
@@ -27,6 +39,16 @@ enum Play: MacOp {
     }
     return nil
   }
+}
+
+/// The page is gone (⌘R, a crash): what it had running ends with it, or the next app's `record` would get this one's sound.
+@MainActor func pageGone() {
+  if let r = Record.rec { r.stop(); Record.rec = nil; try? FileManager.default.removeItem(at: r.url) }
+  Dictate.current?.finish(.success(""))
+  Play.stop()
+  Awake.letGo()
+  Radio.shared.letGo()
+  SerialOpen.letGo()
 }
 
 enum Record: MacOp {
@@ -65,6 +87,8 @@ final class Listen {
     d(r)
   }
   func start(_ lang: String?) throws {
+    let input = engine.inputNode, format = input.outputFormat(forBus: 0)
+    guard format.sampleRate > 0 else { throw Refused(why: "This Mac has no microphone") } // installTap ends the app on 0 Hz
     guard let rec = SFSpeechRecognizer(locale: lang.map(Locale.init(identifier:)) ?? .current), rec.isAvailable else { throw Refused(why: "Speech recognition isn't available for this language") }
     request.shouldReportPartialResults = true
     task = rec.recognitionTask(with: request) { [weak self] r, e in
@@ -74,8 +98,7 @@ final class Listen {
         if e != nil { self.finish(self.heard.isEmpty ? .success("") : .success(self.heard)) }
       }
     }
-    let input = engine.inputNode
-    input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { [request] b, _ in request.append(b) }
+    input.installTap(onBus: 0, bufferSize: 1024, format: format) { [request] b, _ in request.append(b) }
     engine.prepare()
     try engine.start()
     hush(60_000_000_000)

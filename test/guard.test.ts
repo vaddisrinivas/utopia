@@ -1,3 +1,4 @@
+// @no-shell
 // Workflow safety: approval of what a workflow needs (changes re-ask), irreversible steps, budgets, signed and replay-proof webhooks.
 import { beforeEach, describe, expect, it } from "vitest";
 import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, resetBudgets, reviewLines, revoke, signHook, standing, standings, verifyHook } from "@utopia/net/guard";
@@ -17,7 +18,7 @@ describe("what a workflow needs", () => {
     expect(reviewLines(flow).join(" ")).toMatch(/Reaches: api.example.com.*Can't be undone: mailer\/send_email/);
   });
   it("names the irreversible kinds", () => {
-    for (const n of ["pay_invoice", "mailer/send", "social.post", "files/delete_all"]) expect(irreversible(n)).toBe(true);
+    for (const n of ["pay_invoice", "mailer/send", "social.post", "files/delete_all", "tracker/reset", "day/resetDay"]) expect(irreversible(n)).toBe(true);
     for (const n of ["tasks/add_task", "notes/log"]) expect(irreversible(n)).toBe(false);
   });
 });

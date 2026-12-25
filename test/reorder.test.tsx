@@ -92,3 +92,15 @@ describe("List drag", () => {
     expect(tasks(rt).map((t) => `${t.id}:${t.list}`)).toEqual(["a:Today", "c:Later", "b:Later"]);
   });
 });
+
+describe("Undo after later changes", () => {
+  it("puts the moved row back and keeps what was done since", async () => {
+    const rt = show();
+    await act(async () => void fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Plan" }), { key: "ArrowDown" }));
+    expect(L(tasks(rt))).toBe("bac");
+    await act(async () => rt.write("/tasks", [{ ...tasks(rt)[0], title: "Cook rice" }, tasks(rt)[1], { id: "d", title: "New", list: "Later" }])); // one edited, one deleted, one added
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Undo" })));
+    expect(L(tasks(rt))).toBe("abd");
+    expect((tasks(rt)[1] as { title?: string }).title).toBe("Cook rice");
+  });
+});

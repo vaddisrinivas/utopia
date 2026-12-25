@@ -128,7 +128,7 @@
             "placeholder": {
               "@call": "if",
               "args": {
-                "condition": {"@path": "/$sys/ai/own/0/model"},
+                "condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/ai/own/0/model"}}}}},
                 "then": {"@call": "formatString", "args": {"value": "Model (default ${/$sys/ai/own/0/model})"}},
                 "else": "Model"
               }

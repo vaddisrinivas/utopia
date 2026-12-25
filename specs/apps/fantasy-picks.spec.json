@@ -389,6 +389,10 @@
      "reset": "/draft"
     },
     {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "set": "/draft/weekChoice",
      "to": [
       {
@@ -674,7 +678,7 @@
     "player": "",
     "team": "",
     "week": "",
-    "gameDate": "2026-12-07",
+    "gameDate": "",
     "status": "",
     "points": 0,
     "playerChoice": [],
@@ -697,6 +701,45 @@
     "weekFilter": [
      "14"
     ]
+   }
+  },
+  "buttons": {
+   "home": [
+    {
+     "id": "standings_chart",
+     "component": "Plot",
+     "variant": "bar",
+     "title": "Points by player",
+     "data": {
+      "@path": "/view/standings"
+     },
+     "labelKey": "label",
+     "valueKey": "value"
+    },
+    {
+     "id": "teams_chart",
+     "component": "Plot",
+     "variant": "bar",
+     "title": "Teams picked",
+     "data": {
+      "@path": "/view/teamChart"
+     },
+     "labelKey": "label",
+     "valueKey": "value"
+    }
+   ]
+  },
+  "props": {
+   "home": {
+    "t_stats": {
+     "children": [
+      "trend",
+      "heat",
+      "standings_chart",
+      "teams_chart",
+      "stats_note"
+     ]
+    }
    }
   }
  },

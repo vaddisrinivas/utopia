@@ -44,7 +44,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Follow up by",
    "type": "date"
   }
  ],
@@ -74,12 +74,16 @@
    "until": "2026-12-05"
   }
  ],
+ "omit": [
+  "outline"
+ ],
  "with": [
   "person",
   "photo",
   "files",
   "place",
-  "carousel"
+  "carousel",
+  "pastwith"
  ],
  "replaces": [
   "parent-contacts"

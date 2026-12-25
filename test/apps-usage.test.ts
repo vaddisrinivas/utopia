@@ -1,3 +1,4 @@
+// @no-shell
 // test/apps-usage.json is current and names only real apps (scripts/apps-usage.mts). Reads the repo, writes nothing.
 // @ts-expect-error tsx-only script path
 import { buildUsage, classify, counts, MANIFEST, render, ROOT } from "../scripts/apps-usage.mts";

@@ -58,12 +58,39 @@
       },
       "then": [
        {
-        "add": "/{{items}}",
-        "top": true,
-        "item": "{{nextItem}}"
+        "set": "/ui/anchor",
+        "to": "{{anchorExpr}}"
        },
        {
-        "toast": "Next one is on {{dateLabel}}"
+        "if": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/{{items}}"
+            },
+            "where": "{{sameRow}}"
+           }
+          }
+         }
+        },
+        "then": [
+         {
+          "add": "/{{items}}",
+          "top": true,
+          "item": "{{nextItem}}"
+         },
+         {
+          "toast": {
+           "@call": "formatString",
+           "args": {
+            "value": "Next one is on ${formatDate(value: ${/{{items}}/0/{{date}}}, format: 'EEE, MMM d')}"
+           }
+          }
+         }
+        ]
        }
       ]
      }

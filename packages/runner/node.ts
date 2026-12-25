@@ -2,7 +2,7 @@
 // with a `headless` surface, and drains its own job mailbox. Its device state lives in the runner's data file beside the rest (UTOPIA_STORE): treat that file like a device.
 // No new crypto and no new relay endpoint: this only wires devicekeys.ts, jobs.ts and queue.ts together.
 import { arch, cpus, hostname, platform, totalmem } from "node:os";
-import { ownCheck, publish, round, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
+import { confirm, ownCheck, pendMatch, publish, round, type Keep, type Rooms, type State } from "@utopia/sync/devicekeys";
 import type { DeviceDescriptor } from "@utopia/runtime/descriptor";
 import { mailOf } from "@utopia/sync/jobs";
 import { isNostr, nostrIo } from "@utopia/sync/nostr";
@@ -26,12 +26,16 @@ export const nodeDescriptor = (name = hostname()): DeviceDescriptor => ({
 });
 export const rooms = (relay: string): Rooms => (s) => (isNostr(relay) ? nostrIo(relay, s) : httpIo(relay, s.id, false));
 
-/** `utopia-runner pair <sync code>`: asks to join the ring and says what to approve. Run again after approving: it says "paired". */
+/** `utopia-runner pair <sync code>`: asks to join the ring and says what to approve. Run again after approving to see the second number, then
+ * `utopia-runner pair NNN-NNN` with the number your phone shows (ADR 0124). */
 export async function pair(store: Store, relay: string, code?: string, name = hostname()): Promise<string> {
-  const keep = nodeKeep(store), c = code ?? keep.get()?.code;
+  const keep = nodeKeep(store), answer = /^\d{3}-\d{3}$/.test(code ?? "") ? code : undefined;
+  if (answer && keep.get()?.pend) confirm(keep, answer);
+  const c = (answer ? undefined : code) ?? keep.get()?.code;
   if (!relay || !c) return "Needs a relay (UTOPIA_RELAY) and your sync code: utopia-runner pair <code>";
-  const s = await round(keep, c, rooms(relay), name);
-  return s === "on" ? "Paired: this machine is one of your devices and takes jobs." : s === "waiting" ? `Waiting. On your phone open Settings › Devices and approve "${name}" with code ${ownCheck(keep.get()!)}. Then run this again.` : s === "revoked" ? "This machine was removed from your devices." : "Your devices have no device keys yet: turn them on in Settings › Devices first.";
+  const s = await round(keep, c, rooms(relay), name, undefined, true), match = s === "waiting" ? pendMatch(keep.get()!) : "";
+  if (match) return `Approved. If your phone shows ${match} too, run: utopia-runner pair ${match} (if it shows no number, update Utopia there first)`;
+  return s === "on" ? "Paired: this machine is one of your devices and takes jobs." : s === "waiting" ? `Waiting. On your phone open Settings › Devices and approve "${name}" with code ${ownCheck(keep.get()!)}. Then run this again.` : s === "held" ? "One of your devices removed another. Answer for this machine in Settings › Devices on a device that follows it." : s === "revoked" ? "This machine was removed from your devices." : "Your devices have no device keys yet: turn them on in Settings › Devices first.";
 }
 
 /** The runner's job side: follow the ring, publish the descriptor, then one `jobsPass` (drain mailbox, run, reply sealed). `diag` is the queue for /health. */
@@ -40,8 +44,8 @@ export function nodeJobs(store: Store, relay: string, log: (l: string) => void =
   const run = async (now = Date.now()) => {
     const st = keep.get();
     if (!relay || !st) return; // not paired: nothing to do (`pair` first)
-    const io = rooms(relay), s = await round(keep, st.code, io, st.name, now);
-    if (s !== "on") return void log(`[runner] jobs: ${s === "waiting" ? "waiting for approval in Devices" : "not one of your devices now"}`);
+    const io = rooms(relay), s = await round(keep, st.code, io, st.name, now, true); // nobody sits here: another of your devices may answer for it
+    if (s !== "on") return void log(`[runner] jobs: ${s === "waiting" ? "waiting for approval in Devices" : s === "held" ? "stopped until one of your devices answers in Devices" : "not one of your devices now"}`);
     await publish(keep, io, nodeDescriptor(st.name), now).catch(() => false);
     await mailOf(relay, keep.get()!, undefined, 0).make(); // the box exists before the first job (making it again is harmless)
     await pass.pass(now);

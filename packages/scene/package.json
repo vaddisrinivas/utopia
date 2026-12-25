@@ -4,8 +4,7 @@
   "private": true,
   "dependencies": {
     "@utopia/util": "*",
-    "@utopia/blocks": "*",
-    "@utopia/capabilities": "*"
+    "@utopia/blocks": "*"
   },
   "exports": {
     ".": "./index.ts",

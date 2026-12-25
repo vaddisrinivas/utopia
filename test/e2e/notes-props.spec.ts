@@ -7,7 +7,7 @@ import { allowIfAsked, check, test, url } from "./fixtures";
 
 const shots = "/private/tmp/claude-501/s/019747031734/scratchpad/props";
 mkdirSync(shots, { recursive: true });
-const open = async (page: Page) => { await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); await allowIfAsked(page, 12000); await page.getByRole("button", { name: "New note" }).waitFor(); };
+const open = async (page: Page) => { await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); await allowIfAsked(page, 12000); await page.getByRole("button", { name: "New note" }).first().waitFor(); };
 const add = async (page: Page, name: string, type: string, opts = "") => {
   await page.getByRole("button", { name: "Add a property", exact: true }).click();
   await page.getByLabel("Property name").fill(name);
@@ -20,7 +20,7 @@ test("Notes: add a Text and a Select property, reload keeps both", async ({ pers
   const { page } = await person();
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New note" }).first().click();
   await page.getByLabel("Title").fill("Props note");
   check("Add a property is visible without hover", await page.getByRole("button", { name: "Add a property", exact: true }).isVisible());
   await add(page, "Owner", "Text");

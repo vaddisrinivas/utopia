@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { ShardedSearch, backfill, follow, memoryPersist } from "@utopia/search";
+import { ShardedSearch, memoryPersist } from "@utopia/search";
 import { remote, serve, type Port } from "@utopia/search/worker";
-import { tinybaseAdapter } from "@utopia/sync/storage";
 
 const F = ["title", "body"];
 describe("search (ADR 0066)", () => {
@@ -35,18 +34,6 @@ describe("search (ADR 0066)", () => {
     expect(b.loaded).toBe(1);
     expect((await b.query("word7"))[0].id).toBe("d7");
     expect(b.loaded).toBe(4);
-  });
-  it("follows adapter changes and backfills", async () => {
-    const ad = tinybaseAdapter(), s = new ShardedSearch();
-    await ad.put("notes", { id: "a", title: "old note", body: "" });
-    expect(await backfill(s, ad, "notes", F)).toBe(1);
-    const off = follow(s, ad, (c) => (c === "notes" ? F : undefined));
-    await ad.put("notes", { id: "b", title: "fresh idea", body: "" });
-    await ad.del("notes", "a");
-    await new Promise((r) => setTimeout(r, 20));
-    expect((await s.query("fresh"))[0].id).toBe("b");
-    expect(await s.query("old", { fuzzy: false })).toEqual([]);
-    off();
   });
   it("works through a worker port", async () => {
     const a: Port = { postMessage: (m) => queueMicrotask(() => b.onmessage?.({ data: m })), onmessage: null };

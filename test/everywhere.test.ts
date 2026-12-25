@@ -1,7 +1,8 @@
 // Your devices sync through public Nostr relays (nostr.ts), and take
 // your own Google client JSON (drive.ts). docs/design/everywhere.md
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Event, Filter } from "nostr-tools";
+import type { Event } from "nostr-tools";
+import { fakeRelays } from "./fakeNostr";
 import { newCode, seal, space } from "@utopia/runtime/session/sync";
 import { syncOnce } from "./folderRound";
 import { nostrIo, type Pool } from "@utopia/sync/nostr";
@@ -21,26 +22,18 @@ const device = (n: string) => {
 beforeEach(() => stores.clear());
 
 
-/** Public Nostr relays in memory: replaceable events (kind 30078 per author + d), signatures as given. */
+/** A public Nostr relay in memory (fakeNostr.ts), with what they hold and a way to lose a publish. */
 const relays = () => {
-  const ev = new Map<string, Event>(), d = (e: Event) => e.tags.find((t) => t[0] === "d")?.[1];
-  let drop = (_e: Event) => false;
-  const pool: Pool = {
-    querySync: async (_r: string[], f: Filter) => [...ev.values()].filter((e) => f.authors!.includes(e.pubkey) && f["#d"]!.includes(d(e)!)),
-    publish: (r: string[], e: Event) => r.map(async () => {
-      if (drop(e)) return "dropped";
-      const k = `${e.pubkey}:${d(e)}`, was = ev.get(k);
-      if (!was || was.created_at <= e.created_at) ev.set(k, e);
-      return "ok";
-    }),
-  } as Pool;
-  return { pool, ev, setDrop: (f: (e: Event) => boolean) => (drop = f) };
+  const net = fakeRelays(1), r = net.relays[0];
+  return { pool: net.pool, ev: r.events, setDrop: (f: (e: Event) => boolean) => (r.drop = f) };
 };
+/** The same relay, but it hasn't got what others wrote yet: it answers every question with nothing. */
+const blind = (pool: Pool) => ({ ...pool, ensureRelay: async () => ({ subscribe: (_f: unknown, o: { oneose: () => void }) => (queueMicrotask(o.oneose), { close: () => undefined }) }) }) as unknown as Pool;
 describe("nostr mailbox", () => {
   const s = space(newCode());
 
   it("round-trips a blob, and a large one in parts", async () => {
-    const { pool, ev } = relays(), io = nostrIo("nostr", s, pool, 0);
+    const { pool, ev } = relays(), io = nostrIo("nostr:wss://r0.test", s, pool, 0);
     expect(await io.get()).toEqual({ rev: 0 });
     expect(await io.put(0, "ab".repeat(10))).toBe(true);
     expect(await io.get()).toEqual({ rev: 1, blob: "ab".repeat(10) });
@@ -54,7 +47,7 @@ describe("nostr mailbox", () => {
   it("reading the copy that stands puts it back on every relay, at most once a day", async () => {
     device("republish");
     const { pool } = relays(), puts: Event[] = [], put = pool.publish.bind(pool);
-    const io = nostrIo("nostr", s, pool, 0);
+    const io = nostrIo("nostr:wss://r0.test", s, pool, 0);
     await io.put(0, "ab".repeat(10));
     pool.publish = ((r: string[], e: Event) => (puts.push(e), put(r, e))) as Pool["publish"];
     await io.get();
@@ -66,19 +59,21 @@ describe("nostr mailbox", () => {
     await io.get();
     vi.useRealTimers();
     expect(puts.length).toBe(2);
+    await io.get(); // that was a clock two days ahead: it doesn't wait for that date
+    expect(puts.length).toBe(3);
   });
 
   it("syncs two devices' snapshots end to end, encrypted", async () => {
     const { pool, ev } = relays();
-    const a = await syncOnce(nostrIo("nostr", s, pool, 0), "", {}, { data: { notes: { t: "from phone" } } }, s);
-    const b = await syncOnce(nostrIo("nostr", s, pool, 0), "", {}, { data: { food: { t: "from mac" } } }, s);
+    const a = await syncOnce(nostrIo("nostr:wss://r0.test", s, pool, 0), "", {}, { data: { notes: { t: "from phone" } } }, s);
+    const b = await syncOnce(nostrIo("nostr:wss://r0.test", s, pool, 0), "", {}, { data: { food: { t: "from mac" } } }, s);
     expect(b).toMatchObject({ data: { notes: { t: "from phone" }, food: { t: "from mac" } } });
     expect(a).toBeTruthy();
     expect(JSON.stringify([...ev.values()])).not.toContain("from phone");
   });
 
   it("a write that loses to another device's counts as a collision", async () => {
-    const { pool } = relays(), one = nostrIo("nostr", s, pool, 0), two = nostrIo("nostr", s, pool, 0);
+    const { pool } = relays(), one = nostrIo("nostr:wss://r0.test", s, pool, 0), two = nostrIo("nostr:wss://r0.test", s, pool, 0);
     expect(await one.put(0, "aa")).toBe(true);
     expect(await two.put(1, "bb")).toBe(true);
     expect(await one.put(1, "cc")).toBe(false); // rev 2 is taken
@@ -87,11 +82,11 @@ describe("nostr mailbox", () => {
   it("a write overtaken at the same revision is flagged, and merges without losing either side", async () => {
     const { pool } = relays();
     device("A");
-    expect(await nostrIo("nostr", s, pool, 0).put(0, "aa")).toBe(true);
+    expect(await nostrIo("nostr:wss://r0.test", s, pool, 0).put(0, "aa")).toBe(true);
     device("B"); // didn't see A's write yet: relays without compare-and-swap let it replace A's
-    expect(await nostrIo("nostr", s, { ...pool, querySync: async () => [] } as Pool, 0).put(0, "bb")).toBe(true);
+    expect(await nostrIo("nostr:wss://r0.test", s, blind(pool), 0).put(0, "bb")).toBe(true);
     device("A");
-    expect(await nostrIo("nostr", s, pool, 0).get()).toEqual({ rev: 1, blob: "bb", fork: true });
+    expect(await nostrIo("nostr:wss://r0.test", s, pool, 0).get()).toEqual({ rev: 1, blob: "bb", fork: true });
     const list = (...ids: number[]) => ({ data: { notes: { items: ids.map((id) => ({ id })) } } });
     const theirs = list(2); // B's write, without A's item 1
     const io = { get: async () => ({ rev: 1, blob: seal(s.key, theirs, s.id, 1), fork: true }), put: async () => true };
@@ -99,15 +94,15 @@ describe("nostr mailbox", () => {
   });
 
   it("a head whose parts haven't arrived reads as not ready, not as empty", async () => {
-    const { pool, setDrop } = relays(), io = nostrIo("nostr", s, pool, 0);
-    setDrop((e) => /:\d+:1$/.test(e.tags[0][1]));
+    const { pool, setDrop } = relays(), io = nostrIo("nostr:wss://r0.test", s, pool, 0);
+    setDrop((e) => e.tags[0][1].endsWith(":1")); // the second part
     await io.put(0, "ef".repeat(100_000));
     await expect(io.get()).rejects.toThrow(/hasn't reached/);
   });
 
   it("relays see neither the space id's key nor who you are", async () => {
     const { pool, ev } = relays();
-    await nostrIo("nostr", s, pool, 0).put(0, "aa");
+    await nostrIo("nostr:wss://r0.test", s, pool, 0).put(0, "aa");
     const e = [...ev.values()][0];
     expect(e.kind).toBe(30078);
     expect(e.tags).toEqual([["d", s.id]]);

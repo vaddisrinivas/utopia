@@ -102,7 +102,9 @@ Not yet. The Mac app is a different build without Siri's app intents; use [actio
 - Run an action that needs the screen (pickers, scanning, sharing).
 - Answer a question without an AI set up in Settings; it opens the assistant instead.
 
-From Siri, Shortcuts and Gemini a request runs straight away, like a tap of your own, unless it takes something away: removing or clearing an app, clearing data, turning sync off, an action named delete, remove or clear. Those open Utopia on a screen that names the app and the action, and wait for **Run it**. A link (Assistant's, or any `utopia://voice/…` link) can come from anywhere, so every change it asks for waits for **Add it** or **Run it**.
+From Siri, Shortcuts and Gemini a request runs straight away, like a tap of your own, unless it takes something away: removing or clearing an app, clearing data, turning sync off, an action named delete, remove or clear. Those open Utopia on a screen that names the app and the action, and wait for **Run it**. A link (Assistant's, or any `utopia://voice/…` link) can come from anywhere, so every change it asks for waits for **Add it** or **Run it**, and a question it carries waits in the assistant's box until you tap **Send**.
+
+When a question to Siri, a watch or a car changes something and another step needs your yes, the answer says what was done and that the rest is not done yet: ask for that in Utopia. A question from a watch or a car that can't be answered there leaves a notification on your phone: it opens the assistant with the question in the box, and nothing is sent until you tap **Send**.
 
 "Ask Utopia" answers with this device's own AI first (Apple Intelligence, Gemini Nano), and your cloud key only when needed; see [which AI answers](assistant.md#which-ai-answers).
 

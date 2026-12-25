@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "goal-skill-levels",
   "name": "Skill Levels",
   "icon": "chart-line",
@@ -19,12 +19,14 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "target",
     "label": "Target",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "next",
@@ -56,300 +58,11 @@
    }
   ],
   "omit": [
-   "arplace"
+   "badge"
+  ],
+  "with": [
+   "place"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "skill",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/skills"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "here": [
-    {
-     "native": "location",
-     "into": "/draft/place"
-    },
-    {
-     "native": "haptic"
-    }
-   ],
-   "map": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/$event/lat"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "No place saved for this one"
-      }
-     ],
-     "else": [
-      {
-       "native": "openUrl",
-       "args": {
-        "@call": "formatString",
-        "args": {
-         "value": "https://maps.google.com/?q=${/$event/lat},${/$event/lng}"
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/skill"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Skill is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/skills",
-         "top": true,
-         "item": {
-          "skill": {
-           "@path": "/draft/skill"
-          },
-          "level": {
-           "@path": "/draft/level"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "next": {
-           "@path": "/draft/next"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/skills",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "skill": {
-           "@path": "/draft/skill"
-          },
-          "level": {
-           "@path": "/draft/level"
-          },
-          "target": {
-           "@path": "/draft/target"
-          },
-          "next": {
-           "@path": "/draft/next"
-          },
-          "place": {
-           "@path": "/draft/place"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Skill saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📈 Skill Levels\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "skill"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_here",
-     "component": "Button",
-     "child": "f_here_t",
-     "action": {
-      "event": {
-       "name": "here"
-      }
-     }
-    },
-    {
-     "id": "f_map",
-     "component": "Button",
-     "child": "f_map_t",
-     "action": {
-      "event": {
-       "name": "map",
-       "context": {
-        "lat": {
-         "@path": "/draft/place/lat"
-        },
-        "lng": {
-         "@path": "/draft/place/lng"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_here_t",
-     "component": "Text",
-     "text": "📍 Use my location"
-    },
-    {
-     "id": "f_map_t",
-     "component": "Text",
-     "text": "🗺 Open in maps"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "skills": {
-     "text": "skill"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "5c73997e1a18c671"
-   }
-  },
-  "permissions": [
-   "location",
-   "web"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "skill": "",
-    "level": 1,
-    "target": 1,
-    "next": "",
-    "place": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "skill"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -360,7 +73,9 @@
       "skill": "x",
       "level": 0,
       "target": 0,
-      "next": "x"
+      "next": "x",
+      "lat": 0,
+      "lng": 0
      }
     ]
    }

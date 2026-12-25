@@ -160,6 +160,49 @@ describe("Discover", () => {
   });
 });
 
+describe("Get is the one yes (W0001-017)", () => {
+  const full = (id: string, extra: object = {}) => parsePackage({ spec: "2", name: id, description: "A fixture", utopia: { id, permissions: { grants: ["camera"], reads: ["money.rows"] }, ...extra }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: "https://utopia.dev/catalog/v1", components: [{ id: "root", component: "Text", text: "hi" }] } }] }, true);
+  const press = async (load: boolean, id: string) => {
+    const { library } = await import("@utopia/device/device");
+    const spy = vi.spyOn(library, "fetchApp").mockResolvedValue(full(id));
+    await discover.warm?.();
+    expect(await discover.ops!.pick({ id })).toBe("app");
+    if (load) await discover.ops!.load({});
+    const about = (discover.state!() as { about: { get: string; sections: { title: string; lines: { text: string }[] }[] }[] }).about[0];
+    await discover.ops!.get({});
+    spy.mockRestore();
+    return { library, about };
+  };
+  it("the sheet lists everything that Get then allows, and a later ask is asked again", async () => {
+    const { asked } = await import("../src/shell/Consent");
+    const { library, about } = await press(true, "tea");
+    expect(about.sections[0].lines.map((l) => l.text)).toEqual(asked(library.get("tea")!).map((l) => `• ${l}`));
+    expect(about.get).toBe("Allow & open");
+    expect(library.granted("tea")).toBe(true);
+    library.install(full("tea", { permissions: { grants: ["camera", "microphone"], reads: ["money.rows"] } }));
+    expect(library.addedAsks("tea")?.permissions).toEqual(["microphone"]);
+  });
+  it("grants nothing to another file that arrived under the listed revision while the sheet was open", async () => {
+    const { library } = await import("@utopia/device/device");
+    const listed = INDEX.find((p) => p.utopia.id === "budget")!;
+    listed.utopia.rev = "abc";
+    const spy = vi.spyOn(library, "fetchApp").mockResolvedValue(full("budget", { rev: "abc" }));
+    await discover.warm?.();
+    expect(await discover.ops!.pick({ id: "budget" })).toBe("app");
+    await discover.ops!.load({});
+    library.install(full("budget", { rev: "abc", permissions: { grants: ["camera", "microphone"] } })); // it arrives while the sheet is open
+    await discover.ops!.get({});
+    spy.mockRestore();
+    delete listed.utopia.rev;
+    expect(library.granted("budget")).toBe(false);
+  });
+  it("grants nothing when the full list had not loaded", async () => {
+    const { library, about } = await press(false, "runs");
+    expect(about.get).toBe("Get");
+    expect(library.granted("runs")).toBe(false);
+  });
+});
+
 describe("Thirty apps (ADR 0027)", () => {
   it("the real list is thirty distinct apps that all ship, and browse over the whole catalog shows 30", () => {
     const ids: string[] = JSON.parse(readFileSync("packages/device/curated.json", "utf8")).ids, list = new Set(ids);
@@ -204,4 +247,18 @@ describe("searching a word that is also a category or family", () => {
     set("q", "Bills");
     expect(ids()).toEqual(["bills"]);
   });
+});
+
+it("a Get that failed is said above the list, not under thirty rows where nobody sees it", () => {
+  const screen = JSON.parse(readFileSync("apps/system/discover.utopia.json", "utf8")) as { messages: { updateComponents?: { components: { id: string; children?: unknown }[] }; createSurface?: { components?: { id: string; children?: unknown }[] } }[] };
+  const root = screen.messages.flatMap((m) => m.createSurface?.components ?? m.updateComponents?.components ?? []).find((c) => c.id === "root")!.children as string[];
+  expect(root.indexOf("appFail")).toBeGreaterThanOrEqual(0);
+  expect(root.indexOf("appFail")).toBeLessThan(root.indexOf("results"));
+});
+
+it("a link that is no app says why, not only that it is not one (AUDIT285-2)", async () => {
+  const { rt } = await open();
+  await rt.native("sys.discover.paste", { link: '{"name":"x"}' });
+  const [said] = (discover.state!() as { fail: { link: { msg: string }[] } }).fail.link;
+  expect(said?.msg).toContain("This app file has problems");
 });

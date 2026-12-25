@@ -70,7 +70,7 @@
   "place",
   "attach",
   "timer",
-  "money"
+  "weektarget"
  ],
  "replaces": [
   "timetrack-weekly-hours"

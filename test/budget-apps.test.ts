@@ -1,3 +1,4 @@
+// @no-shell
 // Money and Envelope budget, driven through their own actions: statement import (CSV, QIF splits), duplicates on a second import,
 // rules learned from an edit, splits, transfers, bills that log themselves, reports and goals by date. All data is made up.
 import { compile } from "../scripts/lib/catalog";
@@ -83,19 +84,19 @@ describe.each([
     await a.set("/sdraft/cat", [food]);
     await a.act("save_split");
     expect(a.rt.failures).toEqual([]);
-    const after = a.v(tx) as Row[];
+    const after = a.v("view/all") as Row[];
     expect(after.find((t) => t.id === one.id)!.amount).toBe(Math.round((Number(one.amount) - 10) * 100) / 100);
     expect(after.find((t) => t.split === one.id)).toMatchObject({ amount: 10, [cat]: food });
   });
 
   it("moves money between accounts: an asset goes down, a debt paid off goes down too", async () => {
     const a = open(id, { name: "", text: "" });
-    const accts = a.v("accounts") as Row[], from = accts.find((x) => x.kind === "Asset")!, to = accts.find((x) => x.kind === "Debt")!;
+    const accts = a.v("view/accounts") as Row[], from = accts.find((x) => x.kind === "Asset")!, to = accts.find((x) => x.kind === "Debt")!;
     await a.act("transfer");
     await a.set("/tdraft/from", [from.name]); await a.set("/tdraft/to", [to.name]); await a.set("/tdraft/amount", 100);
     await a.act("save_transfer");
     expect(a.rt.failures).toEqual([]);
-    const now = a.v("accounts") as Row[];
+    const now = a.v("view/accounts") as Row[];
     expect(now.find((x) => x.id === from.id)!.balance).toBe(Math.round((Number(from.balance) - 100) * 100) / 100);
     expect(now.find((x) => x.id === to.id)!.balance).toBe(Math.round((Number(to.balance) - 100) * 100) / 100);
     await a.set("/tdraft/to", [from.name]); await a.set("/tdraft/from", [from.name]); await a.set("/tdraft/amount", 5);
@@ -128,7 +129,7 @@ describe.each([
   it("reconciles an account to the statement: lines marked cleared, the difference logged", async () => {
     const a = open(id, { name: "statement.csv", text: CSV });
     await a.act("import"); await a.act("imp_pick");
-    const acct = (a.v("accounts") as Row[])[0];
+    const acct = (a.v("view/accounts") as Row[])[0];
     await a.set("/imp/account", [acct.name]);
     await a.act("imp_go");
     const mine = () => (a.v(tx) as Row[]).filter((t) => t.account === acct.name);
@@ -138,14 +139,14 @@ describe.each([
     await a.set("/ui/rbal", Number(acct.balance) + 12.5);
     await a.act("save_reconcile");
     expect(a.rt.failures).toEqual([]);
-    expect((a.v("accounts") as Row[])[0].balance).toBe(Number(acct.balance) + 12.5);
+    expect((a.v("view/accounts") as Row[])[0].balance).toBe(Number(acct.balance) + 12.5);
     expect((a.v("transfers") as Row[])[0]).toMatchObject({ name: "Reconciliation adjustment", amount: 12.5, account: acct.name });
     expect(a.toasts.at(-1)).toBe("Reconciled · adjusted by 12.50");
   });
 
   it("an entry keeps its account and cleared mark through an edit", async () => {
     const a = open(id, { name: "", text: "" });
-    const t = (a.v(tx) as Row[])[0], acct = (a.v("accounts") as Row[])[1];
+    const t = (a.v(tx) as Row[])[0], acct = (a.v("view/accounts") as Row[])[1];
     await a.act(edit, { id: t.id, cat: t[cat] });
     expect(a.v(`${draft.slice(1)}/account`)).toHaveLength(1); // the picker holds a list
     await a.set(`${draft}/account`, [acct.name]); await a.set(`${draft}/cleared`, true);
@@ -173,12 +174,12 @@ describe.each([
 describe.each([{ id: "money", lst: "budgets", key: "cat", lim: "limit" }, { id: "envelope-budget", lst: "envelopes", key: "name", lim: "budget" }])("$id budget moves", ({ id, lst, key, lim }) => {
   it("moves budget between categories, never more than one has", async () => {
     const a = open(id, { name: "", text: "" });
-    const [e1, e2] = a.v(lst) as Row[];
+    const [e1, e2] = a.v(`view/${lst}`) as Row[];
     await a.act("transfer");
     await a.set("/mdraft/from", [e1[key]]); await a.set("/mdraft/to", [e2[key]]); await a.set("/mdraft/amount", 50);
     await a.act("move_budget");
     expect(a.rt.failures).toEqual([]);
-    const [n1, n2] = a.v(lst) as Row[];
+    const [n1, n2] = a.v(`view/${lst}`) as Row[];
     expect([n1[lim], n2[lim]]).toEqual([Number(e1[lim]) - 50, Number(e2[lim]) + 50]);
     await a.set("/mdraft/from", [e1[key]]); await a.set("/mdraft/to", [e2[key]]); await a.set("/mdraft/amount", 1e6);
     await a.act("move_budget");

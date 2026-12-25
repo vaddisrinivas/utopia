@@ -1,3 +1,4 @@
+// @no-shell
 // The feature map (RELEASE-2.7 §17, ADR 0059): the tree in docs/reference/features.{md,json} is generated from the code, complete, and current.
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

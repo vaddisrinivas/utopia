@@ -30,7 +30,8 @@
     "key": "score",
     "label": "Score",
     "type": "number",
-    "unit": "%"
+    "unit": "%",
+    "sum": false
    }
   ],
   "seed": [
@@ -87,24 +88,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/grades"
-         },
-         "above": {
-          "day": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "score"
       }
@@ -363,18 +347,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -541,7 +513,8 @@
       "student": "x",
       "assign": "x",
       "day": "2026-01-01",
-      "score": 0
+      "score": 0,
+      "remind": false
      }
     ]
    }

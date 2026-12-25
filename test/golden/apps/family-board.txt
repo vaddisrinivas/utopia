@@ -75,9 +75,12 @@ newer data kept: 2
     Text#who_h text="Who is it for?" variant="caption"
     List#who direction="horizontal"
       rows /members ×4
-        Badge#who_b text="For Mia" tone="accent"
-        … 3 more rows #da8edfea35
-    Badge#who_b text="For Mia" tone="accent"
+        Button#who_b action=pickWho{"name":"Mia"} variant="borderless" @accessibility={"label":"Pick person"}
+          Column#who_b_t align="center"
+            Avatar#who_av name="Mia" size=44
+            Text#who_nm text="Mia" variant="caption"
+        … 3 more rows #5f7d4c7798
+    Badge#who_for text="For Mia" tone="accent"
     DateTimeInput#f_d label="Day" value="" enableDate=true
     DateTimeInput#f_tm label="Time" value="" enableDate=false enableTime=true
     ChoicePicker#kind label="Kind" displayStyle="chips" variant="mutuallyExclusive" value="🚗" options=[{"label":"🚗 Pickup","value":"🚗"},{"label":"⚽ Sport","…#9fe4182d15
@@ -93,17 +96,16 @@ claim button={"id":"e0"} toast=["Mum has it 🚗"] native=[["haptic",null]]
   /view/next/driver = "Mum"
   /view/open = 3
   /view/upcoming/0/driver = "Mum"
-  headless ok "Mum has it 🚗" #6d8a7dab9e
+  headless refused "Family Board: Only part of it was done, and that part is save…#81bcc03101 #b4d3a851da
 drive button={"place":"Leisure Centre"} native=[["navigate",{"to":"Leisure Centre"}]]
 import button={} toast=["Imported 0 events from your calendar"] native=[["events",{"days":14}]]
   /ui/got = 0
-  headless ok "Imported 0 events from your calendar" #c4c9b14fbf
+  headless ok "Imported 0 events from your calendar" #b18988275f
 pickMe button={"name":"Mia"} toast=["Hi Mia"]
   /ui/me = "Mia"
-  headless ok "Hi Sample" #c24a412383
-pickWho args={}
-  /draft/who = ∅
-  headless ok "Done" #7976b30802
+  headless ok "Hi Sample" #74c33b8666
+pickWho button={"name":"Mia"}
+  headless ok "Done" #22bfee93b6
 remove button={"id":"e0"} toast=["Removed"]
   /events = [{"date":"2026-12-09","driver":"Mum","id":"e1","kind":…#f0cf9e18f1
   /view/byWho/0/label = "Leo"
@@ -122,10 +124,10 @@ remove button={"id":"e0"} toast=["Removed"]
   /view/open = 3
   /view/text = "Dentist · Football practice · Nativity play · Grandma…#c60d85a107
   /view/upcoming = [{"date":"2026-12-09","driver":"Mum","id":"e1","kind":…#f0cf9e18f1
-  headless ok "Removed" #6d8a7dab9e
+  headless ok "Removed" #b4d3a851da
 share button={} native=[["share","📅 Coming up: Swim lesson · Dentist · Football practice · Nativity play · Grandma's birthday · School pickup"]]
 today button={}
-  headless ok "Done" #6d8a7dab9e
+  headless ok "Done" #b4d3a851da
 
 ## expressions ×42
 {"@call":"addSeconds","args":{"date":{"@pa…#5f065e5118 → "2026-03-14T14:39:26.000Z"

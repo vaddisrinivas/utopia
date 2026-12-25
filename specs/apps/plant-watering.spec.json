@@ -217,6 +217,18 @@
         "days": -7
        }
       }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 1
+       }
+      }
      }
     }
    },
@@ -510,7 +522,7 @@
            "values": [
             "p",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -3158,7 +3170,8 @@
       "kind": "x",
       "date": "2026-01-01",
       "note": "x",
-      "photo": "x"
+      "photo": "x",
+      "remind": false
      }
     ]
    }

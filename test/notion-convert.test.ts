@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MessageProcessor, type ServerMessage } from "@utopia/a2ui";
 import { catalogFor } from "@utopia/runtime/package";
-import { NOTION_API_VERSION, appsToNotion, groupNotionObjects, notionToApps, type NotionExport } from "@utopia/blocks/convert";
+import { NOTION_API_VERSION, appsToNotion, notionToApps, type NotionExport } from "@utopia/blocks/convert";
 import { NOTION_CATALOG_ID, NOTION_COMPONENT_TYPES, notionCatalog } from "@utopia/blocks/notionCatalog";
 import type { Block, Database, Page, RichText } from "@utopia/blocks/notion";
 import basic from "../spec/a2ui-v1.0/basic_catalog.json";
@@ -108,11 +108,8 @@ describe("Notion <-> Utopia converter (ADR 0073)", () => {
     expect(back.pages[0].children!.at(-1)).toEqual(page.children!.at(-1));
   });
 
-  it("groups loose API objects into databases, rows and pages; refuses another API version", () => {
-    const g = groupNotionObjects([page, row(1), db, row(2)]);
-    expect(g.databases[0].rows.map((r) => r.id)).toEqual([row(1).id, row(2).id]);
-    expect(g.pages).toEqual([page]);
-    const apps = notionToApps(g);
+  it("refuses another API version", () => {
+    const apps = notionToApps(sample);
     apps[0].utopia.notion.apiVersion = "1999-01-01";
     expect(() => appsToNotion(apps)).toThrow(/version/);
   });

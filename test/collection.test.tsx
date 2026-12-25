@@ -2,13 +2,12 @@
 // The one collection (ADR 0040): what the migration carries over (who sees an action, its screen reader name, danger never the row's tap) and what the renderer does with it.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
-import { collections } from "@utopia/forge/collection";
+import { collections } from "../scripts/lib/collection";
 
 const win = vi.hoisted(() => ({ width: 1200 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
-afterEach(cleanup);
 
 const ev = (name: string) => ({ event: { name, context: { id: { "@path": "id" } } } });
 const ROWS = [{ id: "a", name: "Alpha", price: "10.5", mine: true }, { id: "b", name: "Bravo", price: "10.25", mine: false }, { id: "c", name: "Charlie", price: "9", mine: true }];
@@ -125,4 +124,16 @@ describe("Escape in a list with a selection", () => {
     await act(async () => {});
     expect(press()).toBe(false); // nothing left to clear: Escape is the app's again
   });
+});
+
+it("two showings of one repeating event are two rows with their own keys", async () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  await mount({}, 1200, [{ id: "s1", key: "s1@2026-01-05", occ: "2026-01-05", name: "Stand-up" }, { id: "s1", key: "s1@2026-01-06", occ: "2026-01-06", name: "Stand-up" }, { id: "s1", key: "s1@2026-01-06+1", occ: "2026-01-06", name: "Stand-up" }]);
+  expect(error.mock.calls.filter((c) => String(c[0]).includes("same key"))).toEqual([]);
+  error.mockRestore();
+});
+
+it("a phone row says each thing once: what stands under the name is not repeated in the small line", async () => {
+  const { view } = await mount({ item: { title: "name", sub: "price", meta: ["price", "id"] } }, 390);
+  expect(view.container.textContent?.split("10.25").length).toBe(2);
 });

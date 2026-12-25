@@ -1,6 +1,6 @@
 // The relay's connector routes (scripts/relay.mts): /fwd passes a call on to a connector's own service; /hook queues webhooks sealed to
 // one device. And the Workflows triggers on top: `when: "connector"` (new items an op lists) and `when: "webhook"`.
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONNECTORS } from "./fixtures/connectors";
@@ -20,8 +20,8 @@ vi.mock("undici", async (orig) => ({ ...(await orig<typeof import("undici")>()),
 vi.mock("@utopia/net/log", () => ({ log: (_a: string, _k: string, m: string) => void mem.logs.push(m) }));
 
 const { allowApp, callConnector, fwdRefusal, relayFor, setBuiltIns, setCred, setRelayOn } = await import("@utopia/runtime/connectors");
-const { checkWhens } = await import("@utopia/runner/flows");
-const { drainHooks, hookAddress, hookSecret } = await import("@utopia/runner/webhooks");
+const { checkWhens, flowRuns } = await import("@utopia/runner/flows");
+const { drainHooks, hookAddress, hookSecret, hooksDone } = await import("@utopia/runner/webhooks");
 const { signHook } = await import("@utopia/net/guard");
 const signed = (o: Record<string, unknown>) => JSON.stringify(signHook(hookSecret(), o));
 
@@ -114,7 +114,7 @@ describe("/hook: webhooks sealed to this device", () => {
     expect((await real(at, { method: "POST", body: "plain words" })).status).toBe(202); // the relay keeps it; the device refuses it (unsigned)
     const stored = readdirSync(join(dir, "hooks")).map((f) => readFileSync(join(dir, "hooks", f), "utf8")).join();
     expect(stored).not.toMatch(/Order 42|plain words/);
-    expect(await drainHooks()).toEqual([{ title: "Order 42 shipped" }]); // an unsigned post is dropped, and logged
+    expect(await drainHooks()).toEqual([{ title: "Order 42 shipped", ts: expect.any(Number) }]); // an unsigned post is dropped, and logged
     expect(await drainHooks()).toEqual([]);
   });
 
@@ -178,5 +178,91 @@ describe("workflow triggers from outside", () => {
     await checkWhens(T + 1);
     const runs = (JSON.parse(localStorage.getItem("utopia:flowRuns")!) as { text: string }[]).map((r) => r.text).reverse();
     expect(runs).toEqual(["Notified: Hook: Hi", "Notified: Hook: Buy", "Notified: Order 7"]);
+  });
+});
+
+describe("/hook: nothing is lost on the way, nothing runs twice", () => {
+  const ready = async () => { const at = hookAddress(); await new Promise((r) => setTimeout(r, 50)); return at; };
+  const post = (at: string, o: Record<string, unknown>, ts?: number) => real(at, { method: "POST", body: JSON.stringify(signHook(hookSecret(), o, ts)) });
+  /** The relay does the request; its answer to the first GET never arrives. */
+  const losesOne = () => { let lost = false; return (async (u, i) => { const r = await route(u, i); if (!lost && !i?.method) { lost = true; throw new TypeError("fetch failed"); } return r; }) as typeof fetch; };
+  const left = () => readdirSync(join(dir, "hooks")).flatMap((f) => (JSON.parse(readFileSync(join(dir, "hooks", f), "utf8")) as { q: unknown[] }).q);
+  beforeEach(() => rmSync(join(dir, "hooks"), { recursive: true, force: true }));
+
+  it("a lost drain answer: the posts are still there, come once, and go when acknowledged", async () => {
+    const at = await ready(), lossy = losesOne();
+    await post(at, { n: 0 }); await post(at, { n: 1 });
+    await expect(drainHooks(lossy)).rejects.toThrow("fetch failed");
+    const got = (await drainHooks(lossy))!;
+    expect(got).toMatchObject([{ n: 0 }, { n: 1 }]);
+    expect(await drainHooks(lossy)).toEqual([]); // still being run: not handed out again
+    expect(left()).toHaveLength(2); // kept until the runs are recorded
+    await hooksDone(got, lossy);
+    expect(left()).toEqual([]);
+  });
+
+  it("is acknowledged after the runs are recorded, each run once", async () => {
+    const at = await ready();
+    mem.data.set("workflows", { flows: [{ id: "w", name: "Hook", when: "webhook", then: "notify", text: "got {n}" }] });
+    await post(at, { n: 7 });
+    await checkWhens(); await checkWhens();
+    await vi.waitFor(() => expect(left()).toEqual([]));
+    expect(flowRuns().filter((r) => r.flow === "Hook")).toHaveLength(1);
+  });
+
+  it("two equal events are two runs", async () => {
+    const at = await ready(), now = Date.now();
+    mem.data.set("workflows", { flows: [{ id: "bell", name: "Bell", when: "webhook", then: "notify", text: "{event}" }, { id: "auto", alias: "Auto", triggers: [{ trigger: "webhook" }], actions: [{ action: "notify", data: { message: "{event}" } }] }] });
+    await post(at, { event: "ring" }, now); await post(at, { event: "ring" }, now + 1);
+    const before = flowRuns().length;
+    await checkWhens();
+    await vi.waitFor(() => expect(left()).toEqual([]));
+    expect(flowRuns().slice(0, flowRuns().length - before).map((r) => [r.flow, r.text]).sort()).toEqual([["Auto", "Notified: ring"], ["Auto", "Notified: ring"], ["Bell", "Notified: ring"], ["Bell", "Notified: ring"]]);
+  });
+
+  it("cut off before it finished (a restart): not run again, and said so", async () => {
+    const at = await ready();
+    await post(at, { n: 1 });
+    expect(await drainHooks()).toHaveLength(1);
+    vi.resetModules(); // the app starts again
+    const again = await import("@utopia/runner/webhooks"), got = (await again.drainHooks())!;
+    expect(got).toEqual([]);
+    expect(again.hooksCut(got)).toBe(1);
+    expect(left()).toHaveLength(1);
+    await again.hooksDone(got);
+    expect(left()).toEqual([]);
+  });
+
+  it("a relay from before this: the drain is as it was, and nothing is acknowledged", async () => {
+    await ready();
+    const calls: string[] = [], old = (async (_u, i) => { calls.push(i?.method ?? "GET"); return Response.json({ items: [] }); }) as typeof fetch;
+    const got = (await drainHooks(old))!;
+    await hooksDone(got, old);
+    expect(calls).toEqual(["GET"]);
+  });
+
+  it("a post that waited is judged by when the relay got it; an old one posted now, or posted twice, is refused", async () => {
+    const at = await ready(), now = Date.now();
+    await post(at, { n: "waited" });
+    await post(at, { n: "stale" }, now - 3_600_000);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 3_600_000);
+    try {
+      const got = (await drainHooks())!;
+      expect(got).toMatchObject([{ n: "waited" }]);
+      expect(got).toHaveLength(1);
+      expect(mem.logs).toContain("refused a post: too old");
+      await hooksDone(got);
+    } finally { clock.mockRestore(); }
+  });
+
+  it("the same signed post again, after a restart, is a replay", async () => {
+    const at = await ready(), body = JSON.stringify(signHook(hookSecret(), { n: 9 }));
+    await real(at, { method: "POST", body });
+    const got = (await drainHooks())!;
+    await hooksDone(got);
+    vi.resetModules();
+    await real(at, { method: "POST", body });
+    expect(await (await import("@utopia/runner/webhooks")).drainHooks()).toEqual([]);
+    expect(mem.logs).toContain("refused a post: replayed");
   });
 });

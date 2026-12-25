@@ -9,6 +9,8 @@ import { start, type ActionPort, type Json, type Registry } from "../logic";
 import { createSandbox, type Json as WJson } from "../wasm";
 import { tryParse } from "@utopia/util/json";
 import { djb2add } from "@utopia/util/hash";
+import { netFetch } from "@utopia/net/fetch";
+const fetch = netFetch("jobs");
 
 export type Trigger =
   | { kind: "time"; everyMs: number; from?: number } // fires once per slot of `everyMs` since `from` (default 0); a missed slot fires once, never a backlog
@@ -22,8 +24,8 @@ export type Event =
   | { kind: "webhook"; text: string; now?: number }
   | { kind: "location"; id: string; type: "arrive" | "leave"; at: number }
   | { kind: "email"; id: string; from: string; subject: string; body?: string };
-export type Store = { get(k: string): string | null; set(k: string, v: string): void };
-export type Exec = (capability: string, args: unknown, caller: { kind: "job"; id: string }) => Promise<{ ok: boolean; text?: string; value?: unknown }>;
+type Store = { get(k: string): string | null; set(k: string, v: string): void };
+type Exec = (capability: string, args: unknown, caller: { kind: "job"; id: string }) => Promise<{ ok: boolean; text?: string; value?: unknown }>;
 export type Deps = {
   store: Store;
   exec: Exec;
@@ -47,11 +49,11 @@ const substitute = (v: unknown, get: (n: string) => string | undefined): unknown
   return v;
 };
 /** Text with every known secret value blanked: used on everything a run returns, logs or audits. */
-export const scrub = (text: string, d: Pick<Deps, "secrets">, names: string[]): string =>
+const scrub = (text: string, d: Pick<Deps, "secrets">, names: string[]): string =>
   names.reduce((t, n) => { const s = d.secrets?.(n); return s ? t.split(s).join("[secret]") : t; }, text);
 
 /** The key that makes this firing happen once, or null when the event doesn't match the trigger. */
-export function claimKey(job: Job, e: Event, d: Pick<Deps, "secrets">): { key: string } | { why: string } {
+function claimKey(job: Job, e: Event, d: Pick<Deps, "secrets">): { key: string } | { why: string } {
   const t = job.trigger;
   if (t.kind !== e.kind) return { why: "not this trigger" };
   if (t.kind === "time" && e.kind === "time") {
@@ -77,6 +79,21 @@ const hash = djb2add;
 const FIRED = (id: string) => `jobs:fired:${id}`, MAX_KEYS = 200;
 const fired = (d: Deps, id: string): string[] => { return tryParse(d.store.get(FIRED(id)), []); };
 
+/** What the job does, once claimed: its code, its logic or its steps. */
+async function perform(job: Job, e: Event, d: Deps, exec: ActionPort["run"], who: string, now: number): Promise<string> {
+  let text = "ok";
+  if (job.code) text = await runCode(job, e, d, exec, now);
+  else if (job.logic) {
+    const pending: Promise<unknown>[] = [];
+    const run = start(job.logic, job.registry, { run: (c, a) => { const p = Promise.resolve(exec(c, a, who)); pending.push(p); return p; } }, { caller: who, input: e });
+    const broke = await run.done.then(() => undefined, (e: unknown) => e);
+    await Promise.all(pending);
+    run.stop();
+    if (broke) throw broke; // never "ran" for logic that stopped half way
+  } else for (const s of job.steps ?? []) await exec(s.capability, s.args, who);
+  return text;
+}
+
 /** Offers one event to one job. Fires the workflow at most once per key, across restarts; refuses what doesn't verify. */
 export async function fire(job: Job, e: Event, d: Deps, now = Date.now()): Promise<Outcome> {
   const names = secretNames(job);
@@ -96,15 +113,7 @@ export async function fire(job: Job, e: Event, d: Deps, now = Date.now()): Promi
     return r.value;
   };
   try {
-    let text = "ok";
-    if (job.code) text = await runCode(job, e, d, exec, now);
-    else if (job.logic) {
-      const pending: Promise<unknown>[] = [];
-      const run = start(job.logic, job.registry, { run: (c, a) => { const p = Promise.resolve(exec(c, a, who)); pending.push(p); return p; } }, { caller: who, input: e });
-      await run.done.catch(() => undefined);
-      await Promise.all(pending);
-      run.stop();
-    } else for (const s of job.steps ?? []) await exec(s.capability, s.args, who);
+    const text = await perform(job, e, d, exec, who, now);
     d.log?.(scrub(`${job.id}: ran`, d, names));
     return { fired: true, ok: true, text: scrub(text, d, names) };
   } catch (err) {

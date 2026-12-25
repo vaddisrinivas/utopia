@@ -1,0 +1,425 @@
+{
+ "id": "lent",
+ "summary": "Who has it: lent to whom, since when and when it should come back, what is late, and who had it before.",
+ "provides": [
+  "function:filter",
+  "component:Badge"
+ ],
+ "lists": {
+  "loans": {
+   "what": "text",
+   "item": "id",
+   "who": "text",
+   "out": "date",
+   "back": "date"
+  }
+ },
+ "data": {
+  "loans": []
+ },
+ "extend": {
+  "shape": {
+   "lent_to": "text",
+   "lent_on": "date",
+   "back_by": "date"
+  },
+  "draft": {
+   "lent_to": "",
+   "lent_on": "",
+   "back_by": ""
+  }
+ },
+ "ui": {
+  "ln": "",
+  "lr": {}
+ },
+ "computed": {
+  "/view/lent": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "lent_to": ""
+      }
+     }
+    },
+    "by": "back_by"
+   }
+  },
+  "/view/s/overdue": {
+   "@call": "count",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "lent_to": ""
+      }
+     }
+    },
+    "above": {
+     "back_by": ""
+    },
+    "below": {
+     "back_by": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   }
+  },
+  "/view/loans": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@path": "/loans"
+    },
+    "by": "back",
+    "desc": true
+   }
+  }
+ },
+ "form": {
+  "fields": [
+   "f_lent",
+   "f_backby"
+  ],
+  "components": [
+   {
+    "id": "f_lent",
+    "component": "TextField",
+    "label": "Lent to",
+    "placeholder": "Empty: it is here",
+    "value": {
+     "@path": "/draft/lent_to"
+    }
+   },
+   {
+    "id": "f_backby",
+    "component": "DateTimeInput",
+    "label": "Back by",
+    "enableDate": true,
+    "value": {
+     "@path": "/draft/back_by"
+    },
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/draft/lent_to"
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "late_b",
+   "component": "Badge",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "Not back in time: ${/view/s/overdue}"
+    }
+   },
+   "visible": {
+    "@call": "gt",
+    "args": {
+     "a": {
+      "@path": "/view/s/overdue"
+     },
+     "b": 0
+    }
+   }
+  },
+  {
+   "id": "t_lent",
+   "component": "Column",
+   "children": [
+    "ln_none",
+    "ln_list",
+    "ln_h",
+    "ln_past"
+   ]
+  },
+  {
+   "id": "ln_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Nothing is lent out. Write a name in Lent to when someone takes one.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/lent"
+     }
+    }
+   }
+  },
+  {
+   "id": "ln_list",
+   "component": "List",
+   "children": {
+    "path": "/view/lent"
+   },
+   "item": {
+    "title": "{{title}}",
+    "sub": "lent_to",
+    "meta": [
+     {
+      "field": "lent_on",
+      "label": "Since"
+     },
+     {
+      "field": "back_by",
+      "label": "Back by"
+     }
+    ]
+   },
+   "primary": {
+    "label": "It is back",
+    "action": {
+     "event": {
+      "name": "lent_back",
+      "context": {
+       "id": {
+        "@path": "id"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Edit",
+     "a11y": "{{editLabel}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ln_h",
+   "component": "Text",
+   "text": "### Came back",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/loans"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ln_past",
+   "component": "List",
+   "children": {
+    "path": "/view/loans"
+   },
+   "item": {
+    "title": "what",
+    "sub": "who",
+    "meta": [
+     "out",
+     "back"
+    ]
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "late_b",
+   "order": 19
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Lent out",
+   "child": "t_lent",
+   "order": 14
+  }
+ ],
+ "hooks": {
+  "after_save": [
+   {
+    "set": "/ui/ln",
+    "to": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/editing"
+        }
+       }
+      },
+      "then": {
+       "@path": "/{{items}}/0/id"
+      },
+      "else": {
+       "@path": "/ui/editing"
+      }
+     }
+    }
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/ui/ln"
+    },
+    "with": {
+     "lent_on": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/lent_to"
+         }
+        }
+       },
+       "then": "",
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/lent_on"
+           }
+          }
+         },
+         "then": {
+          "@call": "today",
+          "args": {}
+         },
+         "else": {
+          "@path": "/draft/lent_on"
+         }
+        }
+       }
+      }
+     },
+     "back_by": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/lent_to"
+         }
+        }
+       },
+       "then": "",
+       "else": {
+        "@path": "/draft/back_by"
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "actions": {
+  "lent_back": [
+   {
+    "set": "/ui/lr",
+    "to": {
+     "@call": "find",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "id": {
+       "@path": "/$event/id"
+      }
+     }
+    }
+   },
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@path": "/ui/lr/lent_to"
+        }
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "add": "/loans",
+      "item": {
+       "what": {
+        "@path": "/ui/lr/{{title}}"
+       },
+       "item": {
+        "@path": "/$event/id"
+       },
+       "who": {
+        "@path": "/ui/lr/lent_to"
+       },
+       "out": {
+        "@path": "/ui/lr/lent_on"
+       },
+       "back": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     },
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/$event/id"
+      },
+      "with": {
+       "lent_to": "",
+       "lent_on": "",
+       "back_by": ""
+      }
+     },
+     {
+      "toast": "Back again"
+     }
+    ]
+   }
+  ]
+ }
+}

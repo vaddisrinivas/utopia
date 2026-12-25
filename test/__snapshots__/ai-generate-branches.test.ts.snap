@@ -1,0 +1,71 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`writing the whole file > a change may not touch what the app protects 1`] = `
+"That file failed validation:
+action:run is protected (utopia.about.protected): leave it exactly as it was
+Fix every problem. Reply with the full corrected JSON only."
+`;
+
+exports[`writing the whole file > a clean file that does nothing when played gets the repair round too 1`] = `
+[
+  "tool-wc",
+  2,
+  "That file failed validation:
+When the app was played with scripted add / edit / run actions:
+- nothing happened
+Fix every problem. Reply with the full corrected JSON only.",
+]
+`;
+
+exports[`writing the whole file > repairs what code can, and says what it repaired 1`] = `
+[
+  "tool-wc",
+  [
+    "dropped unknown key utopia/nonsense",
+  ],
+]
+`;
+
+exports[`writing the whole file > says what is wrong when nothing works 1`] = `
+"Could not build a valid app — try describing it differently.
+No JSON in reply"
+`;
+
+exports[`writing the whole file > sends an unreadable or broken reply back with what is wrong, three times, then tries the guided way 1`] = `
+[
+  {
+    "content": "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the full corrected JSON only.",
+    "role": "user",
+  },
+  {
+    "content": "That file failed validation:
+messages must be a non-empty A2UI message list
+Fix every problem. Reply with the full corrected JSON only.",
+    "role": "user",
+  },
+  5,
+]
+`;
+
+exports[`writing the whole file > warnings get one repair round: what was asked for, lint, changed labels, edit notes > a change 1`] = `
+[
+  {
+    "purpose": "count",
+  },
+  2,
+  "That file failed validation:
+warning: action unused: no button triggers it
+warning: label changed, keep the person's wording unless asked: title.text: "# 🔤 Word Counter" → "Another word"
+warning: an edit note
+Fix every problem. Reply with the full corrected JSON only.",
+]
+`;
+
+exports[`writing the whole file > warnings get one repair round: what was asked for, lint, changed labels, edit notes > a new app 1`] = `
+"That file failed validation:
+warning: not what was asked
+warning: action unused: no button triggers it
+Fix every problem. Reply with the full corrected JSON only."
+`;

@@ -54,8 +54,8 @@ newer data kept: 2
     ChoicePicker#scope displayStyle="chips" value=["cycle"] options=[{"label":"This sprint","value":"cycle"},{"label":"Bac…#34f37489c7
     ChoicePicker#tagf displayStyle="chips" value=[""] options=[{"label":"Any type","value":""},{"label":"Feature","v…#592f1fdc70
     TextField#search label="Search" placeholder="Find cards…" value=""
+    ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
     Row#boards align="center"
-      ChoicePicker#boards_pick displayStyle="chips" value=[] options=[{"label":"Main","value":"Main"}] weight=1 @accessibility={"label":"Board"}
       TextField#boards_new placeholder="New board…" value="" @accessibility={"label":"New board name"}
       Button#boards_add variant="borderless" action=add_board{} @accessibility={"label":"Add board"}
         Text#boards_add_t text="+ Board"
@@ -150,28 +150,28 @@ newer data kept: 2
 
 ## actions
 add_board button={} toast=["Name the board first"]
-  headless ok "Name the board first" #67e19d7b69
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🗂️ "}]]
-  /ui/added = "added"
+  headless ok "Name the board first" #29baf47ca6
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"🗂️ "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #29baf47ca6
 check_add button={} toast=["Type a step first"]
-  headless ok "Type a step first" #67e19d7b69
+  headless ok "Type a step first" #29baf47ca6
 check_del button={"id":"k1"}
   /checks = [{"card":"s1","done":false,"id":"k2","text":"Error mes…#0cf5856924
   /view/checks = [{"card":"s1","done":false,"id":"k2","text":"Error mes…#0cf5856924
   /view/s/checks = 3
   /view/s/checksDone = 1
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #29baf47ca6
 check_toggle button={"id":"k1","v":true} native=[["haptic",null]]
   /checks/0/done = false
   /view/checks/0/done = false
   /view/s/checksDone = 1
-  headless ok "Done" #67e19d7b69
+  headless refused "Sprint Cards: What it was to change isn't there, so nothing changed"
 cycle button={} →cycle
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #29baf47ca6
 cycle_done button={} toast=["Sprint 12 · ends Dec 19"]
-  headless ok "Sprint 12 · ends Dec 19" #67e19d7b69
+  headless ok "Sprint 12 · ends Dec 19" #29baf47ca6
 cycle_next button={} toast=["Sprint 13 started · 4 unfinished carried over"] native=[["haptic",null]]
   /cards/0/cycle = 13
   /cards/1/cycle = 13
@@ -200,7 +200,7 @@ cycle_next button={} toast=["Sprint 13 started · 4 unfinished carried over"] na
   /view/scoped = [{"cycle":13,"done":"","due":"2026-12-09","id":"s1","o…#b600a123e5
   /view/todo/0/cycle = 13
   /view/todo/1/cycle = 13
-  headless ok "Sprint 13 started · 4 unfinished carried over" #baf3dc2fc3
+  headless ok "Sprint 13 started · 0 unfinished carried over" #e934039064
 edit args={} →edit
   /draft/done = ∅
   /draft/due = ∅
@@ -209,14 +209,15 @@ edit args={} →edit
   /draft/photo = ∅
   /draft/points = ∅
   /draft/priority = ∅
+  /draft/remind = ∅
   /draft/stage = ∅
   /draft/title = ∅
   /draft/type = ∅
   /ui/editing = ∅
-  headless ok "Done" #8b32f9cf49
+  headless ok "Done" #4625e846ec
 new button={} →add
   /draft/due = "2026-03-21"
-  headless ok "Done" #270c8181db
+  headless ok "Done" #f8e9d5fe1a
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Card deleted"]
@@ -224,12 +225,12 @@ remove button={} toast=["Card deleted"]
   /view/checks = []
   /view/s/checks = 0
   /view/s/checksDone = 0
-  headless ok "Card deleted" #7423874322
+  headless ok "Card deleted" #29baf47ca6
 save button={} toast=["Give the card a title first"]
-  headless ok "Give the card a title first" #67e19d7b69
+  headless ok "Give the card a title first" #29baf47ca6
 share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login page\n• Crash on photo upload\n• Fix signup email typo\n• Onboarding tips\n• API docs for /ord…#24a3bba90a
 
-## expressions ×68
+## expressions ×69
 {"@call":"add","args":{"a":{"@path":"/cycle/n"},"b":1}} → 13
 {"@call":"addDays","args":{"date":{"@call"…#6158b8b4a3 → "2026-03-21"
 {"@call":"addDays","args":{"date":{"@path"…#50ef0f3054 → "2027-01-02"
@@ -265,6 +266,7 @@ share button={} native=[["share","🗂️ Sprint Cards · Sprint 12\n• Login p
 {"@call":"formatString","args":{"value":"S…#721044d493 → "Sprint 12 started · 0 unfinished carried over"
 {"@call":"formatString","args":{"value":"S…#d6eb7e561d → "Sprint 12 · ends Dec 19"
 {"@call":"formatString","args":{"value":"S…#cd8b338c44 → "Sprint 12"
+{"@call":"formatString","args":{"value":"k…#3b332a4469 → "kanban-sprint-board:🗂️ "
 {"@call":"formatString","args":{"value":"🗂…#8a030d00de → "🗂️ "
 {"@call":"formatString","args":{"value":"🗂…#85cee6f825 → "🗂️ "
 {"@call":"groupCount","args":{"field":"sta…#87fe96d56a → [{"label":"Done","value":2},{"label":"Doing","…#4e3aa3eb93

@@ -21,7 +21,7 @@ const { library } = await import("@utopia/device/device");
 const { SysApp } = await import("../src/shell/sys");
 const { scope } = await import("../src/shell/capabilities");
 
-type Row = { id: string; fav: boolean; recent: boolean; loose: boolean; archived: boolean };
+type Row = { id: string; fav: boolean; recent: boolean; loose: boolean; archived: boolean; here: boolean };
 const files = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).sort();
 /** Apps with a name of their own (not a word Home itself shows), parsed once. */
 const pool = (() => {
@@ -49,7 +49,7 @@ describe.each([[390, 844], [1280, 800]])("Home at %ix%i", (width) => {
       await act(async () => void render(<SysApp id="start" />));
       expect(await screen.findByRole("button", { name: "Get more apps" })).toBeTruthy();
       expect(screen.queryAllByRole("button", { name: "Get more apps" })).toHaveLength(1);
-      if (width < 600) expect(screen.getAllByRole("button", { name: /^Search your apps/ })).toHaveLength(1);
+      if (width < 600) expect(screen.getAllByRole("button", { name: /^Search, ask or make$/ })).toHaveLength(1);
       await act(async () => fireEvent.click(screen.getByRole("button", { name: "Get more apps" })));
       expect(push).toHaveBeenCalledWith("/discover");
       // the data Home draws from: each shown app is in exactly one place
@@ -59,10 +59,10 @@ describe.each([[390, 844], [1280, 800]])("Home at %ix%i", (width) => {
         const places = [r.fav, r.recent, r.loose && !r.fav && !r.recent, inFolder.has(r.id)].filter(Boolean).length;
         expect(places, r.id).toBe(1);
       }
-      // and on screen: a loose app's name is drawn once
+      // and on screen: a loose app's name is drawn once; one already on Home (its card, or the sidebar, neither laid out here) has no icon as well
       for (const p of apps) {
         const r = rows.find((x) => x.id === p.utopia.id)!;
-        if (r.loose) expect(screen.queryAllByText(p.name, { exact: true }).length, p.name).toBe(1);
+        if (r.loose) expect(screen.queryAllByText(p.name, { exact: true }).length, p.name).toBe(r.here ? 0 : 1);
       }
       expect(errors).toEqual([]);
       spy.mockRestore();

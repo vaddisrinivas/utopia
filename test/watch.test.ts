@@ -1,4 +1,4 @@
-// The watch codec and its one adapter (packages/device/watch.ts, src/shell/watch.ts; docs/decisions/0033-watch-companions.md).
+// The watch codec and its one adapter (packages/device/watch.ts, packages/device/watchLink.ts; docs/decisions/0033-watch-companions.md).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeAsk, decodeWatch, watchDone, watchGlance, watchLayout, watchSession } from "@utopia/device/watch";
 
@@ -10,7 +10,7 @@ vi.mock("expo", async () => ({
     addListener: (_: string, f: (m: { json: string }) => void) => ((mod.listener = f), { remove: () => (mod.removed++, (mod.listener = null)) }),
   }),
 }));
-const { watchAsks, watchGlanceAlso, watchGlanceTo, watchTo } = await import("../src/shell/watch");
+const { watchAsks, watchGlanceAlso, watchGlanceTo, watchTo } = await import("../packages/device/watchLink");
 
 const msg = (o: object) => JSON.stringify({ v: 1, t: "in", ms: 1000, src: "watch", ...o });
 

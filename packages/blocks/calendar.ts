@@ -10,10 +10,13 @@
 import type RealICAL from "ical.js";
 import { hhmm, pad2, utcDay } from "@utopia/util/date";
 import { ICAL } from "./ical";
+import { Loading } from "@utopia/util/lazyLib";
+import windowsZones from "./windowsZones.json";
 import { RRule, Weekday, type Options } from "rrule";
 
-import { locale } from "@utopia/util/say";
+import { UserError, locale, w } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";
+import { shortId } from "@utopia/util/id";
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (v == null ? "" : String(v));
 const num = (v: unknown, d = 0) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
@@ -37,8 +40,12 @@ export const hereZone = () => {
   return here.zone;
 };
 const fmts = new Map<string, Intl.DateTimeFormat>();
+/** Outlook and Exchange write Windows zone names (CLDR windowsZones, territory 001); any other name is returned as it is. */
+const ianaZone = (name: string) => (Object.hasOwn(windowsZones, name) ? (windowsZones as Record<string, string>)[name] : name);
+const known = (tz: string) => { try { return !!new Intl.DateTimeFormat("en-US", { timeZone: tz }); } catch { return false; } };
 /** How far `tz` is ahead of UTC at instant `ms`, in ms. A zone this device doesn't know counts as UTC. */
-function offset(tz: string, ms: number) {
+function offset(name: string, ms: number) {
+  const tz = ianaZone(name); // also heals events already saved under an Outlook name
   try {
     let f = fmts.get(tz);
     if (!f) fmts.set(tz, (f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })));
@@ -68,7 +75,8 @@ const WD = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 const OLD: Record<string, Rule["freq"]> = { day: "DAILY", week: "WEEKLY", month: "MONTHLY", year: "YEARLY" };
 /** An RRULE ("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=10", with or without "RRULE:") as a Rule, or null. UNTIL keeps its date. Parsed by rrule. */
 export function parseRule(text: unknown): Rule | null {
-  const s = str(text).trim().replace(/^RRULE:/i, "").toUpperCase();
+  const s = str(text).trim().replace(/^RRULE:/i, "").toUpperCase()
+    .replace(/UNTIL=(\d{9,11})(?=;|$)/, (_, sec) => `UNTIL=${utcDay(sec * 1000).replace(/-/g, "")}`); // the Mac app wrote seconds
   if (!s || ((n) => new Set(n).size !== n.length)(s.split(";").map((p) => p.split("=")[0]))) return null; // a part given twice (two FREQ=) is invalid, not "the last one wins"
   let o: Partial<Options>;
   try { o = RRule.parseString(s); } catch { return null; }
@@ -238,27 +246,74 @@ export function layoutDay(items: Row[], timeKey = "time", minsKey = "mins"): Pla
 
 // ── .ics (RFC 5545), parsed and written by ical.js ──
 type When = { date: string; time: string; tz: string };
-/** A DATE or DATE-TIME as {date, time, tz}: UTC ("Z") turned into this device's wall time and zone. */
-function when(t: unknown, tzid: unknown, tzHere: string): When {
+/** A DATE or DATE-TIME as {date, time, tz}: UTC ("Z") turned into this device's wall time and zone, unless `utc` keeps it. */
+function when(t: unknown, tzid: unknown, tzHere: string, utc = false): When {
   if (!(t instanceof ICAL.Time)) return { date: "", time: "", tz: "" };
   const date = `${t.year}-${pad2(t.month)}-${pad2(t.day)}`;
   if (t.isDate) return { date, time: "", tz: "" };
+  if (t.zone?.tzid === "UTC" && utc) return { date, time: `${pad2(t.hour)}:${pad2(t.minute)}`, tz: "UTC" };
   if (t.zone?.tzid === "UTC") return { ...wall(Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute), tzHere), tz: tzHere };
-  return { date, time: `${pad2(t.hour)}:${pad2(t.minute)}`, tz: str(tzid) };
+  const tz = ianaZone(str(tzid));
+  // a zone only this file knows (its VTIMEZONE): take the instant and keep it in this device's zone
+  if (tz && !known(tz) && t.zone && t.zone.tzid !== "floating") return { ...wall(t.toUnixTime() * 1000, tzHere), tz: tzHere };
+  return { date, time: `${pad2(t.hour)}:${pad2(t.minute)}`, tz };
 }
-const whenOf = (p: RealICAL.Property | null, tzHere: string) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere);
+const whenOf = (p: RealICAL.Property | null, tzHere: string, utc = false) => when(p?.getFirstValue(), p?.getParameter("tzid"), tzHere, utc);
+/** A repeat written in UTC whose day differs here (now or half a year on, across a clock change) stays in UTC: BYDAY and BYMONTHDAY name UTC days. */
+const staysUtc = (v: RealICAL.Component, tzHere: string) => {
+  const t = v.getFirstPropertyValue("dtstart");
+  // error-ok: reads a repeat rule; no error text comes of it
+  if (!/BY(DAY|MONTH)/.test(str(v.getFirstPropertyValue("rrule"))) || !(t instanceof ICAL.Time) || t.isDate || t.zone?.tzid !== "UTC") return false;
+  const ms = Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute);
+  return [ms, ms + 182 * DAY].some((x) => wall(x, tzHere).date !== utcDay(x));
+};
 const mailto = (v: unknown) => str(v).replace(/^mailto:/i, "");
 const PART: Record<string, string> = { ACCEPTED: "yes", DECLINED: "no", TENTATIVE: "maybe", "NEEDS-ACTION": "" };
 const PART_BACK: Record<string, string> = { yes: "ACCEPTED", no: "DECLINED", maybe: "TENTATIVE", "": "NEEDS-ACTION" };
 
+/** True, or why not. Every event's values are read too: some are only checked when used. */
+const parses = (s: string) => {
+  try {
+    const j = ICAL.parse(s);
+    for (const c of ((Array.isArray(j[0]) ? j : [j]) as unknown[]).filter((c) => Array.isArray(c) && typeof c[0] === "string")) {
+      const cal = new ICAL.Component(c as never);
+      for (const v of cal.name === "vevent" ? [cal] : cal.getAllSubcomponents("vevent")) for (const p of v.getAllProperties()) {
+        p.getValues().forEach(String);
+        // a day or month past the end would quietly roll over into another date
+        if (p.type === "date" || p.type === "date-time") for (const d of p.toJSON().slice(3).flat() as string[]) if (new Date(`${d.slice(0, 10)}T00:00:00Z`).toJSON()?.slice(0, 10) !== d.slice(0, 10)) throw new UserError("there is no date {date}", { date: d.slice(0, 10) });
+      }
+    }
+    return true;
+  } catch (e) { return (e as Error).message; }
+};
+/** The text without the entries that can't be read, and those entries by name with the parser's reason: one bad date must not lose the rest. */
+function readable(text: string) {
+  void ICAL.parse; // not loaded yet: this throws, so no entry is called unreadable
+  const skipped: { title: string; why: string }[] = [];
+  if (parses(text) === true) return { text, skipped };
+  const kept = text.replace(/^BEGIN:VEVENT\r?\n[\s\S]*?^END:VEVENT[^\r\n]*(\r?\n|$)/gim, (block) => {
+    const why = parses(`BEGIN:VCALENDAR\r\n${block}END:VCALENDAR`);
+    if (why === true) return block;
+    skipped.push({ title: /^SUMMARY[^:\r\n]*:(.*)$/im.exec(block)?.[1].trim() ?? "", why });
+    return "";
+  });
+  return { text: kept, skipped };
+}
+/** The titles `writeIcs` left out of a file for having no date. */
+export const icsLeftOut = (text: string) => [...text.matchAll(/^X-UTOPIA-LEFT-OUT:(.*?)\r?$/gm)].map((m) => m[1]);
+/** The entries `readIcs` leaves out. */
+export const icsSkipped = (text: unknown) => readable(str(text)).skipped;
+
 /** The events in .ics text. A moved or cancelled single showing (RECURRENCE-ID) folds into its series; `method` (REQUEST, REPLY, CANCEL) rides on each. */
 export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
   let cals: RealICAL.Component[];
-  try { const j = ICAL.parse(str(text)); cals = ((Array.isArray(j[0]) ? j : [j]) as unknown[]).filter((c) => Array.isArray(c) && typeof c[0] === "string").map((c) => new ICAL.Component(c as never)); } catch { return []; }
+  try { const j = ICAL.parse(readable(str(text)).text); cals = ((Array.isArray(j[0]) ? j : [j]) as unknown[]).filter((c) => Array.isArray(c) && typeof c[0] === "string").map((c) => new ICAL.Component(c as never)); } catch (e) { if (e instanceof Loading) throw e; return []; } // not loaded is not "no events": a sync would remove them all
   const out: Row[] = [], extra: Row[] = [];
   for (const cal of cals) {
     const method = str(cal.getFirstPropertyValue("method")).toUpperCase();
-    for (const v of cal.name === "vevent" ? [cal] : cal.getAllSubcomponents("vevent")) { // a bare VEVENT too
+    const all = cal.name === "vevent" ? [cal] : cal.getAllSubcomponents("vevent"); // a bare VEVENT too
+    const utcSeries = new Set(all.filter((v) => staysUtc(v, tzHere)).map((v) => str(v.getFirstPropertyValue("uid"))));
+    for (const v of all) {
       const get = (n: string) => str(v.getFirstPropertyValue(n)), ev: Row = { title: get("summary"), place: get("location"), notes: get("description"), time: "", mins: 60, tz: "" };
       if (get("uid")) ev.uid = get("uid");
       if (get("url")) ev.link = get("url");
@@ -267,12 +322,16 @@ export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
       if (v.hasProperty("sequence")) ev.seq = num(get("sequence"));
       const stamp = v.getFirstPropertyValue("last-modified") ?? v.getFirstPropertyValue("dtstamp");
       if (stamp instanceof ICAL.Time) ev.updated = stamp.toJSDate().toISOString();
-      Object.assign(ev, whenOf(v.getFirstProperty("dtstart"), tzHere));
-      const end = whenOf(v.getFirstProperty("dtend"), tzHere), s = str(ev.date), d = v.getFirstPropertyValue("duration");
+      const utc = utcSeries.has(get("uid"));
+      Object.assign(ev, whenOf(v.getFirstProperty("dtstart"), tzHere, utc));
+      const end = whenOf(v.getFirstProperty("dtend"), tzHere, utc), s = str(ev.date), d = v.getFirstPropertyValue("duration");
       if (end.date && !end.time && s && dn(end.date) - dn(s) > 1) ev.end = ds(dn(end.date) - 1); // DTEND of an all-day event is the day after
+      else if (s && !ev.time && d instanceof ICAL.Duration && d.toSeconds() > 86400) ev.end = ds(dn(s) + Math.ceil(d.toSeconds() / 86400) - 1);
       else if (end.time && ev.time) ev.mins = Math.max(0, Math.round((instant(end.date, end.time, end.tz) - instant(s, str(ev.time), str(ev.tz))) / 6e4));
       else if (d instanceof ICAL.Duration) ev.mins = Math.round(d.toSeconds() / 60);
-      for (const p of v.getAllProperties("exdate")) for (const x of p.getValues()) { const w = when(x, p.getParameter("tzid"), tzHere); if (w.date) ev.except = [...((ev.except as string[]) ?? []), w.date]; }
+      // UNTIL given as an instant: the last date is the one it falls on in the event's own zone
+      if (ev.rule && ev.time) ev.rule = str(ev.rule).replace(/UNTIL=(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)\d\dZ/, (_, y, mo, dd, h, mi) => `UNTIL=${wall(Date.UTC(+y, +mo - 1, +dd, +h, +mi), str(ev.tz)).date.replace(/-/g, "")}`);
+      for (const p of v.getAllProperties("exdate")) for (const x of p.getValues()) { const w = when(x, p.getParameter("tzid"), tzHere, utc); if (w.date) ev.except = [...((ev.except as string[]) ?? []), w.date]; }
       const org = v.getFirstProperty("organizer");
       if (org) { ev.organizer = mailto(org.getFirstValue()); if (org.getParameter("cn")) ev.organizerName = str(org.getParameter("cn")); }
       for (const g of v.getAllProperties("attendee")) ev.guests = [...((ev.guests as Row[]) ?? []), { email: mailto(g.getFirstValue()), name: str(g.getParameter("cn")), status: PART[str(g.getParameter("partstat")).toUpperCase()] ?? "" }];
@@ -280,12 +339,12 @@ export function readIcs(text: unknown, tzHere = hereZone()): Row[] {
       if (leads.length) ev.lead = String(leads[0]);
       if (leads.length > 1) ev.lead2 = String(leads[1]);
       if (method) ev.method = method;
-      const rid = whenOf(v.getFirstProperty("recurrence-id"), tzHere).date;
+      const rid = whenOf(v.getFirstProperty("recurrence-id"), tzHere, utc).date;
       if (rid) { ev.rid = rid; extra.push(ev); } else out.push(ev);
     }
   }
   for (const x of extra) { // a single showing moved or cancelled: into its series
-    const m = out.find((e) => e.uid === x.uid);
+    const m = out.find((e) => e.uid === x.uid && !e.rid); // the series, never another lone showing
     if (!m) { if (!x.cancelled) out.push(x); continue; }
     if (x.cancelled) m.except = [...((m.except as string[]) ?? []), str(x.rid)];
     else m.moved = { ...(isObj(m.moved) ? m.moved : {}), [str(x.rid)]: { date: x.date, time: x.time, mins: x.mins, ...(x.title !== m.title ? { title: x.title } : {}) } };
@@ -314,7 +373,9 @@ export function writeIcs(events: unknown, o: { method?: string; organizer?: stri
   cal.addPropertyWithValue("prodid", "-//Utopia//Calendar//EN");
   cal.addPropertyWithValue("calscale", "GREGORIAN");
   if (method) cal.addPropertyWithValue("method", method);
+  const undated = (d: unknown) => Number.isNaN(dn(str(d)));
   const one = (e: Row, rid?: string, over: Row = {}) => {
+    if (undated(over.date ?? e.date)) return void (rid || cal.addPropertyWithValue("x-utopia-left-out", str(over.title ?? e.title))); // a row with no date has no place in a calendar: named, not written
     const date = str(over.date ?? e.date), time = str(over.time ?? e.time), tz = str(e.tz), end = endOf(date, time, num(over.mins ?? e.mins, 60), str(e.end));
     const v = new ICAL.Component("vevent"), add = (n: string, val: unknown, params: Record<string, string> = {}) => { const p = v.addPropertyWithValue(n, val as never); for (const [k, x] of Object.entries(params)) if (x) p.setParameter(k, x); return p; };
     const time_ = (n: string, d: string, t: string) => { const [val, zone] = at(d, t, tz); add(n, val, { tzid: zone }); };
@@ -328,7 +389,7 @@ export function writeIcs(events: unknown, o: { method?: string; organizer?: stri
     add("summary", str(over.title ?? e.title));
     const r = !rid && ruleOf(e);
     if (r) add("rrule", ICAL.Recur.fromString(ruleText(r)));
-    if (!rid) for (const x of Array.isArray(e.except) ? e.except : []) time_("exdate", str(x), time);
+    if (!rid) for (const x of Array.isArray(e.except) ? e.except.filter((d) => !undated(d)) : []) time_("exdate", str(x), time);
     if (e.place) add("location", str(e.place));
     if (e.notes) add("description", str(e.notes));
     if (e.link) add("url", str(e.link));
@@ -399,15 +460,19 @@ export function toGoogle(e: Row, tzHere = hereZone()): Row {
     iCalUID: str(e.uid) || `${str(e.id)}@utopia`, summary: str(e.title), location: str(e.place), description: str(e.notes),
     start: when(date, time), end: when(end.date, end.time),
     ...(r ? { recurrence: [`RRULE:${ruleText(r)}`, ...(Array.isArray(e.except) && e.except.length ? [exdates(e.except.map(str), time, tz)] : [])] } : {}),
-    ...(list(e.guests).length ? { attendees: list(e.guests).map((g) => ({ email: str(g.email), ...(g.name ? { displayName: str(g.name) } : {}) })) } : {}),
+    ...(list(e.guests).length ? { attendees: list(e.guests).map((g) => ({ email: str(g.email), ...(g.name ? { displayName: str(g.name) } : {}), responseStatus: ({ yes: "accepted", maybe: "tentative", no: "declined" } as Row)[str(g.status)] ?? "needsAction" })) } : {}),
     reminders: { useDefault: false, overrides: leads },
   };
 }
 /** Phone-calendar events (the `events` native) as events. */
 export const fromDevice = (items: unknown, tzHere = hereZone()): Row[] =>
-  list(items).map((x) => {
+  // a phone lists a repeating event once per showing, earliest first: the series is the first of them
+  list(items).filter((x, i, all) => !x.rule || !x.id || all.findIndex((y) => y.id === x.id) === i).map((x) => {
     const s = wall(Date.parse(str(x.start)), tzHere), mins = Math.max(0, Math.round((Date.parse(str(x.end)) - Date.parse(str(x.start))) / 6e4));
-    return { id: `d-${str(x.id) || str(x.start)}`, uid: `device-${str(x.id) || str(x.start)}`, src: "device", title: str(x.title), place: str(x.place), notes: str(x.notes), date: s.date, time: x.allDay ? "" : s.time, mins: x.allDay ? 60 : mins || 60, tz: "", updated: str(x.updated), ...(x.rule ? { rule: str(x.rule) } : {}) };
+    // all-day: iOS ends on the last day's last second here, Android at the UTC midnight after it
+    const utc = x.allDay && [x.start, x.end].every((t) => str(t).endsWith("T00:00:00.000Z"));
+    const from = utc ? str(x.start).slice(0, 10) : s.date, last = x.allDay ? (utc ? utcDay(Date.parse(str(x.end)) - 1) : wall(Date.parse(str(x.end)) - 6e4, tzHere).date) : "";
+    return { ...(last > from ? { end: last } : {}), id: `d-${str(x.id) || str(x.start)}`, uid: `device-${str(x.id) || str(x.start)}`, src: "device", title: str(x.title), place: str(x.place), notes: str(x.notes), date: from, time: x.allDay ? "" : s.time, mins: x.allDay ? 60 : mins || 60, tz: "", updated: str(x.updated), ...(x.rule ? { rule: str(x.rule) } : {}) };
   });
 
 // ── Two-way sync ──
@@ -423,15 +488,23 @@ const KEEP = ["id", "kind", "task", "done", "lead", "lead2"]; // what stays your
  * subscribed feed, a file): nothing goes back, and your own events stay yours.
  */
 export function mergeSync(local: unknown, remote: unknown, src: string, since = "", window = "", readOnly = false): { events: Row[]; push: Row[]; stats: { added: number; updated: number; removed: number; sent: number } } {
-  const mine = list(local), theirs = list(remote), at = Date.parse(since) || 0, byUid = new Map(theirs.map((r) => [uidOf(r), r]));
+  const mine = list(local), theirs = list(remote), at = Date.parse(since) || 0;
+  // one uid can come more than once: showings of a series are told apart by RECURRENCE-ID, anything else by when it is
+  const ids = theirs.map(uidOf), twice = new Set(ids.filter((u, i) => ids.indexOf(u) !== i));
+  const keyOf = (e: Row) => (e.rid ? `${uidOf(e)}|${str(e.rid)}` : twice.has(uidOf(e)) ? `${uidOf(e)}|${str(e.date)} ${str(e.time)}` : uidOf(e));
+  const byKey = new Map(theirs.map((r) => [keyOf(r), r]));
   const changed = (e: Row) => (Date.parse(str(e.updated)) || 0) > at;
   const stats = { added: 0, updated: 0, removed: 0, sent: 0 }, push: Row[] = [], out: Row[] = [], seen = new Set<string>();
+  // the phone hands over its earliest 500: a full list says nothing about the days from its last one on
+  const until = src === "device" && theirs.length >= 500 ? str(theirs[theirs.length - 1].date) : "";
+  // was it in what the source listed? A series only if it still has a showing there
+  const listed = (e: Row) => (ruleOf(e) ? !window || occurrences([e], window, until || ds(dn(window) + 800)).some((o) => !until || o.date < until) : (!window || str(e.date) >= window) && (!until || str(e.date) < until));
   for (const e of mine) {
-    const u = uidOf(e), r = byUid.get(u);
-    seen.add(u);
+    const u = uidOf(e), r = byKey.get(keyOf(e));
+    seen.add(keyOf(e));
     if (!r) {
-      const ours = str(e.src) === src, inWindow = !window || str(e.date) >= window || !!ruleOf(e);
-      if (ours && at && !changed(e) && inWindow) { stats.removed++; continue; } // came from there, gone from there, untouched here
+      const ours = str(e.src) === src;
+      if (ours && at && !changed(e) && listed(e)) { stats.removed++; continue; } // came from there, gone from there, untouched here
       if (readOnly) { out.push(e); continue; }
       out.push({ ...e, uid: u, src: str(e.src) || src }); // sent: it lives there too from now on
       if (!ours || changed(e) || !at) push.push({ ...e, uid: u });
@@ -448,7 +521,7 @@ export function mergeSync(local: unknown, remote: unknown, src: string, since = 
       if ((changed(e) || !at) && !readOnly) push.push({ ...e, uid: u });
     }
   }
-  for (const r of theirs) if (!seen.has(uidOf(r)) && !r.cancelled) { out.push({ ...r, uid: uidOf(r), src }); stats.added++; }
+  for (const r of theirs) if (!seen.has(keyOf(r)) && !r.cancelled && !out.some((e) => e.uid === uidOf(r) && e.date === r.date && e.time === r.time)) { out.push({ ...r, uid: uidOf(r), src }); stats.added++; } // the same showing listed twice comes in once
   stats.sent = push.length;
   return { events: out, push, stats };
 }
@@ -484,8 +557,8 @@ export function guestList(text: unknown, old: unknown = []): Row[] {
   }).filter((g) => /^[^@\s]+@[^@\s]+$/.test(str(g.email)));
 }
 /** An .ics file into your events: new and newer ones merged (an invite marked `invite`), a REPLY's answers onto your guests, a CANCEL removing its event. */
-export function importIcs(local: unknown, text: unknown, tzHere = hereZone()): { events: Row[]; stats: { added: number; updated: number; removed: number; answers: number } } {
-  const got = readIcs(text, tzHere), stats = { added: 0, updated: 0, removed: 0, answers: 0 };
+export function importIcs(local: unknown, text: unknown, tzHere = hereZone()): { events: Row[]; stats: { added: number; updated: number; removed: number; answers: number; skipped: { title: string; why: string }[] } } {
+  const got = readIcs(text, tzHere), stats = { added: 0, updated: 0, removed: 0, answers: 0, skipped: icsSkipped(text) };
   let events = list(local);
   for (const g of got.filter((x) => x.method === "REPLY")) {
     events = events.map((e) => {
@@ -504,6 +577,18 @@ export function importIcs(local: unknown, text: unknown, tzHere = hereZone()): {
   stats.added = m.stats.added;
   stats.updated = m.stats.updated;
   return { events: m.events, stats };
+}
+/** A calendar file's events as new rows of an app's own list, under its field names (`title`, `date`). A row the list already
+ * has (same title and date) isn't added again; `said` is the line for the person. */
+export function addIcs(local: unknown, text: unknown, title: string, date: string, tzHere = hereZone()): { events: Row[]; said: string } {
+  const skipped = icsSkipped(text).map((s) => `“${s.title}”`).join(", ");
+  const got = readIcs(text, tzHere).filter((e) => !e.cancelled && e.method !== "CANCEL" && e.method !== "REPLY"), have = list(local);
+  const key = (t: unknown, d: unknown) => JSON.stringify([str(t), str(d)]), count = new Map<string, number>();
+  for (const e of have) count.set(key(e[title], e[date]), (count.get(key(e[title], e[date])) ?? 0) + 1);
+  const added = got.filter((e) => { const k = key(e.title, e.date), n = count.get(k) ?? 0; count.set(k, n - 1); return n <= 0; }).map((e) => ({ id: shortId(8), [title]: e.title, [date]: e.date }));
+  const said = [added.length ? w("Added {n} from the calendar file", { n: added.length }) : got.length ? w("Nothing new: the calendar file's events are already here") : w("Nothing in that file could be read"),
+    skipped && w("Could not be read, left out: {things}.", { things: skipped })].filter(Boolean).join(". ");
+  return { events: [...have, ...added], said };
 }
 /** Showings as Markdown for printing or sharing: a heading per day, a line per event. */
 export function agendaText(items: unknown): string {

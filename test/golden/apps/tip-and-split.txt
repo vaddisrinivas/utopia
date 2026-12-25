@@ -70,7 +70,7 @@ newer data kept: 2
 
 ## actions
 addDiner button={} toast=["Who is it?"]
-  headless ok "Who is it?" #67e19d7b69
+  headless ok "Who is it?" #31a6cfc501
 invite button={} native=[["invite",null]]
 preset button={"t":15} native=[["haptic",null]]
   /billTotal = 96.6
@@ -79,17 +79,17 @@ preset button={"t":15} native=[["haptic",null]]
   /openTotal = 48.3
   /tip = 15
   /total = 96.6
-  headless ok "Done" #142551e1c0
+  headless ok "Done" #1951cf2958
 removeDiner button={"id":"d1"}
   /billTotal = 49.56
   /diners = [{"amount":26,"id":"d2","name":"Ben","settled":false},…#cbd5ae27b6
   /sub = 42
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #31a6cfc501
 settle button={"id":"d2"} toast=["Marked paid"]
   /diners/1/settled = true
   /open = [{"amount":16,"id":"d3","name":"Chloe","settled":false}]
   /openTotal = 18.88
-  headless ok "Marked paid" #67e19d7b69
+  headless refused "Tip & Split: What it was to change isn't there, so nothing changed"
 share button={} native=[["share","We each owe $33.04 (total $99.12, 18% tip)"]]
 
 ## expressions ×15

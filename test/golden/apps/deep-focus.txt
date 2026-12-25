@@ -1,14 +1,14 @@
 # deep-focus — Deep Focus
 
 ## data
-start #4f25f4a933 sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object $me:object
+start #abe450195c sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object $me:object
 computed /view/today = 0
-computed /view/week = 575
+computed /view/week = 0
 computed /view/otherToday = 0
-computed /view/otherWeek = 325
+computed /view/otherWeek = 0
 computed /view/allToday = 0
-computed /view/allWeek = 900
-computed /view/pairNote = "Pomo Rounds added 0 min today and 325 min this week."
+computed /view/allWeek = 0
+computed /view/pairNote = "Pomo Rounds added 0 min today and 0 min this week."
 computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/byTag = [{"label":"Code","value":200},{"label":"Study","value"…#0e86a59388
 computed /view/byTask = [{"label":"Refactor timer","value":175},{"label":"Stat…#e9356f4718
@@ -54,10 +54,10 @@ newer data kept: 2
         Text#b_log_t text="Log manually"
       Button#b_share action=share{} variant="borderless"
         Text#b_share_t text="Share"
-    Text#pair text="Pomo Rounds added 0 min today and 325 min this week." variant="caption"
+    Text#pair text="Pomo Rounds added 0 min today and 0 min this week." variant="caption"
     Row#stats align="stretch"
       Stat#st_today label="Today (all apps)" value=0 caption="min"
-      Stat#st_week label="7 days (all apps)" value=900 caption="min"
+      Stat#st_week label="7 days (all apps)" value=0 caption="min"
       Stat#st_open label="Open tasks" value=3
     TextField#note label="Intention for this block" variant="shortText" value="" placeholder="Finish chapter 3 draft"
     Text#tasks_h text="### Tasks"
@@ -94,7 +94,7 @@ newer data kept: 2
     Row#total align="stretch"
       Stat#s1 label="Total" value=9.6 caption="hours"
       Stat#s2 label="Sessions" value=15
-      Stat#s3 label="This week" value=900 caption="min · all apps"
+      Stat#s3 label="This week" value=0 caption="min · all apps"
     Plot#daily variant="bar" title="Focused minutes, 14 days" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d labelKey="label" valueKey="value"
     Text#daily_empty text="" variant="caption"
     Plot#tags variant="donut" title="By tag" data=[{"label":"Code","value":200},{"label":"Study","value"…#0e86a59388 labelKey="label" valueKey="value"
@@ -126,13 +126,13 @@ newer data kept: 2
 
 ## actions
 allDays button={}
-  headless ok "Done" #41cb238601
+  headless ok "Done" #92bbe8e5b6
 finish button={} toast=["No focus block is running."]
-  headless ok "No focus block is running." #41cb238601
+  headless ok "No focus block is running." #92bbe8e5b6
 log button={} toast=["Logged by hand"]
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#de37a7acaf
   /view/allToday = 25
-  /view/allWeek = 925
+  /view/allWeek = 25
   /view/byTag/0/label = "Writing"
   /view/byTag/0/value = 300
   /view/byTag/1/label = "Code"
@@ -155,16 +155,15 @@ log button={} toast=["Logged by hand"]
   /view/histMins = 600
   /view/today = 25
   /view/total = 10
-  /view/week = 600
-  headless ok "Logged by hand" #5fac15c316
+  /view/week = 25
+  headless ok "Logged by hand" #588b00fbc2
 pick button={"id":"t1"}
   /ui/task = "t1"
   /view/curName = "Draft chapter 3"
   /view/on = "On: Draft chapter 3"
-  headless ok "Done" #a8796af476
+  headless ok "Done" #4ad8eb807c
 sessionDel button={"id":"f14"} toast=["Session removed"]
   /sessions = [{"date":"2026-11-24","id":"f0","mins":50,"note":"","t…#d4177af710
-  /view/allWeek = 850
   /view/byTag/2/value = 225
   /view/byTask/2/value = 225
   /view/count = 14
@@ -172,8 +171,7 @@ sessionDel button={"id":"f14"} toast=["Session removed"]
   /view/histHead = "All sessions · 525 min"
   /view/histMins = 525
   /view/total = 8.8
-  /view/week = 525
-  headless ok "Session removed" #41cb238601
+  headless ok "Session removed" #92bbe8e5b6
 share button={} native=[["share","🎯 0 focused minutes today, 9.6 h in 15 sessions."]]
 start button={} toast=["25 minutes. Phone down."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:34:26.000Z","body":"25 min of Writing. Take 5.","id":"block","title":"🎯 Focus block done"}]]
   /ui/end = "2026-03-14T15:34:26.000Z"
@@ -181,12 +179,12 @@ start button={} toast=["25 minutes. Phone down."] native=[["awake",null],["hapti
   /view/label = "Focus · Writing"
 stop button={} toast=["Stopped — not logged"] native=[["notify",{"cancel":"block"}],["notify",{"cancel":"rest"}],["awake",false]]
 taskAdd button={} toast=["Name the task first"]
-  headless ok "Name the task first" #41cb238601
+  headless ok "Name the task first" #92bbe8e5b6
 taskDel button={"id":"t1"}
   /tasks = [{"done":false,"id":"t2","name":"Refactor timer","roun…#2b1a6e552e
   /view/openCount = 2
   /view/tasks = [{"done":false,"id":"t2","name":"Refactor timer","roun…#2b1a6e552e
-  headless ok "Done" #41cb238601
+  headless ok "There was nothing to remove" #92bbe8e5b6
 taskDone button={"done":false,"id":"t1"} native=[["haptic",null]]
   /tasks/0/done = true
   /view/openCount = 2
@@ -203,13 +201,13 @@ taskDone button={"done":false,"id":"t1"} native=[["haptic",null]]
   /view/tasks/2/name = "Draft chapter 3"
   /view/tasks/2/rounds = 6
   /view/tasks/2/tag = "Writing"
-  headless ok "Done" #41cb238601
+  headless refused "Deep Focus: What it was to change isn't there, so nothing changed"
 timeup button={}
 
 ## expressions ×53
 {"@call":"add","args":{"a":{"@path":"/$eve…#822e23c22c → 1
 {"@call":"add","args":{"a":{"@path":"/view…#f6346cd160 → 0
-{"@call":"add","args":{"a":{"@path":"/view…#f12e68265e → 900
+{"@call":"add","args":{"a":{"@path":"/view…#f12e68265e → 0
 {"@call":"addSeconds","args":{"seconds":{"…#f2410a5103 → "2026-03-14T15:14:26.000Z"
 {"@call":"addSeconds","args":{"seconds":{"…#f8d2167e36 → "2026-03-14T15:24:26.000Z"
 {"@call":"addSeconds","args":{"seconds":{"…#0c517cb42f → "2026-03-14T15:34:26.000Z"
@@ -237,7 +235,7 @@ timeup button={}
 {"@call":"if","args":{"condition":{"@call"…#444bcf0c28 → "Pick a task below, or just start a block."
 {"@call":"if","args":{"condition":{"@call"…#fbf3248a87 → null
 {"@call":"if","args":{"condition":{"@call"…#81b17af6c6 → "Writing"
-{"@call":"if","args":{"condition":{"@call"…#7ffd064735 → "Pomo Rounds added 0 min today and 325 min this week."
+{"@call":"if","args":{"condition":{"@call"…#7ffd064735 → "Pomo Rounds added 0 min today and 0 min this week."
 {"@call":"if","args":{"condition":{"@call"…#f20b74068c → ""
 {"@call":"if","args":{"condition":{"@call"…#b5ef788656 → ""
 {"@call":"if","args":{"condition":{"@call"…#e7cf7c5bf7 → ""
@@ -254,8 +252,8 @@ timeup button={}
 {"@call":"round","args":{"digits":1,"value…#74db039b34 → 9.6
 {"@call":"sort","args":{"by":"date","desc"…#86e9135aac → [{"date":"2026-12-07","id":"f14","mins":50,"no…#76a3e770f6
 {"@call":"sort","args":{"by":"done","desc"…#458f0636c5 → [{"done":false,"id":"t1","name":"Draft chapter…#c147758158
-{"@call":"sum","args":{"field":"mins","lis…#88468339a6 → 325
-{"@call":"sum","args":{"field":"mins","lis…#5bbece84eb → 575
+{"@call":"sum","args":{"field":"mins","lis…#87f236b240 → 0
+{"@call":"sum","args":{"field":"mins","lis…#3aff3de3e4 → 0
 {"@call":"sum","args":{"field":"mins","lis…#5cf72d5a67 → 0
 {"@call":"sum","args":{"field":"mins","lis…#924645a1e4 → 0
 {"@call":"sum","args":{"field":"mins","lis…#0bb7a0c57e → 575

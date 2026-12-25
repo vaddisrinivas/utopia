@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "shop",
   "id": "bakery-orders",
   "name": "Bakery Orders",
   "icon": "food-croissant",
@@ -19,11 +19,18 @@
    {
     "key": "product",
     "label": "Product",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Cake",
+     "Loaf",
+     "Pastry box",
+     "Cookies",
+     "Pie"
+    ]
    },
    {
     "key": "pickup",
-    "label": "Pickup",
+    "label": "Pick up by",
     "type": "date"
    },
    {
@@ -55,385 +62,9 @@
     "collected": true
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/orders"
-     },
-     "field": "product"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "pickup",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/orders"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "product": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🥐 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/customer"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Customer is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/orders",
-         "top": true,
-         "item": {
-          "customer": {
-           "@path": "/draft/customer"
-          },
-          "product": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/product"
-            }
-           }
-          },
-          "pickup": {
-           "@path": "/draft/pickup"
-          },
-          "collected": {
-           "@path": "/draft/collected"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/orders",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "customer": {
-           "@path": "/draft/customer"
-          },
-          "product": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/product"
-            }
-           }
-          },
-          "pickup": {
-           "@path": "/draft/pickup"
-          },
-          "collected": {
-           "@path": "/draft/collected"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/pickup"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🥐 ${/draft/customer}"
-           }
-          },
-          "body": "Bakery Orders reminder",
-          "at": {
-           "@path": "/draft/pickup"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Order saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🥐 Bakery Orders\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "customer"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/pickup",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/customer"
-        },
-        "at": {
-         "@path": "/draft/pickup"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "orders": {
-     "text": "customer",
-     "date": "pickup"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "4321dbc8b3e4e569"
-   }
-  },
-  "permissions": [
-   "camera",
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "customer": "",
-    "product": [
-     "Cake"
-    ],
-    "pickup": "",
-    "collected": false,
-    "photo": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "pickup"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -444,7 +75,16 @@
       "customer": "x",
       "product": "x",
       "pickup": "2026-01-01",
-      "collected": false
+      "collected": false,
+      "photo": "x",
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

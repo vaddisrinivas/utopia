@@ -12,7 +12,7 @@
         "/picked": {
           "@call": "if",
           "args": {
-            "condition": {"@path": "/chosenId"},
+            "condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/chosenId"}}}}},
             "then": [
               {}
             ],
@@ -22,7 +22,7 @@
         "/finding": {
           "@call": "if",
           "args": {
-            "condition": {"@path": "/chosenId"},
+            "condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/chosenId"}}}}},
             "then": [],
             "else": [
               {}
@@ -32,7 +32,7 @@
         "/hits": {
           "@call": "if",
           "args": {
-            "condition": {"@path": "/q"},
+            "condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/q"}}}}},
             "then": {
               "@call": "take",
               "args": {

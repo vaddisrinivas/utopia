@@ -1,5 +1,6 @@
 // First run of a fork's build (brand.json "bundle", docs/guide/fork.md): its starters, AI server, and one-app or kiosk mode.
 import { router } from "expo-router";
+import { log } from "@utopia/net/log";
 import { BRAND } from "@utopia/util/brand";
 import { catalog, loadStarters } from "@utopia/runtime/bundled";
 import { library, readPackage, type Listing } from "./device";
@@ -24,7 +25,7 @@ export async function firstRun() {
     try {
       library.install(l.url ? await readPackage(l.url) : (l as UtopiaPackage), undefined, true);
     } catch (e) {
-      console.warn(`brand.json bundle: couldn't install "${id}"`, e);
+      log(id, "save", `brand.json bundle couldn't install ${id} (${e instanceof Error ? e.message : String(e)})`);
     }
   }
   const one = b.solo && library.get(b.solo);

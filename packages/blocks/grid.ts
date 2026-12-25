@@ -1,13 +1,14 @@
 // grid-edit: the pure part of the editable table. What a cell's text becomes in the data, a column's total, and where an arrow key goes (the WAI-ARIA grid keys).
+import { parseNumber, type Mark } from "@utopia/util/decimal";
 export type CellKind = "text" | "number" | "check";
 export type Total = "sum" | "avg" | "count";
 
-/** What typed text is saved as: a number column keeps a number once the text is one ("12.5"), the text as typed while it is not ("12.", "-"), and nothing as "". */
-export const coerce = (kind: CellKind, text: string): string | number => (kind === "number" && /^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(text) && !/\.\s*$/.test(text) ? Number(text) : text);
+/** What typed text is saved as: a number column keeps a number once the text is one ("12.5", "1,250"), the text as typed while it is not ("12.", "-"), and nothing as "". `decimal` is what the person's locale writes. */
+export const coerce = (kind: CellKind, text: string, decimal: Mark = "."): string | number => (kind === "number" && !/[.,]\s*$/.test(text) ? parseNumber(text, { decimal }) ?? text : text);
 
 /** A column's total over the rows: numbers (or numeric text) only; `count` counts the filled cells. Undefined for an average of nothing. */
 export function total(values: readonly unknown[], how: Total): number | undefined {
-  const filled = values.filter((v) => v !== "" && v !== null && v !== undefined), nums = filled.map((v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN)).filter(Number.isFinite);
+  const filled = values.filter((v) => v !== "" && v !== null && v !== undefined), nums = filled.map((v) => parseNumber(v, { decimal: "." })).filter((n) => n !== null);
   if (how === "count") return filled.length;
   const sum = nums.reduce((a, b) => a + b, 0);
   return how === "sum" ? Math.round(sum * 1e9) / 1e9 : nums.length ? Math.round((sum / nums.length) * 1e9) / 1e9 : undefined;

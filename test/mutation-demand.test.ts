@@ -1,3 +1,4 @@
+// @no-shell
 // Mutation testing on demand (ADR 0059): the scope is the three named places, the report maths holds, and nothing in CI or the gate runs it.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

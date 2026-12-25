@@ -1,3 +1,4 @@
+// @no-shell
 // Compaction, clock skew and the synced conflict history (packages/runtime/session/crdt.ts).
 // The main property: devices that edit, delete, sync through one relay and compact in random order, over years, end up showing exactly what the
 // same schedule shows with no compaction at all. So compaction never loses an edit and never brings a deleted item back.
@@ -170,7 +171,7 @@ describe("compaction", () => {
     at(now() + DAY);
     const lost = round(b);
     expect((b.lib.data.n.items as S[]).map((i) => i.id)).toEqual([2]);
-    expect(lost.map((c) => ({ path: c.path, other: c.other, gone: c.keepGone }))).toEqual([{ path: "n/items/1/t", other: "v7", gone: true }]); // the edit that could not be kept is listed, not silent
+    expect(lost.map((c) => ({ path: c.path, other: c.other, gone: c.keepGone })).sort((x, y) => x.path.localeCompare(y.path))).toEqual([{ path: "n/items/1/id", other: 1, gone: true }, { path: "n/items/1/t", other: "v7", gone: true }]); // the edit that could not be kept is listed, not silent
   });
 });
 
@@ -277,7 +278,7 @@ describe("conflict history", () => {
     crdt.edit(A, base, mineA, () => T0);
     crdt.edit(B, base, { data: { n: { items: [] } } }, () => T0 + 1000);
     crdt.take(A, crdt.wire(B));
-    expect(crdt.open(A).map((c) => ({ path: c.path, other: c.other, gone: c.keepGone }))).toEqual([{ path: "n/items/1/t", other: "A edit", gone: true }]);
+    expect(crdt.open(A).map((c) => ({ path: c.path, other: c.other, gone: c.keepGone })).sort((x, y) => x.path.localeCompare(y.path))).toEqual([{ path: "n/items/1/id", other: 1, gone: true }, { path: "n/items/1/t", other: "A edit", gone: true }]);
   });
 });
 
@@ -298,7 +299,10 @@ describe("stored data from before compaction", () => {
   });
 
   it("content in the new format is refused by a build that does not know it", () => {
-    expect(() => crdt.take(crdt.load(), { v: 4, crdt: {} })).toThrow(crdt.Newer);
+    const s = crdt.seed(BASE), was = JSON.stringify(s.getMergeableContent()), ours = crdt.wire(crdt.seed(apply(BASE, { kind: "drop", id: 1, v: 0 }))) as { v: number; crdt: unknown };
+    expect(() => crdt.take(s, { ...ours, v: ours.v + 1 })).toThrow(crdt.Newer); // one above what this build writes, whatever that is
+    expect(JSON.stringify(s.getMergeableContent())).toBe(was); // and nothing of it is in the store
+    expect(() => crdt.take(s, ours)).not.toThrow();
   });
 });
 

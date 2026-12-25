@@ -20,7 +20,7 @@ Everything here is prepared, not submitted. No store account exists yet; the bui
 ## 3. Build (this machine only)
 
 - `scripts/release-android.sh` → `dist-native/android/Utopia.aab` (Play) and `Utopia.apk` (sideload).
-- `scripts/release-ios.sh` → `dist-native/ios/Utopia.ipa`. Upload it yourself with Transporter or Xcode's Organizer.
+- `scripts/release-ios.sh` → `dist-native/ios/Utopia.ipa`. Upload it yourself with Transporter or Xcode's Organizer. An `ios/` folder left from another version or build number is made again first, and the build fails if the built app's version differs from `app.json`.
 - `scripts/mac.sh` → `dist-mac/Utopia.dmg`, signed, notarised and stapled when both Mac values are set. Notarising sends the DMG to Apple's notary service; that is not a store upload.
 
 - No account yet: `scripts/release-android.sh --dry-run` checks signing inputs; install paths (APK, Obtainium, F-Droid, PWA, SideStore) are in `docs/guide/install-devices.md`.

@@ -1,4 +1,5 @@
 // Sealed web games on a device (docs/decisions/0026-sealed-web-games.md): adding one (fetch mocked), and saves, scores and rooms through hidden apps: two devices, one relay.
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,8 +22,11 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 const { library } = await import("@utopia/device/device");
 const games = await import("../src/games/store");
 
+// the demo, with a large file made here (a real game's engine or pictures): it is fetched, hash-checked and kept like the rest
+const big = Buffer.alloc(750_000, "large game file ");
 const demo = JSON.parse(readFileSync("games/demo/entry.json", "utf8"));
-const files = new Map(parseEntry(demo).files.map((f) => [f.path, readFileSync(`games/demo/files/${f.path}`)]));
+const files = new Map(parseEntry(demo).files.map((f) => [f.path, readFileSync(`games/demo/files/${f.path}`)])).set("big.js", big);
+demo.files.push({ path: "big.js", sha256: createHash("sha256").update(big).digest("hex"), bytes: big.length });
 const serve = (tamper?: string) => vi.fn(async (u: string) => {
   const path = decodeURIComponent(u.split(`${demo.commit}/`)[1]);
   const b = new Uint8Array(files.get(path) ?? []);
@@ -59,7 +63,7 @@ describe("adding a game", () => {
   it("adds nothing when a file doesn't match, can't be fetched, or the entry is bad", async () => {
     on("b");
     const other = { ...demo, name: "Orb Dash Two", repo: "https://github.com/someone/else" }, id = gameId(parseEntry(other));
-    await expect(games.addGame(other, { get: serve("three.min.js") })).rejects.toThrow(/three\.min\.js doesn't match the hash/);
+    await expect(games.addGame(other, { get: serve("big.js") })).rejects.toThrow(/big\.js doesn't match the hash/);
     await expect(games.addGame(other, { get: vi.fn(async () => ({ ok: false, status: 404 }) as Response) })).rejects.toThrow(/Couldn't fetch/);
     await expect(games.addGame({ ...other, licence: "GPL-3.0" }, { get: serve() })).rejects.toThrow(/permissive list/);
     expect(games.gameOf(id)).toBeNull();
@@ -141,7 +145,7 @@ describe("rooms and shared scores", () => {
     const B = games.backendFor("orb-1");
     await expect(games.backendFor("orb-2").join("room", invite)).rejects.toThrow(/another game/);
     await expect(B.join("scores", invite)).rejects.toThrow(/another game/);
-    await expect(B.join("room", "utopia-share:{}")).rejects.toThrow(/isn't a Utopia share link/);
+    await expect(B.join("room", "utopia-share:{}")).rejects.toThrow(/This link has ended/);
     await B.join("room", invite);
     expect(library.get("wg-orb-1-room")!.name).toBe("Game room"); // the app file is ours, whatever came over the relay
     tick();

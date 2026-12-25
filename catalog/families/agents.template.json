@@ -1,7 +1,27 @@
 {
  "family": "agents",
  "label": "agents",
- "vars": { "fileFormat": "json", "fileExt": "json" },
- "parts": ["core", "quick", "badge", "stats", "remind", "repeat", "digest", "bg", "history", "lock", "share", "glance", "voiceadd"],
- "optIn": []
+ "vars": {
+  "fileFormat": "json",
+  "fileExt": "json"
+ },
+ "parts": [
+  "core",
+  "quick",
+  "badge",
+  "stats",
+  "calendar",
+  "remind",
+  "repeat",
+  "digest",
+  "bg",
+  "history",
+  "lock",
+  "share",
+  "glance",
+  "voiceadd"
+ ],
+ "optIn": [
+  "calendar"
+ ]
 }

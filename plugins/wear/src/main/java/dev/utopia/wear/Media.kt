@@ -55,6 +55,11 @@ class Media : ComponentActivity() {
 
 /** A timer whose minutes the rotary bezel sets (RotaryStepper, one minute a click); Start sets it and closes. */
 class TimerSet : ComponentActivity() {
+  override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
+    super.onRequestPermissionsResult(code, perms, results)
+    finish()
+  }
+
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
     Ambient.attach(this)
@@ -63,7 +68,7 @@ class TimerSet : ComponentActivity() {
         var minutes by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(5f) }
         RotaryStepper(minutes, 1f, 180f, 1f, { minutes = it }) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val go = { Ops.timer(this@TimerSet, minutes.toInt()); finish() }
+            val go = { Ops.timer(this@TimerSet, minutes.toInt()); if (!Ops.askToNotify(this@TimerSet)) finish() }
             Text("${minutes.toInt()} min", style = MaterialTheme.typography.display3, modifier = Modifier.clickable { go() })
             Text("Tap to start", fontSize = 11.sp, color = MaterialTheme.colors.primary, modifier = Modifier.clickable { go() })
           }

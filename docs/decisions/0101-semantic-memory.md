@@ -2,6 +2,7 @@
 
 - Status: Proposed (golden-alpha lane R27A; owner away)
 - Date: 2026-12-20
+- Not in 2.8.8: built, never wired to any screen, taken out. The code (`packages/ai/memory.ts`, `packages/ai/semanticPack.ts`, `test/semantic-memory.test.ts`) is in commit f6a7de931. Nothing below is in the product.
 
 ## Context
 

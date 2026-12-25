@@ -4,10 +4,6 @@
 import { has } from "@utopia/net/build";
 export const ROUTES = ["nearby", "peers", "relay", "nostr", "folder"] as const;
 export type Route = (typeof ROUTES)[number];
-/** What each route means, for the setting's help text. */
-export const ROUTE_ABOUT: Record<Route, string> = {
-  nearby: "your devices on the same Wi-Fi", peers: "a device's last known address (LAN or Tailscale)", relay: "your relay or Google account", nostr: "the public Nostr relays (end-to-end sealed)", folder: "your folder or storage",
-};
 /** An order as typed or stored ("nearby, relay"; a list) → known routes, once each, in that order; nothing usable → the default. */
 export const routeList = (v: unknown): Route[] => {
   const raw = Array.isArray(v) ? v : typeof v === "string" ? v.split(/[\s,>→]+/) : [];

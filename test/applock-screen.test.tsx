@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // A locked app's screen on the web (T6): without passkeys it says where it opens and its data stays sealed; with them, a passkey opens it.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
@@ -30,7 +30,6 @@ beforeAll(async () => {
   await library.setLock("habits", true);
   relock();
 });
-afterEach(cleanup);
 
 describe("a locked app on the web", () => {
   it("without passkeys: says to open it on the phone or Mac, offers no unlock, reads nothing", async () => {

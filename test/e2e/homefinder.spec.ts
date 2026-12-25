@@ -18,7 +18,7 @@ for (const [label, size] of [["phone", { width: 375, height: 812 }], ["desktop",
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${url}/app/home-finder`, { waitUntil: "networkidle" });
     await allowIfAsked(page, 3000);
-    await page.getByText("Try with sample data").click({ timeout: 25000 }).catch(() => undefined); // the seeded pins are the sample data
+    await page.getByText("Show me an example").click({ timeout: 25000 }).catch(() => undefined); // the seeded pins are the sample data
     await textHas(page, /Find my things/);
     await page.getByText("Passport").first().waitFor({ timeout: 25000 });
     await page.waitForTimeout(800);

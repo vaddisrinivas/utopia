@@ -1,0 +1,15 @@
+{
+ "id": "saytitle",
+ "summary": "Speak the entry itself instead of typing it, for an app whose entry is one sentence and has no notes.",
+ "provides": ["native:dictate", "permission:microphone"],
+ "perms": ["microphone"],
+ "form": {
+  "fields": ["f_title_say"],
+  "components": [
+   {"id": "f_title_say", "component": "Button", "child": "f_title_say_t", "action": {"event": {"name": "say_title"}}},
+   {"id": "f_title_say_t", "component": "Text", "text": "Dictate {{titleLabel}}"}
+  ]
+ },
+ "ui": {"heard": ""},
+ "actions": {"say_title": [{"native": "dictate", "into": "/ui/heard"}, {"set": "/draft/{{title}}", "to": {"@call": "concat", "args": {"values": [{"@path": "/draft/{{title}}"}, {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/draft/{{title}}"}}}, "then": "", "else": " "}}, {"@path": "/ui/heard"}]}}}]}
+}

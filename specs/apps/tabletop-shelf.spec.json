@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "tabletop-shelf",
   "name": "Tabletop Shelf",
   "icon": "dice-multiple-outline",
@@ -18,18 +18,32 @@
    },
    {
     "key": "min",
-    "label": "Min",
-    "type": "number"
+    "label": "Min players",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "max",
-    "label": "Max",
-    "type": "number"
+    "label": "Max players",
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "weight",
     "label": "Weight",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Light",
+     "Medium",
+     "Heavy"
+    ]
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,240 +52,34 @@
     "title": "Wingspan",
     "min": 1,
     "max": 5,
-    "weight": "Medium"
+    "weight": "Medium",
+    "notes": ""
    },
    {
     "id": "s2",
     "title": "Codenames",
     "min": 2,
     "max": 8,
-    "weight": "Light"
+    "weight": "Light",
+    "notes": ""
    },
    {
     "id": "s3",
     "title": "Gloomhaven",
     "min": 1,
     "max": 4,
-    "weight": "Heavy"
+    "weight": "Heavy",
+    "notes": ""
    }
+  ],
+  "with": [
+   "players",
+   "double",
+   "lent"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/games"
-     },
-     "by": "weight",
-     "field": "min"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/games"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "weight": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Game is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/games",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "max": {
-           "@path": "/draft/max"
-          },
-          "weight": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/weight"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/games",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "min": {
-           "@path": "/draft/min"
-          },
-          "max": {
-           "@path": "/draft/max"
-          },
-          "weight": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/weight"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Game saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🎲 Tabletop Shelf\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "games": {
-     "text": "title"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "38bbd52c264118df"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "title": "",
-    "min": 1,
-    "max": 1,
-    "weight": [
-     "Light"
-    ]
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -282,7 +90,20 @@
       "title": "x",
       "min": 0,
       "max": 0,
-      "weight": "x"
+      "weight": "x",
+      "notes": "x",
+      "lent_to": "x",
+      "lent_on": "2026-01-01",
+      "back_by": "2026-01-01"
+     }
+    ],
+    "loans": [
+     {
+      "what": "x",
+      "item": "x",
+      "who": "x",
+      "out": "2026-01-01",
+      "back": "2026-01-01"
      }
     ]
    }

@@ -1,3 +1,4 @@
+// @no-shell
 // "Any web service and any storage" as configuration: request signing, files, pages, retries, mapping, streams, connector-backed storage, the sync ladder.
 import { describe, expect, it } from "vitest";
 import { callConnector, connectorProblems, sign, streamConnector, type Connector } from "@utopia/runtime/connector";

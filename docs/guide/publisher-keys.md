@@ -13,7 +13,7 @@ A publisher key proves that two versions of an app come from the same person. Th
 - The first key Utopia sees for an app id is **pinned** to it. Later versions must be signed by that key.
 - If a file was edited after it was signed, it isn't installed ("was changed after it was signed").
 - If another publisher sends a file with the same app id, you can't replace your app with it. You can keep it as a separate copy (the id gets a `-2` on the end).
-- An update that asks for more permissions, hosts or data asks you again. A new signature does not skip this.
+- An update that asks for more permissions, hosts or data asks you again. A new signature does not skip this. An app that comes with Utopia keeps working meanwhile, without the new things.
 - Unsigned apps still work. Nothing is pinned for them.
 
 Discover shows the publisher on each app's details before you tap **Get**. See [Publishing](publishing.md).

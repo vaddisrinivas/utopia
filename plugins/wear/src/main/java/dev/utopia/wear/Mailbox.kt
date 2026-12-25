@@ -6,7 +6,6 @@ import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.Wearable
 import java.net.HttpURLConnection
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import java.net.URL
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
@@ -22,7 +21,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The watch on its own (docs/decisions/0057-the-watch-on-its-own.md; the phone end is src/shell/watchmail.ts): with the phone out of reach, a watch with its own
+ * The watch on its own (docs/decisions/0057-the-watch-on-its-own.md; the phone end is packages/device/watchPost.ts): with the phone out of reach, a watch with its own
  * network reads the glance from, and sends its asks through, the relay's mailbox, sealed end to end (x25519, HKDF, AES-GCM: the device ring's seal). The key is made here
  * and stays in the app's private files; the phone pairs it once over the Data Layer and answers with the relay, a room only the two can name, its own public key and the
  * ask key. Asks wait in `pending.json` until an answer comes, so a mailbox that expired in between loses nothing. X25519 is in the platform from Android 13 (Wear OS 4).
@@ -55,8 +54,7 @@ object Mailbox {
    * `sync` letter on the phone link (live, when a phone is connected) and sealed through the relay when paired; an app is cleared when either took it. The data is whole, so a newer letter replaces an older.
    */
   fun flush(ctx: Context) {
-    if (!flushing.compareAndSet(false, true)) return
-    Thread {
+    Thread { flushing.run {
       runCatching {
         val list = JSONArray(Watch.call(ctx, "pending").ifEmpty { "[]" })
         for (i in 0 until list.length()) {
@@ -69,16 +67,15 @@ object Mailbox {
             if (p != null) { for (l in letters) if (!post(ctx, p, l)) break } else Watch.call(ctx, "idle", app)
           } else letters.firstOrNull()?.let { letter ->
             val nodes = runCatching { Tasks.await(Wearable.getNodeClient(ctx).connectedNodes, 8, TimeUnit.SECONDS) }.getOrDefault(emptyList())
-            for (node in nodes) if (runCatching { Tasks.await(Wearable.getMessageClient(ctx).sendMessage(node.id, "/utopia/watch/in", letter.toByteArray()), 8, TimeUnit.SECONDS) }.isSuccess) took = true
+            for (node in nodes) if (runCatching { Tasks.await(Wearable.getMessageClient(ctx).sendRequest(node.id, "/utopia/watch/in", letter.toByteArray()), 8, TimeUnit.SECONDS) }.isSuccess) took = true // the phone answers once it has the letter
             pairing(ctx)?.takeIf { able }?.let { if (post(ctx, it, letter)) took = true }
           }
           if (took) Watch.call(ctx, "sent", app, n.toString())
         }
       }
-      flushing.set(false)
-    }.start()
+    } }.start()
   }
-  private val flushing = AtomicBoolean(false)
+  private val flushing = Rounds()
 
   /** The phone's copy of an app's data (a `sync` letter's text, from the Data Layer or the mailbox): joined into this watch's, never over it. */
   fun joined(ctx: Context, letter: String) {
@@ -88,6 +85,7 @@ object Mailbox {
 
   fun keep(ctx: Context, json: String) {
     val o = runCatching { JSONObject(json) }.getOrNull() ?: return
+    if (!o.has("relay") || !newPairing(json, prefs(ctx).getString("pairing", null), prefs(ctx).getString("ended", null))) return
     if (!o.optString("relay").startsWith("https://") || o.optString("room").isEmpty()) { Phone.say(ctx, "Needs an https relay"); return }
     prefs(ctx).edit().putString("pairing", json).putInt("after", 0).apply()
     Phone.say(ctx, "Works without your phone")
@@ -95,7 +93,14 @@ object Mailbox {
     flush(ctx) // what was changed while unpaired goes now
   }
 
-  fun unpair(ctx: Context) = prefs(ctx).edit().remove("pairing").apply()
+  /** Ends the pairing here, for good (`ended`), and tells the phone, near or through the relay. */
+  fun unpair(ctx: Context) {
+    val p = pairing(ctx) ?: return
+    val end = JSONObject().put("v", 1).put("t", "unpair").put("room", p.getString("room"))
+    prefs(ctx).edit().putString("ended", prefs(ctx).getString("pairing", null)).remove("pairing").apply()
+    Phone.tell(ctx, end)
+    Thread { post(ctx, p, end.toString()) }.start()
+  }
 
   private fun hkdf(shared: ByteArray, salt: ByteArray): SecretKeySpec {
     val prk = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(salt, "HmacSHA256")); doFinal(shared) }
@@ -160,9 +165,9 @@ object Mailbox {
             r.optString("ack").takeIf { it.isNotEmpty() }?.let { post(ctx, p, it) }
             r.optString("data").takeIf { it.isNotEmpty() }?.let { id -> Watch.call(ctx, "held", id).takeIf { it.isNotEmpty() }?.let { d -> Watch.mergeIn(ctx, id, d) } }
           }
-          if (j.optString("t") == "done") { prefs(ctx).edit().putString("pending", pending(ctx).also { it.remove(j.optString("id")) }.toString()).apply(); Phone.say(ctx, j.optString("text")); Ops.haptic(ctx, true) }
+          if (j.optString("t") == "done") { Phone.answered(ctx, j.optString("id")); prefs(ctx).edit().putString("pending", pending(ctx).also { it.remove(j.optString("id")) }.toString()).apply(); if (j.optString("text").isNotEmpty()) Phone.say(ctx, j.optString("text")); Ops.haptic(ctx, true) }
         }
-        prefs(ctx).edit().putInt("after", top).apply()
+        prefs(ctx).edit().putInt("after", if (msgs.length() == 0) 0 else top).apply() // none left: from the start, as a room made anew numbers from 1
         glance?.let { Phone.keep(ctx, it) }
         pending(ctx).let { q -> q.keys().forEach { post(ctx, p, q.getString(it)) } }
         flush(ctx)

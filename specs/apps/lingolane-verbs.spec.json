@@ -18,18 +18,29 @@
    },
    {
     "key": "lang",
-    "label": "Lang",
-    "type": "text"
+    "label": "Language",
+    "type": "choice",
+    "options": [
+     "Spanish",
+     "French",
+     "German"
+    ]
    },
    {
     "key": "tense",
     "label": "Tense",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Present",
+     "Past",
+     "Future"
+    ]
    },
    {
     "key": "level",
     "label": "Level",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -229,11 +240,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

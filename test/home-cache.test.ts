@@ -17,6 +17,8 @@ const { AppRuntime } = await import("@utopia/runtime/runtime");
 const load = (id: string): UtopiaPackage => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const ids = () => installed().map((a) => a.utopia.id);
 const today = () => new Date().toLocaleDateString("en-CA");
+/** The app's starting rows as the person's own: sample rows are never counted (ADR 0077). */
+const asOwn = (p: UtopiaPackage) => ({ ...initialData(p), $demoTagged: true });
 beforeEach(() => (store.clear(), ["notes", "money", "habits"].forEach((id) => library.install(load(id)))));
 afterEach(() => vi.useRealTimers());
 
@@ -51,7 +53,7 @@ describe("widgets", () => {
   it("are kept until the app's data changes, and recomputed each minute", () => {
     vi.useFakeTimers({ now: new Date(`${today()}T10:00:00`), toFake: ["Date"] });
     const money = installed().find((p) => p.utopia.id === "money")!;
-    library.save("money", initialData(money));
+    library.save("money", asOwn(money));
     const w = widget(money)!;
     expect(widget(money)).toBe(w);
     const spent = (library.data("money")!.expenses ?? []) as JsonObject[];
@@ -66,10 +68,10 @@ describe("widgets", () => {
   it("follow the data they read", () => {
     ["my-day", "food"].forEach((id) => library.install(load(id)));
     const day = installed().find((p) => p.utopia.id === "my-day")!, today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    library.save("my-day", { ...initialData(day), tasks: [] });
+    library.save("my-day", { ...asOwn(day), tasks: [] });
     const due = () => widget(day)!.stats.find((x) => x.label === "Due today");
     expect(due()).toMatchObject({ value: "0" });
-    library.save("my-day", { ...initialData(day), tasks: [{ id: "t1", title: "Stretch", due: today, done: false }] });
+    library.save("my-day", { ...asOwn(day), tasks: [{ id: "t1", title: "Stretch", due: today, done: false }] });
     expect(due()).toMatchObject({ value: "1" });
   });
 
@@ -116,6 +118,7 @@ describe("widget units", () => {
   it("separates a word unit from its number and keeps a symbol unit tight", () => {
     const water = load("water-intake");
     library.install(water);
+    library.save("water-intake", asOwn(water));
     const stats = widgetSnapshot([water], ["water-intake"]).apps[0].stats;
     expect(stats.find((s) => s.label === "Total Glasses")?.value).toMatch(/^\d+(\.\d)? glasses$/);
   });
@@ -127,5 +130,19 @@ describe("widget snapshot with several pins", () => {
     [tasks, water].forEach((a) => (library.install(a), library.grant(a.utopia.id)));
     const ids2 = widgetSnapshot([tasks, water], [water.utopia.id, tasks.utopia.id]).apps.map((a) => a.id);
     expect(ids2).toEqual(["water-intake", "my-day"]);
+  });
+});
+
+describe("Coming up", () => {
+  it("is about dates the person set, not the moment a row was added", () => {
+    const app = { name: "Shelf", utopia: { v: 1, id: "shelf" }, messages: [] } as unknown as UtopiaPackage;
+    library.install(app);
+    const later = new Date(Date.now() + 2 * 864e5).toLocaleDateString("en-CA");
+    library.save("shelf", { books: [
+      { id: "a", at: new Date().toISOString(), title: "Just added" }, // the runtime stamps every new row (runtime.ts append)
+      { id: "b", at: new Date().toISOString(), title: "Due back", due: later },
+      { id: "c", at: later, title: "Planned" }, // an app's own `at` is still a date
+    ] } as unknown as JsonObject);
+    expect(comingUp([app]).map((s) => s.text).sort()).toEqual(["Due back", "Planned"]);
   });
 });

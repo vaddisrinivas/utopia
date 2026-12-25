@@ -1,0 +1,67 @@
+{
+ "family": "travel",
+ "id": "visa-docs",
+ "name": "Visa & Docs",
+ "icon": "passport",
+ "color": "#455a9b",
+ "category": "Travel",
+ "desc": "Travel documents with a photo or a file, and a warning before they run out.",
+ "item": "document",
+ "items": "documents",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "exp",
+   "label": "Expires",
+   "type": "date"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Passport",
+    "Visa",
+    "Insurance",
+    "Vaccine"
+   ]
+  },
+  {
+   "key": "ready",
+   "label": "Ready",
+   "type": "bool"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "name": "Passport",
+   "exp": "2026-12-31",
+   "kind": "Passport",
+   "ready": true
+  },
+  {
+   "id": "s2",
+   "name": "Schengen visa",
+   "exp": "2026-12-20",
+   "kind": "Visa",
+   "ready": false
+  },
+  {
+   "id": "s3",
+   "name": "Travel cover",
+   "exp": "2026-12-25",
+   "kind": "Insurance",
+   "ready": false
+  }
+ ],
+ "with": [
+  "expiring",
+  "attach",
+  "photo"
+ ]
+}

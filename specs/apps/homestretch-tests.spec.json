@@ -24,10 +24,17 @@
    {
     "key": "subject",
     "label": "Subject",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Maths",
+     "English",
+     "Science",
+     "History"
+    ]
    },
    {
     "key": "prep",
+    "sum": false,
     "label": "Prep",
     "type": "number"
    }
@@ -307,18 +314,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -407,7 +402,8 @@
       "test": "x",
       "day": "2026-01-01",
       "subject": "x",
-      "prep": 0
+      "prep": 0,
+      "remind": false
      }
     ]
    }

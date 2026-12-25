@@ -1572,7 +1572,9 @@
        }
       },
       "pinned": false,
-      "locked": false,
+      "locked": {
+       "@path": "/view/note/locked"
+      },
       "remind": "",
       "archived": false,
       "at": {
@@ -1644,26 +1646,42 @@
     {
      "set": "/ui/recording",
      "to": {
-      "@call": "not",
+      "@call": "eq",
       "args": {
-       "value": {
-        "@path": "/ui/recording"
-       }
+       "a": {
+        "@path": "/ui/rec"
+       },
+       "b": "recording"
       }
      }
     },
     {
      "if": {
-      "@call": "not",
+      "@call": "and",
       "args": {
-       "value": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/rec"
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/ui/recording"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/rec"
+            }
+           }
+          }
          }
         }
-       }
+       ]
       }
      },
      "then": [

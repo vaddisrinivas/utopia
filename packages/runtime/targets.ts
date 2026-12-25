@@ -5,6 +5,7 @@ import { capOf, specOf } from "@utopia/capabilities";
 import { thisDevice, type DeviceDescriptor } from "@utopia/runtime/descriptor";
 import { w } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";
+import { same } from "@utopia/util/json";
 
 export type Fit = Required<Omit<Targets, "surfaces" | "transport" | "notOn">> & Pick<Targets, "surfaces" | "transport" | "notOn">;
 /** The devices "everywhere" means (a headset is named, never assumed). */
@@ -59,7 +60,7 @@ export const notOnLine = (t: Pick<Fit, "notOn">): string => { const d = Object.k
 export function trimTargets<T extends Pick<UtopiaPackage, "messages" | "utopia">>(p: T): T {
   const t = p.utopia.targets;
   if (!t) return p;
-  const d = derive(p), same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b), sorted = (x: unknown) => (Array.isArray(x) ? [...x].sort() : x);
+  const d = derive(p), sorted = (x: unknown) => (Array.isArray(x) ? [...x].sort() : x);
   const keep = Object.fromEntries(Object.entries(t).filter(([k, v]) => v !== undefined && !same(sorted(v), sorted(d[k as keyof Fit]))));
   const { targets: _, ...rest } = p.utopia;
   return { ...p, utopia: Object.keys(keep).length ? { ...rest, targets: keep } : rest } as T;

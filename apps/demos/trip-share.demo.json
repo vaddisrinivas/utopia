@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "title": "Road Trip Splits tour",
+ "steps": [
+  {
+   "do": "caption",
+   "text": "Road Trip Splits: Split fuel, tolls and food on road trips, in several currencies: who owes whom, one currency at a time."
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "add"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "edit"
+  },
+  {
+   "do": "wait",
+   "ms": 900
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "Add a cost: it shows up in the list."
+  },
+  {
+   "do": "set",
+   "path": "/costs",
+   "value": [
+    {
+     "id": "s1",
+     "what": "Fuel",
+     "date": "2026-12-01",
+     "amt": 60,
+     "who": "Me"
+    },
+    {
+     "id": "s2",
+     "what": "Toll",
+     "date": "2026-12-01",
+     "amt": 12,
+     "who": "Friend 1"
+    },
+    {
+     "id": "s3",
+     "what": "Lunch",
+     "date": "2026-12-02",
+     "amt": 48,
+     "who": "Friend 2"
+    },
+    {
+     "id": "demo-new",
+     "what": "Fuel",
+     "date": "2026-12-01",
+     "amt": 60,
+     "who": "Me"
+    }
+   ]
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "+ Cost"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Add"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "tap",
+   "target": {
+    "label": "Work out who owes whom"
+   }
+  },
+  {
+   "do": "wait",
+   "ms": 700
+  },
+  {
+   "do": "open",
+   "screen": "home"
+  },
+  {
+   "do": "caption",
+   "text": "That is the tour. Keep the sample data, or start fresh.",
+   "ms": 3000
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a workspace an older device writes over > a rename here that it never saw is kept as a conflict, beside its added app 1`] = `
+{
+  "open": [
+    [
+      {
+        "apps": [
+          "notes",
+        ],
+        "name": "Flat",
+      },
+      {
+        "apps": [
+          "notes",
+          "todo",
+        ],
+        "name": "Home",
+      },
+    ],
+  ],
+  "shown": {
+    "apps": [
+      "notes",
+      "todo",
+    ],
+    "name": "Home",
+  },
+}
+`;
+
+exports[`a workspace an older device writes over > so is a workspace that was new here 1`] = `
+{
+  "open": [
+    [
+      {
+        "apps": [
+          "map",
+        ],
+        "name": "Trip",
+      },
+      {
+        "apps": [
+          "photos",
+        ],
+        "name": "Trip",
+      },
+    ],
+  ],
+  "shown": {
+    "apps": [
+      "photos",
+    ],
+    "name": "Trip",
+  },
+}
+`;

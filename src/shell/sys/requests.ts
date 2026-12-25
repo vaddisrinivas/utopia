@@ -1,6 +1,7 @@
 // Requests (K18): what people you share with asked you to change. Accept applies it unless the record moved since (then it stays a conflict you see); decline keeps the request.
-import { makeRequests, type Request } from "@utopia/sync/requests";
+import { accept, makeRequests, type Request } from "@utopia/sync/requests";
 import { library } from "@utopia/device/device";
+import { isShut } from "@utopia/runtime/shut";
 import { ops, provide, system } from "../capabilities";
 import { w } from "../strings/localize";
 import { banner, lazyApp } from "./kit";
@@ -8,11 +9,11 @@ const app = lazyApp("requests");
 
 const store = () => makeRequests(globalThis.localStorage);
 const appName = (r: Request) => library.get(r.app)?.name ?? r.app;
-const line = (r: Request) => Object.entries(r.change).map(([k, v]) => `${k}: ${v === null ? w("(remove)") : String(v)}`).join(", ");
+const line = (r: Request) => isShut(r.app) ? w("{name} is closed on this device", { name: appName(r) }) : Object.entries(r.change).map(([k, v]) => `${k}: ${v === null ? w("(remove)") : String(v)}`).join(", ");
 /** The row `record` in any list of the app's data (rows have an `id`). */
 const find = (r: Request) => {
   const data = (library.data(r.app) ?? {}) as Record<string, unknown>;
-  for (const [t, v] of Object.entries(data)) if (Array.isArray(v)) { const i = v.findIndex((x) => x?.id === r.record); if (i >= 0) return { data, t, i, row: v[i] as Record<string, unknown> }; }
+  for (const [t, v] of Object.entries(data)) if (Array.isArray(v)) { const i = v.findIndex((x) => x?.id === r.record); if (i >= 0) return { t, row: v[i] as Record<string, unknown> }; }
 };
 
 /** Requests to this device's creator: ask arrives (stored once per id), listed open first, decided ones stay. */
@@ -29,10 +30,14 @@ provide("requests", "Requests people made on what you shared: those open (with A
 const decide = (id: string, ok: boolean) => {
   const r = store().list().find((x) => x.id === id);
   if (!r) return banner(new Error(w("That request is gone")));
+  if (ok && (isShut(r.app) || library.data(r.app)?.$locked)) return banner(new Error(w("Unlock {name} first", { name: appName(r) }))); // shut: its lists can't be seen
   const hit = find(r);
   if (ok && !hit) { store().decide(id, false, {}); return banner(new Error(w("The record is gone, so the request was declined and kept"))); }
+  if (ok && hit) { // the record first: a request is marked accepted only once its change is stored
+    const written = library.change(r.app, (now) => ({ [hit.t]: (now[hit.t] as Record<string, unknown>[]).map((x) => (x?.id === r.record ? accept(r, x).record : x)) }) as never);
+    if (!written.ok) return banner(new Error(written.text));
+  }
   const out = store().decide(id, ok, hit?.row ?? {});
-  if (ok && out.request.status === "accepted" && hit) library.save(r.app, { ...hit.data, [hit.t]: (hit.data[hit.t] as unknown[]).map((x, i) => (i === hit.i ? out.record : x)) } as never);
   return out.clashes.length ? banner(new Error(w("Changed since they asked: {names}", { names: out.clashes.join(", ") }))) : [];
 };
 ops("requests", {

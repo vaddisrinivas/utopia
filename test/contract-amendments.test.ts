@@ -2,8 +2,6 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { WHERE_OPS, type Where } from "../spec/v3/storage";
-import { tinybaseAdapter } from "@utopia/sync/storage";
 
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const app3 = load("spec/v3/app.schema.json");
@@ -21,21 +19,6 @@ describe("amend 1: invoke.retry (ADR 0067)", () => {
   });
 });
 
-
-describe("amend 2: storage contract (ADR 0066)", () => {
-  it("Where operators are the ones the backends implement; Adapter has setSchema and join", async () => {
-    expect([...WHERE_OPS]).toEqual(["$lt", "$lte", "$gt", "$gte", "$in", "$prefix"]);
-    const a = tinybaseAdapter();
-    await a.setSchema({ version: 1, relations: [], indexes: [] });
-    for (const [id, n] of [["a1", 1], ["a2", 2], ["b1", 3]] as const) await a.put("c", { id, n });
-    const ids = async (where: Where) => (await a.query("c", { where, orderBy: [{ field: "id", dir: "asc" }] })).rows.map((r) => r.id);
-    expect(await ids({ n: { $lt: 3 } })).toEqual(["a1", "a2"]);
-    expect(await ids({ n: { $gte: 2 } })).toEqual(["a2", "b1"]);
-    expect(await ids({ id: { $prefix: "a" } })).toEqual(["a1", "a2"]);
-    expect(await ids({ id: { $in: ["b1"] } })).toEqual(["b1"]);
-    expect(typeof a.join).toBe("function");
-  });
-});
 
 describe("amend 3: contributes.slots / fills (ADR 0067)", () => {
   const v1 = load("packages/spec/utopia-v1.schema.json");

@@ -83,7 +83,8 @@ async function arPlaced(e: Engine, query: string, size = { w: 412, h: 800 }) {
 const arScale = (p: Page, e: Engine) => p.evaluate(`(E => ${worldOf(p, e)}.scale.x)(window.__eng)`) as Promise<number>;
 const worldPos = (p: Page, e: Engine) => p.evaluate(`(E => ${worldOf(p, e)}.position.toArray())(window.__eng)`) as Promise<number[]>;
 
-// ---- Move: a scripted player. Time is frozen and jumped, so a strike lands exactly on its beat whatever the machine's speed.
+// ---- Move: a scripted player. Time is frozen and jumped, so a strike lands exactly on its beat whatever the machine's speed. Start and freeze in one step:
+// the first target passes about 4 s into a run, and on a busy machine it was already missed by the time a separate step froze the clock.
 const moveTo = (p: Page, upTo: number, duck = true) => p.evaluate(([upTo, duck]) => {
   const E = (window as unknown as { __eng: Eng }).__eng, run = E.run(), R = E.routine(), key = (id: string) => R.lanes.find((l: { id: string }) => l.id === id).key;
   E.hold(true);
@@ -244,7 +245,7 @@ test("ar move", async () => {
   const { ctx, p } = await arPlaced("move", "game=pulse-run&view=3d&play=1");
   await p.waitForFunction(`window.__eng.playing()`);
   check("move AR: the run starts once the stage is placed", (await eng(p, (E) => E.arOn())) === true);
-  await eng(p, (E) => { E.hold(true); const r = E.run(); r.window = { perfect: 5000, good: 10000 }; E.skipTo(r.notes[0].at - 0.5); });
+  await eng(p, (E) => { E.start(); E.hold(true); const r = E.run(); r.window = { perfect: 5000, good: 10000 }; E.skipTo(r.notes[0].at - 0.5); });
   await later(p, 4);
   const at = await p.evaluate(() => { const E = (window as unknown as { __eng: Eng }).__eng, m = E.scene().world.children.find((c: { userData: { note?: { done: boolean } }; visible: boolean }) => c.userData.note && c.visible && !c.userData.note.done); return m ? m.getWorldPosition(new (m.position.constructor as new () => { toArray(): number[] })()).toArray() : null; });
   check("move AR: targets arrive in the room", !!at);
@@ -260,7 +261,7 @@ test("vr", async () => {
   await p.locator("[data-xr=vr]").click();
   await p.waitForFunction(() => (window as unknown as { __xrFrames: number }).__xrFrames > 3);
   check("move VR: starts an immersive-vr session", (await p.evaluate(() => (window as unknown as { __xrSession?: { __mode: string } }).__xrSession?.__mode)) === "immersive-vr");
-  await eng(p, (E) => { E.hold(true); E.run().ducking = false; E.skipTo(E.run().notes[0].at); });
+  await eng(p, (E) => { E.start(); E.hold(true); E.run().ducking = false; E.skipTo(E.run().notes[0].at); });
   await later(p, 3);
   const first = await p.evaluate(() => { const E = (window as unknown as { __eng: Eng }).__eng, n = E.run().notes[0], m = E.scene().world.children.find((c: { userData: { note?: unknown } }) => c.userData.note === n); return { hand: E.routine().lanes.find((l: { id: string }) => l.id === n.lane).hand, pos: m.getWorldPosition(new (m.position.constructor as new () => { toArray(): number[] })()).toArray() }; });
   await aim(p, first.hand as "left" | "right", first.pos, [0, 0, 0, 1]);

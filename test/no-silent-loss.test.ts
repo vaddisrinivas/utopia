@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /** Deleting or overwriting helpers: what removes an app, replaces the library, restores over data, or removes a stored app, data or history key. */
-const DANGER = /\blibrary\.(remove|apply|restore)\(|removeItem\(`utopia:(data|pkg|history|apps)\b|(?<!function )\bresetData\(|\bwrite\(`utopia:(data|history):\$\{[^}]+\}`, (null|undefined|\{\})\)/;
+const DANGER = /\blibrary\.(remove|apply|restore)\(|(?<!const )\bdropData\(|removeItem\(`utopia:(data|pkg|history|apps)\b|(?<!function )\bresetData\(|\bwrite\(`utopia:(data|history):\$\{[^}]+\}`, (null|undefined|\{\})\)/;
 const KEEPS = /library\.keep\(|crdt\.(record|lost)\(|\bbefore\(|makeBackup\(|library\.history|\/\/ kept:|undo/;
 const WINDOW = 25;
 

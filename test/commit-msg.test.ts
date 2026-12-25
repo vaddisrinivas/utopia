@@ -1,3 +1,4 @@
+// @no-shell
 // scripts/commit-msg.mts: core needs an Accepted ADR, lane commits cite one.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path

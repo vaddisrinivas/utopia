@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "tool-repair-queue",
   "name": "Bike Repair Queue",
   "icon": "bicycle",
@@ -19,7 +19,14 @@
    {
     "key": "fix",
     "label": "Fix",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Flat",
+     "Brakes",
+     "Chain",
+     "Gears",
+     "Wheel"
+    ]
    },
    {
     "key": "owner",
@@ -30,6 +37,11 @@
     "key": "done",
     "label": "Done",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,274 +67,9 @@
     "done": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/bikes"
-     },
-     "field": "fix"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "bike",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/bikes"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "fix": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/bike"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Bike is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/bikes",
-         "top": true,
-         "item": {
-          "bike": {
-           "@path": "/draft/bike"
-          },
-          "fix": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/fix"
-            }
-           }
-          },
-          "owner": {
-           "@path": "/draft/owner"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/bikes",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "bike": {
-           "@path": "/draft/bike"
-          },
-          "fix": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/fix"
-            }
-           }
-          },
-          "owner": {
-           "@path": "/draft/owner"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Bike saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🚲 Bike Repair Queue\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "bike"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "bikes": {
-     "text": "bike"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "91e7722d6abf1140"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "bike": "",
-    "fix": [
-     "Flat"
-    ],
-    "owner": "",
-    "done": false,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "bike"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -333,6 +80,16 @@
       "bike": "x",
       "fix": "x",
       "owner": "x",
+      "done": false,
+      "notes": "x",
+      "photo": "x",
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
       "done": false
      }
     ]

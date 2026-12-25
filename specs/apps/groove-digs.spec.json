@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "groove-digs",
   "name": "Crate Digging Wants",
   "icon": "compass",
@@ -23,13 +23,21 @@
    },
    {
     "key": "maxp",
-    "label": "Maxp",
-    "type": "number"
+    "label": "Price limit",
+    "type": "number",
+    "sum": false,
+    "unit": "$",
+    "avg": false
    },
    {
     "key": "found",
     "label": "Found",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,207 +46,31 @@
     "title": "Hunky Dory",
     "artist": "David Bowie",
     "maxp": 25,
-    "found": false
+    "found": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "title": "Pet Sounds",
     "artist": "Beach Boys",
     "maxp": 30,
-    "found": false
+    "found": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "title": "Tapestry",
     "artist": "Carole King",
     "maxp": 15,
-    "found": true
+    "found": true,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "unsettled",
+   "stillopen",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "title",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/wants"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Album is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/wants",
-         "top": true,
-         "item": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "artist": {
-           "@path": "/draft/artist"
-          },
-          "maxp": {
-           "@path": "/draft/maxp"
-          },
-          "found": {
-           "@path": "/draft/found"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/wants",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
-          },
-          "artist": {
-           "@path": "/draft/artist"
-          },
-          "maxp": {
-           "@path": "/draft/maxp"
-          },
-          "found": {
-           "@path": "/draft/found"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Want saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🧭 Crate Digging Wants\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "title"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "wants": {
-     "text": "title"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "f8d38f0aed834a3b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "title"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -249,7 +81,8 @@
       "title": "x",
       "artist": "x",
       "maxp": 0,
-      "found": false
+      "found": false,
+      "notes": "x"
      }
     ]
    }

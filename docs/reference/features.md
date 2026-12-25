@@ -14,10 +14,10 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | | |
 | --- | --- |
 | Features | 11 |
-| Subfeatures | 184 |
-| Settings | 267 |
-| Rows a showcase app must use | 899 |
-| Used by no showcase app | 770 |
+| Subfeatures | 199 |
+| Settings | 361 |
+| Rows a showcase app must use | 1102 |
+| Used by no showcase app | 974 |
 
 Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
@@ -101,12 +101,17 @@ The frame of an app: its name, how its top bar looks, the ⋯ menu's rows and wh
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `demo` | Play the app's demo over a copy of it: (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `eraseAgain` | Try again to erase what a held device still holds |  | N | N | N | W | W | W | · | N | **M** |  |
 | `exit` | Leave the one app Utopia is locked to for Settings, with the exit code or this device's check; (pin) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `extra` | Run one of the open app's own header actions (the ones its screen handed up to the ⋯ menu) (key) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `keep` | No, keep it: refuse the erase of this device and its removal, after this device's own check |  | N | N | N | W | W | W | · | N | **M** |  |
 | `keepSample` | After a demo: keep its sample data (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `mine` | Keep an app that can only be read as a second app with its data, and open that one (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `openOwn` | Open the person's own things on a device whose manager locked it and was silent for 30 days: (code) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `retry` | Try to open the app again |  | N | N | N | W | W | W | · | N | **M** |  |
 | `sample` | Add the app's sample rows to its data, tagged so Start fresh can remove just them (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `shell` | Open Utopia's own screens from an app shown as one app |  | N | N | N | W | W | W | · | N | **M** |  |
+| `startAnew` | An erased device starts over |  | N | N | N | W | W | W | · | N | **M** |  |
 | `startFresh` | After a demo: remove only the sample rows (Undo is offered) (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `startOver` | Start the app over from its first screen, not where it was left (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -137,6 +142,7 @@ The route's app (`?id`) as one settings page:. Used by: none.
 | `notes` | Save the route's app's own notes for the assistant (its utopia.assistant prompt, up to 4000 characters; (prompt) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `option` | Set one of the app's own options (a switch, a choice or a typed value) (path, v) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `original` | Show the route's app in its original language again |  | N | N | N | W | W | W | · | N | **M** |  |
+| `report` | Share the route's app's report: |  | N | N | N | W | W | W | · | N | **M** |  |
 | `skillAdd` | Add or replace one skill in the route's app's own AI notes: (name, description, body) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `skillDrop` | Remove one skill from the route's app's own AI notes by name (name) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `toggle` | Switch one thing for the route's app: (what, key, on) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -154,11 +160,13 @@ The backup plan (where, how often, sealed), the backups found there and the pick
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `app` | Restore one app as it was in the picked backup (History keeps what it replaces) (id) |  | N | N | N | N | W | W | · | · | · |  |
+| `bring` | Bring back something set aside (key) |  | N | N | N | N | W | W | · | · | · |  |
 | `connect` | Sign in to the chosen cloud account; (client) |  | N | N | N | N | W | W | · | · | · |  |
 | `disconnect` | Forget the chosen cloud account |  | N | N | N | N | W | W | · | · | · |  |
 | `drop` | Forget the picked backup |  | N | N | N | N | W | W | · | · | · |  |
 | `every` | Choose how often to back up: (v) |  | N | N | N | N | W | W | · | · | · |  |
 | `find` | List the backups at the chosen place |  | N | N | N | N | W | W | · | · | · |  |
+| `key` | Open the backup that no key here opened with the recovery key; (key) |  | N | N | N | N | W | W | · | · | · |  |
 | `moment` | Pick a time to go back to (from History) (at) |  | N | N | N | N | W | W | · | · | · |  |
 | `pick` | Pick a backup file from this device |  | N | N | N | N | W | W | · | · | · |  |
 | `putback` | Put every app back as it was in the picked backup or time; |  | N | N | N | N | W | W | · | · | · |  |
@@ -167,6 +175,7 @@ The backup plan (where, how often, sealed), the backups found there and the pick
 | `restore` | Bring the picked backup back by merging it in or replacing what is here (how) |  | N | N | N | N | W | W | · | · | · |  |
 | `save` | Back up now to the chosen place |  | N | N | N | N | W | W | · | · | · |  |
 | `seal` | Switch sealing keys with the sync code on or off |  | N | N | N | N | W | W | · | · | · |  |
+| `show` | Save or share the text of something set aside (key) |  | N | N | N | N | W | W | · | · | · |  |
 | `sure` | Mark Replace as pressed once (on) |  | N | N | N | N | W | W | · | · | · |  |
 | `to` | Choose where backups go: (v) |  | N | N | N | N | W | W | · | · | · |  |
 
@@ -207,7 +216,7 @@ The conversation with Ask Utopia:. Used by: none.
 | `make` | Start Create from an answer and the question before it (m, prev) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `save` | Keep the chosen answer as a note in a list (app, key) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `saving` | Choose an answer to keep as a note (empty closes the choice) (m) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `send` | Send a message (text) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `send` | Send a message; returns the words back when they could not be sent (text) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `speak` | Read an answer aloud (m) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `undo` | Undo what a step changed (m, j) |  | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -275,7 +284,8 @@ What an app asks for before it opens (everything it declares, or only what an up
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `allow` | Allow everything the app asked for, and open it (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `allow` | Allow everything the app asked for, and open it (id, seen) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `notnow` | Leave without allowing anything |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### create
 
@@ -299,6 +309,7 @@ Make an app: the templates, the conversation with the draft and its live preview
 | `fix` | Copy a fix request to paste back to the chatbot |  | N | N | N | W | W | W | · | N | **M** |  |
 | `get` | Open a template's app, getting it first if you don't have it (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `install` | Install the draft (or the pasted chatbot's app); |  | N | N | N | W | W | W | · | N | **M** |  |
+| `keep` | Keep the description typed so far, so setting up the AI (or a reload) does not lose it (text) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `prompt` | Copy the prompt to paste into any chatbot (idea) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `send` | Say what the app should do, or answer a question; (text) |  | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -320,12 +331,16 @@ This library's device keys:. Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `approve` | Approve a device that asked to join (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `answer` | Compare the second number on a joining device: (answer) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `approve` | Approve a device that asked to join, after this device's own check (id, key) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `asks` | Devices asking to join, each with a line to show |  | N | N | N | W | W | W | · | N | **M** |  |
+| `drop` | Drop a group of held changes for good (asks once more first) (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `enable` | Turn device keys on for this library |  | N | N | N | W | W | W | · | N | **M** |  |
-| `recover` | Recover on a new device with a recovery key (relay, key) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `recovery` | Make a recovery key |  | N | N | N | W | W | W | · | N | **M** |  |
-| `remove` | Remove a lost device; (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `inside` | What a group of held changes would change, one line each (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `recover` | Recover on a new device with a recovery key (relay, key, anyway) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `recovery` | Make a recovery key, after this device's own check; (key) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `remove` | Ask before removing one of your devices; (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `take` | Take a group of held changes into your library (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### diagnostics
 
@@ -603,6 +618,7 @@ Every installed app as a row (id, name, icon tile, size, shared, last opened, `s
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `archive` | Archive an app (search still finds it) or bring it back (id, on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clear` | Empty apps' data so they start as new; (ids) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `clearSamples` | Remove every app's sample rows; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `deleteFolder` | Delete a folder (its apps stay); (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `export` | Export one of an app's lists as a CSV file (id, list) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `grant` | Allow an app's contributions (its home card, shared types) (id) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -613,7 +629,7 @@ Every installed app as a row (id, name, icon tile, size, shared, last opened, `s
 | `open` | Open an installed app, on one of its screens if given (id, screen) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `park` | Park the open app with a note, and leave it: (id, note) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `pin` | Pin an app to the home (id) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `qr` | An app's link, for a QR code: (id, data) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `qr` | An app's link, for a QR code: (id, data, live) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `remove` | Remove an app; its toast has Undo (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `removeMany` | Remove apps (with their data); (ids) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `renameFolder` | Rename a folder (id, name) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -680,6 +696,37 @@ A locked app's screen:. Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `unlock` | Check this device (Face ID, Touch ID, passcode or passkey) and open the locked app (id) |  | N | N | N | N | W | W | · | · | · |  |
 
+### managed
+
+Who manages this device and their limits;. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| managed | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `agree` | On a joining device: agree to be managed, or not (yes) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `app` | Let an app open in this group, or not (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `ask` | Ask before an order: lock, erase or remove (what) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `close` | Back to the list; nothing asked about is done |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `edit` | Edit a group, or start one from a ready-made set (ws, id, set) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `every` | Let every app open in this group |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `flip` | Flip one switch of the group being edited (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `go` | Give the order that was asked about, after this device's own check |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `goOn` | Go on without a manager, once the owner was silent for 30 days with a connection (ws) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `invite` | A QR that lets a device ask to join this group (ws, group) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `leave` | Leave the workspace that manages this device: (ws, anyway) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `letIn` | Show a device that asked through the QR the limits, once its number is the same as here; (ws, id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `move` | Move the open device to another group (group) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `no` | Ask nothing more; nothing was done |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `one` | Show only this app in this group, or all again (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `open` | Open one device of the list (id, ws) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `rename` | Rename the open device (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `save` | Save the group; its devices get the limits on their next sync (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `sure` | The first yes: erase asks once more |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `unlock` | Open a locked device again |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
 ### modes
 
 Modes with what each does, the one on now, and the form that is open. Used by: none.
@@ -690,6 +737,7 @@ Modes with what each does, the one on now, and the form that is open. Used by: n
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `cars` | Let a car show Utopia, or stop it (on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `open` | Open a mode's form, or close it when it is open ("new": (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `remove` | Delete a mode (mode) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `run` | Turn a mode on or off (cmd, mode) |  | N | N | N | W | W | W | **M** | N | **M** |  |
@@ -708,7 +756,7 @@ Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `back` | Go back, else open the route (home if none) (to) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `close` | Close the screens over the app you came from, else open the route (home if none) (to) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `go` | Open a screen of Utopia by its route (/inbox, /settings, /app/<id>/settings, /discover) (to) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `go` | Open a screen of Utopia by its route (/inbox, /settings, /app/<id>/settings, /discover) (to, q) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `home` | Go to Home, replacing this screen |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### navbar
@@ -777,6 +825,23 @@ The platform: web, ios or android. Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | os | N | N | N | W | W | W | · | N | **M** |
 
+### over
+
+Starting over with a new sync code:. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| over | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `begin` | Remove the device being asked about and start over with a new sync code: (erase, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `came` | Where no list of devices is kept: (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `do` | One of the steps the screen offers: (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `letIn` | Let one of the missing devices in on the new list (id, ask, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `lost` | Where no list of devices is kept (device keys off, a Google account, a folder): |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `without` | Go on without one of the missing devices; (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
 ### page
 
 Home's page of blocks:. Used by: none.
@@ -805,7 +870,7 @@ Home's page of blocks:. Used by: none.
 
 ### people
 
-The route's app share state:. Used by: none.
+The share of the route's app, or of the open workspace:. Used by: none.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -814,11 +879,24 @@ The route's app share state:. Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `admit` | Let a device in, or change its role (editor or viewer) (m, role) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `anew` | Share this device's copy anew as its owner, after a yes |  | N | N | N | W | W | W | · | N | **M** |  |
+| `answer` | Accept or decline becoming the owner (yes) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `askRemove` | Remove a device, after a yes that says what they keep (m) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copy` | Copy the share link: only send it to people you share with |  | N | N | N | W | W | W | · | N | **M** |  |
+| `follow` | Go with the new owner, or stay with the old one (yes) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `invite` | Make an invitation: a link that lets someone ask to join, for a day |  | N | N | N | W | W | W | · | N | **M** |  |
 | `leave` | Stop sharing, or leave a share; |  | N | N | N | W | W | W | · | N | **M** |  |
+| `no` | No to the question on the screen |  | N | N | N | W | W | W | · | N | **M** |  |
+| `offer` | Offer the share to a member, after a yes: (m) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `refuse` | The owner says no to a take-over |  | N | N | N | W | W | W | · | N | **M** |  |
 | `remove` | Remove a device; the others move to a new code on their own (m) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `standIn` | Name the member who may take over if the owner's devices are lost; (m) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `start` | Start sharing the route's app on a relay (relay, name) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `sync` | Sync the shared app now |  | N | N | N | W | W | W | · | N | **M** |  |
+| `takeOver` | The stand-in asks to take over, after a yes |  | N | N | N | W | W | W | · | N | **M** |  |
+| `uninvite` | Cancel the invitation: |  | N | N | N | W | W | W | · | N | **M** |  |
+| `unoffer` | Take the offer to hand over back |  | N | N | N | W | W | W | · | N | **M** |  |
+| `yes` | Yes to the question on the screen |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### pinnedGames
 
@@ -843,8 +921,8 @@ How soon locked apps lock again, what leaves the device, and a summary per app:.
 | `copyEgress` | Copy the log of calls to outside accounts as CSV |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copyMetrics` | Copy the usage counts as a file text to send yourself; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `copyShares` | Copy the list of apps shared with other people as CSV |  | N | N | N | W | W | W | · | N | **M** |  |
-| `deleteMine` | Save a backup file first, then remove every app: |  | N | N | N | W | W | W | · | N | **M** |  |
-| `exportMine` | Save everything on this device to a backup file |  | N | N | N | W | W | W | · | N | **M** |  |
+| `deleteMine` | Remove every app: they go to Removed apps for 30 days and Undo puts them back |  | N | N | N | W | W | W | · | N | **M** |  |
+| `exportMine` | Save everything on this device to a backup file; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `forgetAll` | Clear every app's call log |  | N | N | N | W | W | W | · | N | **M** |  |
 | `metricsToggle` | Turn usage counts on or off (off by default; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `relock` | Step how soon locked apps lock again: |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -877,6 +955,34 @@ The quick actions (buttons), and everything a new one can do. Used by: none.
 | `pin` | Put a quick action on the home screen (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `remove` | Remove a quick action (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `run` | Run a quick action (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
+### removal
+
+Removing one of your devices:. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| removal | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `again` | Ask for a new place on your devices' list; |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `confirm` | Type the new recovery key back; (text) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `done` | Close the list of what the removed device did |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `go` | Remove it, after this device's own check; (erase, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `had` | Could somebody else have had it open: (answer) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `instead` | Answer yes for a device nobody sits at, about the removals this device follows itself (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `look` | Look through what the removed device did again |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `mine` | These devices are all yours (asked once after the update) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `name` | Add a device you keep that isn't named in the question, by its name (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `no` | Ask nothing more; nothing was removed |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `refuse` | The removal made on another device wasn't you: (id, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `send` | Send a removal that hasn't gone out |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `tick` | Take a device along in the removal, or not; (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `undo` | Undo one thing the removed device did (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `undoAll` | Undo everything the removed device did that can be undone from here |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `way` | On from a refusal: key makes the first recovery key right here, unlock opens the page with the switch for the browser's own check. (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `yes` | The removal made on another device was you: (id, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### removed
 
@@ -1011,12 +1117,15 @@ Where your data lives:. Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `addAnswer` | The number the new device shows; (number) |  | N | N | N | N | W | W | · | · | · |  |
+| `addDevice` | Let one new device nearby get your sync, for two minutes; |  | N | N | N | N | W | W | · | · | · |  |
 | `client` | Save your own Google OAuth client (Google Cloud's JSON, pasted) (text) |  | N | N | N | N | W | W | · | · | · |  |
 | `clientDrop` | Forget your own Google OAuth client |  | N | N | N | N | W | W | · | · | · |  |
 | `clientFile` | Save your own Google OAuth client from a picked file |  | N | N | N | N | W | W | · | · | · |  |
 | `connector` | Any HTTP storage: a connector's JSON (S3, WebDAV, your own server) and the account's key (user:secret for AWS); (json, key) |  | N | N | N | N | W | W | · | · | · |  |
 | `dav` | Sync into a WebDAV address (user:pass@host allowed); (url) |  | N | N | N | N | W | W | · | · | · |  |
 | `device` | Keep your data on this device only: |  | N | N | N | N | W | W | · | · | · |  |
+| `devices` | Open Settings › Devices, where starting over begins |  | N | N | N | N | W | W | · | · | · |  |
 | `drime` | Connect Drime with a token and sync into it; (token) |  | N | N | N | N | W | W | · | · | · |  |
 | `drive` | Sign in to Google Drive and sync into it; |  | N | N | N | N | W | W | · | · | · |  |
 | `folderSync` | Sync with the folder now; |  | N | N | N | N | W | W | · | · | · |  |
@@ -1133,14 +1242,21 @@ Used by: none.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ask` | Open or close the Delete confirm for the open workspace (on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `assign` | Put an app in a workspace (or take it out, back to Personal) (id, app, on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `assign` | Put an app in a workspace (or take it out, back to Personal). (id, app, on) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `current` | The open workspace: id and name (Personal is id "personal") |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `delete` | Delete a workspace (not Personal): (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `end` | Leave the open shared workspace, or stop sharing it if it is yours; |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `leave` | Leave a workspace on this device: (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `list` | Every workspace you are in: |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `moveLater` | Leave those shares paused for now |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `moveNow` | Move the shares an older Utopia made to new codes: |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `new` | Make a workspace with this name and open it; (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `putBack` | Put back an app someone took out (app) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `rename` | Rename a workspace (not Personal) (id, name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `share` | Share the open workspace with other people, after showing what they get |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `switch` | Open a workspace by id: (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `take` | Settle a shared app you have your own version of: (app, how) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `unjoin` | Take back the request to join a workspace (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### workspaces
 
@@ -1235,7 +1351,7 @@ the kit component list. Used by: workspace, fitness, food, party-game, home-find
 | `QR` |  |  | N | N | N | W | W | W | **M** | N | **M** | workspace, party-game, home-finder, live-hub |
 | `Markdown` |  |  | N | N | N | W | W | W | **M** | N | **M** | fitness |
 | `Lottie` |  |  | N | N | N | W | W | W | · | N | **M** |  |
-| `Embed` |  |  | N | N | N | W | W | W | · | N | **M** | workspace |
+| `Embed` |  |  | N | N | N | W | W | W | · | N | **M** |  |
 | `Media` |  |  | N | N | N | W | W | W | **M** | N | **M** | media-studio, live-hub |
 | `Map` |  |  | N | N | N | W | W | W | F | N | **M** |  |
 | `Gradient` |  |  | N | N | N | W | W | W | **M** | N | **M** | fitness, food |
@@ -1312,6 +1428,19 @@ the utopia component list. Used by: workspace, fitness, food, party-game, ar-spo
 | `AppPreview` |  |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ## Native ops
+
+### alarms
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| alarms | N | N | N | **M** | **M** | **M** | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `alarmSet` | AlarmManager.setAlarmClock |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
+| `alarmCancel` | AlarmManager.setAlarmClock |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
 
 ### ar
 
@@ -1466,6 +1595,20 @@ the OS API behind these ops. Used by: workspace, live-hub.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `pickContact` | ContactsContract |  | N | N | N | N | W | W | · | N | **M** | workspace, live-hub |
 
+### contacts-bulk
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| contacts-bulk | N | N | N | **M** | **M** | **M** | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `contactsExport` | ContactsContract (read) |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
+| `contactsImport` | ContactsContract (read) |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
+| `contactsMerge` | ContactsContract (read) |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
+
 ### core
 
 the OS API behind these ops. Used by: workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub.
@@ -1487,6 +1630,21 @@ the OS API behind these ops. Used by: workspace, fitness, food, party-game, home
 | `publish` |  |  | N | N | N | W | W | W | · | N | **M** | fitness |
 | `invite` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub |
 | `agent` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
+### data-packs
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| data-packs | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `packInstall` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `packList` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `packRead` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `packRemove` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### device
 
@@ -1527,18 +1685,30 @@ the OS API behind these ops. Used by: live-hub.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `brightness` | WindowManager.screenBrightness |  | N | N | N | W | W | W | · | N | **M** | live-hub |
 
+### doc-preview
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| doc-preview | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `docOpen` | ACTION_VIEW and FileProvider |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
 ### email
 
 the OS API behind these ops. Used by: workspace, food.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| email | N | N | N | **M** | **M** | **M** | · | N | **M** |
+| email | N | N | N | **M** | **M** | W | · | N | **M** |
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `email` | ACTION_SENDTO |  | N | N | N | **M** | **M** | **M** | · | N | **M** | workspace |
-| `openUrl` | ACTION_SENDTO |  | N | N | N | **M** | **M** | **M** | · | N | **M** | food |
+| `email` | ACTION_SENDTO |  | N | N | N | **M** | **M** | W | · | N | **M** | workspace |
+| `openUrl` | ACTION_SENDTO |  | N | N | N | **M** | **M** | W | · | N | **M** | food |
 
 ### files
 
@@ -1551,7 +1721,19 @@ the OS API behind these ops. Used by: workspace, media-studio, live-hub.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `pickFile` | Storage Access Framework |  | N | N | N | N | W | W | · | · | · | workspace, media-studio, live-hub |
-| `folder` | Storage Access Framework |  | N | N | N | N | **M** | **M** | · | · | · | workspace, media-studio |
+| `folder` | Storage Access Framework |  | N | N | N | N | W | W | · | · | · | workspace, media-studio |
+
+### graph-layout
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| graph-layout | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `graphLayout` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### haptics
 
@@ -1584,11 +1766,37 @@ the OS API behind these ops. Used by: fitness.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| health | N | N | N | · | · | **M** | N | · | · |
+| health | N | N | N | · | · | · | N | · | · |
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `health` | Health Connect |  | N | N | N | · | · | **M** | N | · | · | fitness |
+| `health` | Health Connect |  | N | N | N | · | · | · | N | · | · | fitness |
+
+### health-write
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| health-write | N | N | N | · | · | · | **M** | · | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `healthWrite` | Health Connect |  | N | N | N | · | · | · | **M** | · | · |  |
+
+### live-status
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| live-status | N | N | N | **M** | **M** | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `liveStart` | ongoing notification |  | N | N | N | **M** | **M** | W | **M** | N | **M** |  |
+| `liveUpdate` | ongoing notification |  | N | N | N | **M** | **M** | W | **M** | N | **M** |  |
+| `liveEnd` | ongoing notification |  | N | N | N | **M** | **M** | W | **M** | N | **M** |  |
 
 ### location
 
@@ -1602,6 +1810,20 @@ the OS API behind these ops. Used by: home-finder, live-hub.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `location` | FusedLocationProvider |  | N | N | N | N | W | W | N | · | **M** | home-finder, live-hub |
 
+### maps-offline
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| maps-offline | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `mapRegionAdd` | Cache Storage |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `mapRegions` | Cache Storage |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `mapRegionRemove` | Cache Storage |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
 ### nfc
 
 the OS API behind these ops. Used by: home-finder.
@@ -1613,6 +1835,18 @@ the OS API behind these ops. Used by: home-finder.
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `nfc` | NfcAdapter |  | N | N | · | · | · | W | · | · | · | home-finder |
+
+### nfc-write
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| nfc-write | N | N | · | · | · | W | · | · | · |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `nfcWrite` | NfcAdapter |  | N | N | · | · | · | W | · | · | · |  |
 
 ### notify
 
@@ -1663,6 +1897,20 @@ the OS API behind these ops. Used by: workspace, food.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `print` | PrintManager |  | N | N | N | N | N | W | · | · | · | food |
 | `pdf` | PrintManager |  | N | N | N | N | W | W | · | · | · | workspace |
+
+### route-recording
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| route-recording | N | N | N | W | W | W | **M** | · | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `trackStart` | location foreground service |  | N | N | N | W | W | W | **M** | · | **M** |  |
+| `trackRoute` | location foreground service |  | N | N | N | W | W | W | **M** | · | **M** |  |
+| `trackStop` | location foreground service |  | N | N | N | W | W | W | **M** | · | **M** |  |
 
 ### sensors
 
@@ -1766,6 +2014,30 @@ the OS API behind these ops. Used by: workspace, live-hub.
 | `call` | ACTION_DIAL / SmsManager |  | N | N | · | · | · | **M** | · | · | · | workspace, live-hub |
 | `sms` | ACTION_DIAL / SmsManager |  | N | N | · | · | · | **M** | · | · | · | live-hub |
 
+### transcribe
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| transcribe | N | N | N | **M** | **M** | **M** | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `transcribe` | SpeechRecognizer EXTRA_AUDIO_SOURCE |  | N | N | N | **M** | **M** | **M** | **M** | N | **M** |  |
+
+### vision
+
+the OS API behind these ops. Used by: none.
+
+| Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| vision | N | N | N | W | W | W | **M** | N | **M** |
+
+| Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `visionAsk` | text and codes only |  | N | N | N | W | W | W | **M** | N | **M** |  |
+
 ## OS surfaces
 
 ### widgets
@@ -1782,7 +2054,7 @@ Live Updates (ProgressStyle notifications). Used by: none.
 
 | Device | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| live-activities | **M** | **M** | **M** | · | · | · | · | · | · |
+| live-activities | N | **M** | N | · | · | · | · | · | · |
 
 ### complications
 
@@ -1944,7 +2216,7 @@ AppSearch / ShortcutManager. Used by: none.
 | `remove` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, media-studio, automations |
 | `patch` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, home-finder, media-studio, automations, live-hub |
 | `toggle` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, automations, live-hub |
-| `inc` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, automations, live-hub |
+| `inc` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, live-hub |
 | `move` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, automations |
 | `reset` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, home-finder |
 | `go` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, media-studio, automations, live-hub, echo-game |
@@ -1984,9 +2256,66 @@ Remove a lost device, add a new one. Used by: none.
 | `enable` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `remove` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `approve` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `match` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `nomatch` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `leave` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `look` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `refresh` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `recovery` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peek` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `take` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `drop` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `recover` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `openDevice` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `closeDevice` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `orderYes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `orderNo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `orderGo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `unlock` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `makeKey` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `renameDevice` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `move` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `edit` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `start` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `flip` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `allow` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `every` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `only` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `saveGroup` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `invite` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `agree` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `refuse` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `askLeave` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `stay` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `goOn` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeTick` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `nodeYes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeHad` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overBegin` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overLost` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overName` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overCame` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overDo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overLetIn` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `overWithout` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeWay` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeNo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeGo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeErase` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removalYes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removalNo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeSend` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `allMine` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `joinAgain` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `reviewLook` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `undoAll` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `undoDeed` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `reviewDone` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `keyBack` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `letIn` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `askOrder.lock` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `askOrder.erase` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `askOrder.remove` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### workspaces / Workspaces
 
@@ -2015,7 +2344,29 @@ Personal, family, team: each workspace has its own Home, apps and widgets.. Used
 | `removeAgent` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `tokenCopy` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `tokenDone` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `unjoin` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `moveNow` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `moveLater` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `share` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `end` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `take` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `putBack` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `invite` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `uninvite` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `copyLink` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `toggleQr` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `admit` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `removeMember` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleYes` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleNo` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleAnew` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleRefuse` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleFollow` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleAnswer` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleUnoffer` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleTakeOver` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleOffer` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `peopleStandIn` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### workspaces / Home screen
 
@@ -2141,6 +2492,8 @@ What each app may use, read and send. Used by: none.
 | `copyShares` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `exportMine` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `deleteMine` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `cancel` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `confirm` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `metricsToggle` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `copyMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `clearMetrics` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2172,6 +2525,7 @@ Where your apps and data live. Used by: none.
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `devices` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `choose` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `pickFolder` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `folderSync` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2182,6 +2536,7 @@ Where your apps and data live. Used by: none.
 | `connector` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `routes` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `newCode` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `joinSync` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `relaySync` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `pair` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `scan` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2192,6 +2547,9 @@ Where your apps and data live. Used by: none.
 | `gmore` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `nearby` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `pairNearby` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `addDevice` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `addAnswer` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `addStop` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `signIn` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `unlock` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `useCode` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2239,8 +2597,11 @@ Back up and restore. Used by: none.
 | `disconnect` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `find` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `read` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `key` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `merge` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `replace` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `aside_open` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `aside_back` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `sure` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `unsure` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `drop` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2351,6 +2712,7 @@ Work, Sleep, Drive: apps, quiet, triggers. Used by: none.
 | `open` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `new` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `run` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `cars` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `quiet` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `save` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `turnOn` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2489,20 +2851,22 @@ Version, logs, crash reports. Used by: none.
 | `utopia:accent` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:alias` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:apps` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:askedAt` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:blobs` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:calendar` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:config` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:conflicts` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:crdt` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:days` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:density` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:deviceId` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:digits` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:eink` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:files` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
-| `utopia:fiscalStart` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:folderAt` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:folders` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:font` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:heldChanges` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:highContrast` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:homeFrozen` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:inbox` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2510,11 +2874,13 @@ Version, logs, crash reports. Used by: none.
 | `utopia:lang` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:langPacks` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:lean` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:locks` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:look` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:model` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:nearAt` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:nearId` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:nearby` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:ownNotes` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:peerAddrs` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:peerManual` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:pinned` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2534,11 +2900,11 @@ Version, logs, crash reports. Used by: none.
 | `utopia:themePack` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:themePacks` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:trash` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
+| `utopia:unsent` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:usage` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:wallpaperAccent` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:wat` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 | `utopia:weekStart` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
-| `utopia:weekend` | saved on this device, and synced |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### runner config
 
@@ -2587,9 +2953,10 @@ Used by: none.
 | `fork_app` | Open Create with an installed app to change it, or copy it as a new one. (change) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `make_model` | Make a 3D model with Meshy or Tripo (the person's own key; (prompt, provider) | meshy, tripo | N | N | N | W | W | W | · | N | **M** |  |
 | `remove_app` | Uninstall an app; it and its data leave this device. (app) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `sample_data` | Add every app's sample rows, or remove them; (on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clear_app_data` | Empty one app's data so it starts as new; (app) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clear_all_data` | Empty every app's data; |  | N | N | N | W | W | W | · | N | **M** |  |
-| `restore_version` | Put an app's data back as it was before its last change (from its History). (app) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `restore_version` | Put an app's data back to the newest version in its History; (app) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `undo_ai_edit` | Put an app back (file and data) as it was before its last AI edit. (app) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `hide_scores` | Hide streaks, scores and leaderboards in every app that marks them (no counting days, no shaming). (on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `simple_mode` | Turn Simple mode on or off: (on) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2623,7 +2990,7 @@ Used by: none.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `enter_mode` | Switch on one of your modes (Work, Sleep, Drive, Gym or your own): (mode) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `leave_mode` | Switch off the mode that's on (only that one, when named); (mode) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `make_mode` | A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit ( (name, apps, quiet, theme, density, font, text_size, language, enter, exit) | system, light, dark, comfortable, compact, small, default, large, larger, largest | N | N | N | W | W | W | · | N | **M** |  |
+| `make_mode` | A mode: the apps home shows (comma-separated names), whether other apps' notifications are held back, a theme, and commands to run on enter and exit (command va (name, apps, quiet, theme, density, font, text_size, language, enter, exit) | system, light, dark, comfortable, compact, small, default, large, larger, largest | N | N | N | W | W | W | · | N | **M** |  |
 | `delete_mode` | Delete one of your modes (the rules that switch it stay in Workflows). (mode) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `mode_trigger` | A Workflows rule that switches a mode on (or off) by itself: (mode, when, is, off) | time, wifi, bluetooth, charging, focus | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -2674,7 +3041,7 @@ Used by: none.
 | `sync_now` | Sync your apps and data with your other devices now. |  | N | N | N | W | W | W | · | N | **M** |  |
 | `sync_on` | Sync through your relay with this device's sync code (the same code on each device). |  | N | N | N | W | W | W | · | N | **M** |  |
 | `sync_off` | Stop syncing this device; |  | N | N | N | W | W | W | · | N | **M** |  |
-| `pair_device` | Pair another of your devices on the same Wi-Fi: |  | N | N | N | W | W | W | · | N | **M** |  |
+| `pair_device` | Get this device added by one of yours on the same Wi-Fi: |  | N | N | N | W | W | W | · | N | **M** |  |
 | `nearby` | Let your devices find each other on the local network and sync directly, or stop. (on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `join_shared` | Join an app someone shared with you, from their share link. (link) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `storage_local` | Stop keeping your data in a folder, WebDAV or Google Drive; |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2718,7 +3085,7 @@ Used by: none.
 | `try_look` | Try one appearance or accessibility choice; (setting, value, seconds) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `keep_look` | Keep what try_look is trying. |  | N | N | N | W | W | W | · | N | **M** |  |
 | `revert_look` | Undo what try_look is trying, now. |  | N | N | N | W | W | W | · | N | **M** |  |
-| `set_week` | The first day of the week (calendars, heatmaps), the weekend days, and the month a fiscal year starts. (first_day, weekend, fiscal_month) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `set_week` | The first day of the week (calendars, heatmaps). (first_day) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `set_language` | The language Utopia speaks; (value) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `set_digits` | Dates, numbers and money in ${INDIC.join( (on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `set_calendar` | The calendar dates are shown in: (value) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -2809,4 +3176,5 @@ Used by: none.
 | `confirm` | said and drawn by Android Auto and CarPlay in the person's language |  | · | · | · | · | · | · | · | · | N |  |
 | `empty` | said and drawn by Android Auto and CarPlay in the person's language |  | · | · | · | · | · | · | · | · | N |  |
 | `nothing` | said and drawn by Android Auto and CarPlay in the person's language |  | · | · | · | · | · | · | · | · | N |  |
+| `nonav` | said and drawn by Android Auto and CarPlay in the person's language |  | · | · | · | · | · | · | · | · | N |  |
 

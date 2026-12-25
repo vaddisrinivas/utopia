@@ -10,14 +10,29 @@ set -eu
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 cd "$(dirname "$0")/.."
 OUT=dist-native/ios
-[ -d ios ] || npx expo prebuild -p ios --no-install
+# ios/ is git-ignored and outlives version bumps (it once made a 2.6.0 .ipa for a later release): make it again when its version differs from app.json
+want=$(node -p 'const e = require("./app.json").expo; `${e.version} (${e.ios.buildNumber})`')
+stamp() { echo "$(plutil -extract CFBundleShortVersionString raw -o - "$1") ($(plutil -extract CFBundleVersion raw -o - "$1"))"; }
+if [ -d ios ]; then
+  PROJ=$(ls -d ios/*.xcodeproj 2>/dev/null | head -1)
+  have=$(stamp "ios/$(basename "$PROJ" .xcodeproj)/Info.plist" 2>/dev/null)
+  [ "$have" = "$want" ] || { echo "ios/ is $have, app.json is $want: making it again"; EXPO_NO_GIT_STATUS=1 npx expo prebuild -p ios --no-install --clean; }
+else
+  npx expo prebuild -p ios --no-install
+fi
 (cd ios && pod install)  # always: a new Swift file in a local module joins the Pods project only at install
 WS=$(ls -d ios/*.xcworkspace | head -1)
 SCHEME=${IOS_SCHEME:-$(basename "$WS" .xcworkspace)}
 rm -rf "$OUT" && mkdir -p "$OUT"
+# the .app that was really built carries app.json's version, or there is no .ipa
+built() {
+  got=$(stamp "$(ls -d "$OUT"/Utopia.xcarchive/Products/Applications/*.app | head -1)/Info.plist")
+  [ "$got" = "$want" ] || { echo "release-ios: the built app is $got, app.json is $want" >&2; exit 1; }
+}
 
 if [ -z "${APPLE_TEAM_ID:-}" ]; then
   xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -destination generic/platform=iOS -archivePath "$OUT/Utopia.xcarchive" archive CODE_SIGNING_ALLOWED=NO
+  built
   # An unsigned .ipa: SideStore, AltStore or Sideloadly sign it on install with a free Apple ID (no developer account; it lasts 7 days, they refresh it)
   rm -rf "$OUT/Payload" && mkdir "$OUT/Payload" && cp -R "$OUT"/Utopia.xcarchive/Products/Applications/*.app "$OUT/Payload/"
   (cd "$OUT" && zip -qry Utopia-unsigned.ipa Payload) && rm -rf "$OUT/Payload"
@@ -27,6 +42,7 @@ fi
 
 xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -destination generic/platform=iOS -archivePath "$OUT/Utopia.xcarchive" \
   -allowProvisioningUpdates archive DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic
+built
 # destination export: write the .ipa here; uploading stays a separate, manual step (Transporter or Xcode's Organizer)
 cat > "$OUT/ExportOptions.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

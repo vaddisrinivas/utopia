@@ -38,7 +38,7 @@
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Thank by",
    "type": "date"
   },
   {
@@ -81,7 +81,9 @@
   "photo",
   "files",
   "place",
-  "carousel"
+  "carousel",
+  "money",
+  "stillopen"
  ],
  "replaces": [
   "referral-ledger"

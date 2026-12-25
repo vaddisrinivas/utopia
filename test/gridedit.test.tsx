@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 // grid-edit: a wide List with editable `meta` columns is the ARIA grid: cells you edit in place, arrow keys, a totals row, add and remove a row.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { coerce, neighbour, total } from "@utopia/blocks/grid";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: 1200, height: 800, scale: 1, fontScale: 1 }) }));
-afterEach(cleanup);
 
 const ROWS = [{ id: "a", name: "Oats", qty: 2, price: 3.5, bought: false }, { id: "b", name: "Milk", qty: 1, price: 1.25, bought: true }, { id: "c", name: "Rice", qty: 5, price: 2, bought: false }];
 const META = [{ field: "qty", label: "Qty", editable: "number", total: "sum" }, { field: "price", label: "Price", editable: "number", total: "sum" }, { field: "bought", label: "Bought", editable: "check" }];
@@ -50,6 +49,13 @@ describe("an editable table", () => {
     expect(data().rows[2].price).toBe(2.75);
     await act(async () => fireEvent.click(screen.getByLabelText("Bought, Oats")));
     expect(data().rows[0].bought).toBe(true);
+  });
+  it("typing 12.05 one key at a time shows each step and stores 12.05", async () => {
+    const { data } = await mount();
+    const cell = screen.getByLabelText("Price, Rice") as HTMLInputElement, seen: string[] = [];
+    for (const k of "12.05") { await act(async () => fireEvent.change(cell, { target: { value: (seen.length ? cell.value : "") + k } })); seen.push(cell.value); }
+    expect(seen).toEqual(["1", "12", "12.", "12.0", "12.05"]);
+    expect(data().rows[2].price).toBe(12.05);
   });
   it("arrow keys and Enter move between cells; Left and Right wait for the caret to reach the edge", async () => {
     await mount();

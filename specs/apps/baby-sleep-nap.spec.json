@@ -30,7 +30,13 @@
    {
     "key": "where",
     "label": "Where",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Cot",
+     "Pram",
+     "Arms",
+     "Car"
+    ]
    }
   ],
   "seed": [
@@ -102,24 +108,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/sleeps"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "hours"
       }
@@ -330,18 +319,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -426,7 +403,8 @@
       "name": "x",
       "date": "2026-01-01",
       "hours": 0,
-      "where": "x"
+      "where": "x",
+      "remind": false
      }
     ]
    }

@@ -13,7 +13,24 @@
    "@call": "count",
    "args": {
     "list": {
-     "@path": "/{{items}}"
+     "$if": "bool",
+     "then": {
+      "@call": "exclude",
+      "args": {
+       "list": {
+        "@path": "/{{items}}"
+       },
+       "where": {
+        "{{bool}}": true
+       }
+      }
+     },
+     "else": {
+      "@path": "/{{items}}"
+     }
+    },
+    "above": {
+     "{{date}}": ""
     },
     "below": {
      "{{date}}": {

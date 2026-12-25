@@ -8,6 +8,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.car.app.CarAppService
@@ -18,11 +19,6 @@ import androidx.car.app.Screen
 import androidx.car.app.Session
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
-import androidx.car.app.model.CarLocation
-import androidx.car.app.model.Metadata
-import androidx.car.app.model.Place
-import androidx.car.app.model.PlaceListMapTemplate
-import androidx.car.app.model.PlaceMarker
 import androidx.car.app.model.CarIcon
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
@@ -50,8 +46,21 @@ class UtopiaCar : CarAppService() {
     if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     else HostValidator.Builder(this).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample).build()
 
-  override fun onCreateSession() = object : Session() {
-    override fun onCreateScreen(intent: Intent): Screen = Today(carContext, Voice(carContext).also { lifecycle.addObserver(it) })
+  override fun onCreateSession(): Session = object : Session() {
+    override fun onCreateScreen(intent: Intent): Screen {
+      val session = this
+      live += session
+      lifecycle.addObserver(object : DefaultLifecycleObserver {
+        override fun onDestroy(owner: LifecycleOwner) { live -= session }
+      })
+      return Today(carContext, Voice(carContext).also { lifecycle.addObserver(it) })
+    }
+  }
+
+  companion object {
+    private val live = mutableSetOf<Session>()
+    /** Closes the car's screens (their listeners, speech and audio focus end with the session): cars were switched off. */
+    fun release() = live.toList().forEach { it.carContext.finishCarApp() }
   }
 }
 
@@ -67,6 +76,7 @@ class Voice(private val car: CarContext) : DefaultLifecycleObserver {
       override fun onStart(id: String?) = Unit
       override fun onDone(id: String?) { audio.abandonAudioFocusRequest(focus) }
       @Deprecated("") override fun onError(id: String?) { audio.abandonAudioFocusRequest(focus) }
+      override fun onStop(id: String?, interrupted: Boolean) { audio.abandonAudioFocusRequest(focus) }
     })
   }
   fun say(text: String) {
@@ -84,9 +94,17 @@ internal fun Screen.ask(voice: Voice, req: JSONObject, then: (JSONObject) -> Uni
 
 private fun quickRows(apps: List<JSONObject>, places: Int) = (if (apps.isNotEmpty()) 1 else 0) + (if (places > 0) 1 else 0)
 
+private fun rowKey(i: JSONObject) = "${i.optString("app")}\n${i.optString("key")}"
+
 class Today(car: CarContext, private val voice: Voice) : Screen(car) {
   private val main = Handler(Looper.getMainLooper())
-  private val changed: () -> Unit = { main.post { invalidate() } }
+  private var last = ""
+  private var rows = listOf<JSONObject>() // the items on screen, and the ones ticked here: a ticked one keeps its row (CarRows.kt)
+  private val ticked = mutableSetOf<String>()
+  // only a change to what this screen draws redraws it: the car counts redraws with new rows against a driver's few steps
+  private val changed: () -> Unit = { main.post { if (drawn(Glance.read(carContext)) != last) invalidate() } }
+  private fun drawn(g: JSONObject) = listOf(g.has("at"), g.optString("words"), g.optString("items"), g.optJSONArray("places")?.length() ?: 0,
+    CarGlance.list(g.optJSONArray("apps")).map { listOf(it.optString("id"), it.optString("icon"), it.optString("name"), it.optString("actions")) }).toString()
   init {
     lifecycle.addObserver(object : DefaultLifecycleObserver {
       override fun onStart(owner: LifecycleOwner) = Glance.onChange(changed)
@@ -96,16 +114,25 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
 
   override fun onGetTemplate(): Template {
     val g = Glance.read(carContext)
-    val items = g.optJSONArray("items")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+    last = drawn(g)
+    val open = g.optJSONArray("items")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+    val cap = CarGlance.limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST) // what the car lets a driver see: less while moving
+    val items = keepTicked(rows, open, ticked, cap * 2 / 3) { rowKey(it) }
+    if (items === open) ticked.clear()
+    rows = items
     val apps = g.optJSONArray("apps")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
     val places = g.optJSONArray("places")?.length() ?: 0
-    val cap = CarGlance.limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST) // what the car lets a driver see: less while moving
     val today = ItemList.Builder() // a section can't be empty: no items is a plain row
     if (items.isEmpty()) today.addItem(Row.Builder().setTitle(if (g.has("at")) CarGlance.word(g, "nothing", "Nothing left for today") else CarGlance.word(g, "empty", "Open Utopia on your phone once")).build())
     for (i in items.take(cap * 2 / 3)) today.addItem(Row.Builder()
       .setTitle("${i.optString("icon")} ${i.optString("text")}".trim())
-      .apply { if (i.optBoolean("late")) addText("From before today") }
-      .setOnClickListener { ask(voice, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key"))) }
+      .apply {
+        if (open.none { rowKey(it) == rowKey(i) }) addText(CarGlance.word(g, "done", "Done"))
+        else {
+          if (i.optBoolean("late")) addText("From before today")
+          setOnClickListener { ticked += rowKey(i); ask(voice, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key"))) }
+        }
+      }
       .build())
     val quick = ItemList.Builder()
     if (apps.isNotEmpty()) quick.addItem(Row.Builder().setTitle(CarGlance.word(g, "apps", "Your apps")).addText("${apps.size}").setBrowsable(true).setOnClickListener { screenManager.push(CarApps(carContext, voice)) }.build())
@@ -116,6 +143,7 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
       for (j in 0 until acts.length()) {
         if (room-- <= 0) break
         val x = acts.getJSONObject(j)
+        if (x.optString("name").isBlank()) continue
         quick.addItem(Row.Builder().setTitle("${a.optString("icon")} ${x.optString("name")}".trim()).addText(a.optString("name"))
           .setOnClickListener { ask(voice, JSONObject().put("do", "run").put("app", a.optString("id")).put("action", x.optString("id"))) }.build())
       }
@@ -123,7 +151,7 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     // a template's header takes one titled action; the rest are icons (the system's speaker)
     val speaker = CarIcon.Builder(IconCompat.createWithResource(carContext, android.R.drawable.ic_lock_silent_mode_off)).build()
     val read = Action.Builder().setIcon(speaker).setOnClickListener {
-      voice.say(if (items.isEmpty()) "Nothing left for today." else "${items.size} for today: " + items.joinToString(". ") { it.optString("text") })
+      voice.say(if (open.isEmpty()) "Nothing left for today." else "${open.size} for today: " + open.joinToString(". ") { it.optString("text") })
     }.build()
     val say = Action.Builder().setTitle("Say").setOnClickListener { screenManager.push(Say(carContext, voice)) }.build()
     return ListTemplate.Builder()
@@ -154,18 +182,22 @@ class Answer(car: CarContext, private val text: String) : Screen(car) {
     .build()
 }
 
-/** Saved places from any app's list with a latitude and longitude (the glance's `places`): the point-of-interest template; a tap starts directions in the car's navigation app. */
+/** Saved places from any app's list with a latitude and longitude (the glance's `places`): a plain list (a map list wants a distance on every row); a tap starts directions in the car's navigation app. */
 class Places(car: CarContext) : Screen(car) {
   override fun onGetTemplate(): Template {
-    val a = Glance.read(carContext).optJSONArray("places")
+    val g = Glance.read(carContext)
+    val places = CarGlance.list(g.optJSONArray("places")).filter { it.optString("name").isNotBlank() }
     val list = ItemList.Builder()
-    for (i in 0 until minOf(a?.length() ?: 0, 6)) { // the template's own cap
-      val p = a!!.getJSONObject(i)
-      val spot = CarLocation.create(p.getDouble("lat"), p.getDouble("lon"))
+    for (p in places.take(CarGlance.limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST))) {
+      val to = Uri.parse("geo:${p.getDouble("lat")},${p.getDouble("lon")}")
       list.addItem(Row.Builder().setTitle(p.optString("name")).addText(p.optString("app"))
-        .setMetadata(Metadata.Builder().setPlace(Place.Builder(spot).setMarker(PlaceMarker.Builder().build()).build()).build())
-        .setOnClickListener { carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, Uri.parse("geo:${p.getDouble("lat")},${p.getDouble("lon")}"))) }.build())
+        .setOnClickListener {
+          runCatching { carContext.startCarApp(Intent(CarContext.ACTION_NAVIGATE, to)) }.onFailure {
+            Log.w("UtopiaCar", "no navigation app took the place", it)
+            CarToast.makeText(carContext, CarGlance.word(g, "nonav", "No navigation app here"), CarToast.LENGTH_SHORT).show()
+          }
+        }.build())
     }
-    return PlaceListMapTemplate.Builder().setTitle("Saved places").setHeaderAction(Action.BACK).setItemList(list.build()).build()
+    return ListTemplate.Builder().setTitle("Saved places").setHeaderAction(Action.BACK).setSingleList(list.build()).build()
   }
 }

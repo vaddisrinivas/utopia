@@ -372,18 +372,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -469,7 +457,8 @@
       "name": "x",
       "here": false,
       "date": "2026-01-01",
-      "note": "x"
+      "note": "x",
+      "remind": false
      }
     ]
    }

@@ -104,8 +104,9 @@
      }
     ],
     "else": [
-     {
-      "each": {
+{
+      "set": "/ui/ics/got",
+      "to": {
        "@call": "importIcs",
        "args": {
         "list": {
@@ -113,25 +114,22 @@
         },
         "text": {
          "@path": "/ui/ics/text"
-        }
+        },
+        "title": "{{title}}",
+        "date": "{{date}}"
        }
-      },
-      "do": [
-       {
-        "add": "/{{items}}",
-        "item": {
-         "{{title}}": {
-          "@path": "/$event/item/title"
-         },
-         "{{date}}": {
-          "@path": "/$event/item/date"
-         }
-        }
-       }
-      ]
+      }
      },
      {
-      "toast": "Calendar read"
+      "set": "/{{items}}",
+      "to": {
+       "@path": "/ui/ics/got/events"
+      }
+     },
+     {
+      "toast": {
+       "@path": "/ui/ics/got/said"
+      }
      }
     ]
    }

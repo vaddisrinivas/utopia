@@ -5,20 +5,20 @@
 | | |
 | --- | --- |
 | id | `data.sync.snapshot` |
-| version | **3.0.0** |
+| version | **4.0.0** |
 | owner | `packages/runtime/session/crdt.ts` |
 | carried by | what `wire` hands another device, inside the sealed ut* blob; old snapshots with no `crdt` are filled in |
-| schema | [3.0.0](data.sync.snapshot/3.0.0.schema.json) · [latest](data.sync.snapshot/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.sync.snapshot/3.0.0.schema.json` |
+| schema | [4.0.0](data.sync.snapshot/4.0.0.schema.json) · [latest](data.sync.snapshot/latest.schema.json) · `https://apps.thetechcruise.com/contracts/data.sync.snapshot/4.0.0.schema.json` |
 | goldens | `contracts/goldens/data.sync.snapshot/` |
 
-`v` 3 (C1): conflict records carry both versions and their resolution, and devices name themselves. `v` 2 added floors and conflict history. A reader refuses a higher `v` with `Newer` (no data is merged wrong); a lower one, or none, is read. The sealed blob formats (ut2, ut3, ut4) are covered by N2's corpus (test/corpus.test.ts).
+`v` 4 (ADR 0173): the shape is the one of 3; it is raised so that builds up to 2.8.7 refuse it and say to update. `v` 3 (C1): conflict records carry both versions and their resolution, and devices name themselves. `v` 2 added floors and conflict history. A reader refuses a higher `v` with `Newer` (no data is merged wrong); a lower one, or none, is read. The sealed blob formats (ut2, ut3, ut4) are covered by N2's corpus (test/corpus.test.ts).
 
 ## Compatibility
 
 - **Minor (x.Y.0):** Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.
 - **Major (X.0.0):** Anything an existing reader would misread or lose. The old format stays readable forever (local data always migrates forward without loss); a sync format may refuse the other side with `Newer`.
 - **Deprecation window:** A format is never removed from the reader: the writer moves on, the reader keeps the migration. Sync between builds that differ by a major is refused with a message, never merged wrong.
-- **Migration path:** from major 1: proved by `test/contracts.conformance.test.ts`; from major 2: proved by `test/contracts.conformance.test.ts`
+- **Migration path:** from major 1: proved by `test/contracts.conformance.test.ts`; from major 2: proved by `test/contracts.conformance.test.ts`; from major 3: proved by `test/contracts.conformance.test.ts`
 
 ## Top-level fields
 
@@ -29,5 +29,6 @@
 
 ## Published versions
 
+- [4.0.0](data.sync.snapshot/4.0.0.schema.json)
 - [3.0.0](data.sync.snapshot/3.0.0.schema.json)
 - [2.0.0](data.sync.snapshot/2.0.0.schema.json)

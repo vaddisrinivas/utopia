@@ -22,7 +22,7 @@ const openShare = async (p: Page) => {
 };
 const closeShare = async (p: Page) => {
   await p.getByRole("link", { name: /, back$/ }).click();
-  await p.getByRole("button", { name: "Open the family chat" }).waitFor();
+  await p.getByRole("tab", { name: "Party" }).waitFor(); // back on the tab it was on: a shared round keeps this device's screen (1cda463ad)
 };
 
 const texts = (p: Page) => p.evaluate(() => { try { return (JSON.parse(localStorage.getItem("utopia:data:live-hub") ?? "{}").messages ?? []).map((e: { text: string }) => e.text) as string[]; } catch { return [] as string[]; } });
@@ -36,12 +36,12 @@ const syncNow = async (p: Page) => {
   await closeShare(p);
 };
 /** The row of a device asking to join (or a member), then its button. */
-const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: button, exact: true });
+const rowButton = (p: Page, title: string, button: string) => p.getByText(title).first().locator(`xpath=ancestor::*[.//*[@role="button" and normalize-space()="${button}"]][1]`).getByRole("button", { name: new RegExp(`^${button}(:|$)`) });
 const sheetText = async (p: Page) => { await openShare(p); const x = await body(p); await closeShare(p); return x; };
 const codeOf = async (p: Page) => (await sheetText(p)).match(/Waiting for the owner to add this device \(([^)]+)\)/)?.[1] ?? "";
 const joinByBox = async (p: Page, link: string) => {
   await p.goto(url, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).first().click();
+  await p.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).first().click();
   await p.getByLabel("Search your apps", { exact: true }).fill(link);
   await p.getByRole("button", { name: /^Join this shared app/ }).waitFor();
   await p.keyboard.press("Enter");
@@ -67,7 +67,7 @@ test(`two people chat and watch together (${name})`, async ({ person }) => {
   await po.getByRole("button", { name: "Start sharing" }).click();
   await po.getByRole("button", { name: "Copy link" }).click();
   const link = await po.evaluate(() => (window as unknown as { __clip: string }).__clip);
-  check("the owner has an invite link", typeof link === "string" && link.startsWith("utopia-invite:"));
+  check("the owner has an invite link", typeof link === "string" && link.includes("utopia-invite:"));
   await closeShare(po);
   await step("B joins from the one box", () => joinByBox(pb, link));
   const code = await codeOf(pb);

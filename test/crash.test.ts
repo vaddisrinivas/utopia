@@ -121,3 +121,10 @@ describe("sending", () => {
     expect(openBox(h.priv, body.box)).toBe(report(c));
   });
 });
+
+it("the browser's two benign ResizeObserver messages are not crashes; anything else is (S12)", () => {
+  for (const m of ["ResizeObserver loop limit exceeded", "ResizeObserver loop completed with undelivered notifications."]) expect([record(m), record(new Error(m))]).toEqual([null, null]);
+  expect(crashes()).toEqual([]);
+  expect(record("ResizeObserver loop blew the stack")).toBeTruthy();
+  expect(record(new TypeError("ResizeObserver is not a constructor"))).toBeTruthy();
+});

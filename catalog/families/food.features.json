@@ -210,11 +210,12 @@
       "n": 17,
       "area": "fields",
       "name": "Nutrition and ingredient search offline",
-      "status": "gap",
+      "status": "config",
       "uses": [
+        "native:packInstall",
+        "native:packRead",
         "native:mediaSearch"
-      ],
-      "gap": "data-packs"
+      ]
     },
     {
       "n": 18,
@@ -433,21 +434,21 @@
       "n": 39,
       "area": "devices",
       "name": "Timer on the lock screen while running",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 40,
       "area": "reminders",
       "name": "Alarm that rings until acknowledged",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:alarmSet",
         "native:notify"
-      ],
-      "gap": "persistent-alarm"
+      ]
     },
     {
       "n": 41,

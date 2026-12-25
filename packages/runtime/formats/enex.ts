@@ -16,35 +16,48 @@ const body = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_",
 const when = (v: unknown) => { const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z?$/.exec(str(v).trim()); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z` : str(v).trim(); };
 
 type OrderedNode = Record<string, unknown>;
+type Ctx = { list: "" | "ul" | "ol"; n: number; pre: boolean };
+/** One element being written: what is around it, what it holds, and what has been written before it. */
+type El = { tag: string; attrs: Record<string, unknown>; kids: OrderedNode[]; ctx: Ctx; before: string; files: (hash: string) => string; inner: (c?: Ctx) => string };
+
+/** A block stands on its own line: heading marks, quotes and code fences go around it. */
+function block({ tag, ctx, before, inner }: El): string {
+  const t = inner(tag === "pre" ? { ...ctx, pre: true } : ctx).trim();
+  const mark = /^h[1-6]$/.test(tag) ? `${"#".repeat(Number(tag[1]))} ` : tag === "blockquote" ? "> " : "";
+  return `${before && !before.endsWith("\n") ? "\n" : ""}${tag === "pre" ? `\`\`\`\n${t}\n\`\`\`` : mark + t}\n`;
+}
+const around = (mark: string) => ({ inner }: El) => `${mark}${inner().trim()}${mark}`;
+function link({ attrs, inner }: El): string {
+  const href = str(attrs["@_href"]), t = inner().trim();
+  return href ? `[${t || href}](${href})` : t;
+}
+const list = ({ tag, ctx, inner }: El) => inner({ ...ctx, list: tag as Ctx["list"], n: 0 });
+const item = ({ ctx, inner }: El) => { ctx.n++; return `${ctx.list === "ol" ? `${ctx.n}.` : "-"} ${inner().trim()}\n`; };
+const row = ({ kids, files, ctx }: El) => `| ${kids.map((k) => md([k], files, ctx).trim()).join(" | ")} |\n`;
+const cell = ({ inner }: El) => inner().replace(/\|/g, "\\|").replace(/\n/g, " ");
+const media = ({ attrs, files }: El) => { const name = files(str(attrs["@_hash"])); return `${str(attrs["@_type"]).startsWith("image/") ? "!" : ""}[${name}](${name})`; };
+
+/** What each ENML tag becomes; any other tag is just what it holds. */
+const TAGS = new Map<string, (el: El) => string>(Object.entries({
+  br: () => "\n",
+  div: block, p: block, h1: block, h2: block, h3: block, h4: block, h5: block, h6: block, blockquote: block, pre: block, table: block,
+  b: around("**"), strong: around("**"), i: around("*"), em: around("*"), s: around("~~"), strike: around("~~"), del: around("~~"),
+  code: ({ inner }: El) => `\`${inner()}\``,
+  hr: () => "\n---\n",
+  a: link, ul: list, ol: list, li: item, tr: row, td: cell, th: cell,
+  "en-todo": ({ attrs }: El) => `- [${str(attrs["@_checked"]) === "true" ? "x" : " "}] `,
+  "en-media": media,
+  "en-crypt": () => "[encrypted text]",
+}));
+
 /** ENML (preserveOrder tree) as Markdown. `files` gives the name of the attachment an <en-media> hash points at. */
-function md(nodes: OrderedNode[], files: (hash: string) => string, ctx = { list: "" as "" | "ul" | "ol", n: 0, pre: false }): string {
+function md(nodes: OrderedNode[], files: (hash: string) => string, ctx: Ctx = { list: "", n: 0, pre: false }): string {
   let out = "";
   for (const n of nodes) {
     if ("#text" in n) { out += ctx.pre ? str(n["#text"]) : str(n["#text"]).replace(/\s+/g, " "); continue; }
-    const tag = Object.keys(n).find((k) => k !== ":@")!, attrs = obj(n[":@"]), kids = arr(n[tag]) as OrderedNode[], inner = (c = ctx) => md(kids, files, c);
-    switch (tag) {
-      case "br": out += "\n"; break;
-      case "div": case "p": case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": case "blockquote": case "pre": case "table": {
-        const t = inner(tag === "pre" ? { ...ctx, pre: true } : ctx).trim();
-        const mark = /^h[1-6]$/.test(tag) ? `${"#".repeat(Number(tag[1]))} ` : tag === "blockquote" ? "> " : "";
-        out += `${out && !out.endsWith("\n") ? "\n" : ""}${tag === "pre" ? `\`\`\`\n${t}\n\`\`\`` : mark + t}\n`; break;
-      }
-      case "b": case "strong": out += `**${inner().trim()}**`; break;
-      case "i": case "em": out += `*${inner().trim()}*`; break;
-      case "u": case "span": case "font": case "en-note": case "tbody": case "thead": case "center": out += inner(); break;
-      case "s": case "strike": case "del": out += `~~${inner().trim()}~~`; break;
-      case "code": out += `\`${inner()}\``; break;
-      case "hr": out += "\n---\n"; break;
-      case "a": { const href = str(attrs["@_href"]), t = inner().trim(); out += href ? `[${t || href}](${href})` : t; break; }
-      case "ul": case "ol": out += `${inner({ ...ctx, list: tag, n: 0 })}`; break;
-      case "li": { ctx.n++; out += `${ctx.list === "ol" ? `${ctx.n}.` : "-"} ${inner().trim()}\n`; break; }
-      case "tr": out += `| ${kids.map((k) => md([k], files, ctx).trim()).join(" | ")} |\n`; break;
-      case "td": case "th": out += inner().replace(/\|/g, "\\|").replace(/\n/g, " "); break;
-      case "en-todo": out += `- [${str(attrs["@_checked"]) === "true" ? "x" : " "}] `; break;
-      case "en-media": { const name = files(str(attrs["@_hash"])); out += `${str(attrs["@_type"]).startsWith("image/") ? "!" : ""}[${name}](${name})`; break; }
-      case "en-crypt": out += "[encrypted text]"; break;
-      default: out += inner();
-    }
+    const tag = Object.keys(n).find((k) => k !== ":@")!, kids = arr(n[tag]) as OrderedNode[];
+    const el: El = { tag, attrs: obj(n[":@"]), kids, ctx, before: out, files, inner: (c = ctx) => md(kids, files, c) };
+    out += (TAGS.get(tag) ?? ((e: El) => e.inner()))(el);
   }
   return out;
 }

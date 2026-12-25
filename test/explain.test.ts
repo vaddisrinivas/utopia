@@ -1,3 +1,4 @@
+// @no-shell
 // Explain a number: the rows behind a total, what was left out, what a missing value counted as, where it comes from, a what-if that saves nothing, rows that look off.
 import { expect, it } from "vitest";
 import { explainValue, oddRows, sourceLines, sources, whatIf } from "@utopia/runtime/explain";
@@ -63,4 +64,9 @@ it("odd rows: a number field with text, a date in another format, a choice spell
   expect(odd.map((o) => `${o.field}:${o.row}`).sort()).toEqual(["d:Row 3", "k:Row 3", "k:Row 4", "n:Row 3"]);
   expect(odd.find((o) => o.field === "k" && o.row === "Row 3")!.why).toContain('"food" is spelled "Food" elsewhere');
   expect(oddRows([{ id: "1", a: 1 }, { id: "2", a: 2 }])).toEqual([]); // too few to tell
+});
+
+it("a row with no words is never labelled with its internal id (S10)", () => {
+  const e = explainValue(pkg, { items: [{ id: "8de072c08e234b1f", childId: "77aa", amount: 42 }, { id: "9f", amount: 1, note: "Sweets" }] } as never, "/total")!;
+  expect(e.counted.map((r) => r.label)).toEqual(["?", "Sweets"]);
 });

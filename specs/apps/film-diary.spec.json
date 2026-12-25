@@ -19,7 +19,8 @@
    {
     "key": "stars",
     "label": "Stars",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "take",
@@ -88,24 +89,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/reviews"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "stars"
       }
@@ -386,18 +370,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -544,7 +516,8 @@
       "film": "x",
       "stars": 0,
       "take": "x",
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

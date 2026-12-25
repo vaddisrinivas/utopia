@@ -1,3 +1,4 @@
+// @no-shell
 // E2E push (ADR 0069): sealed end to end, expired subscriptions pruned, quiet hours, web-only works with no APNs/FCM.
 import { bytesToHex } from "@noble/ciphers/utils.js";
 import { x25519 } from "@noble/curves/ed25519.js";

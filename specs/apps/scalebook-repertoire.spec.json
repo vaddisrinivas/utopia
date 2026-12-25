@@ -24,12 +24,18 @@
    {
     "key": "stage",
     "label": "Stage",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Learning",
+     "Polishing",
+     "Performance-ready"
+    ]
    },
    {
     "key": "bpm",
     "label": "Bpm",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -277,11 +283,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

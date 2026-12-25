@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { dismiss, forgetDismissed, isDismissed, undismissed } from "../src/shell/dismissed";
+import { dismiss, forgetDismissed, isDismissed, undismissed } from "@utopia/device/dismissed";
 
 afterEach(() => localStorage.clear());
 describe("declined suggestions and used tips (T019, T050)", () => {

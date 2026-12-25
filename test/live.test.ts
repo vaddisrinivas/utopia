@@ -1,8 +1,11 @@
 // Play together live (docs/decisions/0032-play-together-live.md): the code, the sealed introduction, approval, the wire format and a host with several players, over a fake mailbox and a fake RTCPeerConnection.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LIVE_RATE, bridge } from "../src/games/bridge";
 import { liveFor, type LiveUi } from "../src/games/liveHost";
 import { read } from "@utopia/runtime/session/invite";
+import { seal } from "@utopia/runtime/session/sync";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { utf8 } from "@utopia/util/bytes";
 import { bucket, cleanName, fits, host, join, liveMessage, newLiveCode, parseLive, roomOf, showCode, toHost, type GuestEvent, type HostEvent, type Letter, type Mail, MailError } from "@utopia/sync/live";
 
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));
@@ -23,6 +26,7 @@ function fakeMail() {
 /** RTCPeerConnection, as far as live.ts uses it: an offer carries an id, an answer to it opens both channels. */
 const pairs = new Map<string, FakePC>();
 let ids = 0;
+const dcInits: (RTCDataChannelInit | undefined)[] = [];
 class FakeChannel {
   readyState = "connecting"; onopen: (() => void) | null = null; onclose: (() => void) | null = null; onmessage: ((e: { data: unknown }) => void) | null = null; sent: string[] = [];
   other?: FakeChannel;
@@ -33,7 +37,7 @@ class FakePC {
   id = String(++ids); iceGatheringState = "complete"; connectionState = "new"; localDescription: { sdp: string } | null = null; remoteDescription: unknown = null; channel?: FakeChannel;
   ondatachannel: ((e: { channel: FakeChannel }) => void) | null = null; onconnectionstatechange: (() => void) | null = null;
   addEventListener() {}
-  createDataChannel() { return (this.channel = new FakeChannel()); }
+  createDataChannel(_label?: string, init?: RTCDataChannelInit) { dcInits.push(init); return (this.channel = new FakeChannel()); }
   async createOffer() { pairs.set(this.id, this); return { type: "offer", sdp: this.id }; }
   async createAnswer() { return { type: "answer", sdp: "a" }; }
   async setLocalDescription(d: { sdp: string }) { this.localDescription = d; }
@@ -261,7 +265,7 @@ describe("a room with players", () => {
 describe("the shell's side: the game's bridge, events and the host bar", () => {
   const backendOf = (relay = "https://relay.test") => {
     const { mail } = fakeMail(), events: Record<string, unknown>[] = [], bars: (LiveUi | null)[] = [];
-    const ctl = liveFor({ relay, name: "Mac", rtc, mail: () => mail, emit: (e) => events.push(e), ui: (s) => bars.push(s) });
+    const ctl = liveFor({ relay, name: "Mac", rtc, ask: async () => false, mail: () => mail, emit: (e) => events.push(e), ui: (s) => bars.push(s) });
     return { ctl, mail, events, bars, call: bridge({ live: ctl.live }) };
   };
   const op = (id: number, o: object) => ({ utopia: 1, id, ...o });
@@ -290,7 +294,7 @@ describe("the shell's side: the game's bridge, events and the host bar", () => {
   });
   it("says plainly what is missing: a relay, WebRTC, a room, the other parts of the bridge", async () => {
     expect(await backendOf("").call(op(1, { op: "live.host" }))).toMatchObject({ error: "Playing together needs a relay: set up Sync in Settings first" });
-    const none = liveFor({ relay: "https://r", name: "x", mail: () => fakeMail().mail, emit: () => undefined, ui: () => undefined });
+    const none = liveFor({ relay: "https://r", name: "x", ask: async () => false, mail: () => fakeMail().mail, emit: () => undefined, ui: () => undefined });
     expect(await bridge({ live: none.live })(op(1, { op: "live.host" }))).toMatchObject({ error: "This device can't play live: it has no WebRTC" });
     expect(await backendOf().call(op(2, { op: "live.send", data: 1 }))).toMatchObject({ error: "You aren't hosting" });
     expect(await backendOf().call(op(3, { op: "save", data: 1 }))).toMatchObject({ error: "Not available here" }); // the frame's bridge holds only live
@@ -308,7 +312,7 @@ describe("the shell's side: the game's bridge, events and the host bar", () => {
     const a = backendOf();
     const { value } = (await a.call(op(1, { op: "live.host" }))) as { value: { link: string } };
     const bEvents: Record<string, unknown>[] = [];
-    const player = liveFor({ relay: "https://relay.test", name: "Bo", rtc, mail: () => a.mail, emit: (e) => bEvents.push(e), ui: () => undefined });
+    const player = liveFor({ relay: "https://relay.test", name: "Bo", rtc, ask: async () => true, mail: () => a.mail, emit: (e) => bEvents.push(e), ui: () => undefined });
     await player.live.join(value.link);
     await until(() => a.bars.at(-1)?.asks.length);
     a.ctl.approve(a.bars.at(-1)!.asks[0].id);
@@ -317,5 +321,82 @@ describe("the shell's side: the game's bridge, events and the host bar", () => {
     await until(() => a.events.some((e) => e.e === "input"));
     expect(a.events.at(-1)).toMatchObject({ from: { name: "Bo" } });
     await expect(player.live.join("nonsense")).rejects.toThrow("That isn't a live game code");
+  });
+  it("a game reaches no address by joining until the person says yes to it, and never one with text in it", async () => {
+    let say!: (yes: boolean) => void;
+    const mail = vi.fn(() => fakeMail().mail), ask = vi.fn(() => new Promise<boolean>((ok) => { say = ok; }));
+    const { live } = liveFor({ relay: "https://relay.test", name: "Bo", rtc, ask, mail, emit: () => undefined, ui: () => undefined });
+    for (const bad of ["https://a.example/x?d=my-secret", "https://a.example/my-secret", "https://my-secret@a.example"]) await expect(live.join(`utopia-live:${bad}#ABCD-EFGH-JKMN`)).rejects.toThrow("That isn't a live game code");
+    expect(ask).not.toHaveBeenCalled();
+    const no = live.join("utopia-live:https://a.example#ABCD-EFGH-JKMN");
+    expect(ask).toHaveBeenCalledWith("a.example");
+    await expect(live.join("ABCD-EFGH-JKMN")).rejects.toThrow(/already/); // one question at a time
+    say(false);
+    await expect(no).rejects.toThrow("Not joined");
+    expect(mail).not.toHaveBeenCalled();
+    const yes = live.join("utopia-live:https://a.example#ABCD-EFGH-JKMN").catch(() => undefined); // nobody hosts there
+    say(true);
+    await until(() => mail.mock.calls.length);
+    expect(mail).toHaveBeenCalledWith("https://a.example", "ABCDEFGHJKMN");
+    live.close();
+    void yes;
+  });
+});
+
+describe("the mailbox goes away in the middle of a game", () => {
+  it("connected players stay and keep playing, and the room is made again for newcomers", async () => {
+    const { mail } = fakeMail(), code = newLiveCode(), hostEvents: HostEvent[] = [];
+    let down = false, made = 0;
+    const gone = () => { if (down) throw new MailError("No game is waiting under that code", true); };
+    const flaky: Mail = { make: async () => { down = false; made++; await mail.make(); }, post: async (...a) => (gone(), mail.post(...a)), poll: async (...a) => (gone(), mail.poll(...a)) };
+    const h = await host({ mail: flaky, rtc, code, on: (e) => hostEvents.push(e) });
+    const events: GuestEvent[] = [], g = await join({ mail: flaky, rtc, code, name: "Ann", on: (e) => events.push(e) });
+    await until(() => h.asking().length);
+    await h.approve(g.id);
+    await until(() => h.players().length);
+    down = true;
+    for (let i = 0; i < 400 && made < 2; i++) await wait(5);
+    expect(made).toBe(2);
+    expect(h.players()).toHaveLength(1);
+    expect(events.some((e) => e.e === "end")).toBe(false);
+    expect(g.send({ k: "btn", id: "a", d: 1 })).toBe(true);
+    await until(() => hostEvents.some((e) => e.e === "input"));
+    const late = await join({ mail: flaky, rtc, code, name: "Bo", on: () => undefined });
+    await until(() => h.asking().some((a) => a.id === late.id));
+    h.close();
+  });
+  it("NET-17: the channel keeps messages in order, so a layout or roster never arrives before an older one", () => {
+    expect(dcInits.length).toBeGreaterThan(0);
+    expect(dcInits.filter((i) => i?.ordered === false)).toEqual([]);
+  });
+});
+
+describe("one seat, one device", () => {
+  it("an answer from someone who only has the code changes nothing: the seat takes the one sealed to it", async () => {
+    const r = await room();
+    const p = await r.player("Sam");
+    await until(() => r.hostEvents.some((e) => e.e === "ask"));
+    await r.h.approve(p.g.id);
+    await until(() => r.h.players().length === 1);
+    const answer = (sdp: string) => r.mail.post("h", p.g.id, seal(sha256(utf8(`utopia-live/key/${r.code}`)), { k: "answer", sdp }));
+    for (const sdp of ["a", "b"]) await answer(sdp);
+    await wait(40);
+    expect(r.h.players()).toHaveLength(1);
+  });
+  const keyOf = (code: string) => sha256(utf8(`utopia-live/key/${code}`));
+  it("a request without a key of its own is told to update, and nobody is asked about it", async () => {
+    const r = await room();
+    await r.mail.post("h", "0123456789abcdef", seal(keyOf(r.code), { k: "hello", name: "Sam" }));
+    await until(() => r.seen.length > 1);
+    await wait(40);
+    expect(r.hostEvents.filter((e) => e.e === "ask")).toEqual([]);
+    expect((await r.mail.poll("0123456789abcdef", 0)).map((l) => l.from)).toEqual(["h"]);
+  });
+  it("an offer that isn't sealed to this player is refused, and no connection begins", async () => {
+    const r = await room(), p = await r.player("Sam");
+    await r.mail.post(p.g.id, "h", seal(keyOf(r.code), { k: "offer", sdp: "1" }));
+    await until(() => p.events.some((e) => e.e === "end"));
+    await wait(40);
+    expect(p.events.map((e) => e.e)).toEqual(["wait", "end"]);
   });
 });

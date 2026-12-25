@@ -134,7 +134,7 @@ test("wide: a fresh profile's sidebar lists the starter apps without a reload", 
 test("home journey: search and Add on top, find an app by typing its name, open it", async ({ person }) => {
   const p = (await person({ viewport: { width: 390, height: 844 } })).page;
   await p.goto(url, { waitUntil: "networkidle" });
-  const add = p.getByRole("button", { name: "Get more apps" }), search = p.getByRole("button", { name: /^Search your apps/ });
+  const add = p.getByRole("button", { name: "Get more apps" }), search = p.getByRole("button", { name: /^Search, ask or make$/ });
   await add.first().waitFor({ timeout: 15000 });
   check("home: one Add entry and one search entry on a phone", (await add.count()) === 1 && (await search.count()) === 1);
   check("home: the old 'Get more' tile and 'New workspace' button are gone", (await p.getByRole("button", { name: /^(Get more|New workspace)$/ }).count()) === 0);

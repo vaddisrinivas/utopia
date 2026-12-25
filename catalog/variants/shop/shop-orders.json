@@ -79,7 +79,8 @@
   "files",
   "ics",
   "place",
-  "attach"
+  "attach",
+  "refunds"
  ],
  "replaces": []
 }

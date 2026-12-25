@@ -472,7 +472,7 @@
            "values": [
             "e",
             {
-             "@call": "now",
+             "@call": "newId",
              "args": {}
             }
            ]
@@ -1244,6 +1244,139 @@
        "timeKey": "start"
       }
      }
+    },
+    {
+     "set": "/ui/it",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/blocks"
+       },
+       "id": {
+        "@path": "/ui/drop/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/it/lead"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/it/lead"
+            },
+            "b": "none"
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/it/day"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "formatString",
+         "args": {
+          "value": "ev-${/ui/drop/id}"
+         }
+        },
+        "title": {
+         "@call": "formatString",
+         "args": {
+          "value": "🗓️ ${/ui/it/title}"
+         }
+        },
+        "body": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/ui/it/start} ${/ui/it/place}"
+         }
+        },
+        "at": {
+         "@call": "addSeconds",
+         "args": {
+          "date": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@path": "/ui/it/day"
+             },
+             "T",
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/it/start"
+                 }
+                }
+               },
+               "then": "09:00",
+               "else": {
+                "@path": "/ui/it/start"
+               }
+              }
+             }
+            ]
+           }
+          },
+          "seconds": {
+           "@call": "sub",
+           "args": {
+            "a": 0,
+            "b": {
+             "@path": "/ui/it/lead"
+            }
+           }
+          }
+         }
+        },
+        "repeat": {
+         "@path": "/ui/it/repeat"
+        }
+       }
+      }
+     ]
     },
     {
      "native": "haptic"

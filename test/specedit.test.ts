@@ -14,6 +14,22 @@ const spec: Spec = {
 };
 const keysOf = (p: ReturnType<typeof build>["pkg"]) => JSON.stringify(Object.keys(p.utopia.lists ?? {}));
 
+describe("a patch that removes and adds", () => {
+  const f = (key: string, type: "text" | "number" = "text") => ({ key, label: key, type, options: [], unit: "" });
+  it("removes before adding, so a full spec takes the swap", () => {
+    let full = spec;
+    for (let i = 0; full.fields.length < 10; i++) full = addField(full, { ...f(`x${i}`), min: null, max: null });
+    const keys = applyPatch(full, { add: [f("photo")], remove: [full.fields[1].key], name: "" }).fields.map((g) => g.key);
+    expect(keys).toContain("photo");
+    expect(keys).not.toContain(full.fields[1].key);
+  });
+  it("replaces a field that is removed and added under the same key", () => {
+    const key = spec.fields[1].key, out = applyPatch(spec, { add: [f(key)], remove: [key], name: "" });
+    expect(out.fields.find((g) => g.key === key)?.label).toBe(key);
+    expect(out.fields.length).toBe(spec.fields.length);
+  });
+});
+
 describe("confirm screen", () => {
   it("plan names the fields, screens and actions", () => {
     const l = planLine(plan(spec));

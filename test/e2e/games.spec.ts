@@ -3,6 +3,7 @@
 //   npx playwright test --project=games:chromium   (also games:webkit and games:firefox; --grep picks steps)
 // Every browser context is a separate person (own storage, own save, own sync). Steps await conditions, never fixed sleeps.
 // A step an engine can't run (no WebGL in this headless build, say) is skipped with its reason, never silently.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import type { Browser, BrowserContext, Frame, Page } from "@playwright/test";
@@ -13,10 +14,16 @@ const line = (e: unknown) => { const m = String((e as Error)?.message ?? e).spli
 const must = (cond: unknown, what: string) => { if (!cond) throw new Error(what); };
 
 // ---- what the build published
-let index: { apps: { name: string; utopia: { id: string }; url: string }[] } | undefined, browser: Browser, webgl = false;
+// "Reviewed" is only for the publisher this build pins (packages/runtime/toolcatalog.json); a throwaway-signed catalog is "Not reviewed" (both sides: test/game-reviewed.test.ts).
+const pinned = (JSON.parse(readFileSync("packages/runtime/toolcatalog.json", "utf8")) as { key: string }).key;
+let index: { signature: { key: string }; apps: { name: string; utopia: { id: string }; url: string }[] } | undefined, browser: Browser, webgl = false;
 const listed = (name: string) => index!.apps.find((a) => a.name === name)!;
-const demoEntry = readFileSync("games/demo/entry.json", "utf8");
-const demoFiles = (p: string) => readFileSync(`games/demo/files/${p}`);
+// the demo's entry with a large file made here, so that a pasted game's big download is fetched and hash-checked too
+const big = Buffer.alloc(750_000, "large game file ");
+const demoJson = JSON.parse(readFileSync("games/demo/entry.json", "utf8"));
+demoJson.files.push({ path: "big.js", sha256: createHash("sha256").update(big).digest("hex"), bytes: big.length });
+const demoEntry = JSON.stringify(demoJson);
+const demoFiles = (p: string) => (p === "big.js" ? big : readFileSync(`games/demo/files/${p}`));
 const board = JSON.parse(readFileSync("games/board/games/beacon-isles.board.json", "utf8")) as Record<string, unknown>;
 test.beforeAll(async ({ browser: b }) => {
   browser = b;
@@ -55,8 +62,7 @@ async function sync(p: Page, code: string) {
 
 /** Discover → Games → the game's card. Leaves the page on its permission screen. */
 async function openFromDiscover(p: Page, name: string) {
-  await p.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await p.getByText(/^Games( · \d+)?$/).first().click();
+  await p.goto(`${url}/discover?cat=Games`, { waitUntil: "networkidle" });
   await p.getByText(name, { exact: true }).first().click();
   await p.waitForURL(/\/game\//);
   await p.getByText("It would like to").waitFor();
@@ -128,13 +134,11 @@ const step = (name: string, run: () => Promise<void>, needs?: "webgl") => test(n
 // ===== catalog and install
 step("catalog: Discover lists Orb Dash and Board under Games", async () => {
   const u = await person(browser, "catalog");
-  await u.page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await u.page.getByText(/^Games( · \d+)?$/).first().click();
+  await u.page.goto(`${url}/discover?cat=Games`, { waitUntil: "networkidle" });
   for (const g of ["Orb Dash", "Board"]) await u.page.getByText(g, { exact: true }).first().waitFor();
   await u.ctx.close();
   const m = await person(browser, "catalog-375", { width: 375, height: 812 });
-  await m.page.goto(`${url}/discover`, { waitUntil: "networkidle" });
-  await m.page.getByText(/^Games( · \d+)?$/).first().click();
+  await m.page.goto(`${url}/discover?cat=Games`, { waitUntil: "networkidle" });
   await m.page.getByText("Board", { exact: true }).first().waitFor();
   await m.ctx.close();
 });
@@ -143,7 +147,8 @@ step("install: permission screen, then Add and play (Orb Dash)", async () => {
     const u = await person(browser, `perm-${size.width}`, size);
     await openFromDiscover(u.page, "Orb Dash");
     const t = await body(u.page);
-    must(/Reviewed/.test(t) && !/Not reviewed/.test(t), "a catalog game should say Reviewed");
+    const ours = index!.signature.key === pinned;
+    must(ours ? /Reviewed/.test(t) && !/Not reviewed/.test(t) : /Not reviewed/.test(t), `a catalog game signed ${ours ? "by" : "by another than"} this build's publisher should say ${ours ? "Reviewed" : "Not reviewed"}`);
     must(/Stay offline: no network at all/.test(t) && /Nothing else: no apps, data, files, camera, microphone or accounts/.test(t), "the permission lines are missing");
     const f = await play(u.page);
     must(await f.evaluate(() => document.title.length > 0 || !!document.body), "the game didn't load");
@@ -243,6 +248,12 @@ step("save/load: a save survives a reload", async () => {
 step("scores: playing a round posts a score", async () => {
   const u = await person(browser, "score");
   const f = await install(u.page, "Orb Dash");
+  const middle = await f.evaluate(() => new Promise<number[]>((done) => requestAnimationFrame(() => { // after the game's own frame, before the buffer is shown
+    const gl = (document.getElementById("c") as HTMLCanvasElement).getContext("webgl")!, px = new Uint8Array(4);
+    gl.readPixels(gl.drawingBufferWidth >> 1, gl.drawingBufferHeight >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    done([...px]);
+  })));
+  must(middle[0] > 200 && middle[1] > 180 && middle[2] < 120, `the orb isn't drawn in the middle: ${middle}`);
   await f.locator("#start").click();
   const box = (await u.page.locator('iframe[title="Game"]').boundingBox())!;
   for (let i = 0; i < 8; i++) await u.page.mouse.move(box.x + 100 + i * 90, box.y + 250 + (i % 2) * 120); // steer
@@ -295,7 +306,7 @@ step("paste: a pasted entry shows Not reviewed, is fetched and hash-checked, and
   must(/Nobody at Utopia has looked at this game's code/.test(t), "the warning is missing");
   must(!fetched.length, "files were fetched before the person agreed");
   const f = await play(u.page);
-  must(["game.js", "index.html", "three.min.js", "utopia-game.js"].every((p) => fetched.includes(p)), `fetched: ${fetched.join(", ")}`);
+  must(["big.js", "game.js", "index.html", "utopia-game.js"].every((p) => fetched.includes(p)), `fetched: ${fetched.join(", ")}`);
   must(!!(await f.evaluate(`typeof window.utopia.save`)), "the pasted game has no bridge");
   await u.ctx.close();
 });

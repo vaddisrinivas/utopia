@@ -1,6 +1,5 @@
 # Performance baseline
 
-`npm run build:web`, then `npx tsx scripts/perf-baseline.mts --dist dist --out review/perf/baseline.json`: Slow 4G (150 ms, 1.6 Mbps), 4x CPU, 3 runs; gz KB up front, Home ms, interaction ms, long tasks, heap.
 Byte ceilings: `scripts/bundle-budgets.json` (only go down). App files inside the JS: `scripts/bundled-apps.json` (only shrinks; owner target 3).
 Lessons: never `JSON.parse("")` for a missing key (throws, costs ms); parse a stored package once (`library.get` memo); load big libraries through `lazyLib`.
 

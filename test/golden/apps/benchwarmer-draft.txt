@@ -1,19 +1,19 @@
 # benchwarmer-draft — Draft Board
 
 ## data
-start #2b21990c28 prospects:[3] draft:object ui:object view:object $me:object
+start #9d05d47ba0 prospects:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "player"
 computed /view/desc = false
 computed /view/list = [{"id":"s2","player":"Dom Hale","round":2,"taken":fals…#c5afd915e6
 computed /view/s/count = 3
 computed /view/base = [{"id":"s1","player":"Jake Rivers","round":1,"taken":t…#b5bbc85e0e
 computed /view/s/done = 1
-computed /view/s/total = 8
+computed /view/s/total = 3
 computed /view/s/avg = 2.7
+computed /view/chart = [{"label":"Tier 1","value":2},{"label":"Tier 2","value":1}]
 computed /view/s/pct = 33
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Draft Board\n\n- Dom Hale\n- Eli Cross\n- Jake Rivers"
-computed /view/chart = [{"label":"Tier 1","value":3},{"label":"Tier 2","value":5}]
 reload same; reopen same
 without /prospects: filled
 migrate 0→1: /$golden = 27; /$version = 1
@@ -30,16 +30,16 @@ newer data kept: 2
     Row#stats
       Stat#st_count label="Prospects" value=3
       Stat#st_done label="Taken" value="1/3"
-      Stat#st_avg label="Avg Round" value=2.7
     Tabs#tabs tabs=["Prospects","Stats","More"]
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find prospects…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["player"] options=[{"label":"Player","value":"player"},{"label":"Round","value":"round"}]
-          List#list item={"meta":["tier","round"],"sub":"tier","title":"player"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Tier 1","value":…#a5d5a2c6f3
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["player"] options=[{"label":"Player","value":"player"},{"label":"Tier","…#1cd894e4e5
+          List#list item={"meta":["tier","round"],"title":"player"}
             rows /view/list ×3
-              item title=["Dom Hale"] sub=["Tier 1"] meta=["Tier 1",2]
-              … 2 more rows #b0ec4f1972
+              item title=["Dom Hale"] meta=["Tier 1",2]
+              … 2 more rows #b68fe7ea24
             primary "Done" action=toggle{"id":"s2","v":false}
             action "Edit" action=edit{"id":"s2"}
             action "Duplicate" action=dup{"id":"s2","player":"Dom Hale","round":2,"take…#3d1a92b46f
@@ -48,6 +48,7 @@ newer data kept: 2
       tab 1:
         Column#t_stats
           Ring#progress value=1 max=3 size=92 label="1 of 3 Taken"
+          Plot#chart variant="donut" title="By Tier" data=[{"label":"Tier 1","value":2},{"label":"Tier 2","value":1}]
           Text#stats_note variant="caption" text="3 prospects"
       tab 2:
         Column#t_more
@@ -65,7 +66,7 @@ newer data kept: 2
   Column#root
     Text#title text="## New prospect"
     TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Jake Rivers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
-    TextField#in_tier label="Tier" variant="shortText" value="Tier 1" placeholder="e.g. Tier 1"
+    ChoicePicker#in_tier label="Tier" displayStyle="chips" value=["Tier 1"] options=[{"label":"Tier 1","value":"Tier 1"},{"label":"Tier 2"…#08dd969b9d
     TextField#in_round label="Round" variant="number" value=1
     CheckBox#in_taken label="Taken" value=false
     Button#save variant="primary" action=save{}
@@ -77,13 +78,13 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit prospect"
     TextField#in_player label="Player" variant="shortText" value="" placeholder="e.g. Jake Rivers" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#54e7a9ccf6
-    TextField#in_tier label="Tier" variant="shortText" value="Tier 1" placeholder="e.g. Tier 1"
+    ChoicePicker#in_tier label="Tier" displayStyle="chips" value=["Tier 1"] options=[{"label":"Tier 1","value":"Tier 1"},{"label":"Tier 2"…#08dd969b9d
     TextField#in_round label="Round" variant="number" value=1
     CheckBox#in_taken label="Taken" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -93,7 +94,7 @@ newer data kept: 2
 
 ## actions
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e8b22b8b3b
 delete_row button={"id":"s2"} toast=["Prospect deleted"]
   /prospects = [{"id":"s1","player":"Jake Rivers","round":1,"taken":t…#2c5352a509
   /view/base = [{"id":"s1","player":"Jake Rivers","round":1,"taken":t…#2c5352a509
@@ -103,35 +104,36 @@ delete_row button={"id":"s2"} toast=["Prospect deleted"]
   /view/s/avg = 3
   /view/s/count = 2
   /view/s/pct = 50
-  /view/s/total = 6
-  headless ok "Prospect deleted" #67e19d7b69
+  /view/s/total = 2
+  headless ok "Prospect deleted" #e8b22b8b3b
 dup button={"id":"s2","player":"Dom Hale","round":2,"taken":false,"tier":"Tier 1"} toast=["Prospect copied"] native=[["haptic",null]]
   /prospects = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#0f307fb885
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#0f307fb885
-  /view/chart/0/value = 5
+  /view/chart/0/value = 3
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d5bf76a071
   /view/md = "# Draft Board\n\n- Dom Hale\n- Dom Hale\n- Eli Cross\n- Jake Rivers"
   /view/s/avg = 2.5
   /view/s/count = 4
   /view/s/pct = 25
-  /view/s/total = 10
-  headless ok "Prospect copied" #47bab74244
+  /view/s/total = 4
+  headless ok "Prospect copied" #b90c2c6528
 edit button={"id":"s2"} →edit
   /draft/id = "s2"
   /draft/player = "Dom Hale"
   /draft/round = 2
+  /draft/tier = "Tier 1"
   /ui/editing = "s2"
   /view/history/0/item = {"id":"s2","player":"Dom Hale","round":2,"taken":false,"tier":"Tier 1"}
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #b1303133c9
 live button={} native=[["invite",null]]
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e8b22b8b3b
 pdf button={} native=[["pdf",{"text":"# Draft Board\n\n- Dom Hale\n- Eli Cross\n- Jake Rivers","title":"Draft Board"}]]
 print button={} native=[["print",{"text":"# Draft Board\n\n- Dom Hale\n- Eli Cross\n- Jake Rivers","title":"Draft Board"}]]
 remove button={} toast=["Prospect deleted"]
-  headless ok "Prospect deleted" #67e19d7b69
+  headless ok "Prospect deleted" #e8b22b8b3b
 save button={} toast=["Player is required"]
-  headless ok "Player is required" #67e19d7b69
+  headless ok "Player is required" #e8b22b8b3b
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"benchwarmer-draft.md","text":"# Draft Board\n\n- Dom Hale\n- Eli Cross\n- Jake Rivers"}]]
 share button={} native=[["share","🗒️ Draft Board\n• Dom Hale\n• Eli Cross\n• Jake Rivers"]]
 toggle button={"id":"s2","v":false} native=[["haptic",null]]
@@ -140,19 +142,20 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
   /view/list/0/taken = true
   /view/s/done = 2
   /view/s/pct = 67
-  headless ok "Done" #67e19d7b69
+  headless refused "Draft Board: What it was to change isn't there, so nothing changed"
 
 ## expressions ×25
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Dra…#1bf4bd0b39 → "# Draft Board\n\n- Dom Hale\n- Eli Cross\n- Jake Rivers"
 {"@call":"concat","args":{"values":["🗒️ Dr…#650ca28951 → "🗒️ Draft Board\n• Dom Hale\n• Eli Cross\n• Jake Rivers"
 {"@call":"count","args":{"list":{"@path":"…#9764897d47 → 1
+{"@call":"count","args":{"list":{"@path":"/prospects"}}} → 3
 {"@call":"find","args":{"id":{"@path":"/$e…#469ce92507 → null
 {"@call":"first","args":{"value":{"@path":"/draft/tier"}}} → "Tier 1"
 {"@call":"formatString","args":{"value":"$…#6ad08e408d → "3 prospects"
 {"@call":"formatString","args":{"value":"$…#57873f7717 → "1 of 3 Taken"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "1/3"
-{"@call":"groupSum","args":{"by":"tier","f…#d19057a3c9 → [{"label":"Tier 1","value":3},{"label":"Tier 2","value":5}]
+{"@call":"groupCount","args":{"field":"tie…#4f0d8a43fa → [{"label":"Tier 1","value":2},{"label":"Tier 2","value":1}]
 {"@call":"if","args":{"condition":{"@call"…#bd50af9271 → ""
 {"@call":"if","args":{"condition":{"@call"…#1dc8ec66d5 → "player"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
@@ -166,5 +169,4 @@ toggle button={"id":"s2","v":false} native=[["haptic",null]]
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 33
 {"@call":"required","args":{"value":{"@pat…#f169c75d38 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#afae3aa0e2 → 2.7
-{"@call":"round","args":{"digits":2,"value…#64e480093c → 8
-{"@call":"sort","args":{"by":"player","des…#1a986a7a43 → [{"id":"s2","player":"Dom Hale","round":2,"tak…#c5afd915e6
+{"@call":"sort","args":{"by":{"@path":"/vi…#29b59703a1 → [{"id":"s2","player":"Dom Hale","round":2,"tak…#c5afd915e6

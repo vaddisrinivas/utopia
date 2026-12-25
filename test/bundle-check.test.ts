@@ -1,3 +1,4 @@
+// @no-shell
 // scripts/bundle-check.mts: sizes come from the files a build has, and anything past its budget is named.
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

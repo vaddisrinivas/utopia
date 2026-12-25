@@ -13,7 +13,7 @@
   "fields": [
    {
     "key": "pos",
-    "label": "Pos",
+    "label": "Position",
     "type": "text"
    },
    {
@@ -24,7 +24,12 @@
    {
     "key": "role",
     "label": "Role",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Starter",
+     "Sub",
+     "Rested"
+    ]
    },
    {
     "key": "match",
@@ -296,18 +301,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/match",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -396,7 +389,8 @@
       "pos": "x",
       "player": "x",
       "role": "x",
-      "match": "2026-01-01"
+      "match": "2026-01-01",
+      "remind": false
      }
     ]
    }

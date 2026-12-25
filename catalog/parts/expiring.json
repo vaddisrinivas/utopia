@@ -1,0 +1,235 @@
+{
+ "id": "expiring",
+ "summary": "What runs out soon, with your own lead time: a passport is no use if you hear of it on the last day.",
+ "needs": [
+  "future"
+ ],
+ "provides": [
+  "function:addDays",
+  "component:List"
+ ],
+ "settings": [
+  {
+   "label": "Show what runs out within this many days",
+   "type": "number",
+   "path": "/settings/ahead",
+   "default": 90,
+   "min": 1,
+   "step": 30
+  }
+ ],
+ "computed": {
+  "/view/s/lead": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/settings/ahead"
+      }
+     }
+    },
+    "then": 90,
+    "else": {
+     "@path": "/settings/ahead"
+    }
+   }
+  },
+  "/view/expiring": {
+   "@call": "sort",
+   "args": {
+    "by": "{{date}}",
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "$if": "warnTicked",
+       "then": {
+        "@path": "/{{items}}"
+       },
+       "else": {
+        "$if": "bool",
+        "then": {
+         "@call": "exclude",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "{{bool}}": true
+          }
+         }
+        },
+        "else": {
+         "@path": "/{{items}}"
+        }
+       }
+      },
+      "above": {
+       "{{date}}": ""
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": {
+          "@call": "add",
+          "args": {
+           "a": {
+            "@path": "/view/s/lead"
+           },
+           "b": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "ex_h",
+   "component": "Text",
+   "text": {
+    "@call": "formatString",
+    "args": {
+     "value": "Runs out within ${/view/s/lead} days"
+    }
+   },
+   "variant": "caption",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/expiring"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "ex_list",
+   "component": "List",
+   "children": {
+    "path": "/view/expiring",
+    "componentId": "ex_row"
+   }
+  },
+  {
+   "id": "ex_row",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "lt",
+      "args": {
+       "a": {
+        "@call": "daysBetween",
+        "args": {
+         "from": {
+          "@call": "today",
+          "args": {}
+         },
+         "to": {
+          "@path": "{{date}}"
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "{{title}}"
+        },
+        ": ran out on ",
+        {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@path": "{{date}}"
+          },
+          "format": "MMM d, yyyy"
+         }
+        }
+       ]
+      }
+     },
+     "else": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "{{title}}"
+        },
+        ": ",
+        {
+         "@call": "daysBetween",
+         "args": {
+          "from": {
+           "@call": "today",
+           "args": {}
+          },
+          "to": {
+           "@path": "{{date}}"
+          }
+         }
+        },
+        " days left, until ",
+        {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@path": "{{date}}"
+          },
+          "format": "MMM d, yyyy"
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "ex_h",
+   "order": 18
+  },
+  {
+   "id": "ex_list",
+   "order": 18
+  }
+ ],
+ "actions": {
+  "new": [
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "go": "add"
+   }
+  ]
+ }
+}

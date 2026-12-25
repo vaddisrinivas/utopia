@@ -24,7 +24,12 @@
    {
     "key": "gender",
     "label": "Gender",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "der",
+     "die",
+     "das"
+    ]
    },
    {
     "key": "known",
@@ -218,11 +223,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -1,0 +1,452 @@
+{
+ "id": "useup",
+ "summary": "What to use first: what is past its date, and what is near it, with the days left. A date is typed, or counted from the day it was made and the days it keeps.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "function:daysBetween",
+  "component:Badge"
+ ],
+ "settings": [
+  {
+   "$if": "future",
+   "then": {
+    "label": "Warn this many days ahead",
+    "type": "number",
+    "path": "/settings/ahead",
+    "default": 3,
+    "min": 0,
+    "step": 1
+   }
+  }
+ ],
+ "computed": {
+  "/view/open": {
+   "$if": "bool",
+   "then": {
+    "@call": "exclude",
+    "args": {
+     "list": {
+      "@path": "/{{items}}"
+     },
+     "where": {
+      "{{bool}}": true
+     }
+    }
+   },
+   "else": {
+    "@path": "/{{items}}"
+   }
+  },
+  "/view/useup": {
+   "$if": "future",
+   "then": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/open"
+       },
+       "above": {
+        "{{date}}": "0"
+       },
+       "below": {
+        "{{date}}": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@path": "/settings/ahead"
+            },
+            "b": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "by": "{{date}}"
+    }
+   },
+   "else": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/open"
+       },
+       "above": {
+        "{{date}}": "0"
+       }
+      }
+     },
+     "by": "{{date}}"
+    }
+   }
+  },
+  "/view/s/useup": {
+   "$if": "future",
+   "then": {
+    "@call": "length",
+    "args": {
+     "value": {
+      "@path": "/view/useup"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_use",
+   "component": "Column",
+   "children": [
+    "us_list",
+    "us_none"
+   ]
+  },
+  {
+   "id": "us_list",
+   "component": "List",
+   "children": {
+    "path": "/view/useup",
+    "componentId": "us_one"
+   }
+  },
+  {
+   "id": "us_one",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "us_t",
+    "us_go"
+   ]
+  },
+  {
+   "id": "us_t",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "{{title}}"
+      },
+      ": ",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@call": "daysBetween",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "to": {
+             "$if": "future",
+             "then": {
+              "@path": "{{date}}"
+             },
+             "else": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@path": "{{date}}"
+               },
+               "days": {
+                "@path": "{{num}}"
+               }
+              }
+             }
+            }
+           }
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "past its date since ",
+           {
+            "@call": "formatDate",
+            "args": {
+             "value": {
+              "$if": "future",
+              "then": {
+               "@path": "{{date}}"
+              },
+              "else": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@path": "{{date}}"
+                },
+                "days": {
+                 "@path": "{{num}}"
+                }
+               }
+              }
+             },
+             "format": "EEE, MMM d"
+            }
+           }
+          ]
+         }
+        },
+        "else": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@call": "daysBetween",
+             "args": {
+              "from": {
+               "@call": "today",
+               "args": {}
+              },
+              "to": {
+               "$if": "future",
+               "then": {
+                "@path": "{{date}}"
+               },
+               "else": {
+                "@call": "addDays",
+                "args": {
+                 "date": {
+                  "@path": "{{date}}"
+                 },
+                 "days": {
+                  "@path": "{{num}}"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "b": 1
+           }
+          },
+          "then": "use today",
+          "else": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "lt",
+             "args": {
+              "a": {
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "to": {
+                 "$if": "future",
+                 "then": {
+                  "@path": "{{date}}"
+                 },
+                 "else": {
+                  "@call": "addDays",
+                  "args": {
+                   "date": {
+                    "@path": "{{date}}"
+                   },
+                   "days": {
+                    "@path": "{{num}}"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "b": 2
+             }
+            },
+            "then": "1 day left",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "daysBetween",
+                "args": {
+                 "from": {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "to": {
+                  "$if": "future",
+                  "then": {
+                   "@path": "{{date}}"
+                  },
+                  "else": {
+                   "@call": "addDays",
+                   "args": {
+                    "date": {
+                     "@path": "{{date}}"
+                    },
+                    "days": {
+                     "@path": "{{num}}"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               " days left"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "us_go",
+   "component": "Button",
+   "child": "us_go_t",
+   "action": {
+    "event": {
+     "name": "used",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Used ",
+       {
+        "@path": "{{title}}"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "us_go_t",
+   "component": "Text",
+   "text": "Used"
+  },
+  {
+   "id": "us_none",
+   "component": "Text",
+   "variant": "caption",
+   "text": "Nothing to use up now.",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/useup"
+     }
+    }
+   }
+  },
+  {
+   "$if": "future",
+   "then": [
+    {
+     "id": "us_badge",
+     "component": "Badge",
+     "text": {
+      "@call": "formatString",
+      "args": {
+       "value": "Use first: ${/view/s/useup}"
+      }
+     },
+     "visible": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/s/useup"
+       },
+       "b": 0
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "top": [
+  {
+   "$if": "future",
+   "then": {
+    "id": "us_badge",
+    "order": 19
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Use first",
+   "child": "t_use",
+   "order": 11
+  }
+ ],
+ "actions": {
+  "used": {
+   "$if": "bool",
+   "then": [
+    {
+     "patch": "/{{items}}",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "{{bool}}": true
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "else": [
+    {
+     "remove": "/{{items}}",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "native": "haptic"
+    },
+    {
+     "toast": "Used up"
+    }
+   ]
+  }
+ }
+}

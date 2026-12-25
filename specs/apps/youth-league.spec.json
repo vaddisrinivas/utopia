@@ -19,12 +19,19 @@
    {
     "key": "age",
     "label": "Age",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "team",
     "label": "Team",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Red",
+     "Blue",
+     "Green",
+     "Yellow"
+    ]
    },
    {
     "key": "forms",
@@ -329,11 +336,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

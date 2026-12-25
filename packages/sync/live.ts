@@ -1,9 +1,11 @@
 // Play together live (docs/decisions/0032-play-together-live.md): a screen (the host) and any number of controllers (players) joined by WebRTC data channels in a star.
 // The relay's /signal mailbox only introduces them, and it can't read what it carries: the room id is a hash of the code, and every offer, answer and name is sealed with a key from the code.
 // Pure of the browser: `rtc` (RTCPeerConnection) and `mail` are passed in, so tests run with fakes. The wire format below is the contract `game.live` (a watch companion speaks it too).
+import { x25519 } from "@noble/curves/ed25519.js";
+import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { shaHex } from "@utopia/util/hash";
-import { bytesToHex, randomBytes } from "@noble/hashes/utils.js";
+import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
 import { z } from "zod";
 import { newLiveCode, parseLive, showCode } from "@utopia/runtime/session/invite";
 import { admitted, append, left, type Members, type SessionEvent } from "@utopia/runtime/session/session";
@@ -138,6 +140,8 @@ async function pump(mail: Mail, box: string, on: (l: Letter) => void, alive: () 
   }
 }
 const sealed = (key: Uint8Array, blob: string): Record<string, unknown> | null => { try { const v = open(key, blob); return v && typeof v === "object" ? (v as Record<string, unknown>) : null; } catch { return null; } };
+/** ADR 0126: the key only the screen and one joiner can make (the joiner's key pair, the screen's one for this seat), mixed with the code's key. */
+const pairKey = (secret: Uint8Array, theirs: string, codeKey: Uint8Array) => hkdf(sha256, x25519.getSharedSecret(secret, hexToBytes(theirs)), codeKey, utf8("utopia-live/pair/v2"), 32);
 /** Waits for the browser to list its candidates (no STUN: it is instant), but not forever. */
 const gathered = (pc: RTCPeerConnection, ms = 3000) => new Promise<void>((ok) => {
   if (pc.iceGatheringState === "complete") return ok();
@@ -159,7 +163,7 @@ type Peer = { id: string; name: string; seat: number; pc: RTCPeerConnection; dc?
 
 export async function host(o: HostOptions) {
   const key = keyOf(o.code), max = Math.max(1, Math.min(o.max ?? PLAYERS, PLAYERS_MAX));
-  const asks = new Map<string, string>(), peers = new Map<string, Peer>();
+  const asks = new Map<string, string>(), theirs = new Map<string, string>() /* joiners that sent a public key */, seals = new Map<string, Uint8Array>(), peers = new Map<string, Peer>();
   let layout = o.layout ?? PAD, closed = false, members: Members = {}, log: SessionEvent[] = []; // the room is a session (session.ts): its roster and its event log
   const note = (by: string, kind: string, data = "") => void (log = append(log, by, kind, data, o.now?.()));
   await o.mail.make();
@@ -200,7 +204,7 @@ export async function host(o: HostOptions) {
     if (name === undefined || closed) return;
     asks.delete(id);
     members = admitted(members, id, { role: "player", key: id, name });
-    const pc = new o.rtc({ iceServers: o.ice ?? [] }), dc = pc.createDataChannel("live", { ordered: false });
+    const pc = new o.rtc({ iceServers: o.ice ?? [] }), dc = pc.createDataChannel("live") /* in order: a layout or roster must not land before an older one */;
     const seat = [...Array(PLAYERS_MAX).keys()].find((i) => ![...peers.values()].some((q) => q.seat === i))!;
     const p: Peer = { id, name, seat, pc, dc, open: false, take: bucket(o.rate ?? 120, o.now), bad: 0 };
     peers.set(id, p);
@@ -219,22 +223,39 @@ export async function host(o: HostOptions) {
     pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed") drop(p, p.open ? "Disconnected" : NO_ROUTE); };
     await pc.setLocalDescription(await pc.createOffer());
     await gathered(pc);
-    await tell(id, { k: "offer", sdp: pc.localDescription!.sdp });
+    const pk = theirs.get(id)!, sdp = pc.localDescription!.sdp;
+    const mine = randomBytes(32), shared = pairKey(mine, pk, key);
+    seals.set(id, shared);
+    await tell(id, { k: "offer", e: bytesToHex(x25519.getPublicKey(mine)), box: seal(shared, { sdp }) });
   };
   const hear = async (l: Letter) => {
     const m = sealed(key, l.blob);
     if (!m || !/^[0-9a-f]{16}$/.test(l.from)) return;
     if (m.k === "hello" && !peers.has(l.from) && !asks.has(l.from)) {
       if (peers.size + asks.size >= max) return void (await tell(l.from, { k: "no", why: "This room is full." }));
+      if (!theirs.has(l.from) && !(typeof m.pk === "string" && /^[0-9a-f]{64}$/.test(m.pk))) return void (await tell(l.from, { k: "no", why: "This screen has a newer Utopia. Update Utopia here to join." })); // ADR 0173
       const name = cleanName(m.name);
       asks.set(l.from, name);
+      if (!theirs.has(l.from)) theirs.set(l.from, m.pk as string); // once a seat has a key it keeps it: no later hello changes or drops it (ADR 0126)
       o.on({ e: "ask", id: l.from, name });
-    } else if (m.k === "answer" && typeof m.sdp === "string") {
-      const p = peers.get(l.from);
-      if (p && !p.pc.remoteDescription) await p.pc.setRemoteDescription({ type: "answer", sdp: m.sdp }).catch(() => drop(p, NO_ROUTE));
+    } else if (m.k === "answer") {
+      const p = peers.get(l.from), shared = seals.get(l.from), sdp = shared && typeof m.box === "string" ? sealed(shared, m.box)?.sdp : undefined; // only an answer sealed to the seat's key
+      if (typeof sdp !== "string") return;
+      if (p && !p.pc.remoteDescription) await p.pc.setRemoteDescription({ type: "answer", sdp }).catch(() => drop(p, NO_ROUTE));
     }
   };
-  void pump(o.mail, "h", (l) => void hear(l), () => !closed, () => !closed && peers.forEach((p) => drop(p, "The relay went away")));
+  const listen = (): void => void pump(o.mail, "h", (l) => void hear(l), () => !closed, () => void remake());
+  // The mailbox only introduces people: whoever is connected plays on. Those still on the way are let go, and the room is made again for them and newcomers.
+  const remake = async () => {
+    if (closed) return;
+    peers.forEach((p) => !p.open && drop(p, "The relay went away"));
+    asks.clear();
+    while (!closed) {
+      await sleep(1000);
+      if (!closed && (await o.mail.make().then(() => true, () => false))) return listen();
+    }
+  };
+  listen();
   return {
     approve,
     deny(id: string) { if (asks.delete(id)) void tell(id, { k: "no", why: "The host said no." }); },
@@ -282,9 +303,10 @@ export async function join(o: GuestOptions) {
   const key = keyOf(o.code), id = bytesToHex(randomBytes(8)), clock = o.clock ?? (() => (typeof performance !== "undefined" ? performance.timeOrigin + performance.now() : Date.now()));
   let pc: RTCPeerConnection | undefined, dc: RTCDataChannel | undefined, done = false, timer: ReturnType<typeof setTimeout> | undefined;
   const end = (why: string) => { if (done) return; done = true; clearTimeout(timer); try { pc?.close(); } catch { /* already closed */ } o.on({ e: "end", why }); };
-  await o.mail.post("h", id, seal(key, { k: "hello", name: cleanName(o.name) })); // a MailError "No game is waiting…" lands with the caller
+  const secret = randomBytes(32);
+  await o.mail.post("h", id, seal(key, { k: "hello", name: cleanName(o.name), pk: bytesToHex(x25519.getPublicKey(secret)) })); // a MailError "No game is waiting…" lands with the caller
   o.on({ e: "wait" });
-  const answer = async (sdp: string) => {
+  const answer = async (sdp: string, shared: Uint8Array) => {
     o.on({ e: "connecting" });
     pc = new o.rtc({ iceServers: o.ice ?? [] });
     timer = setTimeout(() => !dc && end(NO_ROUTE), CONNECT_MS);
@@ -309,14 +331,17 @@ export async function join(o: GuestOptions) {
     await pc.setRemoteDescription({ type: "offer", sdp });
     await pc.setLocalDescription(await pc.createAnswer());
     await gathered(pc);
-    await o.mail.post("h", id, seal(key, { k: "answer", sdp: pc.localDescription!.sdp }));
+    await o.mail.post("h", id, seal(key, { k: "answer", box: seal(shared, { sdp: pc.localDescription!.sdp }) }));
   };
   void pump(o.mail, id, (l) => {
     const m = sealed(key, l.blob);
     if (l.from !== "h" || !m) return;
-    if (m.k === "offer" && typeof m.sdp === "string" && !pc) void answer(m.sdp).catch(() => end(NO_ROUTE));
-    else if (m.k === "no") end(String(m.why ?? "The host said no.").slice(0, 120));
-  }, () => !done, (e) => end(e.message));
+    if (m.k === "no") return end(String(m.why ?? "The host said no.").slice(0, 120));
+    if (m.k !== "offer" || pc) return;
+    if (typeof m.sdp === "string") end("That screen has an older Utopia. Update it there to play together."); // ADR 0173
+    const shared = typeof m.e === "string" && /^[0-9a-f]{64}$/.test(m.e) ? pairKey(secret, m.e, key) : undefined, sdp = shared && typeof m.box === "string" ? sealed(shared, m.box)?.sdp : undefined;
+    if (shared && typeof sdp === "string") void answer(sdp, shared).catch(() => end(NO_ROUTE));
+  }, () => !done, (e) => { if (!pc) end(e.message); }); // once connecting, the link is the two devices' own
   return {
     id,
     /** Sends an input, stamped with this device's clock; false when it isn't open or isn't valid. */

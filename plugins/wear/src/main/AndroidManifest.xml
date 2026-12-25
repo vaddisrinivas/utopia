@@ -1,7 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-feature android:name="android.hardware.type.watch" />
   <!-- Heart rate, only while a live game's session asks for it (Controller.kt) -->
-  <uses-permission android:name="android.permission.BODY_SENSORS" />
+  <uses-permission android:name="android.permission.BODY_SENSORS" android:maxSdkVersion="35" />
+  <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+  <!-- Alarms ring on the minute (Ops.kt), and are set again after a restart -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <!-- Timers: the notification that says one ended (Ops.kt) -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.VIBRATE" />
@@ -11,6 +15,10 @@
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- The workout goes on with its screen closed (Workout.kt's Track) -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
   <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.DeviceDefault">
     <!-- It needs the phone app: the glance and every change come from there -->
     <meta-data android:name="com.google.android.wearable.standalone" android:value="false" />
@@ -38,9 +46,16 @@
     <activity android:name=".AppGlance" android:label="Utopia" android:exported="true" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <!-- A workout with GPS and heart rate (Workout.kt), the now-playing remote and a rotary timer (Media.kt) -->
     <activity android:name=".Workout" android:label="Workout" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
+    <service android:name=".Track" android:exported="false" android:foregroundServiceType="health|location" />
     <activity android:name=".Media" android:label="Now playing" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <activity android:name=".TimerSet" android:label="Timer" android:exported="false" android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault" />
     <receiver android:name=".TimerDone" android:exported="false" />
+    <receiver android:name=".Rearm" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+      </intent-filter>
+    </receiver>
     <service android:name=".FromPhone" android:exported="true">
       <intent-filter>
         <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />

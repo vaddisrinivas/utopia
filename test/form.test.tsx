@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { A2uiSurface } from "@utopia/core/Surface";
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, requireNativeView: () => () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false })); // the iOS renderer path reaches expo-clipboard, which asks expo for a native view
-afterEach(cleanup);
 
 const btn = (id: string, text: string, name: string, variant?: string) => [{ id, component: "Button", child: `${id}_t`, action: { event: { name } }, ...(variant && { variant }) }, { id: `${id}_t`, component: "Text", text }];
 const form = (photo: string) => [

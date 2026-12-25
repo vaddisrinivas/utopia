@@ -113,7 +113,7 @@ A TestFlight or App Store build carries the watch app the same way: install Utop
 
 ## Android Auto
 
-Install the Android app on the phone, then plug it into the car or connect wirelessly. Utopia shows in the car's launcher. For a test without a car, install **Android Auto** and the Desktop Head Unit from Android Studio's SDK Manager, then:
+Install the Android app on the phone, turn on **Use in cars** in **Settings → Modes** (it is off by default), then plug the phone into the car or connect wirelessly. Utopia then shows in the car's launcher. For a test without a car, install **Android Auto** and the Desktop Head Unit from Android Studio's SDK Manager, then:
 
 ```bash
 adb forward tcp:5277 tcp:5277

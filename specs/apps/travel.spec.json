@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_pack": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/pack"
+     },
+     "field": "qty",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 1
+    }
+   },
    "/view/trip": {
     "@call": "find",
     "args": {
@@ -410,7 +423,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/pack"
+        "@path": "/view/moved_pack"
        },
        "where": {
         "trip": {
@@ -434,7 +447,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/pack"
+      "@path": "/view/moved_pack"
      },
      "where": {
       "trip": {
@@ -447,7 +460,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/pack"
+      "@path": "/view/moved_pack"
      },
      "where": {
       "trip": {
@@ -472,7 +485,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/pack"
+      "@path": "/view/moved_pack"
      },
      "where": {
       "trip": {
@@ -536,7 +549,7 @@
        "field": "amt"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/commit": {
@@ -561,7 +574,7 @@
        "field": "cost"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/total": {
@@ -608,7 +621,9 @@
        }
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/s/budgetPct": {
@@ -719,7 +734,7 @@
        "field": "amt"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/s/share": {
@@ -736,7 +751,9 @@
        }
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/notes": {
@@ -942,7 +959,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/pack"
+      "@path": "/view/moved_pack"
      },
      "where": {
       "trip": {
@@ -955,13 +972,21 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/pack"
+      "@path": "/view/moved_pack"
      },
      "where": {
       "trip": {
        "@path": "/view/next/id"
       },
       "done": true
+     }
+    }
+   },
+   "/view/digits": {
+    "@call": "coins",
+    "args": {
+     "cur": {
+      "@path": "/view/trip/cur"
      }
     }
    }
@@ -3109,48 +3134,51 @@
    ],
    "pack_more": [
     {
-     "patch": "/pack",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "qty": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/qty"
-        },
-        "b": 1
+     "add": "/moves",
+     "item": {
+      "amount": 1,
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "down": []
      }
     }
    ],
    "pack_less": [
     {
-     "patch": "/pack",
-     "id": {
-      "@path": "/$event/id"
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/qty"
+       },
+       "b": 1
+      }
      },
-     "with": {
-      "qty": {
-       "@call": "max",
-       "args": {
-        "list": [
-         1,
+     "then": [
+      {
+       "add": "/moves",
+       "item": {
+        "amount": 1,
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "up": [],
+        "down": [
          {
-          "@call": "sub",
-          "args": {
-           "a": {
-            "@path": "/$event/qty"
-           },
-           "b": 1
-          }
+          "@path": "/$event/id"
          }
         ]
        }
       }
-     }
+     ]
     }
    ],
    "pack_del": [
@@ -3255,7 +3283,7 @@
              "@call": "count",
              "args": {
               "list": {
-               "@path": "/pack"
+               "@path": "/view/moved_pack"
               },
               "where": {
                "trip": {
@@ -3469,7 +3497,7 @@
              "@call": "count",
              "args": {
               "list": {
-               "@path": "/pack"
+               "@path": "/view/moved_pack"
               },
               "where": {
                "trip": {
@@ -3690,7 +3718,7 @@
                "@call": "count",
                "args": {
                 "list": {
-                 "@path": "/pack"
+                 "@path": "/view/moved_pack"
                 },
                 "where": {
                  "trip": {
@@ -3896,41 +3924,75 @@
    ],
    "pack_uncheck": [
     {
-     "each": {
-      "@path": "/view/pack"
-     },
-     "do": [
-      {
-       "patch": "/pack",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "done": false
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/trip"
+         }
+        }
        }
       }
+     },
+     "then": [
+      {
+       "each": {
+        "@path": "/view/pack"
+       },
+       "do": [
+        {
+         "patch": "/pack",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "done": false
+         }
+        }
+       ]
+      },
+      {
+       "toast": "Everything is unchecked"
+      }
      ]
-    },
-    {
-     "toast": "Everything is unchecked"
     }
    ],
    "pack_clear": [
     {
-     "each": {
-      "@path": "/view/pack"
-     },
-     "do": [
-      {
-       "remove": "/pack",
-       "id": {
-        "@path": "/$event/item/id"
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/trip"
+         }
+        }
        }
       }
+     },
+     "then": [
+      {
+       "each": {
+        "@path": "/view/pack"
+       },
+       "do": [
+        {
+         "remove": "/pack",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      },
+      {
+       "toast": "List cleared"
+      }
      ]
-    },
-    {
-     "toast": "List cleared"
     }
    ],
    "new_spend": [
@@ -4110,6 +4172,22 @@
               }
              }
             },
+            "whoId": {
+             "@call": "linkId",
+             "args": {
+              "list": {
+               "@path": "/view/people"
+              },
+              "name": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/spend/who"
+                }
+               }
+              }
+             }
+            },
             "shared": {
              "@path": "/draft/spend/shared"
             }
@@ -4148,6 +4226,22 @@
              "args": {
               "value": {
                "@path": "/draft/spend/who"
+              }
+             }
+            },
+            "whoId": {
+             "@call": "linkId",
+             "args": {
+              "list": {
+               "@path": "/view/people"
+              },
+              "name": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/spend/who"
+                }
+               }
               }
              }
             },
@@ -4269,6 +4363,20 @@
            }
           },
           "else": ""
+         }
+        },
+        "whoId": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/people"
+            },
+            "field": "id"
+           }
+          }
          }
         },
         "shared": true
@@ -4644,22 +4752,53 @@
      ],
      "else": [
       {
-       "add": "/people",
-       "item": {
-        "trip": {
-         "@path": "/ui/trip"
-        },
-        "name": {
-         "@path": "/ui/pn"
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/people"
+           },
+           "where": {
+            "name": {
+             "@path": "/ui/pn"
+            },
+            "trip": {
+             "@path": "/ui/trip"
+            }
+           }
+          }
+         },
+         "b": 0
         }
-       }
-      },
-      {
-       "set": "/ui/pn",
-       "to": ""
-      },
-      {
-       "native": "haptic"
+       },
+       "then": [
+        {
+         "toast": "Someone with that name is on this trip already"
+        }
+       ],
+       "else": [
+        {
+         "add": "/people",
+         "item": {
+          "trip": {
+           "@path": "/ui/trip"
+          },
+          "name": {
+           "@path": "/ui/pn"
+          }
+         }
+        },
+        {
+         "set": "/ui/pn",
+         "to": ""
+        },
+        {
+         "native": "haptic"
+        }
+       ]
       }
      ]
     }
@@ -4828,6 +4967,11 @@
     "per": "number",
     "cap": "number",
     "when": "text"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -4900,7 +5044,7 @@
      }
     }
    },
-   "dataVersion": 1,
+   "dataVersion": 2,
    "migrations": {
     "1": [
      {
@@ -5068,12 +5212,7 @@
        {
         "set": "/people",
         "to": {
-         "@call": "filter",
-         "args": {
-          "list": {
-           "@path": "/people"
-          }
-         }
+         "@path": "/people"
         }
        },
        {
@@ -5942,6 +6081,36 @@
        {
         "set": "/trip",
         "to": {}
+       }
+      ]
+     }
+    ],
+    "2": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/spend"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/spend",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/spend"
+          },
+          "field": "who",
+          "to": {
+           "@path": "/people"
+          },
+          "within": "trip"
+         }
+        }
        }
       ]
      }
@@ -6821,6 +6990,70 @@
        "else": "Other"
       }
      }
+    },
+    "coins": {
+     "params": [
+      "cur"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         },
+         "b": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1.1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         }
+        }
+       },
+       "then": 0,
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           },
+           "b": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1.001,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           }
+          }
+         },
+         "then": 2,
+         "else": 3
+        }
+       }
+      }
+     }
     }
    },
    "schedule": [
@@ -6885,7 +7118,48 @@
       "phrase": "build my packing list"
      }
     ]
-   }
+   },
+   "settings": [
+    {
+     "label": "Currency of new trips",
+     "type": "text",
+     "path": "/settings/currency",
+     "hint": "A currency code, like USD, EUR or INR"
+    },
+    {
+     "label": "Units",
+     "type": "choice",
+     "path": "/settings/units",
+     "options": [
+      {
+       "label": "Metric",
+       "value": "metric"
+      },
+      {
+       "label": "US and imperial",
+       "value": "imperial"
+      }
+     ]
+    },
+    {
+     "label": "Remind before a trip",
+     "type": "switch",
+     "path": "/settings/remind"
+    },
+    {
+     "label": "How long before",
+     "type": "number",
+     "path": "/settings/remindDays",
+     "min": 1,
+     "max": 60,
+     "unit": "days"
+    },
+    {
+     "label": "Look up the weather",
+     "type": "switch",
+     "path": "/settings/weather"
+    }
+   ]
   },
   "permissions": [
    "ai",
@@ -8770,7 +9044,8 @@
         "note": ""
        }
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -9942,15 +10217,7 @@
           "@call": "concat",
           "args": {
            "values": [
-            {
-             "@call": "kicon",
-             "args": {
-              "kind": {
-               "@path": "/view/upNext/kind"
-              }
-             }
-            },
-            " **",
+            "**",
             {
              "@path": "/view/upNext/title"
             },
@@ -15647,6 +15914,19 @@
       {
        "id": "col60",
        "component": "Column",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/trip"
+           }
+          }
+         }
+        }
+       },
        "children": [
         "b57",
         "b59"
@@ -16584,14 +16864,23 @@
                     "@call": "filter",
                     "args": {
                      "list": {
-                      "@path": "/spend"
+                      "@call": "linked",
+                      "args": {
+                       "list": {
+                        "@path": "/spend"
+                       },
+                       "field": "who",
+                       "id": {
+                        "@path": "id"
+                       },
+                       "name": {
+                        "@path": "name"
+                       }
+                      }
                      },
                      "where": {
                       "trip": {
                        "@path": "/ui/trip"
-                      },
-                      "who": {
-                       "@path": "name"
                       },
                       "shared": true
                      }
@@ -16600,7 +16889,7 @@
                    "field": "amt"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": {
@@ -16608,7 +16897,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
            "b": 0.004
@@ -16638,14 +16927,23 @@
                        "@call": "filter",
                        "args": {
                         "list": {
-                         "@path": "/spend"
+                         "@call": "linked",
+                         "args": {
+                          "list": {
+                           "@path": "/spend"
+                          },
+                          "field": "who",
+                          "id": {
+                           "@path": "id"
+                          },
+                          "name": {
+                           "@path": "name"
+                          }
+                         }
                         },
                         "where": {
                          "trip": {
                           "@path": "/ui/trip"
-                         },
-                         "who": {
-                          "@path": "name"
                          },
                          "shared": true
                         }
@@ -16654,7 +16952,7 @@
                       "field": "amt"
                      }
                     },
-                    "digits": 2
+                    "digits": 3
                    }
                   },
                   "b": {
@@ -16662,7 +16960,7 @@
                   }
                  }
                 },
-                "digits": 2
+                "digits": 3
                }
               },
               "currency": {
@@ -16698,14 +16996,23 @@
                         "@call": "filter",
                         "args": {
                          "list": {
-                          "@path": "/spend"
+                          "@call": "linked",
+                          "args": {
+                           "list": {
+                            "@path": "/spend"
+                           },
+                           "field": "who",
+                           "id": {
+                            "@path": "id"
+                           },
+                           "name": {
+                            "@path": "name"
+                           }
+                          }
                          },
                          "where": {
                           "trip": {
                            "@path": "/ui/trip"
-                          },
-                          "who": {
-                           "@path": "name"
                           },
                           "shared": true
                          }
@@ -16714,7 +17021,7 @@
                        "field": "amt"
                       }
                      },
-                     "digits": 2
+                     "digits": 3
                     }
                    },
                    "b": {
@@ -16722,7 +17029,7 @@
                    }
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": -1
@@ -16758,14 +17065,23 @@
                            "@call": "filter",
                            "args": {
                             "list": {
-                             "@path": "/spend"
+                             "@call": "linked",
+                             "args": {
+                              "list": {
+                               "@path": "/spend"
+                              },
+                              "field": "who",
+                              "id": {
+                               "@path": "id"
+                              },
+                              "name": {
+                               "@path": "name"
+                              }
+                             }
                             },
                             "where": {
                              "trip": {
                               "@path": "/ui/trip"
-                             },
-                             "who": {
-                              "@path": "name"
                              },
                              "shared": true
                             }
@@ -16774,7 +17090,7 @@
                           "field": "amt"
                          }
                         },
-                        "digits": 2
+                        "digits": 3
                        }
                       },
                       "b": {
@@ -16782,7 +17098,7 @@
                       }
                      }
                     },
-                    "digits": 2
+                    "digits": 3
                    }
                   },
                   "b": -1
@@ -16823,14 +17139,23 @@
                     "@call": "filter",
                     "args": {
                      "list": {
-                      "@path": "/spend"
+                      "@call": "linked",
+                      "args": {
+                       "list": {
+                        "@path": "/spend"
+                       },
+                       "field": "who",
+                       "id": {
+                        "@path": "id"
+                       },
+                       "name": {
+                        "@path": "name"
+                       }
+                      }
                      },
                      "where": {
                       "trip": {
                        "@path": "/ui/trip"
-                      },
-                      "who": {
-                       "@path": "name"
                       },
                       "shared": true
                      }
@@ -16839,7 +17164,7 @@
                    "field": "amt"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": {
@@ -16847,7 +17172,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
            "b": 0.004
@@ -16879,14 +17204,23 @@
                         "@call": "filter",
                         "args": {
                          "list": {
-                          "@path": "/spend"
+                          "@call": "linked",
+                          "args": {
+                           "list": {
+                            "@path": "/spend"
+                           },
+                           "field": "who",
+                           "id": {
+                            "@path": "id"
+                           },
+                           "name": {
+                            "@path": "name"
+                           }
+                          }
                          },
                          "where": {
                           "trip": {
                            "@path": "/ui/trip"
-                          },
-                          "who": {
-                           "@path": "name"
                           },
                           "shared": true
                          }
@@ -16895,7 +17229,7 @@
                        "field": "amt"
                       }
                      },
-                     "digits": 2
+                     "digits": 3
                     }
                    },
                    "b": {
@@ -16903,7 +17237,7 @@
                    }
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": -1
@@ -19891,7 +20225,7 @@
       {
        "id": "dt6",
        "component": "DateTimeInput",
-       "label": "Expires",
+       "label": "End date",
        "enableDate": true,
        "value": {
         "@path": "/draft/doc/expires"
@@ -20315,6 +20649,13 @@
       "per": 0,
       "cap": 0,
       "when": "x"
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

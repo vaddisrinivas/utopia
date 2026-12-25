@@ -1,7 +1,7 @@
 // Turns the checker's result into plain words an agent can act on, and the exit code.
 export type Result = { variant: number; stage?: string; problems?: string[]; valid?: boolean; warnings?: number; add?: string; edit?: string; run?: string; notes?: string[]; renders?: boolean; render?: string; fixes?: string[]; score?: number; hints?: { code: string; fix: string }[] };
 /** Turns the runner's play notes into coded one-line fixes. */
-export function coded(n: string): string {
+function coded(n: string): string {
   const m = /^(\w+) ran but changed no data(?: \(the list is at \/(\w+))?/.exec(n);
   if (m) return `[D-nodata] action "${m[1]}" ran but changed nothing${m[2] ? `: it must write the list at /${m[2]}, e.g. {"add":"/${m[2]}","item":{"title":{"@path":"/draft"}}} or {"patch":"/${m[2]}","id":{"@path":"/$event/id"},"with":{"done":true}}` : ": make it add, patch, set or inc a path in the starting data"}.`;
   if (/no sandbox|aren.t available/i.test(n)) return `[D-noscript] ${n.split(":")[0]}: scripts do not run here; do it with ops (set/add/patch/inc/if/each) or computed/@call functions; a game uses the Game component (SKILL.md "Games").`;

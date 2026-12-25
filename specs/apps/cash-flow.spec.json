@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "money",
   "id": "cash-flow",
   "name": "Cash Flow",
   "icon": "waves",
@@ -24,8 +24,12 @@
    },
    {
     "key": "dir",
-    "label": "Dir",
-    "type": "text"
+    "label": "Direction",
+    "type": "choice",
+    "options": [
+     "In",
+     "Out"
+    ]
    },
    {
     "key": "date",
@@ -56,12 +60,180 @@
     "date": "2026-12-15"
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "signed",
+   "money"
   ]
  },
  "extras": {
   "computed": {
+   "/view/s/total": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/entries"
+           },
+           "where": {
+            "dir": "Out"
+           }
+          }
+         },
+         "field": "amount"
+        }
+       },
+       "b": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/entries"
+           },
+           "where": {
+            "dir": "Out"
+           }
+          }
+         },
+         "field": "amount"
+        }
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/s/week": {
+    "@call": "round",
+    "args": {
+     "value": {
+      "@call": "sub",
+      "args": {
+       "a": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/entries"
+             },
+             "above": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": -7
+               }
+              }
+             },
+             "below": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": 1
+               }
+              }
+             }
+            }
+           },
+           "where": {
+            "dir": "Out"
+           }
+          }
+         },
+         "field": "amount"
+        }
+       },
+       "b": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/entries"
+             },
+             "above": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": -7
+               }
+              }
+             },
+             "below": {
+              "date": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": 1
+               }
+              }
+             }
+            }
+           },
+           "where": {
+            "dir": "Out"
+           }
+          }
+         },
+         "field": "amount"
+        }
+       }
+      }
+     },
+     "digits": 2
+    }
+   },
+   "/view/trend": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "where": {
+        "dir": "Out"
+       }
+      }
+     },
+     "date": "date",
+     "days": 14,
+     "field": "amount"
+    }
+   },
    "/view/chart": {
     "@call": "groupSum",
     "args": {
@@ -72,348 +244,61 @@
      "field": "amount"
     }
    },
-   "/view/list": {
-    "@call": "sort",
+   "/view/in": {
+    "@call": "filter",
     "args": {
-     "by": "date",
-     "desc": true,
      "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "dir": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
+      "@path": "/entries"
+     },
+     "where": {
+      "dir": "In"
      }
     }
    },
-   "/view/s/week": {
-    "@call": "round",
+   "/view/out": {
+    "@call": "filter",
     "args": {
-     "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/entries"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
-       },
-       "field": "amount"
-      }
+     "list": {
+      "@path": "/entries"
      },
-     "digits": 2
+     "where": {
+      "dir": "Out"
+     }
     }
    }
   },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🌊 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
+  "props": {
+   "home": {
+    "st_total": {
+     "label": "In less out",
+     "caption": "$"
     },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/what"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "What is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/entries",
-         "top": true,
-         "item": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "date": {
-           "@path": "/draft/date"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/entries",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "what": {
-           "@path": "/draft/what"
-          },
-          "amount": {
-           "@path": "/draft/amount"
-          },
-          "dir": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/dir"
-            }
-           }
-          },
-          "date": {
-           "@path": "/draft/date"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/date"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🌊 ${/draft/what}"
-           }
-          },
-          "body": "Cash Flow reminder",
-          "at": {
-           "@path": "/draft/date"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Entry saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🌊 Cash Flow\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "what"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
+    "st_week": {
+     "label": "Same, last 7 days",
+     "caption": "$"
     },
-    {
-     "go": "add"
+    "trend": {
+     "title": "Money out, last 2 weeks"
     }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/what"
-        },
-        "at": {
-         "@path": "/draft/date"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
+   }
   },
   "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "f847ef398f952be0"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "what": "",
-    "amount": 0,
-    "dir": [
-     "In"
-    ],
-    "date": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "date"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
+   "widget": [
+    {
+     "label": "Entries",
+     "value": "/view/s/count"
+    },
+    {
+     "label": "In less out",
+     "value": "/view/s/total",
+     "unit": "$"
+    },
+    {
+     "label": "Same, last 7 days",
+     "value": "/view/s/week",
+     "unit": "$"
+    }
+   ]
   }
  },
  "tests": [
@@ -425,7 +310,8 @@
       "what": "x",
       "amount": 0,
       "dir": "x",
-      "date": "2026-01-01"
+      "date": "2026-01-01",
+      "remind": false
      }
     ]
    }

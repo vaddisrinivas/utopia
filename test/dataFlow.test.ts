@@ -1,6 +1,7 @@
+// @no-shell
 import { readFileSync, existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DATA_FLOWS } from "../src/shell/dataFlow";
+import { DATA_FLOWS } from "@utopia/net/dataFlow";
 
 describe("what leaves the device (H083)", () => {
   it("every row names code that exists and still makes a network call", () => {

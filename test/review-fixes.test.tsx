@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The core-2k review's fixes, one test each: plain text for other apps' names in system apps, screen state that doesn't
 // outlive a visit, real /$sys path checks, the reserved "utopia" id, and the features the old React screens had.
-import { act, cleanup, render, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
@@ -18,7 +18,6 @@ const { listen } = await import("@utopia/util/changes");
 const { lockedApp } = await import("@utopia/device/lock");
 const { readFileSync } = await import("node:fs");
 
-afterEach(cleanup);
 beforeEach(() => localStorage.clear());
 
 const app = (components: unknown[], extra: Record<string, unknown> = {}, data: Record<string, unknown> = {}) => ({
@@ -107,6 +106,7 @@ describe("4: /$sys is checked by path, and an app's own $sys key is its data", (
 describe("5: the id \"utopia\" is Utopia's own", () => {
   it("no package may use it, so nothing installed, imported, synced or restored shares the system apps' identity", () => {
     expect(check(app([{ id: "root", component: "Text", text: "x" }], { id: "utopia" })).join()).toMatch(/id "utopia" is Utopia's own/);
+    for (const id of ["shell", "settings", "command", "secret", "webhook", "mcp"]) expect(check(app([{ id: "root", component: "Text", text: "x" }], { id })).join(), id).toMatch(/is Utopia's own/); // topic owners on the channel: "shell" passes every wall
     expect(() => parsePackage(app([{ id: "root", component: "Text", text: "x" }], { id: "utopia" }))).toThrow(/Utopia's own/);
   });
 });

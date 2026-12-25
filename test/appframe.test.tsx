@@ -13,13 +13,14 @@ for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
 vi.doMock("expo-router", () => ({
-  router: nav, usePathname: () => "/", useLocalSearchParams: () => ({ id: "habits" }), useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
+  router: nav, usePathname: () => "/", useLocalSearchParams: () => ({ id: "habits" }), useIsFocused: () => true, useNavigation: () => ({ isFocused: () => true, addListener: () => () => {} }),
   useFocusEffect: (f: () => void) => useEffect(() => f(), [f]),
   Stack: { Screen: ({ options }: { options: Record<string, unknown> }) => <>{(options.headerRight as (() => ReactNode) | undefined)?.()}</> },
 }));
 vi.doMock("react-native-safe-area-context", async () => { const { View } = await import("react-native"); return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }; });
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
+vi.doMock("@utopia/runtime/bundled", async (orig) => ({ ...(await orig<object>()), catalog: async () => [JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))] }));
 const { library } = await import("@utopia/device/device");
 const { lockTo, showAll } = await import("@utopia/device/lock");
 const { stopSolo } = await import("@utopia/device/solo");
@@ -51,13 +52,28 @@ describe("the ⋯ menu", () => {
 
   it("QR code shows the link; Icon sets an emoji and Reset takes it away", async () => {
     vi.spyOn(library, "syncShared").mockResolvedValue(false); // the open shared app polls its relay: none here
-    const asked = vi.spyOn(library, "share").mockImplementation(async (id) => { const c = newShare("nostr", id); library.setShare(id, c); return c; }); // Habits is too big for a camera: its QR carries the live-share link (no network here)
+    const asked = vi.spyOn(library, "share").mockImplementation(async (id) => { const c = newShare("nostr", id); library.setShare(id, c); return c; }); // Habits is too big for a camera
+    vi.spyOn(library, "shareSent").mockImplementation((id) => !!library.shareOf(id));
+    render(<AppScreen />);
+    await settle();
+    press("App menu");
+    press("QR code with my data");
+    await settle();
+    expect(screen.getByText(/Nothing has been sent yet/)).toBeTruthy(); // said first, in words
+    expect(asked).not.toHaveBeenCalled();
+    press("Start live share");
+    await settle();
+    expect(asked).toHaveBeenCalledWith("habits", "", "");
+    expect(screen.queryByText(/Nothing has been sent yet/)).toBeNull();
+    cleanup();
+    asked.mockClear();
+    library.setShare("habits", null);
     render(<AppScreen />);
     await settle();
     press("App menu");
     press("QR code");
     await settle();
-    expect(asked).toHaveBeenCalledWith("habits", "", "");
+    expect(asked).not.toHaveBeenCalled(); // no data was asked for, so none goes
     expect(screen.queryByRole("button", { name: "Share file" })).toBeNull(); // the QR view replaced the rows (the code itself is stubbed in tests)
     cleanup();
     render(<AppScreen />);
@@ -135,5 +151,14 @@ describe("the notes and the screens for an app that can't open", () => {
     expect(screen.getByText("App not found.")).toBeTruthy();
     press("Go to Home");
     expect(nav.push).toHaveBeenCalledWith("/");
+  });
+
+  it("a removed app's address offers Restore, which brings it back (SHELL2-3)", async () => {
+    library.remove("habits");
+    render(<SysApp id="appframe" params={{ id: "habits", part: "gate", gate: "removed" }} />);
+    await settle();
+    expect(screen.getByText("Recently removed")).toBeTruthy();
+    press("Restore");
+    await vi.waitFor(() => expect([library.get("habits")?.utopia.id, library.trash().length]).toEqual(["habits", 0]));
   });
 });

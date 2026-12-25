@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { BLOB, BLOB_MAX, blobKey, blobName, fetchBlob, openBytes, putBlobs, sealBytes } from "@utopia/sync/blobs";
 import { folderFiles, sum, type Store } from "@utopia/sync/folder";

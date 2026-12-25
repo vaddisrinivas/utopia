@@ -1,3 +1,4 @@
+// @no-shell
 // CONV3 safety bar: splitting the family `glance` part (widget/home/shortcuts) from `voiceadd` (dictate button, microphone) must not change what any app is granted or asked for.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

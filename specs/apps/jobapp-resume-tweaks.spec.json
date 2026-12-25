@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "work",
   "id": "jobapp-resume-tweaks",
   "name": "Resume Variants",
   "icon": "file-document-outline",
@@ -29,7 +29,12 @@
    {
     "key": "result",
     "label": "Result",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Pending",
+     "Callback",
+     "No reply"
+    ]
    }
   ],
   "seed": [
@@ -56,336 +61,11 @@
    }
   ],
   "omit": [
-   "arplace"
+   "badge"
+  ],
+  "with": [
+   "attach"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/versions"
-     },
-     "field": "result"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "sent",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/versions"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "result": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📄 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/role"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Role is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/versions",
-         "top": true,
-         "item": {
-          "role": {
-           "@path": "/draft/role"
-          },
-          "version": {
-           "@path": "/draft/version"
-          },
-          "sent": {
-           "@path": "/draft/sent"
-          },
-          "result": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/result"
-            }
-           }
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/versions",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "role": {
-           "@path": "/draft/role"
-          },
-          "version": {
-           "@path": "/draft/version"
-          },
-          "sent": {
-           "@path": "/draft/sent"
-          },
-          "result": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/result"
-            }
-           }
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/sent"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📄 ${/draft/role}"
-           }
-          },
-          "body": "Resume Variants reminder",
-          "at": {
-           "@path": "/draft/sent"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Version saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📄 Resume Variants\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "role"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/sent",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/role"
-        },
-        "at": {
-         "@path": "/draft/sent"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "versions": {
-     "text": "role",
-     "date": "sent"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "73dac9672f8e27fa"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "role": "",
-    "version": "",
-    "sent": "",
-    "result": [
-     "Pending"
-    ],
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "sent"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -396,7 +76,9 @@
       "role": "x",
       "version": "x",
       "sent": "2026-01-01",
-      "result": "x"
+      "result": "x",
+      "file": "x",
+      "remind": false
      }
     ]
    }

@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_score_lines": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/score lines"
+     },
+     "field": "points",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -20,7 +33,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/score lines"
+        "@path": "/view/moved_score_lines"
        },
        "search": {
         "@path": "/ui/q"
@@ -33,7 +46,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/score lines"
+      "@path": "/view/moved_score_lines"
      }
     }
    },
@@ -44,7 +57,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/score lines"
+        "@path": "/view/moved_score_lines"
        },
        "field": "points"
       }
@@ -59,7 +72,7 @@
       "@call": "avg",
       "args": {
        "list": {
-        "@path": "/score lines"
+        "@path": "/view/moved_score_lines"
        },
        "field": "points"
       }
@@ -122,7 +135,22 @@
            "@path": "/draft/player"
           },
           "points": {
-           "@path": "/draft/points"
+           "@call": "unmoved",
+           "args": {
+            "list": {
+             "@path": "/view/moved_score_lines"
+            },
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "field": "points",
+            "to": {
+             "@path": "/draft/points"
+            },
+            "was": {
+             "@path": "/ui/was"
+            }
+           }
           },
           "round": {
            "@path": "/draft/round"
@@ -163,12 +191,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/score lines"
+        "@path": "/view/moved_score_lines"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/points"
      }
     },
     {
@@ -238,25 +272,31 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "go": "add"
     }
    ],
    "bump": [
     {
-     "patch": "/score lines",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "points": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
+     "add": "/moves",
+     "item": {
+      "amount": 1,
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "down": []
      }
     },
     {
@@ -269,6 +309,11 @@
     "player": "text",
     "points": "number",
     "round": "number"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
+    "date": "date"
    }
   },
   "top": {
@@ -335,7 +380,8 @@
        "found": {},
        "day": ""
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -549,7 +595,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/score lines"
+            "@path": "/view/moved_score_lines"
            }
           }
          },
@@ -823,6 +869,13 @@
       "player": "x",
       "points": 0,
       "round": 0
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
+      "date": "2026-01-01"
      }
     ]
    }

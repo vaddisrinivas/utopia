@@ -15,3 +15,14 @@ export function moveRow(list: readonly Row[], from: number, slot: number, group?
   rest.splice(at, 0, adopt ? { ...row, [group!]: (near as Record<string, unknown>)[group!] } : row);
   return rest;
 }
+
+const keyOf = (row: Row) => (row as { id?: unknown } | null)?.id ?? JSON.stringify(row);
+/** Undo of a move, on the list as it is now: row `moved` of `prev` goes back before the first row that followed it there (with its old `group` value). What was added, removed or edited since stays. Null when the row is gone. */
+export function unmove(now: readonly Row[], prev: readonly Row[], moved: number, group?: string): Row[] | null {
+  const was = prev[moved], key = keyOf(was), i = now.findIndex((r) => keyOf(r) === key);
+  if (i < 0) return null;
+  const rest = now.filter((_, j) => j !== i), row = group ? { ...(now[i] as object), [group]: (was as Record<string, unknown>)[group] } : now[i];
+  const next = prev.slice(moved + 1).map((r) => rest.findIndex((x) => keyOf(x) === keyOf(r))).find((j) => j >= 0);
+  rest.splice(next ?? rest.length, 0, row);
+  return rest;
+}

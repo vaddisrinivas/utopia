@@ -1,0 +1,486 @@
+{
+ "id": "eaters",
+ "summary": "Who eats here and what each of them must not have: a dish that names it says so, in the form and in the week.",
+ "provides": [
+  "function:filter",
+  "function:pluck"
+ ],
+ "lists": {
+  "eaters": {
+   "name": "text",
+   "avoid": "text"
+  }
+ },
+ "data": {
+  "eaters": []
+ },
+ "ui": {
+  "eat": {
+   "name": "",
+   "avoid": ""
+  }
+ },
+ "form": {
+  "fields": [
+   "f_eat"
+  ],
+  "components": [
+   {
+    "id": "f_eat",
+    "component": "List",
+    "children": {
+     "path": "/eaters",
+     "componentId": "f_eat_t"
+    }
+   },
+   {
+    "id": "f_eat_t",
+    "component": "Text",
+    "text": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Not for ",
+       {
+        "@path": "name"
+       },
+       ": it names ",
+       {
+        "@path": "avoid"
+       }
+      ]
+     }
+    },
+    "visible": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "isEmpty",
+       "args": {
+        "value": {
+         "@call": "filter",
+         "args": {
+          "list": [
+           {
+            "@path": "/draft"
+           }
+          ],
+          "search": {
+           "@path": "avoid"
+          },
+          "only": [
+           "{{title}}",
+           {
+            "$if": "notes",
+            "then": "{{notes}}"
+           },
+           {
+            "$if": "text2",
+            "then": "{{text2}}"
+           },
+           {
+            "$if": "has_ingredients",
+            "then": "made"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "t_eat",
+   "component": "Column",
+   "children": [
+    "ea_note",
+    "ea_list",
+    "ea_in",
+    "ea_no",
+    "ea_go"
+   ]
+  },
+  {
+   "id": "ea_note",
+   "component": "Text",
+   "variant": "caption",
+   "text": "A {{item}} that names one of these is marked. It looks for the word in what you typed, so write it short: nut also finds peanut and walnut. It can't know what is inside a bought product: read the label."
+  },
+  {
+   "id": "ea_list",
+   "component": "List",
+   "children": {
+    "path": "/eaters",
+    "componentId": "ea_one"
+   }
+  },
+  {
+   "id": "ea_one",
+   "component": "Row",
+   "align": "center",
+   "children": [
+    "ea_t",
+    "ea_del"
+   ]
+  },
+  {
+   "id": "ea_t",
+   "component": "Text",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      {
+       "@path": "name"
+      },
+      ", no ",
+      {
+       "@path": "avoid"
+      },
+      ". ",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/{{items}}"
+            },
+            "search": {
+             "@path": "avoid"
+            },
+            "only": [
+             "{{title}}",
+             {
+              "$if": "notes",
+              "then": "{{notes}}"
+             },
+             {
+              "$if": "text2",
+              "then": "{{text2}}"
+             },
+             {
+              "$if": "has_ingredients",
+              "then": "made"
+             }
+            ]
+           }
+          }
+         }
+        },
+        "then": "No {{item}} here names it.",
+        "else": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "Named in: ",
+           {
+            "@call": "join",
+            "args": {
+             "list": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/{{items}}"
+                 },
+                 "search": {
+                  "@path": "avoid"
+                 },
+                 "only": [
+                  "{{title}}",
+                  {
+                   "$if": "notes",
+                   "then": "{{notes}}"
+                  },
+                  {
+                   "$if": "text2",
+                   "then": "{{text2}}"
+                  },
+                  {
+                   "$if": "has_ingredients",
+                   "then": "made"
+                  }
+                 ]
+                }
+               },
+               "field": "{{title}}"
+              }
+             },
+             "sep": ", "
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "weight": 1
+  },
+  {
+   "id": "ea_del",
+   "component": "Button",
+   "child": "ea_del_t",
+   "variant": "borderless",
+   "action": {
+    "event": {
+     "name": "eat_del",
+     "context": {
+      "id": {
+       "@path": "id"
+      }
+     }
+    }
+   },
+   "@accessibility": {
+    "label": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "Remove ",
+       {
+        "@path": "name"
+       },
+       ", ",
+       {
+        "@path": "avoid"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ea_del_t",
+   "component": "Text",
+   "text": "Remove"
+  },
+  {
+   "id": "ea_in",
+   "component": "TextField",
+   "label": "Who",
+   "placeholder": "e.g. Mia",
+   "value": {
+    "@path": "/ui/eat/name"
+   }
+  },
+  {
+   "id": "ea_no",
+   "component": "TextField",
+   "label": "Must not have",
+   "placeholder": "e.g. nut",
+   "value": {
+    "@path": "/ui/eat/avoid"
+   }
+  },
+  {
+   "id": "ea_go",
+   "component": "Button",
+   "child": "ea_go_t",
+   "action": {
+    "event": {
+     "name": "eat_add"
+    }
+   }
+  },
+  {
+   "id": "ea_go_t",
+   "component": "Text",
+   "text": "Add person"
+  },
+  {
+   "$if": "has_weekplan",
+   "then": [
+    {
+     "id": "ea_week",
+     "component": "List",
+     "children": {
+      "path": "/eaters",
+      "componentId": "ea_w"
+     }
+    },
+    {
+     "id": "ea_w",
+     "component": "Text",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "This week, not for ",
+        {
+         "@path": "name"
+        },
+        " (",
+        {
+         "@path": "avoid"
+        },
+        "): ",
+        {
+         "@call": "join",
+         "args": {
+          "list": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/view/weekRows"
+              },
+              "search": {
+               "@path": "avoid"
+              },
+              "only": [
+               "{{title}}",
+               {
+                "$if": "notes",
+                "then": "{{notes}}"
+               },
+               {
+                "$if": "text2",
+                "then": "{{text2}}"
+               },
+               {
+                "$if": "has_ingredients",
+                "then": "made"
+               }
+              ]
+             }
+            },
+            "field": "{{title}}"
+           }
+          },
+          "sep": ", "
+         }
+        }
+       ]
+      }
+     },
+     "visible": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/view/weekRows"
+           },
+           "search": {
+            "@path": "avoid"
+           },
+           "only": [
+            "{{title}}",
+            {
+             "$if": "notes",
+             "then": "{{notes}}"
+            },
+            {
+             "$if": "text2",
+             "then": "{{text2}}"
+            },
+            {
+             "$if": "has_ingredients",
+             "then": "made"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "top": [
+  {
+   "$if": "has_weekplan",
+   "then": {
+    "id": "ea_week",
+    "order": 16
+   }
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Who eats",
+   "child": "t_eat",
+   "order": 14
+  }
+ ],
+ "actions": {
+  "eat_add": [
+   {
+    "if": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/eat/name"
+         }
+        }
+       },
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/eat/avoid"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "toast": "Type a name and what they must not have"
+     }
+    ],
+    "else": [
+     {
+      "add": "/eaters",
+      "item": {
+       "name": {
+        "@path": "/ui/eat/name"
+       },
+       "avoid": {
+        "@path": "/ui/eat/avoid"
+       }
+      }
+     },
+     {
+      "reset": "/ui/eat"
+     }
+    ]
+   }
+  ],
+  "eat_del": [
+   {
+    "remove": "/eaters",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ]
+ }
+}

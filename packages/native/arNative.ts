@@ -18,5 +18,3 @@ export const arSupport = (): Promise<ArSupport> => mod?.support().catch(() => "n
 export const NativeAr: ComponentType<ArViewProps> | null = mod ? requireNativeView<ArViewProps>("UtopiaAr") : null;
 /** Saves where things are in the room now (ARWorldMap on iPhone; the reference picture and offset on Android) under the scene's `persist` key; the next session restores it. false: nothing to save yet. */
 export const arSaveWorld = (): Promise<boolean> => mod?.saveWorld().catch(() => false) ?? Promise.resolve(false);
-/** What the native side makes of a scene string (counts of sources, bodies, the persist key): a way to check the two sides agree without a camera. */
-export const arInspect = (scene: string): Promise<{ audio: number; bodies: number; persist?: { key: string; scope: string } } | null> => mod?.inspect(scene).then((s) => JSON.parse(s)).catch(() => null) ?? Promise.resolve(null);

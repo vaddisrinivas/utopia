@@ -1,268 +1,441 @@
-import { gcm } from "@noble/ciphers/aes.js";
-import { parseJson } from "@utopia/util/json";
-import { bytesToHex, hexToBytes, randomBytes } from "@noble/curves/utils.js";
-import { ed25519, x25519 } from "@noble/curves/ed25519.js";
-import { hkdf } from "@noble/hashes/hkdf.js";
-import { hmac } from "@noble/hashes/hmac.js";
+import { bytesToHex as hex, randomBytes } from "@noble/curves/utils.js";
+import { x25519 } from "@noble/curves/ed25519.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { shaHex } from "@utopia/util/hash";
 import * as crdt from "@utopia/runtime/session/crdt";
 import type { DeviceDescriptor as Desc } from "@utopia/runtime/descriptor";
-import { canon } from "@utopia/util/json";
+import { canon, tryParse } from "@utopia/util/json";
 import { openDelta } from "@utopia/runtime/session/deltas";
-import { codeMaster, open, openFor, seal, setRoot, type Io, type Space } from "@utopia/runtime/session/sync";
+import { openFor, seal, setRoot, type Io, type Space } from "@utopia/runtime/session/sync";
+import { isObj } from "@utopia/util/obj";
+import { UserError } from "@utopia/util/say";
+import { cardOf, cat, check, dec, edit, enc, fresh, hexKeys, keyOf, known, listOf, macOf, ordered, ordersOf, others, pair, place, read, room, six, tokSecret, unhex, unwrap, wrap, type Keep, type Pend, type Request, type Rooms, type Signed, type State, type Status } from "./keybox";
+import { ask287, carried, current, isRing, joined287, later287 } from "./keys287";
+import { answeredFor, behind, below, devicesOf, EMPTY, first, goesAlong, hashOf, idOf, isMove, isOld, knownTo, links, list, mark, nameKey, overfull, questions, recoveryOf, removal, shaped, sharedFirst, signed, spoken, take, type Along, type Answer, type Book, type Card, type Give, type Here, type Link, type Move, type Note, type Removal } from "./members";
+import { Doubt, found287, isRecovery, newSeed, NO_PROOF, note, openNote, recMac, recOf, recSecret, recSign, recSpace, seedOf, UNSURE } from "./recoverynote";
+
+export { check, listOf, ordered, ordersOf, type Keep, type Request, type Rooms, type Signed, type State, type Status } from "./keybox";
+export { current } from "./keys287";
+export { Doubt, hasRecovery, isRecovery, openNote, recoveryNote, recoveryStale } from "./recoverynote";
 
 /**
  * Per-device keys (docs/maintainer/sync-format.md, "Device keys"). Without them every device holds the sync code, and the code is the key: one lost
- * device means a new code on all the others. With them the relay copy is sealed under a random content key K that no code derives, and each
- * device holds K wrapped to its own X25519 key in a ring kept on the relay. The ring and the join requests live in spaces derived from the
- * code (so a new device can find them) but only a holder of K can MAC a ring, so the code alone can neither read the data nor forge a ring.
- *   enrol   a new device posts its public key (with a short check code both screens show); an enrolled device approves it: K wrapped to it.
- *   revoke  a new epoch with a fresh K', wrapped for every device but the one removed; the others follow on their next round.
- *   recover a printable recovery key is one more ring member whose private key is on paper; a sealed note under its address names the code and K.
- * Revoking protects what is written after it: a removed device keeps whatever it already read, and the old relay copy stays readable with the old K.
- * Everything is optional and per code: without device state this module does nothing and sync is exactly as before.
+ * device means a new code on all the others. With them the relay copy is sealed under a random content key K that no code derives, and each device holds K
+ * sealed to its own key. Who is listed, what a removal made elsewhere asks and who goes along is worked out in members.ts; here it is read, stored and sent.
+ *   place   the list and the orders lie at an address made from K, so two versions never overwrite each other. The place of an earlier key, and a box only
+ *           two devices can open, keep the removals for whoever hasn't followed yet.
+ *   join    a new device asks at an address made from the code; an enrolled one answers there with K sealed to it, and both show the same number.
+ *   remove  a fresh K, first here, then for the others. Each of them asks its person before it follows, and sends nothing until then.
+ *   recover a printed key opens a sealed note with the code, K and the list, and lets one new device in.
+ * Removing protects what is written after it: a removed device keeps whatever it already read.
  */
-/** `desc`: the device's own descriptor (ADR 0042; `publish`), kept with its entry so the ring stays the one place that lists devices. */
-type Entry = { name: string; pub: string; wrap: string; added: number; seen: number; rec?: true; desc?: Desc; tok?: string }; // `tok`: the key this device signs passes with (tokens.ts); an older release ignores it
-/** `trail`: who each recent epoch removed, with a MAC of that under each key before it, so a device that was removed (even several epochs ago) can tell a genuine removal from a ring forged with only the code. `hist`: the earlier keys sealed under this K, so a member that missed an epoch can still tell. */
-type Ring = { epoch: number; devices: Record<string, Entry>; mac: string; trail?: { epoch: number; gone: string[]; from: string[] }[]; hist?: string };
-export type Request = { name: string; pub: string; at: number };
-/** This device's part, kept as a secret and tied to the code it was made for. `key` is K (absent while waiting to be approved). */
-export type State = { code: string; id: string; secret: string; name: string; key?: string; epoch?: number; ring?: Ring; old?: string[]; revoked?: true };
-export type Keep = { get(): State | null; set(s: State | null): void };
-/** Where a space's blob lives on the relay in use (device.ts: a relay URL or Nostr). */
-export type Rooms = (s: Space) => Io;
-export type Status = "off" | "on" | "waiting" | "revoked";
+const SEEN = 6 * 36e5, ASK = 7 * 864e5, DAY = 864e5, KEEP = 6e5;
 
-const enc = new TextEncoder(), dec = new TextDecoder(), cat = (...a: Uint8Array[]) => Uint8Array.from(a.flatMap((x) => [...x]));
-const hex = bytesToHex, unhex = hexToBytes;
-const SEEN = 6 * 36e5, ASK = 7 * 864e5;
-
-const idOf = (pub: string) => shaHex(unhex(pub), 16);
-/** The short code a joining device and the approving one both show, so you can tell it is the device in your hand. */
-export const check = (pub: string) => { const n = new DataView(sha256(unhex(pub)).buffer).getUint32(0) % 1e6; return `${String(n).padStart(6, "0").replace(/(...)(...)/, "$1-$2")}`; };
-
-/** A space open to every holder of the code, with its own label. */
-const room = (code: string, label: string): Space => ({ id: hex(hkdf(sha256, codeMaster(code), undefined, enc.encode(`utopia/devices/v1/${label}/id`), 16)), key: hkdf(sha256, codeMaster(code), undefined, enc.encode(`utopia/devices/v1/${label}/key`), 32) });
-/** A recovery key's own address: a sealed note nobody without the key can read, found by its public key alone. */
-const recSpace = (pub: string): Space => ({ id: shaHex(enc.encode(`utopia/devices/v1/recovery${pub}`), 32), key: sha256(unhex(pub)) });
-
-/** `data` sealed to a public key: an ephemeral x25519 key, HKDF, AES-GCM; `ctx` is authenticated, so a wrap only opens where it was made for. */
-function wrap(pub: string, data: Uint8Array, ctx: string) {
-  const esk = randomBytes(32), epk = x25519.getPublicKey(esk), nonce = randomBytes(12);
-  const k = hkdf(sha256, x25519.getSharedSecret(esk, unhex(pub)), cat(epk, unhex(pub)), enc.encode("utopia/devices/v1/wrap"), 32);
-  return hex(epk) + hex(nonce) + hex(gcm(k, nonce, enc.encode(ctx)).encrypt(data));
-}
-function unwrap(secret: string, w: string, ctx: string) {
-  const b = unhex(w), epk = b.slice(0, 32), k = hkdf(sha256, x25519.getSharedSecret(unhex(secret), epk), cat(epk, x25519.getPublicKey(unhex(secret))), enc.encode("utopia/devices/v1/wrap"), 32);
-  return gcm(k, b.slice(32, 44), enc.encode(ctx)).decrypt(b.slice(44));
-}
-const macOf = (key: Uint8Array, v: unknown) => hex(hmac(sha256, hkdf(sha256, key, undefined, enc.encode("utopia/devices/v1/ring-mac"), 32), enc.encode(canon(v))));
-const body = (r: Ring) => ({ epoch: r.epoch, devices: r.devices, trail: r.trail, hist: r.hist });
-/** A ring from scratch (epoch 1) or a new epoch: `prev` are the keys before it (newest first) and `gone` who it removes; with them the ring proves it was made by someone who held them. */
-function build(key: Uint8Array, epoch: number, devices: Record<string, Entry>, prev?: Uint8Array[], gone?: string[], before: Ring["trail"] = []): Ring {
-  const nonce = randomBytes(12), r: Ring = { epoch, devices, mac: "", ...(prev?.length && { trail: [{ epoch, gone: gone!, from: prev.map((k) => macOf(k, { epoch, gone })) }, ...before].slice(0, 8), hist: hex(nonce) + hex(gcm(key, nonce).encrypt(enc.encode(JSON.stringify(prev.slice(0, 8).map(hex))))) }) };
-  return { ...r, mac: macOf(key, body(r)) };
-}
-/** The same epoch with other members: what proves where it came from stays. */
-const remac = (key: Uint8Array, r: Ring, devices: Record<string, Entry>): Ring => { const n = { ...r, devices }; return { ...n, mac: macOf(key, body(n)) }; };
-/** A ring only a holder of its K could have written (the code alone, which opens the relay blob, cannot make this MAC). */
-const genuine = (key: Uint8Array, r: Ring) => { try { return r.mac === macOf(key, body(r)); } catch { return false; } };
-/** Whether this ring, opened with `K2`, names `mine` among the keys it grew out of. */
-const grew = (K2: Uint8Array, r: Ring, mine: string) => { try { const b = unhex(r.hist!); return (JSON.parse(dec.decode(gcm(K2, b.slice(0, 12)).decrypt(b.slice(12)))) as string[]).includes(mine); } catch { return false; } };
-const shaped = (r: unknown): r is Ring => !!r && typeof r === "object" && typeof (r as Ring).epoch === "number" && typeof (r as Ring).devices === "object" && !!(r as Ring).devices;
-const entry = (pub: string, name: string, key: Uint8Array, epoch: number, now: number, rec?: true): Entry => ({ name, pub, wrap: wrap(pub, key, `${epoch}:${idOf(pub)}`), added: now, seen: rec ? 0 : now, ...(rec && { rec }) });
-const keyOf = (st: State) => unhex(st.key!);
-
-type Cur<T> = { rev: number; v?: T };
-async function read<T>(io: Io, s: Space): Promise<Cur<T>> {
-  const g = await io.get();
-  try { return { rev: g.rev, v: g.blob ? (open(s.key, g.blob, s.id, g.rev) as T) : undefined }; } catch { return { rev: g.rev }; } // junk: treated as nothing
-}
-/** Read-modify-write on a space's blob, retried when another device wrote first. `f` gets what is there (or undefined) and returns what to write (or undefined: leave it). */
-async function edit<T>(io: Io, s: Space, f: (cur: T | undefined) => T | undefined): Promise<T | undefined> {
-  for (let i = 0; i < 5; i++) {
-    const { rev, v } = await read<T>(io, s), next = f(v);
-    if (next === undefined || (await io.put(rev, seal(s.key, next, s.id, rev + 1)))) return next;
-  }
-  throw new Error("The device list kept changing: try again");
-}
-/** Changes the ring on the relay, starting from what is there if it is this device's epoch and genuine, else from this device's own copy (which repairs a ring someone overwrote). */
-async function editRing(st: State, io: Rooms, f: (ring: Ring) => Ring) {
-  const s = room(st.code, "ring"), K = keyOf(st);
-  const ring = await edit<Ring>(io(s), s, (cur) => {
-    if (shaped(cur) && cur.epoch > st.epoch!) throw new Error("The device list moved on: try again");
-    return f(shaped(cur) && cur.epoch === st.epoch && genuine(K, cur) ? cur : st.ring!);
-  });
-  return { ...st, ring: ring! };
-}
-
-const fresh = (code: string, name: string): State => { const secret = randomBytes(32); return { code, id: idOf(hex(x25519.getPublicKey(secret))), secret: hex(secret), name }; };
-const pubOf = (st: State) => hex(x25519.getPublicKey(unhex(st.secret)));
-
-/** The check code of this device's own key: what the approving device shows too. */
-export const ownCheck = (st: State) => check(pubOf(st));
-export const status = (st: State | null): Status => (!st ? "off" : st.revoked ? "revoked" : st.key ? "on" : "waiting");
+/** What lies at a place or in a box: the list, and at the current place what only holders of K may have. */
+type Packet = { book: Book; old: string[]; orders: Signed[]; mk: Record<string, string>; /** from a box of one device: what it says it signs with */ self?: { id: string; sign: string } };
+const packet = (v: unknown): Packet => { const o = isObj(v) ? v : {}; return { book: shaped(o.book), old: hexKeys(o.old), orders: ordersOf(o.orders), mk: isObj(o.mk) ? (Object.fromEntries(Object.entries(o.mk).filter(([, m]) => hexKeys([m]).length)) as Record<string, string>) : {} }; };
+const sign = <T extends Note | Removal | Link | Give | Here | Answer>(st: State, x: Omit<T, "v" | "by" | "signature">) => signed<T>(tokSecret(st.secret), { ...x, by: st.id } as never);
 /** Puts K to work: from now on this code's relay space is derived from it (sync.ts space2). */
 const apply = (st: State) => (setRoot(st.code, st.key && !st.revoked ? keyOf(st) : undefined), st);
+/** `st` with what the packets hold, and when it first saw each device. */
+function taken(st: State, got: Packet[], now: number): State {
+  const own = got.reduce((b, p) => (p.self ? spoken(b, p.self.id, p.self.sign) : b), take(st.book, EMPTY, st.f)); // first what each says it signs with: the rest is checked with that
+  const book = got.reduce((b, p) => take(b, p.book, st.f, st.key ? keyOf(st) : undefined), own), saw = { ...st.saw };
+  for (const d of list(book, st.f).values()) saw[d.id] ??= now;
+  return { ...st, book, saw };
+}
+/** `st` following these removals. The recovery keys the removed ones knew end with them, also when the remover didn't know that. */
+function follow(st: State, outs: string[], now: number): State {
+  const f = [...new Set([...st.f, ...outs])], next = { ...st, f }, rest = listOf(next).has(st.id) ? knownTo(st.book, st.f, f) : [];
+  return rest.length ? { ...next, ...signedOut(next, rest, now, [...listOf(next).keys()]) } : next;
+}
+/** The book and what is followed after this device's own removal of `ids`. */
+function signedOut(st: State, ids: string[], now: number, shown?: string[]): Pick<State, "book" | "f"> {
+  const { gone, stay, on } = removal(st.book, st.f, st.id, ids, st.saw, now, shown), o = sign<Removal>(st, { kind: "out", at: now, gone, stay, on, ends: [...st.past.slice(-50), nameKey(keyOf(st))] });
+  if (!shaped({ outs: [o] }).outs.length) throw new UserError("Too many devices would stay for one removal. Remove the ones you don't know along with it");
+  return { book: { ...st.book, outs: [...st.book.outs, o] }, f: [...st.f, hashOf(o)] };
+}
+const linksOf = (st: State) => links(st.book, st.f, st.past);
+/** The key for what this device follows, from what the packets hand it. */
+function handed(st: State): string | undefined {
+  for (const l of linksOf(st)) {
+    const had = known(st).find((k) => nameKey(unhex(k)) === l.k);
+    if (had) return had;
+    for (const g of st.book.gives) if (g.k === l.k && g.to === st.id) try { const k = hex(unwrap(st.secret, g.wrap, `give:${g.k}:${g.to}`)); if (nameKey(unhex(k)) === l.k) return k; } catch { /* another's, or spoiled */ }
+  }
+  return undefined;
+}
+/** The current key for every listed device that lacks it (N5). Before the first removal everyone has the first one. */
+function giving(st: State, now: number): State {
+  if (!st.f.length) return st;
+  const k = nameKey(keyOf(st)), had = new Set(st.book.gives.filter((g) => g.k === k).map((g) => g.to)), more = [...listOf(st).values()].filter((d) => d.id !== st.id && !d.moved && !had.has(d.id)).map((d) => sign<Give>(st, { kind: "give", at: now, k, to: d.id, wrap: wrap(d.pub, keyOf(st), `give:${k}:${d.id}`) }));
+  return more.length ? { ...st, book: { ...st.book, gives: [...st.book.gives, ...more] } } : st;
+}
+/** The key in use is one this device has left. */
+const leaving = (st: State) => ({ past: [...new Set([...st.past, nameKey(keyOf(st))])] });
+/** `st` under a fresh content key of its own. */
+function renewed(st: State, now: number): State {
+  const K = randomBytes(32), next = { ...st, ...leaving(st), old: known(st), key: hex(K) };
+  return giving({ ...next, book: { ...next.book, links: [...next.book.links, sign<Link>(next, { kind: "key", at: now, f: mark(st.f), k: nameKey(K) })] } }, now);
+}
+/** `st` after its own removal of `ids`, under a new key. */
+function without(st: State, ids: string[], now: number, shown?: string[]): State {
+  const { book, f } = signedOut(st, ids, now, shown), { ask } = questions(book, f, st.id, st.no);
+  return here(renewed({ ...st, f, book: take(book, EMPTY, f), ask: ask.length ? ask : undefined, kept: 0 }, now), now);
+}
+/** Says that this device is here and follows what it follows, when that is news. */
+function here(st: State, now: number, desc?: Desc): State {
+  const had = st.book.here.find((h) => h.by === st.id), f = mark(st.f), was = had?.desc as Desc | undefined, d = desc && !(was && facts(was) === facts(desc)) ? desc : was;
+  if (had && had.f === f && d === was && had.rec === st.typed && now - had.at <= SEEN) return st;
+  const h = sign<Here>(st, { kind: "here", at: Math.max(now, (had?.at ?? 0) + 1), f, ...(st.typed && { rec: st.typed }), ...(d && { desc: d }) });
+  return { ...st, book: { ...st.book, here: [...st.book.here.filter((x) => x.by !== st.id), h] } };
+}
+const by = <T extends object>(all: T[]) => all.map((x) => [hashOf(x), x] as const).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, x]) => x);
+/** What lies at the current place, always in the same order, so two devices that hold the same write the same. */
+const sendable = (p: Packet): Packet => ({ book: { ...(Object.fromEntries(Object.entries(p.book).map(([k, l]) => [k, k === "known" ? l : by(l as object[])])) as Book) }, old: [...p.old].sort(), orders: by(p.orders), mk: p.mk });
+/** What a device that hasn't followed yet needs: the removals, the key for them and who gives it. */
+const forward = (st: State, notes: boolean) => ({ book: { ...EMPTY, ...(notes && { notes: st.book.notes }), outs: st.book.outs.filter((o) => st.f.includes(hashOf(o))), links: linksOf(st), gives: st.book.gives, yes: st.book.yes } });
 
-/** Turns device keys on for this code: a new random K, a ring with this device in it. Nothing else changes until the next sync writes the library into the new space. */
+/** Writes this device's list to its place and takes in what others wrote there meanwhile. */
+async function write(st: State, io: Rooms, now: number, orders?: (now: Signed[]) => Signed[], keepIt?: (o: Signed) => boolean): Promise<State> {
+  const s = place(st.key!);
+  let out = st;
+  await edit(io(s), s, (v) => {
+    const cur = packet(v);
+    out = taken({ ...st, old: [...new Set([...st.old, ...cur.old])].filter((k) => k !== st.key), mk: { ...cur.mk, ...st.mk } }, [cur], now);
+    out = { ...out, orders: ordersOf(st.orders, cur.orders) };
+    if (orders) out = { ...out, orders: ordered(out.orders, orders, keepIt) };
+    const next = sendable({ ...out, book: { ...out.book, first: sharedFirst(keyOf(st), cur.book.first, out.book.first), known: {} } });
+    return canon(next) === canon(cur) ? undefined : next;
+  });
+  return out;
+}
+/** Looks after what others need from this device: that keys are on here, the recovery note, the answer to each new device, and the removals for whoever hasn't said it follows. */
+async function upkeep(st: State, io: Rooms, now: number): Promise<Record<string, number>> {
+  const on = room(st.code, "keys2"), late = behind(st.book, st.f, st.id);
+  await edit(io(on), on, (v) => (isObj(v) ? undefined : { v: 2 }));
+  await note(st, io);
+  for (const d of isOld(cardOf(st)) ? others(st) : st.f.length ? late : []) await box(st, io, pair(st, d.pub, st.id, d.id), true); // one from 2.8.7 says there what it signs with
+  for (const d of late) if (!d.at) await welcome(st, io, d);
+  if (st.f.length && (late.length || st.orders.length || !st.kept)) for (const k of st.old) await box(st, io, place(k), false);
+  const inbox = room(st.code, "inbox2"), saw: Record<string, number> = {}; // a request is as old as this device has known it: the other one's clock may be wrong
+  await edit(io(inbox), inbox, (all) => {
+    if (!isObj(all)) return undefined;
+    for (const id of Object.keys(all)) saw[`ask:${id}`] = st.saw[`ask:${id}`] ?? now;
+    const live = Object.entries(all).filter(([id]) => now - saw[`ask:${id}`]! < ASK && !listOf(st).has(id));
+    return live.length < Object.keys(all).length ? Object.fromEntries(live) : undefined;
+  });
+  return saw;
+}
+/** Puts the removals this device follows into a box, beside what listed devices left there. An old place keeps its notes: whoever comes from there needs them to check who signed a removal. */
+async function box(st: State, io: Rooms, s: Space, notes: boolean) {
+  const mine = forward(st, notes), self = notes ? cardOf(st).sign : undefined;
+  await edit(io(s), s, (v) => {
+    const cur = packet(v), has = new Set([...cur.book.notes, ...cur.book.outs, ...cur.book.links, ...cur.book.gives, ...cur.book.yes].map(hashOf)), more = [...mine.book.notes, ...mine.book.outs, ...mine.book.links, ...mine.book.gives, ...mine.book.yes].filter((x) => !has.has(hashOf(x)));
+    if (!more.length && (isObj(v) ? v.self : undefined) === self && ordersOf(cur.orders, st.orders).length === cur.orders.length) return undefined;
+    const kept = take(st.book, cur.book, st.f), add = <T extends object>(a: T[], b: T[]) => [...new Map([...a, ...b].map((x) => [hashOf(x), x])).values()];
+    return { ...(self && { self }), book: { ...cur.book, notes: notes ? mine.book.notes : cur.book.notes, outs: add(mine.book.outs, kept.outs), links: add(mine.book.links, cur.book.links.filter((l) => listOf(st).has(l.by))), gives: add(mine.book.gives, cur.book.gives.filter((g) => listOf(st).has(g.by))), yes: mine.book.yes }, orders: ordersOf(cur.orders, st.orders), ...(isObj(v) && v.late !== undefined && { late: v.late }) };
+  });
+}
+/** Whether this library has device keys: said at an address made from the code, or by the list 2.8.7 left. */
+async function present(io: Rooms, code: string) {
+  const s = room(code, "keys2"), r = room(code, "ring");
+  return isObj((await read(io(s), s)).v) || isRing((await read(io(r), r)).v);
+}
+
+/** The check code of this device's own key: what the approving device shows too. */
+export const ownCheck = (st: State) => { const c = cardOf({ ...st, ...st.next }); return check(c.pub + c.sign); };
+export const status = (raw: State | null): Status => { const st = current(raw); return !st ? "off" : st.revoked || (st.ask?.length && st.ask.every((q) => q.me)) ? "revoked" : !st.key ? "waiting" : st.ask?.length || st.lacks ? "held" : "on"; };
+/** The second number, on both screens (ADR 0124): from the content key and the joining device's keys, so a list made by anyone else shows another one. */
+export const matchOf = (key: Uint8Array, keys: string) => six(sha256(cat(enc.encode("utopia/devices/v2/match"), key, unhex(keys)))).replace(/^.../, "$&-");
+/** On the approving device: the number for a device it let in. */
+export const matchFor = (st: State, id: string) => { const d = listOf(st).get(id)!; return matchOf(keyOf(st), d.pub + d.sign); };
+/** On the joining device: the number for the key waiting to be used, or "". */
+export const pendMatch = (raw: State) => { const st = current(raw)!, p = st.next?.pend ?? st.pend, c = cardOf({ ...st, ...st.next }); return p ? matchOf(unhex(p.key), c.pub + c.sign) : ""; };
+/** The person compared the numbers (`shown` is the one they saw): the key is put to work. */
+export function confirm(keep: Keep, shown: string, now = Date.now()): State {
+  const st = current(keep.get()), p = st?.next?.pend ?? st?.pend;
+  if (!st || !p || pendMatch(st) !== shown) throw new UserError("The number changed or there is nothing to confirm: sync again and compare");
+  const { id, secret } = st.next ?? st, old = [...new Set([...p.old, ...(st.key ? known(st) : st.old)])].filter((k) => k !== p.key);
+  keep.set(apply({ ...fresh(st.code, st.name), id, secret, key: p.key, old, past: old.map((k) => nameKey(unhex(k))), book: p.book, f: p.f, orders: p.orders, mk: p.mk, saw: Object.fromEntries([...list(p.book, p.f).keys()].map((k) => [k, now])), ...(st.ended && { ended: true as const }) }));
+  return current(keep.get())!;
+}
+/** "They don't match": the key is dropped and this device stays out. */
+export const refuse = (keep: Keep) => { const st = current(keep.get()); if (st) keep.set(st.next ? { ...st, next: undefined } : { ...st, pend: undefined, refused: true }); };
+/** This device asks to join under a new key of its own, whatever happened to its place on the list. That place stays until another device has let it in; its data and changes stay in any case. */
+export function joinAgain(keep: Keep) {
+  const st = current(keep.get());
+  if (!st) return;
+  const { id, secret } = fresh(st.code, st.name), at = Date.now(), yes = signed<Move["yes"]>(tokSecret(secret), { kind: "moved", by: id, at, of: st.id });
+  keep.set(st.key && !st.revoked ? { ...st, next: { id, secret, was: signed<Move>(tokSecret(st.secret), { kind: "move", by: st.id, at, to: id, yes }) } } : { ...fresh(st.code, st.name), id, secret, old: st.key ? known(st) : st.old, ...(st.ended && { ended: true as const }) });
+}
+
+/** Turns device keys on for this code: a new random K, a list with this device on it. Nothing else changes until the next sync writes the library into the new space. */
 export async function enable(keep: Keep, code: string, io: Rooms, name: string, now = Date.now()): Promise<State> {
-  const s = room(code, "ring"), cur = await read<Ring>(io(s), s);
-  if (shaped(cur.v)) throw new Error("Device keys are already on for this code: approve this device from one that has them");
-  const st = fresh(code, name), K = randomBytes(32), me = entry(pubOf(st), name, K, 1, now), ring = build(K, 1, { [st.id]: me });
-  if (!(await io(s).put(cur.rev, seal(s.key, ring, s.id, cur.rev + 1)))) throw new Error("Another device changed the device list: try again");
-  keep.set(apply({ ...st, key: hex(K), epoch: 1, ring }));
+  const st = fresh(code, name), K = randomBytes(32), s = room(code, "keys2"), { rev } = await read(io(s), s);
+  if (await present(io, code)) throw new Error("Device keys are already on for this code: approve this device from one that has them");
+  if (!(await io(s).put(rev, seal(s.key, { v: 2 }, s.id, rev + 1)))) throw new Error("Another device changed the device list: try again");
+  const next = here({ ...st, key: hex(K), saw: { [st.id]: now }, book: { ...EMPTY, first: [first(K, cardOf(st), now)] } }, now);
+  keep.set(apply(next));
+  keep.set(await write(next, io, now));
   return keep.get()!;
 }
 
+/** The answer to a device this one let in: the key and the list, sealed to it, where only its request says to look. */
+async function welcome(st: State, io: Rooms, d: { id: string; pub: string }) {
+  const s = room(st.code, `in/${d.id}`), k = nameKey(keyOf(st));
+  await edit(io(s), s, (v) => (isObj(v) && v.k === k && v.by === st.id ? undefined : { k, by: st.id, sealed: wrap(d.pub, enc.encode(JSON.stringify({ key: st.key, f: st.f, ...sendable(st) })), `in:${d.id}`) }));
+}
+/** A device without a key: takes the one sent to it, which waits until its person compared the number, or asks to join. */
+async function asking(st: State, me: { id: string; secret: string; was?: Move }, io: Rooms, now: number): Promise<Pend | undefined> {
+  const s = room(st.code, `in/${me.id}`), v = (await read(io(s), s)).v, card = cardOf({ ...me, name: st.name });
+  try {
+    const got = tryParse<unknown>(dec.decode(unwrap(me.secret, (v as { sealed: string }).sealed, `in:${me.id}`)), null), p = packet(got), { key, f } = got as { key: string; f: string[] };
+    if (hexKeys([key]).length && Array.isArray(f) && below(p.book, f) && list(p.book, f).get(me.id)?.sign === card.sign) return { key, f, ...p };
+  } catch { /* not for us (yet) */ }
+  const inbox = room(st.code, "inbox2");
+  await edit(io(inbox), inbox, (all) => {
+    const had = isObj(all) ? (all as Record<string, Request>) : {}, live = { ...had, [me.id]: { name: st.name, pub: card.pub, sign: card.sign, at: now, ...(me.was && { was: me.was }) } };
+    return had[me.id] ? undefined : live;
+  });
+  return undefined;
+}
+
+/** What the others left: at this key's place, and in the box from each listed device. */
+async function gather(st: State, io: Rooms): Promise<Packet[]> {
+  const s = place(st.key!), got = [packet((await read(io(s), s)).v)];
+  for (const d of others(st)) { const b = pair(st, d.pub, d.id, st.id), v = (await read(io(b), b)).v; got.push({ ...packet(v), ...(isObj(v) && typeof v.self === "string" && { self: { id: d.id, sign: v.self } }) }); }
+  return got;
+}
+/** Follows as far as no person is needed. `ask`: what is left for one. */
+function settled(was: State, got: Packet[], now: number, alone: boolean): State {
+  let st = was;
+  for (let i = 0; i < 100; i++) {
+    st = taken(st, got, now);
+    const { ask, quiet } = questions(st.book, st.f, st.id, st.no), answered = ask.length && alone ? answeredFor(st.book, st.f, st.id, st.saw, now) : [];
+    if (ask.length && !answered.length) return { ...st, ask };
+    if (!quiet.length && !answered.length) break;
+    st = follow(st, [...quiet, ...answered], now);
+  }
+  const rest = { ...st, ...(st.f.length > was.f.length && leaving(st)), ask: undefined, lacks: undefined };
+  if (!listOf(st).has(st.id)) return { ...rest, lacks: "join" };
+  const key = st.f.length ? handed(rest) : st.key;
+  if (key) return key === st.key ? rest : { ...rest, ...leaving(st), key, old: known(st).filter((k) => k !== key), orders: [] }; // the orders that go along lie at the new place
+  return linksOf(rest).length ? { ...rest, lacks: true } : renewed(rest, now);
+}
+/** A removal made here that hasn't gone out for a day. */
+const stuck = (st: State, now: number) => !!st.late && !st.late.ok && now - st.late.since > DAY;
+/** A device without a key: asks to join, or holds the one it was sent until its person has compared the number. */
+async function newcomer(keep: Keep, st: State, io: Rooms, now: number): Promise<Status> {
+  if (!st.refused) keep.set({ ...st, pend: await asking(st, st, io, now) });
+  return "waiting";
+}
+/** The state for this code; undefined when device keys aren't on here or for this library. */
+async function mine(keep: Keep, code: string, io: Rooms, name: string) {
+  const st = current(keep.get());
+  if (st?.code === code) return st;
+  if (st) { apply({ ...st, key: undefined }); keep.set(null); }
+  if (!(await present(io, code))) return undefined;
+  const now = fresh(code, name);
+  keep.set(now);
+  return now;
+}
+/** `st` with a removal 2.8.7 made as its question, while this device still has the list 2.8.7 left. */
+async function asked287(st: State, io: Rooms): Promise<State | undefined> {
+  const l = st.v287 && !st.f.length ? await later287(st, io) : undefined;
+  if (!l) return undefined;
+  const q = ask287(st, l);
+  return { ...st, from287: { id: q.outs[0]!, ...(l.key && { ring: l.ring }) }, ask: [q] };
+}
+/** After writing: what the others need. A key or list that is new here is looked after once more at the next round. */
+async function cared(st: State, was: State, io: Rooms, now: number, due: boolean): Promise<State> {
+  const sameAccount = st.key === was.key && !was.late;
+  if (!due && sameAccount && st.f.length === was.f.length) return st;
+  const saw = await upkeep(st, io, now).catch(() => undefined); // the next round tries again; it must not stop sync
+  return saw ? { ...st, saw: { ...st.saw, ...saw }, kept: sameAccount ? now : 0, late: undefined } : st;
+}
+
 /**
- * Once per sync: follow the ring. A device that never enrolled posts a join request when the code's group has device keys, then waits; an enrolled one
- * adopts a newer epoch (or learns it was removed), repairs a ring that was overwritten and now and then notes it was seen.
+ * Once per sync: take in what the others left, follow it or ask, and leave what they need. A device that never enrolled posts a request when this library has
+ * device keys, then waits. `alone`: nobody sits at this device, another own one may answer for it.
  */
-export async function round(keep: Keep, code: string, io: Rooms, name: string, now = Date.now()): Promise<Status> {
-  let st = keep.get();
-  if (st && st.code !== code) { apply({ ...st, key: undefined }); keep.set((st = null)); }
-  const s = room(code, "ring"), cur = await read<Ring>(io(s), s), ring = shaped(cur.v) ? cur.v : undefined;
-  if (!st) {
-    if (!ring) return "off";
-    keep.set((st = fresh(code, name)));
-  }
-  if (st.revoked) return "revoked";
-  const mine = ring?.devices[st.id];
-  if (!st.key) {
-    try {
-      if (ring && mine) {
-        const K = unwrap(st.secret, mine.wrap, `${ring.epoch}:${st.id}`);
-        if (genuine(K, ring)) { keep.set(apply({ ...st, key: hex(K), epoch: ring.epoch, ring })); return "on"; }
-      }
-    } catch { /* not for us (yet) */ }
-    const inbox = room(code, "inbox");
-    await edit<Record<string, Request>>(io(inbox), inbox, (all) => {
-      const live = Object.fromEntries(Object.entries(all ?? {}).filter(([, r]) => now - r.at < ASK));
-      return live[st!.id] ? (Object.keys(live).length === Object.keys(all ?? {}).length ? undefined : live) : { ...live, [st!.id]: { name: st!.name, pub: pubOf(st!), at: now } };
-    });
-    return "waiting";
-  }
-  let K = keyOf(st);
-  const { id, epoch } = st as { id: string; epoch: number };
-  if (ring && ring.epoch > st.epoch!) {
-    try {
-      if (!mine) { // removed: but only if whoever wrote this ring held our K (anyone with just the code could write a ring without us)
-        if (ring.trail?.some((t) => t.epoch > epoch && t.gone.includes(id) && t.from.includes(macOf(K, { epoch: t.epoch, gone: t.gone })))) return keep.set(apply({ ...st, key: undefined, revoked: true })), "revoked";
-      } else {
-        const K2 = unwrap(st.secret, mine.wrap, `${ring.epoch}:${st.id}`);
-        if (genuine(K2, ring) && grew(K2, ring, st.key)) { keep.set(apply((st = { ...st, key: hex(K2), epoch: ring.epoch, ring, old: [st.key, ...(st.old ?? [])].slice(0, 8) }))); K = K2; }
-      }
-    } catch { /* a ring that isn't ours: ignored */ }
-  } else if (ring && ring.epoch === st.epoch && genuine(K, ring)) st = { ...st, ring };
-  else if (!ring || ring.epoch <= st.epoch!) st = await editRing(st, io, (r) => r); // the relay's ring is missing, stale or overwritten: put ours back
-  if ((!ring || ring.epoch <= st.epoch!) && st.ring!.devices[st.id] && now - st.ring!.devices[st.id].seen > SEEN) st = await editRing(st, io, (r) => remac(K, r, { ...r.devices, [st!.id]: { ...(r.devices[st!.id] ?? st!.ring!.devices[st!.id]), seen: now } }));
-  keep.set(apply(st));
+export async function round(keep: Keep, code: string, io: Rooms, name: string, now = Date.now(), alone = false): Promise<Status> {
+  const had = await mine(keep, code, io, name);
+  if (!had) return "off";
+  if (had.revoked) return "revoked";
+  if (!had.key) return newcomer(keep, had, io, now);
+  const st = had.next ? { ...had, next: { ...had.next, pend: await asking(had, had.next, io, now) } } : had, away = now - (st.kept ?? 0), due = away >= KEEP || away < 0;
+  if (stuck(st, now)) return keep.set(st), "held"; // its person says once more that it should go out
+  const next = (due && (await asked287(st, io))) || settled(st, await gather(st, io), now, alone);
+  keep.set(apply(next)); // the key is kept before anything is sent under it
+  if (next.ask || next.lacks) return status(next);
+  keep.set(apply(await cared(await write(giving(here(next, now), now), io, now), st, io, now, due)));
   return "on";
 }
 
-/** Devices asking to join, with the check code to compare. */
-export async function requests(st: State, io: Rooms, now = Date.now()) {
-  const s = room(st.code, "inbox"), all = (await read<Record<string, Request>>(io(s), s)).v ?? {};
-  return Object.entries(all).filter(([id, r]) => now - r.at < ASK && !st.ring?.devices[id]).map(([id, r]) => ({ id, name: String(r.name).slice(0, 40), check: check(r.pub), pub: r.pub }));
+/** The person's answer about the removals `by` made: a yes counts for exactly the ones that were on the screen (`shown`), a no for that device. */
+export function answer(keep: Keep, by: string, yes: boolean, shown: string[], now = Date.now()): void {
+  const st = current(keep.get()), q = st?.ask?.find((x) => x.by === by);
+  if (!st || !q) throw new UserError("Nothing is waiting for a choice");
+  if (!yes) return keep.set({ ...st, no: [...new Set([...st.no, by])], ask: st.ask!.map((x) => (x.by === by ? { ...x, no: true } : x)) });
+  if (q.outs.some((h) => !shown.includes(h))) throw new UserError("That list changed: look again");
+  if (q.me) return keep.set(apply({ ...st, revoked: true, ask: undefined, key: undefined, old: known(st) }));
+  if (st.from287?.ring && st.from287.id === q.outs[0]) { const then = joined287(st, st.from287.ring); return keep.set(apply(without({ ...then, ask: undefined }, q.gone.map((g) => g.id), now, [...listOf(then).keys()]))); }
+  const next = follow({ ...st, no: st.no.filter((x) => x !== by) }, q.outs, now), { ask } = questions(take(next.book, EMPTY, next.f), next.f, next.id, next.no);
+  keep.set({ ...next, ask: ask.length ? ask : undefined, ...(!ask.length && { lacks: true as const }) }); // the next round brings the key
 }
-/** Lets a waiting device in: K wrapped to its key. The check code is what you compared; a request whose key doesn't match it is refused. */
+/** Answers for a device nobody sits at, about removals this one follows itself. */
+export async function answerFor(keep: Keep, io: Rooms, id: string, now = Date.now()) {
+  const st = current(keep.get())!, d = others(st).find((x) => x.id === id);
+  if (!d || st.ask) throw new UserError("Nothing is waiting for a choice");
+  const next = { ...st, book: { ...st.book, yes: [...st.book.yes, sign<Answer>(st, { kind: "yes", at: now, for: id, outs: [...st.f].sort() })] } };
+  await box(next, io, pair(next, d.pub, next.id, id), true);
+  keep.set(await write(next, io, now));
+}
+
+/** Devices asking to join, with the check code to compare. */
+export async function requests(raw: State, io: Rooms) {
+  const st = current(raw)!, s = room(st.code, "inbox2"), all = (await read(io(s), s)).v, on = st.key ? listOf(st) : new Map();
+  return Object.entries(isObj(all) ? (all as Record<string, Request>) : {}).filter(([id, r]) => isObj(r) && !on.has(id) && hexKeys([r.pub, r.sign]).length === 2 && idOf(r.pub, r.sign) === id).map(([id, r]) => ({ id, name: String(r.name).slice(0, 40), check: check(r.pub + r.sign), pub: r.pub }));
+}
+/** Lets a waiting device in. The check code is what you compared; a request whose keys don't match it is refused. */
 export async function approve(keep: Keep, io: Rooms, id: string, now = Date.now()): Promise<State> {
-  const st = keep.get()!, K = keyOf(st), s = room(st.code, "inbox"), r = (await read<Record<string, Request>>(io(s), s)).v?.[id];
-  if (!r || idOf(r.pub) !== id) throw new Error("That device is no longer asking");
-  const next = await editRing(st, io, (ring) => remac(K, ring, { ...ring.devices, [id]: entry(r.pub, String(r.name).slice(0, 40), K, ring.epoch, now) }));
-  await edit<Record<string, Request>>(io(s), s, (all) => (all?.[id] ? Object.fromEntries(Object.entries(all).filter(([k]) => k !== id)) : undefined));
+  const st = current(keep.get())!, s = room(st.code, "inbox2"), all = (await read(io(s), s)).v, r = isObj(all) ? (all as Record<string, Request>)[id] : undefined;
+  if (st.ask) throw new UserError("One of your devices removed another. Answer that first, in Settings › Devices");
+  if (!r || hexKeys([r.pub, r.sign]).length !== 2 || idOf(r.pub, r.sign) !== id) throw new Error("That device is no longer asking");
+  if (overfull(st.book).includes(st.id)) throw new UserError("This device has let in 50 devices: approve this one on another");
+  const card: Card = { id, name: String(r.name).slice(0, 40), pub: r.pub, sign: r.sign };
+  const next = await write(giving({ ...st, saw: { ...st.saw, [id]: now }, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "in", at: now, card, ...(isMove(r.was) && { was: r.was }) } as never)] } }, now), io, now);
   keep.set(next);
+  await welcome(next, io, card);
+  await edit(io(s), s, (v) => (isObj(v) && id in v ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== id)) : undefined));
   return next;
 }
 
-/** Every content key this device knows for `code`, current first: its own, the ones it saw before, and the ring's history (a device that joined late). */
-export function contentKeys(st: State | null, code: string): Uint8Array[] {
-  if (!st || st.code !== code || !st.key) return [];
-  let hist: string[] = [];
-  try { const b = unhex(st.ring!.hist!); hist = parseJson<string[]>(dec.decode(gcm(keyOf(st), b.slice(0, 12)).decrypt(b.slice(12)))); } catch { /* no history: nothing before this key */ }
-  return [...new Set([st.key, ...(st.old ?? []), ...hist])].map(unhex);
+/** Every content key this device knows for `code`, current first. */
+export function contentKeys(raw: State | null, code: string): Uint8Array[] {
+  const st = current(raw);
+  return st && st.code === code && st.key ? known(st).map(unhex) : [];
 }
-
-/** Retires a device (or this one's recovery key): a new epoch with a fresh K', wrapped for everyone else. The removed device cannot read what is written from now on. */
-export async function revoke(keep: Keep, io: Rooms, id: string, now = Date.now()): Promise<State> {
-  const st = keep.get()!;
-  if (id === st.id) throw new Error("This device can't remove itself: remove it from another one");
-  const K2 = randomBytes(32), epoch = st.epoch! + 1;
-  const K = keyOf(st), next = await editRing(st, io, (ring) => {
-    const rest = Object.fromEntries(Object.entries(ring.devices).filter(([k]) => k !== id).map(([k, d]) => [k, { ...d, wrap: wrap(d.pub, K2, `${epoch}:${k}`) }]));
-    return build(K2, epoch, rest, [K, ...(st.old ?? []).map(unhex)], [id], ring.trail);
-  });
-  const out = { ...next, key: hex(K2), epoch, old: [st.key!, ...(st.old ?? [])].slice(0, 8) };
-  keep.set(apply(out));
-  await note(out, io, now);
-  return out;
+/** Whom the devices `ids` let in: what the screen shows beside a removal. */
+export const alongWith = (raw: State | null, ids: string[], now = Date.now()): Along[] => { const st = current(raw); return st?.key ? goesAlong(listOf(st), st.id, ids, st.saw, now) : []; };
+/**
+ * Removes devices: a fresh K, first on this device, then for the others. With them go the recovery keys they knew and whoever they let in that wasn't on the
+ * screen (`shown`: every id that was). `stay`: the orders that go along (all of them). Returns the state; `late` in it says the relay hasn't got it yet.
+ */
+export async function revoke(keep: Keep, io: Rooms, id: string | string[], now = Date.now(), stay = (all: Signed[]) => all, shown?: string[]): Promise<State> {
+  const was = current(keep.get())!, ids = [id].flat();
+  if (ids.includes(was.id)) throw new Error("This device can't remove itself: remove it from another one");
+  const got = await gather(was, io).catch((): Packet[] => []);
+  const at = taken(was, got, now);
+  if (!ids.length || ids.some((x) => !listOf(was).has(x) && !listOf(at).has(x))) throw new UserError("That device isn't on the list any more"); // a new key for the ones still there would look like a removal
+  const orders = stay(ordersOf(was.orders, ...got.slice(0, 1).map((p) => p.orders)));
+  const next = without({ ...at, orders, late: { since: now } }, ids, now, shown);
+  keep.set(apply(next));
+  const sent = await write(next, io, now).then(async (s) => (await upkeep(s, io, now), { ...s, late: undefined })).catch(() => next);
+  keep.set(sent);
+  return sent;
 }
+/** The person says once more that a removal the relay hasn't got should go out. */
+export const stillRemove = (keep: Keep) => { const st = current(keep.get()); if (st?.late) keep.set({ ...st, late: { ...st.late, ok: true } }); };
 
-/** Keeps the recovery note (code, K, epoch) sealed to the recovery key current; run after a revoke or a new recovery key. */
-async function note(st: State, io: Rooms, _now = Date.now()) {
-  const rec = st.ring && Object.values(st.ring.devices).find((d) => d.rec);
-  if (!rec) return;
-  const s = recSpace(rec.pub), blob = wrap(rec.pub, enc.encode(JSON.stringify({ code: st.code, key: st.key, epoch: st.epoch })), "recovery");
-  for (let i = 0; i < 5; i++) if (await io(s).put((await io(s).get()).rev, blob)) return;
-  throw new Error("Couldn't save the recovery note: try again");
+/** The orders on the relay now: at this device's place, and what a removed device answered at the earlier ones (`late`). Also for a device that was removed. */
+export async function ordersAt(raw: State | null, io: Rooms) {
+  const st = current(raw);
+  if (!st) return [];
+  const all: unknown[] = [];
+  for (const [i, k] of [...(st.key ? [st.key] : []), ...st.old].entries()) { const s = place(k), { v } = await read(io(s), s); if (isObj(v)) all.push(...(i ? [] : [v.orders]), v.late); }
+  return ordersOf(st.orders, ...all);
+}
+/** Adds orders or answers: `more` gets what is there, and is asked again when another device wrote meanwhile. Nothing takes one out but a removal (`revoke`). */
+export async function addOrders(keep: Keep, io: Rooms, more: (now: Signed[]) => Signed[], keepIt?: (o: Signed) => boolean): Promise<Signed[]> {
+  const st = current(keep.get())!, key = st.key ?? st.old[0];
+  if (!key) throw new Error("The device list isn't there: try again");
+  if (st.key && !st.ask) { const next = await write(st, io, Date.now(), more, keepIt); keep.set({ ...next, kept: 0 }); return next.orders; }
+  const s = place(key), orders = (v: unknown) => (isObj(v) ? ordersOf(v.orders, v.late) : []);
+  return orders(await edit(io(s), s, (v) => ({ ...(isObj(v) && v), late: ordered(orders(v), more, keepIt) })));
 }
 
 const groups = (h: string) => h.match(/.{4}/g)!.join("-");
-/** A new printable recovery key (128 bits as 8 groups of 4 hex), replacing any earlier one. Shown once: it is not kept on this device. */
+/** A new printable recovery key (128 bits as 8 groups of 4 hex). An earlier one ends with it, and the content key it opened. Shown once: it is not kept on this device, and it counts for the screens once part of it was typed back (`typedBack`). */
 export async function addRecovery(keep: Keep, io: Rooms, now = Date.now()): Promise<string> {
-  const st = keep.get()!, K = keyOf(st), seed = randomBytes(16), pub = hex(x25519.getPublicKey(recSecret(seed)));
-  const next = await editRing(st, io, (ring) => remac(K, ring, { ...Object.fromEntries(Object.entries(ring.devices).filter(([, d]) => !d.rec)), rec: entry(pub, "Recovery key", K, ring.epoch, now, true) }));
+  const was = current(keep.get())!, had = [...listOf(was).values()].filter((d) => d.rec).map((d) => d.id);
+  if (was.ask) throw new UserError("One of your devices removed another. Answer that first, in Settings › Devices");
+  const st = had.length ? await revoke(keep, io, had, now, undefined, [...listOf(was).keys()]) : was, seed = newSeed(), card = recOf(seed);
+  const next = await write(giving({ ...st, typed: undefined, mk: { ...st.mk, [card.id]: hex(recMac(seed)) }, saw: { ...st.saw, [card.id]: now }, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "rec", at: now, card, f: mark(st.f) } as never)] } }, now), io, now);
   keep.set(next);
-  await note(next, io, now);
+  await note(next, io);
   return groups(hex(seed));
 }
-const recSecret = (seed: Uint8Array) => hkdf(sha256, seed, undefined, enc.encode("utopia/devices/v1/recovery-key"), 32);
-const recoveryKeyOk = (text: string) => /^[0-9a-f]{32}$/.test(text.toLowerCase().replace(/[\s-]/g, ""));
+/** The end of a new recovery key, typed back on the device that made it: from now on the screens say there is one. */
+export async function typedBack(keep: Keep, io: Rooms, printed: string, now = Date.now()) {
+  const st = current(keep.get())!;
+  if (!isRecovery(st, printed)) return false;
+  keep.set(await write(here({ ...st, typed: recoveryOf(listOf(st))!.id }, now), io, now));
+  return true;
+}
+/** The recovery key typed in instead of an unlock: right or wrong. This device knew it from now on, so it ends when this device goes. */
+export async function typedIn(keep: Keep, io: Rooms, text: string, now = Date.now()) {
+  const st = current(keep.get())!, id = recoveryOf(listOf(st))?.id;
+  if (!id || !isRecovery(st, text)) return false;
+  if (!st.book.notes.some((n) => n.kind === "typed" && n.by === st.id && n.id === id)) keep.set(await write({ ...st, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "typed", at: now, id } as never)] } }, io, now));
+  return true;
+}
 
+const ENDED = "This recovery key has ended. Approve this device from one that still works, or start over with a new sync code";
+/** What the note at the recovery key's own address gives: the code, the keys, and the list with this device let in. */
+async function byNote(seed: Uint8Array, n: { code: string; keys: string[]; list: { book: Book; f: string[] } }, io: Rooms, name: string, now: number): Promise<State> {
+  const card = recOf(seed), secret = hex(recSecret(seed)), me = fresh(n.code, name), start: State = { ...me, key: n.keys[0]!, old: n.keys.slice(1), book: shaped(n.list.book), f: n.list.f, mk: { [card.id]: hex(recMac(seed)) } };
+  const got = await gather(start, io), st = taken(start, got, now), on = listOf(st), unread = got.some((p) => p.book.outs.some((o) => on.get(o.by)?.sign === "")); // a removal whose signer hasn't said its signing key yet
+  if (unread || !on.has(card.id) || st.book.outs.some((o) => { const all = below(st.book, [hashOf(o)]); return !!all && !list(st.book, [...new Set([...st.f, ...all])]).has(card.id); })) throw new UserError(ENDED);
+  const lets = signed<Note>(recSign(seed), { kind: "in", by: card.id, at: now, card: cardOf(me) } as never), given = st.book.gives.filter((g) => g.to === card.id).flatMap((g) => { try { return [hex(unwrap(secret, g.wrap, `give:${g.k}:${g.to}`))]; } catch { return []; } });
+  return { ...st, old: [...new Set([...st.old, ...given])].filter((k) => k !== st.key), book: { ...st.book, notes: [...st.book.notes, lets] } };
+}
+/** The same from what 2.8.7 left. */
+async function by287(seed: Uint8Array, io: Rooms, name: string, now: number, anyway: boolean): Promise<State> {
+  const f = await found287(seed, io, anyway), s = place(f.key);
+  if (packet((await read(io(s), s)).v).book.outs.length) throw new UserError(ENDED); // it ends with the first removal, and nothing here could check who made one
+  if (!anyway) throw new Doubt(UNSURE);
+  return { ...carried(fresh(f.code, name), f.key, f.ring, now), unchecked: true };
+}
 /**
- * All devices lost: the recovery key finds its sealed note on the relay (code, K, epoch), and this device joins the ring on its own. The relay is blind:
- * it sees an address made from the key's public half. Returns the code to sync with; remove the lost devices afterwards so a new K replaces the one they know.
+ * All devices lost: the recovery key finds its sealed note on the relay (code, K, the list), and lets this device in. The relay is blind: it sees an address made
+ * from the key's public half. Returns the code to sync with; remove the lost devices afterwards so a new K replaces the one they know.
  */
-export async function recover(keep: Keep, text: string, io: Rooms, name: string, now = Date.now()): Promise<string> {
-  if (!recoveryKeyOk(text)) throw new Error("That isn't a recovery key: 32 letters and digits (a–f, 0–9) in groups of four");
-  const secret = recSecret(unhex(text.toLowerCase().replace(/[\s-]/g, ""))), pub = hex(x25519.getPublicKey(secret)), s = recSpace(pub), got = await io(s).get();
-  if (!got.blob) throw new Error("No recovery data found on this relay for that key");
-  let n: { code: string; key: string; epoch: number };
-  try { n = JSON.parse(dec.decode(unwrap(hex(secret), got.blob, "recovery"))); } catch { throw new Error("That recovery key doesn't open what's on this relay"); }
-  const me = { ...fresh(n.code, name), key: n.key, epoch: n.epoch }, K = unhex(n.key), mine = pubOf(me), rs = room(n.code, "ring");
-  const cur = (await read<Ring>(io(rs), rs)).v, base = shaped(cur) && cur.epoch === n.epoch && genuine(K, cur) ? cur : undefined;
-  if (shaped(cur) && cur.epoch > n.epoch) throw new Error("The recovery note is out of date: ask a device that still works to remove the lost ones and make a new recovery key");
-  const start = { ...me, ring: base ?? build(K, n.epoch, { rec: entry(pub, "Recovery key", K, n.epoch, now, true) }) };
-  const st = await editRing(start, io, (ring) => remac(K, ring, { ...ring.devices, [me.id]: entry(mine, name, K, ring.epoch, now) }));
-  keep.set(apply(st));
-  return n.code;
+export async function recover(keep: Keep, text: string, io: Rooms, name: string, now = Date.now(), anyway = false): Promise<string> {
+  const seed = seedOf(text);
+  if (!seed) throw new Error("That isn't a recovery key: 32 letters and digits (a–f, 0–9) in groups of four");
+  const s = recSpace(recOf(seed).pub), v = (await read(io(s), s)).v, n = isObj(v) && typeof v.sealed === "string" ? openNote(text, v.sealed) : undefined, list = n?.list;
+  if (v !== undefined && !list) throw new Doubt(NO_PROOF);
+  const st = list ? await byNote(seed, { ...n!, list }, io, name, now) : await by287(seed, io, name, now, anyway);
+  const next = await write(here({ ...st, saw: { ...st.saw, [st.id]: now } }, now), io, now);
+  keep.set(apply(next));
+  return next.code;
 }
 
 /** What the Devices screen lists: this device first, then the rest by when they joined; the recovery key shown apart. */
-export const devices = (st: State | null) => Object.entries(st?.ring?.devices ?? {}).filter(([, d]) => !d.rec).sort(([a, x], [b, y]) => (a === st!.id ? -1 : b === st!.id ? 1 : x.added - y.added)).map(([id, d]) => ({ id, name: d.name, seen: d.seen, me: id === st!.id }));
-const facts = (d: Desc) => canon({ ...d, at: undefined });
-/** Each device's published descriptor by its id in the ring, taken only from a ring whose MAC verifies (descriptors are as trusted as ring membership). */
-export const descriptors = (st: State | null): Record<string, Desc> => (st?.ring && st.key && genuine(keyOf(st), st.ring) ? Object.fromEntries(Object.entries(st.ring.devices).flatMap(([id, e]) => (!e.rec && e.desc ? [[id, e.desc]] : []))) : {});
-/** Puts this device's descriptor in its own ring entry (the ring MAC covers it), only when its facts differ from what is there. Returns whether it wrote. */
+export const devices = (raw: State | null) => {
+  const st = current(raw), now = Date.now(), on = st ? listOf(st) : new Map<string, never>(), seen = new Map(st?.book.here.map((h) => [h.by, h.at]));
+  return devicesOf(on).sort((x, y) => (x.id === st!.id ? -1 : y.id === st!.id ? 1 : x.at - y.at)).map((d) => ({ id: d.id, name: d.name, seen: seen.get(d.id) ?? 0, me: d.id === st!.id, by: on.get(d.by ?? "")?.name ?? "", fresh: now - d.at < 6e5, match: st!.key && d.by === st!.id && now - d.at < DAY ? matchFor(st!, d.id) : "" }));
+};
+/** Devices that haven't said they follow the last removal, with when they were last heard from: until they do, the removed one can read what they send. */
+export const waiting = (raw: State | null) => { const st = current(raw); return st?.key && st.f.length && !st.ask ? behind(st.book, st.f, st.id).map(({ id, name, at }) => ({ id, name, at })) : []; };
+export const tooMany = (raw: State | null) => { const st = current(raw); return st?.key ? overfull(st.book).filter((id) => id !== st.id).map((id) => listOf(st).get(id)?.name ?? "") : []; };
+const facts = (d: Desc) => canon({ ...d, at: undefined, id: undefined });
+/** Each device's descriptor by its id, as it signed it. */
+export const descriptors = (raw: State | null): Record<string, Desc> => { const st = current(raw); return st?.key ? Object.fromEntries(st.book.here.filter((h) => h.desc && listOf(st).has(h.by)).map((h) => [h.by, h.desc as Desc])) : {}; };
+/** Says what this device is, only when its facts differ from what it said. Returns whether it wrote. */
 export async function publish(keep: Keep, io: Rooms, d: Desc, now = Date.now()): Promise<boolean> {
-  const st = keep.get();
-  if (!st?.key || st.revoked || !st.ring) return false;
-  const desc: Desc = { ...d, id: pubOf(st), at: now }, mine = st.ring.devices[st.id]?.desc, K = keyOf(st);
-  if (mine && facts(mine) === facts(desc) && st.ring.devices[st.id]?.tok === tokPub(st)) return false;
-  keep.set(await editRing(st, io, (ring) => remac(K, ring, { ...ring.devices, [st.id]: { ...ring.devices[st.id], desc, tok: tokPub(st) } })));
+  const st = current(keep.get());
+  if (!st?.key || st.ask || st.lacks) return false;
+  const next = here(st, now, { ...d, id: cardOf(st).pub, at: now });
+  if (next === st) return false;
+  keep.set(await write(next, io, now));
   return true;
 }
-// Passes (ADR 0047): each device signs with a key made from its own secret and lists the public half in its ring entry, so every device of this person can tell a pass of theirs.
-const tokSecret = (st: State) => shaHex(cat(enc.encode("utopia/token/v1"), unhex(st.secret)));
-const tokPub = (st: State) => hex(ed25519.getPublicKey(unhex(tokSecret(st))));
-/** The secret this device signs passes with. */
-export const signer = (st: State | null): string | null => (st?.key && !st.revoked ? tokSecret(st) : null);
-/** The keys that may start a chain of passes: this person's devices, from a ring whose MAC verifies. */
-export const roots = (st: State | null): string[] => (st?.ring && st.key && !st.revoked && genuine(keyOf(st), st.ring) ? Object.values(st.ring.devices).flatMap((d) => (!d.rec && d.tok ? [d.tok] : [])) : []);
-export const hasRecovery = (st: State | null) => !!st?.ring && Object.values(st.ring.devices).some((d) => d.rec);
+/** The secret this device signs passes with (ADR 0047), the one it signs the list with. */
+export const signer = (raw: State | null): string | null => { const st = current(raw); return st?.key ? tokSecret(st.secret) : null; };
+/** The keys that may start a chain of passes: this person's devices. */
+export const roots = (raw: State | null): string[] => { const st = current(raw); return st?.key ? devicesOf(listOf(st)).flatMap((d) => (d.sign ? [d.sign] : [])) : []; };
 
 /**
  * Overwrites an old code-derived relay copy so the code no longer opens a readable copy of the library, but only when the new space provably holds
@@ -276,7 +449,7 @@ export async function retire(old: Io, from: Space, now: Io, to: Space): Promise<
     if (!mine) return false;
     const alone = crdt.load(), both = crdt.load();
     const [w, v] = [crdt.wire(mine), crdt.wire(theirs)];
-    crdt.take(alone, w); crdt.take(both, w); crdt.take(both, v);
+    for (const [into, c] of [[alone, w], [both, w], [both, v]] as const) crdt.take(into, c, undefined, { mirror: true });
     if (!crdt.equal(alone, both)) return false;
     const g = await old.get();
     return old.put(g.rev, "75743400" + hex(randomBytes(16))); // "ut4\0" + noise: an old build opens it as "update this device"
@@ -288,13 +461,13 @@ async function content(io: Io, s: Space) {
   if (io.pull) {
     const got = await io.pull(0);
     if (!got.rev) return null;
-    if (got.snap) crdt.take(st, openFor(s, got.snap.blob, got.snap.rev));
-    for (const d of got.deltas ?? []) crdt.take(st, { crdt: openDelta(s.key, d.blob, s.id, d.rev) });
+    if (got.snap) crdt.take(st, openFor(s, got.snap.blob, got.snap.rev), undefined, { mirror: true });
+    for (const d of got.deltas ?? []) crdt.take(st, { crdt: openDelta(s.key, d.blob, s.id, d.rev) }, undefined, { mirror: true });
     return st;
   }
   const g = await io.get();
   if (!g.blob) return null;
-  crdt.take(st, openFor(s, g.blob, g.rev));
+  crdt.take(st, openFor(s, g.blob, g.rev), undefined, { mirror: true });
   return st;
 }
 
@@ -319,12 +492,12 @@ export function codeBits(code: string): number {
 }
 export const codeLevel = (code: string): "weak" | "fair" | "strong" => { const b = codeBits(code); return b < 50 ? "weak" : b < 70 ? "fair" : "strong"; };
 
-// Jobs (ADR 0046) ride the ring: a value sealed to ONE device's key (only it can open it), and MACed with K (only a ring member could have made it).
-/** Whether `id` is a device in this ring (a recovery key is not a device). */
-export const inRing = (st: State, id: string) => !!st.ring?.devices[id] && !st.ring.devices[id].rec;
-export const sealFor = (st: State, to: string, v: unknown): string => {
-  if (!inRing(st, to)) throw new Error("That isn't one of your devices");
-  return wrap(st.ring!.devices[to].pub, enc.encode(JSON.stringify(v)), `job:${to}`);
+// Jobs (ADR 0046) ride the list: a value sealed to ONE device's key (only it can open it), and MACed with K (only a device on the list could have made it).
+/** Whether `id` is a listed device (a recovery key is not a device). */
+export const inRing = (raw: State, id: string) => { const d = listOf(current(raw)!).get(id); return !!d && !d.rec; };
+export const sealFor = (raw: State, to: string, v: unknown): string => {
+  if (!inRing(raw, to)) throw new Error("That isn't one of your devices");
+  return wrap(listOf(current(raw)!).get(to)!.pub, enc.encode(JSON.stringify(v)), `job:${to}`);
 };
 /** Throws when `sealed` was made for another device or was changed. */
 export const openOwn = (st: State, sealed: string): unknown => JSON.parse(dec.decode(unwrap(st.secret, sealed, `job:${st.id}`)));

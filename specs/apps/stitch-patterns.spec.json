@@ -8,7 +8,7 @@
   "color": "#b56576",
   "category": "Hobbies",
   "desc": "Stitches and patterns worth reusing.",
-  "item": "stitche",
+  "item": "stitch",
   "items": "stitches",
   "fields": [
    {
@@ -19,7 +19,13 @@
    {
     "key": "craft",
     "label": "Craft",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Knit",
+     "Crochet",
+     "Embroidery",
+     "Cross-stitch"
+    ]
    },
    {
     "key": "notes",
@@ -322,11 +328,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

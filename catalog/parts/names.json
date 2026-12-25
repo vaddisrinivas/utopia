@@ -1,0 +1,128 @@
+{
+ "id": "names",
+ "summary": "What a reminder may say on a lock screen: only that it is time, or also the name. Off until the person turns it on.",
+ "needs": [],
+ "provides": [],
+ "settings": [
+  {
+   "$if": "has_clock",
+   "then": [
+    {
+     "label": "Show names in reminders",
+     "type": "switch",
+     "path": "/settings/names",
+     "default": false,
+     "hint": "Off: a reminder says only that it is time. Others can read a lock screen.",
+     "run": "names_done"
+    }
+   ],
+   "else": [
+    {
+     "$if": "has_remind",
+     "then": [
+      {
+       "label": "Show names in reminders",
+       "type": "switch",
+       "path": "/settings/names",
+       "default": false,
+       "hint": "Off: a reminder says only that it is time. Others can read a lock screen. Counts for reminders you save from now on."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "actions": {
+  "names_done": {
+   "$if": "has_clock",
+   "then": [
+    {
+     "each": {
+      "@path": "/{{items}}"
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/$event/item/clock"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "{{id}}-clock-",
+             {
+              "@path": "/$event/item/id"
+             }
+            ]
+           }
+          },
+          "title": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "{{app}}: ",
+               {
+                "@path": "/$event/item/{{title}}"
+               }
+              ]
+             }
+            },
+            "else": "Time for a reminder"
+           }
+          },
+          "body": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/settings/names"
+            },
+            "then": "",
+            "else": "Open the app to see what for."
+           }
+          },
+          "at": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@call": "today",
+              "args": {}
+             },
+             "T",
+             {
+              "@path": "/$event/item/clock"
+             }
+            ]
+           }
+          },
+          "repeat": "day"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

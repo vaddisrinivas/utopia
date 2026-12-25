@@ -1,3 +1,4 @@
+// @no-shell
 // H090: every catalog app can hand its data back in an open format. Each list exports as CSV that its own importer reads back whole;
 // the app's data as a whole is plain JSON (the backup's own shape); apps with date fields also yield ICS.
 import { readFileSync } from "node:fs";

@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it, vi } from "vitest";
 import { history, interrupted, runPipeline, type Step } from "@utopia/runner/pipeline";
 

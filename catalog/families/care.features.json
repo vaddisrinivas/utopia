@@ -154,8 +154,10 @@
       "n": 14,
       "area": "capture",
       "name": "Voice note on a visit",
-      "status": "gap",
-      "gap": "audio-transcribe"
+      "status": "have",
+      "uses": [
+        "native:transcribe"
+      ]
     },
     {
       "n": 15,
@@ -177,8 +179,10 @@
       "n": 17,
       "area": "reminders",
       "name": "Reminder that keeps ringing until acknowledged",
-      "status": "gap",
-      "gap": "persistent-alarm"
+      "status": "have",
+      "uses": [
+        "native:alarmSet"
+      ]
     },
     {
       "n": 18,
@@ -238,8 +242,11 @@
       "n": 24,
       "area": "sharing",
       "name": "Bulk import contacts into the circle",
-      "status": "gap",
-      "gap": "contacts-bulk"
+      "status": "have",
+      "uses": [
+        "native:contactsImport",
+        "native:contactsMerge"
+      ]
     },
     {
       "n": 25,
@@ -307,8 +314,10 @@
       "n": 32,
       "area": "glance",
       "name": "Live status on the lock screen during a visit",
-      "status": "gap",
-      "gap": "live-activity"
+      "status": "have",
+      "uses": [
+        "native:liveStart"
+      ]
     },
     {
       "n": 33,

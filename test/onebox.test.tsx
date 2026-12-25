@@ -77,11 +77,48 @@ describe("the old routes", () => {
 
 describe("the language", () => {
   it("every new string is in English and in every other language", async () => {
-    const keys = ["launch.box", "launch.apps", "launch.getGroup", "launch.inApps", "launch.suggest", "launch.createQ", "launch.createSub"];
+    const keys = ["launch.apps", "launch.getGroup", "launch.inApps", "launch.suggest", "launch.createQ", "launch.createSub"];
     for (const l of ["de", "es", "fr", "pt", "id", "ru", "ja", "zh", "ar", "hi", "mr", "ta", "te", "kn"]) {
-      const table = (await import(`../src/shell/strings/${l}.ts`)).default ?? (await import(`../src/shell/strings/${l}.ts`))[l];
+      const table = (await import(`../src/shell/strings/table/${l}.json`)).default;
       for (const k of keys) expect(table[k], `${l} ${k}`).toBeTruthy();
     }
     for (const k of keys) expect((en as Record<string, unknown>)[k], k).toBeTruthy();
+  });
+});
+
+describe("an exact app name comes first", () => {
+  const money = mk("Money", "Your bank and spending"), showcase = mk("Showcase", "A kit of every block");
+  const kid = mk("Kid Bank", "Pocket money for children");
+  const o = (mine: UtopiaPackage[], store: UtopiaPackage[]) => ({ apps: mine, store, data: [], ask: false, create: false });
+  const rows = (q: string, mine: UtopiaPackage[], store: UtopiaPackage[]) => boxHits(q, o(mine, store)).map((h) => `${h.kind}:${"app" in h ? h.app.name : ""}`);
+  it("a store app named as typed, above installed partial matches; the typo match goes", () => {
+    expect(rows("Kid Bank", [money, showcase], [kid])).toEqual(["get:Kid Bank", "app:Money"]);
+  });
+  it("an installed app named as typed stays first", () => {
+    expect(rows("Money", [showcase, money], [mk("Money Jar")])).toEqual(["app:Money", "get:Money Jar"]);
+  });
+  it("installed before store when both are named as typed", () => {
+    expect(rows("kid bank", [money, mk("Kid Bank", "", undefined, "kid-mine")], [kid]).slice(0, 2)).toEqual(["app:Kid Bank", "get:Kid Bank"]);
+  });
+  it("case, accents and extra spaces do not matter", () => {
+    expect(rows("  KID   bánk ", [money], [kid])[0]).toBe("get:Kid Bank");
+    expect(rows("cafe", [mk("Cafe Finder")], [mk("Café")])[0]).toBe("get:Café");
+  });
+  it("a partial name keeps the order: installed first", () => {
+    expect(rows("kid ban", [money, showcase], [kid]).at(-1)).toBe("get:Kid Bank");
+  });
+  it("a typo with no exact name is still found", () => {
+    expect(rows("kid bamk", [], [kid])).toEqual(["get:Kid Bank"]);
+    expect(rows("shwcase", [showcase], [kid])).toEqual(["app:Showcase"]);
+  });
+});
+
+describe("what Enter takes", () => {
+  const all = (q: string, go: Parameters<typeof boxHits>[1]["go"] = []) => boxHits(q, { apps: [], store: [mk("Cairn Pro")], data: [{ app: apps[1]!, key: "items", text: "milk" }], go, ask: true, create: true }).map((h) => h.kind);
+  it("a setting that matches comes before an app to get", () => {
+    expect(all("cairn p", [{ kind: "go", to: "/settings/appearance", icon: "x", label: "Appearance" }])[0]).toBe("go");
+  });
+  it("a sentence that names no app is asked, not opened", () => {
+    expect(all("add oat milk to my shopping list").slice(0, 2)).toEqual(["ask", "create"]);
   });
 });

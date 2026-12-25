@@ -1,6 +1,7 @@
 // Shell translations: t() picks the Settings choice, else the device's language, else English; placeholders match across tables.
+import { readdirSync, readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { audit } from "../src/shell/strings/check";
+import { audit } from "../scripts/strings-audit";
 
 let device: { languageCode: string | null; languageTag?: string }[] = [];
 vi.doMock("expo-localization", () => ({ getLocales: () => device }));
@@ -12,6 +13,12 @@ const { localize, translateApp, translations, untranslated, word, forget } = awa
 beforeEach(() => (disk.clear(), (device = []), setLang(null)));
 
 describe("shell strings", () => {
+  it("no table says a key twice: JSON keeps the last one silently, and a union merge can leave both", () => {
+    for (const f of readdirSync("src/shell/strings/table")) {
+      const text = readFileSync(`src/shell/strings/table/${f}`, "utf8");
+      expect(Object.keys(JSON.parse(text)).length, f).toBe(text.match(/^"/gm)!.length); // one line per entry
+    }
+  });
   it("is English with no choice and no device language we have", () => {
     device = [{ languageCode: "sw" }];
     expect(lang()).toBe("en");

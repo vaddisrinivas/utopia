@@ -3,7 +3,7 @@ import { nm, said } from "../strings/localize";
 import { Platform } from "react-native";
 import type { JsonObject } from "@utopia/a2ui";
 import { library } from "@utopia/device/device";
-import { resolveIcon } from "@utopia/device/home";
+import { installed, resolveIcon } from "@utopia/device/home";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
@@ -23,7 +23,7 @@ export type Sys = { app: unknown; load?: () => Promise<void>; ready?: () => bool
 // `mount` and `run`: a system app on the capability registry (../capabilities.ts) reads all of /$sys from its declared providers and runs `sys.<capability>` natives through it.
 
 /** Installed apps, as pickers list them. */
-export const apps = () => library.all().map((a) => ({ id: a.utopia.id, name: nm(a), icon: a.utopia.icon ?? "" }));
+export const apps = () => installed().map((a) => ({ id: a.utopia.id, name: nm(a), icon: a.utopia.icon ?? "" }));
 /** What every system app sees at /$sys besides its own part: the platform, installed apps, and Utopia's words in the current language at /$sys/t/<key>. */
 export const common = (): JsonObject => ({ os: Platform.OS, apps: apps(), t: strings() });
 /** The package with its first screen's starting data over `data`: fields that open on what is saved (read each time it opens). */
@@ -43,6 +43,11 @@ export const tile = (a: UtopiaPackage) => { const l = resolveIcon(a); return { i
 
 /** A list of 0 or 1: a template shows `x` when `on`, else nothing. */
 export const one = <T = object>(on: unknown, x: T = {} as T) => (on ? [x] : []);
+/** The names of a list by id, told apart where two are the same: "Till (1)", "Till (2)", always in the same order. */
+export function apart(l: { id: string; name: string }[]) {
+  const byName = Map.groupBy(l, (x) => x.name);
+  return new Map(l.map((x) => { const all = byName.get(x.name)!; return [x.id, all.length > 1 ? `${x.name} (${all.map((y) => y.id).sort().indexOf(x.id) + 1})` : x.name]; }));
+}
 /** The first line of a failure as the banner list an op returns (`[]` when it worked). */
 export const banner = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
 /** A failure as an op's one-line answer (the screen shows ✗ lines red). */

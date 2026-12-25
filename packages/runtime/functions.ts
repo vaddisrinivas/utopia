@@ -1,9 +1,12 @@
+import { sinceWeekStart } from "@utopia/util/week";
 import { trimSlash } from "@utopia/util/url";
 import { pad2, utcDay, ymd } from "@utopia/util/date";
+import { w } from "@utopia/util/say";
+import { clockOf, momentOf, nextAfter, step, type Unit } from "@utopia/util/recur";
 import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "@utopia/a2ui";
-import { flat, impact, isSet, missing, numbers, problems, type Errors, type Model } from "./model";
+import { flat, impact, isSet, missing, numbers, problems, toNumber, type Errors, type Model } from "./model";
 import { linksTo } from "@utopia/blocks/richtext";
-import { ageOfMoney, BANK_PRESETS, categorize, markDupes, monthly, parseStatement, payee, rollover, statementColumns, targets, upsert, worthTrend, type BankMap } from "@utopia/blocks/bank";
+import { ageOfMoney, BANK_PRESETS, categorize, heldCounts, markDupes, monthly, moved, parseStatement, payee, recount, rollover, statementColumns, targets, unmoved, upsert, worthTrend, type BankMap, type Skipped } from "@utopia/blocks/bank";
 import { newId, newUuid } from "@utopia/util/id";
 import { b64, unb64, unutf8, utf8 } from "@utopia/util/bytes";
 import { localDay } from "@utopia/util/date";
@@ -16,6 +19,7 @@ import { sessionFunctions } from "./session/session";
 import { interchangeFunctions } from "./interchange";
 import { quickAddFunctions } from "@utopia/util/quickadd";
 import { treeFunctions } from "./treerows";
+import { linkFunctions } from "./links";
 import { viewFunctions } from "./views";
 import { notionRowFunctions } from "./notionrows";
 import { fsrsFunctions } from "@utopia/blocks/fsrs";
@@ -27,9 +31,9 @@ import { isObj as isRow } from "@utopia/util/obj";
 /** Utopia functions: data math for apps, on top of the A2UI basic functions. Pure, JSON in → JSON out. */
 type Row = Record<string, unknown>;
 const list = (v: unknown): Row[] => (Array.isArray(v) ? v : []);
-const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const num = (v: unknown) => (Number.isFinite(toNumber(v)) ? toNumber(v) : 0);
 const field = (r: unknown, f: unknown) => (typeof f === "string" && f && r && typeof r === "object" ? (r as Row)[f] : r);
-const less = (a: unknown, b: unknown) => (typeof a === "number" ? a < Number(b) : String(a) < String(b));
+const less = (a: unknown, b: unknown) => (typeof a === "number" ? a < toNumber(b) : String(a) < String(b));
 const bound = (r: Row, o: unknown, below: boolean) =>
   !o || typeof o !== "object" || Object.entries(o as Row).every(([k, v]) => v == null || (r[k] != null && (below ? less(r[k], v) : less(v, r[k]))));
 const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above?: unknown, only?: unknown) =>
@@ -46,42 +50,20 @@ const when = (v: unknown): Date | null => {
   const d = v == null || v === "" ? new Date() : typeof v === "number" ? new Date(v) : bare(v) ? new Date(`${v}T00:00`) : typeof v === "string" ? new Date(v) : new Date(NaN);
   return Number.isNaN(d.getTime()) ? null : d;
 };
+/** The day a stored date or timestamp falls on for this person: a timestamp ("…Z" or a number) by the local clock. */
+const localDate = (v: unknown) => { const s = String(v ?? ""), d = typeof v === "number" || s.length > 10 ? when(v) : null; return d ? ymd(d) : s.slice(0, 10); };
 const out = (d: Date, asDate: boolean) => (asDate ? ymd(d) : d.toISOString());
-const addDaysLocal = (d: Date, k: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()); // calendar days: a daylight-saving day isn't 24h
-/** Anchor + k months, the day clamped to the month's end (31 Jan + 1 month = 28 or 29 Feb), clock time kept. */
-const addMonths = (d: Date, k: number) => {
-  const r = new Date(d.getFullYear(), d.getMonth() + k, 1, d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds());
-  r.setDate(Math.min(d.getDate(), new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate()));
-  return r;
-};
-// [longest unit in ms, k units after the anchor]
-const STEP: Record<string, [number, (d: Date, k: number) => Date]> = {
-  day: [864e5, addDaysLocal],
-  week: [6048e5, (d, k) => addDaysLocal(d, 7 * k)],
-  month: [31 * 864e5, addMonths],
-  year: [366 * 864e5, (d, k) => addMonths(d, 12 * k)],
-};
+/** A date `k` units on, on the calendar: a daylight-saving day isn't 24h. */
+const plus = (d: Date, unit: Unit, k: number) => new Date(momentOf(step(clockOf(d.getTime()), unit, k)));
 /** First date in the series date, date+every, ... that is after `from` (default: `date`, so one step). */
 function nextDate(date: unknown, every: unknown, from: unknown): string | null {
   const a = when(date), b = from == null || from === "" ? a : when(from);
   if (!a || !b) return null;
-  const asDate = bare(date), t = b.getTime();
-  if (Array.isArray(every)) { // weekdays: the first listed one after `from`
-    const want = every.map((w) => DAYS.indexOf(String(w).slice(0, 3).toLowerCase()));
-    if (!want.length || want.includes(-1)) return null;
-    for (let i = 0; i <= 7; i++) {
-      const c = new Date(b.getFullYear(), b.getMonth(), b.getDate() + i, a.getHours(), a.getMinutes(), a.getSeconds(), a.getMilliseconds());
-      if (want.includes(c.getDay()) && c.getTime() > t) return out(c, asDate);
-    }
-    return null;
-  }
-  const m = /^(?:(\d+)\s*)?(day|week|month|year)s?$/.exec(String(every ?? "").trim().toLowerCase());
-  const n = m ? Number(m[1] ?? 1) : 0;
-  if (!m || n < 1) return null;
-  const [ms, step] = STEP[m[2]];
-  let k = Math.max(0, Math.floor((t - a.getTime()) / (ms * n)) - 1); // a safe underestimate, then walk; 0 so a later anchor is itself the next date
-  while (step(a, k * n).getTime() <= t) k++;
-  return out(step(a, k * n), asDate);
+  const words = Array.isArray(every) ? every.map((w) => DAYS.indexOf(String(w).slice(0, 3).toLowerCase())) : undefined; // weekdays
+  const m = words ? null : /^(?:(\d+)\s*)?(day|week|month|year)s?$/.exec(String(every ?? "").trim().toLowerCase()), n = Number(m?.[1] ?? 1);
+  if (words ? !words.length || words.includes(-1) : !m || n < 1) return null;
+  const next = nextAfter({ start: clockOf(a.getTime()), every: words ?? (m![2] as Unit), n }, b.getTime());
+  return Number.isNaN(next) ? null : out(new Date(next), bare(date));
 }
 
 const f = (returnType: A2uiFunction["returnType"], run: (a: Row, ctx?: Parameters<A2uiFunction["run"]>[1]) => unknown): A2uiFunction => ({ returnType, run: (a, ctx) => run(a, ctx) });
@@ -117,6 +99,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   ...sessionFunctions,
   ...interchangeFunctions,
   ...quickAddFunctions,
+  ...linkFunctions, // rows tied to another row by id (links.ts)
   ...treeFunctions,
   ...viewFunctions,
   ...notionRowFunctions,
@@ -146,7 +129,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   /** `locale` (a tag like "sv", or "auto" for the person's own) sorts text in that language's order, "item 2" before "item 10" with `numeric`; without it, plain code order as before. */
   sort: f("any", ({ list: l, by, desc, locale, numeric }, ctx) => {
     const c = locale === undefined ? undefined : new Intl.Collator(locale === "auto" ? ctx?.locale : String(locale), { numeric: toBoolean(numeric) }), sign = toBoolean(desc) ? -1 : 1;
-    return list(l).map((r) => [field(r, by) as string, r] as const) // the key is read once per row, not on every comparison (a 100,000-row list)
+    return list(l).map((r) => [(field(r, by) ?? "") as string, r] as const) // the key is read once per row, not on every comparison (a 100,000-row list); a row without one sorts like a blank
       .sort(([x], [y]) => (c && typeof x === "string" && typeof y === "string" ? c.compare(x, y) : x > y ? 1 : x < y ? -1 : 0) * sign).map(([, r]) => r);
   }),
   take: f("any", ({ list: l, n }) => list(l).slice(0, num(n) || 0)),
@@ -163,13 +146,21 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
     list(l).forEach((r) => m.set(String(field(r, by) ?? "—"), (m.get(String(field(r, by) ?? "—")) ?? 0) + num(field(r, k))));
     return [...m].map(([label, value]) => ({ label, value }));
   }),
+  /** Days in a row with a row (its `date` field), up to today, or yesterday while today has none yet: streak(list: {"@path": "/runs"}, date: "date"). Several lists count together. */
+  streak: f("number", ({ list: l, date: k }) => {
+    const days = new Set(list(l).flat().map((r) => localDate(field(r, k)))), t = new Date();
+    if (!days.has(ymd(t))) t.setDate(t.getDate() - 1);
+    let n = 0;
+    for (; days.has(ymd(t)); t.setDate(t.getDate() - 1)) n++;
+    return n;
+  }),
   /** Last `days` days (default 14) as chart rows: per-day sum of `field`, or a count when no field. */
   daily: f("any", ({ list: l, date: k, field: v, days: n }) => {
     const N = Math.min(60, num(n) || 14);
     return Array.from({ length: N }, (_, i) => {
       const t = new Date(); t.setDate(t.getDate() - (N - 1 - i)); // calendar days: a daylight-saving day isn't 24h
       const d = localDay(t.getTime());
-      const hits = list(l).filter((r) => String(field(r, k) ?? "").slice(0, 10) === d);
+      const hits = list(l).filter((r) => localDate(field(r, k)) === d);
       return { label: `${+d.slice(5, 7)}/${+d.slice(8)}`, value: v ? hits.reduce((s, r) => s + num(field(r, v)), 0) : hits.length };
     });
   }),
@@ -192,13 +183,14 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   newId: f("string", () => newId()),
   uuid: f("string", () => newUuid()),
   today: f("string", () => localDay(Date.now())),
-  addDays: f("string", ({ date, days }) => utcDay(day(date).getTime() + num(days) * 864e5)),
+  addDays: f("string", ({ date, days }) => { const d = date === "" ? null : when(date); if (!d) throw new RangeError("Invalid time value"); return ymd(plus(d, "day", num(days))); }),
   nextDate: f("string", ({ date, every, from }) => nextDate(date, every, from) ?? ""),
-  /** Monday-first week; always a bare date. */
-  startOf: f("string", ({ date, unit }) => {
+  /** The week starts on the person's setting (ADR 0134); an app may name another day with `weekStart` ("Mon"). Always a bare date. */
+  startOf: f("string", ({ date, unit, weekStart }) => {
     const d = when(date), u = String(unit ?? "").toLowerCase();
     if (!d || !["week", "month", "year"].includes(u)) return "";
-    return ymd(u === "week" ? addDaysLocal(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7)) : new Date(d.getFullYear(), u === "year" ? 0 : d.getMonth(), 1));
+    const named = DAYS.indexOf(String(weekStart ?? "").slice(0, 3).toLowerCase());
+    return ymd(u === "week" ? plus(new Date(d.getFullYear(), d.getMonth(), d.getDate()), "day", -sinceWeekStart(d, named < 0 ? undefined : named)) : new Date(d.getFullYear(), u === "year" ? 0 : d.getMonth(), 1));
   }),
   /** Roman letters typed as they sound → an Indian script: transliterate(text: "namaste", to: "hi") = नमस्ते; to is hi, mr, te, kn or ta (default: Utopia's language). */
   transliterate: f("string", ({ text, to }, ctx) => transliterate(String(text ?? ""), String(to ?? ctx?.locale?.split("-")[0] ?? ""))),
@@ -223,13 +215,14 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   folders: f("any", ({ list: l, field: k, all }) => { // every folder path and its parents, sorted → [{label: "Work › Projects", value: "Work/Projects"}] for chips
     const at = typeof k === "string" && k ? k : "folder", seen = new Set<string>();
     for (const r of list(l)) String(r[at] ?? "").split("/").map((x) => x.trim()).filter(Boolean).forEach((_, i, parts) => seen.add(parts.slice(0, i + 1).join("/")));
-    return [...(all === undefined ? [] : [{ label: String(all), value: "" }]), ...[...seen].sort().map((v) => ({ label: v.split("/").join(" › "), value: v }))];
+    return [...(all == null || all === false ? [] : [{ label: all === true ? w("All") : String(all), value: "" }]), ...[...seen].sort().map((v) => ({ label: v.split("/").join(" › "), value: v }))];
   }),
   linksTo: f("any", ({ list: l, title, field: k, except }) => linksTo(l, title, typeof k === "string" && k ? k : "body", except)), // backlinks: rows whose text has [[title]]
   // budgets (bank.ts): statements in, duplicates, payee rules, month reports
-  statement: f("any", ({ text, map, preset }) => {
+  statement: f("any", ({ text, map, preset, skipped }, ctx) => {
     const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
-    try { return parseStatement(String(text ?? ""), { ...(map && typeof map === "object" ? (map as BankMap) : {}), preset: String(one(preset) ?? "") }); } catch { return []; }
+    const lost: Skipped[] = []; // skipped: true → the lines whose amount or date was not read, instead of the lines that were
+    try { const rows = parseStatement(String(text ?? ""), { locale: ctx?.locale, ...(map && typeof map === "object" ? (map as BankMap) : {}), preset: String(one(preset) ?? "") }, lost); return skipped ? lost : rows; } catch { return []; }
   }),
   statementColumns: f("any", ({ text, header }) => statementColumns(String(text ?? ""), header !== false).map((c) => ({ label: c, value: c }))),
   bankPresets: f("any", () => BANK_PRESETS.map((p) => ({ label: p.label, value: p.id }))),
@@ -242,6 +235,10 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   upsert: f("any", ({ list: l, by, item }) => upsert(list(l), String(by ?? "id"), (item && typeof item === "object" ? item : {}) as Row, newId)),
   monthly: f("any", ({ list: l, series, date, field: k, months, to, net }) => monthly({ list: list(l), series: series && typeof series === "object" ? Object.fromEntries(Object.entries(series as Row).map(([a, b]) => [a, list(b)])) : undefined, date: date as string, field: k as string, months: num(months), to: to as string, net: toBoolean(net) })),
   targets: f("any", ({ list: l, goal, by, saved, from, match, key }) => targets({ list: list(l), goal: goal as string, by: by as string, saved: saved as string, from: Array.isArray(from) ? list(from) : undefined, match: match as string, key: key as string })),
+  counted: f("any", ({ list: l, field: k, add, less, below }) => heldCounts({ list: list(l), field: String(k ?? "amount"), add: list(add), less: list(less), below: below === true })),
+  recount: f("string", ({ was, to }) => recount(was, to)),
+  moved: f("any", ({ list: l, field: k, rows, amount, least, rates, home, digits }) => moved({ list: list(l), field: String(k ?? "amount"), rows: list(rows), amount: amount as string, least: least === undefined ? undefined : num(least), rates: rates === undefined ? undefined : list(rates), home: home as string, digits: digits === undefined ? undefined : num(digits) })),
+  unmoved: f("any", ({ list: l, id, field: k, to, was }) => unmoved({ row: list(l).find((r) => r.id === id), field: String(k ?? "amount"), to, was })),
   worthTrend: f("any", ({ worth, income, spent, months }) => worthTrend({ worth: num(worth), income: list(income), spent: list(spent), months: num(months) })),
   rollover: f("any", ({ list: l, spent, key, match, limit, months }) => rollover({ list: list(l), spent: list(spent), key: key as string, match: match as string, limit: limit as string, months: num(months) || undefined })),
   ageOfMoney: f("number", ({ income, spent, last }) => ageOfMoney({ income: list(income), spent: list(spent), last: num(last) || undefined })),
@@ -265,7 +262,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   }),
   ruleForm: f("any", ({ item }) => Cal.ruleForm(isRow(item) ? item : {})),
   guestList: f("any", ({ text, list: l }) => Cal.guestList(text, l)),
-  importIcs: f("any", ({ list: l, text }) => Cal.importIcs(l, text)),
+  importIcs: f("any", ({ list: l, text, title, date }) => (title && date ? Cal.addIcs(l, text, String(title), String(date)) : Cal.importIcs(l, text))),
   skipOne: f("any", ({ item, occ, after }) => (isRow(item) ? Cal.skipOne(item, String(occ ?? ""), toBoolean(after)) : {})),
   freeSlots: f("any", ({ list: l, date, mins, from, to }) => Cal.freeSlots(l, String(date ?? ""), num(mins) || 30, from ? String(from) : undefined, to ? String(to) : undefined)),
   readIcs: f("any", ({ text }) => Cal.readIcs(text)),

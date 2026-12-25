@@ -12,7 +12,7 @@ Your apps and their data live on your device. This page covers three tools: **Yo
 
 ## Your data & workflows
 
-Open **Settings → Data → Your data & workflows**. The screen is titled "Your data".
+Open **Settings → Your data**. The screen is titled "Your data".
 
 It lists every app, as a read-only summary. For each one you can see:
 
@@ -30,14 +30,16 @@ This screen does not edit the records themselves. To change an app's data, open 
 
 ## Back up everything
 
-1. Open **Settings → Data → Backup**.
+1. Open **Settings → Backup**.
 2. Under **Back up to**, choose where:
    - **This device:** a file. On the web it downloads. On a phone the share sheet opens, so you can save it to Files, Drive or send it to yourself.
    - **Your Storage folder:** whatever **Settings → Storage → A folder** uses: a folder you picked, WebDAV, Drime or Google Drive. Set that up first under [Storage](storage.md).
    - **OneDrive** or **Dropbox:** tap **Connect** and sign in. Utopia gets its own app folder there (Apps › Utopia) and sees nothing else.
 3. Tap **Back up now**.
 
-A file is named like `utopia-backup-2026-12-08.json`. In a folder or an account each backup is named to the second, like `utopia-backup-2026-12-08-071500.json`. Utopia keeps the newest 10 there. Older ones go to the trash on Google Drive, OneDrive and Dropbox; on WebDAV, Drime or a picked folder they are deleted.
+In a browser, closing the share sheet or Save dialog without saving makes no backup, and none is recorded. **Settings › Privacy › Back up, then remove everything** saves the file first, then asks before it removes the apps. The file doesn't hold [files an app keeps by name](#what-it-never-holds): Privacy says how many, on the screen and in that question.
+
+A file is named like `utopia-backup-2026-12-08.json`. In a folder or an account each backup is named to the second, like `utopia-backup-2026-12-08-071500.json`. Utopia keeps the last 10 it wrote there. Older ones go to the trash on Google Drive, OneDrive and Dropbox; on WebDAV, Drime or a picked folder they are deleted.
 
 Under the buttons you see "Last backup … to …", and why the last automatic one failed, if it did.
 
@@ -55,6 +57,13 @@ Automatic backups are **Weekly** from the start. Choose **Daily** or **Off** und
 
 Open **More** and turn on **Encrypt with my sync code** to seal the backup with a key from your sync code. Only a device with the same sync code can open it. A device you joined with sync has it. Without that code the backup can't be opened, so keep the code somewhere safe.
 
+With [device keys](storage.md) on, the code alone is no longer enough. Such a backup opens:
+
+- on any of your listed devices, also after you removed another one;
+- anywhere else with the recovery key that was valid when the backup was made. Backup asks for it: "No key on this device opens that backup."
+
+So make a recovery key before you rely on these backups. If you make a new one later, keep the old one: it still opens the backups made in its time.
+
 ### OneDrive and Dropbox need a client id
 
 Each service only lets a registered app sign in. If your copy of Utopia came with a client id (brand.json `connectors.onedrive` / `connectors.dropbox`), just tap **Connect**. Otherwise register your own, free, and paste its client id:
@@ -62,7 +71,7 @@ Each service only lets a registered app sign in. If your copy of Utopia came wit
 - **OneDrive:** Microsoft Entra admin center › App registrations › New registration. Supported accounts: personal and work. Add redirect URIs: your Utopia web address plus `/oauth` as **Single-page application**, and `utopia://oauth` as **Mobile and desktop**. API permissions: Microsoft Graph › delegated › `Files.ReadWrite.AppFolder` and `offline_access`. No secret.
 - **Dropbox:** dropbox.com/developers › Create app › Scoped access › **App folder**. Permissions: `files.metadata.read`, `files.content.read`, `files.content.write`. Redirect URIs: the same two. Use the **App key** as the client id. No secret.
 
-The sign-in is kept with your other secrets on this device and reaches your other devices sealed in the sync, like your connections.
+The sign-in is kept with your other secrets on this device only. It never travels in the sync: sign in once on each device.
 
 ### What a backup holds
 
@@ -71,21 +80,24 @@ The sign-in is kept with your other secrets on this device and reaches your othe
 - Your home layout
 - Which apps you allowed
 - Locked apps' data, still locked (see below)
-- Your AI key, connected accounts, MCP servers, folder logins and AI settings, each sealed with your sync code. Only a device with that code opens them
 
 ### What it never holds
 
 - Your sync code
+- Your AI key, connected accounts, MCP servers, folder logins and AI settings. They stay on the device where you added them
 - History
+- Files an app keeps by name: recordings, attachments, 3D models and a phone's photos (a browser's photos are inside the data, so they are in it)
 
-Keep your sync code somewhere safe. Without it, a restore brings back apps and data, and says how many keys and logins stayed sealed: sign in to those again. See [Lost all your devices](storage.md#lost-all-your-devices).
+Backup and Privacy say how many are left out. To keep files, sync with a folder or a cloud under **Settings → Storage**: they lie there, and a device with your sync code gets them back.
+
+Keep your sync code somewhere safe: a backup encrypted with it, and the data of locked apps, can't be opened without it. After a restore on a new device, add your keys and logins again. See [Lost all your devices](storage.md#lost-all-your-devices).
 
 ## Restore a backup
 
-1. Open **Settings → Data → Backup**.
+1. Open **Settings → Backup**.
 2. Either tap **Show backups there** to list the backups in the chosen folder or account, newest first, and tap one; or tap **Import** and pick a file.
 3. Check the summary: "N apps (M new here) · K list items".
-4. Choose one:
+4. Make a backup of what you have now first; it is the surest way back. Then choose one:
    - **One app only:** under the summary, tap an app to bring back just that app, as it was when the backup was made. The version it replaces goes to its History, so you can undo it. This is how you go back to a point in time for one app: backups are dated, so pick the date first.
    - **Merge:** keeps what you have and adds what the backup has. When both have changed the same thing, yours wins.
    - **Replace:** makes this device match the backup. Other apps here are removed. It asks "Yes, replace everything" first.
@@ -99,6 +111,7 @@ Under **Backup**, **Or go back to how everything was at a time** lists the times
 - A snapshot is also kept before every data migration ("Before a data update").
 - Locked apps are left out of the preview: restore them from a whole backup.
 - History keeps the last 5 versions per app, so for older times use a dated backup.
+- Older versions of each app are also in that app's History.
 
 ### Is my backup good?
 
@@ -109,7 +122,12 @@ Notes:
 - Every app that is touched is saved to History first, so you can roll back.
 - A backup file is treated as untrusted. Each app is checked and its signature must be intact. A backup can't swap an app for one from another publisher.
 - Apps that need the camera, location or another app's data ask again when you first open them. Allowing is per device.
+- An app that comes with Utopia is brought up to today's version at the next start, also after you put back an older one from a backup or from History. One you changed yourself stays as you made it.
+- If your data is already in a newer form than your changed copy can read, today's version of the app takes its place. Your copy is in the app's History.
 - A locked app's data stays sealed. Restoring it on another device needs the sync code that was in use when it was locked. If nothing holds the key, the data can't be opened. See [One app only](one-app.md).
+- Before a backup, Utopia names the locked apps it can't open without a sync code.
+- If a locked copy of an app comes in from a backup or from sync and this device doesn't have its key, the app you can read here stays as it is and Utopia says so. To sync it again, use the other device's sync code here, or turn the lock off there.
+- If an app is locked and this device has no key for it, don't remove it: your entries may still be on this device.
 
 ## History and undo
 
@@ -150,4 +168,4 @@ Automatic backups run while Utopia is open everywhere, and in the background on 
 
 ## Recently removed
 
-When you remove an app, Utopia keeps it, with its data and History, on this device for 30 days (the last 5). Settings → Backup → **Recently removed apps** brings one back, or deletes them all for good. A locked app's data stays sealed there.
+When you remove an app, Utopia keeps it, with its data and History, on this device for 30 days, however many there are. Only days on which this device was on count, so a clock that is wrong for a while deletes nothing; a device that starts with an old date each time keeps them until you delete them. When there is no room for one more copy, Utopia says so and removes nothing until you make room. Settings → Backup → **Recently removed apps** brings one back, or deletes them all for good (it asks first). Photos and other files that only those apps used go a few days later. A locked app's data stays sealed there.

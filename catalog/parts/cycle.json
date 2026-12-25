@@ -1,0 +1,349 @@
+{
+ "id": "cycle",
+ "summary": "The next start, worked out from the starts written down: the average number of days between them. An estimate, and it says so.",
+ "needs": [
+  "back"
+ ],
+ "provides": [
+  "function:daysBetween",
+  "function:div"
+ ],
+ "settings": [
+  {
+   "label": "Days between starts, until two are written down",
+   "type": "number",
+   "path": "/settings/cycle",
+   "default": 28,
+   "min": 15,
+   "max": 60,
+   "step": 1
+  }
+ ],
+ "computed": {
+  "/view/starts": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": "0"
+      }
+     }
+    },
+    "by": "{{date}}"
+   }
+  },
+  "/view/lastStart": {
+   "@call": "take",
+   "args": {
+    "list": {
+     "@call": "sort",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "above": {
+         "{{date}}": "0"
+        }
+       }
+      },
+      "by": "{{date}}",
+      "desc": true
+     }
+    },
+    "n": 1
+   }
+  },
+  "/view/s/starts": {
+   "@call": "length",
+   "args": {
+    "value": {
+     "@path": "/view/starts"
+    }
+   }
+  },
+  "/view/s/apart": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/view/s/starts"
+      },
+      "b": 1
+     }
+    },
+    "then": {
+     "@call": "round",
+     "args": {
+      "value": {
+       "@call": "div",
+       "args": {
+        "a": {
+         "@call": "daysBetween",
+         "args": {
+          "from": {
+           "@path": "/view/starts/0/{{date}}"
+          },
+          "to": {
+           "@path": "/view/lastStart/0/{{date}}"
+          }
+         }
+        },
+        "b": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@path": "/view/s/starts"
+          },
+          "b": 1
+         }
+        }
+       }
+      },
+      "digits": 0
+     }
+    },
+    "else": 0
+   }
+  },
+  "/view/s/cycle": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "gt",
+     "args": {
+      "a": {
+       "@path": "/view/s/apart"
+      },
+      "b": 14
+     }
+    },
+    "then": {
+     "@path": "/view/s/apart"
+    },
+    "else": {
+     "@path": "/settings/cycle"
+    }
+   }
+  },
+  "/view/nextStart": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/view/starts"
+      }
+     }
+    },
+    "then": "",
+    "else": {
+     "@call": "addDays",
+     "args": {
+      "date": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/starts"
+          }
+         }
+        },
+        "then": {
+         "@call": "today",
+         "args": {}
+        },
+        "else": {
+         "@path": "/view/lastStart/0/{{date}}"
+        }
+       }
+      },
+      "days": {
+       "@path": "/view/s/cycle"
+      }
+     }
+    }
+   }
+  },
+  "/view/s/until": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/view/starts"
+      }
+     }
+    },
+    "then": 0,
+    "else": {
+     "@call": "daysBetween",
+     "args": {
+      "from": {
+       "@call": "today",
+       "args": {}
+      },
+      "to": {
+       "@path": "/view/nextStart"
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "cy",
+   "component": "Column",
+   "children": [
+    "cy_next",
+    "cy_how"
+   ]
+  },
+  {
+   "id": "cy_next",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/starts"
+       }
+      }
+     },
+     "then": "Write down the first day of a period to see when the next may come.",
+     "else": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "### Next around ",
+        {
+         "@call": "formatDate",
+         "args": {
+          "value": {
+           "@path": "/view/nextStart"
+          },
+          "format": "EEE, MMM d"
+         }
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@path": "/view/s/until"
+            },
+            "b": 0
+           }
+          },
+          "then": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             " (",
+             {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/view/s/until"
+               },
+               "b": -1
+              }
+             },
+             " days ago)"
+            ]
+           }
+          },
+          "else": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             " (in ",
+             {
+              "@path": "/view/s/until"
+             },
+             " days)"
+            ]
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "cy_how",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "An estimate: ",
+      {
+       "@path": "/view/s/cycle"
+      },
+      " days after the last one, ",
+      {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/s/apart"
+          },
+          "b": 14
+         }
+        },
+        "then": "the average of the starts you wrote down",
+        "else": "the number in this app's settings"
+       }
+      },
+      ". Not for avoiding or planning a pregnancy."
+     ]
+    }
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/starts"
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "cy",
+   "order": 14
+  }
+ ]
+}

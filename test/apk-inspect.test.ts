@@ -1,3 +1,4 @@
+// @no-shell
 // A release APK resists reverse engineering: minify + shrink are on in the build config, and apk:inspect's rules catch a leaky APK.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

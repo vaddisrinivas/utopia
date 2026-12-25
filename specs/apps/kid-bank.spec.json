@@ -26,15 +26,17 @@
     "@call": "sort",
     "args": {
      "list": {
-      "@call": "filter",
+      "@call": "linked",
       "args": {
        "list": {
         "@path": "/tx"
        },
-       "where": {
-        "kid": {
-         "@path": "/view/kid/name"
-        }
+       "field": "kid",
+       "id": {
+        "@path": "/view/kid/id"
+       },
+       "name": {
+        "@path": "/view/kid/name"
        }
       }
      },
@@ -140,10 +142,34 @@
          "@call": "addDays",
          "args": {
           "date": {
-           "@call": "today",
-           "args": {}
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
           },
-          "days": -7
+          "days": -1
+         }
+        }
+       },
+       "below": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "unit": "week"
+           }
+          },
+          "days": 7
          }
         }
        }
@@ -231,6 +257,9 @@
          "item": {
           "kid": {
            "@path": "/view/kid/name"
+          },
+          "kidId": {
+           "@path": "/view/kid/id"
           },
           "amount": {
            "@call": "mul",
@@ -360,6 +389,9 @@
         "kid": {
          "@path": "/$event/item/name"
         },
+        "kidId": {
+         "@path": "/$event/item/id"
+        },
         "amount": {
          "@path": "/cfg/allowance"
         },
@@ -396,6 +428,9 @@
         "kid": {
          "@path": "/$event/item/name"
         },
+        "kidId": {
+         "@path": "/$event/item/id"
+        },
         "amount": {
          "@call": "round",
          "args": {
@@ -409,15 +444,17 @@
                "@call": "sum",
                "args": {
                 "list": {
-                 "@call": "filter",
+                 "@call": "linked",
                  "args": {
                   "list": {
                    "@path": "/tx"
                   },
-                  "where": {
-                   "kid": {
-                    "@path": "/$event/item/name"
-                   }
+                  "field": "kid",
+                  "id": {
+                   "@path": "/$event/item/id"
+                  },
+                  "name": {
+                   "@path": "/$event/item/name"
                   }
                  }
                 },
@@ -489,17 +526,45 @@
      ],
      "else": [
       {
-       "add": "/kids",
-       "item": {
-        "name": {
-         "@path": "/draft/kid"
+       "if": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/kids"
+           },
+           "where": {
+            "name": {
+             "@path": "/draft/kid"
+            }
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "then": [
+        {
+         "toast": "There is already a kid with that name"
+        }
+       ],
+       "else": [
+        {
+         "add": "/kids",
+         "item": {
+          "name": {
+           "@path": "/draft/kid"
+          },
+          "goal": 20,
+          "goalName": "Something special"
+         }
         },
-        "goal": 20,
-        "goalName": "Something special"
-       }
-      },
-      {
-       "reset": "/draft"
+        {
+         "reset": "/draft"
+        }
+       ]
       }
      ]
     }
@@ -609,6 +674,38 @@
      "text": "note",
      "date": "date"
     }
+   },
+   "dataVersion": 1,
+   "migrations": {
+    "1": [
+     {
+      "if": {
+       "@call": "isSet",
+       "args": {
+        "value": {
+         "@path": "/tx"
+        }
+       }
+      },
+      "then": [
+       {
+        "set": "/tx",
+        "to": {
+         "@call": "link",
+         "args": {
+          "list": {
+           "@path": "/tx"
+          },
+          "field": "kid",
+          "to": {
+           "@path": "/kids"
+          }
+         }
+        }
+       }
+      ]
+     }
+    ]
    }
   },
   "permissions": [
@@ -807,15 +904,17 @@
              "@call": "sum",
              "args": {
               "list": {
-               "@call": "filter",
+               "@call": "linked",
                "args": {
                 "list": {
                  "@path": "/tx"
                 },
-                "where": {
-                 "kid": {
-                  "@path": "name"
-                 }
+                "field": "kid",
+                "id": {
+                 "@path": "id"
+                },
+                "name": {
+                 "@path": "name"
                 }
                }
               },

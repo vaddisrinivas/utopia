@@ -19,6 +19,10 @@ describe("days", () => {
     const spans = [{ start: at(6, 23), end: at(7, 7) }, { start: at(7, 6), end: at(7, 7, 30) }, { start: at(7, 23, 30), end: at(8, 6) }];
     expect(sleepByDay(spans, days(2))).toEqual([{ date: "2026-12-07", value: 510 }, { date: "2026-12-08", value: 390 }]);
   });
+  it("sleep before a waking goes with the sleep after it; a nap keeps its day", () => {
+    expect(sleepByDay([{ start: at(6, 22), end: at(6, 23, 30) }, { start: at(6, 23, 35), end: at(7, 6) }], daysBack(3, now)).map((d) => d.value)).toEqual([0, 475, 0]);
+    expect(sleepByDay([{ start: at(6, 14), end: at(6, 15) }, { start: at(6, 23), end: at(7, 6) }], daysBack(3, now)).map((d) => d.value)).toEqual([60, 420, 0]);
+  });
 });
 
 /** Health Connect with a store of records; `granted` false: the person said no. */

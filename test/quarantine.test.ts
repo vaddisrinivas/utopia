@@ -10,7 +10,7 @@ function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
     if (statSync(p).isDirectory()) return f === "__snapshots__" || f === "golden" ? [] : files(p);
-    return /\.test\.tsx?$/.test(f) ? [p] : [];
+    return /(\.test\.tsx?|^share-answers-env\.ts)$/.test(f) ? [p] : []; // (the helper holds its five files' cases)
   });
 }
 

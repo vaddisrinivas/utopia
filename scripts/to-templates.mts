@@ -55,6 +55,13 @@ for (const t of [...templates].filter((t) => t.cluster.length <= 3)) {
   if (near) { near.b.cluster.push(...t.cluster); templates.splice(templates.indexOf(t), 1); }
 }
 
+// a template people could already pick stays, however few apps still have its shape
+for (const shape of ["select,text,text,title", "date,number,text,text,text,title", "select,select,title", "date,number,select,title", "date,title"]) {
+  if (templates.some((t) => t.shape === shape)) continue;
+  for (const t of templates) t.cluster = t.cluster.filter((m) => shapeOf(m.bp) !== shape);
+  templates.push({ shape, cluster: bySape.get(shape) ?? [] });
+}
+
 const files = new Map<string, string>();
 const json = (v: unknown) => JSON.stringify(v, null, 1) + "\n";
 const aliases: Record<string, unknown> = {}, index: unknown[] = [];

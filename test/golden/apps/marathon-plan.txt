@@ -1134,9 +1134,9 @@ build button={} toast=["Plan built: 64 sessions up to race day"] native=[["hapti
   /workouts/99/at = "2026-03-14T15:09:26.000Z"
   /workouts/99/id = "0000000000000040"
   /workouts/99/notes = ""
-  headless ok "Plan built: 64 sessions up to race day" #11396d4094
+  headless ok "Plan built: 64 sessions up to race day" #1497861e68
 cancel button={}
-  headless ok "Done" #f374fbebd7
+  headless ok "Done" #26861df10c
 edit button={"id":"w11"} →edit
   /draft/akm = ∅
   /draft/amins = ∅
@@ -1158,7 +1158,7 @@ edit button={"id":"w11"} →edit
   /view/pace_d_m = 0
   /view/pace_d_s = 0
   /view/typ = "Cross-training"
-  headless ok "Done" #3f097e7f50
+  headless ok "Done" #ed6a1aced9
 ivlog button={} →add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
   /draft/amins = 38
   /draft/day = "2026-03-14"
@@ -1179,7 +1179,7 @@ ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
   /cfg/reps = 6
   /cfg/run = 20
   /view/iv/total = 23
-  headless ok "Done" #50f7a2195b
+  headless ok "Done" #bfd31e8833
 ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"🏅 W…#7104de008f
   /ui/end = "2026-03-14T15:19:26.000Z"
   /ui/phase = "warm"
@@ -1188,18 +1188,18 @@ ivstop button={} toast=["Stopped. Nothing logged."] native=[["notify",{"cancel":
 more button={}
   /ui/shown = 16
   /view/plan = [{"akm":6,"amins":38,"apace":6.333,"day":"2026-11-02",…#f0d28cb404
-  headless ok "Done" #2ddba27d79
+  headless ok "Done" #5b936e63b6
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #b39862ca90
+  headless ok "Done" #d36aa45c3c
 remind button={} toast=["Reminders set on your training days"] native=[["notify",{"at":"2026-03-14T06:30","body":"Open Marathon Plan for today's session. 407 days to Spring City Marathon.","id":"train","repeat":[…#3c99eccf05
-  headless ok "Reminders set on your training days" #f374fbebd7
+  headless ok "Reminders set on your training days" #26861df10c
 remove button={} toast=["Session deleted"]
-  headless ok "Session deleted" #f374fbebd7
+  headless ok "Session deleted" #26861df10c
 save button={} toast=["Session saved"] native=[["haptic",null]]
   /view/s/ndue = 1
-  /workouts = [{"akm":0,"amins":0,"apace":0,"at":"2026-03-14T15:09:2…#2067e70bcd
-  headless ok "Session saved" #7ff6f10d1a
+  /workouts = [{"akm":0,"amins":0,"apace":0,"at":"2026-03-14T15:09:2…#a6df07a496
+  headless ok "Session saved" #cdc5e2b4c1
 share button={} native=[["share","🏅 Spring City Marathon: 407 days to go, goal pace 5:40 /km. This week 0 of 0 km, 0-week streak, 19 sessions done."]]
 shareSession button={"text":"🏅  ·  (planned)"} native=[["share","🏅  ·  (planned)"]]
 timeup button={}
@@ -1234,7 +1234,7 @@ toggle button={"id":"w11","km":0,"mins":40,"v":false} native=[["haptic",null]]
   /workouts/10/amins = 40
   /workouts/10/apace = 0
   /workouts/10/done = true
-  headless ok "Done" #f374fbebd7
+  headless refused "Marathon Plan: Only part of it was done, and that part is sav…#58886c3b61 #26861df10c
 
 ## expressions ×172
 {"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
@@ -1384,7 +1384,7 @@ toggle button={"id":"w11","km":0,"mins":40,"v":false} native=[["haptic",null]]
 {"@call":"round","args":{"digits":0,"value…#a29dc053b7 → 6
 {"@call":"round","args":{"digits":0,"value…#bb9a177f23 → 5
 {"@call":"round","args":{"digits":0,"value…#dc08f32921 → 5
-{"@call":"round","args":{"digits":1,"value…#7f0a816090 → 0
+{"@call":"round","args":{"digits":1,"value…#ebdf9b8d18 → 0
 {"@call":"round","args":{"digits":1,"value…#5b3e6d2850 → 0
 {"@call":"round","args":{"digits":1,"value…#b16981830f → 0
 {"@call":"round","args":{"digits":1,"value…#721380641c → 0

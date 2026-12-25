@@ -1,10 +1,15 @@
 import { AppState, Platform } from "react-native";
+import { inbox } from "@utopia/ai/inbox";
+import { unattendedFor } from "@utopia/runtime/safety";
 import { pad2 } from "@utopia/util/date";
+import { lastDue } from "@utopia/util/recur";
 import { library } from "@utopia/util/libraryPort";
+import { heardHere, unasked } from "@utopia/net/rules";
 import { actionName } from "@utopia/runtime/ran";
 import { run as runCap } from "@utopia/runtime/capabilities";
 import { allowed } from "./headless";
 import { installed } from "@utopia/device/home";
+import { runsHere } from "@utopia/device/workspaceShare";
 import { locale, w } from "@utopia/util/say";
 import { scheduleOf, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 
@@ -17,7 +22,9 @@ import { scheduleOf, schedules, type UtopiaPackage } from "@utopia/runtime/packa
 export type Entry = NonNullable<ReturnType<typeof scheduleOf>>;
 type Recorder = (r: { flow: string; item: string; ok: boolean; text: string }, app: string) => void;
 const KEY = "utopia:scheduled", MINUTE = 60_000, DAY = { at: (d: number) => new Date(2000, 0, 2 + d).toLocaleDateString(locale(), { weekday: "short" }) }; // the weekday in the person's language (2 Jan 2000 was a Sunday)
-let record: Recorder = () => undefined, busy = false;
+const LIMIT = 5 * MINUTE; // a run past it is given up (a native call may never return)
+let record: Recorder = () => undefined;
+const busy = new Set<string>(); // the apps whose runs are going: only their own next ones wait
 
 /** Said wherever schedules and timed rules are listed, and in Settings: when they run on this device. */
 export const whileOpen = () => `${w("These run while Utopia is open, and once when you come back to it, never piling up.")} ${
@@ -45,21 +52,6 @@ export function ask(id: string, s: { run: string; every?: unknown; at?: unknown;
   return asked(id);
 }
 
-/** The latest time at or before `now` the entry was due, in local time (so 00:00 stays 00:00 across daylight saving); -Infinity if none in the last month. */
-export function lastDue(s: Entry, now: number): number {
-  const d = new Date(now);
-  for (let back = 0; back < 32; back++) {
-    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
-    if (s.days ? !s.days.includes(day.getDay()) : s.every === "month" && day.getDate() !== 1) continue;
-    const h = s.every !== "hour" ? s.h : back ? 23 : d.getHours();
-    for (const hh of s.every === "hour" && h > 0 ? [h, h - 1] : [h]) {
-      const t = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, s.m).getTime();
-      if (t <= now) return t;
-    }
-  }
-  return -Infinity;
-}
-
 const read = (): Record<string, number> => {
   try {
     return JSON.parse(globalThis.localStorage.getItem(KEY) ?? "{}") ?? {};
@@ -68,32 +60,38 @@ const read = (): Record<string, number> => {
   }
 };
 
+/** Not now: it is running, or the phone wasn't unlocked yet and can't say whether a workplace's app is open here. */
+const later = (id: string) => busy.has(id) || (heardHere.unsure() && unasked(id));
 /**
  * Runs each entry due since it last ran, once, and returns how many ran. An entry seen for the first time (a new app, a changed entry) only starts
  * counting, so installing runs nothing; an app you haven't allowed yet is skipped, and what came due meanwhile doesn't run later.
  */
 export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> {
   if (rec) record = rec; // a background run lists its runs too
-  if (busy) return 0;
-  busy = true;
-  try {
-    const last = read(), next: Record<string, number> = {}, due: [UtopiaPackage, Entry][] = [];
-    for (const pkg of installed()) for (const s of [...schedules(pkg), ...asked(pkg.utopia.id)]) {
-      const k = `${pkg.utopia.id}\n${JSON.stringify(s)}`, was = last[k], ok = allowed(pkg), run = was !== undefined && ok && lastDue(s, now) > was;
-      if (k in next) continue; // the same entry twice runs once
-      if (run) due.push([pkg, s]);
-      next[k] = was === undefined || run ? now : ok ? was : Math.max(was, lastDue(s, now)); // not allowed: what comes due meanwhile is passed over
-    }
-    if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(KEY, JSON.stringify(next)); // claimed before running, so another tab doesn't run it too
-    for (const [pkg, s] of due) {
-      const id = pkg.utopia.id, r = await runCap({ cap: `${id}.${s.run}`, caller: { kind: "job", id } }), title = `${pkg.name} schedule`;
-      record({ flow: title, item: actionName(s.run), ok: r.ok, text: r.text }, id);
-      if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
-    }
-    return due.length;
-  } finally {
-    busy = false;
+  library.daySeen(now); // looked at once a minute and in the background: the one place that knows a day has come
+  const last = read(), next: Record<string, number> = {}, due: [UtopiaPackage, Entry][] = [];
+  for (const pkg of installed()) for (const s of [...schedules(library.narrow(pkg)), ...asked(pkg.utopia.id)]) {
+    const k = `${pkg.utopia.id}\n${JSON.stringify(s)}`, was = last[k] === undefined ? undefined : Math.min(last[k], now), ok = allowed(pkg) && runsHere(pkg.utopia.id), run = was !== undefined && ok && lastDue(s, now) > was;
+    if (k in next) continue; // the same entry twice runs once
+    if (later(pkg.utopia.id)) { if (was !== undefined) next[k] = was; continue; } // still due at the next check
+    if (run) due.push([pkg, s]);
+    next[k] = was === undefined || run ? now : ok ? was : Math.max(was, lastDue(s, now)); // not allowed, or another device of the workspace runs it: what comes due meanwhile is passed over
   }
+  if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(KEY, JSON.stringify(next)); // claimed before running, so another tab doesn't run it too
+  const apps = new Set(due.map(([p]) => p));
+  apps.forEach((p) => busy.add(p.utopia.id));
+  await Promise.all([...apps].map(async (pkg) => { try { for (const [, s] of due.filter(([p]) => p === pkg)) {
+    // A schedule that writes records asks the person once (the approval inbox); their yes then holds for this app's action, their no is not asked again.
+    const id = pkg.utopia.id, who = `job:${id}`, cap = `${id}.${s.run}`, asked = () => inbox.all().find((h) => h.who === who && h.cap === cap && h.status !== "failed")?.status;
+    if (asked() === "done") unattendedFor(who, ["data.write"]);
+    const stop = new AbortController(), over = setTimeout(() => stop.abort(), LIMIT), late = new Promise<never>((_, no) => stop.signal.addEventListener("abort", () => no(new Error(w("Stopped: this run took too long")))));
+    const r = await Promise.race([runCap({ cap, caller: { kind: "job", id, signal: stop.signal } }), late]).catch((e: Error) => ({ ok: false, text: e.message })).finally(() => (clearTimeout(over), unattendedFor(who, null))), title = `${pkg.name} schedule`;
+    record({ flow: title, item: actionName(s.run), ok: r.ok, text: r.text }, id);
+    const question = !r.ok && /data\.write needs your OK/.test(r.text) && asked() !== "done"; // waiting or refused: a question, never a failure note
+    if (question) { if (!asked()) inbox.hold(who, cap, {}); }
+    else if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
+  } } finally { busy.delete(pkg.utopia.id); } }));
+  return due.length;
 }
 
 /** Starts checking (at once, on each return to the foreground, every minute) schedules and the automatic backup (backups.ts); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */

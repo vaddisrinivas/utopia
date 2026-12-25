@@ -1,0 +1,44 @@
+{
+ "id": "percurrency",
+ "summary": "One total for each name, for amounts that must not be added up: euros on one line, yen on the next.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:groupSum"
+ ],
+ "computed": {
+  "/view/each": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "by": "{{title}}",
+    "field": "{{num}}"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "each",
+   "component": "List",
+   "children": {
+    "path": "/view/each"
+   },
+   "item": {
+    "title": "label",
+    "meta": [
+     "value"
+    ]
+   },
+   "tap": false
+  }
+ ],
+ "top": [
+  {
+   "id": "each",
+   "order": 21
+  }
+ ]
+}

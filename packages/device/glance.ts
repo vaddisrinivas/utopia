@@ -3,8 +3,11 @@
 // the shell hands to modules/utopia-voice when it changes; the watch (Wear OS tile, complication, list), Android Auto and CarPlay only draw it and send back a VoiceAsk (check, run, say).
 // For cars (ADR 0035, docs/guide/cars.md) it also lists audio any app holds (`media`: Android Auto's media browser), saved places (`places`: its point-of-interest screen)
 // and the inbox (`messages`: read aloud as messaging notifications, answered by voice).
-import { day, installed, lists, widget } from "./home";
+import { day, installed, lists, onlySamples, widget } from "./home";
+import { isDemo } from "@utopia/runtime/demoData";
 import { library } from "./device";
+import { ownOnly } from "@utopia/net/manage";
+import { heldBy, mayOpen } from "@utopia/net/rules"; // locked as lost or being erased: a car or watch is shown nothing
 import { BRAND } from "@utopia/util/brand";
 import { risky } from "@utopia/runtime/registry";
 import { voiceIndex } from "./voice";
@@ -95,33 +98,43 @@ function view(name: string, stats: { label: string; value: string; pct?: number 
   ];
 }
 
-export function glance(max = 20): Glance {
-  const reach = new Map(voiceIndex().apps.map((a) => [a.id, a])), all = installed().filter((p) => reach.has(p.utopia.id));
+/** An app's lists as the watch and the car see them: the person's own rows, never sample rows (ADR 0077). */
+const own = (p: Parameters<typeof lists>[0]) => lists(p).map(([k, rows]): [string, Record<string, unknown>[]] => [k, rows.filter((r) => !isDemo(r))]);
+
+const shownApps = (mine?: boolean) => (heldBy() ? [] : mine ? ownOnly(installed(), (p) => p.utopia.id) : installed()); // a held device shows nothing outside either
+
+const messagesFor = (all: ReturnType<typeof installed>, mine?: boolean) => {
+  const inbox = heldBy() ? [] : library.inbox();
+  return (mine ? ownOnly(inbox, (n) => n.app) : inbox).filter((n) => !n.info && (mayOpen(n.app) || !installed().some((p) => p.utopia.id === n.app))).slice(0, 5).map((n) => ({ id: String(n.at), app: n.app, from: all.find((p) => p.utopia.id === n.app)?.name ?? BRAND.name, title: n.title, text: n.body ?? n.title }));
+};
+
+/** `mine`: for the person's watch, which keeps it: without a managed workspace's apps and what the inbox says of them. */
+export function glance(max = 20, mine = false): Glance {
+  const reach = new Map(voiceIndex().apps.map((a) => [a.id, a])), all = shownApps(mine).filter((p) => reach.has(p.utopia.id));
   const pinned = library.pinned().flatMap((id) => all.filter((p) => p.utopia.id === id));
   const today = day(0), items: GlanceItem[] = [], media: GlanceMedia[] = [], places: GlancePlace[] = [];
   for (const p of all) {
-    found(p, lists(p), media, places);
-    for (const [list, rows] of lists(p))
+    found(p, own(p), media, places);
+    for (const [list, rows] of own(p))
       for (const r of rows) {
         const d = due(r, today);
         if (d && r.id !== undefined) items.push({ key: `${list}/${String(r.id)}`, app: p.utopia.id, icon: p.utopia.icon ?? "", ...d });
       }
   }
-  const messages = library.inbox().filter((n) => !n.info).slice(0, 5).map((n) => ({ id: String(n.at), app: n.app, from: all.find((p) => p.utopia.id === n.app)?.name ?? BRAND.name, title: n.title, text: n.body ?? n.title }));
   items.sort((a, b) => Number(!!b.late) - Number(!!a.late));
   const shown = (pinned.length ? pinned : all.filter((p) => items.some((i) => i.app === p.utopia.id))).slice(0, 8).map((p) => {
     const raw = widget(p)?.stats ?? [], acts = reach.get(p.utopia.id)!.actions.filter((a) => !a.args.length).slice(0, 4).map(({ id, name }) => ({ id, name }));
     return {
       id: p.utopia.id, name: p.name, icon: p.utopia.icon ?? "",
       stats: raw.map(({ label, value }) => ({ label, value })), actions: acts,
-      view: p.utopia.widgets?.[0] ? [{ t: "text" as const, text: p.name }, ...nodesOf(p.utopia.widgets[0], dataFor(p.utopia.widgets[0], p))] : view(p.name, raw, items.filter((i) => i.app === p.utopia.id), acts, p.utopia.id, more(p.utopia.id, lists(p), reach.get(p.utopia.id)!.actions.filter((a) => a.args.length === 1), places.filter((x) => x.app === p.utopia.id))),
+      view: p.utopia.widgets?.[0] && !onlySamples(p) ? [{ t: "text" as const, text: p.name }, ...nodesOf(p.utopia.widgets[0], dataFor(p.utopia.widgets[0], p))] : view(p.name, raw, items.filter((i) => i.app === p.utopia.id), acts, p.utopia.id, more(p.utopia.id, own(p), reach.get(p.utopia.id)!.actions.filter((a) => a.args.length === 1), places.filter((x) => x.app === p.utopia.id))),
     };
   });
   const first = (pinned.length ? widget(pinned[0])?.stats[0] : undefined) ?? undefined;
   return {
     v: 1, at: Date.now(),
     stat: first ? { label: first.label, value: first.value, ...(typeof first.pct === "number" && { pct: clamp(first.pct) }) } : { label: "today", value: String(items.length) },
-    media: media.slice(0, max), places: places.slice(0, max), messages,
+    media: media.slice(0, max), places: places.slice(0, max), messages: messagesFor(all, mine),
     items: items.slice(0, max),
     apps: shown,
   };

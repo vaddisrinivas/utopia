@@ -10,8 +10,6 @@ type FunctionCall = { "@call": string; args?: Record<string, unknown>; catalogId
 /** One entry of a ComponentsList: `id`, `component`, `@`-envelope keys, then catalog props. */
 export type ComponentDef = { id: string; component: string; [prop: string]: unknown };
 
-type EventAction = { event: { name: string; userMessage?: unknown; context?: Record<string, unknown> } };
-type LocalAction = { functionCall: FunctionCall };
 
 type CreateSurface = {
   surfaceId: string;

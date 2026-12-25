@@ -3,39 +3,44 @@
 import type { AI } from "@utopia/ai/ai";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { extractJson } from "@utopia/ai/extract";
-import { lang, langName } from ".";
-import { LANGUAGES, type Words } from "./tables";
-import { w, word } from "./word";
+import { lang, langName, langVersion } from ".";
+import { core, each } from "./shown";
+import type { Words } from "./tables";
+import { tableOf, w, word } from "./word";
 import { UserError } from "@utopia/util/say";
 export { w, word }; // the word lookup lives in ./word so the sealed DOM components can import it without this file's AI/package graph (PERF3)
 
-/** Keys whose literal strings people read. Values, ids, paths, icon names and option `value`s are never touched. */
-const SHOWN = new Set(["text", "label", "title", "placeholder", "caption", "description", "toast", "body", "empty", "hint", "subtitle", "message"]);
-/** Starting data of a system app that is words on screen (its rows, their notes, the state lines). */
-const SHOWN_DATA = new Set([...SHOWN, "note", "noteIos", "sub", "rtext", "fstate", "rstate"]);
 const cache = (app: string, l = lang()) => `utopia:tr:${l}:${app}`;
 
-/** Calls `f` on every shown string of the app's screens, actions, blocks and widget; returns the app with its answers. A system app (`sys`) also has its computed texts, starting data and the words it sets as a state line ("Syncing…") done. */
-function each(pkg: UtopiaPackage, f: (s: string) => string, sys = false): UtopiaPackage {
-  const text = (v: unknown): unknown => {
-    if (typeof v === "string") return v.trim() ? f(v) : v;
-    if (!v || typeof v !== "object" || Array.isArray(v)) return walk(v);
-    const o = v as { "@call"?: unknown; args?: Record<string, unknown> };
-    const a = o.args;
-    if (o["@call"] === "formatString" && typeof a?.value === "string") return { ...o, args: { ...a, value: f(a.value) } };
-    if (o["@call"] === "concat" && Array.isArray(a?.values)) return { ...o, args: { ...a, values: a.values.map((x) => (typeof x === "string" ? (x.trim() ? f(x) : x) : text(x))) } };
-    if (o["@call"] === "if" && a) return { ...o, args: { ...a, ...("then" in a ? { then: text(a.then) } : {}), ...("else" in a ? { else: text(a.else) } : {}) } };
-    return walk(v);
-  };
-  // dataModel is data; a collection's `item` names fields (title: "name"), not words to translate
-  const walk = (v: unknown, k0?: string): unknown =>
-    Array.isArray(v) ? v.map((x) => walk(x, k0)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "dataModel" || k === "item" ? x : SHOWN.has(k) ? text(x) : sys && k === "to" && typeof x === "string" && /…|\s/.test(x) && x.length > 6 ? f(x) : walk(x, k)])) : v;
-  const data = (v: unknown, k?: string): unknown =>
-    Array.isArray(v) ? v.map((x) => data(x, k)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k2, x]) => [k2, data(x, k2)])) : typeof v === "string" && k && SHOWN_DATA.has(k) && v.trim() ? f(v) : v;
-  const { actions, blocks, widget, contributes, computed, settings } = pkg.utopia as Record<string, unknown>;
-  const msgs = walk(pkg.messages) as { createSurface?: { dataModel?: unknown } }[];
-  if (sys) for (const m of msgs) if (m.createSurface?.dataModel) m.createSurface = { ...m.createSurface, dataModel: data(m.createSurface.dataModel) } as never;
-  return { ...pkg, messages: msgs as never, utopia: { ...pkg.utopia, ...(actions ? { actions: walk(actions) } : {}), ...(blocks ? { blocks: walk(blocks) } : {}), ...(widget ? { widget: walk(widget) } : {}), ...(settings ? { settings: walk(settings) } : {}), ...(contributes ? { contributes: walk(contributes) } : {}), ...(sys && computed ? { computed: Object.fromEntries(Object.entries(computed as object).map(([k, x]) => [k, text(x)])) } : {}) } as never };
+/** A shipped line with holes ("{{Item}} deleted"): a part of its text to look for first, how it reads in an app, its holes (`raw`: a field's key inside `${…}`), its translation. */
+type Line = { lit: string; re: RegExp; holes: { name: string; raw: boolean }[]; out: string };
+let at = "", held: Line[] = [];
+function lines(l: string): Line[] {
+  const key = `${l}|${langVersion()}|${Object.keys(tableOf(l)).length}`;
+  if (at === key) return held;
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  held = Object.entries(tableOf(l)).filter(([k, v]) => k.includes("{{") && v !== k).map(([k, out]) => {
+    const bits = k.split(/\{\{(\w+)\}\}/), text = bits.filter((_, i) => i % 2 === 0), holes = bits.filter((_, i) => i % 2).map((name, i) => ({ name, raw: /[/.{]$/.test(text[i]) }));
+    return { lit: text.reduce((a, b) => (b.length > a.length ? b : a)), re: new RegExp(`^${text.map((x, i) => esc(x) + (holes[i] ? (holes[i].raw ? "(\\w+)" : "(.+?)") : "")).join("")}$`, "su"), holes, out, size: text.join("").length };
+  }).sort((a, b) => b.size - a.size);
+  at = key;
+  return held;
+}
+/** The app's strings that are such a line, translated with its words in the holes. A hole takes a word the tables know, else one the app uses as a label or in two such lines (its item): "Nothing saved" is no item called Nothing. `strict`: only words the tables know. */
+function lined(pkg: UtopiaPackage, mine: Words, l: string, strict = false): Words {
+  const all = new Set<string>(), uses = new Map<string, Set<Line>>(), hits: [string, Line, string[]][] = [], out: Record<string, string> = {}, set = lines(l);
+  if (!set.length) return out;
+  each(pkg, (s) => (all.add(s).add(core(s)), s), pkg.utopia.id.startsWith("sys-"));
+  for (const s of all) for (const n of set) {
+    const m = s.includes(n.lit) && word(s, mine, l) === s && n.re.exec(s);
+    if (!m) continue;
+    hits.push([s, n, m.slice(1)]);
+    for (const h of m.slice(1)) uses.set(h.toLowerCase(), (uses.get(h.toLowerCase()) ?? new Set()).add(n));
+  }
+  const say = (h: string) => { for (const x of [h, h[0].toUpperCase() + h.slice(1), h.toLowerCase()]) { const y = word(x, mine, l); if (y !== x) return y; } };
+  for (const [s, n, got] of hits) if (!(s in out) && n.holes.every((h, i) => h.raw || say(got[i]) || (!strict && (all.has(got[i]) || uses.get(got[i].toLowerCase())!.size > 1))))
+    out[s] = n.out.replace(/\{\{(\w+)\}\}/g, (_, name: string) => { const i = n.holes.findIndex((h) => h.name === name); return n.holes[i].raw ? got[i] : say(got[i]) ?? got[i]; });
+  return out;
 }
 
 /** This device's AI translations of one app (empty until "Translate this app"). */
@@ -48,17 +53,18 @@ const memo = new WeakMap<UtopiaPackage, [string, UtopiaPackage]>();
 export function localize(pkg: UtopiaPackage, l = lang()): UtopiaPackage {
   const hit = memo.get(pkg), mine = translations(pkg.utopia.id, l);
   if (l === "en" && !Object.keys(mine).length) return pkg;
-  const key = `${l}|${JSON.stringify(mine)}`;
+  const key = `${l}|${langVersion()}|${JSON.stringify(mine)}`; // the words arrive after the first draw
   if (hit?.[0] === key) return hit[1];
-  const out = { ...each(pkg, (s) => word(s, mine, l), pkg.utopia.id.startsWith("sys-")), name: word(pkg.name, mine, l), description: pkg.description && word(pkg.description, mine, l) };
+  const known = { ...lined(pkg, mine, l), ...mine };
+  const out = { ...each(pkg, (s) => word(s, known, l), pkg.utopia.id.startsWith("sys-")), name: word(pkg.name, mine, l), description: pkg.description && word(pkg.description, mine, l) };
   memo.set(pkg, [key, out]);
   return out;
 }
 
 /** Strings the tables don't cover yet: what "Translate this app" sends. */
 export function untranslated(pkg: UtopiaPackage, l = lang()): string[] {
-  const mine = translations(pkg.utopia.id, l), out = new Set<string>();
-  const table = LANGUAGES[l as keyof typeof LANGUAGES]?.[2] ?? {}, known = (s: string) => word(s, mine, l) !== s || s in mine || s in table; // a word kept as written on purpose (USD, kg) is known
+  const own = translations(pkg.utopia.id, l), mine = { ...lined(pkg, own, l, true), ...own }, out = new Set<string>();
+  const table = tableOf(l), known = (s: string) => word(s, mine, l) !== s || s in mine || s in table; // a word kept as written on purpose (USD, kg) is known
   each(pkg, (s) => (!known(s) && /\p{L}/u.test(s) && out.add(s), s), pkg.utopia.id.startsWith("sys-"));
   for (const s of [pkg.name, pkg.description]) if (s && !known(s)) out.add(s);
   return [...out];

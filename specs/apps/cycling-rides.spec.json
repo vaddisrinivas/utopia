@@ -29,7 +29,13 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Commute",
+     "Road",
+     "Gravel",
+     "Indoor"
+    ]
    },
    {
     "key": "notes",
@@ -111,24 +117,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/rides"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "km"
       }
@@ -425,18 +414,6 @@
       }
      ]
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -587,7 +564,8 @@
       "date": "2026-01-01",
       "km": 0,
       "type": "x",
-      "notes": "x"
+      "notes": "x",
+      "remind": false
      }
     ]
    }

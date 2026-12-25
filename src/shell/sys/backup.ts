@@ -2,21 +2,31 @@ import { router } from "expo-router";
 import { toast } from "@utopia/core/ui";
 import { BRAND } from "@utopia/util/brand";
 import { changesTo, moments, pointAt, restoreAll } from "@utopia/device/restore";
-import { pickBackup, preview, restoreApp, restoreBackup, type Backup } from "@utopia/device/backup";
+import { comesShutText, makeBackup, needsKey, notIn, openWithKey, pickBackup, preview, restoreApp, restoreBackup, shutText, type Backup } from "@utopia/device/backup";
 import { accountName, accountOn, clientOf, connectAccount, forgetAccount, isAccount, listBackups, openTarget, plan, readBackup, setPlan, TARGETS, targetName, type Account, type Target } from "@utopia/device/backups";
+import { asideList, asideText, bringBack } from "@utopia/device/aside";
+import { markIntro } from "../introState";
 import { command } from "../commands";
+import { sendFile } from "@utopia/sync/files";
+import { library } from "@utopia/device/device";
+import { loseAll } from "@utopia/sync/devicesync";
 import { tell } from "@utopia/util/changes";
-import { t } from "../strings";
 import { ops, provide, system } from "../capabilities";
-
 import { said, w } from "../strings/localize";
-import { locale } from "../strings";
+import { locale, t } from "../strings";
 import { one, lazyApp } from "./kit";
 const app = lazyApp("backup");
 let file: Backup | null = null, sure = false, found: string[] | null = null; // the picked backup, whether Replace was pressed once, the backups listed there
 const first = (e: unknown) => { throw new Error(said(e, false)); }; // toasted: its first line, as before
 const when = (at: number) => new Date(at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 const dateOf = (name: string) => { const [y, mo, d, h = "000000"] = name.replace(/^utopia-backup-|\.json$/g, "").split("-"); return when(new Date(+y, +mo - 1, +d, +h.slice(0, 2), +h.slice(2, 4)).getTime()); };
+/** "Not in this backup: 2 pictures, 1 recording." and how to keep them; "" when nothing is left out. */
+export function notInText(b: Pick<Backup, "data" | "workspace" | "unsealed">) {
+  const shut = (b.unsealed ?? []).map((id) => w("{name} is locked: unlock it first", { name: library.get(id)?.name ?? id })).join(" ");
+  const n = notIn(b), what = (Object.keys(n) as (keyof typeof n)[]).filter((k) => n[k]).map((k) => t(`backup.${k}`, { n: n[k] }));
+  if (!what.length) return shut;
+  return [t("backup.notIn", { what: what.join(", ") }), what.length > (n.workspace ? 1 : 0) && t("backup.keepFiles"), n.workspace && t("backup.keepWorkspace"), shut].filter(Boolean).join(" ");
+}
 const on = (to: Target) => (to === "file" ? true : to === "folder" ? !!targetName("folder") : accountOn(to));
 const sub = (to: Target) => (to === "file" ? t("backup.fileSub") : to === "folder" ? (on(to) ? t("backup.folderSub") : t("backup.noFolder")) : on(to) ? t("backup.cloudSub", { app: BRAND.name }) : t("backup.off"));
 const run = async (id: string, value?: unknown) => {
@@ -34,12 +44,9 @@ const there = async (name?: string) => {
   file = await readBackup(s, name);
 };
 
-/**
- * Settings › Backup: everything in one file, kept where you choose (a file here, your Storage folder, OneDrive or Dropbox), by hand or
- * daily or weekly. Bring one back from that place or any file, by merging it in or replacing what's here. Never the keys, logins or sync code: those stay on the device.
- */
+/** Settings › Backup: everything in one file, kept where you choose, by hand or daily or weekly; merged in or replacing what's here. Never keys, logins or the sync code. */
 provide("backup", "The backup plan (where, how often, sealed), the backups found there and the picked one to restore", () => {
-  const p = plan(), c = cloud(), name = c ? accountName(c) : "";
+  const p = plan(), c = cloud(), name = c ? accountName(c) : "", made = makeBackup(), now = [notInText(made), shutText(made)].filter(Boolean).join(" "), gone = file && !file.past ? [comesShutText(file), notInText(file)].filter(Boolean).join(" ") : "";
   return {
     targets: TARGETS.map((id) => ({
       id, on: p.to === id, icon: p.to === id ? "radio-button-checked" : "radio-button-unchecked", sub: sub(id),
@@ -52,12 +59,13 @@ provide("backup", "The backup plan (where, how often, sealed), the backups found
     note: p.to === "file" ? t("backup.autoSlot") : t("backup.autoAbout", { keep: p.keep }),
     seal: p.seal,
     last: (p.last ? t(p.last.verified ? "backup.verified" : "backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : ""),
-    ready: on(p.to),
+    missing: one(now, { text: now }),
+    ready: on(p.to), needsKey: one(needsKey()), lose: one(loseAll(library.syncConfig()), { text: loseAll(library.syncConfig()) }),
     find: one(p.to !== "file", { ok: on(p.to) }),
     found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
-    nothing: one(found && !found.length, {}),
+    nothing: one(found && !found.length, {}), aside: asideList().map((a) => ({ ...a, open: w("Open {what}", { what: a.title }), bring: one(a.back, { key: a.key, label: w("Bring back {what}", { what: a.title }) }) })),
     moments: moments().slice(0, 8).map((at) => ({ at, label: t("backup.moment", { when: when(at) }) })),
-    file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + ": " + [...c.added, ...c.removed, ...c.changed].slice(0, 5).join(", ") })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}) }] : [],
+    file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + ": " + [...c.added, ...c.removed, ...c.changed].slice(0, 5).join(", ") })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}), gone: one(gone, { text: gone }) }] : [],
   };
 }, { reset: () => void ((file = null), (sure = false), (found = null)) });
 ops("backup", {
@@ -79,9 +87,11 @@ ops("backup", {
   find: ["List the backups at the chosen place", "", () => there().catch(first)],
   read: ["Read one backup from the chosen place, to restore", "name:string", (a) => there(String(a.name)).catch(first)],
   pick: ["Pick a backup file from this device", "", () => ((sure = false), pickBackup().then((b) => void (b && (file = b)), first))],
+  key: ["Open the backup that no key here opened with the recovery key; returns an empty string so the typed key clears", "key:string", async (a) => ((file = (await openWithKey(String(a.key)).catch(first)) ?? file), ""), "string"],
   restore: ["Bring the picked backup back by merging it in or replacing what is here", "how:string", (a) => {
     try { restoreBackup(file!, a.how === "replace" ? "replace" : "merge"); } catch (e) { first(e); }
     toast(a.how === "replace" ? t("backup.replaced") : t("backup.merged"));
+    markIntro(); // back in: the welcome has nothing left to ask
     file = null;
     sure = false;
     tell();
@@ -93,6 +103,8 @@ ops("backup", {
     toast(t("backup.backed", { n }));
     tell();
   }],
+  show: ["Save or share the text of something set aside", "key:string", (a) => { try { return sendFile("utopia-set-aside.json", asideText(String(a.key)), "application/json"); } catch (e) { first(e); } }],
+  bring: ["Bring back something set aside", "key:string", (a) => { try { file = bringBack(String(a.key)) ?? file; sure = false; } catch (e) { first(e); } tell(); }],
   sure: ["Mark Replace as pressed once", "on?:boolean", (a) => void (sure = !!a.on)],
   drop: ["Forget the picked backup", "", () => void (file = null)],
   app: ["Restore one app as it was in the picked backup (History keeps what it replaces)", "id:string", (a) => {

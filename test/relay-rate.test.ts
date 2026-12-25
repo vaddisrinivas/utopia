@@ -1,3 +1,4 @@
+// @no-shell
 // Per-IP rate limit on the relay (scripts/relay.mts): past RELAY_RATE requests a minute the answer is 429, /health stays open.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

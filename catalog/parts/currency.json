@@ -1,0 +1,377 @@
+{
+ "id": "currency",
+ "summary": "Amounts in several currencies: each has its own total and two are never added. An entry without a currency is in the home one. The app has a choice field `cur`.",
+ "needs": [
+  "num"
+ ],
+ "provides": [
+  "function:pickIn",
+  "function:groupSum",
+  "function:formatCurrency"
+ ],
+ "computed": {
+  "/view/homecur": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/settings/currency"
+      }
+     }
+    },
+    "then": "{{currency}}",
+    "else": {
+     "@path": "/settings/currency"
+    }
+   }
+  },
+  "/view/home": {
+   "@call": "pickIn",
+   "args": {
+    "list": {
+     "@path": "/{{items}}"
+    },
+    "field": "cur",
+    "values": {
+     "@call": "pluck",
+     "args": {
+      "list": [
+       {
+        "cur": {
+         "@path": "/view/homecur"
+        }
+       },
+       {
+        "cur": ""
+       },
+       {}
+      ],
+      "field": "cur"
+     }
+    }
+   }
+  },
+  "/view/other": {
+   "@call": "groupSum",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "above": {
+         "cur": ""
+        }
+       }
+      },
+      "where": {
+       "cur": {
+        "@path": "/view/homecur"
+       }
+      }
+     }
+    },
+    "by": "cur",
+    "field": "{{num}}"
+   }
+  },
+  "/view/s/money": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@path": "/view/home"
+    },
+    "field": "{{num}}"
+   }
+  },
+  "/view/s/total": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@path": "/view/s/money"
+    },
+    "digits": 3
+   }
+  },
+  "/view/s/month": {
+   "$if": "has_money",
+   "then": {
+    "$if": "date",
+    "then": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/home"
+        },
+        "above": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "startOf",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "unit": "month"
+            }
+           },
+           "days": -1
+          }
+         }
+        },
+        "below": {
+         "{{date}}": {
+          "$if": "back",
+          "then": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          },
+          "else": {
+           "@call": "startOf",
+           "args": {
+            "date": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "startOf",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "unit": "month"
+               }
+              },
+              "days": 32
+             }
+            },
+            "unit": "month"
+           }
+          }
+         }
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    },
+    "else": {
+     "@path": "/view/s/money"
+    }
+   }
+  },
+  "/view/s/avg": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "avg",
+     "args": {
+      "list": {
+       "@path": "/view/home"
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 3
+   }
+  },
+  "/view/chart": {
+   "$if": "choice",
+   "then": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/view/home"
+     },
+     "by": "{{choice}}",
+     "field": "{{num}}"
+    }
+   }
+  },
+  "/view/trend": {
+   "$if": "back",
+   "then": {
+    "@call": "daily",
+    "args": {
+     "list": {
+      "@path": "/view/home"
+     },
+     "date": "{{date}}",
+     "field": "{{num}}",
+     "days": 14
+    }
+   }
+  },
+  "/view/months": {
+   "$if": "date",
+   "then": {
+    "@call": "monthly",
+    "args": {
+     "list": {
+      "$if": "back",
+      "then": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/home"
+        },
+        "below": {
+         "{{date}}": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": 1
+          }
+         }
+        }
+       }
+      },
+      "else": {
+       "@path": "/view/home"
+      }
+     },
+     "date": "{{date}}",
+     "field": "{{num}}",
+     "months": 6
+    }
+   }
+  },
+  "/view/s/ahead": {
+   "$if": "has_money",
+   "then": {
+    "$if": "back",
+    "then": {
+     "@call": "moneySum",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/home"
+        },
+        "above": {
+         "{{date}}": {
+          "@call": "today",
+          "args": {}
+         }
+        }
+       }
+      },
+      "field": "{{num}}"
+     }
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "cur_home",
+   "component": "Stat",
+   "label": "Total",
+   "value": {
+    "@call": "moneyFormat",
+    "args": {
+     "value": {
+      "@path": "/view/s/money"
+     },
+     "currency": {
+      "@path": "/view/homecur"
+     }
+    }
+   }
+  },
+  {
+   "id": "cur_rows",
+   "component": "List",
+   "children": {
+    "path": "/view/other",
+    "componentId": "cur_row"
+   }
+  },
+  {
+   "id": "cur_row",
+   "component": "Text",
+   "text": {
+    "@call": "formatCurrency",
+    "args": {
+     "value": {
+      "@path": "value"
+     },
+     "currency": {
+      "@path": "label"
+     }
+    }
+   }
+  }
+ ],
+ "top": [
+  {
+   "id": "cur_home",
+   "order": 21
+  },
+  {
+   "id": "cur_rows",
+   "order": 21
+  }
+ ],
+ "settings": [
+  {
+   "label": "Home currency (three letters, like EUR)",
+   "type": "text",
+   "path": "/settings/currency",
+   "default": "{{currency}}"
+  }
+ ],
+ "actions": {
+  "new": [
+   {
+    "reset": "/draft"
+   },
+   {
+    "set": "/ui/editing",
+    "to": ""
+   },
+   {
+    "$if": "date",
+    "then": {
+     "set": "/draft/{{date}}",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    }
+   },
+   {
+    "set": "/draft/cur",
+    "to": [
+     {
+      "@path": "/view/homecur"
+     }
+    ]
+   },
+   {
+    "go": "add"
+   }
+  ]
+ }
+}

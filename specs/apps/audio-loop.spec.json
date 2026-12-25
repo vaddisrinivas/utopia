@@ -1445,6 +1445,18 @@
           }
          }
         }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "on"
+          },
+          "then": "Leave this sound out",
+          "else": "Include this sound"
+         }
+        }
        }
       },
       {

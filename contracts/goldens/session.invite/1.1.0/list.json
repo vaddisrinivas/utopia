@@ -1,0 +1,13 @@
+{
+ "v": 2,
+ "id": "e95305f98dc645bd",
+ "session": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaa-aaaa-aaaa-aaaa-aaaa-aaaa",
+ "app": "notes",
+ "role": "viewer",
+ "transport": "eventual",
+ "relay": "https://relay.example.com",
+ "from": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "name": "Asha",
+ "exp": 1798161933865,
+ "sig": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

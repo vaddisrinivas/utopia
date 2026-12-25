@@ -12,10 +12,10 @@ describe("the capability generator", () => {
     expect(caps.map((c) => c.name)).toEqual(["game", "ar", "rtc", "scene3d", "plot3d", "thumb3d"]); // by `order`
     expect(componentsOf(caps).map((c) => c.name)).toEqual(["Game", "ARScene", "Scene3D", "Plot3D", "Thumb3D"]);
     expect(permissionsOf(caps)).toEqual(["ar", "rtc"]);
-    expect(screenOf(caps)).toEqual(["arStart", "rtcJoin"]);
+    expect(screenOf(caps)).toEqual(["arStart"]);
     const gen = readFileSync("packages/spec/src/language.gen.ts", "utf8");
     expect(gen).toContain('export const CAP_PERMISSIONS = ["ar", "rtc"] as const;');
-    expect(gen).toContain('export const CAP_SCREEN: readonly string[] = ["arStart", "rtcJoin"];');
+    expect(gen).toContain('export const CAP_SCREEN: readonly string[] = ["arStart"];');
     expect(gen).toMatch(/"Skia", "Game", "Rive", "ARScene", "Scene3D", "Plot3D", "Thumb3D", "VegaChart"\]/); // each in its old place (`after`)
     const reg = readFileSync("packages/capabilities/registry.gen.ts", "utf8"), rend = readFileSync("packages/kit/capabilities/index.gen.ts", "utf8");
     expect(reg).toContain("export const MANIFESTS: readonly Capability[] = [cap0, cap1, cap2, cap3, cap4, cap5];");

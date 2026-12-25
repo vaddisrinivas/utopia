@@ -1,0 +1,780 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generate > fills a family spec for a new plain app > falls through 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+  ],
+  "fixes": [],
+  "log": [
+    [
+      "specFirst",
+      "count words",
+      2,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > fills a family spec for a new plain app > made 1`] = `
+{
+  "asked": [],
+  "fixes": [
+    "f",
+  ],
+  "log": [
+    [
+      "specFirst",
+      "count words",
+      2,
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [
+    {
+      "a": 1,
+    },
+  ],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > fills a family spec for a new plain app > made, no spec 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "specFirst",
+      "count words",
+      2,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > fills a family spec for a new plain app > needs a guide 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: A 3D viewer
+
+Building-block guide (exact props; utopia-check enf",
+    ],
+  ],
+  "fixes": [],
+  "log": [
+    [
+      "specFirst",
+      "count words",
+      2,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > fills a family spec for a new plain app > out of money 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "specFirst",
+      "count words",
+      2,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+    [
+      "specFirst",
+      "count words",
+      undefined,
+    ],
+  ],
+  "result": "Error: billing",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > on a small model > change 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [],
+  "result": "NeedsKey: Changing an app needs your own AI key or server. Add one, then try again.",
+  "seen": [],
+  "statuses": [],
+}
+`;
+
+exports[`generate > on a small model > new 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "App idea: track runs
+Today is 2026-12-23.",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Run Log | about undefined | actions save,edit,remove,cancel,share,here,map,new",
+  "seen": [],
+  "statuses": [
+    "Sketching…",
+  ],
+}
+`;
+
+exports[`generate > patches the spec of a spec-backed app > out of money 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "patch",
+      "count words",
+    ],
+    [
+      "patch",
+      "count words",
+    ],
+    [
+      "patch",
+      "count words",
+    ],
+  ],
+  "result": "Error: quota exceeded",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+  ],
+}
+`;
+
+exports[`generate > patches the spec of a spec-backed app > patch failed 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Here is an existing Utopia app:
+{"name":"Word Counter","description":"Words, cha",
+    ],
+    [
+      3,
+      "That file failed validation:
+warning: the app is unchanged: make the change that",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [
+    [
+      "patch",
+      "count words",
+    ],
+    [
+      "patch",
+      "count words",
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+    "Remixing…",
+    "Fixing 1…",
+    "Fixing 2…",
+  ],
+}
+`;
+
+exports[`generate > patches the spec of a spec-backed app > patched 1`] = `
+{
+  "asked": [],
+  "fixes": [
+    "mended",
+  ],
+  "log": [
+    [
+      "patch",
+      "count words",
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [
+    {
+      "s": 1,
+    },
+  ],
+  "statuses": [
+    "Remixing…",
+  ],
+}
+`;
+
+exports[`generate > patches the spec of a spec-backed app > spec path off 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Here is an existing Utopia app:
+{"name":"Word Counter","description":"Words, cha",
+    ],
+    [
+      3,
+      "That file failed validation:
+warning: the app is unchanged: make the change that",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [
+    [
+      "patch",
+      "count words",
+    ],
+    [
+      "patch",
+      "count words",
+    ],
+    [
+      "patch",
+      "count words",
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+    "Fixing 1…",
+    "Fixing 2…",
+  ],
+}
+`;
+
+exports[`generate > tries the intent path first when asked > falls through 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+  ],
+  "fixes": [],
+  "log": [
+    [
+      "intent",
+      "count words",
+      {
+        "base": "intent of Word Counter",
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > tries the intent path first when asked > made 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "intent",
+      "count words",
+      {
+        "base": "intent of Word Counter",
+        "rounds": 2,
+      },
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > tries the intent path first when asked > no catalog 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "intent",
+      "count words",
+      {
+        "base": "intent of Word Counter",
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+  ],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > tries the intent path first when asked > out of money 1`] = `
+{
+  "asked": [],
+  "fixes": [],
+  "log": [
+    [
+      "intent",
+      "count words",
+      {
+        "base": "intent of Word Counter",
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+    [
+      "intent",
+      "count words",
+      {
+        "base": undefined,
+        "rounds": 2,
+      },
+    ],
+  ],
+  "result": "Error: unauthorized",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > about kept 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Here is an existing Utopia app:
+{"name":"Word Counter","description":"Words, cha",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about {"purpose":"count"} | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > change never valid 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Here is an existing Utopia app:
+{"name":"Word Counter","description":"Words, cha",
+    ],
+    [
+      3,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Error: Could not build a valid app — try describing it differently.
+No JSON in reply",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+    "Fixing 1…",
+    "Fixing 2…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > fixed second time 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > guided after all 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+    [
+      1,
+      "App idea: count words
+Today is 2026-12-23.",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Run Log | about undefined | actions save,edit,remove,cancel,share,here,map,new",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+    "Fixing 2…",
+    "Sketching…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > nothing works 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+    [
+      1,
+      "App idea: count words
+Today is 2026-12-23.",
+    ],
+    [
+      1,
+      "App idea: count words
+Today is 2026-12-23.",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Error: Could not build a valid app — try describing it differently.
+No JSON in reply",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+    "Fixing 2…",
+    "Sketching…",
+    "Trying again…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > played 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+When the app was played with scripted add / edit / ",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > probe fails 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > protected 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Here is an existing Utopia app:
+{"name":"Word Counter","description":"Words, cha",
+    ],
+    [
+      3,
+      "That file failed validation:
+action:unused is protected (utopia.about.protected)",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Error: Could not build a valid app — try describing it differently.
+No JSON in reply",
+  "seen": [],
+  "statuses": [
+    "Remixing…",
+    "Fixing 1…",
+    "Fixing 2…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > talks 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Talk: no",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > warned file stands 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+warning: action unused: no button triggers it
+Fix e",
+    ],
+    [
+      5,
+      "That file failed validation:
+No JSON in reply
+Fix every problem. Reply with the ",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share,unused",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+    "Fixing 2…",
+  ],
+}
+`;
+
+exports[`generate > writes the whole file, repairing it > warning repaired 1`] = `
+{
+  "asked": [
+    [
+      1,
+      "Build this app: count words",
+    ],
+    [
+      3,
+      "That file failed validation:
+warning: action unused: no button triggers it
+Fix e",
+    ],
+  ],
+  "fixes": [],
+  "log": [],
+  "result": "Word Counter | about undefined | actions run,clear,copy,share",
+  "seen": [],
+  "statuses": [
+    "Imagining…",
+    "Fixing 1…",
+  ],
+}
+`;

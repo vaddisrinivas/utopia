@@ -1,7 +1,7 @@
 // The 3D format shared by Scene3D (three.js on WebGPU), ARScene (the same engine) and the lanes after them (ADR 0023): types and parsing only, no React, so checks and tests use it directly.
 // Data only (ADR 0021, 0023): models are glTF/glb files, there are no scripts and no shaders, and every source is the app's own or on a declared host.
 // Units: metres for position and size, degrees for rotation. A `size` or `scale` of one number is a cube.
-import { hostOk } from "./draw";
+import { hostName, hostOk } from "./draw";
 import { LIMITS, bytesOf } from "@utopia/spec/src/format";
 import { isObj as obj } from "@utopia/util/obj";
 
@@ -78,7 +78,7 @@ export function arProblems(d: Record<string, unknown>, meta: { permissions?: str
   const chk = (what: string, src: unknown, gltf: boolean) => {
     if (obj(src)) return; // bound: checked when it runs
     if (typeof src !== "string" || !src) return void out.push(`${at}: ${what} needs a "src"`);
-    if (!srcOk(src, hosts)) out.push(`${at}: ${what} loads from ${new URL(src, "file:///").hostname || "a link"}, which isn't in utopia.hosts; add the host (and permission "web"), or use a file the app holds`);
+    if (!srcOk(src, hosts)) out.push(`${at}: ${what} loads from ${hostName(src)}, which isn't in utopia.hosts; add the host (and permission "web"), or use a file the app holds`);
     if (gltf && !GLTF.test(src)) out.push(`${at}: ${what} must be a .glb or .gltf file`);
   };
   const images = Array.isArray(d.images) ? d.images : [];
@@ -250,7 +250,7 @@ export function roomView(nodes: readonly Holder[], viewer: Viewer, hosts: readon
   const file = viewer === "ios" ? m.usdz : m.src;
   if (!file) return { note: NO_VIEWER };
   if (!/^https:/i.test(file)) return { note: "The system AR viewer needs the model at an https link; a file inside the app can't be shared with it" };
-  if (!srcOk(file, hosts)) return { note: `Model blocked: ${new URL(file, "file:///").hostname} isn't in this app's hosts` };
+  if (!srcOk(file, hosts)) return { note: `Model blocked: ${hostName(file)} isn't in this app's hosts` };
   return { url: viewer === "ios" ? file : `https://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(file)}&mode=ar_preferred` };
 }
 export const NO_BUILD = "On iPhone the scene opens in your room from Safari; open this app there, or ask its author to add a usdz to the model";

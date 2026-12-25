@@ -1,10 +1,10 @@
 # planner-event-calendar — Calendar
 
 ## data
-start #ed98337130 events:[16] calendars:[6] settings:object draft:object ui:object view:object $version:number $me:object
+start #faffd1bb20 events:[16] calendars:[6] settings:object draft:object ui:object view:object $version:number $me:object
 computed /view/now = "2026-03-14"
 computed /view/d = "2026-03-14"
-computed /view/wk = "2026-03-09"
+computed /view/wk = "2026-03-08"
 computed /view/title = "March 2026"
 computed /view/dayTitle = "Saturday, March 14"
 computed /view/dayShort = "Sat, Mar 14"
@@ -62,12 +62,12 @@ newer data kept: 2
       TextField#tex7 label="Quick add" value="" variant="shortText" placeholder="Lunch Friday 1pm at Bistro" weight=1
       Button#but9 action=quick_add{} variant="borderless" @accessibility={"label":"Quick add: read the sentence and open the event"}
         Text#tex8 text="Add"
+    Text#tex21 text="Sat, Mar 14" weight=1 align="center"
     Row#row22 align="center"
       Button#but12 action=prev_week{} variant="borderless" @accessibility={"label":"Previous week"}
         Text#tex11 text="«"
       Button#but14 action=prev_day{} variant="borderless" @accessibility={"label":"Previous day"}
         Text#tex13 text="‹"
-      Text#tex21 text="Sat, Mar 14" weight=1 align="center"
       Button#but16 action=next_day{} variant="borderless" @accessibility={"label":"Next day"}
         Text#tex15 text="›"
       Button#but18 action=next_week{} variant="borderless" @accessibility={"label":"Next week"}
@@ -75,7 +75,7 @@ newer data kept: 2
       Button#but20 action=to_today{} variant="borderless"
         Text#tex19 text="Today"
     Row#row26 align="center"
-      ChoicePicker#cals displayStyle="chips" direction="horizontal" value=[] options=[{"dot":"🔵","id":"0","label":"🔵 Personal","name":"Pers…#3ca902fbab @accessibility={"label":"Calendars shown"}
+      ChoicePicker#cals displayStyle="chips" direction="horizontal" value=[] options=[{"dot":"🔵","id":"0","label":"🔵 Personal","name":"Pers…#3ca902fbab weight=1 @accessibility={"label":"Calendars shown"}
       Button#but25 action=all_kinds{} variant="borderless" @accessibility={"label":"Show all calendars"}
         Text#tex24 text="All"
     Tabs#views tabs=["Month","Week","Day","Agenda","Plan","Tasks","Invites…#0b7032c900
@@ -88,7 +88,7 @@ newer data kept: 2
               rows /view/day ×0
             Text#tex51 text="A free day. Tap + Event, or type it above." variant="caption"
       tab 1:
-        TimeGrid#g7 data=[{"allDay":false,"date":"2026-02-23","done":false,"id"…#1dca110e27 date="2026-03-09" value="" days=7 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 hourHeight=44 snap=15 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Week time grid"}
+        TimeGrid#g7 data=[{"allDay":false,"date":"2026-02-23","done":false,"id"…#1dca110e27 date="2026-03-08" value="" days=7 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 hourHeight=44 snap=15 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Week time grid"}
       tab 2:
         TimeGrid#g1 data=[{"allDay":false,"date":"2026-02-23","done":false,"id"…#1dca110e27 date="2026-03-14" value="" days=1 zone2="" startHour=6 endHour=23 workStart=9 workEnd=17 hourHeight=44 snap=15 action=edit{} slot={} onSlot={"event":{"name":"new_at"}} moved={} onMove={"event":{"name":"moved"}} @accessibility={"label":"Day time grid"}
       tab 3:
@@ -101,12 +101,12 @@ newer data kept: 2
                 Text#tex39 text=∅
                 Column#col42 weight=1
                   Text#tex40 text="**Team stand-up** ↻ 🔔"
-                  Text#tex41 text="2026-03-16 09:30 · 15 min · 📍 Room 4" variant="caption"
-                Button#but44 action=tick{"done":false,"id":"s1","task":false} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex41 text="Mon, Mar 16 09:30 · 15 min · 📍 Room 4" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s1","task":false} variant="borderless" @accessibility={"label":"Mark done"} visible=false
                   Text#tex43 text=""
                 Button#but46 variant="borderless" action=edit{"id":"s1","occ":"2026-03-16"} @accessibility={"label":"Edit event"}
                   Icon#ico45 name="pencil-outline"
-              … 89 more rows #36f3d3cec5
+              … 89 more rows #bda9a3161d
           Text#tex58 text="" variant="caption"
       tab 4:
         Column#t_plan
@@ -139,12 +139,12 @@ newer data kept: 2
                 Text#tex39 text=∅
                 Column#col42 weight=1
                   Text#tex40 text="**Rent due** 🔔"
-                  Text#tex41 text="2026-01-01 · All day" variant="caption"
-                Button#but44 action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex41 text="Thu, Jan 1 · All day" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s4","task":true} variant="borderless" @accessibility={"label":"Mark done"} visible=true
                   Text#tex43 text="⬜️"
                 Button#but46 variant="borderless" action=edit{"id":"s4"} @accessibility={"label":"Edit event"}
                   Icon#ico45 name="pencil-outline"
-              … 2 more rows #2abb9d8be7
+              … 2 more rows #e0cd2887d9
           Text#tex83 text="" variant="caption"
           Text#tex84 text="### Done"
           List#lis85 item={"view":"row47"} tap=false
@@ -155,7 +155,7 @@ newer data kept: 2
           List#lis99 item={"view":"col97"}
             rows /view/invites ×1
               Column#col97
-                Text#tex94 text="**Design review** · 2026-12-17 14:00"
+                Text#tex94 text="**Design review** · Thu, Dec 17 14:00"
                 Text#tex95 text="From Jordan Example <jordan@example.com>" variant="caption"
             action "Yes" action=rsvp{"id":"s13","status":"yes"}
             action "Maybe" action=rsvp{"id":"s13","status":"maybe"}
@@ -192,12 +192,12 @@ newer data kept: 2
                 Text#tex39 text=∅
                 Column#col42 weight=1
                   Text#tex40 text="**Book club** 🔔"
-                  Text#tex41 text="2026-01-29 19:00 · 90 min · 📍 Library" variant="caption"
-                Button#but44 action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Mark done"}
+                  Text#tex41 text="Thu, Jan 29 19:00 · 90 min · 📍 Library" variant="caption"
+                Button#but44 action=tick{"done":false,"id":"s6","task":false} variant="borderless" @accessibility={"label":"Mark done"} visible=false
                   Text#tex43 text=""
                 Button#but46 variant="borderless" action=edit{"id":"s6"} @accessibility={"label":"Edit event"}
                   Icon#ico45 name="pencil-outline"
-              … 4 more rows #760df5e59b
+              … 4 more rows #4cf51b5011
           Text#tex125 text="" variant="caption"
 
 ## screen event
@@ -276,6 +276,7 @@ newer data kept: 2
         … 5 more rows #cc3ed099ba
       action "Rename" action=edit_cal{"id":"0","name":"Personal"}
       action "Remove" action=del_cal{"id":"0"}
+    ChoicePicker#newcal label="New events go to" displayStyle="chips" variant="mutuallyExclusive" value="0" options=[{"dot":"🔵","id":"0","label":"🔵 Personal","name":"Pers…#3ca902fbab
     List#lis20 item={"view":"col18"} tap=false
       rows /view/calEdit ×0
     Button#but22 action=new_cal{} variant="primary"
@@ -328,16 +329,16 @@ newer data kept: 2
       Text#tex40 text="Done"
 
 ## actions
-after_sync args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title":"📅 Team stand-…#d344547c39
-  headless refused "Calendar is doing that too often"
+after_sync args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","before":"600","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title"…#3ffed055ed
+  headless ok "Done" #22637c1d58
 all_kinds button={}
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 attach button={} native=[["pickFile",{}]]
   /draft/file = "file:///docs/a.pdf"
   /ui/picked/name = "a.pdf"
   /ui/picked/size = 1200
   /ui/picked/uri = "file:///docs/a.pdf"
-bring_blocks button={} toast=["Brought in your Day Blocks: 6. They are events on the Focus and Work calendars, tasks kept."] native=[["notify",{"cancel":"ev-blk-s1"}],["notify",{"cancel":"ev-blk-s1-2"}],["notify",{"at":"2026-12-07T11:30:00.000Z","body":"11:30 Room 2","id":"…#78cc2ebeda
+bring_blocks button={} toast=["Brought in your Day Blocks: 6. They are events on the Focus and Work calendars, tasks kept."] native=[["notify",{"cancel":"ev-blk-s1"}],["notify",{"cancel":"ev-blk-s1-2"}],["notify",{"at":"2026-12-07T11:30:00.000Z","before":"0","body":"11:30 R…#1b1dce2126
   /events = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#6f3762c2ca
   /ui/blocksDone = true
   /view/blocksOffer = []
@@ -346,16 +347,16 @@ bring_blocks button={} toast=["Brought in your Day Blocks: 6. They are events on
   /view/tasks = [{"date":"2026-01-01","done":false,"id":"s4","kind":"0…#d5066b5cc4
   /view/tasksDone = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-12-07",…#af2aa9e459
   /view/year = [{"allDay":true,"date":"2026-01-01","done":false,"id":…#a5579f9de6
-  headless ok "Brought in your Day Blocks: 0. They are events on the Focus a…#489eaa0d20 #7efbe76676
+  headless ok "Brought in your Day Blocks: 0. They are events on the Focus a…#489eaa0d20 #d889c521fc
 cancel button={}
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 cancel_cal args={}
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 del_cal button={"id":"0"} toast=["The first calendar stays: rename it instead"]
-  headless ok "Calendar removed: its events moved to the first one" #8bf4298812
+  headless ok "Calendar removed: its events moved to the first one" #4fa910b153
 directions event={} toast=["Add a place first"]
 duplicate args={} toast=["Save it first"]
-  headless ok "Save it first" #994af0137b
+  headless ok "Save it first" #22637c1d58
 edit button={} →event
   /draft/date = ∅
   /draft/done = ∅
@@ -379,71 +380,72 @@ edit button={} →event
   /ui/rf/raw = ""
   /ui/rf/repeat = [""]
   /ui/rf/until = ""
-  headless ok "Done" #f9712cb23e
+  headless ok "Done" #e8bda06585
 edit_cal button={"id":"0","name":"Personal"}
   /ui/cal/id = "0"
   /ui/cal/name = "Personal"
   /view/calEdit = [{"id":"c"}]
-  headless ok "Done" #34ead640b5
+  headless ok "Done" #308ae58ea5
 end_here args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #994af0137b
+  headless ok "Open it from its date in the calendar first" #22637c1d58
 go_cals button={} →calendars
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 go_sync button={} →more
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 ics_in button={} native=[["pickFile",{"text":true,"types":["text/calendar"]}]]
   /ui/file/name = "a.pdf"
   /ui/file/size = 1200
   /ui/file/uri = "file:///docs/a.pdf"
 ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"calendar.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSCA…#f670006d4e
-import button={} toast=["Phone calendar: 0 new, 0 changed, 0 gone"] native=[["events",{"back":30,"days":365,"max":500}],["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tu…#dc1073d2ea
+import button={} toast=["Phone calendar: 0 new, 0 changed, 0 gone"] native=[["events",{"back":30,"days":365,"max":500}],["notify",{"at":"2026-03-16T09:20:00.000Z","before":"600","body":"09:30 Room 4","id":"ev-s1","rep…#18e40cfa00
   /ui/m/events = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#9932163a53
   /ui/m/push = []
   /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
   /ui/sync/device = "2026-03-14T15:09:26.000Z"
-  headless refused "Calendar is doing that too often"
+  headless ok "Phone calendar: 0 new, 0 changed, 0 gone" #05ddf22a4b
 invite event={} toast=["Add guests and save first"]
 moved args={} toast=["Moved to  "] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}],["haptic",null]]
   /ui/it = ∅
-  headless ok "Moved to  " #94d6b0648d
+  headless refused "Calendar: Only part of it was done, and that part is saved. Don't run it again" #e707f47119
 new button={} →event
   /draft/date = "2026-03-14"
-  headless ok "Done" #0552a6a34a
+  headless ok "Done" #8790195663
 new_at args={} →event
   /draft/date = ∅
   /draft/time = ∅
-  headless ok "Done" #fa22816423
+  headless ok "Done" #8caf711ee9
 new_cal button={}
   /ui/cal/id = "new"
   /view/calEdit = [{"id":"c"}]
-  headless ok "Done" #d8f5c53421
+  headless ok "Done" #5f1e6028c9
 new_focus button={} →event
   /draft/date = "2026-03-14"
   /draft/kind/0 = "5"
   /draft/lead/0 = "0"
   /draft/task = true
   /draft/title = "Focus block"
-  headless ok "Done" #8a40cb6622
+  headless ok "Done" #685db1c61a
 next_day button={}
   /ui/day = "2026-03-15"
   /view/d = "2026-03-15"
   /view/dayShort = "Sun, Mar 15"
   /view/dayTitle = "Sunday, March 15"
-  headless ok "Done" #c73dacb347
+  /view/wk = "2026-03-15"
+  headless ok "Done" #7643d8cdb1
 next_week button={}
   /ui/day = "2026-03-21"
   /view/d = "2026-03-21"
   /view/dayShort = "Sat, Mar 21"
   /view/dayTitle = "Saturday, March 21"
-  /view/wk = "2026-03-16"
-  headless ok "Done" #56fe8ebcc1
+  /view/wk = "2026-03-15"
+  headless ok "Done" #3f78d9bc8a
 open_link event={} toast=["Add a link first"]
 plan_slot button={"time":"08:00"} →event
   /draft/date = "2026-03-14"
   /draft/time = "08:00"
   /ui/slot/date = "2026-03-14"
   /ui/slot/time = "08:00"
-  headless ok "Done" #9173067725
+  headless ok "Done" #4332b69208
 prev_day button={}
   /ui/day = "2026-03-13"
   /view/d = "2026-03-13"
@@ -452,35 +454,35 @@ prev_day button={}
   /view/dayTitle = "Friday, March 13"
   /view/planFree = [{"mins":90,"time":"08:00","until":"09:30"},{"mins":48…#e524d53e3b
   /view/s/hours = 2.3
-  headless ok "Done" #f1220bab01
+  headless ok "Done" #84ff5793da
 prev_week button={}
   /ui/day = "2026-03-07"
   /view/d = "2026-03-07"
   /view/dayShort = "Sat, Mar 7"
   /view/dayTitle = "Saturday, March 7"
-  /view/wk = "2026-03-02"
-  headless ok "Done" #ccd37aac38
+  /view/wk = "2026-03-01"
+  headless ok "Done" #7d3772e688
 print_agenda button={} native=[["print",{"text":"**Monday, March 16**\n\n- 09:30–09:45 Team stand-up · Room 4\n- 10:00–12:00 Deep work\n\n**Tuesday, March 17**\n\n- 09:30–0…#b8328a6980
 quick_add button={} toast=["Type what and when, like: Lunch with Sam Friday 1pm at Bistro"]
-  headless ok "Type what and when, like: Lunch with Sam Friday 1pm at Bistro" #994af0137b
-refresh_reminders args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title":"📅 Team stand-…#d344547c39
-  headless refused "Calendar is doing that too often"
+  headless ok "Type what and when, like: Lunch with Sam Friday 1pm at Bistro" #22637c1d58
+refresh_reminders args={} native=[["notify",{"at":"2026-03-16T09:20:00.000Z","before":"600","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","thu","fri"],"title"…#3ffed055ed
+  headless ok "Done" #22637c1d58
 remind_one args={} native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}]]
-  headless ok "Done" #994af0137b
+  headless ok "Done" #22637c1d58
 remove args={} toast=["Event deleted"] native=[["notify",{"cancel":"ev-"}],["notify",{"cancel":"ev--2"}]]
-  headless ok "Event deleted" #994af0137b
+  headless ok "Event deleted" #22637c1d58
 rsvp button={"id":"s13","status":"yes"} toast=["Add your email under Guests first"]
 save button={} toast=["Give it a title"]
-  headless ok "Give it a title" #994af0137b
+  headless ok "Give it a title" #22637c1d58
 save_cal args={} toast=["Give the calendar a name"]
-  headless ok "Give the calendar a name" #994af0137b
+  headless ok "Give the calendar a name" #22637c1d58
 save_one args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #994af0137b
+  headless ok "Open it from its date in the calendar first" #22637c1d58
 share button={} native=[["share","📅 Calendar: next 7 days\n• Team stand-up\n• Deep work\n• Team stand-up\n• Yoga class\n• Team stand-up\n• Deep work\n• Team stand-up…#edeeb6c19f
 share_link event={} toast=["Save it first"]
 skip_one args={} toast=["Open it from its date in the calendar first"]
-  headless ok "Open it from its date in the calendar first" #994af0137b
-sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"use":"caldav.pull"}],["connector",{"file":"s1@utopia.ics","ics":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar/…#43a53a7c7f
+  headless ok "Open it from its date in the calendar first" #22637c1d58
+sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"use":"caldav.pull"}],["connector",{"file":"s1@utopia.ics","ics":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar/…#5b9c1d6293
   /events/0/src = "caldav"
   /events/0/uid = "s1@utopia"
   /events/1/src = "caldav"
@@ -513,6 +515,7 @@ sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native
   /events/14/uid = "s15@utopia"
   /events/15/src = "caldav"
   /events/15/uid = "s16@utopia"
+  /ui/c = []
   /ui/m/events = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#4891e45b8b
   /ui/m/push = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#6ff802f24f
   /ui/m/stats = {"added":0,"removed":0,"sent":16,"updated":0}
@@ -2055,14 +2058,14 @@ sync_caldav button={} toast=["CalDAV: 0 new, 0 changed, 0 gone, 16 sent"] native
   /view/year/557/uid = "s3@utopia"
   /view/year/558/src = "caldav"
   /view/year/558/uid = "s6@utopia"
-  headless refused "Calendar is doing that too often"
-sync_feed button={} toast=["Subscribed calendar: 0 new, 0 changed, 0 gone"] native=[["connector",{"use":"feed.pull"}],["notify",{"at":"2026-03-16T09:20:00.000Z","body":"09:30 Room 4","id":"ev-s1","repeat":["mon","tue","wed","…#d08ce75d1d
+  headless ok "CalDAV: 0 new, 0 changed, 0 gone, 0 sent" #1f3f3c4803
+sync_feed button={} toast=["Subscribed calendar: 0 new, 0 changed, 0 gone"] native=[["connector",{"use":"feed.pull"}],["notify",{"at":"2026-03-16T09:20:00.000Z","before":"600","body":"09:30 Room 4","id":"ev-s1","repeat":["mon…#d8b6510fc5
   /ui/m/events = [{"date":"2026-01-05","done":false,"id":"s1","kind":"1…#9932163a53
   /ui/m/push = []
   /ui/m/stats = {"added":0,"removed":0,"sent":0,"updated":0}
   /ui/sync/feed = "2026-03-14T15:09:26.000Z"
-  headless refused "Calendar is doing that too often"
-sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"from":"2025-12-14T00:00:00Z","use":"gcal.list"}],["connector",{"event":{"description":"Three lines each: done, next, blocked."…#9447ae09c0
+  headless ok "Subscribed calendar: 0 new, 0 changed, 0 gone" #802399467f
+sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 16 sent"] native=[["connector",{"from":"2025-12-14T00:00:00Z","use":"gcal.list"}],["connector",{"event":{"description":"Three lines each: done, next, blocked."…#b441b0e79f
   /events/0/src = "google"
   /events/0/uid = "s1@utopia"
   /events/1/src = "google"
@@ -3637,21 +3640,21 @@ sync_google button={} toast=["Google Calendar: 0 new, 0 changed, 0 gone, 16 sent
   /view/year/557/uid = "s3@utopia"
   /view/year/558/src = "google"
   /view/year/558/uid = "s6@utopia"
-  headless refused "Calendar is doing that too often"
+  headless ok "Google Calendar: 0 new, 0 changed, 0 gone, 0 sent" #8b8b6858fa
 tick button={"done":false,"id":"s1","task":false} toast=["Open it and tick “It's a task” to track it"]
-  headless ok "Done" #994af0137b
+  headless refused "Calendar: Only part of it was done, and that part is saved. Don't run it again" #22637c1d58
 to_calendar event={} toast=["Pick a date first"]
 to_today button={}
   /ui/day = "2026-03-14"
-  headless ok "Done" #63f1833e8a
+  headless ok "Done" #6704ade5dc
 use_slot button={"time":"08:00"}
   /draft/time = "08:00"
-  headless ok "Done" #ef49c69afb
+  headless ok "Done" #c465b965fa
 video_link button={} toast=["Video call link added: guests join from the link, no account needed"]
   /draft/link = "https://meet.jit.si/Utopia110534277155762431"
-  headless ok "Video call link added: guests join from the link, no account needed" #19a1839370
+  headless ok "Video call link added: guests join from the link, no account needed" #132d16eb46
 
-## expressions ×180
+## expressions ×191
 {"@call":"addDays","args":{"date":{"@call"…#2f92b67f4a → "2026-04-17"
 {"@call":"addDays","args":{"date":{"@call"…#6e81edc5f3 → "2026-05-18"
 {"@call":"addDays","args":{"date":{"@call"…#09badd9115 → "2026-01-16"
@@ -3677,7 +3680,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"and","args":{"values":[{"@call":…#28f6169459 → false
 {"@call":"and","args":{"values":[{"@call":…#b490841d53 → false
 {"@call":"concat","args":{"values":["blk-"…#d00faa67db → "blk-"
-{"@call":"concat","args":{"values":["e",{"…#1a7d519857 → "e2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["e",{"…#fc716a1359 → "e0000000000000009"
 {"@call":"concat","args":{"values":["https…#ced2de883c → "https://meet.jit.si/Utopia569300741464969519"
 {"@call":"concat","args":{"values":["📅 ",{…#b5b8a17132 → "📅 \n"
 {"@call":"concat","args":{"values":[{"@cal…#8d9db074a0 → "2025-12-14T00:00:00Z"
@@ -3691,11 +3694,16 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"describeRule","args":{"item":{"d…#27f92cf9bb → ""
 {"@call":"dot","args":{"k":{"@path":"id"}}} → ! Unknown function dot
 {"@call":"dot","args":{"k":{"@path":"kind"}}} → ! Unknown function dot
+{"@call":"eq","args":{"a":{"@call":"first"…#612d55df56 → false
 {"@call":"eq","args":{"a":{"@path":"/$event/id"},"b":"0"}} → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#6a2a3433b4 → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#f653ac97e9 → true
 {"@call":"eq","args":{"a":{"@path":"/ui/cal/id"},"b":"new"}} → false
 {"@call":"eq","args":{"a":{"@path":"/view/…#864a8513ef → false
+{"@call":"exclude","args":{"list":{"@path"…#b98345fd27 → []
+{"@call":"exclude","args":{"list":{"@path"…#ac8cbc73ef → []
+{"@call":"exclude","args":{"list":{"@path"…#e18d68a556 → []
+{"@call":"exclude","args":{"list":{"@path"…#dafec82437 → []
 {"@call":"filter","args":{"list":{"@path":…#868647cd50 → [{"date":"2026-12-17","done":false,"id":"s13",…#cf54bacaf3
 {"@call":"filter","args":{"list":{"@path":…#d2f8735ed6 → []
 {"@call":"filter","args":{"list":{"@path":…#c662bdbf57 → []
@@ -3707,6 +3715,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"first","args":{"value":{"@path":"/draft/lead"}}} → "3600"
 {"@call":"first","args":{"value":{"@path":"/draft/lead2"}}} → "none"
 {"@call":"first","args":{"value":{"@path":"/draft/repeat"}}} → ""
+{"@call":"first","args":{"value":{"@path":…#e3202602ba → "0"
 {"@call":"first","args":{"value":{"@path":"/view/soon"}}} → {"allDay":false,"date":"2026-03-16","done":fal…#88c8a6ddfe
 {"@call":"formatDate","args":{"format":"EE…#c02c9d6738 → "Sat, Mar 14"
 {"@call":"formatDate","args":{"format":"EE…#ca7675525c → "Saturday, March 14"
@@ -3718,10 +3727,10 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"formatString","args":{"value":"$…#68f763bf36 → " "
 {"@call":"formatString","args":{"value":"$…#7e9efedc3b → " (copy)"
 {"@call":"formatString","args":{"value":"$…#7eee22fc75 → "0 of 0"
-{"@call":"formatString","args":{"value":"$…#d32f60fccf → " · All day"
+{"@call":"formatString","args":{"value":"$…#d9d624d78a → " · All day"
 {"@call":"formatString","args":{"value":"$…#7ee47f9749 → "All day"
 {"@call":"formatString","args":{"value":"${time}–${until}"}} → "–"
-{"@call":"formatString","args":{"value":"*…#ed41885173 → "**** ·  "
+{"@call":"formatString","args":{"value":"*…#625cd73d05 → "**** ·  "
 {"@call":"formatString","args":{"value":"*…#df7af1da45 → "**** 🔔"
 {"@call":"formatString","args":{"value":"*…#88728fc843 → "**Day Blocks found:** 6 blocks from your old Day Blocks app."
 {"@call":"formatString","args":{"value":"B…#26b15a7e9f → "Brought in your Day Blocks: 6. They are event…#93378ee5ad
@@ -3743,6 +3752,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"formatString","args":{"value":"e…#050b6ba2ef → "ev-"
 {"@call":"formatString","args":{"value":"e…#2f97850115 → "ev--2"
 {"@call":"formatString","args":{"value":"📅…#22ca486efb → "📅 "
+{"@call":"fromGoogle","args":{"list":{"@path":"/ui/g"}}} → []
 {"@call":"groupSum","args":{"by":"date","f…#4e0c7509fa → [{"label":"2026-03-16","value":135},{"label":"…#e598d78b7d
 {"@call":"gt","args":{"a":{"@call":"length…#3140c4f751 → false
 {"@call":"guestList","args":{"list":{"@pat…#ceed690c44 → []
@@ -3760,7 +3770,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"if","args":{"condition":{"@call"…#12edee4e28 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#a1d41e8391 → "## New event"
 {"@call":"if","args":{"condition":{"@call"…#a330ba95ed → []
-{"@call":"if","args":{"condition":{"@call"…#df225b64f7 → "0"
+{"@call":"if","args":{"condition":{"@call"…#2e5c1df096 → "0"
 {"@call":"if","args":{"condition":{"@call"…#8530cd54be → "none"
 {"@call":"if","args":{"condition":{"@call"…#a0864ead08 → "A free day. Tap + Event, or type it above."
 {"@call":"if","args":{"condition":{"@call"…#70c7fc78ac → "No tasks today. Make a block a task by tickin…#f1cb0222ef
@@ -3771,10 +3781,13 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"if","args":{"condition":{"@call"…#86748570d3 → "Team stand-up · 2026-03-16 09:30"
 {"@call":"if","args":{"condition":{"@call"…#14800d7084 → ""
 {"@call":"if","args":{"condition":{"@call"…#5db3290038 → []
-{"@call":"if","args":{"condition":{"@call"…#59ea3886df → ""
+{"@call":"if","args":{"condition":{"@call"…#cd278921ec → ""
+{"@call":"if","args":{"condition":{"@call"…#a373674499 → ""
 {"@call":"if","args":{"condition":{"@path"…#24eb858047 → ""
 {"@call":"if","args":{"condition":{"@path"…#611828e8be → ""
-{"@call":"importIcs","args":{"list":{"@pat…#a31fc5dea0 → {"events":[{"date":"2026-01-05","done":false,"…#e8eebb1dac
+{"@call":"importIcs","args":{"list":{"@pat…#a31fc5dea0 → {"events":[{"date":"2026-01-05","done":false,"…#e3b19c9c29
+{"@call":"isEmpty","args":{"value":{"@call…#65cb44f848 → false
+{"@call":"isEmpty","args":{"value":{"@call…#e41e27302b → false
 {"@call":"isEmpty","args":{"value":{"@call…#71783a20e5 → true
 {"@call":"isEmpty","args":{"value":{"@path…#52a5e71047 → true
 {"@call":"isEmpty","args":{"value":{"@path…#14880558cb → true
@@ -3800,8 +3813,8 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"makeRule","args":{"count":{"@pat…#79f4956d4d → ""
 {"@call":"mergeSync","args":{"local":{"@pa…#f0b9c5da19 → {"events":[{"date":"2026-01-05","done":false,"…#4242ce8a76
 {"@call":"mergeSync","args":{"local":{"@pa…#d5667a7a7d → {"events":[{"date":"2026-01-05","done":false,"…#4242ce8a76
-{"@call":"mergeSync","args":{"local":{"@pa…#872f746d8f → {"events":[{"date":"2026-01-05","done":false,"…#df0d5cf3fb
-{"@call":"mergeSync","args":{"local":{"@pa…#c41c149c32 → {"events":[{"date":"2026-01-05","done":false,"…#a0047da947
+{"@call":"mergeSync","args":{"local":{"@pa…#4a889d683d → {"events":[{"date":"2026-01-05","done":false,"…#a0047da947
+{"@call":"mergeSync","args":{"local":{"@pa…#d7a50e6990 → {"events":[{"date":"2026-01-05","done":false,"…#df0d5cf3fb
 {"@call":"moveOne","args":{"item":{"@path"…#febab296e6 → {"date":"","mins":60,"time":"","updated":"2026…#cd74d12725
 {"@call":"moveOne","args":{"item":{"@path"…#f7eeade48e → {}
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
@@ -3814,6 +3827,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"or","args":{"values":[{"@call":"…#823418760c → true
 {"@call":"pickIn","args":{"field":"kind","…#7633e8c3eb → [{"date":"2026-01-05","done":false,"id":"s1","…#9932163a53
 {"@call":"pluck","args":{"field":"id","lis…#a3a2652195 → ["0","1","2","3","4","5"]
+{"@call":"readIcs","args":{"text":{"@path":"/ui/c"}}} → []
 {"@call":"required","args":{"value":{"@pat…#a29b131acc → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#49b6aacbdd → 0
 {"@call":"ruleForm","args":{"item":{"@path":"/draft"}}} → {"count":"","days":[],"every":1,"nth":[""],"ra…#aaabf62c84
@@ -3822,7 +3836,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"sort","args":{"by":"date","desc"…#16c8c3f3f1 → [{"date":"2026-01-29","done":false,"id":"s6","…#d63f52c589
 {"@call":"sort","args":{"by":"date","desc"…#4a019669eb → []
 {"@call":"sort","args":{"by":"date","list"…#d9fd31e867 → [{"date":"2026-01-01","done":false,"id":"s4","…#14d5017418
-{"@call":"startOf","args":{"date":{"@path"…#8a4d80868d → "2026-03-09"
+{"@call":"startOf","args":{"date":{"@path"…#8a4d80868d → "2026-03-08"
 {"@call":"take","args":{"list":{"@call":"f…#77a34cdc07 → [{"mins":720,"time":"08:00","until":"20:00"}]
 {"@call":"take","args":{"list":{"@call":"f…#756ec3b73f → [{"mins":720,"time":"08:00","until":"20:00"}]
 {"@call":"take","args":{"list":{"@path":"/…#8706fa6fb6 → [{"allDay":false,"date":"2026-03-16","done":fa…#7d2e5d150e
@@ -3830,5 +3844,5 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"writeIcs","args":{"list":{"@path…#996fde8fb6 → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#9d2d521ff3
 {"@call":"writeIcs","args":{"list":{"@path":"/events"}}} → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#066f82d103
-{"@call":"writeIcs","args":{"list":{"@path…#752157c6ea → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#8a956a4689
+{"@call":"writeIcs","args":{"list":{"@path…#752157c6ea → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#ae6c9ecba9
 {"@call":"writeIcs","args":{"list":{"@path…#97c751464e → "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//U…#f1f60436af

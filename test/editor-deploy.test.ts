@@ -21,7 +21,10 @@ describe("web deploys build the editor", () => {
     mkdirSync(join(d, "_expo")); mkdirSync(join(d, "assets"));
     writeFileSync(join(d, "index.html"), "<html><head></head><body></body></html>"); writeFileSync(join(d, "sw.js"), 'const FILES = []; "utopia-dev"');
     expect(() => execFileSync(process.execPath, ["scripts/pwa.mjs", d], { stdio: "pipe" })).toThrow(/build:editor/);
+    mkdirSync(join(d, "editor")); writeFileSync(join(d, "editor/index.html"), "");
+    expect(() => execFileSync(process.execPath, ["scripts/pwa.mjs", d], { stdio: "pipe" })).toThrow(/embed\.html/);
   });
+  it("build:editor, which every deploy path runs, writes the Embed frame too (REL-1)", () => expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["build:editor"]).toContain("scripts/embed-build.mts"));
 });
 describe("editor to app messages", () => {
   it("accepts the five shapes of protocol v1 and refuses the rest", () => {

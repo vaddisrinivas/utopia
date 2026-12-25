@@ -2,9 +2,10 @@
 // in place: each cell is a field that writes /<list>/<row>/<field>. Arrow keys, Enter and Shift+Enter move between cells (Left and Right at the edge of the text, as in a spreadsheet), the first
 // column is editable with `item.edit: true`, and `grid: {add, remove, list}` (labelled actions run in the row's scope; `list` is the stored list when the rows shown are a filtered or sorted view of it: a cell writes there, found by `id`) add a row under the table and remove one with a button at its end.
 // Collection.tsx draws the rows; this file draws a cell, the totals row, the add button and the keys.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, Text, TextInput, View } from "react-native";
 import { coerce, neighbour, total, type CellKind, type Total } from "@utopia/blocks/grid";
+import { localeMark } from "@utopia/util/decimal";
 import type { NodeApi } from "@utopia/core/Surface";
 import { glyph } from "@utopia/ui/glyph";
 import { theme } from "@utopia/theme/theme";
@@ -21,6 +22,8 @@ const shown = (v: unknown) => (v === undefined || v === null ? "" : Array.isArra
 export function GridCell({ m, row, base, node, name, at, grow }: { m: Edit; row: Record<string, unknown>; base: string | null; node: NodeApi; name: string; at: [number, number]; grow: object }) {
   const kind = kindOf(m), label = `${m.label !== undefined ? node.string(m.label) : m.field}, ${name}`, bind = { "@path": `${base}/${m.field}` }, value = row[m.field];
   const tag = { dataSet: { gcell: `${at[0]},${at[1]}` } } as object;
+  const [draft, setDraft] = useState<string>(); // what is being typed, shown while it still says what is stored ("12.0" stores 12)
+  const mark = localeMark(locale()) ?? ".";
   if (!kind || base === null) return <Text {...gridcell} numberOfLines={2} style={[{ color: c.muted, fontFamily: f, fontSize: t.sm }, grow]} {...tag}>{shown(value)}</Text>;
   if (kind === "check") {
     const on = value === true;
@@ -28,7 +31,7 @@ export function GridCell({ m, row, base, node, name, at, grow }: { m: Edit; row:
   }
   return (
     <View {...gridcell} style={grow} {...tag}>
-      <TextInput value={shown(value)} onChangeText={(v) => node.write(bind, coerce(kind, v))} aria-label={label} selectTextOnFocus inputMode={kind === "number" ? "decimal" : "text"}
+      <TextInput value={draft !== undefined && coerce(kind, draft, mark) === value ? draft : typeof value === "number" && mark === "," ? String(value).replace(".", ",") : shown(value)} onChangeText={(v) => { setDraft(v); node.write(bind, coerce(kind, v, mark)); }} onBlur={() => setDraft(undefined)} aria-label={label} selectTextOnFocus inputMode={kind === "number" ? "decimal" : "text"}
         style={{ color: c.text, fontFamily: f, fontSize: t.sm, backgroundColor: c.bg, borderWidth: 1, borderColor: c.border, borderRadius: r.sm, paddingHorizontal: s(2), paddingVertical: s(1.5), minHeight: theme.minTarget - 8, textAlign: kind === "number" ? "right" : "left", fontVariant: kind === "number" ? ["tabular-nums"] : undefined }} />
     </View>
   );

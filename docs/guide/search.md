@@ -36,15 +36,33 @@ The index is built each time you open search, from what's on your device. It is 
 
 ## Phone and computer search (Spotlight)
 
-The plan is to also offer your items to the system search: Spotlight on iPhone and iPad, and on-device app search on Android. A result would open Utopia at that item. The part that hands items to the system is built, but no phone build connects it yet, so system search doesn't find your Utopia items today.
+On iPhone, iPad and the Mac app you can also find an app's items in Spotlight. It is **off** until you turn it on, for one app at a time:
+
+1. Open the app, then its **⋯** menu and its settings.
+2. Turn on **Find …'s items in this device's search**.
+
+Turning it on puts each item's title and one detail into the system's search: **titles become visible there to anyone using the unlocked device**.
+
+**A tap on a result opens the app, not the row.**
+
+The entries are taken out when you turn the switch off, delete the item, clear the app's data, lock the app, take away its access or remove it, and when a restore or a sync removes items. A mode that hides the app, and locking Utopia to one other app, take them out while they last.
+
+Never offered: locked apps, games, drafts and screen state, fields named like a password, code, PIN, key, token or card number, text that looks like a key or a sync or share link, and your connected accounts.
+
+At most 1,000 items of one app (the newest) and 5,000 in all.
+
+**Android:** search inside Utopia; the phone's own search finds only the apps. There is no switch there.
+
+**Upgrading to 2.8.8:** earlier Mac apps put your apps' items into Spotlight without asking. They are removed at the first start of 2.8.8.
 
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- |
-| Yes, inside Utopia | Yes, inside Utopia | Inside Utopia; Spotlight not yet | Inside Utopia; system search not yet |
+| Inside Utopia | Inside Utopia and Spotlight | Inside Utopia and Spotlight | Inside Utopia only |
 
 ## Limits
 
 - Search finds list items. It doesn't search files, photos or an app's static text.
-- Spotlight and Android system search are not available yet.
+- A field with a secret under an ordinary name (a password typed into a note's text) can't be recognised. Don't turn the switch on for such an app.
+- If the system refuses a change (for example, a full disk), Utopia tries again at its next change or start.

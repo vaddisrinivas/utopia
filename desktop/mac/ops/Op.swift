@@ -25,6 +25,12 @@ protocol MacOp {
 }
 extension MacOp { static var native: Bool { true } }
 
+/// A number from the page within what Int and Date take: Int() ends the app on infinity or 1e300.
+func num(_ v: Any?, _ none: Double) -> Double {
+  guard let x = v as? Double, !x.isNaN else { return none }
+  return min(1e15, max(-1e15, x))
+}
+
 /// A required argument, or a Refused naming it.
 func need<T>(_ a: [String: Any], _ k: String, _ op: String) throws -> T {
   guard let v = a[k] as? T else { throw Refused(why: "\(op) needs \(k)") }

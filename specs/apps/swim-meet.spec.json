@@ -19,12 +19,20 @@
    {
     "key": "stroke",
     "label": "Stroke",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Free",
+     "Back",
+     "Breast",
+     "Fly",
+     "Relay"
+    ]
    },
    {
     "key": "best",
     "label": "Best",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -205,11 +213,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

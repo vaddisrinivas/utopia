@@ -6,6 +6,7 @@
     "@utopia/a2ui": "*",
     "@utopia/ai": "*",
     "@utopia/blocks": "*",
+    "@utopia/net": "*",
     "@utopia/runtime": "*",
     "@utopia/util": "*"
   },

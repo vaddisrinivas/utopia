@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The Board block: moves between columns and places, rules on a move, columns (add, rename, reorder, WIP, remove), several boards, and the rendered board.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
 import { A2uiSurface } from "@utopia/core/Surface";
 import { utopiaRendererCatalog } from "@utopia/kit/catalog/utopiaCatalog";
@@ -9,7 +9,6 @@ import { addColumn, applyRules, columnsFor, columnsOf, lay, moveCard, nudge, ove
 import { utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 
-afterEach(cleanup);
 const s = { field: "stage" };
 const cards: Card[] = [
   { id: "a", title: "A", stage: "Todo" }, { id: "b", title: "B", stage: "Doing" }, { id: "c", title: "C", stage: "Todo" }, { id: "d", title: "D", stage: "Done" },
@@ -93,6 +92,11 @@ describe("the Board component", () => {
     mount();
     for (const t of ["Todo", "Doing", "Done", "Write spec", "High", "Ana", "1/2", "Drop cards here"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     expect(screen.getByText("1/1")).toBeTruthy(); // Doing: one of a limit of one
+  });
+  it("offers no move past the first or the last column", () => {
+    mount();
+    const moves = (name: string) => { fireEvent.click(screen.getByRole("button", { name: `Edit column ${name}` })); const has = ["left", "right"].filter((d) => screen.queryByRole("button", { name: `Move column ${d}` })); fireEvent.click(screen.getByRole("button", { name: "Done editing column" })); return has; };
+    expect(["Todo", "Doing", "Done"].map(moves)).toEqual([["right"], ["left", "right"], ["left"]]);
   });
   it("moves a card with its arrow, writes the list, and runs the rule", () => {
     const now = mount();

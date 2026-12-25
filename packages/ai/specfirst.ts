@@ -1,6 +1,7 @@
 // Spec-first generation: the model fills a small family spec (family, fields, seed rows), a JSON Schema made from the zod shape below holds it,
 // and the family generator (packages/ai/family.ts compose, the one that makes the catalog apps) expands it into the full app. No second generator.
 // Apps no family covers (family "none": games, 3D, AR, anything that is not a list of one kind of item) fall back to full-JSON generation.
+import { amountText } from "@utopia/util/decimal";
 import { z } from "zod";
 import { complete, compose, families, type Variant } from "./family";
 import { autofix } from "./autofix";
@@ -55,7 +56,7 @@ export function toVariant(s: Spec): Variant {
   const taken = new Set(s.fields.map((f) => f.key)), keys = new Map<string, string>();
   for (const f of s.fields) { const k = canon(f.key, f.type, taken); if (k !== f.key) { keys.set(f.key, k); taken.add(k); } }
   const fields = s.fields.map((f) => ({ key: keys.get(f.key) ?? f.key, label: f.label, type: f.type, ...(f.type === "choice" && f.options.length ? { options: f.options } : {}), ...(f.unit ? { unit: f.unit } : {}), ...(f.min != null ? { min: f.min } : {}), ...(f.max != null ? { max: f.max } : {}) }));
-  const cell = (v: string, t: string) => (t === "number" ? Number(v) || 0 : t === "bool" ? v === "true" : v);
+  const cell = (v: string, t: string) => (t === "number" ? Number(amountText(v) ?? 0) : t === "bool" ? v === "true" : v);
   const seed = s.seed.map((row) => Object.fromEntries(fields.map((f, i) => [f.key, cell(row[i] ?? "", f.type)])));
   return complete({ family: s.family, id: s.id, name: s.name, icon: s.icon, color: s.color, category: s.category, desc: s.desc, item: s.item, items: s.items, kind: s.kind, fields, seed }, undefined, true);
 }

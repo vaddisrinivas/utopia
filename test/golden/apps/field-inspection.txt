@@ -1,7 +1,7 @@
 # field-inspection — Site Inspection
 
 ## data
-start #a8def39aa8 inspections:[2] columns:[3] draft:object ui:object view:object settings:object $me:object
+start #875bfbe634 inspections:[2] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "when"
 computed /view/desc = false
 computed /view/list = [{"fixed":true,"id":"s1","name":"Pump house","notes":"…#9ef385b827
@@ -15,45 +15,49 @@ computed /view/s/soon = 0
 computed /view/chart = [{"label":"Pass","value":92},{"label":"Follow up","value":61}]
 computed /view/s/pct = 50
 computed /view/s/dow = "sat"
+computed /view/mapped = [{"fixed":true,"id":"s1","name":"Pump house","notes":"…#9ef385b827
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/locked = false
 computed /view/md = "# Site Inspection\n\n- Pump house\n- North gate"
+computed /view/shown/count = 2
+computed /view/shown/done = 1
+computed /view/shown/soon = 0
 reload same; reopen same
 without /inspections: filled
-migrate 0→1: /$golden = 46; /$version = 1
+migrate 0→1: /$golden = 52; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Site Inspection" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share inspections"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share inspections"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
-        Text#add_t text="+ Inspection"
+      Button#add variant="primary" action=new{} visible=true
+        Text#add_t text="+ Add"
     Row#lock_row visible=false
       Button#lock_btn action=unlock{}
         Text#lock_btn_t text="Unlock"
-    Text#tip variant="caption" text="Works offline; syncs when you are back online."
+    Text#tip variant="caption" text="Works offline; syncs when you are back online." visible=true
     Badge#late_badge text="0 late" tone="warn" visible=false
-    Row#stats
+    Row#stats visible=true
       Stat#st_count label="Inspections" value=2
       Stat#st_done label="Fixed" value="1/2"
       Stat#st_soon label="Next 7 days" value=0
-    Row#quick_row align="center"
+    Row#quick_row align="center" visible=true
       TextField#quick_f label="Quick add" placeholder="e.g. Pump house tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Inspections","Board","Map","Table","Chart","Stats","More"]
+    Tabs#tabs tabs=["Inspections","Board","Map","Table","Chart","Stats","More"] visible=true
       tab 0:
-        Column#t_list visible=true
+        Column#t_list
           TextField#search label="Search" placeholder="Find inspections…" value=""
           ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Pass","value":"P…#7512abc923
           ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["when"] options=[{"label":"Site","value":"name"},{"label":"Date","valu…#1daf86ce20
-          List#list item={"meta":["when","status","score"],"title":"name"}
+          List#list item={"image":"photo","meta":["when","status","score"],"title":"name"}
             rows /view/list ×2
-              item title=["Pump house"] meta=["2026-12-13","Pass",92]
-              … 1 more rows #df2b5f2f57
+              item title=["Pump house"] meta=["2026-12-13","Pass",92] image=[null]
+              … 1 more rows #619283dce5
             primary "Reopen" action=toggle{"id":"s1","v":true}
             action "Edit" action=edit{"id":"s1"}
             action "Duplicate" action=dup{"fixed":true,"id":"s1","name":"Pump house","n…#755ad79f9d
@@ -79,7 +83,7 @@ newer data kept: 2
       tab 5:
         Column#t_stats
           Ring#progress value=1 max=2 size=92 label="1 of 2 Fixed"
-          Plot#chart variant="donut" title="By Result" data=[{"label":"Pass","value":92},{"label":"Follow up","value":61}]
+          Plot#chart variant="donut" title="Score by Result" data=[{"label":"Pass","value":92},{"label":"Follow up","value":61}]
           Heatmap#heat title="Inspections by day" data=[{"fixed":true,"id":"s1","name":"Pump house","notes":"…#9ef385b827 dateKey="when" weeks=12
           Text#stats_note variant="caption" text="2 inspections"
       tab 6:
@@ -99,118 +103,127 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New inspection"
-    TextField#in_name label="Site" variant="shortText" value="" placeholder="e.g. Pump house" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#588bb991f2
-    DateTimeInput#in_when label="Date" enableDate=true quick=false value=""
-    ChoicePicker#in_status label="Result" displayStyle="chips" value=["Pass"] options=[{"label":"Pass","value":"Pass"},{"label":"Fail","valu…#56bd7d7624
-    Slider#in_score label="Score" min=0 max=100 steps=100 value=0
-    CheckBox#in_fixed label="Fixed" value=false
-    TextField#in_notes label="Notes" variant="longText" value=""
-    Button#f_notes_dict action=dictate{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Site" variant="shortText" value="" placeholder="e.g. Pump house" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#588bb991f2 visible=true
+    DateTimeInput#in_when label="Date" enableDate=true quick=false value="" visible=true
+    ChoicePicker#in_status label="Result" displayStyle="chips" value=["Pass"] options=[{"label":"Pass","value":"Pass"},{"label":"Fail","valu…#56bd7d7624 visible=true
+    Slider#in_score label="Score" min=0 max=100 steps=100 value=0 visible=true
+    CheckBox#in_fixed label="Fixed" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
       Text#f_notes_dict_t text="Dictate notes"
-    Text#f_contact variant="caption" text=""
-    Button#f_who action=who{}
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
       Text#f_who_t text="Pick from contacts"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
       Text#f_shot_t text="Photo"
-    Button#f_ocr action=ocr{}
+    Button#f_ocr action=ocr{} visible=true
       Text#f_ocr_t text="Read the words in the photo"
-    Text#f_place variant="caption" text="No place saved yet"
-    Button#f_here action=here{}
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
       Text#f_here_t text="Use my location"
-    Text#f_code variant="caption" text=""
-    Button#f_scan action=scan{}
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
       Text#f_scan_t text="Scan barcode or QR"
-    Button#f_rec action=record{}
+    Button#f_rec action=record{} visible=true
       Text#f_rec_t text="Record or stop a voice note"
     AudioPlayer#f_play url="" visible=false
-    Button#f_loop action=loop_note{}
+    Button#f_loop action=loop_note{} visible=true
       Text#f_loop_t text="Loop the note for 10 minutes"
-    CheckBox#f_remind label="Remind me on the Date" value=false
-    Button#save variant="primary" action=save{}
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## screen edit
   Column#root
     Text#title text="## Edit inspection"
-    TextField#in_name label="Site" variant="shortText" value="" placeholder="e.g. Pump house" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#588bb991f2
-    DateTimeInput#in_when label="Date" enableDate=true quick=false value=""
-    ChoicePicker#in_status label="Result" displayStyle="chips" value=["Pass"] options=[{"label":"Pass","value":"Pass"},{"label":"Fail","valu…#56bd7d7624
-    Slider#in_score label="Score" min=0 max=100 steps=100 value=0
-    CheckBox#in_fixed label="Fixed" value=false
-    TextField#in_notes label="Notes" variant="longText" value=""
-    Button#f_notes_dict action=dictate{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_name label="Site" variant="shortText" value="" placeholder="e.g. Pump house" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#588bb991f2 visible=true
+    DateTimeInput#in_when label="Date" enableDate=true quick=false value="" visible=true
+    ChoicePicker#in_status label="Result" displayStyle="chips" value=["Pass"] options=[{"label":"Pass","value":"Pass"},{"label":"Fail","valu…#56bd7d7624 visible=true
+    Slider#in_score label="Score" min=0 max=100 steps=100 value=0 visible=true
+    CheckBox#in_fixed label="Fixed" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
       Text#f_notes_dict_t text="Dictate notes"
-    Text#f_contact variant="caption" text=""
-    Button#f_who action=who{}
+    Text#f_contact variant="caption" text="" visible=true
+    Button#f_who action=who{} visible=true
       Text#f_who_t text="Pick from contacts"
-    Image#f_photo variant="mediumFeature" url="" description="Photo"
-    Button#f_shot action=photo{}
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
       Text#f_shot_t text="Photo"
-    Button#f_ocr action=ocr{}
+    Button#f_ocr action=ocr{} visible=true
       Text#f_ocr_t text="Read the words in the photo"
-    Text#f_place variant="caption" text="No place saved yet"
-    Button#f_here action=here{}
+    Text#f_place variant="caption" text="No place saved yet" visible=true
+    Button#f_here action=here{} visible=true
       Text#f_here_t text="Use my location"
-    Text#f_code variant="caption" text=""
-    Button#f_scan action=scan{}
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
       Text#f_scan_t text="Scan barcode or QR"
-    Button#f_rec action=record{}
+    Button#f_rec action=record{} visible=true
       Text#f_rec_t text="Record or stop a voice note"
     AudioPlayer#f_play url="" visible=false
-    Button#f_loop action=loop_note{}
+    Button#f_loop action=loop_note{} visible=true
       Text#f_loop_t text="Loop the note for 10 minutes"
-    CheckBox#f_remind label="Remind me on the Date" value=false
-    Row#f_reach
+    CheckBox#f_remind label="Remind me on the Date" value=false visible=true
+    Row#f_reach visible=true
       Button#f_call action=call{}
         Text#f_call_t text="Call"
       Button#f_text action=text{}
         Text#f_text_t text="Text"
       Button#f_mail action=mail{}
         Text#f_mail_t text="Email"
-    Button#f_map action=map{}
+    Button#f_map action=map{} visible=true
       Text#f_map_t text="Open in maps"
-    Svg#f_bar svg="" width=220 height=70
+    Svg#f_bar svg="" width=220 height=70 visible=true
     QR#f_qr value="" size=120 visible=false
-    Button#f_cal action=calendar{"at":"","title":""}
+    Button#f_cal action=calendar{"at":"","title":""} visible=true
       Text#f_cal_t text="Add to calendar"
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete inspection"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #9ea3e46f6c
+  headless ok "Done" #93cd9781dc
 after_save args={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e4ae5cdb3d
 bg_sync args={} native=[["background",{"off":true,"run":"digest"}]]
-  headless ok "Done" #67e19d7b69
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"Site Inspection: "}]]
-  /ui/added = "added"
+  headless ok "Done" #e4ae5cdb3d
+calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Site Inspection: "}]]
+  /ui/added = true
 call button={} toast=["No phone number saved. Pick from contacts."]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e4ae5cdb3d
 delete_row button={"id":"s1"} toast=["Inspection deleted"]
   /inspections = [{"fixed":false,"id":"s2","name":"North gate","notes":…#92fa55a972
   /view/base = [{"fixed":false,"id":"s2","name":"North gate","notes":…#92fa55a972
   /view/chart = [{"label":"Follow up","value":61}]
   /view/list = [{"fixed":false,"id":"s2","name":"North gate","notes":…#92fa55a972
+  /view/mapped = [{"fixed":false,"id":"s2","name":"North gate","notes":…#92fa55a972
   /view/md = "# Site Inspection\n\n- North gate"
   /view/s/avg = 61
   /view/s/count = 1
   /view/s/done = 0
   /view/s/pct = 0
   /view/s/total = 61
-  headless ok "Inspection deleted" #67e19d7b69
+  /view/shown/count = 1
+  /view/shown/done = 0
+  headless ok "Inspection deleted" #e4ae5cdb3d
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -220,13 +233,16 @@ dup button={"fixed":true,"id":"s1","name":"Pump house","notes":"","score"…#755
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","fixed":true,"id":"0…#c481df73a9
   /view/chart/0/value = 184
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","fixed":true,"id":"0…#c481df73a9
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","fixed":true,"id":"0…#c481df73a9
   /view/md = "# Site Inspection\n\n- Pump house\n- Pump house\n- North gate"
   /view/s/avg = 81.7
   /view/s/count = 3
   /view/s/done = 2
   /view/s/pct = 67
   /view/s/total = 245
-  headless ok "Inspection copied" #99e4cb15d8
+  /view/shown/count = 3
+  /view/shown/done = 2
+  headless ok "Inspection copied" #5ce114567c
 edit button={"id":"s1"} →edit
   /draft/audio = ∅
   /draft/code = ∅
@@ -244,77 +260,85 @@ edit button={"id":"s1"} →edit
   /draft/when = "2026-12-13"
   /ui/editing = "s1"
   /view/history/0/item = {"fixed":true,"id":"s1","name":"Pump house","notes":""…#755ad79f9d
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #47fd2f4ec8
 here button={} native=[["location",null],["haptic",null]]
   /draft/lat = 47.6062
   /draft/lng = -122.3321
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #a95ca84695
+  headless ok "Done" #1c306e3f08
 live button={} native=[["invite",null]]
 loop_note button={} toast=["Record a note first"]
-  headless ok "Record a note first" #67e19d7b69
+  headless ok "Record a note first" #e4ae5cdb3d
 mail button={} toast=["No email saved. Pick from contacts."]
 map button={} toast=["No place saved for this one"]
 new button={} →add
   /draft/when = "2026-03-14"
-  headless ok "Done" #65ebe03fe5
+  headless ok "Done" #e68bd7df97
 ocr button={} toast=["Take a photo first"]
-  headless ok "Take a photo first" #67e19d7b69
+  headless ok "Take a photo first" #e4ae5cdb3d
 pdf button={} native=[["pdf",{"text":"# Site Inspection\n\n- Pump house\n- North gate","title":"Site Inspection"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Site Inspection\n\n- Pump house\n- North gate","title":"Site Inspection"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #e4ae5cdb3d
 record button={} native=[["record",null]]
   /draft/audio = "file:///docs/note.m4a"
 remove button={} toast=["Inspection deleted"]
-  headless ok "Inspection deleted" #67e19d7b69
+  headless ok "Inspection deleted" #e4ae5cdb3d
 row_add args={} native=[["haptic",null]]
   /inspections = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#5f70bcb4a1
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#5f70bcb4a1
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#5f70bcb4a1
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","audio":"","code":""…#5f70bcb4a1
   /view/md = "# Site Inspection\n\n- New inspection\n- Pump house\n- North gate"
   /view/s/avg = 51
   /view/s/count = 3
-  /view/s/late = 1
   /view/s/pct = 33
-  headless ok "Done" #0c91e24f85
+  /view/shown/count = 3
+  headless ok "Done" #4d1bf7633b
 save button={} toast=["Site is required"]
-  headless ok "Site is required" #67e19d7b69
+  headless ok "Site is required" #e4ae5cdb3d
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"field-inspection.md","text":"# Site Inspection\n\n- Pump house\n- North gate"}]]
 share button={} native=[["share","Site Inspection\n• Pump house\n• North gate"]]
 speak button={"more":"","text":"Pump house"} native=[["speak","Pump house. "]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #e4ae5cdb3d
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /inspections = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7037cd61ea
   /ui/said = "two lattes and a croissant"
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7037cd61ea
   /view/chart = [{"label":"—","value":0},{"label":"Pass","value":92},{…#91963b160d
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7037cd61ea
+  /view/mapped = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#7037cd61ea
   /view/md = "# Site Inspection\n\n- two lattes and a croissant\n- …#48ea0dc440
   /view/s/count = 3
   /view/s/pct = 33
+  /view/shown/count = 3
 text button={} toast=["No phone number saved. Pick from contacts."]
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /inspections/0/fixed = false
   /view/base/0/fixed = false
   /view/list/0/fixed = false
+  /view/mapped/0/fixed = false
   /view/s/done = 0
   /view/s/pct = 0
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 0
+  headless refused "Site Inspection: What it was to change isn't there, so nothing changed"
 unlock button={} native=[["unlock",null]]
-  /ui/open = true
+  /$open = true
 who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/name = "Ada Lovelace"
 
-## expressions ×56
+## expressions ×62
+{"@call":"and","args":{"values":[{"@call":…#f4cb225373 → false
 {"@call":"and","args":{"values":[{"@call":…#c3d6007dc3 → false
+{"@call":"and","args":{"values":[{"@call":…#1b076dab35 → false
+{"@call":"and","args":{"values":[{"@call":…#e51488f38a → false
 {"@call":"and","args":{"values":[{"@path":…#77e7c53960 → false
-{"@call":"and","args":{"values":[{"@path":…#32b4fb3199 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"barcode","args":{"kind":"code128…#18cb11080e → ""
 {"@call":"concat","args":{"values":["# Sit…#3df9aed82e → "# Site Inspection\n\n- Pump house\n- North gate"
@@ -322,9 +346,10 @@ who button={} native=[["pickContact",null]]
 {"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
 {"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
 {"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
-{"@call":"count","args":{"above":{"when":{…#afe327d6ee → 0
-{"@call":"count","args":{"below":{"when":{…#49015fc0d0 → 0
+{"@call":"count","args":{"above":{"when":"…#8d1a50d73c → 0
+{"@call":"count","args":{"above":{"when":{…#593aa50640 → 0
 {"@call":"count","args":{"list":{"@path":"…#aeb07a2897 → 1
+{"@call":"exclude","args":{"list":{"@path"…#204ac85546 → [{"fixed":true,"id":"s1","name":"Pump house","…#9ef385b827
 {"@call":"find","args":{"id":{"@path":"/$e…#64a08c1946 → null
 {"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "Pass"
 {"@call":"formatString","args":{"value":"$…#17dc4cb85f → "2 inspections"
@@ -336,17 +361,19 @@ who button={} native=[["pickContact",null]]
 {"@call":"formatString","args":{"value":"f…#e452caae10 → "field-inspection-"
 {"@call":"formatString","args":{"value":"h…#9ff70f0141 → "https://maps.google.com/?q=,"
 {"@call":"groupSum","args":{"by":"status",…#ebc905c7da → [{"label":"Pass","value":92},{"label":"Follow up","value":61}]
-{"@call":"gt","args":{"a":{"@path":"/view/s/late"},"b":0}} → false
-{"@call":"if","args":{"condition":{"@call"…#34c7db143d → [{"fixed":true,"id":"s1","name":"Pump house","…#9ef385b827
+{"@call":"if","args":{"condition":{"@call"…#28450ad5b7 → [{"fixed":true,"id":"s1","name":"Pump house","…#9ef385b827
 {"@call":"if","args":{"condition":{"@call"…#3185c82b49 → ""
 {"@call":"if","args":{"condition":{"@call"…#6f39af4a94 → ""
 {"@call":"if","args":{"condition":{"@call"…#38f71d96b7 → "No place saved yet"
 {"@call":"if","args":{"condition":{"@call"…#d8349a9887 → ""
 {"@call":"if","args":{"condition":{"@call"…#f9e3293b14 → "when"
+{"@call":"if","args":{"condition":{"@path"…#1fea7e0fac → [{"fixed":true,"id":"s1","name":"Pump house","…#9ef385b827
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 2
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 1
+{"@call":"if","args":{"condition":{"@path"…#708cc76111 → 0
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 2
 {"@call":"if","args":{"condition":{"@path"…#784c03fd6c → "Done"
 {"@call":"isEmpty","args":{"value":{"@path…#376ab647dd → true
-{"@call":"isEmpty","args":{"value":{"@path":"/$event/lat"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#6ccd00bb60 → true
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#947853a090 → true
@@ -356,12 +383,12 @@ who button={} native=[["pickContact",null]]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/quick"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#df64620113 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/inspections"}}} → 2
-{"@call":"not","args":{"value":{"@call":"i…#8e6076e114 → false
 {"@call":"not","args":{"value":{"@call":"i…#a1517a6fb3 → false
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
 {"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#fa4e265ad3 → false
-{"@call":"parseText","args":{"fields":["na…#2e87f62e7c → {}
+{"@call":"or","args":{"values":[{"@call":"…#79faa89bc2 → true
+{"@call":"parseText","args":{"fields":{"au…#b2d0635a45 → {}
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 50
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#79b8737880 → 76.5

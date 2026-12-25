@@ -5,7 +5,7 @@
  "icon": "stethoscope",
  "color": "#10b981",
  "category": "Family",
- "desc": "Log vet visits, treatments and next checks.",
+ "desc": "Log vet visits, treatments and what they cost.",
  "item": "visit",
  "items": "visits",
  "tip": "Keep vaccine proof handy.",

@@ -6,7 +6,7 @@ import { SvgXml } from "react-native-svg";
 import type { Engine } from "@utopia/native/scene3dEngine";
 import type { RiveProps } from "@utopia/native/RivePlayer";
 import { skiaReady } from "@utopia/native/skiaReady";
-import { bindSvg, cleanSvg, drawBlocked, parseDraw, vegaSpec } from "@utopia/blocks/draw";
+import { bindSvg, cleanSvg, drawBlocked, hostName, parseDraw, vegaSpec } from "@utopia/blocks/draw";
 import { parseScene, srcBlocked, type Scene, type Tokens } from "@utopia/blocks/scene3d";
 import { vegaSvg } from "@utopia/blocks/vega";
 import { vegaTheme } from "@utopia/core/chartScale";
@@ -14,6 +14,7 @@ import { Guard } from "@utopia/core/Guard";
 import type { SceneDoc } from "@utopia/scene";
 import { DrawScene, Scene3DBar } from "./scene3dBar";
 import { KitHosts, useLoadable } from "@utopia/core/kit";
+import { w as tw } from "@utopia/core/host";
 import { useReduceMotion } from "@utopia/core/motion";
 import type { ComponentRenderer, NodeApi } from "@utopia/core/Surface";
 import { theme } from "@utopia/theme/theme";
@@ -74,7 +75,7 @@ const SkiaCanvas: ComponentRenderer = ({ def, node }) => {
   const drawKey = JSON.stringify(node.resolve(def.draw) ?? []), cmds = useMemo(() => parseDraw(JSON.parse(drawKey)), [drawKey]);
   const blocked = drawBlocked(cmds, hosts), moved = useRef(false), last = useRef(0);
   if (!Skia) return <Note>{"Skia drawing isn't available here"}</Note>;
-  if (blocked.length) return <Note>{`Drawing blocked: ${new URL(blocked[0]).hostname} isn't in this app's hosts`}</Note>;
+  if (blocked.length) return <Note>{`Drawing blocked: ${hostName(blocked[0])} isn't in this app's hosts`}</Note>;
   const drag = (e: Point) => {
     const p = at(e);
     if (def.onDrag && p && (e.nativeEvent.buttons ?? 1) > 0 && Date.now() - last.current > 50) { last.current = Date.now(); moved.current = true; node.dispatch(withCtx(def.onDrag, { x: p[0], y: p[1] })); }
@@ -83,7 +84,7 @@ const SkiaCanvas: ComponentRenderer = ({ def, node }) => {
   const live = def.onTap || def.onDrag;
   // Focusable, so Android TV's arrow keys reach it and Select taps the middle.
   return <View style={[{ width: w, height: h }, node.style]} {...node.a11y}>{live ? (
-    <Pressable focusable accessibilityRole="button" onPointerMove={drag as never}
+    <Pressable focusable accessibilityRole="button" aria-label={String(node.a11y["aria-label"] ?? tw("Drawing"))} onPointerMove={drag as never}
       onPressIn={() => { moved.current = false; }}
       onPress={(e) => { if (def.onTap && !moved.current) { const [x, y] = at(e as Point) ?? [w / 2, h / 2]; node.dispatch(withCtx(def.onTap, { x, y })); } }}>
       {pic}
@@ -94,7 +95,7 @@ const SkiaCanvas: ComponentRenderer = ({ def, node }) => {
 const Rive: ComponentRenderer = ({ def, node }) => {
   const ok = useLoadable(), still = useReduceMotion(), [failed, setFailed] = useState(""), [w, h] = size(node, def, 200, 200);
   const url = node.string(def.url), inputs = node.resolve(def.inputs) as Record<string, unknown> | undefined;
-  if (!url || !ok(url)) return <Note>{`Animation blocked: ${url ? new URL(url, "file:///").hostname || "that file" : "no url"} isn't in this app's hosts`}</Note>;
+  if (!url || !ok(url)) return <Note>{`Animation blocked: ${url ? hostName(url) : "no url"} isn't in this app's hosts`}</Note>;
   if (failed) return <Note>{failed}</Note>;
   const events = (def.events ?? {}) as Record<string, unknown>;
   return (
@@ -124,7 +125,7 @@ export function SceneView({ scene, doc, node, live, tap, fallback, onProblem }: 
   const view = <DrawScene scene={scene} still={still} fallback={fallback} onEngine={(e) => { engine.current = e; if (e) e.onSelect = (id) => tapRef.current(id); }} onProblem={report} />;
   return (
     <View style={[{ width: scene.width }, node.style]} {...node.a11y}>
-      {live ? <Pressable focusable accessibilityRole="button" onPointerMove={move as never}
+      {live ? <Pressable focusable accessibilityRole="button" aria-label={String(node.a11y["aria-label"] ?? tw("3D view"))} onPointerMove={move as never}
         onPressIn={(e) => { moved.current = false; drag.current = at(e as Point) ?? null; }} onPressOut={() => { drag.current = null; }}
         onPress={(e) => { const p = at(e as Point), id = !moved.current && p ? engine.current?.pick(p[0], p[1]) : undefined; if (id) tap(id); }}>{view}</Pressable> : view}
       {problem ? <Note>{problem}</Note> : null}
@@ -138,7 +139,7 @@ const Scene3D: ComponentRenderer = ({ def, node }) => {
   const hosts = useContext(KitHosts);
   const key = JSON.stringify(node.resolve({ width: def.width, height: def.height, background: def.background, camera: def.camera, environment: def.environment, lights: def.lights, nodes: def.nodes, autoRotate: def.autoRotate, vr: def.vr, viewInRoom: def.viewInRoom, planes: def.planes, gestures: def.gestures, images: def.images, scene: def.scene })), scene = useMemo(() => parseScene(JSON.parse(key), tokens()), [key]), doc = useMemo(() => (JSON.parse(key) as { scene?: SceneDoc }).scene, [key]); // `scene`: the scene document (sounds, physics, what to keep) the native AR view reads
   const blocked = srcBlocked(scene.nodes, [], hosts), onTap = useMemo(() => taps(def.nodes), [def.nodes]);
-  if (blocked.length) return <Note>{`Model blocked: ${new URL(blocked[0], "file:///").hostname || "that file"} isn't in this app's hosts`}</Note>;
+  if (blocked.length) return <Note>{`Model blocked: ${hostName(blocked[0])} isn't in this app's hosts`}</Note>;
   return <SceneView scene={scene} doc={doc} node={node} live={scene.camera.kind !== "fixed" || Object.keys(onTap).length > 0} tap={(id) => onTap[id] && node.dispatch(withCtx(onTap[id], { id }))} />;
 };
 export const DRAW = { Svg, VegaChart, Skia: SkiaCanvas, Rive, Scene3D };

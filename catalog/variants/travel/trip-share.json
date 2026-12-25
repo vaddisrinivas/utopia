@@ -1,0 +1,85 @@
+{
+ "family": "travel",
+ "id": "trip-share",
+ "name": "Road Trip Splits",
+ "icon": "car-estate",
+ "color": "#4ea3d8",
+ "category": "Travel",
+ "desc": "Split fuel, tolls and food on road trips, in several currencies: who owes whom, one currency at a time.",
+ "item": "cost",
+ "items": "costs",
+ "fields": [
+  {
+   "key": "what",
+   "label": "What",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "Date",
+   "type": "date"
+  },
+  {
+   "key": "amt",
+   "label": "Amount",
+   "type": "number",
+   "unit": "$",
+   "avg": false
+  },
+  {
+   "key": "who",
+   "label": "Who",
+   "type": "choice",
+   "options": [
+    "Me",
+    "Friend 1",
+    "Friend 2"
+   ]
+  },
+  {
+   "key": "cur",
+   "label": "Currency",
+   "type": "choice",
+   "options": [
+    "USD",
+    "EUR",
+    "GBP",
+    "CHF",
+    "JPY",
+    "INR",
+    "CAD",
+    "AUD"
+   ]
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "what": "Fuel",
+   "date": "2026-12-01",
+   "amt": 60,
+   "who": "Me"
+  },
+  {
+   "id": "s2",
+   "what": "Toll",
+   "date": "2026-12-01",
+   "amt": 12,
+   "who": "Friend 1"
+  },
+  {
+   "id": "s3",
+   "what": "Lunch",
+   "date": "2026-12-02",
+   "amt": 48,
+   "who": "Friend 2"
+  }
+ ],
+ "with": [
+  "place",
+  "currency",
+  "shares",
+  "sharescur"
+ ],
+ "kind": "list"
+}

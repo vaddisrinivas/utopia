@@ -93,10 +93,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "finished": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -492,6 +516,13 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "set": "/draft/finished",
      "to": {
       "@call": "today",
@@ -543,8 +574,8 @@
      "value": "/view/s/count"
     },
     {
-     "label": "Total Stars",
-     "value": "/view/s/total",
+     "label": "Average Stars",
+     "value": "/view/s/avg",
      "unit": "★"
     },
     {
@@ -717,9 +748,9 @@
       {
        "id": "st_total",
        "component": "Stat",
-       "label": "Total Stars",
+       "label": "Average Stars",
        "value": {
-        "@path": "/view/s/total"
+        "@path": "/view/s/avg"
        },
        "caption": "★"
       },
@@ -1465,7 +1496,8 @@
       "title": "x",
       "finished": "2026-01-01",
       "rating": 0,
-      "genre": "x"
+      "genre": "x",
+      "remind": false
      }
     ]
    }

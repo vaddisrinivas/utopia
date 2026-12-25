@@ -5,15 +5,15 @@ summary: Fork the repo and ship it as your own app, with your name, ids, domain,
 
 # Make Your Own Utopia
 
-Utopia is built to be forked. One file, `brand.json`, says who the app is and what it ships with. Change that file, push a tag, and GitHub builds your web app, Android app and Mac app under your name. Nothing else in the code names Utopia's ids, links, domain or repo, so pulling in upstream updates stays easy.
+Utopia is built to be forked. One file, `brand.json`, says who the app is and what it ships with. Change that file, publish, and the Release workflow builds your web app, Android app and Mac app under your name. Nothing else in the code names Utopia's ids, links, domain or repo, so pulling in upstream updates stays easy.
 
 ## The five steps
 
-1. **Fork** the repo on GitHub. Keep the `apps` branch if you want the 1,000-app catalog.
+1. **Fork** the repo on GitHub with all its branches: releases need the `tools` branch, and `apps` is the 1,000-app catalog.
 2. **Run** `npm install`, then `npm run fork:init`. It asks for your app's name, ids, link scheme, domain and what to ship, then writes `brand.json`. It prints what to set up outside the repo (redirect addresses, Google's client ids, GitHub Pages).
 3. **Turn on GitHub Pages**: Settings › Pages › Source "GitHub Actions". With a custom domain, add a CNAME record at your DNS pointing to `<you>.github.io`.
-4. **Optional secrets** (Settings › Secrets › Actions) to sign Android for Google Play: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the Android job fails: a release is never signed with the public debug key.
-5. **Release**: set `version` in `app.json`, commit, and push a tag such as `v1.0.0`. The Release workflow checks the build, deploys the web app, builds the APK, AAB and Mac DMG, and publishes a GitHub release.
+4. **Optional Android build**: set the repository variable `ANDROID_RELEASE` to `on` (Settings › Secrets and variables › Actions) and add the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without the variable no Android app is built; with it and no secrets the job fails: a release is never signed with the public debug key.
+5. **Release**: set `version` in `app.json`, commit, and publish to your `main` with the mirror script, which runs every check on your machine first (the release process: `docs/maintainer/release.md`). When the CI run that starts on `main` is green, tag that published commit (such as `v1.0.0`), send the tag to GitHub, and start the workflow: Actions › Release › **Run workflow**, with the tag. It refuses any other commit. It deploys the web app, builds the Mac DMG (and the APK) and publishes a GitHub release.
 
 Check nothing still names someone else's app, and that every app `bundle` names (`starters`, `solo`, `lock`) exists in `apps/`: `npm run brand:check` (CI runs it too).
 
@@ -41,7 +41,7 @@ A crash `key` is public too. Make the pair with `newHook()` from `src/utopia/hoo
 
 | Option | What it does |
 | --- | --- |
-| `starters` | The apps on the home screen at first run, by id from `apps/` | (default list: `packages/device/starters.json`; Discover families: `families.json`; an empty `curated.json` ids list browses every app; MCP presets: `src/shell/sys/mcp-presets.json`)
+| `starters` | The apps on the home screen at first run, by id from `apps/` | (default list: `packages/runtime/starters.json`; Discover families: `families.json`; an empty `curated.json` ids list browses every app; MCP presets: `src/shell/sys/mcp-presets.json`)
 | `solo` | Ship as one app: your fork opens as that app, with its name, icon and colour |
 | `lock` | Kiosk: lock to one app at first run (set an exit code in Settings) |
 | `hide` | Leave out `create` (make apps with AI), `chat` (Ask across your apps) or `discover` (get more apps); also `settings/<section>`, `home/comingUp` or a route like `/scan` |

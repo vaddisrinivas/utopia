@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { cap, escHtml, fold, foldStrict, slug } from "@utopia/util/text";
 import { utopiaFunctions } from "@utopia/runtime/functions";

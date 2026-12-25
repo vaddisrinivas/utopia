@@ -100,21 +100,25 @@ const drop = z.strictObject({
 export const tapGame = z.discriminatedUnion("mode", [stack, beat, flap, helix, lanes, gate, swing, drop]);
 export type TapGame = z.infer<typeof tapGame>;
 
+/** What a mode's own numbers can get wrong. */
+const MODE_PROBLEMS: { [M in TapGame["mode"]]?: (g: Extract<TapGame, { mode: M }>) => string | false } = {
+  stack: (g) => (g.play.tol ?? 0.14) >= (g.play.w ?? 3) / 2 && "play.tol is as large as half the block: every drop would be perfect",
+  swing: ({ play: { dx } }) => !!dx && dx[0] > dx[1] && "play.dx is [least, most]: the first number is above the second",
+  drop: (g) => (g.play.hmin ?? 1) >= (g.play.hmax ?? 2.9) && "play.hmin must be below play.hmax",
+  helix: (g) => (g.play.gap ?? 2) + (g.play.haz ?? 3) > (g.play.segs ?? 12) - 2 && "play.gap plus play.haz leaves fewer than 2 solid segments in a ring",
+  beat: (g) => (g.play.perfect ?? 0.14) >= (g.play.good ?? 0.34) && "play.perfect must be a tighter window than play.good",
+};
+
 /** What the schema can't say: the mistakes in a game that parses. Each names the fix. */
 export function tapGameProblems(g: TapGame): string[] {
   const bad: string[] = [];
   if (g.speed.max < g.speed.start) bad.push("speed.max is below speed.start: the game would slow down");
   if (g.scoring.perfect !== undefined && g.scoring.perfect < g.scoring.hit) bad.push("scoring.perfect is below scoring.hit");
-  for (const t of [g.theme.dark, g.theme.light]) if (t && t.colors.length < (g.mode === "gate" ? g.play.colors ?? 3 : 3)) bad.push("theme.colors has fewer colours than the gates need (play.colors)");
+  const needed = g.mode === "gate" ? g.play.colors ?? 3 : 3;
+  for (const t of [g.theme.dark, g.theme.light]) if (t && t.colors.length < needed) bad.push("theme.colors has fewer colours than the gates need (play.colors)");
   if (g.theme.light && g.theme.light.colors.length !== g.theme.dark.colors.length) bad.push("theme.light.colors and theme.dark.colors must have the same number of colours");
-  if (g.mode === "stack" && (g.play.tol ?? 0.14) >= (g.play.w ?? 3) / 2) bad.push("play.tol is as large as half the block: every drop would be perfect");
-  if (g.mode === "swing" && g.play.dx && g.play.dx[0] > g.play.dx[1]) bad.push("play.dx is [least, most]: the first number is above the second");
-  if (g.mode === "drop" && (g.play.hmin ?? 1) >= (g.play.hmax ?? 2.9)) bad.push("play.hmin must be below play.hmax");
-  if (g.mode === "helix") {
-    const segs = g.play.segs ?? 12;
-    if ((g.play.gap ?? 2) + (g.play.haz ?? 3) > segs - 2) bad.push("play.gap plus play.haz leaves fewer than 2 solid segments in a ring");
-  }
-  if (g.mode === "beat" && (g.play.perfect ?? 0.14) >= (g.play.good ?? 0.34)) bad.push("play.perfect must be a tighter window than play.good");
+  const own = (MODE_PROBLEMS[g.mode] as ((x: TapGame) => string | false) | undefined)?.(g);
+  if (own) bad.push(own);
   return bad;
 }
 

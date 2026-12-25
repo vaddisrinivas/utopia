@@ -66,12 +66,12 @@ newer data kept: 2
               Row#s_body align="center"
                 Column#s_info weight=1
                   Text#s_title text="**Tyres rotated**"
-                  Text#s_meta text="2026-12-04 · 42400 km · Family car" variant="caption"
+                  Text#s_meta text="Fri, Dec 4 · 42400 km · Family car" variant="caption"
                   Text#s_next text="Next:  42800 km" variant="caption"
                 Text#s_cost text="40"
                 Button#s_edit variant="borderless" action=edit{"id":"s2"} @accessibility={"label":"Edit service"}
                   Icon#s_edit_i name="pencil-outline"
-              … 1 more rows #6c865da0ce
+              … 1 more rows #2accca1209
           Text#empty text="" variant="caption"
       tab 1:
         Column#t_fuel
@@ -220,12 +220,12 @@ all_vehicles button={}
   /view/s/due = 2
   /view/s/odo = 88900
   /view/services = [{"cost":40,"date":"2026-12-04","id":"s2","km":42400,"…#2fd361c839
-  headless ok "Done" #ea4ecaec23
+  headless ok "Done" #639c29bdea
 back_home button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #75be9f779d
 calendar button={} toast=["Set a next due date first"]
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #75be9f779d
 edit button={"id":"s2"} →edit
   /draft/cost = 40
   /draft/date = "2026-12-04"
@@ -235,9 +235,9 @@ edit button={"id":"s2"} →edit
   /draft/nextKm = 42800
   /draft/vehicle = ["Family car"]
   /ui/editing = "s2"
-  headless ok "Done" #7c187a5e3a
+  headless ok "Done" #aae31d51f6
 fcancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #75be9f779d
 fedit button={"id":"f2"} →fedit
   /fdraft/cost = 61.5
   /fdraft/day = "2026-12-05"
@@ -251,17 +251,17 @@ fedit button={"id":"f2"} →fedit
   /fdraft/tripKm = 560
   /fdraft/vehicle = ["Family car"]
   /ui/fediting = "f2"
-  headless ok "Done" #4f4cea4de8
+  headless ok "Done" #1dbbe032e8
 fnew button={} →fadd
   /fdraft/day = "2026-03-14"
   /fdraft/vehicle = ["Family car"]
-  headless ok "Done" #e076341261
+  headless ok "Done" #8cb9b9d6b3
 fphoto_photo button={} native=[["pickImage",{"camera":true}]]
   /fdraft/photo = "data:image/jpeg;base64,/9j/AAAA"
 fremove button={} toast=["Fill-up deleted"]
-  headless ok "Fill-up deleted" #67e19d7b69
+  headless ok "Fill-up deleted" #75be9f779d
 fsave button={} toast=["Add the station"]
-  headless ok "Add the station" #67e19d7b69
+  headless ok "Add the station" #75be9f779d
 import_fuel button={} toast=["Fill-ups from Fuel Log: 5"]
   /fillups = [{"at":"2026-03-14T15:09:26.000Z","cost":70.78,"day":"…#2ba734f918
   /view/dueKm = [{"cost":70,"date":"2026-12-01","id":"s1","km":42100,"…#938a905cef
@@ -276,30 +276,30 @@ import_fuel button={} toast=["Fill-ups from Fuel Log: 5"]
   /view/s/fuel_cost = 255.35
   /view/s/litres = 160.2
   /view/s/odo = 65210
-  headless ok "Fill-ups from Fuel Log: 2" #67e19d7b69
+  headless ok "Fill-ups from Fuel Log: 0" #75be9f779d
 new button={} →add
   /draft/date = "2026-03-14"
   /draft/km = 42400
   /draft/vehicle = ["Family car"]
-  headless ok "Done" #17f40511d4
+  headless ok "Done" #9bc6fa34a1
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Service deleted"] native=[["notify",{"cancel":"svc-"}]]
-  headless ok "Service deleted" #67e19d7b69
+  headless ok "Service deleted" #75be9f779d
 save button={} toast=["Name the service"]
-  headless ok "Name the service" #67e19d7b69
+  headless ok "Name the service" #75be9f779d
 share button={} native=[["share","🔧 Car Care: 3 services, 330 spent; 1 coming due. Fuel: 79.7 L, average 7.12 L/100km."]]
 vadd button={} toast=["Name the vehicle"]
-  headless ok "Name the vehicle" #67e19d7b69
+  headless ok "Name the vehicle" #75be9f779d
 vdel button={"id":"v1"}
   /vehicles = [{"id":"v2","label":"Van","value":"Van"}]
-  headless ok "Done" #67e19d7b69
+  headless ok "There was nothing to remove" #75be9f779d
 
 ## expressions ×64
 {"@call":"add","args":{"a":{"@call":"lengt…#1f3b036f9c → 1
 {"@call":"and","args":{"values":[{"@path":…#1f753c4725 → false
-{"@call":"concat","args":{"values":["f",{"…#53c3aa899e → "f2026-03-14T15:09:26.000Z"
-{"@call":"concat","args":{"values":["s",{"…#763db429da → "s2026-03-14T15:09:26.000Z"
+{"@call":"concat","args":{"values":["f",{"…#5abfa9bd06 → "f0000000000000008"
+{"@call":"concat","args":{"values":["s",{"…#c73821e50d → "s0000000000000009"
 {"@call":"daily","args":{"date":"date","da…#ae0eec36c3 → [{"label":"1/14","value":0},{"label":"1/15","v…#e23c6d22ed
 {"@call":"daily","args":{"date":"day","day…#6ace32a479 → [{"label":"1/14","value":0},{"label":"1/15","v…#e23c6d22ed
 {"@call":"filter","args":{"above":{"nextDa…#d74811b5d8 → []
@@ -310,9 +310,9 @@ vdel button={"id":"v1"}
 {"@call":"first","args":{"value":{"@path":"/fdraft/fuel"}}} → "Petrol"
 {"@call":"first","args":{"value":{"@path":…#d6a7907763 → null
 {"@call":"formatString","args":{"value":"${cost}"}} → ""
-{"@call":"formatString","args":{"value":"$…#dfe454c53d → " ·  km · {\"targetRangeKm\":600}"
 {"@call":"formatString","args":{"value":"$…#1ba83ef817 → " ·  km · {\"targetRangeKm\":600}"
 {"@call":"formatString","args":{"value":"$…#0f4c5fe20c → " L/100km"
+{"@call":"formatString","args":{"value":"$…#dc0f200209 → " ·  km · {\"targetRangeKm\":600}"
 {"@call":"formatString","args":{"value":"$…#bef0f916aa → " L · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"*…#74572b37da → "**** · partial"

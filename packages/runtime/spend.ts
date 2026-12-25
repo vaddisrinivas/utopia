@@ -1,6 +1,7 @@
 // What the assistant has cost this month, on this device only: each answer's meter (tokens, cost) added up by month. Models without a known price count tokens only.
+import { ls } from "@utopia/util/store";
 type Month = { requests: number; input: number; output: number; cost: number; priced: number };
-const KEY = "utopia:spend", ls = () => globalThis.localStorage;
+const KEY = "utopia:spend";
 const key = (now: number) => new Date(now).toISOString().slice(0, 7);
 const all = (): Record<string, Month> => { try { return JSON.parse(ls().getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } };
 /** Adds one answer's meter to its month (the last 12 are kept). */

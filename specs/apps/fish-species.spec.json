@@ -19,7 +19,8 @@
    {
     "key": "best",
     "label": "Best",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "where",
@@ -28,7 +29,7 @@
    },
    {
     "key": "pb",
-    "label": "Pb",
+    "label": "Personal best",
     "type": "bool"
    }
   ],
@@ -237,11 +238,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

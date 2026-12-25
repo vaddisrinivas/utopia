@@ -7,13 +7,14 @@ const os = vi.hoisted(() => ({ state: { focus: "off", bluetooth: [] as string[] 
 vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => ({ state: async () => os.state, setModes: (j: string) => void os.told.push(j), addListener: (_: string, f: () => void) => (os.heard.push(f), { remove() {} }) }) }));
 vi.mock("@react-native-community/netinfo", () => ({ default: { configure() {}, fetch: async () => ({ type: "wifi", details: { ssid: os.ssid } }), addEventListener: () => () => undefined } }));
 const mem = vi.hoisted(() => ({ data: new Map<string, Record<string, unknown>>(), ran: [] as [string, Record<string, unknown>][], pref: [] as (string | null)[] }));
-vi.mock("@utopia/device/device", () => ({
+vi.mock("@utopia/device/device", async () => { const { changeIn } = await import("@utopia/util/libraryPort"); return {
   library: {
+    change(id: string, e: never, s?: never) { return changeIn(this as never, id, e, s); },
     get: (id: string) => (id === "workflows" ? { name: "Workflows", utopia: { id } } : null), all: () => [], data: (id: string) => mem.data.get(id), flows: () => true,
     save: (id: string, d: Record<string, unknown>) => void mem.data.set(id, d), note: () => undefined, syncSoon: () => undefined, onSave: () => () => undefined, onSynced: () => () => undefined,
   },
   native: async () => undefined, power: async () => null, net: async () => ({ online: true, wifi: true }), onPower: () => () => undefined, onNet: () => () => undefined,
-}));
+}; });
 vi.mock("@utopia/runner/headless", () => ({ runHeadless: async () => ({ ok: true, text: "" }), told: () => undefined }));
 vi.mock("../src/shell/commands", () => ({
   commandOf: (id: string) => ({ id, title: id, destructive: id === "clear_all_data" ? true : undefined }),

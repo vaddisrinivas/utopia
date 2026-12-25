@@ -9,10 +9,10 @@ import { acceptsOf, initialData, lint, type UtopiaPackage } from "@utopia/runtim
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>() }));
-vi.mock("@utopia/device/device", () => ({
-  library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), flows: () => true, note: () => undefined },
+vi.mock("@utopia/device/device", async () => { const { changeIn } = await import("@utopia/util/libraryPort"); return {
+  library: { change(id: string, e: never, s?: never) { return changeIn(this as never, id, e, s); }, get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], data: (id: string) => mem.data.get(id), save: (id: string, d: unknown) => void mem.data.set(id, d), flows: () => true, note: () => undefined },
   native: async () => undefined,
-}));
+}; });
 type Row = Record<string, unknown>;
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 /** A catalog app with its mapping from the fixture, or with none (the catalog apps declare them now, so the guess needs them taken out). */

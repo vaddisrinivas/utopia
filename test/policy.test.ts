@@ -1,6 +1,7 @@
 // Managed policy (H081) and the egress/permission audit (H082).
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { aiAllowed, hostAllowed, permAllowed, pinPolicyKey, policy, relayAllowed, setPolicy, sourceAllowed } from "@utopia/net/egress";
+import { aiAllowed, hostAllowed, permAllowed, pinPolicyKey, policy, relayAllowed, sourceAllowed } from "@utopia/net/egress";
+import { putPolicy } from "./support/policy";
 import { audit, auditCsv, checkNative, perms } from "@utopia/runtime/perms";
 import { runAs, connCalls, connCsv, setBuiltIns, setCred, allowApp, type Connector } from "@utopia/runtime/connectors";
 import { keygen, sign } from "@utopia/spec/sign";
@@ -18,7 +19,7 @@ describe("policy file", () => {
     expect(aiAllowed("Claude")).toBe(true);
   });
   it("allow-lists match the host and its subdomains; deny stops a permission", () => {
-    expect(setPolicy({ hosts: ["example.com"], relays: ["https://relay.corp"], ai: ["Claude", "ai.corp"], sources: ["apps.corp"], deny: ["camera"] })).toBe("");
+    expect(putPolicy({ hosts: ["example.com"], relays: ["https://relay.corp"], ai: ["Claude", "ai.corp"], sources: ["apps.corp"], deny: ["camera"] })).toBe("");
     expect(hostAllowed("https://api.example.com/x")).toBe(true);
     expect(hostAllowed("https://evil-example.com")).toBe(false);
     expect(relayAllowed("https://relay.corp/")).toBe(true);
@@ -32,19 +33,19 @@ describe("policy file", () => {
     expect(checkNative("a", "scan")).toMatch(/administrator/);
   });
   it("refuses malformed files and clearing restores no limits", () => {
-    expect(setPolicy("{")).toMatch(/JSON/);
-    expect(setPolicy({ hosts: "x" })).toMatch(/hosts/);
-    expect(setPolicy({ nope: [] })).toMatch(/Unknown/);
-    setPolicy({ deny: ["camera"] });
-    setPolicy(null);
+    expect(putPolicy("{")).toMatch(/JSON/);
+    expect(putPolicy({ hosts: "x" })).toMatch(/hosts/);
+    expect(putPolicy({ nope: [] })).toMatch(/Unknown/);
+    putPolicy({ deny: ["camera"] });
+    putPolicy(null);
     expect(policy()).toEqual({});
   });
   it("with a pinned key only a file signed by it is taken", () => {
     const k = keygen(), other = keygen();
     pinPolicyKey(k.key);
-    expect(setPolicy({ hosts: ["a.com"] })).toMatch(/signed/);
-    expect(setPolicy(sign({ hosts: ["a.com"] }, other.secret))).toMatch(/signed/);
-    expect(setPolicy(sign({ hosts: ["a.com"] }, k.secret))).toBe("");
+    expect(putPolicy({ hosts: ["a.com"] })).toMatch(/signed/);
+    expect(putPolicy(sign({ hosts: ["a.com"] }, other.secret))).toMatch(/signed/);
+    expect(putPolicy(sign({ hosts: ["a.com"] }, k.secret))).toBe("");
     expect(policy().hosts).toEqual(["a.com"]);
   });
 });
@@ -64,7 +65,7 @@ describe("audit", () => {
     await runAs("app1", { key: "svc", def, own: false }, "get", {}, f);
     expect(connCalls()[0]).toMatchObject({ app: "app1", host: "api.example.com", bytes: 2, ok: true });
     expect(connCsv()).toMatch(/api\.example\.com,2,true/);
-    setPolicy({ hosts: ["other.com"] });
+    putPolicy({ hosts: ["other.com"] });
     await expect(runAs("app1", { key: "svc", def, own: false }, "get", {}, f)).rejects.toThrow(/administrator/);
   });
 });
@@ -72,7 +73,7 @@ describe("audit", () => {
 describe("policy on AI and relay", () => {
   it("a provider outside the list gives no client", async () => {
     const { client } = await import("@utopia/ai/ai");
-    setPolicy({ ai: ["Claude"] });
+    putPolicy({ ai: ["Claude"] });
     expect(client("sk-ant-x")).not.toBeNull();
     expect(client("", "", "https://api.openai.com/v1")).toBeNull();
     expect(client("sk-proj-x")).toBeNull();

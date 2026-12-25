@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "scene",
+  "family": "shop",
   "id": "repair-jobs",
   "name": "Repair Jobs",
   "icon": "wrench",
@@ -18,18 +18,26 @@
    },
    {
     "key": "cust",
-    "label": "Cust",
+    "label": "Customer",
     "type": "text"
    },
    {
     "key": "status",
     "label": "Status",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Received",
+     "Diagnosing",
+     "Waiting parts",
+     "Ready",
+     "Picked up"
+    ]
    },
    {
     "key": "cost",
     "label": "Cost",
-    "type": "number"
+    "type": "number",
+    "unit": "$"
    }
   ],
   "seed": [
@@ -55,270 +63,11 @@
     "cost": 18
    }
   ],
-  "omit": []
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/jobs"
-     },
-     "by": "status",
-     "field": "cost"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/jobs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "status": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/item"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Item is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/jobs",
-         "top": true,
-         "item": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "cust": {
-           "@path": "/draft/cust"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "cost": {
-           "@path": "/draft/cost"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/jobs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "cust": {
-           "@path": "/draft/cust"
-          },
-          "status": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/status"
-            }
-           }
-          },
-          "cost": {
-           "@path": "/draft/cost"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Job saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🔧 Repair Jobs\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "9b5aee031a6d6a18"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "item": "",
-    "cust": "",
-    "status": [
-     "Received"
-    ],
-    "cost": 0,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "with": [
+   "scene3d",
+   "photo",
+   "money"
+  ]
  },
  "tests": [
   {
@@ -329,7 +78,8 @@
       "item": "x",
       "cust": "x",
       "status": "x",
-      "cost": 0
+      "cost": 0,
+      "photo": "x"
      }
     ]
    }

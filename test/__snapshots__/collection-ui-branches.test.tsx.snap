@@ -1,0 +1,854 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a desktop > bare 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "  role=row",
+  "    role=cell",
+  "      "a"",
+  "  role=row",
+  "    role=cell",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a desktop > controls 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "  role=row",
+  "    role=cell",
+  "      "a"",
+  "    role=cell",
+  "      button role=button label=Change",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a desktop > controls ticked 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=columnheader",
+  "      role=checkbox label=Select all checked=true",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select a checked=true",
+  "    role=cell",
+  "      "a"",
+  "    role=cell",
+  "      button role=button label=Open a",
+  "      button role=button label=More for a",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a desktop > empty 1`] = `[]`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a phone > bare 1`] = `
+[
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a phone > controls 1`] = `
+[
+  ""a"",
+  "button role=button label=Change",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a phone > controls ticked 1`] = `
+[
+  "role=checkbox label=Select a checked=true",
+  ""a"",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a phone > empty 1`] = `[]`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a tablet > bare 1`] = `
+[
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a tablet > controls 1`] = `
+[
+  ""a"",
+  "button role=button label=Change",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a tablet > controls ticked 1`] = `
+[
+  "role=checkbox label=Select a checked=true",
+  ""a"",
+  "button role=button label=More for a",
+]
+`;
+
+exports[`Collection > a bare list, an empty one and one whose item holds controls on a tablet > empty 1`] = `[]`;
+
+exports[`Collection > a desktop table sorts by a heading, up then down, numbers as numbers 1`] = `
+[
+  [
+    "b",
+    "a10",
+    "a9",
+  ],
+  [
+    "a9",
+    "a10",
+    "b",
+  ],
+  [
+    "Name ↑",
+    "ascending",
+  ],
+  [
+    "b",
+    "a10",
+    "a9",
+  ],
+  [
+    "Name ↓",
+    "descending",
+  ],
+  [
+    "a10",
+    "b",
+    "a9",
+  ],
+  [
+    "Num ↑",
+    "ascending",
+  ],
+  [
+    "a9",
+    "b",
+    "a10",
+  ],
+  [
+    "Num ↓",
+    "descending",
+  ],
+  [
+    "a9",
+    "a10",
+    "b",
+  ],
+  [
+    "Name ↑",
+    "ascending",
+  ],
+]
+`;
+
+exports[`Collection > a grid: cells by place in the sorted list, saved in the list it is a view of, with add and remove > edit 1`] = `
+[
+  "role=grid",
+  "  role=row",
+  "    role=columnheader",
+  "      role=checkbox label=Select all checked=false",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "    hidden=true",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select a checked=false",
+  "    i "cell name a at 0,0 saved /all/1"",
+  "    i "cell q a at 0,1 saved /all/1"",
+  "    role=gridcell",
+  "      button role=button label=More for a",
+  "      i "remove"",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select b checked=false",
+  "    i "cell name b at 1,0 saved null"",
+  "    i "cell q b at 1,1 saved null"",
+  "    role=gridcell",
+  "      button role=button label=More for b",
+  "      i "remove"",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select c checked=false",
+  "    i "cell name c at 2,0 saved null"",
+  "    i "cell q c at 2,1 saved null"",
+  "    role=gridcell",
+  "      button role=button label=More for c",
+  "      i "remove"",
+  "  i "totals 30 88"",
+  "i "add yes"",
+]
+`;
+
+exports[`Collection > a grid: cells by place in the sorted list, saved in the list it is a view of, with add and remove > empty grid keeps Add 1`] = `
+[
+  "role=grid",
+  "  role=row",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "  i "totals 0 0"",
+  "i "add yes"",
+]
+`;
+
+exports[`Collection > a grid: cells by place in the sorted list, saved in the list it is a view of, with add and remove > no stored list 1`] = `
+[
+  "role=grid",
+  "  role=row",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "  role=row",
+  "    role=gridcell",
+  "      "a"",
+  "    i "cell q a at 0,1 saved /l/0"",
+  "  role=row",
+  "    role=gridcell",
+  "      "b"",
+  "    i "cell q b at 1,1 saved /l/1"",
+  "  role=row",
+  "    role=gridcell",
+  "      "c"",
+  "    i "cell q c at 2,1 saved /l/2"",
+  "  i "totals 0 0"",
+  "i "add no"",
+]
+`;
+
+exports[`Collection > a lone action is the main one, unless it destroys 1`] = `
+[
+  [],
+  [
+    "button role=button label=a",
+    "  "a"",
+    "menu label=a",
+    "  li "Del | Del | danger | asks Del? Del"",
+  ],
+]
+`;
+
+exports[`Collection > a lone action is the main one, unless it destroys 2`] = `
+[
+  [],
+  [
+    "button role=button label=a",
+    "  "a"",
+    "menu label=a",
+    "  li "Del | Del | danger | asks Del? Del"",
+    "  li "x | x"",
+  ],
+]
+`;
+
+exports[`Collection > a named list is a group 1`] = `
+[
+  "role=group label=Things",
+]
+`;
+
+exports[`Collection > a swipe runs the first or second action; a destructive one opens the menu 1`] = `
+[
+  [
+    -200,
+    "Onea",
+    [
+      [
+        "one",
+        {
+          "id": "1",
+        },
+      ],
+    ],
+    0,
+  ],
+  [
+    -40,
+    "Onea",
+    [],
+    0,
+  ],
+  [
+    200,
+    "Twoa",
+    [],
+    3,
+  ],
+  [
+    5,
+    "a",
+    [],
+    0,
+  ],
+]
+`;
+
+exports[`Collection > an item view is shown as cards on a desktop and rows elsewhere; showings of one event keep their own keys > cards 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=cell",
+  "      "1"",
+  "    role=cell",
+  "      button role=button label=Open a",
+  "  role=row",
+  "    role=cell",
+  "      "2"",
+  "    role=cell",
+  "      button role=button label=Open a",
+]
+`;
+
+exports[`Collection > an item view is shown as cards on a desktop and rows elsewhere; showings of one event keep their own keys > rows 1`] = `
+[
+  "button role=button",
+  "  "1"",
+  "button role=button",
+  "  "2"",
+]
+`;
+
+exports[`Collection > cards and rows with their own controls open their menu when held > desktop false 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=cell",
+  "      "seen"",
+  "    role=cell",
+  "      button role=button label=Change: zz",
+  "      button role=button label=More for zz",
+  "menu label=zz",
+  "  li "x | x"",
+  "  li "y | y"",
+]
+`;
+
+exports[`Collection > cards and rows with their own controls open their menu when held > desktop true 1`] = `
+[
+  "role=table",
+  "  role=row",
+  "    role=cell",
+  "      "seen"",
+  "    role=cell",
+  "      button role=button label=More for zz",
+  "menu label=zz",
+  "  li "x | x"",
+  "  li "y | y"",
+]
+`;
+
+exports[`Collection > cards and rows with their own controls open their menu when held > phone false 1`] = `
+[
+  ""seen"",
+  "button role=button label=Change: zz",
+  "menu label=zz",
+  "  li "x | x"",
+  "  li "y | y"",
+]
+`;
+
+exports[`Collection > every part on a android 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > every part on a car 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > every part on a desktop 1`] = `
+[
+  "role=grid",
+  "  role=row",
+  "    role=columnheader",
+  "      role=checkbox label=Select all checked=false",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "    role=columnheader sort=none",
+  "      "Done"",
+  "    hidden=true",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select b checked=false",
+  "    role=gridcell",
+  "      "b"",
+  "      "n1"",
+  "    i "cell when b at 0,1 saved /l/0"",
+  "    i "cell done b at 0,2 saved /l/0"",
+  "    role=gridcell",
+  "      button role=button label=Open b",
+  "      button role=button label=More for b",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select a checked=false",
+  "    role=gridcell",
+  "      "a"",
+  "    i "cell when a at 1,1 saved /l/1"",
+  "    i "cell done a at 1,2 saved /l/1"",
+  "    role=gridcell",
+  "      button role=button label=Open a",
+  "      button role=button label=More for a",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select c checked=false",
+  "    role=gridcell",
+  "      "c"",
+  "    i "cell when c at 2,1 saved /l/2"",
+  "    i "cell done c at 2,2 saved /l/2"",
+  "    role=gridcell",
+  "      button role=button label=Open c",
+  "      button role=button label=More for c",
+  "  i "totals 30 88"",
+  "i "add no"",
+]
+`;
+
+exports[`Collection > every part on a phone 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > every part on a tablet 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=More for b",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=More for a",
+  "button role=button label=c",
+  "  "c"",
+  "button role=button label=More for c",
+]
+`;
+
+exports[`Collection > every part on a tv 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > every part on a watch 1`] = `
+[
+  "button role=button label=b",
+  "  "b"",
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > names and menus where little is given > an empty spoken name 1`] = `
+[
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=",
+]
+`;
+
+exports[`Collection > names and menus where little is given > no actions, desktop, false 1`] = `
+[
+  ""seen"",
+  ""seen"",
+]
+`;
+
+exports[`Collection > names and menus where little is given > no actions, desktop, true 1`] = `
+[
+  "button role=button",
+  "  "seen"",
+  "button role=button",
+  "  "seen"",
+]
+`;
+
+exports[`Collection > names and menus where little is given > no actions, phone, false 1`] = `
+[
+  ""seen"",
+  ""seen"",
+]
+`;
+
+exports[`Collection > names and menus where little is given > no actions, phone, true 1`] = `
+[
+  "button role=button",
+  "  "seen"",
+  "button role=button",
+  "  "seen"",
+]
+`;
+
+exports[`Collection > names and menus where little is given > phone, nothing ticked off 1`] = `
+[
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=",
+]
+`;
+
+exports[`Collection > names and menus where little is given > table 1`] = `
+[
+  "role=grid",
+  "  role=row",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    role=columnheader sort=none",
+  "      "Done"",
+  "    hidden=true",
+  "  role=row",
+  "    role=gridcell",
+  "      "a"",
+  "    i "cell done a at 0,1 saved /l/0"",
+  "    role=gridcell",
+  "      button role=button label=Change",
+  "  role=row",
+  "    role=gridcell",
+  "    i "cell done  at 1,1 saved /l/1"",
+  "    role=gridcell",
+  "      button role=button label=Change",
+  "  i "totals 0 44"",
+  "i "add no"",
+]
+`;
+
+exports[`Collection > pictures, icons with no colour, spoken names, and a hovered row 1`] = `
+[
+  "button role=button label=a",
+  "  i "picture of a from data:image/png;base64,AAAA"",
+  "  "a"",
+  "button role=button label=",
+]
+`;
+
+exports[`Collection > pictures, icons with no colour, spoken names, and a hovered row 2`] = `
+[
+  ""a"",
+  "button role=button label=Change a",
+]
+`;
+
+exports[`Collection > rows ticked on a android 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > rows ticked on a car 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > rows ticked on a desktop 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "role=grid",
+  "  role=row",
+  "    role=columnheader",
+  "      role=checkbox label=Select all checked=true",
+  "    role=columnheader sort=none",
+  "      "Name"",
+  "    hidden=true",
+  "    role=columnheader sort=none",
+  "      "Done"",
+  "    hidden=true",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select b checked=true",
+  "    role=gridcell",
+  "      "b"",
+  "      "n1"",
+  "    i "cell when b at 0,1 saved /l/0"",
+  "    i "cell done b at 0,2 saved /l/0"",
+  "    role=gridcell",
+  "      button role=button label=Open b",
+  "      button role=button label=More for b",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select a checked=true",
+  "    role=gridcell",
+  "      "a"",
+  "    i "cell when a at 1,1 saved /l/1"",
+  "    i "cell done a at 1,2 saved /l/1"",
+  "    role=gridcell",
+  "      button role=button label=Open a",
+  "      button role=button label=More for a",
+  "  role=row",
+  "    role=cell",
+  "      role=checkbox label=Select c checked=true",
+  "    role=gridcell",
+  "      "c"",
+  "    i "cell when c at 2,1 saved /l/2"",
+  "    i "cell done c at 2,2 saved /l/2"",
+  "    role=gridcell",
+  "      button role=button label=Open c",
+  "      button role=button label=More for c",
+  "  i "totals 30 88"",
+  "i "add no"",
+]
+`;
+
+exports[`Collection > rows ticked on a phone 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > rows ticked on a tablet 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > rows ticked on a tv 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "  "n1"",
+  "  "10.5 · Done"",
+  "button role=button label=a",
+  "  "a"",
+  "  "10.25"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > rows ticked on a watch 1`] = `
+[
+  "role=toolbar",
+  "  "3 picked"",
+  "  button role=button label=All done",
+  "    "All done"",
+  "  button role=button label=Wipe",
+  "    "Wipe"",
+  "  button role=button label=Cancel",
+  "    "Cancel"",
+  "button role=button label=b",
+  "  "b"",
+  "button role=button label=a",
+  "  "a"",
+  "button role=button label=c",
+  "  "c"",
+]
+`;
+
+exports[`Collection > tapping a row: the main action, else its menu, else nothing 1`] = `
+[
+  "menu label=a",
+  "  li "x | x"",
+  "  li "y | y"",
+]
+`;
+
+exports[`Collection > tapping a row: the main action, else its menu, else nothing 2`] = `
+[
+  [],
+  [
+    "button role=button label=a",
+    "  "a"",
+  ],
+]
+`;
+
+exports[`Collection > the row's menu runs its actions and starts a selection 1`] = `
+[
+  [
+    "menu label=b",
+    "  li "Pin | Pin | pin"",
+    "  li "Delete | Delete | danger | asks Delete? Delete"",
+    "  li "Select | checkbox-marked-outline"",
+  ],
+  [
+    [
+      "pin",
+      {
+        "id": "1",
+      },
+    ],
+  ],
+  [
+    "2",
+  ],
+  [
+    "role=toolbar",
+    "  "1 picked"",
+    "  button role=button label=All done",
+    "    "All done"",
+    "  button role=button label=Wipe",
+    "    "Wipe"",
+    "  button role=button label=Cancel",
+    "    "Cancel"",
+    "button role=button label=b",
+    "  "b"",
+    "  "n1"",
+    "  "10.5 · Done"",
+    "button role=button label=a",
+    "  "a"",
+    "  "10.25"",
+    "button role=button label=c",
+    "  "c"",
+  ],
+]
+`;
+
+exports[`Collection > ticking, ticking all, the bulk bar and Cancel write the list of ids 1`] = `
+[
+  [
+    [
+      "1",
+    ],
+    [
+      "1",
+      "2",
+    ],
+    [
+      "2",
+    ],
+    [
+      "1",
+      "2",
+      "2",
+    ],
+    [],
+  ],
+  [],
+  [
+    [
+      "bulk",
+      {},
+    ],
+    [
+      "wipe",
+      {},
+    ],
+  ],
+]
+`;

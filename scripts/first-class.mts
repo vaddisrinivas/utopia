@@ -34,7 +34,7 @@ const CAR = ["camera", "nfc", "telephony", "motion", "pedometer", "baro", "compa
 const WATCH = ["camera", "nfc", "telephony", "bio", "ar", "printer", "serial", "files", "keyboard", "clipboard"];
 const DESK = ["nfc", "telephony", "pedometer", "motion", "baro", "compass", "health", "ar"];
 export const LACKS: Record<Fine, string[]> = {
-  android: [], ios: ["serial"], ipados: ["serial", "nfc", "telephony", "haptic", "pedometer"], web: [], mac: DESK, windows: [...DESK, "haptic"], linux: [...DESK, "haptic"],
+  android: [], ios: ["serial"], ipados: ["serial", "nfc", "telephony", "haptic", "pedometer"], web: ["health"] /* no web API reads health data */, mac: DESK, windows: [...DESK, "haptic"], linux: [...DESK, "haptic"],
   tvAndroid: TV, tvos: TV, wearos: WATCH, watchos: WATCH, auto: CAR, carplay: CAR,
   headset: ["nfc", "telephony", "pedometer", "health", "bio", "printer", "serial", "camera", "gps", "battery", "motion", "baro", "compass"],
 };
@@ -110,7 +110,7 @@ const FEATURES: Feature[] = [
   f("nfc", { hw: ["nfc"], ops: ["nfc"], api: "a=NfcAdapter;i=Core NFC;b=Web NFC", probe: [["android", /^packages\/native\/legacy\.ts$/, /react-native-nfc-manager/], ["ios", /^packages\/native\/legacy\.ts$/, /react-native-nfc-manager/]] }),
   f("bluetooth", { hw: ["ble"], ops: ["bleScan", "bleConnect", "bleRead", "bleWrite", "bleSubscribe", "bleDisconnect"], api: "a=BluetoothLeScanner;i=CoreBluetooth;m=CoreBluetooth;w=WinRT Bluetooth LE;l=BlueZ;b=Web Bluetooth;s=CoreBluetooth;o=BluetoothLeScanner", probe: [...T(/^desktop\/tauri\/src\/ops\/ble\.rs$/), ["mac", /^desktop\/mac\/ops\/Ble\.swift$/], ["web", /^packages\/native\/ble\.ts$/, /requestDevice/]] }),
   f("serial", { hw: ["serial"], ops: ["serialOpen", "serialWrite", "serialRead", "serialClose"], api: "a=UsbManager;m=IOKit;w=SerialDevice;l=termios;b=Web Serial", probe: [["web", /^packages\/native\/serial\.ts$/, /requestPort/]] }),
-  f("files", { hw: ["files"], ops: ["pickFile", "folder"], fam: ["storage", "backup", "import"], api: "a=Storage Access Framework;i=UIDocumentPicker;m=NSOpenPanel;w=FilePicker;l=xdg-desktop-portal;b=File System Access", probe: [["mac", /^desktop\/mac\/bridge\.swift$/, /folderRead|NSOpenPanel/]] }),
+  f("files", { hw: ["files"], ops: ["pickFile", "folder"], fam: ["storage", "backup", "import"], api: "a=Storage Access Framework;i=UIDocumentPicker;m=NSOpenPanel;w=FilePicker;l=xdg-desktop-portal;b=File System Access", probe: [["mac", /^desktop\/mac\/ops\/Folder\.swift$/, /folderRead|NSOpenPanel/]] }),
   f("share", { ops: ["share", "shareFile"], fam: ["share"], api: "a=ShareSheet;i=UIActivityViewController;m=NSSharingServicePicker;w=DataTransferManager;l=xdg-desktop-portal;b=Web Share", probe: [["mac", /^desktop\/mac\/ops\/Small\.swift$/, /NSSharingService/]] }),
   f("print", { hw: ["printer"], ops: ["print", "pdf"], api: "a=PrintManager;i=UIPrintInteractionController;m=NSPrintOperation;w=PrintManager;l=CUPS;b=window.print"  }),
   f("clipboard", { hw: ["clipboard"], ops: ["clipboard", "paste"], api: "a=ClipboardManager;i=UIPasteboard;m=NSPasteboard;w=Clipboard;l=wl-clipboard;b=Clipboard API", probe: [["mac", /^desktop\/mac\/ops\/Small\.swift$/, /NSPasteboard/]] }),
@@ -123,8 +123,21 @@ const FEATURES: Feature[] = [
   f("awake", { ops: ["awake"], api: "a=FLAG_KEEP_SCREEN_ON;i=idleTimerDisabled;m=IOPMAssertion;w=DisplayRequest;l=org.freedesktop.ScreenSaver;b=Screen Wake Lock", probe: [["mac", /^desktop\/mac\/ops\/Small\.swift$/, /IOPM|assertion/i]] }),
   f("display", { ops: ["brightness"], api: "a=WindowManager.screenBrightness;i=UIScreen.brightness" }),
   f("telephony", { hw: ["telephony"], ops: ["call", "sms"], api: "a=ACTION_DIAL / SmsManager;i=tel: / MFMessageCompose" }),
+  // ADR 0154: packages/native/deviceOps.ts and modules/utopia-device
+  f("live-status", { ops: ["liveStart", "liveUpdate", "liveEnd"], api: "a=ongoing notification;i=ActivityKit;b=Notification", probe: [["ios", /^packages\/native\/liveLayout\.ios\.tsx$/, /createLiveActivity/], ["android", /^packages\/native\/live\.ts$/, /sticky/], ["web", /^packages\/native\/live\.ts$/, /new Note\(/], ["headset", /^packages\/native\/live\.ts$/, /new Note\(/]] }),
+  f("alarms", { ops: ["alarmSet", "alarmCancel"], api: "a=AlarmManager.setAlarmClock;i=AlarmKit (iOS 26)", probe: [["android", /^modules\/utopia-device\/android\/.*Alarms\.kt$/], ["ios", /^modules\/utopia-device\/ios\/Alarms\.swift$/]] }),
+  f("route-recording", { hw: ["gps"], ops: ["trackStart", "trackRoute", "trackStop"], api: "a=location foreground service;i=Core Location background updates;b=Geolocation.watchPosition" }),
+  f("health-write", { hw: ["health"], ops: ["healthWrite"], api: "a=Health Connect;i=HealthKit" }),
+  f("maps-offline", { ops: ["mapRegionAdd", "mapRegions", "mapRegionRemove"], api: "b=Cache Storage" }),
+  f("data-packs", { ops: ["packInstall", "packList", "packRead", "packRemove"] }),
+  f("doc-preview", { ops: ["docOpen"], api: "a=ACTION_VIEW and FileProvider;i=QLPreviewController;b=window.open", probe: [["android", /^modules\/utopia-device\/android\/.*UtopiaDeviceModule\.kt$/, /ACTION_VIEW/], ["ios", /^modules\/utopia-device\/ios\/Preview\.swift$/]] }),
+  f("vision", { ops: ["visionAsk"], api: "a=text and codes only;i=Vision;b=Shape Detection API", probe: [["ios", /^modules\/utopia-device\/ios\/Labels\.swift$/]] }),
+  f("graph-layout", { ops: ["graphLayout"] }),
+  f("transcribe", { hw: ["mic"], ops: ["transcribe"], api: "a=SpeechRecognizer EXTRA_AUDIO_SOURCE;i=SFSpeechURLRecognitionRequest", probe: [["android", /^modules\/utopia-device\/android\/.*Decode\.kt$/]] }),
+  f("contacts-bulk", { ops: ["contactsExport", "contactsImport", "contactsMerge"], api: "a=ContactsContract (read);i=Contacts" }),
+  f("nfc-write", { hw: ["nfc"], ops: ["nfcWrite"], api: "a=NfcAdapter;i=Core NFC;b=Web NFC" }),
   f("sms-code", { hw: ["telephony"], ops: ["smsCode"], api: "a=SMS User Consent;i=textContentType oneTimeCode", probe: [["android", /^modules\/utopia-sms\/.*\.kt$/]] }),
-  f("email", { ops: ["email", "openUrl"], api: "a=ACTION_SENDTO;i=MFMailComposeViewController" }),
+  f("email", { ops: ["email", "openUrl"], api: "a=ACTION_SENDTO;i=MFMailComposeViewController", probe: [["web", /^packages\/native\/device\.ts$/, /openURL\(`mailto:/]] }),
   f("device", { ops: ["device", "network", "locale", "settings"], api: "a=Build / ConnectivityManager;i=UIDevice / NWPathMonitor;b=navigator", probe: [["mac", /^desktop\/mac\/ops\/Small\.swift$/, /Device|Settings/], ["web", /^packages\/native\/device\.ts$/, /Localization\.getLocales/]] }),
   f("background", { ops: ["background"], api: "a=WorkManager;i=BGTaskScheduler;m=ServiceManagement login item;w=Background tasks;l=systemd user units;b=Periodic Background Sync", probe: [...T(/^desktop\/tauri\/src\/ops\/login\.rs$/), ["mac", /^desktop\/mac\/ops\/Login\.swift$/], ["web", /^packages\/native\/background\.ts$/, /periodicSync/]] }),
   f("ar", { hw: ["ar"], ops: ["arStart"], api: "a=ARCore + SceneView;i=ARKit + RealityKit;b=WebXR;h=WebXR", probe: [["android", /^modules\/utopia-ar\//], ["ios", /^modules\/utopia-ar\//], ["web", /^packages\/core\/ar\.tsx$/, /WebXR/], ["headset", /^packages\/core\/ar\.tsx$/, /WebXR/], ["headset", /^modules\/utopia-ar\/androidxr\/.*\.kt$/]], bridge: { android: "xr-module", ios: "xr-module", ipados: "xr-module" } }),
@@ -135,7 +148,7 @@ const FEATURES: Feature[] = [
   f("assistant", { surface: true, api: "a=App Actions / AppFunctions;i=App Intents + Siri;m=App Intents;s=App Intents", probe: [["ios", /^plugins\/voice\/UtopiaIntents\.swift$/], ["android", /^modules\/utopia-voice\/.*UtopiaFunctions\.kt$/]], bridge: { mac: "apple-targets", watchos: "apple-targets" } }),
   f("quick-actions", { surface: true, api: "a=ShortcutManager;i=UIApplicationShortcutItem;m=Dock menu;w=Jump Lists;l=desktop actions;b=Web App Manifest shortcuts", probe: [...T(/^desktop\/tauri\/src\/menu\.rs$/, /PLACES/), ["web", /^public\/manifest.*\.(json|webmanifest)$/, /"shortcuts"/], ["mac", /^desktop\/mac\/main\.swift$/, /applicationDockMenu/], ["android", /^package\.json$/, /expo-quick-actions/], ["ios", /^package\.json$/, /expo-quick-actions/]], bridge: { android: "quick-actions", ios: "quick-actions", ipados: "quick-actions" } }),
   f("share-target", { surface: true, api: "a=Intent filters;i=Share extension;w=Share target;b=Web Share Target", probe: [["android", /^package\.json$/, /expo-share-intent/], ["ios", /^package\.json$/, /expo-share-intent/], ["web", /^public\/manifest.*\.(json|webmanifest)$/, /"share_target"/]], bridge: { mac: "apple-targets", windows: "tauri", linux: "tauri" } }),
-  f("deep-links", { surface: true, api: "a=App Links;i=Universal Links;m=URL scheme;w=Protocol activation;l=xdg-mime;b=Protocol handlers", probe: [...T(/^desktop\/tauri\/src\/links\.rs$/), ["android", /^app\.json$/, /intentFilters|scheme/], ["ios", /^app\.json$/, /intentFilters|scheme|associatedDomains/], ["mac", /^desktop\/mac\/(site|main)\.swift$/, /scheme|URLScheme|handleGetURL/], ["web", /^public\/manifest.*\.(json|webmanifest)$/, /"protocol_handlers"/]] }),
+  f("deep-links", { surface: true, api: "a=App Links;i=Universal Links;m=URL scheme;w=Protocol activation;l=xdg-mime;b=Protocol handlers", probe: [...T(/^desktop\/tauri\/src\/links\.rs$/), ["android", /^app\.config\.ts$/, /intentFilters|scheme/], ["ios", /^app\.(json|config\.ts)$/, /intentFilters|scheme|associatedDomains/], ["mac", /^desktop\/mac\/(site|main)\.swift$/, /scheme|URLScheme|handleGetURL/], ["web", /^public\/manifest.*\.(json|webmanifest)$/, /"protocol_handlers"/]] }),
   f("desktop-keys", { surface: true, hw: ["keyboard"], api: "a=KeyboardShortcutGroup;i=UIKeyCommand + UIMenuBuilder;m=NSMenu key equivalents;w=Accelerators + menu bar;l=GAction accelerators;b=KeyboardEvent", probe: [...T(/^desktop\/tauri\/src\/menu\.rs$/, /CmdOrCtrl/), ["web", /^src\/shell\/keys\.web\.ts$/], ["mac", /^desktop\/mac\/main\.swift$/, /NSMenu|keyEquivalent/]], bridge: { android: "own-module", ios: "own-module", ipados: "own-module" } }),
   f("tv-focus", { surface: true, api: "v=Leanback focus search;t=UIFocusEngine", probe: [["tvAndroid", /^src\/utopia\/tv\.ts$/], ["tvAndroid", /^plugins\/surfaces\.js$/, /LEANBACK/], ["tvos", /^src\/shell\/tvKeys\.ts$/, /TVFocusGuideView/]] }),
   f("car-templates", { surface: true, api: "u=Car App Library templates;c=CarPlay templates (CPTemplate)", probe: [["carplay", /^plugins\/car\/UtopiaCarPlay\.swift$/, /CPTemplate/], ["auto", /^modules\/utopia-voice\/.*Car\.kt$/, /androidx\.car\.app/]] }),
@@ -193,8 +206,16 @@ function closing(src: string, from: number) {
   return src.length;
 }
 type Look = { file?: string; pkgs: Set<string>; web: boolean };
+/** Ops of deviceRun.ts → the file that runs them: `op: () => import("./file")`, or a name for the same. */
+const lazyOps = (() => {
+  const src = read("packages/native/deviceRun.ts"), at = new Map([...src.matchAll(/(\w+)(?:: | = )\(\) => import\("\.\/(\w+)"\)/g)].map((m) => [m[1], `packages/native/${m[2]}.ts`]));
+  for (const [, op, name] of src.matchAll(/(\w+): (\w+)(?=[,\n])/g)) if (at.has(name)) at.set(op, at.get(name)!);
+  return at;
+})();
 /** The npm packages an op's code reaches (its own body and the local code it calls, two files deep) and whether it has a browser branch. */
 function look(op: string): Look {
+  const lazy = lazyOps.get(op); // ADR 0154: registered in one list, each run from its own file
+  if (lazy) return { file: lazy, pkgs: new Set(importsOf(read(lazy)).map((i) => i.spec).filter((n) => !/^(\.|@utopia\/)/.test(n))), web: /\bweb\b|isWeb\(\)/.test(read(lazy)) && !/^(?!.*b=)./.test(FEATURE[FEAT_OF_OP.get(op) ?? "core"].api ?? "") }; // its file names the web only to refuse it when the feature has no browser API
   const re = new RegExp(`defineNative\\(\\s*"${op}"|for \\(const \\w+ of \\[[^\\]]*"${op}"[^\\]]*\\]\\) defineNative`);
   const file = files.find((p) => /^(packages\/native|src)\/.*\.tsx?$/.test(p) && re.test(read(p)) && /run\s*:/.test(read(p).slice(read(p).search(re), read(p).search(re) + 400)));
   const out: Look = { file: file ?? files.find((p) => /^src\/.*\.tsx?$/.test(p) && new RegExp(`kind === "${op}"`).test(read(p))), pkgs: new Set(), web: false };
@@ -203,7 +224,7 @@ function look(op: string): Look {
   const seen = new Set<string>();
   const walk = (path: string, code: string, depth: number) => {
     out.web ||= /\bweb\b\s*[?&|)]|\(web\)|isWeb\(\)|navigator\.|document\.|window\.|globalThis\./.test(code);
-    const ids = new Set(code.match(/[A-Za-z_]\w*/g) ?? []);
+    const ids = new Set(code.replace(/\/\*[\s\S]*?\*\/|(?<![:\\"'`])\/\/.*$/gm, "").match(/[A-Za-z_]\w*/g) ?? []); // a word in a comment is not a use ("when" read as reminders' `when`)
     for (const { names, spec } of importsOf(read(path))) {
       const bound = new Set((names.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((n) => !["as", "type", "default"].includes(n))); if (![...ids].some((i) => bound.has(i))) continue;
       if (!spec.startsWith(".")) { out.pkgs.add(spec); continue; }
@@ -211,7 +232,9 @@ function look(op: string): Look {
       if (target?.startsWith("packages/native/") && depth > 0 && !seen.has(target)) { seen.add(target); out.web ||= files.some((p) => p.replace(/\.web\./, ".") === target && /\.web\./.test(p)); walk(target, read(target), depth - 1); }
     }
   };
-  walk(file, body, 2);
+  // a run may hand its work to a function further down the same file (record: tapRecord): read that too
+  const own = [...new Set([...body.matchAll(/\b([A-Za-z_]\w*)\(call\)/g)].map((m) => m[1]))].map((id) => src.match(new RegExp(`^(?:const|(?:async )?function) ${id}\\b[\\s\\S]*?^\\}`, "m"))?.[0] ?? "");
+  walk(file, [body, ...own].join("\n"), 2);
   return out;
 }
 const macOps = (() => {

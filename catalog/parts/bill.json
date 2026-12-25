@@ -1,0 +1,698 @@
+{
+ "id": "bill",
+ "summary": "A bill from the hours: pick the client, see what is not billed yet at your rate, and send it as a file. The hours on it are never billed twice. For an app whose number is hours, whose second text is the client and whose tick means billable.",
+ "needs": [
+  "num",
+  "bool",
+  "text2",
+  "date"
+ ],
+ "provides": [
+  "function:moneyMul",
+  "function:pickIn",
+  "native:shareFile",
+  "step:each"
+ ],
+ "perms": [
+  "share"
+ ],
+ "extend": {
+  "shape": {
+   "bill": "text"
+  },
+  "draft": {
+   "bill": ""
+  }
+ },
+ "lists": {
+  "bills": {
+   "client": "text",
+   "on": "date",
+   "hours": "number",
+   "rate": "number",
+   "amount": "number",
+   "paid": "bool"
+  }
+ },
+ "data": {
+  "bills": []
+ },
+ "ui": {
+  "billFor": []
+ },
+ "settings": [
+  {
+   "label": "Rate for an hour",
+   "type": "number",
+   "path": "/settings/rate",
+   "default": 0,
+   "min": 0,
+   "step": 5
+  }
+ ],
+ "computed": {
+  "/view/unbilled": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@call": "pickIn",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "field": "bill",
+      "values": {
+       "@call": "pluck",
+       "args": {
+        "list": [
+         {
+          "bill": ""
+         },
+         {}
+        ],
+        "field": "bill"
+       }
+      }
+     }
+    },
+    "where": {
+     "{{bool}}": true
+    }
+   }
+  },
+  "/view/billWho": {
+   "@call": "options",
+   "args": {
+    "list": {
+     "@call": "groupCount",
+     "args": {
+      "list": {
+       "@call": "filter",
+       "args": {
+        "list": {
+         "@path": "/view/unbilled"
+        },
+        "above": {
+         "{{text2}}": ""
+        }
+       }
+      },
+      "field": "{{text2}}"
+     }
+    },
+    "label": "label"
+   }
+  },
+  "/view/billRows": {
+   "@call": "if",
+   "args": {
+    "condition": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/ui/billFor"
+      }
+     }
+    },
+    "then": [],
+    "else": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/view/unbilled"
+      },
+      "where": {
+       "{{text2}}": {
+        "@path": "/ui/billFor/0"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/view/s/billHours": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "sum",
+     "args": {
+      "list": {
+       "@path": "/view/billRows"
+      },
+      "field": "{{num}}"
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/s/billAmount": {
+   "@call": "round",
+   "args": {
+    "value": {
+     "@call": "moneyRound",
+     "args": {
+      "value": {
+       "@call": "moneyMul",
+       "args": {
+        "a": {
+         "@path": "/view/s/billHours"
+        },
+        "b": {
+         "@path": "/settings/rate"
+        }
+       }
+      },
+      "digits": 2,
+      "mode": "up"
+     }
+    },
+    "digits": 2
+   }
+  },
+  "/view/s/billDue": {
+   "@call": "moneySum",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@path": "/bills"
+      },
+      "where": {
+       "paid": true
+      }
+     }
+    },
+    "field": "amount"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_bill",
+   "component": "Column",
+   "children": [
+    "bl_none",
+    "bl_who",
+    "bl_rows",
+    "bl_sum",
+    "bl_go",
+    "bl_h",
+    "bl_due",
+    "bl_list"
+   ]
+  },
+  {
+   "id": "bl_none",
+   "component": "Text",
+   "text": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/billWho"
+       }
+      }
+     },
+     "then": "No billable hours are waiting for a bill.",
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/settings/rate"
+         },
+         "b": 0
+        }
+       },
+       "then": "Pick a client.",
+       "else": "Set your rate for an hour in the app's settings, then pick a client."
+      }
+     }
+    }
+   },
+   "variant": "caption"
+  },
+  {
+   "id": "bl_who",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "Client",
+   "options": {
+    "@path": "/view/billWho"
+   },
+   "value": {
+    "@path": "/ui/billFor"
+   },
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/billWho"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bl_rows",
+   "component": "List",
+   "children": {
+    "path": "/view/billRows"
+   },
+   "item": {
+    "title": "{{title}}",
+    "meta": [
+     "{{date}}",
+     "{{num}}"
+    ]
+   },
+   "tap": false
+  },
+  {
+   "id": "bl_sum",
+   "component": "Stat",
+   "label": {
+    "@call": "formatString",
+    "args": {
+     "value": "${/view/s/billHours} hours at ${/settings/rate}"
+    }
+   },
+   "value": {
+    "@path": "/view/s/billAmount"
+   },
+   "currency": "{{currency}}",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/billRows"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bl_go",
+   "component": "Button",
+   "child": "bl_go_t",
+   "action": {
+    "event": {
+     "name": "bill_make"
+    }
+   },
+   "variant": "primary",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/billRows"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bl_go_t",
+   "component": "Text",
+   "text": "Make the bill"
+  },
+  {
+   "id": "bl_h",
+   "component": "Text",
+   "text": "### Bills",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/bills"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bl_due",
+   "component": "Stat",
+   "label": "Not paid yet",
+   "value": {
+    "@path": "/view/s/billDue"
+   },
+   "currency": "{{currency}}",
+   "visible": {
+    "@call": "not",
+    "args": {
+     "value": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/bills"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "bl_list",
+   "component": "List",
+   "children": {
+    "path": "/bills"
+   },
+   "item": {
+    "title": "client",
+    "meta": [
+     "on",
+     "hours",
+     "amount"
+    ]
+   },
+   "tap": false,
+   "primary": {
+    "label": {
+     "@call": "if",
+     "args": {
+      "condition": {
+       "@path": "paid"
+      },
+      "then": "Not paid",
+      "else": "Paid"
+     }
+    },
+    "action": {
+     "event": {
+      "name": "bill_paid",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "paid"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Send again",
+     "action": {
+      "event": {
+       "name": "bill_send",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "client": {
+         "@path": "client"
+        },
+        "on": {
+         "@path": "on"
+        },
+        "hours": {
+         "@path": "hours"
+        },
+        "rate": {
+         "@path": "rate"
+        },
+        "amount": {
+         "@path": "amount"
+        }
+       }
+      }
+     }
+    },
+    {
+     "label": "Take back",
+     "danger": true,
+     "action": {
+      "event": {
+       "name": "bill_undo",
+       "context": {
+        "id": {
+         "@path": "id"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "To bill",
+   "child": "t_bill",
+   "order": 13
+  }
+ ],
+ "actions": {
+  "dup": [
+   {
+    "add": "/{{items}}",
+    "top": true,
+    "item": "{{rowItem}}"
+   },
+   {
+    "patch": "/{{items}}",
+    "id": {
+     "@path": "/{{items}}/0/id"
+    },
+    "with": {
+     "bill": ""
+    }
+   },
+   {
+    "native": "haptic"
+   },
+   {
+    "toast": "{{Item}} copied"
+   }
+  ],
+  "bill_make": [
+   {
+    "if": {
+     "@call": "not",
+     "args": {
+      "value": {
+       "@call": "gt",
+       "args": {
+        "a": {
+         "@path": "/view/s/billAmount"
+        },
+        "b": 0
+       }
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Set your rate for an hour in the app's settings first"
+     }
+    ],
+    "else": [
+     {
+      "add": "/bills",
+      "top": true,
+      "item": {
+       "client": {
+        "@path": "/ui/billFor/0"
+       },
+       "on": {
+        "@call": "today",
+        "args": {}
+       },
+       "hours": {
+        "@path": "/view/s/billHours"
+       },
+       "rate": {
+        "@path": "/settings/rate"
+       },
+       "amount": {
+        "@path": "/view/s/billAmount"
+       },
+       "paid": false
+      }
+     },
+     {
+      "each": {
+       "@path": "/view/billRows"
+      },
+      "do": [
+       {
+        "patch": "/{{items}}",
+        "id": {
+         "@path": "/$event/item/id"
+        },
+        "with": {
+         "bill": {
+          "@path": "/bills/0/id"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "set": "/ui/billFor",
+      "to": []
+     },
+     {
+      "call": "bill_send",
+      "args": {
+       "@path": "/bills/0"
+      }
+     }
+    ]
+   }
+  ],
+  "bill_send": [
+   {
+    "native": "shareFile",
+    "args": {
+     "name": {
+      "@call": "formatString",
+      "args": {
+       "value": "bill-${/$event/on}.md"
+      }
+     },
+     "mime": "text/markdown",
+     "text": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "# Bill for ",
+        {
+         "@path": "/$event/client"
+        },
+        "\n\n",
+        {
+         "@path": "/$event/on"
+        },
+        "\n\n",
+        {
+         "@call": "writeFile",
+         "args": {
+          "format": "markdown",
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/{{items}}"
+            },
+            "where": {
+             "bill": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          }
+         }
+        },
+        "\n\n",
+        {
+         "@path": "/$event/hours"
+        },
+        " hours at ",
+        {
+         "@call": "moneyFormat",
+         "args": {
+          "value": {
+           "@path": "/$event/rate"
+          },
+          "currency": "{{currency}}"
+         }
+        },
+        "\n\n**Total: ",
+        {
+         "@call": "moneyFormat",
+         "args": {
+          "value": {
+           "@path": "/$event/amount"
+          },
+          "currency": "{{currency}}"
+         }
+        },
+        "**\n"
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "bill_paid": [
+   {
+    "patch": "/bills",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "paid": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/$event/v"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "bill_undo": [
+   {
+    "each": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "where": {
+       "bill": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    "do": [
+     {
+      "patch": "/{{items}}",
+      "id": {
+       "@path": "/$event/item/id"
+      },
+      "with": {
+       "bill": ""
+      }
+     }
+    ]
+   },
+   {
+    "remove": "/bills",
+    "id": {
+     "@path": "/$event/id"
+    }
+   },
+   {
+    "toast": "Bill taken back; its hours can be billed again"
+   }
+  ]
+ }
+}

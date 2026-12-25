@@ -1,3 +1,4 @@
+// @no-shell
 // A failed read of the relay is a retryable error, never an empty space; and the v1 → v2 upgrade keeps reading the old space until its marker is confirmed.
 import * as crdt from "@utopia/runtime/session/crdt";
 import { storeIo } from "@utopia/runtime/session/drive";

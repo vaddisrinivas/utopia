@@ -3,8 +3,9 @@
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
 import { fold } from "@utopia/util/text";
 export { fold };
-import { isLocked } from "./shut";
+import { isLocked, openRows } from "./shut";
 import { library } from "@utopia/util/libraryPort";
+import { usable } from "./ran";
 import { shapeOf, type UtopiaPackage } from "./package";
 import { TYPES, typeOfList } from "@utopia/blocks/types";
 import { link } from "@utopia/util/brand";
@@ -41,8 +42,8 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
     const shape = shapeOf(app, key), type = typeOfList(app, key), typeLabel = type ? TYPES[type]?.label : undefined;
     const order = shape ? Object.keys(shape) : []; // a shared type / `lists` gives a stable field order; undeclared lists keep their own
     const rank = (f: string) => { const i = order.indexOf(f); return i < 0 ? order.length : i; };
-    raw.forEach((item, i) => {
-      if (!isObj(item)) return;
+    openRows(raw).forEach((item, i) => {
+      if (!isObj(item) || item.$demo) return; // an example is nothing you have
       const entries = Object.entries(item).filter(([f, v]) => f !== "id" && !f.startsWith("$") && (typeof v === "string" || typeof v === "number")).sort((a, b) => rank(a[0]) - rank(b[0]));
       const strs = entries.filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim());
       if (!strs.length && !entries.length) return;
@@ -59,7 +60,7 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
 
 /** The whole index: every list item of every app you allowed, in library order. A locked app is never in it, open or not (nor in the OS's search). */
 export function buildIndex(apps: UtopiaPackage[] = library.all()): IndexItem[] {
-  return apps.filter((a) => library.granted(a.utopia.id) && !isLocked(a.utopia.id) && !isGameApp(a.utopia.id)).flatMap((a) => indexApp(a));
+  return apps.filter((a) => usable(a.utopia.id) && !isLocked(a.utopia.id) && !isGameApp(a.utopia.id)).flatMap((a) => indexApp(a));
 }
 
 // One MiniSearch per index array (the index is rebuilt per request, so the cache is keyed on the array, not the app list).
@@ -92,17 +93,6 @@ export function searchIndex(index: IndexItem[], q: string, max = 100): IndexItem
     if (!seen.has(it)) { seen.add(it); scored.push({ it, s: 0.5 * (h.score / (h.score + 1)) }); }
   }
   return scored.sort((a, b) => b.s - a.s).slice(0, max).map((x) => x.it);
-}
-
-export type Group = { app: UtopiaPackage; items: IndexItem[] };
-/** Hits grouped by their app, apps in the order they first appear in the hits. */
-export function groupByApp(hits: IndexItem[], apps: UtopiaPackage[]): Group[] {
-  const byId = new Map(apps.map((a) => [a.utopia.id, a])), order: string[] = [], map = new Map<string, IndexItem[]>();
-  for (const h of hits) {
-    if (!map.has(h.appId)) { map.set(h.appId, []); order.push(h.appId); }
-    map.get(h.appId)!.push(h);
-  }
-  return order.flatMap((id) => { const a = byId.get(id); return a ? [{ app: a, items: map.get(id)! }] : []; });
 }
 
 // --- the OS offer: a plain payload the native boundary (src/shell/osSearch.ts) hands to Core Spotlight / AppSearch ---
@@ -140,8 +130,8 @@ const appsFor = (apps: UtopiaPackage[]) => {
 };
 
 /** Apps found by what they say about themselves: name, description, purpose, "done when", category (so "reimbursements" finds the expense app). Partial words and small typos too; best first. */
-export function searchApps(apps: UtopiaPackage[], q: string, max = 8): UtopiaPackage[] {
+export function searchApps(apps: UtopiaPackage[], q: string, max = 8, typos = true): UtopiaPackage[] {
   if (!q.trim()) return [];
-  const hits = appsFor(apps).search(q).slice(0, max).map((r) => apps[r.id as number]);
+  const hits = appsFor(apps).search(q, typos ? {} : { fuzzy: false }).slice(0, max).map((r) => apps[r.id as number]);
   return [...new Set([...hits, ...nearby(q, apps, (a) => `${a.name}. ${a.description ?? ""}`, max)])].slice(0, max); // by meaning too, once the embed tool is there
 }

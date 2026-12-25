@@ -5,6 +5,7 @@ const mem = vi.hoisted(() => ({ inbox: [] as { app: string; title: string; body?
 vi.mock("@utopia/device/home", () => ({
   day: () => "2026-12-10",
   installed: () => mem.apps,
+  onlySamples: () => false,
   lists: (p: { utopia: { id: string } }) => Object.entries(mem.data.get(p.utopia.id) ?? {}).filter(([, v]) => Array.isArray(v)),
   widget: (p: { utopia: { id: string } }) => (p.utopia.id === "water" ? { stats: [{ label: "glasses", value: "3", pct: 0.5 }] } : null),
 }));

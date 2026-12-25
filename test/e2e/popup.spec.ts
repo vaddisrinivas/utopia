@@ -11,7 +11,7 @@ for (const [name, width, height] of [["desktop 1440", 1440, 900], ["phone 360", 
     const others = page.locator('[role="button"][aria-expanded]');
     const before = await others.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y]; }));
     await trigger.click();
-    const list = page.locator('[role="list"]:has([role="option"])').first();
+    const list = page.locator('[role="listbox"]:has([role="option"])').first();
     await list.waitFor();
     const t = (await trigger.boundingBox())!, p = (await list.boundingBox())!;
     const opts = await list.locator('[role="option"]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; }));

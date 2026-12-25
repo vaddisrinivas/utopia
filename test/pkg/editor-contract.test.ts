@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { EditorToApp } from "@utopia/editor/contract";
 import { V } from "@utopia/editor/protocol";
-import { CONVERTER_VERSION, fromBN, inlineFromBN, inlineToBN, toBN, type Origin } from "@utopia/editor/notionBlocks";
+import { CONVERTER_VERSION, fromBN, inlineFromBN, inlineToBN, linkWords, toBN, type Origin } from "@utopia/editor/notionBlocks";
 import { make, run } from "@utopia/blocks/editor";
 
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
@@ -39,5 +39,20 @@ describe("notionBlocks", () => {
     expect(inlineFromBN(bn)).toMatchObject([{ type: "text", plain_text: "hi", annotations: { bold: true } }]);
     expect(inlineToBN([run("")] as never)).toEqual([]);
     expect(inlineFromBN("")).toEqual([]);
+  });
+});
+
+describe("KIT-11: a line indented under a paragraph or heading stays editable", () => {
+  it.each(["paragraph", "heading"])("%s with a child", (type) => {
+    const line = (id: string, t: string, children: unknown[] = []) => ({ id, type: t, ...(t === "heading" ? { props: { level: 2 } } : {}), content: [{ type: "text", text: id, styles: {} }], children });
+    const [b] = toBN(fromBN([line("a", type, [line("b", "paragraph")])] as never));
+    expect(b).toMatchObject({ type, children: [{ type: "paragraph" }] });
+  });
+});
+
+describe("KIT-3: a link card's words", () => {
+  it("keeps a bare % as written instead of throwing", () => {
+    expect(linkWords(new URL("https://example.com/100%"))).toContain("100%");
+    expect(linkWords(new URL("https://example.com/a%20b"))).toBe("a b");
   });
 });

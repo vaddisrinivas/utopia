@@ -24,7 +24,13 @@
    {
     "key": "format",
     "label": "Format",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Print",
+     "PDF",
+     "Book",
+     "App"
+    ]
    },
    {
     "key": "printed",
@@ -216,11 +222,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

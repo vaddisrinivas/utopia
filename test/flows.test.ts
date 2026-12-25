@@ -7,23 +7,25 @@ vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-n
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), data: new Map<string, unknown>(), notes: [] as { title: string; body: string }[], runs: [] as unknown[][], told: [] as string[], flows: new Set<string>(),
   gate: null as null | Promise<void>, power: null as null | { level: number; charging: boolean }, net: { online: true, wifi: true }, heard: [] as (() => void)[], hooks: [] as unknown[] }));
 vi.mock("@utopia/runner/webhooks", async (orig) => ({ ...(await orig<object>()), drainHooks: async () => mem.hooks.splice(0) }));
-vi.mock("@utopia/device/device", () => ({
+vi.mock("@utopia/device/device", async () => { const { changeIn } = await import("@utopia/util/libraryPort"); return {
   library: {
-    get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
-    note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined,
+    change(id: string, e: never, s?: never) { return changeIn(this as never, id, e, s); },
+    get: (id: string) => mem.apps.get(id) ?? null, mayUse: (id: string) => mem.apps.get(id) ?? null, narrow: (p: UtopiaPackage) => p, openAsks: () => [], all: () => [...mem.apps.values()], ids: () => [...mem.apps.keys()], data: (id: string) => mem.data.get(id), flows: (id: string) => mem.flows.has(id),
+    note: (n: { title: string; body: string }) => void mem.notes.push(n), inbox: () => [], onSave: () => () => undefined, onSynced: () => () => undefined, daySeen: () => undefined,
     save(id: string, d: Record<string, unknown>) {
       const before = mem.data.get(id) as Record<string, unknown> | undefined;
       if (JSON.stringify(before) === JSON.stringify(d)) return; // as library.save: nothing changed, nothing fires
       mem.data.set(id, d);
+      mem.told.push(id); // as library.save: the open screens hear of it
       void import("@utopia/runner/flows").then(({ runFlows }) => runFlows(id, before as never, d as never)); // as library.save: the rules see it
     },
   },
   native: async () => undefined,
   power: async () => mem.power, net: async () => mem.net,
   onPower: (f: () => void) => (mem.heard.push(f), () => undefined), onNet: (f: () => void) => (mem.heard.push(f), () => undefined),
-}));
+}; });
 vi.mock("@utopia/runner/headless", () => ({
-  allowed: () => true, onRan: () => () => undefined, told: (id: string) => void mem.told.push(id),
+  allowed: () => true,
   runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("@utopia/runtime/runtime");
@@ -46,7 +48,7 @@ beforeEach(() => {
   mem.apps.clear();
   mem.data.clear();
   Object.assign(mem, { gate: null, notes: [], runs: [], told: [], flows: new Set(["tasks", "log"]) });
-  mem.apps.set("tasks", app("tasks", tasks(), { archive: [{ inc: "/n" }], broken: [{ inc: "/n" }], pick: [{ native: "scan", into: "/x" }], send_digest: [{ inc: "/n" }] }));
+  mem.apps.set("tasks", app("tasks", tasks(), { archive: [{ inc: "/n" }], broken: [{ inc: "/n" }], slow: [{ inc: "/n" }], pick: [{ native: "scan", into: "/x" }], send_digest: [{ inc: "/n" }] }));
   mem.apps.set("log", app("log", { lines: [{ id: "l0", text: "", n: 0 }] }));
   const ls = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k) });
@@ -249,6 +251,23 @@ describe("a background run while Utopia is closed", () => {
     expect(list("log", "lines").slice(1).map((l) => l.text)).toEqual(["Morning 09:00"]);
     expect(flowRuns().map((r) => r.flow)).toEqual(expect.arrayContaining(["Tasks schedule", "Rule 0"]));
   });
+  it("waits for a slow step, a delayed one and an older rule's action; a check in the open app doesn't", async () => {
+    const { checkToEnd } = await import("@utopia/runner/flows"), time = { when: "time", every: "day", at: "08:00" };
+    for (const rule of [{ ...time, steps: [{ run: "tasks/slow" }, { then: "log/lines", item: { text: "end" } }] }, { ...time, run: "tasks/slow" }, { ...time, steps: [{ delay: "1m" }, { run: "tasks/slow" }] }] as Row[]) {
+      let open: () => void = () => undefined, ended = false;
+      mem.gate = new Promise<void>((r) => (open = r));
+      mem.runs = [];
+      rules(rule);
+      await checkWhens(at(1, 7));
+      await checkWhens(at(1, 9)); // resolves, though the step is still going
+      const run = checkToEnd("delay" in (rule.steps as Row[] ?? [{}])[0] ? Date.now() + 90_000 : at(1, 9, 30)).then(() => (ended = true));
+      await new Promise((r) => setTimeout(r, 30));
+      expect([mem.runs.length, ended], JSON.stringify(rule)).toEqual([1, false]);
+      open();
+      await run;
+    }
+    expect(list("log", "lines").at(-1)!.text).toBe("end");
+  });
   it("a failure is logged, not thrown, so the system hears Failed", async () => {
     vi.spyOn(library as unknown as { ids: () => string[] }, "ids").mockImplementationOnce(() => { throw new Error("disk gone"); });
     expect(await backgroundRun(at(3, 9))).toBe(false);
@@ -260,7 +279,7 @@ describe("the Workflows app's editor", () => {
   const save = async (draft: Row) => {
     const toasts: string[] = [], rt = new AppRuntime(editor, undefined, { toast: (m) => void toasts.push(m), native: async () => undefined });
     await rt.run([{ patch: "/draft", with: draft }, ...(editor.utopia.actions!.save as never[])], {});
-    return { flows: rt.data.flows as Row[], toasts };
+    return { flows: [rt.data.yamlIn as Row], toasts }; // handed to the engine as Apply hands it text: it approves and lists it (flow-review.test.ts)
   };
   it("saves each trigger and step as a rule the engine reads", async () => {
     expect((await save({ when: ["changed"], on: "tasks/tasks", onLabel: "Tasks", field: "done", is: "true", doSet: true, thenLabel: "✏️ Change the item", f1: "title", t1: "✓ {title}" })).flows[0])
@@ -434,6 +453,31 @@ describe("automations (Home Assistant's format)", () => {
     await vi.waitFor(() => expect(flowRuns()).toHaveLength(3));
   });
 
+  it("each item of one firing gets its run, whatever the mode; a separate trigger meanwhile is still skipped", async () => {
+    let open: () => void = () => undefined;
+    mem.gate = new Promise<void>((r) => (open = r));
+    const made = Array.from({ length: 12 }, (_, i) => ({ id: `n${i}`, title: `T${i}` }));
+    rules(...["single", "restart", "queued", "parallel"].map((mode) => ({ alias: mode, id: mode, mode, ...(mode === "parallel" && { max: 5 }), triggers: [{ trigger: "state", entity_id: "tasks/tasks", event: "added" }], actions: [{ action: "run_action", target: "tasks/slow" }, { action: "add_item", target: "log/lines", data: { text: `${mode} {title}` } }] })));
+    runFlows("tasks", tasks(a), tasks(a, ...made));
+    runFlows("tasks", tasks(a), tasks(a, b));
+    expect(flowRuns().map((r) => [r.flow, r.item, r.text])).toEqual([["parallel", "Shop", "Skipped: too many running"], ["single", "Shop", "Skipped: still running"]]);
+    open();
+    await vi.waitFor(() => expect(flowRuns().length).toBeGreaterThanOrEqual(50));
+    for (const mode of ["single", "queued", "parallel"]) for (const m of made) expect(logs(), mode).toContain(`${mode} ${m.title}`);
+    expect(logs()).toEqual(expect.arrayContaining(["restart Shop", ...made.slice(1).map((m) => `restart ${m.title}`)])); // the separate trigger ended the one going (T0), as restart says
+    expect(logs()).not.toContain("restart T0");
+  });
+
+  it("a state trigger's `from` holds; one with `for` is refused in words", async () => {
+    const { fromAutomation } = await import("@utopia/runner/automation");
+    const rule = (t: Row) => ({ alias: "F", id: "f", triggers: [{ trigger: "state", entity_id: "tasks/tasks", attribute: "status", to: "done", ...t }], actions: [{ action: "add_item", target: "log/lines", data: { text: "{title}" } }] });
+    rules(rule({ from: "review" }));
+    runFlows("tasks", tasks({ ...a, status: "open" }, { ...b, status: "review" }), tasks({ ...a, status: "done" }, { ...b, status: "done" }));
+    await vi.waitFor(() => expect(logs()).toEqual(["Shop"]));
+    expect(fromAutomation(rule({ from: ["review", "open"] }) as never)[0].if).toBeDefined();
+    for (const k of ["for", "not_from", "not_to"]) expect(() => fromAutomation(rule({ [k]: "00:05:00" }) as never), k).toThrow(`\`${k}\` isn't supported`);
+  });
+
   it("time_pattern fires once per period; an unknown action says so", async () => {
     rules({ alias: "P", id: "p", triggers: [{ trigger: "time_pattern", minutes: "/15" }], actions: [{ action: "add_item", target: "log/lines", data: { text: "tick" } }] });
     for (const m of [1, 5, 16, 17]) await checkWhens(at(1, 8, m));
@@ -518,18 +562,19 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
   it("a network that blinks is tried again (bounded); a real failure is not", async () => {
     const { retry } = await import("@utopia/runner/trace");
     let n = 0;
-    expect(await retry(async () => { if (++n < 3) throw new Error("Network error"); return "ok"; }, [1, 1])).toBe("ok");
+    const refused = () => new Error("fetch failed: ECONNREFUSED"); // only a request that never left: a bare "Network error" may have arrived
+    expect(await retry(async () => { if (++n < 3) throw refused(); return "ok"; }, [1, 1])).toBe("ok");
     n = 0;
-    await expect(retry(async () => { n++; throw new Error("Network error"); }, [1, 1])).rejects.toThrow("Network error");
+    await expect(retry(async () => { n++; throw refused(); }, [1, 1])).rejects.toThrow("ECONNREFUSED");
     expect(n).toBe(3);
     n = 0;
     await expect(retry(async () => { n++; throw new Error("No list"); }, [1, 1])).rejects.toThrow("No list");
     expect(n).toBe(1);
   });
-  it("a run that worked never counts as news: every inbox note but a failure or a place alert is informational", () => {
+  it("a run that worked never counts as news: every inbox note but a failure, a stopped workflow or a place alert is informational", () => {
     const src = readFileSync("packages/runner/flows.ts", "utf8"), calls = [...src.matchAll(/library\.note\(\{[^\n]*/g)].map((m) => m[0]);
     expect(calls.length).toBeGreaterThanOrEqual(4);
-    for (const c of calls) expect(/info: true|failed`/.test(c) || /^library\.note\(\{ app: "workflows", title, body \}\)/.test(c), c).toBe(true); // the place one (syncPlaces) is the person's own alert
+    for (const c of calls) expect(/info: true|failed`|isn't running"/.test(c) || /^library\.note\(\{ app: "workflows", title, body \}\)/.test(c), c).toBe(true); // the place one (syncPlaces) is the person's own alert
   });
 });
 
@@ -545,9 +590,34 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
     const r = flowRuns()[0];
     expect(r.ok).toBe(false);
     expect(r.text).toMatch(/put back \(log\)/);
-    expect(lines()).toBe(before);
+    expect(lines()).toBe(before || 1); // never saved before: back to what it showed (its starting row), not emptied
+    expect((mem.data.get("log") as { lines: Row[] }).lines.map((l) => l.id)).toEqual(["l0"]);
     const { flowUndo } = await import("@utopia/runner/flows");
     expect(flowUndo()[0]).toMatchObject({ app: "log" }); // the half-done state is kept, not lost
+  });
+  it("taking a failed run back keeps what the person changed while it ran", async () => {
+    mem.data.set("log", { lines: [{ id: "k", text: "kept" }], note: "old" });
+    let go!: () => void;
+    mem.gate = new Promise<void>((r) => (go = r));
+    rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "one" } }, { run: "tasks/slow" }, { run: "tasks/broken" }] });
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    const d = mem.data.get("log") as { lines: Row[] };
+    mem.data.set("log", { note: "new", lines: [...d.lines.map((l) => (l.id === "k" ? { ...l, text: "edited" } : l)), { id: "m", text: "mine" }] });
+    go();
+    await tick();
+    expect(flowRuns()[0].ok).toBe(false);
+    expect(mem.data.get("log")).toEqual({ note: "new", lines: [{ id: "k", text: "edited" }, { id: "m", text: "mine" }] });
+  });
+  it("a failed run puts the item it changed back too", async () => {
+    mem.data.set("tasks", tasks({ ...a, done: true, status: "new" }));
+    rules({ when: "changed", topic: "tasks.tasks", field: "done", steps: [{ set: { status: "filed" } }, { run: "log/broken" }] });
+    mem.flows.add("log");
+    mem.apps.set("log", app("log", { lines: [] }, { broken: [{ inc: "/n" }] }));
+    runFlows("tasks", tasks({ ...a, status: "new" }), tasks({ ...a, done: true, status: "new" }));
+    await tick();
+    expect(flowRuns()[0].text).toMatch(/put back \(tasks\)/);
+    expect(list("tasks", "tasks")[0].status).toBe("new");
   });
   it("the run says what triggered it", async () => {
     rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "x" } }] });

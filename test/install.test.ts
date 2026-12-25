@@ -68,7 +68,7 @@ describe("another app on an installed id waits for the person", () => {
 
   it("installs nothing until chosen, and shows what the new one asks for that the old didn't", () => {
     const evil = other({ permissions: ["share", "location", "web"], hosts: ["evil.example"], uses: ["money/expenses"] });
-    expect(incoming(evil).more).toEqual({ permissions: ["location", "web"], hosts: ["evil.example"], uses: ["money/expenses"], reads: [], writes: [], subscribes: [], connectors: [] });
+    expect(incoming(evil).more).toEqual({ permissions: ["location", "web"], hosts: ["evil.example"], uses: ["money/expenses"], reads: [], writes: [], subscribes: [], shares: [], schedule: [], connectors: [] });
     expect(() => receive({ pkg: evil })).toThrow(/choose Replace or Keep both/);
     expect(library.get("habits")!.name).toBe("Habits");
     expect(library.granted("habits")).toBe(true);
@@ -444,4 +444,44 @@ describe("an app installed before spec 2 files were compiled", () => {
     expect(got.utopia.computed).toBeTruthy();
     expect(library.data("calc")).toMatchObject({ n: 5 });
   });
+});
+
+it("SEC-N5: an update asks again for a new timed run, a shared list or a connection that starts changing things", () => {
+  const me = keygen(), conn = (method: string) => [{ name: "notes", base: "https://api.example.test", ops: { send: { method, path: "/x" } } }];
+  const with_ = (more: Partial<UtopiaPackage["utopia"]>, description: string) => sign({ ...habits(), description, utopia: { ...habits().utopia, connectors: conn("GET"), ...more } as UtopiaPackage["utopia"] }, me.secret);
+  const timed = [{ run: "add", every: "day", at: "07:00" }] as UtopiaPackage["utopia"]["schedule"];
+  for (const [more, key] of [[{ schedule: timed }, "schedule"], [{ shares: ["habits", "more"] }, "shares"], [{ connectors: conn("POST") }, "connectors"]] as const) {
+    store.clear();
+    receive({ pkg: with_({}, "v1") });
+    library.grant("habits");
+    receive({ pkg: with_(more as Partial<UtopiaPackage["utopia"]>, "v2") });
+    expect(library.granted("habits"), key).toBe(false);
+    expect(library.addedAsks("habits")?.[key], key).toHaveLength(1);
+  }
+  store.clear();
+  const same = { schedule: timed, shares: ["habits", "more"] };
+  receive({ pkg: with_(same, "v1") });
+  library.grant("habits");
+  receive({ pkg: with_(same, "v2") });
+  expect(library.granted("habits")).toBe(true); // nothing new: no second question
+});
+
+it("offline, the apps of a source stay listed and the source is named (SHELL1-9)", async () => {
+  const listing = (id: string) => ({ name: id, utopia: { v: 1, id }, url: `apps/${id}.utopia.json` });
+  const site: Record<string, unknown> = { "https://a.test/index.json": [listing("one")], "https://b.test/index.json": [listing("two")] };
+  let down = "";
+  vi.stubGlobal("fetch", async (u: string) => { if (down && String(u).startsWith(down)) throw new TypeError("offline"); return { ok: String(u) in site, json: async () => { if (!(String(u) in site)) throw new Error("404"); return site[String(u)]; }, text: async () => "" }; });
+  library.setSources(["https://a.test/index.json", "https://b.test/index.json"]);
+  const ids = () => library.repo().map((p) => p.utopia.id).sort();
+  await library.refresh();
+  expect([ids(), library.sourceWarnings()]).toEqual([["one", "two"], []]);
+  down = "https://a.test";
+  site["https://b.test/index.json"] = [listing("three")];
+  await library.refresh();
+  expect(ids()).toEqual(["one", "three"]); // what b no longer lists goes, what a listed stays
+  expect(library.sourceWarnings()).toEqual([expect.stringContaining("https://a.test/index.json")]);
+  down = "https://";
+  await library.refresh();
+  expect(ids()).toEqual(["one", "three"]);
+  vi.unstubAllGlobals();
 });

@@ -49,7 +49,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "wins"
  },
  "extras": {
   "computed": {
@@ -62,7 +63,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/players"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -75,7 +76,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/players"
+      "@path": "/view/counted"
      },
      "date": "joined",
      "days": 14
@@ -209,20 +210,12 @@
    ],
    "bump": [
     {
-     "patch": "/players",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "wins": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -276,6 +269,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/wins"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/wins"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/players",
          "id": {
           "@path": "/ui/editing"
@@ -283,9 +302,6 @@
          "with": {
           "name": {
            "@path": "/draft/name"
-          },
-          "wins": {
-           "@path": "/draft/wins"
           },
           "joined": {
            "@path": "/draft/joined"
@@ -392,18 +408,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/joined",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
     }
    ]
   },
@@ -647,7 +651,19 @@
      {
       "name": "x",
       "wins": 0,
-      "joined": "2026-01-01"
+      "joined": "2026-01-01",
+      "counted": "x",
+      "remind": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

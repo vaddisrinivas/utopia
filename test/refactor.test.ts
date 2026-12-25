@@ -57,6 +57,7 @@ describe("rename (U074)", () => {
     const joined = JSON.parse(JSON.stringify(base)) as any;
     joined.utopia.lists.other = { id: "text", [field]: "text" };
     joined.utopia.computed["/view/list"] = { "@call": "concat", args: { a: { "@path": "/campaigns" }, b: { "@path": "/other" } } };
+    for (const c of joined.messages[0].createSurface.components) if (c.id === "arr") c.children.path = "/view/list"; // the hand-arranged rows read /campaigns itself, so put them on the joined view too
     expect(reads(rename(joined, parseRename(`field:campaigns.${field}=renamedField`)).app)).toBe(reads(joined));
   });
   it("refuses what isn't there or is taken", () => {

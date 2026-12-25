@@ -2,6 +2,7 @@
 // <web host>/run/…) or `data.open` (an app id to open). Opening just navigates. Running an action goes through runlink.ts, so
 // the consent is the SAME one links already have: the per-app "Links can run actions" switch (off until you say so), the
 // once-per-action question, and the one-app lock — this adds no new way in. Phones only; the web/Mac show notifications their own way.
+import { readJson, writeJson } from "@utopia/util/store";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { refuse, runFromLink, runLink, type RunLink } from "@utopia/runtime/runlink";
@@ -24,6 +25,14 @@ export function linkToRun(link: unknown): RunLink | null {
   }
 }
 
+/** False once this response was taken before: the OS hands the last one over again after Utopia reloads itself. */
+export function firstTime(who: "button" | "tap", r: Notifications.NotificationResponse) {
+  const at = `utopia:answered:${who}`, k = `${r.notification.request.identifier}/${r.actionIdentifier}/${r.notification.date}`;
+  const done = readJson<string[]>(at, []);
+  if (done.includes(k)) return false;
+  writeJson(at, [...done.slice(-19), k]);
+  return true;
+}
 /** What a tapped push asks for: open an app, and/or run an action link (only if its own consent lets it). */
 export type PushTap = { open?: string; run?: RunLink };
 const tapOf = (data: unknown): PushTap => {
@@ -49,7 +58,7 @@ export function startPushTaps(open: (appId: string) => void, onRun?: (r: { ok: b
       }
     }
   };
-  const tapped = (r: Notifications.NotificationResponse | null) => void (r && [undefined, DEFAULT].includes(r.actionIdentifier) && handle(r.notification.request.content.data)); // a button: reminders.ts
+  const tapped = (r: Notifications.NotificationResponse | null) => void (r && [undefined, DEFAULT].includes(r.actionIdentifier) && firstTime("tap", r) && handle(r.notification.request.content.data)); // a button: reminders.ts
   void Notifications.getLastNotificationResponseAsync().then(tapped);
   const sub = Notifications.addNotificationResponseReceivedListener(tapped);
   return () => sub.remove();

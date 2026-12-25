@@ -14,6 +14,8 @@ import UIKit
 class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   private var ui: CPInterfaceController?
   private var player: AVPlayer?
+  private var switched: NSObjectProtocol?
+  private var on: Bool { UserDefaults.standard.bool(forKey: "utopia.cars") } // Settings > Modes > "Use in cars"
   private let speech = AVSpeechSynthesizer()
   private var kind: String { Bundle.main.object(forInfoDictionaryKey: "UtopiaCarPlay") as? String ?? "audio" }
   /// The glance nodes as the component kit names them: text, stat, ring, list and button are drawn here (the first-class matrix reads this).
@@ -22,10 +24,16 @@ class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
     ui = controller
     controller.setRootTemplate(root(), animated: false, completion: nil)
+    switched = NotificationCenter.default.addObserver(forName: .init("UtopiaCarsChanged"), object: nil, queue: .main) { [weak self] _ in
+      guard let self else { return }
+      if !self.on { self.player?.pause(); self.player = nil; self.speech.stopSpeaking(at: .immediate) }
+      self.ui?.setRootTemplate(self.root(), animated: false, completion: nil)
+    }
   }
 
   func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController controller: CPInterfaceController) {
     player?.pause()
+    if let switched { NotificationCenter.default.removeObserver(switched) }
     ui = nil
   }
 
@@ -45,6 +53,8 @@ class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   private var listMax: Int { max(1, CPListTemplate.maximumItemCount) }
 
   private func root() -> CPTemplate {
+    // Off: the car sees nothing of Utopia, not the glance's words either.
+    guard on else { return CPListTemplate(title: "Utopia", sections: []) }
     let g = glance()
     let first: CPListTemplate = kind == "communication" ? messages(g) : audio(g)
     first.tabImage = UIImage(systemName: kind == "communication" ? "message" : "music.note") ?? UIImage()

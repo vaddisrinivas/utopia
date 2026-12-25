@@ -24,7 +24,14 @@
    {
     "key": "area",
     "label": "Area",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Line",
+     "Form",
+     "Perspective",
+     "Anatomy",
+     "Colour"
+    ]
    }
   ],
   "seed": [
@@ -270,11 +277,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

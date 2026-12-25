@@ -1,5 +1,5 @@
-// QUIRK1: sharing an app, a workspace or Personal. The link and the QR are one real https URL; a big app goes by relay and the QR holds only a short code link;
-// a short code (ABCD-EFGH) resolves through the relay to the same import path. Hermetic: a loopback relay, two devices, no public network.
+// QUIRK1: sharing an app. The link and the QR are one real https URL; a big app's QR is in test/leaving.test.ts;
+// a short code (ABCDE-FGHJK) resolves through the relay to the same import path. Hermetic: a loopback relay, two devices, no public network.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import { codeOf } from "@utopia/runtime/onebox";
 import { MailError, type Letter, type Mail } from "@utopia/sync/live";
-import { putShort, readShort, shortLink, shortOf, takeShort } from "@utopia/sync/shortcode";
+import { putShort, readShort, shortLink, shortMail, shortOf, takeShort } from "@utopia/sync/shortcode";
+import { shareText } from "@utopia/runtime/session/shared";
 import { BRAND } from "@utopia/util/brand";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
@@ -19,9 +20,8 @@ const devices = { a: new Map<string, string>(), b: new Map<string, string>() };
 let store = devices.a;
 const on = (d: keyof typeof devices) => (store = devices[d]);
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
-const { library, linkFor, fromLink, qrText, QR_MAX } = await import("@utopia/device/device");
-const { shareScope, joinCode } = await import("@utopia/device/shareScope");
-const ws = await import("@utopia/device/workspace");
+const { library, linkFor, fromLink } = await import("@utopia/device/device");
+const { shareCode, joinCode } = await import("@utopia/device/shareScope");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 
 /** A relay's /signal mailbox in memory: a room that isn't there is gone, a letter is forgotten once read. */
@@ -41,26 +41,20 @@ describe("the share link and the QR are one real https URL", () => {
     expect(fromLink(url).pkg.utopia.id).toBe("habits");
     expect(fromLink(url.replace(`https://${BRAND.domain}/open`, "utopia:/open")).pkg.utopia.id).toBe("habits"); // links made before still open
   });
-  it("a QR that would overflow a camera's reach holds the short code link instead", async () => {
-    const small = "https://x.test/open#zabc";
-    expect(await qrText(small, async () => "nope")).toBe(small);
-    const big = `https://x.test/open#${"z".repeat(QR_MAX)}`;
-    expect(await qrText(big, async () => "https://x.test/open#ABCD-EFGH")).toBe("https://x.test/open#ABCD-EFGH");
-  });
 });
 
 describe("a short code", () => {
-  it("is 8 symbols without 0, O, 1, I; any case, spaces and dashes read the same", () => {
-    expect(readShort("abcd efgh")).toBe("ABCDEFGH");
-    expect(readShort(" ab-cd-ef-gh ")).toBe("ABCDEFGH");
-    expect(readShort("ABCD-EFG0")).toBeNull();
-    expect(readShort("ABCD-EFGI")).toBeNull();
-    expect(shortOf(shortLink("d.test", "ABCDEFGH"))).toBe("ABCDEFGH");
-    expect(shortLink("d.test", "ABCDEFGH")).toBe("https://d.test/open#ABCD-EFGH");
+  it("is 10 symbols without 0, O, 1, I; any case, spaces and dashes read the same", () => {
+    expect(readShort("abcde fghjk")).toBe("ABCDEFGHJK");
+    expect(readShort(" ab-cd-ef-gh-jk ")).toBe("ABCDEFGHJK");
+    expect(readShort("ABCDE-FGHJ0")).toBeNull();
+    expect(readShort("ABCDE-FGHJI")).toBeNull();
+    expect(shortOf(shortLink("d.test", "ABCDEFGHJK"))).toBe("ABCDEFGHJK");
+    expect(shortLink("d.test", "ABCDEFGHJK")).toBe("https://d.test/open#ABCDE-FGHJK");
   });
   it("is told apart from search words and the other codes", () => {
-    expect(codeOf("ABCD-EFGH")).toBe("code");
-    expect(codeOf("https://d.test/open#abcd-efgh")).toBe("code");
+    expect(codeOf("ABCDE-FGHJK")).toBe("code");
+    expect(codeOf("https://d.test/open#abcde-fghjk")).toBe("code");
     expect(codeOf("calendar")).toBeNull();
     expect(codeOf("ABCD-EFGH-JKMN")).not.toBe("code"); // a live-play code
   });
@@ -75,7 +69,7 @@ describe("a short code", () => {
   });
   it("fails in plain words: not a code, wrong code, expired", async () => {
     await expect(takeShort(mailFor, "hello")).rejects.toThrow(/isn't a share code/);
-    await expect(takeShort(mailFor, "ZZZZ-ZZZZ")).rejects.toThrow(/Check it, or ask for a new one/);
+    await expect(takeShort(mailFor, "ZZZZZ-ZZZZZ")).rejects.toThrow(/Check it, or ask for a new one/);
     const code = await putShort(mailFor, ["x"], Date.now() - 3 * 3_600_000);
     await expect(takeShort(mailFor, code)).rejects.toThrow(/expired. Ask for a new one/);
   });
@@ -93,22 +87,17 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-describe("app, workspace and Personal share the same way and import the same way", () => {
-  it("each makes a code and its https link; the other device joins with the code or the link", async () => {
+describe("a code for one app", () => {
+  it("the other device joins with the code or its https link; one code may carry several apps, as older versions made it", async () => {
     on("a");
     library.install(app("habits")); library.install(app("notes")); library.install(app("trip-pot"));
-    const w = ws.create("Home"); ws.assign(w, "notes", true);
-    const one = await shareScope({ kind: "app", id: "habits" }, relay);
-    expect(one.apps).toEqual(["habits"]);
+    const one = await shareCode("habits", relay), two = await shareCode("notes", relay);
     expect(new URL(one.url).protocol).toBe("https:");
-    const inWs = await shareScope({ kind: "workspace", id: w }, relay);
-    expect(inWs.apps).toEqual(["notes"]);
-    const personal = await shareScope({ kind: "personal" }, relay);
-    expect(personal.apps.sort()).toEqual(["habits", "trip-pot"]); // notes belongs to Home
+    const both = await putShort(shortMail(relay), [shareText(library.shareOf("habits")!), shareText(await library.share("trip-pot", relay, ""))]);
     on("b");
     expect(await joinCode(one.code.toLowerCase(), relay)).toEqual(["habits"]);
-    expect(await joinCode(inWs.url, relay)).toEqual(["notes"]);
-    expect(await joinCode(personal.code, relay)).toEqual(["trip-pot"]); // habits came in above and stays as it is
+    expect(await joinCode(two.url, relay)).toEqual(["notes"]);
+    expect(await joinCode(both, relay)).toEqual(["trip-pot"]); // habits came in above and stays as it is
     expect(library.ids().sort()).toEqual(["habits", "notes", "trip-pot"]);
   });
 });

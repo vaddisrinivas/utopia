@@ -21,7 +21,7 @@ The owner's rule: "we never ever want to touch core". [ADR 0036](0036-thin-shell
 
 Everything else is **data or a package**: a JSON app in `apps/` (including `apps/system/`, the shell's own screens, and `apps/system/nav.utopia.json`, the navigation), or a package in `packages/` (`runtime`, `sync`, `device`, `ai`, `blocks`, `net`, `capabilities`, and the existing ones). New features are JSON apps or packages, never core.
 
-A change to a core path needs an **Accepted** ADR, linked as `ADR NNNN` in the commit message or the pull request body. `scripts/core-guard.mts` fails the pull request check (`ci.yml`), `scripts/mirror.sh` and `npm run check` when a commit in the range changes core without one.
+A change to a core path needs an **Accepted** ADR, linked as `ADR NNNN` in the commit message, or an Accepted ADR that names the commit's hash (9 digits or more); the pull request body covers no commit (2026-12-22). `scripts/core-guard.mts` fails the pull request check (`ci.yml`), `scripts/mirror.sh` and `npm run check` when a commit in the range changes core without one.
 
 `scripts/move-runtime.mts` keeps the split: it moves anything added under `src/utopia`, `src/net` or `src/capabilities` to its package and rewrites the imports. Run it after merging a lane that was started before this ADR.
 

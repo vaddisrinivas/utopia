@@ -759,10 +759,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -787,10 +811,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -833,10 +881,34 @@
            "@call": "addDays",
            "args": {
             "date": {
-             "@call": "today",
-             "args": {}
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
             },
-            "days": -7
+            "days": -1
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "startOf",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "unit": "week"
+             }
+            },
+            "days": 7
            }
           }
          }
@@ -890,6 +962,18 @@
             "days": -7
            }
           }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
+           }
+          }
          }
         }
        },
@@ -941,6 +1025,18 @@
              "args": {}
             },
             "days": -7
+           }
+          }
+         },
+         "below": {
+          "date": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": 1
            }
           }
          }
@@ -6798,6 +6894,7 @@
        "component": "Column",
        "children": [
         "r_top",
+        "r_badge",
         "r_meta",
         "r_plan"
        ]
@@ -6807,7 +6904,6 @@
        "component": "Row",
        "children": [
         "r_name",
-        "r_badge",
         "r_fav"
        ],
        "align": "center"
@@ -8209,27 +8305,41 @@
        "id": "hero_r",
        "component": "Text",
        "text": {
-        "@call": "concat",
+        "@call": "if",
         "args": {
-         "values": [
-          "Round ",
-          {
-           "@path": "/ui/round"
-          },
-          " of ",
-          {
-           "@path": "/ui/cur/rounds"
-          },
-          " · ",
-          {
-           "@path": "/ui/cur/work"
-          },
-          " s work / ",
-          {
-           "@path": "/ui/cur/rest"
-          },
-          " s rest"
-         ]
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/cur/rounds"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "Round ",
+            {
+             "@path": "/ui/round"
+            },
+            " of ",
+            {
+             "@path": "/ui/cur/rounds"
+            },
+            " · ",
+            {
+             "@path": "/ui/cur/work"
+            },
+            " s work / ",
+            {
+             "@path": "/ui/cur/rest"
+            },
+            " s rest"
+           ]
+          }
+         }
         }
        }
       },
@@ -8908,7 +9018,20 @@
          "name": "remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/cedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -9269,7 +9392,20 @@
          "name": "remove_lift"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -9442,7 +9578,20 @@
          "name": "mv_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/xedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",
@@ -10178,7 +10327,20 @@
          "name": "body_remove"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/bedit"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cancel_t",

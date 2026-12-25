@@ -19,7 +19,12 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Watching",
+     "Helping",
+     "Doing alone"
+    ]
    },
    {
     "key": "kid",
@@ -261,11 +266,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

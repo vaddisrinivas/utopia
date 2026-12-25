@@ -9,7 +9,7 @@ work going when no phone is awake:
 - firing rules **push** to the owner's device(s).
 
 It does not reimplement any of that. It drives the exact same device code a phone runs in the background
-(`packages/runner/background.ts` → `packages/runner/flows.ts` `runInBackground`), on a timer. It talks to **your relay**
+(`packages/runner/background.ts` → `packages/runner/flows.ts` `runSchedules`, `checkToEnd`), on a timer. It talks to **your relay**
 (`scripts/relay.mts`) only through that device code — the runner holds no keys and reads no plaintext itself.
 
 It is **empty by default**: with no config it sets no relay and drives nothing. You turn it on by pointing it at your relay.

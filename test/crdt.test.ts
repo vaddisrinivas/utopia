@@ -1,3 +1,4 @@
+// @no-shell
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as crdt from "@utopia/runtime/session/crdt";
 import { seal, space, syncCrdt, type Io } from "@utopia/runtime/session/sync";

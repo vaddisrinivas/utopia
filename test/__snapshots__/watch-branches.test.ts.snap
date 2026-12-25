@@ -1,0 +1,316 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the watch's tree > boxes, words and dividers > words 1`] = `
+[
+  {
+    "style": "plain",
+    "t": "text",
+    "text": "plain",
+  },
+  {
+    "style": "caption",
+    "t": "text",
+    "text": "cap",
+  },
+  {
+    "style": "plain",
+    "t": "text",
+    "text": "",
+  },
+  {
+    "style": "plain",
+    "t": "text",
+    "text": "",
+  },
+]
+`;
+
+exports[`the watch's tree > boxes, words and dividers 1`] = `
+[
+  {
+    "kids": [],
+    "t": "col",
+  },
+  {
+    "kids": [],
+    "t": "col",
+  },
+  {
+    "kids": [
+      {
+        "style": "title",
+        "t": "text",
+        "text": "Head",
+      },
+      {
+        "t": "fallback",
+        "text": "nah",
+      },
+    ],
+    "t": "row",
+  },
+  {
+    "t": "divider",
+  },
+]
+`;
+
+exports[`the watch's tree > buttons and checks 1`] = `
+[
+  {
+    "ev": 1,
+    "label": "Go there",
+    "t": "button",
+  },
+  {
+    "ev": 2,
+    "label": "lab",
+    "t": "button",
+  },
+  {
+    "label": "star",
+    "t": "button",
+  },
+  {
+    "label": "own",
+    "t": "button",
+  },
+  {
+    "label": "words",
+    "t": "button",
+  },
+  {
+    "label": "Go",
+    "t": "button",
+  },
+  {
+    "label": "bound",
+    "on": true,
+    "t": "check",
+    "w": "/on",
+  },
+  {
+    "ev": 3,
+    "label": "acts",
+    "on": true,
+    "t": "check",
+  },
+  {
+    "label": "",
+    "on": true,
+    "t": "check",
+  },
+]
+`;
+
+exports[`the watch's tree > lists with a view and their buttons 1`] = `
+[
+  {
+    "rows": [
+      {
+        "acts": [
+          {
+            "ev": 1,
+            "label": "Do",
+          },
+          {
+            "ev": 2,
+            "label": "·",
+          },
+        ],
+        "node": {
+          "style": "plain",
+          "t": "text",
+          "text": "a",
+        },
+      },
+      {
+        "acts": [
+          {
+            "ev": 3,
+            "label": "Do",
+          },
+          {
+            "ev": 4,
+            "label": "·",
+          },
+        ],
+        "node": {
+          "style": "plain",
+          "t": "text",
+          "text": "b",
+        },
+      },
+    ],
+    "t": "list",
+  },
+  {
+    "rows": [
+      {
+        "acts": [],
+        "node": {
+          "style": "plain",
+          "t": "text",
+          "text": "a",
+        },
+      },
+      {
+        "acts": [],
+        "node": {
+          "style": "plain",
+          "t": "text",
+          "text": "b",
+        },
+      },
+    ],
+    "t": "list",
+  },
+  {
+    "kids": [
+      {
+        "style": "plain",
+        "t": "text",
+        "text": "",
+      },
+    ],
+    "t": "col",
+  },
+  {
+    "kids": [],
+    "t": "col",
+  },
+  {
+    "kids": [
+      {
+        "style": "plain",
+        "t": "text",
+        "text": "a",
+      },
+      {
+        "style": "plain",
+        "t": "text",
+        "text": "b",
+      },
+    ],
+    "t": "col",
+  },
+]
+`;
+
+exports[`the watch's tree > pictures, figures and what it cannot draw 1`] = `
+[
+  {
+    "alt": "d",
+    "t": "image",
+    "url": "u",
+  },
+  {
+    "alt": "star",
+    "t": "image",
+    "url": "",
+  },
+  {
+    "alt": "l",
+    "t": "image",
+    "url": "s",
+  },
+  {
+    "label": "half",
+    "max": 1,
+    "n": 0.5,
+    "t": "num",
+    "value": "50%",
+  },
+  {
+    "label": "",
+    "max": 10,
+    "n": 3,
+    "t": "num",
+    "value": "30%",
+  },
+  {
+    "label": "",
+    "max": 1,
+    "n": 20,
+    "t": "num",
+    "value": "100%",
+  },
+  {
+    "label": "",
+    "max": 1,
+    "n": -1,
+    "t": "num",
+    "value": "0%",
+  },
+  {
+    "label": "",
+    "max": 1,
+    "n": 0,
+    "t": "num",
+    "value": "0%",
+  },
+  {
+    "label": "Total",
+    "t": "num",
+    "value": "3",
+  },
+  {
+    "t": "fallback",
+    "text": "Sales",
+  },
+  {
+    "t": "fallback",
+    "text": "Where",
+  },
+  {
+    "t": "fallback",
+    "text": "Video: open on your phone",
+  },
+]
+`;
+
+exports[`the watch's tree > stops after three hundred nodes 1`] = `
+[
+  271,
+  [
+    {
+      "t": "fallback",
+      "text": "…",
+    },
+    {
+      "t": "fallback",
+      "text": "…",
+    },
+  ],
+]
+`;
+
+exports[`the watch's tree > templates copy a view per row, up to forty 1`] = `
+[
+  40,
+  {
+    "style": "plain",
+    "t": "text",
+    "text": "0",
+  },
+  {
+    "style": "plain",
+    "t": "text",
+    "text": "39",
+  },
+  [
+    {
+      "kids": [],
+      "t": "col",
+    },
+    {
+      "kids": [],
+      "t": "col",
+    },
+    {
+      "kids": [],
+      "t": "col",
+    },
+  ],
+]
+`;

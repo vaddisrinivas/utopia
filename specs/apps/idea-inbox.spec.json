@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "agents",
+  "family": "work",
   "id": "idea-inbox",
   "name": "Idea Inbox",
   "icon": "lightbulb-outline",
@@ -19,13 +19,14 @@
    {
     "key": "detail",
     "label": "Detail",
-    "type": "text"
+    "type": "longtext"
    },
    {
     "key": "potential",
     "label": "Potential",
     "type": "number",
-    "min": 1
+    "min": 1,
+    "sum": false
    },
    {
     "key": "tried",
@@ -57,95 +58,14 @@
    }
   ],
   "omit": [
-   "remind",
-   "digest",
-   "bg",
-   "lock"
-  ]
- },
- "extras": {
-  "top": {
-   "accepts": {
-    "ideas": {
-     "text": "idea",
-     "url": "detail"
-    }
-   }
-  },
-  "actions": {
-   "dictate": [
-    {
-     "native": "dictate",
-     "into": "/ui/heard"
-    },
-    {
-     "set": "/draft/detail",
-     "to": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@path": "/draft/detail"
-        },
-        {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/draft/detail"
-            }
-           }
-          },
-          "then": "",
-          "else": " "
-         }
-        },
-        {
-         "@path": "/ui/heard"
-        }
-       ]
-      }
-     }
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate detail"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_dict",
-     "component": "Button",
-     "child": "f_dict_t",
-     "action": {
-      "event": {
-       "name": "dictate"
-      }
-     }
-    },
-    {
-     "id": "f_dict_t",
-     "component": "Text",
-     "text": "🎙 Dictate detail"
-    }
-   ]
+   "steps"
+  ],
+  "with": [
+   "gist"
+  ],
+  "accepts": {
+   "text": "idea",
+   "url": "detail"
   }
  },
  "tests": [

@@ -9,7 +9,7 @@ const nav = () => globalThis.navigator as Nav | undefined;
 const aborted = (e: unknown) => (e as { name?: string })?.name === "AbortError";
 
 /** A file (a data or blob URL) to the person: the share sheet with the file (Web Share, files), else the browser's Save dialog (File System Access), else a download. */
-export async function giveFile(uri: string, name: string, mime = ""): Promise<"shared" | "saved" | "downloaded"> {
+export async function giveFile(uri: string, name: string, mime = ""): Promise<"shared" | "saved" | "downloaded" | "cancelled"> {
   const blob = await (await fetch(uri)).blob(), file = new File([blob], name, { type: mime || blob.type });
   try {
     if (nav()?.canShare?.({ files: [file] })) return void (await nav()!.share!({ files: [file], title: name })), "shared";
@@ -20,8 +20,8 @@ export async function giveFile(uri: string, name: string, mime = ""): Promise<"s
       return await w.close(), "saved";
     }
   } catch (e) {
-    if (!aborted(e)) throw e; // the person closed the sheet: nothing to do
-    return "shared";
+    if (!aborted(e)) throw e;
+    return "cancelled"; // the person closed the sheet: nothing went out
   }
   Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }).click();
   return "downloaded";

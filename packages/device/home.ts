@@ -1,7 +1,9 @@
 // What the home screen shows across apps: widgets, what's coming up, and where a shared thing can go.
+import { workOf } from "@utopia/net/manage";
+import { heldBy } from "@utopia/net/rules";
 import { fold } from "@utopia/util/text";
 import { ymd } from "@utopia/util/date";
-import { isShut } from "@utopia/runtime/shut";
+import { isShut, openRows } from "@utopia/runtime/shut";
 import { textMark } from "@utopia/blocks/mark";
 import { isGameApp } from "@utopia/spec/gameEntry";
 import { getAt, parsePointer, type JsonObject } from "@utopia/a2ui";
@@ -15,10 +17,11 @@ import { acceptsOf, EXTRA_CATEGORIES, initialData, type Accepts, type UtopiaPack
 import { categoriesOf, contributors, typesOf, type Draw, type Part } from "@utopia/runtime/contributes";
 import { adoptTypes } from "@utopia/blocks/types";
 import { links } from "@utopia/runtime/perms";
+import { usable } from "@utopia/runtime/ran";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { link } from "@utopia/util/brand";
 import { locale, nm, w } from "@utopia/util/say";
-import { prepare, startData } from "@utopia/runtime/demoData";
+import { hasSeed, isDemo, removable, prepare, seedLists, startData, withoutDemo } from "@utopia/runtime/demoData";
 
 type Row = Record<string, unknown>;
 
@@ -45,7 +48,7 @@ export function installed(): UtopiaPackage[] {
   return all;
 }
 /** What installed, allowed apps contribute (contributes.ts): their apps, in install order. */
-export const contributing = (apps = installed()) => contributors(apps, library.granted);
+export const contributing = (apps = installed()) => contributors(apps, usable);
 /** Their shared types and Discover categories join the registries (a removed or revoked app's leave). */
 const adopt = (apps: UtopiaPackage[]) => {
   const c = contributing(apps);
@@ -64,8 +67,11 @@ const per = <T,>(cache: Map<string, { at: unknown[]; v: T }>, app: UtopiaPackage
 };
 
 const SKIP = ["view", "ui", "draft", "stats", "$apps", "$me", "$model"];
-/** An app's lists as stored (the ones search and Coming up read). */
-export const lists = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? startData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
+/** An app's lists as other places may show them (search, Coming up, the watch and the car): none while it is shut, no row the person locked. */
+export const lists = (pkg: UtopiaPackage) => (isShut(pkg.utopia.id) ? [] : stored(pkg).map(([k, rows]): [string, Row[]] => [k, openRows(rows)]));
+/** One list of an app for a page of the person's own, with the same two rules. */
+export const rowsOf = (id: string, list: string) => (isShut(id) ? [] : openRows((library.data(id)?.[list] ?? []) as Row[]));
+const stored = (pkg: UtopiaPackage) => (Object.entries(dataOf(pkg.utopia.id) ?? startData(pkg)) as [string, unknown][]).filter((e): e is [string, Row[]] => Array.isArray(e[1]) && !SKIP.includes(e[0]) && !e[0].startsWith("$"));
 
 /** The shared data an app asked for (`uses`), from apps that agreed to share it (`shares`); nothing unless you allowed the reading app, and not links you switched off. */
 /** Other apps' granted data for this app, read through its channel handle (channel.ts), mounted at /$apps. */
@@ -75,7 +81,7 @@ export const linked = (pkg: UtopiaPackage) => open(pkg.utopia.id).linked();
 export const linkProblems = (pkg: UtopiaPackage): Record<string, string> =>
   Object.fromEntries((pkg.utopia.uses ?? []).filter((use) => use.includes("/")).flatMap((use) => {
     const [app, key] = use.split("/"), src = library.get(app);
-    return !src ? [[use, w("install it to connect")]] : library.data(app)?.$locked ? [[use, w("{name} is locked", { name: nm(src) })]] : src.utopia.shares?.includes(key) ? [] : [[use, w("{name} doesn't share it", { name: nm(src) })]];
+    return !src ? [[use, w("install it to connect")]] : isShut(app) ? [[use, w("{name} is locked", { name: nm(src) })]] : library.narrow(src).utopia.shares?.includes(key) ? [] : [[use, w("{name} doesn't share it", { name: nm(src) })]];
   }));
 
 /** `pic` is what a picture line draws (the `picture` native's arguments); the phone turns it into `image`, a file the widget shows. */
@@ -95,21 +101,36 @@ const widgets = new Map<string, { at: unknown[]; v: Widget | null }>();
  * Kept until the app, its data, the minute (formulas read today() and now()) or what `linked` reads changes.
  */
 export const widget = (app: UtopiaPackage): Widget | null =>
-  per(widgets, app, [Math.floor(Date.now() / 6e4), library.granted(app.utopia.id), ...(app.utopia.uses ?? []).flatMap((u) => [links.isOff(app.utopia.id, u), raw(`utopia:pkg:${u.split("/")[0]}`), raw(`utopia:data:${u.split("/")[0]}`), isShut(u.split("/")[0])])], () => compute(app));
+  per(widgets, app, [Math.floor(Date.now() / 6e4), library.granted(app.utopia.id), raw(`utopia:had:${app.utopia.id}`), ...(app.utopia.uses ?? []).flatMap((u) => [raw(`utopia:had:${u.split("/")[0]}`), links.isOff(app.utopia.id, u), raw(`utopia:pkg:${u.split("/")[0]}`), raw(`utopia:data:${u.split("/")[0]}`), isShut(u.split("/")[0])])], () => compute(app));
 /** A widget or card line as the widgets draw it: a number (a progress with `of`), a text, or a list's first items, one line each. */
 const line = (at: (p?: string) => unknown, s: Part): Widget["stats"] => {
   const v = at(s.value);
-  if (s.kind === "list") return (Array.isArray(v) ? v : []).slice(0, s.max ?? 3).map((x, i) => ({ label: i ? "" : s.label, value: typeof x === "object" && x ? String((s.field ? (x as Row)[s.field] : Object.values(x).find((y) => typeof y === "string")) ?? "") : String(x) }));
+  if (s.kind === "list") return openRows(Array.isArray(v) ? v : []).slice(0, s.max ?? 3).map((x, i) => ({ label: i ? "" : s.label, value: typeof x === "object" && x ? String((s.field ? (x as Row)[s.field] : Object.values(x).find((y) => typeof y === "string")) ?? "") : String(x) }));
   if (s.kind === "picture" && s.draw) return [{ label: s.label, value: "", pic: { ...s.draw, values: v, data: v } }];
   if (s.kind === "text") return [{ label: s.label, value: String(v ?? "") }];
   const of = Number(at(s.of));
   return [{ label: s.label, value: fmt(v, s.unit), pct: of > 0 ? Math.min(1, Number(v) / of) : undefined }];
 };
+/** An app's data while it still holds sample rows, tagged; never a locked app's. */
+export const sampleData = (app: UtopiaPackage): JsonObject | undefined => {
+  const saved = dataOf(app.utopia.id), d = saved?.$locked || isShut(app.utopia.id) ? undefined : prepare(app, saved);
+  return d && removable(app, d) ? d : undefined;
+};
+export const hasSamples = () => installed().some((a) => sampleData(a));
+/** No row of the person's own yet in the lists the app keeps (sample rows don't count), so a figure about it could only say 0. */
+export function nothingYet(app: UtopiaPackage): boolean {
+  const saved = dataOf(app.utopia.id), d = saved?.$locked || isShut(app.utopia.id) ? undefined : prepare(app, saved) ?? initialData(app);
+  const seeds = Object.keys(seedLists(app)), keys = seeds.length ? seeds : lists(app).map(([k]) => k);
+  return !!d && keys.length > 0 && keys.every((k) => !(Array.isArray(d[k]) ? (d[k] as unknown[]) : []).some((r) => !isDemo(r)));
+}
+/** An app that brings examples and has nothing of the person's own: widgets and the watch show its name, not a 0. */
+export const onlySamples = (app: UtopiaPackage) => hasSeed(app) && nothingYet(app);
 /** An app's lines worked out from its own data, without opening it (a locked app's numbers stay in it). */
 const lines = (app: UtopiaPackage, parts: Part[], max: number): Widget["stats"] | null => {
-  if (library.data(app.utopia.id)?.$locked) return [{ label: w("Open it to see"), value: "Locked" }];
+  if (isShut(app.utopia.id)) return [{ label: w("Open it to see"), value: "Locked" }];
   try {
-    const d = AppRuntime.values(app, prepare(app, library.data(app.utopia.id)), () => linked(app)), at = (p?: string) => (p ? getAt(d, parsePointer(p) ?? []) : undefined);
+    const saved = prepare(app, library.data(app.utopia.id)); // no sample rows, from this app or a linked one
+    const d = AppRuntime.values(app, saved && withoutDemo(saved), () => Object.fromEntries(Object.entries(linked(app)).map(([k, v]) => [k, withoutDemo(v as JsonObject)]))), at = (p?: string) => (p ? getAt(d, parsePointer(p) ?? []) : undefined);
     return parts.flatMap((s) => line(at, s)).slice(0, max);
   } catch {
     return null;
@@ -118,7 +139,7 @@ const lines = (app: UtopiaPackage, parts: Part[], max: number): Widget["stats"] 
 function compute(app: UtopiaPackage): Widget | null {
   const rich = library.granted(app.utopia.id) ? app.utopia.contributes?.widget : undefined, w: Part[] = rich ?? app.utopia.widget ?? stats(app);
   if (!w.length) return null;
-  const s = lines(app, w, rich ? 6 : 3);
+  const s = onlySamples(app) ? [] : lines(app, w, rich ? 6 : 3); // nothing of the person's own: the app's name, not a 0
   return s && { app, stats: s };
 }
 
@@ -127,18 +148,18 @@ export type Card = { app: UtopiaPackage; title: string; to: { id: string; screen
 const cards = new Map<string, { at: unknown[]; v: Card | null }>();
 export const homeCards = (apps: UtopiaPackage[] = installed()): Card[] => contributing(apps).flatMap((app) => {
   const c = app.utopia.contributes?.home;
-  return c ? per(cards, app, [Math.floor(Date.now() / 6e4)], () => { const s = lines(app, c.lines ?? [], 3); return s && { app, title: c.title ?? app.name, to: { id: app.utopia.id, screen: c.screen }, stats: s }; }) ?? [] : [];
+  return c && !onlySamples(app) ? per(cards, app, [Math.floor(Date.now() / 6e4)], () => { const s = lines(app, c.lines ?? [], 3); return s && { app, title: c.title ?? app.name, to: { id: app.utopia.id, screen: c.screen }, stats: s }; }) ?? [] : [];
 });
 
 /**
  * What the phone's home-screen widget shows (P17 iOS, P18 Android read the same): plain JSON, written by the app, never app code.
- * The first 4 pinned apps that have a widget (small shows 1, medium 2, large 4); a tap opens `url`.
+ * The first 4 pinned apps that have a widget (small shows 1, medium 2, large 4); a tap opens `url`. A managed workspace's app: its name only, since the phone keeps and backs up what a widget is handed.
  */
 export type WidgetSnapshot = { v: 1; at: number; apps: { id: string; name: string; icon: string; color: string; url: string; stats: Stat[] }[] };
-export const widgetSnapshot = (apps: UtopiaPackage[] = installed(), pinned: string[] = library.pinned()): WidgetSnapshot => ({
+export const widgetSnapshot = (apps: UtopiaPackage[] = heldBy() ? [] : installed(), pinned: string[] = library.pinned()): WidgetSnapshot => ({
   v: 1, at: Date.now(),
   apps: pinned.flatMap((id) => { const a = apps.find((p) => p.utopia.id === id), w = a && widget(a); return w ? [w] : []; }).slice(0, 4)
-    .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: textMark(app.utopia.icon), color: app.utopia.color ?? "#4f7cff", url: link(`app/${encodeURIComponent(app.utopia.id)}`), stats: stats.map(({ pct, pic, label, value }) => ({ label, value, ...(pct !== undefined && { pct }), ...(pic && { pic }) })) })),
+    .map(({ app, stats }) => ({ id: app.utopia.id, name: app.name, icon: textMark(app.utopia.icon), color: app.utopia.color ?? "#4f7cff", url: link(`app/${encodeURIComponent(app.utopia.id)}`), stats: workOf(app.utopia.id) ? [{ label: w("Open it to see"), value: "" }] : stats.map(({ pct, pic, label, value }) => ({ label, value, ...(pct !== undefined && { pct }), ...(pic && { pic }) })) })),
 });
 
 /** Calendar arithmetic, not +24h: across a daylight-saving change a day is 23 or 25 hours, and the old offset-of-now trick kept the day right. */
@@ -146,6 +167,8 @@ export const day = (offset: number) => { const d = new Date(); d.setDate(d.getDa
 export const when = (d: string) => (d === day(0) ? w("Today") : d === day(1) ? w("Tomorrow") : new Date(`${d}T12:00`).toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric" }));
 export const isToday = (d: string) => d === day(0);
 
+/** The runtime's mark of when a row was added (runtime.ts append: a full instant, not in the future): not a date the person set. */
+const isStamp = (v: unknown) => typeof v === "string" && /T.*\.\d{3}Z$/.test(v) && Date.parse(v) <= Date.now();
 type Soon = { app: UtopiaPackage; date: string; text: string; key: string };
 const soon = new Map<string, { at: unknown[]; v: Soon[] }>();
 const first6 = (out: Soon[]) => out.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
@@ -156,8 +179,8 @@ export function comingUp(apps: UtopiaPackage[]) {
     const out: Soon[] = [];
     for (const [, items] of lists(app))
       for (const item of items) {
-        if (!item || typeof item !== "object" || item.done === true) continue;
-        const vals = Object.entries(item).filter(([f]) => f !== "id").map(([, v]) => v);
+        if (!item || typeof item !== "object" || item.done === true || isDemo(item)) continue;
+        const vals = Object.entries(item).filter(([f, v]) => f !== "id" && !(f === "at" && isStamp(v))).map(([, v]) => v);
         const date = vals.find((v): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) && v.slice(0, 10) >= from && v.slice(0, 10) <= to);
         const text = vals.find((v) => typeof v === "string" && v !== date && !/^\d{4}-/.test(v));
         if (date && text) out.push({ app, date: date.slice(0, 10), text: String(text), key: `${app.utopia.id}/${String(item.id)}/${date}` });
@@ -172,7 +195,9 @@ export function comingUp(apps: UtopiaPackage[]) {
  */
 export function dropTargets(apps: UtopiaPackage[], s: Shared = {}, recent: (app: string) => number = () => 0) {
   const fit = (a?: Accepts) => (a ? 1 + (["url", "file"] as const).filter((r) => s[r] && a[r]).length : 0);
-  return apps.flatMap((app) => lists(app).map(([key, items]) => ({ app, key, n: items.length, fit: fit(acceptsOf(app, key)) })))
+  // an app that says which lists take things is offered with those only, not with its board columns or its checklists' steps
+  const open = (app: UtopiaPackage) => { const all = stored(app), said = all.filter(([key]) => acceptsOf(app, key)); return said.length ? said : all; };
+  return apps.flatMap((app) => open(app).map(([key, items]) => ({ app, key, n: isShut(app.utopia.id) ? 0 : items.length, fit: fit(acceptsOf(app, key)) })))
     .sort((a, b) => b.fit - a.fit || recent(b.app.utopia.id) - recent(a.app.utopia.id));
 }
 
@@ -192,8 +217,10 @@ export function find(q: string, apps: UtopiaPackage[] = installed(), max = 50, m
   const needle = fold(q.trim()), hits: Hit[] = [], t0 = performance.now();
   let more = false;
   if (!needle) return { hits, more };
-  for (const app of apps) {
-    if (!library.granted(app.utopia.id)) continue;
+  // what the person saved first, then the starting rows of apps never opened: the time limit must never be spent on sample data before their own text is read
+  const ordered = [...apps.filter((x) => dataOf(x.utopia.id) != null), ...apps.filter((x) => dataOf(x.utopia.id) == null)];
+  for (const app of ordered) {
+    if (!usable(app.utopia.id)) continue;
     for (const [key, items] of lists(app))
       for (const item of items) {
         if (!item || typeof item !== "object") continue;
@@ -216,7 +243,7 @@ export type Shared = { text?: string; url?: string; file?: string; name?: string
 export const isAppFile = (s: Shared) => !!s.file && [s.name, s.file].some((n) => /\.utopia\.(json|ya?ml)$/i.test(n ?? ""));
 const TEXT = /^(title|name|text|note|body|label|what|content|caption|description)$/i, BODY = /^(body|notes?|content|description|details|text)$/i, URL_ = /^(url|link|href|source|web)$/i, FILE = /^(image|photo|picture|uri|file|media|img)$/i;
 
-/** Adds a shared thing to an app's list: into the fields the list declares (`accepts`), else ones guessed from its items' field names. */
+/** Adds a shared thing to an app's list: into the fields the list declares (`accepts`), else ones guessed from its items' field names. False: not saved. */
 export function drop(app: UtopiaPackage, key: string, s: Shared) {
   const d = library.data(app.utopia.id) ?? initialData(app), items = (d[key] ?? []) as Row[], like = items.find((i) => i && typeof i === "object") ?? {};
   const keys = Object.keys(like).filter((k) => k !== "id"), first = (re: RegExp) => keys.find((k) => re.test(k)), a = acceptsOf(app, key) ?? {};
@@ -229,7 +256,7 @@ export function drop(app: UtopiaPackage, key: string, s: Shared) {
   if (s.file) row[a.file ?? first(FILE) ?? "image"] = s.file;
   if (a.date && !(a.date in row)) row[a.date] = day(0);
   for (const k of keys) if (!(k in row)) row[k] = typeof like[k] === "boolean" ? false : typeof like[k] === "string" && /^\d{4}-\d{2}-\d{2}/.test(String(like[k])) ? day(0) : (row[k] ?? (typeof like[k] === "number" ? 0 : ""));
-  library.save(app.utopia.id, { ...d, [key]: [{ id: Date.now().toString(36), ...row }, ...items] } as JsonObject);
+  return library.save(app.utopia.id, { ...d, [key]: [{ id: Date.now().toString(36), ...row }, ...items] } as JsonObject) !== false; // save returns nothing when stored
 }
 
 /** The home layout you picked in Settings. */

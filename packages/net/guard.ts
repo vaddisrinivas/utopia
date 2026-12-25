@@ -11,6 +11,7 @@ import { UserError } from "@utopia/util/say";
 import { LIMITS, bytesOf } from "@utopia/spec/src/format";
 import { isObj } from "@utopia/util/obj";
 import { ls } from "@utopia/util/store";
+import { saveFailed } from "./failed";
 
 type Rec = Record<string, unknown>;
 const read = <T,>(k: string, d: T): T => { const raw = ls().getItem(k); if (raw == null) return d; try { return JSON.parse(raw) as T; } catch { return d; } };
@@ -21,7 +22,7 @@ const COSMETIC = ["name", "alias", "ui", "enabled", "device", "id", "from", "ini
 export const fingerprint = (f: Rec): string => shaHex(new TextEncoder().encode(JSON.stringify(strip(f))), 16);
 const strip = (v: unknown, top = true): unknown => Array.isArray(v) ? v.map((x) => strip(x, false)) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !(top && COSMETIC.includes(k))).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, strip(x, false)])) : v;
 
-const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear)/i;
+const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear|reset)/i;
 /** True when a step's target (an app/action, a connector op) can't be taken back once it ran. */
 export const irreversible = (name: string) => SEND.test(name);
 export type Needs = { apps: string[]; hosts: string[]; runs: string[]; irreversible: string[] };
@@ -51,8 +52,11 @@ export function approve(f: Rec, standing = false) {
   ls().setItem(OK, JSON.stringify({ ...read<Book>(OK, {}), [id]: fp }));
   if (standing && needs(f).irreversible.length) ls().setItem(STAND, JSON.stringify({ ...read<Book>(STAND, {}), [id]: fp }));
 }
-/** First start with this safety: every workflow already there is adopted as approved, so nothing the person set up stops. */
-export function adopt(flows: Rec[]) { if (!booked()) flows.forEach((f) => approve(f, true)); }
+/** Before the first approval here: every workflow already there is approved as it is, so nothing the person set up stops. One from outside still waits. `close`: the book is there from now on, even with nothing in it. */
+export function adopt(flows: Rec[], close = false) {
+  if (!booked()) flows.forEach((f) => f.from || approve(f, true));
+  if (close && !booked()) ls().setItem(OK, "{}");
+}
 /** A workflow that came from outside (`from`) or was changed since the person approved it waits for review and doesn't run. */
 export function held(f: Rec): boolean {
   if (!booked() && !f.from) return false;
@@ -96,22 +100,28 @@ export class Meter {
 }
 
 // ---- 4. incoming webhooks ----
-export const MAX_HOOK = bytesOf(LIMITS.hookKB), WINDOW = 5 * 60_000;
+export const MAX_HOOK = bytesOf(LIMITS.hookKB), WINDOW = 5 * 60_000, HELD = 3 * 864e5; // HELD: the longest a relay keeps a post
 const sigOf = (secret: string, ts: number, rest: string) => bytesToHex(hmac(sha256, new TextEncoder().encode(secret), new TextEncoder().encode(`${ts}.${rest}`)));
 /** What a poster adds to its JSON to sign it: `ts` (ms) and `sig`, the HMAC-SHA256 (hex) of "ts.<the rest of the JSON>" under the hook's secret. */
 export const signHook = (secret: string, body: Rec, ts = Date.now()) => ({ ...body, ts, sig: sigOf(secret, ts, JSON.stringify(body)) });
-const seen = new Map<string, number>();
-/** The payload when it is signed correctly, fresh and new; otherwise why not. Unsigned, stale, replayed and oversize posts are refused. */
-export function verifyHook(secret: string, text: string, now = Date.now()): { ok: true; body: Rec } | { ok: false; why: string } {
+let taken: [string, number][] = [];
+const SIGS = "utopia:hookSigs"; // signatures taken, [sig, ts]: kept on disk for as long as a copy of the post could still pass
+/**
+ * The payload when it is signed correctly, fresh and new; otherwise why not. Unsigned, stale, replayed and oversize posts are refused.
+ * Fresh: `ts` within 5 minutes of `arrived` (when the relay got it), and no older than the relay keeps a post, whatever it says.
+ */
+export function verifyHook(secret: string, text: string, now = Date.now(), arrived = now): { ok: true; body: Rec } | { ok: false; why: string } {
   if (text.length > MAX_HOOK) return { ok: false, why: "too big" };
   let o: unknown;
   try { o = JSON.parse(text); } catch { return { ok: false, why: "not signed" }; }
   if (!isObj(o) || typeof o.sig !== "string" || typeof o.ts !== "number") return { ok: false, why: "not signed" };
   const { sig, ts, ...rest } = o as Rec & { sig: string; ts: number };
-  if (Math.abs(now - ts) > WINDOW) return { ok: false, why: "too old" };
+  if (Math.abs(arrived - ts) > WINDOW || now - ts > HELD + WINDOW) return { ok: false, why: "too old" };
   if (sig !== sigOf(secret, ts, JSON.stringify(rest))) return { ok: false, why: "bad signature" };
-  for (const [k, t] of seen) if (now - t > WINDOW) seen.delete(k);
-  if (seen.has(sig)) return { ok: false, why: "replayed" };
-  seen.set(sig, now);
+  const disk = ls() as Storage | undefined; // a relay running a job has none: memory only, as before
+  const seen = (disk ? read(SIGS, taken) : taken).filter(([, t]) => now - t <= HELD + WINDOW);
+  if (seen.some(([k]) => k === sig) || taken.some(([k]) => k === sig)) return { ok: false, why: "replayed" }; // `taken`: what a full store didn't keep
+  taken = [...seen, [sig, ts] as [string, number]].slice(-5000);
+  try { disk?.setItem(SIGS, JSON.stringify(taken)); } catch (e) { saveFailed(e); } // a full store must not lose the post: the banner says so
   return { ok: true, body: rest };
 }

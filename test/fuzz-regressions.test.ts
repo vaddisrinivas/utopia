@@ -1,3 +1,4 @@
+// @no-shell
 // Crashes and hangs the fuzzer (test/fuzz.test.ts) found in crafted files, kept as plain cases: SECURITY.md counts each as a vulnerability.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,13 +1,13 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "events",
   "id": "solecase-releases",
   "name": "Release Calendar",
   "icon": "calendar-month-outline",
   "color": "#8d3fa8",
   "category": "Hobbies",
-  "desc": "Upcoming sneaker releases and raffle dates.",
+  "desc": "Upcoming sneaker releases, and whether you entered the raffle.",
   "item": "release",
   "items": "releases",
   "fields": [
@@ -18,7 +18,7 @@
    },
    {
     "key": "day",
-    "label": "Day",
+    "label": "Release day",
     "type": "date"
    },
    {
@@ -28,350 +28,49 @@
    },
    {
     "key": "entered",
-    "label": "Entered",
+    "label": "Raffle entered",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
    {
     "id": "s1",
     "name": "Court Retro",
-    "day": "2026-12-12",
+    "day": "2027-02-10",
     "price": 130,
-    "entered": true
+    "entered": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Trail Pro",
-    "day": "2026-12-19",
+    "day": "2027-02-17",
     "price": 160,
-    "entered": false
+    "entered": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "High Top Mid",
-    "day": "2027-01-09",
+    "day": "2027-03-10",
     "price": 120,
-    "entered": false
+    "entered": false,
+    "notes": ""
    }
+  ],
+  "with": [
+   "stillopen"
   ],
   "omit": [
-   "arplace"
+   "badge",
+   "zone",
+   "guests"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "day",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/releases"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/releases"
-     },
-     "date": "day",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "🗓️ ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Release is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/releases",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "price": {
-           "@path": "/draft/price"
-          },
-          "entered": {
-           "@path": "/draft/entered"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/releases",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "day": {
-           "@path": "/draft/day"
-          },
-          "price": {
-           "@path": "/draft/price"
-          },
-          "entered": {
-           "@path": "/draft/entered"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/day"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "🗓️ ${/draft/name}"
-           }
-          },
-          "body": "Release Calendar reminder",
-          "at": {
-           "@path": "/draft/day"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Release saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🗓️ Release Calendar\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/day",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/name"
-        },
-        "at": {
-         "@path": "/draft/day"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "releases": {
-     "text": "name",
-     "date": "day"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "93ea9137f7e190bd"
-   }
-  },
-  "permissions": [
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "day": "",
-    "price": 0,
-    "entered": false,
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "day"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -382,7 +81,16 @@
       "name": "x",
       "day": "2026-01-01",
       "price": 0,
-      "entered": false
+      "entered": false,
+      "notes": "x",
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

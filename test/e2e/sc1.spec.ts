@@ -15,9 +15,13 @@ for (const [tag, size] of [["phone", { width: 390, height: 844 }], ["desktop", {
     const { page } = await person();
     await page.setViewportSize(size);
     const shot = async (name: string) => { await page.waitForTimeout(1200); await page.screenshot({ path: join(shots, `${tag}-${name}.png`) }); };
-    await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); // Notes keeps its own data: give it its sample notes first
+    await page.goto(`${url}/app/notes`, { waitUntil: "networkidle" }); // Notes keeps its own data: its examples, and one note of the person's own
     await allowIfAsked(page, 12000);
     await sample(page, 15000);
+    await page.getByRole("button", { name: "New note" }).first().click();
+    await page.getByLabel("Title", { exact: true }).fill("My own plan");
+    await page.waitForFunction(() => (localStorage.getItem("utopia:data:notes") ?? "").includes("My own plan"));
+    await page.waitForTimeout(500); // the write reaches IndexedDB a moment later
     await page.goto(`${url}/app/workspace`, { waitUntil: "networkidle" });
     await allowIfAsked(page, 12000);
     await sample(page, 15000);
@@ -31,6 +35,7 @@ for (const [tag, size] of [["phone", { width: 390, height: 844 }], ["desktop", {
       await page.getByRole("button", { name: "Back" }).first().click();
       await page.getByText("Open tasks").first().waitFor({ timeout: 15000 });
     }
-    check("the hub lists a note read from the Notes app", (await page.getByText("Welcome to Notes").count()) > 0);
+    check("the hub lists a note read from the Notes app", (await page.getByText("My own plan").count()) > 0);
+    check("and leaves the Notes app's examples out (4bc82e725)", (await page.getByText("Welcome to Notes").count()) === 0);
   });
 }

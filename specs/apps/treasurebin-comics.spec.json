@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "treasurebin-comics",
   "name": "Comic Stack",
   "icon": "shield-star-outline",
@@ -18,18 +18,30 @@
    },
    {
     "key": "num",
-    "label": "Num",
-    "type": "number"
+    "avg": false,
+    "label": "Issue",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "cond",
-    "label": "Cond",
-    "type": "text"
+    "label": "Condition",
+    "type": "choice",
+    "options": [
+     "Mint",
+     "Good",
+     "Worn"
+    ]
    },
    {
     "key": "read",
     "label": "Read",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,238 +50,34 @@
     "series": "Star Rangers",
     "num": 12,
     "cond": "Mint",
-    "read": true
+    "read": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "series": "Star Rangers",
     "num": 13,
     "cond": "Good",
-    "read": false
+    "read": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "series": "Night Fox",
     "num": 1,
     "cond": "Worn",
-    "read": true
+    "read": true,
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "stillopen",
+   "lent"
   ],
   "omit": [
-   "arplace"
+   "vega"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/issues"
-     },
-     "by": "cond",
-     "field": "num"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "series",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/issues"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "cond": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/series"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Series is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/issues",
-         "top": true,
-         "item": {
-          "series": {
-           "@path": "/draft/series"
-          },
-          "num": {
-           "@path": "/draft/num"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "read": {
-           "@path": "/draft/read"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/issues",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "series": {
-           "@path": "/draft/series"
-          },
-          "num": {
-           "@path": "/draft/num"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "read": {
-           "@path": "/draft/read"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Issue saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🦸 Comic Stack\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "series"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "issues": {
-     "text": "series"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "c3eb332a54bb63f2"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "series": "",
-    "num": 1,
-    "cond": [
-     "Mint"
-    ],
-    "read": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "series"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -280,7 +88,21 @@
       "series": "x",
       "num": 0,
       "cond": "x",
-      "read": false
+      "read": false,
+      "notes": "x",
+      "lent_to": "x",
+      "lent_on": "2026-01-01",
+      "back_by": "2026-01-01",
+      "photo": "x"
+     }
+    ],
+    "loans": [
+     {
+      "what": "x",
+      "item": "x",
+      "who": "x",
+      "out": "2026-01-01",
+      "back": "2026-01-01"
      }
     ]
    }

@@ -13,7 +13,7 @@ A mode is a named set of changes that Utopia makes while the mode is on:
 - **Theme:** light, dark or system while the mode is on. The theme you had before comes back when the mode ends.
 - **Commands on enter and on exit:** any of Utopia's own commands (the same ones [the assistant](assistant.md) has), written `command value; command value`, like `set_accent green; sync_now`. A mode never runs a command that takes something away, and never switches another mode.
 
-Utopia starts with **Work**, **Sleep**, **Drive** and **Gym**. Change them or make your own in **Settings → Apps → Modes**. Your modes sync to your other devices. Which mode is on is set per device.
+Utopia starts with **Work**, **Sleep**, **Drive** and **Gym**. Change them or make your own in **Settings → Modes**. Your modes sync to your other devices. Which mode is on is set per device.
 
 Only one mode is on at a time. Switching one on switches the other off first, and runs its exit commands.
 

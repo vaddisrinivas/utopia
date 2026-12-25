@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 // R3 (ADR 0070): a million rows scroll through a window of rows; only a bounded number are drawn or held.
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { pool } from "@utopia/capabilities/compute/pool";
 import { arraySource, poolSource, type RowSource } from "@utopia/capabilities/compute/rows";
 import { BigList } from "@utopia/core/bigList";
 import { Text } from "react-native";
 import "./stubs/layout";
-afterEach(cleanup);
 
 const N = Number(process.env.NN ?? 1_000_000);
 const counted = (): { src: RowSource; asked: number[] } => {
@@ -31,6 +30,7 @@ describe("a million-row list", () => {
     await act(async () => { render(createElement(BigList, { source: src, render: (r) => createElement(Text, null, String(r.name)) })); });
     const scroller = [...screen.getByRole("list").querySelectorAll("div")].find((d) => getComputedStyle(d).overflowY === "auto" || getComputedStyle(d).overflowY === "scroll")!;
     await act(async () => { scroller.scrollTop = 44 * 500_000; fireEvent.scroll(scroller); await new Promise((r) => setTimeout(r, 100)); });
+    for (let i = 0; i < 100 && screen.queryByText("row 0"); i++) await act(async () => { await new Promise((r) => setTimeout(r, 100)); }); // a CI runner under coverage draws the far page later than 100 ms
     expect(asked.some((f) => f >= 100_000)).toBe(true);
     expect(screen.queryAllByRole("listitem").length).toBeLessThan(200);
     expect(screen.queryByText("row 0")).toBeNull();

@@ -5,16 +5,19 @@ const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const inb = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
 const name = (i) => "abcdefgh"[i & 7] + (8 - (i >> 3));
 
-const attacked = (b, s, by) => {
-  const x = s & 7, y = s >> 3, o = by << 3, dy = by ? -1 : 1;
-  for (const dx of [-1, 1]) if (inb(x + dx, y + dy) && b[(y + dy) * 8 + x + dx] === o + 1) return true;
-  for (const [dx, dy2] of KN) if (inb(x + dx, y + dy2) && b[(y + dy2) * 8 + x + dx] === o + 2) return true;
-  for (const [dx, dy2] of KG) if (inb(x + dx, y + dy2) && b[(y + dy2) * 8 + x + dx] === o + 6) return true;
-  for (const ds of [DG, OR]) for (const [dx, dy2] of ds) for (let nx = x + dx, ny = y + dy2; inb(nx, ny); nx += dx, ny += dy2) {
+// The first piece along each line from (x, y) is a queen or `slider` of side `by`.
+const lineHit = (b, x, y, ds, slider, by) => ds.some(([dx, dy]) => {
+  for (let nx = x + dx, ny = y + dy; inb(nx, ny); nx += dx, ny += dy) {
     const q = b[ny * 8 + nx];
-    if (q) { if (q >> 3 === by && ((q & 7) === 5 || (q & 7) === (ds === DG ? 3 : 4))) return true; break; }
+    if (q) return q >> 3 === by && ((q & 7) === 5 || (q & 7) === slider);
   }
   return false;
+});
+
+const attacked = (b, s, by) => {
+  const x = s & 7, y = s >> 3, o = by << 3, dy = by ? -1 : 1;
+  const near = (offsets, piece) => offsets.some(([dx, dy2]) => inb(x + dx, y + dy2) && b[(y + dy2) * 8 + x + dx] === piece);
+  return near([[-1, dy], [1, dy]], o + 1) || near(KN, o + 2) || near(KG, o + 6) || lineHit(b, x, y, DG, 3, by) || lineHit(b, x, y, OR, 4, by);
 };
 
 // Apply a (pseudo-legal) move to board `b` in place: en passant, castling rook, promotion.
@@ -26,33 +29,45 @@ const mv = (b, f, t, pr) => {
   b[f] = 0;
 };
 
+const pawnMoves = (b, i, side, ep, out) => {
+  const x = i & 7, y = i >> 3, d = side ? 1 : -1, y1 = y + d;
+  if (y1 < 0 || y1 > 7) return;
+  const add = (to) => { if (y1 === 0 || y1 === 7) for (let k = 0; k < 4; k++) out.push([i, to, k]); else out.push([i, to]); };
+  if (!b[y1 * 8 + x]) { add(y1 * 8 + x); if (y === (side ? 1 : 6) && !b[(y1 + d) * 8 + x]) out.push([i, (y1 + d) * 8 + x]); }
+  for (const dx of [-1, 1]) if (x + dx >= 0 && x + dx < 8) { const to = y1 * 8 + x + dx, q = b[to]; if ((q && q >> 3 !== side) || to === ep) add(to); }
+};
+const stepMoves = (b, i, side, offsets, out) => {
+  const x = i & 7, y = i >> 3;
+  for (const [dx, dy] of offsets) if (inb(x + dx, y + dy)) { const to = (y + dy) * 8 + x + dx, q = b[to]; if (!q || q >> 3 !== side) out.push([i, to]); }
+};
+const castleMoves = (b, i, side, cs, out) => {
+  const e = 1 - side, r = side * 8 + 4;
+  if (i !== (side ? 4 : 60) || !(cs[side * 2] || cs[side * 2 + 1]) || attacked(b, i, e)) return;
+  // the right still held, nothing between king and rook, and the square the king crosses not attacked
+  const open = (right, d, between) => cs[right] && between.every((k) => !b[i + d * k]) && b[i + d * (between.length + 1)] === r && !attacked(b, i + d, e);
+  if (open(side * 2, 1, [1, 2])) out.push([i, i + 2]);
+  if (open(side * 2 + 1, -1, [1, 2, 3])) out.push([i, i - 2]);
+};
+const slideMoves = (b, i, side, dirs, out) => {
+  const x = i & 7, y = i >> 3;
+  for (const [dx, dy] of dirs) for (let nx = x + dx, ny = y + dy; inb(nx, ny); nx += dx, ny += dy) {
+    const to = ny * 8 + nx, q = b[to];
+    if (!q) { out.push([i, to]); continue; }
+    if (q >> 3 !== side) out.push([i, to]);
+    break;
+  }
+};
+
 const pseudo = (b, side, cs, ep) => {
   const out = [];
   for (let i = 0; i < 64; i++) {
     const p = b[i];
     if (!p || p >> 3 !== side) continue;
-    const ty = p & 7, x = i & 7, y = i >> 3;
-    if (ty === 1) {
-      const d = side ? 1 : -1, y1 = y + d;
-      if (y1 < 0 || y1 > 7) continue;
-      const add = (to) => { if (y1 === 0 || y1 === 7) for (let k = 0; k < 4; k++) out.push([i, to, k]); else out.push([i, to]); };
-      if (!b[y1 * 8 + x]) { add(y1 * 8 + x); if (y === (side ? 1 : 6) && !b[(y1 + d) * 8 + x]) out.push([i, (y1 + d) * 8 + x]); }
-      for (const dx of [-1, 1]) if (x + dx >= 0 && x + dx < 8) { const to = y1 * 8 + x + dx, q = b[to]; if ((q && q >> 3 !== side) || to === ep) add(to); }
-    } else if (ty === 2 || ty === 6) {
-      for (const [dx, dy] of ty === 2 ? KN : KG) if (inb(x + dx, y + dy)) { const to = (y + dy) * 8 + x + dx, q = b[to]; if (!q || q >> 3 !== side) out.push([i, to]); }
-      if (ty === 6 && i === (side ? 4 : 60) && (cs[side * 2] || cs[side * 2 + 1]) && !attacked(b, i, 1 - side)) {
-        const r = side * 8 + 4, e = 1 - side;
-        if (cs[side * 2] && !b[i + 1] && !b[i + 2] && b[i + 3] === r && !attacked(b, i + 1, e)) out.push([i, i + 2]);
-        if (cs[side * 2 + 1] && !b[i - 1] && !b[i - 2] && !b[i - 3] && b[i - 4] === r && !attacked(b, i - 1, e)) out.push([i, i - 2]);
-      }
-    } else {
-      for (const [dx, dy] of SL[ty]) for (let nx = x + dx, ny = y + dy; inb(nx, ny); nx += dx, ny += dy) {
-        const to = ny * 8 + nx, q = b[to];
-        if (!q) { out.push([i, to]); continue; }
-        if (q >> 3 !== side) out.push([i, to]);
-        break;
-      }
-    }
+    const ty = p & 7;
+    if (ty === 1) pawnMoves(b, i, side, ep, out);
+    else if (ty === 2) stepMoves(b, i, side, KN, out);
+    else if (ty === 6) { stepMoves(b, i, side, KG, out); castleMoves(b, i, side, cs, out); }
+    else slideMoves(b, i, side, SL[ty], out);
   }
   return out;
 };

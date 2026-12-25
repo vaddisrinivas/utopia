@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { Asset } from "expo-asset";
 import { Linking } from "react-native";
 import { ops, provide, system } from "../capabilities";
-import { docHref, resolveLink, searchDocs } from "../docs/links";
+import { docHref, resolveLink, searchDocs } from "@utopia/docs/links";
 import { w } from "../strings/localize";
 import { one, lazyApp } from "./kit";
 const app = lazyApp("docs");

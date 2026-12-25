@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { CATALOG_ID, KIT_COMPONENTS } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { gltfProblem, MAX_MODEL_BYTES, parseNodes, parseScene, srcBlocked, srcOk } from "@utopia/blocks/scene3d";
 
-afterEach(cleanup);
 const tokens = { accent: "#3d6fff", bg: "#101010", danger: "#ff0000" };
 const app = (components: object[], hosts: string[] = []) => ({
   name: "T", description: "t", utopia: { v: 1, id: "t", ...(hosts.length ? { permissions: ["web"], hosts } : {}) },

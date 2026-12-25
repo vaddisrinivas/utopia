@@ -37,7 +37,7 @@ describe("older data opens in this build", () => {
   it("the list of overwritten edits an older build kept on one device moves into the store as open conflicts", () => {
     fresh();
     disk.store.set("utopia:conflicts", JSON.stringify([{ app: "n", path: "n/title", other: "old text", at: 5 }]));
-    library.nearTake({ crdt: crdt.load().getMergeableContent() });
+    library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
     expect(library.conflicts().map((c) => c.other)).toEqual(["old text"]);
     expect(disk.store.has("utopia:conflicts")).toBe(false);
   });

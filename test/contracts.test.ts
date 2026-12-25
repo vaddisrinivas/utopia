@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { breaksFor, lint, readsOf, sharedChanges, type UtopiaPackage } from "@utopia/runtime/package";
 

@@ -43,7 +43,7 @@ provide("diagnostics", "The last failures and runs, this build's contracts and c
 ops("diagnostics", {
   copy: ["Copy the diagnostics: app ids, versions and the build, never data or secrets", "", () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev }))))],
   save: ["Save the diagnostics as a file with no content in it, to share by hand", "", () => saveDiagnostics(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev })))],
-  refresh: ["Read the lists again", "", () => undefined],
+  refresh: ["Read the lists again", "", () => toast(w("Up to date"))],
   read: ["Open or close one crash report to read what would be sent", "id:string", (a) => void (open = open === a.id ? "" : String(a.id))],
   auto: ["Turn automatic sending of crash reports on or off", "", () => run("crash_auto_send", { on: !auto() })],
   send: ["Send one crash report", "id:string", async (a) => {

@@ -1,17 +1,16 @@
 // @vitest-environment jsdom
 // FS lane (ADR 0071, 0078): Fitness and Food open fast on a 2 GB phone over slow data. Same first-screen budget as test/india.test.tsx; the file budgets are a ratchet
 // (lower them as the apps shrink; the goal is 150 KB a file, which needs the lifting, HIIT, running and yoga families split into linked apps).
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { loadTypes } from "@utopia/runtime/typefns";
 import { fakeDevice } from "./fakeDevice";
 
-afterEach(cleanup);
 beforeAll(async () => void (await loadTypes()));
 
 type J = Record<string, any>;

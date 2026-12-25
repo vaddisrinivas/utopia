@@ -10,15 +10,16 @@ enum Ocr: MacOp {
   static let native = false
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
     guard let b64 = a["data"] as? String, let data = Data(base64Encoded: b64) else { throw Refused(why: "ocr needs an image") }
+    guard let src = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(src) > 0 else { throw Refused(why: "Couldn't read that image") } // Vision takes most of a minute to say so
     return try await withCheckedThrowingContinuation { (k: CheckedContinuation<Any?, Error>) in
-      let request = VNRecognizeTextRequest { req, err in
-        if let err { return k.resume(throwing: err) }
-        k.resume(returning: (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n"))
-      }
+      nonisolated(unsafe) var failed: Error?
+      let request = VNRecognizeTextRequest { _, e in failed = e } // may be told of a failure that perform throws too: the answer is given once, below
       request.recognitionLevel = .accurate
       request.usesLanguageCorrection = true
       DispatchQueue.global(qos: .userInitiated).async {
-        do { try VNImageRequestHandler(data: data).perform([request]) } catch { k.resume(throwing: error) }
+        do { try VNImageRequestHandler(data: data).perform([request]) } catch { failed = error }
+        if let failed { return k.resume(throwing: failed) }
+        k.resume(returning: (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n"))
       }
     }
   }

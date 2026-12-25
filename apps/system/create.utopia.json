@@ -8,6 +8,7 @@
     "capabilities": [
       "create",
       "create.blank",
+      "create.keep",
       "create.family",
       "create.get",
       "create.change",
@@ -29,7 +30,7 @@
       "family": [{"op": "native", "name": "sys.create.family", "args": {"id": {"@path": "/$event/id"}}}],
       "get": [{"op": "native", "name": "sys.create.get", "args": {"id": {"@path": "/$event/id"}}}],
       "change": [{"op": "native", "name": "sys.create.change", "args": {"id": {"@path": "/$event/id"}}}, {"op": "add", "path": "/text", "value": ""}],
-      "chatbot": [{"op": "native", "name": "sys.create.chatbot", "args": {"on": {"@path": "/$event/on"}}}],
+      "chatbot": [{"op": "native", "name": "sys.create.keep", "args": {"text": {"@path": "/text"}}}, {"op": "native", "name": "sys.create.chatbot", "args": {"on": {"@path": "/$event/on"}}}],
       "device": [{"op": "native", "name": "sys.create.device"}],
       "send": [
         {"op": "add", "path": "/sent", "value": {"@path": "/text"}},
@@ -45,11 +46,11 @@
       "cRename": [{"op": "native", "name": "sys.create.confirmEdit", "args": {"kind": "rename", "arg": {"@path": "/newName"}}}],
       "cBuild": [{"op": "native", "name": "sys.create.confirmEdit", "args": {"kind": "rename", "arg": {"@path": "/newName"}}}, {"op": "native", "name": "sys.create.confirmDone", "args": {"ok": true}}],
       "cCancel": [{"op": "native", "name": "sys.create.confirmDone", "args": {"ok": false}}],
-      "prompt": [{"op": "native", "name": "sys.create.prompt", "args": {"idea": {"@path": "/idea"}}}],
+      "prompt": [{"op": "native", "name": "sys.create.prompt", "args": {"idea": {"@path": "/text"}}}],
       "check": [{"op": "native", "name": "sys.create.check", "args": {"reply": {"@path": "/reply"}}}],
       "clear": [{"op": "native", "name": "sys.create.clear"}],
       "fix": [{"op": "native", "name": "sys.create.fix"}],
-      "key": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/ai"}}]
+      "key": [{"op": "native", "name": "sys.create.keep", "args": {"text": {"@path": "/text"}}}, {"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/ai"}}]
     }
   },
   "messages": [
@@ -74,9 +75,10 @@
             "id": "family",
             "component": "Button",
             "variant": "borderless",
-            "child": "familyCard",
+            "child": "familyHit",
             "action": {"event": {"name": "family", "context": {"id": {"@path": "id"}}}}
           },
+          {"id": "familyHit", "component": "Column", "children": ["familyCard"]},
           {"id": "familyCard", "component": "Card", "child": "familyRow"},
           {"id": "familyRow", "component": "Row", "align": "center", "children": ["familyIcon", "familyLabel"]},
           {"id": "familyIcon", "component": "Glyph", "name": {"@path": "icon"}, "size": 22, "color": "accent"},
@@ -118,16 +120,10 @@
           {"id": "appChange", "component": "Button", "child": "appChangeText", "action": {"event": {"name": "change", "context": {"id": {"@path": "id"}}}}},
           {"id": "appChangeText", "component": "Text", "text": "Change it with AI"},
           {"id": "gate", "component": "Column", "align": "center", "children": {"componentId": "gateCol", "path": "/$sys/create/gate"}},
-          {"id": "gateCol", "component": "Column", "align": "center", "children": ["gateIcon", "gateTitle", "gateNote", "gateKey", "gateBot"]},
+          {"id": "gateCol", "component": "Column", "align": "center", "children": ["gateIcon", "gateTitle", "gateIdea", "gateKey", "gateBot"]},
           {"id": "gateIcon", "component": "Glyph", "name": "creation", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "gateTitle", "component": "Text", "variant": "h2", "text": "Create an app"},
-          {
-            "id": "gateNote",
-            "component": "Text",
-            "variant": "caption",
-            "align": "center",
-            "text": "Add a key to describe an app (Settings > AI)"
-          },
+          {"id": "gateIdea", "component": "TextField", "variant": "longText", "maxWidth": 480, "placeholder": "Describe the app", "value": {"@path": "/text"}, "@accessibility": {"label": "Message"}},
           {"id": "gateKey", "component": "Button", "variant": "primary", "child": "gateKeyText", "action": {"event": {"name": "key"}}},
           {"id": "gateKeyText", "component": "Text", "text": "Add a key"},
           {"id": "gateBot", "component": "Button", "child": "gateBotText", "action": {"event": {"name": "chatbot", "context": {"on": true}}}},
@@ -164,7 +160,7 @@
             "component": "TextField",
             "variant": "longText",
             "placeholder": {"@path": "placeholder"},
-            "value": {"@path": "/idea"},
+            "value": {"@path": "/text"},
             "@accessibility": {"label": "Your idea"}
           },
           {"id": "promptBtn", "component": "Button", "variant": "primary", "child": "promptText", "action": {"event": {"name": "prompt"}}},

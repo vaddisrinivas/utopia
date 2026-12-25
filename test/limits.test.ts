@@ -55,7 +55,7 @@ describe("limits are grounded and sized to what was measured", () => {
     const a = structuredClone(habits);
     a.messages[0].createSurface.dataModel.notes = "";
     a.utopia.actions.big = [{ script: `return "x".repeat(${LIMITS.scriptKB * 1024 + 10})`, into: "/notes" }];
-    registerTools({ js: async (_c: string, g: Record<string, unknown>) => ((g.__done as (x: unknown) => void)("x".repeat(LIMITS.scriptKB * 1024 + 10)), { output: [] }) } as never); // the sandbox itself is the tool host's; this stands in for a script that answers too much
+    registerTools({ script: async () => JSON.stringify("x".repeat(LIMITS.scriptKB * 1024 + 10)) } as never); // the sandbox itself is the tool host's; this stands in for a script that answers too much
     const rt = new AppRuntime(parseV1(a), undefined);
     expect((await rt.run([{ call: "big" }], {})).errors.join()).toMatch(/over 64 KB; return less/);
   });

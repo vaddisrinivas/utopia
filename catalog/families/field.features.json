@@ -147,15 +147,21 @@
       "n": 14,
       "area": "offline",
       "name": "Offline map tiles for a survey region",
-      "status": "gap",
-      "gap": "map-offline"
+      "status": "have",
+      "uses": [
+        "native:mapRegionAdd",
+        "component:Map"
+      ]
     },
     {
       "n": 15,
       "area": "offline",
       "name": "Record a GPS route while walking a site",
-      "status": "gap",
-      "gap": "location-track"
+      "status": "have",
+      "uses": [
+        "native:trackStart",
+        "native:trackStop"
+      ]
     },
     {
       "n": 16,

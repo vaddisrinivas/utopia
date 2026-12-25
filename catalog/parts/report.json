@@ -1,0 +1,546 @@
+{
+ "id": "report",
+ "summary": "A page to take to an appointment: every entry of the last 30 days, 90 days or year with its date, numbers and notes, as a PDF, on paper or as a table file. It is made when asked and goes nowhere by itself.",
+ "needs": [
+  "date"
+ ],
+ "provides": [
+  "native:pdf",
+  "native:print",
+  "native:shareFile",
+  "function:csv"
+ ],
+ "perms": [
+  "share"
+ ],
+ "ui": {
+  "span": [
+   "30"
+  ],
+  "rep": "",
+  "row": {}
+ },
+ "computed": {
+  "/view/report": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "filter",
+     "args": {
+      "list": {
+       "@path": "/{{items}}"
+      },
+      "above": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": {
+          "@call": "sub",
+          "args": {
+           "a": 0,
+           "b": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/span"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "below": {
+       "{{date}}": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": 1
+        }
+       }
+      }
+     }
+    },
+    "by": "{{date}}"
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "t_rep",
+   "component": "Column",
+   "children": [
+    "rp_span",
+    "rp_n",
+    "rp_pdf",
+    "rp_print",
+    "rp_csv"
+   ]
+  },
+  {
+   "id": "rp_span",
+   "component": "ChoicePicker",
+   "displayStyle": "chips",
+   "label": "How far back",
+   "value": {
+    "@path": "/ui/span"
+   },
+   "options": [
+    {
+     "label": "30 days",
+     "value": "30"
+    },
+    {
+     "label": "90 days",
+     "value": "90"
+    },
+    {
+     "label": "A year",
+     "value": "365"
+    }
+   ]
+  },
+  {
+   "id": "rp_n",
+   "component": "Text",
+   "variant": "caption",
+   "text": {
+    "@call": "concat",
+    "args": {
+     "values": [
+      "Entries: ",
+      {
+       "@call": "length",
+       "args": {
+        "value": {
+         "@path": "/view/report"
+        }
+       }
+      },
+      ", oldest first. Nothing leaves this device until you send it."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rp_pdf",
+   "component": "Button",
+   "child": "rp_pdf_t",
+   "variant": "primary",
+   "action": {
+    "event": {
+     "name": "report_pdf"
+    }
+   }
+  },
+  {
+   "id": "rp_pdf_t",
+   "component": "Text",
+   "text": "Make a PDF"
+  },
+  {
+   "id": "rp_print",
+   "component": "Button",
+   "child": "rp_print_t",
+   "action": {
+    "event": {
+     "name": "report_print"
+    }
+   }
+  },
+  {
+   "id": "rp_print_t",
+   "component": "Text",
+   "text": "Print"
+  },
+  {
+   "id": "rp_csv",
+   "component": "Button",
+   "child": "rp_csv_t",
+   "action": {
+    "event": {
+     "name": "report_csv"
+    }
+   }
+  },
+  {
+   "id": "rp_csv_t",
+   "component": "Text",
+   "text": "Send as a table (CSV)"
+  }
+ ],
+ "tabs": [
+  {
+   "title": "For the doctor",
+   "child": "t_rep",
+   "order": 88
+  }
+ ],
+ "actions": {
+  "report_make": [
+   {
+    "set": "/ui/rep",
+    "to": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       "# {{app}}\n\n",
+       {
+        "@call": "formatDate",
+        "args": {
+         "value": {
+          "@call": "addDays",
+          "args": {
+           "date": {
+            "@call": "today",
+            "args": {}
+           },
+           "days": {
+            "@call": "sub",
+            "args": {
+             "a": 0,
+             "b": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/ui/span"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "format": "MMM d, yyyy"
+        }
+       },
+       " to ",
+       {
+        "@call": "formatDate",
+        "args": {
+         "value": {
+          "@call": "today",
+          "args": {}
+         },
+         "format": "MMM d, yyyy"
+        }
+       },
+       "\n"
+      ]
+     }
+    }
+   },
+   {
+    "each": {
+     "@path": "/view/report"
+    },
+    "do": [
+     {
+      "set": "/ui/row",
+      "to": {
+       "@path": "/$event/item"
+      }
+     },
+     {
+      "set": "/ui/rep",
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/ui/rep"
+         },
+         "\n- **",
+         {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "/ui/row/{{date}}"
+           },
+           "format": "MMM d, yyyy"
+          }
+         },
+         "** ",
+         {
+          "@path": "/ui/row/{{title}}"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "each": "{{sortOptions}}",
+      "do": [
+       {
+        "if": {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/$event/item/value"
+               },
+               "b": "{{title}}"
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/$event/item/value"
+               },
+               "b": "{{date}}"
+              }
+             },
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@call": "pluck",
+                  "args": {
+                   "list": [
+                    {
+                     "@path": "/ui/row"
+                    }
+                   ],
+                   "field": {
+                    "@path": "/$event/item/value"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        },
+        "then": [
+         {
+          "set": "/ui/rep",
+          "to": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@path": "/ui/rep"
+             },
+             ", ",
+             {
+              "@path": "/$event/item/label"
+             },
+             ": ",
+             {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@call": "pluck",
+                "args": {
+                 "list": [
+                  {
+                   "@path": "/ui/row"
+                  }
+                 ],
+                 "field": {
+                  "@path": "/$event/item/value"
+                 }
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "$if": "notes",
+      "then": {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/row/{{notes}}"
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/ui/rep",
+         "to": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "/ui/rep"
+            },
+            ". ",
+            {
+             "@path": "/ui/row/{{notes}}"
+            }
+           ]
+          }
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "report_pdf": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/view/report"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing written down in that time"
+     }
+    ],
+    "else": [
+     {
+      "call": "report_make"
+     },
+     {
+      "native": "pdf",
+      "args": {
+       "title": "{{app}}",
+       "text": {
+        "@path": "/ui/rep"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "report_print": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/view/report"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing written down in that time"
+     }
+    ],
+    "else": [
+     {
+      "call": "report_make"
+     },
+     {
+      "native": "print",
+      "args": {
+       "title": "{{app}}",
+       "text": {
+        "@path": "/ui/rep"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "report_csv": [
+   {
+    "if": {
+     "@call": "isEmpty",
+     "args": {
+      "value": {
+       "@path": "/view/report"
+      }
+     }
+    },
+    "then": [
+     {
+      "toast": "Nothing written down in that time"
+     }
+    ],
+    "else": [
+     {
+      "native": "shareFile",
+      "args": {
+       "name": "{{id}}.csv",
+       "mime": "text/csv",
+       "text": {
+        "@call": "csv",
+        "args": {
+         "list": {
+          "@path": "/view/report"
+         },
+         "keys": {
+          "@call": "pluck",
+          "args": {
+           "list": [
+            "{{*sortOptions}}",
+            {
+             "$if": "notes",
+             "then": {
+              "label": "{{notesLabel}}",
+              "value": "{{notes}}"
+             }
+            }
+           ],
+           "field": "value"
+          }
+         },
+         "labels": {
+          "@call": "pluck",
+          "args": {
+           "list": [
+            "{{*sortOptions}}",
+            {
+             "$if": "notes",
+             "then": {
+              "label": "{{notesLabel}}",
+              "value": "{{notes}}"
+             }
+            }
+           ],
+           "field": "label"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

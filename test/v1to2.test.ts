@@ -1,3 +1,4 @@
+// @no-shell
 // Spec v2 (ADR 0037): the converter is lossless both ways on every app, the converted apps conform to the v2 parts, each part maps to its standard,
 // and the runtime loads v1 and v2 alike. The behaviour half (every app's golden, loaded from v2) is in test/golden.test.ts.
 import { readFileSync } from "node:fs";

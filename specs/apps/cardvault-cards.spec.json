@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "cardvault-cards",
   "name": "Card Vault",
   "icon": "cards-playing-outline",
@@ -23,14 +23,25 @@
    },
    {
     "key": "cond",
-    "label": "Cond",
-    "type": "text"
+    "label": "Condition",
+    "type": "choice",
+    "options": [
+     "Mint",
+     "Near mint",
+     "Played",
+     "Damaged"
+    ]
    },
    {
     "key": "value",
     "label": "Value",
     "type": "number",
     "unit": "$"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -39,295 +50,32 @@
     "name": "Flame Drake",
     "set": "Ember Set",
     "cond": "Mint",
-    "value": 45
+    "value": 45,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Moss Guardian",
     "set": "Forest Set",
     "cond": "Near mint",
-    "value": 12
+    "value": 12,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "Tidal Sage",
     "set": "Sea Set",
     "cond": "Played",
-    "value": 5
+    "value": 5,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "money",
+   "double",
+   "lent"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/cards"
-     },
-     "by": "cond",
-     "field": "value"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/cards"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "cond": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Card is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/cards",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "set": {
-           "@path": "/draft/set"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "value": {
-           "@path": "/draft/value"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/cards",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "set": {
-           "@path": "/draft/set"
-          },
-          "cond": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/cond"
-            }
-           }
-          },
-          "value": {
-           "@path": "/draft/value"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Card saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🃏 Card Vault\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "cards": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "c1a44c660fdff5da"
-   }
-  },
-  "permissions": [
-   "camera"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "set": "",
-    "cond": [
-     "Mint"
-    ],
-    "value": 0,
-    "photo": ""
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -338,7 +86,21 @@
       "name": "x",
       "set": "x",
       "cond": "x",
-      "value": 0
+      "value": 0,
+      "notes": "x",
+      "lent_to": "x",
+      "lent_on": "2026-01-01",
+      "back_by": "2026-01-01",
+      "photo": "x"
+     }
+    ],
+    "loans": [
+     {
+      "what": "x",
+      "item": "x",
+      "who": "x",
+      "out": "2026-01-01",
+      "back": "2026-01-01"
      }
     ]
    }

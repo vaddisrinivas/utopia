@@ -1,4 +1,4 @@
-// The one scene format (ADR 0072): types, validator, the parts L61's showcase apps need (pins, tags that follow, find arrow, floor map, spatial audio, physics hints) and adapters
+// The one scene format (ADR 0072): types, validator, the parts L61's showcase apps need (tags that follow, spatial audio) and adapters
 // so the thin viewers (ARKit/RealityKit, ARCore/SceneView, WebXR/three.js, the 2D fallback) only draw. Data only: no scripts. Schema: spec/v3/scene.schema.json.
 import { scene as check } from "@utopia/util/validators.gen.js"; // precompiled at build time (ADR 0048): the web CSP has no unsafe-eval, so Ajv cannot compile here
 import { IDENTITY, ID_QUAT, compose, type Pose, type Quat, type Vec3 } from "./math";
@@ -66,7 +66,5 @@ export function worldPoses(doc: SceneDoc, anchorPoses: Poses = {}): Poses {
   return out;
 }
 
-export { arrowTo, withFindArrow, floorMap, withPin, pins, withPersist, FIND_ARROW } from "./spatial";
-export { audioSources, spatialAudio, physicsHints, type AudioLike, type AudioSource } from "./audio";
 export { toNodes, toImages, arConfig, flat2d, type Flat2d } from "./viewers";
 export { arScene, type ArScene, type ArSceneAudio, type ArSceneBody } from "./native";

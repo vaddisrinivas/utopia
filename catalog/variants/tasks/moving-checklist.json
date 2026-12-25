@@ -100,7 +100,8 @@
   "files",
   "voice",
   "photo",
-  "events"
+  "events",
+  "waiting"
  ],
  "replaces": [
   "moving-checklist"

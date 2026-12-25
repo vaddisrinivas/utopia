@@ -1,7 +1,7 @@
 // A watch on its own (ADR 0057): an LTE or Wi-Fi watch with the phone out of reach reads the glance and sends its asks through the relay's mailbox
 // (the same /signal route jobs use), sealed end to end. The watch makes its own x25519 key; the phone pairs it over the trusted watch link (WatchConnectivity,
 // the Data Layer) and gives it a room name and an ask key only the two of them know. The relay sees sizes and times, never words (ADR 0020). The watch is not
-// in the device ring: the ring's history and key epochs are a port of devicekeys.ts to Swift and Kotlin for no gain here, and unpairing is a new pairing.
+// in the device ring: the ring's history and key epochs are a port of devicekeys.ts to Swift and Kotlin for no gain here, and a pairing ended on the watch is ended for good (a new one has new keys).
 import { hmac } from "@noble/hashes/hmac.js";
 import { shaHex } from "@utopia/util/hash";
 import { sha256 } from "@noble/hashes/sha2.js";

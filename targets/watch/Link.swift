@@ -2,6 +2,7 @@ import CoreMotion
 import HealthKit
 import SwiftUI
 import WatchConnectivity
+import WidgetKit
 
 /// The watch's whole connection to the iPhone (docs/decisions/0033-watch-companions.md; the phone end is modules/utopia-watch). Messages are
 /// the JSON of ADR 0032, carried as text: input goes out as `{"json": ...}` live messages, and the phone's `session` and `layout` come in
@@ -19,13 +20,15 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   let notes = Notes()
   /// The relay mailbox for when the iPhone is out of reach (Mailbox.swift).
   let mailbox = Mailbox()
+  /// Kept here, not by its page: going back leaves a workout running.
+  let workouts = Workouts()
 
   private let motion = CMMotionManager()
   private let health = HKHealthStore()
   private var workout: HKWorkoutSession?
   private var builder: HKLiveWorkoutBuilder?
   private var lastSeen = Date()
-  private var wantHR = false
+  @Published private(set) var wantHR = false
   private var timer: Timer?
 
   func start() {
@@ -60,6 +63,7 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   // MARK: the phone's word
 
   private func take(_ context: [String: Any]) {
+    if context["erase"] != nil { return erase() }
     if let l = context["layout"] as? String, let o = Self.object(l), let p = o["parts"] as? [String] { parts = p.filter { Self.all.contains($0) } }
     if let s = context["session"] as? String, let o = Self.object(s) { apply(on: o["on"] as? Bool ?? false, hr: o["hr"] as? Bool ?? false) }
     if let g = context["glance"] as? String { store.keep(g) }
@@ -67,7 +71,21 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     for (k, v) in context where k.hasPrefix("sync:") { // the iPhone's copy of an app's data (one entry per app); joining it twice changes nothing
       if let l = v as? String, seenSync[k] != l, let o = Self.object(l), let app = o["app"] as? String, let d = o["data"] as? String { seenSync[k] = l; mailbox.onSync?(app, d) }
     }
-    if let d = context["done"] as? String, let o = Self.object(d), let text = o["text"] as? String, d != lastDone { lastDone = d; store.said = text; buzz() }
+    if let d = context["done"] as? String, let o = Self.object(d), d != lastDone { lastDone = d; done(o) }
+  }
+  /// The iPhone is being erased (ADR 0172): everything kept here goes, then it is told so.
+  private func erase() {
+    mailbox.unpair()
+    try? FileManager.default.removeItem(at: LocalStore.dir)
+    for d in [Bundle.main.bundleIdentifier, Spec.group].compactMap({ $0 }) { UserDefaults.standard.removePersistentDomain(forName: d) }
+    store.clear()
+    WidgetCenter.shared.reloadAllTimelines()
+    tell(["v": 1, "t": "erased"])
+  }
+  /// The iPhone's answer to an ask, by the link or the mailbox: the ask is over. The answer to a repeat has no text and leaves the screen as it is.
+  func done(_ o: [String: Any]) {
+    if let id = o["id"] as? String { mailbox.pending[id] = nil }
+    if let text = o["text"] as? String, !text.isEmpty { store.said = text; buzz() }
   }
   private var lastDone = ""
   private var seenSync: [String: String] = [:]
@@ -92,10 +110,13 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   }
 
   /// Asks the iPhone to pair this watch's key for the relay mailbox (Mailbox.swift).
-  func pair() {
-    guard WCSession.default.activationState == .activated, let d = try? JSONSerialization.data(withJSONObject: mailbox.request), let json = String(data: d, encoding: .utf8) else { return }
+  func pair() { if tell(mailbox.request) { mailbox.status = "Asking your iPhone" } }
+
+  /// One message for the iPhone: live when it is in reach, else queued by the system. False when the link isn't up.
+  @discardableResult func tell(_ o: [String: Any]) -> Bool {
+    guard WCSession.default.activationState == .activated, let d = try? JSONSerialization.data(withJSONObject: o), let json = String(data: d, encoding: .utf8) else { return false }
     if WCSession.default.isReachable { WCSession.default.sendMessage(["json": json], replyHandler: nil) { _ in WCSession.default.transferUserInfo(["json": json]) } } else { WCSession.default.transferUserInfo(["json": json]) }
-    mailbox.status = "Asking your iPhone"
+    return true
   }
 
   /// Heart rate on its own, outside a live game: the readout shows it and nothing leaves the watch (the phone drops a reading with no session).

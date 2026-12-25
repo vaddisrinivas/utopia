@@ -1317,7 +1317,32 @@
       {
        "set": "/ed/caption",
        "to": {
-        "@path": "/ui/said"
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/ed/caption"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ed/caption"
+              }
+             }
+            },
+            "then": "",
+            "else": " "
+           }
+          },
+          {
+           "@path": "/ui/said"
+          }
+         ]
+        }
        }
       }
      ]
@@ -2398,22 +2423,24 @@
      "if": {
       "@call": "or",
       "args": {
-       "a": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/cl/a"
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/cl/a"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/cl/b"
+          }
          }
         }
-       },
-       "b": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/cl/b"
-         }
-        }
-       }
+       ]
       }
      },
      "then": [
@@ -2550,22 +2577,24 @@
      "if": {
       "@call": "or",
       "args": {
-       "a": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/cl/a"
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/cl/a"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/cl/b"
+          }
          }
         }
-       },
-       "b": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/cl/b"
-         }
-        }
-       }
+       ]
       }
      },
      "then": [
@@ -4492,6 +4521,39 @@
       "date": "2026-01-01"
      }
     ]
+   }
+  },
+  {
+   "name": "counts by kind are the library's rows",
+   "data": {
+    "media": [
+     {
+      "id": "a",
+      "name": "a",
+      "kind": "Photo",
+      "fav": true
+     },
+     {
+      "id": "b",
+      "name": "b",
+      "kind": "Video",
+      "fav": false
+     },
+     {
+      "id": "c",
+      "name": "c",
+      "kind": "Photo",
+      "fav": false
+     }
+    ]
+   },
+   "run": [],
+   "expect": {
+    "/view/n": 3,
+    "/view/photos": 2,
+    "/view/videos": 1,
+    "/view/audio": 0,
+    "/view/favs": 1
    }
   }
  ]

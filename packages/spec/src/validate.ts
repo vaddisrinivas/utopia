@@ -9,7 +9,8 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const read = (...p: string[]) => readFileSync(join(here, ...p), "utf8");
 const A2UI = "https://a2ui.org/specification/v1_0";
 
-/** Every schema the app schema points at, with the id it is known by (none: its own `$id`): A2UI's vendored ones, the shared definitions and the v2 parts. */
+/** Every schema the app schema points at, with the id it is known by (none: its own `$id`): A2UI's vendored ones, the shared definitions and the v2 parts.
+ * @public used by packages/tools, which knip skips in a tree without the tools overlay */
 export function schemasV2(): [object, string?][] {
   const all: [object, string?][] = [
     [JSON.parse(read("../../../spec/a2ui-v1.0/common_types.json"))],
@@ -37,5 +38,11 @@ export function validatorV2(): (app: unknown) => string[] {
   const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
   for (const [s, id] of schemasV2()) ajv.addSchema(s, id);
   const check = ajv.getSchema("app.schema.json")!;
-  return (app) => (check(app) ? [] : (check.errors ?? []).map((e) => `schema ${e.instancePath || "/"}: ${e.message}`));
+  return (app) => {
+    if (check(app)) return [];
+    const at = new Map<string, Set<string>>();
+    for (const e of check.errors ?? []) at.set(e.instancePath || "/", (at.get(e.instancePath || "/") ?? new Set()).add(e.message ?? "invalid"));
+    // one wrong step fails every form it could have been: past a few, the list says nothing, so say it once
+    return [...at].flatMap(([path, said]) => (said.size > 3 ? [`schema ${path}: fits none of the allowed forms; check its name ("op" or "component") and its keys against docs/reference`] : [...said].map((m) => `schema ${path}: ${m}`)));
+  };
 }

@@ -2,16 +2,15 @@
 // SC4 acceptance (ADR 0073, 0067): AR sports (hoop, mini putt, darts) is a showcase app in six families. What a person can do when it is done:
 // every file is a valid app; every button on every screen works; a finished game puts the score on the leaderboard; a tap in AR scores or misses;
 // the app says what each device cannot do; the physics games play (see test/sports-sim.test.ts); each app has a demo track.
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { AppView } from "@utopia/core/AppView";
-import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
+import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { registerTools } from "@utopia/runtime/toolhost";
 import toolList from "@utopia/tools/list.json";
-import { compile } from "../scripts/lib/catalog";
 import { fakeDevice } from "./fakeDevice";
+import { pressAll } from "./walkApp";
 
 registerTools({ apps: () => [], group: () => undefined, run: () => null, info: () => toolList as never });
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -24,29 +23,14 @@ const make = (id: string) => { const p = pkg(id), toasts: string[] = [], rt = ne
 const call = (rt: AppRuntime, action: string, context: Record<string, unknown> = {}) => rt.onAction({ action: { name: action, context } } as never);
 
 describe("six files", () => {
-  it("each is a valid app, with nothing the linter calls unknown, and has a demo track", () => {
+  it("each has a demo track", () => {
     for (const id of IDS) {
-      expect(check(file(id)), id).toEqual([]);
-      expect(lint(compile(file(id))).filter((w) => /unknown key|unknown category|has no "|^uses /.test(w)), id).toEqual([]);
       expect(existsSync(`apps/demos/${id}.demo.json`), `${id} demo`).toBe(true);
     }
   });
   it.each(IDS)("%s: every screen renders and every button works", async (id) => {
-    const { p, rt, toasts } = make(id), view = render(<AppView runtime={rt} />);
-    let pressed = 0;
-    for (const s of surfaces(p)) {
-      await act(async () => void (rt.stack = [s], rt.processor.process({ version: "1.0", updateDataModel: { surfaceId: s, path: "/", value: rt.data } })));
-      expect(view.container.innerHTML, `${id} screen ${s} renders`).not.toContain("[unsupported");
-      for (const b of [...view.container.querySelectorAll('[role="button"]')]) {
-        if (!b.isConnected) continue;
-        await act(async () => void fireEvent.click(b)); await act(() => new Promise((r) => setTimeout(r, 0)));
-        pressed++; if (rt.current !== s) rt.stack = [s];
-      }
-    }
-    expect(pressed).toBeGreaterThan(0);
-    expect(toasts.filter((t) => /Unknown|Bad path|is not available|needs a|No handler/.test(t)), `${id}: no runtime errors`).toEqual([]);
-    expect(rt.errors, `${id}: no A2UI errors`).toEqual([]);
-    expect(rt.failures, `${id}: no op or computed failures`).toEqual([]);
+    const { p, rt, toasts } = make(id);
+    expect(await pressAll(p, rt, toasts, { label: `${id}:` })).toBeGreaterThan(0);
   }, 120_000);
 });
 

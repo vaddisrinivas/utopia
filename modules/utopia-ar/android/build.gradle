@@ -14,6 +14,8 @@ dependencies {
   // SceneView (Apache-2.0): Filament rendering over ARCore, as an Android View. 2.3.x is built with Kotlin 2.2, the one React Native 0.88 uses.
   implementation 'io.github.sceneview:arsceneview:2.3.4'
   implementation 'androidx.activity:activity:1.10.1'
+  // SceneView's Fuel brings OkHttp 5; React Native's cookie jar (okhttp-urlconnection 4.x) then ends the app on the first HTTP request.
+  implementation 'com.squareup.okhttp3:okhttp-urlconnection:5.0.0-alpha.14'
 }
 
 // The headset build (UTOPIA_HEADSET=1, plugins/headset.js): Jetpack XR SceneCore for Android XR (androidx.xr 1.0, Apache-2.0, needs API 34) and its Kotlin file. Phone builds do not include either.

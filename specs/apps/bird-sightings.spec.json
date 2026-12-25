@@ -11,6 +11,19 @@
  },
  "extras": {
   "computed": {
+   "/view/moved_sightings": {
+    "@call": "moved",
+    "args": {
+     "list": {
+      "@path": "/sightings"
+     },
+     "field": "count",
+     "rows": {
+      "@path": "/moves"
+     },
+     "least": 0
+    }
+   },
    "/view/list": {
     "@call": "sort",
     "args": {
@@ -20,7 +33,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/sightings"
+        "@path": "/view/moved_sightings"
        },
        "search": {
         "@path": "/ui/q"
@@ -38,7 +51,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/sightings"
+      "@path": "/view/moved_sightings"
      }
     }
    },
@@ -49,7 +62,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/sightings"
+        "@path": "/view/moved_sightings"
        },
        "field": "count"
       }
@@ -64,7 +77,7 @@
       "@call": "avg",
       "args": {
        "list": {
-        "@path": "/sightings"
+        "@path": "/view/moved_sightings"
        },
        "field": "count"
       }
@@ -76,7 +89,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/sightings"
+      "@path": "/view/moved_sightings"
      },
      "date": "date",
      "days": 14
@@ -86,17 +99,41 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/sightings"
+      "@path": "/view/moved_sightings"
      },
      "above": {
       "date": {
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -7
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -106,7 +143,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/sightings"
+      "@path": "/view/moved_sightings"
      },
      "by": "habitat",
      "field": "count"
@@ -181,7 +218,22 @@
            "@path": "/draft/species"
           },
           "count": {
-           "@path": "/draft/count"
+           "@call": "unmoved",
+           "args": {
+            "list": {
+             "@path": "/view/moved_sightings"
+            },
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "field": "count",
+            "to": {
+             "@path": "/draft/count"
+            },
+            "was": {
+             "@path": "/ui/was"
+            }
+           }
           },
           "habitat": {
            "@call": "first",
@@ -286,12 +338,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/sightings"
+        "@path": "/view/moved_sightings"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/count"
      }
     },
     {
@@ -434,6 +492,13 @@
    ],
    "new": [
     {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
      "set": "/draft/date",
      "to": {
       "@call": "today",
@@ -446,20 +511,19 @@
    ],
    "bump": [
     {
-     "patch": "/sightings",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "count": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
+     "add": "/moves",
+     "item": {
+      "amount": 1,
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "down": []
      }
     },
     {
@@ -472,6 +536,11 @@
     "species": "text",
     "count": "number",
     "habitat": "text",
+    "date": "date"
+   },
+   "moves": {
+    "name": "text",
+    "amount": "number",
     "date": "date"
    }
   },
@@ -553,7 +622,8 @@
        "added": "",
        "found": {}
       },
-      "view": {}
+      "view": {},
+      "moves": []
      },
      "components": [
       {
@@ -826,7 +896,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/sightings"
+            "@path": "/view/moved_sightings"
            }
           }
          },
@@ -1365,6 +1435,14 @@
       "species": "x",
       "count": 0,
       "habitat": "x",
+      "date": "2026-01-01",
+      "remind": false
+     }
+    ],
+    "moves": [
+     {
+      "name": "x",
+      "amount": 0,
       "date": "2026-01-01"
      }
     ]

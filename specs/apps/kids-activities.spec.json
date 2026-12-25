@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "kids-activities",
   "name": "Kids Activities",
   "icon": "soccer",
@@ -24,12 +24,26 @@
    {
     "key": "day",
     "label": "Day",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Mon",
+     "Tue",
+     "Wed",
+     "Thu",
+     "Fri",
+     "Sat",
+     "Sun"
+    ]
    },
    {
     "key": "paid",
     "label": "Paid",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -55,233 +69,10 @@
     "paid": false
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "place",
+   "person"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/activities"
-     },
-     "field": "kid"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/activities"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kid": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Activity is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/activities",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "day": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/day"
-            }
-           }
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/activities",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "kid": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kid"
-            }
-           }
-          },
-          "day": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/day"
-            }
-           }
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Activity saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "⚽ Kids Activities\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "activities": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "628233fd8d2dcb4f"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "kid": [
-     "Sam"
-    ],
-    "day": [
-     "Mon"
-    ],
-    "paid": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -292,7 +83,18 @@
       "name": "x",
       "kid": "x",
       "day": "x",
-      "paid": false
+      "paid": false,
+      "notes": "x",
+      "lat": 0,
+      "lng": 0,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

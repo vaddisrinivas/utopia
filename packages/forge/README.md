@@ -1,22 +1,19 @@
 # @utopia/forge
 
-Pure transforms behind generated apps: the collection pattern, play specs (story, quest) and the devkit.
+Pure transforms behind generated apps: the collection pattern, play specs (story, quest).
 
 ## Public surface
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/forge/<path>`, importer count):
 
-- `collection` (3)
-- `play` (3)
-- `sdk/src` (3, tests only)
-- `devkit` (2, tests only)
+- `sdk/src` (2, tests only)
 - `sdk/src/validate` (2, tests only)
 - `sdk/examples/tiny` (1, tests only)
 - `sdk/src/decompile` (1, tests only)
 
 ## Dependencies
 
-- Imports: `runtime`, `spec`, `util`
+- Imports: `runtime`, `spec`
 - Imported by: none
 
 ## Injected / ported

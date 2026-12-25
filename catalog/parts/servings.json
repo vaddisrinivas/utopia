@@ -1,0 +1,50 @@
+{
+ "id": "servings",
+ "summary": "How many people a recipe is for and how many are eating: the amounts of the ingredients follow.",
+ "extend": {
+  "shape": {
+   "serves": "number",
+   "cook": "number"
+  },
+  "draft": {
+   "serves": 0,
+   "cook": 0
+  }
+ },
+ "form": {
+  "fields": [
+   "f_srv"
+  ],
+  "components": [
+   {
+    "id": "f_srv",
+    "component": "Row",
+    "align": "center",
+    "children": [
+     "f_serves",
+     "f_cook"
+    ]
+   },
+   {
+    "id": "f_serves",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Recipe is for (people)",
+    "weight": 1,
+    "value": {
+     "@path": "/draft/serves"
+    }
+   },
+   {
+    "id": "f_cook",
+    "component": "TextField",
+    "variant": "number",
+    "label": "Cooking for (people)",
+    "weight": 1,
+    "value": {
+     "@path": "/draft/cook"
+    }
+   }
+  ]
+ }
+}

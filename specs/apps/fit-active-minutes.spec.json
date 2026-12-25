@@ -23,7 +23,7 @@
    },
    {
     "key": "mins",
-    "label": "Mins",
+    "label": "Minutes",
     "type": "number"
    }
   ],
@@ -55,7 +55,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "mins"
  },
  "extras": {
   "computed": {
@@ -68,7 +69,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/sessions"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -81,7 +82,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/sessions"
+      "@path": "/view/counted"
      },
      "date": "date",
      "days": 14
@@ -118,20 +119,12 @@
    ],
    "bump": [
     {
-     "patch": "/sessions",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "mins": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -182,6 +175,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/mins"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/mins"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/sessions",
          "id": {
           "@path": "/ui/editing"
@@ -192,9 +211,6 @@
           },
           "date": {
            "@path": "/draft/date"
-          },
-          "mins": {
-           "@path": "/draft/mins"
           }
          }
         }
@@ -295,18 +311,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
     }
    ]
   },
@@ -469,7 +473,19 @@
      {
       "name": "x",
       "date": "2026-01-01",
-      "mins": 0
+      "mins": 0,
+      "counted": "x",
+      "remind": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

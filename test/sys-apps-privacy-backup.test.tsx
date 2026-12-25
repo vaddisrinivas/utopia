@@ -60,11 +60,19 @@ describe("system apps: privacy, backup", () => {
   it("Privacy: delete everything removes the apps to the trash and Undo brings them back", async () => {
     library.install(load("habits"));
     said.length = 0;
-    await open("privacy", privacy).press("deleteMine");
+    const p = open("privacy", privacy);
+    await p.press("deleteMine");
+    await p.press("confirm");
     expect(library.ids()).toEqual([]);
     expect(library.trash().length).toBeGreaterThan(0); // 30 days in Removed apps, not gone
     said.at(-1)![1]!();
     expect(library.ids()).toContain("habits");
+  });
+
+  it("Privacy: the question before removing everything says what the backup file leaves out, in the backup's own line", () => {
+    const parts = (privacy.app as any).messages[0].createSurface.components as { id: string; children?: unknown }[], by = (id: string) => parts.find((c) => c.id === id)!;
+    expect(by("askBody").children).toContain("askMissing");
+    expect(by("askMissing").children).toEqual(by("missing").children);
   });
 
   it("Privacy: the sharing audit lists shared apps", async () => {
@@ -74,5 +82,15 @@ describe("system apps: privacy, backup", () => {
 
   it("Backup: nothing picked shows no choices", () => {
     expect(open("backup", backup).sys().backup.file).toEqual([]);
+  });
+
+  it("Backup and Privacy say what a backup leaves out, with numbers, and nothing when nothing is", async () => {
+    library.install(load("habits"));
+    const b = open("backup", backup), say = () => [b.sys().backup.missing, open("privacy", privacy).sys().privacy.missing].map((x) => (x as { text: string }[]).map((l) => l.text));
+    expect(say()).toEqual([[], []]);
+    library.save("habits", { habits: [{ id: "a", name: "media:f-habits-0123456789abcdef.m4a", a: "file:///docs/f-habits-1123456789abcdef.jpg", b: "file:///docs/f-habits-2123456789abcdef.jpg" }] });
+    b.rt.relink();
+    const line = "Not in this backup: 2 pictures, 1 recording. To keep files, sync with a folder or a cloud (Settings → Storage): they lie there, and a device with your sync code gets them back.";
+    expect(say()).toEqual([[line], [line]]);
   });
 });

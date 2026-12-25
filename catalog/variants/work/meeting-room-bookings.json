@@ -1,0 +1,68 @@
+{
+ "family": "work",
+ "id": "meeting-room-bookings",
+ "name": "Room Bookings",
+ "icon": "door",
+ "color": "#f59e0b",
+ "category": "Work",
+ "desc": "Book meeting rooms by date and slot; a double booking is pointed out.",
+ "item": "booking",
+ "items": "bookings",
+ "fields": [
+  {
+   "key": "room",
+   "label": "Room",
+   "type": "text"
+  },
+  {
+   "key": "date",
+   "label": "When",
+   "type": "date"
+  },
+  {
+   "key": "slot",
+   "label": "Slot",
+   "type": "choice",
+   "options": [
+    "Morning",
+    "Afternoon",
+    "Evening"
+   ]
+  },
+  {
+   "key": "team",
+   "label": "Team",
+   "type": "text"
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "room": "Atlas",
+   "date": "2026-12-07",
+   "slot": "Morning",
+   "team": "Design"
+  },
+  {
+   "id": "s2",
+   "room": "Birch",
+   "date": "2026-12-07",
+   "slot": "Afternoon",
+   "team": "Sales"
+  },
+  {
+   "id": "s3",
+   "room": "Atlas",
+   "date": "2026-12-08",
+   "slot": "Afternoon",
+   "team": "Eng"
+  }
+ ],
+ "omit": [
+  "badge"
+ ],
+ "with": [
+  "taken",
+  "photo"
+ ]
+}

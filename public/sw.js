@@ -2,22 +2,24 @@
 // or flaky network never holds up a return visit and offline is the same as online; hashed code never asks the network again.
 const FILES = []; // every built file: scripts/pwa.mjs fills this in after `expo export -p web`
 const CACHE = "utopia-dev"; // and versions it, so each release installs fresh and drops the old one
-const EXTRA = ["manifest.webmanifest", "icon-192.png", "catalog/index.json", "catalog-games/index.json"]; // beside the build: the icons and the app lists (Discover, search) work offline too
+const EXTRA = ["splash.js", "manifest.webmanifest", "icon-192.png", "catalog/index.json", "catalog-games/index.json"]; // beside the build: the script that lifts the splash, the icons and the app lists (Discover, search) work offline too
 const SHELL = new URL("./", self.location).href;
 const HASHED = /\/(_expo\/static|assets)\//; // file names carry a content hash: a cached copy is the copy, no need to ask the network
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  // the page and the scripts first, then the rest a few at a time, so the install never starves what the open page is still downloading; one missing file must not undo it
+  // the page and the scripts first, then the rest a few at a time, so the install never starves what the open page is still downloading. A missing page or script refuses
+  // the install, so the old worker and its copy stay (activate drops them only for a complete one); any other missing file must not undo it
   const first = FILES.filter((f) => /\.js$/.test(f)), rest = FILES.filter((f) => !/\.js$/.test(f)), todo = [...EXTRA, ...first, ...rest];
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    await c.add(SHELL);
-    const lane = async () => { for (let f = todo.shift(); f; f = todo.shift()) await c.add(new URL(f, self.location).href).catch(() => undefined); };
+    const get = (u) => c.add(HASHED.test(u) ? u : new Request(u, { cache: "reload" })); // an unhashed file may still be the last release's in the browser's own cache
+    await get(SHELL);
+    const lane = async () => { for (let f = todo.shift(); f; f = todo.shift()) await get(new URL(f, self.location).href).catch((err) => { if (f.endsWith(".js")) throw err; }); };
     await Promise.all([lane(), lane(), lane(), lane()]);
   }));
 });
 self.addEventListener("activate", (e) => e.waitUntil(
-  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("utopia-") && k !== CACHE).map((k) => caches.delete(k))))
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("utopia-") && k !== CACHE && k !== "utopia-tools") /* the downloaded tools outlive releases (toolload.ts) */.map((k) => caches.delete(k))))
     .then(() => self.clients.claim()),
 ));
 
@@ -52,10 +54,12 @@ self.addEventListener("fetch", (e) => {
   // (packages/device/device.ts). Served from there so it survives offline; releases leave this cache alone (it isn't "utopia-…").
   if (/\/app\/[^/]+\/manifest\.webmanifest$/.test(new URL(req.url).pathname))
     return e.respondWith(caches.open("utopia.child").then((c) => c.match(req)).then((hit) => hit ?? fetch(req).catch(() => caches.match(SHELL))));
-  if (req.mode === "navigate" && !/\/(game-frame|editor\/index)\.html$/.test(new URL(req.url).pathname)) { // (a sealed game's frame and the editor page are files, not routes)
+  if (req.mode === "navigate" && (!/\.(html|json|webmanifest|txt|xml|js|png|svg)$/.test(new URL(req.url).pathname) || req.url.split(/[?#]/)[0] === `${SHELL}index.html`)) { // (a path naming a file is that file, not a route)
     // every route is the same single page: the copy on the device first (Home draws without waiting for the network), a fresh one fetched behind it for the next visit
     e.respondWith(caches.match(SHELL).then((hit) => {
-      const net = fetch(req).then((res) => (res.ok && keep(SHELL, res), res));
+      // a newer release's page is not kept here: it names scripts this copy lacks; its own worker stores both together
+      const mine = async (res) => { const build = (await res.clone().text()).match(/name="utopia-build" content="([0-9a-f]+)"/)?.[1]; if (!build || CACHE === `utopia-${build}`) keep(SHELL, res); };
+      const net = fetch(req).then(async (res) => { if (res.ok) await mine(res); return res; });
       if (hit) { e.waitUntil(net.catch(() => undefined)); return hit; }
       return net.catch(() => caches.match(SHELL).then((r) => r ?? Response.error()));
     }));

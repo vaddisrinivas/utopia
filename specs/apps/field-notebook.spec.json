@@ -51,10 +51,34 @@
        "@call": "addDays",
        "args": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
         },
-        "days": -8
+        "days": -1
+       }
+      }
+     },
+     "below": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "startOf",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "unit": "week"
+         }
+        },
+        "days": 7
        }
       }
      }
@@ -3344,7 +3368,14 @@
     "photos": {
      "file": "image"
     }
-   }
+   },
+   "settings": [
+    {
+     "label": "Name of your team",
+     "type": "text",
+     "path": "/settings/org"
+    }
+   ]
   },
   "permissions": [
    "camera",
@@ -4412,7 +4443,12 @@
       {
        "id": "text13",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/tp/title}"
+        }
+       }
       },
       {
        "id": "text14",
@@ -4759,7 +4795,12 @@
       {
        "id": "text18",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/rec/title}"
+        }
+       }
       },
       {
        "id": "badge19",
@@ -5359,7 +5400,12 @@
       {
        "id": "text13",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/rec/title}"
+        }
+       }
       },
       {
        "id": "text14",
@@ -6070,7 +6116,12 @@
       {
        "id": "text10",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/as/name}"
+        }
+       }
       },
       {
        "id": "text11",
@@ -6559,7 +6610,12 @@
       {
        "id": "text10",
        "component": "Text",
-       "text": "# [object Object]"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "# ${/view/tk/name}"
+        }
+       }
       },
       {
        "id": "text11",

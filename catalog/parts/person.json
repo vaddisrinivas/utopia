@@ -157,7 +157,7 @@
         "@call": "isEmpty",
         "args": {
          "value": {
-          "@path": "/draft/{{title}}"
+          "@path": { "$if": "who", "then": "/draft/{{who}}", "else": "/draft/{{title}}" }
          }
         }
        },
@@ -179,7 +179,7 @@
     },
     "then": [
      {
-      "set": "/draft/{{title}}",
+      "set": { "$if": "who", "then": "/draft/{{who}}", "else": "/draft/{{title}}" },
       "to": {
        "@path": "/draft/contact/name"
       }

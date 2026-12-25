@@ -42,7 +42,9 @@
   {
    "id": "arr_t",
    "component": "Text",
-   "text": "${{{title}}}",
+   "text": {
+    "@path": "{{title}}"
+   },
    "weight": 1
   },
   {

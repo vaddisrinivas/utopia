@@ -42,12 +42,12 @@
   },
   {
    "key": "date",
-   "label": "Date",
+   "label": "Planned day",
    "type": "date"
   },
   {
    "key": "until",
-   "label": "Until",
+   "label": "Leave on",
    "type": "date"
   },
   {
@@ -92,7 +92,8 @@
   "person",
   "photo",
   "files",
-  "carousel"
+  "carousel",
+  "stillopen"
  ],
  "replaces": [
   "road-trip-stops"

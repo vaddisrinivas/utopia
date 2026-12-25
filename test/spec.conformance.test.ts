@@ -1,3 +1,4 @@
+// @no-shell
 // L22 (ADR 0068): spec conformance. Each spec/v3 schema compiles, accepts its valid document (spec/conformance/<name>.valid.json)
 // and refuses every document derived from it by breaking one rule: a required key dropped, an unknown key on a closed object, a wrong type.
 import { readdirSync, readFileSync } from "node:fs";

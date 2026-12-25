@@ -191,7 +191,6 @@ newer data kept: 2
           Text#sm_b_t text="Share by QR"
       content:
         QR#sm_c value="utopia://voice/open?app=workspace" size=180
-    Embed#se url="https://utopia.dev/guide/workspace" height=120
     Row#sfl align="center"
       Button#sfl_a action=ws_files{}
         Text#sfl_a_t text="My Utopia files"
@@ -206,21 +205,21 @@ ws_dictate button={} native=[["dictate",null]]
   /ws/doc = " two lattes and a croissant"
   /ws/heard = "two lattes and a croissant"
 ws_drop button={} native=[["dropFile",{}]]
-  headless ok "Done" #3f8ad13d1c
+  headless ok "Done" #6a6ce65afc
 ws_event_add button={} toast=["Event added"]
   /events = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#295905449b
-  /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#b38ab9e72c
-  headless ok "Event added" #eec0b0113d
+  /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#233b701123
+  headless ok "Event added" #0509e26048
 ws_event_del button={"id":"e1"}
   /events = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
   /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#ab26a73b4a
-  headless ok "Done" #3f8ad13d1c
+  headless ok "There was nothing to remove" #6a6ce65afc
 ws_event_dir button={"id":"e1"} native=[["navigate",{}]]
 ws_event_phone button={"id":"e1"} native=[["addEvent",{"at":"T"}]]
 ws_event_read button={} toast=["Phone calendar read"] native=[["events",{"back":0,"days":14}]]
-  headless ok "Phone calendar read" #3f8ad13d1c
+  headless ok "Phone calendar read" #6a6ce65afc
 ws_files button={} native=[["folder",{"path":""}]]
-  headless ok "Done" #3f8ad13d1c
+  headless ok "Done" #6a6ce65afc
 ws_ics_in button={} toast=["No file picked"] native=[["pickFile",{"text":true}]]
   /ws/picked/name = "a.pdf"
   /ws/picked/size = 1200
@@ -230,23 +229,23 @@ ws_mail button={} native=[["email",{"body":"","subject":"Workspace summary"}]]
 ws_money_add button={} toast=["Entry added"]
   /ledger = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","cat":"",…#1a4d720c4f
   /view/ws/byCat = [{"label":"","value":0},{"label":"Events","value":645}…#3ce6be6810
-  headless ok "Entry added" #7d73bf43ad
+  headless ok "Entry added" #c5e11878fb
 ws_money_del button={"id":"m1"}
   /ledger = [{"amount":600,"cat":"Events","date":"2026-12-05","id"…#d95259d9a6
   /view/ws/in = 0
   /view/ws/net = -735
-  headless ok "Done" #3f8ad13d1c
+  headless ok "There was nothing to remove" #6a6ce65afc
 ws_money_script button={} toast=["Totals worked out"] native=[["tool",{"id":"data.stats","input":{"field":"amount","rows":[{"amount":2400,"cat":"Work","date":"2026-12-01","id":"m1","kind":"Income","name"…#4499e0fbd9
-  headless ok "Totals worked out" #3f8ad13d1c
+  headless ok "Totals worked out" #6a6ce65afc
 ws_open button={"to":"ws_tasks"} →ws_tasks
-  headless ok "Done" #3f8ad13d1c
+  headless ok "Done" #6a6ce65afc
 ws_paste button={} native=[["paste",null]]
 ws_pdf button={} native=[["pdf",{"text":"Open tasks: 3\nNet money: 1665\n\n","title":"Workspace summary"}]]
 ws_person_call button={"id":"c1"} native=[["call",{}]]
 ws_person_del button={"id":"c1"}
   /people = [{"company":"Studio Nine","email":"raj@example.com","i…#765493d66c
   /view/ws/people = 2
-  headless ok "Done" #3f8ad13d1c
+  headless ok "There was nothing to remove" #6a6ce65afc
 ws_person_mail button={"id":"c1"} native=[["email",{"subject":"Hello"}]]
 ws_person_pick button={} native=[["pickContact",null]]
   /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#597cc05fc5
@@ -256,7 +255,7 @@ ws_person_pick button={} native=[["pickContact",null]]
   /ws/contact/name = "Ada Lovelace"
   /ws/contact/phone = "+15550100"
 ws_person_show button={"id":"c1"}
-  headless ok "Done" #db300402fe
+  headless ok "Done" #a524a88daa
 ws_task_add button={} toast=["Task added"]
   /tasks = [{"at":"2026-03-14T15:09:26.000Z","due":"","id":"00000…#b686fdabd5
   /view/ws/byStage/0/label = "Todo"
@@ -264,26 +263,26 @@ ws_task_add button={} toast=["Task added"]
   /view/ws/byStage/1/label = "Doing"
   /view/ws/byStage/1/value = 1
   /view/ws/open = 4
-  headless ok "Task added" #8e1b192b82
+  headless ok "Task added" #e8844604b0
 ws_task_count button={} toast=["Points counted"] native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
-  headless ok "Points counted" #3f8ad13d1c
+  headless ok "Points counted" #6a6ce65afc
 ws_task_del button={"id":"k1"}
   /tasks = [{"due":"2026-12-20","id":"k2","owner":"Raj","points":…#d239815d8f
   /view/ws/byStage = [{"label":"Todo","value":2},{"label":"Done","value":1}]
   /view/ws/open = 2
-  headless ok "Done" #3f8ad13d1c
+  headless ok "There was nothing to remove" #6a6ce65afc
 ws_task_done button={"id":"k1"} toast=["Done"]
   /tasks/0/stage = "Done"
   /view/ws/byStage = [{"label":"Done","value":2},{"label":"Todo","value":2}]
   /view/ws/open = 2
-  headless ok "Done" #3f8ad13d1c
+  headless refused "Workspace: What it was to change isn't there, so nothing changed"
 ws_task_edit args={} toast=["Drag the card to change its column"]
-  headless ok "Drag the card to change its column" #3f8ad13d1c
+  headless ok "Drag the card to change its column" #6a6ce65afc
 ws_task_up button={"id":"k1"}
-  headless ok "Done" #3f8ad13d1c
+  headless refused "Workspace: What it was to change isn't there, so nothing changed"
 ws_toggle_edit button={}
   /ws/edit = true
-  headless ok "Done" #ce0cd9ec91
+  headless ok "Done" #0bb6094914
 
 ## expressions ×35
 {"@call":"concat","args":{"values":[{"@pat…#db0d37c2eb → "T"
@@ -310,10 +309,10 @@ ws_toggle_edit button={}
 {"@call":"if","args":{"condition":{"@call"…#fcc5cdb92a → "4 entries"
 {"@call":"if","args":{"condition":{"@call"…#42b8b06c9c → "3 people"
 {"@call":"if","args":{"condition":{"@call"…#70815d0c1c → "3 open"
+{"@call":"importIcs","args":{"date":"date"…#52e14c4d90 → {"events":[{"date":"2026-12-16","id":"e1","min…#84a8b6222c
 {"@call":"isEmpty","args":{"value":{"@path…#6880be9fe9 → true
 {"@call":"isEmpty","args":{"value":{"@path…#2594e41e5b → true
 {"@call":"length","args":{"value":{"@path":"/people"}}} → 3
-{"@call":"readIcs","args":{"text":{"@path"…#51b73a4556 → []
 {"@call":"sub","args":{"a":{"@call":"lengt…#143c339549 → 3
 {"@call":"sub","args":{"a":{"@path":"/view…#4dc67e6dfc → 1665
 {"@call":"sum","args":{"field":"amount","l…#9aa30bb351 → 735

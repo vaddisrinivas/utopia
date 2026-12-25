@@ -53,7 +53,7 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Share | Yes | Yes | Yes | Yes |
 | Background runs | While open | While open | System-timed | About every 15 min |
 | Keyboard shortcuts | Yes | Yes | No | No |
-| Folder sync | Chrome or Edge | Not yet | Yes | Yes |
+| Folder sync | Chrome or Edge | Yes | Yes | Yes |
 | Google Drive sync | Yes | Not yet | Not yet | Not yet |
 | Drime | No | No | Yes | Yes |
 
@@ -75,7 +75,7 @@ The Mac app answers these natively (one small handler each in `desktop/mac/ops`)
 | `battery` | Yes | Laptops (IOKit); a desktop Mac says there is none |
 | `bleScan`, `bleConnect`, `bleRead`, `bleWrite`, `bleSubscribe`, `bleDisconnect` | Yes | CoreBluetooth; no chooser, the app lists devices itself |
 | `pickContact` | Yes | The system contact popover |
-| `events`, `addEvent` | Yes | EventKit, after macOS asks (repeat rules are not read or written yet) |
+| `events`, `addEvent` | Yes | EventKit, after macOS asks (repeat rules are read and written; not yet run on a real Mac) |
 | `unlock`, the app lock | Yes | Touch ID, or the login password |
 | `share` | Yes | The system share menu. `shareFile` and `pdf` use the web view's downloads |
 | `print` | Yes | The print panel as a sheet |
@@ -88,15 +88,19 @@ The Mac app answers these natively (one small handler each in `desktop/mac/ops`)
 | `brightness` | No | The system controls it |
 | `network`, `locale` | Web view | The page already knows |
 | Search index | Yes | Spotlight (the `spotlight` op); the page hands it the same index phones get |
-| Secrets | Ready | The `secretGet`, `secretSet`, `secretDel` ops keep values in the Keychain; the page does not use them yet |
+| Secrets | Yes | Keys and passwords are kept in the login Keychain. A key saved by an earlier version moves there once; the old copy goes only after the Keychain has read it back. If the Keychain can't be read at start, the app waits with a **Try again** button instead of starting with no keys (not yet run on a real Mac) |
 | Open at login | Ready | The `loginItem` op; no Settings switch yet |
 | `utopia://` links, `.utopia.json` | Yes | Registered with macOS |
 
-Not here yet: Reminders-list access, folder sync, Google sign-in in the app.
+A folder to sync with is chosen in Settings → Storage ([Storage and sync](storage.md#on-the-mac)).
+
+Not here yet: Reminders-list access, Google sign-in in the app.
 
 ## Bluetooth and USB serial
 
-An app with the **bluetooth** permission can find, connect to and talk to Bluetooth LE devices: a heart-rate strap, a lamp, a sensor. It can read and write a characteristic and get its notifications. An app only reaches devices it connected itself, and only while Utopia is open.
+An app with the **bluetooth** permission can find, connect to and talk to Bluetooth LE devices: a heart-rate strap, a lamp, a sensor. It can read and write a characteristic and get its notifications. An app only reaches devices it connected itself, and only while Utopia is open. If a subscribed device goes away, the app's event carries `{id, disconnected: true}`; if a subscription fails, it carries `{id, service, characteristic, error}`.
+
+An app waiting for an NFC tag can stop the wait with `{"native": "nfc", "args": {"cancel": true}}`. The wait also ends after 30 seconds, when you leave the app's screen or when Utopia goes to the background.
 
 - **Phones:** Android asks for "Nearby devices" the first time; iPhone asks for Bluetooth. Turn Bluetooth on first.
 - **Browsers:** Chrome and Edge show their own chooser, where you pick the device. Safari and Firefox have no Web Bluetooth, and the Mac app doesn't have it yet: the app says "Bluetooth isn't available here".
@@ -117,7 +121,7 @@ The Android build also runs on a Wear OS watch, an Android TV or Google TV, and 
 
 ### Apple Watch
 
-The Apple Watch app (watchOS 10, from your iPhone) draws the same glance: **Today** is the number your first pinned app shows, today's items, and a row per app that opens its glance (name, ring, numbers, a short list, action buttons). **Tools** has **Speak** (the system's dictation: "add milk to groceries" adds, anything else asks the assistant), timers with **+1 min** and **Done** on the notification, and heart rate through a workout session that is never saved to Health. The **complication** (circular, corner, rectangular and inline) shows the same number. The watch keeps the last glance, and a button you tap while the phone is away is queued by the system and runs when it is back. Running an action goes through Utopia on the phone as the caller "watch", with the same consent as Siri: an action that takes something away asks on the phone.
+The Apple Watch app (watchOS 10, from your iPhone) draws the same glance: **Today** is the number your first pinned app shows, today's items, and a row per app that opens its glance (name, ring, numbers, a short list, action buttons). **Tools** has **Speak** (the system's dictation: "add milk to groceries" adds, anything else asks the assistant), timers with **+1 min** and **Done** on the notification, and heart rate through a workout session that is never saved to Health. The **complication** (circular, corner, rectangular and inline) shows the same number. The watch keeps the last glance, and a button you tap while the phone is away is queued by the system and runs when it is back. Running an action goes through Utopia on the phone as the caller "watch", with the same consent as Siri: an action that takes something away asks on the phone (a notification there opens the question; the same for the car).
 
 ### Wear OS watch
 
@@ -139,14 +143,14 @@ The watch app is a separate install with the same app id and signing key as the 
 
 Both watches go past mirroring the phone (ADR 0057). Each app's glance has **check rows** (tap an open item to check it off), a small **chart** of its first number series, its first saved **place** (Apple Watch: a map; Wear OS: the distance and heading, and the system's map on a tap, because a map view needs a key of your own), and any action that takes one value: a **stepper** you turn on the Digital Crown or rotary bezel when the value is a number, or a **text box** you speak, Scribble or type.
 
-- **Workout** (Tools on Apple Watch, the 🏃 row on Wear OS): Run, Walk, Cycle or Other, with GPS route, heart rate, distance and energy. It stays on the watch. **Save** puts it in Health with its route on Apple Watch (a GPX file in the app on Wear OS); **Discard** throws it away.
+- **Workout** (Tools on Apple Watch, the 🏃 row on Wear OS): Run, Walk, Cycle or Other, with GPS route, heart rate, distance and energy. It stays on the watch and goes on when you leave its page. **Save** puts it in Health with its route on Apple Watch (a GPX file in the app on Wear OS); **Discard** throws it away.
 - **Alarm and timer** (the crown or bezel sets the minutes), **Now playing** (the remote for the music playing on your phone), notifications with **Done**, **Snooze** and **Stop**.
 - **Smart Stack and tiles**: on Apple Watch a widget per app (choose it in the Smart Stack's editor; every app is offered); on Wear OS a tile for each of the first six apps.
-- **Without the phone**: on a watch with its own network, **Without iPhone** (Apple Watch Tools) or **Use without phone** (Wear OS) pairs once while the phone is near. After that the watch reads the glance from, and sends what you tap to, your relay, sealed so only the two of them can read it. It needs a relay you run over https (not Nostr or Google), Utopia running on the phone to answer, and on Wear OS version 4 or newer. A tap that is not answered is kept and sent again.
+- **Without the phone**: on a watch with its own network, **Without iPhone** (Apple Watch Tools) or **Use without phone** (Wear OS) pairs once while the phone is near. After that the watch reads the glance from, and sends what you tap to, your relay, sealed so only the two of them can read it. It needs a relay you run over https (not Nostr or Google), Utopia running on the phone to answer, and on Wear OS version 4 or newer. A tap that is not answered is kept and sent again. **Unpair** (Apple Watch) or a second tap on the row (Wear OS) ends it on both devices.
 
 ### Watch as a game controller
 
-The Wear OS app has a second icon, **Controller**, and the Apple Watch app is one controller screen. Both are for a live game you have joined (ADR 0032 (`docs/decisions/0032-play-together-live.md`)), and both send through the phone. Swipe for the parts the game asks for:
+The Wear OS app has a second icon, **Controller**, and the Apple Watch app is one controller screen. **In this version joining a game on the phone does not start it yet:** use the phone itself as the controller. Both are made for a live game you have joined (ADR 0032 (`docs/decisions/0032-play-together-live.md`)), and both send through the phone. Swipe for the parts the game asks for:
 
 - **Buttons**: A, B, X and Y.
 - **Tap**: a tap anywhere, with where.
@@ -181,7 +185,7 @@ Utopia has a native Apple TV build, made on a Mac with `npm run build:tv -- ios 
 
 ### Android Auto
 
-A driver-safe screen made only of the car's own list and message templates:
+Off until you turn on **Use in cars** in **Settings → Modes**. Then it is a driver-safe screen made only of the car's own list and message templates:
 
 - **Today**: your items; tap one to check it off. Below them, your pinned apps' quick actions.
 - **Speaker button**: reads today's items through the car's speakers.

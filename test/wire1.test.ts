@@ -1,3 +1,4 @@
+// @no-shell
 // WIRE1: agent Run transport carries a capability token the runner queue accepts; seed agents name tools that exist.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

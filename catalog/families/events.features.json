@@ -117,11 +117,11 @@
       "n": 8,
       "area": "views",
       "name": "Offline map of a trip",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:mapRegionAdd",
         "component:Map"
-      ],
-      "gap": "map-offline"
+      ]
     },
     {
       "n": 9,
@@ -294,11 +294,11 @@
       "n": 25,
       "area": "reminders",
       "name": "Alarm that rings until acknowledged",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:alarmSet",
         "native:notify"
-      ],
-      "gap": "persistent-alarm"
+      ]
     },
     {
       "n": 26,
@@ -593,11 +593,11 @@
       "n": 54,
       "area": "devices",
       "name": "Timer on the lock screen while running",
-      "status": "gap",
+      "status": "have",
       "uses": [
+        "native:liveStart",
         "component:Countdown"
-      ],
-      "gap": "live-activity"
+      ]
     },
     {
       "n": 55,

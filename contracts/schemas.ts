@@ -45,7 +45,7 @@ export const syncDiag = obj({
 export const shareLink = obj({ relay: z.string().min(1), code: z.string().min(1), app: z.string().min(1), owner: z.string().min(1) });
 const memberRole = z.enum(["owner", "editor", "viewer", "player", "spectator", "screen", "controller"]);
 /** data.share-members: a shared space's or session's roster (shared.ts `Members`; ADR 0043): each member's role and public key. The roles after viewer are a session's. */
-export const shareMembers = z.record(z.string(), obj({ role: memberRole, key: z.string(), name: z.string().optional(), pass: z.string().optional() })); // `pass`: a guest's capability token, sealed to its key
+export const shareMembers = z.record(z.string(), obj({ role: memberRole, key: z.string(), name: z.string().optional(), pass: z.string().optional(), offer: obj({ until: z.number() }).optional(), standIn: z.literal(true).optional(), heir: z.string().optional(), group: z.string().optional(), rules: z.string().optional(), label: z.string().optional() })); // `pass`: a guest's capability token, sealed to its key; `offer`, `standIn`, `heir`: ADR 0167; `group`, `rules` (a hash), `label`: a managed device (ADR 0172)
 /** app.session: the `session` block of an app that runs resumable sessions (session.ts): phases, rounds, players and the two list names. */
 export const sessionDef = obj({
   phases: z.array(obj({ id: z.string(), turns: z.enum(["each", "all", "one"]), label: z.string().optional() })).min(1), rounds: z.number().int().min(1).optional(),
@@ -174,7 +174,7 @@ export const sessionDoc = obj({
 });
 /** session.invite (ADR 0044): what a QR, code, link or nearby advertisement carries once opened. Sealed with the short code on the wire; grants nothing past a knock. */
 export const sessionInvite = obj({
-  v: z.literal(1), id: z.string().min(1), session: z.string().min(1), app: id, role: memberRole, transport: need, relay: z.string().optional(), from: key, name: z.string().optional(),
+  v: z.union([z.literal(1), z.literal(2)]), id: z.string().min(1), session: z.string().min(1), app: id, role: memberRole, transport: need, relay: z.string().optional(), from: key, name: z.string().optional(),
   exp: z.number(), uses: z.int().min(1).optional(), sig: z.string(),
 });
 /** job.envelope (ADR 0046): a CloudEvents 1.0 event that carries a pipeline run to a device. `data` for a local event, `sealed` (to the target's key) on the relay. */

@@ -1,3 +1,4 @@
+// @no-shell
 // The Privacy view's data assembly (N15): one app's reads, its connector/MCP calls, the accounts it reached, and its live share.
 import { describe, expect, it } from "vitest";
 import { appPrivacy, type ConnCall } from "@utopia/runtime/connectors";

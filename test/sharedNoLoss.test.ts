@@ -1,3 +1,4 @@
+// @no-shell
 // No data loss in shared spaces (owner's rule): leaving, removing someone and re-keying never take away what any member made or holds.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -92,6 +93,23 @@ describe("shared spaces keep everyone's data", () => {
     await expect(round(a)).rejects.toBeInstanceOf(Closed);
     expect(has(a)).toEqual(["Eggs", "Jam", "Milk"]); // a keeps everything, Jam too
     expect(Object.keys(owner.base.members!)).not.toContain(a.c.me);
+  });
+
+  it("re-keying brings nothing back for someone who was away: what was deleted stays deleted, what was changed stays changed", async () => {
+    const [owner, a, b] = await shared("editor", "editor");
+    add(owner, "1b", "Eggs"); add(owner, "1c", "Salt");
+    for (const p of [owner, a, b]) await round(p);
+    const list = owner.mine.data!.groceries as { items: Item[] };
+    list.items = list.items.filter((i) => i.id !== "1b").map((i) => (i.id === "1c" ? { ...i, t: "Sea salt" } : i));
+    await round(owner);
+    add(a, "a1", "Bread"); // what the removed one sent last, not here yet
+    await round(a);
+    add(b, "b1", "Tea"); // b has been away since before the deletion
+    const moved = await rotate(owner.c, { ...owner.mine, members: owner.base.members }, [a.c.me], owner.base);
+    Object.assign(owner, { c: moved.share, base: moved.base, mine: slice(within(lib([]), "groceries", moved.base), "groceries") });
+    expect(items(owner.base)).toEqual(["Bread", "Milk", "Sea salt"]);
+    for (const p of [b, owner, b]) await round(p);
+    for (const p of [owner, b]) expect(items(p.base)).toEqual(["Bread", "Milk", "Sea salt", "Tea"]);
   });
 
   it("re-keying keeps what the others had not synced yet, and a viewer who stays still reads", async () => {

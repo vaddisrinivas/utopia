@@ -19,7 +19,13 @@
    {
     "key": "time",
     "label": "Time",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Sunrise",
+     "Midday",
+     "Golden hour",
+     "Night"
+    ]
    },
    {
     "key": "area",
@@ -276,11 +282,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

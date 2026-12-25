@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "tackle-box",
   "name": "Tackle Box",
   "icon": "hook",
@@ -19,17 +19,29 @@
    {
     "key": "type",
     "label": "Type",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Lure",
+     "Line",
+     "Hook",
+     "Float",
+     "Weight"
+    ]
    },
    {
     "key": "qty",
-    "label": "Qty",
+    "label": "Quantity",
     "type": "number"
    },
    {
     "key": "restock",
-    "label": "Restock",
+    "label": "Buy more",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,239 +50,31 @@
     "item": "Spinner 5g",
     "type": "Lure",
     "qty": 8,
-    "restock": false
+    "restock": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "item": "Mono 10lb",
     "type": "Line",
     "qty": 1,
-    "restock": true
+    "restock": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "item": "Size 8 hooks",
     "type": "Hook",
     "qty": 20,
-    "restock": false
+    "restock": false,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
-  ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupSum",
-    "args": {
-     "list": {
-      "@path": "/tackle"
-     },
-     "by": "type",
-     "field": "qty"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "item",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/tackle"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "type": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/item"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Item is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/tackle",
-         "top": true,
-         "item": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "qty": {
-           "@path": "/draft/qty"
-          },
-          "restock": {
-           "@path": "/draft/restock"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/tackle",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "item": {
-           "@path": "/draft/item"
-          },
-          "type": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/type"
-            }
-           }
-          },
-          "qty": {
-           "@path": "/draft/qty"
-          },
-          "restock": {
-           "@path": "/draft/restock"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Tackle saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "🪝 Tackle Box\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "item"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "tackle": {
-     "text": "item"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "3fc29c50fa5363dd"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
+  "with": [
+   "double",
+   "stillopen"
   ],
-  "data": {
-   "draft": {
-    "item": "",
-    "type": [
-     "Lure"
-    ],
-    "qty": 0,
-    "restock": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "item"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
+  "kind": "counter"
  },
  "tests": [
   {
@@ -281,7 +85,19 @@
       "item": "x",
       "type": "x",
       "qty": 0,
-      "restock": false
+      "restock": false,
+      "notes": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "home",
   "id": "address-change",
   "name": "Address Change",
   "icon": "mailbox-open-outline",
@@ -13,13 +13,20 @@
   "fields": [
    {
     "key": "org",
-    "label": "Org",
+    "label": "Who to tell",
     "type": "text"
    },
    {
     "key": "kind",
     "label": "Kind",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Bank",
+     "Utility",
+     "Government",
+     "Subscription",
+     "Insurance"
+    ]
    },
    {
     "key": "note",
@@ -61,220 +68,7 @@
     "note": "App",
     "updated": false
    }
-  ],
-  "omit": [
-   "arplace"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/accounts"
-     },
-     "field": "kind"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "org",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/accounts"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "kind": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/org"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Organisation is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/accounts",
-         "top": true,
-         "item": {
-          "org": {
-           "@path": "/draft/org"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "updated": {
-           "@path": "/draft/updated"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/accounts",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "org": {
-           "@path": "/draft/org"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "note": {
-           "@path": "/draft/note"
-          },
-          "updated": {
-           "@path": "/draft/updated"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Account saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📬 Address Change\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "org"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "accounts": {
-     "text": "org"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "b6d60f7265b7108b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "org": "",
-    "kind": [
-     "Bank"
-    ],
-    "note": "",
-    "updated": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "org"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -285,7 +79,15 @@
       "org": "x",
       "kind": "x",
       "note": "x",
-      "updated": false
+      "updated": false,
+      "done_at": "2026-01-01"
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

@@ -1,12 +1,13 @@
+// @no-shell
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ESLint } from "eslint";
 import { clearEgress, egressByDay, egressLog, netFetch } from "@utopia/net/fetch";
-import { setPolicy } from "@utopia/net/egress";
+import { putPolicy } from "./support/policy";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
 
-beforeEach(() => { store.clear(); clearEgress(); setPolicy(null); globalThis.fetch = vi.fn(async () => new Response("ok", { headers: { "content-length": "2" } })) as never; });
+beforeEach(() => { store.clear(); clearEgress(); putPolicy(null); globalThis.fetch = vi.fn(async () => new Response("ok", { headers: { "content-length": "2" } })) as never; });
 
 describe("egress log (ADR 0047)", () => {
   it("stores the host only: never path, query or body", async () => {
@@ -16,7 +17,7 @@ describe("egress log (ADR 0047)", () => {
     expect(JSON.stringify(egressLog())).not.toMatch(/secret|token|abc|private/);
   });
   it("refuses a blocked host in one place, and logs the refusal", async () => {
-    setPolicy({ hosts: ["good.example"] });
+    putPolicy({ hosts: ["good.example"] });
     await expect(netFetch("a")("https://evil.example/x")).rejects.toThrow(/evil\.example/);
     expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(egressLog()[0]).toMatchObject({ host: "evil.example", allowed: false, why: "policy" });

@@ -83,7 +83,8 @@
   "files",
   "pick",
   "carousel",
-  "lookup"
+  "lookup",
+  "useup"
  ],
  "replaces": [
   "fridge-watch"

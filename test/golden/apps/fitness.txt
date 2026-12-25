@@ -1,7 +1,9 @@
 # fitness — Fitness
 
 ## data
-start #a023bb3a04 lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_ui:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_ui:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object hub_ui:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] steps_ui:object yoga_ui:object yoga_draft:object steps_view:object yoga_view:object hub:object rank:[4] forms:[2] sx:object $me:object
+start #e1aeb652b7 lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_ui:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_ui:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object hub_ui:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] steps_ui:object yoga_ui:object yoga_draft:object steps_view:object yoga_view:object hub:object rank:[4] forms:[2] sx:object records:[0] $version:number $me:object
+computed /view/top_stats = 6
+computed /view/top_run_stats = 6
 computed /view/exn = "Back squat"
 computed /view/exlist = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#6e38ec650e
 computed /view/wk = [{"custom":false,"e1rm":93.3,"id":"x2","inc":2.5,"kg":…#a0dc344a60
@@ -9,15 +11,15 @@ computed /view/routines = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr
 computed /view/after = []
 computed /view/next = {"id":"r1","name":"Push","note":"Chest, shoulders, tri…#a9b5a67f91
 computed /view/work = [{"date":"2026-11-23","e1rm":87.5,"id":"l3","kg":75,"m…#f33a4e931b
-computed /view/week = [{"date":"2026-11-23","e1rm":87.5,"id":"l3","kg":75,"m…#f33a4e931b
-computed /view/s/vol = 61290
-computed /view/s/hiit = 8
-computed /view/s/n = 17
-computed /view/s/mins = 649
+computed /view/week = []
+computed /view/s/vol = 0
+computed /view/s/hiit = 0
+computed /view/s/n = 0
+computed /view/s/mins = 0
 computed /view/s/prs = 15
 computed /view/s/today = 0
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
-computed /view/musc = [{"label":"Legs","value":33300},{"label":"Back","value…#b162f9f5d8
+computed /view/musc = []
 computed /view/prs = [{"custom":false,"e1rm":206.7,"id":"x13","inc":5,"kg":…#66fc72e4f0
 computed /view/exdata = [{"date":"2026-11-27","e1rm":113.8,"id":"l35","kg":97.…#c58cb5613a
 computed /view/exi = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#caa6559a4b
@@ -28,7 +30,7 @@ computed /view/bodyl = [{"arm":37.8,"chest":105.5,"date":"2026-12-12","id":"b…
 computed /view/bodyc = [{"arm":37.2,"chest":104,"date":"2026-11-23","id":"b1"…#cefc19f8f7
 computed /view/last = {"date":"2026-12-11","id":"s9","kind":"Lifting","mins"…#e455cbe2a4
 computed /view/lastlifts = [{"date":"2026-12-11","e1rm":119.6,"id":"l133","kg":10…#c5b6ea1f08
-computed /view/brief = "Workouts this week: 17. Volume this week: 61290 kg. L…#0b1b19a56c
+computed /view/brief = "Workouts this week: 0. Volume this week: 0 kg. Lifts …#3f6377dbf6
 computed /view/prlist = "Leg press, Deadlift, Back squat, Romanian deadlift"
 computed /view/pl/side = 40
 computed /view/pl/n25 = 1
@@ -66,17 +68,17 @@ computed /hiit_view/after = [{"circuit":"Tabata Classic","day":3,"note":"Day 3",
 computed /hiit_view/next = {"circuit":"Tabata Classic","day":3,"note":"Day 3","pr…#ef782d43e5
 computed /hiit_view/nextc = {"cool":120,"fav":true,"id":"c1","kind":"Tabata","last…#86909b142c
 computed /hiit_view/plan = [{"circuit":"Tabata Classic","day":1,"note":"Day 1","p…#f172f69478
-computed /hiit_view/week = [{"date":"2026-11-23","id":"hs1","kind":"HIIT","mins":…#b743befc2d
-computed /hiit_view/s/hiit = 8
-computed /hiit_view/s/lift = 9
-computed /hiit_view/s/n = 17
-computed /hiit_view/s/mins = 649
-computed /hiit_view/s/rounds = 58
+computed /hiit_view/week = []
+computed /hiit_view/s/hiit = 0
+computed /hiit_view/s/lift = 0
+computed /hiit_view/s/n = 0
+computed /hiit_view/s/mins = 0
+computed /hiit_view/s/rounds = 0
 computed /hiit_view/s/prs = 8
-computed /hiit_view/s/vol = 5398
+computed /hiit_view/s/vol = 0
 computed /hiit_view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /hiit_view/rpe = [{"date":"2026-11-23","id":"hs1","kind":"HIIT","mins":…#b743befc2d
-computed /hiit_view/musc = [{"label":"Legs","value":3210},{"label":"Full body","v…#122ed836f8
+computed /hiit_view/musc = []
 computed /hiit_view/prs = [{"custom":false,"e1rm":64.2,"id":"m4","kg":60,"muscle…#8e0c36502e
 computed /hiit_view/exn = "Kettlebell swing"
 computed /hiit_view/exdata = [{"date":"2026-12-02","e1rm":24,"id":"hl1","kg":16,"mu…#78742742c7
@@ -90,7 +92,7 @@ computed /hiit_view/bodyl = [{"arm":37.8,"chest":105.5,"date":"2026-12-12","id":
 computed /hiit_view/bodyc = [{"arm":37.2,"chest":104,"date":"2026-11-23","id":"b1"…#cefc19f8f7
 computed /hiit_view/last = {"date":"2026-12-11","id":"hs8","kind":"HIIT","mins":1…#285b88a436
 computed /hiit_view/sug = []
-computed /hiit_view/brief = "Sessions this week: 8. Minutes of training this week:…#e4b0d53032
+computed /hiit_view/brief = "Sessions this week: 0. Minutes of training this week:…#3eb35284ea
 computed /hiit_view/planhint = "Felt easy: next time +5 s work"
 computed /hiit_view/pl/side = 20
 computed /hiit_view/pl/n25 = 0
@@ -113,7 +115,7 @@ computed /hiit_view/pl/left = "Bar totals 60 kg."
 computed /run_view/mname = "March"
 computed /run_view/done = []
 computed /run_view/runs = []
-computed /run_view/ahead = [{"date":"2026-10-18","feel":"Steady","id":"r1","km":1…#36ca961816
+computed /run_view/ahead = [{"date":"2026-10-18","feel":"Steady","id":"run1","km"…#ae3962e418
 computed /run_view/list = []
 computed /run_view/plan = []
 computed /run_view/s/count = 0
@@ -172,15 +174,15 @@ computed /run_view/months = [{"km":0,"label":"Jan"},{"km":0,"label":"Feb"},{"km"
 computed /run_view/badges = [{"got":false,"hint":"Run 5 km or more","icon":"shoe-s…#9a3174288f
 computed /run_view/iv/total = 38
 computed /run_view/iv/label = "Ready"
-computed /hub/wk = [{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#b5d456220f
-computed /hub/mins = 1865
-computed /hub/n = 43
-computed /hub/lift = 9
-computed /hub/hiit = 8
-computed /hub/runs = 23
-computed /hub/yoga = 3
+computed /hub/wk = []
+computed /hub/mins = 0
+computed /hub/n = 0
+computed /hub/lift = 0
+computed /hub/hiit = 0
+computed /hub/runs = 0
+computed /hub/yoga = 0
 computed /hub/other = 0
-computed /hub/bykind = [{"label":"Run","value":1193},{"label":"Lifting","valu…#596e679d52
+computed /hub/bykind = []
 computed /hub/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /hub/recent = [{"date":"2026-12-11","id":"s9","kind":"Lifting","mins…#c28647d1f4
 computed /hub/streak = 1
@@ -189,12 +191,12 @@ computed /hub/stepsN = 0
 computed /hub/stepsKm = 0
 computed /hub/hrAvg = 66
 computed /hub/prtop = [{"custom":false,"e1rm":206.7,"id":"x13","inc":5,"kg":…#7ec40c0f24
-computed /hub/brief = "Workouts in the last 7 days: 43 (9 lifting, 8 HIIT, 2…#72f65021e5
-computed /hub/badges = [{"got":true,"hint":"Train three days in a row","icon"…#c12e72f64b
-computed /steps_view/week = [{"date":"2026-11-14","id":"d1","steps":6200},{"date":…#3920dcf8ef
-computed /steps_view/avg = 8639
+computed /hub/brief = "Workouts this week: 0 (0 lifting, 0 HIIT, 0 runs, 0 y…#0c2ccec206
+computed /hub/badges = [{"got":true,"hint":"Train three days in a row","icon"…#a67e2f1291
+computed /steps_view/week = []
+computed /steps_view/avg = 0
 computed /steps_view/best = 12400
-computed /steps_view/hit = 19
+computed /steps_view/hit = 0
 computed /steps_view/hitdays = [{"date":"2026-11-15","id":"d2","steps":8400},{"date":…#55ec87b19f
 computed /steps_view/chart = [{"label":"3/8","value":0},{"label":"3/9","value":0},{…#8881083a1e
 computed /steps_view/list = [{"date":"2026-12-12","id":"d29","steps":4120},{"date"…#2157f4e2bc
@@ -203,8 +205,8 @@ computed /steps_view/kcal = 0
 computed /yoga_view/list = [{"id":"f2","level":"Beginner","min":3,"n":5,"name":"D…#e2d3ad26f7
 computed /yoga_view/poses = [{"area":"Hips","id":"y8","level":"Beginner","name":"B…#9a96537c48
 computed /yoga_view/sess = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#1ece3b3bcb
-computed /yoga_view/wk = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#1ece3b3bcb
-computed /yoga_view/mins = 23
+computed /yoga_view/wk = []
+computed /yoga_view/mins = 0
 computed /yoga_view/count = 5
 computed /yoga_view/draftmin = 1
 computed /yoga_view/pose = ∅
@@ -219,7 +221,7 @@ computed /view/sxtpl = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…
 computed /view/sxtoday = 0
 reload same; reopen same
 without /lifts: filled
-migrate 0→1: /$golden = 334; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -232,11 +234,11 @@ newer data kept: 2
         Text#b_log_t text="+ Log"
     Gradient#hero colors=["#e11d48","#f97316"]
       Row#hero_row align="center"
-        Ring#ring value=1865 max=150 label="min" size=104
+        Ring#ring value=0 max=150 label="min" size=104
         Column#hero_col weight=1
           Text#hero_k text="Active this week"
-          Text#hero_v text="# 43 workouts"
-          Text#hero_s text="1865 of 150 min · 1-day streak · best 6"
+          Text#hero_v text="# 0 workouts"
+          Text#hero_s text="0 of 150 min · 1-day streak · best 6"
     List#nv direction="horizontal"
       Button#nv_home action=go{"to":"home"} variant="borderless"
         Text#nv_home_t text="Today"
@@ -252,14 +254,14 @@ newer data kept: 2
         Row#m_str_r align="center"
           Column#m_str_c weight=1
             Text#m_str_n text="**🏋️ Strength**"
-            Text#m_str_s text="Next: Push · 61,290 kg lifted this week" variant="caption"
+            Text#m_str_s text="Next: Push · 0 kg lifted this week" variant="caption"
           Button#m_str_b action=go{"to":"strength"} @accessibility={"label":"Open 🏋️ Strength"}
             Text#m_str_b_t text="Open"
       Card#m_hiit
         Row#m_hiit_r align="center"
           Column#m_hiit_c weight=1
             Text#m_hiit_n text="**⚡ HIIT**"
-            Text#m_hiit_s text="8 interval sessions this week · circuits, Tabata and EMOM timers" variant="caption"
+            Text#m_hiit_s text="0 interval sessions this week · circuits, Tabata and EMOM timers" variant="caption"
           Button#m_hiit_b action=go{"to":"hiit"} @accessibility={"label":"Open ⚡ HIIT"}
             Text#m_hiit_b_t text="Open"
       Card#m_run
@@ -280,7 +282,7 @@ newer data kept: 2
         Row#m_yoga_r align="center"
           Column#m_yoga_c weight=1
             Text#m_yoga_n text="**🧘 Yoga and mobility**"
-            Text#m_yoga_s text="23 min this week · 5 flows" variant="caption"
+            Text#m_yoga_s text="0 min this week · 5 flows" variant="caption"
           Button#m_yoga_b action=go{"to":"yoga"} @accessibility={"label":"Open 🧘 Yoga and mobility"}
             Text#m_yoga_b_t text="Open"
       Card#st_card
@@ -343,7 +345,7 @@ newer data kept: 2
       Text#rc_e variant="caption" text=""
       Heatmap#heat title="Active days" data=[{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#b5d456220f dateKey="date" weeks=12
       Card#k_card
-        Plot#pl_kind variant="bar" title="Minutes by type · last 7 days" data=[{"label":"Run","value":1193},{"label":"Lifting","valu…#596e679d52
+        Plot#pl_kind variant="bar" title="Minutes by type · last 7 days" data=[]
       Card#tr_card
         Plot#pl_trend variant="bar" title="Active minutes per day · last 2 weeks" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
       Button#a_share action=f_share{} variant="primary"
@@ -394,7 +396,7 @@ newer data kept: 2
               Text#bd_n text="**3-day streak**"
               Text#bd_s text="Train three days in a row" variant="caption"
             Badge#bd_b text="Earned" tone="good"
-          … 5 more rows #95666f13b3
+          … 5 more rows #94af07a52f
 
 ## screen train
   Column#root
@@ -446,11 +448,11 @@ newer data kept: 2
         Text#b_new_t text="+ Set"
     Gradient#hero colors=["#dc2626","#e11d48"]
       Row#hero_row align="center"
-        Ring#ring value=17 max=4 label="trained" size=104
+        Ring#ring value=0 max=4 label="trained" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
-          Text#hero_v text="# 61,290 kg"
-          Text#hero_s text="17 sessions · 649 min · volume lifted"
+          Text#hero_v text="# 0 kg"
+          Text#hero_s text="0 sessions · 0 min · volume lifted"
     Tabs#tabs tabs=["Train","Log","Charts","Library","Body"]
       tab 0:
         Column#t_train
@@ -535,12 +537,12 @@ newer data kept: 2
         Column#t_chart
           Row#st align="center"
             Stat#st_prs label="PR lifts" value=15
-            Stat#st_vol label="7-day kg" value=61290
+            Stat#st_vol label="7-day kg" value=0
             Stat#st_set label="Sets today" value=0
           Button#ex_btn action=chart_home{} variant="primary"
             Text#ex_btn_t text="📈 Progress for one exercise"
           Card#musc_card
-            Plot#musc variant="bar" title="Volume by muscle · last 7 days (kg)" data=[{"label":"Legs","value":33300},{"label":"Back","value…#b162f9f5d8
+            Plot#musc variant="bar" title="Volume by muscle · last 7 days (kg)" data=[]
           Card#trend_card
             Plot#trend variant="bar" title="Daily volume · last 2 weeks (kg)" data=[{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
           Text#pr_h text="### Personal records · estimated 1RM"
@@ -655,7 +657,7 @@ newer data kept: 2
     Text#e1 text="Estimated 1RM: 0 kg" variant="caption"
     Button#save action=save_log{} variant="primary"
       Text#save_t text="Save set"
-    Button#del action=remove_log{} variant="borderless"
+    Button#del action=remove_log{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=cancel_log{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -672,7 +674,7 @@ newer data kept: 2
     ChoicePicker#f_tags label="Part of routines" displayStyle="chips" variant="multipleSelection" value=[] options=[{"label":"Push","value":"#push"},{"label":"Pull","val…#01d5c9708e
     Button#save action=lib_save{} variant="primary"
       Text#save_t text="Save exercise"
-    Button#del action=lib_remove{} variant="borderless"
+    Button#del action=lib_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=lib_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -741,7 +743,7 @@ newer data kept: 2
     TextField#f_arm label="Arm (cm)" variant="number" value=0
     Button#save action=body_save{} variant="primary"
       Text#save_t text="Save"
-    Button#del action=body_remove{} variant="borderless"
+    Button#del action=body_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=body_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -758,11 +760,11 @@ newer data kept: 2
         Text#b_new_t text="+ Circuit"
     Gradient#hero colors=["#8b5cf6","#c026d3"]
       Row#hero_row align="center"
-        Ring#ring value=649 max=90 label="min / week" size=104
+        Ring#ring value=0 max=90 label="min / week" size=104
         Column#hero_col weight=1
           Text#hero_k text="Training this week"
-          Text#hero_v text="# 649 min"
-          Text#hero_s text="17 sessions (HIIT and lifting) · 58 HIIT rounds"
+          Text#hero_v text="# 0 min"
+          Text#hero_s text="0 sessions (HIIT and lifting) · 0 HIIT rounds"
     Card#next_card
       Column#next_col
         Text#next_k text="Next up · Tabata Month · day 3" variant="caption"
@@ -845,8 +847,8 @@ newer data kept: 2
       tab 2:
         Column#t_ch
           Row#st align="center"
-            Stat#st_w label="Min this week" value=649
-            Stat#st_vol label="7-day kg" value=5398
+            Stat#st_w label="Min this week" value=0
+            Stat#st_vol label="7-day kg" value=0
             Stat#st_prs label="PR moves" value=8
           Button#ex_btn action=hiit_chart_home{} variant="primary"
             Text#ex_btn_t text="Progress for one weighted move"
@@ -855,7 +857,7 @@ newer data kept: 2
           Card#rpe_card
             Plot#rpe variant="line" title="Effort (RPE) by session" data=[{"date":"2026-11-23","id":"hs1","kind":"HIIT","mins":…#b743befc2d labelKey="date" valueKey="rpe"
           Card#musc_card
-            Plot#musc variant="bar" title="Weighted volume by muscle · last 7 days (kg)" data=[{"label":"Legs","value":3210},{"label":"Full body","v…#122ed836f8
+            Plot#musc variant="bar" title="Weighted volume by muscle · last 7 days (kg)" data=[]
           Text#pr_h text="### Personal records · estimated 1RM"
           List#pr_list item={"view":"pr_row"}
             rows /hiit_view/prs ×8
@@ -944,7 +946,7 @@ newer data kept: 2
     CheckBox#f_fav label="Favourite" value=false
     Button#save action=hiit_save{} variant="primary"
       Text#save_t text="Save circuit"
-    Button#del action=hiit_remove{} variant="borderless"
+    Button#del action=hiit_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=hiit_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -967,7 +969,7 @@ newer data kept: 2
     Text#e1 text="Estimated 1RM: 0 kg" variant="caption"
     Button#save action=hiit_save_lift{} variant="primary"
       Text#save_t text="Save set"
-    Button#del action=hiit_remove_lift{} variant="borderless"
+    Button#del action=hiit_remove_lift{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=hiit_cancel_lift{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -981,7 +983,7 @@ newer data kept: 2
     TextField#f_reps label="Default reps" variant="number" value=10
     Button#save action=hiit_mv_save{} variant="primary"
       Text#save_t text="Save move"
-    Button#del action=hiit_mv_remove{} variant="borderless"
+    Button#del action=hiit_mv_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=hiit_mv_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -1091,11 +1093,11 @@ newer data kept: 2
                   Text#r_title text="**Long run** · Long"
                   Text#r_meta text="Sun 18 Oct · 12 km · 75 min · Steady" variant="caption"
                 Badge#r_tag text="6:15 /km" tone="accent"
-                Button#r_edit variant="borderless" action=run_edit{"id":"r1"} @accessibility={"label":"Edit run"}
+                Button#r_edit variant="borderless" action=run_edit{"id":"run1"} @accessibility={"label":"Edit run"}
                   Icon#r_edit_i name="pencil-outline"
                 Button#r_share variant="borderless" action=run_shareRun{"text":"🏃 Long run · 18 Oct: 12 km in 75 min …#445d91aeb7 @accessibility={"label":"Share run"}
                   Icon#r_share_i name="share"
-              … 27 more rows #267347e4ed
+              … 27 more rows #dc1f7d1d1a
           Text#ahead_empty text="" variant="caption"
           Text#hist_h text="### History"
           ChoicePicker#filters displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Easy","value":"E…#ccb6849d65
@@ -1178,6 +1180,7 @@ newer data kept: 2
     Text#in_pace text="Pace 6:00 /km" variant="caption"
     ChoicePicker#in_feel label="How it felt" displayStyle="chips" variant="mutuallyExclusive" value=["Steady"] options=[{"label":"Rough","value":"Rough"},{"label":"Steady","…#9ae6cf2de6
     TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, weather, shoes…"
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save action=run_save{} variant="primary"
       Text#save_t text="Save"
     Button#cancel action=run_cancel{} variant="borderless"
@@ -1194,6 +1197,7 @@ newer data kept: 2
     Text#in_pace text="Pace 6:00 /km" variant="caption"
     ChoicePicker#in_feel label="How it felt" displayStyle="chips" variant="mutuallyExclusive" value=["Steady"] options=[{"label":"Rough","value":"Rough"},{"label":"Steady","…#9ae6cf2de6
     TextField#in_notes label="Notes" variant="longText" value="" placeholder="Route, weather, shoes…"
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save action=run_save{} variant="primary"
       Text#save_t text="Save"
     Button#del action=run_remove{} variant="borderless"
@@ -1258,6 +1262,8 @@ newer data kept: 2
     ChoicePicker#f_kind displayStyle="chips" variant="mutuallyExclusive" value=["Walk"] options=[{"label":"Walk","value":"Walk"},{"label":"Cycle","val…#0688883751 label="Type"
     TextField#f_mins label="Minutes" variant="number" value=30
     Slider#f_rpe label="How hard? (1 easy, 10 all out)" min=1 max=10 steps=9 value=6
+    DateTimeInput#f_date label="Date" enableDate=true value=""
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save action=f_quick_save{} variant="primary"
       Text#save_t text="Save workout"
     Button#cancel action=f_quick_cancel{} variant="borderless"
@@ -1281,8 +1287,8 @@ newer data kept: 2
           Text#hv text="# 0"
           Text#hs text="≈ 0 km · 0 kcal · goal 8000"
     Row#stats align="center"
-      Stat#a1 label="7-day average" value=8639
-      Stat#a2 label="Goal days" value=19 caption="of 7"
+      Stat#a1 label="7-day average" value=0
+      Stat#a2 label="Goal days" value=0 caption="of 7"
       Stat#a3 label="Best day" value=12400
     Card#plot_c
       Plot#plot variant="bar" title="Steps · last 7 days" data=[{"label":"3/8","value":0},{"label":"3/9","value":0},{…#8881083a1e
@@ -1292,6 +1298,7 @@ newer data kept: 2
         Text#f_h text="### Add or fix a day"
         DateTimeInput#f_date label="Date" enableDate=true value=""
         TextField#f_steps label="Steps" variant="number" value=0
+        CheckBox#f_remind label="Remind me on the date" value=false
         Button#f_save action=steps_save{} variant="primary"
           Text#f_save_t text="Save day"
         Text#f_note text="Syncing reads this phone's step counter. Without one,…#3bda4e383c variant="caption"
@@ -1319,11 +1326,11 @@ newer data kept: 2
         Text#b_new_t text="+ Flow"
     Gradient#hero colors=["#0d9488","#4f46e5"]
       Row#hr_ align="center"
-        Ring#ring value=23 max=60 label="min" size=104
+        Ring#ring value=0 max=60 label="min" size=104
         Column#hc weight=1
           Text#hk text="Practice this week"
-          Text#hv text="# 23 min"
-          Text#hs text="3 sessions · goal 60 min"
+          Text#hv text="# 0 min"
+          Text#hs text="0 sessions · goal 60 min"
     Tabs#tabs tabs=["Flows","Poses","History"]
       tab 0:
         Column#t_flows
@@ -1405,7 +1412,7 @@ newer data kept: 2
     Text#n text="0 poses · about 0 × 45 s" variant="caption"
     Button#save action=yoga_save{} variant="primary"
       Text#save_t text="Save flow"
-    Button#del action=yoga_remove{} variant="borderless"
+    Button#del action=yoga_remove{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=yoga_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -1520,7 +1527,7 @@ newer data kept: 2
 
 ## actions
 body_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 body_edit button={"id":"b8"} →body_add
   /bdraft/arm = 37.8
   /bdraft/chest = 105.5
@@ -1529,18 +1536,18 @@ body_edit button={"id":"b8"} →body_add
   /bdraft/waist = 85.2
   /bdraft/weight = 81.6
   /ui/bedit = "b8"
-  headless ok "Done" #0582b273f2
+  headless ok "Done" #9f9e42ce8b
 body_new button={} →body_add
   /bdraft/date = "2026-03-14"
-  headless ok "Done" #9f5740a534
+  headless ok "Done" #a2a1c514c5
 body_remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #67e19d7b69
+  headless ok "Entry deleted" #39ed8ea3c6
 body_save button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" #67e19d7b69
+  headless ok "Enter your weight" #39ed8ea3c6
 cancel_log button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 chart_home button={} →chart
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 coach button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -1556,7 +1563,7 @@ edit_log button={"id":"l131","muscle":"Legs"} →log
   /draft/warm = true
   /ui/editing = "l131"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#86ada349dd
-  headless ok "Done" #09d4fbf710
+  headless ok "Done" #bada939cf2
 ex_chart button={"name":"Leg press"} →chart
   /ui/ex/0 = "Leg press"
   /view/exdata/0/e1rm = 193.3
@@ -1632,34 +1639,33 @@ ex_chart button={"name":"Leg press"} →chart
   /view/exi/sets = 3
   /view/exi/tags = "#legs #lower"
   /view/exn = "Leg press"
-  headless ok "Done" #f0ccdc92bb
+  headless ok "Done" #eaab12ae4b
 f_coach button={}
   /hub_ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 f_hr button={} toast=["Heart rate updated"] native=[["health",{"days":7,"type":"heartRate"}]]
-  headless ok "Heart rate updated" #67e19d7b69
+  headless ok "Heart rate updated" #39ed8ea3c6
 f_pulse button={} →quick
   /qdraft/kind/0 = "Pulse Run"
   /qdraft/mins = 10
   /qdraft/name = "Pulse Run round"
   /qdraft/rpe = 8
-  headless ok "Done" #2d7370deac
+  headless ok "Done" #02a4184585
 f_quick_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 f_quick_new button={} →quick
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 f_quick_save button={} toast=["Workout logged"] native=[["publish",{"data":{"date":"2026-03-14","streak":1},"event":"workout"}],["haptic",null]]
-  /hub/brief = "Workouts in the last 7 days: 44 (9 lifting, 8 HIIT, 2…#ad585ff5bc
-  /hub/bykind = [{"label":"Run","value":1193},{"label":"Lifting","valu…#0ae843b6b9
-  /hub/mins = 1895
-  /hub/n = 44
+  /hub/brief = "Workouts this week: 1 (0 lifting, 0 HIIT, 0 runs, 0 y…#d3a25add69
+  /hub/bykind = [{"label":"Walk","value":30}]
+  /hub/mins = 30
+  /hub/n = 1
   /hub/other = 1
   /hub/trend/13/value = 30
-  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5d15eb1cda
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#5d15eb1cda
-  headless ok "Workout logged" #dfaa01f73a
+  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#298d1a02ea
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b938aad826
+  headless ok "Workout logged" #2e97663aeb
 f_remove_session button={"id":"s9"} toast=["Workout removed"]
-  /hiit_view/brief = "Sessions this week: 8. Minutes of training this week:…#126654ac7d
   /hiit_view/other/0/date = "2026-12-09"
   /hiit_view/other/0/id = "s8"
   /hiit_view/other/0/mins = 61
@@ -1686,14 +1692,6 @@ f_remove_session button={"id":"s9"} toast=["Workout removed"]
   /hiit_view/other/3/rounds = 13
   /hiit_view/other/3/rpe = 8.1
   /hiit_view/other/3/score = 5475
-  /hiit_view/s/lift = 8
-  /hiit_view/s/mins = 581
-  /hiit_view/s/n = 16
-  /hub/brief = "Workouts in the last 7 days: 42 (8 lifting, 8 HIIT, 2…#d985c61b20
-  /hub/bykind/1/value = 489
-  /hub/lift = 8
-  /hub/mins = 1797
-  /hub/n = 42
   /hub/recent/0/id = "hs8"
   /hub/recent/0/kind = "HIIT"
   /hub/recent/0/mins = 13
@@ -1766,9 +1764,7 @@ f_remove_session button={"id":"s9"} toast=["Workout removed"]
   /hub/recent/9/rounds = 0
   /hub/recent/9/rpe = 5
   /hub/recent/9/score = 16
-  /hub/wk = [{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#56a168493b
   /sessions = [{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#56a168493b
-  /view/brief = "Workouts this week: 16. Volume this week: 61290 kg. L…#83f651ec9c
   /view/hist/0/date = "2026-12-09"
   /view/hist/0/id = "s8"
   /view/hist/0/mins = 61
@@ -1828,42 +1824,40 @@ f_remove_session button={"id":"s9"} toast=["Workout removed"]
   /view/last/score = 5763
   /view/lastlifts = [{"date":"2026-12-09","e1rm":145.8,"id":"l118","kg":12…#83fa74616e
   /view/ls = [{"date":"2026-11-23","id":"s1","kind":"Lifting","mins…#174da1ab2e
-  /view/s/mins = 581
-  /view/s/n = 16
-  headless ok "Workout removed" #67e19d7b69
-f_share button={} native=[["share","💪 My week in Fitness: 43 workouts · 1865 active min · 1-day streak · 0 km run · 0 steps today"]]
+  headless ok "Workout removed" #39ed8ea3c6
+f_share button={} native=[["share","💪 My week in Fitness: 0 workouts · 0 active min · 1-day streak · 0 km run · 0 steps today"]]
 f_touch args={} native=[["publish",{"data":{"streak":1},"event":"workout"}]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 finish button={} toast=["Workout logged"] native=[["publish",{"data":{"date":"2026-03-14","streak":1},"event":"workout"}],["notify",{"cancel":"rest"}],["awake",false],["haptic",null],["speak"…#931eba852c
-  /hiit_view/brief = "Sessions this week: 8. Minutes of training this week:…#e54ee50a04
-  /hiit_view/s/lift = 10
-  /hiit_view/s/mins = 709
-  /hiit_view/s/n = 18
-  /hub/brief = "Workouts in the last 7 days: 44 (10 lifting, 8 HIIT, …#85f8c9c219
-  /hub/bykind/1/value = 617
-  /hub/lift = 10
-  /hub/mins = 1925
-  /hub/n = 44
+  /hiit_view/brief = "Sessions this week: 0. Minutes of training this week:…#b551e9c427
+  /hiit_view/s/lift = 1
+  /hiit_view/s/mins = 60
+  /hiit_view/s/n = 1
+  /hub/brief = "Workouts this week: 1 (1 lifting, 0 HIIT, 0 runs, 0 y…#11bd537d06
+  /hub/bykind = [{"label":"Lifting","value":60}]
+  /hub/lift = 1
+  /hub/mins = 60
+  /hub/n = 1
   /hub/trend/13/value = 60
-  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b71993afd3
+  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#1604a5b222
   /prog/last = 1
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b71993afd3
   /view/after = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#6211792c3e
-  /view/brief = "Workouts this week: 18. Volume this week: 61290 kg. L…#c4067a2310
+  /view/brief = "Workouts this week: 1. Volume this week: 0 kg. Lifts …#b547ae3876
   /view/ls = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a7a54dcfd3
   /view/next/id = "r2"
   /view/next/name = "Pull"
   /view/next/note = "Back and biceps"
   /view/next/order = 2
   /view/next/tag = "#pull"
-  /view/s/mins = 709
-  /view/s/n = 18
+  /view/s/mins = 60
+  /view/s/n = 1
 hiit_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_cancel_lift button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_chart_home button={} →hiit_chart
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_coach button={}
   /hiit_ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -1885,7 +1879,7 @@ hiit_edit button={"id":"c3","kind":"Intervals","level":"Intermediate"} →hiit_a
   /cdraft/warm = 120
   /cdraft/work = 40
   /hiit_ui/cedit = "c3"
-  headless ok "Done" #976a92091b
+  headless ok "Done" #8851f1e2a7
 hiit_edit_lift button={"id":"hl7","muscle":"Legs"} →hiit_lift
   /hiit_draft/date = "2026-12-11"
   /hiit_draft/e1rm = 30
@@ -1898,7 +1892,7 @@ hiit_edit_lift button={"id":"hl7","muscle":"Legs"} →hiit_lift
   /hiit_draft/vol = 300
   /hiit_ui/editing = "hl7"
   /hiit_view/sug = [{"custom":false,"e1rm":30,"id":"m1","kg":16,"muscle":…#b4a997b133
-  headless ok "Done" #0aac314eca
+  headless ok "Done" #064c5f798f
 hiit_ex_chart button={"name":"Barbell deadlift"} →hiit_chart
   /hiit_ui/ex/0 = "Barbell deadlift"
   /hiit_view/exdata = [{"date":"2026-12-04","e1rm":64.2,"id":"hl19","kg":55,…#4560cd1cb1
@@ -1911,30 +1905,30 @@ hiit_ex_chart button={"name":"Barbell deadlift"} →hiit_chart
   /hiit_view/exi/prdate = "2026-12-04"
   /hiit_view/exi/reps = 5
   /hiit_view/exn = "Barbell deadlift"
-  headless ok "Done" #5fbc8b315a
+  headless ok "Done" #b6dd5a2da6
 hiit_finish button={} toast=["Session logged"] native=[["publish",{"data":{"date":"2026-03-14","streak":1},"event":"workout"}],["notify",{"cancel":"hiit"}],["awake",false],["haptic",null],["speak"…#12d2131fe0
   /hiit_ui/party = 1
-  /hiit_view/brief = "Sessions this week: 9. Minutes of training this week:…#f5f1f623f2
+  /hiit_view/brief = "Sessions this week: 1. Minutes of training this week:…#6951f3f157
   /hiit_view/dayl = [{"date":"2026-12-11","id":"hs8","kind":"HIIT","mins":…#239715f535
   /hiit_view/hs = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f5d8df58bf
   /hiit_view/rpe = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f5d8df58bf
-  /hiit_view/s/hiit = 9
-  /hiit_view/s/mins = 650
-  /hiit_view/s/n = 18
+  /hiit_view/s/hiit = 1
+  /hiit_view/s/mins = 1
+  /hiit_view/s/n = 1
   /hiit_view/trend/13/value = 1
-  /hiit_view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f5d8df58bf
-  /hub/brief = "Workouts in the last 7 days: 44 (9 lifting, 9 HIIT, 2…#5c3b5cb175
-  /hub/bykind/2/value = 93
-  /hub/hiit = 9
-  /hub/mins = 1866
-  /hub/n = 44
+  /hiit_view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#30ae4ce0dd
+  /hub/brief = "Workouts this week: 1 (0 lifting, 1 HIIT, 0 runs, 0 y…#d11a7906f9
+  /hub/bykind = [{"label":"HIIT","value":1}]
+  /hub/hiit = 1
+  /hub/mins = 1
+  /hub/n = 1
   /hub/trend/13/value = 1
-  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9d5d5df975
+  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#30ae4ce0dd
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9d5d5df975
-  /view/brief = "Workouts this week: 18. Volume this week: 61290 kg. L…#c4067a2310
-  /view/s/hiit = 9
-  /view/s/mins = 650
-  /view/s/n = 18
+  /view/brief = "Workouts this week: 1. Volume this week: 0 kg. Lifts …#b547ae3876
+  /view/s/hiit = 1
+  /view/s/mins = 1
+  /view/s/n = 1
 hiit_log_mv button={"id":"m4"} →hiit_lift
   /hiit_draft/date = "2026-03-14"
   /hiit_draft/kg = 60
@@ -1951,11 +1945,11 @@ hiit_log_mv button={"id":"m4"} →hiit_lift
   /hiit_ui/pm/prdate = "2026-12-04"
   /hiit_ui/pm/reps = 5
   /hiit_view/sug = [{"custom":false,"e1rm":64.2,"id":"m4","kg":60,"muscle…#706535792c
-  headless ok "Done" #92da57ec77
+  headless ok "Done" #a90a932778
 hiit_log_w button={} toast=["Set a weight above 0 first"]
-  headless ok "Set a weight above 0 first" #67e19d7b69
+  headless ok "Set a weight above 0 first" #39ed8ea3c6
 hiit_mv_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_mv_edit button={"id":"m4","muscle":"Back"} →hiit_move
   /hiit_ui/xedit = "m4"
   /hiit_xdraft/custom = false
@@ -1967,29 +1961,29 @@ hiit_mv_edit button={"id":"m4","muscle":"Back"} →hiit_move
   /hiit_xdraft/pr = 55
   /hiit_xdraft/prdate = "2026-12-04"
   /hiit_xdraft/reps = 5
-  headless ok "Done" #4fa88d5f64
+  headless ok "Done" #ddec57ebbe
 hiit_mv_new button={} →hiit_move
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_mv_remove button={} toast=["Move deleted"]
-  headless ok "Move deleted" #67e19d7b69
+  headless ok "Move deleted" #39ed8ea3c6
 hiit_mv_save button={} toast=["Name the move"]
-  headless ok "Name the move" #67e19d7b69
+  headless ok "Name the move" #39ed8ea3c6
 hiit_new button={} →hiit_add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_new_lift button={} →hiit_lift
   /hiit_draft/date = "2026-03-14"
-  headless ok "Done" #4ed90b5c24
+  headless ok "Done" #41d915ca79
 hiit_pick_mv args={}
   /hiit_draft/kg = ∅
   /hiit_draft/muscle = [null]
   /hiit_draft/name = ∅
   /hiit_draft/reps = ∅
   /hiit_ui/pm = ∅
-  headless ok "Done" #592e243e02
+  headless ok "Done" #8c25ca8ab9
 hiit_plates button={} →hiit_plates
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_programs button={} →hiit_programs
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_quick button={} →hiit_run native=[["notify",{"at":"2026-03-14T15:09:56.000Z","body":15,"id":"hiit","title":"⚡ Work done"}],["speak","Go. Work"],["awake",null],["haptic",null]]
   /hiit_ui/cur/cool = 0
   /hiit_ui/cur/id = ""
@@ -2007,17 +2001,17 @@ hiit_quick button={} →hiit_run native=[["notify",{"at":"2026-03-14T15:09:56.00
   /hiit_ui/cur/work = 30
   /hiit_ui/end = "2026-03-14T15:09:56.000Z"
   /hiit_ui/mode = "work"
-  /hiit_view/brief = "Sessions this week: 8. Minutes of training this week:…#8c070097f8
+  /hiit_view/brief = "Sessions this week: 0. Minutes of training this week:…#249a7feb29
   /hiit_view/phase = "Work"
   /hiit_view/planhint = "New: give it a go"
 hiit_remove button={} toast=["Circuit deleted"]
-  headless ok "Circuit deleted" #67e19d7b69
+  headless ok "Circuit deleted" #39ed8ea3c6
 hiit_remove_lift button={} toast=["Set deleted"]
-  headless ok "Set deleted" #67e19d7b69
+  headless ok "Set deleted" #39ed8ea3c6
 hiit_save button={} toast=["Name the circuit"]
-  headless ok "Name the circuit" #67e19d7b69
+  headless ok "Name the circuit" #39ed8ea3c6
 hiit_save_lift button={} toast=["Pick or type a move"]
-  headless ok "Pick or type a move" #67e19d7b69
+  headless ok "Pick or type a move" #39ed8ea3c6
 hiit_share button={} native=[["share","⚡ EMOM 10 · Swing and squat · 13 min · 10 rounds · RPE 7\nTrained with HIIT Circuits"]]
 hiit_start button={"id":"c1"} →hiit_run native=[["notify",{"at":"2026-03-14T15:11:26.000Z","body":"Work starts now","id":"hiit","title":"⚡ Warm-up done"}],["speak","Warm up"],["awake",null],["haptic",null]]
   /hiit_ui/cur/cool = 120
@@ -2040,7 +2034,7 @@ hiit_start button={"id":"c1"} →hiit_run native=[["notify",{"at":"2026-03-14T15
   /hiit_ui/cur/work = 20
   /hiit_ui/end = "2026-03-14T15:11:26.000Z"
   /hiit_ui/mode = "warm"
-  /hiit_view/brief = "Sessions this week: 8. Minutes of training this week:…#f05aec94fd
+  /hiit_view/brief = "Sessions this week: 0. Minutes of training this week:…#250da904d9
   /hiit_view/cm = {"custom":false,"e1rm":0,"id":"m10","kg":0,"muscle":"F…#440b2b8ca9
   /hiit_view/est = 2
   /hiit_view/mv = "Burpee"
@@ -2054,16 +2048,16 @@ hiit_start_program button={"name":"Tabata Month"} toast=["Tabata Month started"]
   /hiit_view/next/day = 1
   /hiit_view/next/note = "Day 1"
   /prog/hiitDay = 0
-  headless ok "Sample started" #1b0d148436
+  headless ok "Sample started" #2134bb8999
 hiit_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel":"hiit"}],["awake",false]]
 hiit_timeup button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 hiit_toggle button={"id":"c3","v":false} native=[["haptic",null]]
   /circuits/2/fav = true
   /hiit_view/list/0/fav = true
-  headless ok "Done" #67e19d7b69
+  headless refused "Fitness: Only part of it was done, and that part is saved. Don't run it again" #39ed8ea3c6
 lib_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /ui/xedit = "x1"
   /xdraft/custom = false
@@ -2079,13 +2073,13 @@ lib_edit button={"id":"x1","muscle":"Legs"} →exercise
   /xdraft/ss = ""
   /xdraft/sso = 0
   /xdraft/tags = "#legs #fa #fb #lower"
-  headless ok "Done" #8b27bc16d2
+  headless ok "Done" #e559eda729
 lib_new button={} →exercise
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 lib_remove button={} toast=["Exercise deleted"]
-  headless ok "Exercise deleted" #67e19d7b69
+  headless ok "Exercise deleted" #39ed8ea3c6
 lib_save button={} toast=["Name the exercise"]
-  headless ok "Name the exercise" #67e19d7b69
+  headless ok "Name the exercise" #39ed8ea3c6
 log_ex button={"id":"x1"} →log
   /draft/date = "2026-03-14"
   /draft/kg = 105
@@ -2106,7 +2100,7 @@ log_ex button={"id":"x1"} →log
   /ui/cur/sso = 0
   /ui/cur/tags = "#legs #fa #fb #lower"
   /view/sug = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#86ada349dd
-  headless ok "Done" #78ce0c9e5a
+  headless ok "Done" #fd2b21a5e5
 log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",null],["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null]]
   /exercises/1/e1rm = 96.3
   /exercises/1/pr = 82.5
@@ -2132,35 +2126,35 @@ log_set button={"id":"x2"} toast=["🏆 New personal record"] native=[["haptic",
   /ui/end = "2026-03-14T15:10:56.000Z"
   /ui/hit = 1
   /ui/n = 1
-  /view/brief = "Workouts this week: 17. Volume this week: 61703 kg. L…#0b709c12ed
+  /view/brief = "Workouts this week: 0. Volume this week: 413 kg. Lift…#0dc950006c
   /view/exlist/3/e1rm = 96.3
   /view/exlist/3/pr = 82.5
   /view/exlist/3/prdate = "2026-03-14"
-  /view/musc/2/value = 6060
+  /view/musc = [{"label":"Chest","value":412.5}]
   /view/prs/4/e1rm = 96.3
   /view/prs/4/pr = 82.5
   /view/prs/4/prdate = "2026-03-14"
   /view/s/today = 1
-  /view/s/vol = 61703
+  /view/s/vol = 413
   /view/sxtoday = 412.5
   /view/trend/13/value = 412.5
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#8f495304c3
+  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#dfb3ffb278
   /view/wk/0/e1rm = 96.3
   /view/wk/0/pr = 82.5
   /view/wk/0/prdate = "2026-03-14"
   /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#8f495304c3
 new_log button={} →log
   /draft/date = "2026-03-14"
-  headless ok "Done" #3c3fdf06c4
+  headless ok "Done" #03ecfbc1dc
 pick_ex args={}
   /draft/kg = ∅
   /draft/muscle = [null]
   /draft/name = ∅
   /draft/reps = ∅
   /ui/cur = ∅
-  headless ok "Done" #e77d8f1f80
+  headless ok "Done" #692735e928
 plates button={} →plates
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 plates_for button={"kg":82.5} →plates
   /ui/plate = 82.5
   /view/pl/left = "Bar totals 82.5 kg."
@@ -2176,13 +2170,17 @@ plates_for button={"kg":82.5} →plates
   /view/pl/side = 31.25
   /view/pl/text = "1 × 25 kg  1 × 5 kg  1 × 1.25 kg  "
   /view/pl/total = 82.5
-  headless ok "Done" #2d6606891c
+  headless ok "Done" #4933e30f7c
+pr_check args={}
+  /ui/pr = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#caa6559a4b
+  headless ok "Done" #39ed8ea3c6
 programs button={} →programs
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 remove_log button={} toast=["Set deleted"]
-  headless ok "Set deleted" #67e19d7b69
+  /ui/pr = {"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg":…#caa6559a4b
+  headless ok "Set deleted" #39ed8ea3c6
 rest_done button={} toast=["Rest over"] native=[["haptic",null],["speak","Rest over. Next set."]]
-  headless ok "Rest over" #67e19d7b69
+  headless ok "Rest over" #39ed8ea3c6
 rest_start button={} native=[["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null],["haptic",null]]
   /ui/end = "2026-03-14T15:10:56.000Z"
 rest_stop button={} native=[["notify",{"cancel":"rest"}],["awake",false]]
@@ -2190,23 +2188,24 @@ run_ask button={}
   /run_ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 run_cancel button={}
-  headless ok "Done" #67e19d7b69
-run_edit button={"id":"r1"} →run_edit
+  headless ok "Done" #39ed8ea3c6
+run_edit button={"id":"run1"} →run_edit
   /run_draft/date = "2026-10-18"
   /run_draft/feel = "Steady"
-  /run_draft/id = "r1"
+  /run_draft/id = "run1"
   /run_draft/km = 12
   /run_draft/mins = 75
   /run_draft/name = "Long run"
   /run_draft/notes = ∅
   /run_draft/pace = 6.25
   /run_draft/ptxt = "6:15"
+  /run_draft/remind = ∅
   /run_draft/type = "Long"
-  /run_ui/editing = "r1"
+  /run_ui/editing = "run1"
   /run_view/pace_draft = "6:15"
   /run_view/pace_draft_S = 375
   /run_view/pace_draft_s = 15
-  headless ok "Done" #17a92bf0f1
+  headless ok "Done" #d678afb85b
 run_ivlog button={} →run_add toast=["Add the distance, then save"] native=[["notify",{"cancel":"iv-warm"}],["notify",{"cancel":"iv-run"}],["notify",{"cancel":"iv-rec"}],["notify",{"cancel":"iv-cool"}],["awake",false]]
   /run_draft/date = "2026-03-14"
   /run_draft/km = 0
@@ -2221,7 +2220,7 @@ run_ivpreset button={"rec":60,"reps":6,"run":20} native=[["haptic",null]]
   /settings/ivRec = 60
   /settings/ivReps = 6
   /settings/ivRun = 20
-  headless ok "Done" #fbe6ea8f38
+  headless ok "Done" #e4742646c7
 run_ivstart button={} toast=["Workout started. Screen stays on."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:19:26.000Z","body":"First rep: run for 180 seconds","id":"iv-warm","title":"⏲️ …#a5253e38a8
   /run_ui/end = "2026-03-14T15:19:26.000Z"
   /run_ui/phase = "warm"
@@ -2236,71 +2235,69 @@ run_logplan args={} →run_add
   /run_view/pace_draft = "–"
   /run_view/pace_draft_S = 0
   /run_view/pace_draft_m = 0
-  headless ok "Done" #f1241bb8b1
+  headless ok "Done" #03628c8691
 run_new button={} →run_add
   /run_draft/date = "2026-03-14"
-  headless ok "Done" #65c99bff6d
+  headless ok "Done" #80503e8a60
 run_quick button={"km":5,"mins":32,"type":"Easy"} →run_add
   /run_draft/date = "2026-03-14"
   /run_draft/mins = 32
   /run_view/pace_draft = "6:24"
   /run_view/pace_draft_S = 384
   /run_view/pace_draft_s = 24
-  headless ok "Done" #348b05ca0f
+  headless ok "Done" #d01de8556d
 run_remove button={} toast=["Run deleted"]
-  headless ok "Run deleted" #67e19d7b69
+  headless ok "Run deleted" #39ed8ea3c6
 run_save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["publish",{"data":{"date":"","streak":1},"event":"workout"}],["haptic",null]]
   /run_view/badges/0/got = true
   /run_view/bytype = [{"label":"Easy","value":5}]
-  /run_view/done = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#656ede3014
-  /run_view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#656ede3014
+  /run_view/done = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#4da48fa0c1
+  /run_view/list = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#4da48fa0c1
   /run_view/pace_p5 = "6:00"
   /run_view/pace_p5_S = 360
   /run_view/pace_p5_m = 6
-  /run_view/pr/l5 = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#656ede3014
+  /run_view/pr/l5 = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#4da48fa0c1
   /run_view/pr/maxkm = 5
   /run_view/pr/p5 = 6
-  /run_view/pr/r5 = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#79ffcaafef
-  /run_view/pr/rl = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#79ffcaafef
-  /run_view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#656ede3014
+  /run_view/pr/r5 = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#c99406170c
+  /run_view/pr/rl = {"at":"2026-03-14T15:09:26.000Z","date":"","feel":"Ste…#c99406170c
+  /run_view/runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#4da48fa0c1
   /run_view/s/count = 1
   /run_view/s/total = 5
-  /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#9f7e1cc0e1
+  /runs = [{"at":"2026-03-14T15:09:26.000Z","date":"","feel":"St…#284c0808da
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#e8f278af4c
-  headless ok "Run saved" #6e2c2e24d9
+  headless ok "Run saved" #309d11f1d9
 run_share button={} native=[["share","🏃 My week in Pace Log: 0 km in 0 runs, avg pace – /km, 3-day streak. March challenge: 0 of 120 km."]]
 run_shareRun button={"text":"🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"} native=[["share","🏃 Long run · 18 Oct: 12 km in 75 min (6:15 /km) #PaceLog"]]
 run_timeup button={}
 save_log button={} toast=["Pick or type an exercise"]
-  headless ok "Pick or type an exercise" #67e19d7b69
+  headless ok "Pick or type an exercise" #39ed8ea3c6
 share button={} native=[["share","🏋️ Legs · 68 min · 15 sets · 11618 kg volume\n• Back squat\n• Romanian deadlift\n• Leg press\n• Leg curl\n• Calf raise"]]
 start_free button={} →workout
   /ui/order = 0
   /ui/routine = "Free workout"
   /ui/tag = ""
   /view/wk = [{"custom":false,"e1rm":119.6,"id":"x1","inc":2.5,"kg"…#ba6416cdaa
-  headless ok "Done" #cd56d6d823
+  headless ok "Done" #b6022f7239
 start_program button={"name":"Push Pull Legs"} toast=["Push Pull Legs started"] native=[["haptic",null]]
   /prog/last = 0
   /view/after = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#8d57a19c05
-  headless ok "Sample started" #d264c17e1b
+  headless ok "Sample started" #6c66d7b98b
 start_routine button={"name":"Push","order":1,"tag":"#push"} →workout
-  headless ok "Done" #2e077a2972
+  headless ok "Done" #f8e52cf086
 steps_edit button={"date":"2026-12-12","steps":4120}
   /steps_ui/date = "2026-12-12"
   /steps_ui/steps = 4120
-  headless ok "Done" #1cec43326d
+  headless ok "Done" #4e5002f05d
 steps_put args={} toast=["Steps saved"] native=[["haptic",null]]
+  /days/0/remind = null
   /days/0/steps = ∅
   /steps_ui/row/date = "2026-11-14"
   /steps_ui/row/id = "d1"
   /steps_ui/row/steps = 6200
-  /steps_view/avg = 8726
-  /steps_view/week/0/steps = ∅
-  headless ok "Steps saved" #89da54ba96
+  headless ok "Steps saved" #025e5a57bd
 steps_remove button={"id":"d29"} toast=["Day removed"]
   /days = [{"date":"2026-11-14","id":"d1","steps":6200},{"date":…#919a0a802d
-  /steps_view/avg = 8800
   /steps_view/list/0/date = "2026-12-11"
   /steps_view/list/0/id = "d28"
   /steps_view/list/0/steps = 8700
@@ -2343,135 +2340,50 @@ steps_remove button={"id":"d29"} toast=["Day removed"]
   /steps_view/list/13/date = "2026-11-28"
   /steps_view/list/13/id = "d15"
   /steps_view/list/13/steps = 8200
-  /steps_view/week = [{"date":"2026-11-14","id":"d1","steps":6200},{"date":…#919a0a802d
-  headless ok "Day removed" #67e19d7b69
+  headless ok "Day removed" #39ed8ea3c6
 steps_save button={} toast=["Enter the steps first"]
-  headless ok "Enter the steps first" #67e19d7b69
-steps_share button={} native=[["share","👟 0 steps today (goal 8000) · 7-day average 8639 · 19 goal days this week"]]
+  headless ok "Enter the steps first" #39ed8ea3c6
+steps_share button={} native=[["share","👟 0 steps today (goal 8000) · 7-day average 0 · 0 goal days this week"]]
 steps_sync button={} toast=["Steps saved"] native=[["steps",null],["haptic",null]]
-  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a4cb3453e0
-  /hub/brief = "Workouts in the last 7 days: 43 (9 lifting, 8 HIIT, 2…#3879dbf5d5
+  /days = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#17aa941ef7
+  /hub/brief = "Workouts this week: 0 (0 lifting, 0 HIIT, 0 runs, 0 y…#4f26ad0bb8
   /hub/stepsKm = 3.2
   /hub/stepsN = 4321
-  /hub/stepsRow = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#93ec1d4c21
+  /hub/stepsRow = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#40278b2263
   /steps_ui/now = 4321
   /steps_ui/row = ∅
-  /steps_view/avg = 8495
+  /steps_view/avg = 4321
   /steps_view/chart/6/value = 4321
   /steps_view/kcal = 173
   /steps_view/pct = 54
-  /steps_view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a4cb3453e0
-  headless ok "Steps saved" #eaaed9f0f3
+  /steps_view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#03fb9a6b41
+  headless ok "Steps saved" #5919206e59
 sx_challenge button={} →challenge
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_form_drop button={"id":"fc1"}
   /forms = [{"date":"2026-12-12","id":"fc2","lift":"Deadlift","no…#22b84b3e3b
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_form_save button={} toast=["Form check saved"]
   /forms = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4295ba8cc1
-  headless ok "Form check saved" #ef7d045111
+  headless ok "Form check saved" #1ed8716768
 sx_formcheck button={} →formcheck
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_health button={} toast=["No Health workouts on this device"] native=[["health",{"days":14,"type":"workouts"}]]
-  headless ok "No Health workouts on this device" #67e19d7b69
+  headless ok "No Health workouts on this device" #39ed8ea3c6
 sx_hw_add args={} toast=["Added from Health"]
-  /hub/recent/0/at = "2026-03-14T15:09:26.000Z"
-  /hub/recent/0/date = ∅
-  /hub/recent/0/id = "000000000000001c"
-  /hub/recent/0/kind = "Health"
-  /hub/recent/0/mins = ∅
-  /hub/recent/0/name = ∅
-  /hub/recent/0/note = "From Health"
-  /hub/recent/0/rounds = 0
-  /hub/recent/0/rpe = 0
-  /hub/recent/0/score = 0
-  /hub/recent/1/id = "s9"
-  /hub/recent/1/kind = "Lifting"
-  /hub/recent/1/mins = 68
-  /hub/recent/1/name = "Legs"
-  /hub/recent/1/rounds = 15
-  /hub/recent/1/rpe = 8
-  /hub/recent/1/score = 11618
-  /hub/recent/2/id = "hs8"
-  /hub/recent/2/kind = "HIIT"
-  /hub/recent/2/mins = 13
-  /hub/recent/2/name = "EMOM 10 · Swing and squat"
-  /hub/recent/2/rounds = 10
-  /hub/recent/2/rpe = 7
-  /hub/recent/2/score = 400
-  /hub/recent/3/date = "2026-12-11"
-  /hub/recent/3/id = "ys1"
-  /hub/recent/3/kind = "Yoga"
-  /hub/recent/3/mins = 5
-  /hub/recent/3/name = "Morning wake-up"
-  /hub/recent/3/rounds = 5
-  /hub/recent/3/rpe = 3
-  /hub/recent/3/score = 0
-  /hub/recent/4/id = "s8"
-  /hub/recent/4/kind = "Lifting"
-  /hub/recent/4/mins = 61
-  /hub/recent/4/name = "Pull"
-  /hub/recent/4/rounds = 13
-  /hub/recent/4/rpe = 7.9
-  /hub/recent/4/score = 5763
-  /hub/recent/5/id = "hs7"
-  /hub/recent/5/kind = "HIIT"
-  /hub/recent/5/mins = 8
-  /hub/recent/5/name = "Tabata Classic"
-  /hub/recent/5/rounds = 8
-  /hub/recent/5/rpe = 7
-  /hub/recent/5/score = 160
-  /hub/recent/6/id = "xr27"
-  /hub/recent/6/kind = "Run"
-  /hub/recent/6/mins = 49
-  /hub/recent/6/name = "Tempo run"
-  /hub/recent/6/rounds = 0
-  /hub/recent/6/rpe = 5
-  /hub/recent/6/score = 9
-  /hub/recent/7/date = "2026-12-09"
-  /hub/recent/7/id = "ys2"
-  /hub/recent/7/kind = "Yoga"
-  /hub/recent/7/mins = 8
-  /hub/recent/7/name = "Hips and hamstrings"
-  /hub/recent/7/rounds = 5
-  /hub/recent/7/rpe = 3
-  /hub/recent/7/score = 0
-  /hub/recent/8/id = "s7"
-  /hub/recent/8/kind = "Lifting"
-  /hub/recent/8/mins = 57
-  /hub/recent/8/name = "Push"
-  /hub/recent/8/rounds = 15
-  /hub/recent/8/score = 4125
-  /hub/recent/9/id = "hs6"
-  /hub/recent/9/kind = "HIIT"
-  /hub/recent/9/mins = 12
-  /hub/recent/9/name = "40/20 Thruster burner"
-  /hub/recent/9/rounds = 8
-  /hub/recent/9/rpe = 8
-  /hub/recent/9/score = 320
   /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#2a777cf327
-  headless ok "Added from Health" #92e1b52055
+  headless ok "Added from Health" #52a42eb990
 sx_invite button={} native=[["invite",null]]
 sx_post button={} toast=["Posted to the challenge"] native=[["publish",{"data":{"pts":6542},"event":"challenge"}]]
   /rank/0/week = "2026-03-14"
   /view/sxrank/0/week = "2026-03-14"
-  headless ok "Posted to the challenge" #2135d96e08
+  headless refused "Fitness: Only part of it was done, and that part is saved. Don't run it again" #39ed8ea3c6
 sx_progress button={} →progress native=[["tool",{"id":"data.group","input":{"by":"date","field":"vol","op":"sum","rows":[{"date":"2026-11-23","e1rm":43.8,"id":"l1","kg":37.5,"muscle…#69acf17d98
-  /sx/byDay = {}
-  /sx/prs = {}
-  /sx/stat/count = ∅
-  /sx/stat/max = ∅
-  /sx/stat/sum = ∅
-  headless ok "Done" #830e23a178
+  headless ok "Done" #39ed8ea3c6
 sx_refresh args={} native=[["tool",{"id":"data.group","input":{"by":"date","field":"vol","op":"sum","rows":[{"date":"2026-11-23","e1rm":43.8,"id":"l1","kg":37.5,"muscle…#69acf17d98
-  /sx/byDay = {}
-  /sx/prs = {}
-  /sx/stat/count = ∅
-  /sx/stat/max = ∅
-  /sx/stat/sum = ∅
-  headless ok "Done" #830e23a178
+  headless ok "Done" #39ed8ea3c6
 sx_templates button={} →templates
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_tpl_drop button={"id":"r1"}
   /routines = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#5129cf0606
   /view/next/id = "r2"
@@ -2481,27 +2393,27 @@ sx_tpl_drop button={"id":"r1"}
   /view/next/tag = "#pull"
   /view/routines = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#6211792c3e
   /view/sxtpl = [{"id":"r4","name":"Full body A","note":"Squat, bench,…#9aa52ee1eb
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_tpl_save button={} toast=["Template saved"]
   /routines = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#abba0c002e
   /view/sxtpl = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#7e0ef72f6e
-  headless ok "Template saved" #2426982e6a
+  headless ok "Template saved" #9e79590671
 sx_w_back button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 sx_w_set button={} native=[["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null],["haptic",null]]
   /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#d154b792b5
   /ui/end = "2026-03-14T15:10:56.000Z"
-  /view/brief = "Workouts this week: 17. Volume this week: 61590 kg. L…#d307fe62d4
-  /view/musc = [{"label":"Legs","value":33300},{"label":"Back","value…#2721564e3e
+  /view/brief = "Workouts this week: 0. Volume this week: 300 kg. Lift…#cabc4b2d81
+  /view/musc = [{"label":"","value":300}]
   /view/s/today = 1
-  /view/s/vol = 61590
+  /view/s/vol = 300
   /view/sxtoday = 300
   /view/trend/13/value = 300
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#acf623946c
+  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0a22008ae9
   /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#acf623946c
   headless refused "Fitness can't use awake without its screen"
 sx_watch button={} →watch
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]]
   /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4ed1aa0ad4
   /ui/cur/custom = false
@@ -2519,9 +2431,9 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
   /ui/cur/sso = 0
   /ui/cur/tags = "#push #fa #upper"
   /view/sxtoday = 442.5
-  headless ok "Warm-up ramp logged" #a35ac10d91
+  headless ok "Warm-up ramp logged" #834c990520
 yoga_cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 yoga_edit button={"id":"f2","level":"Beginner","style":"Gentle"} →yoga_add
   /yoga_draft/id = "f2"
   /yoga_draft/min = 3
@@ -2538,28 +2450,29 @@ yoga_edit button={"id":"f2","level":"Beginner","style":"Gentle"} →yoga_add
   /yoga_ui/editing = "f2"
   /yoga_view/draftmin = 3
   /yoga_view/draftn = 5
-  headless ok "Done" #adeb3f2c29
+  headless ok "Done" #80b7930231
 yoga_finish button={} toast=["Flow logged"] native=[["publish",{"data":{"date":"2026-03-14","streak":1},"event":"workout"}],["notify",{"cancel":"yoga"}],["awake",false],["haptic",null],["speak","Flow logged."]]
-  /hub/brief = "Workouts in the last 7 days: 44 (9 lifting, 8 HIIT, 2…#0b13828eca
-  /hub/n = 44
-  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0171b44876
-  /hub/yoga = 4
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0171b44876
-  /yoga_view/sess = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#91b4048a22
-  /yoga_view/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#f0a3e25ad2
+  /hub/brief = "Workouts this week: 1 (0 lifting, 0 HIIT, 0 runs, 1 y…#5560c88c7a
+  /hub/bykind = [{"label":"Yoga","value":0}]
+  /hub/n = 1
+  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#684021e2bb
+  /hub/yoga = 1
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#9cd1280493
+  /yoga_view/sess = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#cc859d81f3
+  /yoga_view/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#684021e2bb
 yoga_new button={} →yoga_add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 yoga_next button={} native=[["notify",{"cancel":"yoga"}],["speak","Flow complete. Well done."],["haptic",null]]
   /yoga_ui/mode = "done"
   /yoga_view/phase = "Done"
-  headless ok "Done" #d8eb62ddd0
+  headless ok "Done" #3c054c358b
 yoga_prev button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #39ed8ea3c6
 yoga_remove button={} toast=["Flow deleted"]
-  headless ok "Flow deleted" #67e19d7b69
+  headless ok "Flow deleted" #39ed8ea3c6
 yoga_save button={} toast=["Name the flow"]
-  headless ok "Name the flow" #67e19d7b69
-yoga_share button={} native=[["share","🧘 23 min of yoga this week · 1-day streak"]]
+  headless ok "Name the flow" #39ed8ea3c6
+yoga_share button={} native=[["share","🧘 0 min of yoga this week · 1-day streak"]]
 yoga_start button={"id":"f2"} →yoga_run native=[["notify",{"at":"2026-03-14T15:10:06.000Z","body":"Time to move on","id":"yoga","title":"🧘 Next pose"}],["speak","First pose. Seated twist"],…#d7917197d6
   /yoga_ui/cur/id = "f2"
   /yoga_ui/cur/level = "Beginner"
@@ -2582,19 +2495,19 @@ yoga_start button={"id":"f2"} →yoga_run native=[["notify",{"at":"2026-03-14T15
   /yoga_view/pose = "Seated twist"
 yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel":"yoga"}],["awake",false]]
 
-## expressions ×627
+## expressions ×648
 {"@call":"add","args":{"a":{"@call":"add",…#f187047dbc → 0
 {"@call":"add","args":{"a":{"@call":"add",…#267556f835 → 0
-{"@call":"add","args":{"a":{"@call":"count…#3a82c678df → 17
+{"@call":"add","args":{"a":{"@call":"count…#bb1ce235c4 → 0
 {"@call":"add","args":{"a":{"@call":"count…#c4d7f2e3f5 → 10
 {"@call":"add","args":{"a":{"@call":"daysB…#d0cfcd7237 → 18
 {"@call":"add","args":{"a":{"@call":"first…#0085ee2d6f → 60
 {"@call":"add","args":{"a":{"@call":"first…#5614597d54 → 100
 {"@call":"add","args":{"a":{"@call":"forma…#9819df8f6c → 14
-{"@call":"add","args":{"a":{"@call":"sum",…#788c74d922 → 649
-{"@call":"add","args":{"a":{"@call":"sum",…#16ec7a25e8 → 649
+{"@call":"add","args":{"a":{"@call":"sum",…#6eec2a1d68 → 0
+{"@call":"add","args":{"a":{"@call":"sum",…#588305b81f → 0
 {"@call":"add","args":{"a":{"@path":"/hiit…#07cd702a3f → 1
-{"@call":"add","args":{"a":{"@path":"/hiit…#716445df87 → 17
+{"@call":"add","args":{"a":{"@path":"/hiit…#716445df87 → 0
 {"@call":"add","args":{"a":{"@path":"/ui/c…#a5815c2a08 → 0
 {"@call":"add","args":{"a":{"@path":"/yoga…#71bb1d749e → 1
 {"@call":"addDays","args":{"date":{"@call"…#ece2b1ff1a → "2026-02-28"
@@ -2616,10 +2529,10 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"and","args":{"values":[{"@call":…#f13c4d32eb → false
 {"@call":"and","args":{"values":[{"@call":…#77c43bd83a → false
 {"@call":"and","args":{"values":[{"@path":…#15802bb7e5 → true
-{"@call":"concat","args":{"values":["# ",{…#0e37bd0280 → "# 61,290 kg"
-{"@call":"concat","args":{"values":["# ",{…#e793f8c743 → "# 649 min"
-{"@call":"concat","args":{"values":["# ",{…#f32a0a7cc4 → "# 43 workouts"
-{"@call":"concat","args":{"values":["# ",{…#45fc8980e4 → "# 23 min"
+{"@call":"concat","args":{"values":["# ",{…#0e37bd0280 → "# 0 kg"
+{"@call":"concat","args":{"values":["# ",{…#e793f8c743 → "# 0 min"
+{"@call":"concat","args":{"values":["# ",{…#f32a0a7cc4 → "# 0 workouts"
+{"@call":"concat","args":{"values":["# ",{…#45fc8980e4 → "# 0 min"
 {"@call":"concat","args":{"values":["### E…#0a4a949413 → "### Each side: 20 kg"
 {"@call":"concat","args":{"values":["### E…#e429589f4e → "### Each side: 40 kg"
 {"@call":"concat","args":{"values":["**","⚡ HIIT","**"]}} → "**⚡ HIIT**"
@@ -2658,20 +2571,20 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"concat","args":{"values":[{"@cal…#7935ff9284 → "40 × 5 · 60 × 3 · 80 × 2 · 90 × 1 kg"
 {"@call":"concat","args":{"values":[{"@pat…#80f3ec91c3 → " started"
 {"@call":"concat","args":{"values":[{"@pat…#684fdffef8 → " · Felt easy: next +5 s work"
-{"@call":"count","args":{"above":{"date":{…#b23cad66d5 → 8
-{"@call":"count","args":{"above":{"date":{…#298fa20bb1 → 9
+{"@call":"count","args":{"above":{"date":{…#bb9d76a604 → 0
+{"@call":"count","args":{"above":{"date":{…#1f732bf573 → 0
 {"@call":"count","args":{"above":{"pr":0},…#5a8281b20a → 15
 {"@call":"count","args":{"above":{"pr":0},…#528e401fff → 8
 {"@call":"count","args":{"above":{"reps":{…#76096b5312 → 0
-{"@call":"count","args":{"above":{"steps":…#ffd65f2cad → 19
+{"@call":"count","args":{"above":{"steps":…#ffd65f2cad → 0
 {"@call":"count","args":{"above":{"value":…#cc2e4a488c → 0
 {"@call":"count","args":{"list":{"@path":"/flows"}}} → 5
-{"@call":"count","args":{"list":{"@path":"…#929f13bd3c → 8
-{"@call":"count","args":{"list":{"@path":"…#fc837ef426 → 8
-{"@call":"count","args":{"list":{"@path":"…#11e875e631 → 9
-{"@call":"count","args":{"list":{"@path":"…#a9551da7b9 → 23
-{"@call":"count","args":{"list":{"@path":"…#539d98e491 → 3
-{"@call":"count","args":{"list":{"@path":"/hub/wk"}}} → 43
+{"@call":"count","args":{"list":{"@path":"…#929f13bd3c → 0
+{"@call":"count","args":{"list":{"@path":"…#fc837ef426 → 0
+{"@call":"count","args":{"list":{"@path":"…#11e875e631 → 0
+{"@call":"count","args":{"list":{"@path":"…#a9551da7b9 → 0
+{"@call":"count","args":{"list":{"@path":"…#539d98e491 → 0
+{"@call":"count","args":{"list":{"@path":"/hub/wk"}}} → 0
 {"@call":"count","args":{"list":{"@path":"…#1db030a72e → 0
 {"@call":"count","args":{"list":{"@path":"…#07d9df2691 → 0
 {"@call":"daily","args":{"date":"date","da…#c1d44d2e54 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
@@ -2681,6 +2594,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"daily","args":{"date":"date","da…#842fc45e9f → [{"label":"3/8","value":0},{"label":"3/9","val…#8881083a1e
 {"@call":"eq","args":{"a":{"@call":"daysBe…#5c45554555 → false
 {"@call":"eq","args":{"a":{"@call":"daysBe…#6e58f553a4 → false
+{"@call":"eq","args":{"a":{"@call":"first"…#e3fe128366 → false
 {"@call":"eq","args":{"a":{"@path":"/hiit_…#271a2236d7 → false
 {"@call":"eq","args":{"a":{"@path":"/hiit_…#7edbd425b3 → false
 {"@call":"eq","args":{"a":{"@path":"/hiit_…#e18a9c78fd → false
@@ -2691,6 +2605,12 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"eq","args":{"a":{"@path":"/run_u…#f5ee592b98 → false
 {"@call":"eq","args":{"a":{"@path":"/run_u…#2d199d6a59 → false
 {"@call":"eq","args":{"a":{"@path":"/stats…#5ee17e2115 → false
+{"@call":"eq","args":{"a":{"@path":"/steps…#e17a6d157e → false
+{"@call":"exclude","args":{"list":{"@call"…#ef39491da9 → [{"date":"2026-11-23","e1rm":87.5,"id":"l3","k…#f33a4e931b
+{"@call":"filter","args":{"above":{"date":…#29de5a5ca4 → []
+{"@call":"filter","args":{"above":{"date":…#e86633bc27 → []
+{"@call":"filter","args":{"above":{"date":…#5c2f3b894a → []
+{"@call":"filter","args":{"above":{"date":…#1045fce53f → []
 {"@call":"filter","args":{"above":{"date":…#48a8eb9101 → []
 {"@call":"filter","args":{"above":{"date":…#63c2ccb3d9 → []
 {"@call":"filter","args":{"above":{"date":…#8f1e045426 → []
@@ -2698,12 +2618,8 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"filter","args":{"above":{"date":…#058f747985 → []
 {"@call":"filter","args":{"above":{"date":…#7c8923ff3b → []
 {"@call":"filter","args":{"above":{"date":…#471addc3f9 → []
+{"@call":"filter","args":{"above":{"date":…#be3aaa7f65 → []
 {"@call":"filter","args":{"above":{"date":…#3c151eb764 → []
-{"@call":"filter","args":{"above":{"date":…#89a9f3047e → [{"date":"2026-11-14","id":"d1","steps":6200},…#3920dcf8ef
-{"@call":"filter","args":{"above":{"date":…#48e70ed5d3 → [{"date":"2026-11-23","id":"hs1","kind":"HIIT"…#b743befc2d
-{"@call":"filter","args":{"above":{"date":…#3715a59ddd → [{"date":"2026-12-11","id":"ys1","kind":"Yoga"…#1ece3b3bcb
-{"@call":"filter","args":{"above":{"date":…#3889eda199 → [{"date":"2026-11-23","id":"s1","kind":"Liftin…#b5d456220f
-{"@call":"filter","args":{"above":{"date":…#169093c9bd → [{"date":"2026-11-23","e1rm":87.5,"id":"l3","k…#f33a4e931b
 {"@call":"filter","args":{"above":{"km":0.…#4c7d82590e → []
 {"@call":"filter","args":{"above":{"km":4.…#9b2227d79a → []
 {"@call":"filter","args":{"above":{"km":9.…#8177951d92 → []
@@ -2723,9 +2639,11 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"find","args":{"id":{"@path":"/$e…#d00866e2d9 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#3ab3f1627f → null
 {"@call":"find","args":{"id":{"@path":"/$e…#09b755ff15 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#b3b7c14bdb → null
 {"@call":"first","args":{"value":{"@call":…#812f4e9044 → {"cool":120,"fav":true,"id":"c1","kind":"Tabat…#86909b142c
 {"@call":"first","args":{"value":{"@call":…#e9cba5312a → null
 {"@call":"first","args":{"value":{"@call":…#7ce254c90a → {"date":"2026-11-14","id":"d1","steps":6200}
+{"@call":"first","args":{"value":{"@call":…#aab4b7a138 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#caa6559a4b
 {"@call":"first","args":{"value":{"@call":…#40708cb549 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#caa6559a4b
 {"@call":"first","args":{"value":{"@call":…#964d9447f5 → {"custom":false,"e1rm":119.6,"id":"x1","inc":2…#caa6559a4b
 {"@call":"first","args":{"value":{"@call":…#037c79f2a8 → {"custom":false,"e1rm":30,"id":"m1","kg":16,"m…#5e0c88cf9d
@@ -2734,6 +2652,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"first","args":{"value":{"@call":…#768a150c7e → null
 {"@call":"first","args":{"value":{"@call":…#ad0ebe89c6 → null
 {"@call":"first","args":{"value":{"@call":…#9e35c3a42b → null
+{"@call":"first","args":{"value":{"@call":…#6038b53f07 → null
 {"@call":"first","args":{"value":{"@call":…#18b2fdab50 → {"date":"2026-12-11","id":"hs8","kind":"HIIT",…#285b88a436
 {"@call":"first","args":{"value":{"@call":…#c04b2973ff → {"date":"2026-12-11","id":"s9","kind":"Lifting…#e455cbe2a4
 {"@call":"first","args":{"value":{"@path":"/hiit_ui/ex"}}} → "Kettlebell swing"
@@ -2772,21 +2691,21 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatString","args":{"value":"#…#6802f24dd8 → "### March challenge"
 {"@call":"formatString","args":{"value":"#…#fda4c4b91a → "### Plan: Tabata Month"
 {"@call":"formatString","args":{"value":"#…#c6d98765ca → "### Weighted: Work"
-{"@call":"formatString","args":{"value":"$…#f0edd6d090 → "17 sessions (HIIT and lifting) · 58 HIIT rounds"
-{"@call":"formatString","args":{"value":"$…#3e448f86b7 → "8 interval sessions this week · circuits, Tab…#c51457204d
-{"@call":"formatString","args":{"value":"$…#5bfada469b → "1865 of 150 min · 1-day streak · best 6"
+{"@call":"formatString","args":{"value":"$…#f0edd6d090 → "0 sessions (HIIT and lifting) · 0 HIIT rounds"
+{"@call":"formatString","args":{"value":"$…#3e448f86b7 → "0 interval sessions this week · circuits, Tab…#fe6613997b
+{"@call":"formatString","args":{"value":"$…#1dff64d157 → "0 of 150 min · 1-day streak · best 6"
 {"@call":"formatString","args":{"value":"$…#5579a37b31 → "0 of 8000 today · ≈ 0 km"
-{"@call":"formatString","args":{"value":"$…#d4d0703706 → "3 sessions · goal 60 min"
+{"@call":"formatString","args":{"value":"$…#d4d0703706 → "0 sessions · goal 60 min"
 {"@call":"formatString","args":{"value":"$…#a71a5c495c → "– /km avg · 3-day streak"
 {"@call":"formatString","args":{"value":"$…#3a6e4e2224 → "0 km this week · 0 runs · pace log and interval timer"
 {"@call":"formatString","args":{"value":"$…#27cca45681 → "0 of 40 km in the last 7 days"
 {"@call":"formatString","args":{"value":"$…#6db6fd3a49 → "0 of 4 runs in the last 7 days"
 {"@call":"formatString","args":{"value":"$…#c23fb3ce6a → "0% of your goal · ≈ 0 km · 0 kcal"
-{"@call":"formatString","args":{"value":"$…#f4ce944c5e → "17 sessions · 649 min · volume lifted"
+{"@call":"formatString","args":{"value":"$…#f4ce944c5e → "0 sessions · 0 min · volume lifted"
 {"@call":"formatString","args":{"value":"$…#d6a5550c1c → "0 working sets today · tap ✓ Set after each s…#cf54bcbba0
 {"@call":"formatString","args":{"value":"$…#89ab801b14 → "0 kg today"
 {"@call":"formatString","args":{"value":"$…#e7cf877d57 → "0 poses · about 0 × 45 s"
-{"@call":"formatString","args":{"value":"$…#34faf715a7 → "23 min this week · 5 flows"
+{"@call":"formatString","args":{"value":"$…#34faf715a7 → "0 min this week · 5 flows"
 {"@call":"formatString","args":{"value":"${area}"}} → ""
 {"@call":"formatString","args":{"value":"$…#bd3c76d720 → " ·  min ·  poses"
 {"@call":"formatString","args":{"value":"$…#12a0673bb7 → " ·  min ·  rounds ·  s work"
@@ -2802,7 +2721,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatString","args":{"value":"$…#c7008ef40e → " · "
 {"@call":"formatString","args":{"value":"${pts} pts"}} → " pts"
 {"@call":"formatString","args":{"value":"${score}/10"}} → "/10"
-{"@call":"formatString","args":{"value":"$…#716afbe0a7 → " ·  ·  poses ·  min · done [{\"id\":\"r1\",\"…#b9c2c92330
+{"@call":"formatString","args":{"value":"$…#716afbe0a7 → " ·  ·  poses ·  min · done [{\"id\":\"run1\",…#f7287a2f5e
 {"@call":"formatString","args":{"value":"${value} kg"}} → " kg"
 {"@call":"formatString","args":{"value":"*…#faeae281aa → "**0** steps"
 {"@call":"formatString","args":{"value":"*…#a6fb554de8 → "**** ·  ·  min"
@@ -2825,21 +2744,21 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatString","args":{"value":"RPE ${rpe}"}} → "RPE "
 {"@call":"formatString","args":{"value":"R…#43fe63fdc5 → "Round 0 of 5 done"
 {"@call":"formatString","args":{"value":"R…#8b75f25ae3 → "Run. Round 0 of 5"
-{"@call":"formatString","args":{"value":"S…#ea36167b0c → "Sessions this week: 8. Minutes of training th…#e4b0d53032
+{"@call":"formatString","args":{"value":"S…#ea36167b0c → "Sessions this week: 0. Minutes of training th…#3eb35284ea
 {"@call":"formatString","args":{"value":"T…#4388718ec5 → "Target  kg ×  ×  · step + kg · PR  kg · est. 1RM  kg"
 {"@call":"formatString","args":{"value":"W…#03c1841503 → "Waist  · chest  · arm  cm"
 {"@call":"formatString","args":{"value":"W…#ed2870e9d2 → "Warm up for 10 minutes"
-{"@call":"formatString","args":{"value":"W…#c0af861a7e → "Workouts in the last 7 days: 43 (9 lifting, 8…#72f65021e5
-{"@call":"formatString","args":{"value":"W…#e6974e2127 → "Workouts this week: 17. Volume this week: 612…#0b1b19a56c
-{"@call":"formatString","args":{"value":"Y…#1f23533452 → "You are a friendly personal trainer. Facts: W…#68676b4e27
-{"@call":"formatString","args":{"value":"Y…#72651f0242 → "You are a strength coach. Facts: Workouts thi…#e957a5b149
-{"@call":"formatString","args":{"value":"Y…#df58a16ed8 → "You are an interval-training coach. Facts: Se…#922c670e5a
+{"@call":"formatString","args":{"value":"W…#77df8874c7 → "Workouts this week: 0 (0 lifting, 0 HIIT, 0 r…#0c2ccec206
+{"@call":"formatString","args":{"value":"W…#e6974e2127 → "Workouts this week: 0. Volume this week: 0 kg…#3f6377dbf6
+{"@call":"formatString","args":{"value":"Y…#1f23533452 → "You are a friendly personal trainer. Facts: W…#924ee1a296
+{"@call":"formatString","args":{"value":"Y…#72651f0242 → "You are a strength coach. Facts: Workouts thi…#8adc8e34bb
+{"@call":"formatString","args":{"value":"Y…#df58a16ed8 → "You are an interval-training coach. Facts: Se…#af98986d04
 {"@call":"formatString","args":{"value":"≈…#be654bad8a → "≈ 0 km · 0 kcal · goal 8000"
 {"@call":"formatString","args":{"value":"⚡…#37fb619120 → "⚡ EMOM 10 · Swing and squat · 13 min · 10 rou…#84e36a292b
 {"@call":"formatString","args":{"value":"🏃…#f41cb26a53 → "🏃 My week in Pace Log: 0 km in 0 runs, avg pa…#ec755abba7
-{"@call":"formatString","args":{"value":"👟…#d97ec0d1f7 → "👟 0 steps today (goal 8000) · 7-day average 8…#7500a2a243
-{"@call":"formatString","args":{"value":"💪…#8ed6c6bd7f → "💪 My week in Fitness: 43 workouts · 1865 acti…#835018e275
-{"@call":"formatString","args":{"value":"🧘…#e951ddd2b8 → "🧘 23 min of yoga this week · 1-day streak"
+{"@call":"formatString","args":{"value":"👟…#d97ec0d1f7 → "👟 0 steps today (goal 8000) · 7-day average 0…#a53bd71875
+{"@call":"formatString","args":{"value":"💪…#8ed6c6bd7f → "💪 My week in Fitness: 0 workouts · 0 active m…#b4d01c8c7d
+{"@call":"formatString","args":{"value":"🧘…#e951ddd2b8 → "🧘 0 min of yoga this week · 1-day streak"
 {"@call":"groupSum","args":{"by":"type","f…#e84b656c5b → []
 {"@call":"gt","args":{"a":{"@call":"count"…#aec5137a01 → false
 {"@call":"gt","args":{"a":{"@call":"count"…#66d88d97c0 → false
@@ -2853,21 +2772,23 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"gt","args":{"a":{"@path":"/hiit_…#be102fba0d → false
 {"@call":"gt","args":{"a":{"@path":"/hiit_…#7f247b08fa → false
 {"@call":"gt","args":{"a":{"@path":"/hiit_…#c729b448d7 → false
-{"@call":"gt","args":{"a":{"@path":"/hub/yoga"},"b":2}} → true
-{"@call":"gt","args":{"a":{"@path":"/run_s…#c30a51ea4f → false
-{"@call":"gt","args":{"a":{"@path":"/stats/best"},"b":2}} → true
-{"@call":"gt","args":{"a":{"@path":"/stats/best"},"b":6}} → false
-{"@call":"gt","args":{"a":{"@path":"/stats…#cc5b802820 → false
+{"@call":"gt","args":{"a":{"@path":"/hub/yoga"},"b":2}} → false
+{"@call":"gt","args":{"a":{"@path":"/run_s…#23c1f4b8b5 → false
+{"@call":"gt","args":{"a":{"@path":"/stats…#22ef39e55c → false
 {"@call":"gt","args":{"a":{"@path":"/steps_ui/now"},"b":0}} → false
-{"@call":"gt","args":{"a":{"@path":"/steps…#da0b34905c → true
+{"@call":"gt","args":{"a":{"@path":"/steps…#da0b34905c → false
 {"@call":"gt","args":{"a":{"@path":"/ui/cu…#ba20f462d2 → false
 {"@call":"gt","args":{"a":{"@path":"/ui/order"},"b":0}} → true
-{"@call":"gt","args":{"a":{"@path":"/view/s/vol"},"b":4999}} → true
+{"@call":"gt","args":{"a":{"@path":"/view/s/vol"},"b":4999}} → false
+{"@call":"gt","args":{"a":{"@path":"/view/…#d7ff780039 → true
+{"@call":"gt","args":{"a":{"@path":"/view/…#8f2310ee5b → false
 {"@call":"gt","args":{"a":{"@path":"/yoga_ui/step"},"b":1}} → false
 {"@call":"if","args":{"condition":{"@call"…#c078403848 → null
 {"@call":"if","args":{"condition":{"@call"…#4e23e81c16 → null
 {"@call":"if","args":{"condition":{"@call"…#b58aa094b7 → ""
 {"@call":"if","args":{"condition":{"@call"…#ec914f5581 → ""
+{"@call":"if","args":{"condition":{"@call"…#bc6fbf1a0b → false
+{"@call":"if","args":{"condition":{"@call"…#b358254634 → null
 {"@call":"if","args":{"condition":{"@call"…#bfce5d5812 → "Felt easy: next time +5 s work"
 {"@call":"if","args":{"condition":{"@call"…#94339af0d9 → "Ready time left"
 {"@call":"if","args":{"condition":{"@call"…#54b99285e4 → "Ready"
@@ -2952,6 +2873,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"if","args":{"condition":{"@call"…#1ebb0f68aa → "### Recent"
 {"@call":"if","args":{"condition":{"@call"…#782f6f40ee → [{"date":"2026-12-11","id":"s9","kind":"Liftin…#c28647d1f4
 {"@call":"if","args":{"condition":{"@call"…#955d44f7b9 → ""
+{"@call":"if","args":{"condition":{"@call"…#314f6753fa → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#c72d49847a → "Walk"
 {"@call":"if","args":{"condition":{"@call"…#ffc40ff7d0 → "Ask a question to get advice based on your recent weeks."
 {"@call":"if","args":{"condition":{"@call"…#8e2e4602c1 → ""
@@ -2961,7 +2883,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"if","args":{"condition":{"@call"…#f26db06da5 → "No runs match."
 {"@call":"if","args":{"condition":{"@call"…#8eadcb4d48 → ""
 {"@call":"if","args":{"condition":{"@call"…#1dea749ab4 → "2026-03-14"
-{"@call":"if","args":{"condition":{"@call"…#c3509794e6 → 8639
+{"@call":"if","args":{"condition":{"@call"…#c3509794e6 → 0
 {"@call":"if","args":{"condition":{"@call"…#55b04fb21d → "Rule: when every set and rep is hit, the targ…#64a74c5b55
 {"@call":"if","args":{"condition":{"@call"…#f967ddd422 → "## New entry"
 {"@call":"if","args":{"condition":{"@call"…#5238421380 → ""
@@ -2978,7 +2900,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"if","args":{"condition":{"@call"…#fd175ec515 → ""
 {"@call":"if","args":{"condition":{"@call"…#920d2c243b → "## Push"
 {"@call":"if","args":{"condition":{"@call"…#9f37214efc → "Next up · Push Pull Legs"
-{"@call":"if","args":{"condition":{"@call"…#53423d0a84 → "Next: Push · 61,290 kg lifted this week"
+{"@call":"if","args":{"condition":{"@call"…#53423d0a84 → "Next: Push · 0 kg lifted this week"
 {"@call":"if","args":{"condition":{"@call"…#0cfbb04738 → "Chest, shoulders, triceps"
 {"@call":"if","args":{"condition":{"@call"…#c120817479 → ""
 {"@call":"if","args":{"condition":{"@call"…#6613ba8150 → ""
@@ -3030,7 +2952,11 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"length","args":{"value":{"@path":"/run_view/x"}}} → 0
 {"@call":"lt","args":{"a":{"@path":"/run_u…#5e8b2ed03b → true
 {"@call":"lt","args":{"a":{"@path":"/yoga_…#b8f562d92e → false
+{"@call":"max","args":{"field":"e1rm","lis…#4d0168b351 → 0
+{"@call":"max","args":{"field":"kg","list"…#a646e3aa11 → 0
 {"@call":"max","args":{"field":"km","list"…#60193b45e8 → 0
+{"@call":"max","args":{"list":[{"@call":"m…#58335e2cb3 → 6
+{"@call":"max","args":{"list":[{"@call":"m…#21e40e4c61 → 6
 {"@call":"min","args":{"field":"pace","lis…#78c117a449 → 0
 {"@call":"min","args":{"field":"pace","lis…#c9cec0d422 → 0
 {"@call":"mul","args":{"a":{"@call":"mul",…#591c03678d → 0
@@ -3048,14 +2974,22 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"not","args":{"value":{"@call":"g…#bb53f4fad2 → false
 {"@call":"not","args":{"value":{"@call":"g…#973b50fb56 → false
 {"@call":"not","args":{"value":{"@call":"g…#eaff0e8ecb → true
+{"@call":"not","args":{"value":{"@call":"i…#b1e89e8713 → false
 {"@call":"not","args":{"value":{"@call":"i…#f3b83223c1 → false
+{"@call":"not","args":{"value":{"@call":"i…#1148949b65 → false
+{"@call":"not","args":{"value":{"@call":"i…#70982b5723 → false
+{"@call":"not","args":{"value":{"@call":"i…#4c10254e2d → false
+{"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
+{"@call":"not","args":{"value":{"@call":"i…#ae629d3f33 → false
 {"@call":"not","args":{"value":{"@call":"i…#e7bbf2c612 → false
 {"@call":"not","args":{"value":{"@call":"i…#8fc8ab6560 → false
+{"@call":"not","args":{"value":{"@call":"i…#fba432722c → false
 {"@call":"not","args":{"value":{"@call":"l…#8f23a353c3 → true
-{"@call":"not","args":{"value":{"@call":"l…#d36c3a6093 → true
 {"@call":"not","args":{"value":{"@call":"l…#a08aeddaf9 → false
 {"@call":"not","args":{"value":{"@call":"l…#01239a77c1 → false
+{"@call":"not","args":{"value":{"@call":"l…#03c0e03dcb → true
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#734859e03e → true
 {"@call":"round","args":{"digits":0,"value…#2ae585f757 → 38
 {"@call":"round","args":{"digits":0,"value…#7023673969 → 8
 {"@call":"round","args":{"digits":0,"value…#3cb86c215e → 0
@@ -3085,9 +3019,9 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"round","args":{"digits":0,"value…#8618e6ca53 → 0
 {"@call":"round","args":{"digits":0,"value…#6d4a2ccfda → 0
 {"@call":"round","args":{"digits":0,"value…#e0f8d6fe6d → 1
-{"@call":"round","args":{"digits":0,"value…#fdffb5f257 → 5398
+{"@call":"round","args":{"digits":0,"value…#d83adb1706 → 0
 {"@call":"round","args":{"digits":0,"value…#9fab31fb26 → 0
-{"@call":"round","args":{"digits":0,"value…#e6e9649cb2 → 61290
+{"@call":"round","args":{"digits":0,"value…#e6e9649cb2 → 0
 {"@call":"round","args":{"digits":0,"value…#b0c74f2987 → 60
 {"@call":"round","args":{"digits":0,"value…#bcd381e72e → 15
 {"@call":"round","args":{"digits":0,"value…#f5decd14d0 → 8
@@ -3169,7 +3103,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"sort","args":{"by":"date","desc"…#1763bd9f3a → [{"date":"2026-12-11","id":"hs8","kind":"HIIT"…#4a1a0825ce
 {"@call":"sort","args":{"by":"date","desc"…#9af96b19f9 → []
 {"@call":"sort","args":{"by":"date","desc"…#0412d3c8b8 → [{"arm":37.8,"chest":105.5,"date":"2026-12-12"…#4a24d9aae1
-{"@call":"sort","args":{"by":"date","list"…#eec9ae83c4 → [{"date":"2026-10-18","feel":"Steady","id":"r1…#36ca961816
+{"@call":"sort","args":{"by":"date","list"…#eec9ae83c4 → [{"date":"2026-10-18","feel":"Steady","id":"ru…#ae3962e418
 {"@call":"sort","args":{"by":"day","desc":…#0d236fa2ac → [{"circuit":"Tabata Classic","day":3,"note":"D…#fc2f15e747
 {"@call":"sort","args":{"by":"day","desc":…#40f8a0d0b9 → [{"circuit":"Tabata Classic","day":1,"note":"D…#f172f69478
 {"@call":"sort","args":{"by":"e1rm","desc"…#b90afb509f → [{"custom":false,"e1rm":206.7,"id":"x13","inc"…#66fc72e4f0
@@ -3184,9 +3118,9 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"sort","args":{"by":"order","desc…#63ae1464c1 → [{"id":"r1","name":"Push","note":"Chest, shoul…#fed62a2a82
 {"@call":"sort","args":{"by":"pts","desc":…#7c2e7c16ce → [{"id":"r1","me":true,"name":"You","pts":6542,…#2097adc47a
 {"@call":"sort","args":{"by":"ss","desc":f…#d84e316989 → [{"custom":false,"e1rm":93.3,"id":"x2","inc":2…#a0dc344a60
-{"@call":"sort","args":{"by":"value","desc…#ef88acdae6 → [{"label":"Run","value":1193},{"label":"Liftin…#596e679d52
-{"@call":"sort","args":{"by":"value","desc…#543f03a58d → [{"label":"Legs","value":3210},{"label":"Full …#122ed836f8
-{"@call":"sort","args":{"by":"value","desc…#16e83ac090 → [{"label":"Legs","value":33300},{"label":"Back…#b162f9f5d8
+{"@call":"sort","args":{"by":"value","desc…#ef88acdae6 → []
+{"@call":"sort","args":{"by":"value","desc…#d4711c977b → []
+{"@call":"sort","args":{"by":"value","desc…#16e83ac090 → []
 {"@call":"sub","args":{"a":{"@call":"add",…#8facf2c0e5 → 0
 {"@call":"sub","args":{"a":{"@call":"sub",…#9103699d30 → 0
 {"@call":"sub","args":{"a":{"@path":"/hiit…#b1ed52a990 → 0
@@ -3194,11 +3128,11 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"sub","args":{"a":{"@path":"/run_…#5d65ecc3c0 → 0
 {"@call":"sub","args":{"a":{"@path":"/run_…#930b475101 → 0
 {"@call":"sub","args":{"a":{"@path":"/run_…#55dfd6cc2c → 0
-{"@call":"sum","args":{"field":"mins","lis…#5dab75894b → 1865
+{"@call":"sum","args":{"field":"mins","lis…#5dab75894b → 0
 {"@call":"sum","args":{"field":"mins","lis…#d5ee22bd3b → 0
-{"@call":"sum","args":{"field":"mins","lis…#b64254650d → 23
+{"@call":"sum","args":{"field":"mins","lis…#b64254650d → 0
 {"@call":"sum","args":{"field":"pts","list…#d19ae93faa → 6542
-{"@call":"sum","args":{"field":"rounds","l…#157c4395bb → 58
+{"@call":"sum","args":{"field":"rounds","l…#157c4395bb → 0
 {"@call":"sum","args":{"field":"vol","list…#5e12309fe7 → 0
 {"@call":"take","args":{"list":{"@call":"s…#ccdd4abf4c → [{"date":"2026-12-11","e1rm":61.3,"id":"l131",…#9065a941f4
 {"@call":"take","args":{"list":{"@call":"s…#2f0119302d → [{"date":"2026-12-11","id":"ys1","kind":"Yoga"…#1ece3b3bcb

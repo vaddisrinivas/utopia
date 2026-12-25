@@ -14,15 +14,21 @@
  },
  "parts": [
   "core",
+  "scene3d",
   "quick",
   "countdown",
   "badge",
   "stats",
+  "again",
+  "whose",
+  "dial",
+  "codesearch",
   "photo",
   "place",
   "nfc",
   "ble",
   "scan",
+  "isbn",
   "attach",
   "voice",
   "timer",
@@ -35,6 +41,7 @@
   "units",
   "board",
   "calendar",
+  "dayplan",
   "timeline",
   "table",
   "arrange",
@@ -42,7 +49,12 @@
   "vega",
   "suggest",
   "remind",
+  "headsup",
   "repeat",
+  "remindnext",
+  "today",
+  "doneat",
+  "rota",
   "digest",
   "bg",
   "dictate",
@@ -55,6 +67,8 @@
   "keys"
  ],
  "optIn": [
+  "dayplan",
+  "again",
   "photo",
   "place",
   "person",
@@ -67,6 +81,14 @@
   "files",
   "pick",
   "timer",
-  "money"
+  "money",
+  "rota",
+  "headsup",
+  "codesearch",
+  "isbn",
+  "scene3d"
+ ],
+ "keep": [
+  "remind"
  ]
 }

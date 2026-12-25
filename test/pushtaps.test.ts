@@ -4,14 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const plat = vi.hoisted(() => ({ OS: "ios" as string }));
 const mem = vi.hoisted(() => ({ apps: new Map<string, unknown>(), runs: [] as unknown[][], lock: null as string | null, granted: true }));
+const voice = vi.hoisted(() => vi.fn(async () => ({ ok: true, text: "Done" })));
 const nt = vi.hoisted(() => ({ last: null as unknown, listener: null as ((r: unknown) => void) | null }));
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: plat })) }));
 vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => mem.apps.get(id) ?? null, all: () => [...mem.apps.values()] } }));
 vi.mock("@utopia/runner/headless", () => ({ allowed: () => mem.granted, runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), { ok: true, text: "Done" }) }));
+vi.mock("@utopia/device/voice", () => ({ voice }));
 vi.mock("@utopia/runtime/soloLock", () => ({ lockedApp: () => mem.lock }));
 vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => {},
+  DEFAULT_ACTION_IDENTIFIER: "expo.modules.notifications.actions.DEFAULT",
+  setNotificationCategoryAsync: async () => undefined,
+  dismissNotificationAsync: async () => undefined,
   getLastNotificationResponseAsync: vi.fn(async () => nt.last),
   addNotificationResponseReceivedListener: (f: (r: unknown) => void) => ((nt.listener = f), { remove: vi.fn() }),
 }));
@@ -20,12 +25,14 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k) } });
 
 const { linkToRun, startPushTaps } = await import("@utopia/native/pushTaps");
+const { startButtons } = await import("@utopia/native/reminders");
 const { agree, setLinks } = await import("@utopia/runtime/runlink");
 await import("@utopia/runtime/capabilities"); // runFromLink loads it on first use; a tap is flushed in one tick (ADR 0097: it no longer loads the mocked headless module with it)
 
 const tasks = { name: "Tasks", utopia: { id: "tasks", actions: { clearDone: [{ each: { path: "/tasks" }, do: [{ remove: "/tasks", id: { path: "/$event/item/id" } }] }] } } };
 const flush = () => new Promise((r) => setTimeout(r));
-const resp = (data: unknown) => ({ notification: { request: { content: { data } } } });
+let sent = 0; // each delivery is its own notification
+const resp = (data: unknown) => ({ notification: { request: { identifier: `p${++sent}`, content: { data } } } });
 
 beforeEach(() => {
   store.clear();
@@ -46,6 +53,30 @@ describe("linkToRun", () => {
   });
   it("returns null for anything that isn't a /run link", () => {
     for (const bad of [undefined, "", "utopia://open/tasks", "https://x.com/inbox", "notaurl", "utopia://run/tasks"]) expect(linkToRun(bad)).toBeNull();
+  });
+});
+
+const press = (actionIdentifier: string, data: unknown) => ({ actionIdentifier, notification: { date: 1, request: { identifier: "n1", content: { data } } } });
+
+describe("after Utopia reloads itself, the last response is handed over again", () => {
+  it("a notification button acts once", async () => {
+    nt.last = press("log", { remind: { app: "tasks", id: "r", title: "Water" } });
+    startButtons(() => undefined, () => undefined);
+    await vi.waitFor(() => expect(voice).toHaveBeenCalledTimes(1));
+    startButtons(() => undefined, () => undefined);
+    nt.listener!(nt.last);
+    await flush(); await flush();
+    expect(voice).toHaveBeenCalledTimes(1);
+  });
+  it("a tapped push runs its action once", async () => {
+    setLinks("tasks", true);
+    agree("tasks", "clearDone");
+    nt.last = press("expo.modules.notifications.actions.DEFAULT", { link: "utopia://run/tasks/clearDone" });
+    startPushTaps(() => undefined);
+    await flush(); await flush();
+    startPushTaps(() => undefined);
+    await flush(); await flush();
+    expect(mem.runs).toHaveLength(1);
   });
 });
 

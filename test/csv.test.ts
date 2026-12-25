@@ -1,3 +1,4 @@
+// @no-shell
 // CSV per list: export then import gives the same items (new ids); unknown columns are skipped and listed.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,0 +1,661 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`exportToNotion > an empty export is one page named for today 1`] = `
+[
+  [
+    [
+      "POST",
+      "/pages",
+      {
+        "parent": {
+          "page_id": "top",
+          "type": "page_id",
+        },
+        "properties": {
+          "title": {
+            "title": [
+              {
+                "text": {
+                  "content": "Imported from Utopia 2026-12-23",
+                },
+                "type": "text",
+              },
+            ],
+          },
+        },
+      },
+    ],
+  ],
+  {
+    "created": [
+      {
+        "id": "n1",
+        "kind": "page",
+        "title": "Imported from Utopia",
+        "url": "https://notion.test/n1",
+      },
+    ],
+    "root": {
+      "id": "n1",
+      "kind": "page",
+      "title": "Imported from Utopia",
+      "url": "https://notion.test/n1",
+    },
+    "skipped": [],
+    "state": {
+      "done": [
+        "made:root",
+      ],
+      "ids": {
+        "root": "n1",
+      },
+    },
+  },
+]
+`;
+
+exports[`exportToNotion > goes on from a saved state without making anything twice > all done 1`] = `
+[
+  [],
+  [],
+  [],
+  {
+    "id": "n1",
+    "kind": "page",
+    "title": "",
+    "url": undefined,
+  },
+]
+`;
+
+exports[`exportToNotion > goes on from a saved state without making anything twice > only links and blocks left 1`] = `
+[
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Next": {
+          "relation": {
+            "database_id": "n2",
+            "single_property": {},
+            "type": "single_property",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Sum": {
+          "rollup": {
+            "function": "sum",
+            "relation_property_name": "Next",
+            "rollup_property_name": "Price",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Calc": {
+          "formula": {
+            "expression": "1",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/n7/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "p",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/b4/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "inner",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+  [
+    "PATCH",
+    "/pages/n7",
+    {
+      "properties": {
+        "Next": {
+          "relation": [
+            {
+              "id": "n10",
+            },
+          ],
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/n12/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "x",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+]
+`;
+
+exports[`exportToNotion > makes the root, the databases, their links, the rows, then loose pages > requests 1`] = `
+[
+  [
+    "POST",
+    "/pages",
+    {
+      "parent": {
+        "page_id": "top",
+        "type": "page_id",
+      },
+      "properties": {
+        "title": {
+          "title": [
+            {
+              "text": {
+                "content": "Mine",
+              },
+              "type": "text",
+            },
+          ],
+        },
+      },
+    },
+  ],
+  [
+    "POST",
+    "/databases",
+    {
+      "icon": {
+        "emoji": "📚",
+        "type": "emoji",
+      },
+      "parent": {
+        "page_id": "n1",
+        "type": "page_id",
+      },
+      "properties": {
+        "Bare": {
+          "select": {
+            "options": [],
+          },
+        },
+        "Count": {
+          "number": {
+            "format": "number",
+          },
+        },
+        "Name": {
+          "title": {},
+        },
+        "Pick": {
+          "select": {
+            "options": [],
+          },
+        },
+        "Price": {
+          "number": {
+            "format": "dollar",
+          },
+        },
+        "State": {
+          "select": {
+            "options": [
+              {
+                "color": "red",
+                "name": "a",
+              },
+            ],
+          },
+        },
+        "Tags": {
+          "multi_select": {
+            "options": [
+              {
+                "color": "default",
+                "name": "t",
+              },
+            ],
+          },
+        },
+        "When": {
+          "date": {},
+        },
+      },
+      "title": [
+        {
+          "text": {
+            "content": "Books",
+            "link": null,
+          },
+          "type": "text",
+        },
+      ],
+    },
+  ],
+  [
+    "POST",
+    "/databases",
+    {
+      "parent": {
+        "page_id": "n1",
+        "type": "page_id",
+      },
+      "properties": {
+        "Name": {
+          "title": {},
+        },
+      },
+      "title": [
+        {
+          "text": {
+            "content": "Untitled",
+          },
+          "type": "text",
+        },
+      ],
+    },
+  ],
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Next": {
+          "relation": {
+            "database_id": "n2",
+            "single_property": {},
+            "type": "single_property",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Sum": {
+          "rollup": {
+            "function": "sum",
+            "relation_property_name": "Next",
+            "rollup_property_name": "Price",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/databases/n2",
+    {
+      "properties": {
+        "Calc": {
+          "formula": {
+            "expression": "1",
+          },
+        },
+      },
+    },
+  ],
+  [
+    "POST",
+    "/pages",
+    {
+      "cover": {
+        "external": {
+          "url": "https://x.test/c",
+        },
+        "type": "external",
+      },
+      "icon": {
+        "emoji": "1",
+        "type": "emoji",
+      },
+      "parent": {
+        "database_id": "n2",
+        "type": "database_id",
+      },
+      "properties": {
+        "Name": {
+          "title": [
+            {
+              "text": {
+                "content": "One",
+                "link": null,
+              },
+              "type": "text",
+            },
+          ],
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/n6/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "p",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/b7/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "inner",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+  [
+    "POST",
+    "/pages",
+    {
+      "parent": {
+        "database_id": "n2",
+        "type": "database_id",
+      },
+      "properties": {
+        "Name": {
+          "title": [],
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/pages/n6",
+    {
+      "properties": {
+        "Next": {
+          "relation": [
+            {
+              "id": "n9",
+            },
+          ],
+        },
+      },
+    },
+  ],
+  [
+    "POST",
+    "/pages",
+    {
+      "icon": {
+        "emoji": "p",
+        "type": "emoji",
+      },
+      "parent": {
+        "page_id": "n1",
+        "type": "page_id",
+      },
+      "properties": {
+        "title": {
+          "title": [
+            {
+              "text": {
+                "content": "Loose",
+                "link": null,
+              },
+              "type": "text",
+            },
+          ],
+        },
+      },
+    },
+  ],
+  [
+    "PATCH",
+    "/blocks/n11/children",
+    {
+      "children": [
+        {
+          "object": "block",
+          "paragraph": {
+            "rich_text": [
+              {
+                "text": {
+                  "content": "x",
+                  "link": null,
+                },
+                "type": "text",
+              },
+            ],
+          },
+          "type": "paragraph",
+        },
+      ],
+    },
+  ],
+  [
+    "POST",
+    "/pages",
+    {
+      "parent": {
+        "page_id": "n1",
+        "type": "page_id",
+      },
+      "properties": {
+        "title": {
+          "title": [],
+        },
+      },
+    },
+  ],
+]
+`;
+
+exports[`exportToNotion > makes the root, the databases, their links, the rows, then loose pages > result 1`] = `
+{
+  "created": [
+    {
+      "id": "n1",
+      "kind": "page",
+      "title": "Mine",
+      "url": "https://notion.test/n1",
+    },
+    {
+      "id": "n2",
+      "kind": "database",
+      "title": "Books",
+      "url": "https://notion.test/n2",
+    },
+    {
+      "id": "n3",
+      "kind": "database",
+      "title": "Untitled",
+      "url": "https://notion.test/n3",
+    },
+    {
+      "id": "n6",
+      "kind": "page",
+      "title": "One",
+      "url": "https://notion.test/n6",
+    },
+    {
+      "id": "n9",
+      "kind": "page",
+      "title": "Untitled",
+      "url": "https://notion.test/n9",
+    },
+    {
+      "id": "n11",
+      "kind": "page",
+      "title": "Loose",
+      "url": "https://notion.test/n11",
+    },
+    {
+      "id": "n13",
+      "kind": "page",
+      "title": "Untitled",
+      "url": "https://notion.test/n13",
+    },
+  ],
+  "root": {
+    "id": "n1",
+    "kind": "page",
+    "title": "Mine",
+    "url": "https://notion.test/n1",
+  },
+  "skipped": [
+    "relation Out (its database is not in this export)",
+    "property Calc of Books: refused",
+  ],
+  "state": {
+    "done": [
+      "made:root",
+      "made:db:D",
+      "made:db:E",
+      "schema:relation:D",
+      "schema:relation:E",
+      "schema:calc:D",
+      "schema:calc:E",
+      "made:row:r1",
+      "blocks:row:r1",
+      "made:row:r2",
+      "rel:r1",
+      "rel:r2",
+      "made:page:P",
+      "blocks:page:P",
+      "made:page:Q",
+    ],
+    "ids": {
+      "db:D": "n2",
+      "db:E": "n3",
+      "page:P": "n11",
+      "page:Q": "n13",
+      "root": "n1",
+      "row:r1": "n6",
+      "row:r2": "n9",
+    },
+  },
+}
+`;
+
+exports[`exportToNotion > more than a hundred blocks go in turns, and a turn with nothing Notion takes is skipped 1`] = `
+[
+  [
+    [
+      "POST",
+      "/pages",
+      undefined,
+    ],
+    [
+      "POST",
+      "/pages",
+      undefined,
+    ],
+    [
+      "PATCH",
+      "/blocks/n2/children",
+      100,
+    ],
+    [
+      "PATCH",
+      "/blocks/n2/children",
+      1,
+    ],
+    [
+      "POST",
+      "/pages",
+      undefined,
+    ],
+  ],
+  [
+    "child_database block (Notion can't create it through the API)",
+  ],
+]
+`;

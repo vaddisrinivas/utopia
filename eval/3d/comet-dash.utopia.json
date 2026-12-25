@@ -134,7 +134,6 @@
       "component": "Game",
       "label": "Comet Dash: Arrow keys or W and S to move.",
       "width": 480,
-      "height": 240,
       "score": {
        "@path": "/score"
       },

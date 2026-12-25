@@ -1,6 +1,6 @@
 ---
 name: utopia-developer
-description: Use when the person asks you to make, change or fix a Utopia app (a .utopia.json file): new app, add a field or screen, fix a button that does nothing, wire a connector or permission, make `utopia-check` pass.
+description: "Use when the person asks you to make, change or fix a Utopia app (a .utopia.json file): new app, add a field or screen, fix a button that does nothing, wire a connector or permission, make `utopia-check` pass."
 layer: developer
 index: make or fix a Utopia app file (A2UI + utopia block, components, actions, data paths, permissions, utopia-check)
 ---
@@ -15,13 +15,15 @@ An app is ONE JSON file, `<id>.utopia.json`: an A2UI v1.0 screen file plus a `ut
 2. Edit the JSON. Smallest change that works.
 3. Check it: `npx utopia-check <file|dir>` (in the repo: `npm run check-app -- apps/<id>.utopia.json`). Errors mean install refuses the file; warnings mean it installs but Discover will not list it. Exit 1 on any error. Fix to zero errors and zero warnings.
 4. In the repo also run `APPS=<id> npx vitest run test/apps.[0-9].test.tsx` (renders it and presses every button).
-5. Changing an installed app inside Utopia keeps its previous version first, so the person can Undo.
+5. Give the file its own `examples` and `tests`, and keep `npm run dev -- <file>` running: it re-checks and runs them on every save (`npm run test:app -- <file>` once). `npm run new -- <id>` starts a new file.
+6. Look at it: open the link the dev command prints at phone and desktop width. The checker cannot see a screen that is ugly or cut off.
+7. Hand it over: in Utopia, **Discover → Open file**, or **Paste link** with the file's text, then Install. Changing an installed app inside Utopia keeps its previous version first, so the person can Undo.
 
 ## File shape
 
-Top level: `name`, `description`, `messages` (A2UI: one `createSurface` per screen with `surfaceId`, `catalogId: "https://utopia.dev/catalog/v1"`, `dataModel`, `components`), `utopia`.
+Top level: `spec: "2"`, `name`, `description`, `messages` (A2UI: one `createSurface` per screen with `surfaceId`, `catalogId: "https://utopia.dev/catalog/v1"`, `dataModel`, `components`), `utopia`. A file without `"spec": "2"` is refused as an old format.
 
-`utopia` block (unknown keys are flagged; `v` and `id` required): `v: 1`, `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses, set it only to say more, like a tilt game that is best on phone), `hosts` (https hostnames for `fetch`, Embed, Lottie, Media), `connectors`, `actions`, `computed`, `functions`, `lists` (field types: text, longtext, number, choice, bool, date, image, url), `shares` (top-level lists others may read), `reads` / `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `writes` (others' actions), `subscribes`, `schedule`, `widget`, `contributes`, `strings`, `dataVersion` + `migrations` (data-only ops), `needs` / `wants`, `blocks`, `types`, `accepts`.
+`utopia` block (unknown keys are flagged; `id` required): `id` (lowercase letters, digits, `-`), `icon`, `color` (#rrggbb), `category` (Home, Food, Money, Health, Fitness, Work, Study, Travel, Family, Hobbies, Social, Fun, Games, 3D & AR, Tools), `permissions` (`grants`, `hosts` for `fetch`, Embed, Lottie, Media, `connectors`, `reads`, `writes`), `data` (`schema`: lists as JSON Schema; `computed`, `model`, `types`, `shares` (top-level lists others may read), `sample`, `uses` (others' shared lists, read-only at `/$apps/<app>/<list>`), `settings`, `version` + `migrations`), `actions`, `functions`, `triggers`, `targets` (optional `{devices, input, orientation, bestOn}` from phone/tablet/desktop/web/headset, touch/keyboard/gamepad/tilt, any/portrait/landscape; leave it out and Utopia works it out from the blocks the app uses), `widget`, `contributes`, `strings`, `needs` / `wants`, `blocks`.
 
 Limits: file 512 KB, 200 actions, ops nested 8 deep, scripts 2 s and 64 KB, 50 functions.
 
@@ -42,17 +44,17 @@ A screen has a component with id `root`. Children are referenced by id, and ever
 
 ## Actions (ops, run in order)
 
-`set`, `add` (`item`, `top`), `remove` (`id` or `all: true`; without either the checker errors), `patch` (`id` + `with`), `toggle`, `inc` (`by`), `move`, `reset`, `go`, `back`, `if` (`then` / `else`), `each` (`do`), `toast`, `ask` (AI; permission `ai`), `native`, `call` (another action; args at `/$event/<name>`), `script` (JS function body, sees only `args`, returns JSON, `into` a path). Migrations may use only data ops.
+Each step is `{"op": name, …}`: `append` (`path`, `item`, `top`), `remove-item` (`path`, `id` or `all: true`; without either the checker errors), `merge` (`path`, `id` + `with`), `add` (`path`, `value`: sets it), `toggle` (`path`), `increment` (`path`, `by`), `reorder`, `reset`, `go` (`screen`), `back`, `if` (`when`, `then` / `else`), `each` (`in`, `do`), `toast` (`message`), `ask` (`prompt`; AI, permission `ai`), `native` (`name`, `args`, `into`), `call` (`action`; args at `/$event/<name>`), `script` (`body`: a JS function body, sees only `args`, returns JSON, `into` a path). Migrations may use only data ops.
 
 An action is callable from outside (links, workflows, MCP, Shortcuts) when none of its ops needs the screen (`pickImage`, `scan`, `share`, `openUrl` and others do not qualify).
 
 ## Native ops and permissions
 
-`{"native": "<op>", "args": {...}, "into": "/path"}`. Permissions: ai, share, camera, location, notify, web, motion, microphone, contacts, calendar, biometrics, files, nfc, flows, sms, health, bluetooth, serial, background. Declare only what an op needs (an unused one is an error). No-permission ops: haptic, clipboard, speak, battery, play, device, network, locale, tool. `fetch` needs `web` and an https host in `hosts`. See `docs/reference/native.md`.
+`{"op": "native", "name": "<op>", "args": {...}, "into": "/path"}`. Permissions: ai, share, camera, location, notify, web, motion, microphone, contacts, calendar, biometrics, files, nfc, flows, sms, health, bluetooth, serial, background. Grant them in `utopia.permissions.grants` (in the file `notify` is `notifications`, `location` is `geolocation`, `motion` is `accelerometer`, `background` is `background-sync`). Declare only what an op needs (an unused one is an error). No-permission ops: haptic, clipboard, speak, battery, play, device, network, locale, tool. `fetch` needs `web` and an https host in `hosts`. See `docs/reference/native.md`.
 
 ## Functions and computed
 
-`{"@call": "name", "args": {...}}` anywhere a value goes: add, sub, mul, div, count, length, sum, max, filter, sort, find, eq, gt, lt, and, not, if, concat, join, formatString, formatDate, formatNumber, formatCurrency, today, addDays, daysBetween, groupCount, groupSum and more (`docs/reference/components.md`, Functions). `computed` maps a data path to a value derived from others, recomputed after every change; two computed values reading each other is an error. Own functions: `utopia.functions.<name> = {params, body}` (not a built-in name; calls nest 8 deep).
+`{"@call": "name", "args": {...}}` anywhere a value goes: add, sub, mul, div, count, length, sum, max, filter, sort, find, eq, gt, lt, and, not, if, concat, join, formatString, formatDate, formatNumber, formatCurrency, today, addDays, daysBetween, groupCount, groupSum and more (`docs/reference/components.md`, Functions). `utopia.data.computed` maps a data path to a value derived from others, recomputed after every change; two computed values reading each other is an error. Own functions: `utopia.functions.<name> = {args, body}` (`args` is a JSON Schema object) (not a built-in name; calls nest 8 deep).
 
 ## Data types (money, dates, phones, units, text)
 
@@ -60,9 +62,9 @@ Store amounts as strings, never floats; use these instead of `add`/`mul` for mon
 
 ## Data model (relations, delete rules, drafts, states, missing values)
 
-Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runtime enforces it and `utopia-check` checks it.
+Declare it in `utopia.data.model` (full guide: `docs/guide/data-model.md`); the runtime enforces it and `utopia-check` checks it.
 
-- Codes, zips, account numbers, SKUs and references to another row are type `"id"` in `utopia.lists`, never `"number"` (`"007"` stays `"007"`; an id is never summed).
+- Codes, zips, account numbers, SKUs and references to another row are type `"id"` in `utopia.data.schema` (`"x-utopia-id": true`), never `"number"` (`"007"` stays `"007"`; an id is never summed).
 - `model.<list>.relations.<field>`: `{"to": "<list>", "kind": "one-to-one|one-to-many|many-to-many", "onDelete": "block|detach|archive|cascade"}`. The field holds the target row's `id` (an array of ids for many-to-many). Default `block`. `archive` needs a bool field `archived`. Many-to-many: block or detach only. `remove` with an id follows the rule; ask `deleteImpact({of, id})` for the counts to word a confirmation.
 - `model.<list>.unique`: `[{"fields": [...], "normalize": ["trim","case","nfc","space"]}]` (default trim, case, nfc).
 - `model.<list>.required` and `checks` (`{"fields": [...], "rule": <expression over /$row/<field>>, "message"}`) run only when the op has `"submit": true`; a plain `add`/`patch` saves a draft. Show errors with `fieldError` in a component `@checks`.
@@ -80,7 +82,7 @@ Declare it in `utopia.model` (full guide: `docs/guide/data-model.md`); the runti
 
 ## Connectors
 
-List them in `utopia.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"native": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.
+List them in `utopia.permissions.connectors`: one of the person's MCP servers by key (`mcp-<name>`) or an own connector as JSON. Call with `{"op": "native", "name": "connector", "args": {"use": "<id>.<op>", ...}}`. The person connects accounts once in Settings, Connections; the app never sees tokens. Reference: `docs/reference/connectors.md`.
 
 Text-to-3D: for "make a 3D model of …" run the `make_model` command (provider `meshy` or `tripo`). It lists that service's connector in the app (and permission `web`), the person pastes their own key in Settings, Connections (never in the file), then it makes the model, downloads the glb from the provider's own file host (glTF only, 25 MB at most), keeps it as the app's file and adds a `model` node with `src: "media:f-<app>-<hash>.glb"` to the app's Scene3D or ARScene. Without a key, say so and use shapes composed from primitives instead.
 
@@ -94,35 +96,48 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 
 ```json
 {
+  "spec": "2",
   "name": "Counter",
   "description": "Tap to count.",
   "utopia": {
-    "v": 1,
     "id": "counter",
     "icon": "🔢",
     "category": "Tools",
     "actions": {
-      "up": [{ "inc": "/count", "by": 1 }, { "native": "haptic" }],
-      "reset": [{ "set": "/count", "to": 0 }]
+      "up": [{"op": "increment", "path": "/count", "by": 1}, {"op": "native", "name": "haptic"}],
+      "reset": [{"op": "add", "path": "/count", "value": 0}]
     }
   },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "count": 0 },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"] },
-        { "id": "title", "component": "Text", "text": "# Counter" },
-        { "id": "n", "component": "Stat", "label": "Count", "value": { "@path": "/count" } },
-        { "id": "plus", "component": "Button", "variant": "primary", "child": "plus_t", "action": { "event": { "name": "up" } } },
-        { "id": "plus_t", "component": "Text", "text": "Add one" },
-        { "id": "zero", "component": "Button", "child": "zero_t", "action": { "event": { "name": "reset" } } },
-        { "id": "zero_t", "component": "Text", "text": "Start over" }
-      ]
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"count": 0},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["title", "n", "plus", "zero"]},
+          {"id": "title", "component": "Text", "text": "# Counter"},
+          {"id": "n", "component": "Stat", "label": "Count", "value": {"@path": "/count"}},
+          {
+            "id": "plus",
+            "component": "Button",
+            "variant": "primary",
+            "child": "plus_t",
+            "action": {"event": {"name": "up"}}
+          },
+          {"id": "plus_t", "component": "Text", "text": "Add one"},
+          {
+            "id": "zero",
+            "component": "Button",
+            "child": "zero_t",
+            "action": {"event": {"name": "reset"}}
+          },
+          {"id": "zero_t", "component": "Text", "text": "Start over"}
+        ]
+      }
     }
-  }]
+  ]
 }
 ```
 
@@ -130,64 +145,81 @@ Errors: bad JSON; missing `root`; wrong `catalogId`; a child, `go` target or `ca
 
 ```json
 {
+  "spec": "2",
   "name": "Tasks",
   "description": "Add tasks, tick them off, see what is left.",
   "utopia": {
-    "v": 1,
     "id": "tasks-demo",
     "icon": "✅",
     "color": "#2e9e6b",
     "category": "Work",
-    "permissions": ["notify"],
-    "shares": ["tasks"],
-    "sample": ["tasks"],
-    "lists": { "tasks": { "title": "text", "done": "bool", "due": "date" } },
-    "computed": {
-      "/left": { "@call": "count", "args": { "list": { "@path": "/tasks" }, "where": { "done": false } } },
-      "/summary": { "@call": "left", "args": { "n": { "@path": "/left" } } }
+    "permissions": {"grants":["notifications"]},
+    "data": {
+      "shares": ["tasks"],
+      "sample": ["tasks"],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {"type":"object","properties":{"title":{"type":"string"},"done":{"type":"boolean"},"due":{"type":"string","format":"date"}}}
+          }
+        }
+      },
+      "computed": {"/left":{"@call":"count","args":{"list":{"@path":"/tasks"},"where":{"done":false}}},"/summary":{"@call":"left","args":{"n":{"@path":"/left"}}}}
     },
-    "functions": {
-      "left": { "params": ["n"], "body": { "@call": "formatString", "args": { "value": "${/$arg/n} left" } } }
-    },
+    "functions": {"left":{"args":{"type":"object","properties":{"n":{}}},"body":{"@call":"formatString","args":{"value":"${/$arg/n} left"}}}},
     "actions": {
       "add": [
-        { "if": { "@call": "not", "args": { "value": { "@call": "eq", "args": { "a": { "@path": "/draft" }, "b": "" } } } }, "then": [
-          { "add": "/tasks", "item": { "title": { "@path": "/draft" }, "done": false } },
-          { "set": "/draft", "to": "" },
-          { "toast": "Added" }
-        ] }
+        {
+          "op": "if",
+          "when": {"@call":"not","args":{"value":{"@call":"eq","args":{"a":{"@path":"/draft"},"b":""}}}},
+          "then": [
+            {"op":"append","path":"/tasks","item":{"title":{"@path":"/draft"},"done":false}},
+            {"op":"add","path":"/draft","value":""},
+            {"op":"toast","message":"Added"}
+          ]
+        }
       ],
-      "drop": [{ "remove": "/tasks", "id": { "@path": "/$event/id" } }],
-      "clear": [{ "remove": "/tasks", "all": true }],
-      "remind": [{ "native": "notify", "args": { "title": "Tasks", "body": "Check what is left", "at": { "@call": "addDays", "args": { "date": { "@call": "today", "args": {} }, "days": 1 } } } }]
-    }
-  },
-  "messages": [{
-    "version": "1.0",
-    "createSurface": {
-      "surfaceId": "home",
-      "catalogId": "https://utopia.dev/catalog/v1",
-      "dataModel": { "draft": "", "tasks": [{ "id": "t1", "at": "2026-12-01T09:00:00.000Z", "title": "Try Utopia", "done": false, "due": "2026-12-24" }] },
-      "components": [
-        { "id": "root", "component": "Column", "children": ["title", "left", "field", "add", "list", "remind", "clear"] },
-        { "id": "title", "component": "Text", "text": "# Tasks" },
-        { "id": "left", "component": "Stat", "label": "Tasks", "value": { "@path": "/summary" } },
-        { "id": "field", "component": "TextField", "label": "New task", "value": { "@path": "/draft" } },
-        { "id": "add", "component": "Button", "variant": "primary", "child": "add_t", "action": { "event": { "name": "add" } } },
-        { "id": "add_t", "component": "Text", "text": "Add" },
-        { "id": "list", "component": "List", "children": { "componentId": "row", "path": "/tasks" } },
-        { "id": "row", "component": "Row", "align": "center", "children": ["row_done", "row_t", "row_x"] },
-        { "id": "row_done", "component": "CheckBox", "label": "Done", "value": { "@path": "done" } },
-        { "id": "row_t", "component": "Text", "text": { "@path": "title" }, "weight": 1 },
-        { "id": "row_x", "component": "Button", "variant": "danger", "child": "row_x_t", "action": { "event": { "name": "drop", "context": { "id": { "@path": "id" } } } } },
-        { "id": "row_x_t", "component": "Text", "text": "Remove" },
-        { "id": "remind", "component": "Button", "child": "remind_t", "action": { "event": { "name": "remind" } } },
-        { "id": "remind_t", "component": "Text", "text": "Remind me tomorrow" },
-        { "id": "clear", "component": "Button", "variant": "danger", "child": "clear_t", "action": { "event": { "name": "clear" } } },
-        { "id": "clear_t", "component": "Text", "text": "Clear all" }
+      "drop": [{"op":"remove-item","path":"/tasks","id":{"@path":"/$event/id"}}],
+      "clear": [{"op":"remove-item","path":"/tasks","all":true}],
+      "remind": [
+        {
+          "op": "native",
+          "name": "notify",
+          "args": {"title":"Tasks","body":"Check what is left","at":{"@call":"addDays","args":{"date":{"@call":"today","args":{}},"days":1}}}
+        }
       ]
     }
-  }]
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"draft":"","tasks":[{"id":"t1","at":"2026-12-01T09:00:00.000Z","title":"Try Utopia","done":false,"due":"2026-12-24"}]},
+        "components": [
+          {"id":"root","component":"Column","children":["title","left","field","add","list","remind","clear"]},
+          {"id":"title","component":"Text","text":"# Tasks"},
+          {"id":"left","component":"Stat","label":"Tasks","value":{"@path":"/summary"}},
+          {"id":"field","component":"TextField","label":"New task","value":{"@path":"/draft"}},
+          {"id":"add","component":"Button","variant":"primary","child":"add_t","action":{"event":{"name":"add"}}},
+          {"id":"add_t","component":"Text","text":"Add"},
+          {"id":"list","component":"List","children":{"componentId":"row","path":"/tasks"}},
+          {"id":"row","component":"Row","align":"center","children":["row_done","row_t","row_x"]},
+          {"id":"row_done","component":"CheckBox","label":"Done","value":{"@path":"done"}},
+          {"id":"row_t","component":"Text","text":{"@path":"title"},"weight":1},
+          {"id":"row_x","component":"Button","variant":"danger","child":"row_x_t","action":{"event":{"name":"drop","context":{"id":{"@path":"id"}}}}},
+          {"id":"row_x_t","component":"Text","text":"Remove"},
+          {"id":"remind","component":"Button","child":"remind_t","action":{"event":{"name":"remind"}}},
+          {"id":"remind_t","component":"Text","text":"Remind me tomorrow"},
+          {"id":"clear","component":"Button","variant":"danger","child":"clear_t","action":{"event":{"name":"clear"}}},
+          {"id":"clear_t","component":"Text","text":"Clear all"}
+        ]
+      }
+    }
+  ]
 }
 ```
 
@@ -380,7 +412,7 @@ Match the idea to one family below, start from its named template (never write a
 ### Workflows (when this happens, do that; processes with steps)
 - **Use when:** a thing moves through steps (quote, booked, done, paid), or one app should react to another.
 - **Needs:** `model.<list>.states` (steps, with the fields each move needs) inside the app; the Workflows app for cross-app rules (`permissions: ["flows"]`, Home Assistant format); an `advance` action that sets the state with `"submit": true`.
-- **Example:** `"advance": [{"patch": "/jobs", "id": {"@path": "/$event/id"}, "with": {"status": {"@path": "/$event/to"}}, "submit": true}]`.
+- **Example:** `"advance": [{"op": "merge", "path": "/jobs", "id": {"@path": "/$event/id"}, "with": {"status": {"@path": "/$event/to"}}, "submit": true}]`.
 - **Mistakes:** setting a state the `moves` table forbids (the op fails); a state with no way in; a workflow that needs the screen (`pickImage`) in a `schedule`.
 - **Start from:** `apps/client-jobs` (states), `apps/workflows` (cross-app rules), `docs/guide/workflows.md`.
 
@@ -393,7 +425,7 @@ Match the idea to one family below, start from its named template (never write a
 
 ### Quests (cooperative hunts, QR clues, shared progress)
 - **Use when:** a group finds clues by QR, code or photo; progress and points are shared.
-- **Needs:** `utopia.session` with `{"id": "hunt", "turns": "one"}`, lists `clues` (`code`, `needs`, `points`), `moves`; `permissions: ["camera","share"]`; `groupCount` on accepted moves for who found what; `shares` for the group.
+- **Needs:** `utopia.session` with `{"id": "hunt", "turns": "one"}`, lists `clues` (`code`, `needs`, `points`), `moves`; `permissions.grants: ["camera","share"]`; `groupCount` on accepted moves for who found what; `shares` for the group.
 - **Example:** clue `{"title": "Lion", "hint": "Where it roars", "code": "LION7", "needs": "", "points": 2}`; `sessionGate` on `needs` hides locked clues.
 - **Mistakes:** `scan` without `camera`; clue codes that are guessable and shown in the hint; no typed-code fallback.
 - **Start from:** `apps/quest-museum`, `quest-neighbourhood` (Forge `play: "quest"`).
@@ -415,14 +447,14 @@ Match the idea to one family below, start from its named template (never write a
 ### AAC boards (talk with pictures, for people who can't speak) (no template yet)
 - **Use when:** big tappable tiles that speak a word or sentence.
 - **Needs:** a `tiles` list (`label`, `say`, `icon`, `group`), a `List`/`Board` of large `Button`s, native `speak` (no permission), `Glyph` icons with `@accessibility` labels, a "recent" list.
-- **Example:** button `{"action": {"event": {"name": "say", "context": {"text": {"@path": "say"}}}}}`, `say: [{"native": "speak", "args": {"@path": "/$event/text"}}]`.
+- **Example:** button `{"action": {"event": {"name": "say", "context": {"text": {"@path": "say"}}}}}`, `say: [{"op": "native", "name": "speak", "args": {"@path": "/$event/text"}}]`.
 - **Mistakes:** icon-only buttons without `@accessibility.label`; small targets; tiles that need the network or AI to speak.
 - **Start from:** a Trackers list of tiles; add `speak`. Keep it offline.
 
 ### Simulations (a thing that changes over time or by chance) (no template yet)
 - **Use when:** a model you step: savings growth, a tiny ecosystem, dice odds, a what-if.
 - **Needs:** state under one path (`/sim`), a `step` action, `schedule` for automatic steps, `random`/`sessionRoll` for chance, `Plot`/`Heatmap` of history, `reset`; use `script` for non-trivial math (2 s limit).
-- **Example:** `step: [{"set": "/sim/n", "to": {"@call": "add", "args": {"a": {"@path": "/sim/n"}, "b": 1}}}, {"add": "/history", "item": {"t": {"@path": "/sim/n"}, "v": {"@path": "/sim/value"}}}]`.
+- **Example:** `step: [{"op": "add", "path": "/sim/n", "value": {"@call": "add", "args": {"a": {"@path": "/sim/n"}, "b": 1}}}, {"op": "append", "path": "/history", "item": {"t": {"@path": "/sim/n"}, "v": {"@path": "/sim/value"}}}]`.
 - **Mistakes:** unbounded history (cap with `take`); randomness without a seed when it must replay; a `schedule` action that needs the screen.
 - **Start from:** `apps/habits`-style log plus a `step`; seeds in `sessions` when you want replays.
 
@@ -436,7 +468,7 @@ Match the idea to one family below, start from its named template (never write a
 ### Music (notes, loops, practice, playlists) (no template yet)
 - **Use when:** practice logs, sequencers, metronome/loops, set lists.
 - **Needs:** `lists` for pieces/steps, native `play` (no permission) for sounds, `Countdown` or `schedule` for tempo, `microphone` + `files` only to record or import; hosts for streamed audio.
-- **Example:** `step: [{"native": "play", "args": {"@path": "/$event/url"}}]`, `hosts: ["example.com"]`.
+- **Example:** `step: [{"op": "native", "name": "play", "args": {"@path": "/$event/url"}}]`, `permissions.hosts: ["example.com"]`.
 - **Mistakes:** audio from a host not in `hosts`; `microphone` without a use; tempo from timers that stop in the background.
 - **Start from:** `apps/audio-loop`, `apps/sheet-music`, `apps/music-theory`.
 
@@ -448,6 +480,6 @@ Match the idea to one family below, start from its named template (never write a
 
 ## Ops and components (generated from packages/spec/language.yaml)
 
-Ops: `set` Set a value: `{"set": "/path", "to": v}`. `add` Add an item to a list (gets `id` and `at`); `top` puts it first. `remove` Remove an item by `id`, a plain value, or `all` of a list. `patch` Merge fields into an item (`id`) or an object (`with`). `toggle` Flip a yes/no value. `inc` Add `by` (default 1) to a number. `move` Move an item up (negative `by`) or down in its list. `reset` Put a value back to its starting data. `go` Open another screen of the app. `back` Go back a screen. `if` Run `then` or `else` ops on a condition. `each` Run `do` ops once per item of a list (`/$event/item`, `/$event/index`). `toast` Show a short message. `ask` Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai. `native` Use the device or an outside service. See [Native ops and permissions](native.md). `call` Run another of the app's actions; `args` arrive there as `/$event/<name>`. `script` Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only `args`; the answer goes `into` a path. Limited to 2 s and 64 KB.
+Ops, each written `{"op": name, …}`: `add` (`path`, `value` for to): Set a value. `append` (`path`): Add an item to a list (gets `id` and `at`); `top` puts it first. `remove-item` (`path`): Remove an item by `id`, a plain value, or `all` of a list. `merge` (`path`): Merge fields into an item (`id`) or an object (`with`). `toggle` (`path`): Flip a yes/no value. `increment` (`path`): Add `by` (default 1) to a number. `reorder` (`path`): Move an item up (negative `by`) or down in its list. `reset` (`path`): Put a value back to its starting data. `go` (`screen`): Open another screen of the app. `back` (`value`): Go back a screen. `if` (`when`): Run `then` or `else` ops on a condition. `each` (`in`): Run `do` ops once per item of a list (`/$event/item`, `/$event/index`). `toast` (`message`): Show a short message. `ask` (`prompt`): Ask the AI; the answer goes `into` a path (`json` to parse it). Needs permission ai. `native` (`name`): Use the device or an outside service. See [Native ops and permissions](native.md). `call` (`action`): Run another of the app's actions; `args` arrive there as `/$event/<name>`. `script` (`body`): Run JavaScript (a function body that returns a JSON value) in the sandbox: no network, no device, it sees only `args`; the answer goes `into` a path. Limited to 2 s and 64 KB.
 
 Components beyond the basic set: `Stat` A big number tile with label and caption. `currency` (an ISO code such as USD, or auto for the device's own) shows a numeric value as money, symbol included; Text takes it too. `Chart` Bar chart of a list. `Progress` A progress bar: value of max. `Board` Columns of cards from one list (`data`, column in `field`): drag cards between columns and places, add/rename/reorder columns with WIP limits (`columns` bound to data), several boards (`board`), labels, due dates, checklist progress (`checks`), and workflow `rules` on a move. `Page` The screen as a page: `children` in one column no wider than the theme's page width (1200), centred, with the theme's padding. Make it the root of an app that should read well on a desktop. `Section` A titled part of a page: `title`, `children`; with an `action`, a "See all" button on the title line runs it, so give it a `context` with the section's `id`. Put a card List inside and "See all" can open the whole collection. `Disclosure` A `title` line that opens and closes its `child` (ADR 0106); closed at first. `open` bound to a boolean path keeps the state in the app's data, else the screen keeps it. Reads as a button with aria-expanded. `GridLayout` Cells on a 4, 8 or 12 column grid by window width (ADR 0079): `items` (a bound list of `{id, label, cols, rows}`; `full: true` takes the whole width), `template` (the component each item draws, in its own scope). With `edit` a tap selects a cell (written to the bound `selected`) and a drag moves it: `onMove` runs with `$event.id` and `$event.to`. Resizing, removing and Undo are the app's own actions on the selected cell. `AppPreview` A live app inside a screen, never saving: `app` is the bound app file as JSON text (an object in the data would have its own paths read as the screen's), shown at its own starting data; it starts again when the file changes. For a screen that shows a draft before it is installed. `Glyph` Any icon of the one icon set (Material Design Icons), by its name, e.g. `calendar-month-outline`; `color` is a tone (accent, good, warn, bad, muted, text, series0 to series7). `Plot` Line, area, bar, stacked, pie, donut, radar or pyramid chart. `Calendar` Month view with dots on dated items; pick a day. `month` fixes the month shown (a year view is twelve of them). `TimeGrid` Day, 3-day or week grid of timed items; tap an hour to add, drag a block to move it or its edge to resize. With `layout: timeline` it is days across and a bar per dated item (`dateKey` its first day, `endKey` its last, `days` shown, `date` the first day shown), in lanes where bars share days: drag a bar to move it, drag an edge to change its first or last day, Alt+arrows from the keyboard; `moved` gets {id, key, date, end, days}, then `onMove` runs. `Heatmap` Contribution grid of dated items. `QR` A QR code of a value. `kind` draws another code instead: code128, code39, ean13, ean8, upca, upce, itf, datamatrix, pdf417 or aztec (`text: true` prints the value under a 1D code). `Markdown` Rich text from Markdown. With `linkAction`, a tapped link that is not a web, mail or phone one (a relative page link) is written to the path in `link` and runs the action. `Lottie` An animation from a URL (host in `hosts`, permission web). Blank on the web build for now. `Embed` A web widget in a frame (host in `hosts`, permission web), or with `html` a page the app carries itself that runs offline and talks to the app through `utopia.get`, `set`, `run` and `native`; `asset: "blocks"` shows a page Utopia carries (the visual workflow editor). With `app` (the id of an installed app) it shows that app, or with `view` one of its views, or with `widget` and `size` (s, m, l, xl) its widget (ADR 0060; read-only, a tap on its actions runs them in that app; Home may show any widget, any other app only a `shareable` one), or with `draft` (JSON text) a custom widget not saved yet, in its own runtime: it sees none of the host data and gains no permission (ADR 0073). `Media` Shows any URL as what it is: YouTube, video, audio, image, else a link card. `Video` A video from a URL. `Map` A map with one pin, or one pin per list item. `Gradient` A gradient card around a child. `Glass` A frosted card around a child. `Confetti` Bursts each time `when` turns true. `Countdown` Live days/hours/minutes/seconds to a time; runs an action at zero. `Carousel` Swipeable cards from a list. `Avatar` Initials or a picture; with `glyph` (an icon name) and `color` (a tone), an app icon on its coloured tile. `Badge` A small pill with a tone and icon. `Ring` A progress ring. `RichText` A Markdown text field with a formatting toolbar (bold, italic, headings, checklist, lists, quote, code, link, [[note link]]); `mode: view` reads it with tickable boxes and tappable [[links]] (link, linkAction, changeAction, imageAction). `Waveform` Bars from `peaks` (a bound list of 0..1 numbers) with a selected range: `start` and `end` (bound numbers, 0..`max`, default 1) move by dragging or tapping (the nearer end follows). `onChange` runs after a write. `Pad` A square pad: drag the dot to set `x` and `y` (bound numbers, `min`..`max`, default -1..1; `yMin` and `yMax` if y has its own range; y grows up). `size` sets the side (default 220). `onChange` runs after a write. `Sketch` Draw with a finger, pen or mouse; kept as text in `value`, with colours, undo and clear (`readOnly` shows it). `Svg` SVG markup with `{{name}}` filled from `values` (bound); scripts, event handlers and links outside the app's `hosts` are removed. Size with `width`, `height`. `Skia` Drawing as data with Skia: `draw` is a list of commands (`rect`, `circle`, `oval`, `line`, `path`, `text`, `image`, `group` with a `transform`, `shader` with SkSL `src` and `uniforms`), fills may be gradients; `onTap` and `onDrag` actions get `x` and `y`. Focusable, so TV arrow keys reach it. The web loads Skia's wasm on first use. `Game` A whole game as data: `game` holds `world` (size, background, gravity, camera follow), `entities` (sprite shape, glyph, path, svg or image; position, velocity, size, `tags`, a physics `body`, `values`), `templates`, `levels`, `input` bindings (tap, swipe, drag, tilt, keys, gamepad) and `rules` (`every` tick or seconds, `on` collide or input, `when` a condition) whose effects set values, spawn, remove, play a sound, add score, win, lose or go to a level. Rules are the app's own expressions, no code. `score` and `level` are bound to app data, `onEnd` gets `score`, `outcome`, `level` and `time` (keep scores in a list). Paused when hidden; pause and restart buttons; `label` is the accessible name. Physics is planck.js, loaded on first use. `Rive` A Rive animation (`url`: a .riv file from `hosts` or one the app holds); `machine` and `inputs` (bound to app values) drive its state machine, `events` maps an event name to an action. `ARScene` Augmented reality: a Scene3D with View in your room on (permission `ar`): a full-screen native AR view in the iPhone, iPad and Android apps (ARKit and RealityKit, ARCore: surfaces found, placed at real size, pictures tracked, depth occlusion where the device has it), WebXR on Android Chrome and Quest, AR Quick Look in Safari on iPhone and iPad; elsewhere it stays a 3D view. `nodes` are {id, kind: box|sphere|plane|cylinder|text|model, size (metres), text, src (.glb or .gltf from the app or `hosts`, 25 MB at most), position, rotation, scale, material {preset|color|metal|rough|opacity}, animation, anchor: "plane" or "image:<id>", onTap}; `planes` is horizontal, vertical or both (default both); `lights`; `images` [{id, src, width in metres}] are tracked and `anchor: "image:<id>"` puts a node on one (native apps only; the web and Quick Look place everything on a surface); `gestures` (default true) lets the person drag, twist and pinch what they placed (native apps); the person taps a surface to place the scene, and `onTap` on a node runs in the native apps and in WebXR. `Scene3D` 3D as data (three.js on WebGPU, WebGL2 on the web), the node format ARScene shares: metres, degrees, a number is a cube. `nodes` are `box`, `sphere`, `plane`, `cylinder` (each with `size`), `text` (`text`), `extrude` (`path`, an SVG path d), `model` (`src`: a glb or gltf from the app or a declared host, 25 MB at most) and `group` (`children`, nested); each has `position`, `rotation`, `scale`, a `material` ({preset: matte, plastic, metal, wood, rubber, gold, glass, emissive or wire, color (hex or theme name), metal, rough, opacity}), a glTF `animation` clip and an `onTap` action that gets `id`. `usdz` (on a model): the same model as an https USDZ file, for iPhone's system AR viewer. `viewInRoom: true` adds a View in your room button that opens the first model in iOS Quick Look (its `usdz`) or Android Scene Viewer (its glb), both from a declared host; `vr: true` adds an Enter VR button (WebXR, only where the browser has it) and a phone Cardboard split screen with head look, and turns auto-rotate off in VR. Also `width`, `height`, `background`, a `camera` ({kind: orbit, fixed or first, position, target, fov}), an `environment` (studio, day, sunset, night, none), `lights` (intensity 1000 is ordinary) and `autoRotate` (still under reduced motion). No shaders, no scripts. `Plot3D` A list as a 3D chart on the Scene3D engine: `kind` scatter (points at `xKey`, `yKey`, `zKey`), bars (an x by y grid of bars, heights from `zKey`, summed per cell) or surface (a sheet over that grid). `data` is the list, bound like Plot's; `seriesKey` colours points and bars by series from the theme's colours; `xLabel`, `yLabel`, `zLabel` name the axes; drag to orbit; `onTap` gets `row` (the tapped row) and `index`. Up to 5000 points (70 x 70 for bars and surface); past that the plot says how many it shows. Where 3D can't run it is the 2D Plot of the same data. `Thumb3D` A 3D item as a picture, like an Image: the model's first frame is drawn once, off screen, and cached, so a list row can show one with no live canvas. `src` is a glb or gltf from the app or a declared host (25 MB at most), or `nodes` the way Scene3D takes them; `width` and `height` (default 96); `environment`, `background`, `camera` ({position, target}); `label` for screen readers. On phones it shows a placeholder cube until a thumbnail can be drawn there. `VegaChart` A Vega-Lite chart: `spec` is the Vega-Lite JSON, `data` the app's rows (replaces the spec's own data). Drawn on the device, no network; its own `url` data must be on `hosts`.

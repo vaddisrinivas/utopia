@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tsx-only script path
 import { budgetHint, stuckJobs, verdict } from "../scripts/plumb.mts";

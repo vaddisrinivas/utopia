@@ -18,33 +18,39 @@
    },
    {
     "key": "targetIncome",
-    "label": "TargetIncome",
-    "type": "number"
+    "label": "Target income",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "expenses",
     "label": "Expenses",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "taxPercent",
-    "label": "TaxPercent",
-    "type": "number"
+    "label": "Tax percent",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "billableHoursWeek",
-    "label": "BillableHoursWeek",
-    "type": "number"
+    "label": "Billable hours a week",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "vacationWeeks",
-    "label": "VacationWeeks",
-    "type": "number"
+    "label": "Vacation weeks",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "bufferPercent",
-    "label": "BufferPercent",
-    "type": "number"
+    "label": "Buffer percent",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "reviewDate",
@@ -58,18 +64,21 @@
    },
    {
     "key": "annualHours",
-    "label": "AnnualHours",
-    "type": "number"
+    "label": "Yearly hours",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "annualNeed",
-    "label": "AnnualNeed",
-    "type": "number"
+    "label": "Yearly need",
+    "type": "number",
+    "sum": false
    },
    {
     "key": "rate",
     "label": "Rate",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -956,6 +965,37 @@
      "text": {
       "@path": "notes"
      }
+    },
+    {
+     "id": "hero_progress",
+     "component": "Ring",
+     "label": "Average vs highest rate",
+     "value": {
+      "@path": "/view/s/avgRate"
+     },
+     "max": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "/view/s/maxRate"
+       },
+       "then": {
+        "@path": "/view/s/maxRate"
+       },
+       "else": 1
+      }
+     }
+    },
+    {
+     "id": "rate_chart",
+     "component": "Plot",
+     "variant": "bar",
+     "title": "Recommended hourly rates",
+     "data": {
+      "@path": "/view/list"
+     },
+     "labelKey": "name",
+     "valueKey": "rate"
     }
    ]
   },
@@ -993,6 +1033,15 @@
        }
       }
      ]
+    },
+    "t_stats": {
+     "children": [
+      "trend",
+      "heat",
+      "hero_progress",
+      "rate_chart",
+      "stats_note"
+     ]
     }
    },
    "edit": {
@@ -1027,7 +1076,7 @@
     "billableHoursWeek": "",
     "vacationWeeks": "",
     "bufferPercent": "",
-    "reviewDate": "2027-01-05",
+    "reviewDate": "",
     "notes": "",
     "annualHours": 0,
     "annualNeed": 0,

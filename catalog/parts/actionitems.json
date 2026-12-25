@@ -1,0 +1,339 @@
+{
+ "id": "actionitems",
+ "summary": "What was agreed and who does it by when, inside the entry, and all that is still open in one view.",
+ "needs": [],
+ "provides": [
+  "step:append",
+  "step:toggle",
+  "component:List"
+ ],
+ "lists": {
+  "actionitems": {
+   "parent": "id",
+   "name": "text",
+   "who": "text",
+   "due": "date",
+   "done": "bool"
+  }
+ },
+ "data": {
+  "actionitems": []
+ },
+ "ui": {
+  "ai": {
+   "name": "",
+   "who": "",
+   "due": ""
+  }
+ },
+ "computed": {
+  "/view/ais": {
+   "@call": "filter",
+   "args": {
+    "list": {
+     "@path": "/actionitems"
+    },
+    "where": {
+     "parent": {
+      "@path": "/ui/editing"
+     }
+    }
+   }
+  },
+  "/view/aiopen": {
+   "@call": "sort",
+   "args": {
+    "list": {
+     "@call": "exclude",
+     "args": {
+      "list": {
+       "@path": "/actionitems"
+      },
+      "where": {
+       "done": true
+      }
+     }
+    },
+    "by": "due"
+   }
+  }
+ },
+ "form": {
+  "edit": [
+   "f_ai_h",
+   "f_ai",
+   "f_ai_n",
+   "f_ai_w",
+   "f_ai_d",
+   "f_ai_go"
+  ],
+  "components": [
+   {
+    "id": "f_ai_h",
+    "component": "Text",
+    "text": "### Action items"
+   },
+   {
+    "id": "f_ai",
+    "component": "List",
+    "children": {
+     "path": "/view/ais"
+    },
+    "item": {
+     "title": "name",
+     "sub": "who",
+     "meta": [
+      "due"
+     ]
+    },
+    "tap": false,
+    "primary": {
+     "label": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@path": "done"
+       },
+       "then": "Reopen",
+       "else": "Done"
+      }
+     },
+     "action": {
+      "event": {
+       "name": "ai_tick",
+       "context": {
+        "id": {
+         "@path": "id"
+        },
+        "v": {
+         "@path": "done"
+        }
+       }
+      }
+     }
+    },
+    "actions": [
+     {
+      "label": "Delete",
+      "danger": true,
+      "action": {
+       "event": {
+        "name": "ai_del",
+        "context": {
+         "id": {
+          "@path": "id"
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "f_ai_n",
+    "component": "TextField",
+    "label": "What has to be done",
+    "value": {
+     "@path": "/ui/ai/name"
+    }
+   },
+   {
+    "id": "f_ai_w",
+    "component": "TextField",
+    "label": "Who does it",
+    "value": {
+     "@path": "/ui/ai/who"
+    }
+   },
+   {
+    "id": "f_ai_d",
+    "component": "DateTimeInput",
+    "label": "By when",
+    "enableDate": true,
+    "value": {
+     "@path": "/ui/ai/due"
+    }
+   },
+   {
+    "id": "f_ai_go",
+    "component": "Button",
+    "child": "f_ai_go_t",
+    "action": {
+     "event": {
+      "name": "ai_add"
+     }
+    }
+   },
+   {
+    "id": "f_ai_go_t",
+    "component": "Text",
+    "text": "Add action item"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "t_ais",
+   "component": "Column",
+   "children": [
+    "ais_none",
+    "ais"
+   ]
+  },
+  {
+   "id": "ais_none",
+   "component": "Text",
+   "text": "Nothing is open. Open a {{item}} to add what was agreed.",
+   "variant": "caption",
+   "visible": {
+    "@call": "isEmpty",
+    "args": {
+     "value": {
+      "@path": "/view/aiopen"
+     }
+    }
+   }
+  },
+  {
+   "id": "ais",
+   "component": "List",
+   "children": {
+    "path": "/view/aiopen"
+   },
+   "item": {
+    "title": "name",
+    "sub": "who",
+    "meta": [
+     "due"
+    ]
+   },
+   "tap": false,
+   "primary": {
+    "label": "Done",
+    "action": {
+     "event": {
+      "name": "ai_tick",
+      "context": {
+       "id": {
+        "@path": "id"
+       },
+       "v": {
+        "@path": "done"
+       }
+      }
+     }
+    }
+   },
+   "actions": [
+    {
+     "label": "Open the {{item}}",
+     "action": {
+      "event": {
+       "name": "edit",
+       "context": {
+        "id": {
+         "@path": "parent"
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "tabs": [
+  {
+   "title": "Action items",
+   "child": "t_ais",
+   "order": 12
+  }
+ ],
+ "actions": {
+  "ai_add": [
+   {
+    "if": {
+     "@call": "or",
+     "args": {
+      "values": [
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/ai/name"
+         }
+        }
+       },
+       {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "then": [
+     {
+      "toast": "What has to be done?"
+     }
+    ],
+    "else": [
+     {
+      "add": "/actionitems",
+      "item": {
+       "parent": {
+        "@path": "/ui/editing"
+       },
+       "name": {
+        "@path": "/ui/ai/name"
+       },
+       "who": {
+        "@path": "/ui/ai/who"
+       },
+       "due": {
+        "@path": "/ui/ai/due"
+       },
+       "done": false
+      }
+     },
+     {
+      "set": "/ui/ai",
+      "to": {
+       "name": "",
+       "who": "",
+       "due": ""
+      }
+     }
+    ]
+   }
+  ],
+  "ai_tick": [
+   {
+    "patch": "/actionitems",
+    "id": {
+     "@path": "/$event/id"
+    },
+    "with": {
+     "done": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@path": "/$event/v"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "ai_del": [
+   {
+    "remove": "/actionitems",
+    "id": {
+     "@path": "/$event/id"
+    }
+   }
+  ]
+ }
+}

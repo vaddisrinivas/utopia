@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { describeApp } from "@utopia/ai/describe";
 import { SAMPLES } from "../fixtures/describe-replies";
-import { check, step, test, url } from "./fixtures";
+import { check, sample, step, test, url } from "./fixtures";
 
 const shots = join(homedir(), ".cache/utopia-shots/L42");
 mkdirSync(shots, { recursive: true });
@@ -16,12 +16,13 @@ test("a described app opens, plays its demo and keeps the sample rows", async ({
   await page.goto(`${url}${d.route}`, { waitUntil: "networkidle" });
   const allow = page.getByRole("button", { name: "Allow & open" });
   if (await allow.count()) await allow.click();
-  await step("the app opens empty with a demo offered", async () => {
-    await page.getByRole("button", { name: "Show me a demo" }).waitFor({ timeout: 15000 });
-    check("fresh: the seed row is not there", (await page.getByText("Aarav").count()) === 0);
+  await sample(page);
+  await step("the app shows its sample rows when asked, and the demo in its menu", async () => {
+    await page.getByText("Aarav").first().waitFor({ timeout: 15000 });
     await page.screenshot({ path: join(shots, "1-opened.png") });
   });
-  await page.getByRole("button", { name: "Show me a demo" }).click();
+  await page.getByRole("button", { name: "App menu" }).click();
+  await page.getByRole("button", { name: "Show me", exact: true }).click();
   await step("the auto demo plays over the sample rows", async () => {
     await page.getByText("Aarav").first().waitFor({ timeout: 15000 });
     await page.screenshot({ path: join(shots, "2-demo.png") });
@@ -45,8 +46,8 @@ test("a described app opens, plays its demo and keeps the sample rows", async ({
 const sse = (delta: object, finish: string | null) => `data: ${JSON.stringify({ id: "c1", object: "chat.completion.chunk", created: 1, model: "m", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
 test("typing 'make an app to track class fees' in the box makes the app and lands in it", async ({ person }) => {
   const { ctx, page } = await person({ viewport: { width: 1000, height: 900 } });
-  await ctx.addInitScript({ content: `try { localStorage.setItem("utopia:ai-url", "http://fixture.test/v1"); localStorage.setItem("utopia:model", "fixture"); } catch {}` });
-  await ctx.route("http://fixture.test/**", async (route) => {
+  await ctx.addInitScript({ content: `try { localStorage.setItem("utopia:ai-url", "https://fixture.test/v1"); localStorage.setItem("utopia:model", "fixture"); } catch {}` });
+  await ctx.route("https://fixture.test/**", async (route) => {
     const body = JSON.parse(route.request().postData() ?? "{}");
     if (!body.stream) return route.fulfill({ json: { choices: [{ message: { role: "assistant", content: SAMPLES[0].reply }, finish_reason: "stop" }], usage: { prompt_tokens: 1, completion_tokens: 1 } } });
     const done = (body.messages ?? []).some((m: { role: string }) => m.role === "tool");
@@ -55,16 +56,18 @@ test("typing 'make an app to track class fees' in the box makes the app and land
     await route.fulfill({ status: 200, headers: { "content-type": "text/event-stream" }, body: `${out}data: [DONE]\n\n` });
   });
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^(Search your apps, get one, ask Utopia, or make an app|Search, ask or make)$/ }).last().click();
+  await page.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).last().click();
   await page.waitForURL(/\/find/);
   await page.keyboard.type("make an app to track class fees");
   await page.screenshot({ path: join(shots, "5-box.png") });
   await page.getByText("Ask Utopia: “make an app to track class fees”").click();
   await step("the assistant makes the app and lands in it", async () => {
+    await page.getByRole("button", { name: /^Allow(:|$)/ }).click(); // the assistant names the app and what it may do, and waits for a yes (3a6c112e6); the button's name says what it is for (4c542152d)
     await page.waitForURL(/\/app\/class-fees/, { timeout: 60000 });
     const ok = page.getByRole("button", { name: "Allow & open" });
     if (await ok.waitFor({ timeout: 5000 }).then(() => true, () => false)) await ok.click();
-    await page.getByRole("button", { name: "Show me a demo" }).waitFor({ timeout: 15000 });
+    await page.getByRole("button", { name: "App menu" }).click();
+    await page.getByRole("button", { name: "Show me", exact: true }).waitFor({ timeout: 15000 }); // where the assistant says the demo is
     await page.screenshot({ path: join(shots, "6-landed.png") });
   });
 });

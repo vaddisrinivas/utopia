@@ -175,7 +175,38 @@
    "dictate": [
     {
      "native": "dictate",
-     "into": "/draft/name"
+     "into": "/ui/heard"
+    },
+    {
+     "set": "/draft/name",
+     "to": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/name"
+        },
+        {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/name"
+            }
+           }
+          },
+          "then": "",
+          "else": " "
+         }
+        },
+        {
+         "@path": "/ui/heard"
+        }
+       ]
+      }
+     }
     }
    ],
    "clear": [
@@ -471,6 +502,7 @@
         "hero",
         "me",
         "add_row",
+        "aisle",
         "add2",
         "list_h",
         "list",
@@ -683,7 +715,6 @@
        "id": "add2",
        "component": "Row",
        "children": [
-        "aisle",
         "b_add",
         "b_mic"
        ],

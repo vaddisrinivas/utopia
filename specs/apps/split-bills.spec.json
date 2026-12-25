@@ -159,7 +159,21 @@
       "@path": "/view/share/name"
      },
      "else": {
-      "@path": "/settings/me"
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/g/me"
+         }
+        }
+       },
+       "then": "Me",
+       "else": {
+        "@path": "/view/g/me"
+       }
+      }
      }
     }
    },
@@ -216,7 +230,7 @@
        "field": "base"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/count": {
@@ -252,7 +266,7 @@
        "field": "owed"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/paid": {
@@ -280,7 +294,7 @@
        "field": "paid"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/meNet": {
@@ -303,7 +317,7 @@
        "a": {
         "@path": "/view/meNet"
        },
-       "b": 0.005
+       "b": 0.0005
       }
      },
      "then": {
@@ -334,7 +348,7 @@
          "a": {
           "@path": "/view/meNet"
          },
-         "b": -0.005
+         "b": -0.0005
         }
        },
        "then": {
@@ -736,85 +750,99 @@
        }
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/budgetLine": {
     "@call": "if",
     "args": {
      "condition": {
-      "@call": "gt",
+      "@call": "isEmpty",
       "args": {
-       "a": {
-        "@path": "/view/budgetLeft"
-       },
-       "b": -0.005
+       "value": {
+        "@path": "/view/g"
+       }
       }
      },
-     "then": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        {
-         "@call": "formatCurrency",
-         "args": {
-          "value": {
-           "@path": "/view/budgetLeft"
-          },
-          "currency": {
-           "@path": "/view/cur"
-          }
-         }
-        },
-        " left of ",
-        {
-         "@call": "formatCurrency",
-         "args": {
-          "value": {
-           "@path": "/view/g/budget"
-          },
-          "currency": {
-           "@path": "/view/cur"
-          }
-         }
-        }
-       ]
-      }
-     },
+     "then": "",
      "else": {
-      "@call": "concat",
+      "@call": "if",
       "args": {
-       "values": [
-        {
-         "@call": "formatCurrency",
-         "args": {
-          "value": {
-           "@call": "mul",
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/budgetLeft"
+         },
+         "b": -0.0005
+        }
+       },
+       "then": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "formatCurrency",
            "args": {
-            "a": {
+            "value": {
              "@path": "/view/budgetLeft"
             },
-            "b": -1
+            "currency": {
+             "@path": "/view/cur"
+            }
            }
           },
-          "currency": {
-           "@path": "/view/cur"
+          " left of ",
+          {
+           "@call": "formatCurrency",
+           "args": {
+            "value": {
+             "@path": "/view/g/budget"
+            },
+            "currency": {
+             "@path": "/view/cur"
+            }
+           }
           }
-         }
-        },
-        " over the budget of ",
-        {
-         "@call": "formatCurrency",
-         "args": {
-          "value": {
-           "@path": "/view/g/budget"
-          },
-          "currency": {
-           "@path": "/view/cur"
-          }
-         }
+         ]
         }
-       ]
+       },
+       "else": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "formatCurrency",
+           "args": {
+            "value": {
+             "@call": "mul",
+             "args": {
+              "a": {
+               "@path": "/view/budgetLeft"
+              },
+              "b": -1
+             }
+            },
+            "currency": {
+             "@path": "/view/cur"
+            }
+           }
+          },
+          " over the budget of ",
+          {
+           "@call": "formatCurrency",
+           "args": {
+            "value": {
+             "@path": "/view/g/budget"
+            },
+            "currency": {
+             "@path": "/view/cur"
+            }
+           }
+          }
+         ]
+        }
+       }
       }
      }
     }
@@ -853,7 +881,9 @@
               }
              }
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/digits"
+            }
            }
           },
           "currency": {
@@ -1027,7 +1057,9 @@
        }
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/method": {
@@ -1125,7 +1157,7 @@
        "field": "w"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/wUnit": {
@@ -1319,7 +1351,22 @@
              }
             }
            },
-           "b": 0.01
+           "b": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/view/ddigits"
+               },
+               "b": 3
+              }
+             },
+             "then": 0.001,
+             "else": 0.01
+            }
+           }
           }
          },
          "then": "Every amount is assigned",
@@ -1423,7 +1470,9 @@
               }
              }
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/digits"
+            }
            }
           },
           "currency": {
@@ -1699,7 +1748,22 @@
                         }
                        }
                       },
-                      "b": 0.01
+                      "b": {
+                       "@call": "if",
+                       "args": {
+                        "condition": {
+                         "@call": "eq",
+                         "args": {
+                          "a": {
+                           "@path": "/view/ddigits"
+                          },
+                          "b": 3
+                         }
+                        },
+                        "then": 0.001,
+                        "else": 0.01
+                       }
+                      }
                      }
                     }
                    ]
@@ -1910,7 +1974,7 @@
        "field": "owed"
       }
      },
-     "digits": 2
+     "digits": 3
     }
    },
    "/view/qTip": {
@@ -1933,7 +1997,9 @@
        "b": 100
       }
      },
-     "digits": 2
+     "digits": {
+      "@path": "/view/digits"
+     }
     }
    },
    "/view/qTotal": {
@@ -1979,7 +2045,7 @@
          }
         }
        },
-       "digits": 2
+       "digits": 3
       }
      }
     }
@@ -2010,7 +2076,9 @@
          }
         }
        },
-       "digits": 2
+       "digits": {
+        "@path": "/view/digits"
+       }
       }
      },
      "else": 0
@@ -2155,6 +2223,22 @@
      ],
      "else": []
     }
+   },
+   "/view/digits": {
+    "@call": "coins",
+    "args": {
+     "cur": {
+      "@path": "/view/cur"
+     }
+    }
+   },
+   "/view/ddigits": {
+    "@call": "coins",
+    "args": {
+     "cur": {
+      "@path": "/view/dcur"
+     }
+    }
    }
   },
   "actions": {
@@ -2252,6 +2336,32 @@
         },
         "on": true,
         "w": 1
+       }
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/settings/split"
+         },
+         "b": "equal"
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "call": "method",
+       "args": {
+        "m": {
+         "@path": "/settings/split"
+        }
        }
       }
      ]
@@ -2357,7 +2467,9 @@
                 }
                }
               },
-              "digits": 2
+              "digits": {
+               "@path": "/view/ddigits"
+              }
              }
             },
             "else": 1
@@ -2532,7 +2644,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
            "else": {
@@ -2549,7 +2661,9 @@
                }
               }
              },
-             "digits": 2
+             "digits": {
+              "@path": "/view/digits"
+             }
             }
            }
           }
@@ -2571,7 +2685,7 @@
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          }
         },
@@ -2720,7 +2834,9 @@
             "value": {
              "@path": "/draft/amount"
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/ddigits"
+            }
            }
           },
           "currency": {
@@ -2871,7 +2987,9 @@
             "value": {
              "@path": "/draft/amount"
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/ddigits"
+            }
            }
           },
           "currency": {
@@ -2933,44 +3051,171 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@call": "isEmpty",
+             "@call": "and",
              "args": {
-              "value": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/draft/repeat"
+              "values": [
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/ex/next"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@path": "/draft/date"
+                 },
+                 "b": {
+                  "@path": "/ui/ex/date"
+                 }
+                }
+               },
+               {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/repeat"
+                   }
+                  }
+                 },
+                 "b": {
+                  "@call": "first",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/ex/repeat"
+                   }
+                  }
+                 }
                 }
                }
-              }
+              ]
              }
             },
-            "then": "",
+            "then": {
+             "@path": "/ui/ex/next"
+            },
             "else": {
-             "@call": "nextDate",
+             "@call": "if",
              "args": {
-              "date": {
-               "@path": "/draft/date"
-              },
-              "every": {
-               "@call": "if",
+              "condition": {
+               "@call": "isEmpty",
                "args": {
-                "condition": {
-                 "@call": "eq",
+                "value": {
+                 "@call": "first",
                  "args": {
-                  "a": {
-                   "@call": "first",
+                  "value": {
+                   "@path": "/draft/repeat"
+                  }
+                 }
+                }
+               }
+              },
+              "then": "",
+              "else": {
+               "@call": "nextDate",
+               "args": {
+                "date": {
+                 "@path": "/draft/date"
+                },
+                "every": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@path": "/draft/repeat"
+                      }
+                     }
+                    },
+                    "b": "weekly"
+                   }
+                  },
+                  "then": "week",
+                  "else": "month"
+                 }
+                },
+                "from": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
                    "args": {
                     "value": {
-                     "@path": "/draft/repeat"
+                     "@path": "/ui/ex/next"
                     }
                    }
                   },
-                  "b": "weekly"
+                  "then": {
+                   "@path": "/draft/date"
+                  },
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "gt",
+                     "args": {
+                      "a": {
+                       "@call": "daysBetween",
+                       "args": {
+                        "from": {
+                         "@path": "/draft/date"
+                        },
+                        "to": {
+                         "@path": "/ui/ex/next"
+                        }
+                       }
+                      },
+                      "b": 0
+                     }
+                    },
+                    "then": {
+                     "@call": "addDays",
+                     "args": {
+                      "date": {
+                       "@call": "if",
+                       "args": {
+                        "condition": {
+                         "@call": "isEmpty",
+                         "args": {
+                          "value": {
+                           "@path": "/ui/ex/next"
+                          }
+                         }
+                        },
+                        "then": {
+                         "@call": "today",
+                         "args": {}
+                        },
+                        "else": {
+                         "@path": "/ui/ex/next"
+                        }
+                       }
+                      },
+                      "days": -1
+                     }
+                    },
+                    "else": {
+                     "@path": "/draft/date"
+                    }
+                   }
+                  }
                  }
-                },
-                "then": "week",
-                "else": "month"
+                }
                }
               }
              }
@@ -3080,7 +3325,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
            "else": {
@@ -3105,7 +3350,9 @@
                }
               }
              },
-             "digits": 2
+             "digits": {
+              "@path": "/view/digits"
+             }
             }
            }
           }
@@ -3127,7 +3374,7 @@
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          }
         },
@@ -3227,7 +3474,7 @@
                  }
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              },
              "else": {
@@ -3244,7 +3491,9 @@
                  }
                 }
                },
-               "digits": 2
+               "digits": {
+                "@path": "/view/digits"
+               }
               }
              }
             }
@@ -3266,7 +3515,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            }
           },
@@ -4074,7 +4323,7 @@
          "b": -1
         }
        },
-       "digits": 2
+       "digits": 3
       }
      }
     },
@@ -4106,7 +4355,7 @@
            "a": {
             "@path": "/ui/amt"
            },
-           "b": 0.005
+           "b": 0.0005
           }
          }
         }
@@ -4267,7 +4516,7 @@
             "@path": "/ui/bal"
            },
            "below": {
-            "net": -0.005
+            "net": -0.0005
            }
           }
          },
@@ -4295,7 +4544,7 @@
              "b": -1
             }
            },
-           "digits": 2
+           "digits": 3
           }
          }
         },
@@ -4310,7 +4559,7 @@
               "@path": "/ui/bal"
              },
              "above": {
-              "net": 0.005
+              "net": 0.0005
              }
             }
            },
@@ -4368,7 +4617,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            }
           },
@@ -4379,7 +4628,7 @@
              "a": {
               "@path": "/ui/pay"
              },
-             "b": 0.005
+             "b": 0.0005
             }
            },
            "then": [
@@ -4417,7 +4666,7 @@
                   }
                  }
                 },
-                "digits": 2
+                "digits": 3
                }
               }
              }
@@ -4438,7 +4687,7 @@
                  }
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              }
             }
@@ -4529,7 +4778,7 @@
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            }
           },
@@ -4540,7 +4789,7 @@
              "a": {
               "@path": "/ui/pairnet"
              },
-             "b": 0.005
+             "b": 0.0005
             }
            },
            "then": [
@@ -4603,119 +4852,137 @@
    ],
    "record": [
     {
-     "add": "/debts",
-     "item": {
-      "expKey": "pay",
-      "what": "Payment",
-      "debtor": {
-       "@path": "/$event/from"
-      },
-      "creditor": {
-       "@path": "/$event/to"
-      },
-      "amount": {
-       "@call": "mul",
-       "args": {
-        "a": {
-         "@path": "/$event/amount"
-        },
-        "b": -1
-       }
-      },
-      "group": {
-       "@path": "/view/grp"
-      },
-      "date": {
-       "@call": "today",
-       "args": {}
-      },
-      "settled": false,
-      "note": "Settle up"
-     }
-    },
-    {
-     "remove": "/ui/plan",
-     "id": {
-      "@path": "/$event/id"
-     }
-    },
-    {
-     "call": "log",
-     "args": {
-      "icon": "💸",
-      "text": {
-       "@call": "concat",
-       "args": {
-        "values": [
-         {
-          "@call": "Who",
-          "args": {
-           "name": {
-            "@path": "/$event/from"
-           }
-          }
-         },
-         " paid ",
-         {
-          "@path": "/$event/to"
-         },
-         " ",
-         {
-          "@call": "formatCurrency",
-          "args": {
-           "value": {
-            "@path": "/$event/amount"
-           },
-           "currency": {
-            "@path": "/view/cur"
-           }
-          }
-         }
-        ]
-       }
-      }
-     }
-    },
-    {
      "if": {
-      "@path": "/settings/haptics"
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/$event/amount"
+       },
+       "b": 0
+      }
      },
      "then": [
       {
-       "native": "haptic"
-      }
-     ],
-     "else": []
-    },
-    {
-     "toast": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "Recorded: ",
-        {
+       "add": "/debts",
+       "item": {
+        "expKey": "pay",
+        "what": "Payment",
+        "debtor": {
          "@path": "/$event/from"
         },
-        " paid ",
-        {
+        "creditor": {
          "@path": "/$event/to"
         },
-        " ",
-        {
-         "@call": "formatCurrency",
+        "amount": {
+         "@call": "mul",
          "args": {
-          "value": {
+          "a": {
            "@path": "/$event/amount"
           },
-          "currency": {
-           "@path": "/view/cur"
-          }
+          "b": -1
          }
         },
-        "."
-       ]
+        "group": {
+         "@path": "/view/grp"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "settled": false,
+        "note": "Settle up"
+       }
+      },
+      {
+       "remove": "/ui/plan",
+       "id": {
+        "@path": "/$event/id"
+       }
+      },
+      {
+       "call": "log",
+       "args": {
+        "icon": "💸",
+        "text": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           {
+            "@call": "Who",
+            "args": {
+             "name": {
+              "@path": "/$event/from"
+             }
+            }
+           },
+           " paid ",
+           {
+            "@path": "/$event/to"
+           },
+           " ",
+           {
+            "@call": "formatCurrency",
+            "args": {
+             "value": {
+              "@path": "/$event/amount"
+             },
+             "currency": {
+              "@path": "/view/cur"
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@path": "/settings/haptics"
+       },
+       "then": [
+        {
+         "native": "haptic"
+        }
+       ],
+       "else": []
+      },
+      {
+       "toast": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Recorded: ",
+          {
+           "@path": "/$event/from"
+          },
+          " paid ",
+          {
+           "@path": "/$event/to"
+          },
+          " ",
+          {
+           "@call": "formatCurrency",
+           "args": {
+            "value": {
+             "@path": "/$event/amount"
+            },
+            "currency": {
+             "@path": "/view/cur"
+            }
+           }
+          },
+          "."
+         ]
+        }
+       }
       }
-     }
+     ],
+     "else": [
+      {
+       "toast": "Enter an amount"
+      }
+     ]
     }
    ],
    "share_plan": [
@@ -4881,7 +5148,9 @@
             "value": {
              "@path": "/pay/amount"
             },
-            "digits": 2
+            "digits": {
+             "@path": "/view/digits"
+            }
            }
           },
           "b": -1
@@ -4956,7 +5225,9 @@
                "value": {
                 "@path": "/pay/amount"
                },
-               "digits": 2
+               "digits": {
+                "@path": "/view/digits"
+               }
               }
              },
              "currency": {
@@ -5270,7 +5541,52 @@
          "@call": "nextDate",
          "args": {
           "date": {
-           "@path": "/ui/ox/next"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "and",
+             "args": {
+              "values": [
+               {
+                "@call": "gt",
+                "args": {
+                 "a": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/ox/date"
+                   },
+                   "format": "d"
+                  }
+                 },
+                 "b": 28
+                }
+               },
+               {
+                "@call": "gt",
+                "args": {
+                 "a": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/ox/next"
+                   },
+                   "format": "d"
+                  }
+                 },
+                 "b": 27
+                }
+               }
+              ]
+             }
+            },
+            "then": {
+             "@path": "/ui/ox/date"
+            },
+            "else": {
+             "@path": "/ui/ox/next"
+            }
+           }
           },
           "every": {
            "@call": "if",
@@ -5286,6 +5602,30 @@
             },
             "then": "week",
             "else": "month"
+           }
+          },
+          "from": {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@path": "/ui/ox/next"
+            },
+            "days": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/ui/ox/repeat"
+                },
+                "b": "weekly"
+               }
+              },
+              "then": 0,
+              "else": 7
+             }
+            }
            }
           }
          }
@@ -5961,7 +6301,10 @@
           "budget": {
            "@path": "/gdraft/budget"
           },
-          "archived": false
+          "archived": false,
+          "me": {
+           "@path": "/settings/me"
+          }
          }
         },
         {
@@ -6062,7 +6405,7 @@
            },
            "where": {
             "group": {
-             "@path": "/gdraft/name"
+             "@path": "/ui/gx/value"
             }
            }
           }
@@ -6091,7 +6434,7 @@
              "@path": "/$event/item/label"
             },
             "group": {
-             "@path": "/gdraft/name"
+             "@path": "/ui/gx/value"
             }
            }
           }
@@ -6901,7 +7244,10 @@
         "add": "/groups",
         "item": {
          "label": "Everyone",
-         "value": "Everyone"
+         "value": "Everyone",
+         "me": {
+          "@path": "/settings/me"
+         }
         }
        }
       ],
@@ -8194,7 +8540,7 @@
          }
         }
        },
-       "digits": 2
+       "digits": 3
       }
      }
     },
@@ -8221,7 +8567,7 @@
            }
           }
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": "gets money back",
@@ -8242,7 +8588,7 @@
              }
             }
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": "owes the group",
@@ -8274,7 +8620,7 @@
            }
           }
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": "good",
@@ -8295,7 +8641,7 @@
              }
             }
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": "bad",
@@ -8431,7 +8777,7 @@
            }
           }
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": {
@@ -8478,7 +8824,7 @@
              }
             }
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": {
@@ -8561,7 +8907,7 @@
                  "field": "paid"
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              },
              "b": {
@@ -8589,15 +8935,15 @@
                  "field": "owed"
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": {
@@ -8639,7 +8985,7 @@
                     "field": "paid"
                    }
                   },
-                  "digits": 2
+                  "digits": 3
                  }
                 },
                 "b": {
@@ -8667,12 +9013,12 @@
                     "field": "owed"
                    }
                   },
-                  "digits": 2
+                  "digits": 3
                  }
                 }
                }
               },
-              "digits": 2
+              "digits": 3
              }
             },
             "currency": {
@@ -8720,7 +9066,7 @@
                    "field": "paid"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": {
@@ -8748,15 +9094,15 @@
                    "field": "owed"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": {
@@ -8801,7 +9147,7 @@
                         "field": "paid"
                        }
                       },
-                      "digits": 2
+                      "digits": 3
                      }
                     },
                     "b": {
@@ -8829,12 +9175,12 @@
                         "field": "owed"
                        }
                       },
-                      "digits": 2
+                      "digits": 3
                      }
                     }
                    }
                   },
-                  "digits": 2
+                  "digits": 3
                  }
                 },
                 "b": -1
@@ -8879,7 +9225,7 @@
                  "field": "paid"
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              },
              "b": 0
@@ -8935,7 +9281,7 @@
                  "field": "paid"
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              },
              "b": {
@@ -8963,15 +9309,15 @@
                  "field": "owed"
                 }
                },
-               "digits": 2
+               "digits": 3
               }
              }
             }
            },
-           "digits": 2
+           "digits": 3
           }
          },
-         "b": 0.005
+         "b": 0.0005
         }
        },
        "then": "good",
@@ -9012,7 +9358,7 @@
                    "field": "paid"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                },
                "b": {
@@ -9040,15 +9386,15 @@
                    "field": "owed"
                   }
                  },
-                 "digits": 2
+                 "digits": 3
                 }
                }
               }
              },
-             "digits": 2
+             "digits": 3
             }
            },
-           "b": -0.005
+           "b": -0.0005
           }
          },
          "then": "danger",
@@ -9150,8 +9496,113 @@
        }
       }
      }
+    },
+    "coins": {
+     "params": [
+      "cur"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         },
+         "b": {
+          "@call": "formatCurrency",
+          "args": {
+           "value": 1.1,
+           "currency": {
+            "@path": "/$arg/cur"
+           }
+          }
+         }
+        }
+       },
+       "then": 0,
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           },
+           "b": {
+            "@call": "formatCurrency",
+            "args": {
+             "value": 1.001,
+             "currency": {
+              "@path": "/$arg/cur"
+             }
+            }
+           }
+          }
+         },
+         "then": 2,
+         "else": 3
+        }
+       }
+      }
+     }
     }
-   }
+   },
+   "settings": [
+    {
+     "label": "Your name in new groups",
+     "type": "text",
+     "path": "/settings/me"
+    },
+    {
+     "label": "Currency of new groups",
+     "type": "text",
+     "path": "/settings/currency",
+     "hint": "A currency code, like USD, EUR or INR"
+    },
+    {
+     "label": "Split a new expense",
+     "type": "choice",
+     "path": "/settings/split",
+     "options": [
+      {
+       "label": "Equally",
+       "value": "equal"
+      },
+      {
+       "label": "By exact amounts",
+       "value": "exact"
+      },
+      {
+       "label": "By percent",
+       "value": "percent"
+      },
+      {
+       "label": "By shares",
+       "value": "shares"
+      }
+     ]
+    },
+    {
+     "label": "Vibrate after saving",
+     "type": "switch",
+     "path": "/settings/haptics"
+    }
+   ]
   },
   "permissions": [
    "share",
@@ -9837,7 +10288,10 @@
         }
        },
        "child": "b_settle2_t",
-       "variant": "primary"
+       "variant": "primary",
+       "@accessibility": {
+        "label": "Settle up all balances"
+       }
       },
       {
        "id": "pay_h",
@@ -12492,14 +12946,14 @@
       ],
       "comments": [
        {
-        "id": "c1",
+        "id": "cm1",
         "exp": "e3",
         "who": "Ana",
         "text": "Worth every cent. Best grilled fish!",
         "group": "Lisbon trip"
        },
        {
-        "id": "c2",
+        "id": "cm2",
         "exp": "e3",
         "who": "Ben",
         "text": "Receipt is in the photo tab, split as agreed.",
@@ -14908,6 +15362,7 @@
         "kind",
         "cur_h",
         "cur",
+        "cur_note",
         "tripL",
         "mem_h",
         "mem_list",
@@ -15188,6 +15643,51 @@
         "@path": "/gdraft/currency"
        },
        "variant": "mutuallyExclusive"
+      },
+      {
+       "id": "cur_note",
+       "component": "Text",
+       "text": "Amounts already added keep their numbers; they are not converted.",
+       "variant": "caption",
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ui/gedit"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/expenses"
+              },
+              "where": {
+               "group": {
+                "@path": "/ui/gx/value"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "tripL",

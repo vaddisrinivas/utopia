@@ -522,7 +522,7 @@
        "item": {
         "view": "r_r"
        },
-       "weight": 0
+       "tap": false
       },
       {
        "id": "r_r",
@@ -572,7 +572,8 @@
        "item": {
         "view": "m_row"
        },
-       "weight": 1
+       "weight": 1,
+       "tap": false
       },
       {
        "id": "m_row",

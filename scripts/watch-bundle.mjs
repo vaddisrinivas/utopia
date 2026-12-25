@@ -10,10 +10,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(process.argv[2] ?? `${root}/targets/watch/Resources/runtime.js`);
 mkdirSync(dirname(out), { recursive: true });
 
-const STUB = [/\/packages\/blocks\/fsrs/, /\/packages\/(ai|runtime)\/toolhost/, /\/packages\/runtime\/(starters|bundled|targets)/, /\/packages\/device\/(?!id)/, /\/packages\/native\//, /\/packages\/(sync\/(sign|session)|runtime\/session\/session)/, /\/packages\/(device|util)\/quickadd/, /^(react|react-native|expo)([-/].*)?$/, /\/packages\/(core|theme)\//, /^(stream|fs|path|crypto|bwip-js|convert-units|fit-file-parser|@indic-transliteration\/sanscript|ical.js|papaparse|ajv|ajv-formats|yaml|ipaddr.js|@formatjs\/.*|fast-xml-parser|fast-xml-builder|fast-uri|semver|rrule|ts-fsrs|@open-spaced-repetition\/.*)$|^ajv(\/.*)?$|\/packages\/(import|runtime\/formats)\//];
+const STUB = [/\/packages\/blocks\/fsrs/, /\/packages\/(ai|runtime)\/toolhost/, /\/packages\/runtime\/(starters|bundled|targets)/, /\/packages\/device\/(?!id)/, /\/packages\/native\//, /\/packages\/(sync\/(sign|session)|runtime\/session\/session)/, /\/packages\/device\/quickadd/, /^(react|react-native|expo)([-/].*)?$/, /\/packages\/(core|theme)\//, /^(stream|fs|path|crypto|bwip-js|convert-units|fit-file-parser|@indic-transliteration\/sanscript|ical.js|papaparse|ajv|ajv-formats|yaml|ipaddr.js|@formatjs\/.*|fast-xml-parser|fast-xml-builder|fast-uri|semver|rrule|decimal\.js|temporal-polyfill|libphonenumber-js(\/.*)?|chrono-node|ts-fsrs|@open-spaced-repetition\/.*)$|^ajv(\/.*)?$|\/packages\/(import|runtime\/formats)\//];
 const stubs = {
   name: "stubs",
   setup(b) {
+    b.onResolve({ filter: /(^|\/)locales\/index\.js$/ }, (a) => (/[\\/]node_modules[\\/]zod[\\/]/.test(a.importer) ? { path: resolve(root, "scripts/zod-locales.js") } : undefined)); // zod's messages in English only, as metro.config.js does for the phone
     b.onResolve({ filter: /.*/ }, (a) => {
       const p = a.path.startsWith(".") ? resolve(a.resolveDir, a.path) : a.path.replace(/^@utopia\/([^/]+)\//, "/packages/$1/"); // package names match the STUB paths too (ADR 0097)
       if (STUB.some((r) => r.test(p))) return { path: a.path, namespace: "stub", pluginData: { dir: a.resolveDir } };
@@ -23,6 +24,7 @@ const stubs = {
 };
 // a Proxy-like module: any named import is a harmless function returning undefined, except the few the runtime reads on the watch
 const stubFor = (p) => {
+  if (/^(decimal\.js|temporal-polyfill|libphonenumber-js|convert-units|chrono-node)/.test(p)) return 'throw new Error("not on the watch");'; // runtime/typefns.ts loads these when an action needs them; it must fail, not count with a stand-in: such an app opens on the phone
   if (/device\/profile/.test(p)) return "export const myName = () => (globalThis.__me || 'Me');";
   const base = (/native\/registry/.test(p) ? "NATIVES: {}, NATIVE: {}, " : "") + (/^ajv/.test(p) ? "Ajv2020: f, Ajv: f, " : ""); // the table of device natives is empty here: a native op says it isn't available
   return `const f = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : f), apply: () => f, construct: () => f }); module.exports = new Proxy({ __esModule: true, default: f, ${base} }, { get: (t, k) => (k in t ? t[k] : f) });`;

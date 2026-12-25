@@ -47,7 +47,7 @@ Leave **Time zone** empty and the event happens at that time wherever you are. T
 
 ## Reminders
 
-Two reminders per event, from "At start" to "1 day before". A repeating event reminds you before each date. Reminders are kept up to date once a day and after every sync. They follow [what works where](devices.md): on the web only while a Utopia tab is open.
+Two reminders per event, from "At start" to "1 day before". A repeating event reminds you before each date. Phones hold at most 64 reminder times for all apps together: each reminder's next time comes first, and Utopia sets the later ones when it is opened or runs in the background. Reminders are kept up to date once a day and after every sync. They follow [what works where](devices.md): on the web only while a Utopia tab is open.
 
 ## Invites and replies
 
@@ -71,12 +71,13 @@ Everything syncs between your own devices already (see [Storage and sync](storag
 | Your phone calendar | **Bring in phone calendar** (phones only). **Phone calendar** in an event adds it there. | In; out one event at a time. |
 | A file | **Open .ics file** and **Export all as .ics**. | Both ways, by hand. |
 
-How a sync decides: the newer change wins. An event changed here since the last sync is kept and sent. One deleted on the other side and untouched here goes here too; one you delete here is deleted there at the next sync. Your categories, tasks and reminders stay yours even when a newer copy comes in. Each sync says how many came in, changed, went and were sent.
+How a sync decides: the newer change wins. An event changed here since the last sync is kept and sent. One deleted on the other side and untouched here goes here too; one you delete here is deleted there at the next sync, unless you bring it back with Undo first. Your categories, tasks and reminders stay yours even when a newer copy comes in. Each sync says how many came in, changed, went and were sent.
 
 Limits:
 
-- Google: the primary calendar only, up to 2,500 events in the window. A single date you moved in a repeating event stays on this device; Google's own moved dates come in.
-- CalDAV: changes to events made in other apps go back only where the server names each event's file after its id (Radicale and Baïkal do); otherwise that send fails and the sync stops there with the server's reason. A server that doesn't hand out a whole calendar at its address can't be read.
+- Google: the primary calendar only, up to 12,500 events in the window; with more, the sync stops and changes nothing. A single date you moved in a repeating event stays on this device; Google's own moved dates come in.
+- CalDAV: changes to events made in other apps go back only where the server names each event's file after its id (Radicale and Baïkal do); otherwise that send fails and the sync stops there with the server's reason, and one you delete here comes back. A server that doesn't hand out a whole calendar at its address can't be read.
+- Phone calendar: **Bring in phone calendar** reads 30 days back to a year ahead, at most 500 events; a repeating event counts once. With more than that, the later ones are not read, and nothing on those days is removed.
 - Phone calendar: a change made here isn't written back by itself; use **Phone calendar** in the event.
 
 ## For app makers

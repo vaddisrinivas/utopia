@@ -1,7 +1,7 @@
 // The admission gate for every app in apps/: static check, then render every screen and press every button.
 import { catalogV2, compile } from "../scripts/lib/catalog";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { check, lint, parsePackage, surfaces } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
@@ -14,7 +14,6 @@ import { componentTypes, exactIds, renderSample } from "./golden/select";
 
 const PRESS_REST = 5; // buttons pressed per screen on an app that is not a flagship or a family's first
 
-afterEach(cleanup);
 const v2 = new Map(catalogV2().map((p) => [p.utopia.id, p])), catalog = new Map([...v2].map(([id, p]) => [id, compile(p)])); // full files and presets, expanded; the files as written, and as the runtime holds them
 const files = [...catalog.keys()].map((id) => `${id}.utopia.json`);
 const byId = (app: string) => catalog.get(app); // a consumer's provider, among the catalog

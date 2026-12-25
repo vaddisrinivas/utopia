@@ -18,8 +18,14 @@
    },
    {
     "key": "freq",
-    "label": "Freq",
-    "type": "text"
+    "label": "Frequency",
+    "type": "choice",
+    "options": [
+     "Daily",
+     "Weekly",
+     "Once",
+     "As needed"
+    ]
    },
    {
     "key": "note",
@@ -258,11 +264,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

@@ -19,7 +19,13 @@
    {
     "key": "class",
     "label": "Class",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Period 1",
+     "Period 2",
+     "Period 3",
+     "Period 4"
+    ]
    },
    {
     "key": "due",
@@ -296,18 +302,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/due",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -397,7 +391,8 @@
       "title": "x",
       "class": "x",
       "due": "2026-01-01",
-      "collected": false
+      "collected": false,
+      "remind": false
      }
     ]
    }

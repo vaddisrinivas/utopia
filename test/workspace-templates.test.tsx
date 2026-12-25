@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // T2 (ADR 0073): the record apps are Workspace templates. Every template is a valid app that renders every screen and survives every button;
 // every old record app id resolves through the alias map to a template and options that keep its lists, fields and rows; a sample opens with the old data visible.
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { runScript } from "./helpers/inProcess";
 import { readFileSync, readdirSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { check, parsePackage, surfaces } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
@@ -13,7 +13,6 @@ import { fieldsOf, notionDb } from "@utopia/blocks/notionRows";
 import type { Page } from "@utopia/blocks/notion";
 import { fakeDevice } from "./fakeDevice";
 import "./stubs/layout";
-afterEach(cleanup);
 
 type J = Record<string, any>;
 const rd = (f: string) => JSON.parse(readFileSync(f, "utf8"));
@@ -71,7 +70,9 @@ describe("aliases cover every record app", () => {
   });
   it("rich apps (own screens, charts, stats) stay real apps, never aliased (ADR 0073 §7)", () => {
     for (const id of ["billable-hours", "invoice-simple-bills", "split-bills", "calorie-log", "envelope-budget", "run-pace-log", "travel", "fuel-log", "group-expenses", "marathon-plan", "household-os", "homestretch-tasks"]) { expect(index.kept[id], id).toBeTruthy(); expect(aliases[id], id).toBeUndefined(); }
-    expect(index.templates.filter((t) => !t.members.length)).toEqual([]);
+    // a template people could already pick stays when no app of its shape is left (scripts/to-templates.mts, 5fe069f65); no other one may be empty
+    const stays = ["select,text,text,title", "date,number,text,text,text,title", "select,select,title", "date,number,select,title", "date,title"];
+    expect(index.templates.filter((t) => !t.members.length && !stays.includes(t.shape))).toEqual([]);
   });
   it("the ten core apps and the showcase stay real apps", () => { for (const id of ["notes", "money", "habits", "fitness", "food", "my-day", "showcase"]) expect(index.kept[id], id).toBeTruthy(); });
 });

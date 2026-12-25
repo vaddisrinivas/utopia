@@ -24,7 +24,12 @@
    {
     "key": "rare",
     "label": "Rare",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Common",
+     "Rare",
+     "Epic"
+    ]
    },
    {
     "key": "got",
@@ -216,11 +221,6 @@
        ]
       }
      }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
     }
    ]
   },

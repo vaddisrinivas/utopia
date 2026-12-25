@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { bindSvg, cleanSvg, drawBlocked, hostOk, parseDraw, vegaSpec } from "@utopia/blocks/draw";
 import { vegaSvg } from "@utopia/blocks/vega";

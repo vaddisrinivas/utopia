@@ -159,30 +159,30 @@ newer data kept: 2
 
 ## actions
 add_group button={} toast=["Type a deck name"]
-  headless ok "Type a deck name" #67e19d7b69
+  headless ok "Type a deck name" #1f0e745eb9
 again button={} toast=["All done for now 🎉"] native=[["haptic",null]]
   /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#e312066b02
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #fa7bce5d76
+  headless refused "Flashcard Deck: Only part of it was done, and that part is sa…#d796d97d09 #f591d843d1
 ahead button={} toast=["Studying ahead: every card counts"]
   /ui/ahead = true
   /view/cur = {"answer":"Augustus","deck":"History","due":"2026-12-0…#1ae0ff9d8f
   /view/due = [{"answer":"Augustus","deck":"History","due":"2026-12-…#6e2c1ebf7d
-  headless ok "Studying ahead: every card counts" #383b037935
+  headless ok "Studying ahead: every card counts" #13a0fd5e10
 all_groups button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1f0e745eb9
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1f0e745eb9
 dictate button={} native=[["dictate",null]]
   /draft/answer = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
 easy button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#d2ef0eaa36
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#5591c90c62
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #bce10c72e4
+  headless refused "Flashcard Deck: Only part of it was done, and that part is sa…#d796d97d09 #a8d22a280f
 edit button={"id":"s6"} →edit
   /draft/answer = "Lima"
   /draft/deck = "Geography"
@@ -193,15 +193,15 @@ edit button={"id":"s6"} →edit
   /draft/question = "Capital of Peru?"
   /draft/seen = ""
   /ui/editing = "s6"
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #53503c09b2
 good button={} toast=["All done for now 🎉"] native=[["haptic",null]]
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#b9ffb1ff08
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#bf3a53cb92
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "All done for now 🎉" #169420bd5b
+  headless refused "Flashcard Deck: Only part of it was done, and that part is sa…#d796d97d09 #0509711588
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1f0e745eb9
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 quiz button={} →quiz
@@ -215,41 +215,41 @@ quiz button={} →quiz
   /quiz/q/photo = ""
   /quiz/q/question = "“Thank you” in Japanese?"
   /quiz/q/seen = ""
-  headless ok "Done" #15554c259e
+  headless ok "Add at least two cards to quiz yourself" #1f0e745eb9
 quiz_next button={}
-  /quiz/opts = [{"answer":"Lima","deck":"Geography","due":"2026-12-10…#633095eefd
-  /quiz/q/answer = "Augustus"
-  /quiz/q/deck = "History"
-  /quiz/q/due = "2026-12-06"
-  /quiz/q/hint = "Octavian before 27 BC."
-  /quiz/q/id = "s5"
-  /quiz/q/level = 1
+  /quiz/opts = [{"answer":"About 300,000 km/s","deck":"Science","due"…#87f9de3549
+  /quiz/q/answer = "Au"
+  /quiz/q/deck = "Science"
+  /quiz/q/due = "2026-12-07"
+  /quiz/q/hint = "From Latin aurum."
+  /quiz/q/id = "s2"
+  /quiz/q/level = 2
   /quiz/q/photo = ""
-  /quiz/q/question = "First emperor of Rome?"
+  /quiz/q/question = "Chemical symbol for gold?"
   /quiz/q/seen = ""
-  headless ok "Done" #1a52056cdc
+  headless ok "Done" #7051fe6516
 quiz_pick args={} toast=["✓ Right"] native=[["haptic",null]]
   /quiz/picked = ∅
   /quiz/right = 1
   /quiz/total = 1
-  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#46c66bc8a7
+  /reviews = [{"date":"2026-12-01","id":"v12010","ok":true},{"date"…#06f8ee1226
   /view/s/right = 1
   /view/s/today = 1
   /view/trend/13/value = 1
-  headless ok "✗ It's “”" #807757eaac
+  headless ok "✗ It's “”" #902cbcd684
 remove button={} toast=["Card deleted"]
-  headless ok "Card deleted" #67e19d7b69
+  headless ok "Card deleted" #1f0e745eb9
 save button={} toast=["Write the question first"]
-  headless ok "Write the question first" #67e19d7b69
+  headless ok "Write the question first" #1f0e745eb9
 say button={"text":"Capital of Peru?"} native=[["speak","Capital of Peru?"]]
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1f0e745eb9
 share button={} native=[["share","🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemical symbol for gold? — Au\n• First emperor of Rome? — Augustus\n• Longest river…#2608b4f21f
   /ui/out = "🃏 Flashcard Deck\n• Capital of Peru? — Lima\n• Chemic…#7ff9b6cdf1
 show button={}
   /ui/shown = true
-  headless ok "Done" #3d630ad9f6
+  headless ok "Done" #655e061703
 study button={} →study
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #1f0e745eb9
 
 ## expressions ×57
 {"@call":"addDays","args":{"date":{"@call"…#07280a0286 → "2026-03-14"
@@ -307,5 +307,5 @@ study button={} →study
 {"@call":"sort","args":{"by":"due","desc":…#26190133d1 → []
 {"@call":"sort","args":{"by":"label","desc…#c6e8a662a1 → [{"label":"0","value":2},{"label":"1","value":…#56e813d054
 {"@call":"sort","args":{"by":"question","d…#a610ac31e5 → [{"answer":"Lima","deck":"Geography","due":"20…#3767c8e34b
-{"@call":"take","args":{"list":{"@call":"s…#bdf781322b → [{"answer":"Lima","deck":"Geography","due":"20…#b060809eab
+{"@call":"take","args":{"list":{"@call":"s…#bdf781322b → [{"answer":"Lima","deck":"Geography","due":"20…#633095eefd
 {"@call":"today","args":{}} → "2026-03-14"

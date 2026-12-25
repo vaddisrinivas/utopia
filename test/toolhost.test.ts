@@ -1,3 +1,4 @@
+// @no-shell
 // Tool limits: a hanging tool is stopped on time, a memory-hungry one is stopped on bytes, and a stopped tool can't keep reading or writing.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerTools, runTool, ToolStopped, TOOL_LIMITS, type FileIO, type Shown } from "@utopia/runtime/toolhost";

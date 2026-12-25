@@ -1,3 +1,4 @@
+// @no-shell
 import { describe, expect, it } from "vitest";
 import { accept, ask, decline } from "@utopia/sync/requests";
 

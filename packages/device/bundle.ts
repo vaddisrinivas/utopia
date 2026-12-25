@@ -2,6 +2,7 @@
 import { BRAND } from "@utopia/util/brand";
 import { STARTER_IDS } from "@utopia/runtime/startersLoad";
 import slim from "@utopia/profiles/slim.json";
+import { manifest } from "@utopia/net/build";
 
 const b = BRAND.bundle ?? {};
 
@@ -13,8 +14,8 @@ export const hidden = (what: string) => gone.includes(what);
 /** The route a hidden feature lives at, so the shell can send it home. */
 const routes = gone.flatMap((w) => (w.startsWith("/") ? [w] : ["create", "chat", "discover"].includes(w) ? [`/${w}`] : []));
 export const hiddenRoute = (path: string) => !/^\/(settings|docs)?(\/|$)/.test(path) && routes.some((r) => path === r || path.startsWith(`${r}/`));
-/** The relay Settings fills in when sync is off. */
-export const defaultRelay = () => b.relay ?? "";
+/** The relay Settings fills in when sync is off: the custom build's (signed manifest defaults), else the brand's. The person's own choice is read first by every caller. */
+export const defaultRelay = () => manifest()?.defaults?.relay ?? b.relay ?? "";
 
 /** The starter apps a first run installs: the brand's list, else Utopia's own. */
 export const starterIds = () => b.starters ?? STARTER_IDS;

@@ -4,10 +4,11 @@
 //   Output: each lang file gets the missing words appended in en.json order (existing keys keep their order and values; one key per line, as the files are);
 //           the sidecar (default src/shell/strings/untranslated-words.json) maps lang -> words still carrying the English copy that this tool added.
 //   --apply: <drafts.json> is {lang: {English word: hand-written translation}}; it replaces only values still equal to the English word, keeps {placeholders}, and lists the words in the machine-draft sidecar (src/shell/strings/machine-draft-words.json) until a native speaker signs off.
-//   --check: change nothing, exit 1 if any word is missing.  --translate: one batched call to the eval Azure provider (EVAL_AZURE_* env, deployment = --model or EVAL_AZURE_MODEL); off by default.
+//   --check: change nothing, exit 1 if any word is missing, or if a label of a part in catalog/parts has no words in some language: add the English to words/en.json and its drafts with --apply. What stays the same everywhere stands in same-words.json with its reason.  --translate: one batched call to the eval Azure provider (EVAL_AZURE_* env, deployment = --model or EVAL_AZURE_MODEL); off by default.
 import { existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import type { AI } from "@utopia/ai/ai";
+import { core, each } from "../src/shell/strings/shown";
 
 export type Words = Record<string, string>;
 /** The {placeholders} and ${expressions} of a string: a draft must carry exactly the same ones. */
@@ -23,6 +24,20 @@ export type Sidecar = Record<string, string[]>;
 
 /** The words `en` has and `lang` lacks, in en order. */
 export const missing = (en: string[], lang: Words): string[] => en.filter((w) => !(w in lang));
+
+/** The labels a person reads in one part: every shown string that has letters of its own beside its holes and paths. */
+export const labelsOf = ({ summary: _s, computed, ...part }: Record<string, unknown>): string[] => {
+  const out = new Set<string>(), bare = (s: string): string => { const t = s.replace(/\{\{\w+\}\}/g, "").replace(/\$\{[^{}]*\}/g, ""); return t === s ? s : bare(t); };
+  each({ name: "", messages: [], utopia: { id: "part", blocks: part, computed: computed ?? {} } } as never, (s) => { if (/\p{L}{2}/u.test(bare(s))) out.add(s.trim()); return s; });
+  return [...out];
+};
+export type Same = Record<string, { in?: string[]; why: string }>;
+/** Part labels without words, by language: absent, or still the English copy and not in `same`. `has` finds a word as the app does (markers and end punctuation aside). */
+export const partGaps = (parts: Record<string, Record<string, unknown>>, langs: Record<string, Words>, same: Same, has: (s: string, l: Words) => string | undefined): string[] =>
+  Object.entries(parts).flatMap(([id, p]) => labelsOf(p).flatMap((s) => {
+    const ok = same[s] ?? same[core(s)], no = Object.keys(langs).filter((l) => { const v = has(s, langs[l]); return !(ok && (ok.in ?? [l]).includes(l)) && (!v || v === s || v === core(s)); });
+    return no.length ? [`catalog/parts/${id}.json: "${s}" has no words in ${no.join(", ")}`] : [];
+  }));
 
 /** `lang` plus its missing words (English copy or the given translation), existing order untouched. */
 export const fill = (en: string[], lang: Words, translated: Words = {}): { next: Words; added: string[] } => {
@@ -83,5 +98,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const r = await run(dir, sidecar, { check: argv.includes("--check"), ai, drafts: get("apply") ? JSON.parse(readFileSync(get("apply")!, "utf8")) : undefined });
   const n = Object.values(r.added).reduce((a, b) => a + b, 0);
   console.log(`${argv.includes("--check") ? "missing" : "added"} ${n} words across ${Object.values(r.added).filter(Boolean).length} languages`);
-  if (argv.includes("--check") && n) process.exit(1);
+  const J = (f: string) => JSON.parse(readFileSync(f, "utf8")), names = (d: string) => readdirSync(d).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  const gaps = partGaps(Object.fromEntries(names("catalog/parts").map((f) => [f, J(`catalog/parts/${f}.json`)])), Object.fromEntries(names(dir).filter((l) => !["en", "more"].includes(l)).map((l) => [l, J(`${dir}/${l}.json`)])), J("src/shell/strings/same-words.json"), (s, l) => l[s] ?? l[core(s)]);
+  if (gaps.length) console.log(gaps.join("\n"));
+  if (argv.includes("--check") && (n || gaps.length)) process.exit(1);
 }

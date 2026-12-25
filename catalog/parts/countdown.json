@@ -91,9 +91,49 @@
      },
      "then": "Nothing coming up",
      "else": {
-      "@call": "formatString",
+      "@call": "if",
       "args": {
-       "value": "${/view/next.0.{{title}}} in ${/view/s/days} days"
+       "condition": {
+        "@call": "lt",
+        "args": {
+         "a": {
+          "@path": "/view/s/days"
+         },
+         "b": 1
+        }
+       },
+       "then": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/view/next/0/{{title}}} is today"
+        }
+       },
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "lt",
+          "args": {
+           "a": {
+            "@path": "/view/s/days"
+           },
+           "b": 2
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/next/0/{{title}}} is tomorrow"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/next/0/{{title}}} in ${/view/s/days} days"
+          }
+         }
+        }
+       }
       }
      }
     }
@@ -102,23 +142,30 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@call": "isEmpty",
+      "@call": "or",
       "args": {
-       "value": {
-        "@path": "/view/next"
-       }
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/next"
+          }
+         }
+        },
+        {
+         "@call": "lt",
+         "args": {
+          "a": {
+           "@path": "/view/s/days"
+          },
+          "b": 1
+         }
+        }
+       ]
       }
      },
-     "then": {
-      "@call": "addDays",
-      "args": {
-       "date": {
-        "@call": "today",
-        "args": {}
-       },
-       "days": 1
-      }
-     },
+     "then": "",
      "else": {
       "@path": "/view/next/0/{{date}}"
      }

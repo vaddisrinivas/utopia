@@ -1,0 +1,96 @@
+{
+ "family": "travel",
+ "id": "tour-bookings",
+ "name": "Tour Bookings",
+ "icon": "ferris-wheel",
+ "color": "#e07a5f",
+ "category": "Travel",
+ "desc": "Tours and tickets booked for a trip, each with its papers; every currency has its own total.",
+ "item": "tour",
+ "items": "tours",
+ "fields": [
+  {
+   "key": "name",
+   "label": "Name",
+   "type": "text"
+  },
+  {
+   "key": "when",
+   "label": "When",
+   "type": "date"
+  },
+  {
+   "key": "price",
+   "label": "Price",
+   "type": "number",
+   "unit": "$"
+  },
+  {
+   "key": "paid",
+   "label": "Paid",
+   "type": "bool"
+  },
+  {
+   "key": "kind",
+   "label": "Kind",
+   "type": "choice",
+   "options": [
+    "Tour",
+    "Ticket",
+    "Transfer",
+    "Other"
+   ]
+  },
+  {
+   "key": "cur",
+   "label": "Currency",
+   "type": "choice",
+   "options": [
+    "USD",
+    "EUR",
+    "GBP",
+    "CHF",
+    "JPY",
+    "INR",
+    "CAD",
+    "AUD"
+   ]
+  }
+ ],
+ "seed": [
+  {
+   "id": "s1",
+   "name": "Castle visit",
+   "when": "2026-12-15",
+   "price": 28,
+   "paid": true,
+   "kind": "Ticket",
+   "cur": "EUR"
+  },
+  {
+   "id": "s2",
+   "name": "Food tour",
+   "when": "2026-12-16",
+   "price": 65,
+   "paid": false,
+   "kind": "Tour",
+   "cur": "EUR"
+  },
+  {
+   "id": "s3",
+   "name": "River cruise",
+   "when": "2026-12-17",
+   "price": 40,
+   "paid": true,
+   "kind": "Tour",
+   "cur": "USD"
+  }
+ ],
+ "with": [
+  "currency",
+  "attach",
+  "photo",
+  "ics",
+  "dayplan"
+ ]
+}

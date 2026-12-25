@@ -1,4 +1,5 @@
 // The OS in a real browser, two "devices": coming up, cross-app My Day, encrypted sync between devices, a signed source update, trends and better fields.
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { allowIfAsked, body, check, relay, sample, test, url } from "./fixtures";
 
@@ -15,7 +16,11 @@ const sync = async (p: Page) => {
   return body(p);
 };
 
-test("the OS across two devices", async ({ person }) => {
+/** Whether the catalog served here is signed by the publisher this build pins (a build made without the release key is not). */
+const pinned = (JSON.parse(readFileSync("packages/runtime/toolcatalog.json", "utf8")) as { key: string }).key;
+
+test("the OS across two devices", async ({ person, request }) => {
+  const ours = ((await (await request.get(source)).json()) as { signature: { key: string } }).signature.key === pinned;
   const phone = (await person({ viewport: { width: 390, height: 844 } })).page, laptop = (await person({ viewport: { width: 390, height: 844 } })).page;
 
   for (const id of ["habits", "food"]) { // a fresh app is empty: these start on their sample rows
@@ -23,10 +28,21 @@ test("the OS across two devices", async ({ person }) => {
     await allowIfAsked(phone);
     await sample(phone);
   }
+  // Sample rows are left out of Coming up: give the person one dated item of their own
+  await phone.goto(`${url}/app/food`, { waitUntil: "networkidle" });
+  await phone.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem("utopia:data:food")!);
+    data.pantry.push({ id: "mine", name: "My own yoghurt", expires: "2026-12-07" });
+    data.shopping.push({ id: "mine", name: "My own lemons", qty: 1, unit: "", aisle: "Produce", recipe: "", done: false });
+    localStorage.setItem("utopia:data:food", JSON.stringify(data));
+    const habits = JSON.parse(localStorage.getItem("utopia:data:habits")!);
+    habits.habits.push({ ...habits.habits[1], $demo: undefined, id: "mine", name: "My own walk", days: [] });
+    localStorage.setItem("utopia:data:habits", JSON.stringify(habits));
+  });
   // 1. Home: what's coming up across apps
   await phone.clock.install({ time: new Date("2026-12-07T09:00:00") }); // the pantry's expiry dates are fixed: look at it the week they are due
   await phone.goto(url, { waitUntil: "networkidle" });
-  check("home shows what's next across apps", /Coming up[\s\S]*Today · (Food|My Day)/.test(await body(phone))); // the soonest dated item of any app: My Day's sample tasks are due today
+  check("home shows what's next across apps", /Coming up[\s\S]*My own yoghurt[\s\S]*Today · Food/.test(await body(phone))); // the person's own dated item
   await phone.clock.resume(); // the date stays, but time runs again: waitForFunction and the app's own timers need it
 
   // 2. My Day reads Habits + Food after consent
@@ -36,7 +52,9 @@ test("the OS across two devices", async ({ person }) => {
   check("consent details name the other apps' data", /Read your Habits › habits[\s\S]*Read your Food › shopping/.test(await body(phone)));
   await phone.getByRole("button", { name: "Allow & open" }).click();
   await sample(phone);
-  check("My Day shows live habits + shopping", /Habits left[\s\S]*Read 20 pages[\s\S]*To buy[\s\S]*Lemon/.test(await body(phone)));
+  const day = await body(phone);
+  check("My Day shows live habits + shopping", /Habits left[\s\S]*My own walk[\s\S]*To buy[\s\S]*My own lemons/.test(day));
+  check("My Day leaves another app's examples out (4bc82e725)", !/Read 20 pages|Salmon fillets/.test(day));
 
   // 3. Encrypted sync: phone installs an app and checks a habit; the laptop gets both
   await phone.goto(`${url}/app/reading-list`, { waitUntil: "networkidle" });
@@ -54,7 +72,7 @@ test("the OS across two devices", async ({ person }) => {
   const laptopAllow = laptop.getByRole("button", { name: "Allow & open" });
   check("consent doesn't sync: My Day asks again on the laptop", (await laptopAllow.count()) > 0);
   if (await laptopAllow.count()) await laptopAllow.click();
-  const phoneLeft = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:habits")!).habits.filter((h: { done: boolean }) => !h.done).length);
+  const phoneLeft = await phone.evaluate(() => JSON.parse(localStorage.getItem("utopia:data:habits")!).habits.filter((h: { done: boolean; $demo?: boolean }) => !h.done && !h.$demo).length); // examples stay out of other apps
   const laptopLeft = ((await body(laptop)).match(/Habits left([\s\S]*?)To buy/)?.[1].match(/🔥/g) ?? []).length; // My Day lists the habits still owed today
   check(`laptop's My Day sees the phone's habit check (${phoneLeft} left)`, laptopLeft === phoneLeft);
 
@@ -78,6 +96,10 @@ test("the OS across two devices", async ({ person }) => {
   await phone.goto(`${url}/discover?q=Reward%20Chart`, { waitUntil: "networkidle" }); // the global box (/find) lists only apps to open or get, never an Update: Discover opens narrowed from ?q=
   check("Discover offers the source's update", (await body(phone)).includes("Update"));
   await phone.getByText("Update").first().click();
+  if (!ours) { // signed by another than this build's publisher: it is not an update from them, so it asks, and what it may do is asked again
+    await phone.getByRole("button", { name: "Replace Reward Chart" }).click();
+    await allowIfAsked(phone);
+  }
   await phone.waitForURL(new RegExp(`/app/${upd}`), { timeout: 10000 }).catch(() => undefined);
   check("Update downloads the full app from the source and opens it", new RegExp(`/app/${upd}`).test(phone.url()));
   await phone.goto(`${url}/settings`, { waitUntil: "networkidle" });

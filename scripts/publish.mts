@@ -21,6 +21,7 @@ import { score } from "./score.mts";
 import { derive } from "@utopia/runtime/targets";
 import { append as appendLog } from "@utopia/sync/transparency";
 import type { Signoffs } from "@utopia/runtime/review";
+import { needsProblem } from "@utopia/spec/src/needs";
 import { fingerprint, keygen, keyOf, moveNote, recoveryNote, rev as revOf, sign, type KeyNote } from "@utopia/spec/sign";
 
 const kindAt = process.argv.indexOf("--kind"), kind = (kindAt > 0 ? process.argv[kindAt + 1] : "apps") as Kind;
@@ -75,6 +76,7 @@ const index: object[] = [];
 let key = "";
 for (const { pkg, f } of catalogFiles()) {
   if (check(pkg).length) continue;
+  if (needsProblem(pkg).length) throw new Error(`${f}: ${needsProblem(pkg)[0]}`); // an older Utopia would answer with a wall of names
   pkg.utopia.rev = revOf(pkg);
   const signed = sign(pkg, secret, notes);
   key = signed.signature!.key;

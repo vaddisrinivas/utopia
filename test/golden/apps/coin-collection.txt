@@ -1,56 +1,94 @@
 # coin-collection — Coin Collection
 
 ## data
-start #d7a319f116 coins:[3] draft:object ui:object view:object $me:object
+start #25b6811213 coins:[3] columns:[5] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "coin"
 computed /view/desc = false
-computed /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#d3c79a6406
+computed /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#bd7edb3083
 computed /view/s/count = 3
-computed /view/base = [{"coin":"Morgan dollar","grade":"XF","id":"s1","slabb…#053fec7fd3
+computed /view/base = [{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#1bd8f6ba2c
 computed /view/s/done = 2
-computed /view/s/total = 5840
+computed /view/s/total = 3
 computed /view/s/avg = 1946.7
+computed /view/chart = [{"label":"XF","value":1},{"label":"Fine","value":1},{…#834a4f154d
 computed /view/s/pct = 67
+computed /view/same = []
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
+computed /view/locked = false
+computed /view/ai_names = "Morgan dollar, Silver Eagle, Wheat penny"
 computed /view/md = "# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny"
-computed /view/chart = [{"label":"XF","value":1881},{"label":"Fine","value":1…#f078b5a671
+computed /view/shown/count = 3
+computed /view/shown/done = 2
 reload same; reopen same
 without /coins: filled
-migrate 0→1: /$golden = 23; /$version = 1
+migrate 0→1: /$golden = 46; /$version = 1
 newer data kept: 2
 
 ## screen home
   Column#root
     Row#head align="center"
       Text#title text="# Coin Collection" weight=1
-      Button#share variant="borderless" action=share{} @accessibility={"label":"Share coins"}
+      Button#share variant="borderless" action=share{} @accessibility={"label":"Share coins"} visible=true
         Icon#share_i name="share-variant-outline"
-      Button#add variant="primary" action=new{}
+      Button#add variant="primary" action=new{} visible=true
         Text#add_t text="+ Coin"
-    Row#stats
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    Row#stats visible=true
       Stat#st_count label="Coins" value=3
       Stat#st_done label="Slabbed" value="2/3"
-      Stat#st_avg label="Avg Year" value=1946.7
-    Tabs#tabs tabs=["Coins","Stats","More"]
+    Tabs#tabs tabs=["Coins","Board","Table","Order","Stats","More"] visible=true
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find coins…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["coin"] options=[{"label":"Coin","value":"coin"},{"label":"Year","value":"year"}]
-          List#list item={"meta":["year","grade"],"sub":"grade","title":"coin"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"Poor","value":"P…#911b8fae09
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["coin"] options=[{"label":"Coin","value":"coin"},{"label":"Year","valu…#7da07af9ee
+          List#list item={"image":"photo","meta":["year","grade"],"title":"coin"}
             rows /view/list ×3
-              item title=["Morgan dollar"] sub=["XF"] meta=[1881,"XF"]
-              … 2 more rows #682c56141f
+              item title=["Morgan dollar"] meta=[1881,"XF"] image=[null]
+              … 2 more rows #c5177aba87
             primary "Reopen" action=toggle{"id":"s1","v":true}
             action "Edit" action=edit{"id":"s1"}
-            action "Duplicate" action=dup{"coin":"Morgan dollar","grade":"XF","id":"s1"…#f6ac3c41d3
+            action "Duplicate" action=dup{"coin":"Morgan dollar","grade":"XF","id":"s1"…#3b4ee9d999
+            action "Read aloud" action=speak{"more":"","text":"Morgan dollar"}
             action "Delete" action=delete_row{"id":"s1"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_board
+          Board#board data=[{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#1bd8f6ba2c columns=[{"label":"Poor","name":"Poor","value":"Poor"},{"label…#560967e884 field="grade" titleKey="coin" open={"event":{"context":{},"name":"edit"}} @accessibility={"label":"Coins board: hold a card and drag it to another column"}
+      tab 2:
+        Column#t_tbl
+          List#tbl item={"edit":true,"meta":[{"editable":"number","field":"yea…#e73f393097 grid={"add":{"action":{"event":{"name":"row_add"}},"label":…#db26bbeaf2
+            rows /view/list ×3
+              item title=["Morgan dollar"] edit=[null] meta=[1881,"XF",true]
+              … 2 more rows #4965b1e87f
+            primary "Edit" action=edit{"id":"s1"}
+      tab 3:
+        Column#t_arr
+          Text#arr_hint variant="caption" text="Drag a row, or hold it on a touch screen, to put it where you want."
+          List#arr drag=true
+            rows /coins ×3
+              Row#arr_row align="center"
+                Text#arr_t text="Morgan dollar" weight=1
+                Button#arr_up variant="borderless" action=move_up{"id":"s1"} @accessibility={"label":"Move up"}
+                  Icon#arr_up_i name="arrow-up"
+                Button#arr_dn variant="borderless" action=move_down{"id":"s1"} @accessibility={"label":"Move down"}
+                  Icon#arr_dn_i name="arrow-down"
+              … 2 more rows #9996c4d9dc
+      tab 4:
         Column#t_stats
           Ring#progress value=2 max=3 size=92 label="2 of 3 Slabbed"
+          Plot#chart variant="donut" title="By Grade" data=[{"label":"XF","value":1},{"label":"Fine","value":1},{…#834a4f154d
           Text#stats_note variant="caption" text="3 coins"
-      tab 2:
+      tab 5:
         Column#t_more
+          Row#ai_row
+            Button#ai_sum action=ai_summary{}
+              Text#ai_sum_t text="Summarize"
+            Button#ai_next action=ai_next_do{}
+              Text#ai_next_t text="What next?"
+          Text#ai_out text=""
           Row#share_row
             Button#sh_live action=live{}
               Text#sh_live_t text="Share live"
@@ -60,74 +98,118 @@ newer data kept: 2
               Text#sh_print_t text="Print"
             Button#sh_pdf action=pdf{}
               Text#sh_pdf_t text="PDF"
+          Button#voice_add variant="borderless" action=speak_add{}
+            Text#voice_add_t text="Add by voice"
 
 ## screen add
   Column#root
     Text#title text="## New coin"
-    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
-    TextField#in_year label="Year" variant="number" value=1700
-    TextField#in_grade label="Grade" variant="shortText" value="Poor" placeholder="e.g. XF"
-    CheckBox#in_slabbed label="Slabbed" value=false
-    Button#save variant="primary" action=save{}
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f suggest=[{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#1bd8f6ba2c suggestKey="coin" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_year label="Year" variant="number" value=0 visible=true
+    ChoicePicker#in_grade label="Grade" displayStyle="chips" value=["Poor"] options=[{"label":"Poor","value":"Poor"},{"label":"Fine","valu…#96cd15b500 visible=true
+    CheckBox#in_slabbed label="Slabbed" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
+      Text#f_scan_t text="Scan barcode or QR"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit coin"
-    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f
-    TextField#in_year label="Year" variant="number" value=1700
-    TextField#in_grade label="Grade" variant="shortText" value="Poor" placeholder="e.g. XF"
-    CheckBox#in_slabbed label="Slabbed" value=false
-    Text#f_hist_h text="### History"
-    List#f_hist
+    Row#lock_row visible=false
+      Button#lock_btn action=unlock{}
+        Text#lock_btn_t text="Unlock"
+    TextField#in_coin label="Coin" variant="shortText" value="" placeholder="e.g. Morgan dollar" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#bb0c31b02f suggest=[{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#1bd8f6ba2c suggestKey="coin" visible=true
+    Text#f_title_same variant="caption" text="In the list already: " visible=false
+    TextField#in_year label="Year" variant="number" value=0 visible=true
+    ChoicePicker#in_grade label="Grade" displayStyle="chips" value=["Poor"] options=[{"label":"Poor","value":"Poor"},{"label":"Fine","valu…#96cd15b500 visible=true
+    CheckBox#in_slabbed label="Slabbed" value=false visible=true
+    TextField#in_notes label="Notes" variant="longText" value="" visible=true
+    Button#f_notes_dict action=dictate{} visible=true
+      Text#f_notes_dict_t text="Dictate notes"
+    Text#f_code variant="caption" text="" visible=true
+    Button#f_scan action=scan{} visible=true
+      Text#f_scan_t text="Scan barcode or QR"
+    Image#f_photo variant="mediumFeature" url="" description="Photo" visible=true
+    Button#f_shot action=photo{} visible=true
+      Text#f_shot_t text="Photo"
+    Button#f_ocr action=ocr{} visible=true
+      Text#f_ocr_t text="Read the words in the photo"
+    Svg#f_bar svg="" width=220 height=70 visible=true
+    QR#f_qr value="" size=120 visible=false
+    Button#f_find_code visible=false action=code_find{"code":""}
+      Text#f_find_code_t text="Look up the code"
+    Text#f_hist_h text="### History" visible=true
+    List#f_hist visible=true
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
-    Button#save variant="primary" action=save{}
+        Text#h_row variant="caption" text="now"
+    Button#save variant="primary" action=save{} visible=true
       Text#save_t text="Save"
-    Button#del action=remove{}
+    Button#del action=remove{} visible=true
       Text#del_t text="Delete coin"
-    Button#cancel variant="borderless" action=cancel{}
+    Button#cancel variant="borderless" action=cancel{} visible=true
       Text#cancel_t text="Cancel"
-    Button#f_scan action=scan{}
-      Text#f_scan_t text="🔳 Scan barcode / QR"
-    Button#f_look action=look{"code":""}
-      Text#f_look_t text="🔎 Look up code"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## actions
+add_by_voice args={} toast=["Say what to add"]
+  headless ok "Done" #3f85bcaa90
+ai_next_do button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
+ai_summary button={}
+  /ui/ai = "AI says hi"
+  headless refused "AI is not connected — add a key in Utopia settings"
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b8a567226d
+code_find button={"code":""} native=[["openUrl","https://www.google.com/search?q="]]
 delete_row button={"id":"s1"} toast=["Coin deleted"]
-  /coins = [{"coin":"Wheat penny","grade":"Fine","id":"s2","slabb…#c0ad416f1a
-  /view/base = [{"coin":"Wheat penny","grade":"Fine","id":"s2","slabb…#c0ad416f1a
-  /view/chart = [{"label":"Fine","value":1944},{"label":"UNC","value":2015}]
-  /view/list = [{"coin":"Silver Eagle","grade":"UNC","id":"s3","slabb…#bde78b3638
+  /coins = [{"coin":"Wheat penny","grade":"Fine","id":"s2","notes…#55c6d2dd31
+  /view/ai_names = "Silver Eagle, Wheat penny"
+  /view/base = [{"coin":"Wheat penny","grade":"Fine","id":"s2","notes…#55c6d2dd31
+  /view/chart = [{"label":"Fine","value":1},{"label":"UNC","value":1}]
+  /view/list = [{"coin":"Silver Eagle","grade":"UNC","id":"s3","notes…#ce559b9111
   /view/md = "# Coin Collection\n\n- Silver Eagle\n- Wheat penny"
   /view/s/avg = 1979.5
   /view/s/count = 2
   /view/s/done = 1
   /view/s/pct = 50
-  /view/s/total = 3959
-  headless ok "Coin deleted" #67e19d7b69
-dup button={"coin":"Morgan dollar","grade":"XF","id":"s1","slabbed":true,"year":1881} toast=["Coin copied"] native=[["haptic",null]]
-  /coins = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#7f71b57f4b
-  /view/base = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#7f71b57f4b
-  /view/chart/0/value = 3762
-  /view/list = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#514ba2ec73
+  /view/s/total = 2
+  /view/shown/count = 2
+  /view/shown/done = 1
+  headless ok "Coin deleted" #b8a567226d
+dictate button={} native=[["dictate",null]]
+  /draft/notes = "two lattes and a croissant"
+  /ui/heard = "two lattes and a croissant"
+dup button={"coin":"Morgan dollar","grade":"XF","id":"s1","notes":"","sla…#3b4ee9d999 toast=["Coin copied"] native=[["haptic",null]]
+  /coins = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#8d5091f5f3
+  /view/ai_names = "Morgan dollar, Morgan dollar, Silver Eagle, Wheat penny"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#8d5091f5f3
+  /view/chart/0/value = 2
+  /view/list = [{"at":"2026-03-14T15:09:26.000Z","coin":"Morgan dolla…#2ce39786fe
   /view/md = "# Coin Collection\n\n- Morgan dollar\n- Morgan dollar…#3058872c3f
   /view/s/avg = 1930.3
   /view/s/count = 4
   /view/s/done = 3
   /view/s/pct = 75
-  /view/s/total = 7721
-  headless ok "Coin copied" #f8a43482c9
+  /view/s/total = 4
+  /view/shown/count = 4
+  /view/shown/done = 3
+  headless ok "Coin copied" #4410331889
 edit button={"id":"s1"} →edit
   /draft/code = ∅
   /draft/coin = "Morgan dollar"
@@ -137,57 +219,133 @@ edit button={"id":"s1"} →edit
   /draft/slabbed = true
   /draft/year = 1881
   /ui/editing = "s1"
-  /view/history/0/item = {"coin":"Morgan dollar","grade":"XF","id":"s1","slabbe…#f6ac3c41d3
-  headless ok "Done" #e12a2c567e
+  /view/history/0/item = {"coin":"Morgan dollar","grade":"XF","id":"s1","notes"…#3b4ee9d999
+  headless ok "Done" #b61e6e31c2
 live button={} native=[["invite",null]]
-look button={"code":""} toast=["Scan a code first"]
+move_down button={"id":"s1"}
+  /coins/0/coin = "Wheat penny"
+  /coins/0/grade = "Fine"
+  /coins/0/id = "s2"
+  /coins/0/slabbed = false
+  /coins/0/year = 1944
+  /coins/1/coin = "Morgan dollar"
+  /coins/1/grade = "XF"
+  /coins/1/id = "s1"
+  /coins/1/slabbed = true
+  /coins/1/year = 1881
+  /view/base/0/coin = "Wheat penny"
+  /view/base/0/grade = "Fine"
+  /view/base/0/id = "s2"
+  /view/base/0/slabbed = false
+  /view/base/0/year = 1944
+  /view/base/1/coin = "Morgan dollar"
+  /view/base/1/grade = "XF"
+  /view/base/1/id = "s1"
+  /view/base/1/slabbed = true
+  /view/base/1/year = 1881
+  /view/chart/0/label = "Fine"
+  /view/chart/1/label = "XF"
+  headless refused "Coin Collection: What it was to change isn't there, so nothing changed"
+move_up button={"id":"s1"}
+  headless refused "Coin Collection: What it was to change isn't there, so nothing changed"
 new button={} →add
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #b8a567226d
+ocr button={} toast=["Take a photo first"]
+  headless ok "Take a photo first" #b8a567226d
 pdf button={} native=[["pdf",{"text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny","title":"Coin Collection"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny","title":"Coin Collection"}]]
 remove button={} toast=["Coin deleted"]
-  headless ok "Coin deleted" #67e19d7b69
+  headless ok "Coin deleted" #b8a567226d
+row_add args={} native=[["haptic",null]]
+  /coins = [{"at":"2026-03-14T15:09:26.000Z","code":"","coin":"Ne…#ffb6656571
+  /view/ai_names = "Morgan dollar, New coin, Silver Eagle, Wheat penny"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","code":"","coin":"Ne…#ffb6656571
+  /view/chart = [{"label":"Poor","value":1},{"label":"XF","value":1},{…#5a14378ad2
+  /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#4e9803521d
+  /view/md = "# Coin Collection\n\n- Morgan dollar\n- New coin\n- S…#8a4d8f32b8
+  /view/s/avg = 1460
+  /view/s/count = 4
+  /view/s/pct = 50
+  /view/s/total = 4
+  /view/shown/count = 4
+  headless ok "Done" #f3e5e03d65
 save button={} toast=["Coin is required"]
-  headless ok "Coin is required" #67e19d7b69
+  headless ok "Coin is required" #b8a567226d
 scan button={} native=[["scan",null],["haptic",null]]
   /draft/code = "https://utopia.dev"
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"coin-collection.md","text":"# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\n- Wheat penny"}]]
-share button={} native=[["share","🪙 Coin Collection\n• Morgan dollar\n• Silver Eagle\n• Wheat penny"]]
+share button={} native=[["share","Coin Collection\n• Morgan dollar\n• Silver Eagle\n• Wheat penny"]]
+speak button={"more":"","text":"Morgan dollar"} native=[["speak","Morgan dollar. "]]
+  headless ok "Done" #b8a567226d
+speak_add button={} native=[["dictate",null],["haptic",null]]
+  /coins = [{"at":"2026-03-14T15:09:26.000Z","coin":"two lattes a…#c9a9a11d4b
+  /ui/said = "two lattes and a croissant"
+  /view/ai_names = "Morgan dollar, Silver Eagle, two lattes and a croissant, Wheat penny"
+  /view/base = [{"at":"2026-03-14T15:09:26.000Z","coin":"two lattes a…#c9a9a11d4b
+  /view/chart = [{"label":"—","value":1},{"label":"XF","value":1},{"la…#41a4bac592
+  /view/list = [{"coin":"Morgan dollar","grade":"XF","id":"s1","notes…#830a01209f
+  /view/md = "# Coin Collection\n\n- Morgan dollar\n- Silver Eagle\…#37a0847753
+  /view/s/count = 4
+  /view/s/pct = 50
+  /view/s/total = 4
+  /view/shown/count = 4
 toggle button={"id":"s1","v":true} native=[["haptic",null]]
   /coins/0/slabbed = false
   /view/base/0/slabbed = false
   /view/list/0/slabbed = false
   /view/s/done = 1
   /view/s/pct = 33
-  headless ok "Done" #67e19d7b69
+  /view/shown/done = 1
+  headless refused "Coin Collection: What it was to change isn't there, so nothing changed"
+unlock button={} native=[["unlock",null]]
+  /$open = true
 
-## expressions ×27
+## expressions ×46
+{"@call":"and","args":{"values":[{"@call":…#e51488f38a → false
+{"@call":"and","args":{"values":[{"@call":…#4764c6c487 → false
+{"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
 {"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
+{"@call":"barcode","args":{"kind":"code128…#18cb11080e → ""
 {"@call":"concat","args":{"values":["# Coi…#4aebceeb7b → "# Coin Collection\n\n- Morgan dollar\n- Silve…#e879928e1a
-{"@call":"concat","args":{"values":["🪙 Coi…#45ab47eb88 → "🪙 Coin Collection\n• Morgan dollar\n• Silver …#ccebadb320
+{"@call":"concat","args":{"values":["Coin …#5bc25985fd → "Coin Collection\n• Morgan dollar\n• Silver Ea…#5be72d6250
+{"@call":"concat","args":{"values":["In th…#98cf485d41 → "In the list already: "
+{"@call":"concat","args":{"values":[{"@pat…#f8b696ea60 → ". "
+{"@call":"concat","args":{"values":[{"@pat…#e548dea64d → ""
+{"@call":"concat","args":{"values":[{"@pat…#af63060d5c → ""
 {"@call":"count","args":{"list":{"@path":"…#8980cb9d6a → 2
+{"@call":"count","args":{"list":{"@path":"/coins"}}} → 3
 {"@call":"find","args":{"id":{"@path":"/$e…#873dd7f2d8 → null
 {"@call":"first","args":{"value":{"@path":"/draft/grade"}}} → "Poor"
 {"@call":"formatString","args":{"value":"$…#204e0d034d → "3 coins"
 {"@call":"formatString","args":{"value":"$…#3bc8370378 → "2 of 3 Slabbed"
 {"@call":"formatString","args":{"value":"$…#1be0052ebf → "2/3"
+{"@call":"formatString","args":{"value":"F…#bfb968f6a0 → "From these coins what should I do next, and w…#a45280a81a
+{"@call":"formatString","args":{"value":"I…#e6a8742a31 → "In three short lines summarize my coins: Morg…#7c2bb6d503
 {"@call":"formatString","args":{"value":"h…#cf6e351c4f → "https://www.google.com/search?q="
-{"@call":"groupSum","args":{"by":"grade","…#5908c440fc → [{"label":"XF","value":1881},{"label":"Fine","…#f078b5a671
+{"@call":"groupCount","args":{"field":"gra…#f967c21454 → [{"label":"XF","value":1},{"label":"Fine","val…#834a4f154d
+{"@call":"if","args":{"condition":{"@call"…#ae32402a96 → [{"coin":"Morgan dollar","grade":"XF","id":"s1…#bd7edb3083
+{"@call":"if","args":{"condition":{"@call"…#9b094fe4fe → []
 {"@call":"if","args":{"condition":{"@call"…#41ec6cd414 → ""
+{"@call":"if","args":{"condition":{"@call"…#3185c82b49 → ""
 {"@call":"if","args":{"condition":{"@call"…#0d034b719b → "coin"
+{"@call":"if","args":{"condition":{"@path"…#00cd73299f → [{"coin":"Morgan dollar","grade":"XF","id":"s1…#1bd8f6ba2c
+{"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
+{"@call":"if","args":{"condition":{"@path"…#4ea839f3dc → 2
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 3
 {"@call":"if","args":{"condition":{"@path"…#67ef6a93d1 → "Done"
-{"@call":"isEmpty","args":{"value":{"@path…#f3aaded6ca → true
+{"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/coin"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"itemHistory","args":{"id":{"@pat…#35c2086b73 → [{"at":"","changed":[],"item":null,"why":"now"}]
+{"@call":"join","args":{"list":{"@call":"p…#9c4cedf1c5 → "Morgan dollar, Silver Eagle, Wheat penny"
 {"@call":"length","args":{"value":{"@path":"/coins"}}} → 3
+{"@call":"not","args":{"value":{"@call":"i…#a1517a6fb3 → false
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
+{"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#7086af7ef7 → false
 {"@call":"percent","args":{"total":{"@path…#671b6e6d6b → 67
 {"@call":"required","args":{"value":{"@pat…#4ba4b17fdf → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#2f0ee70bbc → 1946.7
-{"@call":"round","args":{"digits":2,"value…#b05486ddb0 → 5840
-{"@call":"sort","args":{"by":"coin","desc"…#ca36d650f2 → [{"coin":"Morgan dollar","grade":"XF","id":"s1…#d3c79a6406

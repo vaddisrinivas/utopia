@@ -70,6 +70,7 @@ object Watch {
       when (o) {
         "get" -> if (k in keep) notes[k]?.toByteArray() else file(c, k).takeIf { it.exists() }?.readBytes()
         "set" -> { if (k in keep) notes[k] = String(b) else { val f = file(c, k); val t = File(f.path + ".tmp"); t.writeBytes(b); t.renameTo(f); if (k.startsWith("data:")) main.post { changed?.invoke() } }; null }
+        "zone" -> java.util.TimeZone.getDefault().id.toByteArray()
         "fetch" -> { fetch(c, k, String(b)); null }
         else -> null
       }

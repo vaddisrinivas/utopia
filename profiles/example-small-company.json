@@ -1,0 +1,14 @@
+{
+  "$schema": "./profile.schema.json",
+  "name": "example-small-company",
+  "description": "A small company's Android app: six work apps, no AI, one company relay, smaller file and message limits",
+  "platforms": ["android-apk"],
+  "features": { "ai": [] },
+  "apps": {
+    "allow": ["my-day", "notes", "action-items", "attendance", "billable-hours", "booking-calendar"],
+    "starters": ["my-day", "notes", "action-items", "attendance", "billable-hours", "booking-calendar"]
+  },
+  "limits": { "egress": ["relay.company.example"], "storageMB": 50, "maxApps": 12, "aiPerDay": 0, "fileKB": 256, "bridgeKB": 100 },
+  "controls": { "relays": ["relay.company.example"] },
+  "branding": { "name": "Company Work", "locale": "en", "relay": "relay.company.example" }
+}

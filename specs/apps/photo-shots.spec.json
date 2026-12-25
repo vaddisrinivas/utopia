@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "events",
   "id": "photo-shots",
   "name": "Shot List",
   "icon": "camera",
@@ -19,17 +19,29 @@
    {
     "key": "genre",
     "label": "Genre",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Landscape",
+     "Portrait",
+     "Street",
+     "Macro",
+     "Astro"
+    ]
    },
    {
     "key": "when",
-    "label": "When",
+    "label": "Planned day",
     "type": "date"
    },
    {
     "key": "captured",
     "label": "Captured",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -37,403 +49,36 @@
     "id": "s1",
     "shot": "Sunrise at the pier",
     "genre": "Landscape",
-    "when": "2026-11-14",
-    "captured": false
+    "when": "2027-01-13",
+    "captured": false,
+    "notes": ""
    },
    {
     "id": "s2",
     "shot": "Market vendors",
     "genre": "Street",
-    "when": "2026-11-09",
-    "captured": true
+    "when": "2027-01-08",
+    "captured": true,
+    "notes": ""
    },
    {
     "id": "s3",
     "shot": "Frost on leaves",
     "genre": "Macro",
-    "when": "2026-12-02",
-    "captured": false
+    "when": "2027-01-31",
+    "captured": false,
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "place",
+   "stillopen"
   ],
   "omit": [
-   "arplace"
+   "zone",
+   "guests"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/chart": {
-    "@call": "groupCount",
-    "args": {
-     "list": {
-      "@path": "/shots"
-     },
-     "field": "genre"
-    }
-   },
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "when",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/shots"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "genre": {
-         "@path": "/ui/f/0"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📷 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/shot"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Shot is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/shots",
-         "top": true,
-         "item": {
-          "shot": {
-           "@path": "/draft/shot"
-          },
-          "genre": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/genre"
-            }
-           }
-          },
-          "when": {
-           "@path": "/draft/when"
-          },
-          "captured": {
-           "@path": "/draft/captured"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/shots",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "shot": {
-           "@path": "/draft/shot"
-          },
-          "genre": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/genre"
-            }
-           }
-          },
-          "when": {
-           "@path": "/draft/when"
-          },
-          "captured": {
-           "@path": "/draft/captured"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/when"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📷 ${/draft/shot}"
-           }
-          },
-          "body": "Shot List reminder",
-          "at": {
-           "@path": "/draft/when"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Shot saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📷 Shot List\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "shot"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/when",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/shot"
-        },
-        "at": {
-         "@path": "/draft/when"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "shots": {
-     "text": "shot",
-     "date": "when"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "eca62bb8fbded80f"
-   }
-  },
-  "permissions": [
-   "camera",
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "shot": "",
-    "genre": [
-     "Landscape"
-    ],
-    "when": "",
-    "captured": false,
-    "photo": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "when"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -444,7 +89,19 @@
       "shot": "x",
       "genre": "x",
       "when": "2026-01-01",
-      "captured": false
+      "captured": false,
+      "notes": "x",
+      "photo": "x",
+      "lat": 0,
+      "lng": 0,
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

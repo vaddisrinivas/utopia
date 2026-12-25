@@ -1,7 +1,8 @@
 # nutri-meal-plan-week — Weekly Meal Plan
 
 ## data
-start #7ab4853508 meals:[51] recipes:[12] ingredients:[43] shop:[24] weights:[8] waterlog:[10] exercise:[6] fasts:[4] fastcur:[0] goals:object stats:object rem:object ex:object draft:object rcp:object ing:object prof:object ui:object view:object $me:object
+start #12492a6520 meals:[51] recipes:[12] ingredients:[43] shop:[24] weights:[8] waterlog:[10] exercise:[6] fasts:[4] fastcur:[0] goals:object stats:object rem:object ex:object draft:object rcp:object ing:object prof:object ui:object view:object moves:[0] $version:number $me:object
+computed /view/moved_waterlog = [{"date":"2026-12-07","glasses":6,"glasses_start":6,"i…#53c87fc969
 computed /view/dow = "6"
 computed /view/wk0 = "2026-03-09"
 computed /view/wk6 = "2026-03-15"
@@ -61,9 +62,10 @@ computed /view/calc/protein = 149
 computed /view/calc/fat = 54
 computed /view/calc/carbs = 214
 computed /view/wchange = -1.6
+computed /view/ingsOf = [{"id":"i1_1","item":"Rolled oats","qty":"50 g","recip…#44272c60c6
 reload same; reopen same
 without /meals: filled
-migrate 0→1: /$golden = 120; /$version = 1
+migrate 0→1: none
 newer data kept: 2
 
 ## screen home
@@ -180,7 +182,7 @@ newer data kept: 2
       Text#save_t text="Save to plan"
     Button#save_e action=plan_eaten{}
       Text#save_e_t text="Save as eaten"
-    Button#del action=plan_rm{} variant="borderless"
+    Button#del action=plan_rm{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=plan_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -270,7 +272,7 @@ newer data kept: 2
     TextField#ing_qty label="Amount" variant="shortText" value=""
     Button#ing_add action=ing_add{}
       Text#ing_add_t text="+ Add ingredient"
-    Button#del action=rcp_rm{} variant="borderless"
+    Button#del action=rcp_rm{} variant="borderless" visible=false
       Text#del_t text=""
     Button#cancel action=rcp_cancel{} variant="borderless"
       Text#cancel_t text="Cancel"
@@ -426,61 +428,63 @@ newer data kept: 2
 
 ## actions
 ai_est button={} toast=["Describe the meal first"]
-  headless ok "Describe the meal first" #d3bca018c6
+  headless ok "Describe the meal first" #50c09dbffa
 ai_use button={} toast=["Tap Estimate first"]
-  headless ok "Tap Estimate first" #d3bca018c6
+  headless ok "Tap Estimate first" #50c09dbffa
 calc_apply button={} toast=["Daily target updated"] native=[["haptic",null]]
   /goals/carbs = 214
   /goals/fat = 54
   /goals/kcal = 1939
   /goals/protein = 149
-  headless ok "Daily target updated" #958e394c19
+  headless ok "Daily target updated" #09ab64f7cf
 coach button={}
   /ui/tip = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 dictate button={} native=[["dictate",null]]
+  /ui/heard = "two lattes and a croissant"
   /ui/say = "two lattes and a croissant"
 eat args={} native=[["haptic",null]]
   /stats/last = "2026-03-14"
   /stats/streak = 1
   /view/streak = 1
-  headless ok "Done" #d3bca018c6
+  headless refused "Weekly Meal Plan: Only part of it was done, and that part is …#09bd2a47f8 #50c09dbffa
 ex_preset button={"kcal":120,"mins":30,"name":"Walk"}
   /ex/kcal = 120
   /ex/name = "Walk"
-  headless ok "Done" #f3c7474c68
+  headless ok "Done" #611f4057c1
 ex_rm button={"id":"e5"}
   /exercise = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
   /view/exlist = [{"date":"2026-12-06","id":"e0","kcal":160,"mins":45,"…#f8f0128d49
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 ex_save button={} toast=["Enter the calories burned"]
-  headless ok "Enter the calories burned" #d3bca018c6
+  headless ok "Enter the calories burned" #50c09dbffa
 fast_done args={} toast=["Fast complete"] native=[["haptic",null]]
   /fastcur = ∅
   /fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#08fb4984fd
   /view/fasts = [{"date":"2026-12-06","goal":16,"hours":16.5,"id":"x0"…#08fb4984fd
-  headless ok "Fast complete" #764de754c6
+  headless ok "Fast complete" #b1f89f7481
 fast_toggle button={} toast=["Fast started"] native=[["notify",{"at":"2026-03-15T07:09:26.000Z","body":"You made it to 16 hours. Time to eat.","id":"fast","title":"Fast complete"}],["haptic",null]]
   /fastcur = [{"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07…#2cbf74845f
   /view/fc = {"at":"2026-03-14T15:09:26.000Z","end":"2026-03-15T07:…#8900f6e813
-  headless ok "Fast started" #f3bf9ce88d
+  headless ok "Fast started" #479841fb5b
 ideas button={}
   /ui/ideas = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 ing_add button={} toast=["Name the recipe first"]
-  headless ok "Name the recipe first" #d3bca018c6
+  headless ok "Name the recipe first" #50c09dbffa
 ing_rm button={"id":"i1_1"}
   /ingredients = [{"id":"i1_2","item":"Milk","qty":"150 ml","recipe":"O…#302521e971
   /view/ings = [{"id":"i1_2","item":"Milk","qty":"150 ml","recipe":"O…#302521e971
-  headless ok "Done" #d3bca018c6
+  /view/ingsOf = [{"id":"i1_2","item":"Milk","qty":"150 ml","recipe":"O…#302521e971
+  headless ok "Done" #50c09dbffa
 pick_day button={"date":"2026-03-09"}
   /ui/day = "2026-03-09"
   /view/day = "2026-03-09"
-  headless ok "Done" #ea9a3323e3
+  headless ok "Done" #d6c27f9662
 plan_cancel button={}
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 plan_eaten button={} toast=["Name the meal first"]
-  headless ok "Name the meal first" #d3bca018c6
+  headless ok "Name the meal first" #50c09dbffa
 plan_edit args={} →plan
   /draft/carbs = ∅
   /draft/date = ∅
@@ -491,13 +495,13 @@ plan_edit args={} →plan
   /draft/protein = ∅
   /draft/slot/0 = ∅
   /ui/editing = ∅
-  headless ok "Done" #b662f80cb9
+  headless ok "Done" #dd28d42053
 plan_new button={"slot":"Dinner"} →plan
   /draft/date = "2026-03-14"
-  headless ok "Done" #b1808b7649
+  headless ok "Done" #00723f4336
 plan_recipe button={"carbs":26,"fat":11,"kcal":210,"name":"Apple and almonds","pr…#fb02903cfc toast=["Planned, and its ingredients are on your shopping list"] native=[["haptic",null]]
   /meals = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#00dc1e9c17
-  /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#8c5cb7dc1e
+  /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#024736cf44
   /view/d/carbs = 26
   /view/d/fat = 11
   /view/d/left = 1729
@@ -506,24 +510,23 @@ plan_recipe button={"carbs":26,"fat":11,"kcal":210,"name":"Apple and almonds","p
   /view/d/protein = 5
   /view/dk/Snack = 210
   /view/dm = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#ee0fbf5b41
-  /view/s/toBuy = 23
+  /view/s/toBuy = 64
   /view/s/wkavg = 30
   /view/s/wkcount = 1
   /view/s/wkplan = 210
-  /view/shop = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#a0db6edb6b
+  /view/shop = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#b5efd95330
   /view/sl/Snack = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#ee0fbf5b41
   /view/wkmeals = [{"at":"2026-03-14T15:09:26.000Z","carbs":26,"date":"2…#ee0fbf5b41
-  headless ok "Planned, and its ingredients are on your shopping list" #50f4c85130
-plan_rm button={} toast=["Meal removed"]
-  /shop = []
-  /view/s/toBuy = 0
-  /view/shop = []
-  headless ok "Meal removed" #8d34a1a9e6
+  headless ok "Planned, and its ingredients are on your shopping list" #1cae9d4280
+plan_rm button={}
+  headless ok "Done" #50c09dbffa
 plan_save button={} toast=["Name the meal first"]
-  headless ok "Name the meal first" #d3bca018c6
+  headless ok "Name the meal first" #50c09dbffa
 rcp_cancel button={}
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 rcp_edit button={"id":"r11","slot":"Snack"} →recipe
+  /ingredients/39/recipeId = "r11"
+  /ingredients/40/recipeId = "r11"
   /rcp/carbs = 26
   /rcp/fat = 11
   /rcp/id = "r11"
@@ -532,21 +535,22 @@ rcp_edit button={"id":"r11","slot":"Snack"} →recipe
   /rcp/prep = 1
   /rcp/protein = 5
   /rcp/slot/0 = "Snack"
+  /ui/pid = "r11"
   /ui/redit = "r11"
   /ui/tgt = "rcp"
-  /view/ings = [{"id":"i11_1","item":"Apple","qty":"1","recipe":"Appl…#fc021240a7
-  headless ok "Done" #41f492874f
+  /view/ings = [{"id":"i11_1","item":"Apple","qty":"1","recipe":"Appl…#c74f3cde2b
+  /view/ingsOf = [{"id":"i11_1","item":"Apple","qty":"1","recipe":"Appl…#c74f3cde2b
+  headless ok "Done" #4e5f4247f0
 rcp_new button={} →recipe
   /ui/tgt = "rcp"
-  headless ok "Done" #901e81967b
-rcp_rm button={} toast=["Recipe deleted"]
-  /ingredients = []
-  /view/ings = []
-  headless ok "Recipe deleted" #e5ca5e18b8
+  headless ok "Done" #de41cc6c17
+rcp_rm button={}
+  /ui/pid = ""
+  headless ok "Done" #ecbfbbe8a7
 rcp_save button={} toast=["Name the recipe first"]
-  headless ok "Name the recipe first" #d3bca018c6
+  headless ok "Name the recipe first" #50c09dbffa
 rem_save button={} toast=["Reminders saved"] native=[["notify",{"at":"2026-03-14T18:00","body":"Pick the meals and the shopping list takes care of itself.","id":"planweek","repeat":["sun"],"titl…#fc76d6d0b3
-  headless ok "Reminders saved" #d3bca018c6
+  headless ok "Reminders saved" #50c09dbffa
 rm_w button={"id":"w7"}
   /view/wchange = -1.5
   /view/wdesc = [{"date":"2026-12-05","id":"w6","kg":82.7},{"date":"20…#182bdeb975
@@ -555,40 +559,43 @@ rm_w button={"id":"w7"}
   /view/wlast/kg = 82.7
   /view/wsort = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
   /weights = [{"date":"2026-11-17","id":"w0","kg":84.2},{"date":"20…#60852a04cd
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 scan button={} native=[["scan",null],["haptic",null],["fetch",{"url":"https://world.openfoodfacts.org/api/v2/product/https://utopia.dev.json?fields=product_name,brands,nutriments"}]]
   /ui/code = "https://utopia.dev"
 search button={} toast=["Type a food to search"]
-  headless ok "Type a food to search" #d3bca018c6
+  headless ok "Type a food to search" #50c09dbffa
 shop_add button={} toast=["Type an item"]
-  headless ok "Type an item" #d3bca018c6
+  headless ok "Type an item" #50c09dbffa
 shop_clear button={} toast=["Ticked items cleared"]
   /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#35b6e6a5f8
   /view/shop = [{"date":"2026-12-08","done":false,"id":"s5","item":"C…#87b40085de
-  headless ok "Ticked items cleared" #b60d3d3b2d
+  headless ok "Ticked items cleared" #50c09dbffa
 shop_rm button={"id":"s5"}
   /shop = [{"date":"2026-12-08","done":false,"id":"s1","item":"G…#7ac92e1a4c
   /view/s/toBuy = 20
   /view/shop = [{"date":"2026-12-09","done":false,"id":"s15","item":"…#9c1bb82549
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 shop_share button={} native=[["share","🛒 Shopping list\n• Greek yogurt\n• Mixed berries\n• Honey\n• Carrots\n• Onion\n• Vegetable stock\n• Turkey mince\n• Pasta\n• Tinned…#7efda070c8
 steps button={} native=[["steps",null],["haptic",null]]
   /ui/steps = 4321
-  headless ok "Done" #4b4f40bbac
+  headless ok "Done" #668b77414f
+take_ingredients args={}
+  headless ok "Done" #50c09dbffa
 use_found args={} toast=["Filled in; review and save"] native=[["haptic",null]]
   /draft/name = "Food"
-  headless ok "Filled in; review and save" #6915ef3faf
+  headless ok "Filled in; review and save" #3f467d4f5b
 use_scanned button={} toast=["Scan a barcode first"]
-  headless ok "Scan a barcode first" #d3bca018c6
+  headless ok "Scan a barcode first" #50c09dbffa
 water_down button={}
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 water_up button={} native=[["haptic",null]]
+  /view/moved_waterlog = [{"date":"2026-12-07","glasses":6,"glasses_start":6,"i…#a8854cbca9
   /view/s/water = 1
-  /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#455ea297b3
-  /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#882f82593c
-  headless ok "Done" #1474e01256
+  /view/wt = {"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14","…#5dd790f686
+  /waterlog = [{"date":"2026-12-07","glasses":6,"id":"h0"},{"date":"…#817cb38952
+  headless ok "Done" #979d0ac7e7
 weigh button={} toast=["Enter your weight"]
-  headless ok "Enter your weight" #d3bca018c6
+  headless ok "Enter your weight" #50c09dbffa
 wk_next button={}
   /ui/day = "2026-03-16"
   /ui/off = 7
@@ -597,9 +604,9 @@ wk_next button={}
   /view/wk6 = "2026-03-22"
   /view/wkend = "2026-03-23"
   /view/wkprev = "2026-03-15"
-  headless ok "Done" #c1874c5fff
+  headless ok "Done" #eca97d3f31
 wk_now button={}
-  headless ok "Done" #d3bca018c6
+  headless ok "Done" #50c09dbffa
 wk_prev button={}
   /ui/day = "2026-03-02"
   /ui/off = -7
@@ -608,12 +615,11 @@ wk_prev button={}
   /view/wk6 = "2026-03-08"
   /view/wkend = "2026-03-09"
   /view/wkprev = "2026-03-01"
-  headless ok "Done" #0d1a29ec26
+  headless ok "Done" #ce27dabff0
 
-## expressions ×167
+## expressions ×182
 {"@call":"add","args":{"a":{"@call":"first…#31ba2cf89e → 16
 {"@call":"add","args":{"a":{"@path":"/view…#549846bbbe → 1939
-{"@call":"add","args":{"a":{"@path":"/view…#82c6de0b12 → 1
 {"@call":"addDays","args":{"date":{"@call"…#cfaca1a313 → "2026-03-09"
 {"@call":"addDays","args":{"date":{"@path"…#7cc1117e6b → "2026-03-08"
 {"@call":"addDays","args":{"date":{"@path"…#7aa8fb37ff → "2026-03-02"
@@ -621,33 +627,41 @@ wk_prev button={}
 {"@call":"addDays","args":{"date":{"@path"…#ac7d551dd5 → "2026-03-16"
 {"@call":"addDays","args":{"date":{"@path"…#29bf804b16 → "2026-03-09"
 {"@call":"addSeconds","args":{"seconds":{"…#809450987d → "2026-03-15T07:09:26.000Z"
-{"@call":"and","args":{"values":[{"@call":…#f31d6a551b → false
+{"@call":"and","args":{"values":[{"@call":…#f948e959e5 → false
 {"@call":"concat","args":{"values":["**",{…#0282006f1d → "**Mon 9 Mar**"
 {"@call":"concat","args":{"values":["🛒 Sho…#d9538f63d7 → "🛒 Shopping list\n• Greek yogurt\n• Mixed berr…#4900726613
 {"@call":"concat","args":{"values":[{"@cal…#d7343669bc → "0 meals · 0 kcal planned · 0 eaten"
 {"@call":"concat","args":{"values":[{"@cal…#a2d153050f → "2026-03-14T18:00"
 {"@call":"concat","args":{"values":[{"@cal…#071a3a23e2 → "2026-03-14T20:00"
+{"@call":"concat","args":{"values":[{"@pat…#a34741a870 → ""
 {"@call":"count","args":{"list":{"@path":"…#73895463d6 → 21
 {"@call":"count","args":{"list":{"@path":"…#b844e63923 → 0
 {"@call":"daily","args":{"date":"date","da…#2ae6e8da45 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"eq","args":{"a":{"@call":"count"…#d55aa2426c → true
 {"@call":"filter","args":{"above":{"date":…#2fc5780060 → []
-{"@call":"filter","args":{"list":{"@path":…#973416901e → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
-{"@call":"filter","args":{"list":{"@path":…#93f6232b1b → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
+{"@call":"filter","args":{"list":{"@call":…#da35d807db → []
+{"@call":"filter","args":{"list":{"@path":…#bfa46a7f57 → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#8c53b97504
+{"@call":"filter","args":{"list":{"@path":…#daef8798d9 → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
+{"@call":"filter","args":{"list":{"@path":…#f6248a7453 → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
 {"@call":"filter","args":{"list":{"@path":…#6344e20eec → []
-{"@call":"filter","args":{"list":{"@path":…#b484101aaa → [{"date":"2026-12-08","done":false,"id":"s1","…#a76735bb2d
 {"@call":"filter","args":{"list":{"@path":…#95805ecfa9 → [{"date":"2026-12-08","done":true,"id":"s4","i…#a2e6541ecc
 {"@call":"filter","args":{"list":{"@path":…#77291523d8 → []
 {"@call":"filter","args":{"list":{"@path":…#918991165c → []
 {"@call":"filter","args":{"list":{"@path":…#60445c1f2a → []
 {"@call":"filter","args":{"list":{"@path":…#5e701a13e5 → []
+{"@call":"filter","args":{"list":{"@path":…#3686849dcc → [{"id":"i1_1","item":"Rolled oats","qty":"50 g…#44272c60c6
 {"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#a666f9f0cd → null
-{"@call":"first","args":{"value":{"@call":…#7747df748f → null
+{"@call":"find","args":{"id":{"@path":"/ui…#1188c3cde0 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#d66824668e → null
+{"@call":"first","args":{"value":{"@call":…#1d5d85ed69 → null
+{"@call":"first","args":{"value":{"@call":…#a4a4a099f8 → "r1"
 {"@call":"first","args":{"value":{"@path":"/draft/slot"}}} → "Dinner"
 {"@call":"first","args":{"value":{"@path":"/fastcur"}}} → null
 {"@call":"first","args":{"value":{"@path":"/rcp/slot"}}} → "Dinner"
 {"@call":"first","args":{"value":{"@path":"/view/wdesc"}}} → {"date":"2026-12-07","id":"w7","kg":82.6}
 {"@call":"first","args":{"value":{"@path":"/view/wsort"}}} → {"date":"2026-11-17","id":"w0","kg":84.2}
+{"@call":"formatDate","args":{"format":"EE…#5d4d1d4c7f → "Monday 9 Mar"
 {"@call":"formatDate","args":{"format":"i"…#c1839fdb11 → "6"
 {"@call":"formatString","args":{"value":"#…#5857926529 → "# 1939 kcal"
 {"@call":"formatString","args":{"value":"#…#d7a0697c37 → "## Saturday, Mar 14"
@@ -717,6 +731,10 @@ wk_prev button={}
 {"@call":"if","args":{"condition":{"@call"…#27509c7f96 → 1939
 {"@call":"if","args":{"condition":{"@path"…#9e23913066 → "Still to plan"
 {"@call":"if","args":{"condition":{"@path"…#e979a0336e → "****"
+{"@call":"isEmpty","args":{"value":{"@call…#62fad92b9c → false
+{"@call":"isEmpty","args":{"value":{"@call…#1da52ccae8 → false
+{"@call":"isEmpty","args":{"value":{"@call…#0f45d088b4 → false
+{"@call":"isEmpty","args":{"value":{"@path…#ab8b572d28 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/fastcur"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ing/item"}}} → true
@@ -725,14 +743,20 @@ wk_prev button={}
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#8a5c279dc0 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#85596f9f2a → true
+{"@call":"isEmpty","args":{"value":{"@path…#13ff1aca24 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/redit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/say"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#646b18e52c → true
 {"@call":"isEmpty","args":{"value":{"@path":"/view/wt"}}} → true
 {"@call":"length","args":{"value":{"@path"…#b330958819 → 0
+{"@call":"max","args":{"list":[0,{"@call":…#a09a804d0e → 0
+{"@call":"moved","args":{"field":"glasses"…#daa6357943 → [{"date":"2026-12-07","glasses":6,"glasses_sta…#53c87fc969
 {"@call":"neq","args":{"a":{"@path":"/stat…#e4d9c2f65f → true
 {"@call":"not","args":{"value":{"@call":"g…#cd9805de0e → true
 {"@call":"not","args":{"value":{"@call":"g…#e14441490e → true
+{"@call":"not","args":{"value":{"@call":"i…#70b9919184 → false
+{"@call":"not","args":{"value":{"@call":"i…#d8182456c4 → false
 {"@call":"not","args":{"value":{"@call":"l…#6eeba10b0f → true
 {"@call":"not","args":{"value":{"@path":"/$event/eaten"}}} → true
 {"@call":"now","args":{}} → "2026-03-14T15:09:26.000Z"
@@ -773,8 +797,6 @@ wk_prev button={}
 {"@call":"sort","args":{"by":"done","list"…#b545ebd244 → [{"date":"2026-12-08","done":false,"id":"s5","…#920d6b6a6c
 {"@call":"sort","args":{"by":"name","list"…#0ab68f8ac4 → [{"carbs":26,"fat":11,"id":"r11","kcal":210,"n…#8d1c5d0cc6
 {"@call":"sub","args":{"a":{"@path":"/view…#ff79df9158 → 1939
-{"@call":"sub","args":{"a":{"@path":"/view…#695381bae1 → -1
-{"@call":"sum","args":{"field":"glasses","…#74b95dad59 → 0
 {"@call":"take","args":{"list":{"@call":"s…#a13f8e3d5f → [{"date":"2026-12-07","id":"e5","kcal":120,"mi…#717f799a58
 {"@call":"take","args":{"list":{"@call":"s…#957f032fd3 → [{"date":"2026-12-06","goal":16,"hours":16.5,"…#53d3ecd580
 {"@call":"today","args":{}} → "2026-03-14"

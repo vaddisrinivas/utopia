@@ -59,9 +59,13 @@ const save = (list: Crash[]) => {
   try { ls().setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch { /* a full disk must not crash the crash handler */ }
 };
 
+/** A browser's notice that a resize was delivered a frame late: nothing failed. Only these exact messages. */
+const BENIGN = new Set(["ResizeObserver loop limit exceeded", "ResizeObserver loop completed with undelivered notifications."]);
+
 /** Keeps one error: a known one counts up and moves to the top. Newest first, 30 groups. Never throws. */
 export function record(e: unknown, now = Date.now()): Crash | null {
   try {
+    if (BENIGN.has(e instanceof Error ? e.message : String(e))) return null;
     const s = shape(e), id = groupId(s), list = crashes(), old = list.find((c) => c.id === id);
     const c: Crash = old ? { ...old, count: old.count + 1, last: now, build: build(), sent: undefined } : { id, ...s, count: 1, first: now, last: now, build: build(), os: Platform.OS };
     save([c, ...list.filter((x) => x.id !== id)]);

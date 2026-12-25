@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "events",
   "id": "sneaker-drops",
   "name": "Sneaker Drops",
   "icon": "calendar",
@@ -23,402 +23,56 @@
    },
    {
     "key": "retail",
-    "label": "Retail",
+    "label": "Retail price",
     "type": "number",
     "unit": "$"
    },
    {
     "key": "entered",
-    "label": "Entered",
+    "label": "Raffle entered",
     "type": "bool"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
    {
     "id": "s1",
     "shoe": "Jordan 4 Military",
-    "release": "2026-12-05",
+    "release": "2027-02-03",
     "retail": 210,
-    "entered": true
+    "entered": true,
+    "notes": ""
    },
    {
     "id": "s2",
     "shoe": "Asics Gel-Kayano",
-    "release": "2026-11-28",
+    "release": "2027-01-27",
     "retail": 160,
-    "entered": false
+    "entered": false,
+    "notes": ""
    },
    {
     "id": "s3",
     "shoe": "Samba OG",
-    "release": "2026-12-12",
+    "release": "2027-02-10",
     "retail": 100,
-    "entered": false
+    "entered": false,
+    "notes": ""
    }
+  ],
+  "with": [
+   "photo",
+   "stillopen"
   ],
   "omit": [
-   "arplace"
+   "badge",
+   "zone",
+   "guests"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "release",
-     "desc": true,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/drops"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   },
-   "/view/trend": {
-    "@call": "daily",
-    "args": {
-     "list": {
-      "@path": "/drops"
-     },
-     "date": "release",
-     "days": 14
-    }
-   }
-  },
-  "actions": {
-   "photo": [
-    {
-     "native": "pickImage",
-     "args": {
-      "camera": true
-     },
-     "into": "/draft/photo"
-    }
-   ],
-   "calendar": [
-    {
-     "native": "addEvent",
-     "args": {
-      "title": {
-       "@call": "formatString",
-       "args": {
-        "value": "📅 ${/$event/title}"
-       }
-      },
-      "at": {
-       "@path": "/$event/at"
-      }
-     },
-     "into": "/ui/added"
-    },
-    {
-     "if": {
-      "@path": "/ui/added"
-     },
-     "then": [
-      {
-       "toast": "📅 Added to your calendar"
-      }
-     ]
-    }
-   ],
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/shoe"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Sneaker is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/drops",
-         "top": true,
-         "item": {
-          "shoe": {
-           "@path": "/draft/shoe"
-          },
-          "release": {
-           "@path": "/draft/release"
-          },
-          "retail": {
-           "@path": "/draft/retail"
-          },
-          "entered": {
-           "@path": "/draft/entered"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/drops",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "shoe": {
-           "@path": "/draft/shoe"
-          },
-          "release": {
-           "@path": "/draft/release"
-          },
-          "retail": {
-           "@path": "/draft/retail"
-          },
-          "entered": {
-           "@path": "/draft/entered"
-          },
-          "photo": {
-           "@path": "/draft/photo"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "and",
-        "args": {
-         "values": [
-          {
-           "@path": "/draft/remind"
-          },
-          {
-           "@call": "gt",
-           "args": {
-            "a": {
-             "@call": "daysBetween",
-             "args": {
-              "from": {
-               "@call": "today",
-               "args": {}
-              },
-              "to": {
-               "@path": "/draft/release"
-              }
-             }
-            },
-            "b": 0
-           }
-          }
-         ]
-        }
-       },
-       "then": [
-        {
-         "native": "notify",
-         "args": {
-          "title": {
-           "@call": "formatString",
-           "args": {
-            "value": "📅 ${/draft/shoe}"
-           }
-          },
-          "body": "Sneaker Drops reminder",
-          "at": {
-           "@path": "/draft/release"
-          }
-         }
-        },
-        {
-         "toast": "🔔 Reminder set"
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Drop saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "📅 Sneaker Drops\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "shoe"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "set": "/draft/release",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "buttons": {
-   "add": [
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ],
-   "edit": [
-    {
-     "id": "f_cal",
-     "component": "Button",
-     "child": "f_cal_t",
-     "action": {
-      "event": {
-       "name": "calendar",
-       "context": {
-        "title": {
-         "@path": "/draft/shoe"
-        },
-        "at": {
-         "@path": "/draft/release"
-        }
-       }
-      }
-     }
-    },
-    {
-     "id": "f_shot",
-     "component": "Button",
-     "child": "f_shot_t",
-     "action": {
-      "event": {
-       "name": "photo"
-      }
-     }
-    },
-    {
-     "id": "f_cal_t",
-     "component": "Text",
-     "text": "📅 Add to calendar"
-    },
-    {
-     "id": "f_shot_t",
-     "component": "Text",
-     "text": "📷 Photo"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "drops": {
-     "text": "shoe",
-     "date": "release"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "e6773d7e8b409ed0"
-   }
-  },
-  "permissions": [
-   "camera",
-   "notify",
-   "calendar"
-  ],
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "shoe": "",
-    "release": "",
-    "retail": 0,
-    "entered": false,
-    "photo": "",
-    "remind": false
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "release"
-    ],
-    "heard": "",
-    "added": "",
-    "found": {}
-   }
-  }
  },
  "tests": [
   {
@@ -429,7 +83,17 @@
       "shoe": "x",
       "release": "2026-01-01",
       "retail": 0,
-      "entered": false
+      "entered": false,
+      "notes": "x",
+      "photo": "x",
+      "remind": false
+     }
+    ],
+    "steps": [
+     {
+      "parent": "x",
+      "name": "x",
+      "done": false
      }
     ]
    }

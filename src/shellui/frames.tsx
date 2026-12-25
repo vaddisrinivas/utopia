@@ -5,21 +5,23 @@ import { useEffect, useReducer, useState, useSyncExternalStore, type ReactNode }
 import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { w } from "@utopia/core/host";
-import { layoutOf } from "../shell/bootstrap";
 import { listen } from "@utopia/util/changes";
 import { onHome } from "@utopia/device/home";
 import { onSolo } from "@utopia/device/solo";
-import { allowed, heldApp, onHeld } from "../shell/sys/navbar";
+import { heldApp, onHeld } from "../shell/sys/navbar";
+import { useRail, useTabs } from "./bars";
 import { settingsGroups } from "../shell/sys/sections";
 import { onBanner } from "../shell/sys/banner";
 import { SideTabs, TabBar, type useChrome } from "@utopia/core/chrome";
 import { Ink } from "@utopia/core/look";
-import { Content, useShellClass, useWindowClass, type WindowClass } from "@utopia/core/layout";
+import { Content, useWindowClass } from "@utopia/core/layout";
 import { glyph } from "@utopia/ui/glyph";
 import { Panel } from "@utopia/ui/panel";
 import { SysApp } from "./sysHost";
 import { theme } from "@utopia/theme/theme";
 import { Menu, Row, SideNav } from "@utopia/core/ui";
+
+export { useRail, useTabs };
 
 /** The banners (apps/system/banner.utopia.json: a save that failed, offline) and the Safari note (keepnote.utopia.json) float over the screens. */
 export function SaveBanner() {
@@ -28,14 +30,6 @@ export function SaveBanner() {
   return <View pointerEvents="box-none" style={{ position: "absolute", top: top + 6, left: 12, right: 12, alignItems: "center" }}><SysApp id="banner" refresh={n} /></View>;
 }
 export const KeepNote = () => <View pointerEvents="box-none" style={{ position: "absolute", bottom: 16, left: 12, right: 12, alignItems: "center" }}><SysApp id="keepnote" /></View>;
-
-const ORDER: WindowClass[] = ["compact", "medium", "expanded"];
-const LAYOUT = layoutOf() as { side: { from: WindowClass } | null; bottom: { to: WindowClass } | null }; // the device class's bootstrap says (ADR 0076)
-const at = (c: WindowClass) => ORDER.indexOf(c);
-/** Whether the sidebar shows for this route in this window (the Stack's home button and pages ask too). */
-export const useRail = (path: string) => { const cls = useShellClass(); return allowed(path).side && !!LAYOUT.side && at(cls) >= at(LAYOUT.side.from); };
-/** Whether the bottom tab bar shows: a tab root then needs no Home button of its own. */
-export const useTabs = (path: string) => { const cls = useShellClass(); return allowed(path).bottom && !!LAYOUT.bottom && at(cls) <= at(LAYOUT.bottom.to); };
 
 /** The screens in `children`, with the sidebar beside them or the tab bar under them, by window class (what they hold is the `navbar` system app). */
 const RAIL = 232;

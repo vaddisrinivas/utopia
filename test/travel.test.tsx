@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Travel: the flows that matter (plan, pack, budget, balances), data carried over from the ten apps it absorbs, and every button on every screen.
 import { readFileSync } from "node:fs";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render } from "@testing-library/react";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
 import { AppView } from "@utopia/core/AppView";
 import { lint, surfaces, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
@@ -24,7 +24,6 @@ const at = (rt: AppRuntime, path: string) => path.split("/").filter(Boolean).red
 
 beforeAll(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-12T10:00:00Z") }));
 afterAll(() => void vi.useRealTimers());
-afterEach(cleanup);
 
 describe("the file", () => {
   it("passes the format check and lint with nothing to say", () => {
@@ -154,10 +153,11 @@ describe("packing", () => {
     await run(rt, "pack_add");
     expect(at(rt, "/view/s/packLeft")).toBe(left + 1);
     const item = at(rt, "/pack").find((r: Data) => r.name === "Travel pillow");
-    await run(rt, "pack_more", { id: item.id, qty: item.qty });
-    expect(at(rt, "/pack").find((r: Data) => r.id === item.id).qty).toBe(2);
-    await run(rt, "pack_less", { id: item.id, qty: 1 });
-    expect(at(rt, "/pack").find((r: Data) => r.id === item.id).qty).toBe(1); // never below one
+    const shown = () => at(rt, "/view/moved_pack").find((r: Data) => r.id === item.id).qty; // a tap is an entry of its own (/moves); the row on the screen adds them up
+    await run(rt, "pack_more", { id: item.id, qty: shown() });
+    expect(shown()).toBe(2);
+    for (let i = 0; i < 2; i++) await run(rt, "pack_less", { id: item.id, qty: shown() });
+    expect(shown()).toBe(1); // never below one
     await run(rt, "pack_del", { id: item.id });
     expect(at(rt, "/view/s/packLeft")).toBe(left);
   });

@@ -1,7 +1,7 @@
 # framelist-edits — Edit Queue
 
 ## data
-start #9ca022cd3f photos:[3] draft:object ui:object view:object $me:object
+start #22ae77a1eb photos:[3] draft:object ui:object view:object $me:object
 computed /view/sortBy = "due"
 computed /view/desc = false
 computed /view/list = [{"count":300,"due":"2026-12-08","id":"s2","name":"Fam…#a219e9f6b1
@@ -10,10 +10,11 @@ computed /view/base = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#
 computed /view/s/total = 1320
 computed /view/s/avg = 440
 computed /view/s/soon = 0
+computed /view/chart = [{"label":"Editing","value":120},{"label":"To cull","value":1200}]
 computed /view/s/dow = "sat"
+computed /view/day = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#f7df006ff3
 computed /view/history = [{"at":"","changed":[],"item":null,"why":"now"}]
 computed /view/md = "# Edit Queue\n\n- Family portrait\n- Harbour walk\n- Wedding"
-computed /view/chart = [{"label":"Editing","value":120},{"label":"To cull","value":1200}]
 reload same; reopen same
 without /photos: filled
 migrate 0→1: /$golden = 24; /$version = 1
@@ -35,24 +36,35 @@ newer data kept: 2
       TextField#quick_f label="Quick add" placeholder="e.g. Harbour walk tomorrow" value="" weight=1
       Button#quick_go action=quick{}
         Text#quick_go_t text="Add"
-    Tabs#tabs tabs=["Photos","Stats","More"]
+    Tabs#tabs tabs=["Photos","Calendar","Stats","More"]
       tab 0:
         Column#t_list
           TextField#search label="Search" placeholder="Find photos…" value=""
-          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["due"] options=[{"label":"Name","value":"name"},{"label":"Due","value…#31e3e38b52
-          List#list item={"meta":["due","status","count"],"sub":"status","title":"name"}
+          ChoicePicker#filters displayStyle="chips" value=[""] options=[{"label":"All","value":""},{"label":"To cull","value"…#9b99958634
+          ChoicePicker#sorts displayStyle="chips" label="Sort by" value=["due"] options=[{"label":"Name","value":"name"},{"label":"Due","value…#625e0e7b3c
+          List#list item={"image":"photo","meta":["due","status","count"],"title":"name"}
             rows /view/list ×3
-              item title=["Family portrait"] sub=["To cull"] meta=["2026-12-08","To cull",300]
-              … 2 more rows #0ba5925bb2
+              item title=["Family portrait"] meta=["2026-12-08","To cull",300] image=[null]
+              … 2 more rows #555e7c49de
             primary "Edit" action=edit{"id":"s2"}
             action "Duplicate" action=dup{"count":300,"due":"2026-12-08","id":"s2","nam…#114f96de4c
             action "Delete" action=delete_row{"id":"s2"}
           Text#empty variant="caption" text=""
       tab 1:
+        Column#t_cal
+          Calendar#cal data=[{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#f7df006ff3 dateKey="due" value=""
+          Text#day_hint variant="caption" text="Pick a day to see its photos."
+          List#day item={"meta":["due","status","count"],"title":"name"}
+            rows /view/day ×3
+              item title=["Harbour walk"] meta=["2026-12-10","Editing",120]
+              … 2 more rows #7edba1f43d
+            primary "Edit" action=edit{"id":"s1"}
+      tab 2:
         Column#t_stats
+          Plot#chart variant="donut" title="Count by Status" data=[{"label":"Editing","value":120},{"label":"To cull","value":1200}]
           Heatmap#heat title="Photos by day" data=[{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#f7df006ff3 dateKey="due" weeks=12
           Text#stats_note variant="caption" text="3 photos"
-      tab 2:
+      tab 3:
         Column#t_more
           Row#share_row
             Button#sh_live action=live{}
@@ -67,28 +79,34 @@ newer data kept: 2
 ## screen add
   Column#root
     Text#title text="## New photo"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value="To cull" placeholder="e.g. Editing"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To cull"] options=[{"label":"To cull","value":"To cull"},{"label":"Editi…#6b58aa9a1d
     TextField#in_count label="Count" variant="number" value=0
+    CheckBox#f_remind label="Remind me on the date" value=false
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#cancel variant="borderless" action=cancel{}
       Text#cancel_t text="Cancel"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## screen edit
   Column#root
     Text#title text="## Edit photo"
+    Image#f_photo variant="mediumFeature" url="" description="Photo"
+    Button#f_shot action=photo{}
+      Text#f_shot_t text="📷 Photo"
     TextField#in_name label="Name" variant="shortText" value="" placeholder="e.g. Harbour walk" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#f89305353d
     DateTimeInput#in_due label="Due" enableDate=true quick=false value=""
-    TextField#in_status label="Status" variant="shortText" value="To cull" placeholder="e.g. Editing"
+    ChoicePicker#in_status label="Status" displayStyle="chips" value=["To cull"] options=[{"label":"To cull","value":"To cull"},{"label":"Editi…#6b58aa9a1d
     TextField#in_count label="Count" variant="number" value=0
+    CheckBox#f_remind label="Remind me on the date" value=false
     Text#f_hist_h text="### History"
     List#f_hist
       rows /view/history ×1
-        Text#h_row variant="caption" text="${why}"
+        Text#h_row variant="caption" text="now"
     Button#save variant="primary" action=save{}
       Text#save_t text="Save"
     Button#del action=remove{}
@@ -97,24 +115,23 @@ newer data kept: 2
       Text#cancel_t text="Cancel"
     Button#f_cal action=calendar{"at":"","title":""}
       Text#f_cal_t text="📅 Add to calendar"
-    Button#f_shot action=photo{}
-      Text#f_shot_t text="📷 Photo"
 
 ## actions
-calendar button={"at":"","title":""} native=[["addEvent",{"at":"","title":"🖼️ "}]]
-  /ui/added = "added"
+calendar button={"at":"","title":""} toast=["📅 Added to your calendar"] native=[["addEvent",{"at":"","title":"🖼️ "}]]
+  /ui/added = true
 cancel button={}
-  headless ok "Done" #67e19d7b69
+  headless ok "Done" #d661af9bc7
 delete_row button={"id":"s2"} toast=["Photo deleted"]
   /photos = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#203dd7a8c0
   /view/base = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#203dd7a8c0
   /view/chart/1/value = 900
+  /view/day = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#203dd7a8c0
   /view/list = [{"count":120,"due":"2026-12-10","id":"s1","name":"Har…#203dd7a8c0
   /view/md = "# Edit Queue\n\n- Harbour walk\n- Wedding"
   /view/s/avg = 510
   /view/s/count = 2
   /view/s/total = 1020
-  headless ok "Photo deleted" #67e19d7b69
+  headless ok "Photo deleted" #d661af9bc7
 dup button={"count":300,"due":"2026-12-08","id":"s2","name":"Family portr…#114f96de4c toast=["Photo copied"] native=[["haptic",null]]
   /photos = [{"at":"2026-03-14T15:09:26.000Z","count":300,"due":"2…#61a3a978d6
   /view/base = [{"at":"2026-03-14T15:09:26.000Z","count":300,"due":"2…#61a3a978d6
@@ -122,12 +139,13 @@ dup button={"count":300,"due":"2026-12-08","id":"s2","name":"Family portr…#114
   /view/chart/0/value = 1500
   /view/chart/1/label = "Editing"
   /view/chart/1/value = 120
+  /view/day = [{"at":"2026-03-14T15:09:26.000Z","count":300,"due":"2…#61a3a978d6
   /view/list = [{"at":"2026-03-14T15:09:26.000Z","count":300,"due":"2…#93f7648d13
   /view/md = "# Edit Queue\n\n- Family portrait\n- Family portrait\…#74542d5d75
   /view/s/avg = 405
   /view/s/count = 4
   /view/s/total = 1620
-  headless ok "Photo copied" #d8440f6343
+  headless ok "Photo copied" #57c5af4b35
 edit button={"id":"s2"} →edit
   /draft/count = 300
   /draft/due = "2026-12-08"
@@ -135,38 +153,42 @@ edit button={"id":"s2"} →edit
   /draft/name = "Family portrait"
   /draft/photo = ∅
   /draft/remind = ∅
+  /draft/status = "To cull"
   /ui/editing = "s2"
   /view/history/0/item = {"count":300,"due":"2026-12-08","id":"s2","name":"Fami…#114f96de4c
-  headless ok "Done" #e12a2c567e
+  headless ok "Done" #94f5ad9cc6
 live button={} native=[["invite",null]]
 new button={} →add
   /draft/due = "2026-03-14"
-  headless ok "Done" #c7b49a0642
+  headless ok "Done" #77dc308454
 pdf button={} native=[["pdf",{"text":"# Edit Queue\n\n- Family portrait\n- Harbour walk\n- Wedding","title":"Edit Queue"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 print button={} native=[["print",{"text":"# Edit Queue\n\n- Family portrait\n- Harbour walk\n- Wedding","title":"Edit Queue"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #67e19d7b69
+  headless ok "Type what to add" #d661af9bc7
 remove button={} toast=["Photo deleted"]
-  headless ok "Photo deleted" #67e19d7b69
+  headless ok "Photo deleted" #d661af9bc7
 save button={} toast=["Set is required"]
-  headless ok "Set is required" #67e19d7b69
+  headless ok "Set is required" #d661af9bc7
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"framelist-edits.md","text":"# Edit Queue\n\n- Family portrait\n- Harbour walk\n- Wedding"}]]
 share button={} native=[["share","🖼️ Edit Queue\n• Family portrait\n• Harbour walk\n• Wedding"]]
 
-## expressions ×25
+## expressions ×28
 {"@call":"and","args":{"values":[{"@path":…#410f4015b9 → false
 {"@call":"concat","args":{"values":["# Edi…#965203e9e2 → "# Edit Queue\n\n- Family portrait\n- Harbour walk\n- Wedding"
 {"@call":"concat","args":{"values":["🖼️ Ed…#0cd45b92c1 → "🖼️ Edit Queue\n• Family portrait\n• Harbour walk\n• Wedding"
 {"@call":"count","args":{"above":{"due":{"…#f28adbfa2a → 0
+{"@call":"filter","args":{"list":{"@path":…#e8c654fef2 → [{"count":120,"due":"2026-12-10","id":"s1","na…#f7df006ff3
 {"@call":"find","args":{"id":{"@path":"/$e…#79475a82c8 → null
 {"@call":"first","args":{"value":{"@path":"/draft/status"}}} → "To cull"
 {"@call":"formatString","args":{"value":"$…#731758a101 → "3 photos"
+{"@call":"formatString","args":{"value":"f…#f1e7b0c74c → "framelist-edits:🖼️ "
 {"@call":"formatString","args":{"value":"🖼…#6f356015ca → "🖼️ "
 {"@call":"formatString","args":{"value":"🖼…#00d8a70dd9 → "🖼️ "
 {"@call":"groupSum","args":{"by":"status",…#5855abb033 → [{"label":"Editing","value":120},{"label":"To …#3b224e5c68
 {"@call":"if","args":{"condition":{"@call"…#8bcc743b78 → ""
+{"@call":"if","args":{"condition":{"@call"…#e018a71cb5 → "Pick a day to see its photos."
 {"@call":"if","args":{"condition":{"@call"…#612ffc7fe3 → "due"
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
@@ -174,10 +196,10 @@ share button={} native=[["share","🖼️ Edit Queue\n• Family portrait\n• H
 {"@call":"itemHistory","args":{"id":{"@pat…#a923cc7661 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"length","args":{"value":{"@path":"/photos"}}} → 3
 {"@call":"or","args":{"values":[{"@call":"…#b3de3bf6f3 → false
-{"@call":"parseText","args":{"fields":["na…#99a5844941 → {}
+{"@call":"parseText","args":{"fields":{"co…#2f6f020c6e → {}
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#23a24c9b3a → 440
 {"@call":"round","args":{"digits":2,"value…#678a7ce79e → 1320
-{"@call":"sort","args":{"by":"due","desc":…#1886a48bab → [{"count":300,"due":"2026-12-08","id":"s2","na…#a219e9f6b1
+{"@call":"sort","args":{"by":{"@path":"/vi…#cf0d36aba3 → [{"count":300,"due":"2026-12-08","id":"s2","na…#a219e9f6b1
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

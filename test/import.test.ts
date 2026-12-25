@@ -149,9 +149,9 @@ describe("stable ids and what is not kept (U058, U062)", () => {
   });
   it("a CSV export says what it leaves out, and a CSV import reads an id column", () => {
     const data = { habits: [{ id: "h1", name: "Swim", done: true, streak: 1, secret: "x" }], other: [{ id: "o" }] } as never;
-    expect(exportLoss(habits, data, "habits")).toEqual([expect.stringContaining("field secret"), expect.stringContaining("item ids"), expect.stringContaining("list other")]);
+    expect(exportLoss(habits, data, "habits")).toEqual({ pictures: false, files: false, lists: ["other"], fields: ["secret"] });
     const r = parseImport(habits, undefined, "habits", "id,name,wat\nA 1,Swim,x");
-    expect(r.items[0].id).toBe("csv-A_1");
+    expect(r.items[0].id).toMatch(/^csv-A_1\+/); // was "csv-A_1", which "A_1" also got: a key with other characters now carries its hash (the old id is still matched on re-import)
     expect(r.lost).toEqual(["column wat (kept with each item in $raw)"]);
     expect(r.items[0].$raw).toEqual({ columns: { wat: "x" } });
   });

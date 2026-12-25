@@ -1,3 +1,4 @@
+// @no-shell
 import { acceptPair, isMine, lanIo, lines, offerPair, sas, serve, splitAddr, tagOf, tagUuid, uuidTag, WINDOW, type Chan } from "@utopia/sync/nearby";
 import * as crdt from "@utopia/runtime/session/crdt";
 import { space, syncCrdt } from "@utopia/runtime/session/sync";
@@ -23,6 +24,9 @@ describe("tags", () => {
     expect(isMine(s.key, t, now + 3 * WINDOW)).toBe(false);
     expect(isMine(other.key, t, now)).toBe(false);
     expect(isMine(s.key, "nope", now)).toBe(false);
+    expect(isMine(s.key, t.slice(0, 12), now, true)).toBe(true); // Bluetooth: an iPhone has room for its start only
+    expect(isMine(s.key, t.slice(0, 12), now)).toBe(false); // on the network the whole tag, always
+    expect(isMine(other.key, t.slice(0, 12), now, true)).toBe(false);
     expect(isMine(s.key, t.slice(0, 31) + (t[31] === "0" ? "1" : "0"), now)).toBe(false);
   });
   it("look different each time, even in one window, and rotate with it", () => {
@@ -41,26 +45,26 @@ describe("tags", () => {
 
 describe("pairing", () => {
   const secret = { relay: "nostr", code: "abcd-ef01-2345" };
-  it("shows both people the same number and hands over the code only after both say yes", async () => {
+  it("hands over the code only after the number is typed there and accepted here", async () => {
     const [a, b, wire] = pipe(), shown: string[] = [];
+    let number = "";
     const [sent, got] = await Promise.all([
-      offerPair(a, "Mac", secret, async (name, n) => (shown.push(`a:${name}:${n}`), true)),
-      acceptPair(b, "Pixel", async (name, n) => (shown.push(`b:${name}:${n}`), true)),
+      offerPair(a, "Mac", () => secret, async (name) => { while (!number) await Promise.resolve(); return (shown.push(name), number); }),
+      acceptPair(b, "Pixel", async (name, n) => (shown.push(name), (number = n), true)),
     ]);
     expect(sent).toBe(true);
     expect(got).toEqual(secret);
-    expect(shown.map((x) => x.split(":")[1])).toEqual(expect.arrayContaining(["Pixel", "Mac"]));
-    const [n1, n2] = shown.map((x) => x.split(":")[2]);
-    expect(n1).toMatch(/^\d{6}$/);
-    expect(n1).toBe(n2);
+    expect(shown.sort()).toEqual(["Mac", "Pixel"]);
+    expect(number).toMatch(/^\d{6}$/);
     expect(wire.join("\n")).not.toContain(secret.code); // sealed on the wire
   });
-  it("sends nothing when either person says no", async () => {
-    for (const [ya, yb] of [[false, true], [true, false]]) {
+  it("sends nothing on a wrong number, a cancel or a no", async () => {
+    for (const [typed, yes] of [["wrong", true], [null, true], ["right", false]] as const) {
       const [a, b, wire] = pipe();
+      let number = "";
       const [sent, got] = await Promise.all([
-        offerPair(a, "Mac", secret, async () => ya).catch(() => false),
-        acceptPair(b, "Pixel", async () => yb).catch(() => null),
+        offerPair(a, "Mac", () => secret, async () => { while (!number) await Promise.resolve(); return typed === "right" ? number : typed && (number === "000000" ? "000001" : "000000"); }).catch(() => false),
+        acceptPair(b, "Pixel", async (_, n) => ((number = n), yes)).catch(() => null),
       ]);
       expect(sent).toBe(false);
       expect(got).toBeNull();

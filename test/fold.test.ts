@@ -47,3 +47,9 @@ describe("an app that replaces another (ADR 0093)", () => {
     expect(library.history("routines").filter((k) => k.why === "Replaced by routines").length).toBe(1);
   });
 });
+
+describe("shipped folds stay", () => {
+  it("Live Hub still takes over the apps of the 16 Dec catalog", () => {
+    expect(parsePackage(JSON.parse(readFileSync("apps/live-hub.utopia.json", "utf8"))).utopia.replaces).toEqual(["live-hub-glance", "live-hub-simple"]);
+  });
+});

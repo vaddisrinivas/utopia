@@ -1,7 +1,7 @@
 {
  "spec": "1",
  "variant": {
-  "family": "ar",
+  "family": "inventory",
   "id": "solecase-pairs",
   "name": "Sole Case",
   "icon": "shoe-sneaker",
@@ -24,12 +24,20 @@
    {
     "key": "size",
     "label": "Size",
-    "type": "number"
+    "type": "number",
+    "sum": false,
+    "avg": false
    },
    {
     "key": "paid",
     "label": "Paid",
-    "type": "number"
+    "type": "number",
+    "unit": "$"
+   },
+   {
+    "key": "notes",
+    "label": "Notes",
+    "type": "longtext"
    }
   ],
   "seed": [
@@ -38,213 +46,31 @@
     "name": "Court Classic",
     "brand": "White/Green",
     "size": 9,
-    "paid": 90
+    "paid": 90,
+    "notes": ""
    },
    {
     "id": "s2",
     "name": "Trail Runner",
     "brand": "Grey/Orange",
     "size": 9,
-    "paid": 120
+    "paid": 120,
+    "notes": ""
    },
    {
     "id": "s3",
     "name": "High Top",
     "brand": "Black",
     "size": 9,
-    "paid": 110
+    "paid": 110,
+    "notes": ""
    }
   ],
-  "omit": [
-   "arplace"
+  "with": [
+   "photo",
+   "money",
+   "double"
   ]
- },
- "extras": {
-  "computed": {
-   "/view/list": {
-    "@call": "sort",
-    "args": {
-     "by": "name",
-     "desc": false,
-     "list": {
-      "@call": "filter",
-      "args": {
-       "list": {
-        "@path": "/pairs"
-       },
-       "search": {
-        "@path": "/ui/q"
-       }
-      }
-     }
-    }
-   }
-  },
-  "actions": {
-   "save": [
-    {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/draft/name"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Pair is required"
-      }
-     ],
-     "else": [
-      {
-       "if": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
-        }
-       },
-       "then": [
-        {
-         "add": "/pairs",
-         "top": true,
-         "item": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "brand": {
-           "@path": "/draft/brand"
-          },
-          "size": {
-           "@path": "/draft/size"
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ],
-       "else": [
-        {
-         "patch": "/pairs",
-         "id": {
-          "@path": "/ui/editing"
-         },
-         "with": {
-          "name": {
-           "@path": "/draft/name"
-          },
-          "brand": {
-           "@path": "/draft/brand"
-          },
-          "size": {
-           "@path": "/draft/size"
-          },
-          "paid": {
-           "@path": "/draft/paid"
-          }
-         }
-        }
-       ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Pair saved"
-      }
-     ]
-    }
-   ],
-   "share": [
-    {
-     "native": "share",
-     "args": {
-      "@call": "concat",
-      "args": {
-       "values": [
-        "👟 Sole Case\n• ",
-        {
-         "@call": "join",
-         "args": {
-          "list": {
-           "@call": "pluck",
-           "args": {
-            "list": {
-             "@path": "/view/list"
-            },
-            "field": "name"
-           }
-          },
-          "sep": "\n• "
-         }
-        }
-       ]
-      }
-     }
-    }
-   ],
-   "new": [
-    {
-     "go": "add"
-    }
-   ]
-  },
-  "top": {
-   "accepts": {
-    "pairs": {
-     "text": "name"
-    }
-   },
-   "x-utopia-generated": {
-    "family": "listed",
-    "spec": "fd3329e59b7a731b"
-   }
-  },
-  "dropActions": [
-   "delete_row",
-   "dup",
-   "quick",
-   "live",
-   "send_file",
-   "print",
-   "pdf"
-  ],
-  "data": {
-   "draft": {
-    "name": "",
-    "brand": "",
-    "size": 3,
-    "paid": 0
-   },
-   "ui": {
-    "q": "",
-    "editing": "",
-    "f": [
-     ""
-    ],
-    "sort": [
-     "name"
-    ],
-    "quick": "",
-    "heard": "",
-    "added": "",
-    "found": {},
-    "day": ""
-   }
-  }
  },
  "tests": [
   {
@@ -255,7 +81,9 @@
       "name": "x",
       "brand": "x",
       "size": 0,
-      "paid": 0
+      "paid": 0,
+      "notes": "x",
+      "photo": "x"
      }
     ]
    }

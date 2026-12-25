@@ -23,8 +23,8 @@ const KEY = "utopia:syncDiag";
 export function plain(e: unknown): { why: Why; msg: string } {
   const m = e instanceof Error ? e.message : String(e ?? "");
   if (/took too long|network|fetch|offline|ENOTFOUND|ECONN|timed? ?out|unreachable|load failed/i.test(m)) return { why: "offline", msg: "Can't reach the relay. You may be offline or the relay may be down. Your changes are saved here and go when it is back." };
-  if (/413|limit|too large|too big/i.test(m)) return { why: "limit", msg: "The relay's size limit is reached, so new changes can't be sent. Your changes are saved here. Remove large items or use a relay with a higher limit." };
-  if (/429|too many|slow down/i.test(m)) return { why: "pause", msg: "The relay asked this device to slow down. Sync tries again by itself in a little while." };
+  if (/\b413\b|(size|MB) limit|too (large|big)/i.test(m)) return { why: "limit", msg: "The relay's size limit is reached, so new changes can't be sent. Your changes are saved here. Remove large items or use a relay with a higher limit." };
+  if (/429|too many|slow down|rate.?limit/i.test(m)) return { why: "pause", msg: "The relay asked this device to slow down. Sync tries again by itself in a little while." };
   if (/update this device|newer|format|version/i.test(m)) return { why: "format", msg: "Another of your devices uses a newer sync format. Update this device to sync again." };
   if (/closed|removed from/i.test(m)) return { why: "closed", msg: "This share was closed, or you were removed from it. Your copy stays on this device." };
   if (/\b5\d\d\b/.test(m)) return { why: "offline", msg: "The relay had a problem on its side. Your changes are saved here and go when it is back." };

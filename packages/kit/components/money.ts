@@ -1,11 +1,12 @@
 // Money text and chart figures for the kit's renderers. The currency formatting is A2UI's own formatCurrency (packages/a2ui/functions.ts, which also reads `currency: "auto"`); this adds only the tolerance a screen needs (ADR 0110).
 import { basicFunctions } from "@utopia/a2ui/functions";
+import { parseNumber } from "@utopia/util/decimal";
 
 const fc = basicFunctions.formatCurrency;
 /** `value` (a number, or text like "3,328.20") as money: `currency` is an ISO code or "auto" (the device's); anything that isn't a number, or a currency Intl doesn't know, comes back as it was. */
 export const money = (value: string, currency: string, locale: string): string => {
-  const n = Number(value.replace(/,/g, "").trim());
-  if (!value.trim() || !Number.isFinite(n)) return value;
+  const n = parseNumber(value, { decimal: "." }); // a stored value: "." is the decimal point, "3,328.20" groups
+  if (n === null) return value;
   try { return fc.run({ value: n, currency }, { locale } as never) as string; } catch { return value; }
 };
 

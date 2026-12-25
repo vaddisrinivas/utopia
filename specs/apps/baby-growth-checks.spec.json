@@ -24,12 +24,14 @@
    {
     "key": "kg",
     "label": "Kg",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "cm",
     "label": "Cm",
-    "type": "number"
+    "type": "number",
+    "sum": false
    }
   ],
   "seed": [
@@ -86,24 +88,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/checks"
-         },
-         "above": {
-          "date": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "kg"
       }
@@ -304,18 +289,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -398,7 +371,8 @@
       "name": "x",
       "date": "2026-01-01",
       "kg": 0,
-      "cm": 0
+      "cm": 0,
+      "remind": false
      }
     ]
    }

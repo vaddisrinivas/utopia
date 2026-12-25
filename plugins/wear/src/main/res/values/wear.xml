@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How the phone knows a watch has Utopia on it, also one out of reach (erasing, modules/utopia-watch). -->
+    <string-array name="android_wear_capabilities">
+        <item>utopia_watch</item>
+    </string-array>
+</resources>

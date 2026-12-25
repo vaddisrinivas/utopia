@@ -1,3 +1,4 @@
+// @no-shell
 // R5 (ADR 0073 §7, ADR 0070): the block editor's model and the database edits: slash, markdown shortcuts, Enter/Backspace/Tab, drag, numbering, undo groups, mentions, keys.
 import { describe, expect, it } from "vitest";
 import * as E from "@utopia/blocks/editor";
@@ -6,17 +7,6 @@ import { rowsOf } from "@utopia/blocks/notionView";
 import type { Block, Database, Page } from "@utopia/blocks/notion";
 
 const p = (id: string, text: string, type = "paragraph"): Block => ({ ...E.make(type, text), id });
-
-describe("slash menu", () => {
-  it("every block type is offered", () => {
-    expect(E.SLASH.map((s) => s.type)).toEqual(expect.arrayContaining(["paragraph", "heading_1", "heading_2", "heading_3", "bulleted_list_item", "numbered_list_item", "to_do", "toggle", "quote", "callout", "code", "divider", "child_database", "synced_block", "equation"]));
-  });
-  it("filters by what is typed, names first, keywords after", () => {
-    expect(E.slashItems("head").map((s) => s.id)).toEqual(["h1", "h2", "h3"]);
-    expect(E.slashItems("checkbox")[0].id).toBe("todo");
-    expect(E.slashItems("zzz")).toEqual([]);
-  });
-});
 
 describe("numbering", () => {
   it("a numbered item's mark changes with depth", () => {

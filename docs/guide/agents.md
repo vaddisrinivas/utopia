@@ -3,10 +3,11 @@ title: Agents Studio
 summary: Save agents with a goal, tools and schedule, and run them from one app.
 ---
 
-# Agents Studio app (WR5)
-## Agents Studio app (WR5)
-- "+ Agent" saves name, goal, tools (grants) and schedule (Hourly/Daily/Weekly).
-- "Run" on a row is a real run (WR6): native `agent` `{do:"run"}` -> `runAgent` (`packages/runner/agents.ts`) -> the runner's job exec (caller `job`). It runs every exact tool in "May do" in order (`runAgentAll`; one ledger record and one budget call each), stopping at the first refusal or failure. A tool outside the list is refused. The native path passes `needsApproval` (`tapped` from `packages/runtime/guard.ts`), so send/delete/pay/share steps wait in the Inbox on phones. The `every` tick (native `background`) runs due agents the same way and writes the ledger. `calls` is the daily call budget (0 = none allowed); the run after it is refused. A tool that needs approval waits in the Inbox.
-- Run history is the runner ledger (`packages/runner/runs.ts`, source `agent`), read with native `agent` `{do:"history"}`; "Refresh history" reloads it.
-- Saving an agent asks the `background` native for an hourly `tick` action; `tick` runs every agent that is on and past its `every` (Hourly, Daily, Weekly, Monthly) since its last run.
-- Catalog apps cannot use `/$sys` capabilities (system apps only), so this is a native with the `background` permission.
+# Agents Studio
+
+An agent is a goal, the tools it may use, and when it runs.
+
+1. **Add it.** Tap **+ Agent** and give it a name and a goal.
+2. **Choose what it may do.** It runs the tools in **May do**, in that order, and nothing else. It stops at the first one that fails or is refused. **Calls** is its budget for a day; 0 means none.
+3. **Set when.** Hourly, daily, weekly or monthly, or tap **Run** on its row. A step that sends, deletes, pays or shares waits in the Inbox for your tap.
+4. **Read the history.** **Refresh history** shows each run and what it did.

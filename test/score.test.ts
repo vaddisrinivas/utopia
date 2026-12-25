@@ -1,3 +1,4 @@
+// @no-shell
 import { readFileSync } from "node:fs";
 import { compile } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";

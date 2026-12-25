@@ -19,6 +19,15 @@ Notes, Quick Pad and any app with a text editor share one editor. What you write
 - Start a line with ☑ (or type `- [ ] `).
 - Tick a box where you read the note. It saves at once.
 
+## Put a database in a note
+
+In **Notes**, a note can hold a database: rows you see as a table, a board or a list, with text above and below it.
+
+- Type `/` and choose **Database**. It appears under the line you are on. Or tap **+ Database** under the text, which puts it at the end of the note.
+- **New** adds a row. The tabs switch between Table, Board and List.
+- Undo takes away a database that holds no rows yet. **Remove database** under it always does, and asks first when there are rows.
+- It belongs to the note: it is copied, deleted and restored with it, and **Copy as Markdown** and **Export Markdown** write it as a table.
+
 ## Link notes
 
 - Type `[[` and a note's title, then `]]`: `[[Q1 roadmap]]`. Tap the link to open that note. To show other words, write `[[Q1 roadmap|the plan]]`.
@@ -35,7 +44,7 @@ Notes, Quick Pad and any app with a text editor share one editor. What you write
 
 ## Attachments, sketches and text from a photo
 
-- **📷 Add photo** and **📎 File** add photos and files to a note. **🎙 Record** starts a voice note; tap **⏹ Stop** to keep it. **Remove** takes one off.
+- **📷 Add photo** and **📎 File** add photos and files to a note. **🎙 Record** starts a voice note; tap **⏹ Stop** to keep it. **Remove** takes one off. Closing the file or photo window without choosing keeps what was there.
 - **Sketch**: draw with a finger, pen or mouse. Pick a colour or the highlighter. **↶** undoes the last stroke; **Clear** starts again.
 - **🔍 Text from photo**: take or pick a photo, and its text is added to the note, so search finds it. It is read on your device: Apple Vision on iPhone, iPad and Mac, ML Kit on Android, and the browser's own reader in Chrome where it has one. Nothing is sent anywhere.
 

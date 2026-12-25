@@ -80,7 +80,7 @@
           {"id": "vOtherBody", "component": "Column", "children": ["vOtherWho", "vOtherNote", "vOtherBtns"]},
           {"id": "vOtherWho", "component": "Text", "text": {"@path": "/$sys/conflict/otherWho"}},
           {"id": "vOtherNote", "component": "Text", "variant": "caption", "text": "Kept aside"},
-          {"id": "vOtherBtns", "component": "Column", "children": {"componentId": "otherBtn", "path": "/$sys/conflict/pick"}},
+          {"id": "vOtherBtns", "component": "Column", "children": {"componentId": "otherBtn", "path": "/$sys/conflict/take"}},
           {
             "id": "otherBtn",
             "component": "Button",

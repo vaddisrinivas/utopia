@@ -6,24 +6,24 @@ Spec and format definitions: types, schemas and the .utopia.json format.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/spec/<path>`, importer count):
 
-- `sign` (56)
+- `sign` (69)
 - `src/v1to2` (35)
-- `src/format` (31)
-- `src/modules` (7)
-- `src/validate` (7)
+- `src/format` (32)
+- `gameEntry` (19)
+- `src/migrate` (9)
+- `src/validate` (9)
+- `src/needs` (7)
 - `tokens` (7)
-- `src/migrate` (6)
+- `src/modules` (6)
 - `vocabulary` (6)
 - `src/deprecated` (5)
 - `src/blocks` (4)
-- `src/parts` (4)
-- `src/refactor` (4)
-- … 6 more
+- … 7 more
 
 ## Dependencies
 
 - Imports: `a2ui`, `util`
-- Imported by: `ai`, `blocks`, `capabilities`, `device`, `forge`, `native`, `net`, `runner`, `runtime`, `sync`, `theme`, `tools`
+- Imported by: `ai`, `blocks`, `capabilities`, `device`, `forge`, `native`, `net`, `runner`, `runtime`, `theme`, `tools`
 
 ## Injected / ported
 

@@ -13,7 +13,7 @@ Anyone who has Utopia on a phone, Mac or browser, and wants their apps and data 
 - [Getting started](../guide/getting-started.md): find your way around, get apps, install the web app.
 - [Using the web app](web-app.md): what a browser cannot do, and what to use instead.
 - [What works where](../guide/devices.md): which phone features, permissions and diagnostics each device has. A web browser cannot do everything a phone can; every app says what will not work on yours.
-- [Languages](../guide/languages.md): eleven languages, right to left, Translate this app.
+- [Languages](../guide/languages.md): languages, right to left, Translate this app.
 - [Appearance and accessibility](../guide/themes-accessibility.md): light or dark, text size, contrast, reduced motion.
 
 ### Use your apps

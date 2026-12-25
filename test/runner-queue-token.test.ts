@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @no-shell
 // QTOK1 (ADR 0047): the runner queue refuses a job with no capability token, a bad one, or one that doesn't cover the job's cap.
 import { describe, expect, it } from "vitest";
 import { makeQueue } from "@utopia/runner/queue";

@@ -13,6 +13,7 @@ html,body{margin:0;background:transparent;color:var(--text);font:17px/1.55 var(-
 .opaque{margin:2px 0;border:1px solid var(--border);border-radius:6px;padding:8px;overflow:auto;width:100%;box-sizing:border-box}.opaque .card{color:var(--muted);font-size:14px}
 .opaque .lc{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.opaque .lc .card{flex:1;min-width:0;overflow-wrap:anywhere}.opaque .lc a{color:var(--text);font-size:14px}
 .opaque svg{width:100%;background:var(--raised);border-radius:6px;touch-action:none;cursor:crosshair}.opaque .stroke{stroke:var(--text);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.opaque .db{display:block;color:var(--text)!important;min-height:44px!important;font:inherit;text-align:start}
 .opaque button{border:0;background:none;color:var(--muted);cursor:pointer;min-height:28px}
 .bn-editor,.bn-editor [data-content-type]{color:var(--text)}.bn-editor .tableWrapper{overflow-x:auto}
 /* Block menu: show every colour row (no inner scroll), and a transparent bridge so the pointer can cross the gap between panels without closing the submenu. */

@@ -19,12 +19,19 @@
    {
     "key": "level",
     "label": "Level",
-    "type": "number"
+    "type": "number",
+    "sum": false
    },
    {
     "key": "path",
     "label": "Path",
-    "type": "text"
+    "type": "choice",
+    "options": [
+     "Craft",
+     "Leadership",
+     "Tech",
+     "Business"
+    ]
    },
    {
     "key": "goal",
@@ -101,24 +108,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@call": "filter",
-        "args": {
-         "list": {
-          "@path": "/skills"
-         },
-         "above": {
-          "goal": {
-           "@call": "addDays",
-           "args": {
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "days": -7
-           }
-          }
-         }
-        }
+        "@path": "/view/inweek"
        },
        "field": "level"
       }
@@ -372,18 +362,6 @@
       }
      }
     }
-   ],
-   "new": [
-    {
-     "set": "/draft/goal",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "go": "add"
-    }
    ]
   },
   "buttons": {
@@ -523,7 +501,8 @@
       "skill": "x",
       "level": 0,
       "path": "x",
-      "goal": "2026-01-01"
+      "goal": "2026-01-01",
+      "remind": false
      }
     ]
    }

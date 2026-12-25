@@ -873,8 +873,8 @@
                ]
               },
               {
-               "add": "/flows",
-               "item": {
+               "set": "/yamlIn",
+               "to": {
                 "name": {
                  "@call": "if",
                  "args": {

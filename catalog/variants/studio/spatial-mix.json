@@ -17,6 +17,8 @@
   },
   {
    "key": "azimuth",
+   "sum": false,
+   "avg": false,
    "label": "Azimuth",
    "type": "number",
    "min": -180,

@@ -5,5 +5,7 @@
   "exports": {
     "./*": "./*"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@utopia/util": "*"
+  }
 }

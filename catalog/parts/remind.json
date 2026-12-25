@@ -103,12 +103,43 @@
         }
        },
        "title": {
-        "@call": "formatString",
-        "args": {
-         "value": "{{app}}: ${/draft/{{title}}}"
+        "$if": "has_names",
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "{{app}}: ${/draft/{{title}}}"
+           }
+          },
+          "else": "Time for a reminder"
+         }
+        },
+        "else": {
+         "@call": "formatString",
+         "args": {
+          "value": "{{app}}: ${/draft/{{title}}}"
+         }
         }
        },
-       "body": "{{app}} reminder",
+       "body": {
+        "$if": "has_names",
+        "then": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/settings/names"
+          },
+          "then": "{{app}} reminder",
+          "else": "Open the app to see what for."
+         }
+        },
+        "else": "{{app}} reminder"
+       },
        "at": {
         "@path": "/draft/{{date}}"
        }
