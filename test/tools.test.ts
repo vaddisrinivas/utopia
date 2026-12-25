@@ -1,9 +1,13 @@
-import { expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ALL, TOOLS } from "../packages/tools";
 import { testTools } from "./toolHarness";
 import "../packages/tools/register"; // the built-in tools, as the app plugs them in
 
 it("no two tools share an id", () => expect(TOOLS.size).toBe(ALL.length));
+// The playground stops a program at a number of steps or after 10 s of clock, whichever is first. Its cases are about the steps (the clock has its own test,
+// test/script-sandbox.test.ts): the clock stands still, so a slow or instrumented machine gets the same answer.
+beforeEach(({ task }) => { if (task.suite?.name === "javascript-playground") vi.useFakeTimers({ toFake: ["Date"] }); });
+afterEach(() => { vi.useRealTimers(); });
 testTools(TOOLS.values());
 
 it("only an unmodified built-in tool app counts as built in", async () => {
