@@ -47,6 +47,21 @@ describe("publishing an update", () => {
     expect(readdirSync(join(out, "files"))).toHaveLength(6); // three versions of two phones
   }, 120_000);
 
+  // the CDN in front of the site adds scripts to every *.html it serves, which breaks the signed hash
+  it("serves an HTML asset under a name the CDN leaves alone, still typed .html in the manifest", async () => {
+    const from = exported(6), out = at("html"), page = "<html><body>page</body></html>";
+    writeFileSync(join(from, "page"), page);
+    const meta = JSON.parse(readFileSync(join(from, "metadata.json"), "utf8"));
+    for (const p of ["ios", "android"]) meta.fileMetadata[p].assets = [{ path: "page", ext: "html" }];
+    writeFileSync(join(from, "metadata.json"), JSON.stringify(meta));
+    await publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", out, "--from", from);
+    const hash = createHash("sha256").update(page).digest("base64url");
+    const [asset] = JSON.parse(/\{"id".*\}/.exec(readFileSync(join(out, "android-1"), "utf8"))![0]).assets;
+    expect(asset).toEqual({ hash, key: "page", contentType: "application/octet-stream", fileExtension: ".html", url: `http://127.0.0.1:1/updates/files/${hash}.bin` });
+    expect(readFileSync(join(out, "files", `${hash}.bin`), "utf8")).toBe(page);
+    expect(readdirSync(join(out, "files")).filter((f) => f.endsWith(".html"))).toEqual([]);
+  }, 120_000);
+
   it("refuses another key, an installer that is newer, and a clock the server disagrees with", async () => {
     const from = exported(5), url = "http://127.0.0.1:1/updates";
     await expect(publish(url, "--key", at("root.key"), "--cert", at("year.pem"), "--dry", at("no"), "--from", from)).rejects.toThrow("does not belong");

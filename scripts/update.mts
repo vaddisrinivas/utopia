@@ -55,8 +55,9 @@ const files = new Map<string, Buffer>(), manifests = new Map<string, Buffer>();
 for (const platform of ["ios", "android"]) {
   const runtime: string = set[platform].runtimeVersion, names: string[] = [];
   // the hash is the name; a .js name is what a host compresses (the phone tells bytecode from text by its first bytes)
+  // the CDN in front of the site rewrites every *.html it serves, so such a file is .bin there (the phone saves it as fileExtension says)
   const put = (path: string, id: string, ext: string, contentType: string) => {
-    const data = readFileSync(join(work, path)), hash = createHash("sha256").update(data).digest("base64url"), name = `${hash}.${ext}`;
+    const data = readFileSync(join(work, path)), hash = createHash("sha256").update(data).digest("base64url"), name = `${hash}.${ext === "html" ? "bin" : ext}`;
     files.set(name, data); names.push(name);
     return { hash, key: id, contentType, fileExtension: `.${ext === "js" ? "bundle" : ext}`, url: `${url}/files/${name}` };
   };

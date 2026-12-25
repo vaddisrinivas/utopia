@@ -12,9 +12,9 @@ const KEY = "utopia:draft", str = canon; // not the order of the keys: a block c
 let app: string | null = null;
 /** Someone is in the block editor: its page has the focus, which the app cannot see from outside. */
 export const caret = { on: false };
-/** Saves of what still waits in an open editor: run before the screen changes, as the app takes writes only from the screen on top. */
-export const unsaved = new Set<() => void>();
-export const saveUnsaved = () => unsaved.forEach((save) => save());
+/** Saves of what still waits in an open editor: run before the screen changes, as the app takes writes only from the screen on top. A promise: letters are still on their way from the editor's page. */
+export const unsaved = new Set<() => unknown>();
+export const saveUnsaved = (): Promise<unknown> | undefined => { const late = [...unsaved].map((save) => save()).filter((x) => x instanceof Promise); return process.env.EXPO_OS !== "web" && late.length ? Promise.all(late) : undefined; };
 
 /** The app on screen; null for a locked one: its text is never written outside its sealed data. */
 export const typedIn = (id: string | null) => void (app = id);

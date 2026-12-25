@@ -571,7 +571,7 @@ export class AppRuntime {
     inc: (op, event) => this.incOp(op, event),
     reset: (op, event) => this.resetOp(op, event),
     go: (op, event) => this.goOp(op, event),
-    back: () => void (this.stack.length > 1 && (saveUnsaved(), (this.stack = this.stack.slice(0, -1)))), // typed while the action waited
+    back: () => { const pop = () => void (this.stack.length > 1 && (this.stack = this.stack.slice(0, -1))), late = saveUnsaved(); return process.env.EXPO_OS !== "web" && late ? late.then(pop) : pop(); }, // typed while the action waited, and letters not yet out of an editor's page
     each: (op, event, act) => this.eachOp(op, event, act),
     if: (op, event, act) => this.steps(((toBoolean(this.eval(op.if, event)) ? op.then : op.else) as Op[] | undefined) ?? [], event, act),
     toast: (op, event, act) => {

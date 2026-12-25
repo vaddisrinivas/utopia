@@ -21,7 +21,7 @@ const palette = () => `:root{--bg:${c.bg};--text:${c.text};--muted:${c.muted};--
 
 /** One editor on `value` (blocks); `onChange` gets the new blocks. `onEdge` hears the caret leave the start or end (a page in chunks moves focus); `focus` is filled with a function that puts the caret at "start" or "end". */
 export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onEdge, onHeight, focus, label, doc, onUndo }: { value: Block[]; onChange: (b: Block[]) => void; pages: PageRef[]; readOnly: boolean; onOpen?: (id: string) => void; onEdge?: (dir: "prev" | "next") => void; onHeight?: (px: number) => void; focus?: { current: ((at: "start" | "end") => void) | null }; label?: string; /** Given by a page that shows a database between its text (DocPage): the `/` menu then offers one, and this hears an undo the text has nothing for. */ onUndo?: () => void; /** The page's own id: each letter is kept at once (util/typed.ts) and the page is saved when the typing rests. Without it every change is saved. */ doc?: string }) {
-  const mine = useRef(val), sent = useRef<string[]>([]), ready = useRef(false), web = useRef<WebView>(null), [html, setHtml] = useState<string>(); // on web the WebView is an iframe (metro maps it to webview.web.tsx), the same page and messages as native
+  const mine = useRef(val), flushed = useRef(() => {}), sent = useRef<string[]>([]), ready = useRef(false), web = useRef<WebView>(null), [html, setHtml] = useState<string>(); // on web the WebView is an iframe (metro maps it to webview.web.tsx), the same page and messages as native
   const cb = useRef({ onChange, onOpen, onEdge, onHeight, onUndo }), now = useRef({ val, pages, readOnly });
   useLayoutEffect(() => { cb.current = { onChange, onOpen, onEdge, onHeight, onUndo }; now.current = { val, pages, readOnly }; });
   const post = (m: AppToEditor) => { if (ready.current || m.t === "hello") web.current?.injectJavaScript(`window.dispatchEvent(new MessageEvent("message",{data:${JSON.stringify(m)}}));true`); };
@@ -46,7 +46,7 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
     mine.current = b; sent.current.push(s); cb.current.onChange(b); busy.current = setTimeout(save);
     if (doc) dropTyped();
   };
-  useEffect(() => { const now = () => save(), away = AppState.addEventListener("change", now); unsaved.add(now); return () => (unsaved.delete(now), away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
+  useEffect(() => { const now = () => { save(); if (process.env.EXPO_OS !== "web" && ready.current && web.current) return new Promise<void>((ok) => { const late = setTimeout(ok, 1000); flushed.current = () => (clearTimeout(late), save(), ok()); /* comes back after every letter typed before this */ web.current!.injectJavaScript(`window.ReactNativeWebView.postMessage("flushed");true`); }); }, away = AppState.addEventListener("change", () => save()); unsaved.add(now); return () => (unsaved.delete(now), away.remove(), save(), void (caret.on = false)); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- Android stops timers once the app is out of sight
   const hear = (raw: unknown) => { // a message that is not one of the page's shapes is ignored
     const m = EditorToApp.safeParse(typeof raw === "string" ? JSON.parse(raw) : raw); if (!m.success) return;
     const d = m.data, k = cb.current;
@@ -75,7 +75,7 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
   const key = pages.map((p) => `${p.id}${p.title}`).join("|");
   useEffect(() => post({ v: V, t: "pages", pages }), [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useImperativeHandle(focus, () => (at: "start" | "end") => post({ v: V, t: "focus", at }));
-  return <View aria-label={label} style={{ flex: 1 }}>{!WEB && html === undefined ? null : <WebView ref={web as never} originWhitelist={["*"]} source={WEB ? { uri: "/editor/index.html" } : { html: html! }} onLoad={() => post({ v: V, t: "hello" })} onMessage={(e: WebViewMessageEvent) => hear(e.nativeEvent.data)} hideKeyboardAccessoryView keyboardDisplayRequiresUserAction={false} style={{ backgroundColor: "transparent" }} />}</View>;
+  return <View aria-label={label} style={{ flex: 1 }}>{!WEB && html === undefined ? null : <WebView ref={web as never} originWhitelist={["*"]} source={WEB ? { uri: "/editor/index.html" } : { html: html! }} onLoad={() => post({ v: V, t: "hello" })} onMessage={(e: WebViewMessageEvent) => (process.env.EXPO_OS !== "web" && e.nativeEvent.data === "flushed" ? flushed.current() : hear(e.nativeEvent.data))} hideKeyboardAccessoryView keyboardDisplayRequiresUserAction={false} style={{ backgroundColor: "transparent" }} />}</View>;
 }
 
 export const RichEditor: ComponentRenderer = ({ def, node }) => (
