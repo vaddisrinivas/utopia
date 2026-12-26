@@ -31,7 +31,7 @@ import { lang, t } from "../strings";
 import { forget, localize, nm, translateApp, translations, w } from "../strings/localize";
 import { tell } from "@utopia/util/changes";
 import { one, tile, lazyApp } from "./kit";
-import { STATE } from "./sync";
+import { stateLabel } from "./sync";
 import "./collection";
 import "./ways";
 import { enabled, report, setEnabled, type Signal } from "@utopia/device/obs";
@@ -80,7 +80,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       clearCalls: one(calls.length, {}),
       week: one(used || opens.opens, { title: w("This week"), sub: [used, opens.opens ? w("Opened {n} times on {d} days", { n: opens.opens, d: opens.days }) : ""].filter(Boolean).join(" · ") }),
       bg: one(timed.length || (u.permissions ?? []).includes("notify"), { runs: [...timed.map((s) => ({ text: runText(s, open_) })), ...one(timed.length, { text: whileOpen() })], reminders: one((u.permissions ?? []).includes("notify"), {}) }),
-      sync: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}${st.state === "device" ? ` · ${w("Sync is a setting for your whole library: Settings → Sync")}` : ""}`,
+      sync: `${stateLabel(st, id)}${st.state === "device" ? ` · ${w("Sync is a setting for your whole library: Settings → Sync")}` : ""}`,
       conflicts: one(open, { title: w("Conflicts ({n})", { n: open }), to: `/conflicts?app=${id}` }),
       report: one(enabled(id).length, {}),
       exports: csvLists(pkg, library.data(id)).map((l) => ({ list: l, label: `${w("Export a list as CSV")}: ${l}`, importLabel: `${w("Import CSV")}: ${l}` })),

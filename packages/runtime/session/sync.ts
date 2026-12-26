@@ -41,6 +41,8 @@ export function codeMaster(code: string): Uint8Array {
 }
 /** Per-device keys (devicekeys.ts): with a content key for a code, `space2(code)` derives from that random key instead of the code, so the code alone no longer opens the relay copy. */
 export function setRoot(code: string, root?: Uint8Array) {
+  const had = roots.get(code);
+  if (had?.join() === root?.join()) return; // the same again: what was derived from it still holds
   if (root) roots.set(code, root); else roots.delete(code);
   spaces2.delete(code);
 }

@@ -310,7 +310,7 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"formatString","args":{"value":"$…#44dafed5d0 → ""
 {"@call":"formatString","args":{"value":"$…#7b8aef5bd4 → "0 of 20 minutes today"
 {"@call":"formatString","args":{"value":"$…#c0f6574d71 → "2 of 24 books this year"
-{"@call":"formatString","args":{"value":"$…#9c96466d12 → " · "
+{"@call":"formatString","args":{"value":"$…#d18a33ad63 → " · "
 {"@call":"formatString","args":{"value":"$…#f43d6cfc3a → " ·  min ·  pages"
 {"@call":"formatString","args":{"value":"$…#55625b2318 → ""
 {"@call":"formatString","args":{"value":"$…#821b59ed23 → " · "
@@ -337,6 +337,7 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"if","args":{"condition":{"@call"…#ecc653b33b → "Read"
 {"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
 {"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
+{"@call":"if","args":{"condition":{"@call"…#60ebfdff51 → 1
 {"@call":"if","args":{"condition":{"@call"…#67428c5a9c → "Logged · 🔥 4-day streak"
 {"@call":"if","args":{"condition":{"@call"…#c3fbfa5bdc → "No match for that code: type the title"
 {"@call":"if","args":{"condition":{"@call"…#2d8ae0f3be → ""
@@ -353,7 +354,6 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"if","args":{"condition":{"@call"…#5b079644a3 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#69d91c57a9 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#152e927df4 → "☆"
-{"@call":"if","args":{"condition":{"@path"…#4b4c2f489d → 1
 {"@call":"isEmpty","args":{"value":{"@path":"/bd/title"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/bedit"}}} → true

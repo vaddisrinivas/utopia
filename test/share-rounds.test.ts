@@ -85,23 +85,19 @@ for (const kind of ["shared alone", "in a shared workspace"] as const) for (cons
     expect(texts(f.b), "control: it came over his own sync").toEqual(["something else"]); const who = first.startsWith("Asha") ? f.a : f.l; say(who, "of Asha"); await pause(); await f.shares(who); await f.shares(f.b); expect.soft(texts(f.b), "right after the phone's round of the share").toEqual(["of Asha"]);
     await f.settle(); for (const d of f.all) { expect.soft(texts(d), d.name).toEqual(["of Asha"]); expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
   });
-  // Which of the delete-with-a-slow-clock cases ask without need today: these every run, those only some runs (seen 24 Dec 2026).
-  const road = `${kind}, ${ownSync ?? "none"}`, asksAlways = { "shared alone, relay": ["Asha", "Ben"], "shared alone, folder": ["Asha"], "shared alone, none": ["Asha", "Ben"], "in a shared workspace, relay": [], "in a shared workspace, folder": [], "in a shared workspace, none": [] } as Record<string, string[]>;
-  const asksSometimes = { "shared alone, relay": ["Ben"], "in a shared workspace, relay": ["Ben"], "in a shared workspace, folder": ["Ben"] } as Record<string, string[]>;
+  // Which of the delete-with-a-slow-clock cases ask without need today.
+  const road = `${kind}, ${ownSync ?? "none"}`, asksAlways = { "shared alone, relay": ["Asha"], "shared alone, folder": ["Asha"], "shared alone, none": ["Asha", "Ben"], "in a shared workspace, relay": [], "in a shared workspace, folder": [], "in a shared workspace, none": [] } as Record<string, string[]>;
   const deleted = async (who: "Asha" | "Ben") => {
     const f = await world(), [x, y] = who === "Asha" ? [f.a, f.b] : [f.b, f.a]; x.behind = 5 * 60_000; say(y, "renamed"); await pause(); await f.shares(y); await f.shares(x); expect(texts(x), "control: seen").toEqual(["renamed"]); await pause(); put(x, []); await pause(); await f.settle();
     return f;
   };
   for (const [who, other] of [["Asha", "Ben"], ["Ben", "Asha"]] as const) {
-    const sometimes = !!asksSometimes[road]?.includes(who), always = !sometimes && asksAlways[road]!.includes(who), title = `an entry ${who} deletes with a clock five minutes behind, after ${other} renamed it: it stays gone`;
-    it(`${title}${sometimes || always ? " on every device" : ", and nobody is asked"}`, async () => {
+    const always = asksAlways[road]!.includes(who), title = `an entry ${who} deletes with a clock five minutes behind, after ${other} renamed it: it stays gone`;
+    it(`${title}${always ? " on every device" : ", and nobody is asked"}`, async () => {
       const f = await deleted(who);
-      for (const d of f.all) { expect.soft(texts(d), d.name).toEqual([]); if (!sometimes && !always) expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
+      for (const d of f.all) { expect.soft(texts(d), d.name).toEqual([]); if (!always) expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
     });
     // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
     if (always) it.fails(`${title}, and nobody is asked`, async () => { for (const d of (await deleted(who)).all) expect(asks(d), `${d.name} is asked`).toEqual([]); });
-    // These ask only some runs, so one try would flap: up to eight new worlds, and the first question is the expected failure (all eight quiet by chance: under 1 in 1000).
-    // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
-    if (sometimes) it.fails(`${title}, and nobody is asked, eight times over`, async () => { for (let i = 0; i < 8; i++) for (const d of (await deleted(who)).all) expect(asks(d), `${d.name} is asked`).toEqual([]); }, 600_000);
   }
 });

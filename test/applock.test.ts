@@ -29,7 +29,8 @@ const plain = async (n: string) => sealedStore(folder, storeKey(library.vaultCod
 const { clashKeys, copyKv, isLocked, isSealed, isShut, relock, sealCopies, setRelockMin, unlock, unseal } = await import("@utopia/sync/applock");
 const crdt = await import("@utopia/runtime/session/crdt");
 const { openRows } = await import("@utopia/sync/clashseal");
-const { makeBackup, parseBackup, restoreBackup } = await import("@utopia/device/backup");
+const { backupText, makeBackup, parseBackup, restoreApp, restoreBackup } = await import("@utopia/device/backup");
+const { changesTo } = await import("@utopia/device/restore");
 const { find, linkProblems, linked } = await import("@utopia/device/home");
 const { startFlows } = await import("@utopia/runner/flows");
 const { reminders } = await import("@utopia/native/reminders");
@@ -390,6 +391,18 @@ describe("plain copies beside a locked app", () => {
       expect([isLocked("habits"), has(stored()), await everywhere()]).toEqual([true, false, false]);
       on(B);
       expect(await unlock("habits")).toBe(true);
+      expect(ids()).toEqual(["a", "b", "c"]);
+    });
+    it.each(["replace", "merge", "one app"])("a backup made without its entries leaves them as they are when restored (%s)", async (how) => {
+      await settle();
+      library.save("habits", { habits: [...mine.habits, { id: "c", name: "New here" }] });
+      await killed(true, 0);
+      const back = noKey(), b = parseBackup(backupText());
+      cur.store.delete("utopia:locks"); // later: the lock is gone and the entries are plain
+      back();
+      expect([ids(), changesTo(b).filter((c) => c.id === "habits")]).toEqual([["a", "b", "c"], []]);
+      if (how === "one app") restoreApp(b, "habits");
+      else restoreBackup(b, how as "replace" | "merge");
       expect(ids()).toEqual(["a", "b", "c"]);
     });
     /** Everything that lies anywhere, the folder also as the sync code opens it. */

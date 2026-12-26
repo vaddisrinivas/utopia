@@ -19,9 +19,10 @@ test("two tabs share one store", async ({ person }) => {
   const { ctx, page: a } = await person({ viewport: { width: 390, height: 844 }, serviceWorkers: "allow" });
   const open = async (p: Page) => {
     await p.goto(`${url}/app/habits`, { waitUntil: "networkidle" });
-    const allow = p.getByRole("button", { name: "Allow & open" }); // the first open asks for consent
-    if (await allow.count()) await allow.click();
-    await p.getByRole("button", { name: NEW }).waitFor();
+    const allow = p.getByRole("button", { name: "Allow & open" }), add = p.getByRole("button", { name: NEW });
+    await allow.or(add).first().waitFor(); // the first open asks for consent, and the question can come after the network is quiet
+    if (await allow.isVisible()) await allow.click();
+    await add.waitFor();
     return p;
   };
   await open(a);

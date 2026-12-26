@@ -9,6 +9,8 @@ import { parseV1 } from "./support/v1";
 const copy = (id: string, text: string) => parseV1({ name: id, description: "t", utopia: { v: 1, id }, messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { n: 0 }, components: [{ id: "root", component: "Text", text }] } }] });
 let ships: UtopiaPackage[] = [], starts = 0;
 vi.doMock("@utopia/runtime/starters", async (orig) => ({ ...(await orig<object>()), get STARTERS() { return ships; } }));
+const released: Record<string, string[]> = {}; // shippedBefore.json: what earlier releases shipped
+vi.doMock("../packages/runtime/shippedBefore.json", () => ({ default: released }));
 const { library } = await import("@utopia/device/device");
 library.syncSoon = (() => undefined) as never;
 /** The app starts, in a build that ships `apps`. */
@@ -21,7 +23,7 @@ async function start(...apps: UtopiaPackage[]) {
 }
 const older = copy("habits", "one"), newer = copy("habits", "two");
 const has = () => (JSON.stringify(library.get("habits")).includes('"two"') ? "newer" : "older");
-beforeEach(() => void fresh());
+beforeEach(() => { delete released.habits; fresh(); });
 
 it("an older build opened after a newer one on the same storage leaves the newer copy", async () => {
   await start(older);
@@ -48,10 +50,19 @@ it("a copy with a lower data number that came from another device goes at the ne
   expect(library.get("habits")!.name).toBe("Mine");
 });
 it("an unreadable note of what was shipped counts as none: the shipped copy is taken once", async () => {
+  released.habits = [rev(older)]; // without the note, only this tells an unedited copy from the person's own
   await start(older);
   disk.store.set("utopia:shipped", "{");
   await start(newer);
   expect(has()).toBe("newer");
+});
+it("with an unreadable note, a copy the person edited stays", async () => {
+  released.habits = [rev(older)];
+  await start(older);
+  library.install({ ...older, name: "Mine" });
+  disk.store.set("utopia:shipped", "{");
+  await start(newer);
+  expect(library.get("habits")!.name).toBe("Mine");
 });
 it("a copy pinned to its publisher and an app you removed are left alone", async () => {
   library.install(copy("other", "x"));

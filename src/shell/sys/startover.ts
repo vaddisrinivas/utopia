@@ -114,11 +114,11 @@ const DO: Record<string, () => unknown> = {
 };
 const under = (at: ReturnType<typeof startingOver>) => !!at?.first && !["copy", "code", "done"].includes(at.step);
 /** A new code the person made without a removal: the same steps, with every other device to come along. */
-export const startAnew = (relay: string): Promise<string> => does(async () => {
+export const startAnew = (relay: string, key: unknown): Promise<string> => does(async () => {
   if (under(startingOver())) throw new UserError("You are already starting over. Finish that first, in Settings › Devices. To remove a device at once, answer No.");
   if (relay !== cfg()?.relay) throw new UserError("Change one at a time: first the relay, then the code");
   if (!canRemove()) { (await import("expo-router")).router.push("/settings/devices"); return w("A new code means starting over. Settings › Devices asks which devices you keep."); }
-  await mayI("remove", w("Starting over with a new sync code"), "");
+  await mayI("remove", w("Starting over with a new sync code"), key);
   return `${await onward(info(cfg()).devices.filter((d) => !d.me).map((d) => d.id))} ${w("Settings › Devices says what is left to do.")}`;
 })({});
 ops("over", {

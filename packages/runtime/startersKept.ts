@@ -28,11 +28,11 @@ function recall(all: UtopiaPackage[]) {
   if (JSON.stringify(next) !== JSON.stringify(was)) writeJson(REVS, next);
 }
 /** Whether the copy here is left alone, though it isn't this build's. */
-function stays(have: UtopiaPackage, p: UtopiaPackage, brought: boolean) {
+function stays(have: UtopiaPackage, p: UtopiaPackage, kept: boolean) {
   const id = p.utopia.id, mine = dataVersionOf(have);
   if (mine > dataVersionOf(p)) return true;
   if ((shippedBefore as Record<string, string[]>)[id]?.includes(rev(have))) return false;
-  return brought && (!mine || mine === dataVersionOf(p) || !(Number(library.data(id)?.[DATA_VERSION]) > mine)); // no number: up to 2.8.7 an edit could lose it, and the person's app goes on working
+  return kept && (!mine || mine === dataVersionOf(p) || !(Number(library.data(id)?.[DATA_VERSION]) > mine)); // no number: up to 2.8.7 an edit could lose it, and the person's app goes on working
 }
 /**
  * The shipped apps as the start-up loop (src/app/_layout.tsx) should see them. That loop puts this build's copy over any other, so two builds on one device, or
@@ -43,7 +43,7 @@ function stays(have: UtopiaPackage, p: UtopiaPackage, brought: boolean) {
 export function asKept(all: UtopiaPackage[]): UtopiaPackage[] {
   recall(all);
   const was = taken();
-  const now = all.map((p) => { const have = library.get(p.utopia.id); return have && rev(have) !== rev(p) && stays(have, p, !!was[p.utopia.id]?.includes?.(rev(p))) ? have : p; });
+  const now = all.map((p) => { const have = library.get(p.utopia.id); return have && rev(have) !== rev(p) && stays(have, p, !!was[p.utopia.id]?.includes?.(rev(p)) || !was[p.utopia.id]?.includes?.(rev(have))) ? have : p; }); // kept: brought once already, or not a copy brought here (edited)
   return now.some((p, i) => p !== all[i]) ? now : all;
 }
 /** After the loop: which shipped copies are here now, so none is brought twice. */

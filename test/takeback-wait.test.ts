@@ -9,9 +9,10 @@ const add = { add: "/expenses", item: { id: "x9", what: { "@path": "/draft/what"
 const NO: Record<string, () => unknown> = { "storage is full": () => false, "the app was removed": () => "It is no longer on this device", "locked, too large, or only a reader": () => { throw new Error("It is locked"); } };
 const STAYS = "What you entered is still on this screen, but it isn't stored.";
 /** "Lunch" is typed and saved; `typed` goes into the form during the wait; then the save is refused, or (no `no`) the app is only read by then. */
-async function saved(ops: unknown[], typed: string | undefined, no: (() => unknown) | undefined) {
+async function saved(ops: unknown[], typed: string | undefined, no: (() => unknown) | undefined, fresh?: string) {
   const app = structuredClone(parsePackage(JSON.parse(readFileSync("apps/group-expenses.utopia.json", "utf8")))) as any, said: string[] = []; let off = false, stored: any, go = () => undefined as void;
   app.utopia.actions.quick = ops;
+  if (fresh) app.messages.find((m: any) => m.createSurface?.dataModel?.draft).createSurface.dataModel.draft.what = fresh;
   const rt = new AppRuntime(app, { members: [{ label: "Me", value: "me" }], expenses: [] } as never, { save: (d) => (off && no ? no() : void (stored = structuredClone(d))), toast: (m) => void said.push(m), refuse: () => (off && !no ? "You can only read this" : undefined), native: () => new Promise((r) => { go = r as never; }) });
   rt.write("/draft/what", "Lunch");
   const going = rt.onAction({ action: { name: "quick", context: {} } } as never);
@@ -31,4 +32,8 @@ describe.each([["empties the form after the wait", [add, wait, clear]], ["emptie
     const x = await saved(ops, undefined, no);
     expect(x.screen).toEqual(["Lunch"]); expect(x.said.join()).not.toContain(STAYS);
   });
+});
+it.each(Object.entries(NO))("%s, the action puts the form back to a default that isn't empty: what replaced the text during the wait is still there", async (_n, no) => {
+  const x = await saved([add, wait, { reset: "/draft/what" }], "Dinner", no, "Groceries");
+  expect(x.screen).toEqual(["Dinner", "Lunch"]); expect(x.said.at(-1)).toContain(STAYS);
 });

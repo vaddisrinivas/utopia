@@ -19,6 +19,7 @@ import { byFamily, familyOf } from "@utopia/device/families";
 import { take } from "../incoming";
 import { installedGames, paste } from "../../games/store";
 import { ops, provide, system } from "../capabilities";
+import { yours } from "@utopia/device/shipped";
 import { howToFix } from "@utopia/util/failure";
 import { details, fresh, getPack, isGame, keyFor, links, packs, rank, ruleText, told, WORKFLOWS, folderFor, type Entry } from "@utopia/native/discover";
 
@@ -76,7 +77,7 @@ const open = async (p: Listing, shown?: UtopiaPackage) => {
   try {
     if (label(p) !== "Open") {
       const file = await details(p), from = shipped.includes(p) ? undefined : p.url;
-      if (apart(p) || takesOver(p.utopia.id, (file as Signed).signature?.key)) return take({ pkg: file, from }); // another publisher's: /open asks, and a Replace asks for the permissions again
+      if (apart(p) || takesOver(p.utopia.id, (file as Signed).signature?.key) || (await yours(file, from))) return take({ pkg: file, from }); // another publisher's, or over one's own: /open asks, and a Replace asks for the permissions again
       library.install(file, undefined, shipped.includes(p)); // only the build's own files may take over another app unasked
       noteFrom(p.utopia.id, from);
     }

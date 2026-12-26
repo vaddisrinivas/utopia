@@ -6027,6 +6027,9 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "key": {
+            "type": "string"
           }
         },
         "required": [
@@ -6056,7 +6059,11 @@
       "privileged": true,
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
         "required": [],
         "additionalProperties": false
       },
@@ -6121,7 +6128,11 @@
       "privileged": true,
       "inputSchema": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
         "required": [],
         "additionalProperties": false
       },
@@ -6866,6 +6877,9 @@
             "type": "string"
           },
           "code": {
+            "type": "string"
+          },
+          "key": {
             "type": "string"
           }
         },

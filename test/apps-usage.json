@@ -124,7 +124,8 @@
   "habits"
  ],
  "test/conflicts.test.ts": [
-  "habits"
+  "habits",
+  "my-day"
  ],
  "test/consent-288.test.ts": "all",
  "test/consent-absent.test.ts": "all",
@@ -415,6 +416,12 @@
   "habits"
  ],
  "test/lock-two.test.ts": [
+  "habits"
+ ],
+ "test/lock-unopened.test.ts": [
+  "habits"
+ ],
+ "test/locked-other-tab.test.tsx": [
   "habits"
  ],
  "test/lockout.test.ts": [

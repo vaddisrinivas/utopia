@@ -36,7 +36,7 @@ import { removeApp } from "@utopia/device/undo";
 import { tell } from "@utopia/util/changes";
 import { afterHome } from "@utopia/util/lazyLib";
 import { tile } from "./kit";
-import { STATE } from "./sync";
+import { STATE, stateLabel } from "./sync";
 
 const mine = () => scoped(shownApps(installed())).map((a) => localize(a)); // the mode on may show only some, and the open workspace (ADR 0062) only its own
 const ranked = () => { const use = library.usage(); return mine().sort((a, b) => (use[b.utopia.id]?.n ?? 0) - (use[a.utopia.id]?.n ?? 0) || (use[b.utopia.id]?.at ?? 0) - (use[a.utopia.id]?.at ?? 0)); };
@@ -67,7 +67,7 @@ provide("folders", "Home folders (yours, then Tools, worked out): id, name, cove
 provide("pinnedGames", "Games pinned to the home: key, name, accent colour", () => pinnedGames().map((g) => ({ key: g.key, name: g.name, accent: g.accent })));
 provide("syncStatus", "Where your data is now: state (uploaded, device, waiting, conflicted), icon, label with the pending count, tone, and the route a tap opens", () => {
   const st = library.dataState(), tone = st.state === "uploaded" ? "good" : st.state === "device" ? "muted" : st.state === "waiting" ? "warn" : "bad";
-  return { state: st.state, icon: STATE[st.state].icon, tone, label: `${STATE[st.state].label()}${st.pending ? ` · ${st.pending}` : ""}`, to: st.state === "conflicted" ? "/conflicts" : "/settings/sync", warn: st.state === "conflicted" || st.state === "waiting" ? [{}] : [] }; // `warn`: only a state that needs you shows on the home (Settings › Storage keeps the rest)
+  return { state: st.state, icon: STATE[st.state].icon, tone, label: stateLabel(st), to: st.state === "conflicted" ? "/conflicts" : "/settings/sync", warn: st.state === "conflicted" || st.state === "waiting" ? [{}] : [] }; // `warn`: only a state that needs you shows on the home (Settings › Storage keeps the rest)
 });
 let drawn: boolean | undefined; // Home's sample row comes once Home is drawn and at rest, so it never slides under a finger
 const atRest = () => { if (drawn === undefined) { drawn = false; afterHome(() => { drawn = true; tell(); }); } return false; };

@@ -132,10 +132,10 @@ share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 {"@call":"add","args":{"a":{"@call":"round…#a6576c49db → 1
 {"@call":"add","args":{"a":{"@path":"/$event/count"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/$eve…#0579cd6564 → 1
-{"@call":"and","args":{"values":[{"@call":…#29ef0c0ae3 → true
+{"@call":"and","args":{"values":[{"@call":…#b030eee0e4 → true
 {"@call":"and","args":{"values":[{"@path":…#edbe514cfb → false
 {"@call":"concat","args":{"values":[{"@cal…#5779389c99 → "✅  · "
-{"@call":"concat","args":{"values":[{"@cal…#4bdfe74671 → "Every day"
+{"@call":"concat","args":{"values":[{"@cal…#a5b5127166 → "Every day"
 {"@call":"concat","args":{"values":[{"@pat…#c40803f90b → "-2026-03-14"
 {"@call":"count","args":{"above":{"date":{…#3e9512d752 → 0
 {"@call":"count","args":{"list":{"@path":"…#9a6fcfc89d → 1

@@ -4,13 +4,13 @@
 // plain, and the files already there are made plain once. Reading copes with either, so a half-moved folder still opens.
 import { load } from "@utopia/util/loadPort";
 import { gcm } from "@noble/ciphers/aes.js";
-import { randomBytes } from "@noble/ciphers/utils.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { fileOf, Unopened, type Store } from "./folder";
+import { sealBytes } from "./blobs";
 import { fileSpaces, movers, noteFor, removedAny, stopped } from "./devicesync";
 import { log } from "@utopia/net/log";
 import { ls, readJson } from "@utopia/util/store";
@@ -30,13 +30,6 @@ export const storeKey = (code: string) => labelled(fileSpaces(code)[0]);
 export const storeKeys = (code: string) => { const own = fileSpaces(code, true), all = fileSpaces(code), had = new Set(own.map(bytesToHex)); return [...own, ...all.filter((k) => !had.has(bytesToHex(k)))].map(labelled); }; // those of another sync code last
 export const readable = () => ls().getItem("utopia:storePlain") === "1";
 
-/** nonce + AES-GCM ciphertext, the file's name as additional data: a sealed file opens only as the file it was sealed for. */
-const lock = (key: Uint8Array, n: string, b: Uint8Array) => {
-  const nonce = randomBytes(12), ct = gcm(key, nonce, utf8ToBytes(n)).encrypt(b), out = new Uint8Array(12 + ct.length);
-  out.set(nonce);
-  out.set(ct, 12);
-  return out;
-};
 /** What a sealed file holds, which of `keys` opened it (0: the current one) and whether something else lay behind it (`more`); null for a plain file. Throws when none does. */
 export function unpack(keys: Uint8Array[], n: string, had: string | Uint8Array): { data: Uint8Array; at: number; more?: boolean } | null {
   const text = typeof had === "string", sealed = text ? had.startsWith(TEXT) : startsMagic(had);
@@ -50,7 +43,7 @@ export function unpack(keys: Uint8Array[], n: string, had: string | Uint8Array):
   throw new Unopened("{n} doesn't open: it is sealed with another sync code, or damaged. Compare the sync code under Storage with the one on your other devices.", had, { n });
 }
 const startsMagic = (b: Uint8Array) => MAGIC.every((x, i) => b[i] === x);
-export const pack = (key: Uint8Array, n: string, b: Uint8Array) => (binary(n) ? Uint8Array.from([...MAGIC, ...lock(key, n, b)]) : utf8ToBytes(TEXT + b64(lock(key, n, b)))); // the bytes a sealed file holds
+export const pack = (key: Uint8Array, n: string, b: Uint8Array) => (binary(n) ? Uint8Array.from([...MAGIC, ...sealBytes(key, n, b)]) : utf8ToBytes(TEXT + b64(sealBytes(key, n, b)))); // the bytes a sealed file holds
 
 /** `s` with the library's files sealed on the way in and opened on the way out. `plain`: written as they are (still reads sealed ones). */
 export const sealedStore = (s: Store, key: Uint8Array | Uint8Array[], plain = false): HomeStore => sealedWith(s, Array.isArray(key) ? key : [key], plain);

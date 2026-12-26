@@ -448,7 +448,7 @@ export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror
   if (!("crdt" in theirs)) return fill(s, theirs);
   let c = finish(noVault(theirs.crdt as Content), () => s.getMergeableContent(), mirror), ahead = 0;
   const prior = (r: string, k: string) => { const was = tables(c)[H]?.[0][devId()]?.[0][r + "\0" + k]?.[0]; return hold(s, r, k) ?? (was == null ? undefined : (JSON.parse(was) as ReturnType<typeof hold>)); }; // this device's own note, also when the store it is in comes in (a round's result)
-  const b = boxes.get(s);
+  const b = boxes.get(s), tooNew = (r: string, k: string, cell: Stamped) => when(cell) > now + SKEW + (madeHere(cell, r, k) ? GAP : 0); // a clock behind stamps its own edits up to GAP ahead
   c = aside(s, c, now, own);
   const came = lift(s, c, mirror);
   const twice = sameStamp(s, c, own), all = c; // what was sent, including cells held back below: a clash with one is found now, not when it is let in (this device may have sent its own side on by then)
@@ -462,9 +462,9 @@ export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror
   each(c, (_t, _r, _k, cell) => (ahead = Math.max(ahead, when(cell) - now)));
   if (ahead > SKEW && !own) { // a clock is off: those cells wait (the sender keeps them) until this clock reaches them
     skewed.forEach((g) => g(ahead));
-    c = without(c, (t, _r, _k, cell) => t !== K && when(cell) > now + SKEW); // conflicts come in at once: nobody sends them again if that device is gone
+    c = without(c, (t, r, k, cell) => t !== K && tooNew(r, k, cell)); // conflicts come in at once: nobody sends them again
     // note the held cells and the stamp this device has at each ("-" for none): an edit made meanwhile is concurrent with the held cell, though the next sync's base will already include it
-    each(all, (t, r, k, cell) => when(cell) > now + SKEW && !(t === T && (hold(s, r, k)?.[1][1] ?? "") > cell[1]) && (t === T ? s.setCell(H, devId(), r + "\0" + k, JSON.stringify([prior(r, k)?.[0] ?? tables(local)[T]?.[0][r]?.[0][k]?.[1] ?? "-", cell, ...(r === WORK ? [prior(r, k)?.[2] ?? ((x) => (x && sawIt(all, x, local) === false ? false : x))(tables(b?.base)[T]?.[0][r]?.[0][k])] : [])])) : t === F && s.setCell(H, devId(), "\0" + k, JSON.stringify(["-", cell])))); // a floor is held back too, and sent on like a held cell: dropping it would forget the deletes it stands for
+    each(all, (t, r, k, cell) => tooNew(r, k, cell) && !(t === T && (hold(s, r, k)?.[1][1] ?? "") > cell[1]) && (t === T ? s.setCell(H, devId(), r + "\0" + k, JSON.stringify([prior(r, k)?.[0] ?? tables(local)[T]?.[0][r]?.[0][k]?.[1] ?? "-", cell, ...(r === WORK ? [prior(r, k)?.[2] ?? ((x) => (x && sawIt(all, x, local) === false ? false : x))(tables(b?.base)[T]?.[0][r]?.[0][k])] : [])])) : t === F && s.setCell(H, devId(), "\0" + k, JSON.stringify(["-", cell])))); // a floor is held back too, and sent on like a held cell: dropping it would forget the deletes it stands for
   }
   // Compaction left a floor behind: a cell this device held at its last sync (`since`, `base`) that their content lacks and that is not newer than the floor was deleted over there (an edit of it too: its delete may have been newer), so it goes; `lost` lists an edit that goes.
   const floor = floorOf(c);
@@ -930,10 +930,10 @@ function clearOf(cells: Placed[], from?: Content): Clear {
   }
   return { $clear: 1, rows: Object.entries(rows), t, seen };
 }
-/** The other live cells of the entries `some` are in, and of the entries around those: not of other entries in the same list, which nobody touched. */
+/** The other live cells of the entries `some` are in, with their sub-items, and of the entries around those: not of other entries in the same list, which nobody touched. */
 function restOf(c: Content, app: string, some: Placed[]): Clear["rest"] {
-  const entries = (r: string) => above(r).flatMap(([p, item]) => (item ? [p] : [])), its = new Set(some.flatMap(([r]) => entries(r))), had = new Set(some.map(([r, k]) => `${r}\0${k}`));
-  const rows = clearOf(its.size ? cellsOf(c, app).filter(([r, k, x]) => x[0] != null && k !== ORD && !had.has(`${r}\0${k}`) && its.has(entries(r).at(-1) ?? "")) : []).rows;
+  const entries = (r: string) => above(r).flatMap(([p, item]) => (item ? [p] : [])), its = new Set(some.flatMap(([r]) => entries(r))), edited = new Set(some.map(([r]) => entries(r).at(-1))), had = new Set(some.map(([r, k]) => `${r}\0${k}`));
+  const rows = clearOf(its.size ? cellsOf(c, app).filter(([r, k, x]) => x[0] != null && k !== ORD && !had.has(`${r}\0${k}`) && (its.has(entries(r).at(-1) ?? "") || entries(r).some((e) => edited.has(e)))) : []).rows;
   return rows.length ? rows : undefined;
 }
 /** An app's data as the store has it, with its times: for the seal of a lock that is turned on. */

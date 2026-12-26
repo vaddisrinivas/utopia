@@ -2,6 +2,7 @@ import "./nav";
 import * as Clipboard from "expo-clipboard";
 import { BRAND } from "@utopia/util/brand";
 import { library } from "@utopia/device/device";
+import { byRecord } from "@utopia/sync/conflicts";
 import { installed } from "@utopia/device/home";
 import { report, diag, waiting, type SyncState, type Why } from "@utopia/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";
@@ -24,6 +25,11 @@ export const notSynced = () => (library.folderBusy ? folderBusy : library.syncCo
 const HELD = "An edit from another device is held back because its clock is ahead of this one. Check the date and time on your devices.";
 const said = (why: Why | undefined, msg?: string) => (why === "held" ? w(HELD) : msg ? w(msg) : "");
 
+/** A state in words with how many: the questions to answer when conflicted (not the cells they hold), else the changes not yet sent. */
+export function stateLabel({ state, pending }: { state: keyof typeof STATE; pending: number }, app?: string) {
+  const n = state === "conflicted" ? byRecord(library.conflicts().filter((c) => !c.done && (!app || c.app === app))).length : pending;
+  return `${STATE[state].label()}${n ? ` · ${n}` : ""}`;
+}
 /**
  * Settings › Sync: where your data is (saved here, uploaded, waiting, conflicted) overall and per app, and what to do when sync stops:
  * last success, last error in plain words, whether the relay can be reached, how many changes are waiting. "Copy diagnostics" shares

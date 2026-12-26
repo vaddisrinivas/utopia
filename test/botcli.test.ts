@@ -69,6 +69,9 @@ describe("utopia, the headless bot command", () => {
     await refused(bot("add", "habits", "habits", "not json"), /isn't JSON/);
     await refused(bot("add", "habits", "habits", "[1]"), /JSON object/);
     await refused(bot("add", "habits", "habits", '{"id":"1","name":"again"}'), /already has an item with id 1/);
+    const full = { ...library, save: () => false }; // the device refuses the write
+    on("bot");
+    await expect(run(full as never, ["add", "habits", "habits", '{"name":"Row"}'])).rejects.toThrow(/Nothing was added/);
     await refused(bot("frobnicate"), /utopia join/);
   });
 

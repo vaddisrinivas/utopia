@@ -13,7 +13,7 @@ const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { tapes } = await import("@utopia/runtime/recording");
 const { runHeadless } = await import("@utopia/runner/headless");
 const { open: channel } = await import("@utopia/sync/channel");
-const { asKept } = await import("@utopia/runtime/startersKept");
+const { asKept, noteKept } = await import("@utopia/runtime/startersKept");
 const { apply: applyEdit, undoEdit, WHY } = await import("@utopia/ai/aiedit");
 const { makeBackup, restoreBackup } = await import("@utopia/device/backup");
 const { keepBeside, setAside } = await import("@utopia/device/device");
@@ -434,7 +434,7 @@ describe("the start's own copies (startersKept.ts)", () => {
     expect(asKept([app(1)])[0].utopia.dataVersion).toBe(2);
   });
   it("a newer shipped copy still comes", () => {
-    library.install(app(1));
+    library.install(app(1)); noteKept([app(1)]); // brought here by the build before, and not edited since
     expect(asKept([app(2)])[0].utopia.dataVersion).toBe(2);
   });
 });

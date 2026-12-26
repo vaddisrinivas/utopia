@@ -90,3 +90,24 @@ it("the live check reads a file the web build writes", () => {
   expect(readFileSync(join(HERE, "scripts/pwa.mjs"), "utf8")).toContain('join(dist, "version.json")');
   expect(readFileSync(join(HERE, "scripts/release.sh"), "utf8")).toContain("$LIVE/version.json");
 });
+
+it("mirror.sh removes what its own tools overlay left, and nothing else, before the static checks", () => {
+  for (const f of ["scripts/mirror.sh", "scripts/mirror-flags.sh", "scripts/gate-steps.sh"]) copy(f);
+  put(".gitignore", ".home/\n.bin/\npackages/tools/*\n"); put(".mirror-allow", "");
+  execFileSync("git", ["init", "-q", "--bare", join(d, ".home/r.git")], { env }); git("remote", "add", "origin", join(d, ".home/r.git"));
+  commit(`base\n\nMirror-Of: ${"0".repeat(40)}`); git("push", "-q", "origin", "master:main");
+  // the tools branch: what the overlay lays over a checkout
+  git("checkout", "-qb", "tools"); put("packages/tools/extra.ts", "tool\n"); put("test/tool.test.ts", "tool test\n"); put("scripts/build.mts", "tool build\n");
+  git("add", "-f", "packages/tools/extra.ts", "test/tool.test.ts", "scripts/build.mts"); git("commit", "-qm", "tools"); git("push", "-q", "origin", "tools"); git("checkout", "-q", "master");
+  put("next", "1"); commit("next");
+  // left over from an earlier run (ignored and unignored), beside files that are the person's own
+  put("packages/tools/extra.ts", "tool\n"); put("test/tool.test.ts", "tool test\n");
+  put("packages/tools/mine.ts", "mine\n"); put("scripts/build.mts", "my own, same name\n");
+  for (const n of ["gitleaks", "npx", "node", "actionlint"]) put(`.bin/${n}`, "#!/bin/sh\n", true);
+  put(".bin/npm", `#!/bin/sh\ncase "$*" in *lint*) [ ! -e packages/tools/extra.ts ] && [ ! -e test/tool.test.ts ];; esac\n`, true);
+  const r = sh("bash scripts/mirror.sh master --only lint");
+  expect(r.status, r.stderr).toBe(0);
+  for (const f of ["packages/tools/extra.ts", "test/tool.test.ts"]) expect(existsSync(join(d, f))).toBe(false);
+  expect(readFileSync(join(d, "packages/tools/mine.ts"), "utf8")).toBe("mine\n");
+  expect(readFileSync(join(d, "scripts/build.mts"), "utf8")).toBe("my own, same name\n");
+});

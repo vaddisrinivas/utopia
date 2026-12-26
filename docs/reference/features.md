@@ -971,13 +971,13 @@ Removing one of your devices:. Used by: none.
 | `done` | Close the list of what the removed device did |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `go` | Remove it, after this device's own check; (erase, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `had` | Could somebody else have had it open: (answer) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `instead` | Answer yes for a device nobody sits at, about the removals this device follows itself (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `instead` | Answer yes for a device nobody sits at, about the removals this device follows itself (id, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `look` | Look through what the removed device did again |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `mine` | These devices are all yours (asked once after the update) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `mine` | These devices are all yours (asked once after the update) (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `name` | Add a device you keep that isn't named in the question, by its name (name) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `no` | Ask nothing more; nothing was removed |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `refuse` | The removal made on another device wasn't you: (id, key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `send` | Send a removal that hasn't gone out |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `send` | Send a removal that hasn't gone out (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `tick` | Take a device along in the removal, or not; (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `undo` | Undo one thing the removed device did (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `undoAll` | Undo everything the removed device did that can be undone from here |  | N | N | N | W | W | W | **M** | N | **M** |  |
@@ -1139,7 +1139,7 @@ Where your data lives:. Used by: none.
 | `passkey` | Lock your Google account's data with a passkey |  | N | N | N | N | W | W | · | · | · |  |
 | `pickFolder` | Choose a folder to sync into; |  | N | N | N | N | W | W | · | · | · |  |
 | `readable` | Keep files readable (not sealed), or seal them again |  | N | N | N | N | W | W | · | · | · |  |
-| `relaySync` | Sync through a relay under a code (one place at a time); (relay, code) |  | N | N | N | N | W | W | · | · | · |  |
+| `relaySync` | Sync through a relay under a code (one place at a time); (relay, code, key) |  | N | N | N | N | W | W | · | · | · |  |
 | `routes` | The order sync tries its routes and the addresses of your devices to try (host:port; (routes, addrs) |  | N | N | N | N | W | W | · | · | · |  |
 | `scan` | Open the QR scanner |  | N | N | N | N | W | W | · | · | · |  |
 | `signIn` | Sign in to your Google account and sync with it; |  | N | N | N | N | W | W | · | · | · |  |

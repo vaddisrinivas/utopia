@@ -100,7 +100,8 @@
       "joinSync": [{"op": "add", "path": "/rstate", "value": "Syncing…"}, {"op": "native", "name": "sys.storage.relaySync", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/jcode"}}, "into": "/rstate"}],
       "relaySync": [
         {"op": "add", "path": "/rstate", "value": "Syncing…"},
-        {"op": "native", "name": "sys.storage.relaySync", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/rstate"}
+        {"op": "native", "name": "sys.storage.relaySync", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}, "key": {"@path": "/typed"}}, "into": "/rstate"},
+        {"op": "add", "path": "/typed", "value": ""}
       ],
       "pair": [{"op": "native", "name": "sys.storage.pair", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/pairText"}],
       "scan": [{"op": "native", "name": "sys.storage.scan"}],
@@ -164,6 +165,7 @@
           "gmore": false,
           "relay": "",
           "code": "",
+          "typed": "",
           "link": "",
           "joined": "",
           "token": "",
@@ -261,7 +263,7 @@
           {"id": "jbtn", "component": "Button", "variant": "primary", "child": "syncNowText", "action": {"event": {"name": "joinSync"}}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/jcode"}}}}}, "message": "Type the sync code"}]},
           {"id": "jstate", "component": "Text", "variant": "caption", "text": {"@path": "/rstate"}},
           {"id": "relayBox", "component": "Card", "child": "relayCol"},
-          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "codeRow", "syncRow", "warn", "radios", "unpaired", "addClosed", "addOpen", "addAsk", "relayMore", "relayRest"]},
+          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "codeRow", "syncRow", "kKeyL", "warn", "radios", "unpaired", "addClosed", "addOpen", "addAsk", "relayMore", "relayRest"]},
           {
             "id": "relayIntro",
             "component": "Text",
@@ -296,6 +298,8 @@
           {"id": "scanBtn", "component": "Button", "child": "scanBtnText", "action": {"event": {"name": "scan"}}, "variant": "borderless"},
           {"id": "scanBtnText", "component": "Text", "text": "Scan to pair"},
           {"id": "rstate", "component": "Text", "text": {"@path": "/rstate"}, "variant": "caption", "weight": 1},
+          {"id": "kKeyL", "component": "Column", "children": {"componentId": "rKey", "path": "/$sys/storage/typeKey"}},
+          {"id": "rKey", "component": "TextField", "placeholder": "Recovery key", "value": {"@path": "/typed"}, "@accessibility": {"label": "Recovery key"}},
           {"id": "warn", "component": "Column", "children": {"componentId": "note", "path": "/$sys/storage/warn"}},
           {"id": "radios", "component": "Column", "children": {"componentId": "near", "path": "/$sys/storage/radios"}},
           {"id": "near", "component": "Row", "align": "center", "children": ["nearText", "nearSwitch"]},

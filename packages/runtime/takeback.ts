@@ -7,8 +7,8 @@ const empty = (v: unknown) => v == null || v === "" || (Array.isArray(v) && !v.l
 /** Something the action changed was changed again since: what was there before has no place to go back to. */
 class Changed extends Error {}
 
-/** Whether a form field (never a row) that held something in `was` holds something else in `now`; `bare`: holds nothing now. */
-const lost = (was: unknown, now: unknown, bare = false): boolean => (isObj(was) ? Object.keys(was).some((k) => lost(was[k], isObj(now) ? now[k] : undefined, bare)) : !rows(was) && !empty(was) && (bare ? empty(now) : !equalJson(was, now)));
+/** Whether a form field (never a row) that held something in `was` holds something else in `now`, and in `now` what `left` has. */
+const lost = (was: unknown, now: unknown, left: unknown): boolean => (isObj(was) ? Object.keys(was).some((k) => lost(was[k], isObj(now) ? now[k] : undefined, isObj(left) ? left[k] : undefined)) : !rows(was) && !empty(was) && !equalJson(was, now) && equalJson(now, left));
 
 /**
  * `now` without what an action did to it, when that can't be stored: `steps` are the data before and after each stretch of it, the last taken back first. Only its own changes go; what was typed,
@@ -21,10 +21,10 @@ export function takeBack<T>(now: T, steps: [T, T][], stays?: () => void): T {
     const [was, did] = steps[i], took = { row: false };
     try {
       const next = back(out, did, was, took) as T;
-      if (!took.row || !lost(was, next)) { out = next; continue; }
+      if (!took.row || !lost(was, next, next)) { out = next; continue; }
     } catch (e) { if (!(e instanceof Changed)) throw e; }
     stays?.();
-    return steps.slice(i + 1).some(([w]) => lost(w, now, true)) ? out : now;
+    return steps.slice(i + 1).some(([w, d]) => lost(w, d, now)) ? out : now; // the action wiped it, to nothing or to the form's default
   }
   return out;
 }

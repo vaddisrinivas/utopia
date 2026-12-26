@@ -29,7 +29,7 @@ import { tell } from "@utopia/util/changes";
 import { eraseAgain, heldView, startAnew } from "../held";
 import "./library";
 import "./removed";
-import { STATE } from "./sync";
+import { stateLabel } from "./sync";
 import { one, safe, tile, lazyApp } from "./kit";
 const app = lazyApp("appframe");
 
@@ -96,7 +96,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
       keep: one(demoState().asking === id, {}), // a demo just ended
       examples: one(shows(a, id, locked), {}),
       wont: wontLines(only, pkg),
-      conflict: one(now.state === "conflicted", { label: `${STATE.conflicted.label()}${now.pending ? ` Â· ${now.pending}` : ""}` }), // the other states only in the menu's Sync
+      conflict: one(now.state === "conflicted", { label: stateLabel(now, id) }), // the other states only in the menu's Sync
       faces: one(crowd.on, { label: w("Shared with {n} people: see who's in", { n: crowd.count }), members: crowd.members.slice(0, 5).map((m) => ({ name: m.name })) }),
       picked: one(p?.picked, { text: p?.note ? w("Picked up where you left off: {note}", { note: p.note }) : w("Picked up where you left off.") }),
     }] : [],

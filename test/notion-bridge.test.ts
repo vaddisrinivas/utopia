@@ -36,6 +36,19 @@ describe("installing what was read from Notion", () => {
   });
 });
 
+describe("Notion's pages without Notes", () => {
+  const pages = (id: string, title: string) => ({ databases: [], pages: [{ id, properties: { title: { type: "title", title: text(title) } } }] }) as never;
+  const titles = () => library.all().filter((a) => a.utopia.id.startsWith("notion-pages")).map((a) => JSON.stringify(a.messages).match(/Trip|Budget/)?.[0]).sort();
+  it("a second import of other pages stands beside the first; the same pages again replace their own app", () => {
+    install(pages("a1", "Trip"), () => undefined);
+    install(pages("b2", "Budget"), () => undefined);
+    expect(titles()).toEqual(["Budget", "Trip"]);
+    install(pages("b2", "Budget"), () => undefined);
+    install(pages("a1", "Trip"), () => undefined);
+    expect(titles()).toEqual(["Budget", "Trip"]);
+  });
+});
+
 describe("Sign in with Notion", () => {
   const reply = (body: object) => { const f = vi.fn(async (_url: string, _init: RequestInit) => ({ json: async () => body })); vi.stubGlobal("fetch", f); return f; };
   it("trades the code with the person's own client and returns the token", async () => {
@@ -76,6 +89,13 @@ describe("sending an app out to Notion", () => {
   };
   const save = (children: object[]) => { library.install(notes()); library.save("notes", { pages: [{ id: "p1", title: "One", children: children as never }] }); };
 
+  it("a retry after a failure still names the new page and gives its address", async () => {
+    save([]);
+    const { api } = fake(2); // the root page is made, the page after it is refused
+    await expect(sendOut(api, notes(), parent, w)).rejects.toThrow("no room");
+    const done = await sendOut(api, notes(), parent, w);
+    expect(done.links[0]).toMatchObject({ id: "n1", kind: "page", title: notes().name, url: "https://www.notion.so/n1" });
+  });
   it("makes new pages, links them and says done", async () => {
     save([]);
     const { api } = fake();

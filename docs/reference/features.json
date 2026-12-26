@@ -22537,7 +22537,8 @@
    "id": "removal.instead",
    "about": "Answer yes for a device nobody sits at, about the removals this device follows itself",
    "params": [
-    "id"
+    "id",
+    "key"
    ],
    "devices": {
     "phoneIos": "native",
@@ -22606,7 +22607,9 @@
    "kind": "capability-op",
    "id": "removal.mine",
    "about": "These devices are all yours (asked once after the update)",
-   "params": [],
+   "params": [
+    "key"
+   ],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -22747,7 +22750,9 @@
    "kind": "capability-op",
    "id": "removal.send",
    "about": "Send a removal that hasn't gone out",
-   "params": [],
+   "params": [
+    "key"
+   ],
    "devices": {
     "phoneIos": "native",
     "phoneAndroid": "native",
@@ -24790,7 +24795,8 @@
    "about": "Sync through a relay under a code (one place at a time);",
    "params": [
     "relay",
-    "code"
+    "code",
+    "key"
    ],
    "devices": {
     "phoneIos": "native",

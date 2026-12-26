@@ -32,6 +32,7 @@ import { mayNow } from "@utopia/device/askFirst";
 import { actionTargets, hookAddress, recipes, rulesYaml, targets, watchTargets } from "@utopia/runner/flows";
 import { asks, asksAny, open } from "@utopia/sync/channel";
 import { lockedApp } from "@utopia/device/lock";
+import { sealedShut } from "@utopia/sync/applock";
 import { mayOpen } from "@utopia/net/rules";
 import { onSolo, showAsOne, soloApp, tint, wantsSolo } from "@utopia/device/solo";
 import { openForm } from "@utopia/runtime/newForm";
@@ -206,10 +207,11 @@ export function useApp(id: string, soloQ?: string, screen?: string) {
       last.quiet = true; last.renew?.(); // its saves count from what it shows now
       try { runtime.take(prepare(pkg, now)); } finally { last.quiet = false; }
     };
-    Object.assign(last, { on: !!runtime, look });
+    const see = (told?: boolean) => void (sealedShut(id) || look(told)); // locked, maybe in another tab: the lock screen takes over (useShut), and `$locked` is not data to fill with examples
+    Object.assign(last, { on: !!runtime, look: see });
     const offs = [
-      library.onSynced(() => (library.granted(id) !== granted && setGranted(!granted), look(), seen !== (seen = shown()) && setTick((n) => n + 1))),
-      listen(() => (setGranted(library.granted(id)), setTries((n) => n + 1), look(true))), // Allow, Try again, a reset or its Undo
+      library.onSynced(() => (library.granted(id) !== granted && setGranted(!granted), see(), seen !== (seen = shown()) && setTick((n) => n + 1))),
+      listen(() => (setGranted(library.granted(id)), setTries((n) => n + 1), see(true))), // Allow, Try again, a reset or its Undo
       library.onSave((sid, _, now) => { if (sid !== id) return; if (last.own) last.at = Date.now(); if (now !== last.mine) queueMicrotask(() => last.look?.()); }), // saved from elsewhere (a schedule, the assistant, the watch, History)
     ];
     return () => offs.forEach((f) => f());

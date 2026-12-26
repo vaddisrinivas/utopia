@@ -1,6 +1,6 @@
 // A phone's own catalog files are unsigned, so an app nobody changed is known by its content: one of the files an earlier release shipped (shippedContent.gen.json).
-import { library } from "@utopia/device/device";
-import { contentOf } from "@utopia/spec/sign";
+import { cameFrom, library } from "@utopia/device/device";
+import { contentOf, sameAsOneOf, type Signed } from "@utopia/spec/sign";
 import { ls } from "@utopia/util/store";
 
 const newer = (id: string) => `utopia:newer:${id}`;
@@ -21,5 +21,8 @@ export async function untouched(id: string): Promise<boolean> {
     return same;
   } catch { return false; }
 }
+/** The app here on `pkg`'s id is one's own (made, changed, from a file), not an older copy of `pkg` or of this build's: it is replaced only after a question. */
+export const yours = async (pkg: object, from?: string) => { const next = pkg as Signed, id = next.utopia.id, have = library.get(id) as Signed | null;
+  return !!have && !library.signer(id) && contentOf(have) !== contentOf(next) && !cameFrom(id, from) && !(await untouched(id)) && !sameAsOneOf((await import("@utopia/runtime/starters")).STARTERS as Signed[], have); };
 /** A newer version was found and the copy here, changed since, was left as it is. */
 export const stayedBehind = (id: string) => { const p = library.get(id); return !!p && ls().getItem(newer(id)) === contentOf(p); };

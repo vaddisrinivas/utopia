@@ -979,7 +979,13 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/view/b/pages"
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/view/b/pages"
+       },
+       "b": 0
+      }
      },
      "then": {
       "@path": "/view/b/pages"
@@ -9471,7 +9477,13 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@path": "pages"
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "pages"
+           },
+           "b": 0
+          }
          },
          "then": {
           "@path": "pages"

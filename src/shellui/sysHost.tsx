@@ -92,8 +92,10 @@ export const LockCover = ({ id, cover }: { id: string; cover: Cover }) => {
     <Above leave={leave}><View style={{ flex: 1, backgroundColor: theme.color.bg, justifyContent: "center", alignItems: "center", gap: theme.space(3), paddingHorizontal: theme.space(5), paddingVertical: theme.space(16) /* clear of the notch and the home bar */ }}>{cover !== "blank" ? <><View style={{ flexShrink: 1 }}><LockedApp id={id} tap={cover === "tap"} /></View><Btn label={w("Not now")} kind="ghost" onPress={leave} /></> : null}</View></Above>
   );
 };
+/** A lock turned on in this tab is told by applock.ts; one from another tab or a sync arrives as a sync. */
+const onShut = (f: () => void) => { const offs = [onLocks(f), library.onSynced(f)]; return () => offs.forEach((off) => off()); };
 /** True while the app is locked and not open: redraws on unlock, relock and a sync's locks. */
-export const useShut = (id: string) => useSyncExternalStore(onLocks, () => sealedShut(id), () => sealedShut(id));
+export const useShut = (id: string) => useSyncExternalStore(onShut, () => sealedShut(id), () => sealedShut(id));
 
 /** The welcome (system app `intro`) in a sheet: opens once per device, when the router is `ready` (the page it opened on counts), and whenever Settings asks. */
 export function Intro({ path, ready, locked }: { path: string; ready: boolean; locked: boolean }) {

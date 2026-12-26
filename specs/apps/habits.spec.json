@@ -311,7 +311,13 @@
                "@call": "if",
                "args": {
                 "condition": {
-                 "@path": "/$event/goal"
+                 "@call": "gt",
+                 "args": {
+                  "a": {
+                   "@path": "/$event/goal"
+                  },
+                  "b": 0
+                 }
                 },
                 "then": {
                  "@path": "/$event/goal"
@@ -1315,7 +1321,13 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@path": "goal"
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "goal"
+              },
+              "b": 0
+             }
             },
             "then": {
              "@call": "concat",

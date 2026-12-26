@@ -14,3 +14,15 @@ it("a failed import is retried by the next call", async () => {
   await expect(warm()).resolves.toBeUndefined();
   expect(imports.n).toBe(2);
 });
+
+it("the early load after start-up fails quietly: nobody asked for it yet", async () => {
+  vi.resetModules();
+  const fail = vi.fn(() => { throw new Error("chunk failed"); });
+  vi.doMock("@utopia/device/chat", fail);
+  vi.useFakeTimers();
+  await import("../src/shell/sys/chat");
+  await vi.advanceTimersByTimeAsync(3000); // left unhandled, this rejection fails the whole run
+  await vi.dynamicImportSettled();
+  vi.useRealTimers();
+  expect(fail).toHaveBeenCalledOnce();
+});

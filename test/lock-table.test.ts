@@ -394,6 +394,28 @@ for (const off of [true, false]) for (const how of ["keep", "other"] as const) f
   const [run, whole] = [["a", "Run", undefined], ["b", "Read", "Later"]], back = (asked[0]!.gone ? "keep" : "other") === how;
   for (const d of D) expect(await list(d)).toEqual(back ? [run, whole] : [run]);
 }, 60_000);
+for (const off of [true, false]) for (const order of both) it(`an entry with sub-items deleted under the lock, its name edited where the lock wasn't heard of${off ? ", the lock off again" : ""}: it comes back with them, synced ${order.join("")}`, async () => {
+  type Tasks = Row & { steps?: Row[] };
+  const D = (await setup()).slice(0, 2), steps: Row[] = [{ id: "s1", name: "s1" }, { id: "s2", name: "s2" }];
+  await change(D[0], (l) => l.map((r) => (r.id === "b" ? { ...r, steps } : r)));
+  await rounds(D, both[0], 1); await sync(D[0]);
+  await turn(D[0], true);
+  await sync(D[0]);
+  await change(D[1], theirs.edits);
+  await sync(D[1]);
+  await change(D[0], theirs.deletes);
+  if (off) await turn(D[0], false);
+  await rounds(D, order);
+  await rows(D[0]);
+  const open = () => live!.library.conflicts().filter((x) => x.app === "habits" && !x.done), c = open()[0]!;
+  live!.library.settle(c.id!, c.gone ? "keep" : "other"); await tick();
+  await rounds(D, order); for (const d of D) await rows(d); await rounds(D, order);
+  for (const d of D) {
+    await rows(d);
+    const b = (live!.library.data("habits")!.habits as Tasks[]).find((r) => r.id === "b");
+    expect([b?.name, (b?.steps ?? []).map((x) => x.name).sort()]).toEqual(["Read1", ["s1", "s2"]]);
+  }
+}, 60_000);
 for (const order of both) it(`three tasks in one entry, one deleted under a lock from before the times were sealed, another edited elsewhere: only the edited one comes with the answer, synced ${order.join("")}`, async () => {
   type Tasks = Row & { steps?: Row[] };
   const D = (await setup()).slice(0, 2), step = (id: string, name = id): Row => ({ id, name }), first = [step("s1"), step("s2"), step("s3")], list = (steps: Row[]): Tasks[] => start.map((r) => (r.id === "b" ? { ...r, steps } : r));

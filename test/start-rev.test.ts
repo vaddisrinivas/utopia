@@ -26,10 +26,10 @@ it("a later start works out no revision again", async () => {
   await start();
   expect((await start()).calls).toBeLessThan(1000);
 });
-it("a starter changed on the device is still seen as another revision, and gets the shipped copy", async () => {
+it("a starter changed on the device is still seen as another revision, and stays as the person made it", async () => {
   await start();
   const { library, rev } = await start(({ library }) => { const p = library.get("habits")!; localStorage.setItem("utopia:pkg:habits", JSON.stringify({ ...p, name: "Mine" })); localStorage.removeItem("utopia:shipped"); });
-  expect(library.get("habits")!.name).toBe("Habits");
+  expect(library.get("habits")!.name).toBe("Mine");
   expect((await start()).calls).toBeLessThan(1000); // the others are still remembered
   expect(rev(library.get("habits")!)).toBe(rev({ ...library.get("habits")! })); // the remembered one is the worked-out one
 });

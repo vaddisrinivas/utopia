@@ -886,7 +886,9 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
 {"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
 {"@call":"if","args":{"condition":{"@call"…#87c491cee6 → ""
+{"@call":"if","args":{"condition":{"@call"…#60ebfdff51 → 1
 {"@call":"if","args":{"condition":{"@call"…#1dca5169cc → "Trash (1)"
+{"@call":"if","args":{"condition":{"@call"…#812d355722 → 1
 {"@call":"if","args":{"condition":{"@call"…#e841c37756 → ""
 {"@call":"if","args":{"condition":{"@call"…#04f5690f7e → ∅
 {"@call":"if","args":{"condition":{"@call"…#d89c5505b5 → ""
@@ -911,7 +913,6 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@call"…#c2ac5ae6c1 → []
 {"@call":"if","args":{"condition":{"@path"…#f5185f5f06 → ""
 {"@call":"if","args":{"condition":{"@path"…#0527634cbd → "🎙 Record"
-{"@call":"if","args":{"condition":{"@path"…#4b4c2f489d → 1
 {"@call":"if","args":{"condition":{"@path"…#62147a4b5f → ""
 {"@call":"if","args":{"condition":{"@path"…#09abd96153 → []
 {"@call":"if","args":{"condition":{"@path"…#cdf98330cf → [{}]
@@ -926,7 +927,6 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@path"…#07a2fd6e6c → 7
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
 {"@call":"if","args":{"condition":{"@path"…#bc492c8d1d → "star-outline"
-{"@call":"if","args":{"condition":{"@path"…#2ecab5c200 → 1
 {"@call":"if","args":{"condition":{"@path"…#44aae3c3a0 → "pin-outline"
 {"@call":"isEmpty","args":{"value":{"@call…#8769231272 → true
 {"@call":"isEmpty","args":{"value":{"@call…#1afed633b7 → true

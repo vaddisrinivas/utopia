@@ -5,6 +5,7 @@
 // Every write goes through the same library.save and share round a phone uses, so merges, conflicts and history are the phone's.
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import type { Json, JsonObject } from "@utopia/a2ui/types";
+import { UserError } from "@utopia/util/say";
 
 /** The part of the device library (packages/device/device.ts) the command uses. Tests pass the real one. */
 export type Lib = {
@@ -13,7 +14,7 @@ export type Lib = {
   shareOf(id: string): { role: string } | null;
   syncShared(id: string, leave?: boolean): Promise<boolean>;
   data(id: string): JsonObject | undefined;
-  save(id: string, data: JsonObject): void;
+  save(id: string, data: JsonObject): boolean | void; // false: the device refused the write
   get(id: string): { name?: string } | null;
 };
 
@@ -34,6 +35,10 @@ const need = <T>(v: T | undefined | null, msg: string): T => {
   return v;
 };
 const shared = (lib: Lib, app: string) => need(lib.shareOf(app), `${app} isn't shared with this bot. Ask its owner for the share link, then: utopia join '<link>'`);
+
+const added = (saved: boolean | void, app: string) => {
+  if (saved === false) throw new UserError("Nothing was added: this device couldn't save {app}", { app });
+};
 
 /** Runs one command; resolves to what to print. Refused: a request this bot may not make (exit 2). Other errors: it failed (exit 1). */
 export async function run(lib: Lib, argv: string[]): Promise<unknown> {
@@ -78,7 +83,7 @@ export async function run(lib: Lib, argv: string[]): Promise<unknown> {
       const it = { ...(item as JsonObject) };
       if (it.id == null) it.id = bytesToHex(randomBytes(6));
       if (list.some((x) => x && typeof x === "object" && (x as JsonObject).id === it.id)) throw new Refused(`${app}/${key} already has an item with id ${String(it.id)}`);
-      lib.save(app, { ...data, [key]: [...list, it] });
+      added(lib.save(app, { ...data, [key]: [...list, it] }), app);
       const sent = await lib.syncShared(app).then(() => true, () => false);
       return { added: it.id, app, key, synced: sent, ...(sent ? {} : { note: "Saved here; it goes out on the next sync" }) };
     }

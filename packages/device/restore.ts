@@ -41,7 +41,7 @@ const keyed = (l: unknown[], twice: Set<string>) => {
 /** What restoring `b` would do to each app, before anything is applied: list items it brings back (`added`), takes away (`removed`) and changes, and other values it changes. Locked apps are left out (they are restored whole). */
 export function changesTo(b: Backup): Change[] {
   const out: Change[] = [];
-  for (const [id, pkg] of Object.entries(b.apps).filter(([x]) => mayOpen(x))) {
+  for (const [id, pkg] of Object.entries(b.apps).filter(([x]) => mayOpen(x) && !b.unsealed?.includes(x))) { // unsealed: its entries are not in it
     const then = (b.data[id] ?? {}) as JsonObject, now = (library.get(id) ? (library.data(id) ?? {}) : {}) as JsonObject;
     if (isSealed(then) || now.$locked) continue;
     const c: Change = { id, name: pkg.name, added: [], removed: [], changed: [] };

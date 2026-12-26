@@ -297,11 +297,12 @@ export function whichNewer(app: string): Conflict[] {
   const { all, waits } = putTogether(app, mine, waitStore(app), Date.now(), true);
   return waits.length ? [{ id: waits[0], app, path: w("It was locked before an update, so it isn't known which version is newer. The other version is yours with the other device's changes in it."), at: 0, other: all.data, keep: mine.data, keepBy: "here" }] : [];
 }
-/** The app opened to turn its lock off: not while that question waits, as its times go with the lock, and then nobody could tell the other version from an old one. */
+/** The app opened to turn its lock off: not while that question waits, as its times go with the lock, and then nobody could tell the other version from an old one. Nor while another device's version can't be opened here. */
 const openToEnd = async (id: string, name: string) => {
   if (cutOff(id) && noKeyHere(id)) return check(`Unlock ${name}`); // nothing was ever sealed: only its record goes
   const ok = await unlock(id, name);
   if (ok && whichNewer(id).length) throw new UserError("Both versions are kept. Open Conflicts to choose.");
+  if (ok && crdt.waiting(waitStore(id), id).length) throw new UserError("{name}'s key isn't on this device: sync with a device that has it", { name }); // that version would be left out
   return ok;
 };
 /** The person hears of that question once, in place of "put together when you unlock it". */

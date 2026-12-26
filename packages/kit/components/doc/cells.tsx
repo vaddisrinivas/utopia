@@ -1,6 +1,6 @@
 // How a database cell reads (ADR 0073 §7, R5): dates as dates (not ISO strings), created/edited times relative, relations as chips of the related pages' titles, people by name,
 // select and status as chips in their option's colour. Shared by the table, list and the editable grid.
-import { useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { w as tw } from "@utopia/core/host";
 import type { Page, PropertySchema, PropertyValue } from "@utopia/blocks/notion";
@@ -78,13 +78,16 @@ const Btn = ({ label, on, active, children, small }: { label: string; on: () => 
 /** One cell, edited in place by property type. */
 export function Cell({ schema, page, set, pick, title, open, titles }: { schema: PropertySchema; page: Page; set: (raw: unknown) => void; pick: () => void; title?: boolean; open?: () => void; titles?: Map<string, string> }) {
   const v = page.properties[schema.name], shown = propText(v), [editing, setEditing] = useState(false), t = schema.type;
+  const draft = useRef<string | null>(null), last = useRef({ set, shown }); // typed and not saved yet
+  useLayoutEffect(() => { last.current = { set, shown }; });
+  useEffect(() => () => { if (draft.current !== null && draft.current !== last.current.shown) last.current.set(draft.current); }, []); // taken away while open (Back): no blur comes first
   if (t === "checkbox") return <Pressable role="checkbox" aria-checked={v?.type === "checkbox" && v.checkbox} aria-label={schema.name} onPress={() => set(!(v?.type === "checkbox" && v.checkbox))} style={{ flex: 1, minHeight: 32, justifyContent: "center" }}><Text style={{ color: c.text }}>{v?.type === "checkbox" && v.checkbox ? "☑" : "☐"}</Text></Pressable>;
   if (t === "select" || t === "status" || t === "multi_select") {
     return <Pressable role="button" aria-label={`${schema.name}: ${shown || tw("Empty")}`} onPress={pick} style={{ flex: 1, minHeight: 32, justifyContent: "center" }}><Display schema={schema} page={page} titles={titles} /></Pressable>;
   }
   const typed = ["title", "rich_text", "number", "date", "url", "email", "phone_number"].includes(t);
   if (!typed) return <View style={{ flex: 1, minHeight: 32, justifyContent: "center" }}><Display schema={schema} page={page} titles={titles} /></View>;
-  if (editing) return <TextInput autoFocus defaultValue={shown} aria-label={schema.name} onBlur={(e) => { setEditing(false); const val = (e.nativeEvent as { text?: string }).text ?? (e.target as unknown as { value?: string }).value ?? shown; if (val !== shown) set(val); }} onSubmitEditing={(e) => { setEditing(false); if (e.nativeEvent.text !== shown) set(e.nativeEvent.text); }} style={{ flex: 1, minHeight: 32, color: c.text, padding: 0, ...(WEB ? { outlineStyle: "none" } : {}) } as object} />;
+  if (editing) return <TextInput autoFocus defaultValue={shown} aria-label={schema.name} onChangeText={(x) => void (draft.current = x)} onBlur={(e) => { draft.current = null; setEditing(false); const val = (e.nativeEvent as { text?: string }).text ?? (e.target as unknown as { value?: string }).value ?? shown; if (val !== shown) set(val); }} onSubmitEditing={(e) => { draft.current = null; setEditing(false); if (e.nativeEvent.text !== shown) set(e.nativeEvent.text); }} style={{ flex: 1, minHeight: 32, color: c.text, padding: 0, ...(WEB ? { outlineStyle: "none" } : {}) } as object} />;
   return (
     <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 4 }}>
       <Pressable role="button" aria-label={title ? shown || tw("Untitled") : `${schema.name}: ${shown || tw("Empty")}`} onPress={() => (title && open ? open() : setEditing(true))} style={{ flex: 1, minHeight: 32, justifyContent: "center" }}>{title || !shown ? <Text numberOfLines={1} style={{ color: shown ? c.text : c.muted, fontSize: theme.size.sm, fontWeight: title ? "600" : "400" }}>{shown || (title ? tw("Untitled") : "")}</Text> : <Display schema={schema} page={page} />}</Pressable>

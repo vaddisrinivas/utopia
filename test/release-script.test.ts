@@ -83,3 +83,41 @@ describe('release.sh', () => {
     sh('git commit -q --allow-empty -m again'); run('v9.9.9', '--dry'); const r = run('v9.9.9', '--go'); expect(r.status).toBe(1); expect(r.stdout).toMatch(/already names another commit/)
   })
 })
+
+describe('release.sh --web: web and phone updates, no tag, no installers', () => {
+  const calls = () => readFileSync(join(R, 'calls.log'), 'utf8')
+  const stub = (n: string, body: string) => { writeFileSync(join(R, 'bin', n), `#!/bin/bash\necho "${n} $*" >>"${R}/calls.log"\n${body}\n`); chmodSync(join(R, 'bin', n), 0o755) }
+  beforeEach(() => {
+    copyFileSync(join(__dirname, '../scripts/gate-steps.sh'), join(R, 'scripts/gate-steps.sh'))
+    sh('git add scripts/gate-steps.sh && git commit -qm gate')
+    // the updates branch, and a clone of it where the signed files go
+    sh('git push -q origin HEAD:refs/heads/updates && git clone -q --branch updates o.git up && git -C up config user.email a@example.com && git -C up config user.name t && git -C up remote remove origin') // as the real folder is: no remote of its own
+    // mirror publishes a real snapshot; the live site serves what the updates branch holds on the remote
+    stub('mirror', `[ "$1" = --push ] || exit 0\ngit push -q origin "$(git commit-tree 'HEAD^{tree}' -p origin/main -m snap -m "Mirror-Of: $(git rev-parse HEAD)"):main"`)
+    stub('gh', `case "$1 $2" in "api "*) echo 2026-01-02T03:04:05Z;; "run list") if [ -f "${R}/dispatched" ]; then echo 2; else echo 1; fi;; "workflow run") touch "${R}/dispatched";; esac`)
+    stub('curl', `u="\${@: -1}"; u="\${u%%\\?*}"; case "$u" in */version.json) echo '{"version":"9.9.9"}';; */updates/*) git -C "${R}/o.git" show "updates:\${u#*/updates/}";; esac`)
+    stub('wrapper', 'UTOPIA_UPDATE_KEYS_DIR=/very/secret/keys exec "$@"')
+    stub('tsx', `while [ $# -gt 0 ]; do case "$1" in --out) out=$2;; --key) echo "reading $2";; esac; shift; done\nmkdir -p "$out/files"; echo bundle >"$out/files/abc.js"; for r in ios-1 android-1; do echo '{"url":"https://x.test/updates/files/abc.js"}' >"$out/$r"; done; echo '{}' >"$out/kept.json"`)
+    Object.assign(env, { RELEASE_UPDATES_DIR: join(R, 'up'), RELEASE_LIVE_URL: 'https://x.test', REL_CMD_export: 'mkdir -p "$EXPORT"', REL_CMD_wrapper: 'wrapper', REL_CMD_tsx: join(R, 'bin/tsx'), REL_CI_WAIT: '0', REL_LIVE_WAIT: '0' })
+  })
+  it('refuses without a passing --dry on this HEAD, even with the owner skip', () => {
+    env.RELEASE_OWNER_SKIP = 'ship it'
+    const r = run('v9.9.9', '--web'); expect(r.status).toBe(1); expect(r.stderr).toMatch(/no passing --dry/)
+  })
+  it('publishes, signs, pushes the updates branch, deploys and compares the live files; no tag, no key path printed', () => {
+    run('v9.9.9', '--dry'); const r = run('v9.9.9', '--web'); expect(r.status, r.stdout + r.stderr).toBe(0); expect(r.stdout).toContain('STATUS: released v9.9.9')
+    expect(sh('git --git-dir o.git log -1 --format=%s updates').trim()).toBe('Signed updates 9.9.9')
+    expect(calls()).toMatch(/tsx scripts\/update\.mts --key .* --installer-date 2026-01-02T03:04:05Z/)
+    expect(calls()).toMatch(/gh workflow run pages\.yml --ref main/); expect(calls()).not.toMatch(/release\.yml|--force/); expect(sh('git tag -l')).toBe('')
+    for (const f of ['ios-1', 'android-1', 'files/abc.js']) expect(calls()).toContain(`https://x.test/updates/${f}`)
+    const logs = join(R, 'state/logs-v9.9.9'); expect(readFileSync(join(logs, 'web_sign.log'), 'utf8')).toContain('reading <keys>/work/year.key')
+    const r2 = run('v9.9.9', '--web'); expect(r2.status).toBe(0); expect(r2.stdout).toMatch(/SKIP sign the phone updates \(already done\)/)
+    expect(calls().match(/gh workflow run/g)).toHaveLength(1)
+  })
+  it('fails when a live file differs, and a re-run resumes at the live check', () => {
+    const good = readFileSync(join(R, 'bin/curl'), 'utf8')
+    stub('curl', `case "\${@: -1}" in *version.json*) echo '{"version":"9.9.9"}';; *) echo rewritten;; esac`)
+    run('v9.9.9', '--dry'); const r = run('v9.9.9', '--web'); expect(r.status).toBe(1); expect(r.stdout).toMatch(/FAIL live check/)
+    writeFileSync(join(R, 'bin/curl'), good); const r2 = run('v9.9.9', '--web'); expect(r2.status).toBe(0); expect(r2.stdout).toMatch(/SKIP sign the phone updates/)
+  })
+})

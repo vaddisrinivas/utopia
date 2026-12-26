@@ -33,6 +33,7 @@ import { w } from "../strings/localize";
 import { ago, locale, t } from "../strings";
 import { isOn } from "@utopia/util/switches";
 import { fail, safe, lazyApp } from "./kit";
+import { close, wantsKey } from "./removal";
 import { harm, startAnew } from "./startover";
 import { folderBusy } from "./sync";
 import { ls } from "@utopia/util/store";
@@ -122,7 +123,7 @@ provide("storage", "Where your data lives: what is in use, the folder, Google Dr
   const name = folderName(), drive = driveOn(), drime = drimeOn(), id = googleClientId(), mine = myGoogleClient(), on = onGoogle();
   return {
     whole: one(!p?.only && !p?.join), only: one(p?.only), joining: one(p?.join),
-    ...warned(),
+    ...warned(), typeKey: one(wantsKey()),
     harm: harm(), inUse: inUse().text, kept: keptText(),
     folderSub: t("storage.folderSub"), readable: readable(),
     choose: name && !drive && !drime ? w("Change folder") : w("Choose folder"),
@@ -140,7 +141,7 @@ provide("storage", "Where your data lives: what is in use, the folder, Google Dr
     signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? asLink(`utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}`, BRAND.domain) : "" }),
   };
 }, {
-  reset: () => void (answerAdding(null), (locked = false)), // on opening and on leaving
+  reset: () => void (answerAdding(null), close(), (locked = false)), // on opening and on leaving
   warm: async () => {
     radios = !!(await radio());
     if (web) await keepStorage().then(storageState).then((x) => void (kept.text = `${x.persistent ? w("Kept: the browser won't delete it when space runs low.") : w("Not guaranteed: the browser may delete it when space runs low or after a long time away.")}${x.used != null ? ` ${x.quota ? w("{used} used of {quota}.", { used: sizeText(x.used), quota: sizeText(x.quota) }) : w("{used} used.", { used: sizeText(x.used) })}` : ""}`));
@@ -189,12 +190,12 @@ ops("storage", {
   readable: ["Keep files readable (not sealed), or seal them again", "", () => (setReadable(!readable()), folderNow().then(() => undefined))],
   forget: ["Forget the folder", "", () => forgetFolder().then(() => w(w("Not connected"))), "string"],
   newCode: ["Make a new sync code", "", () => (made = newCode()), "string"],
-  relaySync: ["Sync through a relay under a code (one place at a time); empty fields turn sync off; returns a status line", "relay:string code:string", async (a) => {
+  relaySync: ["Sync through a relay under a code (one place at a time); empty fields turn sync off; returns a status line", "relay:string code:string key?:string", async (a) => {
     const relay = s(a.relay), code = s(a.code);
     if (!relay && code && library.folderAt() && code !== library.vaultCode()) return (await comeOver({ relay, code })) ? w("Settings › Devices says what is left to do.") : ""; // the new code of a folder
     if (!relay || !code) return (await command("sync_off"), w("Sync off"));
     if (isNostr(relay) && codeLevel(code) === "weak") return w("This sync code is easy to guess (about {bits} bits), and public relays would hold your data. Nothing was sent: use Make a code, or a long phrase.", { bits: codeBits(code) }); // warn before anything reaches a public relay
-    if (code === made && code !== library.vaultCode() && hasSynced()) return startAnew(relay); // nobody has this code yet, so there is nothing to come over to: this device begins (startover.ts)
+    if (code === made && code !== library.vaultCode() && hasSynced()) return startAnew(relay, a.key); // nobody has this code yet, so there is nothing to come over to: this device begins (startover.ts)
     if (!(await comeOver({ relay, code }))) return "";
     void startNearby(); // its tag comes from the code
     forgetDrive(); void forgetFolder();

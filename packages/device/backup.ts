@@ -10,7 +10,7 @@ import type { HomeFolder } from "@utopia/util/homeFolder";
 import { only, type FieldsIn } from "@utopia/util/snapshot";
 import { HOMES } from "@utopia/device/home";
 import { leftOut } from "@utopia/device/mediaStore";
-import { parsePackage } from "@utopia/runtime/package";
+import { dataVersionOf, parsePackage, type UtopiaPackage } from "@utopia/runtime/package"; import { AppRuntime } from "@utopia/runtime/runtime"; import { confirmSynced } from "@utopia/spec/src/migrate";
 import { startersNow } from "@utopia/runtime/startersLoad";
 import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { admit, type Signed } from "@utopia/spec/sign";
@@ -78,10 +78,7 @@ const backupKeys = (v2 = true) => {
   return v2 ? fileSpaces(code).map((k) => hkdf(sha256, k, undefined, utf8ToBytes("utopia/backup/v2"), 32)) : [sha256(new Uint8Array([...space(code).key, 4]))];
 };
 /** The file's text: the backup as is, or `sealed` (its `at` still readable, for the date). Indented for a person; `indent` 0 for the copy the device keeps. */
-export const backupText = (sealed = false, indent = 1) => {
-  const b = makeBackup();
-  return JSON.stringify(sealed ? sealBackup(b.at, b) : b, null, indent);
-};
+export const backupText = (sealed = false, indent = 1, b = makeBackup()) => JSON.stringify(sealed ? sealBackup(b.at, b) : b, null, indent);
 /** `recovery`: the earlier and current keys for the recovery key alone, so that this one file opens with it (ADR 0168). */
 const sealBackup = (at: unknown, b: unknown) => ({ utopia: "backup", v: 1, k: 2, at, sealed: seal(backupKeys()[0], b), recovery: noteFor(library.vaultCode())?.note });
 /** A stored backup with its inner seal under today's key; the same text when it has none, or has it already. Throws when no key here opens it. */
@@ -109,7 +106,7 @@ export async function openWithKey(text: string): Promise<Backup> {
 }
 
 /** Reads a backup file; every app must be a valid package with an intact signature (a backup file is untrusted input). */
-const ofWorkspace = (n: unknown) => (Number(n) > 0 ? { workspace: Number(n) } : {});
+const asMade = ({ workspace: n, unsealed: u }: Record<string, unknown>) => ({ ...(Number(n) > 0 && { workspace: Number(n) }), ...(Array.isArray(u) && { unsealed: u as string[] }) }); const emptied = (b: Backup, id: string) => !b.data[id] && !b.unsealed?.includes(id); // emptied: false for entries the file could not hold: what is here stays
 export function parseBackup(text: string): Backup {
   let b: unknown;
   try {
@@ -149,7 +146,7 @@ export function parseBackup(text: string): Backup {
     folders: homeFolders(b.folders).map((f) => ({ ...f, apps: f.apps.filter((id) => apps[id]) })),
     locks: mapOf(b.locks, (l) => isObj(l) && Object.values(l).every((x) => typeof x === "string")) as NonNullable<Backup["locks"]>,
   };
-  return { utopia: "backup", v: 1, at: Number(b.at) || 0, ...read, ...ofWorkspace(b.workspace), ...(left.length && { left }), pinned: strings(b.pinned).filter((id) => apps[id]), home: typeof b.home === "string" && b.home in HOMES ? b.home : undefined };
+  return { utopia: "backup", v: 1, at: Number(b.at) || 0, ...read, ...asMade(b), ...(left.length && { left }), pinned: strings(b.pinned).filter((id) => apps[id]), home: typeof b.home === "string" && b.home in HOMES ? b.home : undefined };
 }
 
 /** What importing would bring in: how many apps (and how many are new here) and list items. */
@@ -197,9 +194,13 @@ function mayTakeLocks(b: Backup, ids: string[]) {
   if (plain.some((id) => b.apps[id] && whichNewer(id).length)) throw new UserError("Both versions are kept. Open Conflicts to choose.");
 }
 
+/** A merge puts the backup's entries beside updated ones, where no update step would reach them again: those steps run on the backup's first. */
+const form = (d: unknown) => Number((d as JsonObject | undefined)?.$version) || 0, broughtUp = (old: JsonObject, mine: unknown, app?: UtopiaPackage) => (app && !isSealed(old) && form(mine) === dataVersionOf(app) && form(old) < dataVersionOf(app) ? (confirmSynced(new AppRuntime(app, undefined, {}, true).migrate(old)) as JsonObject) : old);
+const upToDate = (b: Backup, how: string, here = library.snapshot()): Backup => (how === "merge" ? { ...b, data: Object.fromEntries(Object.entries(b.data).map(([id, old]) => [id, broughtUp(old, here.data[id], here.apps[id])])) } : b);
+
 export function restoreBackup(b: Backup, how: "merge" | "replace") {
   let no: unknown; const off = onSaveFailed((e) => (no = e)); no = undefined; setAside(b); // a write the device refuses is only told to the banner: heard here, and thrown at the end
-  b = notLockingOut(b); // Merge and Replace; the file keeps its copy
+  b = notLockingOut(upToDate(b, how)); // Merge and Replace; the file keeps its copy
   const mine = library.snapshot(), ids = library.ids(), replace = how === "replace";
   const here = replace ? [...(b.left ?? []).map((l) => l.id), ...managedIds()].filter((id) => mine.apps[id]) : []; // a copy already on this device stays as it is, and so do a managed workspace's apps (never in a backup)
   const kept = <T,>(x: Record<string, T> | undefined) => Object.fromEntries(here.flatMap((id) => (x?.[id] === undefined ? [] : [[id, x[id]]]))) as Record<string, T>;
@@ -221,7 +222,7 @@ export function restoreBackup(b: Backup, how: "merge" | "replace") {
   const set = replace ? [] : differ({ data: mine.data }, { data: b.data }); // your values stay where both have one; the backup's are kept beside them
   library.apply({ order, apps, data, grants: replace ? b.grants : { ...b.grants, ...mine.grants }, folders, locks: replace ? b.locks : { ...b.locks, ...mine.locks } });
   if (replace && !no) for (const id of ids) { // apply only adds: clear what the backup doesn't have, and only once it is all stored
-    if (!b.data[id]) { if (id in synced && raw(id)) putData(id, {}); else dropData(id); } // synced: as Reset data, an absent entry would not reach the other devices
+    if (emptied(b, id)) { if (id in synced && raw(id)) putData(id, {}); else dropData(id); } // synced: as Reset data, an absent entry would not reach the other devices
     if (!b.grants[id]) library.revoke(id);
   }
   startersNow().filter((p) => replace && ids.includes(p.utopia.id)).forEach((p) => library.opensOff(p.utopia.id));
@@ -243,7 +244,7 @@ export function restoreApp(b: Backup, id: string) {
   if (isSealed(data)) throw new UserError("That app is locked: restore the whole backup to bring its data back");
   library.keep(id, "Before a restore");
   if (!library.get(id)) library.install(pkg, "", false, true);
-  if (library.save(id, keepOpen({ [id]: data ?? {} }, { [id]: library.data(id) })[id]) === false) throw notStored(id); // never "restored" over a refused write
+  if ((data || emptied(b, id)) && library.save(id, keepOpen({ [id]: data ?? {} }, { [id]: library.data(id) })[id]) === false) throw notStored(id); // never "restored" over a refused write
   if (!b.past) leftOut(filesIn(data));
   library.syncSoon();
 }

@@ -2,6 +2,7 @@ import { banner, lazyApp } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
 import { library } from "@utopia/device/device";
+import { isShut } from "@utopia/sync/applock";
 import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, shown, value, type Field } from "@utopia/sync/conflicts";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { ops, provide, system } from "../capabilities";
@@ -15,6 +16,18 @@ const NAMES: Record<string, () => string> = { backup: () => w("A backup"), here:
 const who = (name: string | undefined, at: number | undefined, gone?: boolean) => `${(name && NAMES[name]?.()) || name || w("Another device")} · ${at && at > 864e5 ? new Date(at).toLocaleString(locale()) : w("some time ago")}${gone ? ` · ${w("deleted it")}` : ""}`;
 const appName = (c: Conflict) => library.get(c.app)?.name ?? (c.app === "utopia" ? w("Home folders") : c.app);
 const open = () => library.conflicts().filter((c) => !c.done);
+/** The path's parts, a list's entry named by its title rather than its id (one deleted here, by the title its question holds). */
+function pathOf(c: Conflict) {
+  let at: unknown = isShut(c.app) ? undefined : library.data(c.app);
+  const title = (r: Record<string, unknown> | undefined) => [r?.title, r?.name, r?.text].find((v): v is string => typeof v === "string" && !!v.trim());
+  return c.path.split("/").map((part, i) => {
+    if (!i) return part;
+    if (!Array.isArray(at)) { at = (at as Record<string, unknown> | undefined)?.[part]; return part; }
+    at = at.find((r) => String(r?.id) === part);
+    const held = () => library.conflicts().filter((x) => recordOf(x) === recordOf(c) && x.cell).map((x) => ({ [x.cell!]: x.keep ?? x.other }));
+    return title(at as Record<string, unknown> | undefined) ?? title(Object.assign({}, ...held())) ?? part;
+  });
+}
 const find = (id: string | undefined) => { const c = open().find((x) => x.id === id); return c && library.asked(c); };
 /** The other open fields of `c`'s record that a person can choose between. */
 const others = (c: Conflict) => shown(open().filter((x) => recordOf(x) === recordOf(c))).filter((x) => x.id !== c.id && x.cell !== "id");
@@ -25,9 +38,9 @@ provide("conflicts", "What is still to settle between devices, and what was sett
   const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
   return {
     empty: list.length ? [] : [{}],
-    open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? c.path.split("/").slice(1, -1) : c.path.split("/").slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: who(c.keepBy, c.keepAt, c.keepGone), b: who(c.by, c.at, c.gone) }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
+    open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? pathOf(c).slice(1, -1) : pathOf(c).slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: who(c.keepBy, c.keepAt, c.keepGone), b: who(c.by, c.at, c.gone) }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
     anyDone: done.length ? [{}] : [],
-    done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${c.path} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
+    done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${pathOf(c).join("/")} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
   };
 });
 ops("conflicts", {
@@ -61,7 +74,7 @@ provide("conflict", "The two versions of one conflicting record, field by field,
   const v = compare(c), wide = Dimensions.get("window").width >= 720, fields = v.fields.map(marks), ok = !v.locked;
   const pick = ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [];
   const view = {
-    missing: [], head: [{ text: `${appName(c)} · ${c.path}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
+    missing: [], head: [{ text: `${appName(c)} · ${pathOf(c).join("/")}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
     keepWho: who(c.keepBy, c.keepAt, c.keepGone), otherWho: who(c.by, c.at, c.gone),
     vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick, take: pick,
     fwide: wide ? fields : [], fnarrow: wide ? [] : fields,

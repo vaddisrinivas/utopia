@@ -58,7 +58,7 @@ const del = (root: J, p: string[]) => { const o: any = get(root, p.slice(0, -1))
 const target = (from: string[], match: string[], to: string[]): string[] => { let n = 0; const stars = from.flatMap((k, i) => (k === "*" ? [match[i]] : [])); return to.map((k) => (k === "*" ? stars[n++] ?? k : k)); };
 
 /** Every name an app could mean data by: keys, whole strings, path parts and `${…}` references. */
-function mentioned(v: unknown, out = new Set<string>()): Set<string> {
+export function mentioned(v: unknown, out = new Set<string>()): Set<string> {
   if (typeof v === "string") [v, ...v.split("/"), ...[...v.matchAll(/\$\{([^}]*)/g)].flatMap((m) => m[1].split(/[^\p{L}\p{N}_$-]+/u))].forEach((n) => out.add(n));
   else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v) && x !== undefined) out.add(k); mentioned(x, out); }
   return out;

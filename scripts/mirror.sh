@@ -33,6 +33,9 @@ npm run -s games >/dev/null || die "games build failed (npm run games)" # the en
 npx -s tsx scripts/brand-check.mts >/dev/null || die "brand check failed (npm run brand:check)"
 # CI's static job, before the push rather than ~10 minutes after it. It runs on the working tree, so the branch must be the checked-out one: never skipped.
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "$BR")" ] || die "check out $BR first: the static checks run on the working tree and must test what is published"
+# the tools an earlier run laid over this checkout are not part of what is published: lint would read them (no tools branch, nothing to remove)
+. scripts/gate-steps.sh
+! git fetch -q origin tools 2>/dev/null || gate_tools_clean FETCH_HEAD
 # the message: every local commit since the one the last snapshot was made from (its Mirror-Of trailer)
 LAST=; [ -z "$SNAP" ] || LAST=$(git log -1 --format=%B "$SNAP" | sed -n 's/^Mirror-Of: //p')
 RANGE=$BR; [ -n "$LAST" ] && git cat-file -e "$LAST" 2>/dev/null && RANGE="$LAST..$BR"

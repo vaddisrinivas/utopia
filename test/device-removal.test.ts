@@ -15,7 +15,7 @@ vi.doMock("@utopia/sync/applock", async (orig) => ({ ...(await orig<object>()), 
 vi.doMock("@utopia/sync/webPasskey", async (orig) => ({ ...(await orig<object>()), webPasskeySupported: async () => it_.hello }));
 vi.doMock("@utopia/net/secrets", async (orig) => ({ ...(await orig<object>()), secret: (n: string) => store.get(`secret:${n}`) ?? "", setSecret: (n: string, v: string) => void (v ? store.set(`secret:${n}`, v) : store.delete(`secret:${n}`)) }));
 vi.doMock("@utopia/sync/devicesync", async (orig) => { const o = await orig<typeof import("@utopia/sync/devicesync")>(); return { ...o, devices: (c: never) => (it_.node ? { [it_.node]: { surfaces: ["headless"] } } : o.devices(c)), oldRecovery: (c: never) => it_.old || o.oldRecovery(c) }; });
-vi.doMock("@utopia/sync/nearbyHere", () => ({ startNearby: async () => undefined }));
+vi.doMock("@utopia/sync/nearbyHere", () => ({ startNearby: async () => undefined, adding: () => null, answerAdding: () => undefined, onAdding: () => () => undefined }));
 vi.doMock("@utopia/device/deviceDeeds", async (orig) => { const o = await orig<typeof import("@utopia/device/deviceDeeds")>(); return { ...o, deedsOf: (d: string) => (it_.deeds ? it_.deeds() : o.deedsOf(d)), undoDeed: async (id: string) => (undone.push(id), "undone") }; });
 vi.doMock("@utopia/native/erase", async (orig) => ({ ...(await orig<object>()), eraseAll: async () => ["still there"] })); // what it empties is test/device-erase.test.ts
 vi.doMock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn(), isRunningInExpoGo: () => false }));
@@ -246,7 +246,7 @@ it.each(["", "nobody"])("an empty or unknown device (%j) is refused everywhere, 
 });
 
 // The buttons themselves, tapped on the screen as a person does: what a button is wired to counts, not only what the call behind it does.
-const { act, cleanup, render } = await import("@testing-library/react");
+const { act, cleanup, fireEvent, render } = await import("@testing-library/react");
 const { createElement } = await import("react");
 const { AppView } = await import("@utopia/core/AppView");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
@@ -255,8 +255,9 @@ const { router } = await import("expo-router");
 /** Settings › Devices as it is drawn now. `tap` taps the one button with this name; it throws when there is none. */
 function screen() {
   wired();
-  const app = parsePackage(page, true), seen = render(createElement(AppView, { runtime: new AppRuntime(app, undefined, { sys: () => s.state() as never, native: async (k: string, a?: object) => (await s.run(k.slice(4), (a ?? {}) as never)) as never }) }));
-  return { has: (name: string) => !!seen.queryByRole("button", { name }), tap: (name: string) => act(async () => { seen.getByRole("button", { name }).click(); await new Promise((r) => setTimeout(r, 50)); }) };
+  const busy = new Set<Promise<unknown>>(); // what a tap started: a loaded machine can take any time over it
+  const app = parsePackage(page, true), rt: InstanceType<typeof AppRuntime> = new AppRuntime(app, undefined, { sys: () => s.state() as never, native: async (k: string, a?: object) => { const p = Promise.resolve(s.run(k.slice(4), (a ?? {}) as never)); busy.add(p); try { return (await p) as never; } finally { busy.delete(p); queueMicrotask(() => rt.relink()); } } }), seen = render(createElement(AppView, { runtime: rt }));
+  return { has: (name: string) => !!seen.queryByRole("button", { name }), tap: (name: string) => act(async () => { seen.getByRole("button", { name }).click(); do await new Promise((r) => setTimeout(r, 50)); while (busy.size && (await Promise.allSettled([...busy]))); }), type: (name: string, text: string) => act(async () => { fireEvent.change(seen.getAllByRole("textbox", { name }).at(-1)!, { target: { value: text } }); }) };
 }
 afterEach(cleanup);
 it("tapped: Remove and More know which device they stand beside", async () => {
@@ -288,4 +289,24 @@ it("tapped: See the copy from before leads to the page where it can be brought b
   const f = await family("Mac", "Phone"); await turn("Mac"); await only("ask", { id: f.Phone }); s.run("removal.had", { answer: "yes" }); expect(await s.run("over.begin")).toMatch(/new sync code/);
   await turn("Mac"); vi.mocked(router.push).mockClear(); await screen().tap("See the copy from before"); await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/settings/backup"), 5000);
   const { asideList } = await import("@utopia/device/aside"); expect(asideList().find((x) => x.key === "beforeOver")).toBeTruthy();
+});
+// No unlock here, so each of these takes the recovery key: the step that asks for it must also show where to type it.
+it.each(["These are all mine", "Send the removal", "Yes, that was me", "Approve"])("tapped without an unlock: %s asks for the recovery key and takes it", async (button) => {
+  const f = await family("Mac", "Phone", "Tablet"); await turn("Mac"); const key = await only("recovery"); await only("confirm", { text: key }); await go("Tablet");
+  await turn("Mac"); const { keep } = await import("@utopia/sync/devicesync");
+  if (button === "These are all mine") keep.set({ ...keep.get()!, all: true } as never);
+  if (button === "Send the removal") { const real = globalThis.fetch; await run("ask", { id: f.Tablet }); globalThis.fetch = (async () => { throw new TypeError("offline"); }) as never; await run("go"); globalThis.fetch = real; await turn("Mac"); }
+  if (button === "Yes, that was me") { await run("ask", { id: f.Phone }); await run("go"); await go("Tablet"); await turn("Tablet"); }
+  if (button === "Approve") { const { code, relay: at } = cfg(); await turn("New"); library.setSync({ relay: at, code }); await go("New"); await go("Mac"); }
+  const done = () => vi.waitFor(async () => { if (button === "Approve") expect(await asks(cfg())).toEqual([]); else expect(now()[{ "These are all mine": "all", "Send the removal": "late", "Yes, that was me": "questions" }[button]!]).toEqual([]); }, 5000);
+  it_.has = false; const p = screen(); if (button === "Approve") await p.tap("Check for new devices");
+  await p.tap(button); await p.type("Recovery key", key); await p.tap(button); await done();
+});
+it("tapped without an unlock: Sync now with a new code in Storage asks for the recovery key and takes it", async () => {
+  await family("Mac", "Tablet"); await turn("Mac"); const key = await only("recovery"); await only("confirm", { text: key }); await turn("Mac"); const old = cfg().code;
+  it_.has = false;
+  const app = parsePackage(JSON.parse(readFileSync("apps/system/storage.utopia.json", "utf8")), true), rt: InstanceType<typeof AppRuntime> = new AppRuntime(app, undefined, { sys: () => s2.state({ only: "relay" }) as never, native: async (k: string, a?: object) => { try { return (await s2.run(k.slice(4), (a ?? {}) as never)) as never; } finally { queueMicrotask(() => rt.relink()); } } });
+  const seen = render(createElement(AppView, { runtime: rt })), tap = (name: string) => act(async () => { seen.getByRole("button", { name }).click(); await new Promise((r) => setTimeout(r, 200)); }), type = (name: string, value: string) => act(async () => { fireEvent.change(seen.getByLabelText(name), { target: { value } }); });
+  await tap("More"); await type("Relay URL", relay); await tap("New"); await tap("Sync now"); expect(seen.baseElement.textContent).toContain("Type your recovery key"); expect(cfg().code).toBe(old);
+  await type("Recovery key", key); await tap("Sync now"); await vi.waitFor(() => expect(cfg().code).not.toBe(old), 5000);
 });

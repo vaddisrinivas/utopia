@@ -87,6 +87,23 @@ it("Utopia's own signed copy updates the unsigned one that came with it, without
   expect(now("habits")).toEqual({ app: "Habits, newer", granted: true, signer: us.key, data: "mine" });
 });
 
+it("an app of one's own on a built-in app's id isn't updated over: Discover asks first", async () => {
+  has(raw("habits", "My own"));
+  await discover.warm?.();
+  await discover.ops!.pick({ id: "habits" });
+  expect(push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/open" }));
+  expect(now("habits")).toEqual({ app: "My own", granted: true, signer: "", data: "mine" });
+});
+
+it.each([["update_app", { app: "habits" }], ["install_app", { id: "habits" }]])("the assistant's %s asks before it replaces an app of one's own", async (name, a) => {
+  const t = tools(), opts = { toolCallId: "t", messages: [] } as never;
+  has(raw("habits", "My own"));
+  expect(await (t[name].needsApproval as unknown as (a: object, o: never) => Promise<boolean>)(a, opts)).toBe(true);
+  expect(await t[name].execute!(a, opts)).toMatchObject({ ok: false, text: expect.stringContaining("Replace or Keep both") });
+  expect(push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/open" }));
+  expect(now("habits")).toEqual({ app: "My own", granted: true, signer: "", data: "mine" });
+});
+
 it("an app that came from an added source still updates from there", async () => {
   has(sign(raw("food"), them.secret));
   await source([listed(sign(raw("food", "Food, newer"), them.secret), "https://apps.example.org/food.json")], them.secret);

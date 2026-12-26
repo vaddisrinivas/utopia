@@ -2328,7 +2328,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "${author} · ${shelf}${if(condition: ${pages}, then: ' · ', else: '')}${if(condition: ${pages}, then: ${percent(value: ${page}, total: ${pages})}, else: '')}${if(condition: ${pages}, then: '%', else: '')}${if(condition: ${rating}, then: ' · ★', else: '')}${if(condition: ${rating}, then: ${rating}, else: '')}"
+         "value": "${author} · ${shelf}${if(condition: ${gt(a: ${pages}, b: 0)}, then: ' · ', else: '')}${if(condition: ${gt(a: ${pages}, b: 0)}, then: ${percent(value: ${page}, total: ${pages})}, else: '')}${if(condition: ${gt(a: ${pages}, b: 0)}, then: '%', else: '')}${if(condition: ${rating}, then: ' · ★', else: '')}${if(condition: ${rating}, then: ${rating}, else: '')}"
         }
        },
        "variant": "caption"
@@ -3510,7 +3510,13 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@path": "/view/b/pages"
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/view/b/pages"
+           },
+           "b": 0
+          }
          },
          "then": {
           "@path": "/view/b/pages"

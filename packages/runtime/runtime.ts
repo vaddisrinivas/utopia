@@ -20,13 +20,7 @@ import { owned } from "./demoData";
 import { hasOwnLock, ownOpen, setOwnOpen } from "./shut";
 import { ON, settled, takes, tapes } from "./recording";
 import { takeBack } from "./takeback";
-
-/** Every name an app could mean data by: keys, whole strings, path parts and `${…}` references. */
-function mentioned(v: unknown, out = new Set<string>()): Set<string> {
-  if (typeof v === "string") [v, ...v.split("/"), ...[...v.matchAll(/\$\{([^}]*)/g)].flatMap((m) => m[1].split(/[^\p{L}\p{N}_$-]+/u))].forEach((n) => out.add(n));
-  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v) && x !== undefined) out.add(k); mentioned(x, out); }
-  return out;
-}
+import { mentioned } from "@utopia/spec/src/migrate";
 
 /** What the device provides to a running app. Everything is optional; missing pieces fail soft with a toast. */
 export type RuntimeHost = {
@@ -169,7 +163,7 @@ export class AppRuntime {
    * All or nothing: ops never change what they read (setAt copies), so on a failure `saved` is still as it was and the app opens on it.
    * The save after it changes $version, so History keeps the data as it was first (library.save).
    */
-  private migrate(saved: JsonObject): JsonObject {
+  migrate(saved: JsonObject): JsonObject {
     const from = Number(saved[DATA_VERSION]) || 0, to = dataVersionOf(this.pkg), act: Act = { awaited: false, steps: 0, migrating: true };
     if (to === from) return this.catchUp(saved, to);
     if (to < from) return saved; // saved by a newer version of the app

@@ -294,6 +294,19 @@ describe("a backup put back brings an older built-in app", () => {
   const has = async (...ids: string[]) => { starters = ids.map(today); starters.forEach((p) => library.install(p)); await starts(); for (const id of ids) { library.revoke(id); library.grant(id); expect(library.openAsks(id)).toEqual([]); } };
   const current = (id: string) => rev(library.get(id)!) === rev(starters.find((p) => p.utopia.id === id)!);
 
+  it("a release with a changed built-in app doesn't install it over a copy the person edited; an unedited one still updates", async () => {
+    await has("habits", "money");
+    library.install({ ...today("habits"), name: "My own" });
+    await starts();
+    starters = starters.map((p) => ({ ...p, description: "from the next release" }));
+    await starts();
+    expect(library.get("habits")!.name).toBe("My own");
+    expect(library.get("money")!.description).toBe("from the next release");
+  });
+  it("an unedited copy an earlier release left, with no note of what was brought, takes this build's", async () => {
+    starters = [today("habits")]; library.install(of287("habits")); await starts();
+    expect(current("habits")).toBe(true);
+  });
   it("all six of a 2.8.7 backup with Replace: after a start each is in its current form with the backup's data", async () => {
     await has(...IDS);
     restoreBackup(parseBackup(backup(...IDS.map(of287))), "replace"); await starts();

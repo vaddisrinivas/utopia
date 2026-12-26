@@ -87,7 +87,7 @@ const question = (q: ReturnType<typeof joining>["held"][number]) => ({ id: q.id,
 provide("removal", "Removing one of your devices: the one being asked about with those it let in, removals made elsewhere to answer, devices that haven't followed, and what the removed one did in the last 14 days", () => {
   const c = cfg(), i = info(c), on = i.status === "on";
   return {
-    isAsk: !!ask, ask: asking(), ways: ask ? ways.map((id) => ({ id, text: id === "key" ? w("Make a recovery key") : w("Open One app only") })) : [], questions: joining(c).held.map(question), review: reviewed(),
+    isAsk: !!ask, ask: asking(), typeKey: one(typing && !(ask?.had && !ask.known)), ways: ask ? ways.map((id) => ({ id, text: id === "key" ? w("Make a recovery key") : w("Open One app only") })) : [], questions: joining(c).held.map(question), review: reviewed(),
     waiting: i.waiting.map((d) => ({ id: d.id, node: one(nobodyThere(d.id), { id: d.id, text: w("{name} is waiting for your answer. Its jobs and backups are paused. Answer here if this device didn't make the removal and has been yours for 14 days.", { name: d.name }) }), text: `${d.at ? w("{name}: waiting since {when}.", { name: d.name, when: ago(d.at) }) : w("{name}: hasn't answered yet.", { name: d.name })} ${w("Until it follows, the removed device can still read what this one sends.")}` })),
     late: one(on && i.late), crowd: one(on && i.tooMany.length, { text: w("{names} let in more than 50 devices. Remove it.", { names: i.tooMany.join(", ") }) }), all: one(on && i.all), again: one(i.status === "revoked"),
     confirm: one(key), made: one(key && madeHere, { text: key }), // a recovery key was just made and isn't typed back yet
@@ -109,6 +109,8 @@ export async function agreed(typed: unknown) {
   return { who: names([a.id, ...a.ticks]), keep: staying().map((d) => d.id), newKey: a.newKey };
 }
 export const close = () => { ask = null; typing = false; ways = []; };
+/** Whether a step was refused for want of the recovery key: the screen it was taken on shows the field. */
+export const wantsKey = () => typing;
 /** On from a refusal: the first recovery key, made in the question itself, or the page with the switch for the browser's own check. Neither removes anything. */
 async function way(id: string) {
   if (id === "unlock") { close(); (await import("expo-router")).router.push("/settings/lock"); }
@@ -174,9 +176,9 @@ ops("removal", {
   go: ["Remove it, after this device's own check; with erase its data is erased there too, once it has a connection", "erase?:boolean key?:string", does((a) => (plain(), remove(a.key, a.erase === true))), "string"],
   yes: ["The removal made on another device was you: follow it", "id:string key?:string", does((a) => answer(s(a.id), true, a.key)), "string"],
   refuse: ["The removal made on another device wasn't you: keep everything here and send nothing", "id:string key?:string", does((a) => answer(s(a.id), false, a.key)), "string"],
-  instead: ["Answer yes for a device nobody sits at, about the removals this device follows itself", "id:string", does(async (a) => { await mayI("whichList", w("Answer yes for it"), ""); await answerInstead(cfg(), s(a.id)); return w("✓ Answered. It goes on at its next connection."); }), "string"],
-  mine: ["These devices are all yours (asked once after the update)", "", does(async () => { await mayI("approve", w("Are these all your devices?"), ""); allMine(); }), "string"],
-  send: ["Send a removal that hasn't gone out", "", does(async () => { await mayI("remove", w("Send the removal"), ""); await removeAfterAll(); await sync(); }), "string"],
+  instead: ["Answer yes for a device nobody sits at, about the removals this device follows itself", "id:string key?:string", does(async (a) => { await mayI("whichList", w("Answer yes for it"), a.key); await answerInstead(cfg(), s(a.id)); return w("✓ Answered. It goes on at its next connection."); }), "string"],
+  mine: ["These devices are all yours (asked once after the update)", "key?:string", does(async (a) => { await mayI("approve", w("Are these all your devices?"), a.key); allMine(); }), "string"],
+  send: ["Send a removal that hasn't gone out", "key?:string", does(async (a) => { await mayI("remove", w("Send the removal"), a.key); await removeAfterAll(); await sync(); }), "string"],
   again: ["Ask for a new place on your devices' list; the data here stays", "", does(async () => { comeBack(); await sync(); }), "string"],
   undo: ["Undo one thing the removed device did", "id:string", does((a) => undo([s(a.id)])), "string"],
   undoAll: ["Undo everything the removed device did that can be undone from here", "", does(() => undo((found?.deeds ?? []).filter((d) => !d.undone && d.undo === "yes").map((d) => d.id))), "string"],

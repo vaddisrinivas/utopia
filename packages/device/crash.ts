@@ -8,7 +8,7 @@ import { crashKind } from "@utopia/util/brandErrors";
 import { sealTo } from "@utopia/net/hookbox";
 import { build, clean } from "@utopia/net/log";
 import { netFetch } from "@utopia/net/fetch";
-import { ls } from "@utopia/util/store";
+import { ls, readList } from "@utopia/util/store";
 const fetch = netFetch("crash");
 
 export type Crash = { id: string; name: string; msg: string; stack: string[]; count: number; first: number; last: number; build: string; os: string; sent?: number };
@@ -47,14 +47,7 @@ export function shape(e: unknown): Pick<Crash, "name" | "msg" | "stack"> {
 export const groupId = (c: Pick<Crash, "name" | "msg" | "stack">) =>
   shaHex([c.name, c.msg, ...c.stack.slice(0, 5).map((f) => f.replace(/:\d+:\d+\)$/, ")"))].join("\n"), 12);
 
-export const crashes = (): Crash[] => {
-  try {
-    const v = JSON.parse(ls().getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-};
+export const crashes = () => readList<Crash>(KEY);
 const save = (list: Crash[]) => {
   try { ls().setItem(KEY, JSON.stringify(list.slice(0, MAX))); } catch { /* a full disk must not crash the crash handler */ }
 };

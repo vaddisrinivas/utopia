@@ -12,6 +12,7 @@ import { GROUPS, keepTrial, reset, revertTrial, startTrial } from "@utopia/core/
 import { ACCENTS, ACCENT_KEY, DENSITIES, DENSITY_KEY, FONTS, FONT_KEY, HIGH_CONTRAST_KEY, LOOK_KEY, LOOKS, REDUCE_MOTION, REDUCE_MOTION_KEY, TEXT_SCALES, TEXT_SCALE_KEY, THEME_KEY, THEME_PACK_KEY, setTextScale, themePacks } from "@utopia/theme/theme";
 import { BRAND } from "@utopia/util/brand";
 import { consent, newPublisher, offered } from "@utopia/ai/offer";
+import { yours } from "@utopia/device/shipped";
 import { takesOver } from "@utopia/runtime/toolload";
 import { asked } from "./Consent";
 import { ran } from "@utopia/sync/channel";
@@ -63,10 +64,14 @@ const on = { on: { type: "boolean", about: "true to turn on, false to turn off" 
 const choice = (about: string, e: readonly string[]): Record<string, Param> => ({ value: { type: "string", about, enum: e } });
 const catalogApp = async (id: string) => (await (await import("@utopia/runtime/bundled")).catalog()).find((x) => x.utopia.id === id || x.name.toLowerCase() === id.toLowerCase());
 
-/** The catalog's copy, put in. One by another publisher than the app you have is asked about on /open first. */
+/** Opens the Replace or Keep both question on /open, and says so. */
+const question = async (pkg: UtopiaPackage) => { const { take } = await import("./incoming"); return () => (take({ pkg }), tw("You already have an app with {name}'s id: choose Replace or Keep both", { name: pkg.name })); };
+consent.replace = async (pkg) => ((await yours(pkg)) ? question(pkg) : undefined);
+
+/** The catalog's copy, put in. One by another publisher than the app you have, or over one's own, is asked about on /open first. */
 const getIt = async (l: Listing, done: string) => {
   const pkg = await library.fetchApp(l);
-  if (takesOver(pkg.utopia.id, (pkg as Signed).signature?.key)) return (await import("./incoming")).take({ pkg }), tw("You already have an app with {name}'s id: choose Replace or Keep both", { name: pkg.name });
+  if (takesOver(pkg.utopia.id, (pkg as Signed).signature?.key) || (await yours(pkg))) return (await question(pkg))();
   library.install(pkg, undefined, true);
   return done;
 };

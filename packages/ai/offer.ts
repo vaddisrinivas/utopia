@@ -12,9 +12,9 @@ import { brain } from "./brain";
 import { describeApp } from "./describe";
 
 /** The permission page's own lines (src/shell/Consent), wired by src/shell/commands: ai must not import the shell. */
-export const consent: { asked?: (pkg: UtopiaPackage) => string[] } = {};
+export const consent: { asked?: (pkg: UtopiaPackage) => string[]; /** for an app that would go over one's own: asks Replace or Keep both, and says so */ replace?: (pkg: UtopiaPackage) => Promise<(() => string) | undefined> } = {};
 export type Kind = "install" | "make";
-export type Offer = { pkg: UtopiaPackage; route: string };
+export type Offer = { pkg: UtopiaPackage; route: string; ask?: () => string };
 const getting = new Map<string, Promise<Offer>>(), ready = new Map<string, Offer>(), failed = new Map<string, Error>();
 const keyOf = (kind: Kind, arg: string) => `${kind}:${arg}`;
 
@@ -23,7 +23,7 @@ async function get(kind: Kind, arg: string): Promise<Offer> {
     const l = (await catalog()).find((x) => x.utopia.id === arg || x.name.toLowerCase() === arg.toLowerCase());
     if (!l) throw new UserError("No app {app} in the catalog", { app: arg });
     const pkg = await library.fetchApp(l);
-    return { pkg, route: `/app/${pkg.utopia.id}` };
+    return { pkg, route: `/app/${pkg.utopia.id}`, ask: await consent.replace?.(pkg) };
   }
   const ai = brain({ big: true })?.ai; // a big job: the cloud AI when there is one
   if (!ai) throw new UserError("No AI to build with: add a key or a device model in Settings");
@@ -65,7 +65,7 @@ export function drop(kind: Kind, arg: string) {
 export function install(kind: Kind, arg: string): Offer {
   const key = keyOf(kind, arg), o = ready.get(key);
   if (!o) throw failed.get(key) ?? new UserError("It couldn't be shown first, so nothing was installed");
-  const id = o.pkg.utopia.id, other = newKey(o.pkg);
+  if (o.ask) { drop(kind, arg); throw new UserError("{ask}", { ask: o.ask() }); } const id = o.pkg.utopia.id, other = newKey(o.pkg); // one's own: nothing installs, the question is open
   library.install(o.pkg, undefined, kind === "install"); // only the catalog's own files may take over another app
   if (other) library.revoke(id), forgetAllowed(id); // a new publisher asks for its permissions itself
   drop(kind, arg);

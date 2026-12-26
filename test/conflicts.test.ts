@@ -13,6 +13,7 @@ let answer = '{"merged":"Buy milk and eggs and bread"}';
 vi.doMock("@utopia/ai/brain", () => ({ smallAI: () => ({ name: "t", reply: async (m: { content: string }[]) => (asked.push(m[0].content), answer) }) }));
 const { SYSTEM } = await import("../src/shell/sys");
 const { common } = await import("../src/shell/sys/kit");
+const { scope } = await import("../src/shell/capabilities");
 const { parsePackage } = await import("@utopia/runtime/package");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { library } = await import("@utopia/device/device");
@@ -279,4 +280,38 @@ it("the questions read from a store's text are those of the store itself, answer
   const text = JSON.parse(JSON.stringify(s.getMergeableContent()));
   expect(crdt.asksIn(text)).toEqual(crdt.conflicts(crdt.load(text))); expect(crdt.asksIn(text)).toHaveLength(4);
   expect([crdt.asksIn(undefined), crdt.asksIn(crdt.load().getMergeableContent())]).toEqual([[], []]);
+});
+
+/** Sync off: a task added, backed up, marked done, and the backup merged back in. One question, many cells never sent. */
+function merged() {
+  localStorage.clear();
+  library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/my-day.utopia.json", "utf8"))));
+  library.grant("my-day");
+  const task = { id: "t83e53ddd3d7a273f", title: "Water the plants", done: false };
+  library.save("my-day", { tasks: [task] });
+  const backup = { data: { "my-day": structuredClone(library.data("my-day")) } };
+  library.save("my-day", { tasks: [{ ...task, done: true }] });
+  library.keepBoth(crdt.differ({ data: { "my-day": library.data("my-day") } }, backup));
+}
+
+it("the Conflicted badge counts the questions, not the changes waiting to be sent", () => {
+  merged();
+  library.save("my-day", { tasks: [...(library.data("my-day")!.tasks as never[]), { id: "t2", title: "Buy soil", done: false }] as never }); // still unsent
+  expect(library.dataState("my-day").pending).toBeGreaterThan(1);
+  const bar = SYSTEM.appframe.state!({ id: "my-day", part: "bar" }) as unknown as { bar: { conflict: { label: string }[] }[] };
+  expect(bar.bar[0].conflict).toEqual([{ label: "Conflicted · 1" }]);
+  expect(scope(["syncStatus"], true).state().syncStatus).toMatchObject({ label: "Conflicted · 1" });
+  expect((SYSTEM.appsettings.state!({ id: "my-day" }) as unknown as { page: { sync: string }[] }).page[0].sync).toBe("Conflicted · 1");
+});
+
+it("the Conflicts screens name a task by its title, not its id", () => {
+  merged();
+  const [c] = library.conflicts().filter((x) => !x.done);
+  const list = JSON.stringify(open("conflicts").state().open), head = JSON.stringify(open("conflict", { id: c.id! }).state().head);
+  library.settle(c.id!, "keep");
+  const done = JSON.stringify(open("conflicts").state().done);
+  for (const shown of [list, head, done]) {
+    expect(shown).toContain("Water the plants");
+    expect(shown.replace(/"id":"[^"]*",?/g, "")).not.toContain("t83e53ddd3d7a273f");
+  }
 });

@@ -14,6 +14,16 @@ import { appsToNotionJson, exportToNotion, importFromNotion, type Created, type 
 type W = (s: string, vars?: Record<string, string | number | undefined>) => string;
 type Pkg = { utopia: { id: string }; name: string };
 
+const pagesIn = (a: { messages?: unknown[] }) => (a.messages ?? []).map((m) => (m as { createSurface?: { surfaceId?: string } }).createSurface?.surfaceId ?? "").filter((s) => s.startsWith("page_"));
+/** Every page import comes as "notion-pages": one that shares no page with the app already there gets the next free id, so it doesn't go over it. */
+const beside = <T extends { utopia: { id: string }; messages?: unknown[] }>(a: T): T => {
+  if (a.utopia.id !== "notion-pages") return a;
+  for (let n = 1, id = a.utopia.id; ; id = `${a.utopia.id}-${++n}`) {
+    const had = library.get(id);
+    if (!had || pagesIn(had).some((s) => pagesIn(a).includes(s))) return { ...a, utopia: { ...a.utopia, id } };
+  }
+};
+
 /** Apps from what was read: each Notion database or page set becomes an installed Utopia app (Notes takes them as pages, ADR 0073 §8). */
 export const install = (x: Awaited<ReturnType<typeof importFromNotion>>, tell: () => void) => {
   const notes = library.get("notes");
@@ -29,7 +39,7 @@ export const install = (x: Awaited<ReturnType<typeof importFromNotion>>, tell: (
     return n;
   }
   const apps = notionToApps(x);
-  for (const a of apps) library.install(parsePackage(a), "Before a Notion import");
+  for (const a of apps) library.install(parsePackage(beside(a)), "Before a Notion import");
   tell();
   return apps.length;
 };
@@ -58,5 +68,7 @@ export async function sendOut(api: NotionApi, p: Pkg, parent: Found, w: W): Prom
   const x = outJson(p), key = `utopia:notionExport:${p.utopia.id}`, saved = globalThis.localStorage?.getItem(key);
   const r = await exportToNotion(api, x, { parent: parent.id, title: p.name, ...(saved ? { state: JSON.parse(saved) as ExportState } : {}), onState: (state) => void globalThis.localStorage?.setItem(key, JSON.stringify(state)) });
   globalThis.localStorage?.removeItem(key);
-  return { links: [r.root, ...r.created.filter((c) => c.id !== r.root.id)].slice(0, 20), info: r.skipped.length ? w("Done. Left out: {things}", { things: r.skipped.slice(0, 3).join("; ") }) : w("Done: new pages made in Notion") };
+  // a retry doesn't make the root again, so it comes back without its name and address
+  const root: Created = { id: r.root.id, kind: "page", title: p.name, url: r.root.url ?? `https://www.notion.so/${r.root.id.replace(/-/g, "")}` };
+  return { links: [root, ...r.created.filter((c) => c.id !== r.root.id)].slice(0, 20), info: r.skipped.length ? w("Done. Left out: {things}", { things: r.skipped.slice(0, 3).join("; ") }) : w("Done: new pages made in Notion") };
 }

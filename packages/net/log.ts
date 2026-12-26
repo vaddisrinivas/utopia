@@ -1,4 +1,4 @@
-import { ls } from "@utopia/util/store";
+import { ls, readList } from "@utopia/util/store";
 // Diagnostics: the last 300 things that went wrong, kept on this device only and never sent anywhere.
 // Messages are stored without values: see clean(). "Copy diagnostics" adds only app ids, versions and the build.
 export type Kind = "action" | "computed" | "sync" | "workflow" | "save";
@@ -17,14 +17,7 @@ export const clean = (m: string) =>
     .replace(/["“‘`].*$/s, "") // an unclosed quote: a value cut short, drop the rest
     .replace(/(,? but\b|\s[—–-]\s|:(?!\/)\s|:$).*$/s, "").replace(/\s+/g, " ").trim().slice(0, 120) || "failed";
 
-export const events = (): Event[] => {
-  try {
-    const v = JSON.parse(ls().getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-};
+export const events = () => readList<Event>(KEY);
 
 /** Newest first. Never throws: a full disk must not hide the failure it is logging. */
 export function log(app: string, kind: Kind, msg: string) {
