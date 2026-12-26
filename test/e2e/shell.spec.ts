@@ -1,7 +1,7 @@
 // The shell in a real browser. Wide screen: sidebar. One app only: with and without an exit code. Narrow screen: no sidebar, a Home button on a linked app.
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { body, check, test, url } from "./fixtures";
+import { body, check, expect, test, url } from "./fixtures";
 
 const labelled = (p: Page, name: string) => p.getByLabel(name, { exact: true }).count();
 const settle = (p: Page) => p.waitForTimeout(800); // redirects land after the first render
@@ -15,7 +15,8 @@ test("wide: the sidebar, accessibility, one app only", async ({ person }) => {
   const wide = (await person({ viewport: { width: 1440, height: 900 }, serviceWorkers: "allow" })).page;
   // 1. Wide: the sidebar lists apps and opens one
   await wide.goto(url, { waitUntil: "networkidle" });
-  check("wide: sidebar has Home, Habits, Food, Discover and Settings", (await Promise.all(["Home", "Habits", "Food", "Discover", "Settings"].map((n) => labelled(wide, n)))).every(Boolean));
+  // wait for each entry: the network can be idle while the app is still starting, and the starter apps arrive after the shell
+  await Promise.all(["Home", "Habits", "Food", "Discover", "Settings"].map((n) => expect.soft(wide.getByLabel(n, { exact: true }).first(), `wide: sidebar has ${n}`).toBeAttached()));
   await wide.getByLabel("Habits", { exact: true }).first().click(); // the sidebar comes first (the home grid has Habits too)
   await wide.waitForURL(/\/app\/habits/);
   await allow(wide);

@@ -48,7 +48,7 @@ afterEach(async () => {
 describe("a held device, from the start of the shell", () => {
   it("locked: the locked screen at once, and no screen, sidebar, widget, reminder or voice", async () => {
     await start(held({}));
-    expect(screen.getByText("This device is locked")).toBeTruthy();
+    expect(await screen.findByText("This device is locked")).toBeTruthy();
     expect(screen.getByText("Locked from Asha's phone. Unlock it from any of your other devices.")).toBeTruthy();
     expect(screen.queryByTestId("screens")).toBeNull();
     expect(screen.queryByRole("navigation")).toBeNull();
@@ -67,8 +67,7 @@ describe("a held device, from the start of the shell", () => {
     expect(screen.getByTestId("screens")).toBeTruthy();
     await act(async () => void manage.setHeld({ by: "", at: 1 }));
     expect(screen.queryByTestId("screens")).toBeNull();
-    await settle();
-    expect(screen.getByText("This device is locked")).toBeTruthy();
+    expect(await screen.findByText("This device is locked")).toBeTruthy();
   });
   it("being erased: the erase starts from the start, not from an app screen", async () => {
     await start(held({ erase: true }));
@@ -87,7 +86,7 @@ describe("a held device, from the start of the shell", () => {
   it("a place that refuses is named, and the device never says Erased", async () => {
     did.erase.mockResolvedValue(["keys", "saved data"]);
     await start(held({ erase: true }));
-    expect(screen.getByText("Still here: keys, saved data. This device stays locked and tries again at the next start.")).toBeTruthy();
+    expect(await screen.findByText("Still here: keys, saved data. This device stays locked and tries again at the next start.")).toBeTruthy();
     expect(screen.queryByText("Erased")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await settle();
@@ -96,14 +95,14 @@ describe("a held device, from the start of the shell", () => {
     await start(); // closed and opened again: it tries by itself, and the button is still there
     expect(did.erase).toHaveBeenCalledTimes(3);
     did.erase.mockResolvedValue([]);
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await settle();
     expect(did.erase).toHaveBeenCalledTimes(4);
     expect(did.reload).toHaveBeenCalled();
   });
   it("erased with the system's search unanswered: says only what is known, starting over is allowed, the start asks again", async () => {
     await start({ "utopia:erased": "1", "utopia:phonefind": '{"on":[],"held":"?"}' });
-    expect(screen.getByText("Your data here is erased.")).toBeTruthy();
+    expect(await screen.findByText("Your data here is erased.")).toBeTruthy();
     expect(screen.getByText("Whether Utopia's search entries are gone isn't confirmed.")).toBeTruthy();
     expect(screen.queryByText("Erased")).toBeNull();
     expect(did.search).toHaveBeenCalled();
@@ -113,7 +112,7 @@ describe("a held device, from the start of the shell", () => {
   });
   it("erased: says so, puts no starter apps back, and stays until the person starts anew", async () => {
     const { library } = await start({ "utopia:erased": "1" });
-    expect(screen.getByText("Erased")).toBeTruthy();
+    expect(await screen.findByText("Erased")).toBeTruthy();
     expect(screen.queryByTestId("screens")).toBeNull();
     expect(library.all()).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Start over" }));
