@@ -76,6 +76,6 @@ try {
           window.$$EXPO_INITIAL_PROPS = injectedObject.initialProps;
         </script>
         
-    <script src="./3e6352b330bdaf60336f3ad64a68f882.js" defer></script>
+    <script src="./85961c681e018bcc214c88b08de03323.js" defer></script>
 </body>
 </html>
