@@ -226,3 +226,19 @@ it.each([["signed", true], ["unsigned", false]])("Replace says what is true, for
     expect(now("money")).toMatchObject({ app: "Their app", granted: false, signer: them.key, data: "mine" });
   } else { file(); expect(now("money")).toEqual({ app: "Money", granted: false, signer: "", data: "mine" }); }
 });
+
+it.each([["an unsigned source", undefined], ["a second copy of our own signed list", us.secret]])("an older copy of our app from %s is asked about, never put in as an update", async (_, secret) => {
+  library.install(catalogFile(sign(raw("habits", "Habits now"), us.secret)).app);
+  localStorage.setItem("utopia:signer:habits", us.key); library.grant("habits"); library.save("habits", { private: "mine" } as never);
+  await source([listed(sign(raw("habits", "Habits old"), us.secret), "https://apps.example.org/habits.json")], secret);
+  const id = secret ? "habits" : theirRow("habits")!.id;
+  const get = async () => { if ((await discover.ops!.pick({ id })) === "app") await discover.ops!.get({}); };
+  await get();
+  expect(push).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/open" }));
+  expect(now("habits")).toMatchObject({ app: "Habits now", granted: true });
+  const { heldFor } = await import("../src/shell/incoming");
+  const held = heldFor((push.mock.calls.at(-1)![0] as { params: { k: string } }).params.k) as Shared;
+  expect(() => receive(held)).toThrow("Replace or Keep both");
+  receive(held, { app: "replace" });
+  expect(now("habits")).toMatchObject({ app: "Habits old", granted: false });
+});

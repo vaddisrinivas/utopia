@@ -27,7 +27,7 @@ const get = netFetch("shell");
 /** The public web address every share link starts with, on every device: a camera or a browser opens it, and the app takes over where it is installed (app.config.ts). */
 export const webBase = () => `https://${BRAND.domain}`;
 /** `why`: what History calls the version this replaces (a remix says so); links never carry it. */
-export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string; /** what autofix repaired in the file before it was accepted */ fixed?: string[]; /** the address of the source's listing it was got from */ from?: string };
+export type Shared = { pkg: UtopiaPackage; data?: JsonObject; why?: string; /** what autofix repaired in the file before it was accepted */ fixed?: string[]; /** the address of the source's listing it was got from */ from?: string; /** it may be older than what is here: Replace or Keep both is asked */ doubt?: boolean };
 /** Whether the app here is still the very file got from this listing of an app source, by its content and not the rev it claims. Unknown (got before 2.8.8, or changed since) is no. */
 export const cameFrom = (id: string, url?: string) => { const was = url && readJson<{ url?: string; file?: string } | null>(`utopia:from:${id}`, null), p = library.get(id); return !!was && !!p && was.url === url && was.file === contentOf(p); };
 /** Notes the listing the app here was just got from. No room for the note: its next update asks. */
@@ -112,10 +112,10 @@ export const counts = (d?: JsonObject) => Object.entries(d ?? {}).flatMap(([k, v
 
 /** An incoming app next to what's installed: new, the same, an update from its pinned publisher, or another app on the same id. */
 export type Incoming = { kind: "new" | "same" | "update" | "other"; have: UtopiaPackage | null; more: ReturnType<typeof extraAsks>; breaks: ReturnType<typeof breaksFor>; replace: boolean; copy: string; /** installed apps this file says it `replaces` and is not their publisher: their data moves only on a yes */ folds: string[] };
-export function incoming(pkg: UtopiaPackage): Incoming {
+export function incoming(pkg: UtopiaPackage, doubt?: boolean): Incoming {
   const id = pkg.utopia.id, have = library.get(id), pinned = library.signer(id), signer = admit(pkg as Signed, ""); // throws if tampered
   const own = !!pinned && !!signer && follows(pinned, signer); // its publisher, maybe on a key it moved to
-  const kind = !have ? "new" : rev(have) === rev(pkg) ? "same" : own ? "update" : "other";
+  const kind = !have ? "new" : rev(have) === rev(pkg) ? "same" : own && !doubt ? "update" : "other";
   let n = 2;
   while (library.get(`${id}-${n}`)) n++;
   // a pinned app can only be replaced by its own publisher; anyone can sit beside it
@@ -132,8 +132,8 @@ function mustOpen(pkg: Shared["pkg"], sent: Shared["data"], what: ReturnType<typ
   if (back || (how.data && how.data !== "ignore" && tooNew(pkg, sent, here))) throw new UserError(noFit(pkg.name));
 }
 /** Take in something shared, as chosen. Nothing replaces another app without `app`, and data is only kept when `data` says so. Returns where it landed. */
-export const receive = ({ pkg, data: sent, why, from }: Shared, how: Choice = {}) => {
-  const what = incoming(pkg), app = what.kind === "other" ? how.app : undefined;
+export const receive = ({ pkg, data: sent, why, from, doubt }: Shared, how: Choice = {}) => {
+  const what = incoming(pkg, doubt), app = what.kind === "other" ? how.app : undefined;
   if (what.kind === "other" && !app) throw new UserError("You already have an app with {name}'s id: choose Replace or Keep both", { name: pkg.name });
   mustOpen(pkg, sent, what, app === "both", how);
   const id = app === "both" ? what.copy : pkg.utopia.id, data = sent && id === "workflows" ? toReview(sent) : sent;

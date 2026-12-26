@@ -155,7 +155,7 @@ mergeSync: any 1
 min: number 15
 missing: string 0
 moneyAdd: string 1
-moneyCheck: validationResult 0
+moneyCheck: validationResult 1
 moneyFormat: string 90
 moneyMul: string 80
 moneyRound: string 3

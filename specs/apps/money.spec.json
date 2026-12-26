@@ -2724,7 +2724,22 @@
              "value": "Saved · ${formatNumber(value: ${/view/s/left}, decimals: ${/view/digits})} left this month"
             }
            },
-           "else": "Saved · over budget this month"
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@path": "/view/s/budget"
+               },
+               "b": 0
+              }
+             },
+             "then": "Saved · over budget this month",
+             "else": "Saved"
+            }
+           }
           }
          }
         }
@@ -15052,7 +15067,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/draft/amount"
@@ -16108,7 +16123,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/income"
@@ -16467,7 +16482,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/bdraft/amount"
@@ -16712,7 +16727,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/gdraft/target"
@@ -16735,7 +16750,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/gdraft/saved"
@@ -16928,7 +16943,7 @@
        "@checks": [
         {
          "condition": {
-          "@call": "numeric",
+          "@call": "moneyCheck",
           "args": {
            "value": {
             "@path": "/adraft/balance"

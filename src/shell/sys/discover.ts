@@ -77,7 +77,8 @@ const open = async (p: Listing, shown?: UtopiaPackage) => {
   try {
     if (label(p) !== "Open") {
       const file = await details(p), from = shipped.includes(p) ? undefined : p.url;
-      if (apart(p) || takesOver(p.utopia.id, (file as Signed).signature?.key) || (await yours(file, from))) return take({ pkg: file, from }); // another publisher's, or over one's own: /open asks, and a Replace asks for the permissions again
+      const doubt = !shipped.includes(p) && !!library.signer(p.utopia.id) && !cameFrom(p.utopia.id, from) && (!keyFor(p) || !loaded || builtIn.has(p.utopia.id)); // it could be an older copy
+      if (doubt || apart(p) || takesOver(p.utopia.id, (file as Signed).signature?.key) || (await yours(file, from))) return take({ pkg: file, from, doubt }); // another publisher's, one's own, or maybe older: /open asks, and a Replace asks for the permissions again
       library.install(file, undefined, shipped.includes(p)); // only the build's own files may take over another app unasked
       noteFrom(p.utopia.id, from);
     }

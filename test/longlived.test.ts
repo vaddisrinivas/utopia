@@ -237,11 +237,17 @@ describe("partly loaded data", () => {
 
   it("a truncated or damaged sync blob is refused with an error, at every cut, and the CRDT store is untouched", async () => {
     const { seal, open } = await import("@utopia/runtime/session/sync");
-    const key = new Uint8Array(32).fill(7), blob = seal(key, JSON.parse(JSON.stringify(crdt.wire(crdt.seed(BASE), T0))), "id", 1);
-    const cuts = [0, 1, 5, 20, Math.floor(blob.length / 2), blob.length - 1];
-    for (const n of cuts) expect(() => open(key, blob.slice(0, n), "id", 1)).toThrow();
-    expect(() => open(key, blob.slice(0, -2) + "AA", "id", 1)).toThrow();
-    expect(open(key, blob, "id", 1)).toBeTruthy();
+    const sent = JSON.parse(JSON.stringify(crdt.wire(crdt.seed(BASE), T0))), key = new Uint8Array(32).fill(7), blob = seal(key, sent, "id", 1);
+    for (let n = 0; n < blob.length; n++) expect(() => open(key, blob.slice(0, n), "id", 1), `cut at ${n}`).toThrow();
+    // Past the 8 characters of the format tag, every one is another hex digit in turn: always other bytes, whatever the random nonce made them.
+    for (let i = 8; i < blob.length; i++) expect(() => open(key, blob.slice(0, i) + (parseInt(blob[i]!, 16) ^ 1).toString(16) + blob.slice(i + 1), "id", 1), `changed at ${i}`).toThrow();
+    // The tag only names the format and is not authenticated: a damaged one is refused, or opens as exactly what was sealed.
+    for (let i = 0; i < 8; i++) for (const c of "0123456789abcdef") {
+      let got: unknown;
+      try { got = open(key, blob.slice(0, i) + c + blob.slice(i + 1), "id", 1); } catch { continue; }
+      expect(got).toEqual(sent);
+    }
+    expect(open(key, blob, "id", 1)).toEqual(sent);
   });
 
   it("a damaged remote CRDT payload is refused or ignored whole: the local store keeps every cell", () => {

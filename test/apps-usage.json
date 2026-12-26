@@ -453,6 +453,9 @@
  ],
  "test/money-coins.test.ts": "all",
  "test/money-flows.test.ts": "all",
+ "test/money-input.test.ts": [
+  "money"
+ ],
  "test/moved-apps.test.ts": "none",
  "test/moved-stock.test.ts": "none",
  "test/my-day.test.ts": "all",

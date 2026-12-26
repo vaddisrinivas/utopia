@@ -12,7 +12,7 @@ const hold = (x: Shared | Ask) => { const k = newId(); held.set(k, x); return k;
 
 /** Every way an app arrives (link, file, QR, Create): opens at once when there's nothing to ask, else asks on /open. */
 export function take(s: Shared, nav: "push" | "replace" = "push", ask = nav) {
-  const w = incoming(s.pkg);
+  const w = incoming(s.pkg, s.doubt);
   if (!s.data && w.kind !== "other" && !w.breaks.length && !w.folds.length) return router[nav]({ pathname: "/app/[id]", params: { id: receive(s) } });
   router[ask]({ pathname: "/open", params: { k: hold(s) } });
 }

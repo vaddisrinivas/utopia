@@ -54,6 +54,7 @@ const rename = async (p: Page, to: string) => {
   await p.getByText("Expenses", { exact: true }).first().click();
   await p.getByRole("button", { name: /^Edit\b/ }).last().click(); // the oldest expense, Cabin rental
   const f = p.getByLabel("What");
+  await expect(f, "the form has loaded the record: typing earlier is overwritten by it").toHaveValue("Cabin rental");
   await f.fill(to);
   await expect(f, "the form holds what was typed").toHaveValue(to);
   await p.getByRole("button", { name: "Save", exact: true }).click();
@@ -63,6 +64,13 @@ const rename = async (p: Page, to: string) => {
 const yes = (p: Page, button: string) => p.getByRole("dialog").filter({ hasText: "This can't be undone here." }).getByRole("button", { name: button, exact: true }).click();
 const sheetText = async (p: Page) => { await openShare(p); const x = await body(p); await closeShare(p); return x; };
 const codeOf = async (p: Page) => (await sheetText(p)).match(/Waiting for the owner to add this device \(([^)]+)\)/)?.[1] ?? "";
+/** The app is open: answer the consent screen if it comes. Its heading is no proof, the consent screen carries the same one. */
+const opened = async (p: Page) => {
+  const allow = p.getByRole("button", { name: "Allow & open" }), add = p.getByRole("button", { name: "+ Expense" });
+  await allow.or(add).waitFor();
+  if (await allow.isVisible()) await allow.click();
+  await add.waitFor();
+};
 const joinByBox = async (p: Page, link: string) => {
   await p.goto(url, { waitUntil: "networkidle" });
   await p.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).first().click();
@@ -70,8 +78,7 @@ const joinByBox = async (p: Page, link: string) => {
   await p.getByRole("button", { name: /^Join this shared app/ }).waitFor();
   await p.keyboard.press("Enter");
   await p.waitForURL(new RegExp(`/app/${APP}`));
-  await allowIfAsked(p, 3000);
-  await p.getByRole("heading", { name: "Group Expenses", level: 1 }).waitFor();
+  await opened(p);
 };
 const joinBySettings = async (p: Page, link: string) => {
   await p.goto(`${url}/settings/storage`, { waitUntil: "networkidle" });
@@ -125,7 +132,7 @@ test("four people share one app", async ({ person }) => {
   // 2. B and C paste the link into the one box; D uses Settings → Storage → All your devices → More
   await step("B joins from the one box", () => joinByBox(pb, link));
   await step("C joins from the one box", () => joinByBox(pc, link));
-  await step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await allowIfAsked(pd); await pd.getByRole("heading", { name: "Group Expenses", level: 1 }).waitFor(); });
+  await step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await opened(pd); });
   const codes = { B: await codeOf(pb), C: await codeOf(pc), D: await codeOf(pd) };
   check("each joined device shows 'waiting for the owner' with a short code", Object.values(codes).every((c) => /^[0-9A-F]{4}·[0-9A-F]{4}$/.test(c)) && new Set(Object.values(codes)).size === 3, JSON.stringify(codes));
 

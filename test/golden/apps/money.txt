@@ -1466,8 +1466,8 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"if","args":{"condition":{"@path"…#bbcf11f72d → "🔔 Reminders: 3 days before a bill is due, if the bill has one."
 {"@call":"if","args":{"condition":{"@path"…#2ad3ce5a91 → []
 {"@call":"if","args":{"condition":{"@path"…#ad3101ec74 → "On track this month"
-{"@call":"if","args":{"condition":{"@path"…#090b668091 → "Saved · 1,000.00 left this month"
 {"@call":"if","args":{"condition":{"@path"…#b015d362d3 → "good"
+{"@call":"if","args":{"condition":{"@path"…#4c6d374fa0 → "Saved · 1,000.00 left this month"
 {"@call":"if","args":{"condition":{"@path"…#8b3fb7bb7a → "✓  Add an account"
 {"@call":"if","args":{"condition":{"@path"…#d147c33e68 → "✓  Add a recurring bill"
 {"@call":"if","args":{"condition":{"@path"…#0fca7c164e → "✓  Give your money categories"
@@ -1523,6 +1523,12 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"lt","args":{"a":{"@call":"length…#e4477020f7 → true
 {"@call":"lt","args":{"a":{"@path":"/view/…#c3cb8ddef8 → true
 {"@call":"lt","args":{"a":{"@path":"/view/…#9ca3bdd4fc → true
+{"@call":"moneyCheck","args":{"min":0,"val…#b51294f765 → {"valid":true}
+{"@call":"moneyCheck","args":{"min":0,"val…#9abe033e82 → {"valid":true}
+{"@call":"moneyCheck","args":{"min":0,"val…#95f0919a68 → {"valid":true}
+{"@call":"moneyCheck","args":{"min":0,"val…#dfd6ba7018 → {"valid":true}
+{"@call":"moneyCheck","args":{"min":0,"val…#b59ff8aec0 → {"valid":true}
+{"@call":"moneyCheck","args":{"min":0,"val…#a0c092a8f6 → {"valid":true}
 {"@call":"monthly","args":{"list":{"@path"…#20122e0148 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
 {"@call":"monthly","args":{"list":{"@path"…#478b02aa97 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
 {"@call":"monthly","args":{"months":6,"net…#e612b060c7 → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
@@ -1550,12 +1556,6 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"not","args":{"value":{"@call":"i…#e7ce1e4bc6 → false
 {"@call":"not","args":{"value":{"@call":"o…#607fe83c78 → true
 {"@call":"numeric","args":{"max":31,"min":…#49fc13ee8c → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#056ff20a14 → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#964a914bfe → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#7cb3d2cd45 → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#0432397f55 → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#4ebf44ef5a → {"valid":true}
-{"@call":"numeric","args":{"min":0,"value"…#5769a94148 → {"valid":true}
 {"@call":"options","args":{"label":"cat","…#5b3599a84d → [{"label":"Food","value":"Food"},{"label":"Tra…#ef0a33c0af
 {"@call":"options","args":{"label":"name",…#ac3190aee2 → [{"label":"Alex","value":"Alex"},{"label":"Sam","value":"Sam"}]
 {"@call":"options","args":{"list":{"@path":"/accounts"}}} → [{"label":"Checking","value":"Checking"},{"lab…#d2493ed7ef

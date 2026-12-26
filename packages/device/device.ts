@@ -416,7 +416,7 @@ const carry = (what: "moves" | "limits", from: string, to: string) => appKeys(wh
 /** ADR 0093: an app that `replaces` an installed one takes over its data, history, grants, switches, flows and opens (only where it has none yet); the old file stays in History and the old id becomes an alias. A locked old app stays as it is (its data is sealed to its own id). Never adds a permission: a grant carries over only when this app asks for nothing more. Only when `vouched` (this build ships the file, or the person said yes) or both are pinned to one publisher: any other file naming your app takes nothing. */
 function migrate(old: string, pkg: UtopiaPackage, vouched: boolean) {
   const id = pkg.utopia.id, was = library.get(old);
-  if (old === id || !was || isLocked(old) || workOf(old, id) || !(vouched || samePublisher(old, id)) || tooNew(pkg, raw(old), {})) return; // the last: this app could only read that data, so both stay
+  if (old === id || !was || isLocked(old) || workOf(old, id) || !(vouched || (!!library.signer(old) && !!library.signer(id) && follows(library.signer(old), library.signer(id)))) || tooNew(pkg, raw(old), {})) return; // the last: this app could only read that data, so both stay
   library.keep(old, `Replaced by ${id}`);
   copyData(old, id);
   carry("moves", old, id);
@@ -424,8 +424,6 @@ function migrate(old: string, pkg: UtopiaPackage, vouched: boolean) {
   library.remove(old);
   write("utopia:alias", { ...read<Record<string, string>>("utopia:alias", {}), [old]: id });
 }
-/** Both pinned, and `next` to the key `old` is pinned to (or one its publisher moved to). */
-const samePublisher = (old: string, next: string) => { const a = library.signer(old), b = library.signer(next); return !!a && !!b && follows(a, b); };
 /** An app with that id is here: a share of it is joined only after the person chooses (sys/open.ts). */
 export class SameApp extends UserError {
   constructor(readonly invite: string, readonly app: string, readonly title: string) { super("You already have {name}: open the invite link to choose what happens to yours", { name: title }); }
@@ -500,6 +498,7 @@ function maybeAnother(id: string, pkg: UtopiaPackage) {
   library.revoke(id);
   if (yes) write(`utopia:had:${id}`, { earlier: yes });
 }
+const maybeAnotherKept = (id: string, kept: UtopiaPackage) => !library.signer(id) && asksMore({}, kept.utopia) && contentOf(kept) !== contentOf(library.get(id) ?? {});
 /** The yes of an app that comes back, with what was still open about it. */
 function grantBack(t: Trashed) {
   library.grant(t.id);
@@ -1137,7 +1136,7 @@ export const library = {
     if (!pkg || (list[0] && JSON.stringify([list[0].pkg, list[0].data]) === JSON.stringify([pkg, data]))) return; // nothing to keep, or kept just now
     commit(`utopia:history:${id}`, retain([{ at: Math.max(Date.now(), (list[0]?.at ?? 0) + 1), why, pkg, data }, ...list])); // stored and read back, else the change that follows doesn't happen. `at` names an entry, so never twice
   },
-  /** Puts a kept version back: its data, or with `app` its file too (through install, so the publisher pin still applies). What it replaces is kept first, so a restore can be undone. */
+  /** Puts a kept version back: its data, or with `app` its file too (through install, so the publisher pin still applies). What it replaces is kept first, so a restore can be undone. With no pinned publisher another file may be another app: it asks again, like a Replace. */
   restore(id: string, at: number, app = false) {
     const k = library.history(id).find((h) => h.at === at);
     if (!k) throw new UserError("That version isn't kept any more");
@@ -1147,6 +1146,7 @@ export const library = {
     const data = unseal(id, k.data, library.get(id)?.name) as JsonObject | undefined; // kept sealed: opens only while the app is
     library.keep(id, "Before a restore");
     const p = library.get(id), up = !p || dataVersionOf(k.pkg) > dataVersionOf(p); // stopped in between, it is the newer app over the older data, which that one brings up; the other way round it could only be read
+    if (app && maybeAnotherKept(id, k.pkg)) { library.revoke(id); forgetAllowed(id); } // before the file lands, so stopped in between it is off
     if (app && up) library.install(k.pkg, "");
     if (library.save(id, data ?? {}, true) === false) throw notStored(id);
     if (app && !up) library.install(k.pkg, "");

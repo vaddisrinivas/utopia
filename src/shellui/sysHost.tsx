@@ -57,6 +57,7 @@ function Running({ id, params, refresh }: { id: string; params?: Params; refresh
   useEffect(() => () => sys.reset?.(), [sys]); // and on leaving
   useEffect(() => void (refresh && runtime.relink()), [runtime, refresh]); // the route says Utopia changed under it
   useEffect(() => listen(() => runtime.relink()), [runtime]); // an Undo from a toast, or a remove elsewhere, changes /$sys too
+  useEffect(() => library.onChange((c) => void (c.why === "sync" || (c.why === "list" && c.id === PARAMS.get(self)?.id) ? queueMicrotask(() => runtime.relink()) : 0)), [runtime, self]); // the app it is about arrived again: show what is there now, as Allow counts only for that
   return <PlainText.Provider value><AppView runtime={runtime} /></PlainText.Provider>; // other apps' names never render as markdown here
 }
 

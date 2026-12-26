@@ -153,3 +153,14 @@ describe("one item's history", () => {
     expect(itemHistory(versions, library.data("habits"), "habits", "zzz")).toHaveLength(1);
   });
 });
+
+describe("a restore after a replace", () => {
+  it("asks again: the old app never gets what was allowed to the one that replaced it", () => {
+    const asking = (p: UtopiaPackage): UtopiaPackage => ({ ...p, utopia: { ...p.utopia, permissions: ["camera"] } });
+    library.install(asking(habits())); // asked, never allowed
+    receive({ pkg: asking(other()) }, { app: "replace" });
+    library.grant("habits");
+    library.restore("habits", library.history("habits").find((k) => k.pkg.name === "Habits")!.at, true);
+    expect([library.get("habits")!.name, library.granted("habits")]).toEqual(["Habits", false]);
+  });
+});

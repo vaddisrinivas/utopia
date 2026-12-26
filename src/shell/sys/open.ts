@@ -16,7 +16,7 @@ const app = lazyApp("open");
 
 type Cur = { got?: Shared; ask?: Ask; app?: Choice["app"]; fold?: boolean; warned: boolean; error: string };
 let cur: Cur = { warned: false, error: "" };
-const what = () => { try { return incoming(cur.got!.pkg); } catch (e) { return e as Error; } };
+const what = () => { try { return incoming(cur.got!.pkg, cur.got!.doubt); } catch (e) { return e as Error; } };
 const stepOf = () => { const x = what(); return x instanceof Error ? "error" : x.kind === "other" && !cur.app ? "app" : x.breaks.length && x.kind !== "other" && !cur.warned ? "breaks" : x.folds.length && cur.fold === undefined ? "fold" : cur.got!.data ? "data" : "go"; };
 const finish = (how: Choice) => { try { router.replace({ pathname: "/app/[id]", params: { id: receive(cur.got!, { ...how, fold: cur.fold }) } }); } catch (e) { cur.error = howToFix(e); cur.app = undefined; } }; // refused: the question is there again, with Keep both
 const advance = () => stepOf() === "go" && finish({ app: cur.app }); // nothing left to ask: take it in

@@ -973,7 +973,11 @@
     },
     "moneyCheck": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "min": {},
+          "value": {}
+        }
       },
       "returns": "validationResult"
     },
