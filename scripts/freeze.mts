@@ -2,7 +2,7 @@
 //   node scripts/freeze.mts [range]   default: v2.7.0..HEAD. No tag yet: no-op. Commits at or before the tag (or its Mirror-Of commit, for a mirror snapshot tag) are never checked. FREEZE_TAG overrides the tag name.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { accepted, isCore, linked } from "./core-guard.mts";
+import { accepted, CORE, isCore, linked } from "./core-guard.mts";
 import { FILE, glob, parse } from "./core-allow.mts";
 
 const git = (...a: string[]) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 }).trim();
@@ -14,7 +14,8 @@ const owned = (lane: string, files: string[], es = existsSync(FILE) ? parse(read
 /** Commits of `range` that change frozen paths without an Accepted ADR and a necessity line: "hash subject: files". */
 export function violations(range: string, ok = accepted(new URL("../docs/decisions", import.meta.url).pathname)): string[] {
   const out: string[] = [];
-  for (const c of git("log", "--no-merges", "--format=%H", range).split("\n").filter(Boolean)) {
+  // only the commits that touch core are read (--full-history: none is simplified away): reading every commit since the tag took two minutes
+  for (const c of git("log", "--no-merges", "--full-history", "--format=%H", range, "--", ...CORE.map((p) => `:(top)${p}`)).split("\n").filter(Boolean)) {
     const files = git("diff-tree", "--no-commit-id", "--name-only", "-r", "--root", c).split("\n").filter(isCore);
     const msg = git("log", "-1", "--format=%B", c);
     if (!files.length || owned(/^(\w+):/.exec(git("log", "-1", "--format=%s", c))?.[1] ?? "", files) || (linked(msg).some((n) => ok.has(n)) && NECESSITY.test(msg))) continue;

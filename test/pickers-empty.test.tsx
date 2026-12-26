@@ -7,6 +7,7 @@ vi.mock("@utopia/native/skiaReady", () => ({ skiaReady: async () => undefined })
 import { startData } from "@utopia/runtime/demoData";
 import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { loadTypes } from "@utopia/runtime/typefns";
 import { AppView } from "@utopia/core/AppView";
 
 afterEach(() => (cleanup(), localStorage.clear()));
@@ -37,6 +38,7 @@ const PLAIN: [string, string, Data, string, string][] = [
   ["money", "Add an expense", { "/draft/amount": 4, "/draft/name": "Coffee" }, "Save", "expenses"],
 ];
 it.each(PLAIN)("%s: the first entry saves from an empty app", async (id, add, fields, save, list) => {
+  await loadTypes(parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")))); // the shell does this when an app opens
   const app = open(id);
   await press(add);
   for (const [path, value] of Object.entries(fields)) await app.type(path, value);

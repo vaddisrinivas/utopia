@@ -30,8 +30,11 @@ reused() { [ -n "${MIRROR_RESUME:-}" ] && ! no_reuse "$1" && [ -f "$MIRROR_RESUM
 
 # RELEASE_OWNER_SKIP="<reason>": the owner's choice for one run. Only the steps named here (whole name) are left out; a left-out step writes no .ok, so no later run reuses it.
 SKIPPED=
+# MIRROR_FAST=1 (scripts/release.sh --fast, which typechecks itself; CI runs everything after the push): the install, typecheck, lint, knip and the web build are left out too.
+[ -z "${MIRROR_FAST:-}" ] || : "${RELEASE_OWNER_SKIP:=fast release, full CI runs after}"
 owner_skip() { [ -n "${RELEASE_OWNER_SKIP:-}" ] || return 1
-  case "$1" in "every test"|"browser checks"|"browser checks: more suites"|"browser: every app") return 0 ;; esac; return 1; }
+  case "$1" in "every test"|"browser checks"|"browser checks: more suites"|"browser: every app") return 0 ;;
+    "install from the lock file"|typecheck|lint|knip|"web build") [ -n "${MIRROR_FAST:-}" ]; return ;; esac; return 1; }
 
 # MIRROR_PLAIN_SUBJECTS="<sha> <sha>": the snapshot message is public; these commits are listed as "fix: a stricter check". A sha it would not list is an error, so a typo can't publish a subject.
 PLAIN=
