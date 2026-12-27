@@ -16,7 +16,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const file = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8")), older = { ...file, description: "as an earlier release shipped it" };
 const app = (f: object) => catalogFile(structuredClone(f)).app;
-const known = { notes: [contentOf(app(older)).slice(0, 12)] };
+const known = { notes: Buffer.from(contentOf(app(older)).slice(0, 12), "hex").toString("base64") };
 let list: () => unknown = () => known;
 vi.doMock("@utopia/device/shippedContent.gen.json", () => ({ get default() { return list(); } }));
 vi.doMock("@utopia/runtime/bundled", async (orig) => ({ ...(await orig<object>()), catalog: async () => [file], retiredApp: async () => undefined }));

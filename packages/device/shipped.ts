@@ -14,9 +14,9 @@ export async function untouched(id: string): Promise<boolean> {
   const pkg = library.get(id);
   if (!pkg || library.signer(id) || fromSource(id)) return false;
   try {
-    const known = ((await import("@utopia/device/shippedContent.gen.json")).default as Record<string, string[] | undefined>)[id];
+    const known = ((await import("@utopia/device/shippedContent.gen.json")).default as Record<string, string | undefined>)[id];
     if (!known) return false;
-    const mine = contentOf(pkg), same = known.includes(mine.slice(0, 12));
+    const mine = contentOf(pkg), same = known.match(/.{8}/g)!.includes(btoa(String.fromCharCode(...mine.slice(0, 12).match(/../g)!.map((x) => parseInt(x, 16)))));
     if (!same) ls().setItem(newer(id), mine);
     return same;
   } catch { return false; }
