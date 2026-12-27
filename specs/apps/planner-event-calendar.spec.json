@@ -841,16 +841,41 @@
    "save": [
     {
      "if": {
-      "@call": "isEmpty",
+      "@call": "and",
       "args": {
-       "value": {
-        "@path": "/draft/title"
-       }
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/draft/tz"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@call": "hereZone",
+           "args": {
+            "zone": {
+             "@path": "/draft/tz"
+            }
+           }
+          }
+         }
+        }
+       ]
       }
      },
      "then": [
       {
-       "toast": "Give it a title"
+       "toast": "That is not a time zone: use a name like Asia/Kolkata"
       }
      ],
      "else": [
@@ -859,464 +884,481 @@
         "@call": "isEmpty",
         "args": {
          "value": {
-          "@path": "/ui/editing"
+          "@path": "/draft/title"
          }
         }
        },
        "then": [
         {
-         "set": "/ui/editing",
-         "to": {
-          "@call": "concat",
-          "args": {
-           "values": [
-            "e",
-            {
-             "@call": "newId",
-             "args": {}
-            }
-           ]
-          }
-         }
-        },
-        {
-         "add": "/events",
-         "item": {
-          "id": {
-           "@path": "/ui/editing"
-          },
-          "title": {
-           "@path": "/draft/title"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "time": {
-           "@path": "/draft/time"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "end": {
-           "@path": "/draft/end"
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "place": {
-           "@path": "/draft/place"
-          },
-          "link": {
-           "@path": "/draft/link"
-          },
-          "repeat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/repeat"
-            }
-           }
-          },
-          "rule": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
-               "@path": "/draft/raw"
-              }
-             }
-            },
-            "then": {
-             "@path": "/view/rule"
-            },
-            "else": {
-             "@path": "/draft/raw"
-            }
-           }
-          },
-          "tz": {
-           "@path": "/draft/tz"
-          },
-          "lead": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/lead"
-            }
-           }
-          },
-          "lead2": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/lead2"
-            }
-           }
-          },
-          "guests": {
-           "@call": "guestList",
-           "args": {
-            "text": {
-             "@path": "/draft/guestText"
-            },
-            "list": {
-             "@path": "/draft/guests"
-            }
-           }
-          },
-          "file": {
-           "@path": "/draft/file"
-          },
-          "task": {
-           "@path": "/draft/task"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "updated": {
-           "@call": "now",
-           "args": {}
-          }
-         }
+         "toast": "Give it a title"
         }
        ],
        "else": [
         {
-         "patch": "/events",
-         "id": {
-          "@path": "/ui/editing"
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
          },
-         "with": {
-          "title": {
-           "@path": "/draft/title"
+         "then": [
+          {
+           "set": "/ui/editing",
+           "to": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "e",
+              {
+               "@call": "newId",
+               "args": {}
+              }
+             ]
+            }
+           }
           },
-          "date": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "or",
-             "args": {
-              "values": [
-               {
-                "@call": "isEmpty",
-                "args": {
-                 "value": {
-                  "@path": "/ui/occ"
-                 }
-                }
-               },
-               {
-                "@call": "isEmpty",
-                "args": {
-                 "value": {
-                  "@path": "/draft/date"
-                 }
-                }
-               },
-               {
-                "@call": "isEmpty",
-                "args": {
-                 "value": {
-                  "@call": "first",
-                  "args": {
-                   "value": {
-                    "@path": "/ui/rf/repeat"
-                   }
-                  }
-                 }
-                }
-               }
-              ]
-             }
+          {
+           "add": "/events",
+           "item": {
+            "id": {
+             "@path": "/ui/editing"
             },
-            "then": {
+            "title": {
+             "@path": "/draft/title"
+            },
+            "date": {
              "@path": "/draft/date"
             },
-            "else": {
-             "@call": "addDays",
-             "args": {
-              "date": {
-               "@call": "if",
-               "args": {
-                "condition": {
-                 "@call": "isEmpty",
-                 "args": {
-                  "value": {
-                   "@path": "/view/item/date"
-                  }
-                 }
-                },
-                "then": {
-                 "@call": "today",
-                 "args": {}
-                },
-                "else": {
-                 "@path": "/view/item/date"
-                }
-               }
-              },
-              "days": {
-               "@call": "daysBetween",
-               "args": {
-                "from": {
-                 "@path": "/ui/occ"
-                },
-                "to": {
-                 "@path": "/draft/date"
-                }
-               }
-              }
-             }
-            }
-           }
-          },
-          "time": {
-           "@path": "/draft/time"
-          },
-          "mins": {
-           "@path": "/draft/mins"
-          },
-          "end": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "or",
-             "args": {
-              "values": [
-               {
-                "@call": "or",
-                "args": {
-                 "values": [
-                  {
-                   "@call": "isEmpty",
-                   "args": {
-                    "value": {
-                     "@path": "/ui/occ"
-                    }
-                   }
-                  },
-                  {
-                   "@call": "isEmpty",
-                   "args": {
-                    "value": {
-                     "@path": "/draft/date"
-                    }
-                   }
-                  }
-                 ]
-                }
-               },
-               {
-                "@call": "isEmpty",
-                "args": {
-                 "value": {
-                  "@call": "first",
-                  "args": {
-                   "value": {
-                    "@path": "/ui/rf/repeat"
-                   }
-                  }
-                 }
-                }
-               },
-               {
-                "@call": "isEmpty",
-                "args": {
-                 "value": {
-                  "@path": "/draft/end"
-                 }
-                }
-               },
-               {
-                "@call": "not",
-                "args": {
-                 "value": {
-                  "@call": "eq",
-                  "args": {
-                   "a": {
-                    "@path": "/draft/end"
-                   },
-                   "b": {
-                    "@path": "/view/item/end"
-                   }
-                  }
-                 }
-                }
-               }
-              ]
-             }
+            "time": {
+             "@path": "/draft/time"
             },
-            "then": {
+            "mins": {
+             "@path": "/draft/mins"
+            },
+            "end": {
              "@path": "/draft/end"
             },
-            "else": {
-             "@call": "addDays",
+            "kind": {
+             "@call": "first",
              "args": {
-              "date": {
-               "@call": "if",
+              "value": {
+               "@path": "/draft/kind"
+              }
+             }
+            },
+            "place": {
+             "@path": "/draft/place"
+            },
+            "link": {
+             "@path": "/draft/link"
+            },
+            "repeat": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/repeat"
+              }
+             }
+            },
+            "rule": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
                "args": {
-                "condition": {
-                 "@call": "isEmpty",
-                 "args": {
-                  "value": {
-                   "@path": "/draft/end"
-                  }
-                 }
-                },
-                "then": {
-                 "@call": "today",
-                 "args": {}
-                },
-                "else": {
-                 "@path": "/draft/end"
+                "value": {
+                 "@path": "/draft/raw"
                 }
                }
               },
-              "days": {
-               "@call": "daysBetween",
-               "args": {
-                "from": {
-                 "@path": "/ui/occ"
-                },
-                "to": {
-                 "@path": "/draft/date"
-                }
-               }
-              }
-             }
-            }
-           }
-          },
-          "kind": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/kind"
-            }
-           }
-          },
-          "place": {
-           "@path": "/draft/place"
-          },
-          "link": {
-           "@path": "/draft/link"
-          },
-          "repeat": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/repeat"
-            }
-           }
-          },
-          "rule": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@call": "isEmpty",
-             "args": {
-              "value": {
+              "then": {
+               "@path": "/view/rule"
+              },
+              "else": {
                "@path": "/draft/raw"
               }
              }
             },
-            "then": {
-             "@path": "/view/rule"
+            "tz": {
+             "@path": "/draft/tz"
             },
-            "else": {
-             "@path": "/draft/raw"
-            }
-           }
-          },
-          "tz": {
-           "@path": "/draft/tz"
-          },
-          "lead": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/lead"
-            }
-           }
-          },
-          "lead2": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/lead2"
-            }
-           }
-          },
-          "guests": {
-           "@call": "guestList",
-           "args": {
-            "text": {
-             "@path": "/draft/guestText"
+            "lead": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/lead"
+              }
+             }
             },
-            "list": {
-             "@path": "/draft/guests"
+            "lead2": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/lead2"
+              }
+             }
+            },
+            "guests": {
+             "@call": "guestList",
+             "args": {
+              "text": {
+               "@path": "/draft/guestText"
+              },
+              "list": {
+               "@path": "/draft/guests"
+              }
+             }
+            },
+            "file": {
+             "@path": "/draft/file"
+            },
+            "task": {
+             "@path": "/draft/task"
+            },
+            "done": {
+             "@path": "/draft/done"
+            },
+            "notes": {
+             "@path": "/draft/notes"
+            },
+            "updated": {
+             "@call": "now",
+             "args": {}
             }
            }
-          },
-          "file": {
-           "@path": "/draft/file"
-          },
-          "task": {
-           "@path": "/draft/task"
-          },
-          "done": {
-           "@path": "/draft/done"
-          },
-          "notes": {
-           "@path": "/draft/notes"
-          },
-          "updated": {
-           "@call": "now",
-           "args": {}
+          }
+         ],
+         "else": [
+          {
+           "patch": "/events",
+           "id": {
+            "@path": "/ui/editing"
+           },
+           "with": {
+            "title": {
+             "@path": "/draft/title"
+            },
+            "date": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "or",
+               "args": {
+                "values": [
+                 {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/ui/occ"
+                   }
+                  }
+                 },
+                 {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/date"
+                   }
+                  }
+                 },
+                 {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@call": "first",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/rf/repeat"
+                     }
+                    }
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              "then": {
+               "@path": "/draft/date"
+              },
+              "else": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/view/item/date"
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "else": {
+                   "@path": "/view/item/date"
+                  }
+                 }
+                },
+                "days": {
+                 "@call": "daysBetween",
+                 "args": {
+                  "from": {
+                   "@path": "/ui/occ"
+                  },
+                  "to": {
+                   "@path": "/draft/date"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "time": {
+             "@path": "/draft/time"
+            },
+            "mins": {
+             "@path": "/draft/mins"
+            },
+            "end": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "or",
+               "args": {
+                "values": [
+                 {
+                  "@call": "or",
+                  "args": {
+                   "values": [
+                    {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@path": "/ui/occ"
+                      }
+                     }
+                    },
+                    {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@path": "/draft/date"
+                      }
+                     }
+                    }
+                   ]
+                  }
+                 },
+                 {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@call": "first",
+                    "args": {
+                     "value": {
+                      "@path": "/ui/rf/repeat"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/draft/end"
+                   }
+                  }
+                 },
+                 {
+                  "@call": "not",
+                  "args": {
+                   "value": {
+                    "@call": "eq",
+                    "args": {
+                     "a": {
+                      "@path": "/draft/end"
+                     },
+                     "b": {
+                      "@path": "/view/item/end"
+                     }
+                    }
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              "then": {
+               "@path": "/draft/end"
+              },
+              "else": {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "/draft/end"
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "else": {
+                   "@path": "/draft/end"
+                  }
+                 }
+                },
+                "days": {
+                 "@call": "daysBetween",
+                 "args": {
+                  "from": {
+                   "@path": "/ui/occ"
+                  },
+                  "to": {
+                   "@path": "/draft/date"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "kind": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/kind"
+              }
+             }
+            },
+            "place": {
+             "@path": "/draft/place"
+            },
+            "link": {
+             "@path": "/draft/link"
+            },
+            "repeat": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/repeat"
+              }
+             }
+            },
+            "rule": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/draft/raw"
+                }
+               }
+              },
+              "then": {
+               "@path": "/view/rule"
+              },
+              "else": {
+               "@path": "/draft/raw"
+              }
+             }
+            },
+            "tz": {
+             "@path": "/draft/tz"
+            },
+            "lead": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/lead"
+              }
+             }
+            },
+            "lead2": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/lead2"
+              }
+             }
+            },
+            "guests": {
+             "@call": "guestList",
+             "args": {
+              "text": {
+               "@path": "/draft/guestText"
+              },
+              "list": {
+               "@path": "/draft/guests"
+              }
+             }
+            },
+            "file": {
+             "@path": "/draft/file"
+            },
+            "task": {
+             "@path": "/draft/task"
+            },
+            "done": {
+             "@path": "/draft/done"
+            },
+            "notes": {
+             "@path": "/draft/notes"
+            },
+            "updated": {
+             "@call": "now",
+             "args": {}
+            }
+           }
+          }
+         ]
+        },
+        {
+         "set": "/ui/it",
+         "to": {
+          "@path": "/view/item"
+         }
+        },
+        {
+         "call": "remind_one",
+         "args": {
+          "item": {
+           "@path": "/ui/it"
           }
          }
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "set": "/ui/editing",
+         "to": ""
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": "Event saved"
         }
        ]
-      },
-      {
-       "set": "/ui/it",
-       "to": {
-        "@path": "/view/item"
-       }
-      },
-      {
-       "call": "remind_one",
-       "args": {
-        "item": {
-         "@path": "/ui/it"
-        }
-       }
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Event saved"
       }
      ]
     }

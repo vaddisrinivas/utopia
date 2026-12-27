@@ -214,8 +214,8 @@ startOf: string 437
 statement: any 8
 statementColumns: any 2
 streak: number 23
-sub: number 121
-sum: number 406
+sub: number 152
+sum: number 404
 syncMake: any 0
 syncPaste: any 1
 syncSources: any 1

@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "Деньги с будущей датой пока не учитываются.",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "Восстановлено с прежним кодом синхронизации. Другая запись на этом ретрансляторе указывает другой код. Если вы его меняли, введите новый в Настройки › Синхронизация; если нет, ваш код мог попасть к кому-то: смените его",
 "That list changed: look again": "Список изменился: посмотрите ещё раз",
 "Search, ask or make": "Искать, спросить или создать",
-"What's new in Utopia 2.8.8": "Что нового в Utopia 2.8.8",
+"What's new in Utopia 2.8.9": "Что нового в Utopia 2.8.9",
 "Add your name and how to reach you. Then you can share your card.": "Добавьте имя и способ связи. Затем вы сможете поделиться карточкой.",
 "Add your details": "Добавьте свои данные",
 "Done: ${name}": "Готово: ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "Загружается новая версия. Ваши данные остаются на этом устройстве.",
 "You're on mobile data. The download is about 50 MB.": "Вы используете мобильный интернет. Размер загрузки около 50 МБ.",
 "No internet connection.": "Нет подключения к интернету.",
+"A new version is ready. Reload": "Готова новая версия. Перезагрузить",
+"1 thing today · ${/$sys/feed/news} new": "1 дело сегодня · ${/$sys/feed/news} новых",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "1 заметка · ${/view/s/pinned} закреплено · ${/view/s/week} изменено на этой неделе",
 "": ""
 }

@@ -8327,13 +8327,9 @@
        "id": "dt",
        "component": "Text",
        "text": {
-        "@call": "formatDate",
+        "@call": "formatString",
         "args": {
-         "value": {
-          "@call": "today",
-          "args": {}
-         },
-         "format": "EEEE, MMMM d"
+         "value": "${formatDate(value: ${today()}, format: 'EEEE, MMMM d')}"
         }
        },
        "variant": "caption",
@@ -8519,7 +8515,7 @@
        "currency": {
         "@path": "/settings/currency"
        },
-       "label": "Left",
+       "label": "Remaining",
        "value": {
         "@path": "/view/s/left"
        }
@@ -9283,12 +9279,9 @@
         "args": {
          "values": [
           {
-           "@call": "formatDate",
+           "@call": "formatString",
            "args": {
-            "value": {
-             "@path": "date"
-            },
-            "format": "EEE, MMM d"
+            "value": "${formatDate(value: ${date}, format: 'EEE, MMM d')}"
            }
           },
           {
@@ -10975,12 +10968,9 @@
         "args": {
          "values": [
           {
-           "@call": "formatDate",
+           "@call": "formatString",
            "args": {
-            "value": {
-             "@path": "date"
-            },
-            "format": "EEE, MMM d"
+            "value": "${formatDate(value: ${date}, format: 'EEE, MMM d')}"
            }
           },
           {

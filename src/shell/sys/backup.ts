@@ -64,7 +64,7 @@ provide("backup", "The backup plan (where, how often, sealed), the backups found
     find: one(p.to !== "file", { ok: on(p.to) }),
     found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
     nothing: one(found && !found.length, {}), aside: asideList().map((a) => ({ ...a, open: w("Open {what}", { what: a.title }), bring: one(a.back, { key: a.key, label: w("Bring back {what}", { what: a.title }) }) })),
-    moments: moments().slice(0, 8).map((at) => ({ at, label: t("backup.moment", { when: when(at) }) })),
+    moments: [...new Map(moments().map((at) => [when(at), at]))].slice(0, 8).map(([time, at]) => ({ at, label: t("backup.moment", { when: time }) })), // one per shown minute: its oldest, from before all its changes
     file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + ": " + [...c.added, ...c.removed, ...c.changed].slice(0, 5).join(", ") })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}), gone: one(gone, { text: gone }) }] : [],
   };
 }, { reset: () => void ((file = null), (sure = false), (found = null)) });

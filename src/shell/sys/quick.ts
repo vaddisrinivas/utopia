@@ -30,7 +30,7 @@ provide("quick", "The quick actions (buttons), and everything a new one can do",
 }));
 ops("quick", {
   run: ["Run a quick action", "key:string", async (a) => { const x = quick().find((q) => q.key === a.key); if (x) toast((await runQuick(x)).text); }],
-  copy: ["Copy a quick action's link: it runs this on this device only", "key:string", async (a) => { const x = quick().find((q) => q.key === a.key); if (x) { await Clipboard.setStringAsync(linkOf(x)); toast(w("Link copied: it runs this on this device only")); } }],
+  copy: ["Copy a quick action's link: it runs this on this device only", "key:string", async (a) => { const x = quick().find((q) => q.key === a.key); if (x) { toast((await Clipboard.setStringAsync(linkOf(x))) === false ? w("Couldn't copy the link") : w("Link copied: it runs this on this device only")); } }],
   pin: ["Put a quick action on the home screen", "key:string", (a) => { const x = quick().find((q) => q.key === a.key); if (x && pin) void pin(x.key, x.label, linkOf(x)); }],
   remove: ["Remove a quick action", "key:string", (a) => removeQuick(String(a.key))],
   add: ["Add the picked command or action, with the values given", "id:string vals:any", (a) => {

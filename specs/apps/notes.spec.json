@@ -5280,9 +5280,29 @@
        "id": "sub",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "${/view/s/count} notes · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/count"
+           },
+           "b": 1
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/s/count} notes · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
+          }
+         }
         }
        },
        "variant": "caption",

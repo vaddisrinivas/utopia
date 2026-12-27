@@ -73,51 +73,6 @@
  },
  "extras": {
   "computed": {
-   "/view/s/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "exclude",
-          "args": {
-           "list": {
-            "@path": "/accounts"
-           },
-           "where": {
-            "kind": "Debt"
-           }
-          }
-         },
-         "field": "balance"
-        }
-       },
-       "b": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/accounts"
-           },
-           "where": {
-            "kind": "Debt"
-           }
-          }
-         },
-         "field": "balance"
-        }
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
    "/view/s/week": {
     "@call": "count",
     "args": {

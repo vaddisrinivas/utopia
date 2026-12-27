@@ -153,7 +153,7 @@ newer data kept: 2
               Text#hero_s color="onFill" text="of $1,000.00 budget · **$56.00/day** to stay on track"
         Row#stats
           Stat#st_today currency="USD" label="Today" value=0
-          Stat#st_left currency="USD" label="Left" value=1000
+          Stat#st_left currency="USD" label="Remaining" value=1000
           Stat#st_days label="Days left" value=18
           Stat#st_ahead label="Coming up" value=3248.43 currency="USD" visible=true
         Badge#status visible=true text="On track this month" tone="good"
@@ -1286,9 +1286,9 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"concat","args":{"values":["✉️ ",…#30f8297afe → "✉️ "
 {"@call":"concat","args":{"values":["🪣 ",{…#e51aa5f462 → "🪣 "
 {"@call":"concat","args":{"values":[{"@cal…#d6892b71b1 → " → "
-{"@call":"concat","args":{"values":[{"@cal…#1a302a516c → ""
 {"@call":"concat","args":{"values":[{"@cal…#6a5337a415 → "March: 6 still to pay · 3 late"
 {"@call":"concat","args":{"values":[{"@cal…#2018d359ac → "NaN · day  · "
+{"@call":"concat","args":{"values":[{"@cal…#31b7547dcb → ""
 {"@call":"concat","args":{"values":[{"@cal…#42e7361798 → "🏷️ "
 {"@call":"concat","args":{"values":[{"@pat…#c905367fb9 → ""
 {"@call":"concat","args":{"values":[{"@pat…#e1954dd392 → " → "
@@ -1335,7 +1335,6 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"first","args":{"value":{"@path":…#4576e5ad70 → null
 {"@call":"first","args":{"value":{"@path":"/sdraft/cat"}}} → null
 {"@call":"first","args":{"value":{"@path":"/tdraft/from"}}} → null
-{"@call":"formatDate","args":{"format":"EE…#5919170f47 → "Saturday, March 14"
 {"@call":"formatDate","args":{"format":"yy…#4f8666f21f → "2026-03"
 {"@call":"formatDate","args":{"format":"yy…#3bd814d6df → ""
 {"@call":"formatNumber","args":{"decimals"…#e85c2b59ad → "0.00"
@@ -1358,6 +1357,7 @@ use_template button={"tpl":"zero"} toast=["Added 5 categories from your income o
 {"@call":"formatString","args":{"value":"$…#cd94169f88 → "$NaN"
 {"@call":"formatString","args":{"value":"$…#027c19096a → " ·  · "
 {"@call":"formatString","args":{"value":"$…#c95bc11539 → " ·  · NaN"
+{"@call":"formatString","args":{"value":"$…#14db4d32ba → "Saturday, March 14"
 {"@call":"formatString","args":{"value":"$…#90cfc53491 → "NaN of NaN · %"
 {"@call":"formatString","args":{"value":"$…#ab52c6c935 → " ****"
 {"@call":"formatString","args":{"value":"${name}"}} → ""

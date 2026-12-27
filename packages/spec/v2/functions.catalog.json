@@ -714,7 +714,10 @@
     },
     "hereZone": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "zone": {}
+        }
       },
       "returns": "string"
     },

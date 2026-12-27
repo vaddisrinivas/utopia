@@ -4688,7 +4688,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "Score **${/view/score7}** · goal ${/cfg/goal} h · ${/view/n7} nights logged"
+         "value": "Score **${/view/score7}** · goal ${/cfg/goal} h · ${/view/n7} nights logged in the last 7 days"
         }
        }
       },

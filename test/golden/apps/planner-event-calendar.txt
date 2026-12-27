@@ -3654,7 +3654,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
   /draft/link = "https://meet.jit.si/Utopia110534277155762431"
   headless ok "Video call link added: guests join from the link, no account needed" #132d16eb46
 
-## expressions ×191
+## expressions ×192
 {"@call":"addDays","args":{"date":{"@call"…#2f92b67f4a → "2026-04-17"
 {"@call":"addDays","args":{"date":{"@call"…#6e81edc5f3 → "2026-05-18"
 {"@call":"addDays","args":{"date":{"@call"…#09badd9115 → "2026-01-16"
@@ -3678,6 +3678,7 @@ video_link button={} toast=["Video call link added: guests join from the link, n
 {"@call":"and","args":{"values":[{"@call":…#5fe0c158ef → false
 {"@call":"and","args":{"values":[{"@call":…#1a812637f9 → false
 {"@call":"and","args":{"values":[{"@call":…#28f6169459 → false
+{"@call":"and","args":{"values":[{"@call":…#f70d4cb3b9 → false
 {"@call":"and","args":{"values":[{"@call":…#b490841d53 → false
 {"@call":"concat","args":{"values":["blk-"…#d00faa67db → "blk-"
 {"@call":"concat","args":{"values":["e",{"…#fc716a1359 → "e0000000000000009"

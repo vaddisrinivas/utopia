@@ -1611,7 +1611,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "de": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -3217,7 +3219,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "es": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -4827,7 +4831,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "fr": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -6430,7 +6436,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "hi": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -7886,7 +7894,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "id": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -9496,7 +9506,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "ja": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -11111,7 +11123,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "kn": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -12568,7 +12582,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "mr": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -14025,7 +14041,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "pt": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -15635,7 +15653,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "ru": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -17250,7 +17270,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "ta": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -18707,7 +18729,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "te": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -20164,7 +20188,9 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ],
  "zh": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -21779,6 +21805,8 @@
   "Couldn't get the newest version. Your data is safe on this device.",
   "Getting the newest version. Your data stays on this device.",
   "You're on mobile data. The download is about 50 MB.",
-  "No internet connection."
+  "No internet connection.",
+  "1 thing today · ${/$sys/feed/news} new",
+  "1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week"
  ]
 }

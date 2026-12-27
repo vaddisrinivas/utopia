@@ -28,7 +28,7 @@ export function pointAt(t: number): Backup {
 }
 
 export type Change = { id: string; name: string; added: string[]; removed: string[]; changed: string[] };
-const word = (x: unknown) => String(x && typeof x === "object" ? (Object.values(x).find((v) => typeof v === "string") ?? JSON.stringify(x)) : x).slice(0, 40);
+const word = (x: unknown) => String(x && typeof x === "object" ? ([..."title name text".split(" ").map((k) => (x as Record<string, unknown>)[k]), ...Object.values(x)].find((v) => typeof v === "string" && v) ?? JSON.stringify(x)) : x).slice(0, 40);
 const key = (x: unknown) => (x && typeof x === "object" && "id" in x ? `#${String((x as { id: unknown }).id)}` : JSON.stringify(x));
 const repeated = (l: unknown[]) => l.map(key).filter((k, i, all) => all.indexOf(k) !== i);
 /** A list's rows by id. An id that repeats names no row: those go by what they hold, counted, so none hides another. */

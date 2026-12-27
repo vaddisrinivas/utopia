@@ -24,6 +24,9 @@ describe("AI edits: preview → validate → explain → approve → recover", (
     expect(r.replaces).toBe(true);
     expect(r.asks).toEqual(expect.arrayContaining(["hosts: api.example.com", "permissions: location"]));
   });
+  it.each([["an unknown op", 2, { "2": [{ frobnicate: "/x" }] }], ["an unknown step", 2, { "2": [{ do: "frobnicate" }] }], ["a number it never reaches", 2, { "3": [{ set: "/x", to: 1 }] }]])("says so when an edit's update step cannot run: %s", (_, dataVersion, migrations) => {
+    expect(review(edit({ dataVersion, migrations })).problems.join()).toMatch(/migrations/);
+  });
   it("never installs without approval", () => {
     expect(() => apply(edit({ icon: "star" }), false)).toThrow(/Not approved/);
     expect(library.get("habits")!.utopia.icon).toBe(base().utopia.icon);

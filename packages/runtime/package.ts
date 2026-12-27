@@ -2,7 +2,7 @@ import { parseNumber, type NumberHint } from "@utopia/util/decimal";
 import { BASIC_COMPONENT_TYPES, MessageProcessor, basicFunctions, getAt, parsePointer, setAt, type CatalogSpec, type JsonObject } from "@utopia/a2ui";
 import { conditionWarnings } from "./conditions";
 import { aboutProblems } from "./about";
-import { isStepList } from "@utopia/spec/src/migrate";
+import { isStepList, migrateData } from "@utopia/spec/src/migrate";
 import { toolInfo } from "./toolhost";
 import { blockMap, blocksProblems, expandMessages } from "@utopia/spec/src/blocks";
 import { connectorProblems } from "./connector";
@@ -761,13 +761,13 @@ function versionKey(p: UtopiaPackage, k: string): string[] {
   return +k > dataVersionOf(p) ? [`migrations ${k}: it's above dataVersion (${dataVersionOf(p)}), so it never runs`] : [];
 }
 /** Install never fails on these: a bad migration fails on open and keeps the data. */
-function oneMigration(c: Linted, k: string, ops: unknown): string[] {
+function oneMigration(c: Linted, k: string, ops: unknown, hard = false): string[] {
   const at = `migrations ${k}`, out = versionKey(c.p, k);
-  if (isStepList(ops)) return out; // declarative steps (spec/src/migrate.ts) hold no ops to check
+  if (isStepList(ops)) return hard && !migrateData({ $version: +k - 1 }, { version: +k, steps: { [k]: ops } }).ok ? [...out, `${at}: it has a step that can't run`] : out; // declarative steps (spec/src/migrate.ts) hold no ops to check
   checkOps(ops, at, surfaces(c.p), c.p.utopia.permissions ?? [], out);
-  return Array.isArray(ops) ? [...out, ...opWarnings(c, ops as Op[], at, true)] : out;
+  return Array.isArray(ops) && !hard ? [...out, ...opWarnings(c, ops as Op[], at, true)] : out;
 }
-const migrationWarnings = (c: Linted) => Object.entries(record(c.p.utopia.migrations)).flatMap(([k, ops]) => oneMigration(c, k, ops));
+export const migrationWarnings = (c: Linted, was?: { migrations?: unknown }) => Object.entries(record(c.p.utopia.migrations)).flatMap(([k, ops]) => (was && JSON.stringify(record(was.migrations)[k]) === JSON.stringify(ops) ? [] : oneMigration(c, k, ops, !!was))); // `was`: only the new or changed steps, and only why they can't run
 
 function scheduleDays(s: Dict, at: string): string[] {
   if (s.days === undefined) return [];

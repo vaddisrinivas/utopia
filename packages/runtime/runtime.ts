@@ -463,7 +463,7 @@ export class AppRuntime {
     }
   }
   private fail(path: string, e: unknown) {
-    if (this.failed.has(path)) return;
+    if (this.failed.has(path) || (typesPending(this.pkg) && (e as Error).message.includes("is still loading"))) return; // a library still on its way (loadTypes) is no failure: take() works it out again
     this.failed.add(path);
     this.failures.push(`computed ${path}: ${(e as Error).message}`);
     this.host.failed?.("computed", `computed ${path}: ${(e as Error).message}`);

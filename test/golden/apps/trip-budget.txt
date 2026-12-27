@@ -1,21 +1,21 @@
 # trip-budget — Trip Budget
 
 ## data
-start #6433909fd9 expenses:[3] columns:[5] $open:boolean draft:object ui:object view:object settings:object $me:object
+start #cbcfba2944 expenses:[3] columns:[5] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"cat":"Activities","cost":60,"day":"2026-12-27","id"…#d6a701b4bd
 computed /view/s/count = 3
 computed /view/base = [{"cat":"Transport","cost":620,"day":"2026-11-05","id"…#03a82881d1
-computed /view/s/total = 1160
+computed /view/s/total = 0
 computed /view/s/avg = 386.7
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/inweek = []
 computed /view/s/week = 0
 computed /view/chart = [{"label":"Transport","value":620},{"label":"Stay","va…#e9fab504d7
 computed /view/s/dow = "sat"
-computed /view/s/money = "1160"
-computed /view/s/money_text = "$1,160.00"
+computed /view/s/money = "0"
+computed /view/s/money_text = "$0.00"
 computed /view/s/left = "0"
 computed /view/months = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
 computed /view/s/month = "0"
@@ -32,7 +32,7 @@ computed /view/locked = false
 computed /view/ai_names = "Museum tickets, Apartment, Flights"
 computed /view/md = "# Trip Budget\n\n- Museum tickets\n- Apartment\n- Flights"
 computed /view/shown/count = 3
-computed /view/shown/total = 1160
+computed /view/shown/total = 0
 computed /view/shown/week = 0
 reload same; reopen same
 without /expenses: filled
@@ -53,7 +53,7 @@ newer data kept: 2
     Text#tip variant="caption" text="Convert to one currency." visible=true
     Row#stats visible=true
       Stat#st_count label="Expenses" value=3
-      Stat#st_total label="Total Cost" value=1160 caption="$"
+      Stat#st_total label="Total Cost" value=0 caption="$"
       Stat#st_week label="This week" value=0
     Stat#money_month label="This month" value="0" currency="USD" caption="" visible=true
     Stat#money_ahead label="Coming up" value="1160" currency="USD" visible=true
@@ -222,9 +222,9 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #78b85f319f
+  headless ok "Done" #c240c477c0
 after_save args={}
-  headless ok "Done" #fc1a1e6966
+  headless ok "Done" #fd536ba754
 ai_next_do button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -234,7 +234,7 @@ ai_summary button={}
 calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Trip Budget: "}]]
   /ui/added = true
 cancel button={}
-  headless ok "Done" #fc1a1e6966
+  headless ok "Done" #fd536ba754
 delete_row button={"id":"s3"} toast=["Expense deleted"]
   /expenses = [{"cat":"Transport","cost":620,"day":"2026-11-05","id"…#c72f1e0fde
   /view/ai_names = "Apartment, Flights"
@@ -248,12 +248,8 @@ delete_row button={"id":"s3"} toast=["Expense deleted"]
   /view/s/ahead = "1100"
   /view/s/avg = 550
   /view/s/count = 2
-  /view/s/money = "1100"
-  /view/s/money_text = "$1,100.00"
-  /view/s/total = 1100
   /view/shown/count = 2
-  /view/shown/total = 1100
-  headless ok "Expense deleted" #fc1a1e6966
+  headless ok "Expense deleted" #fd536ba754
 dictate button={} native=[["dictate",null]]
   /draft/notes = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
@@ -276,11 +272,7 @@ dup button={"cat":"Activities","cost":60,"day":"2026-12-27","id":"s3","no…#0db
   /view/s/ahead = "1220"
   /view/s/avg = 305
   /view/s/count = 4
-  /view/s/money = "1220"
-  /view/s/money_text = "$1,220.00"
-  /view/s/total = 1220
   /view/shown/count = 4
-  /view/shown/total = 1220
   headless ok "Expense copied" #616fd3cc43
 edit button={"id":"s3"} →edit
   /draft/cat = "Activities"
@@ -297,12 +289,12 @@ edit button={"id":"s3"} →edit
   /ui/editing = "s3"
   /view/history/0/item = {"cat":"Activities","cost":60,"day":"2026-12-27","id":…#0db3ad98af
   /view/payee = "museum tickets"
-  headless ok "Done" #5dfe930625
+  headless ok "Done" #2bd44a0976
 here button={} native=[["location",null],["haptic",null]]
   /draft/lat = 47.6062
   /draft/lng = -122.3321
   /draft/place = {"lat":47.6062,"lng":-122.3321}
-  headless ok "Done" #2f8ea943fb
+  headless ok "Done" #cd079eef01
 live button={} native=[["invite",null]]
 map button={} toast=["No place saved for this one"]
 move_down button={"id":"s1"}
@@ -365,9 +357,9 @@ move_up button={"id":"s1"}
   headless refused "Trip Budget: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #304a09763a
+  headless ok "Done" #102e5eda0d
 ocr button={} toast=["Take a photo first"]
-  headless ok "Take a photo first" #fc1a1e6966
+  headless ok "Take a photo first" #fd536ba754
 pdf button={} native=[["pdf",{"text":"# Trip Budget\n\n- Museum tickets\n- Apartment\n- Flights","title":"Trip Budget"}]]
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
@@ -378,9 +370,9 @@ pick_attach button={} native=[["pickFile",null]]
   /ui/picked/uri = "file:///docs/a.pdf"
 print button={} native=[["print",{"text":"# Trip Budget\n\n- Museum tickets\n- Apartment\n- Flights","title":"Trip Budget"}]]
 quick button={} toast=["Type what to add"]
-  headless ok "Type what to add" #fc1a1e6966
+  headless ok "Type what to add" #fd536ba754
 remove button={} toast=["Expense deleted"]
-  headless ok "Expense deleted" #fc1a1e6966
+  headless ok "Expense deleted" #fd536ba754
 row_add args={} native=[["haptic",null]]
   /expenses = [{"at":"2026-03-14T15:09:26.000Z","cat":"Transport","c…#af49d4df8f
   /view/ai_names = "Museum tickets, Apartment, Flights, New expense"
@@ -393,13 +385,13 @@ row_add args={} native=[["haptic",null]]
   /view/s/avg = 290
   /view/s/count = 4
   /view/shown/count = 4
-  headless ok "Done" #d389b26395
+  headless ok "Done" #40cdbce20b
 save button={} toast=["Expense is required"]
-  headless ok "Expense is required" #fc1a1e6966
+  headless ok "Expense is required" #fd536ba754
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"trip-budget.md","text":"# Trip Budget\n\n- Museum tickets\n- Apartment\n- Flights"}]]
 share button={} native=[["share","Trip Budget\n• Museum tickets\n• Apartment\n• Flights"]]
 speak button={"more":"","text":"Museum tickets"} native=[["speak","Museum tickets. "]]
-  headless ok "Done" #fc1a1e6966
+  headless ok "Done" #fd536ba754
 speak_add button={} native=[["dictate",null],["haptic",null]]
   /expenses = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#6cdc2aa6db
   /ui/said = "two lattes and a croissant"
@@ -414,7 +406,7 @@ speak_add button={} native=[["dictate",null],["haptic",null]]
   /view/s/count = 4
   /view/shown/count = 4
 stmt_add button={} toast=["Statement added"]
-  headless ok "Statement added" #fc1a1e6966
+  headless ok "Statement added" #fd536ba754
 unlock button={} native=[["unlock",null]]
   /$open = true
 
@@ -456,7 +448,7 @@ unlock button={} native=[["unlock",null]]
 {"@call":"if","args":{"condition":{"@call"…#f76e5b65de → "day"
 {"@call":"if","args":{"condition":{"@path"…#8ccef9e9bd → [{"cat":"Transport","cost":620,"day":"2026-11-…#03a82881d1
 {"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
-{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 1160
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 0
 {"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path…#825e55d84c → true
@@ -466,11 +458,11 @@ unlock button={} native=[["unlock",null]]
 {"@call":"itemHistory","args":{"id":{"@pat…#54ac062384 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"join","args":{"list":{"@call":"p…#f31fd797bc → "Museum tickets, Apartment, Flights"
 {"@call":"length","args":{"value":{"@path":"/expenses"}}} → 3
-{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$1,160.00"
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$0.00"
+{"@call":"moneySub","args":{"a":{"@call":"…#0f936bce75 → "0"
 {"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "0"
 {"@call":"moneySum","args":{"field":"cost"…#f6a1d96c23 → "0"
 {"@call":"moneySum","args":{"field":"cost"…#7e4cebb45b → "1160"
-{"@call":"moneySum","args":{"field":"cost"…#5488b0a575 → "1160"
 {"@call":"monthly","args":{"date":"day","f…#675b3435c6 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
 {"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#fec77f905d → true
@@ -479,6 +471,6 @@ unlock button={} native=[["unlock",null]]
 {"@call":"payee","args":{"value":{"@path":"/draft/what"}}} → ""
 {"@call":"required","args":{"value":{"@pat…#c3c6bbcd5c → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#7ba2c8149f → 386.7
-{"@call":"round","args":{"digits":2,"value…#2f673529dd → 1160
+{"@call":"round","args":{"digits":2,"value…#4aba8f4e63 → 0
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

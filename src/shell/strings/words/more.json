@@ -3137,5 +3137,12 @@
 "How are you feeling?",
 "Write today's entry",
 "Read for a few minutes",
+"Remaining",
+"🔴 Urgent",
+"🚇 Transport",
+"## Edit account",
+"${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${cat} · ${kind}",
+"${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${name} · ${formatNumber(value: ${amount}, decimals: ${/view/digits})}",
+"${formatDate(value: ${today()}, format: 'EEEE, MMMM d')}",
 ""
 ]

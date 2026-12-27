@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "L’argent daté du futur n’est pas encore compté.",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "Récupéré avec votre ancien code de synchronisation. Une autre note sur ce relais en indique un différent. Si vous l'avez changé, saisissez le nouveau dans Réglages › Synchronisation ; sinon, quelqu'un d'autre a peut-être votre code : changez-le",
 "That list changed: look again": "Cette liste a changé : regardez à nouveau",
 "Search, ask or make": "Chercher, demander ou créer",
-"What's new in Utopia 2.8.8": "Nouveautés d'Utopia 2.8.8",
+"What's new in Utopia 2.8.9": "Nouveautés d'Utopia 2.8.9",
 "Add your name and how to reach you. Then you can share your card.": "Ajoutez votre nom et comment vous joindre. Vous pourrez ensuite partager votre carte.",
 "Add your details": "Ajouter vos coordonnées",
 "Done: ${name}": "Terminé : ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "Téléchargement de la dernière version. Vos données restent sur cet appareil.",
 "You're on mobile data. The download is about 50 MB.": "Vous utilisez les données mobiles. Le téléchargement fait environ 50 Mo.",
 "No internet connection.": "Pas de connexion Internet.",
+"A new version is ready. Reload": "Une nouvelle version est prête. Recharger",
+"1 thing today · ${/$sys/feed/news} new": "1 chose aujourd’hui · ${/$sys/feed/news} nouveautés",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "1 note · ${/view/s/pinned} épinglées · ${/view/s/week} modifiées cette semaine",
 "": ""
 }

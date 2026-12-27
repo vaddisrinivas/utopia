@@ -4,7 +4,7 @@ import { relay } from "@utopia/device/relay";
 import { randomBytes } from "@noble/hashes/utils.js";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { defaultRelay } from "@utopia/device/bundle";
-import { library, read, whoAmI, write } from "@utopia/device/device";
+import { library, notStored, read, whoAmI, write } from "@utopia/device/device";
 import { admit, type Signed } from "@utopia/spec/sign";
 import { append, type SessionEvent } from "@utopia/runtime/session/session";
 import { joinShare, shareText } from "@utopia/runtime/session/shared";
@@ -116,7 +116,7 @@ async function pulse(id: string, cap: number, force = false) {
 export function backendFor(gameKey: string): Backend & { flush(): void } {
   const save = saveApp(gameKey), scores = scoresApp(gameKey), room = roomApp(gameKey);
   let pending: Json | undefined, timer: ReturnType<typeof setTimeout> | undefined;
-  const flush = () => { clearTimeout(timer); timer = undefined; if (pending !== undefined) { ensure(save, "saves"); library.save(save, { slot: pending }); pending = undefined; } };
+  const flush = () => { clearTimeout(timer); timer = undefined; if (pending !== undefined) { ensure(save, "saves"); if (library.save(save, { slot: pending }) !== false) pending = undefined; } }; // refused: held, and written at the next flush
   /** Puts this device's own rows (and only those) in the shared list, unless it is still waiting to be let in; says whether that changed it. */
   const settle = () => {
     if (library.shareOf(scores)?.role === "viewer") return false;
@@ -180,7 +180,7 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
         if (library.shareOf(room)!.role === "viewer") throw new Error("The host hasn't let you in yet");
         if (JSON.stringify(state).length > ROOM_MAX) throw new Error("That room state is over 64 KB");
         const c = library.shareOf(room)!;
-        library.save(room, { state, log: append(((part(room).log ?? []) as unknown as SessionEvent[]), c.me, "set") as never }); // the room is a session: each change is an event in its one log
+        if (library.save(room, { state, log: append(((part(room).log ?? []) as unknown as SessionEvent[]), c.me, "set") as never }) === false) throw notStored(room); // the room is a session: each change is an event in its one log
         await pulse(room, ROOM_PEOPLE, true);
       },
       async leave() { if (library.shareOf(room)) await library.leave(room); },

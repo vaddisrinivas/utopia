@@ -18,7 +18,7 @@ const removeNow = async (at: string, m: string) => { rekeying.add(at); try { awa
 ops("people", {
   start: ["Start sharing the route's app on a relay", "relay?:string name?:string", async (a, p) => { await library.share(id(p), String(a.relay), String(a.name ?? "")); done(w("{name} is shared", { name: called(id(p)) })); }],
   sync: ["Sync the shared app now", "", async (_a, p) => { await library.syncShared(id(p)); done(w("Synced")); }],
-  copy: ["Copy the share link: only send it to people you share with", "", async (_a, p) => { const at = id(p), link = linkOf(at); if (!link) throw new UserError(wait(library.shareOf(at)!.relay, at)); await Clipboard.setStringAsync(link); toast(w("Link copied: only send it to people you share with")); }],
+  copy: ["Copy the share link: only send it to people you share with", "", async (_a, p) => { const at = id(p), link = linkOf(at); if (!link) throw new UserError(wait(library.shareOf(at)!.relay, at)); if ((await Clipboard.setStringAsync(link)) === false) throw new UserError(w("Couldn't copy the link")); toast(w("Link copied: only send it to people you share with")); }],
   admit: ["Let a device in, or change its role (editor or viewer)", "m:string role:string", async (a, p) => { await library.admit(id(p), String(a.m), a.role === "viewer" ? "viewer" : "editor"); done(w("Role changed")); }],
   remove: ["Remove a device; the others move to a new code on their own", "m:string", (a, p) => removeNow(id(p), String(a.m))],
   askRemove: ["Remove a device, after a yes that says what they keep", "m:string", (a, p) => { const at = id(p), m = String(a.m); confirmFirst([w("{who} keeps what they already have. They get nothing new, and can't change yours.", { who: person(at, m) })], w("Remove"), () => removeNow(at, m)); }],

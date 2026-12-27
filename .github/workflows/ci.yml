@@ -1,5 +1,6 @@
 # CI (tier T2, docs/contributor/testing.md): every push to main/master, every pull request, and on demand. scripts/mirror.sh still runs the fast checks on this Mac before every push, and release.yml accepts only a snapshot it
 # pushed. Kept to re-check a commit in clean Linux runners, including WebKit (Safari's engine), which is not run on macOS (a keychain prompt).
+# To save runner minutes, coverage and the WebKit run of every app are left out of a push: they run nightly and on demand.
 name: CI
 on:
   push: { branches: [main, master] }
@@ -123,7 +124,7 @@ jobs:
   coverage:
     name: coverage (shard ${{ matrix.shard }}/8, without the long files)
     needs: pin
-    if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -150,7 +151,7 @@ jobs:
   coverage-floors:
     name: coverage floors
     needs: [coverage, pin]
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}", UTOPIA_LONG: skip }
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -275,17 +276,19 @@ jobs:
           path: review/screens
           if-no-files-found: ignore
 
-  # Every bundled app opened at two sizes (test/e2e/apps.spec.ts), one browser per job in parallel.
+  # Every bundled app opened at two sizes (test/e2e/apps.spec.ts), one browser per job in parallel. A push opens them in Chromium; nightly and on demand in WebKit too.
   apps:
-    name: apps (${{ matrix.browser }} ${{ matrix.part }}/2)
+    name: apps (${{ matrix.browser }} ${{ matrix.part }}/4)
     needs: [web, pin]
     if: github.event_name != 'pull_request' # the full matrix runs on main, tags and nightly; a PR runs pr-fast (scripts/check-pr.mjs)
     env: { TOOLS_SHA: "${{ needs.pin.outputs.sha }}" }
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # every app at two sizes takes 40 to 45 minutes in one job, so each browser runs in two halves
+    timeout-minutes: 45 # every app at two sizes takes 40 to 45 minutes in one job, so each browser runs in four parts
     strategy:
       fail-fast: false
-      matrix: { browser: [chromium, webkit], part: [1, 2] } # supported engines; Firefox runs on demand (--browser firefox)
+      matrix: # supported engines; Firefox runs on demand (--browser firefox)
+        browser: "${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[\"chromium\",\"webkit\"]' || '[\"chromium\"]') }}"
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
@@ -307,7 +310,7 @@ jobs:
         env: { BROWSER: "${{ matrix.browser }}" }
       - name: Every app
         env: { PROJECT: "${{ matrix.browser == 'chromium' && 'apps' || format('apps:{0}', matrix.browser) }}", PART: "${{ matrix.part }}" }
-        run: npx playwright test --project="$PROJECT" --shard="$PART/2" --workers=4
+        run: npx playwright test --project="$PROJECT" --shard="$PART/4" --workers=4
 
   # The device matrix on every push to main (not on pull requests): it reuses this run's `web` artifact for the Windows browsers.
   # The device matrix (devices.yml, ~50 min) runs nightly and on demand, not on every push; a release needs a green run of it on the tagged commit (release.yml).
@@ -378,7 +381,9 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: Every job passed or was skipped
-        env: { NEEDS: "${{ toJSON(needs) }}" }
+        env: { NEEDS: "${{ toJSON(needs) }}", EVENT: "${{ github.event_name }}" }
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           echo "$NEEDS" | jq -e 'all(.[]; .result == "success" or .result == "skipped")' >/dev/null
+          # nightly and on demand, the jobs a push leaves out must have run: skipped does not do there
+          [[ "$EVENT" != schedule && "$EVENT" != workflow_dispatch ]] || echo "$NEEDS" | jq -e 'all(.coverage, ."coverage-floors", .apps; .result == "success")' >/dev/null

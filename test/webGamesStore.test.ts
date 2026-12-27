@@ -135,6 +135,20 @@ describe("rooms and shared scores", () => {
     await expect(games.backendFor("orb-1").link("scores")).rejects.toThrow(/relay/);
     relay = live;
   });
+  it("never say saved when the device refused the write: a room rejects, a save is kept and tried again", async () => {
+    on("refused");
+    const one = games.backendFor("orb-3");
+    await one.room.create();
+    one.save({ level: 1 }), one.flush();
+    const set = localStorage.setItem, full = vi.spyOn(localStorage, "setItem").mockImplementation((k: string, v: string) => { if (k.startsWith("utopia:data:")) throw new Error("quota"); store.set(k, v); });
+    try {
+      await expect(one.room.set({ x: 1 })).rejects.toThrow("Nothing was saved");
+      one.save({ level: 2 }), one.flush();
+      expect(one.load()).toEqual({ level: 2 }); // still held
+    } finally { full.mockRestore(); localStorage.setItem = set; }
+    one.flush();
+    expect(library.data("wg-orb-3")).toMatchObject({ slot: { level: 2 } });
+  });
   it("a room is a shared space: the host creates it, a friend joins by invite, both read and write its state, and it stays within its game", async () => {
     on("a");
     const A = games.backendFor("orb-1"), invite = await A.room.create();

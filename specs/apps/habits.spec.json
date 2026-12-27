@@ -1173,41 +1173,6 @@
        "item": {
         "view": "row_body"
        },
-       "actions": [
-        {
-         "label": "+1",
-         "action": {
-          "event": {
-           "name": "check",
-           "context": {
-            "id": {
-             "@path": "id"
-            },
-            "done": {
-             "@path": "done"
-            },
-            "streak": {
-             "@path": "streak"
-            },
-            "name": {
-             "@path": "name"
-            },
-            "note": {
-             "@path": "note"
-            },
-            "do": "plus",
-            "count": {
-             "@path": "count"
-            },
-            "goal": {
-             "@path": "goal"
-            }
-           }
-          }
-         },
-         "a11y": "+1 towards the goal"
-        }
-       ],
        "tap": false
       },
       {
@@ -1224,6 +1189,7 @@
        "component": "Row",
        "children": [
         "row_streak",
+        "row_plus",
         "row_skip",
         "row_delete"
        ],
@@ -1308,7 +1274,8 @@
        "component": "Text",
        "text": {
         "@path": "name"
-       }
+       },
+       "maxLines": 2
       },
       {
        "id": "row_meta",
@@ -1586,6 +1553,49 @@
        "id": "row_delete_icon",
        "component": "Icon",
        "name": "delete"
+      },
+      {
+       "id": "row_plus",
+       "component": "Button",
+       "variant": "borderless",
+       "child": "row_plus_t",
+       "action": {
+        "event": {
+         "name": "check",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "done": {
+           "@path": "done"
+          },
+          "streak": {
+           "@path": "streak"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "note": {
+           "@path": "note"
+          },
+          "do": "plus",
+          "count": {
+           "@path": "count"
+          },
+          "goal": {
+           "@path": "goal"
+          }
+         }
+        }
+       },
+       "@accessibility": {
+        "label": "+1 towards the goal"
+       }
+      },
+      {
+       "id": "row_plus_t",
+       "component": "Text",
+       "text": "+1"
       },
       {
        "id": "empty",

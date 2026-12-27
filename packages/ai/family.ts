@@ -9,7 +9,7 @@ import vocab from "@utopia/spec/vocabulary.json";
 
 /** A made-up clip outline for a Waveform until an app has real peaks. */
 const PEAKS = Array.from({ length: 48 }, (_, i) => Math.round((0.25 + 0.7 * Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.23))) * 100) / 100);
-export type Field = { /** false: adding these up means nothing (a rating, an age), so no total is shown and charts count rows */ sum?: boolean; /** false: an average means nothing either (a year, a bib number) */ avg?: boolean; /** a long text that still shows in the rows and the table; any field so marked never makes way for the others */ line?: boolean; key: string; label: string; type: "text" | "longtext" | "number" | "choice" | "bool" | "date"; options?: string[]; min?: number; max?: number; unit?: string; /** how the form shows it: a waveform range (this is the start, `with` the end), a pad (this is x, `with` y), a large slider, or left out (the other half of a wave or pad) */ as?: "wave" | "pad" | "big" | "skip"; with?: string };
+export type Field = { /** a date field: entries dated ahead count in the total (a forecast, a planned follow-up) */ ahead?: boolean; /** false: adding these up means nothing (a rating, an age), so no total is shown and charts count rows */ sum?: boolean; /** false: an average means nothing either (a year, a bib number) */ avg?: boolean; /** a long text that still shows in the rows and the table; any field so marked never makes way for the others */ line?: boolean; key: string; label: string; type: "text" | "longtext" | "number" | "choice" | "bool" | "date"; options?: string[]; min?: number; max?: number; unit?: string; /** how the form shows it: a waveform range (this is the start, `with` the end), a pad (this is x, `with` y), a large slider, or left out (the other half of a wave or pad) */ as?: "wave" | "pad" | "big" | "skip"; with?: string };
 export type Variant = {
   /** what many of them are called on screen, when the list's key is not a proper plural (the key holds saved rows) */
   plural?: string;
@@ -127,7 +127,7 @@ export function derive(v: Variant): Record<string, J> {
     title: title.key, titleLabel: title.label, num: num?.key, numLabel: num?.label, totalLabel: num && (/^total\b/i.test(num.label) ? num.label : `Total ${num.label}`), numUnit: num?.unit ?? "", num2: nums[1]?.key, num2Label: nums[1]?.label,
     choice: choice?.key, choiceLabel: choice?.label, choiceOptions: choice ? [{ label: "All", value: "" }, ...choice.options!.map((o) => ({ label: o, value: o }))] : undefined, choiceValues: choice?.options,
     bool: bool?.key, boolLabel: bool?.label, date: date?.key, dateLabel: date?.label, end: end?.key, endLabel: end?.label, notes: notes?.key, notesLabel: notes?.label?.toLowerCase(),
-    ...secondText(text2), future: future || undefined, back: date && !future ? true : undefined, counter: kind === "counter" && num ? true : undefined,
+    ...secondText(text2), future: future || undefined, back: date && !future ? true : undefined, ahead: v.fields.find((x) => x.ahead), counter: kind === "counter" && num ? true : undefined,
     log: kind === "log" && num ? true : undefined, today: C("today"),
     sortKey: date ? date.key : title.key, sortDesc: !!date && !future, meta, inputs, inputIds: f.filter((x) => x.as !== "skip").map((x) => `in_${x.key}`),
     photoOk: photo || undefined, placeOk: place || undefined, hasNum: !!num || undefined,
@@ -244,7 +244,7 @@ export function bare(v0: Variant): UtopiaPackage {
   for (const id of ids) vars[`has_${id}`] = true;
   for (const [k, x] of Object.entries(t.vars ?? {})) vars[k] = fill(x, vars);
   if (vars.lookup) { vars.lookupHost = vars.lookup.host; vars.lookupUrl = vars.lookup.url; vars.lookupName = vars.lookup.name; vars.lookupNote = vars.lookup.note; vars.notesOk = !!vars.notes; vars.notesTarget = vars.notes; }
-  const parts = ids.map((id) => fill(loadPart(id), vars) as Part);
+  const parts = ids.map((id) => { const p = fill(loadPart(id), vars) as Part, all = vars.ahead ? (fill(loadPart(id), { ...vars, back: undefined }) as Part).computed : {}; for (const k of ["/view/s/money", "/view/s/total"]) if (all?.[k]) p.computed![k] = all[k]; return p; });
   const merge = <T,>(pick: (p: Part) => Record<string, T> | undefined) => Object.assign({}, ...parts.map(pick));
   const cat = <T,>(pick: (p: Part) => T[] | undefined) => parts.flatMap((p) => pick(p) ?? []);
   // a part may restate a component by id to add to it (a List gets `drag`): later parts are laid over earlier ones

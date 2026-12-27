@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "المبالغ المؤرخة في المستقبل لا تُحتسب بعد.",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "تم الاسترداد برمز المزامنة السابق. توجد على المُرحّل ملاحظة أخرى برمز مختلف. إذا غيّرته فأدخل الرمز الجديد في الإعدادات › المزامنة؛ وإذا لم تغيّره فقد يكون رمزك لدى غيرك: غيّره",
 "That list changed: look again": "تغيّرت تلك القائمة: انظر مرة أخرى",
 "Search, ask or make": "ابحث أو اسأل أو أنشئ",
-"What's new in Utopia 2.8.8": "الجديد في Utopia 2.8.8",
+"What's new in Utopia 2.8.9": "الجديد في Utopia 2.8.9",
 "Add your name and how to reach you. Then you can share your card.": "أضف اسمك وطريقة التواصل معك. بعدها يمكنك مشاركة بطاقتك.",
 "Add your details": "أضف بياناتك",
 "Done: ${name}": "تم: ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "جارٍ تنزيل أحدث إصدار. تبقى بياناتك على هذا الجهاز.",
 "You're on mobile data. The download is about 50 MB.": "أنت تستخدم بيانات الجوال. حجم التنزيل نحو 50 ميغابايت.",
 "No internet connection.": "لا يوجد اتصال بالإنترنت.",
+"A new version is ready. Reload": "يتوفر إصدار جديد. أعد التحميل",
+"1 thing today · ${/$sys/feed/news} new": "أمر واحد اليوم · ${/$sys/feed/news} جديد",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "ملاحظة واحدة · ${/view/s/pinned} مثبتة · ${/view/s/week} عُدلت هذا الأسبوع",
 "": ""
 }

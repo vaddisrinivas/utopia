@@ -27,7 +27,8 @@
   {
    "key": "chase",
    "label": "Chase on",
-   "type": "date"
+   "type": "date",
+   "ahead": true
   },
   {
    "key": "chased",

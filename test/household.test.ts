@@ -135,6 +135,11 @@ describe("Household", () => {
     expect(a.v<Row[]>("view/items").find((i) => i.id === "it8")).toMatchObject({ qty: 23, low: false });
   });
 
+  it("the running-low mark follows the count, not what was stored before another device's use", () => {
+    const a = open({ ...open().rt.data, items: [{ id: "x", name: "Soap", qty: 3, min: 2, low: false }, { id: "y", name: "Salt", qty: 9, min: 2, low: true }], moves: [{ amount: 1, date: today, up: [], down: ["x"] }] } as never);
+    expect(a.v<Row[]>("view/low").map((i) => i.name)).toEqual(["Soap"]);
+  });
+
   it("an item saves with its own label code, and low stock is worked out from the count", async () => {
     const a = open();
     const next = a.v<number>("settings/nextCode");

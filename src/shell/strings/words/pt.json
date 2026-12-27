@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "Dinheiro com data futura ainda não é contado.",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "Recuperado com seu código de sincronização anterior. Outra nota neste relay indica um diferente. Se você o mudou, digite o novo em Ajustes › Sincronização; se não, talvez outra pessoa tenha seu código: troque-o",
 "That list changed: look again": "Essa lista mudou: olhe de novo",
 "Search, ask or make": "Pesquisar, perguntar ou criar",
-"What's new in Utopia 2.8.8": "Novidades do Utopia 2.8.8",
+"What's new in Utopia 2.8.9": "Novidades do Utopia 2.8.9",
 "Add your name and how to reach you. Then you can share your card.": "Adicione seu nome e como falar com você. Depois você pode compartilhar seu cartão.",
 "Add your details": "Adicione seus dados",
 "Done: ${name}": "Concluído: ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "Obtendo a versão mais nova. Seus dados ficam neste dispositivo.",
 "You're on mobile data. The download is about 50 MB.": "Você está usando dados móveis. O download tem cerca de 50 MB.",
 "No internet connection.": "Sem conexão com a internet.",
+"A new version is ready. Reload": "Uma nova versão está pronta. Recarregar",
+"1 thing today · ${/$sys/feed/news} new": "1 coisa hoje · ${/$sys/feed/news} novas",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "1 nota · ${/view/s/pinned} fixadas · ${/view/s/week} editadas esta semana",
 "": ""
 }

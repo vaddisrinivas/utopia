@@ -25,6 +25,8 @@ const advance = () => stepOf() === "go" && finish({ app: cur.app }); // nothing 
 let tapped: string | undefined;
 if (!isWeb() && "addEventListener" in Linking) Linking.addEventListener("url", (e) => void (tapped = e.url));
 
+/** A UserError (too big, ...) says its own limit and next step; the file checker's list is for a file, not a link. */
+const saysItself = ({ message, template }: Error & { template?: string }) => (!!template && !template.startsWith("This app file has problems")) || /^This link/.test(message);
 /** What an app holds here, to compare with; nothing of one that is locked or closed. */
 const shownOf = (id: string) => (isShut(id) ? undefined : library.data(id));
 /** `/open?k=…` or `/open#z…`: a shared app before it's taken in; another app on its id asks Replace, Keep both or Cancel, data it carries asks Add, Replace or Ignore. A shared link carries the whole app; nothing is fetched. */
@@ -57,7 +59,7 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
       const file = localFileIn(url); mine.got = await readSource(file ? { kind: "url", input: file } : { kind: "link", input: here });
       if (mine === cur) advance();
     } catch (e) {
-      mine.error = (e as { template?: string }).template || /^This link/.test((e as Error).message) ? said(e, false) : w("This link doesn't contain a valid Utopia app."); // a UserError (too big, ...) says its own limit and next step
+      mine.error = saysItself(e as Error) ? said(e, false) : w("This link doesn't contain a valid Utopia app.");
     }
   },
 });

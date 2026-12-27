@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "Uang bertanggal mendatang belum dihitung.",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "Dipulihkan dengan kode sinkronisasi lama Anda. Catatan lain di relay ini menyebut kode berbeda. Jika Anda menggantinya, masukkan kode baru di Pengaturan › Sinkronisasi; jika tidak, mungkin orang lain punya kode Anda: gantilah",
 "That list changed: look again": "Daftar itu berubah: lihat lagi",
 "Search, ask or make": "Cari, tanya, atau buat",
-"What's new in Utopia 2.8.8": "Yang baru di Utopia 2.8.8",
+"What's new in Utopia 2.8.9": "Yang baru di Utopia 2.8.9",
 "Add your name and how to reach you. Then you can share your card.": "Tambahkan nama dan cara menghubungi Anda. Lalu Anda bisa membagikan kartu Anda.",
 "Add your details": "Tambahkan detail Anda",
 "Done: ${name}": "Selesai: ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "Mengambil versi terbaru. Data Anda tetap di perangkat ini.",
 "You're on mobile data. The download is about 50 MB.": "Anda memakai data seluler. Unduhannya sekitar 50 MB.",
 "No internet connection.": "Tidak ada koneksi internet.",
+"A new version is ready. Reload": "Versi baru sudah siap. Muat ulang",
+"1 thing today · ${/$sys/feed/news} new": "1 hal hari ini · ${/$sys/feed/news} baru",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "1 catatan · ${/view/s/pinned} disematkan · ${/view/s/week} diubah minggu ini",
 "": ""
 }

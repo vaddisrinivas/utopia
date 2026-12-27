@@ -827,7 +827,6 @@ view_use args={}
 {"@call":"formatString","args":{"value":"$…#3f629f1c63 → " "
 {"@call":"formatString","args":{"value":"$…#bf81f8384e → " \n\n"
 {"@call":"formatString","args":{"value":"$…#1288817359 → ". "
-{"@call":"formatString","args":{"value":"$…#1c7532901f → "13 notes · 4 pinned · 0 edited this week"
 {"@call":"formatString","args":{"value":"$…#a6c1545aa6 → "  ****"
 {"@call":"formatString","args":{"value":"${icon} ${title}"}} → " "
 {"@call":"formatString","args":{"value":"$…#55625b2318 → ""
@@ -885,6 +884,7 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@call"…#ecc653b33b → "Read"
 {"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
 {"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
+{"@call":"if","args":{"condition":{"@call"…#8dd5d32d03 → "13 notes · 4 pinned · 0 edited this week"
 {"@call":"if","args":{"condition":{"@call"…#87c491cee6 → ""
 {"@call":"if","args":{"condition":{"@call"…#60ebfdff51 → 1
 {"@call":"if","args":{"condition":{"@call"…#1dca5169cc → "Trash (1)"

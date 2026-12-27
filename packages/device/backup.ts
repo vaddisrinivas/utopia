@@ -28,8 +28,7 @@ import { ls } from "@utopia/util/store";
 
 /**
  * Everything on this device in one file: every app and its data, the order, grants, pins, home folders and the home layout.
- * Never the sync code, History or a secret (AI key, logins, tokens): those stay on the device (the secrets decision (ADR 0108)). A `vault` an older file carries is ignored.
- * A locked app's data stays sealed, with its key wrapped by the sync key (`locks`): restoring it needs that sync code.
+ * Never the sync code, History or a secret (AI key, logins, tokens): those stay on the device (the secrets decision (ADR 0108)). A `vault` an older file carries is ignored. A locked app's data stays sealed, with its key wrapped by the sync key (`locks`): restoring it needs that sync code.
  * Consent is per device: as with sync, importing allows only apps that need no permissions; the rest ask on first open.
  */
 export type Backup = Pick<Snapshot, FieldsIn<"backup">> & { utopia: "backup"; v: 1; at: number; pinned: string[]; folders: HomeFolder[]; home?: string; left?: LeftOut[]; workspace?: number; unsealed?: string[]; past?: true }; // `workspace`: apps of a managed workspace that are not in it; `past`: a point in History, never in a file; older files have no folders or locks; `left` is never in a file: what reading it set apart
@@ -196,7 +195,8 @@ function mayTakeLocks(b: Backup, ids: string[]) {
 
 /** A merge puts the backup's entries beside updated ones, where no update step would reach them again: those steps run on the backup's first. */
 const form = (d: unknown) => Number((d as JsonObject | undefined)?.$version) || 0, broughtUp = (old: JsonObject, mine: unknown, app?: UtopiaPackage) => (app && !isSealed(old) && form(mine) === dataVersionOf(app) && form(old) < dataVersionOf(app) ? (confirmSynced(new AppRuntime(app, undefined, {}, true).migrate(old)) as JsonObject) : old);
-const upToDate = (b: Backup, how: string, here = library.snapshot()): Backup => (how === "merge" ? { ...b, data: Object.fromEntries(Object.entries(b.data).map(([id, old]) => [id, broughtUp(old, here.data[id], here.apps[id])])) } : b);
+const yours = (old: JsonObject, mine: unknown) => { const own = new Set<unknown>(); JSON.stringify(mine ?? {}, (_, v) => (v?.id && !v.$demo && own.add(v.id), v)); const copy = parseJson<JsonObject>(JSON.stringify(old)); JSON.stringify(copy, (_, v) => (v?.$demo && own.has(v.id) && delete v.$demo, v)); return copy; }, // an example edited here is no example, whatever the backup says
+  upToDate = (b: Backup, how: string, here = library.snapshot()): Backup => (how === "merge" ? { ...b, data: Object.fromEntries(Object.entries(b.data).map(([id, old]) => [id, yours(broughtUp(old, here.data[id], here.apps[id]), here.data[id])])) } : b);
 
 export function restoreBackup(b: Backup, how: "merge" | "replace") {
   let no: unknown; const off = onSaveFailed((e) => (no = e)); no = undefined; setAside(b); // a write the device refuses is only told to the banner: heard here, and thrown at the end

@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "2.8.8",
+    "version": "2.8.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "17",
+      "buildNumber": "18",
       "infoPlist": {
         "NSSupportsLiveActivities": true,
         "NSAlarmKitUsageDescription": "Apps you open can set alarms that ring even when your iPhone is silent.",
@@ -45,7 +45,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 17,
+      "versionCode": 18,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",

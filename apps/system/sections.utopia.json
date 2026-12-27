@@ -61,6 +61,7 @@
           }
         },
         "/logo": {"@path": "/$sys/sections/logo"},
+        "/version": {"@path": "/$sys/sections/version"},
         "/groupRows": {
           "@call": "if",
           "args": {
@@ -113,7 +114,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"q": ""},
         "components": [
-          {"id": "root", "component": "Page", "children": ["search", "logoBox", "browse", "level2", "hits", "apps", "none"]},
+          {"id": "root", "component": "Page", "children": ["search", "logoBox", "browse", "level2", "versionBox", "hits", "apps", "none"]},
           {
             "id": "search",
             "component": "TextField",
@@ -130,6 +131,8 @@
           {"id": "level2", "component": "Column", "children": {"componentId": "level2Card", "path": "/itemRows"}},
           {"id": "level2Card", "component": "Card", "child": "itemList"},
           {"id": "itemList", "component": "List", "children": {"componentId": "row", "path": "/items"}},
+          {"id": "versionBox", "component": "Column", "children": {"componentId": "versionText", "path": "/version"}},
+          {"id": "versionText", "component": "Text", "variant": "caption", "text": {"@path": "v"}},
           {"id": "hits", "component": "Column", "children": {"componentId": "hitsSection", "path": "/hitRows"}},
           {"id": "hitsSection", "component": "Section", "title": "Settings", "children": ["hitsCard"]},
           {"id": "hitsCard", "component": "Card", "child": "hitsList"},

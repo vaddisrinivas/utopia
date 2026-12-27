@@ -4,12 +4,12 @@
 #   Steps with side effects on the checkout (install, tools overlay, web build) are never reused; the push is not a step and never reused.
 # MIRROR_WAIVE="<step substring>=<reason>" (newline or ; separated): the step still runs; if it fails it is recorded as waived (summary + `Waived:` trailer).
 #   Never waivable: the scans, brand check, core guard, freeze check (WAIVE_PROTECTED).
-#   One exception, the owner's decision for 2.8.8 only: the freeze check, by its whole name, while it reports exactly the commits in FREEZE_288.
+#   One exception, the owner's decision for 2.8.8 and later 2.8 patches only: the freeze check, by its whole name, while it reports exactly the commits in FREEZE_288.
 WAIVE_PROTECTED="gitleaks|email|brand|core guard|freeze"
 FREEZE_STEP="freeze after v2.7.0 (ADR 0075)"
 FREEZE_288="59ffe8f5b a36d1aec8 2c8a6041c c9f033d69 18af23ea8 c92597022 7aec0deb9 18439d752 87e61721d 1a50c2761 928c577a5 6ed515015 fb3d92b9d 3212cddb7 c56761bf8 32c578b44 35fabadce 1b865a230 0b8e03efb f69675d5d 2d3ef4099 875d07a06 388fbe5ec c7ab76ded a3c445895 524063792"
-# freeze_288 <log>: this is 2.8.8 and the log names those commits, no other and none missing
-freeze_288() { [ "$(jq -r .version package.json 2>/dev/null)" = 2.8.8 ] && [ "$(sed -nE 's/^  ([0-9a-f]{9}) .*/\1/p' "${1:-/dev/null}" | sort)" = "$(tr ' ' '\n' <<<"$FREEZE_288" | sort)" ]; }
+# freeze_288 <log>: this is 2.8.8 or a later 2.8 patch and the log names those commits, no other and none missing
+freeze_288() { [[ "$(jq -r .version package.json 2>/dev/null)" =~ ^2\.8\.([89]|[1-9][0-9]+)$ ]] && [ "$(sed -nE 's/^  ([0-9a-f]{9}) .*/\1/p' "${1:-/dev/null}" | sort)" = "$(tr ' ' '\n' <<<"$FREEZE_288" | sort)" ]; }
 WK=(); WR=(); WHIT=(); WAIVED=
 waive_parse() { local l k r IFS=$'\n'; for l in $(printf '%s' "${MIRROR_WAIVE:-}" | tr ';' '\n'); do
     [ -n "${l//[[:space:]]/}" ] || continue

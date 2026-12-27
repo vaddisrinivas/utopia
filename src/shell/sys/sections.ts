@@ -48,7 +48,7 @@ export const settingsGroups = () => {
 export const settingsHits = (line: string) => search([...all().map((e) => ({ ...e, to: e.href ?? `/settings/${e.id}` })), ...ACTIONS], line).slice(0, 5).map((x) => ({ kind: "go" as const, to: x.to, icon: x.icon, label: word(x.title) }));
 provide("sections", "Settings in three levels: the groups (icon, heading, one line of state, where they open), the sections of the group named by ?group= and every section flat, narrowed to the typed line (whole words, accents and case ignored)", (p) => {
   const groups = settingsGroups();
-  return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], logo: p?.group === "about" && isWeb() ? [{ url: `/brand/logo-write${theme.mode === "dark" ? "-dark" : ""}.svg` }] : [], flat: search(groups.flatMap((g) => g.items), q) };
+  return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], logo: p?.group === "about" && isWeb() ? [{ url: `/brand/logo-write${theme.mode === "dark" ? "-dark" : ""}.svg` }] : [], version: p?.group === "about" ? [{ v: NOW.about() }] : [], flat: search(groups.flatMap((g) => g.items), q) };
 }, { reset: () => void (q = "") });
 ops("sections", { type: ["Set the line typed in the search field", "q:string", (a) => void (q = String(a.q ?? ""))] });
 export const sections = system("sections", app);

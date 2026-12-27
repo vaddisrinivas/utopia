@@ -95,7 +95,7 @@ const share = async (a: UtopiaPackage) => {
   const url = linkFor(a);
   try {
     if (Platform.OS === "web" && navigator.share) try { return await navigator.share({ title: a.name, url }); } catch (e) { if ((e as Error).name === "AbortError") return; } // a sheet that failed: the link is copied instead
-    await Clipboard.setStringAsync(url); toast(t("menu.copied"));
+    toast(t((await Clipboard.setStringAsync(url)) === false ? "menu.copyFailed" : "menu.copied")); // a browser that refuses answers false
   } catch { toast(t("menu.copyFailed")); }
 };
 ops("library", {

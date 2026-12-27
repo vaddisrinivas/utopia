@@ -13,20 +13,101 @@
    "@call": "round",
    "args": {
     "value": {
-     "@call": "sum",
-     "args": {
-      "list": {
-       "@call": "exclude",
+     "$if": "back",
+     "then": {
+      "$if": "has_money",
+      "then": {
+       "@call": "sub",
        "args": {
-        "list": {
-         "@path": "/{{items}}"
+        "a": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@call": "exclude",
+           "args": {
+            "list": {
+             "@path": "/{{items}}"
+            },
+            "where": {
+             "{{choice}}": "Refunded"
+            }
+           }
+          },
+          "field": "{{num}}"
+         }
         },
-        "where": {
-         "{{choice}}": "Refunded"
+        "b": {
+         "@call": "sum",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@call": "exclude",
+             "args": {
+              "list": {
+               "@path": "/{{items}}"
+              },
+              "where": {
+               "{{choice}}": "Refunded"
+              }
+             }
+            },
+            "above": {
+             "{{date}}": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "today",
+                 "args": {}
+                },
+                "~"
+               ]
+              }
+             }
+            }
+           }
+          },
+          "field": "{{num}}"
+         }
         }
        }
       },
-      "field": "{{num}}"
+      "else": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@call": "exclude",
+         "args": {
+          "list": {
+           "@path": "/{{items}}"
+          },
+          "where": {
+           "{{choice}}": "Refunded"
+          }
+         }
+        },
+        "field": "{{num}}"
+       }
+      }
+     },
+     "else": {
+      "@call": "sum",
+      "args": {
+       "list": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@path": "/{{items}}"
+         },
+         "where": {
+          "{{choice}}": "Refunded"
+         }
+        }
+       },
+       "field": "{{num}}"
+      }
      }
     },
     "digits": 2

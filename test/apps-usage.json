@@ -324,6 +324,7 @@
  "test/form-keep.test.ts": "all",
  "test/form-questions.test.ts": "all",
  "test/freeze.test.ts": "all",
+ "test/future-entries.test.ts": "all",
  "test/fuzz-regressions.test.ts": [
   "notes"
  ],
@@ -453,6 +454,9 @@
  ],
  "test/money-coins.test.ts": "all",
  "test/money-flows.test.ts": "all",
+ "test/money-german.test.ts": [
+  "money"
+ ],
  "test/money-input.test.ts": [
   "money"
  ],
@@ -480,6 +484,9 @@
  "test/notes-database.test.tsx": [
   "notes"
  ],
+ "test/notes-open.test.ts": [
+  "notes"
+ ],
  "test/notes-templates-n3.test.ts": [
   "notes"
  ],
@@ -496,6 +503,11 @@
  ],
  "test/one-change.test.tsx": "all",
  "test/one-home.test.ts": "all",
+ "test/one-of.test.ts": [
+  "notes",
+  "sleep-log",
+  "system/start"
+ ],
  "test/one-search-box.test.ts": "all",
  "test/open-asks.test.tsx": "all",
  "test/open-running.test.ts": "all",

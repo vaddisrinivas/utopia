@@ -7,7 +7,7 @@ Back to the [contributor guide](index.md).
 | Tier | Where | Trigger | Runs |
 | --- | --- | --- | --- |
 | T1 fast | your Mac, lane loop | `scripts/lane.sh check`, `mirror.sh` | typecheck, lint, brand, size, contracts, knip, related tests only (`vitest related`) |
-| T2 full | GitHub, Linux (`ci.yml`) | push to main/master, pull requests, manual | `static`, vitest in 4 shards, coverage floors, data loss, web build, Playwright e2e (Chromium + WebKit), every app (`apps`), `pr` checks |
+| T2 full | GitHub, Linux (`ci.yml`) | push to main/master, pull requests, manual | `static`, vitest in 4 shards, data loss, web build, Playwright e2e (Chromium + WebKit), every app (`apps`, Chromium), `pr` checks; nightly and manual runs add coverage floors and every app in WebKit |
 | T3 slow | GitHub, Linux (`nightly-quality.yml`) | nightly 03:17 UTC, manual | Stryker mutation, long fuzz, 2,000-app perf, bundle budgets, custom build, knip and jscpd report (artifact `nightly-reports`) |
 
 Rule: a lane runs only T1. The full suite, e2e and anything over a few minutes run in T2 or T3, never in a lane loop. Linux screenshot baselines are not committed (`test/baselines/linux`), so T2 writes them to the `screens` artifact instead of comparing; it never commits them. Devices stay in `devices.yml`. A release stays gated by the `Mirror-Of` trailer; requiring a green T2 run on the tagged commit is not wired (release.yml must not run or query tests, `test/repo-health.test.ts`): check the CI run for the tag's commit before tagging.

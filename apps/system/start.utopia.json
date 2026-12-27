@@ -409,7 +409,7 @@
           {
             "id": "dayNote",
             "component": "Text",
-            "text": {"@call": "formatString", "args": {"value": "${/$sys/feed/today} things today · ${/$sys/feed/news} new"}},
+            "text": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/$sys/feed/today"}, "b": 1}}, "then": {"@call": "formatString", "args": {"value": "1 thing today · ${/$sys/feed/news} new"}}, "else": {"@call": "formatString", "args": {"value": "${/$sys/feed/today} things today · ${/$sys/feed/news} new"}}}},
             "variant": "caption"
           },
           {
@@ -523,8 +523,8 @@
           {"id": "newsRow", "component": "Row", "align": "stretch", "children": ["newsG", "newsCol", "newsHide"]},
           {"id": "newsG", "component": "Glyph", "name": "gift-outline", "size": 18, "@accessibility": {"hidden": true}},
           {"id": "newsCol", "component": "Column", "weight": 1, "children": ["newsT1", "newsT2"]},
-          {"id": "newsT1", "component": "Text", "text": "What's new in Utopia 2.8.8"},
-          {"id": "newsT2", "component": "Text", "text": "Built-in apps open right away after an update.", "variant": "caption"},
+          {"id": "newsT1", "component": "Text", "text": "What's new in Utopia 2.8.9"},
+          {"id": "newsT2", "component": "Text", "text": "Future-dated money is not counted yet.", "variant": "caption"},
           {"id": "newsHide", "component": "Text", "text": "See", "variant": "caption"},
           {"id": "away", "component": "Column", "children": {"componentId": "awayBtn", "path": "/$sys/feed/away"}},
           {

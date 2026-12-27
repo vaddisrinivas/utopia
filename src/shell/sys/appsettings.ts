@@ -78,7 +78,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       readers: readers.map((a) => ({ to: `/app/${a.utopia.id}/settings`, title: w("{name} may read this app's data", { name: nm(a) }), sub: w("Change it in {name}'s settings", { name: nm(a) }) })),
       calls: calls.map((x) => ({ title: `${x.account} · ${x.op}`, sub: `${x.ok ? "ok" : "failed"} · ${time(x.at)}` })),
       clearCalls: one(calls.length, {}),
-      week: one(used || opens.opens, { title: w("This week"), sub: [used, opens.opens ? w("Opened {n} times on {d} days", { n: opens.opens, d: opens.days }) : ""].filter(Boolean).join(" · ") }),
+      week: one(used || opens.opens, { title: w("This week"), sub: [used, opens.opens ? w(["Opened {n} times on {d} days", "Opened {n} times on 1 day"][Number(opens.days === 1)], { n: opens.opens, d: opens.days }) : ""].filter(Boolean).join(" · ") }),
       bg: one(timed.length || (u.permissions ?? []).includes("notify"), { runs: [...timed.map((s) => ({ text: runText(s, open_) })), ...one(timed.length, { text: whileOpen() })], reminders: one((u.permissions ?? []).includes("notify"), {}) }),
       sync: `${stateLabel(st, id)}${st.state === "device" ? ` · ${w("Sync is a setting for your whole library: Settings → Sync")}` : ""}`,
       conflicts: one(open, { title: w("Conflicts ({n})", { n: open }), to: `/conflicts?app=${id}` }),

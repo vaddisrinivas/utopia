@@ -105,7 +105,7 @@ test('MIRROR_PLAIN_SUBJECTS hides the named subjects from the message, and a sha
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the freeze check is waived for exactly the 26 commits of 2.8.8, the other protected checks never', () => {
+test('the freeze check is waived on 2.8.x for exactly the 26 accepted commits, the other protected checks never', () => {
   const root = join(__dirname, '..'), dir = mkdtempSync(join(tmpdir(), 'mirror-freeze-')), step = 'freeze after v2.7.0 (ADR 0075)';
   const ids = /^FREEZE_288="(.*)"$/m.exec(readFileSync(join(root, 'scripts', 'mirror-flags.sh'), 'utf8'))![1].split(' ');
   const waived = (list: string[], waive = `${step}=x`, version = '2.8.8') => {
@@ -120,7 +120,8 @@ test('the freeze check is waived for exactly the 26 commits of 2.8.8, the other 
     expect(waived(ids.slice(1))).toBe(1);
     expect(waived([...ids.slice(1), 'aaaaaaaaa'])).toBe(1);
     expect(waived([])).toBe(1);
-    expect(waived(ids, `${step}=x`, '2.8.9')).toBe(1);
+    for (const [v, status] of [['2.8.9', 0], ['2.8.10', 0], ['2.9.0', 1], ['2.8.7', 1], ['3.8.9', 1]] as const) expect(waived(ids, `${step}=x`, v), v).toBe(status); // the owner: every 2.8 patch from 2.8.8
+    expect(waived([...ids, 'aaaaaaaaa'], `${step}=x`, '2.8.9')).toBe(1);
     expect(waived([...ids, 'aaaaaaaaa'], 'after v2.7.0=x')).toBe(1); // a part of the name gets no further
     for (const p of ['freeze', 'core guard (ADR 0059)', 'gitleaks', 'email scan', 'brand']) expect(waived(ids, `${p}=x`), p).toBe(2);
   } finally { rmSync(dir, { recursive: true, force: true }); }

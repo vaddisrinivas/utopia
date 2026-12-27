@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "未来の日付の金額はまだ数えません。",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "以前の同期コードで復元しました。このリレーの別のメモには異なるコードがあります。変更した場合は設定 › 同期で新しいコードを入力してください。していない場合は他人がコードを持っている可能性があるので、変更してください",
 "That list changed: look again": "そのリストは変わりました。もう一度確認してください",
 "Search, ask or make": "検索、質問、作成",
-"What's new in Utopia 2.8.8": "Utopia 2.8.8の新機能",
+"What's new in Utopia 2.8.9": "Utopia 2.8.9の新機能",
 "Add your name and how to reach you. Then you can share your card.": "名前と連絡先を追加してください。その後、カードを共有できます。",
 "Add your details": "情報を追加",
 "Done: ${name}": "完了: ${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "最新バージョンを取得しています。データはこのデバイスに残ります。",
 "You're on mobile data. The download is about 50 MB.": "モバイルデータ通信中です。ダウンロードは約 50 MB です。",
 "No internet connection.": "インターネットに接続されていません。",
+"A new version is ready. Reload": "新しいバージョンがあります。再読み込み",
+"1 thing today · ${/$sys/feed/news} new": "今日の予定1件 · 新着${/$sys/feed/news}件",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "ノート1件 · ピン留め${/view/s/pinned}件 · 今週の編集${/view/s/week}件",
 "": ""
 }

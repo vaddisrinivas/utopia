@@ -344,7 +344,7 @@ export function moved(o: { list: Item[]; field: string; rows: Item[]; amount?: s
   const rate = new Map((o.rates ?? []).filter((r) => r.cur !== o.home).map((r) => [r.cur, stored(r.rate)]));
   return o.list.map((it) => {
     const n = by.get(it.id), real = n ? tidy(stored(it[o.field]) + n) : it[o.field], low = n !== undefined && o.least !== undefined && (real as number) < o.least, now = low ? o.least : real;
-    return { ...it, [o.field]: now, [`${o.field}_start`]: it[`${o.field}_start`] ?? it[o.field], ...(low && { [`${o.field}_real`]: real }), ...(o.rates && { base: tidy(stored(now) * (rate.get(it.cur) || 1), 10 ** (o.digits ?? 2)) }) };
+    return { ...it, [o.field]: now, [`${o.field}_start`]: it[`${o.field}_start`] ?? it[o.field], ...(low && { [`${o.field}_real`]: real }), ...(o.rates && { base: tidy(stored(now) * (rate.get(it.cur) || 1), 10 ** (o.digits ?? 2)) }), ...("low" in it && { low: stored(it.min) > 0 && stored(now) <= stored(it.min) }) };
   });
 }
 

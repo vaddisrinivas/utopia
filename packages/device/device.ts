@@ -1593,7 +1593,7 @@ export const library = {
       const these = fresh.filter((c) => c.app === app), name = library.get(app)?.name ?? app, waits = these.every(crdt.whole);
       if (waits && !isShut(app)) continue; // open here: put together already
       if (these.some((c) => c.keepBy === "else")) { library.note({ app, key: ASKED + app, title: w("Somebody else changed the same thing in {name}", { name }), body: w("Theirs is in the app now. Yours is kept: open Conflicts to see or copy it.") }); continue; }
-      const where = these.map((c) => c.path).slice(0, 5).join(" · ");
+      const where = [...new Set(these.map((c) => c.path.split("/").pop()))].slice(0, 5).join(", "); // field names: a path holds row ids
       const body = waits ? w("It's locked. What each device changed is put together when you unlock it.") : isLocked(app) ? w("Both versions are kept. Open Conflicts to choose.") : w("Both versions are kept. Open Conflicts to choose. Changed: {where}", { where });
       library.note({ app, key: ASKED + app, title: w("Two devices changed {name}", { name }), body: body.slice(0, 300) });
     }

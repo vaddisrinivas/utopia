@@ -31,5 +31,16 @@
     { "icon": "heart-pulse", "title": "Check your health entries", "text": "Some entries in Blood Pressure, Mood Check-in, Protein Tracker, Sleep Hygiene or Weight Trend marked \"From Health steps\" are step counts. Look through them and delete the ones that don't belong." },
     { "icon": "cellphone-lock", "title": "Lost a device?", "text": "Open Settings → Devices and tap Remove beside it. Utopia asks whether somebody else could have had it open." },
     { "icon": "key-change", "title": "Start over with a new code", "text": "If somebody else may have had one of your devices open, Settings → Devices takes you through a new sync code for the devices you keep." }
+  ],
+  "2.8.9": [
+    { "icon": "calendar-clock", "title": "Future-dated money is not counted yet", "text": "In money apps that record what has happened, entries dated after today are left out of today's total and balance." },
+    { "icon": "translate", "title": "Money in German", "text": "Money has its German words, says Übrig for what remains, and shows the day before the month." },
+    { "icon": "plus-box-outline", "title": "A real +1 in Habits", "text": "Adding one to a habit's goal is now a button that says +1." },
+    { "icon": "note-text-outline", "title": "Notes on the web", "text": "Opening Notes in a browser no longer records a failure." },
+    { "icon": "refresh", "title": "New version, ready to reload", "text": "An open web app says when a new version is ready, and looks for one when you return to it." },
+    { "icon": "backup-restore", "title": "A clearer restore preview", "text": "Each moment is listed once, and entries are named by their title instead of their id." },
+    { "icon": "link-variant", "title": "Links that say what happened", "text": "A damaged app link says it holds no valid app, and Copy link says copied only when it was." },
+    { "icon": "content-save-outline", "title": "Web games keep your save", "text": "A save that is refused is kept and tried again." },
+    { "icon": "puzzle-outline", "title": "Update steps that can't run", "text": "If a change to an app in Create has an update step that can't run, Utopia says so." }
   ]
 }

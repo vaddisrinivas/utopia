@@ -18,6 +18,7 @@ import { Content, useWindowClass } from "@utopia/core/layout";
 import { glyph } from "@utopia/ui/glyph";
 import { Panel } from "@utopia/ui/panel";
 import { SysApp } from "./sysHost";
+import { NewRelease } from "./NewRelease";
 import { theme } from "@utopia/theme/theme";
 import { Menu, Row, SideNav } from "@utopia/core/ui";
 
@@ -27,9 +28,9 @@ export { useRail, useTabs };
 export function SaveBanner() {
   const top = useSafeAreaInsets().top, [n, redraw] = useReducer((k: number) => k + 1, 0);
   useEffect(() => onBanner(redraw), []);
-  return <View pointerEvents="box-none" style={{ position: "absolute", top: top + 6, left: 12, right: 12, alignItems: "center" }}><SysApp id="banner" refresh={n} /></View>;
+  return <View pointerEvents="box-none" style={{ position: "absolute", top: top + 6, left: 12, right: 12, alignItems: "center" }}><SysApp id="banner" refresh={n} /><NewRelease /></View>;
 }
-export const KeepNote = () => <View pointerEvents="box-none" style={{ position: "absolute", bottom: 16, left: 12, right: 12, alignItems: "center" }}><SysApp id="keepnote" /></View>;
+export const KeepNote = () => <View pointerEvents="box-none" style={{ position: "absolute", bottom: 16, left: 12, right: 12, alignItems: "center" }}><View style={{ backgroundColor: theme.color.bg, borderRadius: theme.round.lg }}><SysApp id="keepnote" /></View></View>; // solid under the glass card: it lies over any page's text
 
 /** The screens in `children`, with the sidebar beside them or the tab bar under them, by window class (what they hold is the `navbar` system app). */
 const RAIL = 232;

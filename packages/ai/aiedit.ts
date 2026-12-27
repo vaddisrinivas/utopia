@@ -4,7 +4,7 @@
 import { changes } from "@utopia/runtime/about";
 import { library, noFit } from "@utopia/util/libraryPort";
 import { UserError } from "@utopia/util/say";
-import { type UtopiaPackage, check, dataVersionOf, extraAsks } from "@utopia/runtime/package";
+import { type UtopiaPackage, check, dataVersionOf, extraAsks, migrationWarnings } from "@utopia/runtime/package";
 
 export const WHY = "Before an AI edit";
 export type Review = { problems: string[]; changes: string[]; asks: string[]; replaces: boolean };
@@ -13,7 +13,7 @@ export type Review = { problems: string[]; changes: string[]; asks: string[]; re
 export function review(next: UtopiaPackage, base?: UtopiaPackage): Review {
   const was = base ?? library.get(next.utopia.id) ?? undefined, ex = extraAsks(was?.utopia ?? {}, next.utopia);
   return {
-    problems: check(next, false, true), // an AI edit is in the runtime's own shape
+    problems: [...check(next, false, true), ...(was ? migrationWarnings({ p: next } as never, was.utopia) : [])], // an AI edit is in the runtime's own shape; an update step that can't run is never taken in quietly
     changes: was ? changes(was, next) : [],
     asks: Object.entries(ex).flatMap(([k, l]) => l.map((x) => `${k}: ${x}`)),
     replaces: !!library.get(next.utopia.id),

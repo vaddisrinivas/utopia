@@ -39,7 +39,7 @@ provide("sync", "Where the data is overall and per app, last success and error, 
   const { all, apps } = library.dataStates(), d = diag(), c = library.syncConfig(), on = !!c || !!library.folderAt();
   const about = !on ? w("Sync is off. Everything stays on this device.")
     : all.state === "waiting" ? said(all.why, d.err?.msg) || w("Waiting to sync")
-    : all.state === "conflicted" ? w("{n} changes were made on two devices at once. Both versions are kept: you choose.", { n: all.conflicts })
+    : all.state === "conflicted" ? w("{n} changes were made on two devices at once. Both versions are kept: you choose.", { n: byRecord(library.conflicts().filter((c) => !c.done)).length })
     : all.state === "uploaded" ? w("Everything here has been uploaded.") : w("Your changes are saved here and go at the next sync.");
   return {
     icon: STATE[all.state].icon, headline: STATE[all.state].label(), about,

@@ -933,7 +933,7 @@
 "Selected blocks": "Selected blocks",
 "Clear selection": "Clear selection",
 "What's new": "What's new",
-"Built-in apps open right away after an update.": "Built-in apps open right away after an update.",
+"Future-dated money is not counted yet.": "日期在将来的金额暂不计入。",
 "See": "See",
 "What changed in this release": "What changed in this release",
 "A clear start": "A clear start",
@@ -1333,7 +1333,7 @@
 "Recovered with your earlier sync code. Another note on this relay names a different one. If you changed it, enter the new code in Settings › Sync; if you didn't, someone else may have your code: change it": "已用你之前的同步码恢复。此中继上的另一条记录指向不同的同步码。如果是你更改的，请在设置 › 同步中输入新码；如果不是，可能有他人拿到了你的同步码：请更换",
 "That list changed: look again": "该列表已变化：请重新查看",
 "Search, ask or make": "搜索、提问或创建",
-"What's new in Utopia 2.8.8": "Utopia 2.8.8 新功能",
+"What's new in Utopia 2.8.9": "Utopia 2.8.9 新功能",
 "Add your name and how to reach you. Then you can share your card.": "添加您的姓名和联系方式，然后就可以分享您的名片。",
 "Add your details": "添加您的信息",
 "Done: ${name}": "已完成：${name}",
@@ -2632,5 +2632,8 @@
 "Getting the newest version. Your data stays on this device.": "正在获取最新版本。你的数据保留在此设备上。",
 "You're on mobile data. The download is about 50 MB.": "你正在使用移动数据。下载大小约 50 MB。",
 "No internet connection.": "没有网络连接。",
+"A new version is ready. Reload": "新版本已就绪。重新加载",
+"1 thing today · ${/$sys/feed/news} new": "今天 1 件事 · ${/$sys/feed/news} 条新内容",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week": "1 条笔记 · 置顶 ${/view/s/pinned} · 本周编辑 ${/view/s/week}",
 "": ""
 }

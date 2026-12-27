@@ -1,21 +1,21 @@
 # chorechamps-allowance — Pocket Money
 
 ## data
-start #752553cb0e entrys:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
+start #0b9e62d72e entrys:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "day"
 computed /view/desc = true
 computed /view/list = [{"amount":2,"day":"2026-12-05","id":"s3","kind":"Save…#2ad0262866
 computed /view/s/count = 3
 computed /view/base = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#9f3cddc902
-computed /view/s/total = 2
+computed /view/s/total = 0
 computed /view/s/avg = 3.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/inweek = []
 computed /view/s/week = 0
 computed /view/chart = [{"label":"Earned","value":5},{"label":"Spent","value"…#f84cbee246
 computed /view/s/dow = "sat"
-computed /view/s/money = "2"
-computed /view/s/money_text = "$2.00"
+computed /view/s/money = "0"
+computed /view/s/money_text = "$0.00"
 computed /view/s/left = "0"
 computed /view/months = [{"in":0,"label":"Oct","month":"2025-10","out":0,"valu…#96f72a616e
 computed /view/s/month = "0"
@@ -30,7 +30,7 @@ computed /view/locked = false
 computed /view/ai_names = "Piggy bank, Sticker book, Weekly allowance"
 computed /view/md = "# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance"
 computed /view/shown/count = 3
-computed /view/shown/total = 2
+computed /view/shown/total = 0
 computed /view/shown/week = 0
 reload same; reopen same
 without /entrys: filled
@@ -50,7 +50,7 @@ newer data kept: 2
         Text#lock_btn_t text="Unlock"
     Row#stats visible=true
       Stat#st_count label="Entries" value=3
-      Stat#st_total label="Earned less spent" value=2 caption="$, Saved is not counted"
+      Stat#st_total label="Earned less spent" value=0 caption="$, Saved is not counted"
       Stat#st_week label="Same, last 7 days" value=0 caption="$"
     Stat#money_month label="This month" value="0" currency="USD" caption="" visible=true
     Stat#money_ahead label="Coming up" value="2" currency="USD" visible=true
@@ -172,9 +172,9 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #c8154de246
+  headless ok "Done" #fb07d05334
 after_save args={}
-  headless ok "Done" #6835accfa1
+  headless ok "Done" #a971c0bb9f
 ai_next_do button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -184,7 +184,7 @@ ai_summary button={}
 calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Pocket Money: "}]]
   /ui/added = true
 cancel button={}
-  headless ok "Done" #6835accfa1
+  headless ok "Done" #a971c0bb9f
 delete_row button={"id":"s3"} toast=["Entry deleted"]
   /entrys = [{"amount":5,"day":"2026-12-01","id":"s1","kind":"Earn…#18db80724a
   /view/ai_names = "Sticker book, Weekly allowance"
@@ -197,7 +197,7 @@ delete_row button={"id":"s3"} toast=["Entry deleted"]
   /view/s/avg = 4
   /view/s/count = 2
   /view/shown/count = 2
-  headless ok "Entry deleted" #6835accfa1
+  headless ok "Entry deleted" #a971c0bb9f
 dup button={"amount":2,"day":"2026-12-05","id":"s3","kind":"Saved","note":"Piggy bank"} toast=["Entry copied"] native=[["haptic",null]]
   /entrys = [{"amount":2,"at":"2026-03-14T15:09:26.000Z","day":"20…#795acdff92
   /view/ai_names = "Piggy bank, Piggy bank, Sticker book, Weekly allowance"
@@ -225,7 +225,7 @@ edit button={"id":"s3"} →edit
   /draft/remind = ∅
   /ui/editing = "s3"
   /view/history/0/item = {"amount":2,"day":"2026-12-05","id":"s3","kind":"Saved…#cc0db1964e
-  headless ok "Done" #8db52f7271
+  headless ok "Done" #0d08471a42
 live button={} native=[["invite",null]]
 move_down button={"id":"s1"}
   /entrys/0/amount = 3
@@ -277,11 +277,11 @@ move_up button={"id":"s1"}
   headless refused "Pocket Money: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/day = "2026-03-14"
-  headless ok "Done" #e9122c39bf
+  headless ok "Done" #4711a6250c
 pdf button={} native=[["pdf",{"text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance","title":"Pocket Money"}]]
 print button={} native=[["print",{"text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance","title":"Pocket Money"}]]
 remove button={} toast=["Entry deleted"]
-  headless ok "Entry deleted" #6835accfa1
+  headless ok "Entry deleted" #a971c0bb9f
 row_add args={} native=[["haptic",null]]
   /entrys = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","day":"",…#8c02257790
   /view/ai_names = "Piggy bank, Sticker book, Weekly allowance, New entry"
@@ -294,9 +294,9 @@ row_add args={} native=[["haptic",null]]
   /view/s/avg = 2.5
   /view/s/count = 4
   /view/shown/count = 4
-  headless ok "Done" #26abc7e122
+  headless ok "Done" #6b50aca4c0
 save button={} toast=["Note is required"]
-  headless ok "Note is required" #6835accfa1
+  headless ok "Note is required" #a971c0bb9f
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"chorechamps-allowance.md","text":"# Pocket Money\n\n- Piggy bank\n- Sticker book\n- Weekly allowance"}]]
 share button={} native=[["share","Pocket Money\n• Piggy bank\n• Sticker book\n• Weekly allowance"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
@@ -341,7 +341,7 @@ unlock button={} native=[["unlock",null]]
 {"@call":"if","args":{"condition":{"@call"…#f76e5b65de → "day"
 {"@call":"if","args":{"condition":{"@path"…#99a8d23236 → [{"amount":5,"day":"2026-12-01","id":"s1","kin…#9f3cddc902
 {"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
-{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 2
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 0
 {"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
@@ -349,10 +349,10 @@ unlock button={} native=[["unlock",null]]
 {"@call":"itemHistory","args":{"id":{"@pat…#89be79dd7c → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"join","args":{"list":{"@call":"p…#e3c8e02dd7 → "Piggy bank, Sticker book, Weekly allowance"
 {"@call":"length","args":{"value":{"@path":"/entrys"}}} → 3
-{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$2.00"
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$0.00"
+{"@call":"moneySub","args":{"a":{"@call":"…#261d2aa1ac → "0"
 {"@call":"moneySub","args":{"a":{"@call":"…#40233e1ebe → "0"
 {"@call":"moneySub","args":{"a":{"@call":"…#260bf351f8 → "2"
-{"@call":"moneySub","args":{"a":{"@call":"…#56d2b2ffb4 → "2"
 {"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "0"
 {"@call":"monthly","args":{"date":"day","f…#da5e994b72 → [{"in":0,"label":"Oct","month":"2025-10","out"…#96f72a616e
 {"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
@@ -360,7 +360,7 @@ unlock button={} native=[["unlock",null]]
 {"@call":"pickIn","args":{"field":"kind","…#3bfc8ef6f5 → [{"amount":3,"day":"2026-12-03","id":"s2","kin…#98e3d25b12
 {"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#3712872900 → 3.3
-{"@call":"round","args":{"digits":2,"value…#64423bcb99 → 2
 {"@call":"round","args":{"digits":2,"value…#a6878ce741 → 0
+{"@call":"round","args":{"digits":2,"value…#07b82f4a29 → 0
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

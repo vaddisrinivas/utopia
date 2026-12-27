@@ -1,21 +1,21 @@
 # fuel-budget — Fuel Budget
 
 ## data
-start #b939d70ab8 spends:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
+start #bd0bea59a4 spends:[3] columns:[3] $open:boolean draft:object ui:object view:object settings:object $me:object
 computed /view/sortBy = "date"
 computed /view/desc = true
 computed /view/list = [{"cost":25,"date":"2026-12-09","id":"s3","note":"Erra…#43fa4d1907
 computed /view/s/count = 3
 computed /view/base = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#748d34e709
-computed /view/s/total = 145
+computed /view/s/total = 0
 computed /view/s/avg = 48.3
 computed /view/trend = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
 computed /view/inweek = []
 computed /view/s/week = 0
 computed /view/chart = [{"label":"Commute","value":48},{"label":"Trip","value…#eeb84843a2
 computed /view/s/dow = "sat"
-computed /view/s/money = "145"
-computed /view/s/money_text = "$145.00"
+computed /view/s/money = "0"
+computed /view/s/money_text = "$0.00"
 computed /view/s/left = "0"
 computed /view/months = [{"label":"Oct","month":"2025-10","value":0},{"label":…#f8cf8bc2bb
 computed /view/s/month = "0"
@@ -27,7 +27,7 @@ computed /view/locked = false
 computed /view/ai_names = "Errands, Weekend trip, Commute week"
 computed /view/md = "# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"
 computed /view/shown/count = 3
-computed /view/shown/total = 145
+computed /view/shown/total = 0
 computed /view/shown/week = 0
 reload same; reopen same
 without /spends: filled
@@ -47,7 +47,7 @@ newer data kept: 2
         Text#lock_btn_t text="Unlock"
     Row#stats visible=true
       Stat#st_count label="Spends" value=3
-      Stat#st_total label="Total Cost" value=145 caption="$"
+      Stat#st_total label="Total Cost" value=0 caption="$"
       Stat#st_week label="This week" value=0
     Stat#money_month label="This month" value="0" currency="USD" caption="" visible=true
     Stat#money_ahead label="Coming up" value="145" currency="USD" visible=true
@@ -169,9 +169,9 @@ newer data kept: 2
 
 ## actions
 add_by_voice args={} toast=["Say what to add"]
-  headless ok "Done" #1bdec6e356
+  headless ok "Done" #1a7e8c3b9d
 after_save args={}
-  headless ok "Done" #0743c444e9
+  headless ok "Done" #3e2bcfec90
 ai_next_do button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
@@ -181,7 +181,7 @@ ai_summary button={}
 calendar button={"at":"","title":""} toast=["Added to your calendar"] native=[["addEvent",{"at":"","title":"Fuel Budget: "}]]
   /ui/added = true
 cancel button={}
-  headless ok "Done" #0743c444e9
+  headless ok "Done" #3e2bcfec90
 delete_row button={"id":"s3"} toast=["Spend deleted"]
   /spends = [{"cost":48,"date":"2026-12-01","id":"s1","note":"Comm…#633d21a6cb
   /view/ai_names = "Weekend trip, Commute week"
@@ -193,12 +193,8 @@ delete_row button={"id":"s3"} toast=["Spend deleted"]
   /view/s/ahead = "120"
   /view/s/avg = 60
   /view/s/count = 2
-  /view/s/money = "120"
-  /view/s/money_text = "$120.00"
-  /view/s/total = 120
   /view/shown/count = 2
-  /view/shown/total = 120
-  headless ok "Spend deleted" #0743c444e9
+  headless ok "Spend deleted" #3e2bcfec90
 dup button={"cost":25,"date":"2026-12-09","id":"s3","note":"Errands","type":"Errands"} toast=["Spend copied"] native=[["haptic",null]]
   /spends = [{"at":"2026-03-14T15:09:26.000Z","cost":25,"date":"20…#7b849817c7
   /view/ai_names = "Errands, Errands, Weekend trip, Commute week"
@@ -215,11 +211,7 @@ dup button={"cost":25,"date":"2026-12-09","id":"s3","note":"Errands","type":"Err
   /view/s/ahead = "170"
   /view/s/avg = 42.5
   /view/s/count = 4
-  /view/s/money = "170"
-  /view/s/money_text = "$170.00"
-  /view/s/total = 170
   /view/shown/count = 4
-  /view/shown/total = 170
   headless ok "Spend copied" #3c19b35306
 edit button={"id":"s3"} →edit
   /draft/cost = 25
@@ -230,7 +222,7 @@ edit button={"id":"s3"} →edit
   /draft/type = "Errands"
   /ui/editing = "s3"
   /view/history/0/item = {"cost":25,"date":"2026-12-09","id":"s3","note":"Erran…#f4f718b647
-  headless ok "Done" #93be6924df
+  headless ok "Done" #495cfe7db5
 live button={} native=[["invite",null]]
 move_down button={"id":"s1"}
   /spends/0/cost = 72
@@ -272,11 +264,11 @@ move_up button={"id":"s1"}
   headless refused "Fuel Budget: What it was to change isn't there, so nothing changed"
 new button={} →add
   /draft/date = "2026-03-14"
-  headless ok "Done" #c4e32e1380
+  headless ok "Done" #83fbe6cd1f
 pdf button={} native=[["pdf",{"text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week","title":"Fuel Budget"}]]
 print button={} native=[["print",{"text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week","title":"Fuel Budget"}]]
 remove button={} toast=["Spend deleted"]
-  headless ok "Spend deleted" #0743c444e9
+  headless ok "Spend deleted" #3e2bcfec90
 row_add args={} native=[["haptic",null]]
   /spends = [{"at":"2026-03-14T15:09:26.000Z","cost":0,"date":"","…#d68354f0f0
   /view/ai_names = "Errands, Weekend trip, Commute week, New spend"
@@ -287,9 +279,9 @@ row_add args={} native=[["haptic",null]]
   /view/s/avg = 36.3
   /view/s/count = 4
   /view/shown/count = 4
-  headless ok "Done" #87296c85c9
+  headless ok "Done" #dd24c06f04
 save button={} toast=["Note is required"]
-  headless ok "Note is required" #0743c444e9
+  headless ok "Note is required" #3e2bcfec90
 send_file button={} native=[["shareFile",{"mime":"text/markdown","name":"fuel-budget.md","text":"# Fuel Budget\n\n- Errands\n- Weekend trip\n- Commute week"}]]
 share button={} native=[["share","Fuel Budget\n• Errands\n• Weekend trip\n• Commute week"]]
 speak_add button={} native=[["dictate",null],["haptic",null]]
@@ -332,7 +324,7 @@ unlock button={} native=[["unlock",null]]
 {"@call":"if","args":{"condition":{"@call"…#0ff43930da → "date"
 {"@call":"if","args":{"condition":{"@path"…#d34c30f587 → [{"cost":48,"date":"2026-12-01","id":"s1","not…#748d34e709
 {"@call":"if","args":{"condition":{"@path"…#6b0c103d01 → 3
-{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 145
+{"@call":"if","args":{"condition":{"@path"…#8dd0062009 → 0
 {"@call":"if","args":{"condition":{"@path"…#d89cabb6b6 → 0
 {"@call":"isEmpty","args":{"value":{"@path…#45072f97dd → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/note"}}} → true
@@ -340,16 +332,16 @@ unlock button={} native=[["unlock",null]]
 {"@call":"itemHistory","args":{"id":{"@pat…#e5366c5a10 → [{"at":"","changed":[],"item":null,"why":"now"}]
 {"@call":"join","args":{"list":{"@call":"p…#e3c8e02dd7 → "Errands, Weekend trip, Commute week"
 {"@call":"length","args":{"value":{"@path":"/spends"}}} → 3
-{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$145.00"
+{"@call":"moneyFormat","args":{"currency":…#3e2e37f3f6 → "$0.00"
+{"@call":"moneySub","args":{"a":{"@call":"…#d03e199f95 → "0"
 {"@call":"moneySub","args":{"a":{"@path":"…#63933cc0b9 → "0"
 {"@call":"moneySum","args":{"field":"cost"…#5d1a170154 → "0"
 {"@call":"moneySum","args":{"field":"cost"…#4ab4effe8f → "145"
-{"@call":"moneySum","args":{"field":"cost"…#a2e52be4a8 → "145"
 {"@call":"monthly","args":{"date":"date","…#0c8c65fa44 → [{"label":"Oct","month":"2025-10","value":0},{…#f8cf8bc2bb
 {"@call":"not","args":{"value":{"@path":"/view/locked"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#913ef8871b → true
 {"@call":"required","args":{"value":{"@pat…#77bd814e4d → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#a74e932e3a → 48.3
-{"@call":"round","args":{"digits":2,"value…#7e391cca61 → 145
+{"@call":"round","args":{"digits":2,"value…#f86ff5f2db → 0
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"weekday","args":{"date":{"@call"…#f647fee0d2 → "sat"

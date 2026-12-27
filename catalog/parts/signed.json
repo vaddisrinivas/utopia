@@ -98,21 +98,111 @@
    "@call": "moneySub",
    "args": {
     "a": {
-     "@call": "moneySum",
-     "args": {
-      "list": {
-       "@path": "/view/in"
-      },
-      "field": "{{num}}"
+     "$if": "back",
+     "then": {
+      "@call": "moneySub",
+      "args": {
+       "a": {
+        "@call": "moneySum",
+        "args": {
+         "list": {
+          "@path": "/view/in"
+         },
+         "field": "{{num}}"
+        }
+       },
+       "b": {
+        "@call": "moneySum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/view/in"
+           },
+           "above": {
+            "{{date}}": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "today",
+                "args": {}
+               },
+               "~"
+              ]
+             }
+            }
+           }
+          }
+         },
+         "field": "{{num}}"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "moneySum",
+      "args": {
+       "list": {
+        "@path": "/view/in"
+       },
+       "field": "{{num}}"
+      }
      }
     },
     "b": {
-     "@call": "moneySum",
-     "args": {
-      "list": {
-       "@path": "/view/out"
-      },
-      "field": "{{num}}"
+     "$if": "back",
+     "then": {
+      "@call": "moneySub",
+      "args": {
+       "a": {
+        "@call": "moneySum",
+        "args": {
+         "list": {
+          "@path": "/view/out"
+         },
+         "field": "{{num}}"
+        }
+       },
+       "b": {
+        "@call": "moneySum",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/view/out"
+           },
+           "above": {
+            "{{date}}": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "today",
+                "args": {}
+               },
+               "~"
+              ]
+             }
+            }
+           }
+          }
+         },
+         "field": "{{num}}"
+        }
+       }
+      }
+     },
+     "else": {
+      "@call": "moneySum",
+      "args": {
+       "list": {
+        "@path": "/view/out"
+       },
+       "field": "{{num}}"
+      }
      }
     }
    }

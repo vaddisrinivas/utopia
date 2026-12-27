@@ -19,11 +19,15 @@ describe("in less out", () => {
     expect(shown(id)).toContain(label);
     expect(shown(id)).not.toMatch(/Total (Balance|Amount)|\/view\/s\/avg/);
   });
-  it.each([["cash-flow", "entries", "amount", "dir", "date", "In", "Out"], ["allowance-bank", "entries", "amt", "kind", "date", "Gift", "Spent"], ["chorechamps-allowance", "entrys", "amount", "kind", "day", "Earned", "Spent"]])("%s: the last 7 days are in less out too, without what is still to come; the chart shows what went out", (id, list, num, kind, date, plus, minus) => {
+  it.each([["cash-flow", "entries", "amount", "dir", "date", "In", "Out", -220.2], ["allowance-bank", "entries", "amt", "kind", "date", "Gift", "Spent", -720.2], ["chorechamps-allowance", "entrys", "amount", "kind", "day", "Earned", "Spent", -720.2]])("%s: the last 7 days are in less out too, without what is still to come (a forecast's total has it); the chart shows what went out", (id, list, num, kind, date, plus, minus, total) => {
     const row = (i: string, n: number, k: string, d: number) => ({ id: i, [num]: n, [kind]: k, [date]: day(d) });
     const v = view(id, { [list]: [row("a", 10.1, plus, 0), row("b", 30.3, minus, -2), row("c", 500, plus, 3), row("d", 700, minus, -30)] });
-    expect([v.s.week, v.s.total]).toEqual([-20.2, -220.2]);
+    expect([v.s.week, v.s.total]).toEqual([-20.2, total]);
     expect(v.trend.reduce((n, x) => n + x.value, 0)).toBe(30.3);
+  });
+  it("cash-flow: an entry with no direction counts as money in, in the total as in the week; one dated ahead is in the forecast total only", () => {
+    const v = view("cash-flow", { entries: [{ id: "a", amount: 40, date: day(0) }, { id: "b", amount: 15, dir: "Out", date: day(0) }, { id: "c", amount: 500, date: day(1) }] });
+    expect([v.s.total, v.s.week, Number(v.s.month)]).toEqual([525, 25, 25]);
   });
   it("this month is in less out as well, and the Table view adds up no column that holds both", () => {
     const now = view("cash-flow", { entries: [{ id: "a", amount: 10, dir: "In", date: day(0) }, { id: "b", amount: 30, dir: "Out", date: day(0) }, { id: "c", amount: 500, dir: "In", date: day(-70) }] });

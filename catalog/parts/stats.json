@@ -46,12 +46,69 @@
     "@call": "round",
     "args": {
      "value": {
-      "@call": "sum",
-      "args": {
-       "list": {
-        "@path": "/{{items}}"
+      "$if": "back",
+      "then": {
+       "$if": "has_money",
+       "then": {
+        "@call": "sub",
+        "args": {
+         "a": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@path": "/{{items}}"
+           },
+           "field": "{{num}}"
+          }
+         },
+         "b": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/{{items}}"
+             },
+             "above": {
+              "{{date}}": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "~"
+                ]
+               }
+              }
+             }
+            }
+           },
+           "field": "{{num}}"
+          }
+         }
+        }
        },
-       "field": "{{num}}"
+       "else": {
+        "@call": "sum",
+        "args": {
+         "list": {
+          "@path": "/{{items}}"
+         },
+         "field": "{{num}}"
+        }
+       }
+      },
+      "else": {
+       "@call": "sum",
+       "args": {
+        "list": {
+         "@path": "/{{items}}"
+        },
+        "field": "{{num}}"
+       }
       }
      },
      "digits": 2

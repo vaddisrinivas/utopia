@@ -810,8 +810,8 @@
 "Selected blocks",
 "Clear selection",
 "What's new",
-"What's new in Utopia 2.8.8",
-"Built-in apps open right away after an update.",
+"What's new in Utopia 2.8.9",
+"Future-dated money is not counted yet.",
 "Got it",
 "See",
 "What changed in this release",
@@ -2459,5 +2459,8 @@
 "Getting the newest version. Your data stays on this device.",
 "You're on mobile data. The download is about 50 MB.",
 "No internet connection.",
+"A new version is ready. Reload",
+"1 thing today · ${/$sys/feed/news} new",
+"1 note · ${/view/s/pinned} pinned · ${/view/s/week} edited this week",
 ""
 ]

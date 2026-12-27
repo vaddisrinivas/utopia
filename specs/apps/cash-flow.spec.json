@@ -34,7 +34,8 @@
    {
     "key": "date",
     "label": "Date",
-    "type": "date"
+    "type": "date",
+    "ahead": true
    }
   ],
   "seed": [
@@ -67,51 +68,6 @@
  },
  "extras": {
   "computed": {
-   "/view/s/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "exclude",
-          "args": {
-           "list": {
-            "@path": "/entries"
-           },
-           "where": {
-            "dir": "Out"
-           }
-          }
-         },
-         "field": "amount"
-        }
-       },
-       "b": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/entries"
-           },
-           "where": {
-            "dir": "Out"
-           }
-          }
-         },
-         "field": "amount"
-        }
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
    "/view/s/week": {
     "@call": "round",
     "args": {
@@ -245,13 +201,13 @@
     }
    },
    "/view/in": {
-    "@call": "filter",
+    "@call": "exclude",
     "args": {
      "list": {
       "@path": "/entries"
      },
      "where": {
-      "dir": "In"
+      "dir": "Out"
      }
     }
    },

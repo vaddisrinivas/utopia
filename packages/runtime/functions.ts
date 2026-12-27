@@ -272,7 +272,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   fromDevice: f("any", ({ list: l }) => Cal.fromDevice(l)),
   mergeSync: f("any", ({ local, remote, src, since, window, readOnly }) => Cal.mergeSync(local, remote, String(src ?? ""), String(since ?? ""), String(window ?? ""), toBoolean(readOnly))),
   addLink: f("string", ({ item }) => (isRow(item) ? Cal.addLink(item) : "")),
-  hereZone: f("string", () => Cal.hereZone()),
+  hereZone: f("string", ({ zone }) => { if (!zone) return Cal.hereZone(); try { new Intl.DateTimeFormat("en", { timeZone: String(zone) }); return String(zone); } catch { return ""; } }), // error-ok: with `zone`, that zone, or "" for a made-up one (the app says so)
   /** Rows whose `field` is one of `values` (an empty list keeps all): several calendars shown at once. */
   pickIn: f("any", ({ list: l, field: k, values }) => (Array.isArray(values) && values.length ? list(l).filter((r) => values.includes(field(r, k))) : list(l))),
   agendaText: f("string", ({ list: l }) => Cal.agendaText(l)),

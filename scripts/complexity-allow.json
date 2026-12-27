@@ -208,7 +208,7 @@
   "src/shell/sys/discover.ts": ["sheet 26"],
   "src/shell/sys/import.ts": ["anon 24"],
   "src/shell/sys/library.ts": ["anon 17"],
-  "src/shell/sys/open.ts": ["anon 20", "warm 16"],
+  "src/shell/sys/open.ts": ["anon 20"],
   "src/shell/sys/page.ts": ["view 20"],
   "src/shell/sys/play.ts": ["anon 21", "list>anon 16"],
   "src/shell/sys/share.ts": ["anon 17"],

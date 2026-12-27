@@ -161,6 +161,38 @@ describe("CI and release split", () => {
       expect(Object.keys(on).filter((k) => k !== "workflow_dispatch" && k !== "workflow_call"), f).toEqual(f === "ci.yml" ? ["push", "pull_request", "schedule"] : f === "nightly-quality.yml" ? ["schedule"] : []); // CI1 (ADR 0089, tier T2): ci.yml re-checks every push and pull request in clean Linux runners, nightly-quality.yml runs on a schedule
     }
   });
+  describe("what a push leaves to the nightly run", () => {
+    type Job = { if?: string; strategy?: { matrix: { browser?: string; part?: number[] } }; steps: { run?: string; env?: Record<string, string> }[] };
+    const jobs = (parse(ci) as { jobs: Record<string, Job> }).jobs;
+    const nightly = "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'";
+    it("coverage and its floors run only nightly and on demand", () => {
+      for (const name of ["coverage", "coverage-floors"]) expect(jobs[name]!.if, name).toBe(nightly);
+    });
+    it("WebKit opens the apps only nightly and on demand, Chromium on push too", () => {
+      expect(jobs.apps!.strategy!.matrix.browser).toBe(`\${{ fromJSON((${nightly}) && '["chromium","webkit"]' || '["chromium"]') }}`);
+      expect(jobs.apps!.if).toBe("github.event_name != 'pull_request'");
+    });
+    it("each browser opens every app once, in four parts", () => {
+      expect(jobs.apps!.strategy!.matrix.part).toEqual([1, 2, 3, 4]);
+      expect(jobs.apps!.steps.find((s) => s.run?.includes("--shard"))!.run).toContain('--shard="$PART/4"');
+    });
+    // The summary job's own script, run on made-up results.
+    const verdict = (event: string, results: Record<string, string>) => {
+      const needs = Object.fromEntries(Object.entries({ static: "success", coverage: "success", "coverage-floors": "success", apps: "success", ...results }).map(([k, result]) => [k, { result }]));
+      return spawnSync("bash", ["-eo", "pipefail", "-c", jobs.ci!.steps[0]!.run!], { env: { ...process.env, EVENT: event, NEEDS: JSON.stringify(needs) } }).status === 0;
+    };
+    it("the result passes a push that skipped coverage, and fails any failed job", () => {
+      expect(jobs.ci!.steps[0]!.env!.EVENT).toBe("${{ github.event_name }}");
+      expect(verdict("push", { coverage: "skipped", "coverage-floors": "skipped" })).toBe(true);
+      for (const event of ["push", "schedule"]) for (const result of ["failure", "cancelled"]) expect(verdict(event, { apps: result }), `${event} ${result}`).toBe(false);
+    });
+    it("the result still requires coverage and every app nightly and on demand", () => {
+      for (const event of ["schedule", "workflow_dispatch"]) {
+        expect(verdict(event, {}), event).toBe(true);
+        for (const name of ["coverage", "coverage-floors", "apps"]) expect(verdict(event, { [name]: "skipped" }), `${event} ${name}`).toBe(false);
+      }
+    });
+  });
   it("the web app is built once per run and shared by artifact", () => {
     expect(ci).toMatch(/name: web\n/);
     expect(read(".github/workflows/devices.yml")).toContain("inputs.web_built");

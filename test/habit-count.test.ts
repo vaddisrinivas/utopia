@@ -24,3 +24,15 @@ it.each([0, "0", "", undefined])("no goal (%j): no count shown, one +1 ticks it"
   await a.act("check", { id: "a", done: false, streak: 0, name: "Water", do: "plus", count: 0, goal });
   expect(a.rows("habits")[0].done).toBe(true);
 });
+
+it("+1 is a button that says +1, not the row's chevron", () => {
+  const all = pkg.messages.flatMap((m) => (m as { createSurface?: { components: Record<string, unknown>[] } }).createSurface?.components ?? []);
+  const by = (id: unknown) => all.find((c) => c.id === id)!;
+  expect(by("list").actions ?? []).toEqual([]); // a row's only action is drawn as ">"
+  expect((by("row_btns").children as string[]).map((id) => by(by(id).child)?.text)).toContain("+1");
+});
+
+it("a long name ends in … instead of being cut off", () => {
+  const all = pkg.messages.flatMap((m) => (m as { createSurface?: { components: Record<string, unknown>[] } }).createSurface?.components ?? []);
+  expect(all.find((c) => c.id === "row_name")!.maxLines).toBe(2);
+});

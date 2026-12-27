@@ -69,67 +69,6 @@
  },
  "extras": {
   "computed": {
-   "/view/s/total": {
-    "@call": "round",
-    "args": {
-     "value": {
-      "@call": "sub",
-      "args": {
-       "a": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "exclude",
-          "args": {
-           "list": {
-            "@call": "exclude",
-            "args": {
-             "list": {
-              "@path": "/entrys"
-             },
-             "where": {
-              "kind": "Saved"
-             }
-            }
-           },
-           "where": {
-            "kind": "Spent"
-           }
-          }
-         },
-         "field": "amount"
-        }
-       },
-       "b": {
-        "@call": "sum",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@call": "exclude",
-            "args": {
-             "list": {
-              "@path": "/entrys"
-             },
-             "where": {
-              "kind": "Saved"
-             }
-            }
-           },
-           "where": {
-            "kind": "Spent"
-           }
-          }
-         },
-         "field": "amount"
-        }
-       }
-      }
-     },
-     "digits": 2
-    }
-   },
    "/view/s/week": {
     "@call": "round",
     "args": {
