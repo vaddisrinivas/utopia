@@ -121,8 +121,11 @@ test("four people share one app", async ({ person }) => {
   await allowIfAsked(po);
   await sample(po); // a fresh app opens empty (ADR 0077): the owner loads the sample rows (members, Cabin rental) before sharing
   await openShare(po);
-  await po.getByLabel("Relay URL").fill(relay);
+  const field = po.getByLabel("Relay URL");
+  await expect(async () => { await field.fill(relay); await po.waitForTimeout(300); await expect(field).toHaveValue(relay, { timeout: 1 }); }, "the relay typed stays: WebKit on Linux wiped it while the page settled, and a blank one means the public relays").toPass({ timeout: 15_000 });
+  const local = po.waitForRequest((r) => r.url().startsWith(relay));
   await po.getByRole("button", { name: "Start sharing" }).click();
+  await local; // the share goes over the local relay, never the public ones
   await po.getByRole("button", { name: "Copy link" }).click();
   const link = await po.evaluate(() => (window as unknown as { __clip: string }).__clip);
   check("the owner starts sharing: one signed, sealed invite link (ADR 0044; the relay is inside the seal, not readable)", typeof link === "string" && /^(https:\/\/[^#]+\/open#)?utopia-invite:[0-9A-Za-z-]{12,14}~[0-9a-f]+$/.test(link), JSON.stringify(link)?.slice(0, 200));
@@ -132,7 +135,7 @@ test("four people share one app", async ({ person }) => {
   // 2. B and C paste the link into the one box; D uses Settings → Storage → All your devices → More
   await step("B joins from the one box", () => joinByBox(pb, link));
   await step("C joins from the one box", () => joinByBox(pc, link));
-  await step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await opened(pd); });
+  await step("D joins from Settings → Storage → More", async () => { await joinBySettings(pd, link); await opened(pd); await pd.waitForLoadState("networkidle"); await pd.goto(`${url}/app/${APP}`, { waitUntil: "networkidle" }); await opened(pd); });
   const codes = { B: await codeOf(pb), C: await codeOf(pc), D: await codeOf(pd) };
   check("each joined device shows 'waiting for the owner' with a short code", Object.values(codes).every((c) => /^[0-9A-F]{4}·[0-9A-F]{4}$/.test(c)) && new Set(Object.values(codes)).size === 3, JSON.stringify(codes));
 
