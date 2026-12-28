@@ -199,3 +199,14 @@ describe("a share's round that runs by itself", () => {
     try { expect((await during(b, () => poll(b))).writes).toContain(FULL); } finally { vi.restoreAllMocks(); }
   });
 });
+// The share's space and the person's own hold the same app, each with the fields in an order of its own: the one's round must not count as a change for the other's.
+it.each(["the share", "the own devices"])("an app that is shared and also synced to one's own devices comes to rest when %s and the other brought a new field each", async (first) => {
+  const { a, b } = await pair(), c = device(2), code = newCode(), add = (d: Dev, o: object) => on(d).save("notes", { ...on(d).data("notes"), ...o } as never);
+  const round = async (d: Dev) => { let asked = 0; d.prog.library.syncSoon = (() => void asked++) as never; const kept = on(d).history("notes").length; await on(d).sync(); await new Promise((r) => setTimeout(r, 50)); d.prog.library.syncSoon = (() => undefined) as never; return { asked, kept: on(d).history("notes").length - kept }; };
+  on(a).setSync({ relay, code } as never); await round(a); on(c).setSync({ relay, code } as never); await round(c); await round(a); await still(a, b);
+  add(b, { zeta: 1, nest: { z: 1 } }); await poll(b); add(c, { omega: 1, nest: { o: 1 } }); await turn.run(c, () => c.prog.library.syncRelay());
+  if (first === "the share") await poll(a);
+  for (let i = 0; i < 4; i++) await round(a);
+  expect(on(a).data("notes")).toMatchObject({ zeta: 1, omega: 1 });
+  for (let i = 0; i < 3; i++) expect(await round(a), `round ${i + 1}`).toEqual({ asked: 0, kept: 0 });
+});

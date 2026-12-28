@@ -9,8 +9,7 @@ import { library } from "@utopia/device/device";
 import { cred, setCred } from "@utopia/runtime/connectors";
 import { redirectUri } from "@utopia/runtime/oauth";
 import { unlockFirst } from "@utopia/device/ownLock";
-import { install as installNotion, oauthToken, outJson, sendOut } from "@utopia/import/notionBridge";
-import { NotionApi, PUBLIC_LINK_NOTE, importFromNotion, parseNotionLink, searchNotion, type Created, type Found } from "@utopia/blocks/notionApi";
+import type { Created, Found, NotionApi } from "@utopia/blocks/notionApi";
 import { sendFile } from "@utopia/sync/files";
 import { ops, provide, system } from "../capabilities";
 import { said, w } from "../strings/localize";
@@ -18,20 +17,21 @@ import { UserError } from "@utopia/util/say";
 import { lazyApp } from "./kit";
 const app = lazyApp("notion");
 
+const notionApi = () => import("@utopia/blocks/notionApi"), bridge = () => import("@utopia/import/notionBridge"); // loaded at the first button here: no other screen needs them (ADR 0063)
 const KEY = "notion", CLIENT = "notion.client"; // connector accounts: the token, and your OAuth client (id in `user`, secret in `token`)
 const web = isWeb();
 const s = (v: unknown) => String(v ?? "").trim(), one = <T,>(x: T | false | "" | undefined | null) => (x ? [x] : []);
 let st: { err?: string; info?: string; found?: Found[]; picked: Set<string>; app?: string; links: Created[]; busy?: boolean } = { picked: new Set(), links: [] };
 const token = () => cred(KEY)?.token ?? "";
-const api = () => new NotionApi(token());
+const api = async (t = token()): Promise<NotionApi> => new (await notionApi()).NotionApi(t);
 const fail = (e: unknown) => { st.err = said(e, false) || w("Notion didn't answer"); st.busy = false; };
 const pkg = () => library.all().find((a) => a.utopia.id === st.app);
 /** Notion's API sends no browser (CORS) headers: everything here works in the phone and desktop apps. */
 const needApp = () => (web ? w("Notion's API can't be reached from a browser. Use the phone or desktop app for this.") : "");
 
-async function refresh() { st.found = await searchNotion(api()); }
+async function refresh() { st.found = await (await notionApi()).searchNotion(await api()); }
 async function use(t: string) {
-  const r = new NotionApi(t);
+  const r = await api(t);
   await r.req("GET", "/users/me"); // a wrong token is never kept
   setCred(KEY, { token: t });
   await refresh();
@@ -56,14 +56,14 @@ provide("notion", "Notion import and export: connection, the pages found, the ap
 
 const run = async (f: () => Promise<void>) => { if (st.busy) return; st.err = ""; st.info = ""; st.busy = true; try { await f(); } catch (e) { fail(e); } st.busy = false; };
 
-const install = (x: Awaited<ReturnType<typeof importFromNotion>>) => installNotion(x, tell);
+const bringIn = async (from: { id: string; kind?: Found["kind"] }[]) => (await bridge()).install(await (await notionApi()).importFromNotion(await api(), from), tell);
 
 ops("notion", {
   link: ["Import a pasted Notion link; says plainly when the official API can't read it without a token", "text:string", (a) => run(async () => {
-    const l = parseNotionLink(s(a.text));
+    const { parseNotionLink, PUBLIC_LINK_NOTE } = await notionApi(), l = parseNotionLink(s(a.text));
     if (!l) throw new UserError("That doesn't look like a Notion link");
     if (!token()) throw new UserError("Public Notion pages can't be fetched without signing in. {note}", { note: w(PUBLIC_LINK_NOTE) });
-    const n = install(await importFromNotion(api(), [{ id: l.id }]));
+    const n = await bringIn([{ id: l.id }]);
     toast(w("Imported {n} from Notion", { n }));
   })],
   token: ["Connect with an integration token (kept with your other connector secrets) and list what it can see", "token:string", (a) => run(async () => {
@@ -81,7 +81,7 @@ ops("notion", {
   signIn: ["Sign in with Notion using your own OAuth client (PKCE and the redirect like Drive); no client id or secret ships with Utopia", "", () => run(async () => {
     const c = cred(CLIENT);
     if (!c?.user) throw new UserError("Paste your own Notion client id first: notion.so/my-integrations, a public integration");
-    const token = await oauthToken(c, w);
+    const token = await (await bridge()).oauthToken(c, w);
     setCred(KEY, { oauth: true, user: c.user, token });
     await refresh();
     st.info = w("Signed in. Pick pages or databases to import.");
@@ -91,7 +91,7 @@ ops("notion", {
   importPicked: ["Import the ticked pages and databases as Utopia apps", "", () => run(async () => {
     const t = (st.found ?? []).filter((f) => st.picked.has(f.id));
     if (!t.length) throw new UserError("Tick at least one page or database");
-    const n = install(await importFromNotion(api(), t.map((f) => ({ id: f.id, kind: f.kind }))));
+    const n = await bringIn(t.map((f) => ({ id: f.id, kind: f.kind })));
     st.picked.clear();
     toast(w("Imported {n} from Notion", { n }));
   })],
@@ -99,7 +99,7 @@ ops("notion", {
   json: ["Export Notion JSON: the selected app as a Notion API JSON file, where it maps", "", () => run(async () => {
     const p = pkg();
     if (!p) throw new UserError("Choose an app first");
-    const x = await unlockFirst(p.utopia.id, () => outJson(p));
+    const { outJson } = await bridge(), x = await unlockFirst(p.utopia.id, () => outJson(p));
     if (!x.databases.length && !x.pages.length) throw new UserError("This app has no lists that map to Notion");
     await sendFile(`${p.utopia.id}.notion.json`, JSON.stringify(x, null, 2), "application/json", p.name);
     if (hasLocked(p.utopia.id, library.data(p.utopia.id))) toast(w("Not in this file: {what}.", { what: w("locked entries") }));
@@ -108,7 +108,7 @@ ops("notion", {
     const p = pkg(), parent = [...st.picked].reverse().flatMap((id) => st.found?.find((f) => f.id === id && f.kind === "page") ?? [])[0]; // the one ticked last
     if (!p) throw new UserError("Choose an app first");
     if (!parent) throw new UserError("Tick the page the new pages go under");
-    const r = await unlockFirst(p.utopia.id, () => sendOut(api(), p, parent, w));
+    const { sendOut } = await bridge(), to = await api(), r = await unlockFirst(p.utopia.id, () => sendOut(to, p, parent, w));
     st.links = r.links;
     st.info = r.info;
   })],

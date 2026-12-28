@@ -22,7 +22,7 @@ import { asksAny, asksMore, catalogFile, dataVersionOf, extraAsks, initialData, 
 import { accessChanged, forget, perms, workspaces } from "@utopia/runtime/perms";
 import { canWait, onlyThese, openThings, withYes, without } from "@utopia/runtime/openAsks";
 import { startersNow } from "@utopia/runtime/startersLoad";
-import { canon } from "@utopia/util/json";
+import { canon, sameContent } from "@utopia/util/json";
 import { forgetAllowed, pinCreds } from "@utopia/runtime/connectors";
 import { admit, follows, keyOf, learn, contentOf, rev, ring, sameAsOneOf, stolen, verify, type Ring, type Signed, type Signature } from "@utopia/spec/sign";
 import { Busy, filesIn, homeFolders, putFiles, syncFolder, type Snapshot } from "@utopia/sync/folder";
@@ -1136,7 +1136,7 @@ const offAsBefore = (id: string) => { const was = library.trash().find((t) => t.
 const noteAhead = (id: string, had: UtopiaPackage, pkg: UtopiaPackage | undefined, signer: boolean) => { const form = pkg?.utopia ? dataVersionOf(pkg) : 0; if (form > dataVersionOf(had)) write(`utopia:ahead:${id}`, { form, signer }); };
 const noLongerAhead = (id: string) => { if (ls().getItem(`utopia:ahead:${id}`) != null) ls().removeItem(`utopia:ahead:${id}`); };
 /** Whether another device changed this app: its data, or (`same` is false) its file. */
-const changedThere = (d: unknown, sent: unknown, same: boolean) => (!!d && !!sent && JSON.stringify(d) !== JSON.stringify(sent)) || !same;
+const changedThere = (d: unknown, sent: unknown, same: boolean) => (!!d && !!sent && !sameContent(d, sent)) || !same;
 /** Its later requests are above its earlier ones, also when the clock was set back in between. */
 function fromHere({ app, owner }: LiveShare) {
   const at = Math.max(Date.now(), read<number>("utopia:askedAt", 0) + 1);
@@ -1288,7 +1288,7 @@ export const library = {
     if (data !== given) queueMicrotask(() => changed({ why: "sync" })); // open screens read the ids given
     const no = refusal(id, before, data); // only a reader of the share it is in
     if (no) throw no;
-    if (before && JSON.stringify(before) === JSON.stringify(data)) return; // nothing changed: no write, no rules, no sync (a sync's reload saves the same data back)
+    if (before && sameContent(before, data)) return; // nothing changed: no write, no rules, no sync (a sync's reload saves the same data back, its fields in the order the open app has them)
     const only = stale(id, whole ? undefined : before);
     if (only) throw new UserError(only);
     mustFit(whole ? null : library.get(id), data);

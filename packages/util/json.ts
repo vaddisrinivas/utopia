@@ -19,6 +19,9 @@ export const deepEqual = (a: unknown, b: unknown): boolean => a === b || (Array.
 /** Equal when they stringify alike (key order counts, undefined members do not). */
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+/** `same`, but for the order of the keys, at any depth. The long way only for texts of one length: every save asks this. */
+export const sameContent = (a: unknown, b: unknown): boolean => { const x = JSON.stringify(a), y = JSON.stringify(b); return x === y || (x?.length === y?.length && canon(a) === canon(b)); };
+
 /** A deep copy through JSON: drops undefined and functions on purpose (unlike structuredClone). */
 export const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 

@@ -529,6 +529,9 @@
  "test/notion-bridge.test.ts": [
   "notes"
  ],
+ "test/notion-screen.test.ts": [
+  "notes"
+ ],
  "test/notion-web.test.ts": [
   "system/notion"
  ],
@@ -614,6 +617,7 @@
  "test/quickadd-warm.test.tsx": [
   "my-day"
  ],
+ "test/quiet-sync.test.tsx": "all",
  "test/quirk1-share.test.ts": "all",
  "test/record-over.test.ts": "all",
  "test/recovery.test.ts": "all",

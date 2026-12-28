@@ -28,6 +28,10 @@ describe("startup bundle", () => {
     expect(entry()).not.toContain("bwipp_auspost");
     expect(readdirSync(js).some((f) => f.startsWith("bwip-js-")) && readdirSync(js).some((f) => f.startsWith("fit-parser-"))).toBe(true);
   });
+  it("loads the Notion bridge at the first button of Settings › Notion, not at start", () => {
+    expect(entry()).not.toContain("Before a Notion import"); // packages/import/notionBridge.ts, which brings the interface and the converters
+    expect(readdirSync(js).some((f) => f.startsWith("notionBridge-"))).toBe(true);
+  });
   it("keeps app JSON out of the entry JS: only the names in scripts/bundled-apps.json (a list that only shrinks; owner target 3); every system app but Home, its layout and Navigation is its own chunk (PERF3)", () => {
     const found = new Set([...entry().matchAll(/spec:"2",name:"([^"]+)"/g)].map((m) => m[1]));
     const allowed = new Set((JSON.parse(readFileSync("scripts/bundled-apps.json", "utf8")) as { names: string[] }).names);

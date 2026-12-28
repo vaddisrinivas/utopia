@@ -28,6 +28,7 @@ test("every app's settings page", async ({ person }) => {
   check("the menu is Share, Park with a note and Settings", /Share link/.test(menu) && /QR code/.test(menu) && /Park with a note/.test(menu) && !/Share data live|Remix with AI|Import CSV|Export a list/.test(menu));
   await phone.getByRole("dialog").getByRole("button", { name: "Settings", exact: true }).click();
   await phone.waitForURL(/\/app\/deep-focus\/settings/);
+  await phone.getByRole("button", { name: /^Focus minutes/ }).waitFor({ timeout: 15_000 }); // the address changes first, the page's own file comes a moment later
   const page1 = await body(phone);
   check("sections in order: options, People, Permissions, Data, About, Remove", [...page1.matchAll(/Options|People|Permissions|Notifications & background|Data|About|Remove/g)].map((m) => m[0]).join().replace(/^Options,/, "").length > 0 && page1.indexOf("People") < page1.indexOf("Permissions") && page1.indexOf("Permissions") < page1.indexOf("About") && page1.indexOf("About") < page1.lastIndexOf("Remove"));
   
