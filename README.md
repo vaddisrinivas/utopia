@@ -8,6 +8,7 @@ The source of the 1,115 built-in tool apps, kept off `master` the way the apps l
 - `scripts/build-tools.mts`: bundles each family into one script, signs the index with the publisher key (same signing as the apps catalog).
 - `scripts/tools-list.mts`: rewrites `list.json` and `catalog.json` after a tool changes.
 - `sdk/`: the TypeScript SDK, put aside when it left the core in 2.8.10; not a tool ([sdk/README.md](sdk/README.md)).
+- `handtools/`: scripts run by hand, put aside when they left the core in 2.8.10; not tools ([handtools/README.md](handtools/README.md)).
 - `dist/`: the last published build (`index.json` + `<family>.<sha>.js`). The Pages build copies it to `/toolpack/`.
 
 Work on it from a `master` checkout:
