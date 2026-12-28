@@ -1,5 +1,5 @@
 // @no-shell
-import { catalogApps } from "../scripts/lib/catalog";
+import { keptApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { asksMore, lint, neededPerms, type UtopiaPackage } from "@utopia/runtime/package";
 
@@ -18,7 +18,7 @@ describe("unused permissions", () => {
     expect(unused(p)).toEqual(["permission location: no op needs it; remove it"]);
   });
   it("every app in apps/ asks for nothing it doesn't use", () => {
-    for (const p of catalogApps()) expect(unused(p), p.utopia.id).toEqual([]);
+    for (const p of keptApps()) expect(unused(p), p.utopia.id).toEqual([]);
   });
 });
 

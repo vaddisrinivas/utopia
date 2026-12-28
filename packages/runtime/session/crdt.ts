@@ -1,7 +1,7 @@
 import { createMergeableStore, getCellHash, getHash, getHlcFunctions, getRowHash, getTableHash, getTablesHash, type MergeableStore } from "tinybase";
 import { parseJson } from "@utopia/util/json";
 import { UserError, w } from "@utopia/util/say";
-import { isObj } from "@utopia/util/obj";
+import { isObj, listWith, rowIn } from "@utopia/util/obj";
 import { canon, clone } from "@utopia/util/json";
 import { DEVICE_STATE, FORM } from "@utopia/util/keys";
 import { idList, repair } from "@utopia/util/rowids";
@@ -33,7 +33,7 @@ import { hasCounts, fieldOf, isSum, readText, startOf, totalOf } from "./counted
 type Json = unknown;
 type Obj = Record<string, Json>;
 type Rows = Map<string, Record<string, string>>;
-const T = "j", K = "k", F = "f", D = "d", H = "h", ORD = "\0o", WORK = '["workspaces"]', VAULT = '["vault"]'; // legacy vault rows from an older device are dropped on the way in; secrets stay on the device (commit 8d577fb5d)
+const T = "j", K = "k", F = "f", D = "d", H = "h", ORD = "\0o", WORK = '["workspaces"]', VAULT = '["vault"]';
 const ATOMIC = new Set<string>(["vault", ...fieldsIn("whole")]); // never mixed cell by cell
 /** Names the row form has other uses for (or that no plain object can be given): an object holding one is kept as one cell, its JSON text, as an array is. Every version reads that. */
 const oddName = (k: string) => k === "" || k === ORD || k === "__proto__";
@@ -104,7 +104,7 @@ export function unflatten(rows: Record<string, Record<string, unknown>>): Json {
   const build = (n: Node): Json => {
     if ("" in n.cells && !n.kids.size) return JSON.parse(n.cells[""]);
     const items = [...n.kids.values()].filter(([s]) => Array.isArray(s));
-    const list: Json = ORD in n.cells ? JSON.parse(n.cells[ORD]) : undefined; // 2.8.7 wrote an object's own field of that name here: then it isn't a list's order
+    const list: Json = ORD in n.cells ? JSON.parse(n.cells[ORD]) : undefined; // an object's own field may have that name (2.8.7 wrote it here): then it isn't a list's order
     if (items.length || Array.isArray(list)) {
       const ord: unknown[] = Array.isArray(list) ? list : [], place = new Map(ord.map((o, i): [unknown, number] => [o, i]).reverse()), at = (id: unknown) => place.get(id) ?? -1;
       return items
@@ -145,7 +145,7 @@ export const HORIZON = 180 * 864e5, MONTH = 30 * 864e5, CONFLICT_DAYS = 365, CON
 type Stamped = [string | null, string, number]; // value (null: deleted), stamp, hash
 type Tables = Record<string, [Record<string, [Record<string, Stamped>, string, number]>, string, number]>;
 const [, , encodeHlc, decodeHlc] = getHlcFunctions();
-const tables = (c: Content): Tables => (c as { 0?: { 0?: Tables } })?.[0]?.[0] ?? {};
+export const tables = (c: Content): Tables => (c as { 0?: { 0?: Tables } })?.[0]?.[0] ?? {};
 /** Two deletions are the same too: one reads null, one from a store undefined. */
 const sameStamped = (a: Stamped, b: Stamped) => (a[0] ?? null) === (b[0] ?? null);
 const when = (c: Stamped) => decodeHlc(c[1])[0], by = (c: Stamped) => decodeHlc(c[1])[2];
@@ -182,10 +182,11 @@ export const floorOf = (c: Content) => Math.max(0, ...Object.keys(tables(c)[F]?.
 /** The tables of cells and of devices, and when a cell that holds something was stamped (0: it is deleted or not there). */
 export const ROWS = T, DEVICES = D;
 const cellAt = (c: Content, r: string, k: string): Stamped | undefined => { const row = tables(c)[T]?.[0][r]?.[0]; return row && Object.hasOwn(row, k) ? row[k] : undefined; }; // a field may be called "constructor"
+export const makerAt = (c: Content, r: string, k: string) => { const x = cellAt(c, r, k); return x && by(x); };
 export const stampedAt = (c: Content, r: string, k: string) => { const x = cellAt(c, r, k); return x?.[0] == null ? 0 : when(x); };
 const newest = (c: Content) => { let m = 0; each(c, (_t, _r, _k, cell) => (m = Math.max(m, when(cell)))); return m; };
 /** TinyBase can't remove cells from a store without leaving deleted markers, so a store is a stand-in whose insides can be swapped for a rebuilt copy. */
-type Box = { s: MergeableStore; clock: () => number; since: number; base?: Content; unsent?: Map<string, Unsent>; untouched?: boolean; /** what `carry` took in: its cells, and the devices that made them */ given?: { cells: Set<string>; makers: Record<string, string> } };
+type Box = { s: MergeableStore; clock: () => number; since: number; base?: Content; /** with its times, not made from a base (`seed`) */ loaded?: boolean; /** what this device had seen of each other one by then (`sawIn`) */ saw?: Record<string, string>; unsent?: Map<string, Unsent>; /** the data version of each app that came in */ forms?: Map<string, number>; untouched?: boolean; /** what `carry` took in: its cells, and the devices that made them */ given?: { cells: Set<string>; makers: Record<string, string> } };
 /**
  * An edit the store holds and no finished round has carried: row, cell, the cell it replaced, its stamp, and for a workspace the record as this device showed it.
  * The device keeps these beside the store before a round sends them (device.ts), so an edit whose round got no answer is sent again as the same edit, not as a newer one.
@@ -210,27 +211,27 @@ export function madeFrom(list: unknown): Pick<Kept, "made"> & { cells: NonNullab
   }
   return { made, cells };
 }
-const boxes = new WeakMap<object, Box>();
+const boxes = new WeakMap<object, Box>(), outside = new WeakSet<object>();
+/** This store goes to other people: it bears the name this person has for them (`others`), not the one the device has among its own. */
+export const forOthers = (s: MergeableStore) => (outside.add(s), s);
+const myName = (s: MergeableStore) => (outside.has(s) ? me!.others() : me!.name);
+/** What came still bears another name of this device: said again. */
+export const misnamed = (s: MergeableStore) => { const n = me && s.getCell(D, me.client, "n"); return n !== undefined && n !== myName(s); };
 /** This device's stable stamp id and name (device.ts): stamps then say which device made an edit, and conflicts name it. */
-let me: { id: string; name: string; client: string; kept?: Kept } | undefined;
+let me: { id: string; name: string; client: string; kept?: Kept; others: () => string } | undefined;
 const clientOf = (id: string) => { const s = createMergeableStore(id, () => 1); s.setCell("x", "x", "x", 1); return decodeHlc((s.getMergeableContent() as never as [[Record<string, [Record<string, [Record<string, Stamped>]>]>]])[0][0].x[0].x[0].x[1])[2]; };
-export const identify = (id: string, name: string, kept?: Kept) => void (me = { id, name, kept, client: me?.id === id ? me.client : clientOf(id) }); // `client` once: a merge asks for it per cell, and each answer builds a store
-/** Secrets never ride a sync (the secrets decision (ADR 0108)): a `vault` row an older device wrote is dropped on the way in and never sent on. Nothing local is touched: secrets live in secret storage, not here. */
+export const identify = (id: string, name: string, kept?: Kept, others = () => name) => void (me = { id, name, kept, others, client: me?.id === id ? me.client : clientOf(id) }); // `client` once: a merge asks for it per cell, and each answer builds a store
+/** Secrets never ride a sync (ADR 0108): a `vault` row, as old versions wrote, is dropped on the way in and never sent on. */
 const noVault = (c: Content): Content => (tables(c)[T]?.[0][VAULT] ? without(c, (t, r) => t === T && r === VAULT) : c);
-/** 2.8.7 kept a list's order it had held back under the name "" too: beside the order itself it is no value, and once that is gone it would show as a list of ids. */
-const noOldOrder = (c: Content): Content => {
-  const both = ([cells]: Tables[string][0][string]) => !!cells[""]?.[0]?.startsWith("[") && ORD in cells;
-  return Object.values(tables(c)[T]?.[0] ?? {}).some(both) ? without(c, (t, r, k) => t === T && k === "" && both(tables(c)[T]![0][r]!)) : c;
-};
 const make = (content: Content | undefined, clock: () => number) => {
   const s = createMergeableStore(me?.id, clock, Infinity);
-  if (content) s.setMergeableContent(noOldOrder(noVault(content)) as never);
+  if (content) s.setMergeableContent(noVault(content) as never);
   return s;
 };
 const swap = (s: MergeableStore, content: Content) => { const b = boxes.get(s)!; b.s = make(content, b.clock); };
 /** A store holding `content`, or empty. `clock` stamps edits: the old time for seeding, so later edits on any device win over it. `since`: the newest stamp in `content`, as of this device's last sync. */
 export function load(content?: Content, clock: () => number = Date.now, unsent: Unsent[] = []): MergeableStore {
-  const ready = content && finish(content), b: Box = { s: make(ready, clock), clock, since: ready ? newest(ready) : 0, base: ready, untouched: true };
+  const ready = content && finish(content), b: Box = { s: make(ready, clock), clock, since: ready ? newest(ready) : 0, base: ready, loaded: !!ready, untouched: true };
   const row = (c: Content, r: string) => tables(c)[T]?.[0][r]?.[0], live = content ? unsent.filter(([r, c, , at]) => row(content, r)?.[c]?.[1] === at) : []; // one that isn't in the store: the power went before it was written
   if (live.length) { // what was last synced is the store without them
     b.unsent = new Map(live.map((x) => [`${x[0]}\0${x[1]}`, x]));
@@ -303,21 +304,20 @@ function finish(c: Content, local?: () => Content, mirror = false): Content {
   return s.getMergeableContent() as Content;
 }
 const OLD = 1; // as old as can be: fills gaps, loses to everything
+const COMMON = 0; // older still: as of the last sync (`seed`), so no text somebody typed before ever syncing
 /** A locked app's cell that isn't an edit: a merge another tab showed (the rows that ride along are the store's own), or only what is on the screen here is another. */
 const noEdit = (v: string, seen?: string | null, shown?: string) => (!!seen && v.includes('"$edits":') && bare(seen) === bare(v)) || (!!shown && v.includes('"$same":') && versionOf(parseJson(v)) === versionOf(parseJson(shown)));
 
 /** A time that happened: a finite number after OLD (0, NaN and a missing time are not, and would show as 1969). */
 const real = (t: number | undefined) => (t !== undefined && Number.isFinite(t) && t > OLD ? t : undefined);
-/** A vault entry is stamped with its own `at` (0: re-sealed under a new code, so as old as can be): the newer entry wins as vault.ts means it. */
-const vaultAt = (r: string, v: string | null) => (r === VAULT && v ? JSON.parse(v).at || OLD : undefined);
 /**
  * What changed from `base` to `mine` (as both devices saw it), written into the store, each cell stamped `when(row)` (when the user made the edit,
  * if known) or now. No base (a first sync, or a device that lost its memory of the last one) means nothing was edited: `mine` only fills gaps, so it can't
- * bring back what others deleted or override what they changed. A vault entry re-sealed under a new code (at 0) isn't a change: it loses to any real one.
+ * bring back what others deleted or override what they changed.
  * The store can be ahead of `base`: a round took something in while the person was typing, or the app closed before a merge was shown. An edit there replaces
  * a value nobody here saw, so that value is kept as an open conflict (a workspace: the two are joined). `read`: `mine` was read out of a file, so nobody here made it over what this device holds.
  */
-export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unknown[], cell: string) => number | undefined = () => undefined, read?: boolean): { times: number[]; unsent: Unsent[] } {
+export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unknown[], cell: string) => number | undefined = () => undefined, read?: boolean, again?: Record<string, number>): { times: number[]; unsent: Unsent[] } {
   const B = flatten(base), M = flatten(mine), by = new Map<number, Cell[]>(), now = Date.now(), had0 = s.getMergeableContent(), held = tables(had0)[T]?.[0], over: Found[] = [], works: Conflict[] = [];
   if (!B.size) { fill(s, mine); return { times: [], unsent: [] }; }
   const was = boxes.get(s)?.unsent ?? new Map<string, Unsent>(), wrote = new Map<string, [prev: Stamped | null, at: number]>();
@@ -325,11 +325,12 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
   let last: number | undefined;
   const next = () => (last ??= pastMine(s, had0));
   const late = mineIn(s, had0), gap = gapOf(mine);
-  const add = (r: string, c: string, v: string | null, shown0 = B.get(r)?.[c]) => {
+  const typedAt = (r: string, c: string, redo?: number) => real(when(JSON.parse(r), c) ?? redo) ?? now;
+  const add = (r: string, c: string, v: string | null, shown0 = B.get(r)?.[c], redo?: number) => {
     // an edit is made over the value this device was looking at, so it is stamped after it even if this device's clock runs behind: it can't lose to what it replaced
     const seen0 = held?.[r]?.[0][c];
     if (r === '["data"]' && v && noEdit(v, seen0?.[0], shown0)) return;
-    const seen = seen0 && ([seen0[0] ?? null, seen0[1], seen0[2]] as Stamped), own = vaultAt(r, v), at = own ?? unused(movedOn(real(when(JSON.parse(r), c)) ?? now, Math.max(seen ? stamped(seen) + 1 : 0, next()), gap), late.times, late.top), list = by.get(at);
+    const seen = seen0 && ([seen0[0] ?? null, seen0[1], seen0[2]] as Stamped), at = unused(movedOn(typedAt(r, c, redo), Math.max(seen ? stamped(seen) + 1 : 0, next()), gap), late.times, late.top), list = by.get(at);
     const pend = was.get(`${r}\0${c}`), had = r === WORK && pend ? (pend[4] ?? undefined) : shown0;
     if (r === WORK && pend && (pend[4] ?? null) === v) return; // the store has it, joined with what came in
     const wait = hold(s, r, c);
@@ -342,7 +343,7 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
       if (!agree(sorted(out), sorted(other))) works.push(clashWork(c, { ...side(x), v: JSON.stringify(other) }, { v: JSON.stringify(out), at, by: devId() }));
       v = JSON.stringify(out);
     }
-    if (isNoted(s, r, c, v, seen)) return; // the store has this very edit (the app closed before the merge was shown, or it came by the other road): it keeps its time
+    if (isNoted(s, r, c, v, seen, !!redo)) return; // the store has this very edit (the app closed before the merge was shown, or it came by the other road): it keeps its time
     wrote.set(`${r}\0${c}`, [pend ? pend[2] : (seen ?? null), at]);
     if (list) list.push([r, c, v]); else by.set(at, [[r, c, v]]);
   };
@@ -353,6 +354,7 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
   const rides = (r: string) => { const [top, id] = steps(r); return top === "data" && typeof id === "string" && sealed((mine as { data?: Obj })?.data?.[id]); };
   const gone = [...B].flatMap(([r, cells]) => (M.has(r) || rides(r) ? [] : Object.keys(cells).map((c): [string, string] => [r, c]))); // a locked app's rows aren't deleted: they are in the sealed data
   for (const [r, c] of [...gone, ...goneUnder(s, had0, B, M)]) add(r, c, null);
+  asSaved(s, again, B, M, held, (r, c, v, at) => rides(r) || add(r, c, v, undefined, Math.min(at, now)));
   const b = boxes.get(s), first = b?.untouched;
   if (b) b.untouched = false;
   if (first) for (const [r, c, , , shown] of was.values()) { // typed here, then put back as it was before a round carried it: seen at the first edit after loading, before anything came in
@@ -371,7 +373,7 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
   const out = { times: [...by.keys()], unsent: [...[...was].filter(([k]) => !wrote.has(k)).map(([, x]) => x), ...unsent] };
   if (b) b.unsent = new Map(out.unsent.map((x) => [`${x[0]}\0${x[1]}`, x]));
   if (!over.length) return out;
-  const pair = (c: Conflict) => `${c.row}\0${c.cell}\0${[text(c.other, c.gone), text(c.keep, c.keepGone)].sort().join("\0")}`, noted = new Set(open(s).map(pair)); // the two can be in a conflict already
+  const noted = new Set(open(s).map(pair)); // the two can be in a conflict already
   const after = tables(s.getMergeableContent())[T]?.[0] ?? {};
   record(s, over.flatMap(([r, c, x]) => {
     const put = after[r]?.[0][c];
@@ -379,16 +381,91 @@ export function edit(s: MergeableStore, base: Json, mine: Json, when: (row: unkn
   }).filter((c) => !noted.has(pair(c))), now);
   return out;
 }
+const pair = (c: Conflict) => `${c.row}\0${c.cell}\0${[text(c.other, c.gone), text(c.keep, c.keepGone)].sort().join("\0")}`;
+const OF_APP = new Set(["apps", "data", "grants", "signers", "locks"]);
+/** The app a cell is of: its file, data, consent, publisher or lock. */
+export const cellOf = (r: string, k: string) => { const [top, id = k.split("#")[0]] = steps(r) as string[]; return OF_APP.has(top!) ? id : undefined; };
+/** Takes the apps in `out` out of a round about to leave, with the questions about them: the others keep what they have of them, as nothing says they are gone. This device's own file has it all. */
+export function leaveOut(s: MergeableStore, out: Set<string>) {
+  const b = boxes.get(s)!, asked = new Set(Object.keys(s.getTable(K)).filter((id) => out.has(String(s.getCell(K, id, "a"))))), its = (t: string, r: string, k: string) => (t === T ? out.has(cellOf(r, k)!) : t === K && asked.has(r));
+  swap(s, without(s.getMergeableContent(), its));
+  b.base &&= without(b.base, its);
+  b.unsent = new Map([...(b.unsent ?? [])].filter(([, [r, c]]) => !out.has(cellOf(r, c)!)));
+}
+const formsIn = (c: Content, own: boolean, out = new Map<string, number>()) => { each(c, (t, r, k, cell) => { if (!own && t === T && k === "$version" && cell[0]) out.set(cellOf(r, k)!, Number(cell[0])); }); return out; };
+/** The data version this app came in with, if any did. */
+export const formOf = (s: MergeableStore, id: string) => { const f = boxes.get(s)?.forms; return f ? f.get(id) ?? 0 : Infinity; }; // nothing came in at all: nobody else typed in the old shape
+/** An app's data as the others have it: without this device's edits `mine`, which nobody was sent, and with what those took the place of. */
+export function theirsOf(s: MergeableStore, id: string, mine: Unsent[]): Json | undefined {
+  const c = s.getMergeableContent(), its = mine.filter(([r, k]) => cellOf(r, k) === id), x = load(unnoted(c, its).was), at = new Map(its.map(([r, k, , t]) => [`${r}\0${k}`, t]));
+  for (const q of open(s)) if (q.row && q.app === id && at.has(`${q.row}\0${q.cell}`) && cellAt(c, q.row, q.cell!)?.[1] === at.get(`${q.row}\0${q.cell}`)) { if (q.gone) x.delCell(T, q.row, q.cell!, true); else x.setCell(T, q.row, q.cell!, text(q.other)); }
+  return (snapshot(x) as { data?: Obj }).data?.[id] as Json | undefined;
+}
+type Aside = { asked: string[]; data: Json };
+/** The two texts of a question ("nothing" is null) but for those that are one of `known` here. */
+const strange = (c: Conflict, known: (string | null | undefined)[]) => [c.keepGone ? null : text(c.keep), c.gone ? null : text(c.other)].filter((v) => !known.some((y) => (y ?? null) === v));
+/** The entry a row is in: the row up to its first id. */
+const entryAt = (r: string) => { const p = steps(r); return JSON.stringify(p.slice(0, p.findIndex(Array.isArray) + 1 || undefined)); };
+/** The texts others typed at a place `typed` changed, which only a question holds: each as the data it would have been, to go through the update's steps too. Those of one entry together. */
+export function asides(s: MergeableStore, id: string, was: Json, typed: Json): Aside[] {
+  const [W, X] = [was, typed].map((d) => flatten({ data: { [id]: d } })), held = tables(s.getMergeableContent())[T]?.[0] ?? {}, out: { of: string; at: Set<string>; asked: string[]; x: MergeableStore }[] = [];
+  const all = open(s).filter((c) => c.app === id && c.row && W!.get(c.row)?.[c.cell!] !== X!.get(c.row)?.[c.cell!]);
+  for (const [c, r, k] of all.map((c) => [c, c.row!, c.cell!] as const)) for (const v of strange(c, [W!.get(r)?.[k], X!.get(r)?.[k], held[r]?.[0][k]?.[0]])) {
+    let one = out.find((y) => y.of === entryAt(r) && !y.at.has(`${r}\0${k}`));
+    if (!one) { out.push((one = { of: entryAt(r), at: new Set(), asked: [], x: load() })); fill(one.x, { data: { [id]: typed } }); }
+    one.at.add(`${r}\0${k}`); one.asked.push(c.id!);
+    if (v === null) one.x.delCell(T, r, k, true); else one.x.setCell(T, r, k, v);
+  }
+  return out.map(({ asked, x }) => ({ asked, data: (snapshot(x) as { data: Obj }).data[id] as Json }));
+}
+/**
+ * What was typed in the old shape of an app's data (`was` to `typed`), in the new one (`from` to `to`, the same two after the update's steps), as this device's edit. A cell typed at a place the new shape
+ * has otherwise gets what is there now, and a question about it is moot: the edit asks at its new place, if somebody else changed that, and so does each of `others` (`asides`). One the new shape has no place for stays asked.
+ */
+export function reshaped(s: MergeableStore, id: string, was: Json, typed: Json, from: Json, to: Json, others: Aside[]) {
+  const [W, X, N] = [was, typed, to].map((d) => flatten({ data: { [id]: d } })), held = tables(s.getMergeableContent())[T]?.[0] ?? {}, old = new Set<string>(), stay = new Set<string>();
+  const cells = [...X!].flatMap(([r, x]) => Object.entries(x).flatMap(([k, v]): Cell[] => { const want = N!.get(r)?.[k] ?? null; return W!.get(r)?.[k] !== v && want !== v ? (old.add(`${r}\0${k}`), held[r]?.[0][k]?.[0] === v ? [[r, k, want]] : []) : []; }));
+  restore(s, Math.max(Date.now(), ...cells.map(([r, k]) => when(held[r]![0][k]!) + 1)), cells);
+  const now = snapshot(s) as { data: Obj }, as = (d: Json) => ({ ...now, data: { ...now.data, [id]: d } }) as unknown as Json, out = edit(s, as(from), as(to), undefined, true);
+  for (const x of others) {
+    const V = flatten({ data: { [id]: x.data } }), only = (r: string, k: string) => V.get(r)?.[k] !== N!.get(r)?.[k];
+    if ([...V.keys(), ...N!.keys()].some((r) => Object.keys({ ...V.get(r), ...N!.get(r) }).some((k) => only(r, k)))) record(s, offered(as(x.data), snapshot(s), only).filter((c) => !open(s).some((y) => pair(y) === pair(c)))); else x.asked.forEach((q) => stay.add(q));
+  }
+  for (const c of open(s)) if (old.has(`${c.row}\0${c.cell}`) && !stay.has(c.id!)) s.setCell(K, c.id!, "rs", JSON.stringify({ pick: "keep", at: Date.now(), by: devId(), prev: "" }));
+  return out;
+}
+/** `content` as it was before the edits `some`, which nobody was sent; and their times: `back` of those that put back what was there. */
+export function unnoted(content: Content, some: Unsent[]) {
+  const at = (put: boolean, by: string) => Object.fromEntries(some.flatMap(([r, c, prev, x]) => ((cellAt(content, r, c)?.[0] ?? null) === (prev?.[0] ?? null)) === put ? [[r + by + c, when([null, x, 0])]] : []));
+  return { was: boxes.get(load(content, undefined, some))!.base!, back: at(true, "\0"), edits: at(false, " ") };
+}
+/** Every cell of the apps removed or put back here (`at`: app id, when), in the store or in `mine`, as `edit` takes them `again` (ADR 0179): one back where it was when last synced reads as no change. `undone` (likewise): removed and put back before a round took it along. Only what an older removal elsewhere took counts there, never what somebody typed. */
+export function movedCells(s: MergeableStore, mine: Json, at: Record<string, number>, undone: Record<string, number> = {}) {
+  const held = s.getMergeableContent() as Content, removal = (id: string) => { const x = Object.hasOwn(undone, id) && cellAt(held, '["apps"]', id); return x && x[0] == null && when(x) <= undone[id]! ? x : undefined; };
+  const out: Record<string, number> = {}, last = Math.max(...Object.values(at));
+  const add = (r: string, k: string, x?: Stamped) => {
+    const id = cellOf(r, k), took = id !== undefined && x?.[0] === null ? removal(id) : undefined, moved = took && by(x!) === by(took) && when(x!) >= when(took) ? undone[id!] : r === "[]" && OF_APP.has(k) ? last : id !== undefined && Object.hasOwn(at, id) ? at[id] : undefined; // row "[]": the word that there are none at all
+    if (moved) out[`${r}\0${k}`] = moved;
+  };
+  if (last > 0) each(held, (t, r, k) => t === T && add(r, k));
+  for (const [r, cells] of flatten(mine)) for (const k of Object.keys(cells)) add(r, k, cellAt(held, r, k));
+  return out;
+}
+/** Changed here and put back to what the share last held (ADR 0176): edits all the same, unless the store has one that late. Not where that very text still waits for a slow clock here: it would be asked about beside itself. Nor of what is in sealed data this device never showed: it can't say that isn't there. */
+function asSaved(s: MergeableStore, again: Record<string, number> = {}, B: Rows, M: Rows, held: Tables[string][0] | undefined, add: (r: string, c: string, v: string | null, at: number) => unknown) {
+  for (const [k, at] of Object.entries(again)) {
+    const i = k.indexOf("\0"), r = k.slice(0, i), c = k.slice(i + 1), here = cellIn(M, r, c), x = held?.[r]?.[0][c];
+    if (cellIn(B, r, c) === here && !(x && when(x) >= at) && !(here === null && x && (taken(x) || shutBy(x))) && !emptied(M, r, c) && hold(s, r, c)?.[1][0] !== here) add(r, c, here, at);
+  }
+}
 /** An edit that isn't what was shown (`had`). */
 const changedFrom = (x: Stamped, had: string | null) => decodeHlc(x[1])[0] > OLD && x[0] !== had;
 const cellIn = (rows: Rows, r: string, c: string) => rows.get(r)?.[c] ?? null;
 /** A list emptied together with another device: its order cell is what still says it is a list. */
 const emptied = (M: Rows, r: string, c: string) => c === ORD && M.get(JSON.stringify(steps(r).slice(0, -1)))?.[steps(r).at(-1) as string] === "[]";
-/** An older snapshot (an older device wrote it, or a backup): fills in what the store lacks, never overwrites or removes. */
-function fill(s: MergeableStore, was: Json) {
-  const by = new Map<number, Cell[]>();
-  for (const [r, cells] of flatten(was)) for (const [c, v] of Object.entries(cells)) { const at = vaultAt(r, v) ?? OLD, list = by.get(at); if (list) list.push([r, c, v]); else by.set(at, [[r, c, v]]); } // push, not copy: a copy per cell made a first sync of a big library quadratic
-  for (const [at, cells] of by) stamp(s, at, cells);
+/** A snapshot without times (a folder's files, a backup): fills in what the store lacks, never overwrites or removes. */
+function fill(s: MergeableStore, was: Json, old = OLD) {
+  stamp(s, old, [...flatten(was)].flatMap(([r, cells]) => Object.entries(cells).map(([c, v]): Cell => [r, c, v])));
 }
 /** What a backup (or link) holds at cells where yours hold something else: yours stay, and theirs are kept as open conflicts so the person can choose (names "backup" and "here" are not devices). */
 export function differ(mine: Json, theirs: Json, at = Date.now()): Conflict[] {
@@ -396,7 +473,7 @@ export function differ(mine: Json, theirs: Json, at = Date.now()): Conflict[] {
   for (const [r, cells] of flatten(theirs)) {
     for (const [c, v] of Object.entries(cells)) {
       const m = M.get(r)?.[c];
-      if (m !== undefined && m !== v && where(r, c) && !vaultAt(r, v)) out.push({ ...clash(r, c, { v, at: at - 1, by: "~backup" }, { v: m, at, by: "~here" }), ids: `import:${getHash(v)}:${getHash(m)}` });
+      if (m !== undefined && m !== v && where(r, c)) out.push({ ...clash(r, c, { v, at: at - 1, by: "~backup" }, { v: m, at, by: "~here" }), ids: `import:${getHash(v)}:${getHash(m)}` });
     }
   }
   return out;
@@ -415,21 +492,27 @@ export class Newer extends Error {
 /** Called with how far ahead (ms) the newest stamp of content taken in is, when it is beyond SKEW: a device's clock is off, this one's or another's. */
 const skewed = new Set<(ms: number) => void>();
 export const onSkew = (f: (ms: number) => void) => (skewed.add(f), () => void skewed.delete(f));
-/** The format this build writes (`v` 4: only 2.8.8 and later sync with each other, ADR 0173; `v` 3: open conflicts that never age out, with both versions; `v` 2 had floors and an expiring history of overwritten edits). Older builds refuse it with `Newer`, so they never merge it wrong. */
-const VERSION = 4;
+/** The format this build writes (`v` 5: only 2.8.10 and later sync with each other, ADR 0198; `v` 4: 2.8.8 and 2.8.9; `v` 3: open conflicts that never age out, with both versions; `v` 2 had floors and an expiring history of overwritten edits). Older builds refuse it with `Newer`, so they never merge it wrong. */
+const VERSION = 5, OLDEST = 4; // OLDEST: what 2.8.8 and 2.8.9 left in a mailbox is still taken in
 const lates = new Set<(who: string[]) => void>();
 /** Called with the names of the devices that still have an older Utopia. */
 export const onLate = (f: (who: string[]) => void) => (lates.add(f), () => void lates.delete(f));
 /**
  * Whether an older Utopia wrote this content; the devices in it that have one are named to `onLate`. What stands in a mailbox is read once, on the way
- * over (the older one refuses it from then on). `all`: that content with the changes after it. `live`: that device itself is on the line, and is refused: it keeps its edits and brings them once it is updated.
+ * over (the older one refuses it from then on); what a version before `OLDEST` left there throws `Past`, before anything is taken in or written. `all`: that content with
+ * the changes after it. `live`: that device itself is on the line, and is refused: it keeps its edits and brings them once it is updated. `open`: anyone may write there (an owner's inbox), so nothing in it stops a round.
  */
-export function late(theirs: Json, live = false, all = (theirs as { crdt?: Content } | undefined)?.crdt) {
-  if (!isObj(theirs) || !("crdt" in theirs) || theirs.v === VERSION) return false;
-  const who = Object.entries(tables(all!)[D]?.[0] ?? {}).flatMap(([id, [r]]) => (id !== me?.client && !r.t && r.n?.[0] ? [String(r.n[0])] : [])); // an older one notes no `t` in its row
+export function late(theirs: Json, live = false, all = (theirs as { crdt?: Content } | undefined)?.crdt, open = false) {
+  if (!isObj(theirs) || !Object.keys(theirs).length || theirs.v === VERSION) return false;
+  if (!live && !open && !(Number(theirs.v) >= OLDEST)) throw new Past();
+  const who = Object.entries(tables(all)[D]?.[0] ?? {}).flatMap(([id, [r]]) => (id !== me?.client && r.v?.[0] !== String(VERSION) && r.n?.[0] ? [String(r.n[0])] : [])); // an older one doesn't note this `v` in its row
   if (who.length) lates.forEach((f) => f(who));
   if (live) throw new Behind(who);
   return true;
+}
+/** What is kept in this place was made before 2.8.8: it isn't read any more, and stays as it is. */
+export class Past extends UserError {
+  constructor(said = "What is kept there was made by an older Utopia, before 2.8.8. This one no longer reads it and leaves it as it is. To sync from here, use a new sync code, or choose a new, empty folder.") { super(said); }
 }
 /** Another device has an older Utopia: nothing is taken from it or given to it. */
 export class Behind extends UserError {
@@ -442,23 +525,20 @@ export class Behind extends UserError {
  * `onto`: only what changed was sent, by somebody who had all of `onto` by then: an edit that is in there was seen, and whoever sent an edit made without seeing it has asked about it.
  * `mirror`: the store stands for what a relay, folder or other space holds, so it gets exactly what was sent, with no record put back together and nothing held back for a clock: or it would seem to lack what waits here, and that never came in.
  */
-export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror = false, own = mirror, quiet, guest, onto }: { mirror?: boolean; own?: boolean; quiet?: boolean; guest?: boolean; onto?: Content } = {}) {
+export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror = false, own = mirror, quiet, guest, onto, chosen }: { mirror?: boolean; own?: boolean; quiet?: boolean; guest?: boolean; onto?: Content; chosen?: boolean } = {}) {
   if (!isObj(theirs)) throw new Error("Not a sync payload"); // a damaged one is refused whole, never half-merged
   if ("v" in theirs && (theirs.v as number) > VERSION) throw new Newer();
   if (!("crdt" in theirs)) return fill(s, theirs);
   let c = finish(noVault(theirs.crdt as Content), () => s.getMergeableContent(), mirror), ahead = 0;
   const prior = (r: string, k: string) => { const was = tables(c)[H]?.[0][devId()]?.[0][r + "\0" + k]?.[0]; return hold(s, r, k) ?? (was == null ? undefined : (JSON.parse(was) as ReturnType<typeof hold>)); }; // this device's own note, also when the store it is in comes in (a round's result)
   const b = boxes.get(s), tooNew = (r: string, k: string, cell: Stamped) => when(cell) > now + SKEW + (madeHere(cell, r, k) ? GAP : 0); // a clock behind stamps its own edits up to GAP ahead
-  c = aside(s, c, now, own);
-  const came = lift(s, c, mirror);
+  c = aside(s, c, now, own, tooNew);
+  const came = lift(s, c, tooNew, mirror, own);
   const twice = sameStamp(s, c, own), all = c; // what was sent, including cells held back below: a clash with one is found now, not when it is let in (this device may have sent its own side on by then)
   if (guest) c = without(c, (t) => t === D);
   const local = s.getMergeableContent();
-  if (b) b.untouched = false;
+  if (b) { b.untouched = false; b.forms = formsIn(all, own, b.forms); }
   const has = (x: Content, t: string, r: string, k: string) => !!tables(x)[t]?.[0][r]?.[0][k];
-  const listAt = (r: string) => { const p = steps(r), k = p.pop(), up = JSON.stringify(p); return p.length > 1 && typeof k === "string" && [local, all].some((x) => !!tables(x)[T]?.[0][up]?.[0][k]?.[0]?.startsWith("[")); };
-  // 2.8.7 and earlier send a list's order they hold back on under the name "" instead: beside an order that is no value
-  c = without(c, (t, r, k, cell) => t === T && k === "" && !!cell[0]?.startsWith("[") && (has(all, T, r, ORD) || has(local, T, r, ORD) || listAt(r)));
   each(c, (_t, _r, _k, cell) => (ahead = Math.max(ahead, when(cell) - now)));
   if (ahead > SKEW && !own) { // a clock is off: those cells wait (the sender keeps them) until this clock reaches them
     skewed.forEach((g) => g(ahead));
@@ -476,7 +556,7 @@ export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror
   if (gone.length) record(s, unseen(gone, records(all), reach), now);
   if (b && reach > floor) swap(s, without(s.getMergeableContent(), (t, r, k, cell) => t === T && when(cell) <= OLD && gone.some(([r2, k2]) => r2 === r && k2 === k) && known(t, r, k, cell)));
   if (!mirror) seenFirst(s, c, b?.base, [own, quiet]);
-  const mid = s.getMergeableContent(), found = [...twice, ...(b?.base ? clashes(mid, all, b.base, (r, k) => hold(s, r, k), !!b.given, onto) : apart(mid, all))];
+  const mid = s.getMergeableContent(), found = [...twice, ...asked(s, b, mid, all, own || !!guest || outside.has(s), onto, chosen)];
   const joint = b?.base && !mirror ? together3(mid, c, b.base, (k) => hold(s, WORK, k)?.[2]) : { cells: [], hits: [] };
   if (!mirror && !own) each(c, (t, r, k, inc) => { // not what a held cell was waiting over: `wire` sends the held one on in place of this one, so the two are noted here
     const [was, x] = (t === T && hold(s, r, k)) || [];
@@ -493,28 +573,38 @@ export function take(s: MergeableStore, theirs: Json, now = Date.now(), { mirror
   for (const [at, cell] of joint.cells) restore(s, at, [cell]);
   record(s, [...hits, ...joint.hits], now);
   backIn(s, now, mirror, own);
-  if (!mirror) record(s, [...renamed(s), ...shapes(s)], now);
+  if (!mirror) (keyStays(s, [mid, all]), record(s, [...renamed(s), ...shapes(s)], now));
   tidy(s, now);
 }
 /** The store has this very edit: with a time of its own, or as the other road has it. */
-const isNoted = (s: MergeableStore, r: string, k: string, v: string | null, x?: Stamped) => !!x && x[0] === v && !taken(x) && (when(x) > OLD || !!boxes.get(s)?.given?.cells.has(`${r}\0${k}`));
+const isNoted = (s: MergeableStore, r: string, k: string, v: string | null, x?: Stamped, redo?: boolean) => !redo && !!x && x[0] === v && !taken(x) && (when(x) > OLD || !!boxes.get(s)?.given?.cells.has(`${r}\0${k}`));
 /**
  * Takes in what this device's other road holds of an app (roads.ts), each cell with its own stamp, also one as old as can be: `edit` then stamps none of it again.
  * What the base has the same value of was seen there at that time, so it counts as seen here.
  */
-export function carry(s: MergeableStore, c: Content) {
-  const b = boxes.get(s)!, cells = without(c, (t) => t !== T), had = b.base && clone(b.base);
+export function carry(s: MergeableStore, c: Content, again: Record<string, number> = {}) {
+  const b = boxes.get(s)!, had = b.base && clone(b.base), cells = without(c, (t, r, k, x) => t !== T || (!!had && onlyAnew(c, r, k, x, cellAt(had, r, k)?.[0], again)));
   take(s, { crdt: cells }, undefined, { quiet: true }); // (no word yet of this device's own: written before the share's is in, it would be a change to send)
   b.given = { cells: new Set(), makers: Object.fromEntries(Object.entries(tables(c)[D]?.[0] ?? {}).flatMap(([id, [row]]) => (row.n?.[0] && row.t?.[0] ? [[id, String(row.t[0])]] : []))) };
   each(cells, (_t, r, k, cell) => { b.given!.cells.add(`${r}\0${k}`); const x = had ? cellAt(had, r, k) : undefined; if (x && sameStamped(x, cell)) tables(had)[T]![0][r]![0][k] = cell; });
   if (had) b.base = rehash(had);
 }
+/** A cell that turning the lock off only wrote again (`edit`): it says what the share last held (`was`), and nobody typed it under the lock (`again`). It is as old as the share's, so another person's text for it stands and is no question. */
+const onlyAnew = (c: Content, r: string, k: string, x: Stamped, was: string | null | undefined, again: Record<string, number>) => x[0] != null && x[0] === was && byOff(c, r, x) && !again[`${r}\0${k}`];
+/** The person's own store takes the share's text (`theirs`) over such a cell: there its stamp alone is newer. `base`: what the share last held. */
+export function giveWay(s: MergeableStore, theirs: Content, base: Json, again: Record<string, number>, now = Date.now()) {
+  const c = s.getMergeableContent() as Content, B = flatten(base), put: Cell[] = [];
+  each(theirs, (t, r, k, x) => { const own = t === T ? cellAt(c, r, k) : undefined; if (own && x[0] !== own[0] && x[1] < own[1] && onlyAnew(c, r, k, own, cellIn(B, r, k), again)) put.push([r, k, x[0]]); });
+  if (put.length) write(s, put, now);
+}
+/** What was typed under the lock of `app`, by the times in its sealed data (`t`): later than the lock took those rows out. */
+export const typedUnder = (c: Content, app: string, t: Clear["t"], now = Date.now()): Record<string, number> => Object.fromEntries(cellsOf(c, app).flatMap(([r, k, x]) => (taken(x) && t[r]?.[k] && decodeHlc(t[r]![k]!)[0] > when(x) ? [[`${r}\0${k}`, now]] : [])));
 /** Says of the devices that made what was carried in, under this device's name, that their edits up to the newest one here are known: who holds this has seen them. Only of this person's own devices, and never of a time still to come: a cell from the share can bear anybody's name. */
 function tellMakers(s: MergeableStore) {
   const said = boxes.get(s)?.given?.makers ?? {}, makers = Object.keys(said).filter((x) => x !== me?.client), top: Record<string, string> = {};
   if (!me || !makers.length) return;
   each(s.getMergeableContent(), (t, _r, _k, cell) => { const id = t === T && when(cell) > OLD ? makers.find((x) => cell[1].endsWith(x)) : undefined; if (id && when(cell) <= Date.now() + SKEW && cell[1] > (top[id] ?? "")) top[id] = cell[1]; });
-  for (const [id, t] of Object.entries(top)) if (t > String(s.getCell(D, id, "t") ?? "")) s.setPartialRow(D, id, { n: String(s.getCell(D, id, "n") ?? "") || me.name, t });
+  for (const [id, t] of Object.entries(top)) if (t > String(s.getCell(D, id, "t") ?? "")) s.setPartialRow(D, id, { n: String(s.getCell(D, id, "n") ?? "") || myName(s), t });
 }
 /**
  * Two values under one stamp are two edits: a phone put back from an image has forgotten the times it used since and, with its clock behind, uses one again; two phones put back from one image do too.
@@ -526,7 +616,7 @@ function sameStamp(s: MergeableStore, theirs: Content, own: boolean): Conflict[]
   const here = s.getMergeableContent(), put: [string, string, Stamped][] = [], out: Conflict[] = [];
   const name = (x: Stamped) => `${when(x)}:${getHash(x[0] ?? "")}`; // by the pair alone: one question, whoever meets it, however often
   each(theirs, (t, r, k, inc) => {
-    if (t !== T || r === VAULT || when(inc) <= OLD) return;
+    if (t !== T || when(inc) <= OLD) return;
     const held = hold(s, r, k), mine = cellAt(here, r, k);
     for (const x of [mine, held?.[1]].filter((y) => twoTexts(y, inc)) as Stamped[]) {
       const [lose, win] = (x[0] ?? "") > (inc[0] ?? "") ? [inc, x] : [x, inc], cell = joined(win, x[1] > inc[1] ? x[1] : inc[1]);
@@ -575,21 +665,48 @@ function dropped(s: MergeableStore, local: Content, c: Content, b: Box | undefin
  * here would come back. What comes in with the value this device was looking at is that value: the edit made over it is stamped after it.
  * What another device sent earlier in this round is no edit made here (`came`, by its very stamp and value): whoever put the old value back did so over it. `ours`: what comes from this person's own store (a share's round takes it along) is theirs all the same.
  */
+/** Written as a lock was turned off: every row gets a new time then, within this moment, and nobody typed it. */
+const byOff = (c: Content, r: string, x: Stamped) => { const off = lockOf(c, appOf(r)), after = off?.[0] === null && by(off) === by(x) ? when(x) - when(off) : -1; return after >= 0 && after < GAP; };
+/**
+ * Whether a whole entry or app got its times at once in `c`, as when a lock is turned off: nobody typed `x`. What no edit of a field touches tells: the `id` of the entry it is in;
+ * outside of one, or where the entry was deleted here (`mine`: put back, it is new as a whole too), every other `id` the app had (`base`) and its `$version`.
+ */
+function allAnew(c: Content, base: Content) {
+  const marks = new Map<string, [string, number][]>();
+  return (r: string, x: Stamped, mine: Stamped) => {
+    const app = appOf(r), own = JSON.stringify(["data", app]);
+    let e = r;
+    while (e !== own && steps(e).length > 2 && !cellAt(c, e, "id")) e = JSON.stringify(steps(e).slice(0, -1));
+    const y = cellAt(c, e, "id"), inside = `${e.slice(0, -1)},`;
+    if (e !== own && mine[0] != null) return !!y && when(y) === when(x);
+    if (!marks.has(app)) marks.set(app, Object.entries(tables(base)[T]?.[0] ?? {}).flatMap(([row, [cells]]) => {
+      const k = row === own ? "$version" : "id", had = row === own || row.startsWith(`${own.slice(0, -1)},`) ? cells[k] : undefined;
+      return had && had[0] != null ? [[row, when(cellAt(c, row, k) ?? had)] as [string, number]] : [];
+    }));
+    const others = marks.get(app)!.filter(([row]) => e === own || (row !== e && !row.startsWith(inside)));
+    return others.length > 0 && others.every(([, at]) => at >= when(x));
+  };
+}
+/** An edit typed before `inc` was written, by the times of the person's own store: put back there meanwhile, or clocks differ (`putBack`). */
+const toAsk = (b: Box | undefined, r: string, k: string, inc: Stamped, anew: () => boolean): [string, string, Stamped][] => ((b?.loaded || b?.given?.cells.has(`${r}\0${k}`)) && !sawThen(b, inc) && !anew() && where(r, k) ? [[r, k, inc]] : []);
 const came = new WeakMap<MergeableStore, Set<string>>();
 function seenFirst(s: MergeableStore, theirs: Content, base: Content | undefined, ours: (boolean | undefined)[]) {
   if (!base) return;
   const sent = came.get(s) ?? new Set<string>(), cellKey = (r: string, k: string, x: Stamped) => JSON.stringify([r, k, x[1], x[0]]);
   came.set(s, sent);
-  const local = s.getMergeableContent(), late = new Map<number, Cell[]>(), at = (x: Content, r: string, k: string) => { const all = tables(x)[T]?.[0][r]?.[0]; return all && Object.hasOwn(all, k) ? all[k] : undefined; }; // a field may be called "constructor"
+  const local = s.getMergeableContent(), late = new Map<number, Cell[]>(), b = ours.some(Boolean) ? undefined : boxes.get(s), back: [string, string, Stamped][] = [], at = (x: Content, r: string, k: string) => { const all = tables(x)[T]?.[0][r]?.[0]; return all && Object.hasOwn(all, k) ? all[k] : undefined; }; // a field may be called "constructor"
+  const anew = allAnew(theirs, base);
   each(theirs, (t, r, k, inc) => {
     const was = t === T ? at(base, r, k) : undefined, mine = was && at(local, r, k);
     if (!was || when(was) > OLD) return;
     if (!sameStamped(was, inc)) return void (ours.some(Boolean) || sent.add(cellKey(r, k, inc)));
     if (!mine || sent.has(cellKey(r, k, mine)) || sameStamped(mine, inc) || when(mine) <= OLD || mine[1] > inc[1] || sawIt(theirs, mine, local)) return; // seen, and put back as it was: that is a change made over it
+    back.push(...toAsk(b, r, k, inc, () => byOff(theirs, r, inc) || anew(r, inc, mine)));
     const next = when(inc) + 1, list = late.get(next), cell: Cell = [r, k, mine[0] ?? null];
     if (list) list.push(cell); else late.set(next, [cell]);
   });
   for (const [to, cells] of late) restore(s, to, cells);
+  if (back.length) { const now = s.getMergeableContent(); record(s, back.map(([r, k, x]) => clash(r, k, side(x), side(cellAt(now, r, k)!)))); }
 }
 /**
  * One device made a value a text (or a plain list), another an object or a list of records at the same place: a cell and rows below it, of which only the rows
@@ -641,7 +758,7 @@ function join3(was: Json, early: Json, late: Json): Json {
 }
 /**
  * A workspace is one cell, so two devices that changed different things in it (its name, an app, a person) had only the later copy stand. Where both changed it
- * since they last synced, the joined copy is written as an ordinary later edit: nothing new is stored or sent, and 2.8.7 takes it like any edit (ADR 0146).
+ * since they last synced, the joined copy is written as an ordinary later edit: nothing new is stored or sent (ADR 0146).
  * Where both changed the same field, the later one stands and the joined copy with the earlier one's is an open conflict.
  */
 function together3(local: Content, theirs: Content, base: Content, waited: (id: string) => Stamped | false | null | undefined): { cells: [number, Cell][]; hits: Conflict[] } {
@@ -652,12 +769,6 @@ function together3(local: Content, theirs: Content, base: Content, waited: (id: 
     const held = waited(id), one = twoPhones(own, inc, WORK, id), had = held || was[id], still = own[1] === had?.[1], there = sawIt(theirs, own, local, true), here = sawIt(local, inc, theirs, true);
     // the copy both started from isn't at hand: it was held back for a fast clock, there are two phones with one id, or one side never saw it
     const blind = held === false || (one ? !still : held === undefined && !!had && (still ? (own[1] > inc[1] ? here : there) === false : here === false && sawIt(theirs, had, local, true) === false));
-    // 2.8.7 and earlier keep the later copy whole, so an edit of this device's that isn't in it may never have been seen there
-    if (still && !blind && inc[1] > own[1] && by(own) === devId() && me?.kept && id in me.kept.ws && tables(theirs)[D]?.[0][by(inc)]?.[0].t === undefined) {
-      const before = me.kept.ws[id], b = parseJson(inc[0]!), whole = join3(before == null ? undefined : parseJson(before), parseJson(own[0]!), b);
-      if (!agree(sorted(whole), sorted(b))) hits.push(clashWork(id, side(own), side(inc)));
-      continue;
-    }
     if (!held && !one && here === undefined && had?.[0] != null && inc[1] < had[1] && within(parseJson(inc[0]), parseJson(had[0]))) continue; // an older join this device has built on: what it lacks was added since, not taken out
     if ((still && !blind) || (held === undefined && !one && (there || here)) || inc[1] === had?.[1] || when(own) <= OLD || when(inc) <= OLD) continue;
     const [early, late] = own[1] > inc[1] ? [inc, own] : [own, inc], from = had?.[0] == null ? undefined : parseJson(had[0]), a = parseJson(early[0]!), b = parseJson(late[0]!);
@@ -798,10 +909,9 @@ export { DEVICE_STATE };
 export const onMyScreen = <T>(theirs: T, mine: unknown, keys: ReadonlySet<string> = DEVICE_STATE): T => Object.fromEntries([...Object.entries(theirs as object).filter(([k]) => !keys.has(k)), ...Object.entries((mine ?? {}) as object).filter(([k]) => keys.has(k))]) as T;
 /** Under `ui`, what a running timer is made of: a fact, not screen state, so the newest always arrives (a press must not start over one begun elsewhere). */
 export const RUNNING = new Set(["t0", "end", "br_end", "br_on", "br_phase", "br_round", "nap_end", "nap_mins", "round", "run", "ph", "rd"]);
-const rowIn = (d: Obj, list: string, id: unknown) => (Array.isArray(d[list]) ? (d[list] as Obj[]).find((x) => isObj(x) && x.id === id) : undefined);
 /** An open form over a row: the fields nobody typed in (still what the row held here) follow the row as it arrives, so Save doesn't put old values back over another device's. Of a row deleted elsewhere (`gone`: its id) it becomes a new entry, so Save doesn't write into nothing. */
 function refreshed(draft: Obj, id: unknown, mine: Obj, theirs: Obj): { draft: Obj; gone?: unknown } {
-  const list = id ? Object.keys(mine).find((k) => rowIn(mine, k, id)) : undefined, was = list && rowIn(mine, list, id), now = list && rowIn(theirs, list, id);
+  const list = id ? Object.keys(mine).find((k) => rowIn(mine, k, id)) : undefined, was = list && rowIn(mine, list, id), now = list && (rowIn(theirs, list, id) ?? (listWith(mine, id) && rowIn(theirs, listWith(theirs, id) ?? list, id))); // moved to another list, it is still that entry (Save finds it: `patchOp`)
   if (!was) return { draft };
   if (!now) return { draft: Object.fromEntries(Object.entries(draft).filter(([k]) => k !== "id")), gone: id };
   return { draft: Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, k in now && JSON.stringify(v) === JSON.stringify(was[k]) ? now[k] : v])) };
@@ -894,6 +1004,39 @@ function clashes(local: Content, theirs: Content, base: Content, held: (r: strin
   });
   return out;
 }
+/** What an app starts with: device.ts says so, as this file knows nothing of packages. */
+let startsWith: (pkg: Obj) => Json = () => ({});
+export const onStart = (f: typeof startsWith) => void (startsWith = f);
+/** Whether a cell is a text of somebody's: a value of an app that a question can be about, and not what the app, as one of `from` has it, starts with. */
+export function typedIn(...from: (Content | undefined)[]): (r: string, k: string, v: string | null) => boolean {
+  const starts = new Map<string, Rows[]>(), read = (app: string) => from.flatMap((c) => { const p = c && parseJson(cellAt(c, '["apps"]', app)?.[0] ?? "null"); return isObj(p) && Array.isArray(p.messages) ? [flatten({ data: { [app]: startsWith(p) } })] : []; });
+  return (r, k, v) => {
+    if (v == null || !r.startsWith('["data",') || k === "$version" || !where(r, k)) return false;
+    const app = appOf(r), start = starts.get(app) ?? starts.set(app, read(app)).get(app)!;
+    return !start.some((x) => x.get(r)?.[k] === v);
+  };
+}
+/**
+ * Texts of one place whose makers never met: used apart, then connected (or one backup on two devices). Nobody can say which came first, so both are kept: a question. `clashes` has the two edits made since a last sync.
+ * A text a device had before its first sync (OLD) carries that device's id, and content that knows the device has its texts.
+ * What is as of a last sync (COMMON) was both's, so an edit of it is no question; a text from before a first sync is. `chosen`: kept aside here (hold.ts, startOver.ts) and taken now, so whatever else stands there is asked about.
+ * Only between the person's own devices (`own`): what somebody else typed in a shared app carries a device none of them knows, and is no question here (ADR 0207).
+ */
+function strangers(local: Content, theirs: Content, base: Content | undefined, onto?: Content, chosen?: boolean): Conflict[] {
+  const typed = typedIn(local, theirs, onto), out: Conflict[] = [], edited = (x: Stamped) => when(x) > OLD;
+  const met = (x: Stamped, r: string, k: string, c: Content, other: Content, on?: Content) => (edited(x) ? knew(c, x, other, [on, r, k]) !== false : [c, on].some((y) => y && tables(y)[D]?.[0][by(x)!]?.[0].n?.[0] != null));
+  const settled = (mine: Stamped, inc: Stamped, r: string, k: string, edits: boolean) => ([mine, inc].some((x) => when(x) < OLD) && ![mine, inc].some((x) => when(x) === OLD)) || (edits && (!!base || oneHand(mine, inc, r, k))) || met(mine, r, k, theirs, local, onto) || met(inc, r, k, local, theirs);
+  const own = (x: Stamped) => by(x) === devId() || [local, theirs].some((c) => tables(c)[D]?.[0][by(x)!]?.[0].n?.[0] != null);
+  each(theirs, (t, r, k, inc) => {
+    const mine = t === T ? cellAt(local, r, k) : undefined, over = onto ? cellAt(onto, r, k) : undefined;
+    if (mine?.[0] == null || inc[0] == null || [inc, over].some((x) => x && sameStamped(mine, x))) return;
+    const edits = edited(mine) && edited(inc), [lose, win] = mine[1] > inc[1] ? [inc, mine] : [mine, inc];
+    if (typed(r, k, lose[0]) && (chosen || (own(mine) && own(inc) && !settled(mine, inc, r, k, edits)))) out.push({ ...clash(r, k, side(lose), side(win)), ...(!edits && { ids: `first:${[lose, win].map((x) => getHash(x[0]!)).join("|")}` }) });
+  });
+  return out;
+}
+/** What a round has to ask, of what is here and what comes in. `quiet`: it is this device's own, or of a share. */
+const asked = (s: MergeableStore, b: Box | undefined, local: Content, theirs: Content, quiet: boolean, onto?: Content, chosen?: boolean) => [...(b?.base ? clashes(local, theirs, b.base, (r, k) => hold(s, r, k), !!b.given, onto) : apart(local, theirs)), ...(quiet || b?.given ? [] : strangers(local, theirs, b?.base, onto, chosen))];
 /** With no last sync to go by the newer version of a locked app would just replace the other, which nobody can look into: both wait until it is opened (sealedmerge.ts). */
 function apart(local: Content, theirs: Content): Conflict[] {
   const cells = (c: Content) => tables(c)[T]?.[0]['["data"]']?.[0] ?? {}, here = cells(local);
@@ -911,11 +1054,31 @@ const TAKEN = 2 ** 20;
 const taken = (x: Stamped) => x[0] == null && decodeHlc(x[1])[1] === TAKEN;
 const markedCell = (v: string | null, at: number, count: number, client: string): Stamped => { const stamp = encodeHlc(at, count, "").slice(0, 11) + (client || "-----"); return [v, stamp, getCellHash(v as string, stamp)]; };
 type Placed = [r: string, k: string, cell: Stamped];
+const LOCKS = '["locks"]';
 const lockOf = (c: Content, app: string): Stamped | undefined => tables(c)[T]?.[0][DATA]?.[0][app];
 const shutBy = (x?: Stamped) => !!x?.[0]?.startsWith('{"$sealed":');
 const shutIn = (rows: Rows, app: string) => !!rows.get(DATA)?.[app]?.startsWith('{"$sealed":');
 const appRow = (r: string, app: string) => r.startsWith(`["data",${JSON.stringify(app)}`);
 const cellsOf = (c: Content, app: string): Placed[] => Object.entries(tables(c)[T]?.[0] ?? {}).flatMap(([r, [cells]]) => (appRow(r, app) ? Object.entries(cells).map(([k, x]): Placed => [r, k, x]) : []));
+/**
+ * The library with what is left of each app `old` in `id` too, but for each cell that one has or ever had: what was moved before, and deleted there since, stays away, as does what is older than the deletes still kept (`compact`);
+ * another text of a later time, or that came in since `before`, is asked. With `ask` nothing is moved: each that came in since `before` is asked about, once. A field of an entry deleted there is no entry: the question about it stays with `old`. The leftovers stay: a delete of them would be taken for one that hadn't seen them.
+ */
+export function under(m: MergeableStore, moves: [old: string, id: string, ask?: boolean][], before?: Content): Json {
+  const c = m.getMergeableContent(), s = load(c), found: Conflict[] = [], floor = floorOf(c);
+  s.transaction(() => moves.forEach(([old, id, ask]) => cellsOf(c, old).filter(([, , x]) => x[0] != null && when(x) > floor).forEach(([r, k, x]) => {
+    const to = JSON.stringify(["data", id, ...steps(r).slice(2)]), has = cellAt(c, to, k), news = !!before && cellAt(before, r, k)?.[0] !== x[0];
+    if (!has) {
+      if (above(to).some(([p]) => cellAt(c, p, "id")?.[0] === null)) return;
+      const q = group({ ...clash(to, k, side(x), { v: null, at: when(x), by: "" }), ids: `late:${getHash(x[0]!)}` }, rootBy((_, item) => item)(to));
+      if (!ask && !m.hasRow(K, cid(q))) s.setCell(T, to, k, x[0]);
+      else if (ask && news && where(to, k)) found.push(q);
+    }
+    else if (has[0] !== x[0] && (x[1] > has[1] || news) && where(to, k)) found.push(clash(to, k, side(x), side(has)));
+  })));
+  record(m, found);
+  return snapshot(s);
+}
 /** What was changed in the clear in an app that is locked elsewhere: its cells with their own times, as far as known (a cell that isn't in it says nothing), and what whoever made it had seen. `rest`: the other fields of those entries, unchanged: only so that one deleted under the lock can come back whole. Put together with the sealed data once that is opened (sealedmerge.ts). */
 export type Clear = { $clear: 1; rows: [string, Record<string, string>][]; t: Record<string, Record<string, string>>; seen: Record<string, [stamp: string, device: string]>; rest?: [string, Record<string, string>][] };
 export const isClear = (v: Json): v is Clear => isObj(v) && v.$clear === 1;
@@ -948,6 +1111,19 @@ function setAside(s: MergeableStore, app: string, cells: Placed[], from: Content
     const rest = restOf(c ?? s.getMergeableContent(), app, some), v = { ...clearOf(some, c), ...(rest && { rest }) }, last = some.reduce((a, b) => (b[2][1] > a[2][1] ? b : a))[2];
     record(s, [{ app, path: app, row: DATA, cell: app, other: v, at: when(last), by: by(last), keep: undefined, keepGone: true, keepAt: when(last), keepBy: "", ids: `clear:${getHash(JSON.stringify([v.rows, v.t]))}` }], now);
   }
+}
+/** Whether no key here opens what `app` is sealed with, `locks` being those the store has: applock.ts says so. */
+let keyless: (app: string, data: Json, locks?: Obj) => boolean = () => false;
+export const onKeyless = (f: typeof keyless) => void (keyless = f);
+/** `c` as it may leave this device: what was typed here in the clear, in an app whose lock has no key here, stays (ADR 0193), marked (`l`) so that it stays once the key is there too, until it is put together: then the sealed data has it. */
+export function outgoing(s: MergeableStore, c: Content = s.getMergeableContent()): Content {
+  const mine = (o: Stamped, app: string) => {
+    const at = by(o) === devId() ? Object.values(parseJson<Clear>(o[0]!).t).flatMap((x) => Object.values(x)) : undefined; // others' own came here readable: it goes on as before
+    return !!at && (!at.length || at.some((x) => decodeHlc(x)[2] === devId())) && keyless(app, parseJson(lockOf(c, app)?.[0] ?? "null"), (snapshot(s) as { locks?: Obj }).locks);
+  };
+  const stay = Object.entries(tables(c)[K]?.[0] ?? {}).flatMap(([id, [{ a, o, l }]]) => (o?.[0]?.startsWith('{"$clear":1') && (l?.[0] || mine(o, String(a?.[0]))) ? [id] : []));
+  for (const id of stay) s.setCell(K, id, "l", 1);
+  return stay.length ? without(c, (t, r) => t === K && stay.includes(r)) : c;
 }
 /** The lock's own word at these cells: the one the other side has (`said`), or this device's. */
 const takeOut = (s: MergeableStore, cells: Placed[], lock: Stamped, said?: (r: string, k: string) => Stamped | undefined) => {
@@ -991,18 +1167,34 @@ function stillOn(s: MergeableStore, here: Content, c: Content, app: string): Sta
   markSeen(s, on, when(off));
   return cell;
 }
+/** An app that is sealed once all is in keeps the key it is sealed with: where a lock-off that lost took that key's entry or the lock's record, they are written just above it, the same cells on every device. From a side that still has them. With no record on either side it names no key: the entry's may be one a removed device has, and applock.ts (`named`) moves it on. */
+function keyStays(s: MergeableStore, sides: Content[]) {
+  const now = s.getMergeableContent() as Content, put: Placed[] = [], on = (k: string) => sides.map((c) => cellAt(c, LOCKS, k)).find((y) => y?.[0] != null);
+  for (const [app, x] of Object.entries(tables(now)[T]?.[0][DATA]?.[0] ?? {})) {
+    const ring = shutBy(x) ? `${app}#${(parseJson(x[0]!) as { $k?: string }).$k}` : "", key = on(ring);
+    for (const [k, y] of key ? [[ring, key], [app, on(app) ?? ["{}", key[1]]]] as const : []) { const off = cellAt(now, LOCKS, k); if (off && off[0] == null) put.push([LOCKS, k, markedCell(y[0], when(off), TAKEN + 1, by(key!)!)]); }
+  }
+  if (put.length) s.applyMergeableChanges(content(put) as never);
+}
 /** A sealed version that was written above a lock-off (`stillOn`): its stamp says nothing of when it was made, so another one below it is no older for that. */
 const raised = (x: Stamped) => shutBy(x) && decodeHlc(x[1])[1] === TAKEN + 1;
 /** Goes along with a raised version, and anew with each lock-off, in the devices table: whoever has it had that version, though its writer never comes back to say when it was made. By the text, as the same one can be raised again. It holds the time, and goes with a compaction (`worn`). */
 const markOf = (x: Stamped) => `u${getHash(x[0]!)}`;
 const markSeen = (s: MergeableStore, x: Stamped, at: number) => s.setCell(D, by(x)!, markOf(x), String(at));
 const marked = (c: Content, x: Stamped) => Object.values(tables(c)[D]?.[0] ?? {}).some(([r]) => r[markOf(x)]?.[0]);
+type Ahead = (r: string, k: string, cell: Stamped) => boolean;
+/** The word on an app's lock, of what is here and what comes in. One that waits for this clock (`tooNew`) is no lock here until it is let in. */
+function lockNow(s: MergeableStore, here: Content, c: Content, app: string, own: boolean, tooNew: Ahead): Stamped | undefined {
+  const mine = lockOf(here, app), theirs = lockOf(c, app);
+  if (!theirs || (!own && tooNew(DATA, app, theirs))) return mine;
+  return (own ? undefined : stillOn(s, here, c, app)) ?? (mine && mine[1] >= theirs[1] ? mine : theirs);
+}
 /** Where a lock meets the app in the clear, here or in what comes in: what the other side hasn't seen is set aside before anything is let in, and those rows go. (`own`: this device's round come home, which did that already.) */
-function aside(s: MergeableStore, c: Content, now: number, own: boolean): Content {
+function aside(s: MergeableStore, c: Content, now: number, own: boolean, tooNew: Ahead): Content {
   const here = s.getMergeableContent() as Content, out = new Set<string>(), apps = new Set([here, c].flatMap((x) => Object.keys(tables(x)[T]?.[0][DATA]?.[0] ?? {})));
   for (const app of apps) {
-    const lock = (own ? undefined : stillOn(s, here, c, app)) ?? [lockOf(here, app), lockOf(c, app)].filter((x) => !!x).reduce((a, b) => (b[1] > a[1] ? b : a));
-    if (!shutBy(lock)) continue;
+    const lock = lockNow(s, here, c, app, own, tooNew);
+    if (!lock || !shutBy(lock)) continue;
     out.add(app);
     const its = [cellsOf(here, app), cellsOf(c, app)], marked = its.flat().some(([, , x]) => taken(x));
     for (const [i, x, other] of [[0, here, c], [1, c, here]] as const) {
@@ -1020,22 +1212,22 @@ function aside(s: MergeableStore, c: Content, now: number, own: boolean): Conten
 /** `c` without the cells that only just came in. */
 const before = (c: Content, came: Set<string>) => (came.size ? without(c, (t, r, k) => t === T && came.has(`${r}\0${k}`)) : c);
 /** What a lock took out means nothing without the lock: a row that is there, though older, is written just above it, the same cell on every device. Gives the cells it took from `c`: they say nothing of what was here. */
-function lift(s: MergeableStore, c: Content, mirror: boolean): Set<string> {
+function lift(s: MergeableStore, c: Content, tooNew: Ahead, mirror: boolean, own: boolean): Set<string> {
   const came = new Set<string>();
   if (mirror) return came;
   const here = s.getMergeableContent() as Content, put: Placed[] = [], shut = (r: string) => [here, c].map((x) => lockOf(x, String(steps(r)[1]))).filter((x) => !!x).sort((a, b) => (a[1] < b[1] ? 1 : -1))[0];
   for (const [x, other] of [[here, c], [c, here]] as const) each(x, (t, r, k, cell) => {
-    const y = t === T && taken(cell) ? tables(other)[T]?.[0][r]?.[0][k] : undefined;
+    const y = t === T && taken(cell) && (own || x === here || !tooNew(r, k, cell)) ? tables(other)[T]?.[0][r]?.[0][k] : undefined;
     if (y?.[0] != null && y[1] < cell[1] && !shutBy(shut(r)) && put.push([r, k, markedCell(y[0], when(cell), TAKEN + 1, by(y))]) && other === c) came.add(`${r}\0${k}`);
   });
   if (put.length) s.applyMergeableChanges(content(put) as never);
   return came;
 }
-/** Clear versions whose lock is off by now go through `take`, like content from another device. They waited, so nobody made anything over them, whatever the devices say they have seen (`D`): where one meets another value it is asked. Those of a removed app wait on, for when it is put back. */
+/** Clear versions whose lock is off by now (not one that only waits for this clock) go through `take`, like content from another device. They waited, so nobody made anything over them, whatever the devices say they have seen (`D`): where one meets another value it is asked. Those of a removed app wait on, for when it is put back. */
 function backIn(s: MergeableStore, now: number, mirror: boolean, own: boolean) {
   if (mirror || own) return;
   const cell = (row: string, app: string) => tables(s.getMergeableContent())[T]?.[0][row]?.[0][app], gone = (app: string) => { const x = cell('["apps"]', app); return !!x && x[0] == null; };
-  for (const w of open(s).filter((x) => isClear(x.other) && !shutBy(cell(DATA, x.app)) && !gone(x.app))) {
+  for (const w of open(s).filter((x) => isClear(x.other) && !shutBy(cell(DATA, x.app)) && !shutBy(hold(s, DATA, x.app)?.[1]) && !gone(x.app))) {
     const c = contentOf(w.other as Clear), here = without(s.getMergeableContent(), (t) => t === D), { hits } = keepWhole(here, c, undefined, clashes(here, c, content([]), () => undefined, false));
     joinedShut(s, [w.id!], now);
     take(s, { crdt: c }, now);
@@ -1062,7 +1254,7 @@ export const joinedShut = (s: MergeableStore, ids: string[], now = Date.now(), h
   s.setPartialRow(K, id, { o: "", w: "", rs: JSON.stringify({ pick: "merge", at: now, by: devId(), prev: "" }) });
 }));
 /** What goes to other devices: the store's content, compacted first. */
-export const wire = (s: MergeableStore, now = Date.now(), content: (s: MergeableStore) => Content = withHeld) => (me && s.setPartialRow(D, me.client, { n: me.name, t: seenOf(s, me.client), s: String(Math.floor(now / MONTH)) }), tellMakers(s), compact(s, now), { v: VERSION, crdt: content(s) });
+export const wire = (s: MergeableStore, now = Date.now(), content: (s: MergeableStore) => Content = withHeld) => (me && s.setPartialRow(D, me.client, { n: myName(s), t: seenOf(s, me.client), s: String(Math.floor(now / MONTH)), v: String(VERSION) }), tellMakers(s), compact(s, now), { v: VERSION, crdt: content(s) });
 /** What stays on this device: its own value at a cell where a later one from elsewhere is held back (`wire` sends that one on in its place). */
 export const own = (s: MergeableStore) => wire(s, Date.now(), (x) => clone(x.getMergeableContent()));
 /** A time later than anything this device stamped before, which other devices may have: its newest stamp (`t`) says what they have seen. Unless that is far ahead: this clock has been put right since. */
@@ -1165,7 +1357,7 @@ export function withHeld(s: MergeableStore) {
     unsaid(c, at);
     unsaid(c, [null, held![0], 0]);
   }
-  return rehash(c);
+  return outgoing(s, rehash(c));
 }
 /** The time by which a marker's age is told: this device's, but no later than the latest any other device has told; one that syncs alone has nobody to bring anything back. */
 export const agedAt = (now: number, others: number[]) => (others.length ? Math.min(now, Math.max(...others)) : now);
@@ -1195,8 +1387,16 @@ function worn(s: MergeableStore, cut: number, now: number) {
   });
   if (old.size) swap(s, without(s.getMergeableContent(), (t, _r, k) => t === D && old.has(k)));
 }
+/** A question 2.8.7 wrote by its path alone, noted again with its line and both versions (the share moved to the new format): one question, with the answer it has. */
+function oneOf(s: MergeableStore) {
+  const all = Object.entries(s.getTable(K)), old = all.filter(([, r]) => r.row === undefined), about = (r: (typeof all)[number][1]) => `${r.a}\0${r.p}\0${r.t}\0${r.o}`;
+  const whole = new Map(old.length ? all.flatMap(([id, r]) => (r.row === undefined ? [] : [[about(r), id] as const])) : []);
+  for (const [id, r] of old) { const to = whole.get(about(r)); if (!to) continue; if (r.rs && !s.getCell(K, to, "rs")) s.setCell(K, to, "rs", r.rs); s.delRow(K, id); }
+}
 /** Settled conflicts kept within their window and size (an open one never goes), the same rows on every device that holds the same ones. */
 function tidy(s: MergeableStore, now: number) {
+  oneOf(s);
+  answeredToo(s);
   const rows = Object.entries(s.getTable(K)).filter(([, r]) => r.rs).map(([id, r]) => [id, Number((parse(r.rs) as Resolution | undefined)?.at ?? r.t)] as const).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   const gone = new Set(rows.filter(([, t], i) => i >= CONFLICT_MAX || t < now - CONFLICT_DAYS * 864e5).map(([id]) => id));
   if (gone.size) swap(s, without(s.getMergeableContent(), (t, r) => t === K && gone.has(r)));
@@ -1242,9 +1442,15 @@ const maker = (c: Conflict, by = "") => (by && !c.ids ? `~${by}` : by);
  * An edit older than what was asked about is none of the two and no answer to them: somebody else's, whose clock is behind or who was offline. It is asked about.
  * So is a text that would take the place of the chosen one without being an answer itself: it is later than the newest answer (typed offline since, or on a clock that is ahead).
  */
-function answeredFor(s: MergeableStore): (c: Conflict) => boolean {
-  const done = Object.values(s.getTable(K)).flatMap((r) => { const rs = r.row === undefined ? undefined : (parse(r.rs) as Resolution | undefined); return rs?.pick ? [{ at: `${r.row}\0${r.cell}`, time: rs.at, sides: [Number(r.t), Number(r.wt)], texts: [r.o, r.w, rs.prev], chose: (x: string) => (rs.pick === "merge" ? rs.h === getHash(x) : x === (rs.pick === "keep" ? r.w : r.o)) }] : []; });
-  return (c) => c.at > 864e5 && done.some((q) => q.at === `${c.row}\0${c.cell}` && q.time >= c.at && (q.sides.includes(c.at) || c.at >= Math.max(...q.sides)) && q.texts.includes(text(c.other, c.gone)) && (q.chose(text(c.keep, c.keepGone)) || (q.texts.includes(text(c.keep, c.keepGone)) && (c.keepAt ?? 0) <= q.time)));
+function answeredFor(s: MergeableStore): (c: Conflict) => (Resolution & { over: string }) | undefined {
+  const done = Object.values(s.getTable(K)).flatMap((r) => { const rs = r.row === undefined ? undefined : (parse(r.rs) as Resolution | undefined); return rs?.pick ? [{ rs: { ...rs, over: String(r.o) }, at: `${r.row}\0${r.cell}`, time: rs.at, sides: [Number(r.t), Number(r.wt)], texts: [r.o, r.w, rs.prev], chose: (x: string) => (rs.pick === "merge" ? rs.h === getHash(x) : x === (rs.pick === "keep" ? r.w : r.o)) }] : []; });
+  return (c) => (c.at > 864e5 ? done : []).find((q) => q.at === `${c.row}\0${c.cell}` && q.time >= c.at && (q.sides.includes(c.at) || c.at >= Math.max(...q.sides)) && q.texts.includes(text(c.other, c.gone)) && (q.chose(text(c.keep, c.keepGone)) || (q.texts.includes(text(c.keep, c.keepGone)) && (c.keepAt ?? 0) <= q.time)))?.rs;
+}
+const turned = { keep: "other", other: "keep", merge: "merge" } as const;
+/** A question another device noted by itself, about the two versions somebody chose between already, has that answer too: one is enough, and one Undo takes both back. */
+function answeredToo(s: MergeableStore) {
+  const all = conflicts(s) as Grouped[], done = all.some((c) => c.done) && all.some((c) => !c.done) ? withTwins(all, all.flatMap((c) => (c.done ? [c.id!] : []))) : undefined, answer = done && answeredFor(s);
+  for (const c of all) { const rs = !c.done && done?.has(c.id!) && answer!(c); if (rs) { const { over, ...was } = rs; s.setCell(K, c.id!, "rs", JSON.stringify({ ...was, pick: over === text(c.other, c.gone) ? was.pick : turned[was.pick] })); } }
 }
 /** Adds to the history in the store (it syncs with everything else); returns the ones it did not hold yet. A row already held is left as it is (it may be resolved). */
 export function record(s: MergeableStore, found: Conflict[], now = Date.now()): Conflict[] {
@@ -1321,7 +1527,7 @@ export const conflicts = (s: MergeableStore): Conflict[] => {
   return Object.entries(s.getTable(K)).map(([id, r]): Conflict => {
     const { ord: _, ...done } = (parse(r.rs) ?? {}) as Resolution & { ord?: unknown };
     const c: Conflict = {
-      id, app: String(r.a), path: String(r.p), other: r.og ? undefined : parse(r.o), at: Number(r.t), ...(r.og && { gone: true }),
+      id, app: String(r.a), path: String(r.p), other: r.og ? undefined : parse(r.o), at: Number(r.t), ...((r.og || (r.row === undefined && r.o === "")) && { gone: true }),
       ...(r.row !== undefined && { row: String(r.row), cell: String(r.cell), keep: r.wg ? undefined : parse(r.w), keepAt: Number(r.wt), by: name(r.lb), keepBy: name(r.wb), ...(r.wg && { keepGone: true }) }),
       ...(done.pick && { done: { ...done, by: name(done.by) } }),
     };
@@ -1357,10 +1563,13 @@ export function overSeen(s: MergeableStore, theirs: unknown, base: Json, made: U
     if (mine?.[1] !== at) continue;
     const shown = over(mine, r, k), to = Math.max(own(mine), shown), x = cellAt(all, r, k);
     if (to) stamp(s, to, [[r, k, (mine[0] ?? null) as string | null]]);
-    if (shown && x && putBack(x, mine, r, k, typed)) back.push(clash(r, k, side(x), side(cellAt(s.getMergeableContent(), r, k)!)));
+    if (shown && x && !sawThen(boxes.get(s), x) && putBack(x, mine, r, k, typed)) back.push(clash(r, k, side(x), side(cellAt(s.getMergeableContent(), r, k)!)));
   }
   record(s, back);
 }
+/** Each device's newest edit in what a share brought: kept with its base, it tells an old text put back since from the one this device was looking at. */
+export const sawIn = (c: Content): Record<string, string> => Object.fromEntries(Object.entries(tables(c)[D]?.[0] ?? {}).flatMap(([id, [r]]) => (r.t?.[0] ? [[id, String(r.t[0])]] : [])));
+const sawThen = (b: Box | undefined, x: Stamped) => x[1] <= (b?.saw?.[by(x)] ?? "");
 /** The others have the very text the edit `mine` was made over, written after it was typed: it was never seen here, or clocks differ, and the value can't say which. */
 const putBack = (x: Stamped, mine: Stamped, r: string, k: string, typed?: (row: unknown[], cell: string) => number | undefined) => x[0] !== mine[0] && where(r, k) && when(x) > (typed?.(parseJson<unknown[]>(r), k) ?? Infinity);
 /** The time an edit needs to come after this device's newest one that content `all` tells of; 0: it does already. */
@@ -1413,6 +1622,15 @@ const chosen = (c: Conflict, pick: Resolution["pick"], merged?: Json) => {
 };
 /** The rows of a value that isn't one cell (an object, a list of records) put at a cell; none for one that is. Kept in the cell itself, the next edit inside it would lose the rest. */
 const laid = (row: string, cell: string, v: Json): Cell[] => { const all = [...flatten({ [cell]: v }, steps(row))]; return all.length === 1 && all[0]![0] === row ? [] : all.flatMap(([r, c]) => Object.entries(c).map(([k, x]): Cell => [r, k, x])); };
+/** A question's two versions, whichever of them stands. */
+export const pairOf = (c: Conflict) => [text(c.other, c.gone), text(c.keep, c.keepGone)].sort().join("\0");
+/** The questions among `list` settled with `ids`: those, and each that asks about the very same two versions again (two devices noted it, or an older copy met the newer one). True where they are the other way round. A whole entry's go with them only if all its fields do. */
+function withTwins(list: Grouped[], ids: string[]): Map<string, boolean> {
+  const out = new Map(ids.map((id) => [id, false])), at = (c: Conflict) => `${c.row}\0${c.cell}\0${pairOf(c)}`, asked = new Map(list.filter((c) => out.has(c.id!)).map((c) => [at(c), c])), sets = new Map<string, Grouped[]>();
+  for (const c of list) if (c.row !== undefined && !out.has(c.id!)) { const k = c.g ? `${c.g}\0${!!c.gone}\0${!!c.keepGone}` : c.id!; sets.set(k, [...(sets.get(k) ?? []), c]); }
+  for (const set of sets.values()) if (set.every((c) => asked.has(at(c)))) for (const c of set) { const y = asked.get(at(c))!; out.set(c.id!, text(c.other, c.gone) !== text(y.other, y.gone)); }
+  return out;
+}
 /** The rows settled with `id`: the open (or, with `rs`, together settled) fields of its record that clashed the same way round. */
 function together(s: MergeableStore, id: string, rs: (x: string) => boolean) {
   const all = s.getTable(K), one = all[id];
@@ -1420,8 +1638,7 @@ function together(s: MergeableStore, id: string, rs: (x: string) => boolean) {
     const list = conflicts(s) as Grouped[], g = list.find((x) => x.id === id)?.g;
     return g ? list.filter((x) => x.g === g && rs(String(all[x.id!]!.rs ?? ""))).map((x) => x.id!) : [id];
   }
-  // the same line asked about twice with the very same two texts (an older copy met the newer one, in the person's own folder or in a share): one answer is the answer to both
-  if (one?.g === undefined) return Object.keys(all).filter((x) => x === id || (!!one && all[x].g === undefined && ["row", "cell", "o", "w"].every((f) => all[x][f] === one[f]) && rs(String(all[x].rs ?? ""))));
+  if (one?.g === undefined) return [id];
   return Object.keys(all).filter((x) => all[x].g === one.g && !all[x].og === !one.og && !all[x].wg === !one.wg && rs(String(all[x].rs ?? "")));
 }
 /** Writes `cells` as new edits, each stamped after what the store holds there; returns what it held ("" was deleted). */
@@ -1447,10 +1664,10 @@ export function resolve(s: MergeableStore, id: string, pick: Resolution["pick"],
   if (!c) throw new Error(w("That conflict is gone"));
   if (c.done) throw new Error(w("That conflict is already settled"));
   now = laterThan(s, id, now);
-  const ids = new Set(together(s, id, (rs) => !rs)), all = list.filter((x) => ids.has(x.id!)), cells: Cell[] = [], at: string[] = [], deep: Cell[] = [];
+  const ids = withTwins(list.filter((x) => !x.done), together(s, id, (rs) => !rs)), all = list.filter((x) => ids.has(x.id!)), pickOf = (x: Conflict) => (ids.get(x.id!) ? turned[pick] : pick), cells: Cell[] = [], at: string[] = [], deep: Cell[] = [];
   for (const x of all) {
     if (x.row === undefined) continue;
-    const to = chosen(x, pick === "merge" && `${x.row}\0${x.cell}` !== `${c.row}\0${c.cell}` ? (x.keepGone ? "other" : "keep") : pick, merged);
+    const to = chosen(x, pick === "merge" && `${x.row}\0${x.cell}` !== `${c.row}\0${c.cell}` ? (x.keepGone ? "other" : "keep") : pickOf(x), merged);
     const parts = to.gone ? [] : laid(x.row, x.cell!, to.v ?? null);
     cells.push([x.row, x.cell!, to.gone || parts.length ? null : JSON.stringify(to.v ?? null)]);
     deep.push(...parts);
@@ -1467,7 +1684,7 @@ export function resolve(s: MergeableStore, id: string, pick: Resolution["pick"],
   const order = Object.fromEntries(ord.map((r, i) => [r, prev[cells.length + i]]));
   record(s, third, now);
   const wrote = new Map(at.map((x, i) => [x, { prev: prev[i], h: getHash(cells[i]![2] ?? "") }]));
-  for (const x of all) s.setCell(K, x.id!, "rs", JSON.stringify({ pick, at: now, by: devId(), ...(wrote.get(x.id!) ?? { prev: "" }), ...(x.id === id && ord.length && { ord: order }) }));
+  for (const x of all) s.setCell(K, x.id!, "rs", JSON.stringify({ pick: pickOf(x), at: now, by: devId(), ...(wrote.get(x.id!) ?? { prev: "" }), ...(x.id === id && ord.length && { ord: order }) }));
   renamed(s); // a version put back under a renamed field's old name shows under the new one; the person just chose, so nothing is left to ask
 }
 /** Takes a settlement back: each cell settled together gets the value it had before, and the conflict is open again. */
@@ -1475,7 +1692,7 @@ export function unresolve(s: MergeableStore, id: string, now = Date.now()) {
   const list = conflicts(s), c = list.find((x) => x.id === id);
   if (!c?.done) throw new Error(w("That conflict is not settled"));
   const stamped = (rs: unknown) => { const r = parse(rs) as Resolution | undefined; return `${r?.at} ${r?.by}`; }, mine = stamped(s.getCell(K, id, "rs"));
-  const ids = together(s, id, (rs) => !!rs && stamped(rs) === mine), cells: Cell[] = [];
+  const ids = [...withTwins(list.filter((x) => stamped(s.getCell(K, x.id!, "rs")) === mine), together(s, id, (rs) => !!rs && stamped(rs) === mine)).keys()], cells: Cell[] = [];
   for (const x of list.filter((x) => ids.includes(x.id!))) {
     if (x.row !== undefined) cells.push([x.row, x.cell!, x.done!.prev ? JSON.stringify(parse(x.done!.prev)) : null], ...(x.done!.prev || x.keepGone ? [] : laid(x.row, x.cell!, x.keep)));
     const ord = (parse(s.getCell(K, x.id!, "rs")) as { ord?: Record<string, string> } | undefined)?.ord;
@@ -1488,10 +1705,11 @@ export function unresolve(s: MergeableStore, id: string, now = Date.now()) {
 }
 /** Whether two stores hold the same: nothing new to send. */
 export const equal = (a: MergeableStore, b: MergeableStore) => JSON.stringify(a.getMergeableContentHashes()) === JSON.stringify(b.getMergeableContentHashes());
-/** The first start on this engine: the store is the old base, stamped as old as can be, so every edit since wins over it on every device. */
-export function seed(base: Json) {
+/** The first start on this engine: the store is the old base, stamped as old as can be, so every edit since wins over it on every device. `own`: some of it never synced. */
+export function seed(base: Json, saw?: Record<string, string>, own = false) {
   const s = load();
-  fill(s, base);
+  boxes.get(s)!.saw = saw;
+  fill(s, base, own ? OLD : COMMON);
   if (flatten(base).size) Object.assign(boxes.get(s)!, { since: OLD, base: s.getMergeableContent() }); // its cells are as of the last sync, so a floor from other devices applies to them like any older cell
   return s;
 }

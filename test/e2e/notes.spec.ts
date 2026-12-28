@@ -1,5 +1,5 @@
 // Notes is a Notion page (ADR 0073 §8, lane N2) in a real browser: "+ Note" opens a block page, a title, "/" makes a heading, "- " a bullet, a property, a sub-page in the tree; it all survives a reload.
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port N2) npx playwright test --project=notes
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=notes
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

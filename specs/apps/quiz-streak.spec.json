@@ -42,7 +42,7 @@
     "@call": "find",
     "args": {
      "list": {
-      "@path": "/qs"
+      "@path": "/questions"
      },
      "id": {
       "@call": "formatString",
@@ -403,7 +403,10 @@
       ]
      }
     ]
-   }
+   },
+   "x-utopia-real": [
+    "questions"
+   ]
   },
   "permissions": [
    "share",
@@ -416,7 +419,7 @@
      "surfaceId": "home",
      "catalogId": "https://utopia.dev/catalog/v1",
      "dataModel": {
-      "qs": [
+      "questions": [
        {
         "id": "q0",
         "q": "Which planet has the most moons?",

@@ -44,3 +44,14 @@ it("a write that fails leaves the old file whole", async () => {
   chmodSync(dir, 0o700);
   expect(JSON.parse(readFileSync(held, "utf8"))).toEqual({ kept: "1" });
 });
+it("a webhook that fires while a timed pass runs keeps its claim on disk, so it can't run twice after a restart", async () => {
+  chmodSync(dir, 0o700);
+  writeFileSync(held, "{}");
+  const job = (id: string, trigger: { kind: "time"; everyMs: number } | { kind: "webhook"; secret: string }) => ({ id, app: "notes", server: true, trigger, code: "function main(){ return 1; }" }), every = { kind: "time" as const, everyMs: 1000 };
+  let first: Promise<unknown> | undefined;
+  const slow = { ...job("t1", every), get agent() { first ??= runJobs([job("once", { kind: "webhook", secret: "HOOK" })], { kind: "webhook", text: JSON.stringify(signHook("s3cr3t-value-123", { id: "b1" })) }); return undefined; } }; // the post arrives as the pass reaches its first job
+  await runJobs([slow, job("t2", every)], { kind: "time", now: 5000 });
+  expect(((await first) as { once: unknown }).once).toMatchObject({ fired: true });
+  const kept = readFileSync(join(dir, "jobs-state.json"), "utf8");
+  for (const id of ["once", "t1", "t2"]) expect(kept).toContain(id);
+});

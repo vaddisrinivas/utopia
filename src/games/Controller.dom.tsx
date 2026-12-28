@@ -27,9 +27,10 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
   const [phase, setPhase] = useState<Phase>("ask"), [name, setName] = useState(given), [why, setWhy] = useState("");
   const [layout, setLayout] = useState<Layout>({}), [me, setMe] = useState<Player>(), [rtt, setRtt] = useState(0), [text, setText] = useState<unknown>(null);
   const [tilt, setTilt] = useState(false), [motion, setMotion] = useState(false), [bpm, setBpm] = useState(0), [note, setNote] = useState("");
-  const g = useRef<Guest>(undefined), stopHr = useRef<() => void>(undefined), last = useRef(0);
+  const g = useRef<Guest>(undefined), stopHr = useRef<() => void>(undefined), last = useRef(0), left = useRef(0);
   const send = useCallback((m: Input) => void g.current?.send(m), []);
-  useEffect(() => () => (g.current?.close(), stopHr.current?.()), []);
+  useEffect(() => () => (g.current?.close(), left.current++, stopHr.current?.()), []);
+  const unstrap = () => { left.current++; stopHr.current?.(); stopHr.current = undefined; setBpm(0); }; // out of the game: no strap, and none shown as connected
   useEffect(() => { if (phase !== "live") return; const t = setInterval(() => send({ k: "ping" }), 2000); return () => clearInterval(t); }, [phase, send]);
 
   const start = async () => {
@@ -43,7 +44,7 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
       else if (e.e === "players") setMe(e.list.find((p) => p.id === e.you));
       else if (e.e === "tell") setText(e.d);
       else if (e.e === "rtt") setRtt(Math.round(e.ms));
-      else (setWhy(e.why), setPhase("end"), stopHr.current?.());
+      else (setWhy(e.why), setPhase("end"), unstrap());
     };
     try {
       const R = (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection;
@@ -82,7 +83,13 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
     return () => window.removeEventListener("devicemotion", f);
   }, [motion, layout.motion, send]);
   const strap = async () => {
-    try { stopHr.current = await connectStrap((n) => (setBpm(n), send({ k: "hr", bpm: n }))); setNote(""); } catch (e) { setNote(String((e as Error).message ?? e)); }
+    const mine = left.current, here = () => mine === left.current; // the browser's picker can take longer than the player stays
+    try {
+      const off = await connectStrap((n) => { if (here()) { setBpm(n); send({ k: "hr", bpm: n }); } });
+      if (!here()) return off();
+      stopHr.current = off;
+      setNote("");
+    } catch (e) { setNote(String((e as Error).message ?? e)); }
   };
 
   const box: CSSProperties = { display: "flex", flexDirection: "column", gap: 12, minHeight: "100dvh", boxSizing: "border-box", padding: 16, background: c.bg, color: c.text, font: `16px ${font}`, touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none" };
@@ -113,7 +120,7 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
         <span aria-hidden style={{ width: 14, height: 14, borderRadius: 7, background: SEATS[(me?.seat ?? 0) % 8] }} />
         <b style={{ flex: 1 }}>{me?.name ?? name}</b>
         <span style={{ color: c.muted }} aria-label={w("Round trip")}>{rtt ? `${rtt} ms` : ""}</span>
-        <button type="button" style={btn()} onClick={() => (g.current?.close(), setPhase("ask"))}>{w("Leave")}</button>
+        <button type="button" style={btn()} onClick={() => (g.current?.close(), unstrap(), setPhase("ask"))}>{w("Leave")}</button>
       </header>
       {layout.title && <h1 style={{ font: `700 22px ${font}`, margin: 0 }}>{layout.title}</h1>}
       {text !== null && <p style={{ margin: 0, color: c.muted }}>{typeof text === "string" ? text : JSON.stringify(text)}</p>}

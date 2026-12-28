@@ -6,13 +6,13 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 
-const h = vi.hoisted(() => ({ id: "", heard: new Set<(s: string) => void>() }));
+const h = vi.hoisted(() => ({ id: "", front: true, heard: new Set<(s: string) => void>() }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-status-bar", () => ({ StatusBar: () => null }));
 const navigation = { isFocused: () => true, addListener: () => () => {} };
 vi.doMock("expo-router", () => ({
-  router: { push: vi.fn(), replace: vi.fn(), canGoBack: () => false, canDismiss: () => false }, usePathname: () => "/", useLocalSearchParams: () => ({ id: h.id }), useNavigation: () => navigation, useIsFocused: () => true,
+  router: { push: vi.fn(), replace: vi.fn(), canGoBack: () => false, canDismiss: () => false }, usePathname: () => "/", useLocalSearchParams: () => ({ id: h.id }), useNavigation: () => navigation, useIsFocused: () => h.front,
   useFocusEffect: (f: () => void) => useEffect(() => f(), [f]), Stack: { Screen: () => null },
 }));
 vi.doMock("react-native-safe-area-context", async () => { const { View } = await import("react-native"); return { SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }; });
@@ -23,7 +23,8 @@ Object.defineProperty(navigator, "credentials", { value: { create: async () => (
 (globalThis as Record<string, unknown>).PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: async () => true };
 const { library } = await import("@utopia/device/device");
 const { setOptionAsked } = await import("@utopia/device/ownLock");
-const { useCover } = await import("@utopia/device/useCover");
+const { useCover } = await import("@utopia/native/useCover");
+const { driver } = await import("@utopia/native/deviceModule");
 const { optionsOf } = await import("@utopia/runtime/package");
 const { isLocked, isShut, setOwnOpen } = await import("@utopia/runtime/shut");
 const { setPasskeyOn } = await import("@utopia/sync/webPasskey");
@@ -73,6 +74,31 @@ it("asks by itself when the person comes to it, waits for a tap when it was shut
   await act(async () => setOwnOpen(id, true)); await state("background"); expect(now()).toBe("blank");
   await state("active"); expect(now()).toBe("auto");
   await state("inactive"); expect(now()).toBe("auto"); // the Face ID sheet over it: not asked a second time
+});
+
+it("the phone is told to keep a locked app out of the app switcher while it is open, not as it is left", async () => {
+  const told: boolean[] = [], was = driver.device; driver.device = () => ({ recents: (hide: boolean) => void told.push(hide) }) as never;
+  try {
+    await open("cycle-period-tracker", { settings: { lock: true }, periods: [], entries: [] }); expect(told.at(-1)).toBe(true);
+    await press("Unlock"); expect(told.at(-1)).toBe(true); // open under the person's hands: its words are on screen
+    cleanup(); expect(told.at(-1)).toBe(false);
+    await open("cycle-period-tracker", { periods: [], entries: [] }); expect(told.at(-1)).toBe(false);
+    cleanup(); disk.delete("utopia:resume:daily-journal");
+    await open("daily-journal", { entries: [{ id: "a", headline: "Secret day", body: "Secret words", mood: 5, tags: [], date: "2026-12-20", locked: true }] }); expect(told.at(-1)).toBe(false);
+    await act(async () => void fireEvent.click(screen.getAllByRole("button", { name: /Secret day/ })[0])); await settle(); expect(told.at(-1)).toBe(true); // one locked entry on screen
+  } finally { cleanup(); driver.device = was; }
+  const kt = readFileSync("modules/utopia-device/android/src/main/java/expo/modules/utopiadevice/UtopiaDeviceModule.kt", "utf8");
+  expect(kt).toMatch(/TIRAMISU\) activity\.setRecentsScreenshotEnabled\(!hidden\)\s+else if \(hidden\) activity\.window\.addFlags\(WindowManager\.LayoutParams\.FLAG_SECURE\)/);
+});
+
+it("two screens of one locked app: one that goes leaves the other's words out of the switcher, one that lies under another says nothing", async () => {
+  const told: boolean[] = [], was = driver.device, id = "cycle-period-tracker"; driver.device = () => ({ recents: (hide: boolean) => void told.push(hide) }) as never;
+  library.install(app(id)); library.save(id, { settings: { lock: true } } as never);
+  try {
+    const under = renderHook(() => useCover(id, null)), over = renderHook(() => useCover(id, null));
+    under.unmount(); expect(told.at(-1)).toBe(true); // it went after the new one came
+    h.front = false; over.rerender(); expect(told.at(-1)).toBe(false); // covered, and no blur was ever told
+  } finally { h.front = true; cleanup(); driver.device = was; }
 });
 
 it("a browser without a check can't turn the lock on; an app locked elsewhere says where it opens", async () => {

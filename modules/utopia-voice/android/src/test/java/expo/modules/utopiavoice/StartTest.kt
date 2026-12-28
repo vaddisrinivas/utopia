@@ -17,4 +17,9 @@ class StartTest {
   @Test fun aTapOpensOnce() = assertNull(WidgetOpens.urlIn(props(200), 200))
   @Test fun aRedrawWithoutATapOpensNothing() = assertNull(WidgetOpens.urlIn("""{"apps":[]}""", 0))
   @Test fun noOrBrokenPropsOpenNothing() { assertNull(WidgetOpens.urlIn(null, 0)); assertNull(WidgetOpens.urlIn("{", 0)); assertNull(WidgetOpens.urlIn(props(200, ""), 0)) }
+
+  @Test fun aShortcutShowsTheIconsDrawing() = assertEquals("\uDB80\uDC01", mark("\uDB80\uDC01", "Money", font = true))
+  @Test fun withoutTheFontItsFirstLetter() = assertEquals("M", mark("\uDB80\uDC01", "money", font = false))
+  @Test fun anIconsBareNameIsNeverDrawn() = assertEquals("M", mark("cash-fast", "Money", font = true))
+  @Test fun anEmojiIsDrawn() = assertEquals("\uD83C\uDFB5", mark("\uD83C\uDFB5", "Audio", font = false))
 }

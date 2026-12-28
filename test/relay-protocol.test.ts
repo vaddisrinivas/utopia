@@ -140,6 +140,11 @@ describe("/fwd: connector call passed on", () => {
   });
 });
 
+it("a browser page can read the date of an answer: a device tells by it that its own clock is wrong", async () => {
+  const r = await call(`/fwd`, { method: "POST", body: "{nope", headers: { origin: "https://page.example" } });
+  expect([r.headers.get("access-control-expose-headers")?.split(",").map((x) => x.trim()).includes("date"), Math.abs(Date.parse(r.headers.get("date") ?? "") - Date.now()) < 60_000]).toEqual([true, true]);
+});
+
 describe("/p/<id>: published lists", () => {
   const list = { title: "Shelf", updated: Date.UTC(2026, 0, 2), fields: { name: "text" }, items: [{ id: "1", name: "Dune" }], formats: { json: true, rss: true } };
   it("PUT validates lock and payload", async () => {

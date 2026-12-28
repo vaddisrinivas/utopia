@@ -10,7 +10,7 @@ export const host: { folder: Store | null } = { folder: null }; // the chosen sy
 vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => host.folder }));
 
 export const ls = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear(), key: (i: number) => [...ls.keys()][i] ?? null, get length() { return ls.size; } } });
 
 /** A folder in memory; `trash` is what remove() took. */
 export const mem = (files: Record<string, string> = {}) => {

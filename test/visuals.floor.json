@@ -245,7 +245,7 @@
 "fit-daily-challenge": ["challenges","challenges::level","challenges:date:"],
 "fit-ringday": ["goals","goals:kind:target"],
 "fit-workout-streak": ["workouts","workouts:date:mins","workouts:type:mins"],
-"fitness": ["ARScene:fixed","Gradient:fixed","Image:fixed","body","days+hub/stepsRow/steps","days+settings/stepGoal","days:date:steps","hiit_lifts+hiit_ui/ex","hiit_lifts:muscle:vol","hiit_ui/day+sessions","hiit_ui/end","hr","hub_ui/day+sessions","lifts+ui/day","lifts+ui/ex","lifts::vol","lifts:date:vol","lifts:muscle:vol","rank::pts","run_ui/end","runs","runs::km","runs::km+runs::mins","runs:date:km","runs:type:km","sessions","sessions::mins","sessions:date:mins","sessions:kind:mins","sx/byDay","sx/prs","ui/end","yoga_ui/end"],
+"fitness": ["ARScene:fixed","Gradient:fixed","Image:fixed","body","days+hub/stepsRow/steps","days+settings/stepGoal","days:date:steps","hiit_lifts+ui/hiit/ex","hiit_lifts:muscle:vol","ui/hiit/day+sessions","ui/hiit/end","hr","ui/hub/day+sessions","lifts+ui/day","lifts+ui/ex","lifts::vol","lifts:date:vol","lifts:muscle:vol","rank::pts","ui/run/end","runs","runs::km","runs::km+runs::mins","runs:date:km","runs:type:km","sessions","sessions::mins","sessions:date:mins","sessions:kind:mins","sx/byDay","sx/prs","ui/end","ui/yoga/end"],
 "fitness-glance": ["lifts::vol"],
 "fitness-pro": ["sx/byDay","ui/end"],
 "fitness-shared": ["rank::pts"],

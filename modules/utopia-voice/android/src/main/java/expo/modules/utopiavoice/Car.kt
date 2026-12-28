@@ -129,14 +129,14 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
       .apply {
         if (open.none { rowKey(it) == rowKey(i) }) addText(CarGlance.word(g, "done", "Done"))
         else {
-          if (i.optBoolean("late")) addText("From before today")
+          if (i.optBoolean("late")) addText(CarGlance.word(g, "before", "From before today"))
           setOnClickListener { ticked += rowKey(i); ask(voice, JSONObject().put("do", "check").put("app", i.optString("app")).put("item", i.optString("key"))) }
         }
       }
       .build())
     val quick = ItemList.Builder()
     if (apps.isNotEmpty()) quick.addItem(Row.Builder().setTitle(CarGlance.word(g, "apps", "Your apps")).addText("${apps.size}").setBrowsable(true).setOnClickListener { screenManager.push(CarApps(carContext, voice)) }.build())
-    if (places > 0) quick.addItem(Row.Builder().setTitle("Saved places").addText("$places from your apps").setBrowsable(true).setOnClickListener { screenManager.push(Places(carContext)) }.build())
+    if (places > 0) quick.addItem(Row.Builder().setTitle(CarGlance.word(g, "places", "Saved places")).addText(CarGlance.word(g, "fromApps", "{n} from your apps").replace("{n}", "$places")).setBrowsable(true).setOnClickListener { screenManager.push(Places(carContext)) }.build())
     var room = cap - minOf(items.size, cap * 2 / 3).coerceAtLeast(1) - quickRows(apps, places)
     for (a in apps) {
       val acts = a.optJSONArray("actions") ?: continue
@@ -151,13 +151,13 @@ class Today(car: CarContext, private val voice: Voice) : Screen(car) {
     // a template's header takes one titled action; the rest are icons (the system's speaker)
     val speaker = CarIcon.Builder(IconCompat.createWithResource(carContext, android.R.drawable.ic_lock_silent_mode_off)).build()
     val read = Action.Builder().setIcon(speaker).setOnClickListener {
-      voice.say(if (open.isEmpty()) "Nothing left for today." else "${open.size} for today: " + open.joinToString(". ") { it.optString("text") })
+      voice.say(if (open.isEmpty()) CarGlance.word(g, "nothing", "Nothing left for today") else CarGlance.word(g, "many", "{n} for today").replace("{n}", "${open.size}") + ": " + open.joinToString(". ") { it.optString("text") })
     }.build()
-    val say = Action.Builder().setTitle("Say").setOnClickListener { screenManager.push(Say(carContext, voice)) }.build()
+    val say = Action.Builder().setTitle(CarGlance.word(g, "say", "Say")).setOnClickListener { screenManager.push(Say(carContext, voice)) }.build()
     return ListTemplate.Builder()
       .setTitle(CarGlance.word(g, "today", "Today")).setHeaderAction(Action.APP_ICON).setActionStrip(ActionStrip.Builder().addAction(read).addAction(say).build())
       .addSectionedList(SectionedItemList.create(today.build(), CarGlance.word(g, "today", "Today")))
-      .apply { if (places > 0 || apps.isNotEmpty()) addSectionedList(SectionedItemList.create(quick.build(), "Quick actions")) }
+      .apply { if (places > 0 || apps.isNotEmpty()) addSectionedList(SectionedItemList.create(quick.build(), CarGlance.word(g, "quick", "Quick actions"))) }
       .build()
   }
 }
@@ -172,13 +172,13 @@ class Say(car: CarContext, private val voice: Voice) : Screen(car) {
         screenManager.push(Answer(carContext, r.optString("text")))
       }
     }
-  }).setHeaderAction(Action.BACK).setSearchHint("Add milk to groceries, or ask").setShowKeyboardByDefault(true).build()
+  }).setHeaderAction(Action.BACK).setSearchHint(CarGlance.word(Glance.read(carContext), "hint", "Add milk to groceries, or ask")).setShowKeyboardByDefault(true).build()
 }
 
 class Answer(car: CarContext, private val text: String) : Screen(car) {
-  override fun onGetTemplate(): Template = MessageTemplate.Builder(text.ifBlank { "Done" })
+  override fun onGetTemplate(): Template = MessageTemplate.Builder(text.ifBlank { CarGlance.word(Glance.read(carContext), "done", "Done") })
     .setTitle("Utopia").setHeaderAction(Action.BACK)
-    .addAction(Action.Builder().setTitle("Today").setOnClickListener { screenManager.popToRoot() }.build())
+    .addAction(Action.Builder().setTitle(CarGlance.word(Glance.read(carContext), "today", "Today")).setOnClickListener { screenManager.popToRoot() }.build())
     .build()
 }
 
@@ -198,6 +198,6 @@ class Places(car: CarContext) : Screen(car) {
           }
         }.build())
     }
-    return ListTemplate.Builder().setTitle("Saved places").setHeaderAction(Action.BACK).setSingleList(list.build()).build()
+    return ListTemplate.Builder().setTitle(CarGlance.word(g, "places", "Saved places")).setHeaderAction(Action.BACK).setSingleList(list.build()).build()
   }
 }

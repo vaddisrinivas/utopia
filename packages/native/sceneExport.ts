@@ -7,6 +7,16 @@ import { hash32 } from "@utopia/util/hash";
 const cache = new Map<string, Promise<Uint8Array>>(), KEEP = 4;
 /** A short key for any JSON-able value (FNV-1a), so the same scene is exported once. */
 export const hashOf = (v: unknown) => hash32(JSON.stringify(v) ?? "").toString(36);
+/** The native AR view's scene string with each sound from a web address kept in the cache: an iPhone plays only a file. One that can't be fetched or kept stays as it is, and the scene opens without it. */
+export async function arSounds(scene: string, get: (url: string) => Promise<Response>, save: (name: string, bytes: Uint8Array) => Promise<string>): Promise<string> {
+  const s = JSON.parse(scene) as { audio: { uri: string }[] };
+  await Promise.all(s.audio.filter((x) => /^https?:/i.test(x.uri)).map(async (x) => {
+    const r = await get(x.uri).catch(() => null);
+    const bytes = r?.ok ? await r.arrayBuffer().catch(() => null) : null;
+    if (bytes) x.uri = await save(`ar-sound-${hashOf(x.uri)}.${/\.(\w{2,4})(?:[?#]|$)/.exec(x.uri)?.[1] ?? "mp3"}`, new Uint8Array(bytes)).catch(() => x.uri); // no room in the cache
+  }));
+  return JSON.stringify(s);
+}
 
 /** The USDZ or glb bytes of `root` (or, with `anchor`, only the nodes it places) at the origin, identity pose, in metres. Rejects with a plain reason when empty or over the model size cap. */
 /** The nodes of `root` placed by `anchor` ("plane" unless a node says "image:<id>"), and which anchors there are. */

@@ -4,7 +4,7 @@ version = "2.5.0"
 description = "Utopia for Windows and Linux: the web build in the system web view (WebView2, WebKitGTK), answering the Mac shell's ops"
 homepage = "https://github.com/vaddisrinivas/utopia#readme"
 edition = "2021"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 publish = false
 
 [lib]

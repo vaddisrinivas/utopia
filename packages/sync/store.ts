@@ -11,16 +11,19 @@ export const pickFolder = async () => {
   const d = await Directory.pickDirectoryAsync();
   ls().setItem("utopia:folder", d.uri);
   ls().setItem("utopia:folderName", d.name);
+  setSecret("dav", ""); // `openFolder` would go on with the server
   return d.name;
 };
-export const forgetFolder = async () => (setSecret("dav", ""), forgetDrime(), ["folder", "folderName", "folderBase", "folderAt"].forEach((k) => ls().removeItem(`utopia:${k}`)));
+/** The picked folder steps aside for a server. */
+export const leaveFolder = async () => ["folder", "folderName"].forEach((k) => ls().removeItem(`utopia:${k}`));
+export const forgetFolder = async () => (setSecret("dav", ""), forgetDrime(), await leaveFolder(), ["folderBase", "folderAt"].forEach((k) => ls().removeItem(`utopia:${k}`)));
 
 /** Android writes over a picked file and leaves the old end behind a shorter one, unless it is opened to be cleared. */
 const writeOver = async (f: File, b: Uint8Array) => {
   const h = f.open(FileMode.Truncate);
   try { await h.writeBytes(b); } finally { h.close(); }
 };
-/** `t` without the spaces that fill a file up; the newline stays last: a file without one is taken for an older Utopia's (folder.ts). */
+/** `t` without the spaces that fill a file up; the newline stays last: a file without one is taken for one written by hand (folder.ts). */
 const bare = (t: string) => t.replace(/ +(\n?)$/, "$1");
 const filled = (t: string, n: number) => (t.endsWith("\n") ? `${t.slice(0, -1)}${" ".repeat(n)}\n` : t + " ".repeat(n));
 export async function openFolder(_ask = false): Promise<Store | null> {

@@ -19,10 +19,11 @@ const MAX = 8000; // sealed it is twice that in hex, under the relay's 16 KB for
 import { sleep } from "@utopia/util/time";
 import { ownOnly } from "@utopia/net/manage";
 import { heldBy } from "@utopia/net/rules";
+import { isLocked } from "@utopia/runtime/shut";
 import { ls } from "@utopia/util/store";
 
 /** The phone's side of a watch's own data (ADR 0074): the apps a watch carries are those that list "watch" in targets.devices. */
-export const io: Io = { data: (id) => library.data(id), save: (id, d) => (library.readOnly(id) ? false : library.save(id, d as never)), get: copyKv.get, set: copyKv.set, keep: (found) => library.keepBoth(found), backup: (id) => library.keep(id, "Before the watch emptied a table") };
+export const io: Io = { data: (id) => library.data(id), has: (id) => !!library.get(id), save: (id, d) => (library.readOnly(id) ? false : library.save(id, d as never)), get: copyKv.get, set: copyKv.set, keep: (found) => library.keepBoth(found), backup: (id) => library.keep(id, "Before the watch emptied a table") };
 /** Never a managed workspace's app: a watch can only be erased whole, and that would take the person's own unsent entries on it too (ADR 0172). */
 export const carried = () => ownOnly(library.all(), (a) => a.utopia.id).filter((a) => (a.utopia.targets?.devices as string[] | undefined)?.includes("watch"));
 const queue = outbox(io, "utopia:watchOutbox"), HEARD = "utopia:watchHeard"; // set once a watch has sent anything
@@ -50,6 +51,8 @@ async function tell(p: Paired | null, letter: string, link: boolean) {
   try { const m = mailOf(p); await m.make(); await m.post(p.id, "h", toWatch(p, letter)); return true; } catch { return false; }
 }
 
+/** Of a locked app nothing goes; what the watch adds to it still comes. */
+const toSend = (app: string, n: number) => (isLocked(app) ? null : syncToWatch(io, app, n));
 /** Gives the watch what it lacks: each carried app's file (once per version, in parts) and each app's data that changed here and was not yet sent. A letter that did not go is tried again next round. */
 async function run() {
   const p = paired();
@@ -66,8 +69,8 @@ async function run() {
     }
   }
   for (const [app, n] of queue.pending()) {
-    const out = syncToWatch(io, app, n);
-    if (!out) { queue.sent(app, n); continue; } // no data here
+    const out = toSend(app, n);
+    if (!out) { queue.sent(app, n); continue; } // no data here, or none it may have
     // the link repeats what it holds with each glance: an older copy must not follow data that went in parts. A letter with no data takes its place
     if (!out.big) cleared.delete(app);
     else if (p && !cleared.has(app) && mod?.send(JSON.stringify({ v: 1, t: "sync", app })) !== false) cleared.add(app);
@@ -87,7 +90,7 @@ async function run() {
 }
 
 let busy: Promise<void> = Promise.resolve();
-const deliver = () => (heldBy()?.erase ? busy : (busy = busy.then(run, run))); // one round at a time; none to a watch being erased
+const deliver = () => (heldBy() ? ((refused = true), busy) : (busy = busy.then(run, run))); // one round at a time; none from a locked device or one being erased (refused: tried again)
 
 /** A `sync` letter from the watch (over the link or through the relay): joined into the phone's copy of that app, and the phone's copy goes back when the watch lacks something of it. */
 function fromWire(text: string) {
@@ -116,6 +119,8 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
   const off = watchGlanceAlso((json) => void mailGlance(json));
   const saved = library.onSave((id) => { if (carried().some((a) => a.utopia.id === id)) { queue.mark(id); void deliver(); } }); // an app's change here goes to the watch
   const all = () => { carried().forEach((a) => queue.mark(a.utopia.id)); void deliver(); };
+  let said: string | undefined; // the pairing this phone holds, for a watch that came from another phone: it goes back to its own copy of each app
+  const say = () => { const p = paired(), room = p ? roomOf(code(p)) : ""; if (room !== said && !heldBy() && mod.send(JSON.stringify({ v: 1, t: "paired", room })) !== false) said = room; };
   const take = (json: string) => {
     if (!ls().getItem(HEARD)) ls().setItem(HEARD, "1");
     if (fromWire(json)) return void deliver();
@@ -126,6 +131,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
     after = 0;
     setSecret("watch", JSON.stringify(p));
     mod.send(pairing(p));
+    say();
     all(); // a watch just paired has nothing yet
   };
   const on = mod.addListener("message", ({ json }) => take(json));
@@ -140,6 +146,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
   all(); // the link's own copy starts empty with the app and its first letter replaces what waited there: everything goes again (joining twice changes nothing)
   void (async () => {
     while (alive) {
+      say();
       const p = paired();
       if (!p) { if (refused) await deliver(); await sleep(5000); continue; }
       try {

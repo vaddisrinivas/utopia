@@ -5,8 +5,8 @@
 // here prints, copies or stores them. The signing key is .utopia-key (or UTOPIA_BUILD_KEY: a file path), the one scripts/sign.mts makes. docs/guide/custom-builds.md
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { profileErrors, planOf, schemaText, summary, AI, NATIVES, PLATFORMS, type Plan, type Profile } from "./profile";
 import { ROUTES } from "@utopia/sync/routes";
@@ -63,13 +63,14 @@ export function build({ profile, dry, out = "dist-custom", exec = sh, log = cons
   }
   const key = secret ?? secretKey(), signed = sign(plan.manifest, key), m = JSON.stringify(signed);
   if (existsSync(HELD)) throw new Error(`${HELD} exists: an earlier custom build stopped before it put brand.json back. Compare the two, keep the right one as brand.json, delete the other, and run again`);
-  mkdirSync(dir, { recursive: true });
   renameSync(BRAND, HELD); // the build reads brand.json: the original is held aside and put back in `finally`
   const restore = () => existsSync(HELD) && renameSync(HELD, BRAND);
   process.once("SIGINT", () => (restore(), process.exit(130)));
   try {
     writeFileSync(BRAND, JSON.stringify(plan.brand, null, 2) + "\n");
     for (const s of run) if (exec(s.cmd, s.args, { ...env(m), ...s.env })) throw new Error(`${s.platform}: ${[s.cmd, ...s.args].join(" ")} failed`);
+    rmSync(dir, { recursive: true, force: true }); // an earlier build's files would be signed as this one's
+    mkdirSync(dir, { recursive: true });
     collect(profile, plan, dir);
   } finally {
     restore();
@@ -84,13 +85,13 @@ export function build({ profile, dry, out = "dist-custom", exec = sh, log = cons
 
 /** Copies what the scripts made into the output folder. */
 function collect(profile: Profile, plan: Plan, dir: string) {
-  const name = plan.brand.name, take = (from: string, to: string) => (existsSync(from) ? (statSync(from).isDirectory() ? cpSync(from, join(dir, to), { recursive: true }) : copyFileSync(from, join(dir, basename(to)))) : undefined);
+  const name = plan.brand.name, take = (from: string, to: string) => existsSync(from) && cpSync(from, join(dir, to), { recursive: true });
   for (const p of profile.platforms) {
     if (p === "web") take("dist", "web");
     if (p === "android-apk") take(`dist-native/android/${name}.apk`, `${name}.apk`);
     if (p === "android-aab") take(`dist-native/android/${name}.aab`, `${name}.aab`);
     if (p === "ios") take("dist-native/ios", "ios");
-    if (p === "mac-dmg") take("dist-mac", "mac");
+    if (p === "mac-dmg") for (const f of [`${name}.app`, `${name}.dmg`]) take(`dist-mac/${f}`, `mac/${f}`); // other builds may lie there too
   }
 }
 

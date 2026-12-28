@@ -5,7 +5,8 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { describe, expect, it } from "vitest";
 import { newKey, openWithKey, sealToKey } from "@utopia/sync/devicekeys";
-import { code, decodePair, fromWatch, pair, pairing, toWatch } from "@utopia/device/watchmail";
+import { code, decodePair, openFromWatch, pair, pairing, toWatch } from "@utopia/device/watchmail";
+import { decodeAsk } from "@utopia/device/watch";
 import { roomOf } from "@utopia/sync/live";
 
 const watch = newKey(), hexb = (s: string) => Uint8Array.from(s.match(/../g)!.map((h) => parseInt(h, 16)));
@@ -35,10 +36,10 @@ describe("a watch on its own", () => {
   });
   it("opens an ask that carries the ask key's MAC, and drops one that does not or was sealed for another key", () => {
     const p = pair(watch.pub, "https://relay.test")!;
-    expect(fromWatch(p, asked(p, { id: "7", do: "check", app: "tasks", item: "tasks/1" }))).toMatchObject({ id: "7", do: "check", item: "tasks/1" });
-    expect(fromWatch(p, asked(p, { id: "8", do: "say", text: "hi" }, "00".repeat(32)))).toBeNull();
-    expect(fromWatch(p, sealToKey(x25519.getPublicKey(Uint8Array.from(Array(32).fill(1))).reduce((s, b) => s + b.toString(16).padStart(2, "0"), ""), { ask: "{}", mac: "" }, "watch:ask"))).toBeNull();
-    expect(fromWatch(p, "00")).toBeNull();
+    expect(decodeAsk(openFromWatch(p, asked(p, { id: "7", do: "check", app: "tasks", item: "tasks/1" }))!)).toMatchObject({ id: "7", do: "check", item: "tasks/1" });
+    expect(openFromWatch(p, asked(p, { id: "8", do: "say", text: "hi" }, "00".repeat(32)))).toBeNull();
+    expect(openFromWatch(p, sealToKey(x25519.getPublicKey(Uint8Array.from(Array(32).fill(1))).reduce((s, b) => s + b.toString(16).padStart(2, "0"), ""), { ask: "{}", mac: "" }, "watch:ask"))).toBeNull();
+    expect(openFromWatch(p, "00")).toBeNull();
   });
   it("reads the watch's pairing request", () => {
     expect(decodePair(JSON.stringify({ v: 1, t: "pair", pub: watch.pub }))).toBe(watch.pub);

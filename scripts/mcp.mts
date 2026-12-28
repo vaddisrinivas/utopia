@@ -9,8 +9,11 @@ import { fileStore } from "@utopia/runner/store";
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: fileStore(loadConfig().store) });
 await import("@utopia/runner/node-register");
 const { library } = await import("@utopia/device/device");
+await import("../src/parts"); // the optional parts, as the shell loads them
 const { actions } = await import("@utopia/runtime/registry");
 const { run } = await import("@utopia/runtime/capabilities");
+const { shutToAi } = await import("@utopia/ai/ai");
+const { showData } = await import("@utopia/runtime/shut");
 const { workspaceAgent } = await import("@utopia/ai/mcp");
 const { mcpListener } = await import("@utopia/runner/mcpHttp");
 const { serveMcp } = await import("@utopia/runner/mcpStdio");
@@ -20,10 +23,10 @@ const deps = {
   apps: () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon })),
   actions,
   run: (app: string, action: string, args: Record<string, unknown>) => run({ cap: `${app}.${action}`, args, caller: { kind: "mcp", id: "outside" }, approved: false }),
-  read: (app: string) => library.data(app),
+  read: (app: string) => showData(app, "ai", library.data(app)),
   keep: (app: string) => (library.keep(app, "Before an outside agent changed it"), { app, at: library.history(app)[0]?.at ?? 0 }),
   agent: workspaceAgent,
-  allowed: (id: string) => offered.has(id) && !!library.get(id),
+  allowed: (id: string) => offered.has(id) && !shutToAi(id),
   token: process.env.UTOPIA_MCP_TOKEN,
 };
 const http = process.argv.indexOf("--http");

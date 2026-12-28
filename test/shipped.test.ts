@@ -73,32 +73,3 @@ it("a copy pinned to its publisher and an app you removed are left alone", async
   await start(newer);
   expect(has()).toBe("older");
 });
-
-const said = () => library.inbox().filter((n) => n.title.startsWith("Some starter apps"));
-const [notes, card, food] = ["notes", "business-card", "food"].map((id) => copy(id, id)) as [UtopiaPackage, UtopiaPackage, UtopiaPackage];
-it("a profile whose first visit stopped at a signed starter hears once which ones never came; none is installed for it", async () => {
-  library.install(notes); library.install(card);
-  disk.store.set("utopia:signer:business-card", "dd515de7");
-  await start(notes, card, food);
-  expect(said().map((n) => n.body.split(".")[0])).toEqual(["food"]);
-  expect(library.get("food")).toBeFalsy();
-  library.clearInbox();
-  await start(notes, card, food);
-  expect(said()).toEqual([]);
-});
-it("says nothing on a first run, without that signed starter, or for an app in Recently removed", async () => {
-  await start(notes, card, food);
-  library.remove("food");
-  await start(notes, card, food);
-  expect(said()).toEqual([]);
-  fresh();
-  library.install(notes);
-  await start(notes, card, food);
-  expect(said()).toEqual([]);
-  fresh();
-  for (const p of [notes, card, food]) library.install(p);
-  disk.store.set("utopia:signer:business-card", "dd515de7");
-  library.remove("food");
-  await start(notes, card, food);
-  expect(said()).toEqual([]);
-});

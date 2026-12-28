@@ -106,7 +106,7 @@ export function appPrivacy(id: string, reads: Record<string, number>, calls: Con
 
 // The built-in connectors (packages/runtime/builtins.ts): loaded the first time one is needed. A Utopia without that package has none.
 let builtins: Promise<Record<string, Connector>> | undefined;
-let load = async () => BUILT_INS;
+let load = async () => ((await import("./connectorPlugin")).restoreConnectors(), BUILT_INS); // with the packages you installed
 export const builtIn = () => (builtins ??= load().then((b) => (known = b)));
 let known: Record<string, Connector> = {}; // what builtIn() gave, for the Workflows picker (synchronous)
 /** Tests: a fixed set of built-ins. */
@@ -124,6 +124,8 @@ export const myServers = (): Connector[] => {
   }
 };
 const myServer = (key: string) => myServers().find((s) => s.id === key);
+/** The host of a webhook address you added (a server of yours that takes plain posts, not MCP), or "" for any other account. */
+export const webhookHost = (key: string) => { const s = myServer(key); return s && s.transport !== "mcp" ? hostOf(s.base) : ""; };
 /** Adds, replaces (same id) or removes (def null: its account too) a server of yours. */
 export function setServer(id: string, def: Connector | null) {
   const next = [...myServers().filter((s) => s.id !== id), ...(def ? [def] : [])];
@@ -170,14 +172,21 @@ export const setRelayOn = (on: boolean) => (on ? ls().setItem(VIA, "1") : ls().r
 /** Where a call goes through: your relay, for a service that refuses browsers, in a browser, once you turned it on; else straight. */
 export const relayFor = (def: Connector) => (def.browser === false && typeof document !== "undefined" && relayOn() && myRelay()) || undefined;
 
+type Seen = { bytes?: number; moved?: Error };
+/** `f0`, noting the size of what came. A post to a web address of yours (`hook`, its host) goes there or nowhere: followed, a redirect would hand item and key to another host, or lose the item and still answer 200. */
+const watching = (hook: string, f0: typeof fetch, seen: Seen): typeof fetch => async (x, init) => {
+  const r = await f0(x, hook ? { ...init, redirect: "manual" } : init);
+  seen.bytes = (seen.bytes ?? 0) + Number(r.headers.get("content-length")) || undefined;
+  if (hook && (r.type === "opaqueredirect" || (r.status >= 300 && r.status < 400))) throw (seen.moved = new Error(`${hook} wants it sent to another address, so it went no further: put the final address in Settings → Connections`)); // thrown: nobody after this follows it
+  return r;
+};
 /** One call on an account, for `app` (an app id, or "workflows"): only once you connected it and allowed that app. */
 export async function runAs(app: string, u: Use, op: string, args: Record<string, unknown>, f0: typeof fetch = (...x) => fetch(...x)) {
   const c = cred(u.key), a = u.def.auth, via = relayFor(u.def), host = hostOf(u.def.base);
   if (c?.to && c.to !== boundTo(u.def)) throw new UserError("Reconnect {name} in Settings → Connections: this app changed where it signs in", { name: u.def.name });
   if (!hostAllowed(u.def.base, app)) throw new UserError("Your administrator doesn't allow calls to {host}", { host });
   if (via && !relayAllowed(via)) throw new Error(w("Your administrator doesn't allow that relay"));
-  let bytes = 0;
-  const f: typeof fetch = async (...x) => ((r) => ((bytes += Number(r.headers.get("content-length")) || 0), r))(await f0(...x));
+  const seen: Seen = {}, f = watching(webhookHost(u.key), f0, seen);
   if (!c && a.type !== "none") throw new Error(`Connect ${u.def.name} in Settings → Connections`);
   if (!appsFor(u.key).includes(app)) throw new Error(`Allow ${app === "workflows" ? "Workflows" : "this app"} to use ${u.def.name} in Settings → Connections`);
   try {
@@ -185,11 +194,11 @@ export async function runAs(app: string, u: Use, op: string, args: Record<string
     const out = c?.oauth
       ? await callSignedIn(u.def, op, args, c, (n) => setCred(u.key, { ...n, ...(c.to && { to: c.to }) }), f, via) // refreshed tokens are kept as they come
       : await callConnector(u.def, op, args, a.type === "google" ? { token: await googleAccess(c!.user ?? "", a.scopes!, u.def.name) } : c ?? {}, f, via);
-    logCall(app, u.key, op, true, host, bytes || undefined);
+    logCall(app, u.key, op, true, host, seen.bytes);
     return out;
   } catch (e) {
-    logCall(app, u.key, op, false, host, bytes || undefined);
-    throw e;
+    logCall(app, u.key, op, false, host, seen.bytes);
+    throw seen.moved ?? e;
   }
 }
 

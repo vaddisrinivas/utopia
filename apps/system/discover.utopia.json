@@ -88,15 +88,30 @@
           }
         },
         "/linkRows": {"@call": "filter", "args": {"list": [{"on": true}], "where": {"on": {"@path": "/linkOn"}}}},
-        "/resultRows": [{"on": true}],
+        "/resultRows": {"@call": "filter", "args": {"list": [{"on": false}], "where": {"on": {"@path": "/linkOn"}}}},
         "/packsRows": {"@call": "filter", "args": {"list": [{"on": true}], "where": {"on": {"@path": "/packsOn"}}}},
+        "/moreRows": {
+          "@call": "if",
+          "args": {
+            "condition": {"@call": "eq", "args": {"a": {"@call": "concat", "args": {"values": [{"@call": "first", "args": {"value": {"@path": "/cat"}}}, {"@path": "/q"}, {"@call": "if", "args": {"condition": {"@path": "/linkOn"}, "then": "-", "else": ""}}]}}, "b": "All"}},
+            "then": {"@path": "/$sys/discover/more"},
+            "else": []
+          }
+        },
         "/sorted": {
           "@call": "sort",
           "args": {
-            "list": {"@path": "/found"},
-            "by": {"@call": "first", "args": {"value": {"@path": "/sort"}}},
-            "desc": {"@call": "neq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/sort"}}}, "b": "name"}},
-            "locale": "auto"
+            "list": {
+              "@call": "sort",
+              "args": {
+                "list": {"@path": "/found"},
+                "by": {"@call": "first", "args": {"value": {"@path": "/sort"}}},
+                "desc": {"@call": "neq", "args": {"a": {"@call": "first", "args": {"value": {"@path": "/sort"}}}, "b": "name"}},
+                "locale": "auto"
+              }
+            },
+            "by": "tested",
+            "desc": true
           }
         },
         "/heading": {
@@ -148,15 +163,19 @@
       ],
       "get": [{"op": "back", "value": true}, {"op": "native", "name": "sys.discover.get"}],
       "close": [{"op": "back", "value": true}, {"op": "native", "name": "sys.discover.close"}],
-      "seeAll": [{"op": "add", "path": "/cat", "value": {"@path": "/$event/id"}}],
+      "seeAll": [{"op": "add", "path": "/linkOn", "value": false}, {"op": "add", "path": "/cat", "value": {"@path": "/$event/id"}}],
       "pack": [{"op": "native", "name": "sys.discover.showPack", "args": {"id": {"@path": "/$event/id"}}}, {"op": "go", "screen": "pack"}],
       "getPack": [{"op": "back", "value": true}, {"op": "native", "name": "sys.discover.getPack"}],
       "file": [{"op": "native", "name": "sys.discover.file"}],
       "link": [{"op": "toggle", "path": "/linkOn"}],
-      "paste": [{"op": "native", "name": "sys.discover.paste", "args": {"link": {"@path": "/link"}}}],
+      "paste": [
+        {"op": "native", "name": "sys.discover.paste", "args": {"link": {"@path": "/link"}}},
+        {"op": "if", "when": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/discover/fail/link"}}}, "then": [{"op": "add", "path": "/linkOn", "value": false}]}
+      ],
       "checkLink": [{"op": "native", "name": "sys.discover.checkLink", "args": {"link": {"@path": "/link"}}}],
       "scan": [{"op": "native", "name": "sys.discover.scan"}],
       "make": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/create"}}],
+      "why": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/doctor"}}],
       "packs": [{"op": "toggle", "path": "/packsOn"}]
     }
   },
@@ -171,7 +190,7 @@
           {
             "id": "root",
             "component": "Page",
-            "children": ["tools", "packsRow", "fileFail", "linkRow", "liveNote", "linkFail", "appFail", "filters", "results"]
+            "children": ["tools", "packsRow", "fileFail", "linkRow", "liveNote", "linkFail", "appFail", "filtersRow", "results", "more"]
           },
           {"id": "tools", "component": "List", "direction": "horizontal", "children": ["makeBtn", "fileBtn", "linkBtn", "scanBtn", "toolsBtn", "packsBtn"]},
           {"id": "makeBtn", "component": "Button", "child": "makeBtnRow", "action": {"event": {"name": "make"}}},
@@ -186,6 +205,7 @@
           {"id": "packsList", "component": "List", "direction": "horizontal", "children": {"componentId": "packBtn", "path": "/$sys/discover/packs/0/list"}},
           {"id": "packBtn", "component": "Button", "child": "packBtnText", "action": {"event": {"name": "pack", "context": {"id": {"@path": "id"}}}}},
           {"id": "packBtnText", "component": "Text", "text": {"@path": "name"}},
+          {"id": "filtersRow", "component": "Column", "children": {"componentId": "filters", "path": "/resultRows"}},
           {"id": "filters", "component": "Row", "children": ["chips", "sorts", "fits"]},
           {"id": "fileBtn", "component": "Button", "child": "fileBtnRow", "@accessibility": {"label": "Open file"}, "action": {"event": {"name": "file"}}},
           {"id": "fileBtnRow", "component": "Row", "align": "stretch", "children": ["fileBtnGlyph"]},
@@ -209,7 +229,8 @@
           {
             "id": "linkField",
             "component": "TextField",
-            "variant": "longText",
+            "variant": "url",
+            "multiline": true,
             "weight": 1,
             "placeholder": "A link, a file address, or an app pasted as JSON or YAML",
             "value": {"@path": "/link"},
@@ -222,7 +243,10 @@
           {"id": "liveRow", "component": "Row", "children": ["liveIcon", "liveText"]},
           {"id": "liveIcon", "component": "Icon", "name": {"@path": "icon"}},
           {"id": "liveText", "component": "Text", "weight": 1, "text": {"@path": "msg"}},
-          {"id": "linkFail", "component": "Column", "children": {"componentId": "banner", "path": "/$sys/discover/fail/link"}},
+          {"id": "linkFail", "component": "Column", "children": {"componentId": "linkWhy", "path": "/$sys/discover/fail/link"}},
+          {"id": "linkWhy", "component": "Column", "children": ["banner", "whyBtn"]},
+          {"id": "whyBtn", "component": "Button", "child": "whyText", "action": {"event": {"name": "why"}}},
+          {"id": "whyText", "component": "Text", "text": "Why it was refused"},
           {
             "id": "chips",
             "component": "ChoicePicker",
@@ -304,7 +328,10 @@
             "value": {"@path": "/sort"},
             "@accessibility": {"label": "Sort by"}
           },
-          {"id": "grid", "component": "List", "direction": "horizontal", "children": {"componentId": "appCard", "path": "/sorted"}}
+          {"id": "grid", "component": "List", "direction": "horizontal", "children": {"componentId": "appCard", "path": "/sorted"}},
+          {"id": "more", "component": "Column", "children": {"componentId": "moreBtn", "path": "/moreRows"}},
+          {"id": "moreBtn", "component": "Button", "child": "moreText", "action": {"event": {"name": "seeAll", "context": {"id": "More"}}}},
+          {"id": "moreText", "component": "Text", "text": {"@path": "label"}}
         ]
       }
     },
@@ -315,7 +342,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "components": [
           {"id": "root", "component": "Page", "children": {"componentId": "aboutBody", "path": "/$sys/discover/about"}},
-          {"id": "aboutBody", "component": "Column", "children": ["head", "description", "sections", "bad", "publisher", "buttons"]},
+          {"id": "aboutBody", "component": "Column", "children": ["head", "description", "untested", "sections", "bad", "publisher", "buttons"]},
           {"id": "head", "component": "Row", "children": ["icon", "headText"]},
           {"id": "icon", "component": "Avatar", "icon": {"@path": "icon"}, "color": {"@path": "color"}, "size": 56, "@accessibility": {"hidden": true}},
           {"id": "headText", "component": "Column", "weight": 1, "children": ["name", "category"]},
@@ -327,6 +354,7 @@
           {"id": "sectionTitle", "component": "Text", "text": {"@path": "title"}},
           {"id": "sectionLines", "component": "Column", "children": {"componentId": "sectionLine", "path": "lines"}},
           {"id": "sectionLine", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
+          {"id": "untested", "component": "Column", "children": {"componentId": "sectionLine", "path": "untested"}},
           {"id": "bad", "component": "Column", "children": {"componentId": "banner", "path": "bad"}},
           {"id": "banner", "component": "Card", "child": "bannerRow"},
           {"id": "bannerRow", "component": "Row", "children": ["bannerIcon", "bannerText"]},

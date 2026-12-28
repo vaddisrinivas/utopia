@@ -2,13 +2,14 @@
 // An app's settings page (ADR 0029): the sections in order, the app's own options (`utopia.settings`) with data that was there before still reading,
 // the one approval and the switches that take something back, an update that asks for more, and the apps that moved their settings screen here.
 import { cleanup } from "@testing-library/react";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lint, optionsOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { getAt, parsePointer, setAt } from "@utopia/a2ui";
+import { keptFiles } from "../scripts/lib/catalog";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.mock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, NativeModule: class {}, requireNativeModule: () => ({}), registerWebModule: (c: unknown) => c, EventEmitter: class {} }));
@@ -120,7 +121,7 @@ describe("the apps that drew their own settings screen", () => {
     }
   });
   it("the others keep their screens named for what they hold, not settings", () => {
-    expect(readdirSync("apps").filter((f) => f.endsWith(".json")).filter((f) => /"surfaceId":\s*"settings"/.test(readFileSync(`apps/${f}`, "utf8")))).toEqual([]);
+    expect(keptFiles().filter((f) => /"surfaceId":\s*"settings"/.test(readFileSync(`apps/${f}`, "utf8")))).toEqual([]);
   });
 });
 

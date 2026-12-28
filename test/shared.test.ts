@@ -85,7 +85,7 @@ describe("through the relay", () => {
   const forge = async (c: Share, body: Slice, by = c.me, key = c.key) => {
     const s = space(c.code), u = `${relay}/s/${s.id}`, { rev } = (await fetch(u).then((r) => r.json())) as { rev: number };
     const signed = JSON.stringify(body), sig = bytesToHex(ed25519.sign(new TextEncoder().encode(`${s.id}:${rev + 1}:${signed}`), hexToBytes(key)));
-    const put = await fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev, blob: seal(s.key, { signed, by, sig }, s.id, rev + 1) }) });
+    const put = await fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev, blob: seal(s.key, { signed, by, sig }, s.id, rev + 1, "share") }) });
     expect(put.ok).toBe(true);
   };
   const tamper = (p: P, t: string): Slice => ({ ...p.base, data: { groceries: { items: [{ id: "x", t }] } } });

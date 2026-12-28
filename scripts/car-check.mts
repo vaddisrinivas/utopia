@@ -8,8 +8,9 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const arg = (k: string) => process.argv[process.argv.indexOf(`--${k}`) + 1], has = (k: string) => process.argv.includes(`--${k}`);
+const arg = (k: string) => (has(k) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : undefined), has = (k: string) => process.argv.includes(`--${k}`);
 const SDK = process.env.ANDROID_HOME ?? `${homedir()}/Library/Android/sdk`, SERIAL = arg("serial") ?? "emulator-5596", PORT = SERIAL.split("-")[1], AVD = "utopia-car";
+if (!/^emulator-\d+$/.test(SERIAL)) { console.error(`${SERIAL} is not an emulator: this uninstalls Utopia, so it never runs on a real device`); process.exit(2); }
 const APK = arg("apk") ?? "android/app/build/outputs/apk/release/app-release.apk", OUT = "review/car", PKG = JSON.parse(execFileSync("node", ["-p", "JSON.stringify(require('./brand.json').id)"]).toString()) as string;
 // Vehicle properties (VehicleProperty in the Android Automotive HAL): the gear, and the speed in metres per second
 const GEAR = "0x11400400", PARK = 4, DRIVE = 8, SPEED = "0x11600207";

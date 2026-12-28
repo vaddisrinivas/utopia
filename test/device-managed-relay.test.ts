@@ -84,6 +84,12 @@ describe("limits", () => {
     await sync("till"); on("till"); expect(limitsFor()).toEqual([]); expect(desk()!.asked()).toMatchObject({ limits: { scope: "all" } });
     await desk()!.agree(true); expect(limitsFor()).toHaveLength(1);
   });
+  it("a no to wider limits is kept: the same ones aren't asked about again, newer ones are", async () => {
+    const { w, group } = await managed(), wide = async () => { on("shop"); await desk()!.saveGroup({ ws: w, id: group, name: "Counter", limits: { scope: "all", hosts: [] } }); await sync("till"); on("till"); };
+    await wide(); await desk()!.agree(false); await sync("till", "till"); on("till");
+    expect(desk()!.asked()).toBeNull(); expect(limitsFor()).toEqual([]); expect(hostAllowed("https://other.example", "diary")).toBe(true);
+    await wide(); expect(desk()!.asked()).toMatchObject({ limits: { scope: "all" } });
+  });
   it("who doesn't agree gets nothing and isn't let in", async () => {
     on("shop"); put("stock", "tea"); const w = ws.create("Shop"); await team.share(w, relay);
     const g = (await desk()!.saveGroup({ ws: w, id: "", name: "Counter", limits: { scope: "all" } })) as string, link = await desk()!.invite(w, g);

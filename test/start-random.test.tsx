@@ -39,6 +39,16 @@ it("starts with nothing the phone only sets up later", async () => {
   await vi.dynamicImportSettled(); // the layout loads the tools on the side: still loading at the end of the file, the run fails
 });
 
+it("woken in the background, with no screen for the router to draw, it has the tasks the system calls", async () => {
+  let tasks = false;
+  vi.resetModules();
+  vi.doMock("expo-router/entry", () => ({}));
+  vi.doMock("@utopia/runner/background", () => ((tasks = true), {})); // defines the task as it loads
+  await import("../index.js");
+  expect(tasks).toBe(true);
+  await vi.dynamicImportSettled();
+});
+
 it("has no weaker source for what guards something", () => {
   set("crypto", undefined);
   expect(() => secretId()).toThrow(/no secure random source/);

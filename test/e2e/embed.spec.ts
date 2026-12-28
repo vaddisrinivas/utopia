@@ -15,7 +15,7 @@ test("an Embed whose script calls utopia.get shows the app's value, with no CSP 
   await page.goto(`${url}/app/${id}`, { waitUntil: "networkidle" });
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content").catch(() => null);
   check(csp ? "the page's policy has no 'unsafe-inline' for scripts (the real build)" : "dev server: no policy on the page", !csp || !/script-src[^;]*'unsafe-inline'/.test(csp));
-  const out = page.frameLocator("iframe[src*='embed.html']").locator("#o");
+  const out = page.frameLocator("iframe[src*='embed.html']").frameLocator("iframe").locator("#o");
   check("the frame's script ran and read the app's data", await poll(async () => (await out.textContent().catch(() => "")) === "got:hello-from-utopia", 20000), (await out.textContent().catch(() => "no frame")) ?? "");
   check("no CSP violation", seen.length === 0, seen.join(" | "));
 });

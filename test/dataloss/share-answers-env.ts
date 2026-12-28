@@ -6,8 +6,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { byRecord } from "@utopia/sync/conflicts";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { shareText } from "@utopia/runtime/session/shared";
+import { devId, identify } from "@utopia/runtime/session/crdt";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
@@ -19,6 +20,11 @@ vi.doMock("expo-router", () => ({ router: { push() {}, replace() {}, back() {}, 
 type Ver = "new" | "all"; // "all": with every switch on (switches.json), for a hand-over
 type Dev = { name: string; who: 0 | 1; disk: Map<string, string>; keys: Map<string, string>; lib: any; ver: Ver; me?: string; /** the person's own folder, when that is how their devices sync */ folder?: object; /** how far its clock is off */ skew?: number };
 type Own = boolean | "folder";
+/** Whose ids sort later: where two texts are equally old, that decides which one stands. Not set: ids by chance, as in life. */
+let later: keyof typeof PLACES | undefined;
+const PLACES = { "Asha's": [2, 3, 0, 1], "Ben's": [0, 1, 2, 3], "Asha's phone's, then her tablet's": [3, 2, 1, 0] }; // of NAMES, each one's place among the sorted ids
+const LATER = ["Asha's", "Ben's"] as const, NAMES = ["Asha's phone", "Asha's tablet", "Ben's phone", "Ben's tablet"], SORTED = ["one", "two", "three", "four"].map((id) => (identify(id, ""), [devId(), id] as const)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([, id]) => id);
+Object.assign(globalThis, { idNow: () => later && SORTED[PLACES[later][NAMES.indexOf(turn.getStore()!.name)]!] });
 // Whose turn it is goes with the work itself: what a device still does after its turn (a timer, a late answer) reaches its own storage and its own clock, never the next device's.
 const turn = new AsyncLocalStorage<Dev>(), nobody = { disk: new Map<string, string>(), keys: new Map<string, string>(), folder: undefined }, cur = (): Pick<Dev, "disk" | "keys" | "folder"> => turn.getStore() ?? nobody;
 vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => cur().keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur().keys.set(n, v) : cur().keys.delete(n)) }));
@@ -42,7 +48,7 @@ async function bundle(src: string, name: Ver, also = "") {
     plugins: [{ name: "ours", setup(b) {
       b.onResolve({ filter: /^[^./]/ }, (a) => ((a.path.startsWith("@utopia/") && !OURS.includes(a.path)) || a.path.startsWith("@/") || a.kind === "entry-point" ? undefined : { path: a.path, external: true }));
       if (name === "all") b.onLoad({ filter: /util\/switches\.json$/ }, () => ({ contents: '{ "erase": true, "managed": true, "workspaceShareAndHandOver": true }', loader: "json" }));
-      b.onLoad({ filter: /packages\/device\/device\.ts$/ }, (a) => ({ contents: `${readFileSync(a.path, "utf8")}\nexport const begins = () => void (isNamed = false);`, loader: "ts" }));
+      b.onLoad({ filter: /packages\/device\/device\.ts$/ }, (a) => ({ contents: `${readFileSync(a.path, "utf8").replace("(id = newId(12))", "(id = (globalThis as any).idNow() || newId(12))")}\nexport const begins = () => void (isNamed = false);`, loader: "ts" }));
       b.onLoad({ filter: /strings\/words\/\w+\.json$/ }, () => ({ contents: "{}", loader: "json" }));
     } }],
   });
@@ -100,6 +106,7 @@ type Ask = { id: string; path: string; row?: string; other?: unknown; keep?: unk
 /** One way the devices are set up, with every case for it: each has a file of its own (share-answers-*.test.ts), so that they run side by side. */
 export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => describe(mode, () => {
   beforeAll(() => { if (inFamily) [ver, family] = ["all", true]; }); afterAll(() => { [ver, family] = ["new", false]; });
+  afterEach(() => { later = undefined; });
   const start = async (third = false) => {
     const p = await people(own, third), { D, on, rows, beat } = p;
     return { ...p,
@@ -150,15 +157,25 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
       const p = await start(); await door(p, p.A, true); p.set(p.B, "one", "his");
       if (between) await p.rounds(2);
       await door(p, p.A, false); await p.rounds(4);
-      expect(new Set(p.seen()).size).toBe(1); // (asked without need: the known fault below)
+      expect(new Set(p.seen()).size).toBe(1);
       for (const d of p.D) expect(p.seen()[0] === "one:his two:two" || JSON.stringify(p.open(d)).includes("his")).toBe(true);
     });
-    // A known fault, for the round after 2.8.8 (docs/roadmap/reports/NEXT/finds.md): the unlock stamps every row anew in the own store, and the share takes that for an edit. Without own sync there is no such store.
-    for (const locked of [true, false]) (own && locked ? it.fails : it).each([locked])(`${own && locked ? "KNOWN FAULT with own sync, red once it is cured (then make it a plain it): " : ""}nothing was changed under the lock, somebody else changed an entry meanwhile: their text stands everywhere and nothing is asked (rounds while it was locked: %s)`, async (between) => {
+    // The unlock stamps every row anew in the own store: that is no edit for the share.
+    it.each([true, false])(`nothing was changed under the lock, somebody else changed an entry meanwhile: their text stands everywhere and nothing is asked (rounds while it was locked: %s)`, async (between) => {
       const p = await start(); await door(p, p.A, true); p.set(p.B, "one", "his");
       if (between) await p.rounds(2);
       await door(p, p.A, false); await p.rounds(4);
       expect(p.seen()).toEqual(four("one:his two:two")); expect(p.D.map((d) => p.open(d).map((c) => c.path))).toEqual([[], [], [], []]);
+    });
+    it("nothing was changed under the lock, somebody else deleted an entry meanwhile, no round while it was locked: it is gone everywhere and nothing is asked", async () => {
+      const p = await start(), l = p.on(p.A); l.save(APP, { $version: 1, ...l.data(APP) }); await p.rounds(2); // (as a running app stores it)
+      await door(p, p.A, true); p.drop(p.B, "one"); await door(p, p.A, false); await p.rounds(4);
+      expect(p.seen()).toEqual(four("two:two")); expect(p.D.map((d) => p.open(d).map((c) => c.path))).toEqual([[], [], [], []]);
+    });
+    it.each([["inside an entry", (v: number) => ({ habits: [{ id: "one", name: "one", log: { mon: v } }, { id: "two", name: "two" }] })], ["in an object of the app", (v: number) => ({ habits: [{ id: "one", name: "one" }], prefs: { goal: v } })], ["in the app's own row", (v: number) => ({ habits: [{ id: "one", name: "one" }], goal: v })]] as const)("nothing was changed under the lock, somebody else changed a value %s meanwhile: theirs stands everywhere and nothing is asked", async (_, data) => {
+      const p = await start(), put = (d: Dev, v: number) => { T += 1000; p.on(d).save(APP, data(v)); };
+      put(p.A, 1); await p.rounds(3); await door(p, p.A, true); put(p.B, 2); await door(p, p.A, false); await p.rounds(4);
+      expect(p.D.map((d) => [JSON.stringify(p.on(d).data(APP)).match(/(?:mon|goal)":(\d)/)?.[1], p.open(d).map((c) => c.path)])).toEqual(p.D.map(() => ["2", []]));
     });
     it.each([[true, "delete it"], [true, "keep his"], [false, "delete it"], [false, "keep his"]] as const)("somebody else changed that entry meanwhile: both are asked, and neither side is lost (rounds while it was locked: %s), answer: %s", async (between, say) => {
       const p = await start(); await door(p, p.A, true); p.drop(p.A, "one"); p.set(p.B, "one", "his");
@@ -177,15 +194,15 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
     expect(p.seen()).toEqual(four("one:1c two:two")); expect(p.D.map((d) => p.open(d).map((c) => c.path))).toEqual([[], [], [], []]);
   });
   // Only one device at a time types, over what it shows: whatever way the changes travel, there is nothing to ask.
-  it.each([["B B B2", "Ben alone, on his two devices"], ["B B2 B", "Ben alone, in turns"], ["A B B2 A2", "everybody in turns"]] as const)("one after another, each over what they see (%s: %s): nobody is asked, in whatever order the devices sync", async (who, _whose) => {
-    const p = await start(), { A, A2, B, B2 } = p, orders = [[A, A2, B, B2], [A, A2, B2, B], [A, B, A2, B2]], turns = who.split(" ") as ("A" | "A2" | "B" | "B2")[], asked: string[] = [];
+  it.each([["B B B2", "Ben alone, on his two devices"], ["B B2 B", "Ben alone, in turns"], ["A B B2 A2", "everybody in turns"]] as const)("one after another, each over what they see (%s: %s): nobody is asked, in whatever order the devices sync and whoever's ids sort later", async (who, _whose) => { for (const whose of LATER) {
+    later = whose; const p = await start(), { A, A2, B, B2 } = p, orders = [[A, A2, B, B2], [A, A2, B2, B], [A, B, A2, B2]], turns = who.split(" ") as ("A" | "A2" | "B" | "B2")[], asked: string[] = [];
     for (let n = 0; n < 6; n++) {
       const d = p[turns[n % turns.length]!]; await p.beat(d); p.set(d, "one", `change ${n}`); for (let i = 0; i < 2; i++) await p.beat(...orders[n % 3]!);
       for (const x of p.D) for (const c of p.open(x)) asked.push(`after change ${n}, ${x.name}: ${JSON.stringify([c.other, c.keep])}`);
       if (n % 3 === 0) for (const [k, x] of p.D.entries()) x.lib = await fresh(ver, k);
     }
-    await p.rounds(2); expect(asked).toEqual([]); expect(p.seen()).toEqual(four("one:change 5 two:two"));
-  });
+    await p.rounds(2); expect(asked, `${whose} ids sort later`).toEqual([]); expect(p.seen()).toEqual(four("one:change 5 two:two"));
+  } });
   it("it is asked once with both versions, and said once, however many rounds follow", async () => {
     const p = await start(); await clash(p); const before = p.D.map((d) => p.open(d).map((c) => c.id)), said = p.D.map(p.told); await p.rounds(4);
     expect(new Set(p.seen()).size).toBe(1);
@@ -379,14 +396,10 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
       T += skew === -4 / 60 ? 1000 : HOUR / 2; p.set(C, "one", lost); await p.rounds(4); if (here && skew < 1) holds(p, lost, stood); /* (from a clock that is ahead it waits for the others' clocks, as any edit) */ if (here && Math.abs(skew) < 1) { expect(p.seen()).toEqual(four(`one:${lost} two:two`)); expect(p.D.map((d) => p.open(d))).toEqual([[], [], [], []]); }
       C.skew = 0; T += 5 * HOUR; await p.rounds(4); expect(new Set(p.seen()).size).toBe(1); if (here) holds(p, lost, stood); else expect(p.D.some((d) => JSON.stringify([p.all(d), p.on(d).history(APP)]).includes(lost))).toBe(true);
     });
-    const typedOver = async (quiet: boolean) => {
+    it("a line nobody was asked about, typed over somebody else's text a minute after it came, on a clock four minutes slow: it stands, unasked", async () => {
       const p = await start(third), { B, B2: C } = p; C.skew = (-4 / 60) * HOUR; p.set(B, "one", "his"); await p.beat(B, C); expect(p.rows(C).find((r) => r.id === "one")!.name).toBe("his");
-      p.set(C, "one", "Cem's"); await p.rounds(3); expect(p.seen()).toEqual(four("one:Cem's two:two")); if (quiet) expect(p.D.map((d) => p.open(d))).toEqual([[], [], [], []]);
-    };
-    const knownAsk = !own && !inFamily;
-    it(`a line nobody was asked about, typed over somebody else's text a minute after it came, on a clock four minutes slow: it stands${knownAsk ? "" : ", unasked"}`, () => typedOver(!knownAsk));
-    // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
-    if (knownAsk) it.fails("a line nobody was asked about, typed over somebody else's text a minute after it came, on a clock four minutes slow: it stands: nobody is asked", () => typedOver(true));
+      p.set(C, "one", "Cem's"); await p.rounds(3); expect(p.seen()).toEqual(four("one:Cem's two:two")); expect(p.D.map((d) => p.open(d))).toEqual([[], [], [], []]);
+    });
   });
 
   /*
@@ -515,7 +528,7 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
       };
       const held = (p: P) => p.D.map((d) => p.all(d).filter((c) => c.done).map((c) => c.id).sort());
       const knownAsk = inFamily && how === true && before; // by a relay
-      const nineAsk = knownAsk || (!own && !inFamily && how === true && before); // nine months, without own sync: asks in some runs
+      const nineAsk = knownAsk || (!own && !inFamily && how === true && before); // nine months, without own sync: asks with some orders of the ids
       const nineMonths = async (away: boolean, quiet: boolean) => {
         const { p } = await lived(), here = away ? p.D.filter((d) => d !== p.A2) : p.D;
         for (let m = 0; m < 9; m++) { T += 30 * 864e5; p.set(p.B, "one", `month ${m}`); await p.beat(...here); await p.beat(...here); }
@@ -524,7 +537,7 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
       it.each(nineAsk ? [false] : [false, true])("nine months go by in which only Ben changes the line everybody had answered about (Asha's tablet lies in a drawer: %s): his newest text stands, and nobody is asked", (away) => nineMonths(away, true));
       if (nineAsk) it.each([true])("nine months go by in which only Ben changes the line everybody had answered about (Asha's tablet lies in a drawer: %s): his newest text stands", (away) => nineMonths(away, false));
       // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
-      if (nineAsk) it.fails.each([true])("nine months go by in which only Ben changes the line everybody had answered about (Asha's tablet lies in a drawer: %s): his newest text stands: nobody is asked", async (away) => { for (let n = 0; n < 8; n++) await nineMonths(away, true); }, 180_000); // only some worlds ask: the first that does is the expected failure
+      if (nineAsk) it.fails.each([true])("nine months go by in which only Ben changes the line everybody had answered about (Asha's tablet lies in a drawer: %s): his newest text stands: nobody is asked", async (away) => { later = "Asha's phone's, then her tablet's"; await nineMonths(away, true); }, 180_000); // with these ids it always asks, with some others never
       // Known limit (docs/guide/known-limits.md, "turn a sync folder off and on again"): by a folder that was on before, the person is asked once, "while it was on" against the newer "typed just before". The own store keeps no word of what it saw of the other person's devices, and curing that changes what is stored.
       const nothingLost = async (quiet: boolean) => {
         const { p } = await lived(), was = held(p), said = p.D.map(p.told); expect(was.every((x) => x.length)).toBe(true);
@@ -535,7 +548,7 @@ export const shareAnswers = (mode: string, own: Own, inFamily: boolean) => descr
         await p.rounds(2); expect(p.seen()).toEqual(four("one:typed just before three:three")); if (quiet) expect(p.D.map((d) => p.open(d))).toEqual([[], [], [], []]);
       };
       // quarantine: share until 2027-03-01: known limit, turning a sync folder on again asks once; nothing is lost (the case after this one)
-      (before && how === "folder" && !family ? it.fails : it)(knownAsk ? "nothing is lost or comes back, and what was typed just before arrives" : "nothing is lost, comes back or is asked again, and what was typed just before arrives", () => nothingLost(!knownAsk));
+      (before && how === "folder" && !family ? it.fails : it)(knownAsk ? "nothing is lost or comes back, and what was typed just before arrives" : "nothing is lost, comes back or is asked again, and what was typed just before arrives", async () => { for (later of LATER) await nothingLost(!knownAsk); });
       // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
       if (knownAsk) it.fails("nothing is lost, comes back or is asked again, and what was typed just before arrives: nobody is asked", () => nothingLost(true));
       // The question is Asha's own (her folder): her two devices are asked. The other text stays there with the answered question ("settled lately", with Undo), or in the app's History.

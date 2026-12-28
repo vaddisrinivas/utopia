@@ -43,7 +43,7 @@ export const loadWords = (l: string): Promise<boolean> => {
   const f = WORDS[l];
   if (!f || started.has(l)) return Promise.resolve(false);
   started.add(l);
-  return Promise.all([f(), SHELL[l]()]).then(([m, t]) => { Object.assign(LANGUAGES[l as Lang][2], m.default); const { "": _end, ...own } = t.default as Record<string, Str>; Object.assign(LANGUAGES[l as Lang][1], own); return true; });
+  return Promise.all([f(), SHELL[l]()]).then(([m, t]) => { Object.assign(LANGUAGES[l as Lang][2], m.default); const { "": _end, ...own } = t.default as Record<string, Str>; Object.assign(LANGUAGES[l as Lang][1], own); return true; }, (e: unknown) => { started.delete(l); throw e; }); // a failed load is tried again
 };
 
 /** Share (0..1) of the English common words (words/more.json) that a language's words file has; measured from the data, so a catalog that falls behind shows as Partial without a hand list. */

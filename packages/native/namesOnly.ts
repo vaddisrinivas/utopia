@@ -3,6 +3,7 @@
 import { log } from "@utopia/net/log";
 import { managedApps } from "@utopia/net/manage";
 import { onRules } from "@utopia/net/rules";
+import { w } from "@utopia/util/say";
 import { library } from "@utopia/util/libraryPort";
 import { alarmTurn, driver, keep, kept, shownFor } from "./deviceModule";
 import { again } from "./live";
@@ -22,7 +23,7 @@ async function delivered(apps: string[]) {
   const N = await import("expo-notifications");
   for (const { request: { identifier, content } } of apps.length ? await N.getPresentedNotificationsAsync() : []) {
     const app = String(content.data?.app ?? "");
-    if (apps.includes(app) && content.title !== library.get(app)?.name) await N.dismissNotificationAsync(identifier);
+    if (apps.includes(app) && (content.title !== library.get(app)?.name || ![w("Open it to see"), ""].includes(content.body ?? ""))) await N.dismissNotificationAsync(identifier);
   }
 }
 let busy: Promise<unknown> = Promise.resolve();

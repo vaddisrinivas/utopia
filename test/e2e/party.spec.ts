@@ -8,7 +8,7 @@ import { gameId } from "@utopia/spec/gameEntry";
 import { check, confirmSync, relay, sample, test, url } from "./fixtures";
 
 const SHOTS = join(homedir(), ".cache/utopia-shots/SC2");
-const game = (p: Page): Frame => p.frames().find((f) => f !== p.mainFrame())!;
+const game = (p: Page): Frame => p.frames().find((f) => f.parentFrame()?.parentFrame())!;
 const entry = JSON.parse(readFileSync("games/party/entry.json", "utf8")) as { files: { path: string }[] };
 const files = new Map(entry.files.map((f) => [f.path, readFileSync(`games/party/files/${f.path}`)]));
 const id = gameId(entry as never);
@@ -71,7 +71,7 @@ test("Odd Pack: two phones play six rounds against the TV", async ({ person }) =
     check(`round ${r + 1}: the phones say what they scored (${want})`, (await Promise.all(pads.map((p) => p.getByRole("heading", { name: new RegExp(`You scored \\${want}$`) }).count()))).every((c) => c === 1));
     if (r === 1) { await host.screenshot({ path: join(SHOTS, "host-reveal-desktop.png") }); await pads[1].screenshot({ path: join(SHOTS, "phone-reveal-mobile.png") }); }
   }
-  await game(host).getByRole("heading", { name: /wins$/ }).waitFor({ timeout: 20000 });
+  await game(host).getByRole("heading", { name: "Ana & Bo win", exact: true }).waitFor({ timeout: 20000 });
   const rows = await game(host).locator("table tr").allTextContents();
   check(`the host ranks both players, Ana and Bo on 3 points each (three split rounds), Ana first`, rows.length === 2 && /^1\. Ana3$/.test(rows[0]) && /^2\. Bo3$/.test(rows[1]), rows.join(" | "));
   await host.screenshot({ path: join(SHOTS, "host-end-desktop.png") });

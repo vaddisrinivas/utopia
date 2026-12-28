@@ -95,7 +95,7 @@ An app draws meaning; the renderer and the app route place it (`packages/core/ch
 - Buttons in a row wrap; only text-only borderless buttons form the segmented strip. Swatches wrap. A heading is `variant: h3` (bold, the section size); a title with its notes under it sits close.
 - Discover: search and the tool buttons share one row (file, link, scan and tools are icon-only, named for screen readers); search matches an app's name and description only, never its category; a pack's mark is an icon, Tools are a button beside Scan and not a category chip, a category shows its count only while searching. Create lists no counts.
 - Settings is three levels (`docs/design/settings.md`).
-- `scripts/design-shots.mts --all-system` shoots every system screen at phone, tablet and desktop, light and dark, into `review/design-d5/`.
+- `scripts/design-shots.mts --all-system` (in `handtools/` of the `tools` branch) shoots every system screen at phone, tablet and desktop, light and dark, into `review/design-d5/`.
 
 ## States
 

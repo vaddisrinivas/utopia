@@ -38,7 +38,7 @@ describe("Fitness app", () => {
     expect(rows("flows").length).toBeGreaterThan(3);
     expect(rows("runs").length).toBeGreaterThan(10);
     expect(rows("exercises").length).toBeGreaterThan(10);
-    expect(v("stats/best")).toBeGreaterThan(2);
+    expect(v("view/top_stats")).toBeGreaterThan(2); // the best streak of the example, which comes and goes with its rows
   });
 
   it("logs a workout of any kind, moves the streak and tells the data channel", async () => {
@@ -75,7 +75,7 @@ describe("Fitness app", () => {
     await act("steps_sync");
     expect(rows("days").filter((d) => d.date === today)).toHaveLength(1);
     expect(v("hub/stepsN")).toBe(7000);
-    await set("/steps_ui/steps", 9500);
+    await set("/ui/steps/steps", 9500);
     await act("steps_save");
     const day = rows("days").filter((d) => d.date === today);
     expect(day).toHaveLength(1);
@@ -92,7 +92,7 @@ describe("Fitness app", () => {
     expect(rt.current).toBe("yoga_run");
     expect(v("yoga_view/pose")).toBe("Mountain pose");
     for (let i = 0; i < 6; i++) await act("yoga_next");
-    expect(v("yoga_ui/mode")).toBe("done");
+    expect(v("ui/yoga/mode")).toBe("done");
     await act("yoga_finish");
     expect(rt.failures).toEqual([]);
     expect(rows("sessions")[0]).toMatchObject({ kind: "Yoga", name: "Morning wake-up", date: today });

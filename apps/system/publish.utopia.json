@@ -5,7 +5,7 @@
   "description": "Put a list's data on your relay as a read-only link: a web page, an RSS feed, a calendar or JSON.",
   "utopia": {
     "id": "sys-publish",
-    "capabilities": ["publish", "publish.toggle", "publish.copy"],
+    "capabilities": ["publish", "publish.toggle", "publish.again", "publish.copy"],
     "icon": "web",
     "actions": {
       "toggle": [
@@ -14,6 +14,9 @@
           "name": "sys.publish.toggle",
           "args": {"id": {"@path": "/$event/id"}, "key": {"@path": "/$event/key"}, "f": {"@path": "/$event/f"}, "on": {"@path": "/$event/on"}}
         }
+      ],
+      "again": [
+        {"op": "native", "name": "sys.publish.again", "args": {"id": {"@path": "/$event/id"}, "key": {"@path": "/$event/key"}}}
       ],
       "copy": [
         {"op": "native", "name": "sys.publish.copy", "args": {"id": {"@path": "/$event/id"}, "key": {"@path": "/$event/key"}, "f": {"@path": "/$event/f"}}}
@@ -39,7 +42,7 @@
           {"id": "noRelayText", "component": "Text", "text": "Set up a relay first in Settings → Storage — that's where a published list is served from."},
           {"id": "lists", "component": "Column", "children": {"componentId": "list", "path": "/$sys/publish/lists"}},
           {"id": "list", "component": "Card", "child": "listCol"},
-          {"id": "listCol", "component": "Column", "children": ["head", "fmts", "copies"]},
+          {"id": "listCol", "component": "Column", "children": ["head", "fmts", "again", "copies"]},
           {"id": "head", "component": "Row", "align": "center", "children": ["tile", "headText"]},
           {
             "id": "tile",
@@ -72,6 +75,14 @@
             },
             "@accessibility": {"label": {"@path": "a11y"}}
           },
+          {"id": "again", "component": "Column", "children": {"componentId": "againBtn", "path": "again"}},
+          {
+            "id": "againBtn",
+            "component": "Button",
+            "child": "againText",
+            "action": {"event": {"name": "again", "context": {"id": {"@path": "id"}, "key": {"@path": "key"}}}}
+          },
+          {"id": "againText", "component": "Text", "text": "Send again"},
           {"id": "copies", "component": "Row", "children": {"componentId": "copy", "path": "copies"}},
           {
             "id": "copy",

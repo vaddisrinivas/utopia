@@ -124,7 +124,7 @@ export type WidgetSource = { app: string; paths: string[] };
 export type WidgetDef = { id: string; title: string; sizes: WidgetSize[]; components: { id: string; component: string; [k: string]: unknown }[]; actions?: string[]; refresh?: "change" | "minute" | "hour" | "day"; shareable?: boolean; sources?: WidgetSource[]; buttons?: WidgetButton[]; look?: WidgetLook; ai?: { perDay: number }; sample?: Record<string, unknown> };
 /** `sample` (optional, additive): made-up data a preview draws when nothing real can be read yet, laid out like the widget's sources (`{"water": {"glasses": 3}}`); a saved widget never uses it. */
 /** A button on a widget (additive, optional): it runs `action` of `app` through the same ops and data store as the app's own screen, with no app launch; `confirm` asks for a second tap first. `app` must be the widget's own app or one of its `sources`. */
-export type WidgetButton = { label: string; app: string; action: string; args?: Record<string, string>; confirm?: boolean };
+type WidgetButton = { label: string; app: string; action: string; args?: Record<string, string>; confirm?: boolean };
 /** Reproducible look tokens (additive, optional): corner `radius` and `pad` in points, an `accent` colour, and `tint`: "wallpaper" follows Material You on Android and the tinted mode on iOS. */
 type WidgetLook = { radius?: number; pad?: number; accent?: string; tint?: "wallpaper" | "none" };
 /** The kinds of option an app can declare under `utopia.settings`. */
@@ -133,7 +133,7 @@ type SettingType = (typeof SETTING_TYPES)[number];
 /** One option: a `label`, the data `path` it writes ("/cfg/mins"), a `default` (what the app starts with when nothing is saved there), and by type: `options` (choice, plain strings or {label, value}), `min`/`max`/`step`/`unit` (number), `hint` (a line under it), `run` (an action of the app that runs, without its screen, after a value is saved: to set a reminder again, say). */
 export type SettingField = { label: string; type: SettingType; path: string; default?: unknown; options?: (string | { label: string; value: string })[]; min?: number; max?: number; step?: number; unit?: string; hint?: string; run?: string };
 /** `protected` lists what the assistant and updates must leave as it is: "list.field", "action:<name>", "screen:<id>" or "computed:/path". */
-export type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
+type About = { purpose?: string; doneWhen?: string; nonGoals?: string[]; assumptions?: string[]; reasons?: Record<string, string>; protected?: string[] };
 /** `prompt` up to 4000 characters; up to 8 `skills` (kebab-case `name` up to 40, `description` up to 200, `body` up to 4000). */
 type Assistant = { prompt?: string; skills?: { name: string; description?: string; body: string }[] };
 export const CATEGORIES = ["Home", "Food", "Money", "Health", "Fitness", "Work", "Study", "Travel", "Family", "Hobbies", "Social", "Fun", "Games", "3D & AR", "Tools", "Workspace"] as const;
@@ -186,10 +186,10 @@ export function repeatOf(v: unknown): Repeat | undefined {
 }
 /** Natives that need the person at the screen (a picker, a prompt, a sheet, another app opening): a run without the app's screen refuses them (schedules, headless.ts). */
 export const SCREEN: readonly string[] = ["pickImage", "pickVideo", "pickContact", "pickFile", "scan", "dictate", "record", "unlock", "nfc", "smsCode", "share", "shareFile", "pdf", "print", "clipboard", "paste", "addEvent", "openUrl", "navigate", "settings", "call", "sms", "email", "awake", "brightness", "invite", "bleScan", "serialOpen", "docOpen", "nfcWrite", ...CAP_SCREEN];
-/** The first native in these ops, at any depth, that needs the screen. */
-export const needsScreen = (ops: unknown): string | undefined => {
+/** The first native in these ops, at any depth, that needs the screen; with the app's `actions`, also in the ones they call. */
+export const needsScreen = (ops: unknown, actions?: Record<string, unknown>, seen = new Set<unknown>()): string | undefined => {
   let hit: string | undefined;
-  JSON.stringify(ops, (_, v) => ((hit ??= isObj(v) && SCREEN.includes(v.native as string) ? String(v.native) : undefined), v));
+  JSON.stringify(ops, (_, v) => ((hit ??= isObj(v) && SCREEN.includes(v.native as string) ? String(v.native) : actions && isObj(v) && typeof v.call === "string" && !seen.has(v.call) ? needsScreen(actions[v.call], actions, seen.add(v.call)) : undefined), v));
   return hit;
 };
 export const HHMM = /^([01]?\d|2[0-3]):([0-5]\d)$/;

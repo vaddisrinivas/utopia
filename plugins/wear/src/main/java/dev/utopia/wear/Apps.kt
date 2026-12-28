@@ -68,7 +68,7 @@ object Watch {
     val host = Engine.Host { op, a, b ->
       val o = String(op); val k = String(a)
       when (o) {
-        "get" -> if (k in keep) notes[k]?.toByteArray() else file(c, k).takeIf { it.exists() }?.readBytes()
+        "get" -> if (k == "lang") java.util.Locale.getDefault().toLanguageTag().toByteArray() else if (k in keep) notes[k]?.toByteArray() else file(c, k).takeIf { it.exists() }?.readBytes()
         "set" -> { if (k in keep) notes[k] = String(b) else { val f = file(c, k); val t = File(f.path + ".tmp"); t.writeBytes(b); t.renameTo(f); if (k.startsWith("data:")) main.post { changed?.invoke() } }; null }
         "zone" -> java.util.TimeZone.getDefault().id.toByteArray()
         "fetch" -> { fetch(c, k, String(b)); null }
@@ -84,10 +84,13 @@ object Watch {
     Thread {
       var out = JSONObject().put("status", 0).put("body", "")
       runCatching {
-        val u = JSONObject(req).getString("url")
+        val r = JSONObject(req); val u = r.getString("url"); val how = r.optJSONObject("init") ?: JSONObject()
         if (!u.startsWith("https://")) return@runCatching
         val c = URL(u).openConnection() as HttpURLConnection
         c.connectTimeout = 15_000; c.readTimeout = 20_000
+        c.requestMethod = how.optString("method", "GET").uppercase()
+        how.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.getString(k)) } }
+        if (how.has("body")) { c.doOutput = true; c.outputStream.use { it.write(how.getString("body").toByteArray()) } }
         out = JSONObject().put("status", c.responseCode).put("body", String(c.inputStream.use { it.readBytes() }.take(200_000).toByteArray()))
       }
       main.post { call(ctx, "fetched", id, out.toString()); redraw?.invoke() }
@@ -96,6 +99,9 @@ object Watch {
 
   /** Runs on the main thread whoever asks (a sync round runs on its own thread). */
   private fun <T> onMain(f: () -> T): T = if (Looper.myLooper() == Looper.getMainLooper()) f() else FutureTask(Callable { f() }).also { main.post(it) }.get()
+
+  /** Erasing (Phone.kt): the open app closes, the engine that holds its data is let go (the next app starts a new one), and `erase` runs before anything else can. */
+  fun forget(erase: () -> Unit) = onMain { h = 0L; notes.clear(); error = ""; openId = null; erase(); redraw?.invoke() }
 
   fun call(ctx: Context, fn: String, a: String = "", b: String = ""): String = onMain {
     start(ctx)
@@ -107,8 +113,10 @@ object Watch {
     (dir(ctx).list() ?: emptyArray()).filter { it.startsWith("pkg-") && it.endsWith(".json") }.map { it.removePrefix("pkg-").removeSuffix(".json") }).distinct().sorted()
 
   fun open(ctx: Context, id: String): JSONObject? {
-    val pkg = runCatching { ctx.assets.open("apps/$id.json").use { String(it.readBytes()) } }.getOrNull() ?: file(ctx, "pkg:$id").takeIf { it.exists() }?.readText() ?: return null.also { error = "No app $id" }
-    val r = call(ctx, "open", pkg)
+    val bundled = runCatching { ctx.assets.open("apps/$id.json").use { String(it.readBytes()) } }.getOrNull()
+    val sent = file(ctx, "pkg:$id").takeIf { it.exists() && (bundled == null || Mailbox.fed(ctx)) }?.readText() // the version the phone runs; unpaired, or with another phone than it was paired with, no newer one comes: the one built in then
+    var r = call(ctx, "open", sent ?: bundled ?: return null.also { error = "No app $id" })
+    if (r.startsWith("!error") && sent != null && bundled != null) r = call(ctx, "open", bundled) // the one sent asks for a newer watch app
     if (r.startsWith("!error")) { error = r; return null }
     error = ""
     return runCatching { JSONObject(r) }.getOrNull()
@@ -174,7 +182,8 @@ class Apps : ComponentActivity() {
   override fun onResume() {
     super.onResume()
     apps = Watch.apps(this)
-    Watch.redraw = { screen = Watch.screen(this); tick++ }
+    Watch.redraw = { if (Watch.openId == null) { info = null; screen = null; apps = Watch.apps(this) } else screen = Watch.screen(this); tick++ }
+    if (info != null) Watch.redraw?.invoke() // what came in while this was away
     Mailbox.flush(this) // what was changed before the last stop and not yet sent
     Mailbox.sync(this)  // and what the phone left in the mailbox
   }

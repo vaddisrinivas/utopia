@@ -1,7 +1,7 @@
 // What generate() does today, every branch. The builders it can hand over to are stand-ins; the checks on the reply are real.
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { generate, NeedsKey, Talk, type AI, type GenerateOptions } from "@utopia/ai/ai";
+import { Cancelled, client, generate, NeedsKey, onDevice, Talk, type AI, type GenerateOptions } from "@utopia/ai/ai";
 import { toolApps } from "@utopia/tools/app";
 import "@utopia/device/device";
 
@@ -216,5 +216,31 @@ describe("writing the whole file", () => {
   it("the first good file stands when the repair rounds break it", async () => {
     h.unmet = ["warned"];
     expect((await run(scripted(json, "x", "x").ai, undefined, plain)).app).toEqual(valid);
+    for (const second of [() => { throw new Error("Reply was cut off"); }, () => '{"say": "Which kind?", "ask": ["a or b?"]}']) { // the repair can't be asked, or only talks back
+      let n = 0;
+      expect((await run({ name: "m", reply: async () => (n++ ? second() : json) }, undefined, plain)).app).toEqual(valid);
+    }
+  });
+
+  it("Cancel on the confirm screen builds nothing and asks no more", async () => {
+    h.specFirst.mockResolvedValue({ cancelled: true });
+    const { ai, sent } = scripted(json);
+    expect((await run(ai)).error).toBeInstanceOf(Cancelled);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("the AI set up on this device", () => {
+  it("a browser whose own model can't run has none", async () => {
+    vi.stubGlobal("LanguageModel", { availability: async () => "unavailable" });
+    expect(await onDevice()).toBe("");
+    vi.stubGlobal("LanguageModel", { availability: async () => "downloadable" });
+    expect(await onDevice()).toBe("downloadable");
+    vi.unstubAllGlobals();
+  });
+  it("a server that answers 200 with only an error says its reason", async () => {
+    const net = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response('{"error":{"message":"model not loaded"}}', { status: 200 }));
+    await expect(client("", "m", "http://127.0.0.1:9/v1")!.reply([{ role: "user", content: "hi" }], "low")).rejects.toThrow("model not loaded");
+    net.mockRestore();
   });
 });

@@ -67,6 +67,22 @@
     {
      "add": "/tally",
      "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         },
+         {
+          "$if": "countLess",
+          "then": {
+           "@path": "{{countLess}}"
+          }
+         }
+        ]
+       }
+      },
       "item": {
        "@path": "/$event/id"
       },
@@ -123,6 +139,22 @@
    {
     "add": "/tally",
     "item": {
+     "at": {
+      "@call": "nextAt",
+      "args": {
+       "lists": [
+        {
+         "@path": "/tally"
+        },
+        {
+         "$if": "countLess",
+         "then": {
+          "@path": "{{countLess}}"
+         }
+        }
+       ]
+      }
+     },
      "item": {
       "@path": "/$event/id"
      },
@@ -135,28 +167,7 @@
       "args": {}
      },
      "was": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
-        "args": {
-         "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/view/counted"
-           },
-           "where": {
-            "id": {
-             "@path": "/$event/id"
-            }
-           }
-          }
-         },
-         "field": "stored"
-        }
-       }
-      }
+      "@path": "/ui/std/stored"
      }
     }
    },
@@ -187,134 +198,21 @@
    "order": 5
   }
  ],
+ "blocks": [
+  "counting"
+ ],
  "components": [
   {
    "id": "ap",
-   "component": "Column",
-   "children": [
-    "ap_list"
-   ],
-   "visible": {
-    "@call": "not",
-    "args": {
-     "value": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/view/apart"
-       }
-      }
-     }
-    }
-   }
-  },
-  {
-   "id": "ap_list",
-   "component": "List",
-   "children": {
-    "path": "/view/apart",
-    "componentId": "ap_one"
-   }
-  },
-  {
-   "id": "ap_one",
-   "component": "Column",
-   "children": [
-    "ap_t",
-    "ap_q",
-    "ap_row"
-   ]
-  },
-  {
-   "id": "ap_t",
-   "component": "Text",
-   "text": {
-    "@call": "concat",
-    "args": {
-     "values": [
-      "**",
-      {
-       "@path": "{{title}}"
-      },
-      "**"
-     ]
-    }
-   }
-  },
-  {
-   "id": "ap_q",
-   "component": "Text",
-   "text": "Two of your devices had different numbers. Which is right?"
-  },
-  {
-   "id": "ap_row",
-   "component": "Row",
-   "children": [
-    "ap_a",
-    "ap_b"
-   ]
-  },
-  {
-   "id": "ap_a",
-   "component": "Button",
-   "child": "ap_a_t",
-   "weight": 1,
-   "action": {
-    "event": {
-     "name": "count_is",
-     "context": {
-      "id": {
-       "@path": "id"
-      },
-      "to": {
-       "@path": "{{countField}}"
-      }
-     }
-    }
-   }
-  },
-  {
-   "id": "ap_a_t",
-   "component": "Text",
-   "text": {
-    "@call": "formatNumber",
-    "args": {
-     "value": {
-      "@path": "{{countField}}"
-     }
-    }
-   }
-  },
-  {
-   "id": "ap_b",
-   "component": "Button",
-   "child": "ap_b_t",
-   "weight": 1,
-   "action": {
-    "event": {
-     "name": "count_is",
-     "context": {
-      "id": {
-       "@path": "id"
-      },
-      "to": {
-       "@path": "other"
-      }
-     }
-    }
-   }
-  },
-  {
-   "id": "ap_b_t",
-   "component": "Text",
-   "text": {
-    "@call": "formatNumber",
-    "args": {
-     "value": {
-      "@path": "other"
-     }
-    }
-   }
+   "component": "CountQuestion",
+   "rows": "/view/apart",
+   "title": {
+    "@path": "{{title}}"
+   },
+   "count": {
+    "@path": "{{countField}}"
+   },
+   "run": "count_is"
   }
  ]
 }

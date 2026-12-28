@@ -28,6 +28,13 @@ final class Mailbox: ObservableObject {
   /// The pairing request for the iPhone: the watch's public key.
   var request: [String: Any] { ["v": 1, "t": "pair", "pub": (try? key())?.publicKey.rawRepresentation.hex ?? ""] }
 
+  /// The room the iPhone says it holds, "" for none. Another than the pairing's: this iPhone took an older one's place and sends no newer apps. Nothing is deleted.
+  static func heard(_ json: String) { if let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any], let room = o["room"] as? String { UserDefaults.standard.set(room, forKey: "mailbox.phone") } }
+  static var fed: Bool {
+    guard let d = UserDefaults.standard.data(forKey: "mailbox.pairing"), let p = try? JSONDecoder().decode(Pairing.self, from: d) else { return false }
+    return p.room == UserDefaults.standard.string(forKey: "mailbox.phone") ?? p.room
+  }
+
   func keep(_ json: String) {
     guard let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any], let relay = o["relay"] as? String, let room = o["room"] as? String, let box = o["box"] as? String,
           let phone = o["phone"] as? String, let mac = o["mac"] as? String else { return }

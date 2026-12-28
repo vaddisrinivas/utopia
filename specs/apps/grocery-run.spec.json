@@ -2835,7 +2835,10 @@
      "text": "name",
      "file": "photo"
     }
-   }
+   },
+   "x-utopia-real": [
+    "staples"
+   ]
   },
   "permissions": [
    "share",
@@ -3531,7 +3534,12 @@
         "@path": "/draft/name"
        },
        "placeholder": "e.g. Milk",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "quick"
+        }
+       }
       },
       {
        "id": "b_mic",
@@ -5244,7 +5252,12 @@
         "@path": "/mdraft/ing"
        },
        "placeholder": "e.g. Garlic",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "ing_add"
+        }
+       }
       },
       {
        "id": "b_ing",

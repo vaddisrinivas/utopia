@@ -1,6 +1,6 @@
 // The Workspace family's editor and database page in a real browser (ADR 0073 §7, ADR 0070 R5): typing, `/`, markdown shortcuts, Enter/Backspace/Tab, drag reorder, undo,
 // 10,000 blocks scrolling, then a database: view tabs, inline cell, side peek, filter, scroll kept across tabs.
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port R5) npx playwright test --project=workspace
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=workspace
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

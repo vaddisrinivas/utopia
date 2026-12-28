@@ -13,7 +13,7 @@ import { UserError } from "@utopia/util/say";
 import { devicesOf, EMPTY, idOf, list, type Book, type Card, type Move, type Question } from "./members";
 
 // Under devicekeys.ts: what a device keeps, the spaces its list lies in, and sealing to one device.
-/** What 2.8.7 kept: one list, proven by a MAC under K. It is read once, to carry it over, and as long as a device that stayed on it may have removed one. */
+/** What 2.8.7 kept: one list, proven by a MAC under K. It is read once, to carry it over (keys287.ts). */
 export type Entry287 = { name: string; pub: string; wrap: string; added: number; seen: number; rec?: true; tok?: string };
 export type Ring287 = { epoch: number; devices: Record<string, Entry287>; mac: string; trail?: { epoch: number; gone: string[]; from: string[] }[]; hist?: string };
 export type Request = { name: string; pub: string; sign: string; at: number; was?: Move };
@@ -28,7 +28,7 @@ export type State = {
   /** joining again under a new key; the old place on the list stays until that is through */ next?: { id: string; secret: string; was?: Move; pend?: Pend };
   /** a removal made here that the relay hasn't got yet */ late?: { since: number; ok?: true }; /** listed, and the current key hasn't reached it yet; `join`: the others don't have it on their list, so it must join again */ lacks?: true | "join";
   /** when the boxes for the others were last looked after */ kept?: number; /** keys ended before 2.8.8 */ ended?: true;
-  v287?: Ring287; /** a later list a 2.8.7 device left, waiting for the answer */ from287?: { id: string; ring?: Ring287 }; /** carried over: its person hasn't said yet that these devices are all theirs */ all?: true;
+  /** carried over: its person hasn't said yet that these devices are all theirs */ all?: true;
   /** came back by a recovery note nothing could check */ unchecked?: true;
 };
 export type Keep = { get(): State | null; set(s: State | null): void };
@@ -49,8 +49,8 @@ export const derive = (from: Uint8Array, what: string): Space => ({ id: hex(hkdf
 export const room = (code: string, label: string) => derive(codeMaster(code), `utopia/devices/v1/${label}`);
 /** Where the list lies for everyone who holds this content key. */
 export const place = (key: string) => derive(unhex(key), "utopia/devices/v2/place");
-/** A box from one device to another that only those two can find and open. `notice2`; 2.8.7 left its lists in `notice`. */
-export const pair = (st: State, theirPub: string, from: string, to: string, label = "notice2"): Space => { const shared = x25519.getSharedSecret(unhex(st.secret), unhex(theirPub)), of = (what: string, n: number) => hkdf(sha256, shared, undefined, enc.encode(`utopia/devices/v1/${label}/${what}/${from}/${to}`), n); return { id: hex(of("id", 16)), key: of("key", 32) }; };
+/** A box from one device to another that only those two can find and open. */
+export const pair = (st: State, theirPub: string, from: string, to: string): Space => { const shared = x25519.getSharedSecret(unhex(st.secret), unhex(theirPub)), of = (what: string, n: number) => hkdf(sha256, shared, undefined, enc.encode(`utopia/devices/v1/notice2/${what}/${from}/${to}`), n); return { id: hex(of("id", 16)), key: of("key", 32) }; };
 
 /** `data` sealed to a public key: an ephemeral x25519 key, HKDF, AES-GCM; `ctx` is authenticated, so a wrap only opens where it was made for. */
 export function wrap(pub: string, data: Uint8Array, ctx: string) {

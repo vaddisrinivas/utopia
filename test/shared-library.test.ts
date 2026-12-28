@@ -6,10 +6,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import { shareText } from "@utopia/runtime/session/shared";
 
-vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), TVFocusGuideView: undefined, Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 // Secrets follow the device switch: a stand-in that keeps them in each device's own storage (the real web one keeps them in memory or sealed).
 vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)) }));
+vi.mock("expo", () => ({ requireOptionalNativeModule: () => null }));
+vi.mock("expo-router", () => ({ router: {} }));
 vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); // no debounced whole-library sync firing on the wrong device
 
 /** Each device is its own storage; `on` switches which one the library sees. */
@@ -18,6 +20,8 @@ let store = devices.a;
 const on = (d: keyof typeof devices) => (store = devices[d]);
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("@utopia/device/device");
+const { workspaces } = await import("@utopia/runtime/perms");
+const { SYSTEM } = await import("../src/shell/sys");
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
 const names = () => (library.data("habits")?.habits as { name: string }[]).map((h) => h.name);
 
@@ -65,8 +69,17 @@ describe("a shared app between two people", () => {
     const next = await library.removeMember("habits", [b]);
     expect(next.code).not.toBe(c.code);
     on("b");
+    const bar = () => (SYSTEM.appframe.state!({ id: "habits", part: "bar" }) as unknown as { bar: { faces: unknown[]; wont: { text: string }[] }[] }).bar[0]!, said: string[] = [];
+    expect(bar().faces).toHaveLength(1);
+    const off = library.onChange(() => void said.push(bar().wont[0]?.text ?? "")); // what an open app shows when it is told to look again
     expect(await library.syncShared("habits")).toBe(false);
+    off();
+    expect(bar().faces).toEqual([]);
+    expect(said.at(-1)).toBe("Habits isn't shared any more. Its owner closed the share or removed you. Your copy stays on this device.");
     expect(library.shareOf("habits")).toBeNull();
+    workspaces.set({ id: "home", name: "Home", apps: ["habits"] } as never); library.setShare("ws-home", { ...c, app: "ws-home", role: "editor" } as never); // it comes back through a workspace, the note still in the inbox
+    expect(bar().wont).toEqual([]);
+    library.setShare("ws-home", null); expect(bar().wont).toHaveLength(1);
     expect(names()).toEqual(["Read", "Run"]);
     expect(library.inbox()[0].title).toBe("Habits isn't shared any more");
   });

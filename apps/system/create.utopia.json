@@ -35,7 +35,8 @@
       "send": [
         {"op": "add", "path": "/sent", "value": {"@path": "/text"}},
         {"op": "add", "path": "/text", "value": ""},
-        {"op": "native", "name": "sys.create.send", "args": {"text": {"@path": "/sent"}}}
+        {"op": "native", "name": "sys.create.send", "args": {"text": {"@path": "/sent"}}, "into": "/unsent"},
+        {"op": "if", "when": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/unsent"}}}}}, "then": [{"op": "add", "path": "/text", "value": {"@path": "/unsent"}}]}
       ],
       "say": [{"op": "native", "name": "sys.create.send", "args": {"text": {"@path": "/$event/text"}}}],
       "fill": [{"op": "add", "path": "/text", "value": {"@path": "/$event/text"}}],
@@ -59,7 +60,7 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"text": "", "sent": "", "idea": "", "reply": "", "newName": ""},
+        "dataModel": {"text": "", "sent": "", "unsent": "", "idea": "", "reply": "", "newName": ""},
         "components": [
           {"id": "root", "component": "Column", "children": ["gate", "confirm", "talk", "bot", "templates"]},
           {"id": "line", "component": "Text", "text": {"@path": "text"}},

@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { appFiles } from "../scripts/lib/catalog";
+import { keptFiles } from "../scripts/lib/catalog";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
@@ -179,7 +179,7 @@ describe("readable app colours", () => {
     for (const pal of Object.values(palettes)) for (let n = 0; n < 4096; n += 7) { const h = n.toString(16).padStart(3, "0"), o = readable(`#${h}`, pal.surface); expect(contrast(o.length === 4 ? `#${[...h].map((x) => x + x).join("")}` : o, pal.surface)).toBeGreaterThanOrEqual(3); }
   });
   it("every app in apps/ reaches 3:1 on both surfaces", () => {
-    for (const f of appFiles()) {
+    for (const f of keptFiles("apps/")) {
       const c = JSON.parse(readFileSync(f, "utf8")).utopia?.color;
       if (typeof c !== "string") continue;
       for (const pal of Object.values(palettes)) { const o = readable(c, pal.surface); expect(contrast(o.length === 4 ? `#${[...o.slice(1)].map((x) => x + x).join("")}` : o.slice(0, 7), pal.surface), f).toBeGreaterThanOrEqual(3); }

@@ -128,3 +128,20 @@ it("the browser's two benign ResizeObserver messages are not crashes; anything e
   expect(record("ResizeObserver loop blew the stack")).toBeTruthy();
   expect(record(new TypeError("ResizeObserver is not a constructor"))).toBeTruthy();
 });
+
+it("a fatal error reaches the phone as one until the first screen stands; after that it is only kept, so the screens and what is typed stay", async () => {
+  vi.resetModules();
+  const { Platform } = await import("react-native"), was = Platform.OS, got: unknown[] = [], g = globalThis as { ErrorUtils?: unknown };
+  let handler = (_e: unknown, fatal?: boolean) => void got.push(fatal);
+  Object.assign(Platform, { OS: "android" });
+  g.ErrorUtils = { getGlobalHandler: () => handler, setGlobalHandler: (h: typeof handler) => (handler = h) };
+  try {
+    const m = await import("@utopia/device/crash");
+    m.catchCrashes();
+    handler(new Error("too early"), true);
+    m.screenUp();
+    handler(new Error("six seconds in"), true);
+    expect(got).toEqual([true, false]);
+    expect(m.crashes().map((c) => c.msg)).toEqual(["six seconds in", "too early"]);
+  } finally { delete g.ErrorUtils; Object.assign(Platform, { OS: was }); }
+});

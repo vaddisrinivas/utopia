@@ -1,7 +1,6 @@
 // What arrives from outside and would change what is already here: it becomes a question first, shown by the `open` system app (src/shell/sys/open.ts).
 import type { JsonObject } from "@utopia/a2ui";
 import { secretStays } from "@utopia/net/secrets";
-import { mayMoveLocks } from "@utopia/sync/applock";
 import { tryParse } from "@utopia/util/json";
 import { UserError, w } from "@utopia/util/say";
 import { library, SameApp } from "./device";
@@ -9,6 +8,7 @@ import { joinCode } from "./shareScope";
 import { counts } from "./sharing";
 import { comeOver, hasSynced, startingOver } from "./startOver";
 import { isIndex } from "./workspaceShare";
+import { nameForOthers } from "@utopia/runtime/descriptor";
 
 /** A code waiting for a yes: a new sync code, or shares of apps this device has. */
 export type Ask = { sync: { relay: string; code: string } } | { joins: SameApp[] };
@@ -26,7 +26,7 @@ export async function followCode(kind: "sync" | "share" | "code", x: string, gon
   let ids: string[] = [];
   if (kind === "code") ids = await joinCode(x, undefined, joins, gone);
   else {
-    try { ids = [(await library.join(x)).app]; } catch (e) { if (!(e instanceof SameApp)) throw e; joins.push(e); }
+    try { ids = [(await library.join(x, nameForOthers())).app]; } catch (e) { if (!(e instanceof SameApp)) throw e; joins.push(e); }
   }
   return { ids, ...(joins.length && { ask: { joins } }) };
 }
@@ -50,13 +50,13 @@ export const foldQuestion = (name: string, olds: string[]) => question(w("Move y
 /** The yes: does it, and returns where to go; null when the device check (app locks moving to a new sync code) was refused. */
 export async function agree(a: Ask): Promise<string | null> {
   if ("sync" in a) {
-    const met = hasSynced(); // then comeOver asks about the app locks itself, and syncs
-    if ((!met && !(await mayMoveLocks(library.ids()))) || !(await comeOver(a.sync))) return null;
+    const met = hasSynced(); // then comeOver syncs
+    if (!(await comeOver(a.sync))) return null;
     await secretStays("sync"); if (!met) void library.sync().catch(() => undefined);
     return startingOver() ? "/settings/devices" : "/settings/storage"; // the code is stored by now: a page left at once comes back paired
   }
   const ids: string[] = [];
-  for (const j of a.joins) ids.push((await library.join(j.invite, undefined, "aside")).app);
+  for (const j of a.joins) ids.push((await library.join(j.invite, nameForOthers(), "aside")).app);
   return routeTo(ids);
 }
 /** The data a link carries, next to what you have (`here`): counted per list, with the choices' words. */

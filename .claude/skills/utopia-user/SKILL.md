@@ -26,7 +26,7 @@ Always on: `list_apps`, `read_app`, `search` (items across apps), `edit_list` (a
 
 ## What the commands do (each is also a button in Utopia)
 
-Get around: `open` (/app/<id>, /settings/<section>, /discover, /inbox, /data, /create, /find, /history, /publish, /scan, /chat, /), `open_app`, `open_settings` (sections: you, devices, workspaces, home, requests, appearance, language, design, accessibility, shortcuts, privacy, lock, storage, sync, backup, import, notion, apps, data, sources, solo, modes, quick, ai, connections, help, whatsnew, features, diagnostics), `go_home`.
+Get around: `open` (/app/<id>, /settings/<section>, /discover, /inbox, /data, /create, /find, /history, /publish, /scan, /chat, /), `open_app`, `open_settings` (sections: you, devices, workspaces, home, requests, appearance, language, design, accessibility, shortcuts, privacy, lock, storage, sync, backup, import, notion, apps, data, sources, solo, modes, quick, ai, connections, help, whatsnew, features, diagnostics, report), `go_home`.
 
 Apps: `find_apps` (search the catalog), `install_app`, `update_app` (data stays), `create_app` (make one from a description with the person's AI; for fixing or changing an app load the `developer` skill), `make_model` (a 3D model from words with the person's own Meshy or Tripo key, put in an app's Scene3D or ARScene), `fork_app` (change or copy), `remove_app` (app and data leave), `clear_app_data`, `clear_all_data`, `restore_version` (undo last change), `pin_app`, `move_app` and folders (`rename_folder`, `delete_folder`), `share_app` (link, no data).
 

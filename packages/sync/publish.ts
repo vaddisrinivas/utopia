@@ -6,7 +6,7 @@ import { withoutDemo } from "@utopia/runtime/demoData";
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import { myRelay } from "@utopia/runtime/connectors";
 import { library } from "@utopia/util/libraryPort";
-import { isShut } from "@utopia/runtime/shut";
+import { mayShow, showData } from "@utopia/runtime/shut";
 import { mayPublish } from "@utopia/net/manage";
 import type { Format, Formats, Published } from "./feed";
 import { lockOf } from "@utopia/net/hookbox";
@@ -46,17 +46,17 @@ export function link(app: string, key: string, fmt: Format = "page"): string {
 
 /** The current rows of a list as a Published payload: its name, shared type, fields and items — plain, public data. */
 function payloadOf(app: string, key: string, formats: Formats): Published {
-  const pkg = library.get(app), data = withoutDemo(library.data(app) ?? {}), items = Array.isArray(data[key]) ? (data[key] as Record<string, unknown>[]) : [];
+  const pkg = library.get(app), data = withoutDemo(showData(app, "sent", library.data(app)) ?? {}), items = Array.isArray(data[key]) ? (data[key] as Record<string, unknown>[]) : [];
   const shape = pkg ? shapeOf(pkg, key) : undefined;
   const fields = shape ?? Object.fromEntries(Object.keys(items[0] ?? {}).filter((f) => f !== "id" && f !== "at").map((f) => [f, "text"])); // undeclared list: treat its fields as text
   return { title: `${pkg?.name ?? app} — ${key}`, type: pkg ? typeOfList(pkg, key) : undefined, updated: Date.now(), fields, items, formats };
 }
 
 /** A list of an app that is locked or closed here isn't sent anywhere; what is public can still be taken down. */
-const openHere = (app: string) => { if (isShut(app)) throw new UserError("{name} is closed on this device", { name: library.get(app)?.name ?? app }); if (!mayPublish(app)) throw new UserError("{name} belongs to a workspace that doesn't allow public pages", { name: library.get(app)?.name ?? app }); };
+const openHere = (app: string) => { if (!mayShow(app, "sent")) throw new UserError("{name} is closed on this device", { name: library.get(app)?.name ?? app }); if (!mayPublish(app)) throw new UserError("{name} belongs to a workspace that doesn't allow public pages", { name: library.get(app)?.name ?? app }); };
 /** Push the current data to the relay under this list's id, keeping its formats. Call after the data changes while published. */
-export async function push(app: string, key: string, f: typeof fetch = (...a) => fetch(...a)): Promise<boolean> {
-  const s = stateOf(app, key), relay = relayOf(s);
+export async function push(app: string, key: string, f: typeof fetch = (...a) => fetch(...a), s = stateOf(app, key)): Promise<boolean> {
+  const relay = relayOf(s);
   if (!s || !relay || !isPublished(app, key)) return false;
   openHere(app);
   const r = await f(`${relay}/p/${s.id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ lock: lockOf(s.key), pub: payloadOf(app, key, s.formats) }) });
@@ -64,6 +64,12 @@ export async function push(app: string, key: string, f: typeof fetch = (...a) =>
   return true;
 }
 
+/** One turned off is noted only once the relay has said so: until then it still serves it. */
+async function sendAs(app: string, key: string, s: State, on: boolean, f: typeof fetch) {
+  if (on) setState(app, key, s);
+  if (!(await push(app, key, f, s)) && !on) throw still(null, "Set up the relay you published it on in Settings → Storage, then try again");
+  if (!on) setState(app, key, s);
+}
 /** Turn one format on or off and push. Turning the last one off revokes the whole link. Needs a relay (Settings → Storage). */
 export async function setFormat(app: string, key: string, fmt: Format, on: boolean, f: typeof fetch = (...a) => fetch(...a)): Promise<void> {
   const had = stateOf(app, key), here = myRelay();
@@ -79,8 +85,7 @@ export async function setFormat(app: string, key: string, fmt: Format, on: boole
   const formats = { ...s.formats, [fmt]: on };
   if (!Object.values(formats).some(Boolean) || !library.get(app)) return revoke(app, key, f); // nothing left on, or its app is gone (a push would empty the page): take it down
   openHere(app);
-  setState(app, key, { ...s, formats });
-  await push(app, key, f);
+  await sendAs(app, key, { ...s, formats }, on, f);
 }
 
 /**

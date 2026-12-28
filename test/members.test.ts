@@ -50,9 +50,9 @@ describe("the member list only moves forward", () => {
     const s = space(code), got = (await (await fetch(`${relay}/s/${s.id}`)).json()) as { rev: number };
     const st = crdt.seed(lib(from.data));
     crdt.edit(st, lib(from.data), lib({ ...from.data, ...data }), () => Date.now());
-    const signed = JSON.stringify({ ...crdt.wire(st), members: old.members, roster: old.roster, ...((old as { head?: unknown }).head ? { head: (old as { head?: unknown }).head } : {}) });
+    const signed = JSON.stringify({ ...crdt.wire(st), members: old.members, ...((old as { head?: unknown }).head ? { head: (old as { head?: unknown }).head } : {}) });
     const e = { signed, by: from.c.me, sig: sign(from.c.key, `${s.id}:${got.rev + 1}:${signed}`) };
-    const res = await fetch(`${relay}/s/${s.id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev: got.rev, blob: seal(s.key, e, s.id, got.rev + 1) }) });
+    const res = await fetch(`${relay}/s/${s.id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rev: got.rev, blob: seal(s.key, e, s.id, got.rev + 1, "share") }) });
     expect(res.ok).toBe(true);
   };
 
@@ -119,10 +119,10 @@ describe("the member list only moves forward", () => {
     expect([ed.base.members![ed.c.me].role, ed.data.kept, o.data.kept]).toEqual(["editor", "yes", "yes"]);
   });
 
-  it("an editor on an older Utopia, which sends no number, is still heard; once demoted it is not", async () => {
+  it("an editor whose push carries no number for the list is still heard; once demoted it is not", async () => {
     const o = await owner(), ed = await join_(o, "ed", "editor");
     await sync(ed); await sync(o);
-    const old = { members: ed.base.members, roster: ed.base.roster } as Slice;
+    const old = { members: ed.base.members } as Slice;
     await push(ed, o.c.code, old, { note: "from-older" });
     await sync(o);
     expect(o.data.note).toBe("from-older");

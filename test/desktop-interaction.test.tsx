@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Adapter, Doc } from "../spec/v3/storage";
 
 const notes = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
-vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (id === "notes" ? notes : id === "calendar" ? { name: "calendar", utopia: { id } } : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
+vi.mock("@utopia/device/device", () => ({ library: { granted: () => true, narrow: (p: unknown) => p, get: (id: string) => (id === "notes" ? notes : id === "calendar" ? { name: "calendar", utopia: { id } } : undefined), all: () => [notes], data: (id: string) => (id === "notes" ? { pages: [{ id: "p0", title: "Welcome to Notes", body: "hi", at: "2026-12-12T08:00:00" }] } : undefined) } }));
 vi.mock("@utopia/device/home", () => ({ widget: () => null, linked: (p: { utopia: { id: string } }) => (p.utopia.id === "calendar" ? { notes: { pages: [] } } : {}) })); // calendar may read notes (ADR 0129; test/embed-permission.test.tsx has the rule itself)
 
 const { AppView } = await import("@utopia/core/AppView");

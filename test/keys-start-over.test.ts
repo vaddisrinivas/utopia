@@ -12,7 +12,8 @@ import { alive } from "./setup/caseStop";
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 }); // in-memory, but slow on a busy Mac: every restart loads the app again
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
-vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
+vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: person.yes }) }));
+const person = vi.hoisted(() => ({ yes: true }));
 type Files = Map<string, string | Uint8Array>;
 type Dev = { name: string; disk: Map<string, string>; keys: Map<string, string>; files?: Files; media: Map<string, Uint8Array> };
 const dev = (name: string): Dev => ({ name, disk: new Map(), keys: new Map(), media: new Map() });
@@ -331,6 +332,18 @@ it("a locked app opens under the new code, also on a device that never knew the 
   await readsNothing(phone, mac, old);
 });
 
+it("the device check for the locks refused: nothing has begun, and asked again it comes over", async () => {
+  const { old, mac, phone, rest } = await start("Tablet"), tablet = rest[0]!;
+  await (await opened(tablet)).setLock("habits", true); await sync(tablet); await sync(mac);
+  await over(mac, phone, rest);
+  const to = { relay: where(), code: code(mac) };
+  on(tablet);
+  person.yes = false;
+  try { expect(await O.comeOver(to)).toBe(false); } finally { person.yes = true; }
+  expect([O.startingOver(), O.overCopy(), code(tablet)]).toEqual([null, null, old]); // else "Go on" makes a third code, for this device alone
+  await follow(mac, tablet);
+});
+
 it("an unsent change in a locked app is shown and asked about, not lost", async () => {
   const { mac, phone, rest } = await start("Tablet"), tablet = rest[0]!;
   await (await opened(mac)).setLock("habits", true); await sync(mac); await sync(tablet);
@@ -491,7 +504,7 @@ describe("a Google account: the lost phone is still signed in", () => {
     if (how.startsWith("deletes")) at.trashed = true;
     else if (how.startsWith("puts")) at.body = was;
     else if (how.startsWith("writes rubbish")) at.body = "{";
-    else { on(phone); at.body = JSON.stringify({ rev: 999, h: "", blob: S.seal(S.space2(code(phone)).key, { crdt: [[{}, {}], 1] }, S.space2(code(phone)).id, 999, "v2") }); }
+    else { on(phone); at.body = JSON.stringify({ rev: 999, h: "", blob: S.seal(S.space2(code(phone)).key, { v: 5, crdt: [[{}, {}], 1] }, S.space2(code(phone)).id, 999, true) }); }
     await add(mac, "mac unsent"); await add(tablet, "tablet unsent");
     for (const d of [mac, tablet]) { await expect(sync(d)).rejects.toThrow(HARMED); await expect(sync(d)).rejects.toThrow(HARMED); }
     expect(await rows(mac)).toEqual(["four", "mac later", "mac unsent", "one", "three", "two"]);
@@ -505,7 +518,7 @@ describe("a Google account: the lost phone is still signed in", () => {
     G.files.splice(0);
     const { old, mac, phone } = await start();
     const before = `before-${n}-aaaa-bbbb-cccc-dddd`, x = S.space2(before), io = (await W.googleIo())!, f = await io.get(), had = dev("Had"); // as 2.8.7 left it: one fixed name
-    G.files.push({ ...file(), id: "had", name: "utopia-sync.json", body: JSON.stringify({ rev: 7, h: "", blob: S.seal(x.key, S.open(S.space2(old).key, f.blob!, S.space2(old).id, f.rev), x.id, 7, "v2") }) });
+    G.files.push({ ...file(), id: "had", name: "utopia-sync.json", body: JSON.stringify({ rev: 7, h: "", blob: S.seal(x.key, S.open(S.space2(old).key, f.blob!, S.space2(old).id, f.rev), x.id, 7, true) }) });
     on(had).setSync({ relay: "google", code: before }); await sync(had);
     expect(await rows(had)).toEqual(FIRST);
     await add(had, "had later"); await sync(had);

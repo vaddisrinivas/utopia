@@ -179,6 +179,36 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     handle(message.body, trusted: Bridge.trusted(scheme: o.protocol, host: o.host, mainFrame: message.frameInfo.isMainFrame), reply: replyHandler)
   }
 
+  /// Before the app quits: the page is told as a phone tells it that the app is left (what is typed and not saved yet is saved then: react-native's AppState), and what it
+  /// saves gets to the disk. `done` once, at the latest after `limit` seconds: a page that hangs doesn't keep the app open.
+  static func settle(_ web: WKWebView, limit: Double = 2, done: @escaping @MainActor () -> Void) {
+    var over = false
+    let end: @MainActor () -> Void = { if !over { over = true; done() } }
+    web.callAsyncJavaScript("""
+      document.activeElement?.blur?.(); document.dispatchEvent(new Event('visibilitychange'));
+      await new Promise((r) => setTimeout(r, 200));
+      for (const n of ['utopia:commit', 'utopia:storage']) await navigator.locks?.request(n, () => undefined);
+      """, arguments: [:], in: nil, in: .page) { _ in end() }
+    DispatchQueue.main.asyncAfter(deadline: .now() + limit) { end() }
+  }
+
+  /// A page that may hang gives its place in the window to an empty web view with a process of its own: a load in the old one would wait behind the endless loop. A page that
+  /// still answers saves first (settle). The old process is ended, or it would go on for good with the locks the next page's storage waits for. WebKit has no public call for
+  /// that; without this one the next page still opens.
+  static func replace(_ old: WKWebView, limit: Double = 2, done: @escaping @MainActor (WKWebView) -> Void) {
+    settle(old, limit: limit) {
+      let web = WKWebView(frame: old.frame, configuration: old.configuration)
+      (web.uiDelegate, web.navigationDelegate) = (old.uiDelegate, old.navigationDelegate)
+      (old.uiDelegate, old.navigationDelegate) = (nil, nil)
+      let end = NSSelectorFromString("_killWebContentProcessAndResetState")
+      if old.responds(to: end) { old.perform(end) }
+      web.allowsBackForwardNavigationGestures = old.allowsBackForwardNavigationGestures
+      web.pageZoom = old.pageZoom
+      if let window = old.window, window.contentView === old { window.contentView = web; window.makeFirstResponder(web) }
+      done(web)
+    }
+  }
+
   /// The handler plus window.utopiaMac on every page the config loads.
   func install(_ config: WKWebViewConfiguration, shim: String) {
     config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "utopia")

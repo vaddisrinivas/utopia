@@ -7,14 +7,16 @@ import { startHeadLook } from "@utopia/native/headLook";
 import { isWeb, pick } from "@utopia/util/platform";
 import { NO_VIEWER, openInRoom, roomView, vrButtonFor, vrNote, type Scene } from "@utopia/blocks/scene3d";
 import { w } from "@utopia/core/host";
-import { arSupport, NativeAr, type ArSupport } from "@utopia/native/arNative";
 import type { SceneDoc } from "@utopia/scene";
 import { Guard } from "@utopia/core/Guard";
+import { load } from "@utopia/util/loadPort";
 import { theme } from "@utopia/theme/theme";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("shell");
 
-const NativeArModal = lazy(() => import("./arNative").then((m) => ({ default: m.NativeArModal })));
+/** The AR part's screen (ADR 0208). `doc`: the scene document (packages/scene) when the app has one: sounds, physics and what to keep. */
+export type ArScreen = ComponentType<{ scene: Scene; doc?: SceneDoc; engine: Engine; onTap: (id: string) => void; onClose: () => void }>;
+const NativeArModal = lazy(() => load("arScreen") as Promise<{ default: ArScreen }>);
 const Scene3DView = lazy(() => import("@utopia/native/Scene3D") as Promise<{ default: ComponentType<Scene3DProps> }>);
 const c = theme.color;
 /** The 3D picture itself (three.js loads on first use); where it can't run, one line says so, or `fallback` (a Plot3D's flat chart) shows instead. */
@@ -41,9 +43,9 @@ function useXrSupport(): { vr: boolean; ar: boolean } {
   return ok;
 }
 /** Whether this phone app has a native AR view that can run (ARKit on iPhone and iPad, ARCore on Android): the view's own button then replaces the system viewers. */
-function useNativeAr(): ArSupport {
-  const [s, set] = useState<ArSupport>("no");
-  useEffect(() => { let gone = false; if (NativeAr) void arSupport().then((v) => !gone && set(v)); return () => { gone = true; }; }, []);
+function useNativeAr(on: boolean) {
+  const [s, set] = useState("no");
+  useEffect(() => { let gone = false; if (on && !isWeb()) void (async () => (await load("arView")).arSupport())().then((v) => !gone && set(v), () => undefined); return () => { gone = true; }; }, [on]); // a part that does not load counts as a phone without AR
   return s;
 }
 /** iPhone and iPad Safari have no WebXR; a link with rel="ar" opens the model in AR Quick Look instead (iPadOS says it is a Mac, with a touch screen). */
@@ -71,7 +73,7 @@ function useBuilt(on: boolean | null, scene: Scene, engine: { current: Engine | 
 
 /** The cardboard screen draws the scene again, full screen, split in two. */
 export function Scene3DBar({ scene, doc, still, hosts, engine, onProblem, onTap }: { scene: Scene; doc?: SceneDoc; still: boolean; hosts: readonly string[]; engine: { current: Engine | null }; onProblem: (message: string) => void; onTap?: (id: string) => void }) {
-  const sup = useXrSupport(), native = useNativeAr(), [arOpen, setArOpen] = useState(false), [arDead, setArDead] = useState(false), xr = sup.vr && scene.vr && vrButtonFor(globalThis.navigator?.userAgent ?? ""), webAr = sup.ar && scene.viewInRoom && !arDead, ql0 = quickLook() ? roomView(scene.nodes, "ios", hosts) : null, built = useBuilt(ql0 && "build" in ql0 && scene.viewInRoom, scene, engine), ql = ql0 && "build" in ql0 ? built : ql0, [card, setCard] = useState(false), [note, setNote] = useState(""), half = useRef<Engine | null>(null), stop = useRef<() => void>(() => undefined), { width, height } = useWindowDimensions();
+  const sup = useXrSupport(), native = useNativeAr(!!scene.viewInRoom), [arOpen, setArOpen] = useState(false), [arDead, setArDead] = useState(false), xr = sup.vr && scene.vr && vrButtonFor(globalThis.navigator?.userAgent ?? ""), webAr = sup.ar && scene.viewInRoom && !arDead, ql0 = quickLook() ? roomView(scene.nodes, "ios", hosts) : null, built = useBuilt(ql0 && "build" in ql0 && scene.viewInRoom, scene, engine), ql = ql0 && "build" in ql0 ? built : ql0, [card, setCard] = useState(false), [note, setNote] = useState(""), half = useRef<Engine | null>(null), stop = useRef<() => void>(() => undefined), { width, height } = useWindowDimensions();
   useEffect(() => () => stop.current(), []);
   const room = async () => {
     const viewer = pick({ ios: "ios" as const, android: "android" as const }, null);
@@ -79,8 +81,9 @@ export function Scene3DBar({ scene, doc, still, hosts, engine, onProblem, onTap 
     setNote((await openInRoom(roomView(scene.nodes, viewer, hosts), { head, open: Linking.openURL })) ?? "");
   };
   const start = () => { // from a tap: iOS Safari asks for motion only then
-    setCard(true);
-    startHeadLook((a, s) => half.current?.orient(a, s)).then((s) => { stop.current = s; });
+    let left = false; // before the sensor answered (the permission prompt was up)
+    setCard(true); stop.current = () => { left = true; };
+    startHeadLook((a, s) => half.current?.orient(a, s)).then((s) => { if (left) s(); else stop.current = s; });
   };
   const end = () => { stop.current(); stop.current = () => undefined; half.current?.orient(null); setCard(false); };
   const nativeAr = native !== "no" && scene.viewInRoom, noViewer = !pick({ ios: true, android: true }, false) && !sup.ar && !ql;
@@ -99,7 +102,7 @@ export function Scene3DBar({ scene, doc, still, hosts, engine, onProblem, onTap 
       {scene.viewInRoom && noViewer && !nativeAr ? <Note>{w(NO_VIEWER)}</Note> : null}
       {scene.vr ? <Note>{vrNote(still)}</Note> : null}
       {note ? <Note>{note}</Note> : null}
-      {arOpen && engine.current ? <Suspense fallback={null}><NativeArModal scene={scene} doc={doc} engine={engine.current} onTap={(id) => onTap?.(id)} onClose={() => setArOpen(false)} /></Suspense> : null}
+      {arOpen && engine.current ? <Guard note={w("This part couldn't open. The rest still works")}><Suspense fallback={null}><NativeArModal scene={scene} doc={doc} engine={engine.current} onTap={(id) => onTap?.(id)} onClose={() => setArOpen(false)} /></Suspense></Guard> : null}
       <Modal visible={card} animationType="fade" supportedOrientations={["landscape"]} onRequestClose={end}>
         <View style={{ flex: 1, backgroundColor: c.black }}>
           {card ? <DrawScene scene={{ ...scene, width: Math.round(width), height: Math.round(height), stereo: true, spin: 0 }} still={still} onEngine={(e) => { half.current = e; }} onProblem={onProblem} /> : null}

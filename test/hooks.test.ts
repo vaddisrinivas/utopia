@@ -14,8 +14,8 @@ const git = (cwd: string, ...a: string[]) => run("git", ["-c", "user.email=t@t",
 function repo(dir: string) {
   mkdirSync(join(dir, "scripts"), { recursive: true });
   git(dir, "init", "-q");
-  writeFileSync(join(dir, "scripts/lane.sh"), "GEN='^(gen/.*|a\\.gen\\.ts)$'\n");
-  git(dir, "add", "scripts/lane.sh"); git(dir, "commit", "-qm", "init");
+  writeFileSync(join(dir, "scripts/a.sh"), "\n");
+  git(dir, "add", "scripts/a.sh"); git(dir, "commit", "-qm", "init");
   return dir;
 }
 const plain = repo((mkdirSync(join(tmp, "plain")), join(tmp, "plain")));
@@ -54,7 +54,7 @@ describe("claude-bash-guard", () => {
     "git add .", "git add -A", "cd a && git push origin lane/T9", "git tag v1", "sleep 30",
   ])("blocks in a lane: %s", (c) => {
     const r = ask(c);
-    expect(r.status).toBe(2); expect(r.stderr).toContain("scripts/lane.sh check");
+    expect(r.status).toBe(2); expect(r.stderr).toContain("npm run check:pr");
   });
   it.each([
     "npx vitest run test/a.test.ts", "npm test -- test/a.test.ts", "git add scripts/x.sh", "git tag -l", "npx vitest related src/a.ts", "npm run typecheck",

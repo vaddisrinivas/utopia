@@ -70,6 +70,7 @@ for (const f of args.flatMap((a) => (statSync(a).isDirectory() ? files(a).filter
   const v3 = majorOf(p) === "3";
   const mods = v3 ? moduleProblems(p, libsNear(f)) : [];
   if (v3) { const { modules: _m, imports: _i, logic: _l, components: _c, slots: _s, uses: _u, demo: _d, ...rest } = p as Record<string, unknown>; p = { ...rest, spec: "2" }; }
+  if (v3 && write && (fmt || ren)) { console.log(`${f}\n  error: --write with --format or --rename changes spec 2 files only: a spec 3 file would lose its modules, imports and logic`); failed = true; continue; }
   const v2 = majorOf(p) === "2";
   if (!v2 && (fmt || ren || showGraph || why !== undefined)) { console.log(`${f}\n  error: ${check(p)[0] ?? "not spec 2"}`); failed = true; continue; }
   if (fmt || ren || showGraph || why !== undefined) {

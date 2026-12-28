@@ -27,6 +27,13 @@ pub fn emit(app: &AppHandle, op: &str, mut body: Value) {
     }
 }
 
+/// The page is gone (reloaded): what it had running ends with it, as on the Mac.
+pub fn page_gone() {
+    small::let_go();
+    serial::let_go();
+    ble::let_go();
+}
+
 fn all(native: bool) -> Vec<&'static str> {
     let mut v: Vec<&str> = [small::NATIVE, notify::NATIVE, serial::NATIVE, ble::NATIVE, login::NATIVE].concat();
     if !native {

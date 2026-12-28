@@ -185,20 +185,11 @@ describe("a share's round that runs by itself", () => {
     expect(await Promise.race([mine, new Promise((ok) => setTimeout(() => ok("waits"), 20_000))])).toBe("out"); expect(on(a).shareSent("list")).toBe(true); expect(Date.now() - t).toBeLessThan(20_000);
     free(); await Promise.all(auto); await poll(b); expect(texts(b)).toEqual(["one", "three", "two"]);
   });
-  it("sharing goes out at once beside a share from before 2.8.8 that still waits for its owner's Move now, right after a start", async () => {
-    const { a } = await pair(); on(a).setShare("notes", { ...on(a).shareOf("notes")!, v: undefined }); on(a).install(make("list")); on(a).save("list", { items: [{ id: "x" }] });
-    const auto = go(a), n = a.asked.length; await on(a).share("list", relay, "Asha"); expect(on(a).shareSent("list")).toBe(true); expect(a.asked.length).toBeGreaterThan(n); await auto;
-  });
   it("a first upload is sent once, not again by the rounds of the open app: nothing is refused", async () => {
     const a = device(0); put(a, "one"); let refused = 0, puts = 0;
     a.answer = (u, o) => (o?.method === "PUT" ? (puts++, new Promise((ok) => setTimeout(ok, 200)).then(() => real(u, o)).then((r) => { if (r.status === 409) refused++; return r; })) : undefined);
     const tick = setInterval(() => void poll(a)?.catch(() => undefined), 20); try { await on(a).share("notes", relay, "Asha"); } finally { clearInterval(tick); } await poll(a);
     expect(refused).toBe(0); expect(puts).toBe(1);
-  });
-  it("asks only whether anything moved for a share from before 2.8.8 that waits for its owner's Move now, and goes on once they said it", async () => {
-    const { a } = await pair(), c = on(a).shareOf("notes")!; on(a).setShare("notes", { ...c, v: undefined }); await expect(poll(a)).rejects.toThrow(/paused/);
-    const x = await during(a, () => expect(poll(a)).rejects.toThrow(/paused/)); expect(x.asked.some((q) => q.includes("?since="))).toBe(true); expect(x.writes).toEqual([]); // in full it would fetch all of it
-    on(a).setShare("notes", { ...on(a).shareOf("notes")!, moving: true }); await poll(a); expect(on(a).shareOf("notes")).toMatchObject({ v: 2 });
   });
   it("a press runs in full though nothing is new, and so does one by itself after five minutes", async () => {
     const { a, b } = await pair(); await still(a, b);

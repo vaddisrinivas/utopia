@@ -42,7 +42,7 @@ export function setupXR(o) {
     ["⟲", "left", () => spin(UP, Math.PI / 12)], ["⟳", "right", () => spin(UP, -Math.PI / 12)],
     ["Tilt", "tilt", (b) => (b.classList.toggle("on", (st.tilt = !st.tilt)), say(st.tilt ? "Tilt: drag to tip it any way · twist two fingers to roll · tap Tilt again to finish" : READY))],
     ["Level", "level", () => { const f = new THREE.Vector3(0, 0, 1).applyQuaternion(rot); rot.setFromAxisAngle(UP, Math.atan2(f.x, f.z)); }],
-    ["Move", "move", place], ["Done", "exit", () => renderer.xr.getSession()?.end()],
+    ["Move", "move", () => hitSource && place()], ["Done", "exit", () => renderer.xr.getSession()?.end()],
   ]) addBtn(".ar-pose", label, a, fn);
   overlay.addEventListener("beforexrselect", (e) => e.target.closest("button") && e.preventDefault()); // a button tap is not a tap on the game
 
@@ -97,6 +97,7 @@ export function setupXR(o) {
     o.onSession?.(st.mode, true);
   });
   renderer.xr.addEventListener("sessionend", () => {
+    if (gone) return; // dispose() said so already, while its scene was there
     hitSource?.cancel?.();
     hitSource = null;
     (st.ar = st.placing = false), (reticle.visible = false), (world.visible = true), overlay.classList.remove("on");
@@ -152,18 +153,28 @@ export function setupXR(o) {
       o.onError?.(`Couldn't start ${mode.toUpperCase()}: ${String(e?.message || e).split("\n")[0]}`);
     }
   };
+  const made = [];
+  let gone = false;
   for (const [mode, label] of [["ar", o.arLabel || "View in your room"], ["vr", phone ? "Cardboard" : "Enter VR"]]) {
     if (mode === "vr" && !o.vr) continue;
     navigator.xr?.isSessionSupported(`immersive-${mode}`).then((yes) => {
-      if (!yes) return;
+      if (!yes || gone) return;
       const b = document.createElement("button");
       (b.className = "btn xr"), (b.textContent = label), (b.dataset.xr = mode), (b.onclick = () => start1(mode));
       o.slot.append(b);
+      made.push(b);
     }, () => {});
   }
 
   return {
     overlay, hud: overlay.querySelector(".ar-hud"), reticle, st, anchor, say,
+    /** Takes its buttons and overlay away and ends its session, when the scene it drives goes. */
+    dispose() {
+      gone = true;
+      if (st.mode) (o.onSession?.(st.mode, false), renderer.xr.getSession()?.end());
+      made.forEach((b) => b.remove());
+      overlay.remove();
+    },
     /** Call each frame before rendering. */
     update(frame) {
       if (frame && hitSource && st.placing) {

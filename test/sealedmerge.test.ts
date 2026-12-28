@@ -34,6 +34,17 @@ describe("two versions of a locked app", () => {
     expect(name(two.version, "a")).toBe("Swim");
     expect(two.asks.map((c) => [c.other, c.keep, c.by, c.keepBy])).toEqual([["Walk", "Swim", "Dphone01", "Dtablet1"]]);
   });
+  it("a few fields typed in the clear bring what was seen of those fields only: an edit their device knew, which isn't in them, is still asked", () => {
+    const theirs = edit(start, "tablet1", 1, set("a", "Swim")), seen = edit(theirs, "watch01", 2, set("b", "Write"));
+    const part: Version = { data: undefined, rows: [['["data","habits","habits",["b"]]', { name: '"Write"' }]], t: { '["data","habits","habits",["b"]]': seen.t['["data","habits","habits",["b"]]']! }, seen: seen.seen };
+    for (const [change, keep] of [[set("a", "Walk"), "Walk"], [cut("a"), undefined]] as const) {
+      const here = merged(app, edit(start, "phone01", 3, change), part, NOW + 1e6).version;
+      expect([name(here, "b"), name(here, "a")]).toEqual(["Write", keep]);
+      const { version, asks } = join(here, theirs);
+      expect([name(version, "a"), ...asks.map((c) => c.other)].join()).toContain("Swim");
+      expect(asks.length).toBeGreaterThan(0);
+    }
+  });
   it("a deleted entry stays deleted, unless it was edited unseen: then it is whole again and asked", () => {
     const p = edit(start, "phone01", 1, cut("a"));
     expect(ids(join(p, edit(start, "tablet1", 2, add("t"))).version)).toEqual(["b", "t"]);
@@ -44,6 +55,19 @@ describe("two versions of a locked app", () => {
       if (a) expect(a).toEqual({ id: "a", name: "Swim", note: "x" });
       else expect(asks.some((c) => c.other === "Swim")).toBe(true);
     }
+  });
+  it("an entry deleted more than half a year ago stays deleted when a device comes back that still has it; one edited there meanwhile, or never seen here, stays", () => {
+    const day = 864e5, had = edit(start, "phone01", 1, (l) => add("q")(add("p")(l))), late = (v: Version, w: Version) => merged(app, v, w, NOW + 400 * day);
+    const gone = edit(had, "tablet1", day, (l) => cut("q")(cut("p")(l))), now = late(edit(gone, "tablet1", 300 * day, set("b", "Write")), gone).version; // the note of the delete is dropped by now
+    expect(JSON.stringify(now.t)).not.toContain('["p"]'.replaceAll('"', '\\"'));
+    const away = edit(edit(had, "phone01", 2, set("q", "Q")), "laptop1", 3, add("new"));
+    for (const [x, y] of [[now, away], [away, now]] as const) expect(ids(late(x, y).version)).toEqual(["a", "b", "new", "q"]);
+    expect(ids(late(now, had).version)).toEqual(["a", "b"]);
+  });
+  it("an old entry added without the lock stays: a device's clock can have been set back, and then its newest edit says nothing of that one", () => {
+    const day = 864e5, bare0 = (v: Version, at: number, f: (l: Row[]) => Row[]) => { const x = edit(v, "laptop1", at, f); return { ...x, seen: Object.fromEntries(Object.entries(x.seen).map(([w, [stamp]]) => [w, [stamp, w] as [string, string]])) }; };
+    const a = bare0(start, 0, set("b", "Read1")), low = bare0(start, -400 * day, add("new")), b: Version = { data: { habits: [...list(a), { id: "new", name: "new" }] }, t: { ...low.t, ...a.t }, seen: a.seen };
+    for (const [x, y] of [[a, b], [b, a]] as const) expect(ids(join(x, y).version)).toEqual(["a", "b", "new"]);
   });
   it("an edit made over the other version replaces it, also with a clock far behind", () => {
     const p = edit(start, "phone01", 1000, set("a", "Walk")), t = edit(p, "tablet1", -5000, set("a", "Swim"));

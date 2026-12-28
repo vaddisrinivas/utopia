@@ -33,7 +33,7 @@ export type J = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 export type Part = {
   id: string; summary: string; /** the item's number that is worked out from entries (parts/counted.json); `less`: a list of the app whose rows take from it; `below`: it may go under 0; `taps`: a button adds to it */ counts?: { field: string; less?: string; below?: boolean; taps?: boolean }; needs?: string[]; provides?: string[]; perms?: string[]; hosts?: string[];
   computed?: J; ui?: J; draft?: J; data?: J; lists?: J; components?: J[]; top?: { id: string; order?: number }[]; tabs?: { title: string; child: string; order?: number }[];
-  form?: { fields?: string[]; edit?: string[]; components?: J[] }; hooks?: Record<string, J[]>; extend?: { shape?: J; draft?: J; carry?: string[] }; schedule?: J[]; rowActions?: J[]; actions?: J; keys?: J; widget?: J[]; contributes?: J; accepts?: J; menu?: J[]; settings?: J[];
+  form?: { fields?: string[]; edit?: string[]; components?: J[] }; hooks?: Record<string, J[]>; extend?: { shape?: J; draft?: J; carry?: string[] }; schedule?: J[]; rowActions?: J[]; actions?: J; keys?: J; widget?: J[]; blocks?: string[]; contributes?: J; accepts?: J; menu?: J[]; settings?: J[];
 };
 export const CAT = "https://utopia.dev/catalog/v1";
 const P = (path: string) => ({ "@path": path });
@@ -289,7 +289,7 @@ export function bare(v0: Variant): UtopiaPackage {
     name: v.name, description: v.desc,
     utopia: {
       v: 1, id: v.id, icon: v.icon, color: v.color, ...(v.category ? { category: v.category } : {}), ...(others(v).length ? { replaces: others(v) } : {}), permissions: [...new Set(cat((p) => p.perms))],
-      ...(cat((p) => p.hosts).length ? { hosts: [...new Set(cat((p) => p.hosts))] } : {}),
+      ...some("hosts", [...new Set(cat((p) => p.hosts))]), ...some("blocks", cat((p) => p.blocks)),
       computed: merge((p) => p.computed), actions, lists: { [v.items]: vars.shape, ...merge((p) => p.lists) },
       ...(widget.length ? { widget: widget.slice(0, 3) } : {}), ...(Object.keys(contributes).length ? { contributes } : {}),
       ...(/^[A-Za-z0-9_]+$/.test(v.items) ? { shares: [v.items] } : {}), ...(Object.keys(accepts).length ? { accepts } : {}),
@@ -319,6 +319,7 @@ function counting(ids: string[], vars: Record<string, J>, own?: string): (pkg: J
   vars.shape.counted = "text"; // which count stands, on the thing itself: two that differ are its conflict
   return countTile;
 }
+const some = (key: string, list: string[]) => (list.length ? { [key]: list } : {});
 const without = (o: J, key?: string): J => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 /** Every formula, screen and action of an app with a counted number reads the list with the number as it is now; only the counting itself reads what is stored. */
 function countTile(pkg: J, items: string) {

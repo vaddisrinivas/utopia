@@ -17,7 +17,7 @@
 | [`game.move`](game.move.md) | 1.0.0 | game | `games/move/schema.ts` | add optional | migration + no-loss test |
 | [`game.tap`](game.tap.md) | 1.0.0 | game | `games/tap/schema.ts` | add optional | migration + no-loss test |
 | [`game.board`](game.board.md) | 1.1.0 | game | `games/board/schema.ts` | add optional | migration + no-loss test |
-| [`data.sync.snapshot`](data.sync.snapshot.md) | 4.0.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
+| [`data.sync.snapshot`](data.sync.snapshot.md) | 5.0.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
 | [`data.backup`](data.backup.md) | 1.0.0 | data | `packages/device/backup.ts` | add optional | migration + no-loss test |
 | [`data.backup.sealed`](data.backup.sealed.md) | 1.0.0 | data | `packages/device/backup.ts` | add optional | migration + no-loss test |
 | [`data.conflict`](data.conflict.md) | 1.1.0 | data | `packages/runtime/session/crdt.ts` | add optional | migration + no-loss test |
@@ -33,12 +33,12 @@
 | [`action.runlink`](action.runlink.md) | 1.0.0 | action | `packages/runtime/runlink.ts` | add optional | migration + no-loss test |
 | [`action.mcp-tool`](action.mcp-tool.md) | 1.0.0 | action | `packages/ai/mcp.ts` | add optional | migration + no-loss test |
 | [`action.flow`](action.flow.md) | 1.0.0 | action | `packages/runner/flows.ts` | add optional | migration + no-loss test |
-| [`action.pipeline-run`](action.pipeline-run.md) | 1.0.0 | action | `packages/runner/pipeline.ts` | add optional | migration + no-loss test |
+| [`action.pipeline-run`](action.pipeline-run.md) | 1.0.0 | action | `contracts/schemas.ts` | add optional | migration + no-loss test |
 | [`capability.descriptor`](capability.descriptor.md) | 1.0.0 | capability | `packages/runtime/capabilities.ts` | add optional | migration + no-loss test |
 | [`device.descriptor`](device.descriptor.md) | 1.0.0 | device | `packages/runtime/targets.ts` | add optional | migration + no-loss test |
 | [`session.doc`](session.doc.md) | 1.1.0 | session | `packages/runtime/session/session.ts` | add optional | migration + no-loss test |
 | [`session.invite`](session.invite.md) | 1.1.0 | session | `packages/runtime/session/invite.ts` | add optional | migration + no-loss test |
-| [`job.envelope`](job.envelope.md) | 1.0.0 | job | `packages/runner/pipeline.ts` | add optional | migration + no-loss test |
+| [`job.envelope`](job.envelope.md) | 1.0.0 | job | `packages/sync/jobs.ts` | add optional | migration + no-loss test |
 | [`auth.token`](auth.token.md) | 1.0.0 | auth | `packages/runtime/perms.ts` | add optional | migration + no-loss test |
 | [`egress.entry`](egress.entry.md) | 1.0.0 | egress | `packages/net/egress.ts` | add optional | migration + no-loss test |
 | [`action.native-args`](action.native-args.md) | 1.0.0 | action | `packages/native/registry.ts` | add optional | migration + no-loss test |

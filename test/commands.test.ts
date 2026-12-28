@@ -64,8 +64,8 @@ const MANUAL: Record<string, string> = {
   "library.share": "sharing with people (Share sheet)", "library.removeMember": "sharing with people", "library.syncShared": "sharing with people", "library.shareSent": "only reads: has this share reached its relay (the Share sheet waits for it before it shows the link)", shareText: "the OS share sheet", sharePackage: "the OS share sheet (share_app gives the link)",
 };
 function uiVerbs(): Set<string> {
-  const files: string[] = [], walk = (d: string) => readdirSync(d).forEach((f) => { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith(".tsx") || d.endsWith("shell/sys")) files.push(p); }); // system apps' ops are .ts
-  walk("src/shell"); walk("src/app");
+  const files: string[] = [], walk = (d: string) => readdirSync(d).forEach((f) => { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith(".tsx") || /shell\/sys$|src\/parts/.test(d)) files.push(p); }); // system apps' ops are .ts
+  walk("src/shell"); walk("src/app"); walk("src/parts");
   const out = new Set<string>();
   for (const f of files) {
     const src = readFileSync(f, "utf8"), imported = new Set<string>();

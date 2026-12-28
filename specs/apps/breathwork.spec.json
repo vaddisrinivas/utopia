@@ -273,7 +273,7 @@
     "@call": "sum",
     "args": {
      "list": {
-      "@path": "/rounds"
+      "@path": "/view/counted"
      },
      "field": "rounds"
     }
@@ -756,6 +756,29 @@
       }
      ],
      "date": "date"
+    }
+   },
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/rounds"
+     },
+     "field": "rounds",
+     "add": {
+      "@path": "/tally"
+     }
+    }
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
+     }
     }
    }
   },
@@ -1990,6 +2013,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/rounds"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/rounds"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/rounds",
          "id": {
           "@path": "/ui/editing"
@@ -2005,9 +2054,6 @@
              "@path": "/draft/type"
             }
            }
-          },
-          "rounds": {
-           "@path": "/draft/rounds"
           }
          }
         }
@@ -2060,6 +2106,12 @@
      }
     },
     {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/rounds"
+     }
+    },
+    {
      "go": "edit"
     }
    ],
@@ -2098,20 +2150,12 @@
    ],
    "bump": [
     {
-     "patch": "/rounds",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "rounds": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -2216,13 +2260,129 @@
       }
      }
     }
+   ],
+   "count_add": [
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": {
+       "@path": "/$event/n"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@path": "/ui/std/stored"
+      }
+     }
+    },
+    {
+     "patch": "/rounds",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    }
    ]
   },
   "lists": {
    "rounds": {
     "pattern": "text",
     "type": "text",
-    "rounds": "number"
+    "rounds": "number",
+    "counted": "text"
    },
    "patterns": {
     "name": "text",
@@ -2253,6 +2413,14 @@
     "rounds": "number",
     "text": "longtext",
     "done": "bool"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "once": "text",
+    "was": "number"
    }
   },
   "top": {
@@ -2277,6 +2445,9 @@
      "value": "/view/p/done",
      "of": "/view/p/total"
     }
+   ],
+   "blocks": [
+    "counting"
    ]
   },
   "permissions": [
@@ -2616,7 +2787,9 @@
         "cycle": 16,
         "prog": "",
         "before": 0
-       }
+       },
+       "was": 0,
+       "std": {}
       },
       "draft": {
        "pattern": "",
@@ -2640,7 +2813,8 @@
        ],
        "tip": ""
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -2786,6 +2960,7 @@
        "component": "Column",
        "children": [
         "head",
+        "ap",
         "hero",
         "tabs"
        ]
@@ -3848,7 +4023,7 @@
        "id": "tally",
        "component": "List",
        "children": {
-        "path": "/rounds"
+        "path": "/view/counted"
        },
        "item": {
         "view": "tl_body"
@@ -3943,7 +4118,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/rounds"
+            "@path": "/view/counted"
            }
           }
          },
@@ -3952,6 +4127,18 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "ap",
+       "component": "CountQuestion",
+       "rows": "/view/apart",
+       "title": {
+        "@path": "pattern"
+       },
+       "count": {
+        "@path": "rounds"
+       },
+       "run": "count_is"
       }
      ]
     }
@@ -5108,7 +5295,8 @@
      {
       "pattern": "x",
       "type": "x",
-      "rounds": 0
+      "rounds": 0,
+      "counted": "x"
      }
     ],
     "patterns": [
@@ -5145,6 +5333,16 @@
       "rounds": 0,
       "text": "x",
       "done": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

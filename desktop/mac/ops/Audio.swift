@@ -4,13 +4,27 @@ import AVFoundation
 import Foundation
 import MediaPlayer
 import Speech
+import UniformTypeIdentifiers
 
 enum Play: MacOp {
   static let name = "play"
   static let native = false
   nonisolated(unsafe) static var player: AVPlayer?
   nonisolated(unsafe) static var over: NSObjectProtocol?
+  /// The sound in a file while it plays: it can be from a locked app, so it goes with the player.
+  nonisolated(unsafe) static var held: URL?
+  static func file(_ mime: String?) -> URL {
+    let kind = mime?.split(separator: ";").first.flatMap { UTType(mimeType: $0.trimmingCharacters(in: .whitespaces)) }
+    return FileManager.default.temporaryDirectory.appendingPathComponent("utopia-play-\(UUID().uuidString).\(kind?.preferredFilenameExtension ?? "m4a")")
+  }
+  /// What an earlier run, or a version that kept them all, left behind.
+  static func tidy() {
+    let dir = FileManager.default.temporaryDirectory
+    for n in (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? [] where n.hasPrefix("utopia-play-") || n.hasPrefix("utopia-rec-") { try? FileManager.default.removeItem(at: dir.appendingPathComponent(n)) }
+  }
   static func stop() {
+    held.map { try? FileManager.default.removeItem(at: $0) }
+    held = nil
     guard player != nil else { return }
     player?.pause()
     player = nil
@@ -23,10 +37,12 @@ enum Play: MacOp {
     let url: URL
     if let s = a["url"] as? String, let u = URL(string: s) { url = u }
     else if let b64 = a["data"] as? String, let d = Data(base64Encoded: b64) {
-      url = FileManager.default.temporaryDirectory.appendingPathComponent("utopia-play-\(UUID().uuidString).\((a["mime"] as? String)?.split(separator: "/").last.map(String.init) ?? "m4a")")
+      url = file(a["mime"] as? String)
       try d.write(to: url)
+      if (try? await AVURLAsset(url: url).load(.isPlayable)) != true { try? FileManager.default.removeItem(at: url); throw Refused(why: "This Mac can't play that sound") } // the page plays it (WebM)
     } else { throw Refused(why: "play needs a url or audio") }
     stop()
+    if url.isFileURL && url.lastPathComponent.hasPrefix("utopia-play-") { held = url }
     let item = AVPlayerItem(url: url)
     over = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { _ in MainActor.assumeIsolated { stop(); ctx.emit("play", ["do": "end"]) } }
     player = AVPlayer(playerItem: item)
@@ -49,6 +65,7 @@ enum Play: MacOp {
   Awake.letGo()
   Radio.shared.letGo()
   SerialOpen.letGo()
+  Scan.current?.finish(nil)
 }
 
 enum Record: MacOp {

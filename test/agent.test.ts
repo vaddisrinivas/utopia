@@ -23,6 +23,20 @@ describe("assistant tools", () => {
   library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
   library.save("habits", { habits: [{ id: "a", name: "Run" }] });
 
+  it("the open app's own accepted skill can be loaded", async () => {
+    const { acceptAssistant } = await import("@utopia/ai/layers"), { clearHere, setHere } = await import("@utopia/ai/here"), was = library.get("habits")!;
+    library.install({ ...was, utopia: { ...was.utopia, id: "habits-two", assistant: { skills: [{ name: "streaks", description: "d", body: "count from Monday" }] } } } as never); acceptAssistant("habits-two");
+    setHere(() => ({ path: "/app/habits-two", app: "habits-two" }));
+    expect(await tools().read_skill.execute!({ layer: "streaks" }, opts)).toContain("count from Monday");
+    clearHere(); library.remove("habits-two");
+  });
+  it("an install card is shown for a request with a price in it, and not for one worked out in the code", async () => {
+    const { addsText } = await import("@utopia/ai/freehand"), offers = await import("@utopia/ai/offer");
+    const spy = vi.spyOn(offers, "offerText").mockImplementation((_k, arg) => arg);
+    const said = ['await make("a $5 lunch budget")', "await make(`a ${x} budget`)"].map(addsText);
+    spy.mockRestore();
+    expect(said).toEqual(["a $5 lunch budget", ""]);
+  });
   it("adds to a list and undoes it", async () => {
     const t = tools();
     expect(Object.keys(t)).toEqual(expect.arrayContaining(["list_apps", "read_app", "search", "edit_list", "install_app", "open"]));

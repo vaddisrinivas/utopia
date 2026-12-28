@@ -12,8 +12,9 @@ export const b64 = (b: Uint8Array | ArrayBuffer, url = false) => {
 };
 /** Either alphabet, padding optional, stray characters (line breaks) skipped. */
 export const unb64 = (s: string) => {
-  const t = s.replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/]/g, "");
-  return Uint8Array.from(atob(t.padEnd(Math.ceil(t.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+  const t = s.replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/]+/g, ""), a = atob(t.padEnd(Math.ceil(t.length / 4) * 4, "=")), u = new Uint8Array(a.length);
+  for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); // not Uint8Array.from: it makes a list of every character first, and a locked app's file is megabytes
+  return u;
 };
 /** UTF-8 bytes of a string. */
 export const utf8 = (s: string) => new TextEncoder().encode(s);

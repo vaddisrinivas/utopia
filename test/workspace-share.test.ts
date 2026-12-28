@@ -216,9 +216,11 @@ describe("an owner who is out of reach", () => {
     put("trips", "Ben's trip"); ws.assign(f.id, "trips", true);
     const was = library.shareOf(f.index)!, real = door.standing;
     try {
-      for (const [stuck, text] of [["update", /needs a newer Utopia/], ["silent", /for a long time/], ["gone", /is gone/]] as const) {
+      for (const [stuck, text] of [["silent", /for a long time/], ["gone", /is gone/]] as const) {
         door.standing = () => ({ stuck });
-        expect(people.peopleState({ id: f.index }).shared[0].stuck).toEqual([{ text: expect.stringMatching(text) }]);
+        const [card, ...more] = people.peopleState({ id: f.index }).shared[0].stuck; // for this screen only, nothing of it is sent: `anew` draws "Share my copy anew", where sharing workspaces is on (off: share-stuck.test.ts)
+        expect([card, more]).toEqual([{ anew: [expect.anything()], text: expect.stringMatching(text) }, []]);
+        expect(card.text).toContain("share your copy anew");
       }
     } finally { door.standing = real; }
     people.anewFirst(f.index);

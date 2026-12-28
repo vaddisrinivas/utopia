@@ -231,29 +231,46 @@
    ],
    "ws_task_add": [
     {
-     "add": "/tasks",
-     "top": true,
-     "item": {
-      "title": {
-       "@path": "/ws/t/title"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ws/t/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a title"
+      }
+     ],
+     "else": [
+      {
+       "add": "/tasks",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/ws/t/title"
+        },
+        "stage": "Todo",
+        "owner": {
+         "@path": "/ws/t/owner"
+        },
+        "due": {
+         "@path": "/ws/t/due"
+        },
+        "priority": "Medium",
+        "points": 1
+       }
       },
-      "stage": "Todo",
-      "owner": {
-       "@path": "/ws/t/owner"
+      {
+       "set": "/ws/t/title",
+       "to": ""
       },
-      "due": {
-       "@path": "/ws/t/due"
-      },
-      "priority": "Medium",
-      "points": 1
-     }
-    },
-    {
-     "set": "/ws/t/title",
-     "to": ""
-    },
-    {
-     "toast": "Task added"
+      {
+       "toast": "Task added"
+      }
+     ]
     }
    ],
    "ws_task_done": [
@@ -314,31 +331,48 @@
    ],
    "ws_event_add": [
     {
-     "add": "/events",
-     "top": true,
-     "item": {
-      "title": {
-       "@path": "/ws/e/title"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ws/e/title"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a title"
+      }
+     ],
+     "else": [
+      {
+       "add": "/events",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/ws/e/title"
+        },
+        "date": {
+         "@path": "/ws/e/date"
+        },
+        "time": {
+         "@path": "/ws/e/time"
+        },
+        "mins": 60,
+        "place": {
+         "@path": "/ws/e/place"
+        },
+        "notes": ""
+       }
       },
-      "date": {
-       "@path": "/ws/e/date"
+      {
+       "set": "/ws/e/title",
+       "to": ""
       },
-      "time": {
-       "@path": "/ws/e/time"
-      },
-      "mins": 60,
-      "place": {
-       "@path": "/ws/e/place"
-      },
-      "notes": ""
-     }
-    },
-    {
-     "set": "/ws/e/title",
-     "to": ""
-    },
-    {
-     "toast": "Event added"
+      {
+       "toast": "Event added"
+      }
+     ]
     }
    ],
    "ws_event_phone": [
@@ -556,38 +590,61 @@
    ],
    "ws_money_add": [
     {
-     "add": "/ledger",
-     "top": true,
-     "item": {
-      "name": {
-       "@path": "/ws/m/name"
-      },
-      "amount": {
-       "@path": "/ws/m/amount"
-      },
-      "kind": {
-       "@call": "first",
-       "args": {
-        "value": {
-         "@path": "/ws/m/kind"
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/ws/m/amount"
+         },
+         "b": 0
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Enter an amount"
+      }
+     ],
+     "else": [
+      {
+       "add": "/ledger",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/ws/m/name"
+        },
+        "amount": {
+         "@path": "/ws/m/amount"
+        },
+        "kind": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ws/m/kind"
+          }
+         }
+        },
+        "cat": {
+         "@path": "/ws/m/cat"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
         }
        }
       },
-      "cat": {
-       "@path": "/ws/m/cat"
+      {
+       "set": "/ws/m/name",
+       "to": ""
       },
-      "date": {
-       "@call": "today",
-       "args": {}
+      {
+       "toast": "Entry added"
       }
-     }
-    },
-    {
-     "set": "/ws/m/name",
-     "to": ""
-    },
-    {
-     "toast": "Entry added"
+     ]
     }
    ],
    "ws_money_del": [
@@ -1324,9 +1381,6 @@
        "contact": {},
        "found": [],
        "files": [],
-       "span": [
-        "3"
-       ],
        "t": {
         "title": "",
         "owner": "",
@@ -1382,6 +1436,11 @@
          "to": "ws_share",
          "note": "Files"
         }
+       ]
+      },
+      "ui": {
+       "span": [
+        "3"
        ]
       }
      }
@@ -1494,9 +1553,9 @@
       },
       {
        "id": "ta_d",
-       "component": "TextField",
-       "label": "Due (YYYY-MM-DD)",
-       "variant": "shortText",
+       "component": "DateTimeInput",
+       "label": "Due",
+       "enableDate": true,
        "value": {
         "@path": "/ws/t/due"
        }
@@ -1696,7 +1755,7 @@
        "displayStyle": "chips",
        "variant": "mutuallyExclusive",
        "value": {
-        "@path": "/ws/span"
+        "@path": "/ui/span"
        },
        "options": [
         {
@@ -1720,7 +1779,7 @@
         "@call": "first",
         "args": {
          "value": {
-          "@path": "/ws/span"
+          "@path": "/ui/span"
          }
         }
        },
@@ -1756,9 +1815,9 @@
       },
       {
        "id": "ca_d",
-       "component": "TextField",
-       "label": "Date (YYYY-MM-DD)",
-       "variant": "shortText",
+       "component": "DateTimeInput",
+       "label": "Date",
+       "enableDate": true,
        "value": {
         "@path": "/ws/e/date"
        }

@@ -10,12 +10,24 @@ use tauri::{
 static ZOOM: Mutex<f64> = Mutex::new(1.0);
 const PLACES: [(&str, &str, &str); 4] = [("create", "Create an App", "/create"), ("find", "Find", "/find"), ("inbox", "Inbox", "/inbox"), ("scan", "Scan a code", "/scan")];
 
-/// Shows the window and goes to `path` (one-app mode keeps Create shut, as the page's own keys do).
+/// None once a page is there; before, the place asked for (a double-clicked file starts Utopia), kept for it.
+static WAITING: Mutex<Option<String>> = Mutex::new(Some(String::new()));
+
+pub fn loaded<R: Runtime>(app: &AppHandle<R>) {
+    let path = WAITING.lock().ok().and_then(|mut w| w.take()).unwrap_or_default();
+    if !path.is_empty() { go(app, &path) }
+}
+
+/// Shows the window and goes to `path` (one-app mode keeps Create shut, as the page's own keys do); "/" only shows it, with what was on it.
+/// The page moves inside itself (src/shell/keys.web.ts), so what is typed stays; it loads anew for a shared link, and where the page doesn't answer.
 pub fn go<R: Runtime>(app: &AppHandle<R>, path: &str) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = (w.show(), w.unminimize(), w.set_focus());
+        if path == "/" { return }
+        if let Ok(mut to) = WAITING.lock() { if to.is_some() { *to = Some(path.into()); return } }
         let guard = if path == "/create" { "if(localStorage.getItem('utopia:lock'))throw 0;" } else { "" };
-        let _ = w.eval(format!("try{{{guard}location.assign({path:?})}}catch(e){{}}"));
+        let anew = path.starts_with("/open");
+        let _ = w.eval(format!("try{{{guard}if({anew}||dispatchEvent(new CustomEvent('utopia-go',{{cancelable:true,detail:{path:?}}})))location.assign({path:?})}}catch(e){{}}"));
     }
 }
 

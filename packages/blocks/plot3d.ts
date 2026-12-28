@@ -53,14 +53,20 @@ const grid = (values: unknown[], edge: boolean): Axis & { keys: string[] } => {
 const look = (color: string, over: Partial<Look> = {}): Look => ({ color, metal: 0, rough: 0.6, opacity: 1, glow: false, wire: false, ...over });
 const part = (id: string, kind: Part["kind"], size: Vec3, color: string, p: Partial<Part> = {}): Part => ({ id, kind, size, position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1], look: look(color), ...p });
 
+/** The z axis over what is drawn: a point is its row, a bar or a corner the sum of its cell, and a cell with no row is 0. */
+function upright(rows: Row[], o: PlotOptions, cells: number) {
+  const sums = new Map<string, number>();
+  rows.forEach((r, i) => { const v = num(r[o.zKey]), k = o.kind === "scatter" ? String(i) : JSON.stringify([String(r[o.xKey]), String(r[o.yKey])]); if (v !== undefined) sums.set(k, (sums.get(k) ?? 0) + v); });
+  return line(sums.size ? [...sums.values()] : [0], o.kind === "bars" || (o.kind === "surface" && sums.size < cells));
+}
 /** The scene for `rows`, and which row a tap means. Rows past MAX_POINTS (and categories past 70 on a bar grid or surface) are left out. */
 export function plotScene(all: Row[], o: PlotOptions, c: PlotColors): Plot {
   const rows = all.slice(0, MAX_POINTS), total = all.length, X = (u: number) => (u - 0.5) * W, Y = (u: number) => (u - 0.5) * W, Z = (u: number) => u * H;
-  const zs = rows.map((r) => num(r[o.zKey])).filter((v): v is number => v !== undefined), xv = rows.map((r) => r[o.xKey]), yv = rows.map((r) => r[o.yKey]);
-  const z = line(zs.length ? zs : [0], o.kind === "bars");
+  const xv = rows.map((r) => r[o.xKey]), yv = rows.map((r) => r[o.yKey]);
   const numeric = (v: unknown[]) => v.length > 0 && v.every((x) => num(x) !== undefined);
   const smooth = o.kind === "scatter";
   const ax = smooth && numeric(xv) ? line(xv.map(Number)) : grid(xv, o.kind === "surface"), ay = smooth && numeric(yv) ? line(yv.map(Number)) : grid(yv, o.kind === "surface");
+  const z = upright(rows, o, ax.n * ay.n);
   const parts: Part[] = [part("floor", "plane", [W, W, 0.02], c.raised, { rotation: [-90, 0, 0], look: look(c.raised, { opacity: 0.6 }) })];
   const bar = (id: string, a: Vec3, b: Vec3) => parts.push(part(id, "box", [Math.abs(b[0] - a[0]) || 0.02, Math.abs(b[1] - a[1]) || 0.02, Math.abs(b[2] - a[2]) || 0.02], c.border, { position: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2] }));
   bar("axis-x", [-W / 2, 0, W / 2], [W / 2, 0, W / 2]); bar("axis-y", [W / 2, 0, -W / 2], [W / 2, 0, W / 2]); bar("axis-z", [-W / 2, 0, -W / 2], [-W / 2, H, -W / 2]);

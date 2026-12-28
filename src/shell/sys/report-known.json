@@ -1,0 +1,20 @@
+{
+  "$comment": "Report a problem (report.ts): the only words of an error that may go into the text. A message is never copied: one that holds a phrase here is written as that phrase, any other is left out. Nothing here may hold a value.",
+  "names": ["Error", "TypeError", "ReferenceError", "RangeError", "SyntaxError", "URIError", "AbortError", "TimeoutError", "NetworkError", "NotAllowedError", "NotFoundError", "NotSupportedError", "InvalidStateError", "SecurityError", "DataCloneError", "QuotaExceededError", "UserError", "Refused"],
+  "files": ["index.android.bundle", "main.jsbundle", "index.bundle", "index.ios.bundle"],
+  "kinds": ["action", "computed", "sync", "workflow", "save"],
+  "browsers": [["Edg/", "Edge"], ["Firefox/", "Firefox"], ["Chrome/", "Chrome"], ["Version/", "Safari"]],
+  "systems": [["Android", "Android"], ["iPhone", "iPhone"], ["iPad", "iPad"], ["Windows", "Windows"], ["Mac OS X", "Mac"], ["CrOS", "ChromeOS"], ["Linux", "Linux"]],
+  "messages": [
+    "Cannot read properties of undefined", "Cannot read properties of null", "Cannot read property", "Cannot set properties of undefined", "Cannot set properties of null",
+    "undefined is not a function", "undefined is not an object", "null is not an object", "is not a function", "is not a constructor", "is not iterable", "is not defined", "is not an object", "doesn't exist",
+    "Cannot convert undefined or null to object", "Cannot access", "Assignment to constant variable", "Invalid array length", "Invalid time value", "Invalid Date", "Invalid URL",
+    "Maximum call stack size exceeded", "Maximum update depth exceeded", "out of memory", "exceeded the quota", "database or disk is full", "database is locked",
+    "is not valid JSON", "Unexpected end of JSON input", "JSON Parse error", "Unexpected token",
+    "Failed to fetch dynamically imported module", "Loading module", "Failed to fetch", "Load failed", "Network request failed", "NetworkError when attempting to fetch resource", "The operation was aborted", "timed out",
+    "Rendered more hooks than during the previous render", "Rendered fewer hooks than expected", "Objects are not valid as a React child", "Element type is invalid", "Text strings must be rendered within a <Text> component",
+    "Minified React error #130", "Minified React error #185", "Minified React error #300", "Minified React error #301", "Minified React error #310", "Minified React error #31", "Minified React error #418", "Minified React error #423", "Minified React error #425", "Minified React error",
+    "Non-error thrown", "bootstrap manifest refused", "a save failed", "sync failed", "couldn't open", "couldn't pin a shortcut", "couldn't redraw the widget", "widget tap not run", "offline copy not set up", "tool list not updated",
+    "phone search not updated", "automatic backup", "didn't reach the folder", "are over 2 GB and stay on this device", "isn't sealed yet", "a removed app's device feature", "Moving files to the current key stopped", "Component not found"
+  ]
+}

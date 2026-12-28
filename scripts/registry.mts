@@ -18,7 +18,7 @@ const reissue = (body: ReturnType<typeof emptyIndex>) => wr("index.json", signIn
 const body = () => rd<SignedIndex | undefined>("index.json", undefined)?.body ?? emptyIndex(now + LIFE);
 
 if (cmd === "keygen") {
-  const k = keypair(); writeFileSync(a[0], k.secret, { mode: 0o600 }); console.log(k.key);
+  const k = keypair(); writeFileSync(a[0], k.secret, { mode: 0o600, flag: "wx" }); /* never over a key that is there */ console.log(k.key);
 } else if (cmd === "cert") {
   const cert: Cert = { key: a[0], epoch: Number(opt("--epoch")[0] ?? 1), expires: now + Number(opt("--days")[0] ?? 365) * DAY, revokes: opt("--revoke") };
   wr("cert.json", certify(secret("UTOPIA_ROOT_KEY"), cert)); console.log(`certified ${cert.key.slice(0, 8)} epoch ${cert.epoch}`);

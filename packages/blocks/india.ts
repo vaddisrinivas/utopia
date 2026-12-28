@@ -11,10 +11,10 @@ export function upiLink(pa: unknown, am?: unknown, pn?: unknown, tn?: unknown): 
   const n = Number(am), q = [["pn", s(pn)], ["am", n > 0 ? String(Math.round(n * 100) / 100) : ""], ["cu", "INR"], ["tn", s(tn)]].filter(([, v]) => v);
   return `upi://pay?pa=${id}${q.map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("")}`;
 }
-/** https://wa.me/919810000001?text=...: a chat with the number, the message typed in (not sent). A 10-digit number gets the country code (91). With no number (""), WhatsApp asks who to send it to. "" when the number is not a phone number. */
+/** https://wa.me/919810000001?text=...: a chat with the number, the message typed in (not sent). A 10-digit number not written with its country code (+ or 00) gets 91. With no number (""), WhatsApp asks who to send it to. "" when the number is not a phone number. */
 export function waLink(phone: unknown, text?: unknown, cc = "91"): string {
-  const d = s(phone).replace(/\D/g, "").replace(/^0+/, ""), n = d.length === 10 ? cc + d : d, msg = s(text) ? `?text=${encodeURIComponent(s(text))}` : "";
-  return !s(phone) ? `https://wa.me/${msg}` : n.length < 11 || n.length > 15 ? "" : `https://wa.me/${n}${msg}`;
+  const abroad = /^(\+|00)/.test(s(phone).trim()), d = s(phone).replace(/\D/g, "").replace(/^0+/, ""), n = d.length === 10 && !abroad ? cc + d : d, msg = s(text) ? `?text=${encodeURIComponent(s(text))}` : "";
+  return !s(phone) ? `https://wa.me/${msg}` : n.length < (abroad ? 8 : 11) || n.length > 15 ? "" : `https://wa.me/${n}${msg}`;
 }
 /** A list as CSV text: a header row of `labels` (else the keys), then one row per item. */
 export const csvOf = (rows: unknown, keys: unknown, labels?: unknown): string => {

@@ -1,7 +1,7 @@
 name: Desktop
 # The Windows and Linux app (desktop/tauri, ADR 0054): the web export in the system web view, built on each OS because a Tauri app links the OS's web view and tray libraries.
 # Manual only, like devices.yml: scripts/mirror.sh is the gate and a release is built from its commit. Run: gh workflow run desktop.yml
-# Uploads the installers (NSIS and MSI on Windows; deb, rpm and AppImage on Linux) as artifacts; nothing is published or signed here.
+# Uploads the installers (NSIS and MSI on Windows; deb, rpm and AppImage on Linux) as artifacts, unsigned, for a week. The repo is public: anyone signed in to GitHub can download them from the run.
 on:
   workflow_dispatch:
 permissions:
@@ -9,11 +9,47 @@ permissions:
 concurrency:
   group: desktop-${{ github.sha }}
   cancel-in-progress: true
+defaults:
+  run:
+    shell: bash # Windows' own shell goes on after a command that fails, and reports only the last one's result
 jobs:
+  # What the window shows, made once on Linux as release.yml makes the Mac app's, with the signed apps, games and tools inside
+  web:
+    name: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with: { persist-credentials: false, ref: apps, path: public/catalog }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with: { persist-credentials: false, ref: games, path: public/catalog-games }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with: { persist-credentials: false, ref: tools, path: .tools }
+      - run: mkdir -p public/toolpack && cp -r .tools/dist/. public/toolpack/ && rm -rf .tools
+        continue-on-error: true
+      - name: This repo ships its tool pack and app catalog (a fork without those branches may not)
+        run: |
+          test -f public/toolpack/index.json && test -f public/catalog/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack or the app catalog is missing: no tool would load, or Discover would be empty"; exit 1; }
+      - run: rm -rf public/catalog/.git public/catalog-games/.git && npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs
+      - run: scripts/scan-release.sh dist
+      - run: '[ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || npx --no-install tsx scripts/check-publisher.mts dist' # as pages.yml: only what the pinned publisher signed
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: desktop-web, path: dist, include-hidden-files: true, if-no-files-found: error, retention-days: 1 }
+
   build:
     name: ${{ matrix.os }}
+    needs: web
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env: { RUSTUP_TOOLCHAIN: 1.94.1 } # exact, as the two cargo installs below: a new clippy rule must not fail a build nobody changed
     strategy:
       fail-fast: false
       matrix:
@@ -21,38 +57,40 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 26
-          cache: npm
-      - name: Linux libraries (the web view, tray, serial, Bluetooth and speech the shell links)
+      - name: Linux libraries (the web view, tray, serial, Bluetooth and speech the shell links; libclang reads the speech library's header)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev libudev-dev libspeechd-dev
-      - run: rustup toolchain install stable --profile minimal
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev libudev-dev libspeechd-dev libclang-dev
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            desktop/tauri/target
           key: desktop-${{ matrix.os }}-${{ hashFiles('desktop/tauri/Cargo.lock') }}
-      - run: npm ci
-      - name: Web export (what the window shows)
-        run: npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with: { name: desktop-web, path: dist }
       - name: Rust checks and tests
         working-directory: desktop/tauri
         run: |
           cargo test --locked
           cargo clippy --locked -- -D warnings
-      - name: Installers
+      - name: Installers, with our licence and the Rust libraries' notices inside (about.toml lists the licences allowed)
         working-directory: desktop/tauri
         run: |
-          cargo install tauri-cli --version '^2' --locked
-          cargo tauri build
+          cargo install cargo-about --version 0.9.3 --locked --features cli
+          cargo about generate --locked --fail -o target/notices.html about.hbs
+          cargo install tauri-cli --version 2.13.1 --locked
+          cargo tauri build --config tauri.installers.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: utopia-desktop-${{ runner.os }}
-          path: desktop/tauri/target/release/bundle/*/*
+          path: |
+            desktop/tauri/target/release/bundle/nsis/*.exe
+            desktop/tauri/target/release/bundle/msi/*.msi
+            desktop/tauri/target/release/bundle/deb/*.deb
+            desktop/tauri/target/release/bundle/rpm/*.rpm
+            desktop/tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
+          retention-days: 7

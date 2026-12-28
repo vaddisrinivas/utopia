@@ -8,9 +8,9 @@ import { BRAND } from "@utopia/util/brand";
 import { LIMITS, breaksFor, dataVersionOf, extraAsks, olderThan, tooNew, validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { autofix } from "@utopia/ai/autofix";
 import { forgetAllowed } from "@utopia/runtime/connectors";
-import { downloadText, hostName } from "./appFile";
+import { downloadText, hostName, inflated } from "./appFile";
 import * as crdt from "@utopia/runtime/session/crdt";
-import { admit, contentOf, follows, rev, type Signed } from "@utopia/spec/sign";
+import { admit, contentOf, follows, olderThanHere, rev, type Signed } from "@utopia/spec/sign";
 import { readJson, writeJson } from "@utopia/util/store";
 import { lower } from "@utopia/net/build";
 import { netFetch } from "@utopia/net/fetch";
@@ -18,6 +18,7 @@ import { decimal, UserError } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";
 import { newId } from "@utopia/util/id";
 import { library, noFit } from "@utopia/util/libraryPort";
+import { keepLocked } from "@utopia/runtime/shut";
 import { openHash } from "./link";
 
 type JsonObject = NonNullable<Parameters<typeof library.save>[1]>;
@@ -40,20 +41,10 @@ export const QR_MAX = 1800;
 const FILE_KB = lower("fileKB", LIMITS.fileKB), IN_BYTES = FILE_KB * 1024;
 const mb = (kb: number) => decimal(kb / 1024);
 const tooBig = (bytes?: number) => new UserError("This is too big to open: {mb} MB; the limit is {max} MB. Split the app, or share it as a file or backup instead", { mb: bytes ? decimal(bytes / 2 ** 20, 1) : `> ${mb(FILE_KB)}`, max: mb(FILE_KB) });
-/** Inflates a little at a time and stops past the limit: a small link can't balloon. */
-const inflateCapped = (z: Uint8Array) => {
-  const out: Uint8Array[] = [];
-  let n = 0;
-  const s = new Inflate((c) => { if ((n += c.length) > IN_BYTES) throw tooBig(n); out.push(c); });
-  for (let i = 0; i < z.length; i += 1024) s.push(z.subarray(i, i + 1024), i + 1024 >= z.length);
-  const all = new Uint8Array(n);
-  out.reduce((at, c) => (all.set(c, at), at + c.length), 0);
-  return all;
-};
 export const fromLink = (link: string): Shared => {
   const h = link.replace(/^.*#/, ""); // older links are plain base64 JSON
   if (h.length > IN_BYTES * 2) throw tooBig(h.length * 0.75); // base64 of a deflated file: never larger than twice the file
-  return sharedOf(parseText(h.startsWith("z") ? strFromU8(inflateCapped(unb64(h.slice(1)))) : new TextDecoder().decode(unb64(h))) as never); // a double-clicked .utopia.yaml arrives the same way as a .utopia.json
+  return sharedOf(parseText(h.startsWith("z") ? strFromU8(inflated(unb64(h.slice(1)), Inflate, IN_BYTES, tooBig)) : new TextDecoder().decode(unb64(h))) as never); // a double-clicked .utopia.yaml arrives the same way as a .utopia.json
 };
 export const directLink = (u: string) => u.replace(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=)([\w-]+).*$/, "https://drive.google.com/uc?export=download&id=$1")
   .replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/, "https://raw.githubusercontent.com/$1/$2")
@@ -115,7 +106,7 @@ export type Incoming = { kind: "new" | "same" | "update" | "other"; have: Utopia
 export function incoming(pkg: UtopiaPackage, doubt?: boolean): Incoming {
   const id = pkg.utopia.id, have = library.get(id), pinned = library.signer(id), signer = admit(pkg as Signed, ""); // throws if tampered
   const own = !!pinned && !!signer && follows(pinned, signer); // its publisher, maybe on a key it moved to
-  const kind = !have ? "new" : rev(have) === rev(pkg) ? "same" : own && !doubt ? "update" : "other";
+  const kind = !have ? "new" : rev(have) === rev(pkg) ? "same" : own && !doubt && !olderThanHere(have, library.history(id).map((k) => k.pkg), pkg) ? "update" : "other";
   let n = 2;
   while (library.get(`${id}-${n}`)) n++;
   // a pinned app can only be replaced by its own publisher; anyone can sit beside it
@@ -150,7 +141,7 @@ export const receive = ({ pkg, data: sent, why, from, doubt }: Shared, how: Choi
     const out = library.change(id, (now) => crdt.union(now, data) as JsonObject);
     if (!out.ok) throw new UserError(out.text);
   }
-  if (data && how.data === "replace" && library.save(id, data) === false) throw new UserError("Nothing was saved in {name}: what you had is kept", { name: pkg.name }); // a whole replace
+  if (data && how.data === "replace" && library.save(id, keepLocked(id, library.data(id), data)) === false) throw new UserError("Nothing was saved in {name}: what you had is kept", { name: pkg.name }); // a whole replace
   return id;
 };
 /** Debounced `probe` for typing: resolves undefined when a newer keystroke came in meanwhile, so the note only follows the last one. */

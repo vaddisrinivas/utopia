@@ -18,6 +18,8 @@
       "backup.find",
       "backup.read",
       "backup.pick",
+      "backup.files",
+      "backup.check",
       "backup.key",
       "backup.restore",
       "backup.sure",
@@ -31,6 +33,8 @@
     "actions": {
       "save": [{"op": "native", "name": "sys.backup.save"}],
       "pick": [{"op": "native", "name": "sys.backup.pick"}],
+      "files": [{"op": "native", "name": "sys.backup.files"}],
+      "check": [{"op": "native", "name": "sys.backup.check"}],
       "to": [{"op": "native", "name": "sys.backup.to", "args": {"v": {"@path": "/$event/v"}}}],
       "every": [{"op": "native", "name": "sys.backup.every", "args": {"v": {"@path": "/$event/v"}}}],
       "seal": [{"op": "native", "name": "sys.backup.seal"}],
@@ -72,8 +76,10 @@
           {"id": "asideOpenText", "component": "Text", "text": "Open"},
           {"id": "asideBack", "component": "Button", "variant": "borderless", "child": "asideBackText", "action": {"event": {"name": "aside_back", "context": {"key": {"@path": "key"}}}}, "@accessibility": {"label": {"@path": "label"}}},
           {"id": "asideBackText", "component": "Text", "text": "Bring back"},
+          {"id": "root", "component": "Column", "children": ["keyBox", "file", "planL"]},
+          {"id": "planL", "component": "Column", "children": {"componentId": "plan", "path": "/$sys/backup/plan"}},
           {
-            "id": "root",
+            "id": "plan",
             "component": "Column",
             "children": [
               "about",
@@ -90,14 +96,14 @@
               "morePanel",
               "last",
               "missing",
+              "filesBox",
               "buttons",
+              "checkBtn",
               "found",
               "nothing",
-              "keyBox",
               "momentsHead",
               "moments",
-              "momentsNote",
-              "file"
+              "momentsNote"
             ]
           },
           {"id": "about", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.about"}},
@@ -174,6 +180,11 @@
           {"id": "sealSub", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.sealSub"}},
           {"id": "last", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/backup/last"}},
           {"id": "missing", "component": "Column", "children": {"componentId": "loseText", "path": "/$sys/backup/missing"}},
+          {"id": "filesBox", "component": "Column", "children": {"componentId": "filesBtn", "path": "/$sys/backup/files"}},
+          {"id": "filesBtn", "component": "Button", "variant": "borderless", "child": "filesBtnText", "action": {"event": {"name": "files"}}},
+          {"id": "filesBtnText", "component": "Text", "text": {"@path": "/$sys/t/backup.saveFiles"}},
+          {"id": "checkBtn", "component": "Button", "variant": "borderless", "child": "checkBtnText", "action": {"event": {"name": "check"}}},
+          {"id": "checkBtnText", "component": "Text", "text": "Check a backup file"},
           {"id": "buttons", "component": "Row", "align": "center", "children": ["saveBtn", "findBtns", "pickBtn"]},
           {
             "id": "saveBtn",
@@ -219,7 +230,7 @@
           {"id": "backupName", "component": "Text", "variant": "caption", "text": {"@path": "name"}},
           {"id": "nothing", "component": "Column", "children": {"componentId": "nothingText", "path": "/$sys/backup/nothing"}},
           {"id": "nothingText", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.found"}},
-          {"id": "momentsHead", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.moments"}},
+          {"id": "momentsHead", "component": "Text", "variant": "caption", "text": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/backup/moments"}}}, "then": "", "else": {"@path": "/$sys/t/backup.moments"}}}},
           {"id": "momentsNote", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/backup.momentsNote"}},
           {"id": "moments", "component": "Column", "children": {"componentId": "momentRow", "path": "/$sys/backup/moments"}},
           {

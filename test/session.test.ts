@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { utopiaFunctions } from "@utopia/runtime/functions";
-import { fold, ordered, roll, sessionProblems, shuffle, type Move, type SessionDef } from "@utopia/runtime/session/session";
+import { fold, ordered, roll, sessionFunctions, sessionProblems, shuffle, type Move, type SessionDef } from "@utopia/runtime/session/session";
 
 const def: SessionDef = { rounds: 2, phases: [{ id: "write", turns: "each" }, { id: "vote", turns: "all" }, { id: "reveal", turns: "one" }] };
 const P = ["Ann", "Ben"];
@@ -44,6 +44,14 @@ describe("session fold", () => {
 });
 
 describe("seeded randomness", () => {
+  it("sessionRoll and sessionShuffle give an app that same roll and deal: six sides when none are named, an empty deal for no list", () => {
+    const { sessionRoll, sessionShuffle } = sessionFunctions, ctx = {} as never, deck = Array.from({ length: 12 }, (_, i) => i);
+    for (let i = 0; i < 20; i++) expect(sessionRoll.run({ seed: "a", label: `d${i}` }, ctx)).toBe(roll("a", `d${i}`, 6));
+    expect(sessionRoll.run({ seed: "a", label: "d1", sides: 20 }, ctx)).toBe(roll("a", "d1", 20));
+    expect(sessionShuffle.run({ seed: "a", label: "deal", list: deck }, ctx)).toEqual(shuffle("a", "deal", deck));
+    expect(deck).toEqual(Array.from({ length: 12 }, (_, i) => i)); // the app's own list is left as it was
+    expect(sessionShuffle.run({ seed: "a", label: "deal" }, ctx)).toEqual([]);
+  });
   it("rolls and shuffles the same from the same seed, differently from another", () => {
     expect(roll("a", "die1", 6)).toBe(roll("a", "die1", 6));
     expect(Array.from({ length: 40 }, (_, i) => roll("a", `d${i}`, 6)).every((n) => n >= 1 && n <= 6)).toBe(true);

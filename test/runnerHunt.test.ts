@@ -3,7 +3,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeQueue } from "@utopia/runner/queue";
 import { applyYaml, cond, flowsYaml, fromAutomation } from "@utopia/runner/automation";
-import { connect, serve, type Endpoint } from "@utopia/runtime/wasm/worker";
 
 const store = new Map<string, string>();
 const kv = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
@@ -35,17 +34,3 @@ describe("automations", () => {
   });
 });
 
-describe("the sandbox in a worker", () => {
-  const pipe = () => { const main: Endpoint = { onmessage: null, postMessage: (m) => queueMicrotask(() => worker.onmessage?.({ data: m })) }, worker: Endpoint = { onmessage: null, postMessage: (m) => queueMicrotask(() => main.onmessage?.({ data: m })) }; return { main, worker }; };
-  it("says so when it can't start, instead of waiting for ever", async () => {
-    const { main, worker } = pipe();
-    serve(worker);
-    await expect(connect(main, { permissions: [], hostFunctions: {} } as never, null as never)).rejects.toThrow();
-  });
-  it("says so when the worker itself fails", async () => {
-    const main: Endpoint = { onmessage: null, postMessage: () => undefined };
-    const got = connect(main, { permissions: [], hostFunctions: {} } as never, []);
-    main.onerror?.({ message: "could not load" });
-    await expect(got).rejects.toThrow(/could not load/);
-  });
-});

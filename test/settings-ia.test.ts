@@ -1,11 +1,12 @@
 // Settings information architecture: one table (src/shell/settings/map.json) orders the groups; every setting is in exactly one group, nesting is two levels
 // (group, setting), every old route still resolves, the one box finds each setting and each Add action once, and each app's own settings screen lands in one place.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ACTIONS, byCategory, CATEGORIES, listed, search, SECTION_META } from "../src/shell/settings/catalog";
 import { settingsOf } from "@utopia/runtime/contributes";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { en } from "../src/shell/strings/en";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const OLD_GROUPS = ["you", "look", "access", "privacy", "sync", "apps", "assistant", "about"]; // /settings/g/<id> links that exist today
 const OLD_SECTIONS = ["storage", "you", "workspaces", "devices", "sync", "backup", "connections", "import", "notion", "data", "ai", "apps", "sources", "home", "solo", "modes", "features", "quick", "accessibility", "shortcuts", "privacy", "requests", "lock", "appearance", "design", "language", "help", "whatsnew", "diagnostics"];
@@ -58,7 +59,7 @@ describe("the one box finds settings and Add actions", () => {
 });
 
 describe("apps contribute their own settings", () => {
-  const dir = "apps", files = readdirSync(dir).filter((f) => f.endsWith(".utopia.json"));
+  const dir = "apps", files = keptFiles();
   const fake = { name: "Habit Garden", description: "d", utopia: { id: "habit-garden", contributes: { settings: { screen: "prefs" } } }, messages: [{ createSurface: { surfaceId: "prefs" } }] } as unknown as UtopiaPackage; // no committed app declares one yet: this keeps the rule tested
   const withSettings = [fake, ...files.map((f) => JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as UtopiaPackage & { utopia: { contributes?: { settings?: { screen: string } } } }).filter((p) => p.utopia.contributes?.settings)];
   it("every app that declares a settings screen has it, lands in one group, and is found once", () => {

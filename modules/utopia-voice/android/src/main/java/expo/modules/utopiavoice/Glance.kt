@@ -38,7 +38,8 @@ object Glance {
 
   /** What the watch or the car asks ({do, app, item, action, text}), answered by Utopia's JS (VoiceBridge); null JS: say so. */
   suspend fun ask(req: JSONObject): JSONObject =
-    VoiceBridge.ask(req) ?: JSONObject().put("ok", false).put("text", "Open Utopia on your phone once, then try again.")
+    VoiceBridge.ask(req) ?: if (VoiceBridge.listening) JSONObject().put("ok", false).put("text", "That is taking a while. It goes on, so look on your phone before you ask again.") // asked twice, it could be added twice
+    else JSONObject().put("ok", false).put("text", "Open Utopia on your phone once, then try again.")
 }
 
 /** The watch's requests: each message on /utopia/ask carries {id, ...VoiceAsk}; the answer goes back to that watch on /utopia/done. */

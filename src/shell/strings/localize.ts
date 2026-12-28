@@ -74,11 +74,11 @@ export function untranslated(pkg: UtopiaPackage, l = lang()): string[] {
 export async function translateApp(ai: AI, pkg: UtopiaPackage, l = lang()): Promise<number> {
   const todo = untranslated(pkg, l), mine = { ...translations(pkg.utopia.id, l) };
   const system = `Translate a small app's interface strings from English into ${langName(l)} (${l}). Keep \${...} placeholders, emoji, markdown markers, numbers and units exactly. Short, natural UI wording. Reply with only a JSON object mapping each given string to its translation.`;
-  for (let i = 0; i < todo.length; i += 120) {
+  for (let i = 0; i < todo.length; i += 120) { // each batch is kept as it arrives: a later failure loses none of the paid ones
     const got = extractJson(await ai.reply([{ role: "user", content: JSON.stringify(todo.slice(i, i + 120)) }], "low", system)) as Record<string, unknown>;
     for (const [k, v] of Object.entries(got ?? {})) if (typeof v === "string" && v.trim() && todo.includes(k)) mine[k] = v;
+    globalThis.localStorage.setItem(cache(pkg.utopia.id, l), JSON.stringify(mine));
   }
-  globalThis.localStorage.setItem(cache(pkg.utopia.id, l), JSON.stringify(mine));
   return todo.filter((s) => mine[s]).length;
 }
 

@@ -1,9 +1,8 @@
 // Scenario 5 (docs/maintainer/data-loss-tests.md): data written by earlier builds opens in this one with nothing lost, and a migration that fails or is cut off leaves the data as it was.
-// Fixtures here are written the way each earlier build wrote them (sync tags ut2/ut3/ut4; content with no conflict table). N2's golden corpus, once it lands, belongs beside these.
+// What a mailbox or folder of an older version holds: test/floor-raise.test.ts.
 import { describe, expect, it } from "vitest";
 import { disk, fresh, restart, torn } from "./env";
 import * as crdt from "@utopia/runtime/session/crdt";
-import { open, openFor, seal, space, space2 } from "@utopia/runtime/session/sync";
 import { CATALOG_ID, type Op } from "@utopia/runtime/package";
 import { parseV1 as parsePackage } from "../support/v1";
 
@@ -11,21 +10,13 @@ const { library } = await import("@utopia/device/device");
 const SNAP = { order: ["n"], apps: { n: { name: "Notes" } }, data: { n: { title: "T", items: [{ id: 1, t: "a" }] } } };
 
 describe("older data opens in this build", () => {
-  it("blobs sealed by each earlier build open: ut1 (no tag), ut2 (snapshot), ut3 (v1 key content), ut4 (v2 key content)", () => {
-    const v1 = space("upgrade-code"), v2 = space2("upgrade-code");
-    expect(open(v1.key, seal(v1.key, SNAP))).toEqual(SNAP);
-    expect(open(v1.key, seal(v1.key, SNAP, v1.id, 5), v1.id, 5)).toEqual(SNAP);
-    const c3 = { v: 2, crdt: crdt.seed(SNAP).getMergeableContent() };
-    expect(openFor({ ...v2 }, seal(v1.key, c3, v1.id, 7, true), 7)).toEqual(c3);
-    expect(openFor(v2, seal(v2.key, c3, v2.id, 9, "v2"), 9)).toEqual(c3);
-  });
   it("an old snapshot (no crdt) fills in a store and never overwrites or deletes", () => {
     const s = crdt.seed(SNAP);
     crdt.edit(s, SNAP, { ...SNAP, data: { n: { title: "newer", items: [] } } }, () => Date.now());
     crdt.take(s, JSON.parse(JSON.stringify({ ...SNAP, data: { n: { title: "old build's", items: [{ id: 1, t: "a" }, { id: 2, t: "only there" }] } } })));
     expect(crdt.snapshot(s)).toMatchObject({ data: { n: { title: "newer", items: [{ id: 2, t: "only there" }] } } });
   });
-  it("content of the format before conflict rows (v 2: no `k` or `d` table) merges, and an edit in it is kept as a conflict", () => {
+  it("content of the format before conflict rows (no `k` or `d` table) merges, and an edit in it is kept as a conflict", () => {
     const A = crdt.seed(SNAP), B = crdt.seed(SNAP);
     crdt.edit(A, SNAP, { ...SNAP, data: { n: { ...SNAP.data.n, title: "A" } } }, () => 1_700_000_000_000);
     crdt.edit(B, SNAP, { ...SNAP, data: { n: { ...SNAP.data.n, title: "B" } } }, () => 1_700_000_001_000);
@@ -33,13 +24,6 @@ describe("older data opens in this build", () => {
     expect(Object.keys((old.crdt as any)[0][0])).toEqual(["j"]);
     crdt.take(A, JSON.parse(JSON.stringify(old)));
     expect(crdt.open(A).map((c) => [c.other, c.keep])).toEqual([["A", "B"]]);
-  });
-  it("the list of overwritten edits an older build kept on one device moves into the store as open conflicts", () => {
-    fresh();
-    disk.store.set("utopia:conflicts", JSON.stringify([{ app: "n", path: "n/title", other: "old text", at: 5 }]));
-    library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
-    expect(library.conflicts().map((c) => c.other)).toEqual(["old text"]);
-    expect(disk.store.has("utopia:conflicts")).toBe(false);
   });
   it("content from a newer build is refused, not merged wrong", () => {
     expect(() => crdt.take(crdt.load(), { v: 99, crdt: {} })).toThrow(crdt.Newer);

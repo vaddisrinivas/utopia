@@ -11,7 +11,7 @@ export const blocksFor = (request: string, base?: unknown): Capability[] => {
   return MANIFESTS.filter((m) => m.skill && ((m.when && new RegExp(m.when, "i").test(`${request} ${own}`)) || Object.keys(m.components).some((c) => app.includes(`"component":"${c}"`))));
 };
 /** A block's section of the developer skill: the `## ` heading that names one of its components, down to the next. */
-const sectionOf = (m: Capability) => new RegExp(`^## [^\\n]*\\b(${Object.keys(m.components).join("|")})\\b[^\\n]*\\n[\\s\\S]*?(?=\\n## |$)`, "m").exec(developer())?.[0] ?? "";
+const sectionOf = (m: Capability) => new RegExp(`^## [^\\n]*\\b(${Object.keys(m.components).join("|")})\\b[^\\n]*\\n[\\s\\S]*?(?=\\n## |(?![\\s\\S]))`, "m").exec(developer())?.[0] ?? "";
 
 const REL = /\b(belongs? to|belonging to|can(?:'|no)t be (?:deleted|removed)|(?:has|have) (?:many|several)|linked to|assigned to|before (?:it|they) can be (?:deleted|removed))\b/i;
 const STATE = /\b(one at a time|only one \w+ (?:at|per)|stages?|statuses|workflow|approv\w*|submitted|moves? (?:to|from))\b/i;
@@ -42,4 +42,4 @@ export const guideFor = (request: string, base?: unknown): string => {
 };
 
 /** The data-model section of the developer skill (relations, delete rules, states, checks). The whole-file prompt does not teach it, so "link these", "never more than" and "move between columns" had nowhere to go. */
-export const modelGuide = (): string => /^## Data model[^\n]*\n[\s\S]*?(?=\n## |$)/m.exec(developer())?.[0] ?? "";
+export const modelGuide = (): string => /^## Data model[^\n]*\n[\s\S]*?(?=\n## |(?![\s\S]))/m.exec(developer())?.[0] ?? "";

@@ -7,7 +7,10 @@ import SwiftUI
 @MainActor
 final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate, CLLocationManagerDelegate {
   enum Phase { case idle, running, paused, ended, saved }
-  @Published var phase = Phase.idle
+  @Published var phase = Phase.idle { didSet { if busy != (oldValue == .running || oldValue == .paused) { changed?(busy) } } }
+  var busy: Bool { phase == .running || phase == .paused }
+  /// For Link's heart rate, which can't have a session of its own meanwhile: each reading, and a workout's start and end.
+  var heard: ((Int) -> Void)?, changed: ((Bool) -> Void)?
   @Published var bpm = 0
   @Published var meters = 0.0
   @Published var kcal = 0.0
@@ -34,28 +37,51 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
   }
 
   private func begin(_ type: HKWorkoutActivityType) {
+    guard phase == .idle || phase == .saved else { return } // tapped twice while the permission was asked: one workout
     let c = HKWorkoutConfiguration()
     c.activityType = type
     c.locationType = type == .other ? .unknown : .outdoor
     guard let s = try? HKWorkoutSession(healthStore: health, configuration: c) else { note = "Can't start a workout now"; return }
-    let b = s.associatedWorkoutBuilder()
-    b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: c)
+    bpm = 0; meters = 0; kcal = 0; elapsed = 0; note = ""
+    started = Date()
+    phase = .running // first: Link lets go of its heart rate session, which this one would end
+    let b = follow(s)
+    s.startActivity(with: started)
+    Task { try? await b.beginCollection(at: started) }
+    buzz()
+  }
+
+  /// The app died during a workout and the system started it again: the workout goes on (its route from here). A session that was only a heart rate readout ends.
+  func recover() {
+    health.recoverActiveWorkoutSession { s, _ in
+      Task { @MainActor in
+        guard let s, self.phase == .idle else { return }
+        guard UserDefaults.standard.bool(forKey: "workout.on") else { return s.end() }
+        self.started = s.startDate ?? Date()
+        self.phase = s.state == .paused ? .paused : .running
+        _ = self.follow(s)
+      }
+    }
+  }
+
+  /// Listens to a session, its numbers and the places on its way.
+  private func follow(_ s: HKWorkoutSession) -> HKLiveWorkoutBuilder {
+    let b = s.associatedWorkoutBuilder(), type = s.workoutConfiguration.activityType
+    b.dataSource = HKLiveWorkoutDataSource(healthStore: health, workoutConfiguration: s.workoutConfiguration)
     s.delegate = self
     b.delegate = self
     session = s; builder = b
     route = HKWorkoutRouteBuilder(healthStore: health, device: nil)
-    bpm = 0; meters = 0; kcal = 0; elapsed = 0; note = ""
-    started = Date()
-    s.startActivity(with: started)
-    Task { try? await b.beginCollection(at: started) }
+    UserDefaults.standard.set(true, forKey: "workout.on")
     places.delegate = self
     places.desiredAccuracy = kCLLocationAccuracyBest
     places.activityType = type == .cycling ? .otherNavigation : .fitness
     places.requestWhenInUseAuthorization()
+    // A workout session alone gives no location with the wrist down (watchOS 4 and newer). Without the mode in Info.plist this line would end the app.
+    if (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("location") == true { places.allowsBackgroundLocationUpdates = true }
     places.startUpdatingLocation()
     clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in if let b = self?.builder { self?.elapsed = b.elapsedTime } } }
-    phase = .running
-    buzz()
+    return b
   }
 
   func pause() { if phase == .running { session?.pause(); phase = .paused } else if phase == .paused { session?.resume(); phase = .running } }
@@ -65,7 +91,9 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     guard phase == .running || phase == .paused, let s = session, let b = builder else { return }
     note = why
     places.stopUpdatingLocation()
+    places.allowsBackgroundLocationUpdates = false
     clock?.invalidate()
+    UserDefaults.standard.removeObject(forKey: "workout.on")
     s.end()
     b.endCollection(withEnd: Date()) { _, _ in }
     phase = .ended
@@ -85,6 +113,9 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     }
   }
 
+  /// Erasing: a workout not yet saved is thrown away.
+  func drop() { stop(); if phase == .ended { finish(save: false) } }
+
   private func reset() { session = nil; builder = nil; route = nil; phase = .idle; note = "" }
 
   nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -95,10 +126,12 @@ final class Workouts: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     let hr = b.statistics(for: HKQuantityType(.heartRate))?.mostRecentQuantity()?.doubleValue(for: HKUnit.count().unitDivided(by: .minute())) ?? 0
     let m = [HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)].compactMap { b.statistics(for: $0)?.sumQuantity()?.doubleValue(for: .meter()) }.reduce(0, +)
     let e = b.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()) ?? 0
-    Task { @MainActor in self.bpm = Int(hr.rounded()); self.meters = m; self.kcal = e }
+    Task { @MainActor in self.bpm = Int(hr.rounded()); self.meters = m; self.kcal = e; if self.busy { self.heard?(self.bpm) } }
   }
   nonisolated func workoutBuilderDidCollectEvent(_ b: HKLiveWorkoutBuilder) {}
-  nonisolated func workoutSession(_ s: HKWorkoutSession, didChangeTo to: HKWorkoutSessionState, from: HKWorkoutSessionState, date: Date) {}
+  nonisolated func workoutSession(_ s: HKWorkoutSession, didChangeTo to: HKWorkoutSessionState, from: HKWorkoutSessionState, date: Date) {
+    if to == .ended { Task { @MainActor in if s === self.session { self.stop("The workout stopped") } } } // ended by the system, as when another app starts one: the location goes with it
+  }
   nonisolated func workoutSession(_ s: HKWorkoutSession, didFailWithError error: Error) { Task { @MainActor in self.stop("The workout stopped") } }
 }
 

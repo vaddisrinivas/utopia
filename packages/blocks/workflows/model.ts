@@ -76,6 +76,7 @@ const show = (tag: string | undefined, v: unknown): string => {
   if (v == null) return "";
   if (tag !== "j") return String(v);
   if (typeof v !== "string") return JSON.stringify(v);
+  if (v === "") return '""';
   try { JSON.parse(v); return JSON.stringify(v); } catch { return v; }
 };
 
@@ -86,7 +87,7 @@ function out(s: any): any {
   if (s.type.startsWith("raw_")) return value("j", s.fields?.json ?? "");
   const fill = (t: any): any => {
     const m = ph(t);
-    if (!m) return isObj(t) ? Object.fromEntries(Object.entries(t).map(([k, x]) => [k, fill(x)] as const).filter(([, x]) => !empty(x))) : t;
+    if (!m) return isObj(t) ? Object.fromEntries(Object.entries(t).map(([k, x]) => [k, fill(x)] as const).filter(([, x]) => x === "" || !empty(x))) : t; // "" here was written as "" (a blank field gives undefined)
     return m[1] === "@" ? chain(s.inputs?.[m[3]!]).map(out).filter((x) => x !== undefined) : value(m[2], String(s.fields?.[m[3]!] ?? ""));
   };
   return fill(spec.tpl);

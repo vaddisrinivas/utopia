@@ -1016,6 +1016,9 @@
    ],
    "newInvoice": [
     {
+     "call": "next_free"
+    },
+    {
      "add": "/invoices",
      "top": true,
      "item": {
@@ -4175,6 +4178,9 @@
    ],
    "convert": [
     {
+     "call": "next_free"
+    },
+    {
      "if": {
       "@call": "isEmpty",
       "args": {
@@ -6202,6 +6208,182 @@
    "cancel": [
     {
      "back": true
+    }
+   ],
+   "next_free": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/invoices"
+         },
+         "where": {
+          "num": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/settings/next}"
+           }
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/topNumber",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "take",
+            "args": {
+             "list": {
+              "@call": "sort",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/invoices"
+                 },
+                 "above": {
+                  "num": "/"
+                 },
+                 "below": {
+                  "num": ":"
+                 }
+                }
+               },
+               "by": "num",
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             },
+             "n": 1
+            }
+           },
+           "field": "num"
+          }
+         }
+        }
+       }
+      },
+      {
+       "each": [
+        1099511627776,
+        549755813888,
+        274877906944,
+        137438953472,
+        68719476736,
+        34359738368,
+        17179869184,
+        8589934592,
+        4294967296,
+        2147483648,
+        1073741824,
+        536870912,
+        268435456,
+        134217728,
+        67108864,
+        33554432,
+        16777216,
+        8388608,
+        4194304,
+        2097152,
+        1048576,
+        524288,
+        262144,
+        131072,
+        65536,
+        32768,
+        16384,
+        8192,
+        4096,
+        2048,
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+       ],
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "sort",
+              "args": {
+               "list": [
+                {
+                 "@path": "/ui/topNumber"
+                },
+                {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   "",
+                   {
+                    "@call": "add",
+                    "args": {
+                     "a": {
+                      "@path": "/settings/next"
+                     },
+                     "b": {
+                      "@path": "/$event/item"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             }
+            }
+           },
+           "b": {
+            "@path": "/ui/topNumber"
+           }
+          }
+         },
+         "then": [
+          {
+           "inc": "/settings/next",
+           "by": {
+            "@path": "/$event/item"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "inc": "/settings/next"
+      }
+     ]
     }
    ]
   },

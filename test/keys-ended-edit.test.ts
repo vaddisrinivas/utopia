@@ -21,7 +21,7 @@ const relay = (boxes = new Map<string, { rev: number; blob?: string }>()): Rooms
   return { get: async () => ({ ...b }), put: async (rev, blob) => (rev !== b.rev ? false : (b.rev++, (b.blob = blob), true)) };
 };
 type Data = Record<string, Record<string, unknown>>;
-const lib = (data: Data) => ({ order: Object.keys(data), apps: {}, grants: {}, data });
+const lib = (data: Data) => ({ order: Object.keys(data), apps: Object.fromEntries(Object.keys(data).map((id) => [id, { name: id, utopia: { id } }])), grants: {}, data });
 const on = (d: Dev) => { cur = d; crdt.identify(d.name.toLowerCase().padEnd(16, "0"), d.name); };
 const data = (d: Dev) => (crdt.snapshot(d.lib) as { data: Data }).data;
 const edit = (d: Dev, next: Data) => { on(d); crdt.edit(d.lib, crdt.snapshot(d.lib) as never, lib(next)); };
@@ -58,7 +58,7 @@ it.each(["under the key it knew", "with no seal at all"])("an edit it writes aft
   await sync(A);
   expect(data(A)).toEqual({ notes: { title: "mine", more: "new" } });
   expect(held(A)).toEqual([["Lost", expect.arrayContaining(["notes/title=theirs", "planted/x=1"])]]);
-  expect([...files.keys()].sort()).toEqual(["notes.data.json", "utopia.crdt.json", "utopia.json"]);
+  expect([...files.keys()].sort()).toEqual(["notes.data.json", "notes.utopia.json", "utopia.crdt.json", "utopia.json"]);
   await follows(B); await sync(B);
   expect([data(B), held(B)]).toEqual([data(A), []]); // asked once, on the device that found it
 });

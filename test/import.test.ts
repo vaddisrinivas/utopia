@@ -4,15 +4,13 @@ import { describe, expect, it } from "vitest";
 import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { forge } from "@utopia/ai/forge";
 import { proposeApp } from "@utopia/import/propose";
-import { toImport, SOURCES } from "@utopia/import";
+import { toImport, SOURCES } from "@utopia/import/index"; // not the bare name: from a lane worktree that resolves to the main checkout
 import { exportLoss, parseImport, withItems } from "@utopia/import/csvApp";
 import { parseCsvRows } from "@utopia/runtime/formats/csv";
 import { parseNotion } from "@utopia/import/notion";
-import { parseTodoist } from "@utopia/import/todoist";
+import { readRows } from "@utopia/import/rows";
 import { parseNotionBytes } from "@utopia/import/notion";
-import { parseYnab } from "@utopia/import/ynab";
 import { strToU8, zipSync } from "fflate";
-import { parseKeep } from "@utopia/import/keep";
 import { parseAppleNotes } from "@utopia/import/apple";
 
 const app = (f: string) => parsePackage(JSON.parse(readFileSync(`apps/${f}.utopia.json`, "utf8")));
@@ -37,7 +35,7 @@ describe("import parsers", () => {
 
   it("Todoist: JSON items map to task rows", () => {
     const json = JSON.stringify({ items: [{ content: "Buy milk", description: "2%", due: { date: "2026-01-02" }, priority: 3, checked: 0 }, { content: "Call plumber", completed_at: "2026-01-01", labels: ["home"] }] });
-    expect(nr(parseTodoist(json))).toEqual([
+    expect(nr(readRows("todoist", json))).toEqual([
       { title: "Buy milk", notes: "2%", due: "2026-01-02", priority: 3, done: false },
       { title: "Call plumber", done: true, labels: ["home"] },
     ]);
@@ -45,17 +43,17 @@ describe("import parsers", () => {
 
   it("Todoist: CSV keeps task rows only", () => {
     const csv = "TYPE,CONTENT,DESCRIPTION,PRIORITY,DATE\ntask,Water plants,weekly,2,2026-03-01\nnote,ignore me,,,\n";
-    expect(nr(parseTodoist(csv))).toEqual([{ title: "Water plants", notes: "weekly", due: "2026-03-01", priority: 2 }]);
+    expect(nr(readRows("todoist", csv))).toEqual([{ title: "Water plants", notes: "weekly", due: "2026-03-01", priority: 2 }]);
   });
 
   it("Keep: a single note, a checklist, and an array; trashed is skipped", () => {
     const note = { title: "Groceries", textContent: "eggs and bread", createdTimestampUsec: 1_700_000_000_000_000, labels: [{ name: "shopping" }] };
-    expect(parseKeep(JSON.stringify(note))[0]).toMatchObject({ title: "Groceries", text: "eggs and bread", labels: ["shopping"] });
-    expect(String(parseKeep(JSON.stringify(note))[0].created)).toMatch(/^20\d\d-/);
+    expect(readRows("keep", JSON.stringify(note))[0]).toMatchObject({ title: "Groceries", text: "eggs and bread", labels: ["shopping"] });
+    expect(String(readRows("keep", JSON.stringify(note))[0].created)).toMatch(/^20\d\d-/);
     const checklist = { title: "Pack", listContent: [{ text: "socks", isChecked: true }, { text: "charger", isChecked: false }] };
-    expect(nr(parseKeep(JSON.stringify(checklist)))[0]).toEqual({ title: "Pack", text: "[x] socks\n[ ] charger", done: false });
+    expect(nr(readRows("keep", JSON.stringify(checklist)))[0]).toEqual({ title: "Pack", text: "[x] socks\n[ ] charger", done: false });
     const arr = [{ title: "Keep", textContent: "x" }, { title: "Gone", isTrashed: true }];
-    expect(parseKeep(JSON.stringify(arr)).map((r) => r.title)).toEqual(["Keep"]);
+    expect(readRows("keep", JSON.stringify(arr)).map((r) => r.title)).toEqual(["Keep"]);
   });
 
   it("Apple Notes: plain text and HTML both give title + body", () => {
@@ -63,7 +61,7 @@ describe("import parsers", () => {
     expect(parseAppleNotes("<div>Trip<br>Pack bags</div>")).toEqual([{ title: "Trip", text: "Pack bags" }]);
   });
 
-  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["anki", "apkg", "apple", "csv", "enex", "fit", "goodreads", "gpx", "ical", "keep", "letterboxd", "linear", "markdown", "notion", "recipe", "tcx", "things", "ticktick", "todoist", "trello", "vcard", "ynab"]));
+  it("registers one parser per source", () => expect(SOURCES.map((s) => s.id).sort()).toEqual(["anki", "apkg", "apple", "csv", "enex", "fit", "goodreads", "gpx", "ical", "keep", "letterboxd", "linear", "markdown", "notion", "recipe", "tcx", "things", "ticktick", "todoist", "trello", "vcard", "ynab", "zip"]));
 });
 
 describe("L25 importers (pick a file, no network)", () => {
@@ -73,11 +71,11 @@ describe("L25 importers (pick a file, no network)", () => {
     expect(parseNotionBytes(strToU8("Name\nX\n"))).toEqual([{ Name: "X" }]);
   });
   it("Todoist CSV and JSON give the same task", () => {
-    expect(parseTodoist("TYPE,CONTENT,PRIORITY,DATE\ntask,Pay rent,1,2026-01-01\nsection,Home,,\n")).toMatchObject([{ title: "Pay rent", due: "2026-01-01" }]);
-    expect(parseTodoist('[{"id":1,"content":"Pay rent"}]')).toMatchObject([{ title: "Pay rent", externalId: "1" }]);
+    expect(readRows("todoist", "TYPE,CONTENT,PRIORITY,DATE\ntask,Pay rent,1,2026-01-01\nsection,Home,,\n")).toMatchObject([{ title: "Pay rent", due: "2026-01-01" }]);
+    expect(readRows("todoist", '[{"id":1,"content":"Pay rent"}]')).toMatchObject([{ title: "Pay rent", externalId: "1" }]);
   });
   it("YNAB CSV: inflow positive, outflow negative, memo kept", () => {
-    const r = parseYnab("Account,Date,Payee,Category,Memo,Outflow,Inflow\nCheck,2026-01-02,Shop,Food,milk,$4.50,$0.00\nCheck,2026-01-03,Boss,Income,,$0.00,\"$1,000.00\"\n");
+    const r = readRows("ynab", "Account,Date,Payee,Category,Memo,Outflow,Inflow\nCheck,2026-01-02,Shop,Food,milk,$4.50,$0.00\nCheck,2026-01-03,Boss,Income,,$0.00,\"$1,000.00\"\n");
     expect(r.map((x) => x.amount)).toEqual([-4.5, 1000]);
     expect(r[0]).toMatchObject({ name: "Shop", category: "Food", notes: "milk", date: "2026-01-02" });
   });
@@ -92,7 +90,7 @@ describe("toImport mapping", () => {
   });
 
   it("maps normalised keys onto an app's own fields by alias (title→action), lists unmatched", () => {
-    const rows = parseTodoist(JSON.stringify({ items: [{ content: "Fix sink", due: { date: "2026-02-02" }, checked: 1, description: "n" }] }));
+    const rows = readRows("todoist", JSON.stringify({ items: [{ content: "Fix sink", due: { date: "2026-02-02" }, checked: 1, description: "n" }] }));
     const r = toImport(actions, undefined, "actions", rows);
     expect(r.mapped.sort()).toEqual(["action", "done", "due"]);
     expect(r.unknown).toEqual(["notes"]); // action-items has no notes field
@@ -100,7 +98,7 @@ describe("toImport mapping", () => {
   });
 
   it("maps a note onto a notes app (text→detail, created→date)", () => {
-    const rows = parseKeep(JSON.stringify({ title: "Trail", textContent: "muddy", createdTimestampUsec: 1_700_000_000_000_000 }));
+    const rows = readRows("keep", JSON.stringify({ title: "Trail", textContent: "muddy", createdTimestampUsec: 1_700_000_000_000_000 }));
     const r = toImport(notesApp, undefined, "notes", rows);
     expect(r.mapped.sort()).toEqual(["date", "detail", "title"]);
     expect(r.items[0]).toMatchObject({ title: "Trail", detail: "muddy" });
@@ -144,7 +142,7 @@ describe("stable ids and what is not kept (U058, U062)", () => {
     expect(SOURCES.find((s) => s.id === "csv")!.lost).toEqual([]);
   });
   it("Keep and CSV carry their keys too", () => {
-    expect(parseKeep(JSON.stringify({ title: "t", createdTimestampUsec: 1700000000000000 }))[0].externalId).toBe("1700000000000000");
+    expect(readRows("keep", JSON.stringify({ title: "t", createdTimestampUsec: 1700000000000000 }))[0].externalId).toBe("1700000000000000");
     expect(parseCsvRows("id,title\n9,Hello")).toEqual([{ externalId: "9", title: "Hello" }]);
   });
   it("a CSV export says what it leaves out, and a CSV import reads an id column", () => {

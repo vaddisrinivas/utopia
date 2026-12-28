@@ -55,7 +55,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "tens"
  },
  "extras": {
   "computed": {
@@ -63,7 +64,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/rounds"
+      "@path": "/view/counted"
      },
      "by": "style",
      "field": "tens"
@@ -78,7 +79,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/rounds"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -96,20 +97,12 @@
   "actions": {
    "bump": [
     {
-     "patch": "/rounds",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "tens": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -165,6 +158,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/tens"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/tens"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/rounds",
          "id": {
           "@path": "/ui/editing"
@@ -180,9 +199,6 @@
              "@path": "/draft/style"
             }
            }
-          },
-          "tens": {
-           "@path": "/draft/tens"
           }
          }
         }
@@ -366,7 +382,18 @@
      {
       "name": "x",
       "style": "x",
-      "tens": 0
+      "tens": 0,
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

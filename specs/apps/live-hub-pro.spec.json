@@ -15,7 +15,27 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/messages"
+      "@call": "moved",
+      "args": {
+       "list": {
+        "@call": "moved",
+        "args": {
+         "list": {
+          "@path": "/messages"
+         },
+         "field": "up",
+         "rows": {
+          "@path": "/reactions"
+         },
+         "amount": "n"
+        }
+       },
+       "field": "heart",
+       "rows": {
+        "@path": "/reactions"
+       },
+       "amount": "hearts"
+      }
      },
      "where": {
       "room": {
@@ -228,39 +248,27 @@
    ],
    "react_up": [
     {
-     "patch": "/messages",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "up": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/n"
-        },
-        "b": 1
+     "add": "/reactions",
+     "item": {
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "n": 1
      }
     }
    ],
    "react_heart": [
     {
-     "patch": "/messages",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "heart": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/n"
-        },
-        "b": 1
+     "add": "/reactions",
+     "item": {
+      "up": [
+       {
+        "@path": "/$event/id"
        }
-      }
+      ],
+      "hearts": 1
      }
     }
    ],
@@ -472,6 +480,10 @@
     "up": "number",
     "heart": "number",
     "at": "longtext"
+   },
+   "reactions": {
+    "n": "number",
+    "hearts": "number"
    }
   },
   "top": {
@@ -1122,7 +1134,8 @@
        "call": "c1",
        "invite": "utopia-live:hub-demo",
        "status": "online"
-      }
+      },
+      "reactions": []
      }
     }
    }
@@ -1183,6 +1196,12 @@
       "up": 0,
       "heart": 0,
       "at": "x"
+     }
+    ],
+    "reactions": [
+     {
+      "n": 0,
+      "hearts": 0
      }
     ]
    }

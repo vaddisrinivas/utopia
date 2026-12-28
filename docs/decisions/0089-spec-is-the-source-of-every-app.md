@@ -30,7 +30,7 @@ Deterministic, cheaper to make, one place to fix a family; matches ADR 0083 (spe
 ## SPEC3 update: every app is spec-backed
 
 - The escape hatch is now data in the spec: `extras` carries what a family does not make (UI props and pieces, field types, seed rows, schedule/keys/settings, device actions) and drops what the app never had (permissions, actions, computed paths).
-- An app no parts family fits yet belongs to a shell family (`singleton`, `turns`, `calendar`, `listed`; `catalog/families/*.template.json` with `shell: true`, members of turns/calendar in `specs/shell.json`). compose() gives the bare app; the spec's extras carry its pieces (lists, actions, computed, screens, key order), so the output is the same file as before. There is no whole-app carry (`extras.whole` is gone); `test/spec-coverage.test.ts` fails if a spec carries one. `scripts/spec-coverage.mts` reports the shell apps and what parts family each could move to.
+- An app no parts family fits yet belongs to a shell family (`singleton`, `turns`, `calendar`, `listed`; `catalog/families/*.template.json` with `shell: true`; each spec names its family). compose() gives the bare app; the spec's extras carry its pieces (lists, actions, computed, screens, key order), so the output is the same file as before. There is no whole-app carry (`extras.whole` is gone); `test/spec-coverage.test.ts` fails if a spec carries one. `scripts/spec-coverage.mts` reports the shell apps and what parts family each could move to.
 - A preset base is built unstamped by its shell family: its presets patch the same file by path.
 
 ## CHIP2 update: no date-chip guess

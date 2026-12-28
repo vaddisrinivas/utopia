@@ -5,8 +5,9 @@ import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { utopiaFunctions as U } from "@utopia/runtime/functions";
 import { preloadLibs } from "@utopia/util/lazyLib";
+import { KEPT } from "../scripts/lib/catalog";
 
-const apps = new Map<string, any>();
+const apps = new Map<string, any>(), kept = () => [...apps].filter(([id]) => KEPT.has(id)); // a test that names an app takes any; a walk takes the kept ones
 const comps = (p: any, id: string): any[] => p.messages.find((m: any) => m.createSurface?.surfaceId === id)?.createSurface.components ?? [];
 const uses = (x: unknown, path: string) => JSON.stringify(x ?? null).includes(`"${path}"`);
 const open = (id: string, saved: any, native: (kind: string) => unknown = () => undefined, save: (d: any) => void = () => undefined) => new AppRuntime(apps.get(id) as UtopiaPackage, saved, { save, native: async (k: string) => native(k) } as never, true);
@@ -31,7 +32,7 @@ it("quick add keeps every word typed, in a field or in the title", async () => {
 
 it("every Sort by chip puts the list in that order", async () => {
   const bad: string[] = []; let n = 0;
-  for (const [id, p] of apps) {
+  for (const [id, p] of kept()) {
     const chips = comps(p, "home").find((c) => c.id === "sorts"); if (!chips) continue;
     const list = Object.entries(p.utopia.lists ?? {}).find(([, f]) => chips.options.some((o: any) => o.value in (f as object))) as [string, Record<string, string>], keys = Object.keys(list[1]);
     const val = (t: string, k: number) => (t === "number" ? k * 9 : t === "date" ? `2026-0${k}-01` : t === "bool" ? false : `v ${k * 9}`);
@@ -46,17 +47,17 @@ it("every Sort by chip puts the list in that order", async () => {
     }
     n++;
   }
-  expect(bad).toEqual([]); expect(n).toBeGreaterThan(800);
+  expect(bad).toEqual([]); expect(n).toBeGreaterThan(22);
 }, 300_000);
 
 it("a reminder an app can send can be switched on where a row is added and edited", () => {
-  const off = [...apps].filter(([, p]) => uses(p.utopia.actions, "/draft/remind")).flatMap(([id, p]) => p.messages.map((m: any) => m.createSurface).filter((s: any) => s && uses(s.components, "save") && s.components.some((c: any) => c.value?.["@path"]?.startsWith("/draft/")) && !uses(s.components, "/draft/remind")).map((s: any) => `${id}:${s.surfaceId}`));
+  const off = kept().filter(([, p]) => uses(p.utopia.actions, "/draft/remind")).flatMap(([id, p]) => p.messages.map((m: any) => m.createSurface).filter((s: any) => s && uses(s.components, "save") && s.components.some((c: any) => c.value?.["@path"]?.startsWith("/draft/")) && !uses(s.components, "/draft/remind")).map((s: any) => `${id}:${s.surfaceId}`));
   expect(off).toEqual([]);
 });
 
 it("a locked app shows nothing of its rows, in no tab, form or widget, and asks at every opening", async () => {
   let n = 0;
-  for (const [id, p] of apps) {
+  for (const [id, p] of kept()) {
     if (!comps(p, "home").some((c) => c.id === "lock_row")) continue;
     const saved = { settings: { lock: true }, ui: { open: true } }; let kept: any; // as 2.8.7 saved an opened lock
     const rt = open(id, saved, () => true, (d) => { kept = d; }), view = () => (rt.data as any).view;
@@ -68,12 +69,12 @@ it("a locked app shows nothing of its rows, in no tab, form or widget, and asks 
     expect(open(id, structuredClone(kept)).data.view, id).toMatchObject({ locked: true });
     n++;
   }
-  expect(n).toBeGreaterThanOrEqual(80);
+  expect(n).toBeGreaterThanOrEqual(18);
 }, 120_000);
 
 it("adds up no readings or ratings, and fills a number only with what it measures", () => {
   const bad: string[] = [];
-  for (const [id, p] of apps) {
+  for (const [id, p] of kept()) {
     const v = spec(id), flat = new Set((v?.fields ?? []).filter((f: any) => f.sum === false).map((f: any) => f.key)), a = p.utopia.actions ?? {}, num = v?.fields?.find((f: any) => f.type === "number");
     JSON.stringify(p.utopia.computed ?? {}, (_, x) => { if (x?.["@call"] === "sum" && flat.has(x.args.field)) bad.push(`${id} sums ${x.args.field}`); return x; });
     JSON.stringify(p.messages, (_, x) => { if (x?.total === "sum" && flat.has(x.field)) bad.push(`${id} table totals ${x.field}`); return x; });

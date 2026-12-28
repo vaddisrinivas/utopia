@@ -36,6 +36,8 @@ function answers() {
   const kept: { kind: string; key: string; out: Promise<unknown>; value?: unknown }[] = [], rows = new Map<string, Promise<string | null>>();
   let i = 0, again = false, moved = false;
   return {
+    /** A run that ends without a save. Once it made a call it is `partial`: that may have gone out, so no job or workflow runs it again by itself. */
+    stop: (text: string): Ran => ({ ok: false, text, ...(kept.length > 0 && { partial: true }) }),
     get again() { return again; }, get moved() { return moved; },
     rewind() { i = 0; again = true; },
     ask<T>(kind: string, args: unknown, go: () => Promise<T>): Promise<T> {
@@ -61,7 +63,7 @@ type Worked = { was: JsonObject | undefined; before: JsonObject; next: JsonObjec
 export async function runHeadless(id: string, action: string, event: Record<string, unknown> = {}, caller: Caller = { kind: "app", id }): Promise<Ran> {
   const pkg = library.get(id), ops: unknown = pkg?.utopia.actions?.[action];
   if (!pkg) return { ok: false, text: `No app ${id} here` };
-  const screen = needsScreen(ops), no = !allowed(pkg) ? "isn't allowed yet: open it once" : !Array.isArray(ops) ? `has no action ${action}` : screen ? `can't use ${screen} without its screen` : notYet(pkg, ops);
+  const screen = needsScreen(ops, pkg.utopia.actions), no = !allowed(pkg) ? "isn't allowed yet: open it once" : !Array.isArray(ops) ? `has no action ${action}` : screen ? `can't use ${screen} without its screen` : notYet(pkg, ops);
   if (no) return { ok: false, text: `${pkg.name} ${no}` };
   const heard = answers();
   for (let first: Worked | undefined; ;) {
@@ -69,12 +71,12 @@ export async function runHeadless(id: string, action: string, event: Record<stri
     if ("ok" in it) return it;
     await screenEnds(id); // a tap in the open app that still waits for its answer saves first, and this goes on top
     const now = library.data(id), edited = JSON.stringify(now) !== JSON.stringify(it.was);
-    if (now?.$locked) return { ok: false, text: `${pkg.name} is locked` };
+    if (now?.$locked) return heard.stop(`${pkg.name} is locked`);
     first ??= it;
     if (edited && !heard.moved) { heard.rewind(); continue; } // saved by someone else while it waited: again, on top of that
     const { before, next, part, said, gone } = heard.moved ? first : it; // the answers don't fit what is there now: only the run's own changes go on top
     const saved = atHop(caller.hops ?? hop, () => open(id).save(heard.moved ? onto(now ?? {}, before, next) : next) !== false); // through its channel handle: only its own data
-    if (!saved) return { ok: false, text: `${pkg.name} couldn't save: this device refused it` };
+    if (!saved) return heard.stop(`${pkg.name} couldn't save: this device refused it`);
     caller.wrote?.(id, before, next);
     if (part) return { ok: false, partial: true, text: `${pkg.name}: ${w("Only part of it was done, and that part is saved. Don't run it again")}` };
     return { ok: true, text: (!isShut(id) && said) || (gone ? w("There was nothing to remove") : "Done") };
@@ -85,9 +87,8 @@ async function work(pkg: UtopiaPackage, ops: Op[], event: Record<string, unknown
   const id = pkg.utopia.id;
   let failed = "", said = "";
   const was = library.data(id), seen = prepare(pkg, was), base = withoutDemo(seen); // sample (demo) rows stay out of a run, on a never-opened app too: no reminder or summary is made from them (ADR 0077)
-  if (was?.$locked) return { ok: false, text: `${pkg.name} is locked` }; // before the run: it must not act on a locked app's stand-in
-  const only = library.readOnly(id);
-  if (only) return { ok: false, text: only };
+  if (was?.$locked) return heard.stop(`${pkg.name} is locked`); // before the run: it must not act on a locked app's stand-in
+  const only = library.readOnly(id); if (only) return heard.stop(only);
   const rt = new AppRuntime(pkg, base, {
     toast: (m) => void (said = m),
     // a record change goes through the one door as `data.write`: workspace rules, the agent's limits and audit, a guest's read-only
@@ -112,12 +113,11 @@ async function work(pkg: UtopiaPackage, ops: Op[], event: Record<string, unknown
   });
   const before = restoreDemo(ownData(rt.data), seen);
   const res = failed ? null : await rt.run(ops, event); // a migration that failed opens nothing
-  const part = res?.status === "partial";
-  if (failed) return { ok: false, text: failed, ...(part && { partial: true }) }; // nothing is saved; `partial`: a device or AI call had gone out, so no job retries it
+  if (failed) return heard.stop(failed); // nothing is saved
   const no = nothing(res, id) || (caller.signal?.aborted ? w("It was stopped, so nothing changed") : ""); // given up while it hung: another run may be going
-  if (no) return { ok: false, text: `${pkg.name}: ${no}` };
+  if (no) return heard.stop(`${pkg.name}: ${no}`);
   const own = ownData(rt.data); // linked data and the declared model are never saved into this app
-  return { was, before, next: restoreDemo(own, seen), part, said, gone: !!res?.gone };
+  return { was, before, next: restoreDemo(own, seen), part: res?.status === "partial", said, gone: !!res?.gone };
 }
 /** Why a run changed nothing (no row to change, or stopped), so it never says "Done"; "" when it did. */
 function nothing(res: Awaited<ReturnType<AppRuntime["run"]>> | null, id: string): string {

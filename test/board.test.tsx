@@ -98,6 +98,15 @@ describe("the Board component", () => {
     const moves = (name: string) => { fireEvent.click(screen.getByRole("button", { name: `Edit column ${name}` })); const has = ["left", "right"].filter((d) => screen.queryByRole("button", { name: `Move column ${d}` })); fireEvent.click(screen.getByRole("button", { name: "Done editing column" })); return has; };
     expect(["Todo", "Doing", "Done"].map(moves)).toEqual([["right"], ["left", "right"], ["left"]]);
   });
+  it("a column's new name and limit are saved by the check button too", () => {
+    const now = mount();
+    fireEvent.click(screen.getByRole("button", { name: "Edit column Todo" }));
+    fireEvent.change(screen.getByLabelText("Column name"), { target: { value: "Next" } });
+    fireEvent.change(screen.getByLabelText("Work-in-progress limit"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Done editing column" }));
+    expect(JSON.stringify(now())).toMatch(/"name":"Next"[^}]*"wip":3|"wip":3[^}]*"name":"Next"/);
+    expect(now().cards.find((k) => k.id === "a")).toMatchObject({ stage: "Next" });
+  });
   it("moves a card with its arrow, writes the list, and runs the rule", () => {
     const now = mount();
     fireEvent.click(screen.getByLabelText("Move Ship to Done"));

@@ -1,10 +1,8 @@
 import type { A2uiFunction } from "@utopia/a2ui";
-import { isObj as isRow } from "@utopia/util/obj";
+import { asText as str, objRows as rows } from "@utopia/util/obj";
 
 // Nested rows (subtasks, outlines, folders, sub-categories): a flat list with a parent field, read in outline order.
 type Row = Record<string, unknown>;
-const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
-const str = (v: unknown) => (v == null ? "" : String(v));
 const key = (v: unknown, d: string) => (typeof v === "string" && v ? v : d);
 
 /** Rows in outline order with `depth`, `hasChildren` and `collapsed`: children follow their parent (field `parent`), a row whose parent is missing is a root, a cycle is cut. Rows under a collapsed row (its id in `collapsed`, or `collapsed: true` on it) are left out. */

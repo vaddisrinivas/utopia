@@ -11,8 +11,10 @@ export const hook = {
 export const w = (s: string, v?: Vars) => hook.w(s, v);
 /** Developer wording that must never reach a person: capability checks ("nav.go is not declared…", "No capability x.y"). */
 const DEV = /\bNo capability\b|is not declared in this app's capabilities|is only for Utopia's own apps|\bis not an op\b/;
-/** A toast or banner line for a person: developer-only text becomes one plain sentence; everything else is unchanged. */
-export const plain = (m: string): string => (DEV.test(m) ? w("This app can't do that here.") : m);
+/** How the error of a send ends. Kept in English, because code looks for it (net/fetch.ts); a person reads it through `plain`. */
+export const UNSURE = "it may have been done already, so it wasn't sent again", LEFT = "it failed and isn't tried again by itself";
+/** A line for a person: developer-only text becomes one plain sentence, and those endings are in their language; everything else is unchanged. */
+export const plain = (m: string): string => (DEV.test(m) ? w("This app can't do that here.") : [UNSURE, LEFT].reduce((t, s) => t.replaceAll(s, w(s)), m));
 export const locale = () => hook.locale();
 /** A moment as the person's language writes it. */
 export const moment = (at: number | string) => new Date(at).toLocaleString(locale());

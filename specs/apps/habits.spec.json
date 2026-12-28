@@ -193,6 +193,23 @@
      "date": "date",
      "days": 14
     }
+   },
+   "/view/openDay": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/stats/lastDay"
+       }
+      }
+     },
+     "then": "start",
+     "else": {
+      "@path": "/stats/lastDay"
+     }
+    }
    }
   },
   "actions": {
@@ -263,23 +280,6 @@
      },
      "then": [
       {
-       "patch": "/habits",
-       "id": {
-        "@path": "/$event/id"
-       },
-       "with": {
-        "count": {
-         "@call": "add",
-         "args": {
-          "a": {
-           "@path": "/$event/count"
-          },
-          "b": 1
-         }
-        }
-       }
-      },
-      {
        "if": {
         "@call": "and",
         "args": {
@@ -302,7 +302,50 @@
                "@call": "add",
                "args": {
                 "a": {
-                 "@path": "/$event/count"
+                 "@call": "add",
+                 "args": {
+                  "a": {
+                   "@call": "sum",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/habits"
+                      },
+                      "where": {
+                       "id": {
+                        "@path": "/$event/id"
+                       }
+                      }
+                     }
+                    },
+                    "field": "count"
+                   }
+                  },
+                  "b": {
+                   "@call": "sum",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/tally"
+                      },
+                      "where": {
+                       "item": {
+                        "@path": "/$event/id"
+                       },
+                       "day": {
+                        "@path": "/view/openDay"
+                       }
+                      }
+                     }
+                    },
+                    "field": "amount"
+                   }
+                  }
+                 }
                 },
                 "b": 1
                }
@@ -426,6 +469,18 @@
          }
         }
        ]
+      },
+      {
+       "add": "/tally",
+       "item": {
+        "item": {
+         "@path": "/$event/id"
+        },
+        "amount": 1,
+        "day": {
+         "@path": "/view/openDay"
+        }
+       }
       },
       {
        "native": "haptic"
@@ -605,127 +660,238 @@
                  "@call": "if",
                  "args": {
                   "condition": {
-                   "@call": "or",
+                   "@call": "and",
                    "args": {
                     "values": [
                      {
-                      "@path": "/$event/item/done"
-                     },
-                     {
-                      "@path": "/$event/item/paused"
-                     },
-                     {
-                      "@call": "eq",
+                      "@call": "not",
                       "args": {
-                       "a": {
-                        "@path": "/$event/item/skipped"
-                       },
-                       "b": {
-                        "@call": "today",
-                        "args": {}
+                       "value": {
+                        "@path": "/$event/item/done"
                        }
                       }
                      },
                      {
-                      "@call": "eq",
+                      "@call": "gt",
                       "args": {
                        "a": {
-                        "@path": "/$event/item/skipped"
+                        "@path": "/$event/item/goal"
                        },
-                       "b": {
-                        "@call": "addDays",
+                       "b": 0
+                      }
+                     },
+                     {
+                      "@call": "not",
+                      "args": {
+                       "value": {
+                        "@call": "lt",
                         "args": {
-                         "date": {
-                          "@call": "today",
-                          "args": {}
-                         },
-                         "days": -1
-                        }
-                       }
-                      }
-                     },
-                     {
-                      "@call": "and",
-                      "args": {
-                       "values": [
-                        {
-                         "@call": "not",
-                         "args": {
-                          "value": {
-                           "@call": "isEmpty",
-                           "args": {
-                            "value": {
-                             "@path": "/$event/item/days"
-                            }
-                           }
-                          }
-                         }
-                        },
-                        {
-                         "@call": "eq",
-                         "args": {
-                          "a": {
-                           "@call": "count",
-                           "args": {
-                            "list": {
-                             "@path": "/habits"
-                            },
-                            "where": {
-                             "id": {
-                              "@path": "/$event/item/id"
-                             }
-                            },
-                            "search": {
-                             "@call": "weekday",
-                             "args": {
-                              "date": {
-                               "@call": "if",
-                               "args": {
-                                "condition": {
-                                 "@call": "isEmpty",
-                                 "args": {
-                                  "value": {
-                                   "@path": "/stats/lastDay"
-                                  }
-                                 }
+                         "a": {
+                          "@call": "add",
+                          "args": {
+                           "a": {
+                            "@path": "/$event/item/count"
+                           },
+                           "b": {
+                            "@call": "sum",
+                            "args": {
+                             "list": {
+                              "@call": "filter",
+                              "args": {
+                               "list": {
+                                "@path": "/tally"
+                               },
+                               "where": {
+                                "item": {
+                                 "@path": "/$event/item/id"
                                 },
-                                "then": {
-                                 "@call": "addDays",
-                                 "args": {
-                                  "date": {
-                                   "@call": "today",
-                                   "args": {}
-                                  },
-                                  "days": -1
-                                 }
-                                },
-                                "else": {
-                                 "@path": "/stats/lastDay"
+                                "day": {
+                                 "@path": "/view/openDay"
                                 }
                                }
                               }
-                             }
-                            },
-                            "only": [
-                             "days"
-                            ]
+                             },
+                             "field": "amount"
+                            }
                            }
-                          },
-                          "b": 0
+                          }
+                         },
+                         "b": {
+                          "@path": "/$event/item/goal"
                          }
                         }
-                       ]
+                       }
                       }
                      }
                     ]
                    }
                   },
                   "then": {
-                   "@path": "/$event/item/streak"
+                   "@call": "add",
+                   "args": {
+                    "a": {
+                     "@path": "/$event/item/streak"
+                    },
+                    "b": 1
+                   }
                   },
-                  "else": 0
+                  "else": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "or",
+                     "args": {
+                      "values": [
+                       {
+                        "@path": "/$event/item/done"
+                       },
+                       {
+                        "@path": "/$event/item/paused"
+                       },
+                       {
+                        "@call": "eq",
+                        "args": {
+                         "a": {
+                          "@path": "/$event/item/skipped"
+                         },
+                         "b": {
+                          "@call": "today",
+                          "args": {}
+                         }
+                        }
+                       },
+                       {
+                        "@call": "eq",
+                        "args": {
+                         "a": {
+                          "@path": "/$event/item/skipped"
+                         },
+                         "b": {
+                          "@call": "addDays",
+                          "args": {
+                           "date": {
+                            "@call": "today",
+                            "args": {}
+                           },
+                           "days": -1
+                          }
+                         }
+                        }
+                       },
+                       {
+                        "@call": "and",
+                        "args": {
+                         "values": [
+                          {
+                           "@call": "not",
+                           "args": {
+                            "value": {
+                             "@call": "isEmpty",
+                             "args": {
+                              "value": {
+                               "@path": "/$event/item/days"
+                              }
+                             }
+                            }
+                           }
+                          },
+                          {
+                           "@call": "eq",
+                           "args": {
+                            "a": {
+                             "@call": "count",
+                             "args": {
+                              "list": {
+                               "@path": "/habits"
+                              },
+                              "where": {
+                               "id": {
+                                "@path": "/$event/item/id"
+                               }
+                              },
+                              "search": {
+                               "@call": "weekday",
+                               "args": {
+                                "date": {
+                                 "@call": "if",
+                                 "args": {
+                                  "condition": {
+                                   "@call": "isEmpty",
+                                   "args": {
+                                    "value": {
+                                     "@path": "/stats/lastDay"
+                                    }
+                                   }
+                                  },
+                                  "then": {
+                                   "@call": "addDays",
+                                   "args": {
+                                    "date": {
+                                     "@call": "today",
+                                     "args": {}
+                                    },
+                                    "days": -1
+                                   }
+                                  },
+                                  "else": {
+                                   "@path": "/stats/lastDay"
+                                  }
+                                 }
+                                }
+                               }
+                              },
+                              "only": [
+                               "days"
+                              ]
+                             }
+                            },
+                            "b": 0
+                           }
+                          }
+                         ]
+                        }
+                       }
+                      ]
+                     }
+                    },
+                    "then": {
+                     "@path": "/$event/item/streak"
+                    },
+                    "else": 0
+                   }
+                  }
                  }
                 }
+               }
+              }
+             ]
+            },
+            {
+             "each": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/tally"
+               },
+               "below": {
+                "day": {
+                 "@call": "addDays",
+                 "args": {
+                  "date": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "days": -7
+                 }
+                }
+               }
+              }
+             },
+             "do": [
+              {
+               "remove": "/tally",
+               "id": {
+                "@path": "/$event/item/id"
                }
               }
              ]
@@ -815,6 +981,263 @@
                ]
               }
              }
+            },
+            {
+             "if": {
+              "@call": "and",
+              "args": {
+               "values": [
+                {
+                 "@call": "gt",
+                 "args": {
+                  "a": {
+                   "@call": "first",
+                   "args": {
+                    "value": {
+                     "@call": "pluck",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/habits"
+                        },
+                        "where": {
+                         "id": {
+                          "@path": "/$event/id"
+                         }
+                        }
+                       }
+                      },
+                      "field": "goal"
+                     }
+                    }
+                   }
+                  },
+                  "b": 0
+                 }
+                },
+                {
+                 "@call": "not",
+                 "args": {
+                  "value": {
+                   "@call": "lt",
+                   "args": {
+                    "a": {
+                     "@call": "add",
+                     "args": {
+                      "a": {
+                       "@call": "first",
+                       "args": {
+                        "value": {
+                         "@call": "pluck",
+                         "args": {
+                          "list": {
+                           "@call": "filter",
+                           "args": {
+                            "list": {
+                             "@path": "/habits"
+                            },
+                            "where": {
+                             "id": {
+                              "@path": "/$event/id"
+                             }
+                            }
+                           }
+                          },
+                          "field": "count"
+                         }
+                        }
+                       }
+                      },
+                      "b": {
+                       "@call": "sum",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/tally"
+                          },
+                          "where": {
+                           "item": {
+                            "@path": "/$event/id"
+                           },
+                           "day": {
+                            "@path": "/view/openDay"
+                           }
+                          }
+                         }
+                        },
+                        "field": "amount"
+                       }
+                      }
+                     }
+                    },
+                    "b": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/habits"
+                          },
+                          "where": {
+                           "id": {
+                            "@path": "/$event/id"
+                           }
+                          }
+                         }
+                        },
+                        "field": "goal"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "then": [
+              {
+               "add": "/tally",
+               "item": {
+                "id": {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   {
+                    "@path": "/$event/id"
+                   },
+                   "-off-",
+                   {
+                    "@path": "/view/openDay"
+                   },
+                   "-",
+                   {
+                    "@call": "count",
+                    "args": {
+                     "list": {
+                      "@path": "/tally"
+                     },
+                     "where": {
+                      "item": {
+                       "@path": "/$event/id"
+                      },
+                      "day": {
+                       "@path": "/view/openDay"
+                      }
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                "at": {
+                 "@path": "/view/openDay"
+                },
+                "item": {
+                 "@path": "/$event/id"
+                },
+                "amount": {
+                 "@call": "sub",
+                 "args": {
+                  "a": {
+                   "@call": "sub",
+                   "args": {
+                    "a": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/habits"
+                          },
+                          "where": {
+                           "id": {
+                            "@path": "/$event/id"
+                           }
+                          }
+                         }
+                        },
+                        "field": "goal"
+                       }
+                      }
+                     }
+                    },
+                    "b": 1
+                   }
+                  },
+                  "b": {
+                   "@call": "add",
+                   "args": {
+                    "a": {
+                     "@call": "first",
+                     "args": {
+                      "value": {
+                       "@call": "pluck",
+                       "args": {
+                        "list": {
+                         "@call": "filter",
+                         "args": {
+                          "list": {
+                           "@path": "/habits"
+                          },
+                          "where": {
+                           "id": {
+                            "@path": "/$event/id"
+                           }
+                          }
+                         }
+                        },
+                        "field": "count"
+                       }
+                      }
+                     }
+                    },
+                    "b": {
+                     "@call": "sum",
+                     "args": {
+                      "list": {
+                       "@call": "filter",
+                       "args": {
+                        "list": {
+                         "@path": "/tally"
+                        },
+                        "where": {
+                         "item": {
+                          "@path": "/$event/id"
+                         },
+                         "day": {
+                          "@path": "/view/openDay"
+                         }
+                        }
+                       }
+                      },
+                      "field": "amount"
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "day": {
+                 "@path": "/view/openDay"
+                }
+               }
+              }
+             ]
             }
            ],
            "else": [
@@ -1049,7 +1472,8 @@
        "day": "",
        "lastDay": ""
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -1301,7 +1725,34 @@
              "args": {
               "values": [
                {
-                "@path": "count"
+                "@call": "add",
+                "args": {
+                 "a": {
+                  "@path": "count"
+                 },
+                 "b": {
+                  "@call": "sum",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/tally"
+                     },
+                     "where": {
+                      "item": {
+                       "@path": "id"
+                      },
+                      "day": {
+                       "@path": "/view/openDay"
+                      }
+                     }
+                    }
+                   },
+                   "field": "amount"
+                  }
+                 }
+                }
                },
                "/",
                {

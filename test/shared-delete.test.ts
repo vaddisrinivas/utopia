@@ -36,10 +36,3 @@ it("a field called \"constructor\", new on two devices at once: the sync goes on
   crdt.edit(s, lib([old]), lib([{ ...old, constructor: "Ben" }]), () => T0 + MIN); crdt.take(s, space, T0 + MIN);
   expect([rows(s), crdt.open(s).map((c) => [c.path, c.other, c.keep])]).toEqual([[{ ...old, constructor: "Ben" }], [["x/cups/tea/constructor", "Ann", "Ben"]]]);
 });
-
-it("a store 2.8.7 left with a list's order under the name \"\" too: the list, once emptied and its markers gone, is empty, not a list of ids", () => {
-  const old = { id: "tea", name: "Tea", n: 5 }, s = round([old], [old], T0), c = JSON.parse(JSON.stringify(s.getMergeableContent())), list = c[0][0].j[0]['["data","x","cups"]'][0];
-  list[""] = [JSON.stringify(["tea"]), list["\0o"][1], 1];
-  const now = crdt.load(c); crdt.edit(now, lib([old]), lib([]), () => T0 + MIN); crdt.compact(now, T0 + 210 * DAY);
-  expect(rows(now) ?? []).toEqual([]);
-});

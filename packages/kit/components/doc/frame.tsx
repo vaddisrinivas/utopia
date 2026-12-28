@@ -44,7 +44,10 @@ const bound = (v: unknown) => (v && typeof v === "object" ? v : []);
 /** `DatabasePage` (ADR 0073 §7): `database` {path}, `views` (a binding written back, or a list to start from), `pages` (for mentions in a row's page), `title`, `inline`. */
 export const DatabasePage: ComponentRenderer = framed(() => ({
   components: dbComponents(),
-  bind: (def) => ({ database: { "@path": String((def.database as { path?: string } | undefined)?.path ?? "") }, views: bound(def.views), pages: bound(def.pages) }),
+  bind: (def) => { // in a note, the block's buttons, automations, reminders and totals name properties too: a rename reaches them
+    const path = String((def.database as { path?: string } | undefined)?.path ?? ""), beside = path.endsWith("/child_database/database") ? Object.fromEntries(["buttons", "automations", "reminders", "stats"].map((k) => [k, { "@path": path.replace(/database$/, k) }])) : {};
+    return { database: { "@path": path }, views: bound(def.views), pages: bound(def.pages), ...beside };
+  },
   height: (win) => Math.max(360, win - 120), // rows are virtual: the page needs a height to fill
   computed: { "/d": { "@call": "dbDerive", args: { db: { "@path": "/database" }, views: { "@path": "/views" }, ui: { "@path": "/ui" } } } },
 }));

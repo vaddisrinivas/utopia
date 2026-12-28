@@ -201,3 +201,36 @@ describe("what runs with nobody watching", () => {
     expect(rows("rules")[0]).toMatchObject({ n: 0 });
   });
 });
+
+it("an app's action that made a call and then failed or could not be saved is run once, by a workflow and by the runner's queue", async () => {
+  await import("@utopia/native/device"); const { allowApp } = await import("@utopia/runtime/connectors"), { createServer } = await import("node:http");
+  const got: string[] = [], real = globalThis.fetch, shut = createServer(), port = async (x: typeof shut) => { await new Promise<void>((ok) => x.listen(0, "127.0.0.1", ok)); return (x.address() as { port: number }).port; }, down = await port(shut); await new Promise((ok) => shut.close(ok));
+  const s = createServer((q, r) => {
+    const at = q.url!, hop = Number(at.slice(4)) || 0, json = { "content-type": "application/json" }; got.push(at);
+    if (at === "/cut") q.socket.destroy(); else if (at === "/no") r.writeHead(400, json).end('{"message":"connect ECONNREFUSED 10.0.0.5"}');
+    else if (hop) r.writeHead(hop, { location: `http://127.0.0.1:${down}/next` }).end(); else r.writeHead(200, { ...json, ...(at === "/page" && { link: '<https://shelf.example/shut>; rel="next"' }) }).end("[]");
+  }), up = await port(s);
+  vi.stubGlobal("fetch", (u: string, i: RequestInit) => { const x = new URL(u); if (x.pathname === "/shut") got.push("/shut"); return real(x.hostname === "shelf.example" ? `http://127.0.0.1:${x.pathname === "/shut" ? down : up}${x.pathname}` : u, i); });
+  const ops = ["ok", "no", "cut", "shut", "hop302", "hop307", "page"], call = (op: string) => ({ native: "connector", args: { use: `shelf.${op}` } }), twice = { gone: [call("ok"), { patch: "/list", id: "nope", with: { done: true } }], full: [call("ok"), { inc: "/n" }], locked: [call("ok"), { inc: "/n" }], half: [call("ok"), call("shut")] };
+  const once = [["no", ["/no"]], ["cut", ["/cut"]], ["half", ["/ok", "/shut"]], ["hop302", ["/hop302"]], ["hop307", ["/hop307"]], ["page", ["/page", "/shut"]], ["gone", ["/ok"]], ["shut", ["/shut"]]] as const, set = localStorage.setItem, data = library.data;
+  try {
+    install("mail", { list: [], n: 0 }, { ...Object.fromEntries(ops.map((o) => [o, [call(o)]])), ...twice }, { permissions: ["web"], connectors: [{ id: "shelf", name: "Shelf", base: "https://shelf.example", auth: { type: "none" }, ops: Object.fromEntries(ops.map((o) => [o, { name: o, method: "POST", path: `/${o}`, body: {}, ...(o === "page" && { page: { type: "link" } }) }])) }] });
+    allowApp("mail.shelf", "mail"); install("log", { lines: [] }, {}); library.setFlows("mail", true); library.setFlows("log", true); library.install(app("workflows", { flows: [] }, {}));
+    for (const [action, calls] of once) {
+      got.length = 0; library.save("workflows", { flows: [{ id: action, name: action, when: "added", on: "log/lines", steps: [{ run: `mail/${action}` }] }] });
+      runFlows("log", { lines: [] } as never, { lines: [{ id: action }] } as never);
+      await vi.waitFor(() => expect(library.inbox().some((n) => n.title.includes(action))).toBe(true), { timeout: 9000 }); await new Promise((ok) => setTimeout(ok, 1200));
+      expect.soft(got, `workflow: ${action}`).toEqual(calls);
+      expect.soft(flowRuns()[0].text, `workflow: ${action}`).toMatch(/wasn't sent again|isn't tried again by itself/);
+    }
+    for (const [action, calls] of [...once, ["full", ["/ok"]], ["locked", ["/ok"]]] as const) {
+      got.length = 0; let t = Date.now(); const jobs = new Map<string, string>();
+      const q = makeQueue({ store: { getItem: (k: string) => jobs.get(k) ?? null, setItem: (k: string, v: string) => void jobs.set(k, v) } as never, waits: [], now: () => t, exec: () => runHeadless("mail", action), requireJobToken: false, warn: () => undefined });
+      if (action === "full") localStorage.setItem = (k, v) => { if (k === "utopia:data:mail") throw new Error("QuotaExceededError"); store.set(k, v); };
+      if (action === "locked") library.data = (id) => (id === "mail" && got.length ? { $locked: true } : data(id)) as never; // locked while the call was out
+      q.accept({ idempotencykey: action, source: "d", data: { cap: `mail.${action}` } } as never); for (let i = 0; i < 5; i++) { await q.drain(); library.data = data; t += 700_000; } // unlocked again by the next try
+      localStorage.setItem = set; library.data = data;
+      expect.soft([got, q.items()[0].status], `queue: ${action}`).toEqual([calls, "dead"]);
+    }
+  } finally { localStorage.setItem = set; library.data = data; vi.stubGlobal("fetch", real); s.close(); }
+}, 60_000);

@@ -186,6 +186,16 @@ describe("data too big for one letter", () => {
     expect(pq.pending()).toEqual([]);
   });
 
+  it("an app full of emoji arrives whole in a store that keeps UTF-8, wherever the parts are cut", () => {
+    const P = kv(), utf8 = { ...P, get: P.get, set: (k: string, v: string) => P.set(k, Buffer.from(v, "utf8").toString("utf8")) };
+    for (const lead of ["", "a"]) {
+      const file = JSON.stringify({ name: lead + "🏃".repeat(6000) }), parts = appLetters(`x${lead}`, file)!;
+      expect(parts.length).toBeGreaterThan(3);
+      expect(parts.map((l) => assemble(utf8, l)).at(-1)).toBe(`x${lead}`);
+      expect(P.get(`pkg:x${lead}`)).toBe(file);
+    }
+  });
+
   it("when the receiver's agreement differs it says so, and the sender then sends everything", () => {
     const W = kv(), P = kv(), q = outbox(W);
     q.mark("x");

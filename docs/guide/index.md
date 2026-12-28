@@ -46,6 +46,7 @@ Search above, or start here:
 - [Recipient requests](recipient-requests.md): a person an app is shared with asks for a change instead of editing.
 - [Calls](calls.md): voice and video calls are not built yet.
 - [Agents Studio](agents.md): save agents with tools and a schedule.
+- [Workflows with n8n](n8n.md) or any other web address.
 - [Background runs](background-runs.md) and the [always-on runner](runner.md).
 - [Bots and scripts](bots.md): a bot on another computer reads and adds to one shared app.
 - [MCP](mcp.md): MCP servers as connectors, and agents reaching your apps.

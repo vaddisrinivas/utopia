@@ -18,12 +18,12 @@ provide("chat", "The conversation with Ask Utopia: answers with their tool steps
 });
 let typed = "", mine = false; // the line brought here (`?q=`) by a link, or while there is no AI to send it to: it waits in the box; the line came from Utopia itself
 ops("chat", {
-  send: ["Send a message; returns the words back when they could not be sent", "text:string", (a) => to(async (e) => { const text = String(a.text ?? ""); await e.send(text); return e.view().error.length ? text : ""; }), "string"],
+  send: ["Send a message; returns the words back when they could not be sent", "text:string", (a) => to(async (e) => { const text = String(a.text ?? ""); const went = await e.send(text); return !went || e.view().error.length ? text : ""; }), "string"],
   approve: ["Allow or refuse one step that waits for a tap", "id:string ok:boolean", (a) => to((e) => e.act.approve(String(a.id), !!a.ok))],
   allow: ["Allow every step of an answer that waits for a tap", "m:string", (a) => to((e) => e.act.allow(String(a.m)))],
   undo: ["Undo what a step changed", "m:string j:number", (a) => to((e) => e.act.undo(String(a.m), Number(a.j)))],
   cloud: ["Send the next request to your cloud key, or back to this device's AI", "", () => to((e) => e.act.cloud())],
-  dictate: ["Say a message", "", () => to((e) => e.act.dictate())],
+  dictate: ["Say a message", "", () => to((e) => e.act.dictate()), "string"],
   speak: ["Read an answer aloud", "m:string", (a) => to((e) => e.act.speak(String(a.m)))],
   make: ["Start Create from an answer and the question before it", "m:string prev:string", (a) => to((e) => e.act.make(String(a.m), String(a.prev)))],
   saving: ["Choose an answer to keep as a note (empty closes the choice)", "m:string", (a) => to((e) => e.act.saving(String(a.m ?? "")))],

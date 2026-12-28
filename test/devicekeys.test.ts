@@ -36,12 +36,10 @@ beforeEach(() => setRoot(CODE));
 describe("device keys", () => {
   it("enable moves the relay space off the code: the code alone no longer opens it", async () => {
     const r = relay(), a = keep(), before = space2(CODE);
-    expect(before.old).toBeTruthy();
     expect(await round(a, CODE, r.io, "Mac")).toBe("off"); // nothing on: sync is as before
     await enable(a, CODE, r.io, "Mac");
     const now = space2(CODE);
     expect(now.id).not.toBe(before.id);
-    expect(now.old).toBeUndefined();
     const blob = seal(now.key, { secret: 1 }, now.id, 1);
     expect(() => open(before.key, blob, before.id, 1)).toThrow();
     expect(() => open(codeMaster(CODE), blob)).toThrow();

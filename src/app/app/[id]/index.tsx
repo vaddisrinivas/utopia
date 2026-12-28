@@ -1,7 +1,7 @@
 import { Stack, useIsFocused, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useMemo } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { endDemo, Replay, trackFor, useDemo } from "../../../shell/demo";
 import { AppPage, AppView } from "@utopia/core/AppView";
 import { Hoist, HeadPrimary, useChrome } from "@utopia/core/chrome";
@@ -11,14 +11,14 @@ import { LockCover, LockedApp, UnderLock, useCover } from "../../../shell/Locked
 import { AskFirst } from "../../../shell/AskFirst";
 import { SysApp } from "../../../shell/sys";
 import { useApp } from "../../../shell/useApp";
-import { Tabbed } from "../../../shell/Tabbed";
+import { Tabbed, TvBar } from "../../../shell/Tabbed";
 
 /** An app on its own screen: the frame (top bar, ⋯ menu, notes under it) is the `appframe` system app; this mounts the app and the bridge under it (useApp).
  * What the app's screens hand up (renderer/chrome.ts) is drawn here once: the primary action beside the ⋯ in the one bar, its other actions in that ⋯ menu,
  * and its sections around the content (shell/Tabbed; ADR 0063 keeps routes thin). */
 export default function AppScreen() {
-  const { id, solo, screen } = useLocalSearchParams<{ id: string; solo?: string; screen?: string }>(); // utopia://app/<id>/<screen> opens that screen of the app
-  const a = useApp(id, solo, screen), chrome = useChrome();
+  const { id, solo, screen, entry } = useLocalSearchParams<{ id: string; solo?: string; screen?: string; entry?: string }>(); // utopia://app/<id>/<screen> opens that screen of the app
+  const a = useApp(id, solo, screen, entry), chrome = useChrome();
   const rt = a.runtime, { st, empty } = useDemo(rt), demo = st.playing;
   const frame = { id, here: "1", ...a.mode, ...(empty ? { empty: "1" } : {}) }, own = tinted(a.runtime?.pkg.utopia.color), accent = own?.accent ?? theme.color.accent, ink = own?.accentText ?? theme.color.accentText;
   // Only the focused app hands its tabs and menu up: with one screen per app id the one underneath stays mounted, and two apps publishing took turns forever (PublishTabs, Maximum update depth).
@@ -30,8 +30,8 @@ export default function AppScreen() {
   return (
     <View style={{ flex: 1 }}>
       {a.wears && <StatusBar style={a.ink} />}
-      <Stack.Screen options={opts} />
-      <Tabbed tabs={chrome.tabs} accent={accent} show={!!a.runtime && !shut}>
+      <Stack.Screen options={Platform.isTV ? { ...opts, headerShown: false } : opts} />
+      <Tabbed tabs={chrome.tabs} accent={accent} show={!!a.runtime && !shut} bar={Platform.isTV && !shut ? <TvBar title={a.header.title}>{opts.headerRight()}</TvBar> : null}>
           <AppPage contentContainerStyle={a.runtime ? wide : undefined} keyboardShouldPersistTaps="handled">
             {demo === id && a.runtime && trackFor(id) ? <View style={{ minHeight: 560, flex: 1 }}><Replay pkg={a.runtime.pkg} track={trackFor(id)!} onDone={endDemo} /></View>
               : a.runtime ? <UnderLock cover={cover}><SysApp id="appframe" params={{ ...frame, part: "bar", ...a.pick }} refresh={a.tick + st.n} /><Hoist.Provider value={on && !shut}><AppView key={a.gen} runtime={a.runtime} /></Hoist.Provider>{empty ? <SysApp id="appframe" params={{ ...frame, part: "foot" }} refresh={a.tick + st.n} /> : null}</UnderLock>

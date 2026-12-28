@@ -35,8 +35,12 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("publishing an update", () => {
   it("writes manifests that verify and files named by their hash, and keeps three versions", async () => {
-    const out = at("site");
-    for (const n of [1, 2, 3, 4]) await publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", out, "--from", exported(n));
+    const out = at("site"), keys = new Set<string>();
+    for (const n of [1, 2, 3, 4]) {
+      expect((await publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", out, "--from", exported(n))).stdout).toMatch(/^WARN the yearly certificate ends in [01] days/m); // the test's own lasts a day
+      keys.add(/"launchAsset":\{[^}]*"key":"([^"]+)"/.exec(readFileSync(join(out, "ios-1"), "utf8"))![1]!);
+    }
+    expect(keys.size).toBe(4); // a phone never downloads a key it already holds: one shared key left it on its first update's code
     const [, manifest, chain] = readFileSync(join(out, "ios-1"), "utf8").split("--utopia-update");
     const body = manifest!.slice(manifest!.indexOf("\r\n\r\n") + 4, -2), sig = /sig="([^"]+)"/.exec(manifest!)![1]!;
     const leaf = new X509Certificate(chain!.slice(chain!.indexOf("-----BEGIN")));

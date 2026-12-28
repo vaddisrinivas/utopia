@@ -6,10 +6,10 @@
 import { readFileSync } from "node:fs";
 import type { Frame, Page } from "@playwright/test";
 import { gameId, hex } from "@utopia/spec/gameEntry";
-import { boardPage, check, confirmSync, relay, test, url } from "./fixtures";
+import { boardPage, check, confirmSync, expect, relay, test, url } from "./fixtures";
 
 const pct = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(q * xs.length))] ?? NaN;
-const game = (p: Page): Frame => p.frames().find((f) => f !== p.mainFrame())!;
+const game = (p: Page): Frame => p.frames().find((f) => f.parentFrame()?.parentFrame())!;
 
 // ---- the games, as a catalog would serve them (answered inside the page: nothing is hosted)
 const shim = readFileSync("src/games/utopia-game.js");
@@ -53,6 +53,7 @@ test(`play together live: four phones and a host (${scheme})`, async ({ person }
     await host.goto(`${url}/game/${games[which].id}?url=${encodeURIComponent(`https://games.test/${which}/entry.json`)}`, { waitUntil: "load" });
     await host.getByRole("button", { name: /Add and play|^Play$/ }).click();
     await host.locator("iframe[title=Game]").waitFor();
+    await expect.poll(() => !!game(host), { message: "the game's own frame is there", timeout: 5_000 }).toBe(true); // it comes a moment after the frame around it
   };
   const codeOf = async () => { const t = host.getByLabel("Code", { exact: true }); await t.waitFor(); return ((await t.textContent()) ?? "").trim(); };
   const letIn = async (code: string) => {

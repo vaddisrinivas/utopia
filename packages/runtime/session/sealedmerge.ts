@@ -90,15 +90,27 @@ function whole(app: string, a: Version, b: Version): Version {
   for (const [r, cells] of b.rest) rows.set(r, { ...Object.fromEntries(Object.entries(cells).filter(([k]) => A.get(r)?.[k] === undefined)), ...rows.get(r) });
   return { ...b, rows: [...rows] };
 }
+/** `v` without the entries `other` had, deleted so long ago that it no longer says so: every field of one is that old, and its writer's edits up to then are in `other`. One edited since stays whole. So does one stamped without the lock (by the device itself, not by a writer of the lock's): with a clock set back such a stamp can be older than one made before it. */
+function forgotten(app: string, v: Version, other: Version, now: number): Version {
+  if (v.rows || other.rows || v.old || other.old) return v;
+  const paths = (r: string) => { const p = parseJson<unknown[]>(r); return p.flatMap((x, i) => (Array.isArray(x) ? [JSON.stringify(p.slice(0, i + 1))] : [])); };
+  const there = new Set([...rowsOf(app, other.data).keys(), ...Object.keys(other.t)].flatMap(paths)), rows = rowsOf(app, v.data), root = (r: string) => paths(r).find((p) => !there.has(p));
+  const known = (stamp = OLD, [last, device] = other.seen[decode(stamp)[2]] ?? ["", ""]) => stamp > OLD && timeOf(stamp) < now - HORIZON && last >= stamp && !!device && device !== decode(stamp)[2];
+  const kept = new Set([...rows].flatMap(([r, cells]) => (Object.keys(cells).every((c) => known(v.t[r]?.[c])) ? [] : [root(r)])));
+  const left = [...rows].filter(([r]) => { const e = root(r); return !e || kept.has(e); });
+  return left.length < rows.size ? { ...v, rows: left } : v;
+}
+/** What both together have seen. Of some fields only (`rows`) it is those: what else their device knew isn't in there, and who has them hasn't seen it. */
+const within = (v: Version): Version["seen"] => (!v.rows ? v.seen : Object.fromEntries(Object.entries(v.seen).flatMap(([w, [, device]]) => { const last = Object.values(v.t).flatMap((c) => Object.values(c)).filter((x) => decode(x)[2] === w).sort().at(-1); return last ? [[w, [last, device]]] : []; })));
 /** Two versions of an app's data as one, the same whichever way round, and what a person still has to choose. The screen's own state stays `a`'s. */
 export function merged(app: string, a0: Version, b0: Version, now: number): { version: Version; asks: Conflict[] } {
-  const { a, b, asks } = untimed(app, a0, whole(app, a0, b0)), off = offOf(a, b), s = load(content(older(a, b), off) as never);
+  const { a, b, asks } = untimed(app, forgotten(app, a0, b0, now), whole(app, a0, forgotten(app, b0, a0, now))), off = offOf(a, b), s = load(content(older(a, b), off) as never);
   take(s, { crdt: content(older(b, a), off) }, PAST, { own: true });
   const [[all]] = s.getMergeableContent() as unknown as [[Record<string, [Record<string, [Cells]>]>]], t: Version["t"] = {};
   for (const [r, [cells]] of Object.entries(all.j?.[0] ?? {})) for (const [c, [x, was]] of Object.entries(cells)) for (const stamp of [moved(was, -off)]) if (timeOf(stamp) > 1 && (x != null || timeOf(stamp) > now - HORIZON)) (t[r] ??= {})[c] = stamp;
   const data = (snapshot(s) as { data?: Record<string, Json> }).data?.[app] ?? {}, mine = a0.data;
   const kept = isObj(data) && isObj(mine) ? onMyScreen(data, mine, FORM) : data;
-  return { version: { ...oldOf(a0, b0), data: kept, t, seen: newest(a.seen, b.seen) }, asks: [...asks, ...conflicts(s).map((c) => named(c, off))] };
+  return { version: { ...oldOf(a0, b0), data: kept, t, seen: newest(within(a0), within(b0)) }, asks: [...asks, ...conflicts(s).map((c) => named(c, off))] };
 }
 /** Where `b` has a field of `v` otherwise and nothing says which is newer, as the lock of `v` sealed no times: `b` as it wins at every such field; undefined when there is none. */
 export function unsure(app: string, v: Version, b: Version): Version | undefined {

@@ -8,7 +8,7 @@ import { ops, provide, system } from "../capabilities";
 import { waitingRows } from "./agents";
 import { makeRequests } from "@utopia/sync/requests";
 
-import { w, nm } from "../strings/localize";
+import { w, nm } from "../strings/localize"; import { plain } from "@utopia/util/say";
 import { ago as agoText, locale } from "../strings";
 import { lazyApp } from "./kit";
 const app = lazyApp("inbox");
@@ -31,7 +31,7 @@ let coming: { head: string; lines: { text: string }[] }[] = []; // the reminders
 
 /** `/inbox`: one inbox for every app, reminders they set and what your workflows did; opening it marks them seen (home's badge). Each says why it came, and the reminders still to come say why one might not. */
 provide("inbox", "What apps and workflows left in the inbox, the conflicts waiting, and the reminders still to come (opening it marks them seen)", () => {
-    const notes = library.inbox().map((x) => { const a = library.get(x.app), shut = closed(x.app), n = shut ? { app: x.app, at: x.at, title: shut, body: "", src: undefined } : x; return { icon: a?.utopia.icon ?? "", color: a?.utopia.color ?? "", title: n.title, body: n.body ? [{ text: n.body }] : [], why: wise(n.src, a ? nm(a) : n.app) ? [{ text: wise(n.src, a ? nm(a) : n.app) }] : [], ago: ago(n.at), open: a ? [{ app: n.app, label: w("Open {name}: {title}", { name: a.name, title: n.title }) }] : [] }; });
+    const notes = library.inbox().map((x) => { const a = library.get(x.app), shut = closed(x.app), n = shut ? { app: x.app, at: x.at, title: shut, body: "", src: undefined } : x; return { icon: a?.utopia.icon ?? "", color: a?.utopia.color ?? "", title: n.title, body: n.body ? [{ text: plain(n.body) }] : [], why: wise(n.src, a ? nm(a) : n.app) ? [{ text: wise(n.src, a ? nm(a) : n.app) }] : [], ago: ago(n.at), open: a ? [{ app: n.app, label: w("Open {name}: {title}", { name: a.name, title: n.title }) }] : [] }; });
     const n = byRecord(library.conflicts().filter((c) => !c.done)).length;
     const waiting = waitingRows(), asked = makeRequests(globalThis.localStorage).list().filter((r) => r.status === "open" || r.status === "conflict");
     return { requests: asked.map((r) => ({ id: r.id, title: w("{from} asks to change {record}", { from: r.from, record: `${nm(library.get(r.app), r.app)} · ${r.record}` }), body: closed(r.app) || Object.entries(r.change).map(([k, v]) => `${k}: ${v === null ? w("(remove)") : String(v)}`).join(", ") })), waiting, waitHead: waiting.length ? [{}] : [], conflicts: n ? [{ text: n === 1 ? w("Two devices changed the same thing. Both versions are kept until you choose.") : w("{n} things were changed on two devices. Both versions are kept until you choose.", { n }), label: w("Review conflicts") }] : [], notes, empty: notes.length || waiting.length || asked.length ? [] : [{}], any: notes.length ? [{}] : [], coming };

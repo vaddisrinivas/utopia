@@ -4,12 +4,11 @@
 import { AppState, Linking } from "react-native";
 import { library } from "@utopia/device/device";
 import { lockedApp } from "@utopia/device/lock";
-import { workOf } from "@utopia/net/manage";
 import { onRules } from "@utopia/net/rules";
 import { onMode, shownApps } from "@utopia/device/modes";
 import { onAccess } from "@utopia/runtime/perms";
 import { indexApp, osItems, type OSItem } from "@utopia/runtime/search";
-import { isLocked } from "@utopia/runtime/shut";
+import { mayShow } from "@utopia/runtime/shut";
 import { isGameApp } from "@utopia/spec/gameEntry";
 import { onLocks } from "@utopia/sync/applock";
 import { desktop } from "@utopia/sync/desktop";
@@ -48,7 +47,7 @@ function wanted(on: string[]): OSItem[] {
   const out: OSItem[] = [], one = lockedApp();
   for (const app of shownApps(library.all())) {
     const id = app.utopia.id;
-    if (out.length >= IN_ALL || !on.includes(id) || (one && one !== id) || !library.granted(id) || isLocked(id) || workOf(id) || isGameApp(id)) continue;
+    if (out.length >= IN_ALL || !on.includes(id) || (one && one !== id) || !library.granted(id) || !mayShow(id, "kept") || isGameApp(id)) continue;
     const items = osItems(indexApp(app, newest(library.data(id) ?? {}, Math.min(PER_APP, IN_ALL - out.length)))); // never the sample data an app starts with
     out.push(...items.map((i) => ({ ...i, title: i.title.slice(0, TEXT), subtitle: i.subtitle.slice(0, TEXT) })));
   }

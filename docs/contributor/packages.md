@@ -17,7 +17,7 @@ Back to the [contributor guide](index.md).
 | `packages/connectors/` | Connector catalogue (ids, auth shapes) | Reference is generated from it |
 | `packages/import/` | Importers: Notion, Todoist, Keep, Apple Notes, CSV | |
 | `packages/drime/` | Drime client and store | |
-| `packages/forge/` | Compiles `specs/*.jsonl` into apps | `npm run forge` |
+| `packages/forge/` | Nothing now: only its `package.json`, which the lockfile names. The TypeScript SDK is on the `tools` branch | [ADR 0067](../decisions/0067-app-spec-3.md) |
 | `packages/types/` | Shared data type registry as JSON | Data, not code |
 | `packages/profiles/` | Build profiles (for example `slim.json`) | |
 | `apps/` | Every app, one `.utopia.json` each, plus `apps/system` (Settings sections as A2UI packages) | Source of truth |
@@ -47,4 +47,4 @@ Shared helpers live once in `packages/util` (`hash.ts`: `hash32`, `sha256hex`, `
 
 Invite, share, sync, workspace and live codes are found in pasted text by one function, `findCode` in `packages/runtime/session/findcode.ts` (re-exported by `runtime/onebox`); it sits in `runtime` so `onebox` can use it without a `runtime` to `sync` cycle.
 
-Haptics have one table, `packages/util/feel.ts` (`HAPTIC_MS`, `HAPTIC_USE`): the phone `haptic` op reads it, and a toast that takes something away carries Undo (`toast(msg, undo)`; `metrics().clear()` returns its undo).
+Haptics have one table, `packages/util/feel.ts` (`HAPTIC_MS`). Pick a kind by its meaning: `select` a selection changed, `light` a plain tap, `medium` a drag snapped or a sheet settled, `heavy` a hard stop or a big action landed, `success` something was saved or finished, `warning` something was taken away, `error` an action failed. The phone `haptic` op reads the table, and a toast that takes something away carries Undo (`toast(msg, undo)`; `metrics().clear()` returns its undo).

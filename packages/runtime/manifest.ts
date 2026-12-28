@@ -2,7 +2,7 @@ import { manifest as validateManifest } from "@utopia/util/validators.gen.js"; /
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { canon } from "@utopia/util/json";
 import { b64, unb64 } from "@utopia/util/bytes";
-import { satisfies } from "./modules";
+import { satisfies } from "@utopia/spec/src/modules";
 import type { PackageManifest } from "../../spec/v3/package";
 
 // ---- ADR 0068: one package format (manifest, ed25519 signature, plugin API) ----

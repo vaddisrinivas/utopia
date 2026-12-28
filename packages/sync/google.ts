@@ -13,7 +13,8 @@ import { passkeyPrf } from "./webPasskey";
 import type { Store } from "./folder";
 
 const SYNC = "utopia-sync.json", KEYS = "utopia-keys.json", OVER = "over";
-const json = async <T,>(s: Store, n: string, none: T): Promise<T> => { try { return JSON.parse((await s.read(n)) ?? "null") ?? none; } catch { return none; } };
+/** `none` is for a file that isn't there or holds nothing usable; one that couldn't be read throws, as writing over it would lose what it holds. */
+const json = async <T,>(s: Store, n: string, none: T): Promise<T> => tryParse<T | null>(await s.read(n), null) ?? none;
 const need = async (ask = true) => (await appData(ask)) ?? Promise.reject(new Error("Sign in with Google first"));
 
 const opens = (code: string, f: { rev?: number; blob?: string }) => { try { return openFor(space2(code), f.blob!, f.rev ?? 0) !== undefined; } catch (e) { return e instanceof Newer; } };

@@ -1,4 +1,4 @@
-// The apps brand.json's `bundle` names (starters, solo, lock) must exist in apps/. One rule for fork:init and brand:check (docs/guide/fork.md).
+// The apps brand.json's `bundle` names (starters, solo, lock) must exist in apps/. One rule for brand:check and fork-init (on the tools branch) (docs/guide/fork.md).
 import { readdirSync } from "node:fs";
 
 export type BundleApps = { starters?: string[]; solo?: string; lock?: string };

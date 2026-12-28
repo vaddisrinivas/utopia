@@ -32,7 +32,7 @@ class UtopiaWatchModule : Module() {
     // Erasing (packages/native/erase.ts): the letters kept here go, and a watch with Utopia on it is told to erase itself. 0 only once it has said it did.
     AsyncFunction("wipe") {
       val ctx = appContext.reactContext ?: throw IllegalStateException("Utopia is not running")
-      File(ctx.filesDir, "watch-inbox.jsonl").delete()
+      for (n in listOf("watch-inbox.jsonl", "watch-inbox.jsonl.tmp")) File(ctx.filesDir, n).delete()
       val has = runCatching { Tasks.await(Wearable.getCapabilityClient(ctx).getCapability("utopia_watch", CapabilityClient.FILTER_ALL)).nodes.isNotEmpty() }.getOrDefault(false)
       if (!has || File(ctx.filesDir, "watch-erased").exists()) return@AsyncFunction 0
       last.clear()

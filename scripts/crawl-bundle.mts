@@ -1,7 +1,7 @@
 // Runs the click-everything crawler (test/e2e/crawl.spec.ts) and builds the review bundle: review/bundle/<run>/index.html, one static page with every app,
 // its pass/flag counts and a timeline of steps (thumbnail, action, UI diff, data diff). Script only, no model. Output is gitignored (review/).
 //   npx tsx scripts/crawl-bundle.mts --apps fuel-log,showcase --sizes phone,desktop --themes light
-//   --apps a,b | --family money     which apps (default: every app and system app)
+//   --apps a,b | --family money     which apps (default: every kept app and system app)
 //   --sizes phone,tablet,desktop,tv  --themes light,dark   (default phone,desktop and light)
 //   --steps 40 --depth 3 --no-axe    bounds per app and size; --no-axe skips the contrast and a11y rules
 //   --run <id>                       the run id (default: the time); --shard 1/4 runs a quarter (every shard of one run writes the same folder, then --index-only)

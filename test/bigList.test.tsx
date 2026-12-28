@@ -3,16 +3,16 @@
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { pool } from "@utopia/capabilities/compute/pool";
-import { arraySource, poolSource, type RowSource } from "@utopia/capabilities/compute/rows";
+import { arraySource, type RowSource } from "@utopia/capabilities/compute/rows";
 import { BigList, useRowWindow } from "@utopia/core/bigList";
 import { Text } from "react-native";
 import "./stubs/layout";
 
 const N = Number(process.env.NN ?? 1_000_000);
 const counted = (): { src: RowSource; asked: number[] } => {
-  const asked: number[] = [], p = pool({ rows: (i) => { const { count, from, to } = i as { count?: boolean; from: number; to: number }; if (count) return N; asked.push(from); return Array.from({ length: to - from }, (_, k) => ({ id: from + k, name: `row ${from + k}` })); } }, () => undefined);
-  return { src: poolSource(p, "rows"), asked };
+  const asked: number[] = [];
+  const slice = async (from: number, to: number) => (asked.push(from), Array.from({ length: to - from }, (_, k) => ({ id: from + k, name: `row ${from + k}` })));
+  return { src: { count: async () => N, slice }, asked };
 };
 
 describe("a million-row list", () => {
@@ -45,6 +45,21 @@ describe("a million-row list", () => {
     expect(result.current.loaded()).toBe(2);
     expect(await read(0)).toBeUndefined();
     expect(asked.filter((f) => f === 0)).toHaveLength(2);
+  });
+  it("a page still on its way for the last source is never shown as this one's", async () => {
+    let late = () => {};
+    const of = (name: string, wait?: Promise<void>): RowSource => ({ count: async () => 5, slice: async () => { await wait; return Array.from({ length: 5 }, (_, i) => ({ id: `${name}${i}` })); } });
+    const { result, rerender } = renderHook(({ src }) => useRowWindow(src).row(0), { initialProps: { src: of("old", new Promise((r) => (late = r))) } });
+    await act(async () => {}); rerender({ src: of("new") }); await act(async () => {});
+    await act(async () => late());
+    expect(result.current).toEqual({ id: "new0" });
+  });
+  it("a page that could not be read is asked for again when its row is next drawn", async () => {
+    let n = 0;
+    const src: RowSource = { count: async () => 5, slice: async () => { if (!n++) throw new Error("busy"); return [{ id: "ok" }]; } };
+    const { result, rerender } = renderHook(() => useRowWindow(src).row(0));
+    await act(async () => {}); rerender(); await act(async () => {});
+    expect(result.current).toEqual({ id: "ok" });
   });
   it("sources: an array source windows its rows", async () => {
     const s = arraySource([{ a: 1 }, { a: 2 }, { a: 3 }]);

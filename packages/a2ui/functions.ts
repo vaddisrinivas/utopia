@@ -1,3 +1,4 @@
+import { found } from "./regexRun";
 import { format } from "date-fns/format"; // the one function, not all of date-fns (Metro bundles a whole index)
 import type { Locale } from "date-fns";
 import { ar } from "date-fns/locale/ar";
@@ -30,7 +31,7 @@ const str = (v: unknown): string => (v === null || v === undefined ? "" : String
 /** Static safety check for the A2UI regex dialect (partial: length, disallowed syntax, nested unbounded quantifiers). */
 function checkRegexSafety(pattern: string): void {
   if ([...pattern].length > 256) throw new ExpressionError("regex pattern longer than 256 code points");
-  if (/\\[1-9]|\\k<|\(\?<[=!]|\(\?<[A-Za-z]|\\[pP]\{|\\c[A-Za-z]|\(\?[a-z]/.test(pattern))
+  if (/\\[1-9]|\\k<|\(\?<[=!]|\(\?<[A-Za-z]|\\[pP]\{|\\c[A-Za-z]|\(\?[a-z-]/.test(pattern))
     throw new ExpressionError("regex uses syntax outside the A2UI dialect");
   if (/\([^()]*[*+}][^()]*\)\s*([*+]|\{\d+,\d*\})/.test(pattern)) throw new ExpressionError("regex has nested unbounded quantifiers");
 }
@@ -102,7 +103,7 @@ export const basicFunctions: Record<string, A2uiFunction> = {
       checkRegexSafety(p);
       const v = str(value);
       if ([...v].length > 4096) return { valid: false };
-      return new RegExp(p, "u").test(v) ? ok : fail("PATTERN_MISMATCH", "Value has the wrong format");
+      return found(new RegExp(p, "u"), v) ? ok : fail("PATTERN_MISMATCH", "Value has the wrong format");
     },
   },
   length: {

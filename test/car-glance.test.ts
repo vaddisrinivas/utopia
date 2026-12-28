@@ -8,6 +8,7 @@ vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-c
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ AppState: { addEventListener: () => ({ remove: () => undefined }), currentState: "background" } })) }));
 vi.mock("@utopia/ai/brain", () => ({ probeDevice: async () => undefined }));
 vi.mock("@utopia/device/device", () => ({ library: { onSave: () => () => undefined } }));
+vi.mock("@utopia/util/libraryPort", async (orig) => ({ ...(await orig<object>()), library: { get: (id: string) => (id ? { utopia: { id } } : null), data: () => undefined } }));
 vi.mock("@utopia/device/glance", () => ({ glance: (_max?: number, mine?: boolean) => ({ v: 1, at: 1, apps: mine ? [] : [{ id: "work" }], n: ++m.n }) }));
 vi.mock("@utopia/device/quick", () => ({ linkOf: () => "", onQuick: () => () => undefined, withApps: () => [] }));
 vi.mock("../packages/device/watchLink", () => ({ watchAsks: (f: typeof m.wrist) => ((m.wrist = f), () => undefined), watchGlanceTo: () => undefined }));
@@ -53,6 +54,11 @@ describe("a car's asks", () => {
     await m.ask!({ id: "2", json: JSON.stringify({ do: "run", app: "water", action: "clear_log", via: "car" }) });
     expect(await m.wrist!({ id: "w2", do: "run", app: "water", action: "clear_log" })).toBe("Confirm in Water log");
     expect(m.told).toEqual([["Confirm in Water log", open], ["Confirm in Water log", open]]);
+  });
+  it("of a locked app, also while it is open, Siri and the car say no word of an entry", async () => {
+    const { setShutCheck } = await import("@utopia/runtime/shut"); m.done = { ok: true, text: "Added Secret to Till" }; setShutCheck(() => false, (id) => id === "till");
+    for (const app of ["till", "water"]) await m.ask!({ id: app, json: JSON.stringify({ do: "add", app, text: "Secret" }) });
+    setShutCheck(() => false, () => false); expect(m.reply.map((r) => /Secret/.test(r[1]))).toEqual([false, true]);
   });
   it("of a managed workspace's app, Siri and the car say that it is done, and no word of an entry; of an own app as before", async () => {
     m.done = { ok: true, text: "Added Secret to Till" }; vi.mocked(workOf).mockImplementation((id) => id === "till");

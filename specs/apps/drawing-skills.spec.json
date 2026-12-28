@@ -56,7 +56,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "pages"
  },
  "extras": {
   "computed": {
@@ -64,7 +65,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/drills"
+      "@path": "/view/counted"
      },
      "by": "area",
      "field": "pages"
@@ -79,7 +80,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/drills"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -134,20 +135,12 @@
    ],
    "bump": [
     {
-     "patch": "/drills",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "pages": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -206,6 +199,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/pages"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/pages"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/drills",
          "id": {
           "@path": "/ui/editing"
@@ -213,9 +232,6 @@
          "with": {
           "drill": {
            "@path": "/draft/drill"
-          },
-          "pages": {
-           "@path": "/draft/pages"
           },
           "area": {
            "@call": "first",
@@ -470,7 +486,18 @@
      {
       "drill": "x",
       "pages": 0,
-      "area": "x"
+      "area": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

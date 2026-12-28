@@ -47,7 +47,8 @@ outside world to both, the way n8n nodes do, while apps stay JSON: no app code e
 None are built in: the table (`packages/runtime/builtins.ts`) is empty, so a name alone (`"notion"`) finds nothing. An MCP
 server can stand in for a service.
 
-n8n is how Utopia reaches the long tail: an app or a Workflow calls an n8n webhook, and n8n's 400+ nodes do the rest.
+n8n is how Utopia reaches the long tail: a Workflow calls an n8n webhook, and n8n's 400+ nodes do the rest. The address is a server of
+yours that takes plain posts, made from the "Webhook" preset (`src/shell/sys/mcp-presets.json`); its answer is the step's result (ADR 0189).
 
 ## Using one
 

@@ -121,6 +121,16 @@ describe("relay round-trip through publish.ts", () => {
     expect((await fetch(url)).status).toBe(404);
   });
 
+  it("one of two formats turned off while the relay can't be reached stays on here, as the relay still serves it", async () => {
+    await setFormat("cal", "events", "page", true);
+    await setFormat("cal", "events", "json", true);
+    const url = link("cal", "events", "json");
+    for (const f of [async () => { throw new Error("offline"); }, async () => new Response("", { status: 500 })]) await expect(setFormat("cal", "events", "json", false, f as unknown as typeof fetch)).rejects.toThrow();
+    expect([(await fetch(url)).status, stateOf("cal", "events")!.formats]).toEqual([200, { page: true, json: true }]);
+    await setFormat("cal", "events", "json", false);
+    expect([(await fetch(url)).status, stateOf("cal", "events")!.formats]).toEqual([404, { page: true, json: false }]);
+  });
+
   it("revoke removes every format; a wrong key can't take someone's link down", async () => {
     await setFormat("cal", "events", "page", true);
     await setFormat("cal", "events", "rss", true);

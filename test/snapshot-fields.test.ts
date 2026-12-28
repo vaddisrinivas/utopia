@@ -12,11 +12,11 @@ it("what the shared folder shows, what a backup holds, what merges as one piece"
   expect(only({ order: [], locks: undefined, prefs: {} }, "file")).toEqual({ order: [] });
 });
 
-it("utopia.json keeps its fields and their order, and the rest travels in the merge content only", async () => {
+it("utopia.json keeps its fields, in one order on every device (by name), and the rest travels in the merge content only", async () => {
   const files = new Map<string, string>();
   const s: Store = { name: "t", url: async () => "", list: async () => [...files.keys()], read: async (n: string) => files.get(n) ?? null, write: async (n: string, t: string) => void files.set(n, t), readBytes: async () => null, writeBytes: async () => undefined, remove: async (n: string) => void files.delete(n) };
   await syncFolder(s, { order: ["a"], apps: { a: { name: "A" } as never }, data: { a: { n: 1 } }, grants: { a: true }, signers: { a: "k" }, folders: [{ id: "f", name: "F", apps: ["a"] }], locks: { a: { s: "x" } }, prefs: { "utopia:lang": "te" }, revoked: { p: 9e15 } }, null);
-  expect(Object.keys(JSON.parse(files.get("utopia.json")!))).toEqual(["app", "order", "folders", "grants", "signers", "locks", "sums"]);
+  expect(Object.keys(JSON.parse(files.get("utopia.json")!))).toEqual(["app", "folders", "grants", "locks", "order", "signers", "sums"]);
   const late = crdt.load();
   crdt.take(late, JSON.parse(files.get("utopia.crdt.json")!));
   expect(crdt.snapshot(late)).toMatchObject({ prefs: { "utopia:lang": "te" }, revoked: { p: 9e15 } });

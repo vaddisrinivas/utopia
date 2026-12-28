@@ -68,6 +68,34 @@ describe("orders in the device list", () => {
     }
   });
 
+  it("one given while another device, or this one, removes a third arrives at whoever stays", async () => {
+    for (const giver of ["a", "b"] as const) for (let steps = 0; steps < 60; steps += 4) {
+      const t = await three(), { io, a, b, C } = t, me = t[giver];
+      await round(b, CODE, io, "B");
+      const going = revoke(a, io, C);
+      for (let i = 0; i < steps; i++) await Promise.resolve();
+      expect(ids(await addOrders(me, io, () => [order("1", { by: { id: me.st!.id, name: "x" } })])), "told that it was given").toEqual(["1"]);
+      await going;
+      for (let i = 0; i < 2; i++) { await round(b, CODE, io, "B"); for (const q of b.st!.ask ?? []) answer(b, q.by, true, q.outs); await round(a, CODE, io, "A"); }
+      await round(b, CODE, io, "B");
+      for (const d of [a, b]) expect(ids(await ordersAt(d.st, io)), `given by ${giver}, ${steps} steps in`).toEqual(["1"]);
+      expect(ids(ordersOf(a.st!.orders)).concat(ids(ordersOf(b.st!.orders)) as never)).toEqual(["1", "1"]);
+    }
+  });
+  it.each(["a", "b"] as const)("one numbered from what is there is given once, also when a removal takes it along before the relay says it has it: by %s", async (giver) => {
+    for (let steps = 0; steps < 80; steps += 2) {
+      const t = await three(), { io, a, b, C } = t, me = t[giver];
+      await round(b, CODE, io, "B");
+      const slow: Rooms = (s) => { const at = io(s); return { ...at, put: async (rev, blob) => { const ok = await at.put(rev, blob); for (let i = 0; i < 40; i++) await Promise.resolve(); return ok; } }; };
+      let made = 0;
+      const giving = addOrders(me, slow, (now) => [order(`${now.length + 1}-${++made}`, { by: { id: me.st!.id, name: "x" }, knows: ids(now) })]);
+      for (let i = 0; i < steps; i++) await Promise.resolve();
+      await Promise.all([giving, revoke(a, io, C)]);
+      for (let i = 0; i < 2; i++) { await round(b, CODE, io, "B"); for (const q of b.st!.ask ?? []) answer(b, q.by, true, q.outs); await round(a, CODE, io, "A"); }
+      await round(b, CODE, io, "B");
+      for (const d of [a, b]) expect(await ordersAt(d.st, io), `given by ${giver}, ${steps} steps in`).toHaveLength(1);
+    }
+  });
   it("a removal keeps the orders it is told to keep", async () => {
     const { io, a, B } = await three();
     await addOrders(a, io, () => [order("1", { to: "x" }), order("2", { to: B })]);

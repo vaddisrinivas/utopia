@@ -28,6 +28,10 @@ describe("PROOF-N1 part 2", () => {
     show({ v: ["Bakery"] }, { component: "ChoicePicker", value: { "@path": "/v" }, options: [{ label: "Meat", value: "Meat" }] });
     expect(screen.getByRole("radio", { name: /Bakery/ }).getAttribute("aria-checked")).toBe("true");
   });
+  it("a choice never made (its value is a list of nothing) adds no choice called null", () => {
+    show({ v: [null] }, { component: "ChoicePicker", value: { "@path": "/v" }, options: [{ label: "Meat", value: "Meat" }] });
+    expect(screen.getAllByRole("radio").map((r) => [r.textContent, r.getAttribute("aria-checked")])).toEqual([["Meat", "false"]]);
+  });
   it("a chart of nothing but zeros is a sentence", () => {
     show({ rows: [{ label: "2026-12-01", value: 0 }, { label: "2026-12-02", value: 0 }] }, { component: "Plot", data: { "@path": "/rows" } });
     expect(screen.getByText("Nothing to chart yet")).toBeTruthy();

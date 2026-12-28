@@ -9,6 +9,8 @@ const KEY = "utopia:approvals", MAX = 100;
 const read = (): Held[] => { try { return JSON.parse(ls().getItem(KEY) ?? "[]") ?? []; } catch { return []; } };
 const write = (l: Held[]) => { try { ls().setItem(KEY, JSON.stringify(l.slice(0, MAX))); } catch { /* a full store only loses the list */ } };
 
+const running = new Set<string>(); // approved and not finished: a second tap must not send or pay again
+
 export const inbox = {
   all: read,
   waiting: () => read().filter((h) => h.status === "waiting"),
@@ -23,8 +25,9 @@ export const inbox = {
   /** The person said yes: run it now through `run` (which keeps a version first and returns its undo point). Recorded in the audit trail for the agent that asked. */
   approve: async (id: string, run: (h: Held) => Promise<{ ok: boolean; text: string; undo?: Entry["undo"] }>): Promise<Held | null> => {
     const h = read().find((x) => x.id === id && x.status === "waiting");
-    if (!h) return null;
-    const r = await run(h).catch((e) => ({ ok: false, text: String(e), undo: undefined }));
+    if (!h || running.has(id)) return null;
+    running.add(id);
+    const r = await run(h).catch((e) => ({ ok: false, text: String(e), undo: undefined })).finally(() => running.delete(id));
     const done: Held = { ...h, status: r.ok ? "done" : "failed", text: r.text };
     write(read().map((x) => (x.id === id ? done : x)));
     audit({ who: h.who, cap: h.cap, ok: r.ok, ...(r.ok && r.undo && { undo: r.undo }), ...(!r.ok && { why: r.text }) });

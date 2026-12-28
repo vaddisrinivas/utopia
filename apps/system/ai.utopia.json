@@ -134,7 +134,7 @@
               }
             }
           },
-          {"id": "bar", "component": "Row", "align": "center", "children": ["saveBtns", "keyBtns", "browserBtns"]},
+          {"id": "bar", "component": "Row", "wrap": true, "align": "center", "children": ["saveBtns", "keyBtns", "browserBtns"]},
           {"id": "saveBtns", "component": "Row", "children": {"componentId": "saveBtn", "path": "/$sys/ai/own"}},
           {"id": "saveBtn", "component": "Button", "variant": "primary", "child": "saveText", "action": {"event": {"name": "save"}}},
           {"id": "saveText", "component": "Text", "text": "Save & test"},

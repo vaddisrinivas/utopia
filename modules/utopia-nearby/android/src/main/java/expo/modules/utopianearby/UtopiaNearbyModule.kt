@@ -40,6 +40,7 @@ class UtopiaNearbyModule : Module() {
   private val nsd get() = ctx.getSystemService(Context.NSD_SERVICE) as NsdManager
   private val resolving = Executors.newSingleThreadExecutor() // NsdManager resolves one service at a time
   // Not compiled, not run (lane PAIR). One writer per connection: a peer that stops reading holds up only its own.
+  // It is known before its socket is connected, and connecting is the writer's first job: lines sent meanwhile wait behind it.
   private class Conn(val socket: Socket, val incoming: Boolean) {
     val writer = Executors.newSingleThreadExecutor() // lines go out in order, and a close after the lines before it
     @Volatile var sent = false // the app has answered on it
@@ -65,20 +66,13 @@ class UtopiaNearbyModule : Module() {
     Function("connect") { id: String ->
       val p = peers[id] ?: return@Function null
       val conn = UUID.randomUUID().toString()
-      thread { try { adopt(conn, Socket(p.first, p.second), false) } catch (e: Exception) { emit("closed", mapOf("conn" to conn)) } }
+      out(conn, java.net.InetSocketAddress(p.first, p.second)) {}
       conn
     }
     Function("dial") { host: String, port: Int -> // a paired device's remembered address (the page dials only those; the same handshake proves who answers)
       if (port !in 1..65535) return@Function null
       val conn = UUID.randomUUID().toString()
-      thread {
-        try {
-          val s = Socket()
-          s.connect(java.net.InetSocketAddress(host, port), 5000)
-          emit("addr", mapOf("conn" to conn, "addr" to addr(s.inetAddress, port)))
-          adopt(conn, s, false)
-        } catch (e: Exception) { emit("closed", mapOf("conn" to conn)) }
-      }
+      out(conn, java.net.InetSocketAddress.createUnresolved(host, port)) { emit("addr", mapOf("conn" to conn, "addr" to addr(it.inetAddress, port))) }
       conn
     }
     Function("send") { conn: String, line: String ->
@@ -105,7 +99,7 @@ class UtopiaNearbyModule : Module() {
       override fun onUnregistrationFailed(i: NsdServiceInfo, code: Int) {}
     }.also { nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, it) }
     disc = object : NsdManager.DiscoveryListener {
-      override fun onServiceFound(i: NsdServiceInfo) { if (i.serviceName != name) resolving.execute { resolve(i) } }
+      override fun onServiceFound(i: NsdServiceInfo) { if (i.serviceName != name) resolving.execute { runCatching { resolve(i) } } } // it throws for one found as Utopia goes away
       override fun onServiceLost(i: NsdServiceInfo) { peers.remove(i.serviceName); emit("lost", mapOf("id" to i.serviceName)) }
       override fun onDiscoveryStarted(t: String) {}
       override fun onDiscoveryStopped(t: String) {}
@@ -138,11 +132,26 @@ class UtopiaNearbyModule : Module() {
     return if (h.contains(':')) "[$h]:$port" else "$h:$port"
   }
 
+  private fun out(conn: String, to: java.net.InetSocketAddress, up: (Socket) -> Unit) {
+    val c = Conn(Socket(), false)
+    conns[conn] = c
+    write(c) {
+      try {
+        c.socket.connect(if (to.isUnresolved) java.net.InetSocketAddress(to.hostString, to.port) else to, 5000)
+        up(c.socket)
+        listen(conn, c)
+      } catch (e: Exception) { drop(conn) }
+    }
+  }
+
   private fun adopt(conn: String, s: Socket, incoming: Boolean) {
     if (incoming && conns.values.count { it.incoming } >= 8) { try { s.close() } catch (e: Exception) {}; return }
     val c = Conn(s, incoming)
     conns[conn] = c
     if (incoming) emit("conn", mapOf("conn" to conn))
+    listen(conn, c)
+  }
+  private fun listen(conn: String, c: Conn) {
     thread {
       try { read(c) { emit("line", mapOf("conn" to conn, "line" to it)) } } catch (e: Exception) {}
       drop(conn)

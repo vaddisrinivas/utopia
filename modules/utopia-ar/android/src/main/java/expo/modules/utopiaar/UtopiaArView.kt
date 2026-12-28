@@ -92,6 +92,7 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
   }
 
   private var sawPlane = false
+  private var worldPose = Pose.IDENTITY
 
   private fun configure(session: com.google.ar.core.Session, config: Config) {
     config.planeFindingMode = when (planes) {
@@ -121,7 +122,7 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
     val file = files.firstOrNull { it.anchor == anchor } ?: return null
     val instance = runCatching { view.modelLoader.createModelInstance(File(path(file.path))) }.getOrNull() ?: return null.also { status("error", "Couldn't open this scene in AR") }
     return ModelNode(modelInstance = instance, autoAnimate = true).apply { isEditable = gestures && anchor == "plane"; isPositionEditable = isEditable; name = file.path }
-      .also { m -> for (b in spec.bodies) file.ids.indexOf(b.id).takeIf { it >= 0 }?.let { i -> findNode(m, "n$i")?.let { n -> bodyNodes[b.id] = n } } } // physics moves these
+      .also { m -> for (b in spec.bodies) file.ids.indexOf(b.id).takeIf { it >= 0 }?.let { i -> findNode(m, "n$i")?.let { n -> bodyNodes[b.id] = n; physics?.placed(b.id) } } } // physics moves these
   }
 
   /** The id of the node a tap landed on: the nearest ancestor named n<i>, looked up in the file's ids. */
@@ -158,7 +159,7 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
     if (!worldPlaced && files.any { it.anchor == "world" } && (restore?.reference == null)) placeWorld(view, session, Pose.IDENTITY)
     physics?.let { p ->
       val dt = if (lastNs == 0L) 0f else (frame.timestamp - lastNs) / 1e9f
-      p.step(dt)
+      p.step(dt) { it in bodyNodes }
       for (f in p.falling) bodyNodes[f.body.id]?.position = Position(f.pos[0], f.pos[1], f.pos[2])
     }
     lastNs = frame.timestamp
@@ -179,15 +180,20 @@ class UtopiaArView(context: Context, appContext: AppContext) : ExpoView(context,
     val content = model(view, "world") ?: return
     worldPlaced = true
     worldMatrix = matrix(pose)
+    worldPose = pose
     view.addChildNode(AnchorNode(view.engine, session.createAnchor(pose)).also { it.addChildNode(content) })
     status("placed")
   }
 
-  /** Saves the room's frame under the scene's persist key: where the origin is relative to a picture being tracked now (none: the origin as it is). false: no key. */
+  /**
+   * Saves the room's frame under the scene's persist key: where the world's content is relative to a picture being tracked now (none: the origin as it is). false: no key, or a frame
+   * tied to a picture is there and this session has nothing as good: that picture isn't found yet, or none is in sight.
+   */
   fun saveWorld(): Boolean {
     val p = spec.persist ?: return false
     val ref = seenImages.values.firstOrNull { it.trackingState == TrackingState.TRACKING }
-    val o = ref?.centerPose?.inverse()
+    if (restore?.reference != null && (!worldPlaced || ref == null)) return false
+    val o = ref?.centerPose?.inverse()?.compose(worldPose)
     store.save(ArWorldFrame(ref?.name, if (o == null) ArWorldFrame.ORIGIN else floatArrayOf(o.tx(), o.ty(), o.tz(), o.qx(), o.qy(), o.qz(), o.qw())), p.key, p.scope)
     return true
   }

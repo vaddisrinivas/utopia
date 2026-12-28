@@ -33,6 +33,8 @@ struct ArScene: Codable, Equatable {
   var audio: [SceneAudio] = []
   var bodies: [SceneBody] = []
   var persist: ScenePersist?
+  /// m/s2; nil: the Earth's.
+  var gravity: SIMD3<Float>?
 
   init() {}
   init(from d: Decoder) throws { // each part is optional: {} is a scene with nothing native to do
@@ -40,8 +42,9 @@ struct ArScene: Codable, Equatable {
     audio = try c.decodeIfPresent([SceneAudio].self, forKey: .audio) ?? []
     bodies = try c.decodeIfPresent([SceneBody].self, forKey: .bodies) ?? []
     persist = try c.decodeIfPresent(ScenePersist.self, forKey: .persist)
+    gravity = try c.decodeIfPresent(SIMD3<Float>.self, forKey: .gravity)
   }
-  enum Keys: String, CodingKey { case audio, bodies, persist }
+  enum Keys: String, CodingKey { case audio, bodies, persist, gravity }
 
   static let empty = ArScene()
   /// nil when `json` isn't a scene string (the view then plays and simulates nothing).

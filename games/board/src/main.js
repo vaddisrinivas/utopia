@@ -10,7 +10,7 @@ import games from "board:games";
 import { parseBoardGame } from "../schema.ts";
 import { applyMove, isLegal, isOver, legalMoves, light, moveAt, newGame, playerCounts, rate, replay, seatToMove, totalTurns, winners } from "./rules.js";
 import { handLayout, spots } from "./hands.js";
-import { addMove, join, newRoom, rulesOf, seatOf, start, stateOf } from "./room.js";
+import { addMove, join, leave, newRoom, rulesOf, seatOf, start, stateOf } from "./room.js";
 import { createScene, SEAT_COLORS, SEAT_NAMES } from "./scene.js";
 import { setupXR } from "./xr.js";
 
@@ -165,6 +165,8 @@ function presentClassic({ instant = false } = {}) {
   }
   renderHud();
 }
+/** Where a tap counts: a game may say (Four in a Row takes the whole column). */
+const moveCell = (cell) => app.rs.mod.tap?.(cell) ?? cell;
 function tapClassic(cell) {
   const st = app.state;
   if (!st || app.over) return;
@@ -175,6 +177,7 @@ function tapClassic(cell) {
   }
   const moves = legalMoves(st);
   let pre = app.pre;
+  cell = moveCell(cell);
   if (pre.length && pre[pre.length - 1] === cell) pre = pre.slice(0, -1); // tapping the picked piece again puts it down
   else if (moves.some((m) => pref(m, [...pre, cell]))) pre = [...pre, cell];
   else if (firsts(moves, []).includes(cell)) pre = [cell];
@@ -228,7 +231,7 @@ function renderHudClassic() {
   $("players").innerHTML = [0, 1].map((i) => {
     const p = app.seats[i];
     const on = i === turnSeat;
-    return `<div class="chip glass${on ? " on" : ""}" role="listitem" style="--c:${col[i]}" aria-label="${esc(p.name)}${on ? ", to move" : ""}"><span class="badge" style="background:${col[i]}"></span><span><div class="nm">${esc(p.name)}</div><div class="sub">${p.ai ? "AI · " + (p.ai === "normal" ? "medium" : p.ai) : on ? "to move" : "&nbsp;"}</div></span><span class="sc">${scoreOf(view, i)}</span></div>`;
+    return `<div class="chip glass${on ? " on" : ""}" role="listitem" style="--c:${col[i]}" aria-label="${esc(p.name)}${on ? ", to move" : ""}"><span class="badge" style="background:${col[i]}"></span><span><div class="nm">${esc(p.name)}</div><div class="sub">${p.ai ? "AI · " + (p.ai === "normal" ? "medium" : esc(p.ai)) : on ? "to move" : "&nbsp;"}</div></span><span class="sc">${scoreOf(view, i)}</span></div>`;
   }).join("");
   const status = $("status");
   status.hidden = app.over;
@@ -263,6 +266,7 @@ function renderHudClassic() {
 
 
 async function persist() {
+  if (app.unread) return; // the save couldn't be read: writing would put an empty one over it
   // only a solo game on screen writes the unfinished one (and ends it when over): menus, pass and play and rooms keep it
   const solo = app.mode === "solo" && app.state ? (app.over ? null : { game: app.game, n: app.state.n, seed: app.state.seed, level: app.level, seats: app.seats, moves: app.state.moves }) : app.saved?.solo ?? null;
   app.saved = { v: 1, me: me.id, profile: app.profile, solo, lastRoom: app.room ? app.room.id : app.saved?.lastRoom || null };
@@ -501,6 +505,20 @@ function resumeSolo(save) {
   begin("solo", s.seats, { seed: s.seed, moves: s.moves, level: s.level, game: s.game || games.find((g) => g.id === s.gameId) || games[0] });
 }
 
+/** A finished online room counts once, however often it is opened again. */
+function countedBefore() {
+  if (app.mode !== "online") return false;
+  const rated = app.profile.rated || [], id = app.doc.id;
+  if (app.endedHandled === id || rated.includes(id)) return true;
+  app.profile.rated = [...rated.slice(-49), id];
+  return false;
+}
+function playAgain() {
+  if (app.mode === "solo") return startSolo(app.seats.length - 1, app.level);
+  if (app.mode === "live") return begin("live", app.seats); // the phones keep their hands
+  startPass(app.seats.length);
+}
+
 async function finish() {
   app.over = true;
   const st = app.state;
@@ -511,7 +529,7 @@ async function finish() {
   const mine = mySeat();
   const youSeat = hot() ? -1 : mine;
   let ratingLine = "";
-  if (youSeat >= 0 && !(app.mode === "online" && app.endedHandled === app.doc?.id)) {
+  if (youSeat >= 0 && !countedBefore()) {
     const result = w.includes(youSeat) ? (w.length > 1 ? 0.5 : 1) : 0;
     const opp = app.seats.filter((_, i) => i !== youSeat).map((p) => (p.ai ? LEVEL_RATING[p.ai] : 1000));
     const avg = opp.reduce((a, b) => a + b, 0) / opp.length;
@@ -546,18 +564,24 @@ async function finish() {
     (s) => {
       s.onclick = (e) => {
         const a = e.target.closest("[data-a]")?.dataset.a;
-        if (a === "again") app.mode === "solo" ? startSolo(app.seats.length - 1, app.level) : startPass(app.seats.length);
+        if (a === "again") playAgain();
         if (a === "board") closeScreen();
-        if (a === "menu") showMenu();
+        if (a === "menu") (dropRoom(), showMenu());
       };
     },
   );
+}
+/** Off the room's screen: its changes stop arriving, so they can't be drawn (or saved) over the next board. The room itself is kept. */
+function dropRoom() {
+  app.room?.close();
+  app.room = app.doc = null;
 }
 
 // ---------------------------------------------------------------- online
 // `ref`: a new room's code (create), the invite or code to join, or empty to come back to the room Utopia kept for us.
 async function enterRoom(ref, { create, rejoin = false }) {
   if (!create) screen(`<div class="card glass"><div class="logo"><p>${rejoin ? "Returning to your room" : "Joining"}</p>${Bridge.standalone() && ref ? `<p class="big-code">${esc(ref)}</p>` : ""}</div><p class="sub-note">Looking for your friends… this can take a few seconds.</p></div>`);
+  await app.leaving; // Utopia knows one room for this game: leaving the last must not end this one
   try {
     const seed = (Math.random() * 2 ** 31) | 0;
     app.room = await Bridge.openRoom(rejoin && !Bridge.standalone() ? "" : ref, create ? newRoom(ref, me, seed, app.picked, Date.now()) : null, me);
@@ -574,7 +598,8 @@ async function enterRoom(ref, { create, rejoin = false }) {
   app.mode = "online";
   app.endedHandled = null;
   app.pending = null;
-  app.room.subscribe(onDoc);
+  const room = app.room;
+  room.subscribe((doc) => app.room === room && onDoc(doc)); // not over the menu, once left
   if (!create && app.room.get().status === "lobby" && seatOf(app.room.get(), me.id) < 0) await app.room.update((d) => join(d, me, Date.now()));
   app.saved = { ...(app.saved || {}), lastRoom: app.room.id };
   persist();
@@ -651,9 +676,14 @@ function inviteLink(code) {
   return u.toString();
 }
 
+/** The others hear it first, or the host starts with someone who is gone and the game waits for them; for 5 seconds at most. */
+async function leaveLobby(room) {
+  await Promise.race([room.update((d) => leave(d, me.id, Date.now())), new Promise((r) => setTimeout(r, 5000))]).catch(() => undefined);
+  await room.leave();
+}
+
 function showLobby(doc) {
-  const host = doc.players[0];
-  const imHost = host.id === me.id;
+  const imHost = doc.players[0]?.id === me.id;
   const full = doc.players.length >= doc.max;
   const code = doc.id;
   const shareText = Bridge.standalone() ? "" : app.room.invite();
@@ -662,7 +692,7 @@ function showLobby(doc) {
     <div class="logo"><p>Room code</p><p class="big-code">${esc(code)}</p></div>
     ${shareText ? `<textarea id="invite" class="paste" rows="3" readonly spellcheck="false" aria-label="Invite for your friends">${esc(shareText)}</textarea>` : ""}
     <button class="btn" data-a="copy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg></span><span>Copy invite${Bridge.standalone() ? " link" : ""}<small>Send it to friends on any device</small></span></button>
-    <div class="plist">${doc.players.map((p, i) => `<div class="prow" style="--c:${SEAT_COLORS[i]}">${badge(i)}<span class="nm">${esc(p.name)}${p.id === me.id ? " (you)" : ""}</span><span class="tag">${p.ai ? "AI · " + p.ai : i === 0 ? "host" : "joined"}</span></div>`).join("")}
+    <div class="plist">${doc.players.map((p, i) => `<div class="prow" style="--c:${SEAT_COLORS[i]}">${badge(i)}<span class="nm">${esc(p.name)}${p.id === me.id ? " (you)" : ""}</span><span class="tag">${p.ai ? "AI · " + esc(p.ai) : i === 0 ? "host" : "joined"}</span></div>`).join("")}
     ${Array.from({ length: Math.max(0, 2 - doc.players.length) }, () => '<div class="prow" style="opacity:.5"><span class="nm">Waiting for a player…</span></div>').join("")}</div>
     ${imHost ? `<div class="row"><button class="btn" style="flex:1" data-a="ai" ${full ? "disabled" : ""}>+ Add AI</button><button class="btn main" style="flex:1" data-a="go" ${doc.players.length < 2 ? "disabled" : ""}>Start game</button></div>` : '<p class="sub-note">Waiting for the host to start. You can close this tab and come back, the room keeps your place.</p>'}
     </div>`,
@@ -673,11 +703,12 @@ function showLobby(doc) {
         if (!a || b.disabled) return;
         unlockAudio();
         if (a === "leave") {
-          app.room.leave();
+          const room = app.room;
           app.room = null;
           app.doc = null;
           app.mode = null;
           showMenu();
+          app.leaving = leaveLobby(room);
         }
         if (a === "copy") {
           const link = Bridge.standalone() ? inviteLink(code) : shareText;
@@ -699,7 +730,6 @@ function showLobby(doc) {
       };
     },
   );
-  void host;
 }
 
 // ---------------------------------------------------------------- menus
@@ -716,6 +746,8 @@ const ICON = {
   resume: '<svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l4 4 4-4H6a7 7 0 117 7v2a9 9 0 000-18zm-1 5v5l4 2 .8-1.300-3.300-1.700V8z"/></svg>',
 };
 
+/** Phones as hands needs hands to lay out, which classic games do not have yet. */
+const handsOffered = () => Bridge.live() && !app.cl;
 function showMenu() {
   endLive();
   app.state = null;
@@ -741,7 +773,7 @@ function showMenu() {
       ${save?.lastRoom ? `<button class="btn ${save?.solo ? "" : "main"}" data-a="rejoin"><span class="ic">${ICON.globe}</span><span>Return to room ${esc(save.lastRoom)}<small>Pick up where your friends left off</small></span></button>` : ""}
       <button class="btn ${save?.solo || save?.lastRoom ? "" : "main"}" data-a="solo"><span class="ic">${ICON.play}</span><span>Play against the AI<small>Easy, Normal or Hard</small></span></button>
       <button class="btn" data-a="pass"><span class="ic">${ICON.people}</span><span>Pass and play<small>${app.picked.players.min} to ${app.picked.players.max} people, one screen</small></span></button>
-      ${Bridge.live() ? `<button class="btn" data-a="live"><span class="ic">${ICON.people}</span><span>Phones as hands<small>Each player plays from their own phone</small></span></button>` : ""}
+      ${handsOffered() ? `<button class="btn" data-a="live"><span class="ic">${ICON.people}</span><span>Phones as hands<small>Each player plays from their own phone</small></span></button>` : ""}
       <button class="btn" data-a="online"><span class="ic">${ICON.globe}</span><span>Online room<small>Friends on phone, desktop or VR</small></span></button>
       <button class="btn" data-a="help"><span class="ic">${ICON.help}</span><span>How to play<small>About 30 seconds</small></span></button>
       <button class="btn" data-a="paste"><span class="ic">${ICON.paste}</span><span>Use your own game<small>Paste a Board game file</small></span></button>
@@ -1026,10 +1058,7 @@ function showPause() {
         if (a === "resume") closeScreen();
         if (a === "help") showHelp();
         if (a === "menu") {
-          if (app.room && app.mode === "online") {
-            app.room.close();
-            app.room = null;
-          }
+          dropRoom();
           app.state = null;
           app.mode = null;
           showMenu();
@@ -1081,7 +1110,7 @@ const xr = setupXR({ scene, app, api: { select, confirm, cancel, canAct, seatNam
       Bridge.adopt(saved);
     }
   } catch {
-    /* first run */
+    app.unread = true; // a first run loads nothing without failing
   }
   const q = new URLSearchParams(location.search);
   const want = q.get("game") || app.saved?.pick; // the Games hub names the game to open through the save slot

@@ -1,7 +1,7 @@
 # habits — Habits
 
 ## data
-start #f093b0eb7f habits:[2] log:[0] draft:object new:object stats:object ui:object view:object $version:number $me:object
+start #279318b0f7 habits:[2] log:[0] draft:object new:object stats:object ui:object view:object tally:[0] $version:number $me:object
 computed /stats/done = 1
 computed /stats/total = 2
 computed /view/now = "2026-03-14"
@@ -13,6 +13,7 @@ computed /view/toNext = 70
 computed /view/week = 0
 computed /view/dayLog = []
 computed /view/daily = [{"label":"3/1","value":0},{"label":"3/2","value":0},{…#7fec4cd92d
+computed /view/openDay = "start"
 reload same; reopen same
 without /habits: filled
 migrate 0→1: none
@@ -128,22 +129,24 @@ delete button={"id":"h1"}
   headless ok "There was nothing to remove" #ef130e7c8c
 share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 
-## expressions ×41
+## expressions ×45
 {"@call":"add","args":{"a":{"@call":"mul",…#7ced44a501 → 30
 {"@call":"add","args":{"a":{"@call":"round…#a6576c49db → 1
-{"@call":"add","args":{"a":{"@path":"/$event/count"},"b":1}} → 1
 {"@call":"add","args":{"a":{"@path":"/$eve…#0579cd6564 → 1
-{"@call":"and","args":{"values":[{"@call":…#b030eee0e4 → true
+{"@call":"and","args":{"values":[{"@call":…#42b90a7380 → false
+{"@call":"and","args":{"values":[{"@call":…#a167c5dfe1 → true
 {"@call":"and","args":{"values":[{"@path":…#edbe514cfb → false
 {"@call":"concat","args":{"values":[{"@cal…#5779389c99 → "✅  · "
-{"@call":"concat","args":{"values":[{"@cal…#a5b5127166 → "Every day"
+{"@call":"concat","args":{"values":[{"@cal…#3ea7c784dc → "Every day"
 {"@call":"concat","args":{"values":[{"@pat…#c40803f90b → "-2026-03-14"
+{"@call":"concat","args":{"values":[{"@pat…#d40de4fc7f → "-off-start-0"
 {"@call":"count","args":{"above":{"date":{…#3e9512d752 → 0
 {"@call":"count","args":{"list":{"@path":"…#9a6fcfc89d → 1
 {"@call":"daily","args":{"date":"date","da…#760f295e00 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"eq","args":{"a":{"@path":"/$even…#3df96cb81f → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#f594b754ff → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#952a36d619 → false
+{"@call":"filter","args":{"below":{"day":{…#bb75517fba → []
 {"@call":"filter","args":{"list":{"@path":…#dd197e4fde → []
 {"@call":"filter","args":{"list":{"@path":…#d2e4fda44a → []
 {"@call":"formatString","args":{"value":"$…#f9564bdaf5 → "30 XP · 70 to the next level"
@@ -152,11 +155,12 @@ share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 {"@call":"formatString","args":{"value":"⭐…#08c17cc888 → "⭐ Level 1"
 {"@call":"formatString","args":{"value":"🎯…#2a20d01f2e → "🎯 Goal reached: "
 {"@call":"formatString","args":{"value":"🔥 ${streak}"}} → "🔥 "
+{"@call":"if","args":{"condition":{"@call"…#30aac2ba15 → 0
 {"@call":"if","args":{"condition":{"@call"…#df9f296c55 → ""
 {"@call":"if","args":{"condition":{"@call"…#130c041472 → ""
 {"@call":"if","args":{"condition":{"@call"…#6e62ab21bc → ""
 {"@call":"if","args":{"condition":{"@call"…#83c78266d1 → "Tick a habit and it shows up here, with its note for the day."
-{"@call":"if","args":{"condition":{"@call"…#28626b3eac → 0
+{"@call":"if","args":{"condition":{"@call"…#9169c22638 → "start"
 {"@call":"if","args":{"condition":{"@path"…#80a0bada22 → 1
 {"@call":"if","args":{"condition":{"@path"…#9efede2980 → "⬜️"
 {"@call":"if","args":{"condition":{"@path"…#3bb82881c1 → "Not done: "
@@ -169,4 +173,5 @@ share button={} native=[["share","I've done 1 of 2 habits today 🔥"]]
 {"@call":"sort","args":{"by":"date","desc"…#dd1ee0c3dc → []
 {"@call":"sub","args":{"a":100,"b":{"@path…#bd00b01c69 → 30
 {"@call":"sub","args":{"a":{"@call":"mul",…#e47a7e8702 → 70
+{"@call":"sub","args":{"a":{"@call":"sub",…#97f76a8fa5 → -1
 {"@call":"today","args":{}} → "2026-03-14"

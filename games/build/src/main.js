@@ -25,6 +25,7 @@ function theme(t) {
 }
 
 function load(k, list) {
+  flush(); // the last bricks go under the kit they were placed in
   kit = k;
   theme(k.theme);
   model = newModel(k);
@@ -38,9 +39,9 @@ function load(k, list) {
   $("#gg").textContent = k.challenge.goal;
   $("#test").hidden = !k.challenge.test;
   document.title = `${k.name} · Build`;
-  if (scene) { scene.renderer.setAnimationLoop(null); scene.dispose(); scene.host.replaceChildren(); scene = xr = null; }
+  if (scene) { scene.renderer.setAnimationLoop(null); scene.dispose(); scene.host.replaceChildren(); xr?.dispose(); $("#xr").replaceChildren(); scene = xr = null; }
   plan = createPlan($("#plan"), model);
-  was = [];
+  was = done(); // [] counted as done, so a challenge the first brick finished was never counted
   target = null;
   cancelAnimationFrame(raf);
   setView(view);
@@ -125,17 +126,19 @@ function undo() {
   const r = model.undo();
   if (!r) return;
   if (r.removed !== undefined) { scene?.remove(r.removed); if (room) delete ops.adds[String(r.removed).split(":")[1]]; }
-  else if (room) { model.take(r.added); scene?.remove(r.added); return toast("A removal can't be undone in a shared room"); }
+  else if (room) { model.take(r.added, true); scene?.remove(r.added); return toast("A removal can't be undone in a shared room"); }
   else scene?.add(r.added);
   changed();
 }
 const done = () => model.checks().map((c) => c.done);
+// A save still waiting is written before the model is emptied or swapped.
+const flush = () => { if (saveT) (clearTimeout(saveT), (saveT = null), (profile.builds[kit.id] = model.list()), br.save(profile)); };
 function changed(save = true) {
   failed = new Set();
   render();
   if (!save) return;
   clearTimeout(saveT);
-  if (!room) saveT = setTimeout(() => (profile.builds[kit.id] = model.list(), br.save(profile)), 700);
+  saveT = room ? null : setTimeout(flush, 700);
   if (room) br.put({ name: me.name, ...(room.host ? { host: true, kit: kit.id } : {}), ...ops });
   const now = done();
   if (now.length && now.every(Boolean) && !was.every(Boolean)) complete();
@@ -206,7 +209,7 @@ function menu() {
     h("ul", {}, kit.text.rules.map((r) => h("li", {}, r))),
     h("div", { class: "row", style: "justify-content:center;flex-wrap:wrap" },
       h("button", { class: "btn primary", "data-a": "play", onclick: () => sheet.hide() }, profile.builds[kit.id]?.length ? "Keep building" : "Start building"),
-      h("button", { class: "btn", "data-a": "reset", onclick: () => (leave(), (profile.builds[kit.id] = null), br.save(profile), load(kit, kit.build || []), sheet.hide()) }, "Start over"),
+      h("button", { class: "btn", "data-a": "reset", onclick: () => (leave(), flush(), (profile.builds[kit.id] = null), br.save(profile), load(kit, kit.build || []), sheet.hide()) }, "Start over"),
       h("button", { class: "btn", "data-a": "host", onclick: host }, "Build together")),
     h("div", { class: "row", style: "justify-content:center" }, h("input", { id: "invite", placeholder: "Paste an invite", "aria-label": "Invite", style: "min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:0 12px" }), h("button", { class: "btn", "data-a": "join", onclick: () => join($("#invite").value.trim()) }, "Join")),
     h("h3", { class: "muted", style: "margin-top:14px" }, "Kits"),
@@ -236,25 +239,27 @@ function onRoom(s) {
 async function host() {
   try {
     leave();
+    const invite = await br.host(onRoom); // the model is emptied only once there is a room to fill it
+    flush();
     room = { host: true, people: 1 };
     model.clearAll();
-    const invite = await br.host(onRoom);
     br.put({ name: me.name, host: true, kit: kit.id, ...ops });
     sheet.show(h("h2", {}, "Build together"), h("p", { class: "sub" }, "Send this invite to friends. Everyone adds and removes bricks on the same build, and nothing is lost."), h("textarea", { readonly: true, "aria-label": "Invite", "data-k": "invite" }), h("div", { class: "row" }, h("button", { class: "btn", onclick: () => navigator.clipboard?.writeText(invite).then(() => toast("Copied"), () => {}) }, "Copy"), h("button", { class: "btn primary", "data-a": "go", onclick: () => sheet.hide() }, "Start building")));
     $("[data-k=invite]").value = invite;
     onRoom({ [me.id]: ops });
-  } catch (e) { room = null; toast(String(e.message || e).split("\n")[0]); }
+  } catch (e) { room = null; load(kit); toast(String(e.message || e).split("\n")[0]); } // back to the player's own build
 }
 async function join(invite) {
   if (!invite) return toast("Paste an invite first");
   try {
     leave();
+    flush();
     room = { host: false, people: 1 };
     await br.join(invite, onRoom);
     br.put({ name: me.name, ...ops });
     sheet.hide();
     onRoom({ [me.id]: ops });
-  } catch (e) { room = null; toast(String(e.message || e).split("\n")[0]); }
+  } catch (e) { room = null; load(kit); toast(String(e.message || e).split("\n")[0]); } // back to the player's own build
 }
 
 // ---- start

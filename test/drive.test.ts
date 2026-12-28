@@ -132,6 +132,10 @@ describe("Google Drive folder", () => {
     await expect(openDrive(true)).rejects.toThrow("blocked Google's sign-in window");
     answer = (c) => c.callback({ access_token: "tok", expires_in: 3599 });
     expect(await openDrive(true)).not.toBeNull();
+    local.set("utopia:folderBase", "{}");
+    answer = (c) => c.error_callback({ type: "popup_closed" });
+    await expect(connectDrive("cid")).rejects.toThrow();
+    expect([driveOn(), local.has("utopia:folderBase"), !!(await openDrive())]).toEqual([true, true, true]); // connecting again and closing the window leaves Drive on
     forgetDrive();
     expect([driveOn(), local.has("utopia:drive")]).toEqual([false, false]);
   });

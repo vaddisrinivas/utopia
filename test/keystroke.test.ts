@@ -55,5 +55,6 @@ it("reads of a formula: paths, templates with calls inside, the app's own functi
   expect(all({ "@call": "formatString", args: { value: "${upper(value: ${/ui/a})} of ${plus(a: /n/b, b: 1)}" } })).toEqual(expect.arrayContaining(["ui/a", "n/b"]));
   expect(all({ "@call": "mine", args: {} }, { mine: { body: { "@path": "/rates" } } })).toContain("rates");
   expect(all({ "@path": "name" })).toEqual(["name"]);
+  expect(all({ "@call": "itemHistory", args: { list: "notes", id: { "@path": "/ui/id" } } })).toBeUndefined();
   expect(inputsOf({ "@call": "drafts", args: { of: "trips" } })).toBeNull();
 });

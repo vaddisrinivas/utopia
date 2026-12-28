@@ -7,6 +7,7 @@ import { loadIcal } from "@utopia/blocks/ical";
 import { requireOptionalNativeModule } from "expo";
 import { defineNative, type Call } from "./registry";
 import { when } from "./reminders";
+import { shownFor } from "./deviceModule";
 
 // The phone calendar's repeat (expo-calendar) and an RRULE, both ways: what one can say that the other can (no BYSETPOS on a phone).
 const FREQ = { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" } as Record<Rule["freq"], Calendar.Frequency>; // Calendar.Frequency's values, without reading it at load
@@ -39,8 +40,11 @@ defineNative("pickContact", { run: async ({ web }: Call) => {
   return c ? { name: c.name || [c.firstName, c.lastName].filter(Boolean).join(" "), phone: c.phoneNumbers?.[0]?.number ?? "", email: c.emails?.[0]?.email ?? "" } : undefined;
 }
 } });
-defineNative("addEvent", { run: async ({ a, text, web }: Call) => {
+/** The phone's calendar is out of an erase's reach: of an app that may not be shown there it gets the name and no word of an entry. */
+const named = (a: Call["a"], app: string): Call["a"] => (shownFor(app) ? { ...a, title: shownFor(app), notes: undefined, place: undefined } : a);
+defineNative("addEvent", { run: async ({ a: said, app, web }: Call) => {
 {
+  const a = named(said, app);
   const start = when(a.at ?? a.start ?? new Date().toISOString()), end = new Date(start.getTime() + (Number(a.minutes) || 60) * 6e4);
   const title = String(a.title ?? "Event");
   if (web) {

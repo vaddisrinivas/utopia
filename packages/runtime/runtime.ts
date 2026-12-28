@@ -1,7 +1,7 @@
 import { clone } from "@utopia/util/json";
 import { saveUnsaved } from "@utopia/util/typed";
-import { A2UI_VERSION, MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "@utopia/a2ui";
-import { inputsOf } from "./inputs";
+import { MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "@utopia/a2ui";
+import { carry, inputsOf, type Computed } from "./inputs";
 import { loadTypes, typesPending } from "./typefns";
 import { myName } from "@utopia/util/profile"; import { UserError, speechTag, w } from "@utopia/util/say";
 import { screenOf } from "./session/forms";
@@ -14,8 +14,8 @@ import { flat, impact, modelOf, problems, sameRow, without } from "./model";
 import { appFunctions } from "./functions";
 import { live } from "@utopia/blocks/notionLive";
 import { runScript } from "./toolhost";
-import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, olderThan, ownData, unknownFunctions, shapeOf, surfaces, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
-import { isObj } from "@utopia/util/obj";
+import { coerce, computedOrder, DATA_OPS, DATA_VERSION, dataVersionOf, initialData, LIMITS, migrationsDue, olderThan, ownData, unknownFunctions, shapeOf, surfaces, notionCatalogSpec, type Shape, type Op, type UtopiaPackage, appStrings, catalogFor } from "./package";
+import { isObj, listWith, rowIn } from "@utopia/util/obj";
 import { owned } from "./demoData";
 import { hasOwnLock, ownOpen, setOwnOpen } from "./shut";
 import { ON, settled, takes, tapes } from "./recording";
@@ -68,6 +68,8 @@ const reached = (ops: unknown, actions: Record<string, Op[]>, seen = new Set<str
 type Verb = (op: Op, event: Record<string, unknown>, act: Act) => void | Promise<void>;
 /** Time one stretch of steps may run without waiting on the device or AI (ms): a runaway loop of slow ops stops with a message instead of freezing the app. */
 const MAX_RUN_MS = 4000;
+/** A switched-off thing that stopped an action before it changed anything is no half. */
+const stopped = (name: string, reason: string, untouched: boolean) => (untouched && name === "Refused" ? reason : `Stopped halfway: ${reason}`);
 /** Waiting on the device or AI lets the person type meanwhile: from here a failure keeps what happened rather than roll back over them. */
 const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p).finally(() => void (act.since = undefined))); // time spent waiting isn't the app's: the clock restarts after it
 
@@ -95,12 +97,12 @@ export class AppRuntime {
   readonly failures: string[] = [];
   data: JsonObject;
   stack: string[];
-  private asking = new Set<string>(); // actions waiting on a reminder
+  private asking = new Set<string>(); // actions waiting on a reminder, or on the camera, a file or AI whose answer they keep
   private syncing = false;
   /** The action running now, by name (the optional `by` field of a list takes it). */
   private by = "";
   /** computed values in dependency order, so one that reads another sees its fresh result */
-  private readonly computed: [path: string, seg: string[], expr: unknown, reads: string[][] | null][];
+  private readonly computed: Computed[];
   private readonly kept = new Map<string, { at: number; read: unknown[]; shown: unknown }>(); // each formula's last answer and what it read
   private readonly failed = new Set<string>();
   private seenPages: unknown;
@@ -112,11 +114,11 @@ export class AppRuntime {
   /** `bare`: the data only, no screens built (see `values`). */
   constructor(public pkg: UtopiaPackage, saved: JsonObject | undefined, private host: RuntimeHost = {}, private readonly bare = false) {
     const computed = pkg.utopia.computed ?? {};
-    this.computed = computedOrder(computed).order.flatMap<[string, string[], unknown, string[][] | null]>((path) => { const seg = parsePointer(path); return seg?.length ? [[path, seg, computed[path], inputsOf(computed[path], pkg.utopia.functions)]] : []; });
+    this.computed = computedOrder(computed).order.flatMap<Computed>((path) => { const seg = parsePointer(path); return seg?.length ? [[path, seg, computed[path], inputsOf(computed[path], pkg.utopia.functions)]] : []; });
     const base = catalogFor(pkg.utopia);
     this.fns = { ...base.functions, ...appFunctions(pkg.utopia.functions, base.functions) };
     for (const k of ["statement", "parseText"]) { const f = this.fns[k]; if (f) (this.fns as Record<string, A2uiFunction>)[k] = { ...f, run: (a, c) => f.run(a, { ...c, locale: speechTag() }) }; } // what a person wrote or their bank did is in their language; every other formula counts with plain digits
-    this.processor = new MessageProcessor({ catalogs: [{ ...base, functions: this.fns }], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
+    this.processor = new MessageProcessor({ catalogs: [{ ...base, functions: this.fns }, { ...notionCatalogSpec, functions: this.fns }], limits: { componentsPerSurface: 400 }, onError: (e) => this.errors.push(e) });
     if (!bare) this.processor.process(expandMessages(pkg.messages, blockMap(pkg.utopia.blocks))); // custom building blocks → built-in components (renderer/blocks.ts)
     this.data = this.opened(saved);
     this.stack = [surfaces(pkg)[0]];
@@ -124,8 +126,10 @@ export class AppRuntime {
     const lost = bare ? [] : unknownFunctions(pkg);
     if (lost.length) queueMicrotask(() => this.host.toast?.(`Some of ${pkg.name} shows blank: this Utopia doesn't know ${lost.join(", ")}`)); // after the screen that's opening renders
     this.processor.subscribe(() => {
-      const d = this.processor.getSurface(this.current)?.data;
-      if (this.syncing || !d || d === this.data) return;
+      const typed = this.processor.getSurface(this.current)?.data;
+      if (this.syncing || !typed || typed === this.data) return;
+      const { data: d, lost } = carry(this.data, typed as JsonObject, this.computed, this.pkg.utopia.functions);
+      if (lost) this.host.toast?.(w("This app can't do that here."));
       if (this.only && this.facts(d) !== this.facts(this.data)) return this.show(), void this.host.toast?.(this.only); // a field typed in goes back to what is stored
       this.data = d;
       this.show(true);
@@ -299,7 +303,7 @@ export class AppRuntime {
     }
     if (this.bare) return;
     this.syncing = true;
-    this.processor.process({ version: A2UI_VERSION, updateDataModel: { surfaceId: this.current, path: "/", value: this.data } });
+    this.processor.setAll(this.current, this.data);
     this.syncing = false;
   }
 
@@ -329,7 +333,9 @@ export class AppRuntime {
     if (!seg?.length || /^\$(apps|sys)$/.test(seg[0])) throw new Error(`Can't write ${path}`);
     if (this.only && !(this.guest && this.screen.has(seg[0]))) throw new UserError(this.only);
     this.put(seg, value);
-    this.sync();
+    this.show();
+    const no = this.persist();
+    if (no === false || typeof no === "string") throw new UserError(no || "Not saved: this device refused it");
   }
   call(name: string, args: Record<string, unknown> = {}) {
     const ops = this.pkg.utopia.actions?.[name];
@@ -370,6 +376,17 @@ export class AppRuntime {
     this.host.failed?.("action", reason);
     return reason;
   }
+  /** What the screen couldn't draw, or a tap it couldn't work out: in the app's log once; a tap also says so, or it would seem to do nothing. */
+  readonly partFailed = (e: A2uiError) => {
+    if (e.path?.endsWith("/action")) {
+      this.note(e.message);
+      this.host.toast?.(w("This app can't do that here."));
+      return;
+    }
+    if (this.failed.has(e.path!)) return;
+    this.failed.add(e.path!);
+    this.note(e.message);
+  };
   /** How an action went that ran to its end; `data`: what there was before it. */
   private outcome(act: Act, data: JsonObject): Result {
     if (act.refused) { // the rest of the action ran (the form is cleared, nothing is added twice): say why there is no reminder
@@ -405,7 +422,7 @@ export class AppRuntime {
     if (wait) await wait;
     saveUnsaved(); // before the snapshot an undo goes back to
     const act: Act = { awaited: false, steps: 0, key: JSON.stringify([ops, event]), said: [] }, data = this.data, stack = this.stack, t0 = Date.now(), by = this.by;
-    if (this.asking.has(act.key!)) return { status: "cancelled", errors: [] }; // the same tap again while its reminder is still being set up: once is enough
+    if (this.asking.has(act.key!)) return { status: "cancelled", errors: [] }; // the same tap again while the first still waits: once is enough
     let result: Result;
     this.acting++;
     try {
@@ -419,7 +436,7 @@ export class AppRuntime {
         this.host.timed?.(by, Date.now() - t0);
         return this.undo(act, data, stack, reason), result;
       }
-      act.said!.push(`Stopped halfway: ${reason}`);
+      act.said!.push(stopped((e as Error).name, reason, this.facts(this.data) === this.facts(data)));
     } finally {
       this.acting--;
       this.asking.delete(act.key!);
@@ -622,10 +639,18 @@ export class AppRuntime {
     this.put(seg, this.guarded(seg) ? [] : null);
   }
 
+  /** Where a row is by now: moved to another list elsewhere while its form is open here (`refreshed`), that list. */
+  private nowAt(seg: string[], id: unknown): string[] {
+    const { ui, draft } = this.data;
+    const to = seg.length === 1 && Array.isArray(this.get(seg)) && id && ((isObj(ui) && ui.editing === id) || (isObj(draft) && draft.id === id)) && !rowIn(this.data, seg[0]!, id) ? listWith(this.data, id) : undefined;
+    return to ? [to] : seg;
+  }
+
   private patchOp(op: Op, event: Record<string, unknown>, act: Act) {
-    const seg = this.path(op.patch, event), id = this.eval(op.id, event), cur = this.get(seg), all = this.eval(op.with, event);
+    const id = this.eval(op.id, event), all = this.eval(op.with, event), seg = this.nowAt(this.path(op.patch, event), id), cur = this.get(seg);
     if (!isObj(all)) throw new Error("patch needs a `with` object");
     const patch = Object.fromEntries(Object.entries(all).filter(([k]) => !this.calledOff(isObj(op.with) ? op.with[k] : undefined, event, act)));
+    if (!("id" in op) && Array.isArray(cur)) throw new Error(`patch needs an id for a list at ${String(op.patch)}`); // not all rows, and never the object in the list's place
     if (!("id" in op)) return void this.put(seg, { ...(isObj(cur) ? cur : {}), ...patch });
     this.needList(cur, "patch with an id", op.patch);
     if (!this.has(cur, id, op.patch, act)) return;
@@ -680,6 +705,7 @@ export class AppRuntime {
 
   private askOp(op: Op, event: Record<string, unknown>, act: Act) {
     if (!this.host.ask) throw new Error("AI is not connected — add a key in Utopia settings");
+    this.asking.add(act.key!);
     return waitOn(act, this.host.ask(toDisplayString(this.eval(op.ask, event)))).then((answer) => {
       if (!op.into) return;
       const seg = this.path(op.into, event);
@@ -729,10 +755,12 @@ export class AppRuntime {
     const kind = String(op.native);
     const args = "args" in op ? this.eval(op.args, event) : undefined;
     let done = this.host.native(kind, args);
+    if (kind === "haptic") return void Promise.resolve(done).catch((e: Error) => this.note(e.message)); // a buzz answers nothing, and on a busy phone the save behind it waited for it
     if (kind === "record" && op.into && !this.bare) done = this.recorded(done, this.path(op.into, event), args);
-    if (kind === "notify") { // a reminder that can't be set doesn't stop the save it came with
-      this.asking.add(act.key!);
-      done = done.catch((e: Error) => { if (e.name === "AbortError") throw e; act.refused = e.message; return undefined; });
+    if (kind === "notify" || op.into) this.asking.add(act.key!);
+    if (kind === "notify") { // a reminder that can't be set doesn't stop the save it came with, and one that is slow (the phone may be asking first) doesn't hold it back
+      const slow = setTimeout(() => { if (!this.only) try { this.persist(); } catch { /* the save at the end says why */ } }, 500);
+      done = Promise.resolve(done).finally(() => clearTimeout(slow)).catch((e: Error) => { if (e.name === "AbortError") throw e; act.refused = e.message; return undefined; });
     }
     return waitOn(act, done).then((result) => {
       if (!op.into) return;

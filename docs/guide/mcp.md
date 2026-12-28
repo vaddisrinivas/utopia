@@ -89,10 +89,6 @@ It also sends the rules that always hold as `instructions`, marks which tools on
 
 The [runner](runner.md) does not start the server yet, and Utopia's settings have no switch for it.
 
-### A2A
-
-The same tools are also offered as an A2A (Agent2Agent) agent card and `message/send` call (`packages/ai/a2a.ts`, ADR 0102). It uses the MCP server's consent, grants and budget, so it cannot reach more. Like the MCP server it is not started by the runner yet; no streaming or task lookup.
-
 ## Where it works
 
 | Web | Mac app | iPhone / iPad | Android |

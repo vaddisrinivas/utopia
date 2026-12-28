@@ -47,6 +47,37 @@ describe("direction 1 — an MCP server as a connector", () => {
     expect(seen[0].headers).toMatchObject({ authorization: "Bearer T", accept: "application/json, text/event-stream" });
   });
 
+  it("a key that goes in the address is sent there", async () => {
+    await callMcp({ ...MCP, auth: { type: "query", name: "key" } }, "ping", {}, { token: "T" }, fakeMcp);
+    expect(seen[0].url).toBe("https://mcp.example.com/mcp?key=T");
+  });
+
+  it("an answer that starts and never ends fails after 15 s", async () => {
+    vi.useFakeTimers();
+    try {
+      const hangs: typeof fetch = async (_u, init) => new Response(new ReadableStream({ start: (c) => init!.signal!.addEventListener("abort", () => c.error(new Error("aborted"))) }));
+      const got = callConnector({ ...MCP, transport: undefined, ops: { get: { method: "GET", path: "/x" } } } as Connector, "get", {}, { token: "T" }, hangs).then(() => "answered", (e: Error) => e.message);
+      await vi.advanceTimersByTimeAsync(16_000);
+      expect(await Promise.race([got, Promise.resolve().then(() => new Promise((ok) => setImmediate(() => ok("still waiting"))))])).toMatch(/broke off/);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("an answer that keeps coming may take longer than that; an MCP tool may be silent for longer", async () => {
+    vi.useFakeTimers();
+    try {
+      const slow = (gap: number, body: string): typeof fetch => async (_u, init) => new Response(new ReadableStream({ async start(c) {
+        init!.signal!.addEventListener("abort", () => { try { c.error(new Error("aborted")); } catch { /* ended */ } });
+        try { for (const ch of [body.slice(0, 5), body.slice(5, 9), body.slice(9)]) { await new Promise((ok) => setTimeout(ok, gap)); c.enqueue(new TextEncoder().encode(ch)); } c.close(); } catch { /* cut off */ }
+      } }), { headers: { "content-type": "application/json" } });
+      const http = callConnector({ ...MCP, transport: undefined, ops: { get: { method: "GET", path: "/x" } } } as Connector, "get", {}, { token: "T" }, slow(10_000, '{"all":"here"}')).catch((e: Error) => e.message);
+      await vi.advanceTimersByTimeAsync(35_000);
+      expect(await http).toEqual({ all: "here" });
+      const tool = callMcp(MCP, "ping", {}, { token: "T" }, async (u, i) => { const m = JSON.parse(String(i!.body)) as { method: string; id: number }; return m.method === "tools/call" ? slow(18_000, JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { structuredContent: { ok: true } } }))(u, i) : fakeMcp(u, i); }).catch((e: Error) => e.message);
+      await vi.advanceTimersByTimeAsync(58_000);
+      expect(await tool).toEqual({ ok: true });
+    } finally { vi.useRealTimers(); }
+  });
+
   it("with no pick, returns structured content, else parsed text, else plain text", async () => {
     const T: Cred = { token: "T" };
     reply = () => ({ structuredContent: { ok: true } });

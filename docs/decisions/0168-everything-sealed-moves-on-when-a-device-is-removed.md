@@ -118,6 +118,17 @@ This is one way for a relay, Nostr, a Google account and a folder, with device k
 - Any device that has synced before and takes another code goes through step 4, also when nothing was lost: it can't tell the difference.
 Which step is next, and which devices are missing, is saved and stays named until the end. Until a device has taken the new code, the lost one can read what it sends if the relay hides the removal.
 
+**12. An app's sealed data and the record of its lock travel together** (added 2026-12-27). The record names the key; the ring entry `<app>#<key>` is that key.
+
+| Data | Record | Key on this device | |
+|---|---|---|---|
+| sealed | there | yes | Locked. |
+| sealed | there | no | It waits: the data stays as it came, and the app says that its key isn't here. |
+| plain | none | an earlier one, in the ring | The lock is off. |
+| sealed | **none** | either | **Must never arise.** It did where a lock-off lost against data sealed on another device: the data stayed, but the lock-off had deleted the record and the ring entry. The merge now writes both again just above the deletion, from a side that still has them (`keyStays`, `crdt.ts`). With no record on either side it writes an empty one, which names no key: a ring entry is wrapped anew after a removal, so it looks current though the removed device has that key. Without the entry nothing is written. |
+| sealed with one key | names a newer one | either | Right after a removal (2): the next save uses the newer key. |
+| sealed with one key | **names one that no other device has** | either | **Must never arise.** What is typed next could be opened nowhere else. An empty record is filled from the key that sealed the data, moved on where a device was removed (`named`, `applock.ts`), never from another key this device still has. Without that key it stays empty. |
+
 ## Why
 The content key, its distribution and the tolerant reading exist. What was missing is keeping keys, moving old files safely, and locks.
 

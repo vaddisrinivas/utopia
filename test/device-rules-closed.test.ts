@@ -87,6 +87,17 @@ it.each(["a manager's lock", "an order to the person's own device"])("%s: nothin
   heard.length = 0; library.save("till", { n: 0, rows: [] }); expect(heard).toEqual([]); off();
   setHeld(null);
 });
+it("a rule on an event of an app somebody else manages here doesn't run, and says why", async () => {
+  const { cantRun, onTopic } = await import("@utopia/runner/flows"), f = { id: "e", name: "Ping", when: "event", topic: "till.ping", then: "diary/rows", item: { title: "{title}" } };
+  for (const id of ["till", "diary"]) localStorage.setItem(`utopia:flows:${id}`, "true");
+  const ping = (title: string) => { library.save("workflows", { flows: [f] }); onTopic({ topic: "till.ping", from: "till", data: { id: title, title } } as never); return (library.data("diary") as { rows: unknown[] }).rows.length; };
+  expect(ping("one"), "nobody manages it: it runs").toBe(2);
+  rule({ scope: "workspace" });
+  expect(ping("two")).toBe(2);
+  expect(cantRun(f as never)).toMatch(/someone else manages/);
+  Object.assign(f, { on: "diary/rows" }); // naming a list of one's own beside it changes nothing
+  expect(ping("three")).toBe(2);
+});
 describe.each(["a manager's lock", "an order to the person's own device"])("%s closes the ways out through what stays open", (why) => {
   const close = async () => { const { shutApps } = await import("@utopia/net/manage"); if (why.startsWith("a manager")) { rule({ scope: "workspace" }); shutApps("shop", "Asha"); } else setHeld({ by: "Mac", at: 1 }); };
   const sys = async () => (await import("../src/shell/sys/history"), await import("../src/shell/sys/requests"), await import("../src/shell/capabilities")).scope(["requests", "history", "requests.accept"], true);

@@ -48,7 +48,7 @@
               "note"
             ]
           },
-          {"id": "styles", "component": "Row", "children": {"componentId": "stylesBtn", "path": "/$sys/home/styles"}},
+          {"id": "styles", "component": "Row", "wrap": true, "children": {"componentId": "stylesBtn", "path": "/$sys/home/styles"}},
           {
             "id": "stylesBtn",
             "component": "Button",
@@ -95,7 +95,7 @@
           },
           {"id": "bigText", "component": "Text", "text": {"@path": "label"}},
           {"id": "bgHead", "component": "Text", "variant": "h3", "markdown": true, "text": "**Background**"},
-          {"id": "swatches", "component": "Row", "children": ["noneBtn", "swatchList"]},
+          {"id": "swatches", "component": "Row", "align": "start", "children": ["noneBtn", "swatchList"]},
           {
             "id": "noneBtn",
             "component": "Button",
@@ -105,7 +105,7 @@
             "action": {"event": {"name": "noBg"}}
           },
           {"id": "noneGlyph", "component": "Glyph", "name": "cancel", "size": 28, "color": {"@path": "/$sys/home/none"}},
-          {"id": "swatchList", "component": "Row", "children": {"componentId": "swatchBtn", "path": "/$sys/home/swatches"}},
+          {"id": "swatchList", "component": "Row", "weight": 1, "wrap": true, "children": {"componentId": "swatchBtn", "path": "/$sys/home/swatches"}},
           {
             "id": "swatchBtn",
             "component": "Button",

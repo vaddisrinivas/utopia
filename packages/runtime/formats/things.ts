@@ -49,7 +49,7 @@ function walk(list: unknown[], ctx: Ctx, out: ImportRow[]) {
 export function parseThings(text: string): ImportRow[] {
   let s = text.replace(/^﻿/, "").trim();
   const link = /^things:\/\/\/(?:add-)?json\?(.*)$/is.exec(s);
-  if (link) s = decodeURIComponent(new URLSearchParams(link[1]).get("data") ?? "");
+  if (link) s = new URLSearchParams(link[1]).get("data") ?? "";
   const root: unknown = JSON.parse(s), o = obj(root), out: ImportRow[] = [];
   if (Array.isArray(root)) walk(root, {}, out);
   else {

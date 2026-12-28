@@ -31,6 +31,9 @@ class Today : ComponentActivity() {
     if (intent.getBooleanExtra("speak", false)) speak()
   }
 
+  /** The tile's Speak while this is already open. */
+  override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); if (intent.getBooleanExtra("speak", false)) speak() }
+
   override fun onResume() {
     super.onResume()
     Phone.shown = ::draw
@@ -40,7 +43,7 @@ class Today : ComponentActivity() {
 
   override fun onPause() {
     super.onPause()
-    if (measuring) { measuring = false; Pad.stop(this) }
+    if (measuring) { measuring = false; Pad.mine = false; Pad.stop(this) }
     Phone.shown = null
   }
 
@@ -90,15 +93,17 @@ class Today : ComponentActivity() {
   /** Heart rate outside a live game: asks for the sensor permission once, then Pad measures and the button shows the reading; nothing leaves the watch. */
   private var measuring = false
   private fun pulse() {
-    if (measuring) { measuring = false; Pad.stop(this); return draw() } // the sensor runs only while this is on
+    if (measuring) { measuring = false; Pad.mine = false; Pad.stop(this); return draw() } // the sensor runs only while this is on
     if (checkSelfPermission(Ops.HEART) != android.content.pm.PackageManager.PERMISSION_GRANTED) return requestPermissions(arrayOf(Ops.HEART), 2)
     measuring = true
-    Pad.apply(this, true, true)
+    Pad.mine = true
+    Pad.sensors(this)
     list.postDelayed({ draw() }, 4000)
   }
 
   override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
     super.onRequestPermissionsResult(code, perms, results)
+    if (code == 4 && !Ops.mayNotify(this)) Phone.say(this, "Without notifications a timer or alarm only buzzes")
     if (code == 2 && results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) pulse()
   }
 

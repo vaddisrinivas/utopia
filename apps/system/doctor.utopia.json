@@ -5,11 +5,12 @@
   "description": "What the last refused open saw, the rule that refused it, and what you can do. Nothing is uploaded.",
   "utopia": {
     "id": "sys-doctor",
-    "capabilities": ["doctor", "doctor.clear", "doctor.fix"],
+    "capabilities": ["doctor", "doctor.clear", "doctor.fix", "nav.go"],
     "icon": "stethoscope",
     "actions": {
       "fix": [{"op": "native", "name": "sys.doctor.fix", "args": {"id": {"@path": "/$event/id"}}}],
-      "clear": [{"op": "native", "name": "sys.doctor.clear"}]
+      "clear": [{"op": "native", "name": "sys.doctor.clear"}],
+      "report": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/report?from=doctor"}}]
     }
   },
   "messages": [
@@ -25,11 +26,13 @@
           {"id": "noneText", "component": "Text", "variant": "caption", "text": "Nothing was refused lately."},
           {"id": "some", "component": "Column", "children": {"componentId": "card", "path": "/$sys/doctor/some"}},
           {"id": "card", "component": "Card", "child": "cardCol"},
-          {"id": "cardCol", "component": "Column", "children": ["sawHead", "saw", "ruleHead", "rule"]},
+          {"id": "cardCol", "component": "Column", "children": ["sawHead", "saw", "ruleHead", "rule", "sendBtn"]},
           {"id": "sawHead", "component": "Text", "variant": "caption", "text": "What I saw"},
           {"id": "saw", "component": "Text", "text": {"@path": "saw"}},
           {"id": "ruleHead", "component": "Text", "variant": "caption", "text": "Rule that refused it"},
           {"id": "rule", "component": "Text", "text": {"@path": "rule"}},
+          {"id": "sendBtn", "component": "Button", "variant": "borderless", "child": "sendText", "action": {"event": {"name": "report"}}},
+          {"id": "sendText", "component": "Text", "text": "Send this problem"},
           {"id": "fixes", "component": "Column", "children": {"componentId": "fixBtn", "path": "/$sys/doctor/fixes"}},
           {"id": "fixBtn", "component": "Button", "variant": "borderless", "child": "fixText", "action": {"event": {"name": "fix", "context": {"id": {"@path": "id"}}}}},
           {"id": "fixText", "component": "Text", "text": {"@path": "label"}}

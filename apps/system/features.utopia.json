@@ -29,14 +29,14 @@
                 {"kind": "nfc", "icon": "nfc", "label": "NFC tag"},
                 {"icon": "pencil-outline", "label": "Write a test NFC tag", "note": "Tapping the tag later opens this page."},
                 {"icon": "bullhorn-outline", "label": "Push from outside", "note": "Your runner or a webhook reaches this phone while Utopia is closed."},
-                {"icon": "map-marker-outline", "label": "Place triggers (arrive / leave)", "note": "Checks the phone can watch places for Workflows rules."},
+                {"icon": "map-marker-outline", "label": "Place triggers (arrive / leave)", "note": "Checks the phone can watch places for Workflows rules.", "noteIos": "On iPhone and iPad, place rules run only while Utopia is open or left open in the background. Once you or the system closed it, they come late or not at all. For a reminder that must come, use Apple's Reminders or an automation in Shortcuts."},
                 {
                   "icon": "widgets",
                   "label": "Home-screen widget",
                   "note": "Long-press your home screen, tap Widgets, find Utopia and drag it out.",
                   "noteIos": "Long-press your home screen, tap +, find Utopia and add the widget."
                 },
-                {"icon": "update", "label": "Background runs", "note": "Schedules and timed rules run about every 15 minutes while closed."}
+                {"icon": "update", "label": "Background runs", "note": "Schedules and timed rules run about every 15 minutes while closed.", "noteIos": "Schedules and timed rules run while Utopia is open or left open in the background, when the system chooses. What was missed runs once when you open it."}
               ]
             },
             {

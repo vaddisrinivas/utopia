@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { dismiss, forgetDismissed, isDismissed, undismissed } from "@utopia/device/dismissed";
+import { dismiss, forgetDismissed, undismissed } from "@utopia/device/dismissed";
 
+const isDismissed = (kind: "suggestion" | "tip", id: string) => !undismissed(kind, [{ id }]).length;
 afterEach(() => localStorage.clear());
 describe("declined suggestions and used tips (T019, T050)", () => {
   it("a declined suggestion stays gone; tips are kept apart", () => {

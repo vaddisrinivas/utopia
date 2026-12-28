@@ -31,8 +31,8 @@ export const wasLeftOut = (n: string) => left().includes(n);
 const UNNAMED = "utopia:unnamed";
 const marks = () => readJson<Record<string, { at: number; n?: number }>>(UNNAMED, {});
 export const unnamed = () => Object.keys(marks());
-/** File `n` is about to be kept, maybe not for the first time: its wait starts anew. */
-export const taken = (n: string) => { const { [n]: was, ...rest } = marks(); if (was) writeJson(UNNAMED, rest); };
+/** File `n` is about to be kept, maybe not for the first time: its wait starts anew, `days` of use longer than a day for one whose app may come later. */
+export const taken = (n: string, days = 0) => { const { [n]: was, ...rest } = marks(); if (was || days) writeJson(UNNAMED, days ? { ...rest, [n]: { at: Date.now(), n: (readJson<Days | undefined>("utopia:days", undefined)?.n ?? 0) + days } } : rest); };
 const mediaWeb = {
   get: async (n: string) => {
     const r = await (await caches.open(MEDIA)).match(mediaKey(n));
@@ -48,6 +48,7 @@ const mediaWeb = {
     return r ? URL.createObjectURL(await r.blob()) : null;
   },
   has: async (n: string) => !!(await (await caches.open(MEDIA)).match(mediaKey(n))),
+  size: async (n: string) => (await (await (await caches.open(MEDIA)).match(mediaKey(n)))?.blob())?.size ?? null,
   drop: async (n: string) => void (await (await caches.open(MEDIA)).delete(mediaKey(n))),
 };
 const mediaPhone = {
@@ -55,15 +56,16 @@ const mediaPhone = {
   put: async (n: string, b: Uint8Array, _mime: string) => doc(n).write(b),
   url: async (n: string) => (doc(n).exists ? doc(n).uri : null),
   has: async (n: string) => doc(n).exists,
+  size: async (n: string) => (doc(n).exists ? doc(n).size : null),
   drop: async (n: string) => void (doc(n).exists && doc(n).delete()),
 };
 /** This device's media files, by name. */
 const media = () => pick({ web: mediaWeb, native: mediaPhone });
-export const kept = { get: (n: string) => media().get(n), put: (n: string, b: Uint8Array, mime: string) => media().put(n, b, mime), url: (n: string) => media().url(n), has: (n: string) => media().has(n), drop: (n: string) => media().drop(n) };
+export const kept = { get: (n: string) => media().get(n), put: (n: string, b: Uint8Array, mime: string) => media().put(n, b, mime), url: (n: string) => media().url(n), has: (n: string) => media().has(n), size: (n: string) => media().size(n), drop: (n: string) => media().drop(n) };
 /** Media files named here: app data and sync clashes; `all` adds History and Recently removed, which keep this device's copy for a restore. */
 export const named = (all: boolean) => filesIn([library.ids().map((id) => [raw(id), all && library.history(id)]), all && library.trash().map((t) => [t.data, t.history]), library.allConflicts()]); // sealed data lists its files
-/** Those that may go to the person's own folder and cloud: not the ones only a managed workspace's app names. */
-export const namedOwn = () => filesIn([ownOnly(library.ids(), (id) => id).map(raw), ownOnly(library.allConflicts(), (c) => c.app)]);
+/** Those that may go to the person's own folder and cloud: not the ones only a managed workspace's app names, nor those of the apps in `but`. */
+export const namedOwn = (but: ReadonlySet<string> = new Set()) => filesIn([ownOnly(library.ids(), (id) => id).filter((id) => !but.has(id)).map(raw), ownOnly(library.allConflicts(), (c) => c.app).filter((c) => !but.has(c.app))]);
 /** Drops media files that no data here names and that were seen so on an earlier day this device was on: from the store, given `rm`, and from this device unless History names them. What Recently removed names stays in both (the store may hold the only copy of a removed app's file). Returns the names to check next round. */
 export async function sweep(names: Iterable<string>, rm?: (n: string) => Promise<void>) {
   const data = new Set([...named(false), ...filesIn(ls().getItem("utopia:crdt"))]), days = readJson<Days | undefined>("utopia:days", undefined), had = marks(), at = { at: Date.now(), n: days?.n };

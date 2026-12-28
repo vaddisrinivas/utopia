@@ -89,7 +89,7 @@ let lockMemo: { of: string; now?: Uint8Array; all: Uint8Array[] } | undefined;
 export function lockKeys(code: string) {
   const of = `${code}\n${secret("devices")}\n${secret("fileKeys")}`; // asked at every read of a locked app
   if (lockMemo?.of === of) return lockMemo;
-  const st = keep.get(), mine = contentKeys(st, code), all = [...mine, ...kept().map((k) => hexToBytes(k.key))].map(lockKey);
+  const st = keep.get(), mine = contentKeys(st, code), all = [...mine, ...kept().map((k) => hexToBytes(k.key))].map(lockKey).concat(kept().flatMap((k) => (k.v1 ? [hexToBytes(k.key)] : []))); // (without device keys a lock is wrapped by the code's key as it is)
   return (lockMemo = { of, now: mine.length ? all[0] : undefined, all });
 }
 /** Whether a device was ever removed from this library's list: the keys before that are ended. */
@@ -141,14 +141,14 @@ export function stopped(code: string) {
 }
 /** Turns device keys on: sync once (so nothing is behind), make the ring, sync into the new space, then overwrite the old code-derived copy. */
 export async function turnOn(c: Cfg | null, name: string, sync: () => Promise<unknown>) {
-  const r = need(c), old = [space2(c!.code), space(c!.code)];
+  const r = need(c), old = space2(c!.code);
   snapshot();
   await sync();
   await enable(keep, c!.code, r, named(name));
   apply(c!.code);
   await sync();
   const now = space2(c!.code), lr = rooms(c!.relay, true)!;
-  for (const s of old) await retire(lr(s), s, lr(now), now).catch(() => false); // only when the new space provably holds all of it
+  await retire(lr(old), old, lr(now), now).catch(() => false); // only when the new space provably holds all of it
 }
 export const info = (c: Cfg | null) => { const st = keep.get(), mine = st && c && st.code === c.code ? st : null; return { status: status(mine), devices: listed(mine), recovery: hasRecovery(mine), stale: recoveryStale(mine), all: !!mine?.all, late: !!mine?.late, waiting: waiting(mine), tooMany: tooMany(mine), me: mine?.id ?? "", check: mine ? ownCheck(mine) : "" }; };
 /** Said until a recovery key exists: with device keys on the code alone opens only what is still under it (ADR 0168). */
@@ -156,12 +156,14 @@ export const loseAll = (c: Cfg | null) => { const i = info(c); return i.status =
 export const asks = (c: Cfg | null) => { const st = keep.get(); return st && c && st.code === c.code && st.key ? requests(st, need(c)) : Promise.resolve([]); };
 export const approveDevice = async (c: Cfg | null, id: string) =>
   w("✓ Approved. That device now shows a number: check it is {number}, then tap They match", { number: matchFor(await approve(keep, need(c), id), id) });
+/** The number the screen last showed on this device. A round behind it can bring another, from somebody who has the sync code: a yes is about the one that was compared. */
+let shown = { id: "", number: "" };
 /** The joining device's answer to the second number (ADR 0124): `yes` they match, `no` they differ, else look again. */
 export async function answerMatch(c: Cfg | null, said: string, sync: () => Promise<unknown>) {
   const st = keep.get();
   if (said === "no") return refuse(keep), "";
   if (said === "check" && st?.refused) (ls()?.removeItem(ASKED), joinAgain(keep)); // "Check for approval" after a refusal asks afresh
-  if (said === "yes") confirm(keep, pendMatch(st!));
+  if (said === "yes") confirm(keep, shown.id === st!.id ? shown.number : pendMatch(st!));
   apply(c!.code);
   // while this device waits, a round ends in "approve this one": the screen already says so, and more
   await sync().catch((e) => { if (keep.get()?.key) throw e; });
@@ -196,7 +198,7 @@ export function joining(c: Cfg | null) {
   const added = listed(st).filter((d) => d.match && d.fresh).pop(); // whatever the other device says, it stays: a stranger's can report before anybody compared
   return {
     waiting: wait && !match ? [{ text: waits(wait) }] : [],
-    compare: one(match, { number: match }),
+    get compare() { if (match) shown = { id: wait!.id, number: match }; return one(match, { number: match }); }, // read by the screen that shows it, and nobody else
     approved: added ? [{ number: added.match, label: w("{name} should now show this number", { name: added.name }) }] : [],
     held: (st?.ask ?? []).map(asked),
   };

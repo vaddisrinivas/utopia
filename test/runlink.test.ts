@@ -35,6 +35,10 @@ describe("action links", () => {
     for (const bad of [undefined, [], ["tasks"], ["tasks", "addTask", "more"], ["Tasks!", "addTask"], ["tasks", "add task"]]) expect(runLink(bad, {})).toBeNull();
   });
 
+  it("doesn't list an action that calls one that needs the screen", () => {
+    mem.apps.set("tasks", { ...tasks, utopia: { ...tasks.utopia, actions: { ...tasks.utopia.actions, both: [{ call: "both" }, { if: true, then: [{ call: "snap" }] }], fine: [{ call: "addTask" }] } } });
+    expect(callable().map((c) => c.action)).toEqual(["addTask", "clearDone", "fine"]);
+  });
   it("lists each app's actions that need no screen, with the $event fields they read", () => {
     expect(callable()).toEqual([
       { app: "tasks", appName: "Tasks", action: "addTask", name: "Add task", args: ["title", "due"] },

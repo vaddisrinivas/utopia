@@ -6,19 +6,19 @@ Pure, framework-free UI kit: component registry and the pure helpers behind it.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/kit/<path>`, importer count):
 
-- `catalog/utopiaCatalog` (23)
-- `catalog/basicCatalog` (11)
+- `catalog/utopiaCatalog` (28)
+- `catalog/basicCatalog` (13)
+- `components/scene3dBar` (4)
+- `components/doc/cells` (3, tests only)
+- `components/doc/richEditor` (3, tests only)
 - `components/money` (3, tests only)
 - `pure` (3)
-- `components/arNative` (2, tests only)
-- `components/doc/cells` (2, tests only)
-- `components/doc/richEditor` (2, tests only)
+- `capabilities/game/GameView` (2, tests only)
 - `components/draw` (2, tests only)
+- `components/standard` (2, tests only)
 - `(package root)` (1, tests only)
 - `capabilities/game/renderer` (1, tests only)
-- `components/chartLabels` (1, tests only)
-- `components/headed` (1, tests only)
-- … 5 more
+- … 7 more
 
 ## Dependencies
 

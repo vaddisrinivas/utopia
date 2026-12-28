@@ -464,6 +464,22 @@
        {
         "add": "/sales",
         "item": {
+         "at": {
+          "@call": "nextAt",
+          "args": {
+           "lists": [
+            {
+             "@path": "/tally"
+            },
+            {
+             "$if": "countLess",
+             "then": {
+              "@path": "{{countLess}}"
+             }
+            }
+           ]
+          }
+         },
          "what": {
           "@path": "/$event/item/what"
          },
@@ -574,6 +590,22 @@
        {
         "add": "/sales",
         "item": {
+         "at": {
+          "@call": "nextAt",
+          "args": {
+           "lists": [
+            {
+             "@path": "/tally"
+            },
+            {
+             "$if": "countLess",
+             "then": {
+              "@path": "{{countLess}}"
+             }
+            }
+           ]
+          }
+         },
          "what": {
           "@path": "/ui/sale/what"
          },

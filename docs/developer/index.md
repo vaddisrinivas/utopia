@@ -45,7 +45,7 @@ The README and the [app file guide](app-file-guide.md) go on to a water app.
 - **`utopia-check`** (workspace `@utopia/spec`, `packages/spec/`): `npm run check-app -- <file or dir>` runs `check()` and `lint()`. The JSON Schema `packages/spec/utopia-v1.schema.json` (draft 2020-12) lets any language validate a file.
 - **`npm run dev`, `npm run test:app`**: watch and CI forms of the same loop; files may carry top-level `examples` and `tests`.
 - **`npm run format:app`**: the format stamp (`utopia-v1`, the `level` this build speaks, the file's `needs` and `dataVersion`).
-- **`npm run forge`**: compile a one-line spec in `specs/*.jsonl` into an app (quickest for list and tracker apps).
+- **`npm run forge -- specs/<file>.jsonl`**: compile one-line specs into new apps (quickest for list and tracker apps).
 - **`npm run make`**: make apps from descriptions with an AI model (needs a key in your environment).
 - **`npm run publish:apps`**: sign and write apps for a source (index plus files). Keys never go in the repo.
 

@@ -2,13 +2,18 @@
 // The body becomes Markdown, tags become `labels`, attachments become `files` ({name, mime, size, hash, data}). Nothing is dropped: the note's other fields and the original ENML stay in `$raw`.
 // Size: the export is cut into <note> blocks with indexOf and each block parsed alone, so memory is the text plus one note at a time.
 import { XMLParser } from "fast-xml-parser";
+import { md5 } from "@noble/hashes/legacy.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
+import { unb64 } from "@utopia/util/bytes";
+import { LATIN1 } from "./apkg";
 import type { ImportRow } from "./formats";
 import { asList as arr, asObj as obj, asText as str } from "@utopia/util/obj";
 
 type Node = Record<string, unknown>;
 
-const note = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: false, cdataPropName: "#cdata", isArray: (n) => ["tag", "resource"].includes(n) });
-const body = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", preserveOrder: true, parseTagValue: false, trimValues: false });
+const note = new XMLParser({ htmlEntities: true, ignoreAttributes: false, parseTagValue: false, trimValues: false, cdataPropName: "#cdata", isArray: (n) => ["tag", "resource"].includes(n) });
+const body = new XMLParser({ htmlEntities: true, ignoreAttributes: false, attributeNamePrefix: "@_", preserveOrder: true, parseTagValue: false, trimValues: false });
+for (const [name, char] of LATIN1) body.addEntity(name, char);
 
 /** ENEX times are `20261201T093000Z`. */
 const when = (v: unknown) => { const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z?$/.exec(str(v).trim()); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z` : str(v).trim(); };
@@ -75,13 +80,15 @@ export function parseEnex(text: string): ImportRow[] {
       const name = str(ra["file-name"]) || `attachment-${i + 1}${/\/([\w.+-]+)$/.exec(mime) ? `.${/\/([\w.+-]+)$/.exec(mime)![1]}` : ""}`;
       const id = /objID="([0-9a-f]{32})"/i.exec(str(obj(r.recognition)["#cdata"] ?? r.recognition))?.[1]; // the MD5 <en-media> names, where Evernote kept it
       if (id) hashes.set(id.toLowerCase(), name);
+      if (data.replace(/[^A-Za-z0-9+/]/g, "").length % 4 !== 1) hashes.set(bytesToHex(md5(unb64(data))), name); // a cut-off attachment has no bytes to name it by
       return { name, mime, size: Math.floor((data.length * 3) / 4) - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0), data, ...(ra["source-url"] ? { url: str(ra["source-url"]) } : {}) };
     });
-    // en-media names a resource by the MD5 of its bytes: ENEX keeps it only in a resource's recognition data, so the rest are matched by position
+    // en-media names a resource by the MD5 of its bytes; one that names no resource's takes, in order, those no other link names
+    const named = new Set([...enml.matchAll(/\bhash="([0-9a-f]{32})"/gi)].map((m) => hashes.get(m[1].toLowerCase()))), free = files.filter((f) => !named.has(f.name)), pool = free.length ? free : files;
     const bodyXml = enml.replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>/gi, "");
     const tree = body.parse(bodyXml) as OrderedNode[];
     let k = 0;
-    const hashOf = (h: string) => hashes.get(h.toLowerCase()) ?? (hashes.set(h.toLowerCase(), files[Math.min(k++, files.length - 1)]?.name ?? h), hashes.get(h.toLowerCase())!);
+    const hashOf = (h: string) => hashes.get(h.toLowerCase()) ?? (hashes.set(h.toLowerCase(), pool[Math.min(k++, pool.length - 1)]?.name ?? h), hashes.get(h.toLowerCase())!);
     const text2 = md(tree, hashOf).replace(/\n{3,}/g, "\n\n").trim();
     const title = str(n.title).trim(), created = when(n.created), updated = when(n.updated);
     const tags = arr(n.tag).map((t) => str(t).trim()).filter(Boolean);

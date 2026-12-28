@@ -31,7 +31,9 @@ object Alarms {
 
   /** The id is the intent's address, so two alarms are never one. */
   private fun intent(c: Context, id: String, action: String?): PendingIntent =
-    PendingIntent.getBroadcast(c, 0, Intent(c, AlarmReceiver::class.java).setAction(action).setData(Uri.fromParts("utopia-alarm", id, null)), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    PendingIntent.getBroadcast(c, 0, address(c, id, action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+  private fun address(c: Context, id: String, action: String?) = Intent(c, AlarmReceiver::class.java).setAction(action).setData(Uri.fromParts("utopia-alarm", id, null))
 
   private fun openApp(c: Context): PendingIntent? = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let { PendingIntent.getActivity(c, 0, it, PendingIntent.FLAG_IMMUTABLE) }
 
@@ -75,13 +77,18 @@ object Alarms {
 
   fun ids(c: Context): List<String> = all(c).keys().asSequence().toList()
 
-  /** After a restart, an update, or a change of the clock or the time zone, the system's own list is empty or wrong. */
-  fun restore(c: Context) {
+  /**
+   * After a restart, an update, or a change of the clock or the time zone, the system's own list is empty or wrong. `lost`: at Utopia's start only those the system
+   * doesn't know, as after a move to another phone. One it knows is left alone: it may be about to ring.
+   */
+  fun restore(c: Context, lost: Boolean = false) {
     if (!allowed(c)) return
     val all = all(c)
-    for (id in all.keys().asSequence().toList()) if (!schedule(c, id, all.getJSONObject(id))) all.remove(id)
+    for (id in all.keys().asSequence().toList()) if (!(lost && known(c, id)) && !schedule(c, id, all.getJSONObject(id))) all.remove(id)
     keep(c, all)
   }
+
+  private fun known(c: Context, id: String) = PendingIntent.getBroadcast(c, 0, address(c, id, null), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE) != null
 
   fun ring(c: Context, id: String) {
     val all = all(c)

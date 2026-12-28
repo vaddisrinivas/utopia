@@ -47,19 +47,3 @@ export function notionDb(list: unknown, spec: RowSpec): { schema: Database; rows
   }));
   return { schema, rows: pages };
 }
-
-/** A page's property values back as flat fields: the inverse of `notionDb` for what the properties hold (an export or import round trip). */
-export function fieldsOf(page: Page, spec: RowSpec): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const p of spec.props) {
-    const v = page.properties[p.name] as unknown as Record<string, unknown> | undefined;
-    if (!v) continue;
-    const x = v[v.type as string] as unknown;
-    out[p.field] = p.type === "title" || p.type === "rich_text" ? (x as RichText).map((t) => t.plain_text ?? "").join("")
-      : p.type === "select" ? ((x as { name: string } | null)?.name ?? "")
-      : p.type === "multi_select" ? (x as { name: string }[]).map((o) => o.name)
-      : p.type === "date" ? ((x as { start: string } | null)?.start ?? "")
-      : x ?? (p.type === "number" ? null : "");
-  }
-  return out;
-}

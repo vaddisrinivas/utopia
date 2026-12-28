@@ -300,15 +300,16 @@
       "id": "data.sync.snapshot",
       "surface": "data",
       "title": "Sync content (TinyBase CRDT wire)",
-      "version": "4.0.0",
+      "version": "5.0.0",
       "owner": "packages/runtime/session/crdt.ts",
-      "carries": "what `wire` hands another device, inside the sealed ut* blob; old snapshots with no `crdt` are filled in",
-      "schema": "docs/contracts/data.sync.snapshot/4.0.0.schema.json",
-      "url": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/4.0.0.schema.json",
+      "carries": "what `wire` hands another device, inside the sealed ut* blob; a snapshot with no `crdt` (a folder's readable files, a backup) is filled in",
+      "schema": "docs/contracts/data.sync.snapshot/5.0.0.schema.json",
+      "url": "https://apps.thetechcruise.com/contracts/data.sync.snapshot/5.0.0.schema.json",
       "published": [
         "2.0.0",
         "3.0.0",
-        "4.0.0"
+        "4.0.0",
+        "5.0.0"
       ],
       "compat": {
         "minor": "Add an optional field or table that a reader may ignore. Never change the meaning of an existing one.",
@@ -326,6 +327,10 @@
         },
         {
           "from": 3,
+          "test": "test/contracts.conformance.test.ts"
+        },
+        {
+          "from": 4,
           "test": "test/contracts.conformance.test.ts"
         }
       ],
@@ -639,8 +644,8 @@
       "surface": "action",
       "title": "Pipeline run record",
       "version": "1.0.0",
-      "owner": "packages/runner/pipeline.ts",
-      "carries": "pipeline history in the runner; resume, cancel and idempotent sends read it",
+      "owner": "contracts/schemas.ts",
+      "carries": "the result of a job.envelope (ADR 0046); no build writes one yet",
       "schema": "docs/contracts/action.pipeline-run/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/action.pipeline-run/1.0.0.schema.json",
       "published": [
@@ -741,7 +746,7 @@
       "surface": "job",
       "title": "Portable job (CloudEvents envelope)",
       "version": "1.0.0",
-      "owner": "packages/runner/pipeline.ts",
+      "owner": "packages/sync/jobs.ts",
       "carries": "a pipeline run sent to another of the person's devices through the relay, sealed to its key",
       "schema": "docs/contracts/job.envelope/1.0.0.schema.json",
       "url": "https://apps.thetechcruise.com/contracts/job.envelope/1.0.0.schema.json",

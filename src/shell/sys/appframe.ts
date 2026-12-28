@@ -27,6 +27,7 @@ import { t } from "../strings";
 import { localize, nm, w } from "../strings/localize";
 import { tell } from "@utopia/util/changes";
 import { eraseAgain, heldView, startAnew } from "../held";
+import { ENDED, takeHome } from "@utopia/device/shareRounds";
 import "./library";
 import "./removed";
 import { stateLabel } from "./sync";
@@ -66,8 +67,8 @@ async function keepIt() {
 }
 const lost = () => w("Then only this device's own check opens it: Face ID, Touch ID or its passcode. Your other devices get its key through sync. If every device holding the key is lost, its data is gone for good: nobody can recover it.");
 
-/** The gate screen of an id that isn't on this device. */
-const gateWithout = (p: Record<string, string>) => { const g = (k: string) => p.gate === k; return { gate: [{ held: one(g("held"), { ...heldView(p), ...(p.state === "lock" && heldText()) }), loading: one(p.gate === "loading"), missing: one(g("missing")), removed: one(g("removed"), { at: library.trash().find((t) => t.id === p.id)?.at }), gone: [], failed: [], managed: [] }] }; };
+/** The gate screen of an id that isn't on this device, or whose file can't be read. */
+const gateWithout = (p: Record<string, string>) => { const g = (k: string) => p.gate === k; return { gate: [{ held: one(g("held"), { ...heldView(p), ...(p.state === "lock" && heldText()) }), loading: one(p.gate === "loading"), missing: one(g("missing")), removed: one(g("removed"), { at: library.trash().find((t) => t.id === p.id)?.at }), gone: one(g("gone")), failed: [], managed: [] }] }; };
 /** Whether the app holds examples Clear can take away (not while a demo's own question is up), and the first sentence of what it is for. */
 const shows = (a: UtopiaPackage, id: string, locked: boolean) => demoState().asking !== id && !locked && removable(a, library.data(id));
 const purpose = (text = "") => text.split(/(?<=[.!?ã€‚])\s/)[0];
@@ -95,7 +96,7 @@ provide("appframe", "The frame of an app: its name, how its top bar looks, the â
     bar: part === "bar" ? [{
       keep: one(demoState().asking === id, {}), // a demo just ended
       examples: one(shows(a, id, locked), {}),
-      wont: wontLines(only, pkg),
+      wont: [...library.inbox().filter((n) => n.key === ENDED + id && !library.shareOf(id) && !takeHome(id)).slice(0, 1).map((n) => ({ text: `${n.title}. ${n.body}` })), ...wontLines(only, pkg)],
       conflict: one(now.state === "conflicted", { label: stateLabel(now, id) }), // the other states only in the menu's Sync
       faces: one(crowd.on, { label: w("Shared with {n} people: see who's in", { n: crowd.count }), members: crowd.members.slice(0, 5).map((m) => ({ name: m.name })) }),
       picked: one(p?.picked, { text: p?.note ? w("Picked up where you left off: {note}", { note: p.note }) : w("Picked up where you left off.") }),

@@ -41,6 +41,12 @@ function renameAction({ r, a, u, hit }: Work): void {
     if (o.call === r.from) o.call = hit(r.to);
     if (o.run === r.from && "every" in o) o.run = hit(r.to);
   });
+  walk(u.settings, (o) => { if (o.run === r.from) o.run = hit(r.to); });
+  walk([u.keys, u.widget, u.widgets, u.contributes], (o) => {
+    if (o.action === r.from && (o.app === undefined || o.app === u.id)) o.action = hit(r.to); // a widget's button may run another app's
+    if (Array.isArray(o.actions)) o.actions = o.actions.map((x) => (x === r.from ? hit(r.to) : x));
+  });
+  if (isObj(u.keys)) for (const [k, v] of Object.entries(u.keys)) if (v === r.from) u.keys[k] = hit(r.to);
 }
 
 /** Every place one component can point at another. */

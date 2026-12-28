@@ -1,0 +1,63 @@
+{
+  "$schema": "https://apps.thetechcruise.com/contracts/app.file/v2.schema.json",
+  "spec": "2",
+  "name": "Report a problem",
+  "description": "Tell the people who make Utopia what went wrong",
+  "utopia": {
+    "id": "sys-report",
+    "capabilities": ["report", "report.copy", "report.page", "report.share"],
+    "icon": "bug-outline",
+    "actions": {
+      "copy": [{"op": "native", "name": "sys.report.copy", "args": {"words": {"@path": "/words"}, "lines": {"@path": "/lines"}}}],
+      "share": [{"op": "native", "name": "sys.report.share", "args": {"words": {"@path": "/words"}, "lines": {"@path": "/lines"}}}],
+      "page": [{"op": "native", "name": "sys.report.page", "args": {"words": {"@path": "/words"}, "lines": {"@path": "/lines"}}}]
+    }
+  },
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://utopia.dev/catalog/v1",
+        "dataModel": {"words": "", "lines": []},
+        "components": [
+          {"id": "root", "component": "Column", "children": ["note", "words", "goes", "lines", "buttons", "divider", "pageNote", "pageNeeds", "pageBtn"]},
+          {"id": "note", "component": "Text", "variant": "caption", "text": "Utopia sends nothing by itself and keeps no copy once you leave this page. You choose what goes, and how."},
+          {
+            "id": "words",
+            "component": "TextField",
+            "variant": "longText",
+            "label": "What happened?",
+            "placeholder": "What you did, what you expected and what you saw",
+            "value": {"@path": "/words"}
+          },
+          {"id": "goes", "component": "Text", "variant": "caption", "text": "This is all that goes: what you wrote, then each ticked line, word for word. The lines are in English for the people who make Utopia."},
+          {"id": "lines", "component": "Column", "children": {"componentId": "line", "path": "/lines"}},
+          {
+            "id": "line",
+            "component": "CheckBox",
+            "label": {"@path": "line"},
+            "value": {"@path": "on"},
+            "@accessibility": {"label": {"@path": "line"}}
+          },
+          {"id": "buttons", "component": "Row", "align": "center", "children": ["copyBtn", "shares"]},
+          {"id": "copyBtn", "component": "Button", "variant": "primary", "child": "copyText", "action": {"event": {"name": "copy"}}},
+          {"id": "copyText", "component": "Text", "text": "Copy"},
+          {"id": "shares", "component": "Column", "children": {"componentId": "shareBtn", "path": "/$sys/report/share"}},
+          {"id": "shareBtn", "component": "Button", "child": "shareText", "action": {"event": {"name": "share"}}},
+          {"id": "shareText", "component": "Text", "text": "Share with your mail or messages"},
+          {"id": "divider", "component": "Divider"},
+          {
+            "id": "pageNote",
+            "component": "Text",
+            "variant": "caption",
+            "text": "Or put it on the project's public page on GitHub. Opening it hands this text to GitHub, with the title “Problem report”. Once you submit it there, everyone can read it."
+          },
+          {"id": "pageNeeds", "component": "Text", "variant": "caption", "text": "That page needs a GitHub account and a connection; Copy needs neither. The filled-in address stays in this browser's history."},
+          {"id": "pageBtn", "component": "Button", "child": "pageText", "action": {"event": {"name": "page"}}},
+          {"id": "pageText", "component": "Text", "text": "Open the public page"}
+        ]
+      }
+    }
+  ]
+}

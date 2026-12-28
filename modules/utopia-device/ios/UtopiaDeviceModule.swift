@@ -1,6 +1,6 @@
 import ExpoModulesCore
 
-/// Alarms.swift, Asked.swift, Preview.swift, Labels.swift and Search.swift to JS (packages/native/deviceModule.ts).
+/// Alarms.swift, Asked.swift, Cover.swift, Preview.swift, Labels.swift and Search.swift to JS (packages/native/deviceModule.ts).
 public class UtopiaDeviceModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UtopiaDevice")
@@ -21,9 +21,15 @@ public class UtopiaDeviceModule: Module {
     Function("asked") { (ws: String) -> Bool in Asked.has(ws) }
     Function("setAsked") { (ws: String) throws in try Asked.add(ws) }
     Function("wipe") { () -> Int in Asked.wipe() }
+    // Cover.swift
+    Function("recents") { (hide: Bool) in DispatchQueue.main.async { Cover.hide(hide) } }
+    OnDestroy { DispatchQueue.main.async { Cover.hide(false) } } // a reload: the new code says it again
     // Spotlight (Search.swift, ADR 0169)
     Events("searchTap")
-    OnCreate { Search.tapped = { [weak self] in self?.sendEvent("searchTap", [:]) } }
+    OnCreate {
+      Search.tapped = { [weak self] in self?.sendEvent("searchTap", [:]) }
+      DispatchQueue.main.async { Cover.watch() }
+    }
     AsyncFunction("searchSet") { (json: String) async throws in try await Search.replace(json) }
     Function("searchTap") { () -> String? in Search.take() }
     AsyncFunction("labels") { (uri: String) throws -> [[String: Any]] in try Labels.of(fileOf(uri)) }

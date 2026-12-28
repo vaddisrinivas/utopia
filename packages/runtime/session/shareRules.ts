@@ -14,8 +14,11 @@ const demoted = (m: Members, keep: string): Members => Object.fromEntries(Object
 export function peopleAfter(p: { had: Members; want: Members; held: Members; gone: string[]; owner: { id: string; key: string; name?: string } }): Members {
   const out = { ...p.held };
   for (const k of new Set([...Object.keys(p.had), ...Object.keys(p.want)])) {
-    if (sameCanon(p.had[k], p.want[k])) continue;
-    if (p.want[k]) out[k] = p.want[k]; else delete out[k];
+    const a = p.had[k], b = p.want[k], h = p.held[k];
+    if (sameCanon(a, b) || (a && !h)) continue; // somebody who is gone since stays gone, also for an old copy of the owner's phone
+    if (!b) delete out[k];
+    else if (!a || !h) out[k] = b;
+    else out[k] = Object.fromEntries(Object.entries<unknown>({ ...h, ...Object.fromEntries(Object.keys({ ...a, ...b }).map((f) => f as keyof typeof a).filter((f) => !sameCanon(a[f], b[f]) && (f !== "pass" || h.role === b.role)).map((f) => [f, b[f]])) }).filter(([, v]) => v !== undefined)) as Members[string]; // only what was changed here: a role given since stays, and a pass for another role is not taken
   }
   const { id, key, name } = p.owner, next: Members = { ...demoted(out, id), [id]: { role: "owner", key, ...(name && { name }) } };
   for (const k of p.gone) delete next[k];
@@ -29,15 +32,15 @@ export const staying = (members: Members, without: string[]): Members => Object.
 export const mustMoveOn = (without: string[], members?: Members) => without.some((k) => !!members?.[k]);
 
 // ---- which word counts
-type Said = { v?: 2; code: string; head?: Head };
-/** A notice counts when its number is above the held one. After the move, one without `v` doesn't: that device of the owner doesn't know the share has moved. */
-export const noticeCounts = (moved: boolean, held: Head | undefined, b?: Said) => !!b?.head && b.head.n > (held?.n ?? 0) && (!moved || !!b.v);
-/** The owner's word to itself leads elsewhere: another of its devices moved the share. A share that hasn't moved yet follows it whatever its number. */
-export const leadsAway = (c: { v?: 2; code: string }, held: Head | undefined, b?: Said) => !!b?.v && b.code !== c.code && (!c.v || (b.head?.n ?? 0) > (held?.n ?? 0));
+type Said = { code: string; head?: Head };
+/** A notice counts when its number is above the held one. */
+export const noticeCounts = (held: Head | undefined, b?: Said) => !!b?.head && b.head.n > (held?.n ?? 0);
+/** The owner's word to itself leads elsewhere: another of its devices moved the share. */
+export const leadsAway = (c: { code: string }, held: Head | undefined, b?: Said) => !!b && b.code !== c.code && (b.head?.n ?? 0) > (held?.n ?? 0);
 /** The share after following a move to `to`: which code, who owns it, and (on the owner's device) where it came from. */
 export function followed(c: Share, to: { code: string; owner?: string }, me: string, members: Members, until: number): Partial<Share> {
   const own = c.role === "owner", role = to.owner === me ? "owner" : own ? "editor" : c.role;
-  return { code: to.code, ask: undefined, ...(own && { v: 2 as const, moving: undefined, prev: { code: c.code, members, without: [], until } }), ...(to.owner && { owner: to.owner, role }), ...(to.owner && to.owner !== c.owner && { no: undefined }) }; // a new owner counts its words by its own clock, the same one goes on counting
+  return { code: to.code, ask: undefined, ...(own && { prev: { code: c.code, members, without: [], until } }), ...(to.owner && { owner: to.owner, role }), ...(to.owner && to.owner !== c.owner && { no: undefined }) }; // a new owner counts its words by its own clock, the same one goes on counting
 }
 /** A device that joined once more has a new key: whoever let in its older request would wait for one that nobody holds any more. */
 const outdated = (a: Asks[string], all: Asks[string][]) => !!a.from?.dev && all.some((b) => b.from?.dev === a.from!.dev && b.from.at > a.from!.at);

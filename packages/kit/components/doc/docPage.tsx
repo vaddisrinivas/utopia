@@ -204,6 +204,6 @@ function Page({ node, list, at, row: saved, def }: { node: NodeApi; list: string
 export const DocPage: ComponentRenderer = ({ def, node }) => {
   const list = String(def.list ?? ""), id = node.string(def.note), rows = node.resolve({ "@path": list }) as Row[] | undefined, at = Array.isArray(rows) ? rows.findIndex((r) => r.id === id) : -1;
   if (at < 0 || !rows) return <View style={[{ flex: 1, padding: theme.space(4) }, node.style]} {...node.a11y}><Text style={{ color: c.muted }}>{tw("Nothing here yet")}</Text></View>;
-  return <View style={[{ flex: 1 }, node.style]} {...node.a11y}><Page node={node} list={list} at={at} row={rows[at]} def={def} /></View>;
+  return <View style={[{ flex: 1 }, node.style]} {...node.a11y}><Page key={rows[at]?.id} node={node} list={list} at={at} row={rows[at]} def={def} /></View>;
 };
 

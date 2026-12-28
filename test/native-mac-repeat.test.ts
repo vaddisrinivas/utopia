@@ -49,3 +49,11 @@ it("a sound the Mac plays can be stopped, by its own app, until it has ended", a
   release("b");
   expect(stops()).toBe(1);
 });
+it("a voice note the Mac can't open is left to the page", async () => {
+  const web = vi.stubGlobal("fetch", async () => ({ blob: async () => new Blob([new Uint8Array(2)], { type: "audio/webm;codecs=opus" }) }));
+  await native("play", "blob:note", "c").catch(() => undefined); // no player here
+  expect(sent("play")).toEqual([]);
+  web.stubGlobal("fetch", async () => ({ blob: async () => new Blob([new Uint8Array(2)], { type: "audio/mp4" }) }));
+  await native("play", "blob:note", "c");
+  expect(sent("play")).toMatchObject([{ mime: "audio/mp4" }]);
+});

@@ -22,6 +22,8 @@ import { locale, w as tw } from "@utopia/core/host";
 const c = theme.color, ty = theme.look.type;
 
 const longWord = (label: string) => Math.max(0, ...label.split(/[\s-]+/).map((x) => [...x].length));
+/** A label in a tile `wide` across (0: not measured yet), a widget's as it is: it gets smaller before its longest word breaks. */
+const labelSize = (label: string, wide: number, widget: unknown) => wide && !widget ? Math.min(theme.size.sm, Math.max(9, (wide - theme.space(8) - 2) / (longWord(label) || 1) / (ty.upper ? 0.78 : 0.6))) : theme.size.sm;
 
 /** Big number with a label: `{label, value, caption?, currency?}`. A short caption ("$", "km") reads as the value's unit. `currency` (an ISO code like "EUR", or "auto" for the device's) shows a numeric `value` as money, with its symbol. */
 const Stat: ComponentRenderer = ({ def, node }) => {
@@ -29,11 +31,12 @@ const Stat: ComponentRenderer = ({ def, node }) => {
   const Box = explain ? Pressable : View, shown = def.currency === undefined ? node.string(def.value) : money(node.string(def.value), node.string(def.currency), locale());
   const [wide, setWide] = useState(0), em = [...shown].reduce((n, ch) => n + (/[\p{L}\p{N}$]/u.test(ch) ? 0.7 : 0.4), 0) || 1;
   const cap_ = inW ? Math.round(Math.min(inW.h * 0.55, theme.font.h1 * 1.5)) : theme.font.h1, size = wide ? Math.max(16, Math.min(cap_, Math.floor((wide - (inW ? 0 : theme.space(8)) - 4 - (unit && cap ? (cap.length + 1) * theme.size.md * 0.6 : 0)) / em))) : cap_; // a long figure shrinks to fit its tile with its unit beside it, never past the edge
-  useTileSize(Math.max(shown.length, Math.floor(longWord(node.string(def.label)) * 0.7))); // the grid picks its columns from the longest figure, or a label's longest word: a word of ten letters breaks in a third of a phone
+  const label = node.string(def.label), small = labelSize(label, wide, inW);
+  useTileSize(Math.max(shown.length, Math.floor(longWord(label) * 0.7))); // the grid picks its columns from the longest figure, or a label's longest word: a word of ten letters breaks in a third of a phone
   return (
   <Box {...(explain ? { onPress: explain, role: "button", ...(inW?.open ? {} : { accessibilityHint: tw("Shows how this was worked out") }) } : {})} onLayout={(e) => setWide(e.nativeEvent.layout.width)} style={[inW ? { minWidth: 0, flexGrow: 1, justifyContent: "flex-end" } : [panelStyle("card"), { paddingVertical: theme.space(3.5), paddingHorizontal: theme.space(4), minWidth: 96, flexGrow: 1, overflow: "hidden" }], node.style, { flexBasis: "auto" }]} {...node.a11y}>
-    <Text numberOfLines={2} style={{ color: c.muted, fontSize: theme.size.sm, fontWeight: ty.weight.label, fontFamily: ty.label, ...(ty.upper && { textTransform: "uppercase" as const, letterSpacing: ty.track("label", theme.size.sm) }) }}>{node.string(def.label)}</Text>
-    <Text style={{ color: c.text, fontSize: size, lineHeight: Math.round(size * 1.15), fontWeight: ty.weight.num, fontFamily: ty.num, letterSpacing: ty.track("num", size), fontVariant: ["tabular-nums"] }}>
+    <Text numberOfLines={2} style={{ color: c.muted, fontSize: small, fontWeight: ty.weight.label, fontFamily: ty.label, ...(ty.upper && { textTransform: "uppercase" as const, letterSpacing: ty.track("label", small) }) }}>{label}</Text>
+    <Text maxFontSizeMultiplier={1} /* it fills its tile already */ style={{ color: c.text, fontSize: size, lineHeight: Math.round(size * 1.15), fontWeight: ty.weight.num, fontFamily: ty.num, letterSpacing: ty.track("num", size), fontVariant: ["tabular-nums"] }}>
       {shown}
       {unit && cap ? <Text style={{ color: c.muted, fontSize: theme.size.md, fontWeight: "600" }}>{`\u00a0${cap}`}</Text> : null}
     </Text>

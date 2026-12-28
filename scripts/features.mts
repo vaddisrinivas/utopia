@@ -164,7 +164,7 @@ function shortcuts() {
   return shell;
 }
 function voiceVerbs(): string[] { return strs(/export type VoiceAsk = \{ do: ([^;]*?);/.exec(read("packages/device/voice.ts"))?.[1] ?? ""); }
-function carWords(): string[] { return [...(/const carWords = \(\) => \(\{([^}]*)\}/.exec(read("src/shell/voice.ts"))?.[1] ?? "").matchAll(/(\w+): t\(/g)].map((m) => m[1]); }
+function carWords(): string[] { return [...(/const carWords = \(\) => \(\{([^}]*)\}/.exec(read("src/parts/car/index.ts"))?.[1] ?? "").matchAll(/(\w+): t\(/g)].map((m) => m[1]); }
 
 // -- workflow triggers
 function flowTriggers(): string[] {

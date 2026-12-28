@@ -1,7 +1,8 @@
 // Yen and won have no cents, a Kuwaiti dinar has a thousand fils: every app in which a person picks the currency books, splits, taxes and shows amounts in the coins that currency has.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { open, shipped } from "./support/families";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const digits = (currency: string) => new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 const fits = (n: number, cur: string) => Math.abs(n * 10 ** digits(cur) - Math.round(n * 10 ** digits(cur))) < 1e-6;
@@ -54,7 +55,7 @@ it.each([["JPY", 100], ["KRW", 100], ["KWD", 1.005]] as [string, number][])("tou
 
 it("an app that rounds to cents offers no currency without them", () => {
   const PERCENT = '{"@call":"round","args":{"value":{"@call":"div","args":{"a":100,"b":{"@call":"length","args":{"value":{"@path":"/draft/rows"}}}}},"digits":2}}', CODE = /"value":"([A-Z]{3})"/g, known = new Set(Intl.supportedValuesOf("currency")), wrong: string[] = [];
-  for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json"))) {
+  for (const f of keptFiles()) {
     const pkg = JSON.parse(readFileSync(`apps/${f}`, "utf8")); delete pkg.utopia.data?.migrations; // what was saved before had cents
     const s = JSON.stringify(pkg); if (!/moneyFormat|formatCurrency/.test(s)) continue;
     const odd = [...s.matchAll(CODE)].map((m) => m[1]).filter((c) => known.has(c) && digits(c) !== 2);

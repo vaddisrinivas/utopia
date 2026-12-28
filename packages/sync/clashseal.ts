@@ -2,22 +2,22 @@ import { getRowHash, getTableHash, getTablesHash } from "tinybase";
 import { isObj } from "@utopia/util/obj";
 import { bytesToHex, randomBytes } from "@noble/ciphers/utils.js";
 import { shaHex } from "@utopia/util/hash";
-import { tryParse } from "@utopia/util/json";
+import { canon, tryParse } from "@utopia/util/json";
 
 /**
  * A locked app's conflict rows as this device's file (`utopia:crdt`) keeps them: all of them in one row, sealed under the app's key (ADR 0143; before 2.8.8 each
- * was sealed in place, and is still read). Only the file holds that form, so what syncs is unchanged; every read opens
+ * was sealed in place, and is still read), and as the folder has them (ADR 0206). What a relay or a device nearby gets is unchanged; every read opens
  * the rows, and a row whose key is out of reach is set aside (`shut`): not sent, not lost, and put back into the file at the next write.
  */
 type Cell = [string | number | null, string, number];
 type Row = [Record<string, Cell>, string, number];
 type Tables = Record<string, [Record<string, Row>, string, number]>;
 export type Rows = Record<string, Row>;
-/** `seal`: the text sealed for an app, undefined when it isn't locked or has no key here. `open`: the text again, undefined without the key. */
-export type Keys = { seal: (app: string, text: string) => object | undefined; open: (app: string, box: object) => string | undefined };
+/** `seal`: the text sealed for an app, undefined when it isn't locked, null when no key here seals it. `open`: the text again, undefined without the key. `stays`: the content leaves this device, so what no key here seals is left out of it, and this is told of the app. */
+export type Keys = { seal: (app: string, text: string) => object | null | undefined; open: (app: string, box: object) => string | undefined; stays?: (app: string) => void };
 
 const tables = (c: unknown): Tables => (c as { 0?: { 0?: Tables } } | undefined)?.[0]?.[0] ?? {};
-const boxOf = (v: unknown) => { const b = typeof v === "string" && v.startsWith('{"$clash":1,') ? tryParse<unknown>(v, null) : null; return isObj(b) && typeof b.$sealed === "string" ? b : null; };
+export const boxOf = (v: unknown) => { const b = typeof v === "string" && v.startsWith('{"$clash":1,') ? tryParse<unknown>(v, null) : null; return isObj(b) && typeof b.$sealed === "string" ? b : null; };
 /** The content with other conflict rows, its table hashes worked out again from the rows' own. */
 function withRows(c: unknown, rows: Rows): unknown {
   const all = { ...tables(c) }, [top, rest] = c as [[Tables, string, number], unknown], hashes = (o: Record<string, [unknown, string, number]>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[2]]));
@@ -48,16 +48,19 @@ const newer = (a: Row | undefined, b: Row): Row => {
   for (const [k, x] of Object.entries(b[0])) if (!(cells[k]?.[1] >= x[1])) cells[k] = x;
   return [cells, a[1], cellsHash(cells)];
 };
-/** The file's content as the engine takes it, and the rows no key here opens. */
-export function openRows<C>(c: C, keys: Keys): { content: C; shut: Rows } {
-  const shut: Rows = {}, out: Rows = {};
+const heldIn = (app: string, its: Rows) => `${app}\n${canon(its)}`;
+/** The file's content as the engine takes it, and the rows no key here opens. `had`: the sealed rows by what they hold, for `sealRows` to write again as they are. */
+export function openRows<C>(c: C, keys: Keys): { content: C; shut: Rows; had: Rows } {
+  const shut: Rows = {}, out: Rows = {}, had: Rows = {};
   let changed = false;
   for (const [id, r] of Object.entries(tables(c).k?.[0] ?? {})) {
     const o = texts(r, (v) => { const b = boxOf(v); if (!b) return v; changed = true; return keys.open(appOf(r), b); });
-    if (!o) shut[id] = r;
-    else for (const [n, x] of id.startsWith(BOX) ? Object.entries(tryParse<Rows>(String(o[0].o?.[0]), {})) : [[id, o] as const]) out[n] = newer(out[n], x);
+    if (!o) { shut[id] = r; continue; }
+    const its = id.startsWith(BOX) ? tryParse<Rows>(String(o[0].o?.[0]), {}) : { [id]: o };
+    if (id.startsWith(BOX)) had[heldIn(appOf(r), its)] = r;
+    for (const [n, x] of Object.entries(its)) out[n] = newer(out[n], x);
   }
-  return { content: changed ? (withRows(c, out) as C) : c, shut };
+  return { content: changed ? (withRows(c, out) as C) : c, shut, had };
 }
 /** What two tabs have set aside, all of it. */
 export const bothShut = (a: Rows, b: Rows): Rows => {
@@ -93,18 +96,29 @@ function withShut(rows: Rows, shut: Rows): Rows {
  * The content as the file keeps it: a locked app's rows are one sealed row, which shows neither what they are about nor how many. The ones set aside are put back
  * (a settlement that came in since is newer and stands).
  */
-export function sealRows<C>(c: C, keys: Keys, shut: Rows = {}): C {
+export function sealRows<C>(c: C, keys: Keys, shut: Rows = {}, had: Rows = {}): C {
   const out = withShut(tables(c).k?.[0] ?? {}, shut), by: Record<string, Rows> = {};
   for (const id of heldShut(c, shut)) delete out[id];
   for (const [id, r] of Object.entries(out)) if (!id.startsWith(BOX) && !["o", "w"].some((k) => boxOf(r[0][k]?.[0]))) (by[appOf(r)] ??= {})[id] = r;
-  let changed = !!Object.keys(shut).length;
+  const changed = closeRows(out, by, keys, had);
+  return changed || Object.keys(shut).length ? (withRows(c, out) as C) : c;
+}
+/** Puts one sealed row in `out` for the rows of each app in `by` that is locked. False: there was none. */
+function closeRows(out: Rows, by: Record<string, Rows>, keys: Keys, had: Rows): boolean {
+  let changed = false;
   for (const [app, its] of Object.entries(by)) {
     const b = keys.seal(app, JSON.stringify(its));
-    if (!b) continue;
+    if (!b && (b === undefined || !keys.stays)) continue;
     changed = true;
     for (const id of Object.keys(its)) delete out[id];
-    const cells: Row[0] = Object.fromEntries(Object.entries({ a: app, p: app, o: JSON.stringify({ $clash: 1, ...b }), n: marks(its), t: 1 }).map(([k, v]) => [k, [v, "", 0]]));
-    out[free(out, BOX + app)] = [cells, "", cellsHash(cells)];
+    if (b) out[free(out, BOX + app)] = boxRow(app, its, b, had[heldIn(app, its)]);
+    else keys.stays!(app);
   }
-  return changed ? (withRows(c, out) as C) : c;
+  return changed;
+}
+/** The one row for an app's rows. `was`: the row that holds them already, and stays if today's key sealed it: sealed anew it would be another text, and the file would change at every round. */
+function boxRow(app: string, its: Rows, b: { $k?: unknown }, was?: Row): Row {
+  if (was && boxOf(was[0].o?.[0])?.$k === b.$k) return was;
+  const cells: Row[0] = Object.fromEntries(Object.entries({ a: app, p: app, o: JSON.stringify({ $clash: 1, ...b }), n: marks(its), t: 1 }).map(([k, v]) => [k, [v, "", 0]]));
+  return [cells, "", cellsHash(cells)];
 }

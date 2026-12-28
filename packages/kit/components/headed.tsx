@@ -5,10 +5,12 @@ import { lh } from "@utopia/core/host";
 import { md } from "@utopia/core/kit";
 import { theme } from "@utopia/theme/theme";
 
+/** The line for letters of this size, in the body text's proportion. */
+export const lineFor = (size: number) => Math.round((lh(22) * size) / theme.font.body);
 /** The line height for the heading a block of markdown starts with, or undefined. */
 export const headingLine = (block: string): number | undefined => {
   const n = /^ {0,3}(#{1,3})\s/.exec(block)?.[1].length;
-  return n ? lh(Math.round([theme.font.title, theme.font.h2, theme.font.h3][n - 1] * 1.375)) : undefined;
+  return n ? lineFor([theme.font.title, theme.font.h2, theme.font.h3][n - 1]) : undefined;
 };
 
 /** Each heading line on its own, the text between as one block; a `#` inside a code fence is not a heading. */

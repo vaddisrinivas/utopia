@@ -732,7 +732,11 @@
       "label": "Choose"
      }
     ]
-   }
+   },
+   "x-utopia-real": [
+    "scenes",
+    "choices"
+   ]
   },
   "permissions": [
    "share"

@@ -72,6 +72,16 @@ describe("Undo puts back what was taken", () => {
     expect(library.data("money")).toEqual({ expenses });
     expect(library.data("notes")).toBeUndefined(); // no workflow ran
   });
+
+  it("Reset data: what you add before pressing Undo is kept in History", () => {
+    library.install(load("habits"));
+    library.save("habits", { habits: [{ id: "a", name: "Run" }] });
+    const undo = resetData("habits");
+    library.save("habits", { habits: [{ id: "b", name: "Swim" }] });
+    undo();
+    expect(library.data("habits")).toEqual({ habits: [{ id: "a", name: "Run" }] });
+    expect(JSON.stringify(library.history("habits"))).toContain("Swim");
+  });
 });
 
 describe("the kit", () => {

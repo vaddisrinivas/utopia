@@ -150,7 +150,7 @@
 "launch.askQ": "Tanya Utopia: “{q}”",
 "launch.askSub": "Lakukan, ubah, atau cari tahu, di semua aplikasi Anda",
 "launch.apps": "Aplikasi",
-"launch.getGroup": "Dapatkan",
+"launch.getGroup": "Aplikasi lain",
 "launch.inApps": "Di aplikasi Anda",
 "launch.suggest": "Saran",
 "launch.createQ": "Buat aplikasi: “{q}”",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "{n} aplikasi dari ruang kerja", "other": "{n} aplikasi dari ruang kerja"},
 "backup.notIn": "Tidak ada di cadangan ini: {what}.",
 "backup.keepFiles": "Untuk menyimpan file, sinkronkan dengan folder atau cloud (Setelan → Penyimpanan): file ada di sana, dan perangkat dengan kode sinkron Anda mengambilnya kembali.",
+"backup.saveFiles": "Simpan juga file-file ini",
+"backup.filesSaved": {"one": "{n} file disimpan", "other": "{n} file disimpan"},
+"backup.filesLeft": "Tidak ada di file: {what}. Terlalu besar (max. {mb} MB), tidak ada di perangkat ini, atau di aplikasi yang kuncinya tidak bisa dibuka oleh cadangan.",
+"backup.filesBack": {"one": "{n} file dikembalikan", "other": "{n} file dikembalikan"},
+"backup.filesBad": {"one": "{n} file berubah atau tidak bisa dibuka di sini", "other": "{n} file berubah atau tidak bisa dibuka di sini"},
 "backup.keepWorkspace": "Aplikasi ruang kerja kembali saat Anda bergabung lagi.",
 "": ""
 }

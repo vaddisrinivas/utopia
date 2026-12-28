@@ -125,6 +125,23 @@ export function fromAutomation(a: Flow): Flow[] {
   });
 }
 
+/** Refuses a rule with a part that isn't of the kind it is read as (a list of steps written as a mapping with a `length`, a target that is a list): the engine and the review would read it differently. */
+function sound(s: any): void {
+  if (!s || typeof s !== "object" || Array.isArray(s)) throw new UserError("A step should be a mapping, not {what}.", { what: JSON.stringify(s)?.slice(0, 40) });
+  for (const k of ["then", "run", "command", "use", "on", "topic"]) if (s[k] != null && typeof s[k] !== "string") throw new UserError("`{key}` should be text.", { key: k });
+  if (s.parallel != null && !Array.isArray(s.parallel)) throw new UserError("`parallel` should be a list of lists.");
+  for (const l of [s.steps, s.do, s.else, s.repeat?.do, ...(s.parallel ?? [])]) if (l != null) { if (!Array.isArray(l)) throw new UserError("Steps should be a list."); l.forEach(sound); }
+}
+/** Nested deeper than any rule a person makes: walking it would end every rule's run. Level by level, so this can't overflow itself. */
+const tooDeep = (f: unknown) => { let l = [f], n = 0; while (l.length && n++ < 100) l = l.flatMap((x) => (x && typeof x === "object" ? Object.values(x) : [])); return l.length > 0; };
+/** The rules the engine runs for one as it was written, and the only reading of it: the review, the approval and the run all take this. Throws what's wrong. */
+export function asRun(f: Flow): Flow[] {
+  if (tooDeep(f)) throw new UserError("It is nested too deep.");
+  const fs = isAutomation(f) ? fromAutomation(f) : [f];
+  fs.forEach(sound);
+  return fs;
+}
+
 // the other way, for showing an older rule in the new format
 const back = (s: Step): any => {
   if (s.delay) return { delay: s.delay };
@@ -152,11 +169,13 @@ export function toAutomation(f: Flow): Record<string, unknown> {
 }
 
 /** The rules as YAML, each in the automation format; `note` gives a comment to put above one. */
-export const flowsYaml = (flows: Flow[], note: (f: Flow) => string = () => "") => flows.map((f) => note(f).replace(/^(?=.)/gm, "# ").replace(/(.)$/, "$1\n") + toYaml([toAutomation(f)])).join("") || toYaml([]);
+/** One rule for the text; one that can't run as it was written, since it may not turn into the other format (only its name when it is nested too deep to write). */
+const inText = (f: Flow) => { try { asRun(f); return toAutomation(f); } catch { return tooDeep(f) ? { id: f.id, alias: String(f.alias ?? f.name ?? "") } : f; } };
+export const flowsYaml = (flows: Flow[], note: (f: Flow) => string = () => "") => flows.map((f) => note(f).replace(/^(?=.)/gm, "# ").replace(/(.)$/, "$1\n") + toYaml([inText(f)])).join("") || toYaml([]);
 /** Text (YAML or JSON) typed or pasted in, or a rule as the app's form made it: a list replaces the rules; one rule is added (or replaces the one with its `id`). Throws what's wrong with any of it. */
 export function applyYaml(text: unknown, have: Flow[]): Flow[] {
   const v = typeof text === "string" ? parseText(text) : text, got = list(v).filter((x) => x && typeof x === "object").map((x: Flow) => ({ ...x, id: x.id ?? newId() }));
   if (!got.length) throw new Error("There is no rule in that text.");
-  for (const f of got) if (isAutomation(f)) fromAutomation(f);
+  got.forEach(asRun);
   return Array.isArray(v) ? got : [...have.filter((h) => !got.some((g) => g.id === h.id)), ...got];
 }

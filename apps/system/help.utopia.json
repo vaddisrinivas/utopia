@@ -5,11 +5,12 @@
   "description": "The user guide and reference, bundled so they open offline too.",
   "utopia": {
     "id": "sys-help",
-    "capabilities": ["t", "help.intro", "help.open"],
+    "capabilities": ["t", "help.intro", "help.open", "nav.go"],
     "icon": "help-circle-outline",
     "actions": {
       "intro": [{"op": "native", "name": "sys.help.intro"}],
-      "open": [{"op": "native", "name": "sys.help.open", "args": {"to": {"@path": "/$event/to"}}}]
+      "open": [{"op": "native", "name": "sys.help.open", "args": {"to": {"@path": "/$event/to"}}}],
+      "report": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/report"}}]
     }
   },
   "messages": [
@@ -20,7 +21,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {},
         "components": [
-          {"id": "root", "component": "Column", "children": ["guide", "ref", "intro"]},
+          {"id": "root", "component": "Column", "children": ["guide", "ref", "intro", "report"]},
           {"id": "guide", "component": "Row", "children": ["guideIcon", "guideText", "guideGo"]},
           {
             "id": "guideGo",
@@ -62,7 +63,21 @@
             "@accessibility": {"label": {"@path": "/$sys/t/welcome.show"}},
             "action": {"event": {"name": "intro"}}
           },
-          {"id": "introGoText", "component": "Text", "text": "Open"}
+          {"id": "introGoText", "component": "Text", "text": "Open"},
+          {"id": "report", "component": "Row", "children": ["reportIcon", "reportText", "reportGo"]},
+          {"id": "reportIcon", "component": "Glyph", "name": "bug-outline", "size": 22, "color": "muted", "@accessibility": {"hidden": true}},
+          {"id": "reportText", "component": "Column", "weight": 1, "children": ["reportTitle", "reportSub"]},
+          {"id": "reportTitle", "component": "Text", "text": "Report a problem"},
+          {"id": "reportSub", "component": "Text", "variant": "caption", "text": "Tell the people who make Utopia what went wrong"},
+          {
+            "id": "reportGo",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "reportGoText",
+            "@accessibility": {"label": "Report a problem"},
+            "action": {"event": {"name": "report"}}
+          },
+          {"id": "reportGoText", "component": "Text", "text": "Open"}
         ]
       }
     }

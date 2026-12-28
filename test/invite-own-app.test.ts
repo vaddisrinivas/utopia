@@ -63,12 +63,13 @@ describe("a stranger's invite to an app you already have", () => {
     expect(got.ids).toEqual([]); expect(got.ask && askOf(got.ask).title).toBe("You already have this app");
     expect(disk("me"), "nothing changed before the yes").toBe(before);
     await go("them"); expect(library.shareAsks("notes")).toEqual({}); // nothing reached them
-    on("me"); setHardware({ name: "Ben's phone" }); await agree(got.ask!); setHardware({}); // the question must not say nothing of yours is sent: the device's name is
+    on("me"); setHardware({ name: "Ben's phone", model: "Pixel 9" }); await agree(got.ask!); setHardware({}); // the question must not say nothing of yours is sent: the kind of device is
     expect(askOf(got.ask!).lines.map((l) => l.text).join()).not.toMatch(/Nothing of yours/);
     expect(texts("notes-2")).toEqual(["photo:data:image/png;base64,walrus88", "zebrafish77"]);
     expect(texts("notes")).toEqual(["theirs"]);
     const me = library.shareOf("notes")!.me;
-    await go("them"); expect(library.shareAsks("notes")[me]?.name, "the sharer sees the joiner's device name").toBe("Ben's phone");
+    await go("them"); expect(library.shareAsks("notes")[me]?.name, "the sharer sees the kind of device, not its own name").toBe("Pixel 9");
+    expect(disk("them")).not.toMatch(/Ben's phone/);
     await library.admit("notes", me, "editor"); await go("me"); await go("me"); await go("them");
     expect(disk("them")).not.toMatch(/zebrafish77|walrus88/);
     on("me"); await library.leave("notes"); expect(library.shareOf("notes")).toBeNull();

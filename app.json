@@ -1,13 +1,13 @@
 {
   "expo": {
-    "version": "2.8.9",
+    "version": "2.8.10",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0b0f17",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "18",
+      "buildNumber": "19",
       "infoPlist": {
         "NSSupportsLiveActivities": true,
         "NSAlarmKitUsageDescription": "Apps you open can set alarms that ring even when your iPhone is silent.",
@@ -45,7 +45,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 18,
+      "versionCode": 19,
       "permissions": [
         "POST_NOTIFICATIONS",
         "ACTIVITY_RECOGNITION",
@@ -96,7 +96,7 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Apps you open can save where you are when you tap \u201cUse my location\u201d.",
-          "locationAlwaysAndWhenInUsePermission": "Workflows can run a place rule, like \u201cwhen I arrive\u201d, while Utopia is closed.",
+          "locationAlwaysAndWhenInUsePermission": "Workflows can run a place rule, like \u201cwhen I arrive\u201d, while Utopia is left open in the background. With \u201cWhile Using\u201d, place rules don't run.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true
         }
@@ -107,7 +107,8 @@
           "motionPermission": "Apps you open can read today\u2019s step count."
         }
       ],
-      "expo-notifications",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png" }],
+      "expo-background-task",
       [
         "expo-audio",
         {

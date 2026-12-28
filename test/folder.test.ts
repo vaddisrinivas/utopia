@@ -80,6 +80,39 @@ it("a file that can't be deleted is said, on the web and over WebDAV; one that i
   await expect(davStore("https://dav.test/Utopia/").remove("a")).resolves.toBeUndefined();
 });
 
+describe("a WebDAV file changed by somebody else just before it is written (ADR 0181)", () => {
+  /** `meanwhile` happens as the PUT of `at` arrives. `kind`: the server checks If-Match, doesn't, or says no to any (a proxy that alters the ETag), or knows no If-Match, or breaks off once it has the file. */
+  const server = (files: Map<string, BodyInit>, kind: "checks" | "ignores" | "refuses" | "can't" | "breaks off", at: string, meanwhile: () => void) => {
+    const plain = dav(files), tag = async (n: string) => `"${sum(new Uint8Array(await new Response(files.get(n)).arrayBuffer()))}"`;
+    let done = false;
+    return async (url: string | URL, init: RequestInit = {}) => {
+      const n = decodeURIComponent(String(url).split("/").pop() ?? ""), want = new Headers(init.headers).get("if-match");
+      if (init.method === "PUT" && n === at && !done) { done = true; meanwhile(); }
+      if (init.method === "PUT" && want && (kind === "refuses" || (kind === "checks" && want !== (await tag(n))))) return new Response(null, { status: 412 });
+      if (init.method === "PUT" && want && kind === "can't") return new Response(null, { status: 501 });
+      const r = await plain(url, init);
+      if (init.method === "PUT" && want && kind === "breaks off") throw new TypeError("Failed to fetch");
+      return (init.method ?? "GET") === "GET" && r.ok ? new Response(await r.arrayBuffer(), { headers: { etag: await tag(n) } }) : r;
+    };
+  };
+  const FILE = "notes.data.json", page = (id: string, t: string) => ({ id, t }), notes = (...pages: object[]) => snap(["notes"], { notes: { pages } } as never);
+  const start = async (kind: Parameters<typeof server>[1], change: boolean) => {
+    const files = new Map<string, BodyInit>();
+    vi.stubGlobal("fetch", dav(files));
+    const base = await syncFolder(davStore("https://dav.test/Utopia/"), notes(page("1", "one")), null);
+    vi.stubGlobal("fetch", server(files, kind, FILE, () => change && files.set(FILE, String(files.get(FILE)).replace("one", "by hand"))));
+    return { files, base, got: await syncFolder(davStore("https://dav.test/Utopia/"), notes(page("1", "one"), page("2", "two")), base) };
+  };
+  it("where the server checks, the change is taken in, not written over", async () => {
+    const { got, files } = await start("checks", true);
+    expect([got.data.notes, String(files.get(FILE))]).toEqual([{ pages: [page("1", "by hand"), page("2", "two")] }, expect.stringContaining("by hand")]);
+  });
+  it.each(["checks", "ignores", "refuses", "can't", "breaks off"] as const)("with no change in between it is written (a server that %s)", async (kind) => {
+    const { got, files } = await start(kind, false);
+    expect([got.data.notes, String(files.get(FILE))]).toEqual([{ pages: [page("1", "one"), page("2", "two")] }, expect.stringContaining("two")]);
+  });
+});
+
 describe("folder sync", () => {
   it("two devices meet in one folder: union of apps, data merged, files are plain JSON", async () => {
     const f = memory();
@@ -98,6 +131,26 @@ describe("folder sync", () => {
     const after = await syncFolder(f, snap(["a"]), base);
     expect(Object.keys(after.apps)).toEqual(["a"]);
     expect(f.files["b.utopia.json"]).toBeUndefined();
+  });
+  for (const left of [false, true]) it(`what is typed in an app another device removed gets no file, and deleted it doesn't come back${left ? " from the file 2.8.9 left there" : ""}`, async () => {
+    local.delete("utopia:heldChanges"); const f = memory(), items = (...ids: string[]) => snap(["a"], { a: { items: ids.map((id) => ({ id, text: id })) } }), start = items("x"), A = crdt.seed(start), B = crdt.seed(start), of = (s: typeof A) => (crdt.snapshot(s) as Snapshot).data?.a;
+    await round(f, A, null); await round(f, B, start);
+    crdt.edit(A, start, items("x", "n")); crdt.edit(B, start, snap([]));
+    await round(f, B, start); await round(f, A, start);
+    expect([JSON.stringify(of(A)).includes('"n"'), Object.keys(f.files).filter((n) => n.startsWith("a."))]).toEqual([true, []]);
+    const old = `${JSON.stringify(of(A), null, 1)}\n`; if (left) f.files["a.data.json"] = old;
+    crdt.edit(A, crdt.snapshot(A), snap([])); // deleted, as when the app is put back and removed once more
+    for (const s of [A, B, A]) { await round(f, s, start); expect([of(s), Object.keys(f.files).filter((n) => n.startsWith("a."))]).toEqual([undefined, []]); }
+    expect((local.get("utopia:heldChanges") ?? "").includes('\\"n\\"')).toBe(left); // nobody can say that its lines are anywhere else: the person is asked
+  });
+  it.each(["its app never comes", "its app comes a round later"])("a data file that comes before its app, %s: its text is asked about", async (how) => {
+    local.delete("utopia:heldChanges");
+    const f = memory(), base = snap(["b"], { b: { t: "x" } }), s = crdt.seed(base);
+    await round(f, s, null);
+    f.files["budget.data.json"] = JSON.stringify({ text: "only here" });
+    await round(f, s, base);
+    if (how.endsWith("later")) { f.files["budget.utopia.json"] = JSON.stringify(app("budget")); await round(f, s, crdt.snapshot(s)); }
+    expect(local.get("utopia:heldChanges")).toContain("only here");
   });
   it("publisher pins travel in the index with their apps", async () => {
     const f = memory();
@@ -158,15 +211,15 @@ describe("folder sync", () => {
     f.files["notes.data.json"] = v1file;
     expect((await syncFolder(f, laptop, laptop)).data.notes).toEqual(v1);
   });
-  it("an older folder (no hashes, no final newline) loads, gains hashes, and still reads as before", async () => {
+  it("a folder from before 2.8.8 stays exactly as it is, and the app says why (ADR 0198)", async () => {
     const notes = { pages: [{ id: "1" }] }, old = (v: unknown) => JSON.stringify(v, null, 1); // how older versions write
-    const f = memory({ "utopia.json": old({ app: "Utopia", order: ["notes"], grants: {} }), "notes.utopia.json": old(app("notes")), "notes.data.json": old(notes) });
-    expect((await syncFolder(f, snap(["notes"], { notes }), null)).data.notes).toEqual(notes);
-    const index = JSON.parse(f.files["utopia.json"]), sum = expect.stringMatching(/^[0-9a-f]{16}$/);
-    expect(index).toMatchObject({ order: ["notes"], grants: {}, sums: { "notes.data.json": sum, "notes.utopia.json": sum } });
-    expect(JSON.parse(f.files["notes.data.json"])).toEqual(notes);
+    for (const sums of [undefined, { "notes.data.json": "0123456789abcdef" }]) {
+      const f = memory({ "utopia.json": old({ app: "Utopia", order: ["notes"], grants: {}, sums }), "notes.utopia.json": old(app("notes")), "notes.data.json": old(notes) }), was = JSON.stringify(f.files);
+      await expect(syncFolder(f, snap(["mine"], { mine: { n: [1] } }), null)).rejects.toThrow(/made by an older Utopia, before 2.8.8/);
+      expect(JSON.stringify(f.files)).toBe(was);
+    }
   });
-  it("a change by an older Utopia, which leaves the hashes alone, is taken rather than refused", async () => {
+  it("a change by hand or another program, which leaves the hashes alone, is taken rather than refused", async () => {
     const f = memory(), edited = { pages: [{ id: "1" }, { id: "2" }] };
     await syncFolder(f, snap(["notes"], { notes: { pages: [{ id: "1" }] } }), null);
     f.files["notes.data.json"] = JSON.stringify(edited, null, 1);
@@ -244,7 +297,7 @@ describe("media files", () => {
     expect(f.bytes[m]).toEqual(other);
     f.bytes[m] = other.slice(0, 2); // still uploading
     expect(await readFile(f, m)).toBeNull();
-    expect(await folderFiles(memory({ "utopia.json": "{}" }, { [n]: bytes, "holiday.jpg": bytes }))).toEqual([{ id: "holiday.jpg", name: "holiday.jpg", url: "mem:holiday.jpg" }]);
+    expect(await folderFiles(memory({ "utopia.json": "{}", "notes.data.json.1a2b3c4d.unfinished": "{" }, { [n]: bytes, "holiday.jpg": bytes, "my novel.unfinished": bytes }))).toEqual([{ id: "holiday.jpg", name: "holiday.jpg", url: "mem:holiday.jpg" }, { id: "my novel.unfinished", name: "my novel.unfinished", url: "mem:my novel.unfinished" }]);
   });
 });
 

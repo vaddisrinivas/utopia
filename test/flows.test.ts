@@ -26,7 +26,7 @@ vi.mock("@utopia/device/device", async () => { const { changeIn } = await import
 }; });
 vi.mock("@utopia/runner/headless", () => ({
   allowed: () => true,
-  runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), a[1] === "slow" && await mem.gate, a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
+  runHeadless: async (...a: unknown[]) => (mem.runs.push(a.slice(0, 3).filter((x) => x !== undefined)), a[1] === "slow" && await mem.gate, a[1] === "answered" ? { ok: false, text: "Shelf said 400: connect ECONNREFUSED 10.0.0.5:5432", partial: true } : a[1] === "unsent" ? { ok: false, text: "fetch failed: ECONNREFUSED" } : a[1] === "broken" ? { ok: false, text: "Tasks has no list" } : { ok: true, text: "Done" }),
 }));
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { resetBudgets } = await import("@utopia/net/guard");
@@ -108,6 +108,13 @@ describe("steps", () => {
     expect(testFlow({ id: "t", on: "log/lines", run: "tasks/nope" }).text).toBe("The rule runs no action here (tasks/nope).");
     mem.flows.delete("tasks");
     expect(testFlow({ id: "t", on: "log/lines", run: "tasks/archive" }).text).toBe("Tasks is not switched on for workflows (Your data).");
+  });
+
+  it("a run whose action is refused (the device couldn't save) is not listed as done", async () => {
+    rules({ on: "log/lines", run: "tasks/broken" });
+    runFlows("log", { lines: [] }, { lines: [{ id: "x", text: "Hi" }] });
+    await vi.waitFor(() => expect(mem.notes).toHaveLength(1));
+    expect(flowRuns().map((r) => [r.ok, r.text])).toEqual([[false, "Tasks has no list"]]);
   });
 
   it("connector targets still work as then, with any trigger", () => {
@@ -221,24 +228,6 @@ describe("place triggers (geofencing)", () => {
   });
 });
 
-describe("durable jobs on the device (ADR 0065)", () => {
-  it("a geofence crossing and a drained hook are offered to the listed jobs, once each", async () => {
-    const { offer } = await import("@utopia/runtime/capabilities"), { z } = await import("zod"), { setDeviceJobs } = await import("@utopia/runtime/jobs/device");
-    const hits: unknown[] = [];
-    (await import("@utopia/runtime/appsettingsConfig")).writeConfig("agent", { unattended: ["w1.*"] });
-    offer({ id: "w1.ping", perm: null, args: z.object({ n: z.number() }), run: (a) => void hits.push(a.n) });
-    setDeviceJobs([{ id: "home", app: "tasks", trigger: { kind: "location", place: "r0", on: "arrive" }, steps: [{ capability: "w1.ping", args: { n: 1 } }] }]);
-    rules({ when: "place", on: "arrive", lat: 40, lng: -74, radius: 200, then: "log/lines", item: { text: "Arrived" } });
-    globalThis.localStorage.setItem("utopia:geoCrossings", JSON.stringify([{ id: "r0", type: "arrive", at: 5 }]));
-    await checkWhens();
-    expect(hits).toEqual([1]);
-    globalThis.localStorage.setItem("utopia:geoCrossings", JSON.stringify([{ id: "r0", type: "arrive", at: 5 }]));
-    await checkWhens(); // the same crossing again: claimed already
-    expect(hits).toEqual([1]);
-    setDeviceJobs([]);
-  });
-});
-
 describe("a background run while Utopia is closed", () => {
   it("runs apps' due schedules and time rules once each, into the run list, and nothing on first sight", async () => {
     (mem.apps.get("tasks") as UtopiaPackage).utopia.schedule = [{ run: "archive", at: "06:00" }];
@@ -269,8 +258,18 @@ describe("a background run while Utopia is closed", () => {
     expect(list("log", "lines").at(-1)!.text).toBe("end");
   });
   it("a failure is logged, not thrown, so the system hears Failed", async () => {
-    vi.spyOn(library as unknown as { ids: () => string[] }, "ids").mockImplementationOnce(() => { throw new Error("disk gone"); });
+    const gone = vi.spyOn(library as unknown as { ids: () => string[] }, "ids").mockImplementation(() => { throw new Error("disk gone"); }); // for every part: a failed backup alone is told to the person (backups.ts), not to the system
+    try { expect(await backgroundRun(at(3, 9))).toBe(false); } finally { gone.mockRestore(); }
+  });
+  it("one part that fails is enough for Failed, and those after it still run", async () => {
+    const { setPlan } = await import("@utopia/device/backups");
+    setPlan({ every: "off" }); // else the one failure is the backup's, which tells the person itself
+    rules({ when: "time", every: "day", at: "08:00", then: "log/lines", item: { text: "Morning" } });
+    expect(await backgroundRun(at(1, 5))).toBe(true);
+    const once = vi.spyOn(await import("@utopia/device/modes"), "catchUpFocus").mockRejectedValueOnce(new Error("disk gone"));
     expect(await backgroundRun(at(3, 9))).toBe(false);
+    expect([once.mock.calls.length, list("log", "lines").at(-1)!.text]).toEqual([1, "Morning"]);
+    once.mockRestore();
   });
 });
 
@@ -570,6 +569,17 @@ describe("what a run records (trace.ts): the values behind each branch, each ste
     n = 0;
     await expect(retry(async () => { n++; throw new Error("No list"); }, [1, 1])).rejects.toThrow("No list");
     expect(n).toBe(1);
+  });
+  it("an app's action that had sent something is run once, also when its answer quotes a refused connection; one that sent nothing is tried again", async () => {
+    vi.useFakeTimers();
+    for (const [action, times] of [["answered", 1], ["unsent", 3]] as const) {
+      mem.apps.set("tasks", app("tasks", { tasks: [] }, { [action]: [] })); mem.apps.set("log", app("log", { lines: [] })); mem.runs = [];
+      rules({ when: "added", topic: "tasks.tasks", steps: [{ run: `tasks/${action}` }] });
+      runFlows("tasks", tasks(), tasks({ id: action, title: "Milk" }));
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(mem.runs.map((r) => r[1])).toEqual(Array(times).fill(action));
+    }
+    vi.useRealTimers();
   });
   it("a run that worked never counts as news: every inbox note but a failure, a stopped workflow or a place alert is informational", () => {
     const src = readFileSync("packages/runner/flows.ts", "utf8"), calls = [...src.matchAll(/library\.note\(\{[^\n]*/g)].map((m) => m[0]);

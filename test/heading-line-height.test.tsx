@@ -27,6 +27,14 @@ describe("heading line height", () => {
       expect(line, v).toBeGreaterThanOrEqual(size * 1.3);
     }
   });
+  it("a TV's and a larger text size's lines grow with the letters: nothing of g, p or y is cut off", async () => {
+    const { setTextScale } = await import("@utopia/theme/theme"), usual = await px("body");
+    try {
+      setTextScale("largest");
+      for (const v of ["body", "h1", "h2", "h3"]) { const { size, line } = await px(v); expect(line, v).toBeGreaterThanOrEqual(size * 1.3); }
+      expect((await px("body")).size).toBeGreaterThan(usual.size);
+    } finally { setTextScale(null); }
+  });
   it("body text keeps its own line height", async () => {
     const { size, line } = await px("body");
     expect(line).toBeGreaterThanOrEqual(size);

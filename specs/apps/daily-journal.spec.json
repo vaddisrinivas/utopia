@@ -1012,6 +1012,9 @@
      "value": "/view/s/avg",
      "unit": "of 10"
     }
+   ],
+   "x-utopia-real": [
+    "prompts"
    ]
   },
   "permissions": [

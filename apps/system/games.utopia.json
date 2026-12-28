@@ -9,12 +9,13 @@
     "icon": "gamepad-variant-outline",
     "data": {
       "computed": {
-        "/shown": {"@call": "filter", "args": {"list": {"@path": "/$sys/games/list"}, "search": {"@path": "/q"}}},
+        "/byKind": {"@call": "filter", "args": {"list": {"@path": "/$sys/games/list"}, "search": {"@path": "/kind"}, "only": ["kinds"]}},
+        "/shown": {"@call": "filter", "args": {"list": {"@path": "/byKind"}, "search": {"@path": "/q"}, "only": ["name", "tagline", "meta", "kinds"]}},
         "/none": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/shown"}}}, "then": [{"on": true}], "else": []}}
       }
     },
     "actions": {
-      "pick": [{"op": "add", "path": "/q", "value": {"@path": "/$event/v"}}],
+      "pick": [{"op": "add", "path": "/q", "value": ""}, {"op": "add", "path": "/kind", "value": {"@path": "/$event/v"}}],
       "open": [{"op": "native", "name": "sys.games.open", "args": {"key": {"@path": "/$event/key"}}}],
       "pin": [{"op": "native", "name": "sys.games.pin", "args": {"key": {"@path": "/$event/key"}}}]
     }
@@ -25,7 +26,7 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"q": ""},
+        "dataModel": {"q": "", "kind": ""},
         "components": [
           {"id": "root", "component": "Page", "children": ["about", "search", "chips", "none", "list"]},
           {

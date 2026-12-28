@@ -9,11 +9,11 @@ type Node = Record<string, unknown>;
 const num = (v: unknown) => { const n = Number(obj(v).Value ?? v); return v == null || v === "" || Number.isNaN(n) ? undefined : n; };
 const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
-const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", removeNSPrefix: true, parseTagValue: false, isArray: (n) => ["Lap", "Trackpoint", "Track"].includes(n) });
+const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", removeNSPrefix: true, htmlEntities: true, parseTagValue: false, isArray: (n) => ["Lap", "Trackpoint", "Track"].includes(n) });
 
 /** One <Activity> or <Course> block as a row. */
 function fromBlock(kind: "Activity" | "Course", a: Node): ImportRow {
-  const laps = arr(a.Lap).map(obj), points = laps.flatMap((l) => arr(l.Track).flatMap((t) => arr(obj(t).Trackpoint).map(obj)).concat(arr(l.Trackpoint).map(obj)));
+  const laps = arr(a.Lap).map(obj), points = laps.flatMap((l) => arr(l.Track).flatMap((t) => arr(obj(t).Trackpoint).map(obj)).concat(arr(l.Trackpoint).map(obj))).concat(arr(a.Track).flatMap((t) => arr(obj(t).Trackpoint).map(obj))); // a Course keeps its Track beside the Laps
   const seconds = laps.reduce((s, l) => s + (num(l.TotalTimeSeconds) ?? 0), 0), meters = laps.reduce((s, l) => s + (num(l.DistanceMeters) ?? 0), 0);
   const calories = laps.reduce((s, l) => s + (num(l.Calories) ?? 0), 0);
   const placed = points.filter((p) => obj(p.Position).LongitudeDegrees != null);
@@ -32,7 +32,7 @@ function fromBlock(kind: "Activity" | "Course", a: Node): ImportRow {
   if (laps.length) row.laps = laps.map((l, i) => ({ n: i + 1, start: str(l["@_StartTime"]), seconds: num(l.TotalTimeSeconds), meters: num(l.DistanceMeters), calories: num(l.Calories), avgHr: num(l.AverageHeartRateBpm), maxHr: num(l.MaximumHeartRateBpm), intensity: str(l.Intensity) || undefined, trigger: str(l.TriggerMethod) || undefined }));
   if (coordinates.length) { row.track = { type: "LineString", coordinates }; row.times = placed.map((p) => str(p.Time)); }
   if (points.length) row.samples = points.map((p) => ({ t: str(p.Time), hr: num(p.HeartRateBpm), m: num(p.DistanceMeters), cad: num(p.Cadence) })).map((s) => Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined && v !== "")));
-  const { Lap: _l, Id: _i, Name: _n, ...rest } = a;
+  const { Lap: _l, Id: _i, Name: _n, Track: _t, ...rest } = a;
   row.$raw = rest;
   return Object.fromEntries(Object.entries(row).filter(([, v]) => v !== undefined)) as ImportRow;
 }

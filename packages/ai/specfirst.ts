@@ -66,8 +66,8 @@ Families (the generator's templates): ${fams.join(", ")}. Pick the one closest t
 Fields: the first text field is the title of each entry; add number fields for amounts or counts, date for when, choice for a fixed set, bool for done/not. Keep 3-7 fields that the description names. Give 2-3 realistic seed rows.`;
 
 export type Cand = { pkg: UtopiaPackage; spec?: Spec; fixes: string[]; renders: boolean; played: boolean; ms: number };
-export type SpecResult = { pkg: UtopiaPackage; fixes: string[]; /** the spec the app was built from, kept so a follow-up edits it instead of rewriting the app */ spec?: Spec; /** every candidate's cost in time and what it scored, when best-of-N ran */ cands?: Omit<Cand, "pkg">[] } | { none: true } | { error: string };
-export type SpecOptions = { /** shown the model's spec before anything is built; returns the (edited) spec to build, or null to stop (the result is then `none`) */ confirm?: (spec: Spec) => Promise<Spec | null>; /** candidates generated in parallel, the best kept (default 1) */ n?: number; /** the model picks among the 3 families whose words best match the description, plus none (default off) */ shortlist?: boolean;
+export type SpecResult = { pkg: UtopiaPackage; fixes: string[]; /** the spec the app was built from, kept so a follow-up edits it instead of rewriting the app */ spec?: Spec; /** every candidate's cost in time and what it scored, when best-of-N ran */ cands?: Omit<Cand, "pkg">[] } | { none: true } | { cancelled: true } | { error: string };
+export type SpecOptions = { /** shown the model's spec before anything is built; returns the (edited) spec to build, or null to stop (the result is then `cancelled`) */ confirm?: (spec: Spec) => Promise<Spec | null>; /** candidates generated in parallel, the best kept (default 1) */ n?: number; /** the model picks among the 3 families whose words best match the description, plus none (default off) */ shortlist?: boolean;
   /** notes on what the scripted add / edit / run did; empty = ok */ probe?: (pkg: UtopiaPackage) => Promise<string[]>; /** does the app draw */ render?: (pkg: UtopiaPackage) => Promise<boolean> };
 
 /** The winner among checked candidates: draws, then plays (add/edit/run ok), then fewest autofixes, then shortest. Deterministic; ties keep the earlier one. */
@@ -77,7 +77,7 @@ export const pickBest = (cs: Cand[]): Cand => [...cs].sort((a, b) => +b.renders 
 /** Candidate 0 asks plainly; the others get a fixed different nudge and a higher temperature, so best-of-N picks among different apps, not copies. */
 export const HINTS = ["", "Prefer the simplest app: fewer fields, the family that fits most plainly.", "Prefer a fuller app: more fields that the description implies, richer seed rows.", "Prefer the second-closest family if it fits about as well."];
 const hintFor = (k: number, fams: string[]) => (k === 0 ? "" : k % HINTS.length === 3 && fams[1] ? `Consider the family "${fams[1]}".` : HINTS[k % HINTS.length]);
-async function one(ai: AI, description: string, fams: string[], k = 0, confirm?: SpecOptions["confirm"]): Promise<{ pkg: UtopiaPackage; fixes: string[]; spec: Spec } | { none: true } | { error: string }> {
+async function one(ai: AI, description: string, fams: string[], k = 0, confirm?: SpecOptions["confirm"]): Promise<{ pkg: UtopiaPackage; fixes: string[]; spec: Spec } | { none: true } | { cancelled: true } | { error: string }> {
   const schema = specSchemaFor(fams), zs = specSchema(fams);
   let last = "";
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -87,7 +87,7 @@ async function one(ai: AI, description: string, fams: string[], k = 0, confirm?:
       if (plain.length) { last = plain.join(" "); continue; }
       let spec = zs.parse(raw);
       if (spec.family === "none") return { none: true };
-      if (confirm) { const c = await confirm(spec); if (!c) return { none: true }; spec = c; }
+      if (confirm) { const c = await confirm(spec); if (!c) return { cancelled: true }; spec = c; }
       const fixed = autofix(compose(toVariant(spec)));
       const problems = check(fixed.pkg, false, true);
       if (!problems.length) return { pkg: fixed.pkg, fixes: fixed.fixes, spec };
@@ -107,5 +107,5 @@ export async function specFirst(ai: AI, description: string, fams = families(), 
   }));
   const good = rs.filter((r): r is Cand => "pkg" in r && "renders" in r);
   if (good.length) { const b = pickBest(good); return { pkg: b.pkg, fixes: b.fixes, spec: b.spec, ...(good.length > 1 ? { cands: good.map((c) => ({ fixes: c.fixes, renders: c.renders, played: c.played, ms: c.ms })) } : {}) }; }
-  return rs.find((r) => "none" in r) ?? rs[0];
+  return rs.find((r) => "cancelled" in r) ?? rs.find((r) => "none" in r) ?? rs[0];
 }

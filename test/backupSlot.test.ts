@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 import { ls, secrets } from "./backupWorld";
 
+const { Platform } = await import("react-native"); // the stand-in of backupWorld
 const { library } = await import("@utopia/device/device");
 const { backupText, parseBackup } = await import("@utopia/device/backup");
 const { autoBackup, due, dueSlot, plan, readSlot, setPlan, SLOT_MAX, writeSlot } = await import("@utopia/device/backups");
@@ -37,6 +38,11 @@ describe("default-on backup to this device", () => {
     expect(plan().last).toMatchObject({ to: "this device", verified: true });
     expect(await autoBackup(now + HOUR)).toBe(false);
   });
+  it("a run that finds one going waits for it: a background run that ended before it would cut it off", async () => {
+    void autoBackup();
+    expect(await autoBackup()).toBe(false);
+    expect(parseBackup(readSlot()!).apps.habits).toBeTruthy();
+  });
   it("turned off, or an empty library, writes nothing", async () => {
     setPlan({ every: "off" });
     expect(await autoBackup()).toBe(false);
@@ -45,12 +51,23 @@ describe("default-on backup to this device", () => {
     expect(await autoBackup()).toBe(false);
     expect(readSlot()).toBeNull();
   });
-  it("a copy over the cap is refused with a pointer to a folder or account, and the old copy stays", () => {
-    writeSlot(backupText(false));
+  it("a copy over the cap is refused with a pointer to a folder or account, and the old copy stays", async () => {
+    await writeSlot(backupText(false));
     const old = readSlot();
-    expect(() => writeSlot("x".repeat(SLOT_MAX + 1))).toThrow(/folder or account/);
+    await expect(writeSlot("x".repeat(SLOT_MAX + 1))).rejects.toThrow(/folder or account/);
     expect(readSlot()).toBe(old);
   });
+});
+
+it("a phone has room for the copy a browser refuses: the packages of a dozen apps alone pass that", async () => {
+  const web = Platform.OS;
+  Platform.OS = "android";
+  try {
+    library.save("habits", { habits: [{ id: "a", name: "x".repeat(SLOT_MAX) }] });
+    await writeSlot(backupText(false));
+    expect(parseBackup(readSlot()!).data.habits).toBeTruthy();
+    await expect(writeSlot("x".repeat(20_000_001))).rejects.toThrow(/folder or account/);
+  } finally { Platform.OS = web; }
 });
 
 describe("the slot copy is compact (B2)", () => {

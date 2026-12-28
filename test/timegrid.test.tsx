@@ -64,6 +64,15 @@ describe("TimeGrid", () => {
     await drag(foot, 0, 22); // half an hour longer
     expect(last()).toMatchObject({ id: "a", time: "09:00", mins: 45 });
   });
+  it("a block cut off by the grid's hours: its height is the part shown, its foot keeps the whole length", async () => {
+    const rt = show(MOVED, [{ id: "e", title: "Early", date: "2026-12-07", time: "07:00", mins: 120 }, { id: "l", title: "Late", date: "2026-12-07", time: "17:00", mins: 180 }]);
+    expect(parseInt(screen.getByLabelText(/^Early/).parentElement!.style.height)).toBe(44); // 08:00 to 09:00
+    const foot = screen.getByLabelText(/^Late/).parentElement!.lastElementChild!;
+    await act(async () => fireEvent.mouseDown(foot, { clientX: 100, clientY: 100, buttons: 1 }));
+    await act(async () => fireEvent.mouseMove(foot, { clientX: 100, clientY: 122, buttons: 1 }));
+    await act(async () => fireEvent.mouseUp(foot, { clientX: 100, clientY: 122 }));
+    expect((rt.data as { ui: { last: unknown } }).ui.last).toMatchObject({ id: "l", mins: 210 });
+  });
   it("Alt+arrows move a focused block like a drag (the keyboard's way)", async () => {
     const rt = show(), last = () => (rt.data as { ui: { last: unknown } }).ui.last;
     const block = screen.getByLabelText("Standup, 09:00–09:15");

@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" # the release tags: the mixed-version tests read old code, open-asks reads every release
+      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" 5fa9495c71ecdf40aa4248281305a5e45eaa0a94 77bed5b21c4ffd335046d6b4cf34d76c783f9091 # the release tags: the mixed-version tests read old code, open-asks reads every release
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
@@ -106,7 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" # the released code the mixed-version tests read
+      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" "+refs/tags/v2.8.8:refs/tags/v2.8.8" 77bed5b21c4ffd335046d6b4cf34d76c783f9091 # the released code the mixed-version tests read
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -117,7 +117,7 @@ jobs:
       # when a part matches no case or a long file has none, so a renamed case cannot drop out silently. Each case keeps its own file's time limit.
       - run: npx vitest run -t "$CASES"
         env:
-          CASES: 'locked and unlocked again|a change nobody else touched|the other version, chosen by|deleted, then the same entry new|relay, clock 4 min behind, no image, 2 devices|lock on, its device leaves it|an hour ahead once|two sealed versions that wait|without Web Locks|could not be stored|holds up another tab|by relay: two devices on 2\.8\.7|the check sees|by name: life|between rounds; the laptop is away|his merged into hers|by relay, 2 devices > changed here, and the change back|a locked app opens under the new code|a full disk changes nothing|locked 0 then 1|that backup opens|the same edit sent again|three texts, sent in the order acd|shared alone, without own sync|in step, each adds one|while it is locked nothing shows'
+          CASES: 'locked and unlocked again|a change nobody else touched|the other version, chosen by|deleted, then the same entry new|relay, clock 4 min behind, no image, 2 devices|lock on, its device leaves it|an hour ahead once|two sealed versions that wait|without Web Locks|could not be stored|holds up another tab|by relay: changed on 2\.8\.9, then both updated|the check sees|by name: life|between rounds; the laptop is away|his merged into hers|by relay, 2 devices > changed here, and the change back|a locked app opens under the new code|a full disk changes nothing|locked 0 then 1|that backup opens|the same edit sent again|three texts, sent in the order acd|shared alone, without own sync|in step, each adds one|while it is locked nothing shows'
 
   # The whole suite once more under coverage, in eight shards (in one job it does not fit the time limit), then job coverage-floors checks the floors per area (vitest.config.mts) on the merged numbers. It runs the fuzz, long-lived data, containment,
   # corpus and perf-budget tests too (the nightly runs the fuzzers longer, the mutation tests and the 2,000-app perf run: nightly-quality.yml).
@@ -135,7 +135,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" # the release tags: the mixed-version tests read old code, open-asks reads every release
+      - run: git fetch --depth 1 origin "+refs/tags/v*:refs/tags/v*" 5fa9495c71ecdf40aa4248281305a5e45eaa0a94 77bed5b21c4ffd335046d6b4cf34d76c783f9091 # the release tags: the mixed-version tests read old code, open-asks reads every release
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
@@ -180,7 +180,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" # the released code the mixed-version tests read
+      - run: git fetch --depth 1 origin "+refs/tags/v2.8.7:refs/tags/v2.8.7" "+refs/tags/v2.8.8:refs/tags/v2.8.8" 77bed5b21c4ffd335046d6b4cf34d76c783f9091 # the released code the mixed-version tests read
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26

@@ -40,7 +40,8 @@
     { "id": "help", "category": "about", "scope": "device", "icon": "help-circle-outline", "title": "Help", "summary": "The guide, the reference, the intro again", "keywords": "docs documentation guide manual support learn how reference welcome onboarding intro tour getting started" },
     { "id": "whatsnew", "category": "about", "scope": "device", "icon": "gift-outline", "title": "What's new", "summary": "What changed in this release", "keywords": "release notes changes update version new features changelog" },
     { "id": "features", "category": "about", "scope": "device", "icon": "cellphone", "title": "Phone features", "summary": "Try camera, NFC, push, widgets", "keywords": "camera nfc tag sensors bluetooth hardware push notification place geofence arrive leave widget background test try" },
-    { "id": "diagnostics", "category": "about", "scope": "device", "icon": "heart-pulse", "title": "Diagnostics", "summary": "Version, logs, crash reports", "keywords": "logs debug version about system info crash reports errors send automatically" }
+    { "id": "diagnostics", "category": "about", "scope": "device", "icon": "heart-pulse", "title": "Diagnostics", "summary": "Version, logs, crash reports", "keywords": "logs debug version about system info crash reports errors send automatically" },
+    { "id": "report", "category": "about", "scope": "device", "icon": "bug-outline", "title": "Report a problem", "summary": "Tell the people who make Utopia what went wrong", "keywords": "send this problem bug issue error broken wrong feedback contact support help github mail" }
   ],
   "actions": [
     { "id": "add-find", "icon": "apps", "title": "Find or get an app", "to": "/discover", "keywords": "add find get install catalog discover browse search app new" },

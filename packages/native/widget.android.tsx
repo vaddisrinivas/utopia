@@ -1,12 +1,13 @@
 // The phone's home-screen widget on Android (expo-widgets + Jetpack Compose/Glance via @expo/ui).
 // It draws the SAME props as iOS (widgetSnapshot + light/dark colours, see widget.ios.tsx); the app writes
 // them to the shared store with updateSnapshot and the widget only draws them, so no app code runs there.
-import { Button, Checkbox, Column, Image, LazyColumn, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
+import { Button, Column, Image, LazyColumn, LinearProgressIndicator, Row, Spacer, Text } from "@expo/ui/jetpack-compose";
 import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, padding, weight } from "@expo/ui/jetpack-compose/modifiers";
 import { addUserInteractionListener, createWidget, type WidgetEnvironment } from "expo-widgets";
 import { Appearance, AppState, Linking } from "react-native";
 import { library } from "@utopia/util/libraryPort";
 import { withPictures } from "./widgetPics";
+import { onLocks } from "@utopia/sync/applock";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
 import { palettes, theme } from "@utopia/theme/theme";
 import { link } from "@utopia/util/brand";
@@ -97,7 +98,7 @@ const Actions = (p: ActProps, env: WidgetEnvironment) => {
 };
 const actions = createWidget<ActProps>(NAME, Actions, { items: [], tapped: [], said: "", look, style, home: link() });
 // The "Utopia" widget (WID1): the page's widgets as nodes in a scrolling list (LazyColumn), buttons that run the app's op (the tap is kept in the props like the Actions widget),
-// check rows as Checkbox. Android has no per-instance configuration and no Material You colours in expo-widgets 58 (environment has only colorScheme): the first widget fills it, the rest scroll.
+// list rows as plain lines. Android has no per-instance configuration and no Material You colours in expo-widgets 58 (environment has only colorScheme): the first widget fills it, the rest scroll.
 type UProps = WidgetsSnapshot & { look: typeof look; style: typeof style; home: string; tapped: Tap[]; armed: string; said: string };
 const Utopia = (p: UProps, env: WidgetEnvironment) => {
   "widget";
@@ -110,8 +111,8 @@ const Utopia = (p: UProps, env: WidgetEnvironment) => {
         <Column key={w.key} modifiers={[fillMaxWidth()]}>
           <Text color={c.muted} maxLines={1} style={{ fontSize: sz.xs, fontWeight: "600" }}>{w.title}</Text>
           {w.nodes.map((x, i) => x.t === "stat" ? <Column key={i}><Text color={c.text} maxLines={1} style={{ fontSize: sz.lg, fontWeight: "700" }}>{x.value}</Text><Text color={c.muted} maxLines={1} style={{ fontSize: sz.xs }}>{x.label}</Text></Column>
-            : x.t === "ring" ? <LinearProgressIndicator key={i} progress={x.pct / 100} />
-            : x.t === "list" ? <Column key={i}>{x.items.map((it, j) => <Row key={j}><Checkbox value={false} onCheckedChange={() => undefined} /><Text color={c.text} maxLines={1} style={{ fontSize: sz.sm }}>{it}</Text></Row>)}</Column>
+            : x.t === "ring" ? <LinearProgressIndicator key={i} progress={x.pct} />
+            : x.t === "list" ? <Column key={i}>{x.items.map((it, j) => <Text key={j} color={c.text} maxLines={1} style={{ fontSize: sz.sm }}>{`• ${it}`}</Text>)}</Column>
             : x.t === "chart" ? <Text key={i} color={c.muted} maxLines={1} style={{ fontSize: sz.xs }}>{x.points.join(" · ")}</Text>
             : <Text key={i} color={c.text} maxLines={2} style={{ fontSize: sz.sm }}>{x.text}</Text>)}
           {w.buttons.map((b) => <Key key={b.k} target={b.confirm ? undefined : b.k} onClick={press(b.k, b.confirm) as () => void} colors={{ containerColor: c.muted, contentColor: c.bg }} modifiers={[fillMaxWidth(), cornerRadius(w.look?.radius ?? p.style.round)]}><Text color={c.bg} maxLines={1} style={{ fontSize: sz.sm, fontWeight: "600" }}>{p.armed === b.k ? "Tap again" : b.label}</Text></Key>)}
@@ -163,7 +164,7 @@ export async function emptyWidgets() {
 export function startWidget() {
   const soon = () => (clearTimeout(timer), (timer = setTimeout(push, 1500)));
   const offSave = library.onSave(() => void (library.pinned().length && soon()));
-  const offHome = onHome(soon), offRules = onRules(() => (push(), pushWidgets())); // an app closed here: its rows go at once
+  const offHome = onHome(soon), now = () => (push(), pushWidgets()), offRules = onRules(now), offLocks = onLocks(now); // an app closed or locked here: its rows go at once
   const away = AppState.addEventListener("change", (s) => void (s === "background" && push()));
   // the widget is drawn with the colour scheme of the moment it is updated, so a system light/dark switch needs one more update
   const scheme = Appearance.addChangeListener(() => ((last = lastW = ""), soon(), pushWidgets())); // the Actions widget redraws on leaving (actionWidget.ts)
@@ -173,5 +174,5 @@ export function startWidget() {
   const offUtopia = startActions(() => ((lastW = ""), pushWidgets()), tapsOnUtopia, "Utopia");
   let later: ReturnType<typeof setTimeout> | undefined; // one for a burst: typing a note saves many times
   const offSaves = library.onSave(() => (clearTimeout(later), (later = setTimeout(pushWidgets, 1500))));
-  return () => (offRules(), offSaves(), offUtopia(), offSave(), offHome(), away.remove(), scheme.remove(), tap.remove(), offActions(), clearTimeout(timer), clearTimeout(later));
+  return () => (offRules(), offLocks(), offSaves(), offUtopia(), offSave(), offHome(), away.remove(), scheme.remove(), tap.remove(), offActions(), clearTimeout(timer), clearTimeout(later));
 }

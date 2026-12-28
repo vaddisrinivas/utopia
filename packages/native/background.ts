@@ -11,9 +11,9 @@ defineNative("background", { permission: "background", run: async ({ a, app }: C
   const { asked, ask, scheduleText } = await import("@utopia/runner/schedule");
   if (a.run == null) return asked(app).map(scheduleText);
   const run = String(a.run), { library } = await import("@utopia/device/device"), { needsScreen } = await import("@utopia/runtime/package");
-  const ops = library.get(app)?.utopia.actions?.[run];
+  const actions = library.get(app)?.utopia.actions, ops = actions?.[run];
   if (!a.off && !Array.isArray(ops)) throw new Error(`This app has no action ${run}`);
-  const screen = a.off ? undefined : needsScreen(ops);
+  const screen = a.off ? undefined : needsScreen(ops, actions);
   if (screen) throw new Error(`${run} can't run in the background: it uses ${screen}, which needs the screen`);
   const set = ask(app, { run, every: a.every, at: a.at, days: a.days }, a.off === true);
   if (!a.off) await wake();

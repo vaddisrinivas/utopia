@@ -1,9 +1,27 @@
 import SwiftUI
+import WatchKit
+
+/// The system starts the app again after it died during a workout, and says so only here.
+final class Recovery: NSObject, WKApplicationDelegate {
+  @MainActor static weak var workouts: Workouts?
+  @MainActor func handleActiveWorkoutRecovery() { Self.workouts?.recover() }
+}
 
 /// The Apple Watch companion (docs/decisions/0033-watch-companions.md): a controller for a live game, one page per part the game asks for.
 @main
 struct UtopiaWatchApp: App {
-  @StateObject private var link = Link()
+  @StateObject private var link: Link
+  @WKApplicationDelegateAdaptor(Recovery.self) private var recovery
+
+  /// Linked at launch, not when a page shows: a notification's button starts the app with no page.
+  init() {
+    let l = Link()
+    _link = StateObject(wrappedValue: l)
+    l.start()
+    Recovery.workouts = l.workouts
+    WatchRuntime.shared.changed = { l.mailbox.flush() } // own sync: to the iPhone's link and the relay, queued until one takes it (ADR 0074)
+    l.mailbox.onSync = { id, data in WatchRuntime.shared.mergeIn(id, data) }
+  }
 
   var body: some Scene {
     WindowGroup {
@@ -27,12 +45,7 @@ struct UtopiaWatchApp: App {
         }
         .navigationTitle("Utopia")
       }
-      .onAppear {
-        link.start()
-        WatchRuntime.shared.changed = { link.mailbox.flush() } // own sync: to the iPhone's link and the relay, queued until one takes it (ADR 0074)
-        link.mailbox.onSync = { id, data in WatchRuntime.shared.mergeIn(id, data) }
-        link.mailbox.flush() // what was changed before the last stop and not yet sent
-      }
+      .onAppear { link.mailbox.flush() } // what was changed before the last stop and not yet sent
     }
   }
 }

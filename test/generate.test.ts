@@ -108,7 +108,7 @@ it("the prompt teaches the built-in tools, and its examples are real tools", asy
 
 // --- the create flow talks first (prompt.ts "Before you build"), and edits keep what the app says about itself ---
 import { Talk } from "@utopia/ai/ai";
-import { changes, counts, protectedChanges, scopeCreep } from "@utopia/runtime/about";
+import { changes, protectedChanges } from "@utopia/runtime/about";
 
 it("a reply that talks (a question, two designs, 'not a fit') is returned as Talk, not retried", async () => {
   const { ai, sent } = scripted(JSON.stringify({ say: "A list does it.", ask: ["Cancel?", "Missing date?", "third"], options: [{ name: "Simpler", tradeoff: "no reminders" }, { name: "Flexible", tradeoff: "needs notifications" }, { name: "x", tradeoff: "" }], notAFit: true }));
@@ -143,13 +143,10 @@ it("an edit that touches a protected part is sent back with the name; about surv
   expect(app.utopia.about).toEqual({ protected: ["screen:home"] });
 });
 
-it("changes() says what an update removes first, counts() sizes an app, scopeCreep() finds widened non-goals", () => {
+it("changes() says what an update removes first", () => {
   const a = { ...valid, utopia: { ...valid.utopia, lists: { t: { title: "text", done: "bool" } }, actions: { go: [], stop: [] }, permissions: ["notify"] } } as unknown as typeof valid;
   const b = { ...valid, utopia: { ...valid.utopia, lists: { t: { title: "text" } }, actions: { go: [] }, permissions: [] } } as unknown as typeof valid;
   expect(changes(a, b)).toEqual(["Removes fields: t.done", "Removes actions: stop", "Removes permissions: notify"]);
-  expect(counts(a)).toMatchObject({ lists: 1, actions: 2 });
-  expect(scopeCreep({ nonGoals: ["No social sharing or leaderboards"] }, "let friends see a leaderboard")).toEqual(["No social sharing or leaderboards"]);
-  expect(scopeCreep({ nonGoals: ["No social sharing"] }, "add a chart")).toEqual([]);
 });
 
 const SPEC = { family: "money", id: "tip-log", name: "Tip Log", icon: "cash", color: "#2e7d32", category: "Money", desc: "Tips I earned", item: "tip", items: "tips", kind: "log",

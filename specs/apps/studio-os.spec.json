@@ -2429,6 +2429,9 @@
    ],
    "make_doc": [
     {
+     "call": "next_free"
+    },
+    {
      "if": {
       "@call": "eq",
       "args": {
@@ -3854,6 +3857,356 @@
       }
      }
     }
+   ],
+   "next_free": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/docs"
+         },
+         "where": {
+          "num": {
+           "@call": "formatString",
+           "args": {
+            "value": "INV-${/settings/nextInv}"
+           }
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/topNumber",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "take",
+            "args": {
+             "list": {
+              "@call": "sort",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/docs"
+                 },
+                 "above": {
+                  "num": "INV-"
+                 },
+                 "below": {
+                  "num": "INV-:"
+                 }
+                }
+               },
+               "by": "num",
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             },
+             "n": 1
+            }
+           },
+           "field": "num"
+          }
+         }
+        }
+       }
+      },
+      {
+       "each": [
+        1099511627776,
+        549755813888,
+        274877906944,
+        137438953472,
+        68719476736,
+        34359738368,
+        17179869184,
+        8589934592,
+        4294967296,
+        2147483648,
+        1073741824,
+        536870912,
+        268435456,
+        134217728,
+        67108864,
+        33554432,
+        16777216,
+        8388608,
+        4194304,
+        2097152,
+        1048576,
+        524288,
+        262144,
+        131072,
+        65536,
+        32768,
+        16384,
+        8192,
+        4096,
+        2048,
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+       ],
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "sort",
+              "args": {
+               "list": [
+                {
+                 "@path": "/ui/topNumber"
+                },
+                {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   "INV-",
+                   {
+                    "@call": "add",
+                    "args": {
+                     "a": {
+                      "@path": "/settings/nextInv"
+                     },
+                     "b": {
+                      "@path": "/$event/item"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             }
+            }
+           },
+           "b": {
+            "@path": "/ui/topNumber"
+           }
+          }
+         },
+         "then": [
+          {
+           "inc": "/settings/nextInv",
+           "by": {
+            "@path": "/$event/item"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "inc": "/settings/nextInv"
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/docs"
+         },
+         "where": {
+          "num": {
+           "@call": "formatString",
+           "args": {
+            "value": "QUO-${/settings/nextQuote}"
+           }
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/topNumber",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "take",
+            "args": {
+             "list": {
+              "@call": "sort",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/docs"
+                 },
+                 "above": {
+                  "num": "QUO-"
+                 },
+                 "below": {
+                  "num": "QUO-:"
+                 }
+                }
+               },
+               "by": "num",
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             },
+             "n": 1
+            }
+           },
+           "field": "num"
+          }
+         }
+        }
+       }
+      },
+      {
+       "each": [
+        1099511627776,
+        549755813888,
+        274877906944,
+        137438953472,
+        68719476736,
+        34359738368,
+        17179869184,
+        8589934592,
+        4294967296,
+        2147483648,
+        1073741824,
+        536870912,
+        268435456,
+        134217728,
+        67108864,
+        33554432,
+        16777216,
+        8388608,
+        4194304,
+        2097152,
+        1048576,
+        524288,
+        262144,
+        131072,
+        65536,
+        32768,
+        16384,
+        8192,
+        4096,
+        2048,
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+       ],
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "sort",
+              "args": {
+               "list": [
+                {
+                 "@path": "/ui/topNumber"
+                },
+                {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   "QUO-",
+                   {
+                    "@call": "add",
+                    "args": {
+                     "a": {
+                      "@path": "/settings/nextQuote"
+                     },
+                     "b": {
+                      "@path": "/$event/item"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             }
+            }
+           },
+           "b": {
+            "@path": "/ui/topNumber"
+           }
+          }
+         },
+         "then": [
+          {
+           "inc": "/settings/nextQuote",
+           "by": {
+            "@path": "/$event/item"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "inc": "/settings/nextQuote"
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -4378,7 +4731,11 @@
     "clients": {
      "text": "name"
     }
-   }
+   },
+   "x-utopia-real": [
+    "menu",
+    "rates"
+   ]
   },
   "permissions": [
    "share",
@@ -5083,7 +5440,7 @@
         "value": "Lost"
        }
       ],
-      "nav": [
+      "menu": [
        {
         "id": "home",
         "label": "Home",
@@ -5526,7 +5883,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button17",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -5868,7 +6225,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button16",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -6442,7 +6799,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button36",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -6800,7 +7157,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button4",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -7371,7 +7728,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button11",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -7905,7 +8262,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button24",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -8777,7 +9134,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button27",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -9320,7 +9677,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button18",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -10340,7 +10697,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button75",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -10502,7 +10859,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button3",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -10649,7 +11006,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button2",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -10841,7 +11198,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button4",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"
@@ -11032,7 +11389,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button10",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Studio sections"

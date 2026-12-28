@@ -11,12 +11,11 @@ import { UserError, w } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
 import { BRAND } from "@utopia/util/brand";
 import { asLink } from "@utopia/runtime/session/findcode";
-import { answered, landShare, library, read, taking, write } from "./device";
+import { answered, carried, changed, landShare, library, read, taking, write } from "./device";
 import { door, INVITE_LIFE, type Standing } from "./shareDoor";
 import { quietRound, underWay } from "./quietRound";
 import { ownDevices, standingOf } from "./shareOwners";
 import { watchPeople } from "./deviceDeeds";
-import { sayMove } from "./shareMove";
 import { erases, managed } from "./workspace";
 import { drop, goingApps, homes, indexId, isIndex, MANY, MANY_ROWS, mayGrow, rowsGone, settle, shareOf } from "./workspaceShare";
 
@@ -37,10 +36,12 @@ const TITLE: Record<Why, (app: string, from: string) => string> = {
   out: (app, from) => w("You are no longer in {name}", { name: from || app }),
   gone: (app, name) => w("{app} was taken out of {name}", { app, name }),
 };
+/** The note that an app's share is over; the app itself says it too (appframe). */
+export const ENDED = "shareEnded/";
 /** Says how many changes made here the others don't have, `n`; again only when there are more. They stay in the app, and none of them is sent. */
 export function tellUnsent(id: string, n: number, why: Why, from = "") {
   const key = `utopia:shareTold:${id}`, told = read<number>(key, 0);
-  if (n > told) library.note({ app: id, title: TITLE[why](called(id), from), body: w("Changes the others don't have: {n}. They stay here.", { n }) });
+  if (n > told) library.note({ app: id, ...(why !== "read" && { key: ENDED + id }), title: TITLE[why](called(id), from), body: w("Changes the others don't have: {n}. They stay here.", { n }) });
   if (n !== told) write(key, n);
 }
 /** This person's right in these apps has ended for certain, in the workspace `ws` or in a share of the app's own. One they may still change another way is left alone. */
@@ -102,7 +103,7 @@ export async function appRound(id: string, ws: string): Promise<boolean> {
   if (at) ended[seen] = at;
   if (c.role === "owner") manyGone(id, sent, part);
   landShare(id, part, sent);
-  if (!part.waits) so.done();
+  if (!part.waits) { so.done(); carried(id, part, sent); }
   return true;
 }
 const byItself = (id: string) => quietRound(id, () => library.syncShared(id), library.shareOf(id) ? undefined : takeHome(id));
@@ -114,7 +115,6 @@ export async function shareRound(id: string, asked = false) {
 }
 /** Every share of this device, with the regular sync; `asked`: a person pressed for it, so each runs in full, at once. */
 export async function everyShare(asked = false) {
-  sayMove();
   await ownDevices().catch((e) => log("", "sync", (e as Error).message));
   for (const id of Object.keys(library.shares())) await shareRound(id, asked);
   watchPeople();
@@ -154,7 +154,8 @@ export async function endShare(id: string, removed: boolean) {
   const said = removed ? rightEnded(index ? goingApps(id) : [id], "out", name, index ? ws : undefined) : false;
   library.setShare(id, null);
   if (index) { if (!erased) unmanage(ws); drop(ws); }
-  if ((!said || index) && !erased) library.note({ app: index ? "utopia" : id, title: w("{name} isn't shared any more", { name }), body: w("Its owner closed the share or removed you. Your copy stays on this device.") });
+  if ((!said || index) && !erased) library.note({ app: index ? "utopia" : id, key: ENDED + id, title: w("{name} isn't shared any more", { name }), body: w("Its owner closed the share or removed you. Your copy stays on this device.") });
+  changed({ why: "sync" }); // an app that is open goes on showing the others until it is told
 }
 
 // ---- what the screens ask of a share (shareDoor.ts)

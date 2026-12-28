@@ -17,14 +17,14 @@ const label = (k: string) => cap(k.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/
 export function infer(key: string, sample?: unknown): string {
   if (Array.isArray(sample)) return "select";
   if (typeof sample === "boolean") return "check";
-  const k = key.toLowerCase();
+  const k = key.toLowerCase(), words = key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-z0-9]+/), has = (list: RegExp) => words.some((w) => list.test(w)); // short words count only as a whole word: "message" holds "age"
   if (/email/.test(k)) return "email";
   if (/phone|mobile|whatsapp/.test(k)) return "phone";
   if (/(^|_)(url|link|website)$/.test(k)) return "url";
   if (/(^|_)(date|due|dob|on|day|when|start|end|deadline)$|^(date|due)/.test(k)) return "date";
-  if (/^(is|has)_?|^(done|paid|active|checked|complete|completed)$/.test(k)) return "check";
-  if (/amount|price|fee|fees|balance|cost|total|salary|rent|due_amount|udhaar|credit|debit/.test(k)) return "money";
-  if (/count|qty|quantity|streak|age|score|marks|stock|days|number/.test(k)) return "number";
+  if (/^(is|has)(_|[A-Z])/.test(key) || /^(done|paid|active|checked|complete|completed)$/.test(k)) return "check";
+  if (/amount|price|balance|cost|total|salary|udhaar|credit|debit/.test(k) || has(/^(fee|rent)s?$/)) return "money";
+  if (/qty|quantity|streak|score|marks|stock|number|percent|discount/.test(k) || has(/^(count|age|day)s?$/)) return "number";
   if (/(^|_)(notes?|details?|description|comments?|remarks?)$/.test(k)) return "longtext";
   return typeof sample === "number" ? "number" : "text";
 }

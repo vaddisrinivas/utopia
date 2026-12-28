@@ -55,6 +55,7 @@ describe("guards: refuse the wrong kind of data", () => {
   });
   it("patch and move with id need a list", async () => {
     await refused({ patch: "/obj", id: "a", with: { z: 1 } }, /patch with an id needs a list/);
+    expect((await refused({ patch: "/list", with: { z: 1 } }, /patch needs an id/)).data.list).toHaveLength(2);
     await refused({ move: "/obj", id: "a", by: 1 }, /move needs a list/);
     expect((await run({ patch: "/obj", with: { z: 1 } })).data.obj).toEqual({ k: 1, z: 1 });
     expect((await run({ move: "/list", id: "a", by: 1 })).data.list).toEqual([{ id: "b" }, { id: "a" }]);

@@ -1,18 +1,23 @@
 // Games on this device (docs/decisions/0026-sealed-web-games.md): the pinned files (kept in the device's big-key storage, never in synced app data), what the person agreed to,
 // and one backend per game that gives its bridge saves, scores and rooms through hidden apps, so sync, backup and conflict handling work unchanged.
 import { relay } from "@utopia/device/relay";
+import { AppState } from "react-native";
 import { randomBytes } from "@noble/hashes/utils.js";
 import { b64, unb64 } from "@utopia/util/bytes";
 import { defaultRelay } from "@utopia/device/bundle";
-import { library, notStored, read, whoAmI, write } from "@utopia/device/device";
+import { library, notStored, read, write } from "@utopia/device/device";
 import { admit, type Signed } from "@utopia/spec/sign";
 import { append, type SessionEvent } from "@utopia/runtime/session/session";
 import { joinShare, shareText } from "@utopia/runtime/session/shared";
+import { nameForOthers } from "@utopia/runtime/descriptor";
 import { ROOM_MAX, ROOM_PEOPLE, type Backend, type Json } from "./bridge";
 import { gameId, hex, MAX_BYTES, parseEntry, type GameEntry } from "@utopia/spec/gameEntry";
 import { allowOf, verifyFiles, type Needs } from "./sandbox";
 import type { UtopiaPackage } from "@utopia/spec/src/format";
 import { netFetch } from "@utopia/net/fetch";
+import { fetchFirst } from "@utopia/runtime/mirrors";
+import { bases } from "@utopia/runtime/toolload";
+import { isWeb } from "@utopia/util/platform";
 import { mayOpen } from "@utopia/net/rules";
 import { UserError } from "@utopia/util/say";
 const fetch = netFetch("games");
@@ -37,7 +42,15 @@ export const gameOf = (id: string) => saved(id);
 export const installedGames = () => games().flatMap((id) => { const s = saved(id); return s ? [{ id, entry: s.entry, reviewed: s.reviewed }] : []; });
 export const removeGame = (id: string) => { localStorage.removeItem(FILES(id)); write(LIST, games().filter((g) => g !== id)); }; // its saves and scores stay: adding it again finds them
 
-type Get = (url: string) => Promise<Response>;
+type Get = (url: string) => Promise<Pick<Response, "ok" | "status" | "json" | "arrayBuffer"> & Partial<Pick<Response, "headers">>>;
+/** A phone's builds carry the site's public folder here (Expo puts it beside the pages of its DOM components), so also the catalog's games when they were in it. */
+const IN_APP = "www.bundle", inApp = (u: string) => !isWeb() && u.includes(`/${IN_APP}/catalog-games/`);
+const appFile = async (...at: ConstructorParameters<typeof import("expo-file-system").File>) => new (await import("expo-file-system")).File(...at);
+const readAt: Get = async (u) => {
+  if (!inApp(u)) return fetch(u);
+  const f = await appFile(u);
+  return { ok: f.exists, status: f.exists ? 200 : 404, json: async () => JSON.parse(await f.text()), arrayBuffer: async () => (await f.bytes()).slice().buffer };
+};
 /** Where a pinned file lives at the source: raw files at the commit, on GitHub, GitLab or Codeberg. */
 export function sourceUrl(e: Pick<GameEntry, "repo" | "commit">, path: string): string {
   const [, host, repo] = /^https:\/\/([^/]+)\/(.+)$/.exec(e.repo)!, p = path.split("/").map(encodeURIComponent).join("/");
@@ -50,7 +63,7 @@ const dir = (u: string) => u.replace(/[^/]*$/, "");
  * (a catalog game's `files/`); without it the files come from the pinned commit. `reviewed` is for a game that came signed from a catalog.
  */
 export async function addGame(input: unknown, o: { get?: Get; from?: string; reviewed?: boolean } = {}): Promise<string> {
-  const entry = parseEntry(input), id = gameId(entry), get = o.get ?? ((u) => fetch(u));
+  const entry = parseEntry(input), id = gameId(entry), get = o.get ?? readAt;
   const signer = admit({ ...entry, name: entry.name } as unknown as Signed, saved(id)?.signer ?? ""); // a signed entry from another publisher than before is refused, like an app
   const files: Record<string, string> = {}, queue = [...entry.files];
   let room = MAX_BYTES;
@@ -71,9 +84,17 @@ export async function addGame(input: unknown, o: { get?: Get; from?: string; rev
   if (!games().includes(id)) write(LIST, [id, ...games()]);
   return id;
 }
-/** The signed entry of a catalog game and its files folder, fetched, so it can be added. */
-export async function fromCatalog(url: string, get: Get = (u) => fetch(u)): Promise<{ entry: unknown; from: string }> {
-  const res = await get(url);
+/**
+ * The signed entry of a catalog game and its files folder, fetched, so it can be added. A path of the catalog is this site's on the web. A phone has no site: a game that isn't
+ * added yet comes from the copy inside the app, which opens offline; without one, or to bring an added game up to date, the hosted site and its mirrors are asked.
+ */
+export async function fromCatalog(url: string, have = false): Promise<{ entry: unknown; from: string }> {
+  if (!isWeb() && /^\/catalog-games\/games\/[\w-]+\/entry\.json$/.test(url)) {
+    const f = have ? undefined : await appFile((await import("expo-file-system")).Paths.bundle, `${IN_APP}${url}`);
+    if (!f?.exists) { const { res, base } = await fetchFirst(bases(), url); return { entry: await res.json(), from: `${base}${dir(url)}files/` }; }
+    url = f.uri;
+  }
+  const res = await readAt(url);
   if (!res.ok) throw new Error(`Couldn't load the game's entry (${res.status})`);
   return { entry: await res.json(), from: `${dir(url)}files/` };
 }
@@ -112,11 +133,25 @@ async function pulse(id: string, cap: number, force = false) {
   for (const who of Object.keys(library.shareAsks(id))) if (people++ < cap) await library.admit(id, who, "editor").catch(() => undefined);
 }
 
+/** A game's save on its way to the disk: one per game, so a save the disk refused is also what the next screen of that game loads. */
+const waiting = new Map<string, { pending?: Json; timer?: ReturnType<typeof setTimeout>; away?: { remove(): void } }>();
+
 /** One game's saves, scores and rooms. Every call lands in this game's own hidden apps: there is no way to name another. */
 export function backendFor(gameKey: string): Backend & { flush(): void } {
   const save = saveApp(gameKey), scores = scoresApp(gameKey), room = roomApp(gameKey);
-  let pending: Json | undefined, timer: ReturnType<typeof setTimeout> | undefined;
-  const flush = () => { clearTimeout(timer); timer = undefined; if (pending !== undefined) { ensure(save, "saves"); if (library.save(save, { slot: pending }) !== false) pending = undefined; } }; // refused: held, and written at the next flush
+  const q = waiting.get(gameKey) ?? {};
+  waiting.set(gameKey, q);
+  const flush = () => {
+    clearTimeout(q.timer);
+    if (q.pending !== undefined) {
+      q.timer = setTimeout(flush, 5000); // refused (a full disk): held, and tried again then, on leaving and at the next flush
+      ensure(save, "saves");
+      if (library.save(save, { slot: q.pending }) === false) return;
+      clearTimeout(q.timer);
+    }
+    q.away?.remove();
+    q.pending = q.timer = q.away = undefined;
+  };
   /** Puts this device's own rows (and only those) in the shared list, unless it is still waiting to be let in; says whether that changed it. */
   const settle = () => {
     if (library.shareOf(scores)?.role === "viewer") return false;
@@ -130,11 +165,11 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
   const hosting = async (c: ReturnType<typeof library.shareOf>) => c && shareText(c);
   return {
     flush,
-    save(d) { pending = d; timer ??= setTimeout(flush, 500); }, // a game saving every frame writes twice a second
-    load: () => (pending !== undefined ? pending : ((library.data(save)?.slot as Json | undefined) ?? null)),
+    save(d) { q.pending = d; q.away ??= AppState.addEventListener?.("change", (s) => void (s !== "active" && flush())); q.timer ??= setTimeout(flush, 500); }, // a game saving every frame writes twice a second; leaving or closing writes at once
+    load: () => (q.pending !== undefined ? q.pending : ((library.data(save)?.slot as Json | undefined) ?? null)),
     score(value) {
       const dev = tag(), at = Date.now(), mine = read<Row[]>(MINE(gameKey), []);
-      write(MINE(gameKey), [{ id: `${dev}-${at}-${seq++}`, dev, name: whoAmI(), value, at }, ...mine].sort((x, y) => y.value - x.value).slice(0, 20)); // this device's own best 20, kept here too: a friend not yet let in has its list replaced by the host's
+      write(MINE(gameKey), [{ id: `${dev}-${at}-${seq++}`, dev, name: nameForOthers(), value, at }, ...mine].sort((x, y) => y.value - x.value).slice(0, 20)); // this device's own best 20, kept here too: a friend not yet let in has its list replaced by the host's
       settle();
       void pulse(scores, 50, true);
     },
@@ -147,13 +182,13 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
     async link() {
       if (!relay()) throw new Error(NO_RELAY);
       ensure(scores, "scores");
-      return (await hosting(library.shareOf(scores) ?? (await library.share(scores, relay())))) ?? "";
+      return (await hosting(library.shareOf(scores) ?? (await library.share(scores, relay(), nameForOthers())))) ?? "";
     },
     async join(kind, invite) {
       const app = appOf(kind), c = joinShare(invite); // throws "That isn't a Utopia share link"
       if (c.app !== app) throw new Error("That invite is for another game");
       if (library.shareOf(app)) { if (kind === "scores") throw new Error("You already share these scores"); await library.leave(app); }
-      await library.join(invite, undefined, "merge");
+      await library.join(invite, nameForOthers(), "merge");
       library.install(hiddenPkg(app, kind === "room" ? "room" : "scores"), ""); // the app file is always this one, whatever the other side sent
     },
     room: {
@@ -164,7 +199,7 @@ export function backendFor(gameKey: string): Backend & { flush(): void } {
         if (had) await library.leave(room);
         ensure(room, "room");
         library.save(room, { state: {} });
-        return shareText(await library.share(room, relay()));
+        return shareText(await library.share(room, relay(), nameForOthers()));
       },
       async get() {
         const c = library.shareOf(room);

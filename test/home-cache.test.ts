@@ -94,6 +94,11 @@ describe("widgets", () => {
 });
 
 describe("Coming up and Search", () => {
+  it("name a row by its title, name or text, never by another row's id it holds first", () => {
+    const d = today(), app = installed().find((p) => p.utopia.id === "notes")!;
+    library.save("notes", { pages: [{ id: "p1", habit: "d546885d79f5bc9b", name: "Walk", updated: d }, { id: "p2", place: "Dentist", updated: d }] });
+    expect(comingUp([app]).map((x) => x.text).sort()).toEqual(["Dentist", "Walk"]); // a row with no name says its first words, as before
+  });
   it("see a save at once, and move with the day", () => {
     vi.useFakeTimers({ now: new Date(`${today()}T10:00:00`), toFake: ["Date"] });
     const apps = installed(), d = today(), up = () => comingUp(apps).filter((x) => x.app.utopia.id === "notes"); // other starters may have their own dates today
@@ -144,5 +149,19 @@ describe("Coming up", () => {
       { id: "c", at: later, title: "Planned" }, // an app's own `at` is still a date
     ] } as unknown as JsonObject);
     expect(comingUp([app]).map((s) => s.text).sort()).toEqual(["Due back", "Planned"]);
+  });
+  it("names a row by its title, or by the row it stands for; one known only by an id waits, and a tick is over", () => {
+    const app = { name: "Walks", utopia: { v: 1, id: "walks" }, messages: [] } as unknown as UtopiaPackage, date = new Date(Date.now() + 864e5).toLocaleDateString("en-CA");
+    library.install(app);
+    library.save("walks", { habits: [{ id: "bf1eeea615d6daaa", icon: "walk", name: "Nine walk" }], log: [
+      { id: "1", habit: "bf1eeea615d6daaa", date }, { id: "2", habit: "bf1eeea615d6daaa", date, name: "Long walk" }, { id: "3", habit: "0123456789abcdef", date }, { id: "4", habit: "bf1eeea615d6daaa", date, kind: "done" }, { id: "5", note: "Bring boots", date },
+    ] } as unknown as JsonObject);
+    expect(comingUp([app]).map((s) => s.text).sort()).toEqual(["Bring boots", "Long walk", "Nine walk"]);
+  });
+  it("a title or name that looks like an id is still what the person wrote", () => {
+    const app = { name: "Buy", utopia: { v: 1, id: "buy" }, messages: [] } as unknown as UtopiaPackage, date = new Date(Date.now() + 864e5).toLocaleDateString("en-CA"), titles = ["5551234567", "iphone16pro", "python312"];
+    library.install(app);
+    library.save("buy", { things: titles.map((t, i) => ({ id: `t${i}`, date, [i ? "title" : "name"]: t })) } as unknown as JsonObject);
+    expect(comingUp([app]).map((s) => s.text).sort()).toEqual(titles);
   });
 });

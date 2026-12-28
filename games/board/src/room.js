@@ -22,7 +22,15 @@ export const byOf = (room, seat) => (room.players[seat].ai ? "ai" : room.players
 /** Add an AI filler or a human to a lobby. Returns a new room (or the same one if it can't). */
 export function join(room, player, now = Date.now()) {
   if (room.status !== "lobby" || room.players.length >= room.max || seatOf(room, player.id) >= 0) return room;
-  return { ...room, players: [...room.players, { id: player.id, name: player.name, ts: now, ...(player.ai ? { ai: player.ai } : {}) }] };
+  const ts = Math.max(now, (room.left?.[player.id] ?? 0) + 1); // after having left: newer than that
+  return { ...room, players: [...room.players, { id: player.id, name: player.name, ts, ...(player.ai ? { ai: player.ai } : {}) }] };
+}
+
+/** Out of a lobby. `left` keeps when, so that a friend's older copy doesn't bring the player back. */
+export function leave(room, id, now = Date.now()) {
+  if (room.status !== "lobby" || seatOf(room, id) < 0) return room;
+  const ts = Math.max(now, room.players[seatOf(room, id)].ts);
+  return { ...room, left: { ...room.left, [id]: ts }, players: room.players.filter((p) => p.id !== id) };
 }
 
 export function start(room) {
@@ -66,21 +74,30 @@ const cmpMove = (a, b) => {
   return ta - tb || (ba < bb ? -1 : ba > bb ? 1 : 0);
 };
 
+/** When each player last left, from both copies. */
+function mergeLeft(a, b) {
+  return Object.fromEntries(Object.keys({ ...a, ...b }).sort().map((id) => [id, Math.max(a?.[id] ?? 0, b?.[id] ?? 0)]));
+}
+
+/** The players of both lobbies at their first join, without those who left since. */
+function mergeLobbies(a, b) {
+  const seen = new Map(), left = mergeLeft(a.left, b.left);
+  const here = [...a.players, ...b.players].filter((p) => p.ts > (left[p.id] ?? -1));
+  for (const p of here) if (!seen.has(p.id) || p.ts < seen.get(p.id).ts) seen.set(p.id, p);
+  const players = [...seen.values()].sort((x, y) => x.ts - y.ts || (x.id < y.id ? -1 : 1)).slice(0, a.max);
+  return { ...a, ...(Object.keys(left).length && { left }), players };
+}
+
 /**
  * Deterministic merge of two copies of the same room. Commutative: merge(a,b) equals merge(b,a).
- * - lobby vs lobby: union of players; a started game beats a lobby;
+ * - lobby vs lobby: union of players, without those who left since they joined; a started game beats a lobby;
  * - moves: shared prefix, then the earlier (t, by) wins at a fork; a longer extension wins; invalid tails are cut.
  */
 export function mergeRooms(a, b) {
   if (!a) return b;
   if (!b) return a;
   if (a.id !== b.id) return a;
-  if (a.status === "lobby" && b.status === "lobby") {
-    const seen = new Map();
-    for (const p of [...a.players, ...b.players]) if (!seen.has(p.id) || p.ts < seen.get(p.id).ts) seen.set(p.id, p);
-    const players = [...seen.values()].sort((x, y) => x.ts - y.ts || (x.id < y.id ? -1 : 1)).slice(0, a.max);
-    return { ...a, players };
-  }
+  if (a.status === "lobby" && b.status === "lobby") return mergeLobbies(a, b);
   const base = a.status === "lobby" ? b : b.status === "lobby" ? a : a.n === b.n && a.players.length === b.players.length ? (JSON.stringify(a.players) <= JSON.stringify(b.players) ? a : b) : a.players.length >= b.players.length ? a : b;
   let i = 0;
   while (i < a.moves.length && i < b.moves.length && eq(a.moves[i][0], b.moves[i][0]) && a.moves[i][1] === b.moves[i][1]) i++;

@@ -33,7 +33,7 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `game.move` | 1.0.0 | game | games/move/schema.ts |
 | `game.tap` | 1.0.0 | game | games/tap/schema.ts |
 | `game.board` | 1.1.0 | game | games/board/schema.ts |
-| `data.sync.snapshot` | 4.0.0 | data | packages/runtime/session/crdt.ts |
+| `data.sync.snapshot` | 5.0.0 | data | packages/runtime/session/crdt.ts |
 | `data.backup` | 1.0.0 | data | packages/device/backup.ts |
 | `data.backup.sealed` | 1.0.0 | data | packages/device/backup.ts |
 | `data.conflict` | 1.1.0 | data | packages/runtime/session/crdt.ts |
@@ -49,12 +49,12 @@ Each contract has a published schema per version in `docs/contracts/<id>/` and g
 | `action.runlink` | 1.0.0 | action | packages/runtime/runlink.ts |
 | `action.mcp-tool` | 1.0.0 | action | packages/ai/mcp.ts |
 | `action.flow` | 1.0.0 | action | packages/runner/flows.ts |
-| `action.pipeline-run` | 1.0.0 | action | packages/runner/pipeline.ts |
+| `action.pipeline-run` | 1.0.0 | action | contracts/schemas.ts |
 | `capability.descriptor` | 1.0.0 | capability | packages/runtime/capabilities.ts |
 | `device.descriptor` | 1.0.0 | device | packages/runtime/targets.ts |
 | `session.doc` | 1.1.0 | session | packages/runtime/session/session.ts |
 | `session.invite` | 1.1.0 | session | packages/runtime/session/invite.ts |
-| `job.envelope` | 1.0.0 | job | packages/runner/pipeline.ts |
+| `job.envelope` | 1.0.0 | job | packages/sync/jobs.ts |
 | `auth.token` | 1.0.0 | auth | packages/runtime/perms.ts |
 | `egress.entry` | 1.0.0 | egress | packages/net/egress.ts |
 | `action.native-args` | 1.0.0 | action | packages/native/registry.ts |

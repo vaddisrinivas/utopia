@@ -10,7 +10,7 @@ const shared = readdirSync("test").filter((f) => f.endsWith(".test.ts") && !DIRT
 // The files that take minutes each (2.8.8: up to ~40). A local run, so scripts/mirror.sh, runs every case of them. Only ci.yml sets UTOPIA_LONG, because GitHub's runners
 // cannot finish them: "skip" leaves them out of a job, "only" runs just them, and the job's -t picks a fixed selection of their cases.
 export const LONG = [
-  ...["once-attack", "own-word", "lock-table", "back-again-287", "attack3-clock", "share-during-round", "made-here", "keys-start-over", "stamp-twice", "share-rounds", "lock-two"],
+  ...["once-attack", "own-word", "lock-table", "back-again-289", "attack3-clock", "share-during-round", "made-here", "keys-start-over", "stamp-twice", "share-rounds", "lock-two"],
   ...["dataloss/twoTabs", "dataloss/locks"],
   ...["own-sync", "no-own-sync", "folder", "workspace", "workspace-own-sync"].map((n) => `dataloss/share-answers-${n}`),
 ].map((n) => `test/${n}.test.ts`);
@@ -27,6 +27,7 @@ export default defineConfig({
     alias: [
       { find: /^cyberchef\/(src\/.*)$/, replacement: `${import.meta.dirname}/node_modules/cyberchef/$1` }, // tools: single CyberChef ops (packages/tools/cc.ts)
       { find: /^@utopia\/([^/]+)\/(.*)$/, replacement: `${import.meta.dirname}/packages/$1/$2` }, // extensionless like the old relative path, so .web.ts is probed first and vi.mock("../packages/native/x") still matches
+      { find: /^@utopia\/([^/]+)$/, replacement: `${import.meta.dirname}/packages/$1/index` }, // the bare name too: a worktree without links of its own would read the main checkout's package
       { find: /^react-native$/, replacement: "react-native-web" },
       { find: /^expo-sqlite\/localStorage\/install$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` }, // tests bring their own localStorage; the real one does not load under Node
       { find: /^(expo-(brightness|constants|device|keep-awake|localization|media-library|network|print)|react-native-nfc-manager)$/, replacement: `${import.meta.dirname}/test/stubs/native.ts` },

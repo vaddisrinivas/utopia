@@ -14,6 +14,12 @@ const one = lazyApp("conflict");
 /** Who made a version and when: the device's name (the one that made it) and the time. */
 const NAMES: Record<string, () => string> = { backup: () => w("A backup"), here: () => w("This device"), else: () => w("Somebody else") };
 const who = (name: string | undefined, at: number | undefined, gone?: boolean) => `${(name && NAMES[name]?.()) || name || w("Another device")} · ${at && at > 864e5 ? new Date(at).toLocaleString(locale()) : w("some time ago")}${gone ? ` · ${w("deleted it")}` : ""}`;
+/** Both versions' makers, the one in use first. A question about what was typed here and never sent (crdt.ts `offered`) knows no device and no time: it is yours, against what the others have. */
+const makers = (c: Conflict): [keep: string, other: string] => {
+  if (c.by || c.at > 864e5 || !c.keepAt || c.keepAt > 864e5) return [who(c.keepBy, c.keepAt, c.keepGone), who(c.by, c.at, c.gone)];
+  const no = (gone?: boolean) => (gone ? ` · ${w("deleted it")}` : "");
+  return [c.keepBy === "else" ? NAMES.else!() + no(c.keepGone) : w("In use now"), w("You") + no(c.gone)];
+};
 const appName = (c: Conflict) => library.get(c.app)?.name ?? (c.app === "utopia" ? w("Home folders") : c.app);
 const open = () => library.conflicts().filter((c) => !c.done);
 /** The path's parts, a list's entry named by its title rather than its id (one deleted here, by the title its question holds). */
@@ -30,7 +36,7 @@ function pathOf(c: Conflict) {
 }
 const find = (id: string | undefined) => { const c = open().find((x) => x.id === id); return c && library.asked(c); };
 /** The other open fields of `c`'s record that a person can choose between. */
-const others = (c: Conflict) => shown(open().filter((x) => recordOf(x) === recordOf(c))).filter((x) => x.id !== c.id && x.cell !== "id");
+const others = (c: Conflict) => shown([c, ...open().filter((x) => recordOf(x) === recordOf(c))]).filter((x) => x.id !== c.id && x.cell !== "id");
 
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
 provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
@@ -38,7 +44,7 @@ provide("conflicts", "What is still to settle between devices, and what was sett
   const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
   return {
     empty: list.length ? [] : [{}],
-    open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? pathOf(c).slice(1, -1) : pathOf(c).slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: who(c.keepBy, c.keepAt, c.keepGone), b: who(c.by, c.at, c.gone) }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
+    open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? pathOf(c).slice(1, -1) : pathOf(c).slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: makers(c)[0], b: makers(c)[1] }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
     anyDone: done.length ? [{}] : [],
     done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${pathOf(c).join("/")} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
   };
@@ -72,10 +78,10 @@ provide("conflict", "The two versions of one conflicting record, field by field,
   const c = find(p.id);
   if (!c) return { missing: [{}], head: [], locked: [], same: [], vwide: [], vnarrow: [], pick: [], take: [], more: [], fwide: [], fnarrow: [], actions: [], canAsk: [] };
   const v = compare(c), wide = Dimensions.get("window").width >= 720, fields = v.fields.map(marks), ok = !v.locked;
-  const pick = ok ? [{ keepLabel: w("Keep this one: {who}", { who: who(c.keepBy, c.keepAt) }), otherLabel: w("Keep that one: {who}", { who: who(c.by, c.at) }) }] : [];
+  const [keepWho, otherWho] = makers(c), pick = ok ? [{ keepLabel: w("Keep this one: {who}", { who: keepWho }), otherLabel: w("Keep that one: {who}", { who: otherWho }) }] : [];
   const view = {
     missing: [], head: [{ text: `${appName(c)} · ${pathOf(c).join("/")}` }], locked: v.locked ? [{}] : [], same: v.same ? [{}] : [],
-    keepWho: who(c.keepBy, c.keepAt, c.keepGone), otherWho: who(c.by, c.at, c.gone),
+    keepWho, otherWho,
     vwide: ok && wide ? [{}] : [], vnarrow: ok && !wide ? [{}] : [], pick, take: pick,
     fwide: wide ? fields : [], fnarrow: wide ? [] : fields,
     more: others(c).length ? [{ text: w("{n} more fields of this record differ: {names}", { n: others(c).length, names: others(c).map(fieldOf).join(", ") }) }] : [],

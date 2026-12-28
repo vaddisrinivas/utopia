@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 // Row 431: a locked copy this device has no key for never goes over entries that are readable here.
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
-import { holdBack, isHeldBack, noKeyHere, resting } from "@utopia/sync/applock";
+import { expect, it, vi } from "vitest";
+import { forgetLock, holdBack, isHeldBack, newLock, noKeyHere, resting, sealWith } from "@utopia/sync/applock";
+import { setSecret } from "@utopia/net/secrets";
 import { library } from "@utopia/device/device";
 import { comesShutText, restoreBackup, shutIn, type Backup } from "@utopia/device/backup";
 import { parsePackage } from "@utopia/runtime/package";
+
+vi.mock("@utopia/sync/desktop", async (orig) => ({ ...(await orig<object>()), desktop: async () => ({ has: (op: string) => op === "unlock", call: async () => true }) })); // the Mac app's check says yes
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const locked = (): Backup => ({ utopia: "backup", v: 1, at: 1, order: ["habits"], apps: { habits }, data: { habits: { $sealed: "x", $k: "ab" } }, grants: {}, pinned: [], folders: [], locks: { habits: {} } }) as never;
@@ -55,10 +58,15 @@ it("versions that wait for an unlock are no question while the lock's key isn't 
   expect(library.conflicts().filter((c) => c.app === "habits")).toEqual([]);
 });
 
-it("the apps a backup can't give back are those locked with no key wrapped by a sync code", () => {
-  const b = (locks: object) => ({ apps: { habits }, data: { habits: { $sealed: "x", $k: "ab" } }, locks }) as never;
+it("the apps a backup can't give back are those locked with no key wrapped by a sync code", async () => {
+  localStorage.clear(); setSecret("sync", JSON.stringify({ relay: "", code: "abcd-efgh-ijkl" }));
+  const data = sealWith("habits", await newLock("habits"), { habits: [] }), real = JSON.parse(localStorage.getItem("utopia:locks")!) as { habits: object };
+  const b = (locks: object) => ({ apps: { habits }, data: { habits: data }, locks }) as never;
   expect(shutIn(b({ habits: {} }))).toEqual(["habits"]);
-  expect(shutIn(b({ habits: { s: "1", w: "2" } }))).toEqual([]);
+  expect(shutIn(b({ habits: real.habits }))).toEqual([]);
+  expect(shutIn(b({ habits: { s: "1", w: "2" } }))).toEqual(["habits"]); // a wrap that opens nothing
+  setSecret("sync", JSON.stringify({ relay: "", code: "mnop-qrst-uvwx" })); expect(shutIn(b(real))).toEqual(["habits"]); // made with another code
+  forgetLock("habits"); setSecret("sync", "");
 });
 
 it("before a restore onto a phone without the app, the ones that will stay shut are named", () => {

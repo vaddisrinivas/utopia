@@ -42,7 +42,7 @@ describe("system apps: privacy, backup", () => {
     expect(a.sys().privacy.relock).toBe("5 min");
     await a.press("relock");
     expect(a.sys().privacy.relock).toBe("15 min");
-    expect(a.sys().privacy.list[0]).toMatchObject({ id: "habits", sub: "camera" }); // nothing is "not allowed": an app you have not opened waits for your OK
+    expect(a.sys().privacy.list[0]).toMatchObject({ id: "habits", sub: "the camera" }); // nothing is "not allowed": an app you have not opened waits for your OK
     expect(a.sys().privacy.list[0].perms).toBeUndefined(); // read-only: no switch here
     await a.press("open", { id: "habits" });
     expect(router.push).toHaveBeenCalledWith("/app/habits/settings?section=permissions");
@@ -84,6 +84,13 @@ describe("system apps: privacy, backup", () => {
     expect(open("backup", backup).sys().backup.file).toEqual([]);
   });
 
+  it("Backup says once why the last one failed, also when the automatic run noted it too", async () => {
+    const { setPlan } = await import("@utopia/device/backups"), last = () => String(open("backup", backup).sys().backup.last), times = (s: string) => last().split(s).length - 1;
+    setPlan({ bad: { at: 5, to: "Drive", msg: "{name} is locked: unlock it first", values: { name: "Habits" } }, fail: { at: 5, msg: "Habits is locked: unlock it first" } });
+    expect(times("Habits is locked")).toBe(1);
+    setPlan({ fail: { at: 6, msg: "No answer" } }); expect([times("Habits is locked"), times("No answer")]).toEqual([1, 1]);
+    setPlan({ bad: undefined, fail: undefined });
+  });
   it("Backup and Privacy say what a backup leaves out, with numbers, and nothing when nothing is", async () => {
     library.install(load("habits"));
     const b = open("backup", backup), say = () => [b.sys().backup.missing, open("privacy", privacy).sys().privacy.missing].map((x) => (x as { text: string }[]).map((l) => l.text));

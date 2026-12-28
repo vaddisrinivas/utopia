@@ -36,4 +36,11 @@ describe("Notion in Notes", () => {
     expect(notionToNotes(x, new Set(["pg1"]))[0].id).not.toBe("pg1");
     expect(notesToNotion([{ ...notionToNotes(x)[0], trashed: true }]).pages).toEqual([]);
   });
+  it("a note's checklist goes out below its text; another note's doesn't", () => {
+    const [note] = notionToNotes(x), out = notesToNotion([note!], [{ page: note!.id, text: "Milk", done: true }, { page: "other", text: "Not here" }]);
+    expect(out.pages[0]!.children!.slice(page.children!.length)).toMatchObject([{ type: "to_do", to_do: { checked: true, rich_text: [{ plain_text: "Milk" }] } }]);
+  });
+  it("a locked note stays out of an export", () => {
+    expect(notesToNotion(notionToNotes(x).map((n) => ({ ...n, locked: true })))).toEqual({ pages: [], databases: [] });
+  });
 });

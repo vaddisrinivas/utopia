@@ -10,7 +10,8 @@ import { library } from "@utopia/device/device";
 import { nameOf } from "@utopia/runtime/perms";
 import { startData } from "@utopia/runtime/demoData";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { isLocked, isSealed } from "@utopia/sync/applock";
+import { isLocked, mayShow, openRows } from "@utopia/runtime/shut";
+import { isSealed } from "@utopia/sync/applock";
 import { desktop } from "@utopia/sync/desktop";
 import { remind, reminders, when } from "./reminders";
 
@@ -35,9 +36,9 @@ async function heldBack(app: string, ids: [id: string, old: string], due: Due, o
   if (set) await remind({ cancel: set.id }, app);
   return !over && due.at > Date.now() && (saved || !!set);
 }
-type Round = { pkg: UtopiaPackage; app: string; keep: Set<string>; off: boolean; saved: boolean };
+type Round = { pkg: UtopiaPackage; app: string; keep: Set<string>; off: boolean; saved: boolean; /** locked: said without its words */ shut: boolean };
 /** One entry's reminder: set, changed or taken away. Whether it needs the person's yes first. */
-async function followRow({ pkg, app, keep, off, saved }: Round, list: string, rule: Rule, row: Row): Promise<boolean> {
+async function followRow({ pkg, app, keep, off, saved, shut }: Round, list: string, rule: Rule, row: Row): Promise<boolean> {
   if (row?.id == null || row.remind === undefined) return false;
   const name = String(row[rule.title] ?? ""), id = `${OWN}${list}:${row.id}`, due = rings(row, rule, pkg.name);
   const old = `${app}-${name}`; // set by name before reminders followed their entry
@@ -45,15 +46,16 @@ async function followRow({ pkg, app, keep, off, saved }: Round, list: string, ru
   if (reminders().some((r) => r.app === app && r.id === old)) await remind({ cancel: old }, app);
   if (ends(row, rule) || !(due.at > Date.now())) return false;
   keep.add(id);
-  await ring(app, id, isLocked(app) ? { title: pkg.name, body: "Locked: open the app to see it" } : { title: `${pkg.name}: ${name}`, body: due.body }, due, { list, id: String(row.id) });
+  await ring(app, id, shut || !openRows([row], app).length ? { title: pkg.name, body: "Locked: open the app to see it" } : { title: `${pkg.name}: ${name}`, body: due.body }, due, { list, id: String(row.id) });
   return false;
 }
+const unsaid = (app: string) => isLocked(app) || !mayShow(app, "here");
 const rowsIn = (v: unknown) => (Array.isArray(v) ? v : []) as Row[];
 const rulesOf = (pkg: UtopiaPackage | null) => (pkg?.utopia as { "x-utopia-reminds"?: Record<string, Rule> } | undefined)?.["x-utopia-reminds"];
 async function follow(app: string, saved: boolean) {
   const pkg = library.get(app), rules = rulesOf(pkg), data = library.data(app);
   if (!pkg || !rules || !library.granted(app) || (data && isSealed(data))) return; // removed (its reminders went with it) or not readable now
-  const all = (data ?? startData(pkg)) as Record<string, unknown>, round: Round = { pkg, app, keep: new Set(), off: library.openAsks(app).includes("permissions:notify"), saved };
+  const all = (data ?? startData(pkg)) as Record<string, unknown>, round: Round = { pkg, app, keep: new Set(), off: library.openAsks(app).includes("permissions:notify"), saved, shut: unsaid(app) };
   let ask = false;
   for (const [list, rule] of Object.entries(rules))
     for (const row of rowsIn(all[list])) ask = (await followRow(round, list, rule, row)) || ask;

@@ -39,7 +39,7 @@ function fakeHC(granted = true, installed = true) {
     aggregateRecord: vi.fn(async (r: { recordType: string; timeRangeFilter: { startTime: string } }) => agg(r.recordType, r.timeRangeFilter.startTime)),
     readRecords: vi.fn(async (t: string) => ({ records: t === "ExerciseSession"
       ? [{ startTime: at(7, 18).toISOString(), endTime: at(7, 18, 45).toISOString(), exerciseType: 56 }]
-      : [{ startTime: at(7, 23).toISOString(), endTime: at(8, 7).toISOString(), stages: [{ startTime: at(7, 23).toISOString(), endTime: at(8, 3).toISOString(), stage: 4 }, { startTime: at(8, 3).toISOString(), endTime: at(8, 3, 30).toISOString(), stage: 1 }, { startTime: at(8, 3, 30).toISOString(), endTime: at(8, 7).toISOString(), stage: 5 }] }] })),
+      : [{ startTime: at(7, 23).toISOString(), endTime: at(8, 7).toISOString(), stages: [{ startTime: at(7, 23).toISOString(), endTime: at(8, 3).toISOString(), stage: 4 }, { startTime: at(8, 3).toISOString(), endTime: at(8, 3, 20).toISOString(), stage: 1 }, { startTime: at(8, 3, 20).toISOString(), endTime: at(8, 3, 30).toISOString(), stage: 7 /* awake in bed */ }, { startTime: at(8, 3, 30).toISOString(), endTime: at(8, 7).toISOString(), stage: 5 }] }] })),
     ExerciseType: { RUNNING: 56, STRENGTH_TRAINING: 70 },
     SleepStageType: { UNKNOWN: 0, AWAKE: 1, SLEEPING: 2, OUT_OF_BED: 3, LIGHT: 4, DEEP: 5, REM: 6 },
   };

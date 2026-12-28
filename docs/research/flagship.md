@@ -89,4 +89,4 @@ Per-category files: `docs/research/flagship/<category>.md` (notes, tasks, habits
 
 ## Flagship rubric scorer (K05)
 
-`npx tsx scripts/flagship-score.mts` scores each showcase app against its family's rival matrix (`catalog/families/<family>.features.json`); result in `flagship/scores.md`. Score = features not marked gap whose cited parts (`function:`, `component:`, ...) the app JSON uses, over all family features. Previews sort last. Advisory: the owner can veto the picks. Fixed-by-script mapping app to family is `SHOWCASE_FAMILY` in the script.
+A script (since removed) scored each showcase app once against its family's rival matrix (`catalog/families/<family>.features.json`); result in `flagship/scores.md`. Score = features not marked gap whose cited parts (`function:`, `component:`, ...) the app JSON uses, over all family features. Previews sort last. Advisory: the owner can veto the picks.

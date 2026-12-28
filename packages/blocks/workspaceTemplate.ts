@@ -211,8 +211,8 @@ export function build(b: Blueprint): J {
   actions.share = [{ op: "native", name: "share", args: call("concat", { values: [`${b.name}\n• `, call("join", { list: call("pluck", { list: P(`/${l0.key}`), field: l0.title }), sep: "\n• " })] }) }];
   const link = b.lists.some((l) => l.links?.some((k) => k.upi !== undefined || k.wa !== undefined)), grants = ["share", ...(link ? ["web"] : []), ...(b.alerts?.length ? ["notify"] : [])];
   const automations = Object.fromEntries((b.alerts ?? []).map((al) => { // a daily check: when rows match, notify
-    const [pre, post = ""] = al.text.split("{n}"), n = call("count", { list: P(`/${al.list}`), where: al.where });
-    return [al.key, { trigger: { when: "time", every: "day", at: al.at }, action: { label: cap(al.key.replace(/[-_]+/g, " ")), steps: [{ op: "if", when: call("gt", { a: n, b: 0 }), then: [{ op: "native", name: "notify", args: { title: call("concat", { values: [pre, n, post] }) } }] }] }, budget: { runsPerHour: 1 } }];
+    const n = call("count", { list: P(`/${al.list}`), where: al.where });
+    return [al.key, { trigger: { when: "time", every: "day", at: al.at }, action: { label: cap(al.key.replace(/[-_]+/g, " ")), steps: [{ op: "if", when: call("gt", { a: n, b: 0 }), then: [{ op: "native", name: "notify", args: { title: call("concat", { values: al.text.split("{n}").flatMap((t, i) => (i ? [n, t] : [t])) }) } }] }] }, budget: { runsPerHour: 1 } }];
   }));
   const props = JSON.parse(JSON.stringify(b.lists.map((l) => [l.key, { type: "array", items: { type: "object", properties: Object.fromEntries(l.fields.map((f) => [f.key, f.kind === "checkbox" ? { type: "boolean" } : f.kind === "number" || f.kind === "slider" ? { type: "number" } : f.kind === "date" ? { type: "string", format: "date" } : { type: "string" }])) } }])));
   return {

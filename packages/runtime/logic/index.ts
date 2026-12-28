@@ -37,12 +37,11 @@ function lower(def: Json, retries: Record<string, Retry> = {}): Json {
   const walk = (s: Json, path: string): Json => {
     const { transaction, states, invoke, ...rest } = s as Json & { transaction?: boolean; states?: Record<string, Json>; invoke?: Json };
     const out: Json = { ...rest };
-    if (invoke) {
-      const { retry, ...inv } = invoke as Json & { retry?: Retry };
-      if (retry) retries[`${path}:${String(inv.src)}`] = retry;
-      out.invoke = { ...inv, src: retry ? `${String(inv.src)}#${path}` : inv.src };
+    const one = ({ retry, ...inv }: Json & { retry?: Retry }) => {
       if (retry) retries[`${String(inv.src)}#${path}`] = retry;
-    }
+      return { ...inv, src: retry ? `${String(inv.src)}#${path}` : inv.src };
+    };
+    if (invoke) out.invoke = Array.isArray(invoke) ? invoke.map(one) : one(invoke);
     if (transaction) {
       const list = (v: unknown) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
       out.entry = [TX_BEGIN, ...list(rest.entry)];
@@ -86,12 +85,6 @@ export function start(def: Json, reg: Registry = {}, port?: ActionPort, opts: { 
   const done = new Promise<unknown>((res, rej) => { actor.subscribe({ complete: () => res(actor.getSnapshot().output), error: rej }); });
   actor.start();
   return { actor, send: (e) => actor.send(e as never), state: () => actor.getSnapshot().value, context: () => actor.getSnapshot().context as Json, stop: () => actor.stop(), done };
-}
-
-/** All-or-nothing steps outside a machine: each runs through the port; the first failure restores the data and rethrows. */
-export async function transaction(port: ActionPort, steps: { capability: string; args?: unknown }[], caller = "logic") {
-  const before = port.snapshot?.();
-  try { for (const s of steps) await port.run(s.capability, s.args, caller); } catch (e) { port.restore?.(before); throw e; }
 }
 
 export { checkLogic } from "./check";

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Animated, Linking, ScrollView, View, type HostInstance, type ScrollViewProps } from "react-native";
 import { pick } from "@utopia/util/platform";
 import { CATALOG_IDS, type UtopiaPackage } from "@utopia/runtime/package";
@@ -38,20 +38,22 @@ export function AppView({ runtime }: { runtime: AppRuntime }) {
     <AppLookProvider name={nm(runtime.pkg)} color={runtime.pkg.utopia.color} look={runtime.pkg.utopia.look}>
       <KitHosts.Provider value={runtime.pkg.utopia.hosts ?? []}>
         <KitBridge.Provider value={runtime}><WidgetHost.Provider value={runtime.pkg.utopia.id}>
-          <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={catalogs()} onAction={(m) => void runtime.onAction(m)} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>
+          <AppKeys runtime={runtime}><Explainable runtime={runtime}><Arrive key={current}><A2uiSurface processor={runtime.processor} surfaceId={current} catalogs={catalogs()} onAction={(m) => void runtime.onAction(m)} onError={runtime.partFailed} host={HOST} locale={locale()} /></Arrive></Explainable></AppKeys>
         </WidgetHost.Provider></KitBridge.Provider>
       </KitHosts.Provider>
     </AppLookProvider>
   );
 }
 
+/** Room under a page's last row for the system's own bar; none where a tab bar lies between (frames.tsx). */
+export const PageEnd = createContext(0);
 /** The app screen's scroller, with ScrollView's props. It tells a long List on the screen where it's scrolled to, so the List renders only the rows near the screen. */
 export function AppPage({ children, ...props }: ScrollViewProps & { children: ReactNode }) {
-  const [page] = useState(scroller), hold = useCallback((v: HostInstance | null) => page.hold(v), [page]);
+  const [page] = useState(scroller), end = useContext(PageEnd), hold = useCallback((v: HostInstance | null) => page.hold(v), [page]);
   return (
     <VirtualPage.Provider value={page}>
       <ScrollView scrollEventThrottle={32} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode={pick<"interactive" | "on-drag">({ ios: "interactive" }, "on-drag")} {...props} onLayout={(e) => page.moved(undefined, e.nativeEvent.layout.height)} onScroll={(e) => page.moved(e.nativeEvent.contentOffset.y, e.nativeEvent.layoutMeasurement.height)}>
-        <View ref={hold} onLayout={() => page.moved()}>{children}</View>
+        <View ref={hold} style={{ paddingBottom: end }} onLayout={() => page.moved()}>{children}</View>
       </ScrollView>
     </VirtualPage.Provider>
   );

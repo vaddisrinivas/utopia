@@ -17,7 +17,7 @@
       "budgets_done",
       "more",
       "share"
-    ], "hash": {"America/New_York":"5b966228bd095b3b","Asia/Kolkata":"5b966228bd095b3b","Pacific/Auckland":"6e14bbab2c669165"} },
+    ], "hash": {"America/New_York":"4a8c03891cbde129","Asia/Kolkata":"4a8c03891cbde129","Pacific/Auckland":"1c0dc8959639dae2"} },
     { "app": "split-bills", "steps": [
       "new",
       {"/draft/what":"Groceries run","/draft/amount":89.99,"/draft/payer":["Me"],"/draft/participants":["Me","Alex","Sam"]},
@@ -51,7 +51,7 @@
       "save",
       ["bump_set",{"id":"s1","reps":18,"by":5}],
       ["undo_latest",{"id":"s2"}]
-    ], "hash": {"America/New_York":"2a3ace0bcf836243","Asia/Kolkata":"2a3ace0bcf836243","Pacific/Auckland":"15d48108658f6f7a"} },
+    ], "hash": {"America/New_York":"b214a752a5490113","Asia/Kolkata":"b214a752a5490113","Pacific/Auckland":"2cc380e1e5ce8898"} },
     { "app": "recycling-log", "steps": [
       "new",
       {"/draft/note":"Glass jars","/draft/material":["Glass"],"/draft/kg":3.75},
@@ -143,7 +143,7 @@
       {"/draft/note":"Draft chapter"},
       "log",
       "share"
-    ], "hash": {"America/New_York":"7ec61ec4994a808d","Asia/Kolkata":"7ec61ec4994a808d","Pacific/Auckland":"a8700f5494a50b09"} },
+    ], "hash": {"America/New_York":"e5ccc829750a8007","Asia/Kolkata":"e5ccc829750a8007","Pacific/Auckland":"5b6fbdff477c045f"} },
     { "app": "cold-outreach", "steps": [
       ["quick_add",{"channel":"Email"}],
       "new",
@@ -166,7 +166,7 @@
       "add_habit",
       ["check",{"id":"h1","done":true,"streak":4}],
       "share"
-    ], "hash": {"America/New_York":"74046d43e410e423","Asia/Kolkata":"74046d43e410e423","Pacific/Auckland":"2a67f2e027cff0bd"} },
+    ], "hash": {"America/New_York":"35494e9a9280062f","Asia/Kolkata":"35494e9a9280062f","Pacific/Auckland":"274941e998a7cb37"} },
     { "app": "allowance-bank", "steps": [
       "new",
       {"/draft/what":"Car wash","/draft/amt":8.25,"/draft/date":"2026-03-12","/draft/remind":true},

@@ -9,12 +9,12 @@ for f in sys.argv[2:]:
     heads = len(re.findall(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----", s))
     found = 0
     for m in pem.finditer(s):
-        body = re.sub(r"(\\n|\s)+", "\n", m.group(2))
+        body = re.sub(r"(\\r|\\n|\s)+", "\n", m.group(2))
         body = "".join(l for l in body.split("\n") if ":" not in l)  # Proc-Type/DEK-Info headers of an encrypted key
         if not re.fullmatch(r"[A-Za-z0-9+/=]{40,}", body): continue
         found += 1
         h = hashlib.sha256(body.encode()).hexdigest()
         if h not in allow: print(f"{f}: {h}"); bad = 1
-    if heads > found and re.search(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\s*(\\n)?\s*[A-Za-z0-9+/]{40}", s) and not found:
+    if heads > found and re.search(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----\s*(\\r)?(\\n)?\s*[A-Za-z0-9+/]{40}", s) and not found:
         print(f"{f}: a key that could not be read"); bad = 1
 sys.exit(bad)

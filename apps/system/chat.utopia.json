@@ -33,7 +33,10 @@
       "allowAll": [{"op": "native", "name": "sys.chat.allow", "args": {"m": {"@path": "/$event/m"}}}],
       "undo": [{"op": "native", "name": "sys.chat.undo", "args": {"m": {"@path": "/$event/m"}, "j": {"@path": "/$event/j"}}}],
       "cloud": [{"op": "native", "name": "sys.chat.cloud"}],
-      "dictate": [{"op": "native", "name": "sys.chat.dictate"}],
+      "dictate": [
+        {"op": "native", "name": "sys.chat.dictate", "into": "/unsent"},
+        {"op": "if", "when": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/unsent"}}}}}, "then": [{"op": "add", "path": "/text", "value": {"@path": "/unsent"}}]}
+      ],
       "speak": [{"op": "native", "name": "sys.chat.speak", "args": {"m": {"@path": "/$event/m"}}}],
       "make": [{"op": "native", "name": "sys.chat.make", "args": {"m": {"@path": "/$event/m"}, "prev": {"@path": "/$event/prev"}}}],
       "keep": [{"op": "native", "name": "sys.chat.saving", "args": {"m": {"@path": "/$event/m"}}}],

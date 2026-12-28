@@ -1,9 +1,10 @@
 // @no-shell
 // A setting an app reads can be changed: by its settings page, a control on a screen, or an action. And the new controls do what they say.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { initialData, optionsOf, parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { keptFiles } from "../scripts/lib/catalog";
 
 type Row = Record<string, unknown>;
 const pkg = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
@@ -26,7 +27,7 @@ const written = (o: unknown, out: Set<string>): Set<string> => {
 };
 it("every setting an app reads has a control", () => {
   const dead: string[] = [];
-  for (const file of readdirSync("apps").filter((f) => f.endsWith(".utopia.json"))) {
+  for (const file of keptFiles()) {
     const p = pkg(file.replace(".utopia.json", "")), can = written([p.utopia.actions, p.messages], new Set(optionsOf(p).map((f) => f.path))), all = JSON.stringify([p.utopia, p.messages]);
     if (can.has("/settings")) continue;
     for (const k of Object.keys(((initialData(p) as Row).settings as Row) ?? {})) if (all.includes(`"@path":"/settings/${k}"`) || all.includes(`\${/settings/${k}}`)) if (!can.has(`/settings/${k}`)) dead.push(`${p.utopia.id}: ${k}`);

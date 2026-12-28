@@ -6,12 +6,12 @@ import { byRecord } from "@utopia/sync/conflicts";
 import { installed } from "@utopia/device/home";
 import { report, diag, waiting, type SyncState, type Why } from "@utopia/sync/syncStatus";
 import { ops, provide, system } from "../capabilities";
-import { locale } from "../strings";
+import { moment } from "@utopia/util/say";
 import { nm, w } from "../strings/localize";
 import { fail, one, lazyApp } from "./kit";
 const app = lazyApp("sync");
 
-const when = (t?: number) => (t ? new Date(t).toLocaleString(locale()) : w("never"));
+const when = (t?: number) => (t ? moment(t) : w("never"));
 /** The four states in words, here and on the indicators (SyncDot). */
 export const STATE: Record<SyncState, { icon: string; label: () => string }> = {
   device: { icon: "content-save-outline", label: () => w("Saved on this device") },
@@ -25,10 +25,11 @@ export const notSynced = () => (library.folderBusy ? folderBusy : library.syncCo
 const HELD = "An edit from another device is held back because its clock is ahead of this one. Check the date and time on your devices.";
 const said = (why: Why | undefined, msg?: string) => (why === "held" ? w(HELD) : msg ? w(msg) : "");
 
+const label = (s: { state: SyncState; why?: Why }) => (s.why === "stopped" ? w("Sync has stopped") : STATE[s.state].label());
 /** A state in words with how many: the questions to answer when conflicted (not the cells they hold), else the changes not yet sent. */
-export function stateLabel({ state, pending }: { state: keyof typeof STATE; pending: number }, app?: string) {
-  const n = state === "conflicted" ? byRecord(library.conflicts().filter((c) => !c.done && (!app || c.app === app))).length : pending;
-  return `${STATE[state].label()}${n ? ` · ${n}` : ""}`;
+export function stateLabel(s: { state: SyncState; why?: Why; pending: number }, app?: string) {
+  const n = s.state === "conflicted" ? byRecord(library.conflicts().filter((c) => !c.done && (!app || c.app === app))).length : s.pending;
+  return `${label(s)}${n ? ` · ${n}` : ""}`;
 }
 /**
  * Settings › Sync: where your data is (saved here, uploaded, waiting, conflicted) overall and per app, and what to do when sync stops:
@@ -42,7 +43,7 @@ provide("sync", "Where the data is overall and per app, last success and error, 
     : all.state === "conflicted" ? w("{n} changes were made on two devices at once. Both versions are kept: you choose.", { n: byRecord(library.conflicts().filter((c) => !c.done)).length })
     : all.state === "uploaded" ? w("Everything here has been uploaded.") : w("Your changes are saved here and go at the next sync.");
   return {
-    icon: STATE[all.state].icon, headline: STATE[all.state].label(), about,
+    icon: STATE[all.state].icon, headline: label(all), about,
     conflicts: one(all.conflicts > 0),
     lines: [
       { text: w("Last success: {when}", { when: when(d.ok) }) },
@@ -51,7 +52,7 @@ provide("sync", "Where the data is overall and per app, last success and error, 
       { text: d.probe ? (d.probe.up ? w("Relay: reachable ({ms} ms)", { ms: d.probe.ms }) : w("Relay: can't be reached")) : w("Relay: not checked") },
       ...one(library.syncedVia(), { text: w("Route: {via}", { via: library.syncedVia() }) }),
     ],
-    apps: installed().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${STATE[s.state].label()}${waiting(on, s.pending) ? ` · ${w("{n} waiting", { n: waiting(on, s.pending) })}` : ""}` }; }),
+    apps: installed().map((p) => { const s = apps[p.utopia.id]; return { id: p.utopia.id, name: nm(p), sub: `${label(s)}${waiting(on, s.pending) ? ` · ${w("{n} waiting", { n: waiting(on, s.pending) })}` : ""}` }; }),
   };
 });
 ops("sync", {

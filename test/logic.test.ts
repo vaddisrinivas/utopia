@@ -1,6 +1,6 @@
 // @no-shell
 import { describe, expect, it } from "vitest";
-import { checkLogic, start, transaction, withRetry, type ActionPort } from "@utopia/runtime/logic";
+import { checkLogic, start, withRetry, type ActionPort } from "@utopia/runtime/logic";
 import { authoringLint } from "@utopia/runtime/authoring";
 
 const store = () => {
@@ -43,6 +43,12 @@ describe("logic: async, retry, errors", () => {
     const r = start(def, { actors: { fetch: async () => { t++; throw new Error("x"); } } });
     await r.done; expect(r.state()).toBe("failed"); expect(t).toBe(3);
   });
+  it("runs every one of a list of invokes, each with its own retry", async () => {
+    let a = 0, b = 0;
+    const two = { initial: "load", states: { load: { invoke: [{ src: "a", retry: { max: 2 }, onDone: "ok", onError: "failed" }, { src: "b" }] }, ok: { type: "final" }, failed: { type: "final" } } };
+    const r = start(two, { actors: { a: async () => { if (++a < 3) throw new Error("x"); return 1; }, b: async () => { b++; return new Promise(() => undefined); } } });
+    await r.done; expect([r.state(), a, b]).toEqual(["ok", 3, 1]);
+  });
   it("withRetry stops at max", async () => {
     let t = 0;
     await expect(withRetry(() => { t++; throw new Error("e"); }, { max: 1 })).rejects.toThrow("e");
@@ -62,16 +68,14 @@ describe("logic: transactions", () => {
     const r = start(def, { actions: { w1: { capability: "data.set", args: { a: 1 } } }, actors: { step: async () => { throw new Error("x"); } } }, s.port);
     await r.done; await tick(); expect(r.state()).toBe("failed"); expect(s.get()).toEqual({});
   });
-  it("transaction() restores on the first failing step", async () => {
-    const s = store();
-    await expect(transaction(s.port, [{ capability: "data.set", args: { a: 1 } }, { capability: "boom" }])).rejects.toThrow("no");
-    expect(s.get()).toEqual({});
-  });
 });
 
 describe("logic: check", () => {
   it("passes a good machine", () => {
     expect(checkLogic({ m: { initial: "a", states: { a: { on: { X: "b" } }, b: {} } } })).toEqual([]);
+  });
+  it("a state reached by \"#machine.state\" is reached", () => {
+    expect(checkLogic({ m: { id: "m", initial: "a", states: { a: { on: { X: "#m.b" } }, b: {} } } })).toEqual([]);
   });
   it("reports shape, targets, names, inline code, missing onError", () => {
     const p = checkLogic({ m: { initial: "z", states: { a: { on: { X: { target: "nope", guard: () => 1 } }, invoke: { src: "s" } } } } } as never, { actors: [] });

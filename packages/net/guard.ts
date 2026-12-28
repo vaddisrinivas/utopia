@@ -18,8 +18,9 @@ const read = <T,>(k: string, d: T): T => { const raw = ls().getItem(k); if (raw 
 
 // ---- 1. needs and approval ----
 const COSMETIC = ["name", "alias", "ui", "enabled", "device", "id", "from", "initial_state"]; // changing these needs no new approval
-/** Everything about a workflow that changes what it does, as a short hash. */
-export const fingerprint = (f: Rec): string => shaHex(new TextEncoder().encode(JSON.stringify(strip(f))), 16);
+/** Everything about a workflow that changes what it does, as a short hash. "" for one nested too deep to read: it is never approved. */
+export const fingerprint = (f: Rec): string => { try { return shaHex(new TextEncoder().encode(JSON.stringify(strip(f))), 16); } catch { return ""; } };
+const agreed = (book: string, f: Rec) => { const fp = fingerprint(f); return !!fp && read<Book>(book, {})[String(f.id)] === fp; };
 const strip = (v: unknown, top = true): unknown => Array.isArray(v) ? v.map((x) => strip(x, false)) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !(top && COSMETIC.includes(k))).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, strip(x, false)])) : v;
 
 const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear|reset)/i;
@@ -27,19 +28,20 @@ const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|t
 export const irreversible = (name: string) => SEND.test(name);
 export type Needs = { apps: string[]; hosts: string[]; runs: string[]; irreversible: string[] };
 
+/** A rule as the engine runs it: one per trigger, each step in one form. The engine (runner/flows.ts) sets it, so what is asked and shown here is what will run, however it was written. */
+let expand = (f: Rec): Rec[] => [f];
+export const setExpand = (e: typeof expand) => void (expand = e);
+const recs = (v: unknown): Rec[] => (Array.isArray(v) ? v.flatMap(recs) : isObj(v) ? [v] : []);
+/** A rule and every step in it, also those inside a branch, a repeat or parallel. */
+const stepsIn = (s: Rec): Rec[] => [s, ...recs([s.steps, s.do, s.else, isObj(s.repeat) && s.repeat.do, s.parallel]).flatMap(stepsIn)];
+
 /** What a workflow runs and reaches: the apps and actions it calls, the hosts it names, and which of those can't be undone. */
-export function needs(f: Rec): Needs {
-  const runs = new Set<string>(), hosts = new Set<string>();
-  const walk = (v: unknown, key = "", sib: Rec = {}): void => {
-    if (typeof v === "string") {
-      if ((key === "run" || key === "then" || key === "command" || (key === "target" && sib.action !== "add_item"))) runs.add(v);
-      for (const m of v.matchAll(/https?:\/\/([^/\s"']+)/g)) hosts.add(m[1].toLowerCase());
-    } else if (Array.isArray(v)) v.forEach((x) => walk(x, key, sib));
-    else if (isObj(v)) for (const [k, x] of Object.entries(v)) walk(x, k, v);
-  };
-  walk(strip(f));
-  const rs = [...runs];
-  return { apps: [...new Set(rs.map((r) => r.split(/[/.]/)[0]).filter(Boolean))], hosts: [...hosts], runs: rs, irreversible: rs.filter(irreversible) };
+export const needs = (f: Rec): Needs => needsOf(expand(f));
+/** The same of rules already as the engine runs them. */
+export function needsOf(fs: Rec[]): Needs {
+  const runs = [...new Set(fs.flatMap(stepsIn).flatMap((s) => [s.then, s.run, s.command]))].filter((r): r is string => typeof r === "string" && !!r && r !== "notify" && r !== "speak");
+  const hosts = [...(JSON.stringify(fs.map((f) => strip(f))) ?? "").matchAll(/https?:\/\/([^/\s"'\\]+)/g)].map((m) => m[1].toLowerCase());
+  return { apps: [...new Set(runs.filter((r) => !r.startsWith("connector:")).map((r) => r.split(/[/.]/)[0]).filter(Boolean))], hosts: [...new Set(hosts)], runs, irreversible: runs.filter(irreversible) };
 }
 
 const OK = "utopia:flowOK", STAND = "utopia:flowStanding";
@@ -60,19 +62,49 @@ export function adopt(flows: Rec[], close = false) {
 /** A workflow that came from outside (`from`) or was changed since the person approved it waits for review and doesn't run. */
 export function held(f: Rec): boolean {
   if (!booked() && !f.from) return false;
-  return read<Book>(OK, {})[String(f.id)] !== fingerprint(f);
+  return !agreed(OK, f);
 }
 /** May this workflow's irreversible steps run without asking? Only on the exact version the person gave a standing approval. */
-export const standing = (f: Rec) => read<Book>(STAND, {})[String(f.id)] === fingerprint(f);
+export const standing = (f: Rec) => agreed(STAND, f);
 /** The standing approvals the person can see: workflow ids that may send, pay, post or delete unasked. */
 export const standings = (): string[] => Object.keys(read<Book>(STAND, {}));
 export function revoke(id: string) {
   for (const k of [STAND, OK]) { const b = read<Book>(k, {}); delete b[id]; ls().setItem(k, JSON.stringify(b)); }
 }
-/** In words, what a held workflow would do: for the review before it is approved. */
-export function reviewLines(f: Rec): string[] {
-  const n = needs(f);
-  return [...(n.apps.length ? [`Uses: ${n.apps.join(", ")}`] : []), ...(n.hosts.length ? [`Reaches: ${n.hosts.join(", ")}`] : []), ...(n.irreversible.length ? [`Can't be undone: ${n.irreversible.join(", ")}`] : [])];
+const short = (s: string) => (s.length > 200 ? `${s.slice(0, 200)}… ${s.length - 200} more` : s);
+/** A name as it is, but blanks and letters from outside ASCII spelled out: two that look alike read differently. */
+const plain = (v: unknown) => short(JSON.stringify(typeof v === "string" ? v : JSON.stringify(v) ?? "").slice(1, -1).replace(/[^\x21-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`));
+const fields = (o: unknown) => {
+  const l = Object.entries(Object(o ?? {})).filter(([, v]) => v !== undefined), more = l.length - 20;
+  return l.length ? ` (${l.slice(0, 20).map(([k, v]) => `${short(JSON.stringify(k))}: ${short(JSON.stringify(v))}`).join(", ")}${more > 0 ? `, … ${more} more fields` : ""})` : "";
+};
+/** Where a step sends to (`hostOf` its account) and which hook, with each field as it is written. */
+const sends = (to: string, o: unknown, hostOf: (key: string) => string) => {
+  const host = hostOf(to.split("/")[0]), { hook, ...rest } = Object(o) as Rec;
+  return host ? `Sends to: ${host}, hook "${plain(hook)}"${fields(rest)}` : `Sends to: ${plain(to)}${fields(o)}`;
+};
+/** One step (or a rule's own fields) in words: all it does, with what. */
+const said = (s: Rec, hostOf: (key: string) => string): string[] => {
+  const then = String(s.then ?? ""), poll = isObj(s.poll) ? s.poll : {}, say = then === "notify" || then === "speak";
+  return ([
+    [then.startsWith("connector:"), () => sends(then.slice(10), s.item ?? { text: "the item's text" }, hostOf)],
+    [say, () => `Says: ${then}${fields({ title: s.title, text: s.text })}`],
+    [then && !say && !then.startsWith("connector:"), () => `Adds to: ${plain(then)}${fields(s.item)}`],
+    [s.run, () => `Runs: ${plain(s.run)}${fields(s.args)}`],
+    [s.command, () => `Runs the command: ${plain(s.command)}${fields(s.args)}`],
+    [fields(s.set), () => `Changes the item${fields(s.set)}`],
+    [fields(s.variables), () => `Where${fields(s.variables)}`],
+    [s.use, () => sends(String(s.use), s.args, hostOf)],
+    [poll.url, () => `Reads: "${plain(poll.url)}"`],
+    [poll.use, () => sends(String(poll.use), poll.args, hostOf)],
+  ] as [unknown, () => string][]).flatMap(([on, line]) => (on ? [line()] : []));
+};
+/** In words, what a workflow does: for the review before it is approved. From the rule as it will run, so nothing can run that isn't here. */
+export function reviewLines(f: Rec, hostOf: (key: string) => string = () => ""): string[] {
+  const fs = expand(f), n = needsOf(fs), from = fs.flatMap((r) => [r.topic, r.on]).filter((x) => /[/.]/.test(String(x ?? "")));
+  const lines = [...(from.length ? [`Starts from: ${from.map(plain).join(", ")}`] : []), ...fs.flatMap(stepsIn).flatMap((s) => said(s, hostOf)), ...(n.hosts.length ? [`Reaches: ${n.hosts.map(plain).join(", ")}`] : []), ...(n.irreversible.length ? [`Can't be undone: ${n.irreversible.map(plain).join(", ")}`] : [])];
+  const first = (l: string) => (l.startsWith("Sends to") ? 0 : l.startsWith("Where") ? 1 : 2); // who gets it, and the names that may pick them, before all else
+  return [...new Set(lines.sort((a, b) => first(a) - first(b)).map((l) => l.replace(/[\s\p{Cf}]+/gu, " ")))]; // one line each: a name can't draw a line of its own
 }
 
 // ---- 3. budgets ----

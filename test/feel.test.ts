@@ -1,11 +1,12 @@
-// One haptics table (packages/util/feel.ts): every kind has a duration and a stated use, and the kinds used in source are in it.
+// One haptics table (packages/util/feel.ts): every kind has a duration and a stated meaning, and the kinds used in source are in it.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HAPTIC_MS, HAPTIC_USE, isHaptic } from "@utopia/util/feel";
+import { HAPTIC_MS, isHaptic } from "@utopia/util/feel";
 
 describe("haptics table", () => {
-  it("every kind has a duration and a use", () => {
-    expect(Object.keys(HAPTIC_USE).sort()).toEqual(Object.keys(HAPTIC_MS).sort());
+  it("every kind has a duration and a meaning in the guide", () => {
+    const guide = readFileSync("docs/contributor/packages.md", "utf8").split("\n").find((l) => l.startsWith("Haptics have one table"))!;
+    for (const k of Object.keys(HAPTIC_MS)) expect(guide).toContain(`\`${k}\` `);
     for (const ms of Object.values(HAPTIC_MS)) expect(ms).toBeGreaterThan(0);
   });
   it("heavier feedback buzzes longer than a selection", () => {

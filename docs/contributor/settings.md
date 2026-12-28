@@ -43,8 +43,9 @@ Every setting has one home, in one group, with a scope. The whole map is data: `
 | What's new | device | /settings/g/about | /settings/g/about |
 | Phone features | device | /settings/g/you | /settings/g/about |
 | Diagnostics | device | /settings/g/about | /settings/g/about |
+| Report a problem | device | new | /settings/g/about |
 
-29 settings audited. Moved: Workspaces (You to Workspaces), Home screen (Look to Workspaces: each workspace has its own Home), Requests (Privacy to Workspaces: sharing), Your data (Sync to Apps), Phone features (You to About). Per-app settings (`/app/<id>/settings`) stay on the app, reached from Apps; they are not repeated in Settings.
+29 settings audited, and Report a problem added since. Moved: Workspaces (You to Workspaces), Home screen (Look to Workspaces: each workspace has its own Home), Requests (Privacy to Workspaces: sharing), Your data (Sync to Apps), Phone features (You to About). Per-app settings (`/app/<id>/settings`) stay on the app, reached from Apps; they are not repeated in Settings.
 
 ## Entry points: one canonical home each
 

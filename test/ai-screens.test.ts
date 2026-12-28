@@ -38,6 +38,9 @@ describe("approval inbox rows", () => {
     expect(done?.status).toBe("done");
     expect(ran).toEqual(["notes.share"]);
     expect(waitingRows()).toEqual([]);
+    const slow = inbox.hold(`agent:${id}`, "notes.pay", {}), step = async () => { ran.push("pay"); await new Promise((r) => setTimeout(r, 5)); return { ok: true, text: "ok" }; };
+    await Promise.all([inbox.approve(slow.id, step), inbox.approve(slow.id, step)]); // tapped twice while it runs
+    expect(ran).toEqual(["notes.share", "pay"]);
   });
 });
 

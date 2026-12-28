@@ -23,14 +23,14 @@ import WebKit
 
   /// Take a whole cache folder if there is one (a reload picks up a build fetched since launch), else the app's own copy.
   func choose(cache: URL, app: String, trust: Site.Trust) {
-    held = Site.complete(cache, app: app, trust: trust)
-    root = held == nil ? bundled : cache
+    let found = Site.pick(cache, app: app, trust: trust)
+    (held, root) = (found?.held, found?.dir ?? bundled)
   }
 
   /// A downloaded build replaces the cache folder. This run keeps serving what it had: the old folder, now web.prev, if that was the cache.
-  func adopt(_ tmp: URL, cache: URL) throws {
+  func adopt(_ tmp: URL, cache: URL, trust: Site.Trust) throws {
     let using = root == cache
-    try Site.swap(tmp, cache: cache)
+    try Site.swap(tmp, cache: cache, trust: trust)
     if using { root = cache.deletingLastPathComponent().appendingPathComponent("web.prev") }
   }
 
@@ -119,9 +119,11 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   func applicationWillFinishLaunching(_ note: Notification) { UNUserNotificationCenter.current().delegate = self }
 
   func applicationDidFinishLaunching(_ note: Notification) {
-    if useHosted { Site.tidy(updates); files.choose(cache: cache, app: version, trust: trust) }
+    if useHosted { Site.tidy(updates, trust); files.choose(cache: cache, app: version, trust: trust) }
+    if !automated { Play.tidy() }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(files, forURLScheme: "utopia-app")
+    config.applicationNameForUserAgent = "Utopia/1.0" // added to the engine's own: map servers ask an app to say who it is
     config.websiteDataStore = automated ? .nonPersistent() : .default()
     bridge.install(config, shim: Bundle.main.url(forResource: "shim", withExtension: "js").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "")
     if automated, let js = env["UTOPIA_INJECT"] { config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
@@ -129,18 +131,12 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     web.uiDelegate = self
     web.navigationDelegate = self
     web.allowsBackForwardNavigationGestures = true
-    self.web = web
-    bridge.web = web
 
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     window.title = Brand.name
     // The system's light or dark until the page names its colour (theme-color, from the palette Utopia picked); then the title bar matches it.
     window.backgroundColor = NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(red: 0.04, green: 0.06, blue: 0.09, alpha: 1) : NSColor(red: 0.96, green: 0.96, blue: 0.98, alpha: 1) }
-    look = web.observe(\.themeColor) { [weak self] web, _ in
-      guard let color = web.themeColor?.usingColorSpace(.sRGB) else { return }
-      self?.window.backgroundColor = color
-      self?.window.appearance = NSAppearance(named: color.brightnessComponent < 0.5 ? .darkAqua : .aqua)
-    }
+    use(web)
     if useHosted && Site.gated(trust, fetched: UserDefaults.standard.integer(forKey: "siteFetched"), held: files.held) { gate = Gate(target: self, action: #selector(tryAgain)) }
     window.contentView = gate ?? web
     // `--screen <display id>` (checks, scripts/vdisplay.swift): open on that screen, behind whatever the person is using, no saved frame.
@@ -158,11 +154,61 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     NSApp.mainMenu = menu()
     say(gate != nil ? "waiting for the signed version" : "serving \(files.stamp.map { "hosted build " + $0.build } ?? "the built-in copy")")
     if useHosted { Task { await self.refresh() } }
-    if automated { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "automation"); listen(web) } // no App Nap: timers keep pace
+    if automated { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "automation"); listen() } // no App Nap: timers keep pace
     if screen == nil && !automated { NSApp.activate(ignoringOtherApps: true) }
   }
 
-  func load() { web?.load(URLRequest(url: URL(string: "utopia-app://app/" + first)!)) }
+  func use(_ web: WKWebView) {
+    self.web = web
+    bridge.web = web
+    look = web.observe(\.themeColor) { [weak self] web, _ in
+      guard let color = web.themeColor?.usingColorSpace(.sRGB) else { return }
+      self?.window.backgroundColor = color
+      self?.window.appearance = NSAppearance(named: color.brightnessComponent < 0.5 ? .darkAqua : .aqua)
+    }
+  }
+  func load() { prove(); web?.load(URLRequest(url: URL(string: "utopia-app://app/" + first)!)) }
+
+  /// A hosted build that hasn't run here before has to draw a screen and stay up 10 seconds (Site.Trust.worked). One that draws nothing within a minute, whose
+  /// page dies twice, or that took the app down at two launches gives way to the last good one. The data stays; code too old for it says so itself (ADR 0174).
+  private var proving: Task<Void, Never>?, deaths = 0, drew = false, counted: Int? // one try a launch, however often a page is loaded
+  func prove() {
+    proving?.cancel()
+    guard useHosted, let at = files.held?.list.at, at != trust.memory.good else { return }
+    (deaths, drew) = (0, false)
+    if counted != at, !trust.tried(at) { files.choose(cache: cache, app: version, trust: trust); return prove() }
+    counted = at
+    proving = Task { @MainActor in
+      let works = await Site.proves { said in
+        self.drew = false // a page that drew once and hangs now doesn't answer: quitting it then is no good end
+        self.web?.evaluateJavaScript("document.getElementById('root')?.childElementCount ?? 0") { n, _ in
+          let shows = (n as? Int ?? 0) > 0
+          if shows { self.drew = true }
+          said(shows)
+        }
+      }
+      if works == true { trust.worked(at); say("hosted build: works") } else if works == false { goBack(at) }
+    }
+  }
+  /// The build on screen has proved itself or given way. Until then nothing may take its folder's place: the page still reads its files from there.
+  private func proved() async {
+    while let p = proving, !p.isCancelled { await p.value; if p == proving { return } }
+  }
+  func goBack(_ at: Int) {
+    say("hosted build: failed, not used again")
+    trust.failed(at)
+    files.choose(cache: cache, app: version, trust: trust)
+    versionItem.title = Site.label(files.stamp, version: version, built: built, newerNeeded: newerNeeded)
+    guard let web else { return }
+    Bridge.replace(web) { self.use($0); self.load() } // the failed page may hang, and then takes no load
+  }
+  /// Closing the window quits too, so neither may take the last words typed with it.
+  func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {
+    guard gate == nil, let web, web.url != nil else { return .terminateNow }
+    Bridge.settle(web) { app.reply(toApplicationShouldTerminate: true) }
+    return .terminateLater
+  }
+  func applicationWillTerminate(_ note: Notification) { trust.quit(drew: drew) }
 
   @objc func tryAgain() { Task { await self.refresh() } }
 
@@ -172,8 +218,9 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     fetching = true
     defer { fetching = false }
     gate?.show()
+    await proved()
     do {
-      let updated = try await Site.update(base: hostedURL, cache: cache, app: version, trust: trust, inside: built) { try self.files.adopt($0, cache: $1) }
+      let updated = try await Site.update(base: hostedURL, cache: cache, app: version, trust: trust, inside: built) { try self.files.adopt($0, cache: $1, trust: self.trust) }
       say("hosted build: \(updated ? "updated" : "none")")
       newerNeeded = false
       UserDefaults.standard.set(Site.shell, forKey: "siteFetched")
@@ -190,14 +237,14 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     }
     // A key retired during this refresh: what its build put on screen goes now, not at the next launch.
     if let k = files.held?.key, trust.memory.retired.contains(k) { files.choose(cache: cache, app: version, trust: trust); web?.reload() }
-    versionItem.title = Site.label(Site.complete(cache, app: version, trust: trust)?.stamp, version: version, built: built, newerNeeded: newerNeeded)
+    versionItem.title = Site.label(Site.pick(cache, app: version, trust: trust)?.held.stamp, version: version, built: built, newerNeeded: newerNeeded)
   }
 
   func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
 
   func say(_ s: String) { print(s); fflush(stdout) }
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { if automated { say("loaded \(webView.url?.path ?? "")") } }
-  func listen(_ web: WKWebView) {
+  func listen() {
     FileHandle.standardInput.readabilityHandler = { h in
       let data = h.availableData
       DispatchQueue.main.async {
@@ -207,12 +254,12 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
           let line = String(self.pending[..<nl]); self.pending.removeSubrange(...nl)
           let arg = line.drop(while: { $0 != " " }).dropFirst(), wh = arg.split(separator: " ").compactMap { Double($0) }
           switch line.prefix(while: { $0 != " " }) {
-          case "open" where self.gate == nil: web.load(URLRequest(url: URL(string: "utopia-app://app\(arg)")!))
+          case "open" where self.gate == nil: self.web?.load(URLRequest(url: URL(string: "utopia-app://app\(arg)")!))
           case "size" where wh.count == 2: // the top left stays at its screen's top left, so the window stays on that screen
             self.window.setContentSize(NSSize(width: wh[0], height: wh[1]))
             if let s = self.window.screen { self.window.setFrameTopLeftPoint(NSPoint(x: s.visibleFrame.minX, y: s.visibleFrame.maxY)) }
             self.say("size")
-          case "js": web.evaluateJavaScript(String(arg)) { v, e in self.say("js \(e.map { "error \($0.localizedDescription)" } ?? String(describing: v ?? "null"))") }
+          case "js": self.web?.evaluateJavaScript(String(arg)) { v, e in self.say("js \(e.map { "error \($0.localizedDescription)" } ?? String(describing: v ?? "null"))") }
           case "again": self.tryAgain()
           case "look": NSApp.appearance = NSAppearance(named: arg == "dark" ? .darkAqua : .aqua); self.say("look")
           case "shot" where self.gate != nil: // no page yet: the window draws itself, with its background
@@ -220,7 +267,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
             self.say((try? png?.write(to: URL(fileURLWithPath: String(arg)))) != nil ? "shot" : "shot failed")
           case "shot": // what is drawn now: waiting for the next screen update can wait forever on a page with nothing moving
             let now = WKSnapshotConfiguration(); now.afterScreenUpdates = false
-            web.takeSnapshot(with: now) { image, _ in
+            self.web?.takeSnapshot(with: now) { image, _ in
               let png = image?.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0) }?.representation(using: .png, properties: [:])
               self.say((try? png?.write(to: URL(fileURLWithPath: String(arg)))) != nil ? "shot" : "shot failed")
             }
@@ -246,11 +293,22 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     return true
   }
 
+  /// To another screen without leaving the page, so what is typed there stays (src/shell/keys.web.ts answers). A shared link, a build from before this and a page in
+  /// one-app mode take the page anew, once what was typed is saved.
+  func go(_ page: String) {
+    guard let web, web.url != nil else { return load() }
+    let anew = { @MainActor [weak self] in Bridge.settle(web) { if web === self?.web { self?.load() } } } // not once goBack put another in its place: that one has loaded `first`
+    if page.hasPrefix("open") { return anew() }
+    web.callAsyncJavaScript("return !dispatchEvent(new CustomEvent('utopia-go', { cancelable: true, detail: '/' + page }))", arguments: ["page": page], in: nil, in: .page) { r in
+      if (try? r.get()) as? Bool != true { anew() }
+    }
+  }
+
   func show(_ page: String) {
     opened += 1
     guard web != nil, gate == nil else { return first = page } // loaded once the window, and any gate, are through
     first = page
-    load()
+    go(page)
     if !CommandLine.arguments.contains("--screen") { window.makeKeyAndOrderFront(nil) }
   }
 
@@ -289,6 +347,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   /// The page's process was ended (memory pressure, a crash): load it again rather than leave a blank window. Once in 10 s, so a page that keeps dying doesn't spin.
   private var revived = Date.distantPast
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    deaths += 1
+    if deaths > 1, let at = files.held?.list.at, at != trust.memory.good { proving?.cancel(); return goBack(at) }
     guard Date().timeIntervalSince(revived) > 10 else { return }
     revived = Date()
     webView.reload()
@@ -350,7 +410,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
   /// ⌘R. A build fetched since launch is taken up here.
   @objc func reload() {
     if gate != nil { return tryAgain() }
-    if useHosted { files.choose(cache: cache, app: version, trust: trust) }
+    if useHosted { files.choose(cache: cache, app: version, trust: trust); prove() }
     versionItem.title = Site.label(files.stamp, version: version, built: built, newerNeeded: newerNeeded)
     web?.reload()
   }

@@ -56,7 +56,7 @@ it("both devices had such a build and were in step: updated, in any order, they 
 
 it("one device is updated and hears a store of a test build, twice: the numbers are right and are not added up again", () => {
   for (const [i, c] of old.cases.entries()) if (c.synced) {
-    as("a"); const s = crdt.load(c.dev[0]!.store), raw = { v: 4, crdt: J(c.dev[1]!.store) };
+    as("a"); const s = crdt.load(c.dev[0]!.store), raw = { v: 5, crdt: J(c.dev[1]!.store) };
     crdt.take(s, raw); crdt.take(s, J(raw));
     expect([i, says((crdt.snapshot(s) as S).data.x)]).toEqual([i, c.dev[0]!.says]);
   }

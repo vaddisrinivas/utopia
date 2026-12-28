@@ -50,7 +50,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "wears"
  },
  "extras": {
   "computed": {
@@ -63,7 +64,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/wears"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -76,7 +77,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/wears"
+      "@path": "/view/counted"
      },
      "date": "day",
      "days": 14
@@ -113,20 +114,12 @@
    ],
    "bump": [
     {
-     "patch": "/wears",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "wears": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -177,6 +170,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/wears"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/wears"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/wears",
          "id": {
           "@path": "/ui/editing"
@@ -187,9 +206,6 @@
           },
           "day": {
            "@path": "/draft/day"
-          },
-          "wears": {
-           "@path": "/draft/wears"
           }
          }
         }
@@ -451,7 +467,18 @@
       "pair": "x",
       "day": "2026-01-01",
       "wears": 0,
+      "counted": "x",
       "remind": false
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

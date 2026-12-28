@@ -1,5 +1,5 @@
 // Settings › Quick actions (packages/device/quick.ts; apps/system/quick.utopia.json): the Actions widget's buttons, Android's launcher shortcuts and links that run like a tap.
-import { Platform } from "react-native";
+import { isAndroid } from "@utopia/util/platform";
 import { requireOptionalNativeModule } from "expo";
 import * as Clipboard from "expo-clipboard";
 import { actions } from "@utopia/runtime/registry";
@@ -25,7 +25,7 @@ const find = (id: string) => pickable().find((p) => p.id === id);
 
 provide("quick", "The quick actions (buttons), and everything a new one can do", () => ({
   list: quick().map((x) => ({ key: x.key, label: x.label, sub: Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text || "", pin: one(!!pin, { key: x.key, pinLabel: `${x.label} on the home screen` }), copyLabel: `Copy ${x.label}'s link`, removeLabel: `Remove ${x.label}` })),
-  hint: Platform.OS === "android" ? w("Buttons for the Quick actions widget, the launcher's long-press and Samsung Routines. A change that takes something away still asks you first.") : w("Buttons for the Quick actions widget. A change that takes something away still asks you first."),
+  hint: isAndroid() ? w("Buttons for the Quick actions widget, the launcher's long-press and Samsung Routines. A change that takes something away still asks you first.") : w("Buttons for the Quick actions widget. A change that takes something away still asks you first."),
   pickable: pickable().map(({ id, title, sub, params }) => ({ id, title, sub, params })),
 }));
 ops("quick", {

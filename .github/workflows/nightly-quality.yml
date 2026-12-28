@@ -8,6 +8,19 @@ permissions:
   contents: read
 concurrency: { group: "nightly-quality-${{ github.ref }}", cancel-in-progress: false }
 jobs:
+  live: # what the live site must have, and what runs out (ADR 0203)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read } # it only fails, with the reason in its summary: nothing is posted
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - name: Live site
+        env: { RELAY_URL: "${{ vars.RELAY_URL }}" }
+        run: |
+          bash scripts/live-check.sh > report.md && exit 0
+          { echo "### The live site needs attention"; cat report.md; } >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^- /::error::/' report.md; exit 1
   mutation:
     runs-on: ubuntu-latest
     timeout-minutes: 240

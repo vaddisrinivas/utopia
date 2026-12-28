@@ -17,7 +17,7 @@ ChoicePicker 906
 Column 969
 Confetti 432
 Countdown 169
-DateTimeInput 610
+DateTimeInput 611
 Disclosure 0
 Divider 9
 Embed 2
@@ -60,12 +60,13 @@ TimeGrid 40
 VegaChart 367
 Video 4
 Waveform 1
+CountQuestion 60 (not in the catalog: a block)
 DocPage 1 (not in the catalog: a block)
 NavBar 1 (not in the catalog: a block)
 Tree 1 (not in the catalog: a block)
 
-## functions ×178
-add: number 109
+## functions ×179
+add: number 96
 addDays: string 609
 addLink: string 1
 addSeconds: string 36
@@ -80,9 +81,9 @@ base64Decode: string 0
 base64Encode: string 0
 capitalize: string 6
 categorize: any 8
-concat: string 922
+concat: string 924
 count: number 821
-counted: any 45
+counted: any 61
 csv: string 28
 daily: any 431
 dateAdd: string 0
@@ -117,12 +118,12 @@ exclude: any 249
 fieldError: validationResult 6
 fileFormats: any 0
 filter: any 950
-find: any 915
-first: any 924
+find: any 916
+first: any 928
 folders: any 50
 formatCurrency: string 13
 formatDate: string 105
-formatNumber: string 52
+formatNumber: string 8
 formatString: string 963
 freeSlots: any 2
 fromDevice: any 1
@@ -163,13 +164,14 @@ moneySub: string 81
 moneySum: string 92
 monthly: any 61
 moveOne: any 2
-moved: any 15
+moved: any 17
 mul: number 92
-neq: boolean 77
+neq: boolean 92
 newId: string 14
+nextAt: string 60
 nextDate: string 27
 nextStart: string 9
-not: boolean 804
+not: boolean 797
 notifyRepeat: any 9
 notionDb: any 0
 now: string 43
@@ -187,14 +189,14 @@ phoneParse: any 0
 phoneValid: boolean 0
 pick: any 32
 pickIn: any 15
-pluck: any 900
+pluck: any 902
 pluralize: string 0
 random: number 19
 range: any 6
 readFile: any 0
 readIcs: any 1
 recordErrors: any 0
-recount: string 44
+recount: string 60
 regex: validationResult 4
 required: validationResult 891
 rollover: any 2
@@ -220,13 +222,13 @@ syncMake: any 0
 syncPaste: any 1
 syncSources: any 1
 t: string 1
-take: any 276
+take: any 278
 targets: any 9
 textCut: string 24
 textLen: number 74
 textSort: any 0
 toGoogle: any 1
-today: string 699
+today: string 705
 transliterate: string 0
 tree: any 0
 uid: string 3

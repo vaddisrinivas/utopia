@@ -19,11 +19,11 @@ const form = (photo: string) => [
   ...btn("shot", "Photo", "photo"), ...btn("unshot", "Remove photo", "unphoto", "borderless"),
   ...btn("save", "Save", "save", "primary"), ...btn("cancel", "Cancel", "cancel", "borderless"),
 ];
-async function mount(photo: string, surfaceId = "add") {
+async function mount(photo: string, surfaceId = "add", components: object[] = form(photo)) {
   const { utopiaRendererCatalog } = await import("@utopia/kit/catalog/utopiaCatalog");
   const { CATALOG_ID, utopiaCatalogSpec } = await import("@utopia/runtime/package");
   const processor = new MessageProcessor({ catalogs: [utopiaCatalogSpec] });
-  processor.process([{ version: "1.0", createSurface: { surfaceId, catalogId: CATALOG_ID, components: form(photo), dataModel: { draft: { name: "", body: "", photo } } } }]);
+  processor.process([{ version: "1.0", createSurface: { surfaceId, catalogId: CATALOG_ID, components, dataModel: { draft: { name: "", body: "", photo } } } }]);
   return render(createElement(A2uiSurface, { processor, surfaceId, catalogs: [utopiaRendererCatalog] }));
 }
 
@@ -44,6 +44,11 @@ describe("shared add/edit form", () => {
   it("shows Remove photo once there is a photo", async () => {
     await mount("data:image/png;base64,AA==");
     expect(screen.queryByText("Remove photo")).not.toBeNull();
+  });
+  it("Dictate stays when no field can carry the mic, and Unlock stays without a photo", async () => {
+    const cs = form("").filter((x) => x.id !== "body").map((x) => (x.id === "root" ? { ...x, children: ["h", "name", "dict", "img", "open", "save"] } : x)) as object[];
+    await mount("", "add", [...cs, ...btn("open", "Unlock", "unlock")]);
+    expect([screen.queryByText("Dictate"), screen.queryByText("Unlock")]).not.toContain(null);
   });
   it("leaves other surfaces alone", async () => {
     await mount("", "home");

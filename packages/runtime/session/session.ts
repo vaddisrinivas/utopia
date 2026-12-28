@@ -150,13 +150,6 @@ export const left = (m: Members | undefined, id: string): Members => Object.from
 export const append = (log: SessionEvent[], by: string, kind: string, data = "", at = Date.now()): SessionEvent[] => [...log, { id: `${at}-${by}-${log.length}`, seq: log.length, at, by, kind, data }];
 /** The event log of a session: its moves in the one total order, as `{seq, at, by, kind, data}` rows. */
 export const logOf = (moves: Move[]): SessionEvent[] => ordered(moves).map((m, seq) => ({ id: m.id, seq, at: Date.parse(text(m.at)) || 0, by: text(m.by), kind: text(m.type) || "move", data: text(m.data) }));
-/** A session's document from its parts: the roster, the state slice (the app's own part of the library) and the log. Never holds presence. */
+/** A session's document from its parts: the roster, the state slice (the app's own part of the library) and the log. */
 export const docOf = (c: Pick<Share, "code" | "app" | "owner">, part: Slice, kind: SessionDoc["kind"] = "list", log: SessionEvent[] = [], at = 0, need?: Need): SessionDoc =>
   ({ v: 1, id: c.code, app: c.app, kind, transport: needOf(kind, need), owner: c.owner, at, members: part.members ?? {}, state: { app: (part.apps?.[c.app] ?? {}) as never, data: (part.data?.[c.app] ?? null) as never }, ...(log.length && { log: log as never }) });
-
-/** Who is here, on which device, a cursor: kept in memory and sent over the transport, never stored, backed up or synced. Entries not refreshed within `ttl` are gone. */
-export function presence<T = unknown>(ttl = 30_000, now = () => Date.now()) {
-  const here = new Map<string, { v: T; at: number }>();
-  const live = () => { for (const [k, e] of here) if (now() - e.at > ttl) here.delete(k); return here; };
-  return { set: (id: string, v: T) => void here.set(id, { v, at: now() }), drop: (id: string) => void here.delete(id), who: () => [...live()].map(([id, e]) => ({ id, ...{ v: e.v } })) };
-}

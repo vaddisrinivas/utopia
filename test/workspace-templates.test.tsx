@@ -9,7 +9,7 @@ import { AppView } from "@utopia/core/AppView";
 import { check, parsePackage, surfaces } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { expand, extract, genericOf, whyNot, specOf, type Blueprint, type Options } from "@utopia/blocks/workspaceTemplate";
-import { fieldsOf, notionDb } from "@utopia/blocks/notionRows";
+import { notionDb } from "@utopia/blocks/notionRows";
 import type { Page } from "@utopia/blocks/notion";
 import { fakeDevice } from "./fakeDevice";
 import "./stubs/layout";
@@ -93,6 +93,7 @@ describe("every alias opens as a valid app that keeps the old app's data", () =>
     }
     expect(bad).toEqual([]);
   }, 120_000);
+  const plain = (v: J) => { const x = v[v.type]; return Array.isArray(x) ? x.map((o: J) => o.plain_text ?? o.name).join(v.type === "multi_select" ? "," : "") : x?.name ?? x?.start ?? x; };
   it("the Notion database projected from the rows reads back as the rows (every property type)", () => {
     const bad: string[] = [];
     for (const { id, app } of oldApps.filter((a) => a.id in aliases)) {
@@ -100,7 +101,7 @@ describe("every alias opens as a valid app that keeps the old app's data", () =>
       for (const l of bp.lists) {
         const spec = specOf(l), db = notionDb(l.seed, spec);
         if (db.rows.length !== l.seed.length) bad.push(`${id}.${l.key}: ${db.rows.length} pages for ${l.seed.length} rows`);
-        db.rows.forEach((p: Page, i) => { const back = fieldsOf(p, spec); for (const f of l.fields) { const v = l.seed[i][f.key]; if (v !== undefined && v !== null && typeof v !== "object" && String(back[f.key] ?? "") !== String(v === true || v === false ? back[f.key] : v) && f.kind !== "checkbox") bad.push(`${id}.${l.key}[${i}].${f.key}: ${JSON.stringify(v)} -> ${JSON.stringify(back[f.key])}`); } });
+        db.rows.forEach((p: Page, i) => { const back = Object.fromEntries(spec.props.map((q) => [q.field, plain(p.properties[q.name])])); for (const f of l.fields) { const v = l.seed[i][f.key]; if (v !== undefined && v !== null && typeof v !== "object" && String(back[f.key] ?? "") !== String(v === true || v === false ? back[f.key] : v) && f.kind !== "checkbox") bad.push(`${id}.${l.key}[${i}].${f.key}: ${JSON.stringify(v)} -> ${JSON.stringify(back[f.key])}`); } });
       }
     }
     expect(bad.slice(0, 8)).toEqual([]);

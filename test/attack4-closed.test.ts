@@ -49,6 +49,9 @@ beforeEach(() => {
 it("AI turned off for the workspace's apps: the person's assistant can't read them either, and still reads their own", async () => {
   const { shutToAi } = await import("@utopia/ai/ai"), { editList } = await import("@utopia/ai/agent"); rule({ scope: "workspace", deny: ["ai"] });
   expect(mayOpen("till")).toBe(true); expect(shutToAi("till")).toBe(true); expect(shutToAi("diary")).toBe(false); expect(editList({ app: "till", list: "rows", add: { title: "x" } }).text).toMatch(/No open app/);
+  const { tools } = await import("@utopia/ai/agent"), { leanTools } = await import("@utopia/ai/freehand"), run = async (t: { execute?: unknown }, a: object) => JSON.stringify(await (t.execute as (a: object, o: object) => unknown)(a, {}));
+  expect(await run(tools().search, { q: "diary" })).toContain("dear diary"); expect(await run(tools().search, { q: "takings" })).not.toContain(SECRET);
+  expect(await run(leanTools().run, { code: 'return await search("takings")' })).not.toContain(SECRET);
 });
 
 describe("what comes out of a closed app", () => {

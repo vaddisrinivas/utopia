@@ -29,5 +29,6 @@ export const HELP: Record<string, string> = {
   connections: "connectors",
   privacy: "privacy",
   diagnostics: "devices",
+  report: "privacy",
   help: "index",
 };

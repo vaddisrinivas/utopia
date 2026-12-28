@@ -34,6 +34,8 @@ Rare or advanced options sit under a **More** row at the end of their panel. Tap
 
 The first time Utopia opens, a Welcome appears: tap **Start fresh**, or **I have another device** to bring your apps over.
 
+Three apps are there to start with: Notes, My Day and Habits. After **Start fresh**, one line on Home offers **Bring your data in**, **Pick apps** and **Connect a device**. Each opens its own screen and goes once you have done it. **Close** ends the line for good.
+
 To see it again: Settings → Help → **Show the intro**.
 A starter app opens empty. **Show me an example** adds a few examples, and a line says they are examples. **Clear them** removes only the ones still as they came; one you changed is yours. Examples are not counted on widgets, the watch, search or published lists, and other apps and the assistant don't see them.
 
@@ -51,7 +53,7 @@ Buttons at the top: Search, Inbox, Ask, Settings. Long-press an app to pin it, m
 ## Get apps
 
 1. Tap **Get more** (or **Get more apps and tools**, or **Discover**) on home.
-2. Search, or browse by category. Tap an app to see what it asks for.
+2. Search, or browse by category. Tap an app to see what it asks for. **More apps, not tested** at the end holds the ones we don't test.
 3. Tap **Get**. The app opens when it is installed. Later, the button reads **Open** or **Update**.
 
 In Discover you can also tap **Open file** (an app file), **Paste link**, or **Scan** (a QR code).

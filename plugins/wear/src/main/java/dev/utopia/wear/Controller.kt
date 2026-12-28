@@ -73,6 +73,7 @@ object Pad {
   var near by mutableStateOf(false)
   var bpm by mutableIntStateOf(0)
   private var wantHr = false
+  var mine = false // the readout the person turned on (Today): a session's end isn't its end
   private var nodes = emptyList<String>()
   private var seen = System.currentTimeMillis()
   private val main = Handler(Looper.getMainLooper())
@@ -138,7 +139,7 @@ object Pad {
       tilt = null
     }
     val client = HealthServices.getClient(ctx).measureClient
-    if (wantHr && pulse == null && ctx.checkSelfPermission(Ops.HEART) == PackageManager.PERMISSION_GRANTED) {
+    if ((wantHr || mine) && pulse == null && ctx.checkSelfPermission(Ops.HEART) == PackageManager.PERMISSION_GRANTED) {
       val cb = object : MeasureCallback {
         override fun onAvailabilityChanged(type: DeltaDataType<*, *>, a: Availability) {}
         override fun onDataReceived(data: DataPointContainer) {
@@ -149,7 +150,7 @@ object Pad {
       }
       pulse = cb
       client.registerMeasureCallback(DataType.HEART_RATE_BPM, cb)
-    } else if (!wantHr && pulse != null) {
+    } else if (!wantHr && !mine && pulse != null) {
       client.unregisterMeasureCallbackAsync(DataType.HEART_RATE_BPM, pulse!!)
       pulse = null
       bpm = 0

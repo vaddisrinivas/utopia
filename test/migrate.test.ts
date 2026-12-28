@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { adapterMigrations, applyStep, backupOf, confirmSynced, migrateData, registerMigrationFn, type Spec } from "@utopia/spec/src/migrate";
+import { applyStep, backupOf, confirmSynced, migrateData, registerMigrationFn, type Spec } from "@utopia/spec/src/migrate";
 import { DEPRECATED, deprecations, v2to3 } from "@utopia/spec/src/deprecated";
 import { appFiles } from "../scripts/lib/catalog";
 
@@ -28,6 +28,20 @@ describe("data migrations", () => {
     expect(twice.changed).toBe(false);
     expect(twice.data).toEqual(once);
     for (const s of Object.values(SPEC.steps!).flat()) { const a = applyStep(v1, s); expect(applyStep(a, s)).toEqual(a); }
+  });
+  it("a step can't write outside the data: a path into the prototype is refused, the data stays", () => {
+    const data = { $version: 1, a: "x y" };
+    for (const s of [{ do: "default", path: "/__proto__/polluted", value: 1 }, { do: "rename", from: "/a", to: "/__proto__/polluted" }, { do: "split", from: "/a", to: ["/constructor/prototype/polluted", "/b"] }] as const) {
+      const r = migrateData(data, { version: 2, steps: { "2": [s as never] } });
+      const got = ({} as { polluted?: unknown }).polluted;
+      delete (Object.prototype as { polluted?: unknown }).polluted;
+      expect(got).toBeUndefined();
+      expect(r).toMatchObject({ ok: false, data });
+    }
+  });
+  it("an item of the data called constructor moves like any other", () => {
+    const r = migrateData({ $version: 1, a: { constructor: { t: 1 }, b: { t: 2 } } }, { version: 2, steps: { "2": [{ do: "rename", from: "/a/*/t", to: "/a/*/title" } as never] } });
+    expect(r).toMatchObject({ ok: true, data: { a: { constructor: { title: 1 }, b: { title: 2 } } } });
   });
   it("never loses data: the old copy stays under the backup key until a sync succeeds", () => {
     const before = json(v1), r = migrateData(v1, SPEC);
@@ -55,12 +69,6 @@ describe("data migrations", () => {
     const newer = { $version: 9, x: 1 };
     expect(migrateData(newer, SPEC)).toMatchObject({ ok: true, changed: false, newer: true, data: newer });
     expect(migrateData({ title: "t" }, { version: 1, steps: { "1": [{ do: "default", path: "/n", value: 0 }] } }).data).toMatchObject({ $version: 1, n: 0 });
-  });
-  it("the same steps are ADR 0066 adapter migrations", () => {
-    const ms = adapterMigrations({ "1": [], "2": [{ do: "rename", from: "/q", to: "/front" }, { do: "default", path: "/star", value: false }], "3": [] });
-    expect(ms.map((m) => [m.from, m.to])).toEqual([[0, 1], [1, 2], [2, 3]]);
-    const doc = ms.reduce((d, m) => m.up(d, "cards")!, { id: "a", q: "x" } as any);
-    expect(doc).toMatchObject({ id: "a", front: "x", star: false });
   });
   it("app data version: the runtime's own dataVersion path still opens old data (nothing changed there)", () => {
     expect(existsSync("packages/runtime/runtime.ts")).toBe(true);

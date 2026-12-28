@@ -67,9 +67,10 @@ Nothing else makes a network request on your behalf. This table is checked again
 | Tool packs | The request for the pack file (no data of yours) | The tools host | Don't open the tool |
 | Shared spaces | Encrypted shared changes | The relay of the space | The app's settings → People: Stop sharing |
 | App sources and installs | The request for a list or app file (no data of yours) | The source or link you added | Settings → App sources: delete its line and save |
-| Publishing | The app file you publish, signed | The place you publish to | Don't publish |
+| Publishing | The rows of a list you publish, not encrypted: anyone with the link can read them | Your relay | Settings → Your data → Publish a list: turn its formats off |
 | Usage counts | Nothing. They stay here unless you copy the text and send it | You decide, by hand | Settings → Privacy: switch off, delete |
 | Crash reports | A crash report you choose to send | The address in the report sheet | Settings → Diagnostics: don't send |
+| Problem reports | What you wrote and the lines you left ticked, only when you tap a button | Your clipboard, the app you pick in the share sheet, or the project's public page on GitHub | Settings → Report a problem: don't send |
 
 ### The list of hosts
 
@@ -84,7 +85,7 @@ You can let Utopia count how often features are used, to see whether they get us
 - **Delete usage counts** empties them. Switching off stops counting at once.
 - A damaged counts store is read as empty and off.
 
-For the people who read the files: `npx tsx scripts/metrics-report.mts file.json ...` prints, per file, active days and whether the person came back the next day (d1) and a week or more after the first day (d7).
+For the people who read the files: `scripts/metrics-report.mts file.json ...`, kept in `handtools/` of the `tools` branch, prints, per file, active days and whether the person came back the next day (d1) and a week or more after the first day (d7).
 
 ## Other places to look
 
@@ -114,6 +115,18 @@ Where it goes is set by whoever made this build, in `brand.json` (see [Fork](for
 - **Nothing set.** Reports stay on your device and there is no Send button.
 
 **Forget** removes a report; **Forget all** removes every one. Reports aren't synced or backed up.
+
+## Report a problem
+
+**Settings → Report a problem** (also in Help, in search, and as **Send this problem** where a screen or an app fails) helps you tell the people who make Utopia what went wrong. Utopia sends nothing by itself: you write what happened, see every line that would go, untick any of them, and choose:
+
+- **Copy** puts the text on the clipboard.
+- **Share with your mail or messages** hands it to your device's share sheet. The button is missing in a browser that has none.
+- **Open the public page** opens a new issue on the project's GitHub page with the text filled in. Opening it hands the text to GitHub. Once you submit it there, everyone can read it. The page needs a GitHub account and a connection (Copy needs neither), and the filled-in address stays in the browser's history. A text too long for a web address is copied instead, for you to paste.
+
+The lines are put together from known-safe facts, not cut out of a log: the version and build, the kind of device and its system or browser, the screen, and from the last week up to three crashes and five failures. An error is written only as one of a fixed list of phrases (`src/shell/sys/report-known.json`), with the place in Utopia's own code. Any other error says that its message is left out. App names, your data, people, addresses, codes and keys are never in it, except where you type them yourself.
+
+What you typed and ticked is kept in memory only and is gone when you leave the page.
 
 ## Where it works
 

@@ -3,10 +3,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
-const m = vi.hoisted(() => ({ files: new Map<string, string>() }));
+const m = vi.hoisted(() => ({ files: new Map<string, string>(), down: (): boolean => false }));
 vi.mock("@utopia/runtime/session/drive", async (real) => ({
   ...(await real<object>()),
-  appData: async () => ({ name: "Google Drive", list: async () => [...m.files.keys()], read: async (n: string) => m.files.get(n) ?? null, write: async (n: string, t: string) => void m.files.set(n, t) }),
+  appData: async () => ({ name: "Google Drive", list: async () => [...m.files.keys()], read: async (n: string) => { if (m.down()) throw new Error("Google can't be reached"); return m.files.get(n) ?? null; }, write: async (n: string, t: string) => void m.files.set(n, t) }),
 }));
 const g = globalThis as Record<string, unknown>, cred = { create: vi.fn(), get: vi.fn() };
 Object.defineProperty(globalThis, "navigator", { value: { credentials: cred }, configurable: true });
@@ -14,6 +14,7 @@ g.location = { hostname: "apps.example.test" };
 const { prfKey, passkeyPrf } = await import("@utopia/sync/webPasskey");
 const { googleOpens, googleFile, lockWithPasskey, unlockWithPasskey } = await import("@utopia/sync/google");
 const { syncOnce } = await import("./folderRound");
+const { space2 } = await import("@utopia/runtime/session/sync");
 
 const OUT = new Uint8Array(32).fill(7); // what the passkey's PRF gives for Utopia's salt: the same on every device it syncs to
 const pk = (id: number, prf: object) => ({ rawId: new Uint8Array([id]).buffer, getClientExtensionResults: () => ({ prf }) });
@@ -50,6 +51,18 @@ describe("passkey PRF as the key to your sync code", () => {
     expect(cred.create).not.toHaveBeenCalled();
   });
 
+  it("a read that fails stops it: the other passkeys' codes stay in Google, and a started-over account takes no new one", async () => {
+    await lockWithPasskey("abcd-efgh");
+    const kept = m.files.get("utopia-keys.json");
+    for (const failing of [1, 2]) { // the first read, then the one after the passkey was made
+      let n = 0;
+      m.down = () => ++n === failing;
+      if (failing === 2) cred.create.mockResolvedValueOnce(pk(5, { enabled: true })), cred.get.mockResolvedValueOnce(pk(5, { results: { first: OUT.buffer } }));
+      await expect(lockWithPasskey("abcd-efgh")).rejects.toThrow("can't be reached").finally(() => (m.down = () => false));
+      expect(m.files.get("utopia-keys.json")).toBe(kept);
+    }
+  });
+
   it("falls back to the code: no PRF on the passkey, no platform authenticator, a cancel, or no passkey in Google", async () => {
     cred.create.mockResolvedValueOnce(pk(9, {}));
     expect(await lockWithPasskey("abcd-efgh")).toBe(false);
@@ -64,7 +77,7 @@ describe("passkey PRF as the key to your sync code", () => {
 
   it("tells whether a code opens what's in Google: any code on a first device, only the right one after", async () => {
     expect(await googleOpens("abcd-efgh")).toBe(true);
-    await syncOnce((await googleFile(false, "abcd-efgh"))!, "abcd-efgh", {}, { apps: { notes: {} } });
+    await syncOnce((await googleFile(false, "abcd-efgh"))!, "abcd-efgh", {}, { apps: { notes: {} } }, space2("abcd-efgh"));
     expect(await googleOpens("abcd-efgh")).toBe(true);
     expect(await googleOpens("other-code")).toBe(false);
   });

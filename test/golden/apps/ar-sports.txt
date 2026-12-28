@@ -119,26 +119,26 @@ close button={}
   headless ok "Done" #67e19d7b69
 endDarts args={} toast=["Round done:  points"] native=[["haptic",null]]
   /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#d282602f4a
-  /view/all = [{"label":"","value":0}]
+  /view/all = [{"label":"—","value":0}]
   /view/bySport = [{"label":"darts","value":0}]
-  /view/lead = {"label":"","value":0}
-  /view/tot = [{"label":"","value":0}]
-  headless ok "Round done: 3 points" #e4f13e1b22
+  /view/lead = {"label":"—","value":0}
+  /view/tot = [{"label":"—","value":0}]
+  headless ok "Round done: 3 points" #0d7413cac8
 endHoop args={} toast=["Round done:  points"] native=[["haptic",null]]
   /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#71a43cb99f
-  /view/all = [{"label":"","value":0}]
+  /view/all = [{"label":"—","value":0}]
   /view/bySport = [{"label":"hoop","value":0}]
-  /view/hoopTot = [{"label":"","value":0}]
-  /view/lead = {"label":"","value":0}
-  /view/tot = [{"label":"","value":0}]
-  headless ok "Round done: 3 points" #a29ba4e8a0
+  /view/hoopTot = [{"label":"—","value":0}]
+  /view/lead = {"label":"—","value":0}
+  /view/tot = [{"label":"—","value":0}]
+  headless ok "Round done: 3 points" #538028be32
 endPutt args={} toast=["Round done:  points"] native=[["haptic",null]]
   /throws = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c50a4b41db
-  /view/all = [{"label":"","value":0}]
+  /view/all = [{"label":"—","value":0}]
   /view/bySport = [{"label":"putt","value":0}]
-  /view/lead = {"label":"","value":0}
-  /view/tot = [{"label":"","value":0}]
-  headless ok "Round done: 3 points" #589a5dc20b
+  /view/lead = {"label":"—","value":0}
+  /view/tot = [{"label":"—","value":0}]
+  headless ok "Round done: 3 points" #887e1a317f
 host button={} native=[["haptic",null]]
   /draft/id = 11803582
   /rooms = [{"at":"2026-03-14T15:09:26.000Z","id":11803582,"name":"Game night"}]

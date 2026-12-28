@@ -7,7 +7,7 @@ vi.mock("@utopia/util/store", async (orig) => ({ ...(await orig<object>()), ls: 
 vi.mock("@utopia/net/secrets", () => ({ secret: () => JSON.stringify({ id: "w", relay: "https://relay.test" }), setSecret: () => undefined }));
 vi.mock("@utopia/device/device", () => ({ library: { all: () => [], data: () => undefined, onSave: () => () => undefined, syncConfig: () => undefined, dropNotes: () => undefined, note: () => undefined } }));
 vi.mock("@utopia/device/watchmail", () => ({ code: () => "c", decodePair: () => null, openFromWatch: (_: unknown, blob: string) => blob, pair: () => null, pairing: () => "", toWatch: (_: unknown, t: string) => t }));
-vi.mock("@utopia/sync/live", () => ({ httpMail: () => ({
+vi.mock("@utopia/sync/live", async (orig) => ({ ...(await orig<object>()), httpMail: () => ({
   make: async () => undefined, post: async () => undefined,
   poll: async (_: string, after: number) => { await new Promise((r) => setTimeout(r, 10)); relay.q = relay.q.filter((l) => l.n > after); return [...relay.q]; }, // scripts/relay.mts
 }) }));

@@ -1,7 +1,7 @@
 // A2UI flat component list -> Notion block tree: the exact inverse of toA2ui. Edits to `richText`, `value` (to_do) or `expression`
 // made on the A2UI side are written back into the block.
-import type { Block, Database, Page } from "./notion";
-import type { Component, DbModel, Tree } from "./toA2ui";
+import type { Block } from "./notion";
+import type { Component, Tree } from "./toA2ui";
 
 export function fromA2ui({ root, components }: Tree): Block[] {
   const byId = new Map(components.map((c) => [c.id, c]));
@@ -24,10 +24,4 @@ export function fromA2ui({ root, components }: Tree): Block[] {
   return root.map(build);
 }
 
-/** Back to the Notion database and its rows. */
-export function databaseFromA2ui(m: Pick<DbModel, "dataModel">, id: string): { database: Database; rows: Page[] } {
-  const d = m.dataModel.notion.databases[id];
-  if (!d) throw new Error(`fromA2ui: no database ${id}`);
-  return { database: structuredClone(d.schema) as Database, rows: structuredClone(d.rows) };
-}
 export type { Component };

@@ -2,10 +2,13 @@
 // library, until a person takes or drops them. Sync goes on meanwhile, nothing expires, and what one of your own devices sends again under today's key leaves by itself.
 import { getHlcFunctions, type MergeableStore } from "tinybase";
 import * as crdt from "@utopia/runtime/session/crdt";
+import { clashKeys, isLocked, isShut } from "./applock";
+import { boxOf } from "./clashseal";
 import { shaHex } from "@utopia/util/hash";
 import { parseJson, tryParse } from "@utopia/util/json";
 import { moment, UserError, w } from "@utopia/util/say";
-import { readJson, writeJson } from "@utopia/util/store";
+import { ls, readJson, writeJson } from "@utopia/util/store";
+import { SORT } from "./devicesync";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
 
 type Json = unknown;
@@ -13,11 +16,23 @@ type Cell = [value: string | null, stamp: string];
 type Tables = Record<string, [Record<string, [Record<string, Cell>]>]>;
 /** `name`: what the content claims made these ("" when it names nothing). `cells` by [table, row, cell]. */
 type Group = { name: string; at: number; cells: Record<string, Cell>; /** from a round that never finished (folder.ts) */ half?: true; /** the stamp id of its author, for what a device brought from under an earlier sync code (startOver.ts): two devices can have one name */ came?: string };
+/** There while a device starts from the place of a new sync code (startOver.ts): what it typed itself, until that is done. */
+export const MIDWAY = "utopia:startOverOwn";
 type Held = { groups: Group[]; dropped: string[] };
 const AT = "utopia:heldChanges", [, , , decode] = getHlcFunctions();
 const tables = (c: Json): Tables => (c as [[Tables]] | undefined)?.[0]?.[0] ?? {};
-const read = () => readJson<Held>(AT, { groups: [], dropped: [] });
-const save = (h: Held) => { if (!writeJson(AT, h)) throw new UserError("Couldn't keep a copy on this device"); };
+const kept = () => readJson<Held>(AT, { groups: [], dropped: [] });
+/** The app a cell is about, "" for none. */
+const appOf = (key: string, cells: Group["cells"]): string => {
+  const [t, r, k] = parseJson(key) as [string, string, string], [field, id] = t === "k" ? ["data", cells[JSON.stringify([t, r, "a"])]?.[0]] : tryParse<Json[]>(r, []);
+  return field === "data" && !(t === "k" && k === "a") ? String(id ?? k.split("\0")[0]) : "";
+};
+const eachText = (h: Held, f: (app: string, v: string) => string | undefined): Held => ({ ...h, groups: h.groups.map((g) => ({ ...g, cells: Object.fromEntries(Object.entries(g.cells).map(([key, [v, at]]) => [key, [(v && f(appOf(key, g.cells), v)) || v, at] satisfies Cell])) })) });
+/** A locked app's texts lie here sealed under its key, as its questions do in the store's file (ADR 0143); one no key here opens is given as it lies. */
+const read = (keys = clashKeys()) => eachText(kept(), (app, v) => { const b = boxOf(v); return b ? keys.open(app, b) : v; });
+/** Also where something lies readable of an app whose lock was turned on since. */
+const saveNews = (h: Held, before: string) => { if (JSON.stringify(h) !== before || kept().groups.some((g) => Object.entries(g.cells).some(([key, [v]]) => v && !boxOf(v) && isLocked(appOf(key, g.cells))))) save(h); };
+const save = (h: Held, keys = clashKeys()) => { if (!writeJson(AT, eachText(h, (app, v) => { const b = app && !boxOf(v) && keys.seal(app, v); return b ? JSON.stringify({ $clash: 1, ...b }) : v; }))) throw new UserError("Couldn't keep a copy on this device"); };
 const jsonHash = (v: Json) => shaHex(utf8ToBytes(JSON.stringify(v)), 16);
 const idOf = (g: Group) => jsonHash([g.name, g.cells]); // names what was shown: a choice never covers changes that came in since
 const clean = (v: Json) => [...String(v ?? "").replace(/[\s\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, " ").trim()].slice(0, 40).join("");
@@ -30,10 +45,11 @@ function* each(c: Json): Generator<[key: string, cell: Cell, who: string]> {
     yield [JSON.stringify([t, r, k]), [v, stamp], decode(stamp)[2]];
   }
 }
-/** Nothing new here: the same value, an old seed beside a value or an empty one, or made no later than the last thing this device has from its author (`came`: not that one, as its author starts from the new place and never sends it again). */
-function known(mine: Tables, key: string, [v, stamp]: Cell, came = false) {
+/** Nothing new here: the same value, an old seed beside a value or an empty one, or made no later than the last thing this device has from its author (`came`: not that one, as its author starts from the new place and never sends it again; nor, for `typed`, a seed that is somebody's text). */
+function known(mine: Tables, key: string, [v, stamp]: Cell, came = false, typed?: ReturnType<typeof crdt.typedIn>) {
   const [t, r, k] = parseJson(key) as [string, string, string], was = mine[t]?.[0][r]?.[0][k], [ms, , who] = decode(stamp);
-  return (was?.[0] ?? null) === v || (ms <= 1 && (!!was || v === "{}")) || (!came && String(mine.d?.[0][who]?.[0].t?.[0] ?? "") >= stamp);
+  const seed = () => v === "{}" || (!!was && !(was[0] != null && typed?.(r, k, v)));
+  return (was?.[0] ?? null) === v || (ms <= 1 && seed()) || (!came && String(mine.d?.[0][who]?.[0].t?.[0] ?? "") >= stamp);
 }
 
 const groupOf = (h: Held, name: string, half: boolean, came: string | undefined) => h.groups.find((x) => x.name === name && !!x.half === half && x.came === came) ?? h.groups[h.groups.push({ name, at: Date.now(), cells: {}, ...(half && { half }), ...(came !== undefined && { came }) }) - 1]!;
@@ -42,18 +58,18 @@ const groupOf = (h: Held, name: string, half: boolean, came: string | undefined)
  * (`was` → `now`, as snapshots). Throws when it can't be kept, so that the round ends before anything there is written over.
  */
 export function keepBack(store: MergeableStore, content: Json, was: Json = {}, now: Json = was, how: "" | "half" | "came" = "") {
-  const mine = tables(store.getMergeableContent()), h = read(), before = JSON.stringify(h), files = crdt.load();
+  const all = store.getMergeableContent(), mine = tables(all), text = crdt.typedIn(all, content as crdt.Content | undefined), typed = (came: boolean) => (came ? text : undefined), h = read(), before = JSON.stringify(h), files = crdt.load();
   crdt.edit(files, was, now);
   const names = tables(content).d?.[0] ?? {}, theirs = [...each(content)].map(([key, cell, who]) => [key, cell, clean(names[who]?.[0]?.n?.[0]), who] as const);
   const said = new Set(theirs.map(([key, [v]]) => key + v)); // a readable file repeats what the content says
   for (const [key, cell, name, who] of [...theirs, ...[...each(files.getMergeableContent())].filter(([key, [v]]) => !said.has(key + v)).map(([key, cell]) => [key, cell, "", ""] as const)]) {
-    if (known(mine, key, cell) || h.dropped.includes(jsonHash([key, cell[0]]))) continue;
+    if (known(mine, key, cell, false, typed(how === "came")) || h.dropped.includes(jsonHash([key, cell[0]]))) continue;
     const g = groupOf(h, name, how === "half", how === "came" ? who : undefined), had = g.cells[key];
     if (!had || (had[0] !== cell[0] && had[1] < cell[1])) g.cells[key] = cell;
   }
-  for (const g of h.groups) g.cells = Object.fromEntries(Object.entries(g.cells).filter(([key, cell]) => !known(mine, key, cell, g.came !== undefined)));
+  for (const g of h.groups) g.cells = Object.fromEntries(Object.entries(g.cells).filter(([key, cell]) => !known(mine, key, cell, g.came !== undefined, typed(g.came !== undefined))));
   h.groups = h.groups.filter((g) => Object.keys(g.cells).length);
-  if (JSON.stringify(h) !== before) save(h);
+  saveNews(h, before);
 }
 
 /** After any round: what the library has by now, whichever way it came, is no longer held. */
@@ -84,7 +100,7 @@ const find = (id: string) => {
 };
 /** Where each change goes and what it says; `value` null for a deletion, undefined for one that is locked. */
 export const lookInside = (id: string): { path: string[]; value: string | null | undefined }[] => Object.entries(find(id).cells).map(([key, [v]]) => {
-  const [t, r, k] = parseJson(key) as [string, string, string], x = v === null ? null : t === "k" ? v : (parseJson(v) as Json);
+  const [t, r, k] = parseJson(key) as [string, string, string], app = appOf(key, find(id).cells), x = (v && boxOf(v)) || isShut(app) ? { $sealed: 1 } : v === null ? null : t === "k" ? v : (parseJson(v) as Json);
   return { path: t === "k" ? [] : [...(parseJson(r) as Json[]).slice(1).flat().map(String), k.replace("\0o", "")].filter(Boolean), value: x === null || typeof x === "string" ? x : (x as { $sealed?: Json }).$sealed ? undefined : JSON.stringify(x) };
 });
 const forget = (id: string, drop: boolean) => {
@@ -93,8 +109,10 @@ const forget = (id: string, drop: boolean) => {
 };
 /** `into` merges what it is given into the library as any sync does (a clash with an edit here is shown as a conflict); only then does the group go. */
 export function takeHeld(id: string, into: (theirs: Json) => void) {
-  const out: Tables = {};
-  for (const [key, cell] of Object.entries(find(id).cells)) { const [t, r, k] = parseJson(key) as [string, string, string]; ((out[t] ??= [{}])[0][r] ??= [{}])[0][k] = cell; }
+  if ([SORT, MIDWAY].every((k) => ls().getItem(k))) throw new UserError("This device has a new sync code and hasn't started from the new place yet. Your changes stay here. Tap Sync now"); // taken now, what the stopped try had put away would count as removed
+  const out: Tables = {}, its = Object.entries(find(id).cells);
+  if (its.some(([, [v]]) => boxOf(v))) throw new UserError("This app is locked, and this device doesn't have its key. Don't remove the app: your entries may still be on this device."); // as they lie they would go in as the texts themselves: the group waits for the key
+  for (const [key, cell] of its) { const [t, r, k] = parseJson(key) as [string, string, string]; ((out[t] ??= [{}])[0][r] ??= [{}])[0][k] = cell; }
   into({ crdt: [[out], [{}], 1] });
   forget(id, false);
 }

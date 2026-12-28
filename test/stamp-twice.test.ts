@@ -125,3 +125,13 @@ each("what was changed here with the clock set back stays or is asked about when
   const over = (text: string): Op[] => [["edit", "a", "s1", text], ["sync", "a"], ["sync", "b"]], x = await live([["edit", "b", "s2", "E"], ["sync", "b"], ["sync", "a"], ...waits, ["sync", "b"], ["sync", "a"], ...over("A2"), ...over("A3"), ["clock", "b", 0], ["sync", "b"], ["join", "c"], ["sync", "c"], ["sync", "a"], ["sync", "b"]]);
   expect({ lacks: x.lacks(["A3", "B", "C"]), agree: x.agree }).toEqual({ lacks: [], agree: true });
 }, 60_000);
+// quarantine: srinivas until 2027-03-31: a question too many, nothing lost. Cause: `clash` names a question by both edits, so each further text one phone writes over its own earlier one asks anew about the same text of the other phone (crdt.ts `record`). Fix: `conflicts` lists, of the open questions of one cell between the same two devices, only the one with each device's newest text (a text its own writer replaced is no choice), and `together` settles those left out with it.
+each.fails("one text of the other phone's is asked about once, against the newest here, not against each one before it", async () => {
+  const over = (text: string): Op[] => [["edit", "a", "s1", text], ["sync", "a"], ["sync", "b"]], x = await live([["edit", "b", "s2", "E"], ["sync", "b"], ["sync", "a"], ...waits, ["sync", "b"], ["sync", "a"], ...over("A2"), ...over("A3"), ["clock", "b", 0], ["sync", "b"], ["sync", "a"], ["sync", "b"]]);
+  expect(x.pairs.filter((p) => p.split("/").includes("B"))).toEqual(["A3/B"]);
+}, 60_000);
+/** `b` changes an entry, `a` has seen that and deletes it; `b` hears of it half a year later. */
+const late: Op[] = [["edit", "b", "s1", "bb"], ["sync", "b"], ["sync", "a"], ["del", "a", "s1"], ["sync", "a"], ["wait", "a", 200 * 24], ["edit", "a", "s2", "zz"], ["sync", "a"], ["sync", "b"]];
+each("relay: a deleted entry whose last change had been seen asks nothing, also half a year later", async () => expect((await live(late)).questions).toBe(0));
+// quarantine: srinivas until 2027-03-31: a question too many, nothing lost. Cause: the folder's round takes the file in and then drops the old delete's marker (`wire`, `compact`); putting that store into the kept one (device.ts `crdtCommit`, `take` with `own`) then meets a floor without a marker, and crdt.ts `dropped` asks, as if it couldn't tell. Fix: in `dropped`, leave out of `unseen` the edits the content says it has seen: `sawIt(c, cell, local) === true`.
+each.fails("folder: a deleted entry whose last change had been seen asks nothing, also half a year later", async () => expect((await live(late, "ab", "folder")).questions).toBe(0));

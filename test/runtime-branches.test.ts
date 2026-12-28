@@ -119,6 +119,12 @@ describe("remove", () => {
 });
 
 describe("patch, toggle, move, inc, reset", () => {
+  it("Save of a form open here finds its entry in the list somebody moved it to meanwhile; without that form, or in two lists, nobody guesses", async () => {
+    const save = { patch: "/rows", id: "m", with: { n: 9 } }, moved = { done: [{ id: "m", n: 1, by: "Ben" }], ui: { editing: "m" } }, no = rejected("Nothing with id m in /rows");
+    const [res, data] = await run([save], moved); expect([res, data.rows, data.done]).toEqual([ok, ROWS(), [{ id: "m", n: 9, by: "Ben" }]]);
+    expect((await run([save], { done: moved.done, draft: { id: "m" } }))[1].done).toEqual(data.done);
+    for (const d of [{ done: moved.done }, { ...moved, later: moved.done }]) expect((await run([save], d))[0]).toEqual(no);
+  });
   it("patch", async () => {
     expect((await run([{ patch: "/rows", id: "b", with: { n: 9 } }]))[1].rows).toEqual([ROWS()[0], { id: "b", n: 9 }, ROWS()[2]]);
     expect((await run([{ patch: "/o", with: { b: 2 } }, { patch: "/n", with: { b: 2 } }]))[1]).toMatchObject({ o: { a: 1, b: 2 }, n: { b: 2 } });

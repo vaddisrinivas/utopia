@@ -953,7 +953,10 @@
       "label": "Hunt"
      }
     ]
-   }
+   },
+   "x-utopia-real": [
+    "clues"
+   ]
   },
   "permissions": [
    "share",

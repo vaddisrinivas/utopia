@@ -1,6 +1,7 @@
 import type { JsonObject } from "@utopia/a2ui";
 import { isObj } from "@utopia/util/obj";
 import { RESUME } from "@utopia/util/left";
+import { hasLocked, isLocked } from "@utopia/runtime/shut";
 import { ls } from "@utopia/util/store";
 // Pick up where you left off (docs/guide/resume.md): the screen an app was on, a note when you parked it, and what changed while you were away.
 // Selected record, draft and form text already live in the app's saved data; this keeps the one thing that was not: where in the app you were.
@@ -22,14 +23,14 @@ export function endResume(id: string) {
   ls().setItem(PARKED, JSON.stringify(parkedList().filter((p) => p !== id)));
 }
 const parkedList = () => read<string[]>(PARKED, []);
-/** Apps set aside with a note, newest first. */
-export const parked = (): { app: string; note: string; at: number }[] => parkedList().flatMap((app) => { const r = resumeOf(app); return r?.parked ? [{ app, note: r.note ?? "", at: r.at }] : []; });
+/** Apps set aside with a note, newest first; Home shows it, so not what it says of an app with a lock. */
+export const parked = (): { app: string; note: string; at: number }[] => parkedList().flatMap((app) => { const r = resumeOf(app); return r?.parked ? [{ app, note: (!isLocked(app) && r.note) || "", at: r.at }] : []; });
 /** The saved screens that still exist in the app (it may have been updated since); empty when none do. */
 export const restorable = (r: Resume | null, screens: string[]): string[] => (r && screens.includes(r.stack[0]) ? r.stack.filter((s) => screens.includes(s)) : []);
 
 /** The app is shut by its own lock, or its open row is locked: its screen comes back only through the app's own Unlock. */
-export const lockedOpen = (d: JsonObject): boolean => (d.view as JsonObject | undefined)?.locked === true || lockedRow(d);
-export const lockedRow = (d: JsonObject): boolean => { const id = (d.ui as JsonObject | undefined)?.open; return !!id && Object.values(d).some((l) => Array.isArray(l) && l.some((r) => isObj(r) && r.id === id && r.locked === true)); };
+export const lockedOpen = (d: JsonObject, app: string): boolean => (d.view as JsonObject | undefined)?.locked === true || lockedRow(d, app);
+export const lockedRow = (d: JsonObject, app: string): boolean => { const id = (d.ui as JsonObject | undefined)?.open; return !!id && Object.values(d).some((l) => Array.isArray(l) && hasLocked(app, { l: l.filter((r) => isObj(r) && r.id === id) })); };
 
 /** Away for this long and Home says what happened meanwhile. */
 export const AWAY = 4 * 36e5;

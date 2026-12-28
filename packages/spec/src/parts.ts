@@ -20,7 +20,7 @@ export type Op = {
   page?: { type: "cursor" | "link" | "page"; param?: string; next?: string; max?: number; all?: boolean };
   /** The answer (after `pick`; each item of a list) reshaped with an A2UI value: `{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "${name}!"}}}`. */
   map?: unknown;
-  /** A live stream, not a call: Server-Sent Events, or a WebSocket (browsers can't set its headers: the key goes in the query). Each message is `pick`ed and `map`ped like an answer; see streamConnector. */
+  /** A live stream, not a call: Server-Sent Events, or a WebSocket (browsers can't set its headers: the key goes in the query). Each message is `pick`ed and `map`ped like an answer. Nothing in Utopia opens one yet: a call on it says so. */
   stream?: "sse" | "ws";
 };
 /**

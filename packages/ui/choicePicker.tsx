@@ -18,7 +18,7 @@ export const makeChoicePicker = <N extends Node>(deps: () => Deps<N>) => ({ def,
   const [filter, setFilter] = useState(""), [open, setOpen] = useState(false), { accent, accentText } = useAccent();
   const multiple = def.variant === "multipleSelection", menu = def.displayStyle === "menu"; // menu: one row showing the pick; the options open under it (long lists)
   const raw = node.resolve(def.value);
-  const selected = Array.isArray(raw) ? raw.map(String) : typeof raw === "string" ? [raw] : [];
+  const selected = Array.isArray(raw) ? raw.filter((v) => v != null).map(String) : typeof raw === "string" ? [raw] : [];
   const bound = node.resolve(def.options); // options may also come from data: {"@path": "/somewhere"} → [{label, value}] or plain strings
   const options = ((Array.isArray(def.options) ? def.options : Array.isArray(bound) ? bound : []) as unknown[]).map((o) => (o !== null && typeof o === "object" ? o : { label: o, value: o }) as { label?: unknown; value?: unknown }); // a list of names is its own labels
   for (const v of selected) if (v && !options.some((o) => String(o.value) === v)) options.push({ label: v, value: v }); // typed before it was a choice: still shown and pickable

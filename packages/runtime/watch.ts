@@ -2,16 +2,18 @@ import "./watchIntl";
 import { ROOT_SCOPE, evaluate, resolvePath, toBoolean, toDisplayString, type EvalContext, type JsonObject } from "@utopia/a2ui";
 import { blockMap, expandMessages } from "@utopia/spec/src/blocks";
 import { AppRuntime } from "./runtime";
+import { startData } from "./demoData";
 import { initialData, type UtopiaPackage } from "./package";
 import { acked, assemble, heard, known, late, mergeData, newer, numbered, outbox, outLetters, syncStatus, takeData, wipes } from "./watchSync";
 import { isObj } from "@utopia/util/obj";
 import { same, tryParse } from "@utopia/util/json";
+import own from "./watchWords.json";
 import { readText } from "./session/counted";
 
 /**
  * The watch's headless runtime (ADR 0074, ADR 0071): the same AppRuntime every device runs, under quickjs-ng, built into one file by scripts/watch-bundle.mjs.
  * SwiftUI draws a plain tree (`screen()`): the small A2UI subset a wrist needs, and a fallback row for anything else, never a dead screen.
- * The host (Swift) provides `host.get/set` (storage), `host.now`, `host.random`, `host.zone` (its time zone's name) and `host.fetch` (async, resolved through `__fetched`); nothing else is reachable.
+ * The host (Swift) provides `host.get/set` (storage; `lang` is the watch's language), `host.now`, `host.random`, `host.zone` (its time zone's name) and `host.fetch` (async, resolved through `__fetched`); nothing else is reachable.
  */
 type Host = { get(key: string): string | null; set(key: string, value: string): void; now(): number; random(): number; fetch(id: string, req: string): void; zone?(): string };
 declare const host: Host;
@@ -38,7 +40,7 @@ function open(pkgJson: string, dataJson?: string | null) {
   pkg = JSON.parse(pkgJson) as UtopiaPackage;
   appId = pkg.utopia.id;
   const saved = dataJson || host.get(`data:${appId}`);
-  rt = new AppRuntime(pkg, saved ? readText<JsonObject>(saved) : undefined, {
+  rt = new AppRuntime(pkg, saved ? readText<JsonObject>(saved) : startData(pkg), { // a fresh one has no examples in it, as on the phone (ADR 0077)
     save: (d) => { host.set(`data:${appId}`, JSON.stringify(d)); queue.mark(appId); }, // kept to send: now, or when this watch is paired
     toast: (m) => host.set("said", m),
     failed: (_k, m) => host.set("failed", m),
@@ -57,12 +59,15 @@ const str = (v: unknown, ctx: EvalContext) => { const x = val(v, ctx); return x 
 /** One component being drawn: its definition, where its data is read from, and how many nodes are still allowed. */
 type At = { d: Def; ctx: EvalContext; scope: EvalContext["scope"]; data: unknown; defs: Readonly<Record<string, Def>>; left: { n: number } };
 
+/** One of the watch's own lines in its language (`host.get("lang")`: "de-AT"); `part`: what the phone draws for it, by its name in the code. Both are in watchWords.json. */
+const say = (line: string, part = ""): string => { const l: Record<string, string> = (own.lang as Record<string, Record<string, string>>)[(host.get("lang") ?? "en").split(/[-_]/)[0]!] ?? {}, what = (own.what as Record<string, string>)[part]; return what ? (l["{what}: open on your phone"] ?? "{what}: open on your phone").replace("{what}", l[what] ?? what) : l[line] ?? line; };
+
 function node(defs: Readonly<Record<string, Def>>, data: unknown, id: string, scope = ROOT_SCOPE, left = { n: MAX_NODES }): Node {
   const d = defs[id];
   if (!d || --left.n < 0) return { t: "fallback", text: d ? "…" : id };
   const at: At = { d, ctx: ctxOf(data, scope), scope, data, defs, left };
   if (Object.hasOwn(DRAW, d.component)) return DRAW[d.component](at);
-  return { t: "fallback", text: str(d.label ?? d.text ?? d.title, at.ctx) || `${d.component}: open on your phone` };
+  return { t: "fallback", text: str(d.label ?? d.text ?? d.title, at.ctx) || say("Open this on your phone", d.component) };
 }
 
 /** What an action does, `go` included. */
@@ -174,7 +179,7 @@ const PHONE_ONLY = /"@call":\s*"(money|date|phone|unit)[A-Z]/;
 function screen() {
   const s = surface();
   events = new Map(); nextEv = 1;
-  if (PHONE_ONLY.test(JSON.stringify(pkg))) return JSON.stringify({ tree: { t: "fallback", text: "Open this on your phone" }, canBack: false, said: "" });
+  if (PHONE_ONLY.test(JSON.stringify(pkg))) return JSON.stringify({ tree: { t: "fallback", text: say("Open this on your phone") }, canBack: false, said: "" });
   const root = s ? node(s.components as Record<string, Def>, s.data, s.components.root ? "root" : Object.keys(s.components)[0]) : ({ t: "fallback", text: "Nothing to show" } as Node);
   return JSON.stringify({ tree: root, canBack: rt!.stack.length > 1, said: host.get("said") ?? "" });
 }
@@ -230,9 +235,8 @@ const receive = (json: string) => {
   if (id) return JSON.stringify({ app: id });
   if (acked(host, queue, json)) return "{}";
   let who = ""; try { who = String(JSON.parse(json).id); } catch { return "{}"; }
-  const t = takeData(host, json, JSON.parse(host.get(`base:${who}`) || "null"));
+  const t = takeData(host, json, JSON.parse(host.get(`base:${who}`) || "null"), (theirs) => !!hold(who, theirs));
   if (!t) return "{}";
-  if (t.theirs) hold(t.app, t.theirs);
   return JSON.stringify({ data: t.app, ack: t.ack });
 };
 /** The data held for an app (from `receive`), taken out. */

@@ -83,6 +83,10 @@ object Mailbox {
     if (o.optString("t") == "sync" && o.has("app") && o.has("data")) Watch.mergeIn(ctx, o.getString("app"), o.getString("data"))
   }
 
+  /** The room the phone says it holds, "" for none. Another than the pairing's: this phone took an older one's place and sends no newer apps. Nothing is deleted. */
+  fun heard(ctx: Context, json: String) { runCatching { JSONObject(json).getString("room") }.getOrNull()?.let { prefs(ctx).edit().putString("phone", it).apply() } }
+  fun fed(ctx: Context): Boolean = pairing(ctx)?.optString("room")?.let { it == prefs(ctx).getString("phone", it) } ?: false
+
   fun keep(ctx: Context, json: String) {
     val o = runCatching { JSONObject(json) }.getOrNull() ?: return
     if (!o.has("relay") || !newPairing(json, prefs(ctx).getString("pairing", null), prefs(ctx).getString("ended", null))) return
@@ -97,7 +101,9 @@ object Mailbox {
   fun unpair(ctx: Context) {
     val p = pairing(ctx) ?: return
     val end = JSONObject().put("v", 1).put("t", "unpair").put("room", p.getString("room"))
-    prefs(ctx).edit().putString("ended", prefs(ctx).getString("pairing", null)).remove("pairing").apply()
+    val left = pending(ctx).let { q -> q.keys().asSequence().sorted().map { q.getString(it) }.toList() }
+    prefs(ctx).edit().putString("ended", prefs(ctx).getString("pairing", null)).remove("pairing").remove("pending").apply()
+    Phone.again(ctx, left)
     Phone.tell(ctx, end)
     Thread { post(ctx, p, end.toString()) }.start()
   }

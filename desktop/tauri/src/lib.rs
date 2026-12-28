@@ -3,19 +3,20 @@
 // Only the app's own window (label "main", loading the bundled build) reaches it: the capability file names no other window and no remote URL.
 use serde_json::Value;
 use std::sync::atomic::{AtomicU32, Ordering};
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{webview::PageLoadEvent, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_deep_link::DeepLinkExt;
 
 mod links;
 mod menu;
 mod ops;
 
-/// Added at document start, as desktop/mac/shim.js is: one frozen global, and window.print() goes to the system's print dialog.
+/// Added at document start, as desktop/mac/shim.js is: one frozen global, and window.print() goes to the system's print dialog
+/// (on Windows it does so itself, and the shell's own print calls it: replaced, the two would call each other for ever).
 const SHIM: &str = r#"(() => {
   const i = window.__TAURI_INTERNALS__;
   const call = (op, args) => i.invoke("bridge", { op: String(op), args: args ?? {} });
   Object.defineProperty(window, "utopiaDesktop", { value: Object.freeze({ call }) });
-  window.print = () => void call("print").catch(() => undefined);
+  if (!/Windows/.test(navigator.userAgent)) window.print = () => void call("print").catch(() => undefined);
 })();"#;
 
 #[tauri::command]
@@ -58,6 +59,10 @@ pub fn run() {
                 .inner_size(1100.0, 760.0)
                 .min_inner_size(360.0, 480.0)
                 .initialization_script(SHIM)
+                .on_page_load(|w, p| match p.event() {
+                    PageLoadEvent::Started => ops::page_gone(),
+                    PageLoadEvent::Finished => menu::loaded(w.app_handle()),
+                })
                 .build()?;
             // UTOPIA_AT=x,y puts the window there: checks run it on a virtual display nobody looks at (scripts/vmac.sh does the same for the Mac app)
             if let Some((x, y)) = std::env::var("UTOPIA_AT").ok().and_then(|v| v.split_once(',').and_then(|(x, y)| Some((x.parse::<f64>().ok()?, y.parse::<f64>().ok()?)))) {

@@ -2,7 +2,7 @@
 // A core rewrite step must keep it green. Changed an app, or the core, on purpose?   npm run golden:update
 // One app: APPS=notes npx vitest run test/golden.[0-9].test.ts · shards: test/golden.<n>.test.ts import this body with GOLDEN_SHARD=n/6 · each app twice in one process: GOLDEN_TWICE=1
 import { loadTypes } from "@utopia/runtime/typefns";
-import { catalogApps, catalogV2 } from "../scripts/lib/catalog";
+import { KEPT, catalogApps, catalogV2 } from "../scripts/lib/catalog";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
@@ -31,7 +31,7 @@ const files = new Map(catalogV2().map((p) => [p.utopia.id, p]));
 const catalog = new Map(catalogApps().map((p) => [p.utopia.id, p]));
 const only = process.env.APPS?.split(",");
 const [shard, of] = (process.env.GOLDEN_SHARD ?? "0/1").split("/").map(Number);
-const picked = [...catalog.values()].filter((p, i) => i % of === shard && (!only || only.some((o: string) => p.utopia.id.startsWith(o))));
+const picked = [...catalog.values()].filter((p, i) => i % of === shard && (only ? only.some((o: string) => p.utopia.id.startsWith(o)) : KEPT.has(p.utopia.id)));
 const exact = exactIds([...catalog.keys()]); // flagships + one per family: an exact golden file; the rest are held to invariants (below)
 const apps = picked.filter((p) => exact.has(p.utopia.id)), rest = picked.filter((p) => !exact.has(p.utopia.id));
 const counts = { screens: 0, nodes: 0, actions: 0, headless: 0, expressions: 0 };
@@ -78,7 +78,7 @@ if (rest.length) it(`other apps [shard ${shard + 1}/${of}]: spec 2 file loads, s
 }, 900_000);
 
 /** The catalog: its components and functions, and how many apps use each (a swap must keep every used one). */
-if (!only && shard === 0 && !process.env.LANE_CHECK) it("catalog", async () => {
+if (!only && shard === 0) it("catalog", async () => {
   const comps = new Map<string, number>(), fns = new Map<string, number>();
   for (const p of catalog.values()) {
     const types = new Set(p.messages.flatMap((m) => ("createSurface" in m ? m.createSurface.components ?? [] : "updateComponents" in m ? m.updateComponents.components : []).map((c) => c.component)));

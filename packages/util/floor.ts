@@ -14,6 +14,10 @@ export const waitsWhile = (f: () => boolean) => void (waits = f);
 export const waiting = () => waits();
 /** Nothing runs and nothing is written: code older than its data, or the signed version not here yet. */
 export const shut = () => tooNew() || waits();
+/** An iPhone's new install found keys of an earlier one: "1" until the person says what to do with them, "0" once they are used (native/newInstall.ts). */
+export const BEFORE = "utopia:before";
+/** Nothing runs before that answer. Not part of shut(): the store would refuse the answer too. */
+export const unanswered = () => ls()?.getItem(BEFORE) === "1";
 // What a lock or an erase writes passes: a device can always be locked and erased. Removing is never refused.
 const PASSES = /^utopia:(held|orders|packet|lockNames|phonefind|wiped|erased|stayOut|tried|erasing(:.*)?)$/;
 /** The bolt: the store refuses this write. */

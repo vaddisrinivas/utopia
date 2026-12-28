@@ -2453,6 +2453,12 @@
          "else": "Unlocked"
         }
        }
+      },
+      {
+       "call": "ring"
+      },
+      {
+       "call": "db_remind"
       }
      ]
     }
@@ -2673,10 +2679,22 @@
       {
        "native": "notify",
        "args": {
+        "id": {
+         "@path": "/view/page/rid"
+        },
         "title": {
-         "@call": "formatString",
+         "@call": "if",
          "args": {
-          "value": "${/view/page/icon} ${/view/page/title}"
+          "condition": {
+           "@path": "/view/page/locked"
+          },
+          "then": "Notes",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/view/page/icon} ${/view/page/title}"
+           }
+          }
          }
         },
         "body": "A note in Notes",
@@ -2698,6 +2716,9 @@
        },
        "then": [
         {
+         "call": "ring"
+        },
+        {
          "toast": "That time has passed"
         }
        ],
@@ -2710,6 +2731,9 @@
          "with": {
           "remind": {
            "@path": "/ui/when"
+          },
+          "rid": {
+           "@path": "/ui/set"
           }
          }
         },
@@ -4978,6 +5002,52 @@
      "set": "/ui/sy",
      "to": []
     }
+   ],
+   "ring": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/page/rid"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@path": "/view/page/rid"
+        },
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/view/page/locked"
+          },
+          "then": "Notes",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/view/page/icon} ${/view/page/title}"
+           }
+          }
+         }
+        },
+        "body": "A note in Notes",
+        "at": {
+         "@path": "/view/page/remind"
+        }
+       }
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -5001,7 +5071,8 @@
     "trashed": "bool",
     "children": "text",
     "parent": "text",
-    "blocks": "text"
+    "blocks": "text",
+    "rid": "text"
    },
    "checks": {
     "page": "text",
@@ -5076,7 +5147,6 @@
     "checks",
     "views",
     "tagset",
-    "templates",
     "books",
     "quotes"
    ],
@@ -5222,7 +5292,10 @@
       ]
      }
     ]
-   }
+   },
+   "x-utopia-real": [
+    "templates"
+   ]
   },
   "permissions": [
    "share",
@@ -11369,7 +11442,8 @@
       "trashed": false,
       "children": "x",
       "parent": "x",
-      "blocks": "x"
+      "blocks": "x",
+      "rid": "x"
      }
     ],
     "checks": [

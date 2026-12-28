@@ -31,20 +31,27 @@ const col = (r: Row, k: string) => str(r[k] ?? r[k.toLowerCase()]);
 const csvOut = (head: string[], rows: Row[], f: (r: Row) => unknown[]) => toCsv([head, ...rows.map(f)]);
 
 // --- vCard (contacts) ---
+// vCard 2.1 (old Android, Outlook) made readable to ical.js: quoted-printable decoded and re-escaped, a bare parameter named
+const v21 = (s: string) => !/^VERSION:2\.1/im.test(s) ? s : s.replace(/^([^:\r\n]*QUOTED-PRINTABLE[^:\r\n]*):((?:.*=\r?\n)*.*)$/gim, (_, head: string, value: string) => {
+  const utf = new TextDecoder(), latin = !/CHARSET=(?!UTF-8)/i.test(head) ? null : (b: Uint8Array) => String.fromCharCode(...b);
+  const whole = !/(^|\.)(N|ADR|ORG)[;:]/i.test(`${head}:`), part = (v: string) => v.replace(/\\;/g, ";").replace(/(?:=[0-9A-F]{2})+/gi, (run) => (latin ?? ((b: Uint8Array) => utf.decode(b)))(Uint8Array.from(run.slice(1).split("="), (h) => parseInt(h, 16)))).replace(whole ? /[\\,]/g : /[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  return `${head}:${value.replace(/=\r?\n/g, "").split(whole ? /$^/ : /(?<!\\);/).map(part).join(";")}`;
+}).replace(/^[^:\r\n]+:/gm, (head) => head.replace(/;([^;=:]+)(?=[;:])/g, (_, v: string) => `;${/^(QUOTED-PRINTABLE|BASE64|B)$/i.test(v) ? "ENCODING" : "TYPE"}=${v}`));
 const vcard: Format = {
   id: "vcard", label: "vCard", ext: "vcf", mime: "text/vcard",
   read: (d) => {
-    const j = ICAL.parse(text(d)), cards = (Array.isArray(j[0]) ? j : [j]) as unknown[][];
+    const j = ICAL.parse(v21(text(d))), cards = (Array.isArray(j[0]) ? j : [j]) as unknown[][];
     return cards.filter((c) => c[0] === "vcard").map((c) => {
       const v = new ICAL.Component(c as never), all = (n: string) => v.getAllProperties(n).map((p) => str(p.getFirstValue())).filter(Boolean);
       const adr = v.getAllProperties("adr").map((p) => arr(p.getFirstValue()).map(str).filter(Boolean).join(", "));
-      return clean({ externalId: v.getFirstPropertyValue("uid"), title: v.getFirstPropertyValue("fn") || all("n")[0], phone: one(all("tel")), email: one(all("email")), org: one(arr(v.getFirstPropertyValue("org")).map(str)), role: v.getFirstPropertyValue("title"), birthday: str(v.getFirstPropertyValue("bday")), address: one(adr), url: one(all("url")), notes: v.getFirstPropertyValue("note"), labels: all("categories").flatMap((s) => s.split(",")) });
+      return clean({ externalId: v.getFirstPropertyValue("uid"), title: v.getFirstPropertyValue("fn") || arr(v.getFirstPropertyValue("n")).slice(0, 2).reverse().filter(Boolean).join(" "), phone: one(all("tel")), email: one(all("email")), org: one(arr(v.getFirstPropertyValue("org")).map(str)), role: v.getFirstPropertyValue("title"), birthday: str(v.getFirstPropertyValue("bday")), address: one(adr), url: one(all("url")), notes: v.getFirstPropertyValue("note"), labels: v.getAllProperties("categories").flatMap((p) => p.getValues().flatMap((s) => str(s).split(","))).filter(Boolean) });
     });
   },
   write: (rows) => rows.map((r) => {
     const p: unknown[][] = [["version", {}, "text", "4.0"], ["fn", {}, "text", str(r.title ?? r.name)]];
     const add = (n: string, v: unknown, type = "text") => arr(v).forEach((x) => x !== "" && p.push([n, {}, type, str(x)]));
     add("tel", r.phone, "uri"); add("email", r.email); add("org", r.org); add("title", r.role); add("bday", r.birthday, "date-and-or-time"); add("adr", r.address); add("url", r.url, "uri"); add("note", r.notes ?? r.text); add("uid", r.id ?? r.externalId);
+    if (arr(r.labels).length) p.push(["categories", {}, "text", ...arr(r.labels).map(str)]);
     return ICAL.stringify(["vcard", p, []] as never).trim();
   }).join("\r\n") + "\r\n",
 };
@@ -53,7 +60,7 @@ const vcard: Format = {
 const ical: Format = { id: "ical", label: "iCalendar", ext: "ics", mime: "text/calendar", read: (d) => readIcs(text(d)).map((e) => clean({ ...e, externalId: e.uid })), write: (rows) => writeIcs(rows.map((r) => ({ ...r, uid: r.uid ?? r.externalId }))) };
 
 // --- GPX 1.1 (routes and waypoints) ---
-const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", isArray: (n) => ["wpt", "trk", "trkseg", "trkpt", "rte", "rtept"].includes(n) });
+const xml = new XMLParser({ htmlEntities: true, parseTagValue: false, ignoreAttributes: false, attributeNamePrefix: "@_", isArray: (n) => ["wpt", "trk", "trkseg", "trkpt", "rte", "rtept"].includes(n) });
 const pt = (p: Row) => [Number(p["@_lon"]), Number(p["@_lat"]), ...(p.ele != null ? [Number(p.ele)] : [])];
 const gpx: Format = {
   id: "gpx", label: "GPX", ext: "gpx", mime: "application/gpx+xml",
@@ -91,7 +98,7 @@ const fit: Format = {
       if (e) return void (failed = String(e));
       const recs = arr(obj(data).records ?? obj(obj(data).messages).record).map(obj).filter((r) => r.position_lat != null), s = obj(arr(obj(data).sessions ?? obj(obj(data).messages).session)[0]);
       const c = recs.map((r) => [Number(r.position_long), Number(r.position_lat), ...(r.altitude != null ? [Number(r.altitude)] : [])]), times = recs.map((r) => new Date(r.timestamp as string).toISOString());
-      const dist = s.total_distance != null ? Math.round(Number(s.total_distance) * 100) / 100 : lineKm(c); // the FIT unit for a session's distance is km after the parser's conversion
+      const dist = s.total_distance != null ? Math.round(Number(s.total_distance) / 10) / 100 : lineKm(c); // the parser gives metres, like the altitude
       out = [clean({ kind: "track", title: str(s.sport || "activity"), date: times[0] ?? (s.start_time ? new Date(s.start_time as string).toISOString() : ""), distance: dist, minutes: Math.round(Number(s.total_timer_time ?? s.total_elapsed_time ?? (times.length > 1 ? (Date.parse(times.at(-1)!) - Date.parse(times[0])) / 1000 : 0)) / 60), heartRate: s.avg_heart_rate, calories: s.total_calories, track: { type: "LineString", coordinates: c }, times })];
     });
     if (failed) throw new Error(failed);
@@ -115,9 +122,9 @@ const markdown: Format = {
     const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(doc);
     let front: Row = {};
     if (m) { try { front = obj(yamlParse(m[1])); } catch { /* not YAML: left in the text */ } }
-    const body = (m && Object.keys(front).length ? m[2] : doc).trim(), head = /^#\s+(.+)$/m.exec(body);
+    const body = (m && Object.keys(front).length ? m[2] : doc).trim(), head = /^#[ \t]+(.+)/.exec(body); // only a first line is the title; code is not text to take tags from
     const { tags, tag, ...rest } = front;
-    return clean({ ...rest, title: front.title ?? head?.[1]?.trim(), text: head && !front.title ? body.replace(head[0], "").trim() : body, labels: [...words(tags), ...words(tag), ...[...body.matchAll(/(?:^|\s)#([\p{L}\d_/-]+)/gu)].map((x) => x[1])].filter((x, i, a) => a.indexOf(x) === i) });
+    return clean({ ...rest, title: front.title ?? head?.[1]?.trim(), text: head && !front.title ? body.replace(head[0], "").trim() : body, labels: [...words(tags), ...words(tag), ...[...body.replace(/```[\s\S]*?```|`[^`\n]*`/g, " ").matchAll(/(?:^|\s)#([\p{L}\d_/-]+)/gu)].map((x) => x[1])].filter((x, i, a) => a.indexOf(x) === i) });
   }),
   write: (rows) => rows.map((r) => {
     const { id: _i, title, text: t, body, notes, labels, $raw: _r, ...rest } = r, front = clean({ title, tags: arr(labels), ...rest });
@@ -150,10 +157,10 @@ const linear: Format = {
 const anki: Format = {
   id: "anki", label: "Anki", ext: "txt", mime: "text/tab-separated-values",
   read: (d) => {
-    const lines = text(d).split(/\r?\n/), dir = lines.filter((l) => l.startsWith("#")).join("\n"), sep = /#separator:(\w+)/.exec(dir)?.[1].toLowerCase() ?? "tab", html = /#html:true/i.test(dir);
+    const lines = text(d).split(/\r?\n/), body = lines.findIndex((l) => !/^#(separator|html|tags|columns|notetype|deck|if matches|(tags|deck|notetype|guid) column):/i.test(l)), dir = lines.slice(0, body < 0 ? lines.length : body).join("\n"), sep = /#separator:(\w+)/.exec(dir)?.[1].toLowerCase() ?? "tab", html = /#html:true/i.test(dir);
     // Anki says in the header which columns are not the note's fields; front and back are the first two that are left
     const at = (k: string) => Number(new RegExp(`#${k} column:(\\d+)`).exec(dir)?.[1] ?? 0), tagCol = at("tags"), deckCol = at("deck"), guidCol = at("guid"), meta = [tagCol, deckCol, guidCol, at("notetype")];
-    return parseCsv(lines.filter((l) => !l.startsWith("#")).join("\n"), sep === "tab" ? "\t" : sep === "semicolon" ? ";" : sep === "comma" ? "," : sep === "space" ? " " : "|").filter((r) => r.some(Boolean)).map((r) => {
+    return parseCsv(lines.slice(body < 0 ? lines.length : body).join("\n"), sep === "tab" ? "\t" : sep === "semicolon" ? ";" : sep === "comma" ? "," : sep === "space" ? " " : "|").filter((r) => r.some(Boolean)).map((r) => {
       const [front, back] = r.filter((_, i) => !meta.includes(i + 1)).map((v) => (html ? ankiText(v) : v));
       return clean({ externalId: r[guidCol - 1], deck: r[deckCol - 1], front, back, labels: tagCol ? words(r[tagCol - 1]) : [] });
     });
@@ -181,7 +188,7 @@ const recipe: Format = {
   read: (d) => {
     const t = text(d), blocks = t.trimStart().startsWith("<") ? [...t.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]) : [t];
     const found = (v: unknown): Row[] => arr(v).map(obj).flatMap((n) => [...(arr(n["@type"]).includes("Recipe") ? [n] : []), ...found(n["@graph"])]);
-    return blocks.flatMap((b) => { try { return found(JSON.parse(b)); } catch { return []; } }).map((r) => clean({ title: r.name, notes: r.description, ingredients: arr(r.recipeIngredient).map(str), steps: steps(r.recipeInstructions), minutes: mins(r.totalTime) || mins(r.cookTime) + mins(r.prepTime) || "", servings: str(arr(r.recipeYield)[0]), author: str(obj(arr(r.author)[0]).name ?? arr(r.author)[0]), category: str(arr(r.recipeCategory)[0]), labels: csv(r.keywords), image: str(arr(obj(arr(r.image)[0]).url ?? arr(r.image)[0])[0]), url: r.url ?? r["@id"], calories: obj(r.nutrition).calories }));
+    return blocks.flatMap((b) => { try { return found(JSON.parse(b, (_, v) => (typeof v === "string" && /&#?\w+;/.test(v) ? ankiText(v) : v))); } catch { return []; } }).map((r) => clean({ title: r.name, notes: r.description, ingredients: arr(r.recipeIngredient).map(str), steps: steps(r.recipeInstructions), minutes: mins(r.totalTime) || mins(r.cookTime) + mins(r.prepTime) || "", servings: str(arr(r.recipeYield)[0]), author: str(obj(arr(r.author)[0]).name ?? arr(r.author)[0]), category: str(arr(r.recipeCategory)[0]), labels: csv(r.keywords), image: str(arr(obj(arr(r.image)[0]).url ?? arr(r.image)[0])[0]), url: r.url ?? r["@id"], calories: obj(r.nutrition).calories }));
   },
   write: (rows) => JSON.stringify(rows.map((r) => ({ "@context": "https://schema.org", "@type": "Recipe", name: str(r.title ?? r.name), description: str(r.notes), recipeIngredient: arr(r.ingredients).map(str), recipeInstructions: arr(r.steps).map((s) => ({ "@type": "HowToStep", text: str(s) })), ...(r.minutes ? { totalTime: `PT${Number(r.minutes)}M` } : {}), ...(r.servings ? { recipeYield: str(r.servings) } : {}), ...(r.author ? { author: { "@type": "Person", name: str(r.author) } } : {}), ...(r.url ? { url: str(r.url) } : {}), ...(arr(r.labels).length ? { keywords: arr(r.labels).join(", ") } : {}) })), null, 2),
 };

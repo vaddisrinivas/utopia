@@ -77,6 +77,7 @@ body[data-screen="hub"] #buttons { display: none; }
 .ar-bar button.on { background: var(--accent); color: #1b1630; }
 body.in-ar .ar-hint { display: block; } body.in-ar .ar-bar { display: flex; }
 body.in-ar #buttons, body.in-ar #coach, body.xr #tools { display: none; }
+body.in-ar #ui { pointer-events: auto; } /* the overlay's root: pinch, twist and drag are read there */
 body.in-ar #hud { pointer-events: none; }
 @media (min-width: 900px) { #score { font-size: 64px; } .hubhead h1 { font-size: 72px; } .icon { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

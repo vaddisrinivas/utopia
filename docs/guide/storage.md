@@ -200,7 +200,7 @@ Afterwards Utopia shows what the removed device did in the last 14 days: what it
 
 Your other devices ask before they follow: "Was that you?". Until you answer, they keep their data and send nothing.
 
-**You deleted Utopia from an iPhone without resetting the iPhone?** Its keys and sign-ins stay in that iPhone's Keychain.
+**You deleted Utopia from an iPhone without resetting the iPhone?** Its keys and sign-ins stay in that iPhone's Keychain. When Utopia 2.8.10 or later is installed there again, it removes the sign-ins to other services and asks whoever holds the iPhone about the keys to your synced data: **Use what was here before** or **Start fresh**. Only resetting the iPhone removes everything.
 
 - On another device, open **Settings → Devices** and remove that iPhone. Removing it ends its access to your Utopia data.
 - Sign-ins to other services you change there: the storage or cloud login, connected accounts, the AI key, the webhook key. For a shared app you own, **Stop sharing** and share it again.

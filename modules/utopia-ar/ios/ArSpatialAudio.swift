@@ -29,23 +29,32 @@ final class ArSpatialAudio {
 
   static func path(_ uri: String) -> String { uri.hasPrefix("file://") ? (URL(string: uri)?.path ?? uri) : uri }
 
+  /// The whole file in one channel, as a place in the room has: a player ends the app when its buffer has more channels than its connection.
+  static func mono(_ file: AVAudioFile) -> AVAudioPCMBuffer? {
+    let from = file.processingFormat
+    guard file.length > 0, let all = AVAudioPCMBuffer(pcmFormat: from, frameCapacity: AVAudioFrameCount(file.length)), (try? file.read(into: all)) != nil else { return nil }
+    if from.channelCount == 1 { return all }
+    guard let to = AVAudioFormat(standardFormatWithSampleRate: from.sampleRate, channels: 1), let one = AVAudioPCMBuffer(pcmFormat: to, frameCapacity: all.frameLength), let x = all.floatChannelData, let y = one.floatChannelData else { return nil }
+    one.frameLength = all.frameLength
+    let n = Int(from.channelCount), step = all.stride
+    for i in 0..<Int(all.frameLength) { y[0][i] = (0..<n).reduce(Float(0)) { $0 + x[$1][i * step] } / Float(n) }
+    return one
+  }
+
   /// Builds the graph for `scene.audio`; a source whose file can't be opened is skipped (named in `skipped`). Returns how many sources are wired. Nothing plays until `start()`.
   @discardableResult func load(_ audio: [SceneAudio]) -> Int {
     for s in audio {
       guard let file = try? AVAudioFile(forReading: URL(fileURLWithPath: ArSpatialAudio.path(s.uri))) else { skipped.append(s.id); continue }
       let node = AVAudioPlayerNode()
       engine.attach(node)
-      let format = file.processingFormat
-      engine.connect(node, to: environment, format: format.channelCount == 1 ? format : AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 1))
+      let sound = ArSpatialAudio.mono(file)
+      engine.connect(node, to: environment, format: sound?.format ?? file.processingFormat)
       node.sourceMode = s.spatial ? .spatializeIfMono : .bypass
       node.renderingAlgorithm = .HRTFHQ
       node.position = AVAudio3DPoint(x: s.position[safe: 0], y: s.position[safe: 1], z: s.position[safe: 2])
       node.volume = s.volume
-      if s.loop, let buf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)), (try? file.read(into: buf)) != nil {
-        node.scheduleBuffer(buf, at: nil, options: .loops)
-        scheduled.insert(s.id)
-      } else if let buf = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)), (try? file.read(into: buf)) != nil {
-        node.scheduleBuffer(buf, at: nil, options: [])
+      if let sound {
+        node.scheduleBuffer(sound, at: nil, options: s.loop ? .loops : [])
         scheduled.insert(s.id)
       }
       players[s.id] = node

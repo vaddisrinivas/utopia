@@ -21,6 +21,13 @@ describe("canonical order (U079)", () => {
 });
 
 describe("rename (U074)", () => {
+  it("renames an action where keys, settings and widgets name it, not another app's of the same name", () => {
+    const base = { name: "A", description: "", messages: [], utopia: { v: 1, id: "a", actions: { go: [] }, keys: { n: "go", m: { action: "go", label: "Go" } }, settings: [{ type: "button", label: "Go", run: "go" }],
+      widgets: [{ id: "w", actions: ["go"], buttons: [{ label: "x", app: "a", action: "go" }, { label: "y", app: "b", action: "go" }] }], contributes: { shortcuts: [{ label: "Go", action: "go" }] } } };
+    const out = JSON.stringify(rename(base as never, parseRename("action:go=start")).app);
+    expect(out.match(/"go"/g)).toEqual(['"go"']); // app b's own
+    expect(out).toContain('"app":"b","action":"go"');
+  });
   it("renames an action in its key, buttons, calls and schedules", () => {
     const act = Object.keys(jobs.utopia.actions).find((k) => JSON.stringify(jobs).includes(`"name":"${k}"`))!;
     const { app: out, changes } = rename(jobs, parseRename(`action:${act}=renamedAction`));

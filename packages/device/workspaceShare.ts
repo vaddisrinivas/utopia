@@ -19,6 +19,7 @@ import { ending, heardFirst } from "./managedRounds";
 import { door } from "./shareDoor";
 import { rightEnded } from "./shareRounds";
 import { erases, leave as forgetWs, others, unique } from "./workspace";
+import { nameForOthers } from "@utopia/runtime/descriptor";
 
 export const indexId = (ws: string) => `ws-${ws}`;
 export const isIndex = isWorkspaceList;
@@ -85,7 +86,7 @@ export async function share(ws: string, relay = usualRelay()) {
   need("workspaceShareAndHandOver");
   const r = record(ws), id = indexId(ws), name = r.name ?? "";
   if (!library.get(id)) library.install(indexApp(ws, name), "");
-  if (!shareOf(ws)) await library.share(id, relay, "").catch((e) => { if (!shareOf(ws)) throw e; }); // no relay just now: the share is made and goes out with the next sync
+  if (!shareOf(ws)) await library.share(id, relay, nameForOthers()).catch((e) => { if (!shareOf(ws)) throw e; }); // no relay just now: the share is made and goes out with the next sync
   workspaces.set({ ...record(ws), share: { role: "owner", owner: shareOf(ws)!.owner } });
   change(ws, (i) => ({ ...i, name, apps: [...i.apps, ...going(ws).filter((g) => g.state === "goes" && !i.apps.some((x) => x.id === g.id)).map((g) => row(ws, g.id))] }));
 }

@@ -60,12 +60,13 @@ const LEDGER = "utopia:invites", ls = () => globalThis.localStorage;
 type Made = Record<string, { uses: number; exp: number; n: number }>;
 const made = (now = Date.now()): Made => { try { return Object.fromEntries(Object.entries(JSON.parse(ls().getItem(LEDGER) ?? "{}") as Made).filter(([, e]) => e.exp > now)); } catch { return {}; } };
 const keep = (m: Made) => { try { ls().setItem(LEDGER, JSON.stringify(m)); } catch { /* no storage here (a test, a worker): uses aren't counted */ } };
-/** Counts one person let in on this invite. Throws once its uses are gone or its time is up; an invite this device didn't make (an old link, another device's) isn't counted. */
-export function spend(id: string, now = Date.now()) {
+/** Counts one person let in on this invite. Throws once its uses are gone or its time is up; an invite this device didn't make (an old link, another device's) isn't counted. Returns what takes the count back, for someone who didn't get in after all. */
+export function spend(id: string, now = Date.now()): () => void {
   const all = made(now), e = all[id];
-  if (!e) { if (made(0)[id]) throw new UserError("That invite has expired: ask for a new one"); return; }
+  if (!e) { if (made(0)[id]) throw new UserError("That invite has expired: ask for a new one"); return () => undefined; }
   if (e.n >= e.uses) throw new UserError("That invite was already used: ask for a new one");
   keep({ ...all, [id]: { ...e, n: e.n + 1 } });
+  return () => { const { [id]: had, ...rest } = made(now); if (had) keep({ ...rest, [id]: { ...had, n: had.n - 1 } }); };
 }
 
 /** What a link, QR or pasted code says. Throws for anything else, a forged or changed invite, and an expired one. */

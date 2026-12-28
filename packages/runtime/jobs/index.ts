@@ -134,7 +134,7 @@ export async function dispatch(jobs: Job[], e: Event, d: Deps, now = Date.now())
 async function runCode(job: Job, e: Event, d: Deps, exec: ActionPort["run"], now: number): Promise<string> {
   void now;
   const sb = await createSandbox({
-    permissions: ["call", "fetch"], backend: "inline", limits: { wallMs: 10_000 },
+    permissions: ["call", "fetch"], limits: { wallMs: 10_000 },
     hostFunctions: {
       call: { permission: "call", fn: async (cap, args) => (await exec(String(cap), args as unknown, `server:${job.id}`)) as WJson ?? null },
       fetchWith: { permission: "fetch", fn: async (name, url, init) => {

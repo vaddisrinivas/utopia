@@ -1,4 +1,5 @@
 import { createElement, type ComponentType } from "react";
+import type { JsonObject } from "@utopia/a2ui";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 
 /**
@@ -75,13 +76,17 @@ export const CODE_TOOL = "javascript-playground";
 
 /** True only for an unmodified built-in tool app (same id and same package), so a look-alike can't skip consent. */
 export const isToolApp = (p: UtopiaPackage) => { const t = p.utopia.id.startsWith("tool-") && toolApps().find((a) => a.utopia.id === p.utopia.id); return !!t && JSON.stringify(t) === JSON.stringify(p); };
-/** Installed tool apps are saved copies: bring any out-of-date one up to the current built-in version. Returns how many changed. */
-export function refreshToolApps(lib: { all(): UtopiaPackage[]; install(p: UtopiaPackage): void }) {
+/** Installed tool apps are saved copies: bring any out-of-date one up to the current built-in version. Returns how many changed. Passwords and keys an older version saved with its data go. */
+export function refreshToolApps(lib: { all(): UtopiaPackage[]; install(p: UtopiaPackage): void; change?(id: string, edit: (now: JsonObject) => JsonObject | void): unknown }) {
   const mine = lib.all().filter((a) => a.utopia.id.startsWith("tool-"));
   if (!mine.length) return 0;
   const now = new Map(toolApps().map((a) => [a.utopia.id, a]));
   const stale = mine.flatMap((a) => { const t = now.get(a.utopia.id); return t && JSON.stringify(t) !== JSON.stringify(a) ? [t] : []; });
   stale.forEach((t) => lib.install(t));
+  for (const { utopia: { id } } of mine) {
+    const secret = Object.keys((now.get(id)?.messages[0] as { createSurface?: { dataModel?: { $session?: object } } } | undefined)?.createSurface?.dataModel?.$session ?? {});
+    if (secret.length) lib.change?.(id, (d) => (secret.some((k) => k in ((d.in ?? {}) as object)) ? { in: Object.fromEntries(Object.entries(d.in as JsonObject).filter(([k]) => !secret.includes(k))) as JsonObject } : undefined));
+  }
   return stale.length;
 }
 

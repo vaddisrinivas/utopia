@@ -1,4 +1,5 @@
 import MDI from "@expo/vector-icons/MaterialCommunityIcons";
+import { I18nManager } from "react-native";
 import { canonical } from "./glyphNames";
 import { looksLikeGlyph } from "@utopia/blocks/mark";
 import { theme } from "@utopia/theme/theme";
@@ -13,8 +14,14 @@ export { looksLikeGlyph };
 const known = MDI.glyphMap as Record<string, number>;
 /** The MDI name for any name given: a bare MDI name, an `mdi:` one, or an older name; undefined when the set has no such icon. */
 const glyphName = (name: string): string | undefined => {
-  const n = canonical(name);
+  const n = name === "receipt" ? "receipt-text-outline" : canonical(name); // the set's own "receipt" is one filled block: at an app's size a plain square
   return n in known ? n : undefined;
 };
+/** An icon as the font's own letter, for what the system draws itself (Android's shortcuts); "" when the set has none. */
+export const glyphChar = (name: string) => { const n = glyphName(name); return n ? String.fromCodePoint(known[n]!) : ""; };
+/** Whether the page reads from right to left. */
+export const rtl = () => I18nManager.isRTL || globalThis.document?.documentElement?.dir === "rtl";
+/** "Next" and "back" point the other way where people read from right to left. */
+const turned = (n: string) => /^(chevron|arrow)-(left|right)(-|$)/.test(n) && rtl() ? { transform: [{ scaleX: -1 }] } : undefined;
 /** An icon of the set; an unknown name draws a neutral shape instead of nothing. Hidden from readers: the control it sits in is named by its words. */
-export const glyph = (name: string, size: number = theme.icon.lg, color: string = theme.color.text) => <MDI name={(glyphName(name) ?? "shape-outline") as never} size={size} color={color} aria-hidden />;
+export const glyph = (name: string, size: number = theme.icon.lg, color: string = theme.color.text) => { const n = glyphName(name) ?? "shape-outline"; return <MDI name={n as never} size={size} color={color} style={turned(n)} aria-hidden />; };

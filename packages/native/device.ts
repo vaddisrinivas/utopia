@@ -1,5 +1,6 @@
 import { log } from "@utopia/net/log";
 import { UserError, nm, speechTag, w } from "@utopia/util/say";
+import { toast } from "@utopia/util/toast";
 import { icsLeftOut, parseRule } from "@utopia/blocks/calendar";
 import { AudioModule, RecordingPresets, createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioRecorder } from "expo-audio";
 import * as Battery from "expo-battery";
@@ -28,8 +29,8 @@ import * as Speech from "expo-speech";
 import { Alert, AppState, Linking, Platform, Share } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core"; // what "expo" re-exports; unit tests can load this one
 import { webPasskey } from "@utopia/sync/webPasskey";
-import { workOf } from "@utopia/net/manage";
 import { canCheck, isLocked } from "@utopia/sync/applock";
+import { hasLocked, openRows } from "@utopia/runtime/shut";
 import { setHardware } from "@utopia/runtime/descriptor";
 import { hold } from "@utopia/util/held";
 import { webHeading, webMotion } from "./webSensors";
@@ -43,8 +44,9 @@ import { gltfProblem } from "@utopia/blocks/scene3d";
 import { modelExt } from "@utopia/ai/text3d";
 import { openFolder } from "@utopia/sync/store";
 import { homeStore } from "@utopia/sync/sealed";
+import { shownFor } from "./deviceModule";
 import { remind, when } from "./reminders";
-import { hand, mayDrop, mustOwn, nameFor, ownArgs, owns } from "./ownFiles";
+import { hand, mayDrop, mustOwn, nameFor, ownArgs, owns, sinceMoved } from "./ownFiles";
 import "./calendarContacts";
 import "./nfc";
 import { b64, unb64 } from "@utopia/util/bytes";
@@ -57,7 +59,7 @@ import type { Solo } from "@utopia/device/solo"; // the runtime pieces load lazi
 import { link } from "@utopia/util/brand";
 import { sendFile } from "@utopia/sync/files";
 import { giveFile, showPlaying } from "@utopia/sync/browser";
-import { desktop, desktopFile, fileUrl, onDesktop } from "@utopia/sync/desktop";
+import { desktop, desktopFile, fileUrl, onDesktop, type Desktop } from "@utopia/sync/desktop";
 import { fetchBlob, NO_HOME } from "@utopia/sync/blobs";
 import { elsewhere } from "@utopia/util/elsewhere";
 import { defineNative, natives, type Call } from "./registry";
@@ -180,6 +182,15 @@ export async function modelUri(src: string): Promise<string> {
   const n = fileOf(src);
   return n ? (await kept.url(n)) ?? fetchFile(n) : src;
 }
+/** Keeps a finished recording: one too big to go to the other devices stays on this phone, and says so, or goes to the browser's downloads, never lost for its size. */
+const keepTape = (uri: string, ext: string, app: string, media: boolean) => keep(uri, ext, app, media && (isWeb() || (new File(uri).size ?? 0) <= MAX)).then((kept) => {
+  if (!isWeb() && !fileOf(kept)) toast(w("This device only"));
+  return kept;
+}, (e) => {
+  if (!media || !isWeb()) throw e;
+  Object.assign(document.createElement("a"), { href: uri, download: "recording" }).click();
+  throw e;
+});
 async function playable(uri: string) {
   if (uri.startsWith("blob:")) await fetch(uri).catch(() => Promise.reject(new Error("That sound is gone since the page reloaded: add it again")));
   const n = fileOf(uri);
@@ -200,7 +211,7 @@ const sounds = new Set<{ app: string; end(): void }>();
 let turn = 0; // counts loop starts and stops: a start still loading when a newer one came gives up
 let turns = 0; // names each sound held
 /** The running {"native": "loop"}: ends it early (stop, or another loop starting). */
-let looping: ((why: string) => void) | null = null;
+let looping: ((why: string) => void) | null = null, looper = ""; // and whose it is
 /** "90", "45m", "1h", "2hr", "1h30m", "1h 30", "1.5h" → minutes (0 when unreadable). */
 export const minutesOf = (v: unknown) => {
   const s = String(v ?? "").trim().toLowerCase();
@@ -224,12 +235,7 @@ export const webScan: { open?: (types: BarcodeType[]) => Promise<string | undefi
 const need = async (ok: Promise<{ granted: boolean }>, what: string) => {
   if (!(await ok).granted) throw new UserError("{what} is turned off for Utopia in Settings", { what });
 };
-/** The one-time code in a text: a 4–10 character run of letters and digits with a digit in it (Google's rule for SMS User Consent), nearest a word like "code", digits first; "482 913" counts as one. */
-export function codeIn(text: string) {
-  const t = text.replace(/\b(\d{3})[ -](\d{3})\b/g, "$1$2"), key = /\b(code|otp|pin|passcode|password|verification)\b/i.exec(t)?.index;
-  const score = (m: RegExpMatchArray) => (key == null ? 0 : Math.abs(m.index! - key) * 2) + (/^\d+$/.test(m[0]) ? 0 : 1);
-  return [...t.matchAll(/[A-Za-z0-9]+/g)].filter(([r]) => r.length >= 4 && r.length <= 10 && /\d/.test(r)).sort((a, b) => score(a) - score(b))[0]?.[0];
-}
+export { codeIn } from "@utopia/util/text";
 const q = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
 
 /** Tool files, for the app that runs the tool: data URLs on the web, real files on phones. */
@@ -302,10 +308,10 @@ export function onNet(f: () => void): () => void {
 }
 
 /** `app`: the app calling, when the host knows it (reminders are kept per app). */
-export async function native(kind: string, args: unknown, app = ""): Promise<unknown> {
+export async function native(kind: string, given: unknown, app = ""): Promise<unknown> {
   const def = natives.get(kind);
   if (!def?.run) throw new Error(`Unknown native ${kind}`);
-  const a = (args ?? {}) as Record<string, unknown>;
+  const args = sinceMoved(given), a = (args ?? {}) as Record<string, unknown>;
   await ownArgs(app, kind, args);
   // the Mac app: the ops its shell lists as native answer here with the phones' shape (desktop/mac/ops); the rest run in the page as on the web
   const m = desktopApp() ? await desktop() : null;
@@ -441,7 +447,7 @@ const tapRecord = async ({ a, web, app }: Call) => {
   if (recorder && recorder.app !== app) throw new UserError("Another app is recording");
   const m = web && !recorder?.r ? await onDesktop<"recording" | { data: string; mime: string }>("record") : undefined; // the Mac app records
   if (m !== undefined) {
-    if (m !== "recording") return (await recorder?.end(), keep(fileUrl(m), "", app, a.keep === false));
+    if (m !== "recording") return (await recorder?.end(), keepTape(fileUrl(m), "", app, a.keep === false));
     const drop = hold(app, "record", "microphone", async () => (await recorder?.end(), void (await onDesktop("record"))), true);
     recorder = { app, end: async () => (drop(), void (recorder = null)) };
     return m;
@@ -450,7 +456,7 @@ const tapRecord = async ({ a, web, app }: Call) => {
     const r = recorder.r;
     if (!r) return "recording"; // tapped again while it was starting
     await recorder.end();
-    return r.uri ? keep(r.uri, web ? "" : "m4a", app, a.keep === false) : undefined; // the web's recording type gives its extension
+    return r.uri ? keepTape(r.uri, web ? "" : "m4a", app, a.keep === false) : undefined; // the web's recording type gives its extension
   }
   await need(requestRecordingPermissionsAsync(), "Microphone");
   let gone = false;
@@ -480,6 +486,13 @@ const macAudio = async (src: string, title: unknown) => {
   const blob = await (await fetch(src)).blob();
   return { data: b64(await blob.arrayBuffer()), mime: blob.type, title };
 };
+/** The Mac app plays it; false: the page has to. AVFoundation can't open WebM, a browser's voice note. */
+const onMac = async (m: Desktop, src: string, title: unknown) => {
+  if (/^https?:/.test(src)) return m.call("play", { url: src, title }).then(() => true);
+  const sound = await macAudio(src, title), took = !/webm|ogg/.test(sound.mime) && (await m.call("play", sound).then(() => true, () => false));
+  if (!took) macSound?.end(); // as when the Mac takes the new one
+  return took;
+};
 defineNative("play", { run: async ({ args, a, web, app }: Call) => {
   let on: { pause(): void; remove(): void } | undefined, sub: { remove(): void } | undefined, over = false;
   const sound = { app, end: () => {
@@ -497,8 +510,7 @@ defineNative("play", { run: async ({ args, a, web, app }: Call) => {
     await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
     src = await playable(String(typeof args === "string" ? args : a.uri));
     const m = web ? await desktop() : null; // the Mac app plays it, with Now Playing
-    if (m?.has("play")) {
-      await m.call("play", /^https?:/.test(src) ? { url: src, title: a.title } : await macAudio(src, a.title));
+    if (m?.has("play") && (await onMac(m, src, a.title))) {
       const was = macSound, forget = () => macSound === sound && ((macSound = null), true), ended = (e: Event) => { if ((e as CustomEvent).detail?.op === "play" && forget()) sound.end(); };
       macSound = sound;
       was?.end(); // the shell let go of it for this one
@@ -536,9 +548,13 @@ defineNative("loop", { run: async ({ a, app }: Call) => {
   // Plays a queue of sounds in order, each its own number of `times` (or one `uri`), round after round: `rounds` times
   // (one uri: `times`), `for` a while or `until` a clock time; with the screen off too (background audio + lock-screen
   // controls). With nothing to play it only waits (YouTube loops). Resolves {played, why: count|time|stopped} at the end.
+  if (a.stop) { // only the caller's own
+    if (looper === app) { turn++; looping?.("stopped"); }
+    return (sounds.forEach((x) => x.app === app && x.end()), "stopped");
+  }
   looping?.("stopped");
   const mine = ++turn;
-  if (a.stop) return (sounds.forEach((x) => x.app === app && x.end()), "stopped");
+  looper = app;
   const drop = hold(app, "loop", null, () => void (mine === turn && (turn++, looping?.("stopped"))), true);
   const list = (Array.isArray(a.queue) ? a.queue : a.uri ? [{ uri: a.uri, title: a.title }] : []) as Record<string, unknown>[];
   const queue = await Promise.all(list.filter((q) => q?.uri).map(async (q) => {
@@ -551,7 +567,7 @@ defineNative("loop", { run: async ({ a, app }: Call) => {
   if (mine !== turn) return (revoke(), { played: 0, why: "stopped" });
   const player = queue.length ? createAudioPlayer(queue[0].uri) : null;
   let played = 0, at = 0, reps = 0, round = 0;
-  const show = () => player?.setActiveForLockScreen(true, { title: workOf(app) ? nm(library.get(app), "Utopia") : queue[at].title, artist: "Utopia" });
+  const show = () => player?.setActiveForLockScreen(true, { title: shownFor(app) ?? queue[at].title, artist: "Utopia" });
   return new Promise((done) => {
     const end = (why: string) => {
       if (looping !== end) return;
@@ -629,15 +645,16 @@ defineNative("sms", { run: async ({ a }: Call) => {
   return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${isIOS() ? "&" : "?"}${q({ body: a.text })}`);
 } });
 defineNative("email", { run: async ({ a }: Call) => {
-  return void Linking.openURL(`mailto:${String(a.to ?? "")}?${q({ subject: a.subject, body: a.text })}`);
+  return void Linking.openURL(`mailto:${encodeURIComponent(String(a.to ?? "")).replace(/%40/g, "@").replace(/%2C/g, ",")}?${q({ subject: a.subject, body: a.text })}`);
 } });
+const MAX_TEXT = 1_000_000; // of a reply or a picked text file: an app holds it whole
 defineNative("fetch", { run: async ({ args, a, app }: Call) => {
 {
   const url = String(typeof args === "string" ? args : a.url);
   const r = await timeout(netFetch(app || "shell")(url, { headers: { accept: "application/json" } }), 15000, "The site didn't answer");
   if (!r.ok) throw r.status === 404 ? new UserError("Not found") : new UserError("{host} said {status}", { host: new URL(url).hostname, status: r.status });
   const body = await r.text();
-  if (body.length > 1_000_000) throw new UserError("That reply is too big");
+  if (body.length > MAX_TEXT) throw new UserError("That reply is too big");
   try {
     return JSON.parse(body);
   } catch {
@@ -649,7 +666,7 @@ defineNative("pickFile", { run: async ({ a, text, web, app }: Call) => {
 {
   if (a.text === true) { // a text file's words, not a kept copy: {name: "", text} (.ics, .csv)
     const text = await pickText(Array.isArray(a.types) ? a.types.map(String) : ["*/*"]);
-    if (text != null && text.length > 1_000_000) throw new UserError("That file is {size} MB; the limit is {limit} MB. Split it into smaller files, then try again.", { size: Math.ceil(text.length / 1e5) / 10, limit: 1 });
+    if (text != null && text.length > MAX_TEXT) throw new UserError("That file is {size} MB; the limit is {limit} MB. Split it into smaller files, then try again.", { size: Math.ceil(text.length / 1e5) / 10, limit: 1 });
     return text == null ? undefined : { name: "", text };
   }
   const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
@@ -790,7 +807,7 @@ defineNative("badge", { run: async ({ args, a, web }: Call) => {
 } });
 defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
 {
-  const uri = String(a.uri ?? args);
+  const uri = await modelUri(String(a.uri ?? args)); // this device's copy of one added on another
   if (web) {
     const saved = await onDesktop<string>("savePhoto", { data: b64(await (await fetch(uri)).arrayBuffer()) }); // Photos, through the Mac app
     return saved ?? void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
@@ -821,7 +838,7 @@ defineNative("thumbnail", { run: async ({ args, a, web }: Call) => {
 } });
 defineNative("ocr", { run: async ({ args, a, text, web }: Call) => {
 { // text from a photo, on the device: Apple Vision / ML Kit (expo-text-extractor) on phones, Vision through the Mac app, else the browser's own detector
-  const uri = String(typeof args === "string" ? args : a.uri ?? "");
+  const uri = await modelUri(String(typeof args === "string" ? args : a.uri ?? ""));
   if (!uri) throw new UserError("ocr needs an image uri");
   if (!web) {
     const ocr = requireOptionalNativeModule<{ isSupported: boolean; extractTextFromImage(uri: string): Promise<string[]> }>("ExpoTextExtractor"); // expo-text-extractor
@@ -840,17 +857,6 @@ defineNative("mediaSearch", { run: async ({ args, a }: Call) => {
 } });
 // picture.tsx: an Svg / Skia / VegaChart drawing as a PNG kept in the app's files → its uri (for Image, a widget, a notification's `image`)
 defineNative("picture", { run: async ({ a, app }: Call) => keep(await makePicture(a as PictureArgs, library.mayUse(app)?.utopia.hosts ?? []), "png", app) });
-defineNative("smsCode", { run: async ({ a, text }: Call) => {
-{ // the code in the next text the person approves: Google's SMS User Consent (modules/utopia-sms), so never READ_SMS
-  const sms = isAndroid() ? requireOptionalNativeModule<{ receive(): Promise<string | null> }>("UtopiaSms") : null;
-  if (!sms) throw new Error(isAndroid() ? "Reading codes from texts needs the newest Utopia app" : `Reading a code from a text isn't possible on this device: ${isIOS() ? "tap the code the keyboard offers" : "type the code"}`);
-  const msg = await sms.receive(); // null: declined; it fails after 5 minutes without a text
-  if (msg == null) return undefined;
-  const code = codeIn(msg);
-  if (!code) throw new UserError("That text has no code in it");
-  return code;
-}
-} });
 defineNative("settings", { run: async ({ web }: Call) => {
   if (web) throw new UserError("There are no device settings to open here. Use your browser's site settings");
   return void Linking.openSettings();
@@ -863,6 +869,12 @@ defineNative("folder", { run: async ({ app }: Call) => {
   return (await folderFiles(s)).map((f) => ({ ...f, url: hand(app, f.url) }));
 }
 } });
+/** Whether a text an app hands over has words of an entry the person locked, that no open one has too. */
+const saysLocked = (app: string, text: string) => Object.values(library.data(app) ?? {}).some((l) => {
+  if (!Array.isArray(l) || !hasLocked(app, { l })) return false;
+  const free = openRows(l, app), words = (rows: unknown[]) => rows.flatMap((r) => Object.entries(r ?? {}).flatMap(([k, v]) => (k !== "id" && typeof v === "string" && v.trim().length > 2 ? [v.trim()] : []))), open = new Set(words(free));
+  return words(l.filter((r) => !free.includes(r))).some((v) => !open.has(v) && text.includes(v));
+});
 defineNative("notify", { run: async ({ a, app }: Call) => {
 // reminders.ts; returns the reminder's id. It reaches the inbox when it comes due, so callers don't note it.
   if (a.follows) { // set from the saved row (follow.ts); only an older Utopia sets it from this call
@@ -871,7 +883,7 @@ defineNative("notify", { run: async ({ a, app }: Call) => {
     Alert.alert(w(why), undefined, [{ text: w("Not now"), style: "cancel" }, { text: w("Open settings"), onPress: () => void Linking.openSettings() }]);
     throw new UserError(why);
   }
-  return remind(isLocked(app) && a.cancel == null ? { ...a, title: library.get(app)?.name ?? "Reminder", body: "Locked: open the app to see it" } : a, app || "utopia"); // a locked app's reminders carry none of its data
+  return remind(a.cancel == null && (isLocked(app) || saysLocked(app, `${a.title ?? ""}\n${a.body ?? ""}`)) ? { ...a, title: library.get(app)?.name ?? "Reminder", body: "Locked: open the app to see it" } : a, app || "utopia"); // a locked app's reminders carry none of its data
 } });
 
 // --- T12 · child apps on the device's own launcher ---

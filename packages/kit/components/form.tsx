@@ -15,6 +15,7 @@ const c = theme.color;
 type D = Record<string, any>;
 const action = (d?: D): string => String(d?.action?.event?.name ?? "");
 const bound = (v: unknown): string => JSON.stringify((v as D | undefined)?.["@path"] ?? null);
+const UNPHOTO = /^un(photo|pic|image|cover)/; // takes the photo away; "unlock" and "undo" do not
 const MARKDOWNISH = /markdown|\*\*|_italic_/i;
 
 /** A form surface: an add/edit screen whose root column holds a Save button. */
@@ -31,7 +32,9 @@ function FormColumn({ node, ids }: { node: NodeApi; ids: unknown[] }) {
     return !!md && fieldPaths.has(bound(defs(md).text));
   };
   const find = (name: string) => ids.find((id) => kind(id) === "Button" && action(defs(id)) === name);
-  const dictate = find("dictate");
+  const long = (id: unknown) => kind(id) === "RichText" || (kind(id) === "TextField" && defs(id).variant === "longText");
+  const dictate = ids.some(long) ? find("dictate") : undefined; // no field to carry the mic: the button stays a button
+  const own = ["save", "cancel", "remove", ...(dictate ? ["dictate"] : [])]; // drawn by the form itself
   const mic = (field: ReactNode) => !dictate ? field : (
     <View>{field}
       <Pressable role="button" aria-label={tw("Dictate")} onPress={() => node.dispatch(defs(dictate).action)} style={{ position: "absolute", right: 4, bottom: 4, minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", borderRadius: theme.round.pill, backgroundColor: c.surface }}>{glyph("microphone-outline", 20, c.muted)}</Pressable>
@@ -43,25 +46,25 @@ function FormColumn({ node, ids }: { node: NodeApi; ids: unknown[] }) {
   ids.forEach((id, i) => {
     if (i <= skip) return;
     const d = defs(id), k = kind(id), act = action(d);
-    if (k === "Button" && ["save", "cancel", "dictate", "remove"].includes(act)) return;
+    if (k === "Button" && own.includes(act)) return;
     if (mirror(id) || (k === "Image" && noPhoto)) return;
-    if (k === "Button" && /^un[a-z]/.test(act) && noPhoto) return; // "Remove photo" with no photo
-    if (k === "Row" && Array.isArray(d.children) && d.children.length > 0 && d.children.every((x: unknown) => kind(x) === "Button" && /^un[a-z]/.test(action(defs(x))) && noPhoto)) return;
-    if (k === "Row" && noPhoto && Array.isArray(d.children)) { // the photo row keeps its Photo button, loses Remove
-      const keep = d.children.filter((x: unknown) => !/^un[a-z]/.test(action(defs(x))));
+    if (k === "Button" && UNPHOTO.test(act) && noPhoto) return; // "Remove photo" with no photo
+    if (k === "Row" && noPhoto && Array.isArray(d.children) && d.children.length) { // the photo row keeps its Photo button, loses Remove
+      const keep = d.children.filter((x: unknown) => !UNPHOTO.test(action(defs(x))));
+      if (!keep.length) return;
       if (keep.length === 1) return void items.push({ id, short: false, el: <View key={String(id)} style={{ alignSelf: "flex-start" }}>{node.child(keep[0])}</View> });
     }
     const next = ids[i + 1];
-    if (k === "Text" && d.variant === "caption" && next !== undefined && kind(next) === "Button" && !["save", "cancel", "remove"].includes(action(defs(next)))) { // a status line and its one action: one compact row
+    if (k === "Text" && d.variant === "caption" && next !== undefined && kind(next) === "Button" && !["save", "cancel", "remove"].includes(action(defs(next)))) { // a status line and its one action: one compact row, or two where the button's words are long
       skip = i + 1;
-      return void items.push({ id, short: false, el: <View key={String(id)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: theme.space(3) }}><View style={{ flex: 1 }}>{node.child(id)}</View>{node.child(next)}</View> });
+      return void items.push({ id, short: false, el: <View key={String(id)} style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: theme.space(3) }}><View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200 }}>{node.child(id)}</View>{node.child(next)}</View> });
     }
     if (k === "Button") return void items.push({ id, short: false, el: <View key={String(id)} style={{ alignSelf: "flex-start" }}>{node.child(id)}</View> });
     if (k === "TextField" && d.variant === "longText" && MARKDOWNISH.test(`${node.string(d.label)} ${node.string(d.placeholder)}`)) { // markdown is for the editor, not for the person: the shared writing field
       const label = node.string(d.label).replace(/\s*\(markdown\)/i, "");
       return void items.push({ id, short: false, el: <View key={String(id)} style={{ gap: theme.space(1.5) }}><FormLabel text={label} />{mic(<RichText def={{ ...d, id: String(id), component: "RichText", compact: true, label: "", placeholder: "" }} node={node} />)}</View> });
     }
-    items.push({ id, short: short(id), el: k === "TextField" && d.variant === "longText" ? mic(node.child(id)) : node.child(id) });
+    items.push({ id, short: short(id), el: long(id) ? mic(node.child(id)) : node.child(id) });
   });
 
   const body: ReactNode[] = [];

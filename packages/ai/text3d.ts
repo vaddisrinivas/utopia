@@ -4,7 +4,7 @@
 // refuse anything that isn't glTF or is over MAX_MODEL_BYTES. The caller keeps the bytes as the app's file (`media:`, packages/native/device.ts keepModel)
 // and puts them in a Scene3D or ARScene node (`withModel`). Calls go through whatever `call` the caller gives (connectors.ts runAs: grants, host policy,
 // egress log), so tests mock the HTTP layer and nothing here touches a key.
-// Docs (read 2026-12-12): https://docs.meshy.ai/en/api/text-to-3d (the task lives at /openapi/v2/tasks/{id}) · https://developers.tripo3d.ai/en/docs/generation-text-to-model/standard
+// Docs (read 2026-12-12, Meshy again 2026-12-27): https://docs.meshy.ai/en/api/text-to-3d (the task lives at /openapi/v2/tasks/{id}) · https://developers.tripo3d.ai/en/docs/generation-text-to-model/standard
 // (its task query path is not in the page we read: tried against no live service).
 import type { Connector } from "@utopia/runtime/connector";
 import type { UtopiaPackage } from "@utopia/runtime/package";
@@ -20,7 +20,7 @@ type Provider = { api: Connector; files: string[]; prompt: number; id: (r: Obj) 
 export const TEXT_TO_3D: Record<"meshy" | "tripo", Provider> = {
   meshy: {
     api: { id: "meshy", name: "Meshy", icon: "🧊", base: "https://api.meshy.ai", auth: bearer, retry: { max: 2 }, ops: {
-      make: { name: "Make a 3D model from words", method: "POST", path: "/openapi/v2/text-to-3d", body: { prompt: "{prompt}", should_texture: true } },
+      make: { name: "Make a 3D model from words", method: "POST", path: "/openapi/v2/text-to-3d", body: { prompt: "{prompt}", should_texture: true, texture_model: "meshy-7" } },
       status: { name: "Check a model", path: "/openapi/v2/tasks/{id}" },
     } },
     files: ["meshy.ai"], prompt: 800,

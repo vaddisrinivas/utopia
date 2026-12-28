@@ -56,7 +56,8 @@
   "omit": [
    "arplace"
   ],
-  "plural": "series"
+  "plural": "series",
+  "counted": "left"
  },
  "extras": {
   "computed": {
@@ -64,7 +65,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/seriess"
+      "@path": "/view/counted"
      },
      "by": "service",
      "field": "left"
@@ -79,7 +80,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/seriess"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -97,20 +98,12 @@
   "actions": {
    "bump": [
     {
-     "patch": "/seriess",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "left": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -166,6 +159,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/left"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/left"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/seriess",
          "id": {
           "@path": "/ui/editing"
@@ -173,9 +192,6 @@
          "with": {
           "show": {
            "@path": "/draft/show"
-          },
-          "left": {
-           "@path": "/draft/left"
           },
           "service": {
            "@call": "first",
@@ -375,7 +391,18 @@
      {
       "show": "x",
       "left": 0,
-      "service": "x"
+      "service": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

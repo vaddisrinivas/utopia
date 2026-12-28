@@ -26,6 +26,14 @@ enum ArPhysics {
     return done
   }
 
+  /// The scene's own gravity, for what is under `root` (its floor too). Only another than the Earth's gets a simulation of its own: a LiDAR room's mesh is in the view's. Before iOS 18 there is only the Earth's.
+  static func gravity(_ g: SIMD3<Float>?, on root: Entity) {
+    guard let g, abs(g.y + 9.81) > 0.01 || g.x != 0 || g.z != 0, #available(iOS 18.0, *) else { return }
+    var s = PhysicsSimulationComponent()
+    s.gravity = g
+    root.components.set(s)
+  }
+
   /// An invisible floor at the anchor's level, so a dropped ball lands where the person tapped (a LiDAR room mesh collides too: `sceneUnderstanding.options.physics`).
   static func floor() -> Entity {
     let e = Entity()

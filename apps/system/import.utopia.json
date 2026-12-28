@@ -5,15 +5,17 @@
   "description": "Bring data in from another app's export into one of your lists.",
   "utopia": {
     "id": "sys-import",
-    "capabilities": ["apps", "import", "import.pick", "import.reset", "import.app", "import.list", "import.back", "import.sure", "import.run"],
+    "capabilities": ["apps", "import", "import.any", "import.pick", "import.reset", "import.app", "import.list", "import.back", "import.sure", "import.run"],
     "icon": "inbox-arrow-down-outline",
     "data": {
       "computed": {
+        "/start": {"@call": "take", "args": {"list": {"@path": "/$sys/import/sources"}, "n": 1}},
         "/shown": {"@call": "take", "args": {"list": {"@call": "filter", "args": {"list": {"@path": "/$sys/apps"}, "search": {"@path": "/find"}}}, "n": 8}}
       }
     },
     "actions": {
       "pick": [{"op": "native", "name": "sys.import.pick", "args": {"id": {"@path": "/$event/id"}}}],
+      "any": [{"op": "native", "name": "sys.import.any"}],
       "reset": [{"op": "native", "name": "sys.import.reset"}, {"op": "add", "path": "/find", "value": ""}],
       "app": [{"op": "native", "name": "sys.import.app", "args": {"id": {"@path": "/$event/id"}}}],
       "list": [{"op": "native", "name": "sys.import.list", "args": {"name": {"@path": "/$event/name"}}}],
@@ -32,13 +34,18 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"find": ""},
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "err", "sources", "from", "choose", "preview"]},
+          {"id": "root", "component": "Column", "children": ["intro", "anyL", "err", "sources", "from", "choose", "preview"]},
           {
             "id": "intro",
             "component": "Text",
             "variant": "caption",
-            "text": "Bring data in from another app's export. Pick where it came from, then the file, then the list it joins."
+            "text": "Bring in a file from another app, then choose where it goes. You see it before anything is added."
           },
+          {"id": "anyL", "component": "Column", "children": {"componentId": "anyCol", "path": "/start"}},
+          {"id": "anyCol", "component": "Column", "children": ["anyBtn", "orSay"]},
+          {"id": "anyBtn", "component": "Button", "variant": "primary", "child": "anyText", "action": {"event": {"name": "any"}}},
+          {"id": "anyText", "component": "Text", "text": "Pick a file"},
+          {"id": "orSay", "component": "Text", "variant": "caption", "text": "Or say which app it is from:"},
           {"id": "err", "component": "Column", "children": {"componentId": "errCard", "path": "/$sys/import/err"}},
           {"id": "errCard", "component": "Card", "child": "errText", "@accessibility": {"live": "polite"}},
           {"id": "errText", "component": "Text", "text": {"@path": "text"}},
@@ -113,14 +120,15 @@
           {"id": "lost", "component": "Column", "children": {"componentId": "caption", "path": "lost"}},
           {"id": "caption", "component": "Text", "variant": "caption", "text": {"@path": "text"}},
           {"id": "table", "component": "Column", "children": ["head", "body", "more"], "@accessibility": {"label": "Preview"}},
-          {"id": "head", "component": "Row", "children": {"componentId": "cell", "path": "head"}},
+          {"id": "head", "component": "Row", "children": {"componentId": "headCell", "path": "head"}},
+          {"id": "headCell", "component": "Text", "variant": "caption", "weight": 1, "text": {"@path": "v"}},
           {"id": "body", "component": "Column", "children": {"componentId": "bodyRow", "path": "rows"}},
           {"id": "bodyRow", "component": "Row", "children": {"componentId": "cell", "path": "cells"}},
           {"id": "cell", "component": "Text", "weight": 1, "text": {"@path": "v"}},
           {"id": "more", "component": "Column", "children": {"componentId": "caption", "path": "more"}},
           {"id": "sure", "component": "Column", "children": {"componentId": "sureBox", "path": "sure"}},
           {"id": "sureBox", "component": "Column", "children": ["sureText", "sureNote", "sureBtns"]},
-          {"id": "sureText", "component": "Text", "text": {"@path": "text"}},
+          {"id": "sureText", "component": "Text", "variant": "h5", "text": {"@path": "text"}},
           {"id": "sureNote", "component": "Text", "variant": "caption", "text": "History keeps a copy, and Undo brings it back."},
           {"id": "sureBtns", "component": "Row", "justify": "end", "children": ["cancelBtn", "replaceNow"]},
           {"id": "cancelBtn", "component": "Button", "variant": "borderless", "child": "cancelText", "action": {"event": {"name": "unsure"}}},

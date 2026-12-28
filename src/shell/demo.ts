@@ -57,7 +57,7 @@ export function startFresh(id: string) {
   set({ asking: "", playing: "" });
   const pkg = library.get(id);
   if (!pkg || !before || !demoCount(before)) return;
-  library.save(id, clear(pkg, before));
+  if (library.save(id, clear(pkg, before)) === false) return; // refused: the banner says so, and nothing is called removed
   tell();
   toast(w("Sample data removed"), () => { library.save(id, restoreDemo(library.data(id) ?? before, before)); tell(); });
 }
@@ -65,8 +65,8 @@ export function startFresh(id: string) {
 export function clearSamples() {
   const was = installed().flatMap((app) => { const d = sampleData(app); return d ? [{ id: app.utopia.id, d }] : []; });
   if (!was.length) return;
-  for (const { id, d } of was) library.save(id, clear(library.get(id)!, d));
+  const gone = was.filter(({ id, d }) => library.save(id, clear(library.get(id)!, d)) !== false);
   tell();
-  toast(w("Sample data removed"), () => { for (const { id, d } of was) library.save(id, restoreDemo(library.data(id) ?? d, d)); tell(); });
+  if (gone.length) toast(w("Sample data removed"), () => { for (const { id, d } of gone) library.save(id, restoreDemo(library.data(id) ?? d, d)); tell(); });
 }
 export { Replay } from "../shellui/Replay"; // the ghost-pointer player lives with the demo state (ADR 0110)

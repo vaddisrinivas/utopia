@@ -150,7 +150,7 @@
 "launch.askQ": "Utopia fragen: „{q}“",
 "launch.askSub": "Erledigen, ändern oder herausfinden, in allen deinen Apps",
 "launch.apps": "Apps",
-"launch.getGroup": "Holen",
+"launch.getGroup": "Weitere Apps",
 "launch.inApps": "In deinen Apps",
 "launch.suggest": "Vorschläge",
 "launch.createQ": "App erstellen: „{q}“",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "{n} App aus deinem Arbeitsbereich", "other": "{n} Apps aus deinem Arbeitsbereich"},
 "backup.notIn": "Nicht in diesem Backup: {what}.",
 "backup.keepFiles": "Um Dateien zu behalten, synchronisiere mit einem Ordner oder einer Cloud (Einstellungen → Speicher): dort liegen sie, und ein Gerät mit deinem Sync-Code holt sie zurück.",
+"backup.saveFiles": "Diese Dateien auch sichern",
+"backup.filesSaved": {"one": "{n} Datei gesichert", "other": "{n} Dateien gesichert"},
+"backup.filesLeft": "Nicht in der Datei: {what}. Zu groß (max. {mb} MB), nicht auf diesem Gerät oder in einer App, deren Sperre ein Backup nicht öffnen kann.",
+"backup.filesBack": {"one": "{n} Datei zurückgeholt", "other": "{n} Dateien zurückgeholt"},
+"backup.filesBad": {"one": "{n} Datei wurde verändert oder lässt sich hier nicht öffnen", "other": "{n} Dateien wurden verändert oder lassen sich hier nicht öffnen"},
 "backup.keepWorkspace": "Arbeitsbereich-Apps kommen zurück, wenn du dem Arbeitsbereich wieder beitrittst.",
 "": ""
 }

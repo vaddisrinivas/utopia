@@ -12,7 +12,7 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() } });
 const { library } = await import("@utopia/device/device");
 const { perms } = await import("@utopia/runtime/perms");
-const { flowRuns, startFlows } = await import("@utopia/runner/flows");
+const { actionTargets, flowRuns, runSchedules, startFlows } = await import("@utopia/runner/flows");
 const { runHeadless } = await import("@utopia/runner/headless");
 const { runDue, scheduleText, actionName } = await import("@utopia/runner/schedule");
 const { lastDue } = await import("@utopia/util/recur");
@@ -38,6 +38,16 @@ const at = (y: number, mo: number, d: number, h = 0, mi = 0) => new Date(y, mo -
 const H = 3_600_000;
 const zone = process.env.TZ;
 afterAll(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
+
+it("a background run waits for the schedules the start of Utopia began just before: ended first, the system would cut them off", async () => {
+  process.env.TZ = "UTC"; store.clear();
+  library.install(app([{ run: "resetDay", every: "day", at: "00:00" }])); library.grant("day");
+  await runDue(at(2026, 12, 9, 12));
+  void runDue(at(2026, 12, 10, 12));
+  await runSchedules(at(2026, 12, 10, 12));
+  expect((library.data("day") as { resets?: number } | null)?.resets).toBe(1);
+  library.remove("day"); store.clear();
+});
 
 describe("schedule in the file format", () => {
   it("has the full new-field set: type, allowed keys, prompt line", () => {
@@ -242,6 +252,14 @@ describe("runs while Utopia is open", () => {
     install(undefined, ["background", "notify", "camera"]);
     await expect(call({ run: "nope", every: "day" })).rejects.toThrow("no action nope");
     await expect(call({ run: "scanIt", every: "day" })).rejects.toThrow("needs the screen");
+    const by = app(undefined, ["background", "notify", "camera"], { ...actions, viaScan: [{ call: "scanIt" }] }); // the picker is one action further on
+    by.utopia.settings = [{ label: "Scan", type: "switch", path: "/on", run: "viaScan" }] as never;
+    library.install(by); library.grant("day");
+    await expect(call({ run: "viaScan", every: "day" })).rejects.toThrow("needs the screen");
+    expect(lint(by)).toContain("settings 0: run viaScan uses scan, which needs the app on screen; it runs without it");
+    library.setFlows("day", true);
+    expect(actionTargets().map((x) => x.value).sort()).toEqual(["day/add", "day/ping", "day/resetDay"]); // a rule is offered neither
+    install(undefined, ["background", "notify", "camera"]);
     await expect(call({ run: "resetDay", every: "yearly" })).rejects.toThrow("Say when");
     stop = startFlows();
     expect(await call({ run: "resetDay", at: "00:00" })).toEqual(["Runs Reset day every day at 00:00"]);
@@ -252,6 +270,18 @@ describe("runs while Utopia is open", () => {
     expect(await call({ run: "resetDay", off: true })).toEqual([]);
     expect(await runDue(at(2026, 12, 9))).toBe(0);
   });
+  it("a locked app's run waits, with no failure in the inbox, and runs once after the app is opened", async () => {
+    install([{ run: "resetDay", at: "00:00" }]);
+    await runDue(at(2026, 12, 7, 11)); // first sight only counts
+    store.set("utopia:locks", '{"day":{}}');
+    expect(await runDue(at(2026, 12, 8))).toBe(0);
+    expect(await runDue(at(2026, 12, 9))).toBe(0);
+    expect(library.inbox()).toEqual([]);
+    store.delete("utopia:locks");
+    expect(await runDue(at(2026, 12, 9, 1))).toBe(1);
+    expect([data(), await runDue(at(2026, 12, 9, 2))]).toEqual([{ done: 0, resets: 1, code: "" }, 0]);
+  });
+
   it("a workplace app's run that comes due before the phone's first unlock runs once after it; one its group closed is passed over", async () => {
     const { heardHere } = await import("@utopia/net/rules"), { takeRules } = await import("@utopia/net/manage"), { keygen, sign } = await import("@utopia/spec/sign"), boss = keygen(), was = { ...heardHere };
     const ask = (has: boolean, unsure: boolean) => void Object.assign(heardHere, { has: () => has, unsure: () => unsure });

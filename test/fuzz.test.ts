@@ -145,7 +145,7 @@ describe("sync blobs", () => {
   const { key, id } = space2("fuzz-fuzz-fuzz-fuzz");
   const hex = fc.stringMatching(/^[0-9a-f]{0,200}$/);
   const json = fc.jsonValue() as fc.Arbitrary<never>;
-  it("a sealed value opens only under the same space and revision", () => fc.assert(fc.property(json, fc.nat(1000), fc.constantFrom(false, true, "v2" as const), (v, rev, kind) => {
+  it("a sealed value opens only under the same space and revision", () => fc.assert(fc.property(json, fc.nat(1000), fc.constantFrom(false, true, "share" as const), (v, rev, kind) => {
     const blob = seal(key, v, id, rev, kind);
     expect(open(key, blob, id, rev)).toEqual(JSON.parse(JSON.stringify(v)));
     expect(() => open(key, blob, id, rev + 1)).toThrow();
@@ -154,7 +154,7 @@ describe("sync blobs", () => {
   }), { numRuns: slow }));
   it("garbage and flipped bits throw a plain Error, never hang", () => fc.assert(fc.property(fc.oneof(fc.string(), hex, hex.map((h) => "75743400" + h), hex.map((h) => "75743300" + h), hex.map((h) => "75743900" + h)), fc.nat(1000), (blob, rev) => must(() => open(key, blob, id, rev))), { numRuns: slow * 3 }));
   it("a damaged blob never opens as something else", () => fc.assert(fc.property(json, fc.nat(), (v, at) => {
-    const blob = seal(key, v, id, 7, "v2"), i = 8 + (at % (blob.length - 8)), flipped = blob.slice(0, i) + (blob[i] === "0" ? "1" : "0") + blob.slice(i + 1);
+    const blob = seal(key, v, id, 7, true), i = 8 + (at % (blob.length - 8)), flipped = blob.slice(0, i) + (blob[i] === "0" ? "1" : "0") + blob.slice(i + 1);
     expect(() => open(key, flipped, id, 7)).toThrow();
   }), { numRuns: slow }));
 });

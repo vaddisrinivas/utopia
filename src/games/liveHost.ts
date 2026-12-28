@@ -31,22 +31,24 @@ const NO_RTC = "This device can't play live: it has no WebRTC";
 const ice = (stun?: string): RTCIceServer[] => (stun && /^stuns?:[\w.:[\]-]+$/.test(stun) ? [{ urls: stun }] : []);
 
 export function liveFor(o: LiveOptions) {
-  let h: Host | undefined, g: Guest | undefined, base: Pick<LiveUi, "code" | "link"> | undefined, note = "", asking = false;
+  let h: Host | undefined, g: Guest | undefined, base: Pick<LiveUi, "code" | "link"> | undefined, note = "", asking = false, gen = 0;
   const rtc = (): Rtc => { const r = o.rtc ?? (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection; if (!r) throw new Error(NO_RTC); return r; };
   const show = () => o.ui(h && base ? { ...base, asks: h.asking(), players: h.players(), note } : null);
-  const stop = () => { h?.close(); g?.close(); h = g = base = undefined; note = ""; show(); };
+  const stop = () => { gen++; h?.close(); g?.close(); h = g = base = undefined; note = ""; show(); };
   /** A game names the relay it joins through, so nothing goes there before the person says yes. */
   const may = async (relay: string) => {
     if (asking) throw new Error("A join is already waiting for an answer");
     asking = true;
     try { if (!(await o.ask(relay.replace(/^nostr:?/, "").split(",").map((r) => { try { return new URL(r).host; } catch { return r; } }).join(", ")))) throw new Error("Not joined"); } finally { asking = false; }
   };
+  /** A room that opened after the game was left, or another was asked for, is closed at once. */
+  const still = <T extends { close(): void }>(mine: number, room: T): T => { if (mine !== gen) { room.close(); throw new Error("You aren't hosting"); } return room; };
   const live: NonNullable<Backend["live"]> = {
     async host({ layout, max }) {
       const c = carrier(LIVE, { relay: !!o.relay, rtc: !!(o.rtc ?? (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection) });
       if (!c.carrier) throw new Error(o.relay ? NO_RTC : NO_RELAY);
       stop();
-      const code = newLiveCode(), r = rtc();
+      const code = newLiveCode(), r = rtc(), mine = gen;
       const room = await startHost({
         mail: (o.mail ?? httpMail)(o.relay, code), rtc: r, code, layout, max, ice: ice(o.stun),
         on(e: HostEvent) {
@@ -58,7 +60,7 @@ export function liveFor(o: LiveOptions) {
           show();
         },
       });
-      h = room;
+      h = still(mine, room);
       base = { code: showCode(code), link: make({ secret: keygen().secret, session: code, app: "live", role: "player", transport: LIVE, relay: o.relay, code, ttl: 6 * 36e5 }).text };
       show();
       return { ...base };
@@ -69,7 +71,8 @@ export function liveFor(o: LiveOptions) {
       if (!relay) throw new Error(NO_RELAY);
       await may(relay);
       stop();
-      g = await joinRoom({ mail: (o.mail ?? httpMail)(relay, l.code), rtc: rtc(), code: l.code, name: o.name, ice: ice(o.stun), on: (e: GuestEvent) => o.emit({ ...e }) });
+      const mine = gen;
+      g = still(mine, await joinRoom({ mail: (o.mail ?? httpMail)(relay, l.code), rtc: rtc(), code: l.code, name: o.name, ice: ice(o.stun), on: (e: GuestEvent) => o.emit({ ...e }) }));
     },
     input: (m) => !!g?.send(m as never),
     layout(l, to) { if (!h) throw new Error("You aren't hosting"); h.layout(l, to); },

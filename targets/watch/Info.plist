@@ -8,6 +8,10 @@
 	<array>
 		<string>workout-processing</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Utopia reads your heart rate during a live game you joined, and sends it to that game only.</string>
 	<key>NSHealthUpdateUsageDescription</key>

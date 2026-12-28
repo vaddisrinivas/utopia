@@ -13,6 +13,10 @@ const ev = (key: string, o: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey
 const ACTIONS = { add: [], find_item: [], done: [] };
 
 describe("combinations", () => {
+  it("Option and a letter on a Mac: the key counts, not the symbol it types", () => {
+    const alt = parseCombo("alt+n")!, dead = { ...ev("Dead", { altKey: true }), code: "KeyN" };
+    expect([matches(dead, alt, true), matches({ ...ev("˜", { altKey: true }), code: "KeyM" }, alt, true), matches(ev("n", { altKey: true }), alt, false)]).toEqual([true, false, true]);
+  });
   it("parses modifiers and keys into one spelling", () => {
     expect(canon(parseCombo("Mod+Shift+E")!)).toBe("mod+shift+e"); expect(canon(parseCombo("/")!)).toBe("/"); expect(canon(parseCombo("esc")!)).toBe("Escape"); expect(canon(parseCombo("mod++")!)).toBe("mod++"); expect(canon(parseCombo("shift+down")!)).toBe("shift+ArrowDown");
     expect(parseCombo("hyper+n")).toBeNull(); expect(parseCombo("mod+")).toBeNull(); expect(parseCombo("")).toBeNull(); expect(parseCombo("mod+nn")).toBeNull();

@@ -1,29 +1,5 @@
 [
   {
-    "file": "test/first-class.test.ts",
-    "count": 1,
-    "class": "lane",
-    "reason": "matrix regen check is off in the lane loop (LANE_CHECK); runs in CI"
-  },
-  {
-    "file": "test/capabilities.test.ts",
-    "count": 1,
-    "class": "lane",
-    "reason": "capability regen check is off in the lane loop; runs in CI"
-  },
-  {
-    "file": "test/language.test.ts",
-    "count": 1,
-    "class": "lane",
-    "reason": "generated-language check is off in the lane loop; runs in CI"
-  },
-  {
-    "file": "test/features.test.ts",
-    "count": 1,
-    "class": "lane",
-    "reason": "features map check is off in the lane loop; runs in CI"
-  },
-  {
     "file": "test/matrix.test.ts",
     "count": 1,
     "class": "env",
@@ -64,12 +40,6 @@
     "count": 2,
     "class": "env",
     "reason": "model eval modes; live run needs network and credentials"
-  },
-  {
-    "file": "test/check-slot.test.ts",
-    "count": 1,
-    "class": "env",
-    "reason": "needs the pueue binary on PATH"
   },
   {
     "file": "test/native-sandbox.test.ts",

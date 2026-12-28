@@ -4,8 +4,6 @@ import { describe, expect, it } from "vitest";
 import habitsFile from "../apps/habits.utopia.json";
 import { compile } from "../scripts/lib/catalog";
 const habits = compile(habitsFile);
-// @ts-expect-error tsx-only script path
-import { categorize } from "../scripts/categorize.mts";
 import { forge } from "@utopia/ai/forge";
 import { AppView } from "@utopia/core/AppView";
 import { CATEGORIES, LIMITS, categoryOf, lint as lintAll } from "@utopia/runtime/package";
@@ -63,10 +61,7 @@ describe("utopia package", () => {
     expect(SYSTEM).toContain(CATEGORIES.join(", "));
   });
 
-  it("categorize.mts files an app by its words, else its suite or table; forge writes a spec's category after color", () => {
-    expect(categorize("water-intake", "Water Intake", "Count glasses of water through the day.")).toMatchObject({ category: "Health", margin: 3 });
-    expect(categorize("notes-quick-pad", "Quick Pad", "Jot short notes and pin the important ones.")).toMatchObject({ category: "Tools", margin: Infinity });
-    expect(categorize("zz", "Zz", "Nothing to go on.").category).toBeUndefined();
+  it("forge writes a spec's category after color", () => {
     const spec = { id: "jam", name: "Jam", icon: "🍓", color: "#c33", category: "Food", desc: "Jars of jam.", item: "jar", items: "jars", fields: [{ key: "name", label: "Jam", type: "text" as const }], seed: [] };
     expect(Object.keys(forge(spec).utopia).slice(0, 6)).toEqual(["v", "id", "icon", "color", "category", "permissions"]);
     expect(lint(forge(spec) as never)).toEqual([]);

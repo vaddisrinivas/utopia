@@ -1,5 +1,5 @@
 // USE1: the 10 core apps used the way a person uses them (keyboard, add, edit, delete, cross-app data), not only rendered. The gate seed for "doesn't work when used".
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port USE1) npx playwright test --project=use
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=use
 // A deep link into a cold profile renders blank (USE1 finding), so every test lands on Home first, as a person does.
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
@@ -149,10 +149,10 @@ test("Discover: search narrows the list, Home opens an app", async ({ person }) 
   await expect(page.getByRole("button", { name: "Open file" }).first()).toBeVisible();
   await shot(page, "discover");
   await page.goto(`${url}/`, { waitUntil: "networkidle" });
-  await page.getByRole("main").getByRole("button", { name: /^Money\b/ }).first().click();
+  await page.getByRole("main").getByRole("button", { name: /^Notes\b/ }).first().click(); // one of the three apps a first run brings
   await allowIfAsked(page, 8000);
-  await page.waitForURL(/\/app\/money/);
-  check("Home tile opens its app", /\/app\/money/.test(page.url()));
+  await page.waitForURL(/\/app\/notes/);
+  check("Home tile opens its app", /\/app\/notes/.test(page.url()));
 });
 
 // DISC1: Discover is search, category chips and one list: a search narrows it, a chip filters it, a card opens the app, names are unique, one scroll.
@@ -173,7 +173,8 @@ for (const [w, h] of [[390, 844], [844, 390], [1440, 900]] as const) for (const 
     const search = page.getByLabel("Search your apps", { exact: true });
     await expect(search).toBeVisible();
     await search.fill("zzzqqq");
-    check("a search with no match says so (no app row; Ask and Create offer the line)", await page.getByRole("button", { name: /^Ask Utopia: .zzzqqq./ }).first().isVisible({ timeout: 4000 }).catch(() => false) && await page.getByRole("button", { name: /^Create an app: .zzzqqq./ }).first().isVisible().catch(() => false));
+    const askRow = page.getByRole("button", { name: /^Ask Utopia: .zzzqqq./ }).first(); // the list answers a moment after the last letter; isVisible() does not wait
+    check("a search with no match says so (no app row; Ask and Create offer the line)", await askRow.waitFor({ timeout: 4000 }).then(() => true, () => false) && await page.getByRole("button", { name: /^Create an app: .zzzqqq./ }).first().isVisible().catch(() => false));
     await search.fill("");
     await page.screenshot({ path: join(discShots, `${w}x${h}-${scheme}-after.png`) });
   });

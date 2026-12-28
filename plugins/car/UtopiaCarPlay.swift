@@ -2,7 +2,7 @@
 // kind (every audio link any app's lists hold, played through CarPlay's own Now Playing screen) or the communication kind (Utopia's notifications, read
 // aloud when tapped), whichever Info.plist's UtopiaCarPlay names (UTOPIA_CARPLAY at prebuild). Each needs its own Apple entitlement. Either kind also gets
 // every app from its own glance view (packages/device/glance.ts; UTOPIA.md Phase 4 "Template"): a tab bar of that list, Today (tap to check off) and Apps, a
-// grid of them; one app is an information template (its numbers and what is open, up to three actions). Lists are cut to what CarPlay allows, and nothing
+// grid of them; one app is a list (its numbers and what is open, up to three actions). Lists are cut to what CarPlay allows, and nothing
 // here takes text. An action runs as the caller "car" (the shell, src/shell/voice.ts); one that needs a yes waits for the phone and says so. The lists are the
 // glance the shell writes beside voice.json; Utopia must have run once for them to have anything.
 import AVFoundation
@@ -14,7 +14,8 @@ import UIKit
 class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   private var ui: CPInterfaceController?
   private var player: AVPlayer?
-  private var switched: NSObjectProtocol?
+  private var switched: NSObjectProtocol?, wrote: NSObjectProtocol?
+  private var first: CPListTemplate?, today: CPListTemplate?
   private var on: Bool { UserDefaults.standard.bool(forKey: "utopia.cars") } // Settings > Modes > "Use in cars"
   private let speech = AVSpeechSynthesizer()
   private var kind: String { Bundle.main.object(forInfoDictionaryKey: "UtopiaCarPlay") as? String ?? "audio" }
@@ -29,11 +30,18 @@ class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       if !self.on { self.player?.pause(); self.player = nil; self.speech.stopSpeaking(at: .immediate) }
       self.ui?.setRootTemplate(self.root(), animated: false, completion: nil)
     }
+    // the shell wrote a new glance (an item was checked off, a message came): the lists show it where they are
+    wrote = NotificationCenter.default.addObserver(forName: .init("UtopiaGlanceChanged"), object: nil, queue: .main) { [weak self] _ in
+      guard let self, self.on else { return }
+      let g = self.glance()
+      self.first?.updateSections(self.firstList(g).sections)
+      self.today?.updateSections(self.todayList(g).sections)
+    }
   }
 
   func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController controller: CPInterfaceController) {
     player?.pause()
-    if let switched { NotificationCenter.default.removeObserver(switched) }
+    for o in [switched, wrote] { if let o { NotificationCenter.default.removeObserver(o) } }
     ui = nil
   }
 
@@ -56,11 +64,14 @@ class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     // Off: the car sees nothing of Utopia, not the glance's words either.
     guard on else { return CPListTemplate(title: "Utopia", sections: []) }
     let g = glance()
-    let first: CPListTemplate = kind == "communication" ? messages(g) : audio(g)
+    let first = firstList(g)
     first.tabImage = UIImage(systemName: kind == "communication" ? "message" : "music.note") ?? UIImage()
     let today = todayList(g), apps = appsGrid(g)
+    self.first = first; self.today = today
     return CPTabBarTemplate(templates: [first, today, apps])
   }
+
+  private func firstList(_ g: [String: Any]) -> CPListTemplate { kind == "communication" ? messages(g) : audio(g) }
 
   private func empty(_ g: [String: Any], _ text: String) -> [CPListItem] {
     [CPListItem(text: text, detailText: g["at"] == nil ? word(g, "empty", "Open Utopia on your phone once") : nil)]
@@ -112,27 +123,26 @@ class CarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     return grid
   }
 
-  /// One app's view: numbers (a ring is its percent) and what is open as information, buttons as up to three actions.
+  /// One app's view: numbers (a ring is its percent) and what is open as rows, then up to three actions. A list: CarPlay ends an audio app that shows an information template.
   private func open(_ app: [String: Any], _ g: [String: Any]) {
-    var items: [CPInformationItem] = [], buttons: [[String: Any]] = []
+    var items: [CPListItem] = [], buttons: [[String: Any]] = []
     for n in app["view"] as? [[String: Any]] ?? [] {
       switch n["t"] as? String {
-      case "ring": items.append(CPInformationItem(title: n["label"] as? String ?? "", detail: "\(Int(((n["pct"] as? Double) ?? 0) * 100))%"))
-      case "stat": items.append(CPInformationItem(title: n["label"] as? String ?? "", detail: n["value"] as? String ?? ""))
-      case "list": (n["items"] as? [String] ?? []).forEach { items.append(CPInformationItem(title: $0, detail: nil)) }
+      case "ring": items.append(CPListItem(text: n["label"] as? String ?? "", detailText: "\(Int(((n["pct"] as? Double) ?? 0) * 100))%"))
+      case "stat": items.append(CPListItem(text: n["label"] as? String ?? "", detailText: n["value"] as? String ?? ""))
+      case "list": (n["items"] as? [String] ?? []).forEach { items.append(CPListItem(text: $0, detailText: nil)) }
       case "button": buttons.append(n)
       default: break
       }
     }
     let phone = word(g, "phone", "On your phone")
-    let actions = buttons.prefix(3).map { b -> CPTextButton in
-      let risky = b["risky"] as? Bool == true, label = b["label"] as? String ?? ""
-      return CPTextButton(title: risky ? "\(label) · \(phone)" : label, textStyle: risky ? .cancel : .normal) { [weak self] _ in
-        self?.ask(["do": "run", "app": b["app"] as? String ?? "", "action": b["action"] as? String ?? ""], g)
-      }
+    let actions = buttons.prefix(3).map { b -> CPListItem in
+      let item = CPListItem(text: b["label"] as? String ?? "", detailText: b["risky"] as? Bool == true ? phone : nil)
+      item.handler = { [weak self] _, done in self?.ask(["do": "run", "app": b["app"] as? String ?? "", "action": b["action"] as? String ?? ""], g); done() }
+      return item
     }
-    let info = CPInformationTemplate(title: app["name"] as? String ?? "", layout: .leading, items: Array(items.prefix(10)), actions: actions)
-    ui?.pushTemplate(info, animated: true, completion: nil)
+    let sections = [CPListSection(items: Array(items.prefix(max(1, min(10, listMax - actions.count))))), CPListSection(items: actions, header: word(g, "actions", "Actions"), sectionIndexTitle: nil)].filter { !$0.items.isEmpty }
+    ui?.pushTemplate(CPListTemplate(title: app["name"] as? String ?? "", sections: sections), animated: true, completion: nil)
   }
 
   /// Asks the shell (src/shell/voice.ts) as the caller "car", the way Siri's intents do (the module holds it until JS listens), and shows the answer in a line.

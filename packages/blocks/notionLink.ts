@@ -1,11 +1,10 @@
 // Cross-database views, date reminders and Home widgets over Notes' databases (ADR 0073, N3). A linked view is a saved question ("every item due today, from every database")
 // answered live from the notes' own databases, so it is never a copy: ticking an item there ticks it where it lives. Pure.
 import type { Block, Page, PropertySchema } from "./notion";
-import { dayOf } from "./notionAct";
+import { dayOf, tokens } from "./notionAct";
 import { setCell } from "./notionEdit";
 import { rollup } from "./notionCalc";
 import { isDb, mapBlocks, walk, type DbBlock, type Rec } from "./notionTree";
-import { tokens } from "./notionAct";
 import { passes, plain } from "./notionView";
 
 export type Linked = {
@@ -77,29 +76,38 @@ export function tick(children: Block[], block: string, row: string, now = Date.n
 // ---------- reminders on date properties ----------
 /** `reminders: [{property: "Due", at: "09:00", lead: 1}]` on a database block: a notification at `at` on that date (`lead` days before). */
 export type Remind = { property: string; at?: string; lead?: number };
-export type Due = { id: string; title: string; body: string; at: string; cancel: boolean; note: string };
-/** Every reminder the notes' databases ask for, with those no longer wanted (done, or the date cleared) marked to cancel. The same id always replaces the same reminder. */
+/** `id`: a list when it cancels (all at once: a call each would run into the 10 notifications a minute). */
+export type Due = { id: string | string[]; title: string; body: string; at: string; cancel: boolean; note: string };
+type RemindNote = Rec & { id?: string; title?: string; children?: Block[]; trashed?: boolean; locked?: boolean; demo?: boolean };
+/** Kept off the lock screen: a locked note's rows, the Trash, and demo rows (R6). */
+const quiet = (n: RemindNote) => !!n.trashed || !!n.locked || n.demo === true;
+const whenOf = (start: string, r: Remind) => ({ day: addDays(dayPart(start), -(r.lead ?? 0)), time: start.length > 10 && !r.lead ? start.slice(11, 16) : (r.at ?? "09:00") });
+/** One row's reminder: none for a day gone by; to cancel when it is done, has no date (cleared, or the property is gone), or its note is quiet. */
+function dueOf(note: RemindNote, b: DbBlock, r: Remind, p: Page, dp: ReturnType<typeof doneProp>, today: string): (Due & { id: string }) | undefined {
+  const dv = p.properties[r.property], start = dv?.type === "date" ? dv.date?.start : undefined, base = { id: `${b.id}:${p.id}:${r.property}`, note: String(note.id ?? "") };
+  if (!start) return { ...base, title: "", body: "", at: "", cancel: true };
+  const { day, time } = whenOf(start, r), cancel = isDone(p, dp) || quiet(note);
+  if (day < today) return undefined;
+  return { ...base, title: titleOfRow(b.child_database.database, p) || "Untitled", body: String(b.child_database.title ?? note.title ?? ""), at: cancel ? "" : `${day}T${time}`, cancel };
+}
+/** The 8 soonest reminders the notes' databases ask for, after one entry that cancels every one no longer wanted. The same id always replaces the same reminder. */
 export function reminders(notes: readonly unknown[], now = Date.now()): Due[] {
-  const out: Due[] = [], today = dayOf(now);
+  const out: Due[] = [], off: string[] = [], today = dayOf(now);
   for (const n of notes) {
-    const note = n as Rec & { id?: string; title?: string; children?: Block[]; trashed?: boolean; demo?: boolean };
+    const note = n as RemindNote;
     if (!note || !Array.isArray(note.children)) continue;
     for (const b of walk(note.children)) {
       const rem = isDb(b) ? (b.child_database.reminders as Remind[] | undefined) : undefined;
       if (!isDb(b) || !Array.isArray(rem)) continue;
       const db = b.child_database.database, dp = doneProp(db.schema.properties);
       for (const r of rem) for (const p of db.rows) {
-        const dv = p.properties[r.property], id = `${b.id}:${p.id}:${r.property}`, start = dv?.type === "date" ? dv.date?.start : undefined;
-        if (!start) continue; // no date: nothing to schedule
-        const day = addDays(dayPart(start), -(r.lead ?? 0)), time = start.length > 10 && !r.lead ? start.slice(11, 16) : (r.at ?? "09:00");
-        if (day < today) continue; // past: it has come and gone
-        const gone = isDone(p, dp) || !!note.trashed || note.demo === true; // demo rows never fire reminders (R6)
-        out.push({ id, title: titleOfRow(db, p) || "Untitled", body: String(b.child_database.title ?? note.title ?? ""), at: gone ? "" : `${day}T${time}`, cancel: gone, note: String(note.id ?? "") });
+        const due = dueOf(note, b, r, p, dp, today);
+        if (due?.cancel) off.push(due.id); else if (due) out.push(due);
       }
     }
   }
-  // the notification budget is 10 a minute: the ones to cancel, then the soonest, 8 in all; the rest follow as these pass
-  return out.sort((a, b) => Number(b.cancel) - Number(a.cancel) || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).slice(0, 8);
+  const gone: Due[] = off.length ? [{ id: off, title: "", body: "", at: "", cancel: true, note: "" }] : [];
+  return [...gone, ...out.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)).slice(0, 8)];
 }
 
 // ---------- Home widgets from a database ----------

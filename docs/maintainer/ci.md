@@ -15,7 +15,7 @@ Back to the [maintainer guide](index.md). Files are in `.github/workflows/`.
 | `scorecard.yml` (Scorecard) | Manual | OpenSSF Scorecard; SARIF in the Security tab |
 | `workflow-lint.yml` (Workflow lint) | Manual | actionlint (with shellcheck on every `run:`) and zizmor (pedantic persona, `.zizmor.yml`: injection, permissions, pinning, cache poisoning, dangerous triggers): both must report nothing. Run them locally with `actionlint` and `uvx zizmor --config .zizmor.yml --persona pedantic .github/workflows` |
 | `reproducible.yml` (Reproducible) | Manual | Builds the web app on two runners and diffs every file's hash; rebuilds the tool pack with a throwaway key and compares its family files with the published ones |
-| `synthetic.yml` (Synthetic check) | Manual | Fetches the live tool pack index and files, the catalog and (when the `RELAY_URL` repository variable is set) the relay's `/health`; opens one `synthetic` issue on failure and closes it when the checks pass again |
+| `synthetic.yml` (Synthetic check) | Manual; `nightly-quality.yml` runs the same `scripts/live-check.sh` every night, and only fails with the reason in its summary | Fetches the live tool pack index and files, the catalog, the phones' signed updates (their yearly certificate needs 90 days left), the Mac app's signed list and (when the `RELAY_URL` repository variable is set) the relay's `/health`; started by hand, opens one `synthetic` issue on failure and closes it when the checks pass again |
 
 ## Devices
 

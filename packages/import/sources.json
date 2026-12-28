@@ -1,0 +1,78 @@
+[
+  {
+    "id": "notion",
+    "label": "Notion",
+    "hint": "An export zip, a database exported as CSV, or a page exported as Markdown.",
+    "types": ["application/zip", "text/csv", "text/markdown", "text/plain"],
+    "lost": ["page images and files", "relations and rollups", "formatting beyond plain text"],
+    "zip": {"skip": "(^|/)(__MACOSX/|\\.)", "cut": "[ -]?[0-9a-f]{32}$", "zips": "^[^/]+\\.zip$|-Part-\\d+\\.zip$"}
+  },
+  {
+    "id": "todoist",
+    "label": "Todoist",
+    "hint": "A backup or template as CSV, or a Sync-API export as JSON.",
+    "types": ["text/csv", "application/json", "text/plain"],
+    "lost": ["projects and sections", "sub-task nesting", "recurring due rules", "comments and attachments"],
+    "json": {"in": "items", "raw": true, "row": {
+      "title": ["text", "content"],
+      "externalId": ["text", "id"],
+      "notes": ["text", "description"],
+      "due": ["text", "due.date", "due.string", "due"],
+      "priority": ["number", "priority"],
+      "done": ["flag", "checked", "completed_at", "completed_date"],
+      "labels": ["names", "labels"]
+    }},
+    "csv": {"needs": "content", "only": {"type": "task"}, "row": {
+      "title": ["text", "content"],
+      "externalId": ["text", "externalid"],
+      "notes": ["text", "description"],
+      "due": ["text", "date"],
+      "priority": ["number", "priority"]
+    }}
+  },
+  {
+    "id": "ynab",
+    "label": "YNAB",
+    "hint": "A register exported as CSV.",
+    "types": ["text/csv", "text/plain"],
+    "lost": ["budget categories and targets", "split transactions", "cleared state"],
+    "csv": {"needs": "date", "raw": true, "row": {
+      "name": ["text", "payee", "payee name"],
+      "date": ["text", "date"],
+      "amount": ["money", "amount", "inflow", "outflow"],
+      "category": ["text", "category", "category group/category"],
+      "notes": ["text", "memo"],
+      "account": ["text", "account"]
+    }}
+  },
+  {
+    "id": "keep",
+    "label": "Google Keep",
+    "hint": "A note (or array of notes) from Google Takeout JSON.",
+    "types": ["application/json", "text/plain"],
+    "lost": ["images, drawings and audio", "note colour and pinning", "reminders"],
+    "json": {"skip": "isTrashed", "raw": true, "row": {
+      "title": ["text", "title"],
+      "externalId": ["text", "createdTimestampUsec"],
+      "text": ["text", "textContent", "listContent"],
+      "created": ["micros", "createdTimestampUsec", "userEditedTimestampUsec"],
+      "labels": ["names", "labels"],
+      "done": ["every", "listContent"]
+    }}
+  },
+  {
+    "id": "apple",
+    "label": "Apple Notes",
+    "hint": "A note exported as plain text or HTML.",
+    "types": ["text/plain", "text/html"],
+    "lost": ["attachments and images", "formatting beyond plain text", "folders"]
+  },
+  {
+    "id": "zip",
+    "label": "Markdown and CSV (ZIP)",
+    "hint": "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+    "types": ["application/zip"],
+    "lost": ["formatting beyond plain text"],
+    "zip": {"skip": "(^|/)(__MACOSX/|\\.)", "cut": "$^", "zips": "^[^/]+\\.zip$"}
+  }
+]

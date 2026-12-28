@@ -150,7 +150,7 @@
 "launch.askQ": "询问 Utopia：“{q}”",
 "launch.askSub": "跨应用执行、修改或查询",
 "launch.apps": "应用",
-"launch.getGroup": "获取",
+"launch.getGroup": "更多应用",
 "launch.inApps": "在你的应用中",
 "launch.suggest": "建议",
 "launch.createQ": "创建应用：“{q}”",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "工作区的 {n} 个应用", "other": "工作区的 {n} 个应用"},
 "backup.notIn": "此备份不包含:{what}。",
 "backup.keepFiles": "要保留文件,请与文件夹或云端同步(设置 → 存储):文件会保存在那里,持有同步码的设备可以取回。",
+"backup.saveFiles": "同时保存这些文件",
+"backup.filesSaved": {"one": "已保存 {n} 个文件", "other": "已保存 {n} 个文件"},
+"backup.filesLeft": "文件中不包含:{what}。太大(max. {mb} MB)、不在此设备上,或属于备份无法解锁的应用。",
+"backup.filesBack": {"one": "已恢复 {n} 个文件", "other": "已恢复 {n} 个文件"},
+"backup.filesBad": {"one": "{n} 个文件已被更改或无法在此打开", "other": "{n} 个文件已被更改或无法在此打开"},
 "backup.keepWorkspace": "重新加入工作区后,工作区应用会回来。",
 "": ""
 }

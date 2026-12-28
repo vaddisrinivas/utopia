@@ -27,5 +27,7 @@ enum ArWorldStore {
   static func save(_ map: ARWorldMap, key: String, scope: String) throws { try saveData(archive(map), key: key, scope: scope) }
   static func load(key: String, scope: String) -> ARWorldMap? { loadData(key: key, scope: scope).flatMap(unarchive) }
   static func exists(key: String, scope: String) -> Bool { FileManager.default.fileExists(atPath: url(key: key, scope: scope).path) }
+  /// Every room's map; how many are still there.
+  static func wipe() -> Int { try? FileManager.default.removeItem(at: root); return FileManager.default.fileExists(atPath: root.path) ? 1 : 0 }
   static func remove(key: String, scope: String) { try? FileManager.default.removeItem(at: url(key: key, scope: scope)) }
 }

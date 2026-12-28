@@ -137,7 +137,7 @@ export async function takeOut(who: Review["devices"], erase: boolean, newKey: bo
   const ids = who.map((d) => d.id), seen = info(cfg()).devices.map((d) => d.id);
   const wants = newKey && !!oldRecovery(cfg()), { also, sent, ended, recovery: made } = await removeDevice(cfg(), ids, erase ? eraseToo(ids) : undefined, seen, wants);
   if (made) { key = made; madeHere = true; }
-  writeJson(REVIEW, { devices: who, at: Date.now() } satisfies Review);
+  writeJson(REVIEW, { devices: [...(review()?.devices ?? []).filter((d) => !ids.includes(d.id)), ...who], at: Date.now() } satisfies Review); // a list still open keeps its devices
   ask = found = null;
   return { sent, text: [
     sent ? w("✓ Removed {name}. Your other devices follow on their next sync.", { name: who.map((d) => d.name).join(", ") }) : "",

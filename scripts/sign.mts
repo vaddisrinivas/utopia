@@ -7,6 +7,6 @@ import { fingerprint, keygen, sign } from "@utopia/spec/sign";
 const [out, ...files] = process.argv.slice(2);
 if (!existsSync(".utopia-key")) writeFileSync(".utopia-key", keygen().secret, { mode: 0o600 });
 const secret = readFileSync(".utopia-key", "utf8").trim();
-const apps = files.map((f) => JSON.parse(readFileSync(f, "utf8"))).filter((p) => !check(p).length).map((p) => sign(p, secret));
+const apps = files.flatMap((f) => { const p = JSON.parse(readFileSync(f, "utf8")), bad = check(p); if (bad.length) console.warn(`${f}: left out: ${bad[0]}`); return bad.length ? [] : [sign(p, secret, undefined, Date.now())]; });
 writeFileSync(out, JSON.stringify(apps));
 console.log(`signed ${apps.length} apps as ${fingerprint(apps[0]?.signature?.key ?? "")} → ${out}`);

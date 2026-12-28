@@ -2,9 +2,9 @@
 // devices use (packages/runtime/jobs). Each step is checked against the agent's grants and its daily budget; a step that sends, deletes, pays, shares or
 // publishes is not run, it waits in the approval inbox for a tap; every change keeps a version, so "undo" works (safety.ts `undoLast`).
 import { agents, grantAllows } from "@utopia/runtime/perms";
-import { fire, type Deps, type Event, type Job, type Outcome, type Step, type Trigger } from "@utopia/runtime/jobs";
+import type { Deps, Job, Step, Trigger } from "@utopia/runtime/jobs";
 import { tapped } from "@utopia/runtime/guard";
-import { inbox, type Held } from "./inbox";
+import { inbox } from "./inbox";
 import { audit, pointOf, unattendedFor, usedToday, type Entry, type Points } from "@utopia/runtime/safety";
 
 export type BgAgent = { ws: string; agent: string; id: string; trigger: Trigger; steps: Step[] };
@@ -38,12 +38,4 @@ export function bgDeps(a: BgAgent, base: Deps, ports: BgPorts = {}): Deps {
   };
 }
 
-/** One event offered to a background agent: runs its steps once per firing (jobs.fire claims the firing first). */
-export const runBg = (a: BgAgent, e: Event, base: Deps, ports?: BgPorts, now = Date.now()): Promise<Outcome> => fire(bgJob(a), e, bgDeps(a, base, ports), now);
 
-/** The owner tapped yes on a held step: run it now through the job's exec (granted, audited, a version kept). */
-export const approveBg = (id: string, base: Deps, ports?: BgPorts) => inbox.approve(id, async (h: Held) => {
-  const app = h.cap.includes(".") ? h.cap.slice(0, h.cap.indexOf(".")) : "", undo = app ? ports?.keep?.(app) : undefined;
-  const r = await base.exec(h.cap, h.args, { kind: "job", id: h.who.replace(/^job:/, "") });
-  return { ok: r.ok, text: r.text ?? "", undo };
-});

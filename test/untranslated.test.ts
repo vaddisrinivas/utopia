@@ -41,4 +41,10 @@ describe("no English literal reaches the screen unwrapped", () => {
     }
     expect(left).toEqual([]);
   });
+
+  it("what stands on Home, Discover and Storage is in every language", () => {
+    const shown = ["All apps", "Update", "Browser storage", "Your Google account", "Encrypted in your own Google Drive.", "A folder", "Pair", "Find my devices nearby", "A shared app's link", "This app is locked.", "This device only: sync is off, nothing has left it", "1 thing today \u00b7 ${/$sys/feed/news} new", "${/$sys/feed/today} things today \u00b7 ${/$sys/feed/news} new"];
+    const dir = "src/shell/strings/words", left = readdirSync(dir).filter((f) => /^\w\w\.json$/.test(f) && f !== "en.json").flatMap((f) => { const words = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as Record<string, string>; return shown.filter((x) => !words[x] || words[x] === x).map((x) => `${f}: ${x}`); });
+    expect(left).toEqual([]);
+  });
 });

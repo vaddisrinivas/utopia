@@ -4,7 +4,7 @@ import { disk as local, fresh, restart } from "./env";
 
 const { randomBytes } = await import("@noble/ciphers/utils.js");
 const { reseal } = await import("@utopia/sync/reseal");
-const { leftShut, pack, sealedStore, unpack } = await import("@utopia/sync/sealed");
+const { convert, leftShut, pack, sealedStore, unpack } = await import("@utopia/sync/sealed");
 const { sum } = await import("@utopia/sync/folder");
 type Store = import("@utopia/sync/folder").Store;
 
@@ -12,14 +12,15 @@ const [now, old, strange] = [randomBytes(32), randomBytes(32), randomBytes(32)],
 const bytes = randomBytes(300), MEDIA = `f-app-${sum(bytes)}.png`, BACKUP = "utopia-backup-2026-12-01-080000.json", text = JSON.stringify({ utopia: "backup", v: 1 });
 const files = new Map<string, Uint8Array>(), fail = { at: 0, n: 0, how: "" };
 const enc = new TextEncoder(), dec = new TextDecoder();
-/** One change of the store; the one at `fail.at` goes wrong: nothing written (full), a half written, or all written and no answer. */
-const change = (f: () => void, half?: () => void) => {
+/** One change of the store; the one at `fail.at` goes wrong: nothing written (full), a half written, all written and no answer, or emptied and nothing written (Android). */
+const change = (f: () => void, half?: () => void, none?: () => void) => {
   if (++fail.n !== fail.at) return f();
   if (fail.how === "half") half?.();
   if (fail.how === "after") f();
+  if (fail.how === "emptied") none?.();
   throw new Error(fail.how);
 };
-const write = (n: string, b: Uint8Array) => change(() => files.set(n, b), () => files.set(n, b.slice(0, b.length / 2)));
+const write = (n: string, b: Uint8Array) => change(() => files.set(n, b), () => files.set(n, b.slice(0, b.length / 2)), () => files.set(n, new Uint8Array()));
 const s: Store = {
   name: "t", url: async () => "", list: async () => [...files.keys()],
   read: async (n) => (files.has(n) ? dec.decode(files.get(n)) : null), readBytes: async (n) => files.get(n) ?? null,
@@ -46,7 +47,16 @@ describe("moving files to the current key", () => {
     expect(await sealedStore(s, keys).read(BACKUP)).toBe(text);
   });
 
-  it.each(["full", "half", "after"])("%s at every change of the store: nothing is lost and the next run finishes", async (how) => {
+  it("keeping files readable: a picture and a backup no key opens stay as they are and are named, the others are moved", async () => {
+    const lost = "f-app-0123456789abcdef.png", gone = "utopia-backup-2026-11-01-080000.json", before = [pack(strange, lost, bytes), pack(strange, gone, enc.encode(text))];
+    files.set(lost, before[0]); files.set(gone, before[1]);
+    expect(await convert(s, keys, true)).toBe(2);
+    expect([files.get(MEDIA), dec.decode(files.get(BACKUP))]).toEqual([bytes, text]);
+    expect([files.get(lost), files.get(gone)]).toEqual(before);
+    expect(leftShut()).toEqual([lost, gone].sort());
+  });
+
+  it.each(["full", "half", "after", "emptied"])("%s at every change of the store: nothing is lost and the next run finishes", async (how) => {
     await reseal(s, keys, o);
     const changes = fail.n;
     expect(changes).toBe(6);

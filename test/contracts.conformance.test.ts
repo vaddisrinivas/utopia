@@ -95,11 +95,13 @@ describe("migrations lose nothing", () => {
     expect(crdt.snapshot(s)).toEqual(plain);
     expect(() => crdt.take(crdt.load(), { v: 99, crdt: [] })).toThrow(/newer Utopia/);
   });
-  it.each([2, 3])("data.sync.snapshot: a wire written by an earlier major (v %i) is taken in whole", (v) => {
+  it.each([2, 3])("data.sync.snapshot: a wire of major %i, from before 2.8.8, is refused before anything is taken in (ADR 0198)", (v) => expect(() => crdt.late({ v, crdt: crdt.wire(crdt.load()).crdt })).toThrow(crdt.Past));
+  it("data.sync.snapshot: a wire written by the previous major (v 4) is taken in whole", () => {
     const from = crdt.load();
     crdt.take(from, { order: ["habits"], data: { habits: { habits: [{ id: "a", name: "Run" }, { id: "b", name: "Read" }] } } });
     const w = JSON.parse(JSON.stringify(crdt.wire(from))) as { v: number };
-    w.v = v; // 2: before C1; 3: up to 2.8.7
+    w.v = 4; // 2.8.8 and 2.8.9
+    expect(crdt.late(w as never)).toBeTruthy(); // written again as today's
     const to = crdt.load();
     crdt.take(to, w as never);
     expect(crdt.snapshot(to)).toEqual(crdt.snapshot(from));

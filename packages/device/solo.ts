@@ -1,10 +1,9 @@
-import { slug as slugOf } from "@utopia/util/text";
-const slug = (s: string) => slugOf(s, { fallback: "app" });
 import { Platform } from "react-native";
 import { contrast, theme } from "@utopia/theme/theme";
 import { textMark } from "@utopia/blocks/mark";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { BRAND, link } from "@utopia/util/brand";
+import { link } from "@utopia/util/brand";
+import { readJson, readList } from "@utopia/util/store";
 
 /**
  * Shown as one app: Utopia opens straight into one app and wears its name, colour and icon (the tab, the browser bar, Install, the app's top bar).
@@ -15,12 +14,8 @@ const KEY = "utopia:solo";
 /** The app's id with a copy of its name, icon and colour, so the page can wear them before the library loads (the web reads IndexedDB first). */
 export type Solo = { app: string; name: string; icon?: string; color?: string };
 const read = (): Solo | null => {
-  try {
-    const s = JSON.parse(globalThis.localStorage.getItem(KEY) ?? "null");
-    return typeof s?.app === "string" && typeof s.name === "string" ? s : null;
-  } catch {
-    return null;
-  }
+  const s = readJson<Solo | null>(KEY, null);
+  return typeof s?.app === "string" && typeof s.name === "string" ? s : null;
 };
 const heard = new Set<() => void>();
 const tell = () => heard.forEach((f) => f());
@@ -93,22 +88,12 @@ export function drawIcon(s: Solo, size: number, round = true) {
 // Apps the person chose to show on the system launcher as their own: each opens Utopia straight into that app, solo (reusing
 // showAsOne), and shares the one library. Per device, like the solo switch: this list lives in this device's storage and never syncs.
 const CHILDREN = "utopia:children";
-const childList = (): string[] => {
-  try {
-    const a = JSON.parse(globalThis.localStorage.getItem(CHILDREN) ?? "[]");
-    return Array.isArray(a) ? a.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-};
 /** The app ids shown as children on this device (newest first). */
-export const children = childList;
-export const isChild = (id: string) => childList().includes(id);
-/** Only the children still installed (an uninstalled one drops off the launcher list; its launcher icon just can't open any more). */
-export const childLive = (has: (id: string) => unknown) => childList().filter((id) => has(id));
+export const children = (): string[] => readList<unknown>(CHILDREN).filter((x) => typeof x === "string");
+export const isChild = (id: string) => children().includes(id);
 /** Mark (or unmark) an app as a child of its own on this device. */
 export function setChild(id: string, on: boolean) {
-  const have = childList(), next = on ? [...new Set([id, ...have])] : have.filter((x) => x !== id);
+  const have = children(), next = on ? [...new Set([id, ...have])] : have.filter((x) => x !== id);
   if (JSON.stringify(next) === JSON.stringify(have)) return;
   if (next.length) globalThis.localStorage.setItem(CHILDREN, JSON.stringify(next));
   else globalThis.localStorage.removeItem(CHILDREN);
@@ -136,13 +121,9 @@ export const childManifest = (s: Solo, root: string, icons: ManifestIcon[]) => {
 
 /** The pinned-shortcut request for Android's ShortcutManager (the native module draws the icon from the app's emoji and colour). */
 export const androidShortcut = (s: Solo) => ({ id: s.app, label: s.name, url: childLink(s.app) });
-/** A tiny Mac app per child (scripts/mac-child.sh writes it to ~/Applications): its name, a bundle id of its own, and the link it opens. */
-export const macChild = (s: Solo) => ({ name: s.name, bundleId: `${BRAND.macId.replace(/\.[^.]+$/, "")}.child.${slug(s.app)}`, url: childLink(s.app) });
 
 /** A child-launch carries ?solo=1 on /app/<id>: whether to show Utopia as that app. */
 export const wantsSolo = (v: unknown) => v === "1" || v === "true" || v === 1 || v === true;
-/** Opening a child link shows Utopia as that app (reusing the solo switch), so it fills the screen like any solo app. No-op if it isn't installed. */
-export function openChild(pkg: UtopiaPackage | null | undefined) { if (pkg) showAsOne(pkg); }
 
 let was: { title: string; favicon?: string } | null = null; // Utopia's own, to put back
 let made: { key: string; head: Record<string, string> } | null = null; // icons drawn once per look

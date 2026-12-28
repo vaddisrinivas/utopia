@@ -12,7 +12,9 @@ struct WNodeView: View {
   var body: some View {
     switch n.t {
     case "col": VStack(alignment: .leading, spacing: 4) { kids }
-    case "row": HStack(alignment: .center, spacing: 6) { kids }
+    case "row": HStack(alignment: .center, spacing: 6) {
+      ForEach(Array((n.kids ?? []).enumerated()), id: \.offset) { _, k in WNodeView(n: k, rt: rt).fixedSize(horizontal: k.t == "button" && (k.icon != nil || (k.label ?? "").count < 4), vertical: false) } // "+1" keeps its width: squeezed, it is only "…"
+    }
     case "text":
       Text(n.text ?? "").font(n.style == "title" ? .headline : n.style == "caption" ? .caption2 : .footnote).foregroundStyle(n.style == "caption" ? .secondary : .primary).frame(maxWidth: .infinity, alignment: .leading)
     case "button":

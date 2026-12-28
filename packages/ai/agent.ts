@@ -15,14 +15,14 @@ import { appOf, COMMANDS, command, commandOf, schemaOf } from "../../src/shell/c
 import { replyIn } from "@utopia/util/say";
 import { DEVICE, known, mayUse } from "./ai";
 import { aiUsed } from "@utopia/net/build";
-import { unlocked } from "@utopia/runtime/shut";
+import { showData } from "@utopia/runtime/shut";
 import { shutToAi } from "./ai";
 import { brain, type Brain } from "./brain";
 import { overBudget, stuck } from "@utopia/runtime/budget";
 import { appsFor, myServers, runAs } from "@utopia/runtime/connectors";
 import { library } from "@utopia/util/libraryPort";
 import { explainValue, oddRows, sourceLines, sources, whatIf } from "@utopia/runtime/explain";
-import { hereText } from "./here";
+import { appOnScreen, hereText } from "./here";
 import { extraSkillIndex, readAnySkill, withLayers } from "./layers";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import type { JsonObject } from "@utopia/a2ui/types";
@@ -66,11 +66,11 @@ export const before = (app: string): Undo => (library.keep(app, "Before the assi
 const obj = <T>(properties: Record<string, object>, required: string[] = []) => jsonSchema<T>({ type: "object", properties, required, additionalProperties: false });
 
 /** The app's data as its screens see it: saved data with its computed values filled in. */
-const runtimeData = (id: string): JsonObject => new AppRuntime(library.get(id)!, prepareData(library.get(id)!, unlocked(library.data(id))), { save: () => undefined }, true).data;
+const runtimeData = (id: string): JsonObject => new AppRuntime(library.get(id)!, prepareData(library.get(id)!, showData(id, "ai", library.data(id))), { save: () => undefined }, true).data;
 /** An app's saved data, or what it starts with when it was never opened. */
 export const dataOf = (id: string) => library.data(id) ?? (library.get(id) ? startData(library.get(id)!) : null);
 /** What the assistant and outside agents may read of it: not the notes and entries the person locked. */
-export const shown = (id: string) => { const d = unlocked(dataOf(id)); return d && real(library.get(id)!, d); };
+export const shown = (id: string) => { const d = showData(id, "ai", dataOf(id)); return d ? real(library.get(id)!, d) : null; };
 
 export const mcp = makeMcpServer({
   apps: () => library.all().map((a) => ({ id: a.utopia.id, name: a.name, icon: a.utopia.icon })),
@@ -79,12 +79,12 @@ export const mcp = makeMcpServer({
   read: shown,
   keep: before,
   agent: workspaceAgent,
-  allowed: (id) => !!library.get(id) && !shutToAi(id), // a locked app stays out until it's opened
+  allowed: (id) => !shutToAi(id), // a locked app stays out until it's opened
 });
 
 /** Change one list in an app: add an item, update one by id (only the fields given), or remove one by id. Counted, limited and in the trail like an app's action. */
 export function editList({ app, list, add, update, remove }: { app: string; list: string; add?: JsonObject; update?: JsonObject; remove?: string }, points: Points = new Map()): Changed {
-  if (!library.get(app) || shutToAi(app)) return { ok: false, text: `No open app ${app}` };
+  if (shutToAi(app)) return { ok: false, text: `No open app ${app}` };
   const step = { cap: `${app}.edit_list`, who: "ai:assistant" };
   let no = agentGate(step.cap, step.who, false) ?? "", undo: Undo | undefined;
   if (no) return { ok: false, text: no };
@@ -136,7 +136,7 @@ export function tools(points: Points = new Map()): ToolSet {
   out.search = tool({
     description: "Find items across all apps by words in them.",
     inputSchema: obj<{ q: string }>({ q: { type: "string" } }, ["q"]),
-    execute: async ({ q }) => asData(JSON.stringify(searchIndex(buildIndex(), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields }))), "search"),
+    execute: async ({ q }) => asData(JSON.stringify(searchIndex(buildIndex(library.all().filter((a) => !shutToAi(a.utopia.id))), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields }))), "search"),
   });
   out.edit_list = tool({
     description: "Change one list in an app: add an item, update one by id (only the fields given), or remove one by id. read_app shows the lists and their fields.",
@@ -144,7 +144,7 @@ export function tools(points: Points = new Map()): ToolSet {
     needsApproval: ({ remove }) => !!remove,
     execute: async (change): Promise<Changed> => editList(change, points),
   });
-  const open = (app: string) => (library.get(app) && !shutToAi(app) ? library.get(app)! : null);
+  const open = (app: string) => (shutToAi(app) ? null : library.get(app)!);
   out.explain_number = tool({
     description: "Explain a number in an app: the rows it counted, the rows left out, what was missing and counted as nothing, and where it comes from. read_app shows the computed paths (like /total).",
     inputSchema: obj<{ app: string; path: string }>({ app: { type: "string" }, path: { type: "string", description: "the number's path, e.g. /total" } }, ["app", "path"]),
@@ -180,7 +180,7 @@ export function tools(points: Points = new Map()): ToolSet {
   out.read_skill = tool({
     description: "Load a skill: the full operating guide for a layer (user, developer, contributor, maintainer). The index is in your instructions.",
     inputSchema: obj<{ layer: string }>({ layer: { type: "string", description: `One of ${LAYERS.join(", ")}, or the name of one of the person's own skills.` } }, ["layer"]),
-    execute: async ({ layer }) => (LAYERS.includes(layer) ? undefined : readAnySkill(layer)) ?? readSkill(layer),
+    execute: async ({ layer }) => (LAYERS.includes(layer) ? undefined : readAnySkill(layer, appOnScreen())) ?? readSkill(layer),
   });
   for (const c of COMMANDS) out[c.id] = tool({
     description: `${c.title}. ${c.about}`,
@@ -203,7 +203,7 @@ const NO_CODE = " Code can't run on this phone. If asked to run code or a script
 /** `small`: for this device's model, whose instructions are cut short: no list of skills, and the reply language before the app list, so a cut only shortens that list. */
 const instructions = (small = false) => withLayers(
   `${DATA_RULE}${isWeb() ? "" : NO_CODE}\nYou are Utopia's assistant. The person keeps their life in small apps on this device, and you run them: answer from their data, change it, and do anything they could do by hand in Utopia (install, remove or clear apps, sync, backup, settings, open screens). Use the tools; read an app before changing it; if the same tool fails twice, stop and say plainly what you are missing (a value, a permission, a connection) or that you cannot do it; if no tool fits, call more_tools with words for what you need. Be brief. Today is ${new Date().toDateString()}.
-${small ? replyIn().trim() : `${skillIndex()}${extraSkillIndex() ? " " + extraSkillIndex() : ""}`}
+${small ? replyIn().trim() : `${skillIndex()}${extraSkillIndex(appOnScreen()) ? " " + extraSkillIndex(appOnScreen()) : ""}`}
 ${hereText()}
 Apps: ${library.all().filter((a) => !shutToAi(a.utopia.id)).map((a) => `${a.utopia.id} (${a.name}: ${Object.keys(a.utopia.lists ?? {}).join(", ") || "no lists"})`).join("; ")}${small ? "" : replyIn()}`);
 

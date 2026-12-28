@@ -47,8 +47,9 @@ final class Notes: NSObject, UNUserNotificationCenterDelegate {
     m.interruptionLevel = .timeSensitive
     Task {
       let c = UNUserNotificationCenter.current()
+      let before = await c.pendingNotificationRequests().contains { $0.identifier == id }
       guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true, (try? await c.add(UNNotificationRequest(identifier: id, content: m, trigger: at))) != nil else { link?.store.said = "Turn on notifications for Utopia"; return }
-      link?.store.said = said
+      link?.store.said = before ? said + ", in place of the one before" : said
       buzz()
     }
   }
@@ -68,7 +69,7 @@ final class Notes: NSObject, UNUserNotificationCenterDelegate {
     switch r.actionIdentifier {
     case "again": await MainActor.run { self.timer(minutes: 1) }
     case "snooze": await MainActor.run { self.alarm(at: Date().addingTimeInterval(9 * 60)) }
-    case "check": if let app = info["app"] as? String, let item = info["item"] as? String { await MainActor.run { self.link?.ask(["do": "check", "app": app, "item": item]) } }
+    case "check": if let app = info["app"] as? String, let item = info["item"] as? String { await link?.linked(); await MainActor.run { self.link?.ask(["do": "check", "app": app, "item": item]) } }
     default: break
     }
   }

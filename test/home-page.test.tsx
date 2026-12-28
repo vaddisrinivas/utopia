@@ -88,6 +88,16 @@ describe("New widget (a JSON system app)", () => {
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Add to Home" })));
     await waitFor(() => expect(blocks().some((b) => b.type === "widget" && b.app === "yours")).toBe(true));
   });
+  it("a ready-made widget never takes the place of one's own with the same id", async () => {
+    const { widgetCatalog } = await import("@utopia/device/page"), { build, custom } = await import("@utopia/device/widgets"), { scope } = await import("../src/shell/capabilities");
+    const id = widgetCatalog[0]!.widget.id, sys = scope(["widgetnew", "widgetnew.review"], true), draft = () => JSON.parse((sys.state({}) as unknown as { widgetnew: { draft: { json: string }[] } }).widgetnew.draft[0]!.json) as { id: string };
+    await sys.run("widgetnew.review", { id });
+    expect(draft().id).toBe(id);
+    custom.save(build({ title: "Mine", sources: [], layout: "stat", id }));
+    await sys.run("widgetnew.review", { id });
+    expect(draft().id).toBe(`${id}-2`);
+    custom.remove(id);
+  });
   it("build it by hand: Preview waits for a title, an app and what to read", async () => {
     render(<SysApp id="widgetnew" />);
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Build it by hand" })));

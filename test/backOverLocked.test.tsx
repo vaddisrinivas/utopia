@@ -38,3 +38,15 @@ it("Back over the one app shown is kept in front of it, and free on a screen tha
   await cover(false);
   expect(press()).toBe(true);
 });
+
+it("leaving the app's screen, by any Back, puts the phone's keyboard away", async () => {
+  const { Keyboard } = await import("react-native"), away = vi.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
+  library.install(pkg);
+  const h = renderHook(() => useApp("kiosk"));
+  await cover(false);
+  expect(away).not.toHaveBeenCalled();
+  await cover(true); // Home, or a screen over it
+  expect(away).toHaveBeenCalledTimes(1);
+  await cover(false); h.unmount(); // the top arrow takes the screen away at once
+  expect(away).toHaveBeenCalledTimes(2);
+});

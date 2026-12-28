@@ -1,7 +1,7 @@
-// An app a person made on 2.8.7 under an id that begins with "sys-" (allowed there, kept for Utopia's own screens since): it goes on working, with an app's rights only.
+// An app a person made on 2.8.7, and a 2.8.9 device still has, under an id that begins with "sys-" (allowed there, kept for Utopia's own screens since): it goes on working, with an app's rights only.
 import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { library287 } from "../support/library287";
+import { library as released } from "../support/released";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, Platform: { OS: "ios", select: (o: any) => o.ios ?? o.default }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
@@ -19,9 +19,9 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const app = (id: string): any => { const a = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")); delete a.signature; a.name = `My ${id}`; a.utopia.id = id; return a; };
 const typed = { habits: [{ id: "h1", name: "Typed on 2.8.7" }] }, has = (id: string) => JSON.stringify(library.data(id) ?? null).includes("Typed on 2.8.7");
-let old: Awaited<ReturnType<typeof library287>>, was: Disk, file = "", library: any, backup: any, ai: any, parsePackage: any, home: any, isOurs: (id: string) => boolean, mayShow: any, read: any;
+let old: Awaited<ReturnType<typeof released>>, was: Disk, file = "", library: any, backup: any, ai: any, parsePackage: any, home: any, isOurs: (id: string) => boolean, mayShow: any, read: any;
 beforeAll(async () => {
-  old = await library287("a");
+  old = await released("v2.8.7", "a");
   const l = old.libs[0]!;
   l.library.syncSoon = (() => undefined) as never;
   ({ parsePackage } = await import("@utopia/runtime/package"));

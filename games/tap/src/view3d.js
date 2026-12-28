@@ -7,6 +7,7 @@ const FOV = 38;
 
 export function view3d(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.localClippingEnabled = true; // AR and VR clip the floors to the game's window
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -44,7 +45,8 @@ export function view3d(canvas) {
       else if (it.da < Math.PI * 2 - 0.01) s.lineTo(0, 0);
       return new THREE.ExtrudeGeometry(s, { depth: it.h, bevelEnabled: false }).rotateX(-Math.PI / 2);
     });
-  const torusGeo = (it) => shape(`r${it.r}|${it.t}`, () => new THREE.TorusGeometry(it.r, it.t, 12, 40));
+  // gate rings change size frame by frame: rounded, so the cache stays a handful of shapes
+  const torusGeo = (it) => shape(`r${it.r.toFixed(1)}|${it.t}`, () => new THREE.TorusGeometry(Number(it.r.toFixed(1)), it.t, 12, 40));
 
   const haze = new THREE.Fog(0x000000, 10, 60);
   const clip = [0, 1, 2, 3].map(() => new THREE.Plane()); // AR and VR: the world is a window the size of the game's region, not an endless floor

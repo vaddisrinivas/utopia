@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
 
-const go = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => true) }));
+const go = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), navigate: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => true) }));
 vi.doMock("expo-router", () => ({ router: go }));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
@@ -31,6 +31,15 @@ beforeEach(() => {
 afterEach(() => (stop(), showAll(), document.body.innerHTML = ""));
 
 describe("keyboard shortcuts", () => {
+  it("Cmd+Z takes the Undo of the note on screen, but not from a field", async () => {
+    const { toast, current } = await import("@utopia/util/toast");
+    const undo = vi.fn(), field = document.body.appendChild(document.createElement("input"));
+    toast("Deleted", undo);
+    press("z", { metaKey: true }, field);
+    expect(undo).not.toHaveBeenCalled();
+    press("z", { metaKey: true });
+    expect([undo.mock.calls.length, current()?.msg ?? ""]).toEqual([1, ""]);
+  });
   it("Cmd on a Mac, Ctrl elsewhere", () => {
     press("k", { ctrlKey: true });
     expect(go.push).not.toHaveBeenCalled();
@@ -130,4 +139,16 @@ describe("keyboard shortcuts", () => {
     platform("Win32");
     expect(shortcuts().map(([k]) => k)).toContain("Ctrl+K");
   });
+});
+
+it("a desktop app's menu goes to a screen inside the page; in one-app mode it is told to do it itself", () => {
+  const menu = () => dispatchEvent(new CustomEvent("utopia-go", { cancelable: true, detail: "/inbox" }));
+  expect(menu()).toBe(false);
+  expect(go.navigate).toHaveBeenCalledExactlyOnceWith("/inbox");
+  lockTo("notes");
+  expect(menu()).toBe(true);
+  showAll();
+  stop();
+  expect(menu()).toBe(true);
+  expect(go.navigate).toHaveBeenCalledTimes(1);
 });

@@ -2,14 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // these features may ship switched off
 
-const n = vi.hoisted(() => ({ shown: new Map<string, { title: string; app: string }>(), put: [] as unknown[][], titles: {} as Record<string, string>, named: 0, refuse: false }));
+const n = vi.hoisted(() => ({ shown: new Map<string, { title: string; body?: string; app: string }>(), put: [] as unknown[][], titles: {} as Record<string, string>, named: 0, refuse: false }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "android", select: (o: Record<string, unknown>) => o.android ?? o.default }, Alert: {}, Linking: {}, Share: {}, AppState: { addEventListener: () => ({ remove() {} }) } }));
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
 vi.mock("expo-router", () => ({ router: { push: () => undefined } }));
 vi.mock("expo-notifications", () => ({
   setNotificationHandler: () => {}, AndroidImportance: { LOW: 2 }, SchedulableTriggerInputTypes: { DATE: "date" }, addNotificationReceivedListener: () => ({ remove() {} }), requestPermissionsAsync: async () => ({ granted: true }), setNotificationChannelAsync: async () => undefined,
   scheduleNotificationAsync: async (r: { identifier: string; content: { title: string; body: string } }) => void n.put.push([r.identifier, r.content.title, r.content.body]),
-  getPresentedNotificationsAsync: async () => [...n.shown].map(([identifier, { title, app }]) => ({ request: { identifier, content: { title, data: { app } } } })), dismissNotificationAsync: async (id: string) => void n.shown.delete(id),
+  getPresentedNotificationsAsync: async () => [...n.shown].map(([identifier, { title, body, app }]) => ({ request: { identifier, content: { title, body, data: { app } } } })), dismissNotificationAsync: async (id: string) => void n.shown.delete(id),
 }));
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
@@ -25,7 +25,7 @@ beforeEach(() => {
   store.set("utopia:wsIds", '["shop"]'); store.set("utopia:ws:shop", '{"id":"shop","apps":["till"]}');
   library.install(plain("till", "Till")); library.install(plain("diary", "Diary"));
   n.titles = { "till:a": "Secret alarm", "diary:a": "My alarm" };
-  n.shown = new Map([["1", { title: "Secret order", app: "till" }], ["2", { title: "Till", app: "till" }], ["3", { title: "My own", app: "diary" }]]);
+  n.shown = new Map([["1", { title: "Secret order", app: "till" }], ["2", { title: "Till", app: "till" }], ["3", { title: "My own", app: "diary" }], ["4", { title: "Till", body: "Secret total", app: "till" }], ["5", { title: "Till", body: "Open it to see", app: "till" }]]);
   for (const id of ["till", "diary"]) store.set(`utopia:live:${id}`, JSON.stringify({ l: { title: `Secret of ${id}`, body: "x" } }));
   driver.device = () => ({ alarmIds: async () => Object.keys(n.titles), alarmName: async (id: string, t: string) => { if (n.refuse) throw new Error("ringing"); n.named++; n.titles[id] = t; } }) as never;
 });
@@ -33,10 +33,10 @@ afterEach(() => stop());
 
 it("nothing is touched while nothing here is managed; from the managing on, what was handed over before says the name", async () => {
   stop = startNames(); await new Promise((r) => setTimeout(r, 20));
-  expect([n.titles["till:a"], n.shown.size, n.put.length]).toEqual(["Secret alarm", 3, 0]);
+  expect([n.titles["till:a"], n.shown.size, n.put.length]).toEqual(["Secret alarm", 5, 0]);
   managed();
   await vi.waitFor(() => expect(n.put).toEqual([["till:l", "Till", ""]]));
-  expect(n.titles).toEqual({ "till:a": "Till", "diary:a": "My alarm" }); expect([...n.shown.keys()]).toEqual(["2", "3"]);
+  expect(n.titles).toEqual({ "till:a": "Till", "diary:a": "My alarm" }); expect([...n.shown.keys()]).toEqual(["2", "3", "5"]); // one titled by the app's name can still say an entry below
 });
 it("an update on a device already managed: at the first start; each alarm once, one that was refused again later", async () => {
   managed(); n.refuse = true; stop = startNames();

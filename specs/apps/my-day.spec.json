@@ -356,7 +356,7 @@
        },
        "where": {
         "due": {
-         "@path": "/ui/day"
+         "@path": "/view/d"
         }
        }
       }
@@ -9279,8 +9279,7 @@
    },
    "sample": [
     "tasks",
-    "steps",
-    "projects"
+    "steps"
    ],
    "accepts": {
     "tasks": {
@@ -9677,6 +9676,9 @@
      "type": "switch",
      "path": "/settings/showDone"
     }
+   ],
+   "x-utopia-real": [
+    "projects"
    ]
   },
   "permissions": [
@@ -15514,12 +15516,40 @@
       {
        "id": "tex56",
        "component": "Text",
-       "text": "### Your lists"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/projects"
+           }
+          }
+         },
+         "then": "",
+         "else": "### Your lists"
+        }
+       }
       },
       {
        "id": "tex57",
        "component": "Text",
-       "text": "### Board"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/projects"
+           }
+          }
+         },
+         "then": "",
+         "else": "### Board"
+        }
+       }
       },
       {
        "id": "tex58",
@@ -16624,7 +16654,7 @@
       },
       {
        "id": "lis67",
-       "component": "List",
+       "component": "Row",
        "children": {
         "componentId": "but66",
         "path": "/view/ifEditing"
@@ -16740,7 +16770,7 @@
       },
       {
        "id": "lis4",
-       "component": "List",
+       "component": "Row",
        "children": {
         "componentId": "but3",
         "path": "/view/ifPedit"

@@ -29,8 +29,8 @@ export function checkLogic(logic: unknown, known?: { guards?: string[]; actions?
         const tg = o.target;
         if (tg === undefined) continue;
         if (typeof tg !== "string") { out.push(`${here}: target must be a state name`); continue; }
-        const first = tg.replace(/^[#.]/, "").split(".")[0];
-        if (tg.startsWith("#") || tg.startsWith(".")) reached.add(first);
+        const [first, next] = tg.replace(/^[#.]/, "").split(".");
+        if (tg.startsWith("#") || tg.startsWith(".")) { reached.add(first); if (first === m.id && next) reached.add(next); } // "#machine.state"
         else if (!(first in siblings)) out.push(`${here}: target "${tg}" isn't a state`);
         else reached.add(first);
       }

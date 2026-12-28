@@ -19,6 +19,18 @@
 
 The old id is taken over only when the file is one this build ships (`library.install(pkg, why, true)`: built-in catalog, first run), when both are pinned to one publisher, or when the person says yes on `/open` (`Choice.fold`). Any other file that names an installed app in `replaces` (link, file, QR, pasted text, a source's listing, a share) leaves it untouched. Stored formats are unchanged.
 
+## Amendment (2.8.10, late entries)
+
+The old app could still be in use on another device when it was replaced. What was typed there went to that device's Recently removed and never reached the new app. Now, when a round lands on the device that did the replacing (it holds `utopia:alias`), what the removal didn't know of is written into the new app as an edit, so it reaches every device. Only that device does it, since only there somebody or this build said yes to the takeover; where 2.8.8 or 2.8.9 did the replacing, that happens once the device is updated.
+
+- Once: a cell the new app has or ever had isn't written again, so an entry deleted there stays away; nor is one older than the deletes that are still kept (180 days). A single field of an entry deleted there isn't written.
+- Another text for a line both have is asked about, when it is of a later time or came in with this round.
+- Where the new app is shared, nothing is moved: the others may never have seen the old one. Each late entry is asked about, once, and only a yes puts it in. A share that only another of the person's devices knows of counts where their devices have keys of their own (ADR 0167); without those it can't be seen here.
+- Nothing is moved from or into a locked app: it waits until the lock is off.
+- An app that this device updated while another one removed it is back with all its data. Put in anew on the device that removed it, it stays empty there.
+
+The leftovers of the old app stay in the store, out of sight, as they did. An entry deleted in the old app on another device, before that device heard of the replacing, stays in the new one. No stored or sent format changes.
+
 ## Core diff (not applied; line counts are estimates from the code read)
 
 - packages/device/device.ts: +24 (a `migrate(old, new)` helper over the key families `data history had grant flows opens signer lock`, called from `install`; `alias(id)` map read from `utopia:alias`), 0 removed.

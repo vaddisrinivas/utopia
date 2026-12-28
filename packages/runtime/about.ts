@@ -1,4 +1,4 @@
-import type { About, UtopiaPackage } from "@utopia/spec/src/format";
+import type { UtopiaPackage } from "@utopia/spec/src/format";
 import { isObj } from "@utopia/util/obj";
 import { same } from "@utopia/util/json";
 
@@ -63,16 +63,3 @@ export function changes(base: UtopiaPackage, next: UtopiaPackage): string[] {
   return out;
 }
 
-/** What one app is made of, counted for its page: concepts (lists), screens, rules (checks, relations, computed values) and actions. */
-export function counts(p: UtopiaPackage): { lists: number; screens: number; actions: number; rules: number } {
-  const u = p.utopia, m = (u.model ?? {}) as Record<string, { checks?: unknown[]; relations?: unknown; unique?: unknown[] }>;
-  return { lists: keys(u.lists).length, screens: made(p).length, actions: keys(u.actions).length,
-    rules: keys(u.computed).length + Object.values(m).reduce((n, l) => n + (l?.checks?.length ?? 0) + keys(l?.relations).length + (l?.unique?.length ?? 0), 0) + (u.schedule?.length ?? 0) };
-}
-
-/** Does this request widen what the app says it is not for? The nonGoals that share a word stem (first 5 letters of a word of 4+) with it, for the assistant to ask about first. */
-const stems = (s: string) => (s.toLowerCase().match(/\p{L}{4,}/gu) ?? []).map((x) => x.slice(0, 5));
-export const scopeCreep = (about: About | undefined, request: string): string[] => {
-  const words = new Set(stems(request));
-  return (about?.nonGoals ?? []).filter((g) => stems(g).some((x) => words.has(x)));
-};

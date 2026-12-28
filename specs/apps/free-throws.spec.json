@@ -56,7 +56,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "made"
  },
  "extras": {
   "computed": {
@@ -64,7 +65,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/sessions"
+      "@path": "/view/counted"
      },
      "by": "spot",
      "field": "made"
@@ -79,7 +80,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/sessions"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -97,20 +98,12 @@
   "actions": {
    "bump": [
     {
-     "patch": "/sessions",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "made": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -166,6 +159,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/made"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/made"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/sessions",
          "id": {
           "@path": "/ui/editing"
@@ -181,9 +200,6 @@
              "@path": "/draft/spot"
             }
            }
-          },
-          "made": {
-           "@path": "/draft/made"
           }
          }
         }
@@ -365,7 +381,18 @@
      {
       "note": "x",
       "spot": "x",
-      "made": 0
+      "made": 0,
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

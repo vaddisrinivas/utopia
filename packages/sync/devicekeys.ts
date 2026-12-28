@@ -9,7 +9,7 @@ import { openFor, seal, setRoot, type Io, type Space } from "@utopia/runtime/ses
 import { isObj } from "@utopia/util/obj";
 import { UserError } from "@utopia/util/say";
 import { cardOf, cat, check, dec, edit, enc, fresh, hexKeys, keyOf, known, listOf, macOf, ordered, ordersOf, others, pair, place, read, room, six, tokSecret, unhex, unwrap, wrap, type Keep, type Pend, type Request, type Rooms, type Signed, type State, type Status } from "./keybox";
-import { ask287, carried, current, isRing, joined287, later287 } from "./keys287";
+import { carried, current, isRing } from "./keys287";
 import { answeredFor, behind, below, devicesOf, EMPTY, first, goesAlong, hashOf, idOf, isMove, isOld, knownTo, links, list, mark, nameKey, overfull, questions, recoveryOf, removal, shaped, sharedFirst, signed, spoken, take, type Along, type Answer, type Book, type Card, type Give, type Here, type Link, type Move, type Note, type Removal } from "./members";
 import { Doubt, found287, isRecovery, newSeed, NO_PROOF, note, openNote, recMac, recOf, recSecret, recSign, recSpace, seedOf, UNSURE } from "./recoverynote";
 
@@ -109,14 +109,32 @@ async function write(st: State, io: Rooms, now: number, orders?: (now: Signed[])
   });
   return out;
 }
+/** `f` for each, six at a time: one after another, every step waited for the slowest relay, and a removal took minutes. */
+async function each<T, R>(l: T[], f: (x: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < l.length; i += 6) out.push(...(await Promise.all(l.slice(i, i + 6).map(f))));
+  return out;
+}
+/** Keeps what was worked out from `was`, unless a step of this device's person (a removal, a yes) went in meanwhile: that one stands, and the next round goes on from it. */
+const keeps = (keep: Keep, was: string, next: State) => canon(keep.get()) === was && (keep.set(apply(next)), true);
+/** The state of a device that is on the list. */
+const enrolled = (keep: Keep) => { const st = current(keep.get()); if (!st?.key) throw new Error("The device list isn't there: try again"); return st; };
+/** A step of this device's person that goes to the relay: `make` says what it changes. What went in here while it was sent (a removal) stands, and the step is made again on top of it: a state read before a wait is never written back. */
+async function step(keep: Keep, io: Rooms, now: number, make: (st: State) => State): Promise<State> {
+  for (;;) {
+    const st = enrolled(keep), was = canon(keep.get()), next = await write(make(st), io, now);
+    if (keeps(keep, was, next)) return next;
+  }
+}
 /** Looks after what others need from this device: that keys are on here, the recovery note, the answer to each new device, and the removals for whoever hasn't said it follows. */
 async function upkeep(st: State, io: Rooms, now: number): Promise<Record<string, number>> {
   const on = room(st.code, "keys2"), late = behind(st.book, st.f, st.id);
-  await edit(io(on), on, (v) => (isObj(v) ? undefined : { v: 2 }));
-  await note(st, io);
-  for (const d of isOld(cardOf(st)) ? others(st) : st.f.length ? late : []) await box(st, io, pair(st, d.pub, st.id, d.id), true); // one from 2.8.7 says there what it signs with
-  for (const d of late) if (!d.at) await welcome(st, io, d);
-  if (st.f.length && (late.length || st.orders.length || !st.kept)) for (const k of st.old) await box(st, io, place(k), false);
+  await each<() => Promise<unknown>, unknown>([
+    () => edit(io(on), on, (v) => (isObj(v) ? undefined : { v: 2 })), () => note(st, io),
+    ...(isOld(cardOf(st)) ? others(st) : st.f.length ? late : []).map((d) => () => box(st, io, pair(st, d.pub, st.id, d.id), true)), // one from 2.8.7 says there what it signs with
+    ...late.filter((d) => !d.at).map((d) => () => welcome(st, io, d)),
+    ...(st.f.length && (late.length || st.orders.length || !st.kept) ? st.old : []).map((k) => () => box(st, io, place(k), false)),
+  ], (f) => f());
   const inbox = room(st.code, "inbox2"), saw: Record<string, number> = {}; // a request is as old as this device has known it: the other one's clock may be wrong
   await edit(io(inbox), inbox, (all) => {
     if (!isObj(all)) return undefined;
@@ -171,12 +189,13 @@ export function joinAgain(keep: Keep) {
 
 /** Turns device keys on for this code: a new random K, a list with this device on it. Nothing else changes until the next sync writes the library into the new space. */
 export async function enable(keep: Keep, code: string, io: Rooms, name: string, now = Date.now()): Promise<State> {
-  const st = fresh(code, name), K = randomBytes(32), s = room(code, "keys2"), { rev } = await read(io(s), s);
-  if (await present(io, code)) throw new Error("Device keys are already on for this code: approve this device from one that has them");
+  const st = fresh(code, name), K = randomBytes(32), s = room(code, "keys2"), [{ rev }, on] = await Promise.all([read(io(s), s), present(io, code)]);
+  if (on) throw new Error("Device keys are already on for this code: approve this device from one that has them");
   if (!(await io(s).put(rev, seal(s.key, { v: 2 }, s.id, rev + 1)))) throw new Error("Another device changed the device list: try again");
   const next = here({ ...st, key: hex(K), saw: { [st.id]: now }, book: { ...EMPTY, first: [first(K, cardOf(st), now)] } }, now);
   keep.set(apply(next));
-  keep.set(await write(next, io, now));
+  const kept = canon(keep.get());
+  keeps(keep, kept, await write(next, io, now));
   return keep.get()!;
 }
 
@@ -202,9 +221,7 @@ async function asking(st: State, me: { id: string; secret: string; was?: Move },
 
 /** What the others left: at this key's place, and in the box from each listed device. */
 async function gather(st: State, io: Rooms): Promise<Packet[]> {
-  const s = place(st.key!), got = [packet((await read(io(s), s)).v)];
-  for (const d of others(st)) { const b = pair(st, d.pub, d.id, st.id), v = (await read(io(b), b)).v; got.push({ ...packet(v), ...(isObj(v) && typeof v.self === "string" && { self: { id: d.id, sign: v.self } }) }); }
-  return got;
+  return each([null, ...others(st)], async (d) => { const b = d ? pair(st, d.pub, d.id, st.id) : place(st.key!), v = (await read(io(b), b)).v; return { ...packet(v), ...(d && isObj(v) && typeof v.self === "string" && { self: { id: d.id, sign: v.self } }) }; });
 }
 /** Follows as far as no person is needed. `ask`: what is left for one. */
 function settled(was: State, got: Packet[], now: number, alone: boolean): State {
@@ -219,32 +236,27 @@ function settled(was: State, got: Packet[], now: number, alone: boolean): State 
   const rest = { ...st, ...(st.f.length > was.f.length && leaving(st)), ask: undefined, lacks: undefined };
   if (!listOf(st).has(st.id)) return { ...rest, lacks: "join" };
   const key = st.f.length ? handed(rest) : st.key;
-  if (key) return key === st.key ? rest : { ...rest, ...leaving(st), key, old: known(st).filter((k) => k !== key), orders: [] }; // the orders that go along lie at the new place
+  if (key) return key === st.key ? rest : { ...rest, ...leaving(st), key, old: known(st).filter((k) => k !== key), orders: st.orders.filter((o) => [o.by, (o.by as { id?: unknown } | undefined)?.id].includes(st.id)) }; // the others that go along lie at the new place; one given here meanwhile lies only at the old one
   return linksOf(rest).length ? { ...rest, lacks: true } : renewed(rest, now);
 }
 /** A removal made here that hasn't gone out for a day. */
 const stuck = (st: State, now: number) => !!st.late && !st.late.ok && now - st.late.since > DAY;
 /** A device without a key: asks to join, or holds the one it was sent until its person has compared the number. */
 async function newcomer(keep: Keep, st: State, io: Rooms, now: number): Promise<Status> {
-  if (!st.refused) keep.set({ ...st, pend: await asking(st, st, io, now) });
-  return "waiting";
+  const was = canon(keep.get());
+  if (!st.refused) keeps(keep, was, { ...st, pend: await asking(st, st, io, now) });
+  return status(keep.get());
 }
 /** The state for this code; undefined when device keys aren't on here or for this library. */
 async function mine(keep: Keep, code: string, io: Rooms, name: string) {
   const st = current(keep.get());
   if (st?.code === code) return st;
   if (st) { apply({ ...st, key: undefined }); keep.set(null); }
-  if (!(await present(io, code))) return undefined;
-  const now = fresh(code, name);
-  keep.set(now);
-  return now;
-}
-/** `st` with a removal 2.8.7 made as its question, while this device still has the list 2.8.7 left. */
-async function asked287(st: State, io: Rooms): Promise<State | undefined> {
-  const l = st.v287 && !st.f.length ? await later287(st, io) : undefined;
-  if (!l) return undefined;
-  const q = ask287(st, l);
-  return { ...st, from287: { id: q.outs[0]!, ...(l.key && { ring: l.ring }) }, ask: [q] };
+  const on = await present(io, code), now = current(keep.get()), next = fresh(code, name);
+  if (now?.code === code) return now; // turned on here while a slow relay answered: that key stands
+  if (!on) return undefined;
+  keep.set(next);
+  return next;
 }
 /** After writing: what the others need. A key or list that is new here is looked after once more at the next round. */
 async function cared(st: State, was: State, io: Rooms, now: number, due: boolean): Promise<State> {
@@ -259,17 +271,18 @@ async function cared(st: State, was: State, io: Rooms, now: number, due: boolean
  * device keys, then waits. `alone`: nobody sits at this device, another own one may answer for it.
  */
 export async function round(keep: Keep, code: string, io: Rooms, name: string, now = Date.now(), alone = false): Promise<Status> {
-  const had = await mine(keep, code, io, name);
-  if (!had) return "off";
+  if (!(await mine(keep, code, io, name))) return "off";
+  const was = canon(keep.get()), had = current(keep.get())!;
   if (had.revoked) return "revoked";
   if (!had.key) return newcomer(keep, had, io, now);
   const st = had.next ? { ...had, next: { ...had.next, pend: await asking(had, had.next, io, now) } } : had, away = now - (st.kept ?? 0), due = away >= KEEP || away < 0;
-  if (stuck(st, now)) return keep.set(st), "held"; // its person says once more that it should go out
-  const next = (due && (await asked287(st, io))) || settled(st, await gather(st, io), now, alone);
-  keep.set(apply(next)); // the key is kept before anything is sent under it
+  if (stuck(st, now)) return keeps(keep, was, st), "held"; // its person says once more that it should go out
+  const next = settled(st, await gather(st, io), now, alone);
+  if (!keeps(keep, was, next)) return status(keep.get()); // the key is kept before anything is sent under it
   if (next.ask || next.lacks) return status(next);
-  keep.set(apply(await cared(await write(giving(here(next, now), now), io, now), st, io, now, due)));
-  return "on";
+  const kept = canon(keep.get());
+  keeps(keep, kept, await cared(await write(giving(here(next, now), now), io, now), st, io, now, due));
+  return status(keep.get());
 }
 
 /** The person's answer about the removals `by` made: a yes counts for exactly the ones that were on the screen (`shown`), a no for that device. */
@@ -279,7 +292,6 @@ export function answer(keep: Keep, by: string, yes: boolean, shown: string[], no
   if (!yes) return keep.set({ ...st, no: [...new Set([...st.no, by])], ask: st.ask!.map((x) => (x.by === by ? { ...x, no: true } : x)) });
   if (q.outs.some((h) => !shown.includes(h))) throw new UserError("That list changed: look again");
   if (q.me) return keep.set(apply({ ...st, revoked: true, ask: undefined, key: undefined, old: known(st) }));
-  if (st.from287?.ring && st.from287.id === q.outs[0]) { const then = joined287(st, st.from287.ring); return keep.set(apply(without({ ...then, ask: undefined }, q.gone.map((g) => g.id), now, [...listOf(then).keys()]))); }
   const next = follow({ ...st, no: st.no.filter((x) => x !== by) }, q.outs, now), { ask } = questions(take(next.book, EMPTY, next.f), next.f, next.id, next.no);
   keep.set({ ...next, ask: ask.length ? ask : undefined, ...(!ask.length && { lacks: true as const }) }); // the next round brings the key
 }
@@ -287,9 +299,9 @@ export function answer(keep: Keep, by: string, yes: boolean, shown: string[], no
 export async function answerFor(keep: Keep, io: Rooms, id: string, now = Date.now()) {
   const st = current(keep.get())!, d = others(st).find((x) => x.id === id);
   if (!d || st.ask) throw new UserError("Nothing is waiting for a choice");
-  const next = { ...st, book: { ...st.book, yes: [...st.book.yes, sign<Answer>(st, { kind: "yes", at: now, for: id, outs: [...st.f].sort() })] } };
-  await box(next, io, pair(next, d.pub, next.id, id), true);
-  keep.set(await write(next, io, now));
+  const yes = sign<Answer>(st, { kind: "yes", at: now, for: id, outs: [...st.f].sort() }), say = (x: State) => ({ ...x, book: { ...x.book, yes: [...x.book.yes, yes] } });
+  await box(say(st), io, pair(st, d.pub, st.id, id), true);
+  await step(keep, io, now, say);
 }
 
 /** Devices asking to join, with the check code to compare. */
@@ -297,15 +309,19 @@ export async function requests(raw: State, io: Rooms) {
   const st = current(raw)!, s = room(st.code, "inbox2"), all = (await read(io(s), s)).v, on = st.key ? listOf(st) : new Map();
   return Object.entries(isObj(all) ? (all as Record<string, Request>) : {}).filter(([id, r]) => isObj(r) && !on.has(id) && hexKeys([r.pub, r.sign]).length === 2 && idOf(r.pub, r.sign) === id).map(([id, r]) => ({ id, name: String(r.name).slice(0, 40), check: check(r.pub + r.sign), pub: r.pub }));
 }
+/** `st` with a device or recovery key on its list, and the current key for it. One already there is not added twice. */
+const listed = (st: State, card: Card, note: object, now: number) => giving(listOf(st).has(card.id) ? st : { ...st, saw: { ...st.saw, [card.id]: now }, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, note as never)] } }, now);
 /** Lets a waiting device in. The check code is what you compared; a request whose keys don't match it is refused. */
 export async function approve(keep: Keep, io: Rooms, id: string, now = Date.now()): Promise<State> {
-  const st = current(keep.get())!, s = room(st.code, "inbox2"), all = (await read(io(s), s)).v, r = isObj(all) ? (all as Record<string, Request>)[id] : undefined;
-  if (st.ask) throw new UserError("One of your devices removed another. Answer that first, in Settings › Devices");
+  const s = room(enrolled(keep).code, "inbox2"), all = (await read(io(s), s)).v, r = isObj(all) ? (all as Record<string, Request>)[id] : undefined;
   if (!r || hexKeys([r.pub, r.sign]).length !== 2 || idOf(r.pub, r.sign) !== id) throw new Error("That device is no longer asking");
-  if (overfull(st.book).includes(st.id)) throw new UserError("This device has let in 50 devices: approve this one on another");
   const card: Card = { id, name: String(r.name).slice(0, 40), pub: r.pub, sign: r.sign };
-  const next = await write(giving({ ...st, saw: { ...st.saw, [id]: now }, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "in", at: now, card, ...(isMove(r.was) && { was: r.was }) } as never)] } }, now), io, now);
-  keep.set(next);
+  const next = await step(keep, io, now, (st) => {
+    if (st.ask) throw new UserError("One of your devices removed another. Answer that first, in Settings › Devices");
+    if (overfull(st.book).includes(st.id)) throw new UserError("This device has let in 50 devices: approve this one on another");
+    return listed(st, card, { kind: "in", at: now, card, ...(isMove(r.was) && { was: r.was }) }, now);
+  });
+  if (!listOf(next).has(id)) throw new Error("That device is no longer asking"); // removed while it was let in: it gets no key
   await welcome(next, io, card);
   await edit(io(s), s, (v) => (isObj(v) && id in v ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== id)) : undefined));
   return next;
@@ -323,16 +339,16 @@ export const alongWith = (raw: State | null, ids: string[], now = Date.now()): A
  * screen (`shown`: every id that was). `stay`: the orders that go along (all of them). Returns the state; `late` in it says the relay hasn't got it yet.
  */
 export async function revoke(keep: Keep, io: Rooms, id: string | string[], now = Date.now(), stay = (all: Signed[]) => all, shown?: string[]): Promise<State> {
-  const was = current(keep.get())!, ids = [id].flat();
-  if (ids.includes(was.id)) throw new Error("This device can't remove itself: remove it from another one");
-  const got = await gather(was, io).catch((): Packet[] => []);
+  const ids = [id].flat();
+  if (ids.includes(current(keep.get())!.id)) throw new Error("This device can't remove itself: remove it from another one");
+  const got = await gather(enrolled(keep), io).catch((): Packet[] => []), was = enrolled(keep); // with what was done here meanwhile: another removal, an order
   const at = taken(was, got, now);
   if (!ids.length || ids.some((x) => !listOf(was).has(x) && !listOf(at).has(x))) throw new UserError("That device isn't on the list any more"); // a new key for the ones still there would look like a removal
   const orders = stay(ordersOf(was.orders, ...got.slice(0, 1).map((p) => p.orders)));
   const next = without({ ...at, orders, late: { since: now } }, ids, now, shown);
   keep.set(apply(next));
-  const sent = await write(next, io, now).then(async (s) => (await upkeep(s, io, now), { ...s, late: undefined })).catch(() => next);
-  keep.set(sent);
+  const kept = canon(keep.get()), sent = await write(next, io, now).then(async (s) => (await upkeep(s, io, now), { ...s, late: undefined })).catch(() => next);
+  keeps(keep, kept, sent);
   return sent;
 }
 /** The person says once more that a removal the relay hasn't got should go out. */
@@ -346,13 +362,18 @@ export async function ordersAt(raw: State | null, io: Rooms) {
   for (const [i, k] of [...(st.key ? [st.key] : []), ...st.old].entries()) { const s = place(k), { v } = await read(io(s), s); if (isObj(v)) all.push(...(i ? [] : [v.orders]), v.late); }
   return ordersOf(st.orders, ...all);
 }
-/** Adds orders or answers: `more` gets what is there, and is asked again when another device wrote meanwhile. Nothing takes one out but a removal (`revoke`). */
+/** Adds orders or answers: `more` gets what is there, and is asked again when another device wrote meanwhile and what it made isn't there yet. Nothing takes one out but a removal (`revoke`). */
 export async function addOrders(keep: Keep, io: Rooms, more: (now: Signed[]) => Signed[], keepIt?: (o: Signed) => boolean): Promise<Signed[]> {
   const st = current(keep.get())!, key = st.key ?? st.old[0];
   if (!key) throw new Error("The device list isn't there: try again");
-  if (st.key && !st.ask) { const next = await write(st, io, Date.now(), more, keepIt); keep.set({ ...next, kept: 0 }); return next.orders; }
+  let made: Signed[] = [];
+  const once = (all: Signed[]) => (made.length && ordersOf(all, made).length === ordersOf(all).length ? made : (made = more(all))); // a removal may have taken it along already
+  if (st.key && !st.ask) {
+    const was = canon(keep.get()), next = await write(st, io, Date.now(), once, keepIt);
+    return !current(keep.get()) || keeps(keep, was, { ...next, kept: 0 }) ? next.orders : addOrders(keep, io, once, keepIt); // the list moved on: it goes to the new place too
+  }
   const s = place(key), orders = (v: unknown) => (isObj(v) ? ordersOf(v.orders, v.late) : []);
-  return orders(await edit(io(s), s, (v) => ({ ...(isObj(v) && v), late: ordered(orders(v), more, keepIt) })));
+  return orders(await edit(io(s), s, (v) => ({ ...(isObj(v) && v), late: ordered(orders(v), once, keepIt) })));
 }
 
 const groups = (h: string) => h.match(/.{4}/g)!.join("-");
@@ -360,24 +381,23 @@ const groups = (h: string) => h.match(/.{4}/g)!.join("-");
 export async function addRecovery(keep: Keep, io: Rooms, now = Date.now()): Promise<string> {
   const was = current(keep.get())!, had = [...listOf(was).values()].filter((d) => d.rec).map((d) => d.id);
   if (was.ask) throw new UserError("One of your devices removed another. Answer that first, in Settings › Devices");
-  const st = had.length ? await revoke(keep, io, had, now, undefined, [...listOf(was).keys()]) : was, seed = newSeed(), card = recOf(seed);
-  const next = await write(giving({ ...st, typed: undefined, mk: { ...st.mk, [card.id]: hex(recMac(seed)) }, saw: { ...st.saw, [card.id]: now }, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "rec", at: now, card, f: mark(st.f) } as never)] } }, now), io, now);
-  keep.set(next);
+  if (had.length) await revoke(keep, io, had, now, undefined, [...listOf(was).keys()]);
+  const seed = newSeed(), card = recOf(seed), next = await step(keep, io, now, (st) => listed({ ...st, typed: undefined, mk: { ...st.mk, [card.id]: hex(recMac(seed)) } }, card, { kind: "rec", at: now, card, f: mark(st.f) }, now));
+  if (!listOf(next).has(card.id)) throw new Error("Another device changed the device list: try again"); // ended while it was made
   await note(next, io);
   return groups(hex(seed));
 }
 /** The end of a new recovery key, typed back on the device that made it: from now on the screens say there is one. */
 export async function typedBack(keep: Keep, io: Rooms, printed: string, now = Date.now()) {
-  const st = current(keep.get())!;
-  if (!isRecovery(st, printed)) return false;
-  keep.set(await write(here({ ...st, typed: recoveryOf(listOf(st))!.id }, now), io, now));
-  return true;
+  if (!isRecovery(current(keep.get())!, printed)) return false;
+  return isRecovery(await step(keep, io, now, (st) => (isRecovery(st, printed) ? here({ ...st, typed: recoveryOf(listOf(st))!.id }, now) : st)), printed);
 }
 /** The recovery key typed in instead of an unlock: right or wrong. This device knew it from now on, so it ends when this device goes. */
 export async function typedIn(keep: Keep, io: Rooms, text: string, now = Date.now()) {
   const st = current(keep.get())!, id = recoveryOf(listOf(st))?.id;
   if (!id || !isRecovery(st, text)) return false;
-  if (!st.book.notes.some((n) => n.kind === "typed" && n.by === st.id && n.id === id)) keep.set(await write({ ...st, book: { ...st.book, notes: [...st.book.notes, sign<Note>(st, { kind: "typed", at: now, id } as never)] } }, io, now));
+  const said = (x: State) => x.book.notes.some((n) => n.kind === "typed" && n.by === x.id && n.id === id);
+  if (!said(st)) await step(keep, io, now, (x) => (said(x) ? x : { ...x, book: { ...x.book, notes: [...x.book.notes, sign<Note>(x, { kind: "typed", at: now, id } as never)] } }));
   return true;
 }
 
@@ -425,12 +445,11 @@ const facts = (d: Desc) => canon({ ...d, at: undefined, id: undefined });
 export const descriptors = (raw: State | null): Record<string, Desc> => { const st = current(raw); return st?.key ? Object.fromEntries(st.book.here.filter((h) => h.desc && listOf(st).has(h.by)).map((h) => [h.by, h.desc as Desc])) : {}; };
 /** Says what this device is, only when its facts differ from what it said. Returns whether it wrote. */
 export async function publish(keep: Keep, io: Rooms, d: Desc, now = Date.now()): Promise<boolean> {
-  const st = current(keep.get());
+  const was = canon(keep.get()), st = current(keep.get());
   if (!st?.key || st.ask || st.lacks) return false;
   const next = here(st, now, { ...d, id: cardOf(st).pub, at: now });
   if (next === st) return false;
-  keep.set(await write(next, io, now));
-  return true;
+  return keeps(keep, was, await write(next, io, now));
 }
 /** The secret this device signs passes with (ADR 0047), the one it signs the list with. */
 export const signer = (raw: State | null): string | null => { const st = current(raw); return st?.key ? tokSecret(st.secret) : null; };

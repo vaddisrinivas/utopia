@@ -1,11 +1,7 @@
 // A picked folder on Android writes over a file and leaves what was behind the new end, unless it is opened to be cleared (429): no round may stop on that.
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { build } from "esbuild";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Snapshot } from "@utopia/sync/folder";
+import { engine, V289 } from "./support/released";
 
 /** The disk behind the picker. `clears`: whether the provider empties a file opened with "wt"; `old`: what a slow provider still answers; `left`: writes until the app is killed halfway through one. */
 const disk = vi.hoisted(() => ({ files: new Map<string, Uint8Array>(), clears: true, left: Infinity, old: null as Map<string, Uint8Array> | null }));
@@ -26,7 +22,8 @@ vi.mock("expo-file-system", () => {
     delete = () => disk.files.delete(this.name);
   }
   class Directory {
-    name = "UtopiaTest"; exists = true;
+    name = "UtopiaTest"; exists = true; uri = "content://tree";
+    static pickDirectoryAsync = async () => new Directory();
     list = () => [...disk.files.keys()].map((n) => new File(n));
     createFile = (n: string) => (disk.files.set(n, new Uint8Array()), new File(n));
   }
@@ -37,20 +34,12 @@ vi.stubGlobal("localStorage", { getItem: (k: string) => ls.get(k) ?? null, setIt
 const crdt = await import("@utopia/runtime/session/crdt");
 const { putFiles, readFile, fileName, sum, syncFolder } = await import("@utopia/sync/folder");
 const { sealedStore } = await import("@utopia/sync/sealed");
-const { openFolder } = await vi.importActual<typeof import("@utopia/sync/store")>("../packages/sync/store.ts");
+const { openFolder, pickFolder } = await vi.importActual<typeof import("@utopia/sync/store")>("../packages/sync/store.ts");
 
 const KEY = new Uint8Array(32).fill(7), enc = (t: string) => new TextEncoder().encode(t), text = (n: string) => new TextDecoder().decode(disk.files.get(n));
 const via = async (sealed = true) => sealedStore((await openFolder())!, KEY, !sealed);
-/** 2.8.7's own sealing and folder round, from git. */
-const v287 = await (async (): Promise<{ sealedStore: typeof sealedStore; syncFolder: (...a: unknown[]) => Promise<unknown>; crdt: typeof crdt }> => {
-  const dir = mkdtempSync(join(tmpdir(), "v287-")), out = join(import.meta.dirname, `.v287-${process.pid}.mjs`);
-  try {
-    execFileSync("tar", ["-x", "-C", dir], { input: execFileSync("git", ["archive", "v2.8.7", "packages"], { maxBuffer: 1 << 29 }) });
-    writeFileSync(join(dir, "entry.ts"), 'export { sealedStore } from "./packages/sync/sealed"; export { syncFolder } from "./packages/sync/folder"; export * as crdt from "./packages/runtime/session/crdt";');
-    await build({ entryPoints: [join(dir, "entry.ts")], outfile: out, bundle: true, format: "esm", platform: "neutral", packages: "external", alias: { "@utopia": join(dir, "packages") }, logLevel: "silent" });
-    return await import(/* @vite-ignore */ out);
-  } finally { rmSync(dir, { recursive: true, force: true }); rmSync(out, { force: true }); }
-})();
+/** 2.8.9's own sealing and folder round, from git. */
+const v289: { sealed: { sealedStore: typeof sealedStore }; folder: { syncFolder: (...a: unknown[]) => Promise<unknown> }; crdt: typeof crdt } = await engine(V289, ["sealed", "folder", "crdt"]);
 type Dev = { store: ReturnType<typeof crdt.load>; base: unknown };
 const dev = (): Dev => ({ store: crdt.load(), base: null });
 const lib = (notes: Record<string, unknown>) => ({ order: ["notes"], apps: { notes: { name: "notes", description: "", messages: [], utopia: { v: 1, id: "notes" } } }, data: { notes }, grants: {} }) as unknown as Snapshot;
@@ -75,12 +64,12 @@ describe.each([["sealed", true], ["readable", false]] as const)("a picked folder
   });
 });
 
-it.each([["sealed", true], ["readable", false]] as const)("2.8.7 reads %s files filled up with spaces, and says what it says to any newer folder", async (_, sealed) => {
+it.each([["sealed", true], ["readable", false]] as const)("2.8.9 reads %s files filled up with spaces, and says what it says to any newer folder", async (_, sealed) => {
   const a = dev(), notice = async () => {
-    const b = v287.crdt.load(), s = (await openFolder())!, before = new Map(disk.files), raw = { ...s, read: async (n: string) => (disk.files.has(n) ? text(n) : null) }; // as its own store reads: nothing taken off
-    const old = sealed ? v287.sealedStore(raw, KEY) : raw;
+    const b = v289.crdt.load(), s = (await openFolder())!, before = new Map(disk.files), raw = { ...s, read: async (n: string) => (disk.files.has(n) ? text(n) : null) }; // as its own store reads: nothing taken off
+    const old = sealed ? v289.sealed.sealedStore(raw, KEY) : raw;
     for (const n of disk.files.keys()) expect(JSON.parse((await old.read(n))!), n).toBeTypeOf("object");
-    const said = await v287.syncFolder(old, b, null).then(() => "in", (e: Error) => e.message);
+    const said = await v289.folder.syncFolder(old, b, null).then(() => "in", (e: Error) => e.message);
     expect(new Map(disk.files)).toEqual(before);
     return said;
   };
@@ -204,4 +193,12 @@ it("killed halfway through any write: the others get in again, and nothing is lo
     expect(notes(a)).toEqual({ body: "short" });
     for (const n of disk.files.keys()) expect(disk.files.get(n)!.length, n).toBeGreaterThan(0);
   }
+});
+
+it("a folder chosen while a WebDAV server is in use takes over from it", async () => {
+  const { setSecret } = await import("@utopia/net/secrets");
+  setSecret("dav", JSON.stringify({ url: "https://nas.example/dav/", user: "", pass: "" }));
+  expect((await openFolder())!.name).not.toBe("UtopiaTest");
+  await pickFolder();
+  expect((await openFolder())!.name).toBe("UtopiaTest");
 });

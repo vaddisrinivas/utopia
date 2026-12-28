@@ -1,6 +1,6 @@
 // AI1b · agents in a real browser (ADR 0065): a step an agent may not take alone waits in Inbox (with a badge on Home); Approve runs it, Reject drops it; Settings › Workspaces lists, adds,
 // pauses and removes agents. Screenshots go to ~/.cache/utopia-shots/AI1b/.
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port AI1b) npx playwright test --project=agents
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=agents
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

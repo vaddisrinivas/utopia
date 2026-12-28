@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-media-library", "expo-notifications", "expo-sensors", "expo-sharing"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: async () => undefined, isRunningInExpoGo: () => false }));
 const { parsePackage } = await import("@utopia/runtime/package"), { AppRuntime } = await import("@utopia/runtime/runtime");
-const add = { add: "/expenses", item: { id: "x9", what: { "@path": "/draft/what" }, amount: 7, payer: "me" } }, wait = { native: "haptic" }, clear = { set: "/draft/what", to: "" };
+const add = { add: "/expenses", item: { id: "x9", what: { "@path": "/draft/what" }, amount: 7, payer: "me" } }, wait = { native: "location" }, clear = { set: "/draft/what", to: "" };
 const NO: Record<string, () => unknown> = { "storage is full": () => false, "the app was removed": () => "It is no longer on this device", "locked, too large, or only a reader": () => { throw new Error("It is locked"); } };
 const STAYS = "What you entered is still on this screen, but it isn't stored.";
 /** "Lunch" is typed and saved; `typed` goes into the form during the wait; then the save is refused, or (no `no`) the app is only read by then. */

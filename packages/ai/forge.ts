@@ -30,7 +30,7 @@ function draftsOf(f: Has) {
   const fromDraft = {
     ...Object.fromEntries(s.fields.map((f) => [f.key, f.type === "choice" ? C("first", { value: P(`/draft/${f.key}`) }) : P(`/draft/${f.key}`)])),
     ...(photo ? { photo: P("/draft/photo") } : {}), ...(place ? { place: P("/draft/place") } : {}),
-    ...(person ? { contact: P("/draft/contact") } : {}), ...(scan ? { code: P("/draft/code") } : {}),
+    ...(person ? { contact: P("/draft/contact") } : {}), ...(scan ? { code: P("/draft/code") } : {}), ...(remind ? { remind: P("/draft/remind") } : {}),
   };
   return { draft, fromDraft };
 }
@@ -74,7 +74,7 @@ function factsOf(s: Spec, kit: boolean) {
   const lookup = scan ? lookupOf(about) : null, perms = permsOf(features, notes);
   const seed = s.seed.map((r, i) => ({ id: `s${i + 1}`, ...r }));
   // place ({lat, lng}) and contact ({name, phone, email}) are objects, which no field type holds.
-  const shape = { ...Object.fromEntries(s.fields.map((f) => [f.key, f.type])), ...(photo ? { photo: "image" } : {}), ...(scan ? { code: "text" } : {}) };
+  const shape = { ...(remind ? { remind: "bool" } : {}), ...Object.fromEntries(s.fields.map((f) => [f.key, f.type])), ...(photo ? { photo: "image" } : {}), ...(scan ? { code: "text" } : {}) };
   const accepts = acceptsOf(s, { title, date, kind, photo });
   // Dates either look back (a log: trend + this week) or ahead (due dates: soonest first, what's coming).
   const future = !!date && /due|deadline|expir|birthday|renew|event|next|appoint|start|when|trip|depart|return|schedul|plan|until|by\b/i.test(`${date.label} ${date.key}`);
@@ -264,7 +264,7 @@ function saveOf(f: Facts) {
   return [{ if: C("isEmpty", { value: P(`/draft/${title.key}`) }), then: [{ toast: `${title.label} is required` }], else: [
     { if: C("isEmpty", { value: P("/ui/editing") }), then: [{ add: `/${s.items}`, top: true, item: fromDraft }], else: [{ patch: `/${s.items}`, id: P("/ui/editing"), with: fromDraft }] },
     ...(remind ? [{ if: C("and", { values: [P("/draft/remind"), C("gt", { a: C("daysBetween", { from: C("today"), to: P(`/draft/${date!.key}`) }), b: 0 })] }), then: [
-      { native: "notify", args: { title: fmt(`${s.name}: \${/draft/${title.key}}`), body: `${s.name} reminder`, at: P(`/draft/${date!.key}`) } }, { toast: "Reminder set" }] }] : []),
+      { native: "notify", args: { title: fmt(`${s.name}: \${/draft/${title.key}}`), body: `${s.name} reminder`, at: P(`/draft/${date!.key}`), follows: true } }, { toast: "Reminder set" }] }] : []),
     tap, ...done, { toast: `${cap(s.item)} saved` }] }];
 }
 
@@ -321,7 +321,7 @@ function actionsOf(f: Facts) {
 export function forge(s: Spec, kit = false) {
   if (["view", "ui", "draft"].includes(s.items)) throw new Error(`items name "${s.items}" is reserved`);
   const f = factsOf(s, kit), stats = statsOf(f);
-  const { bool, lookup, perms, draft, seed, shape, accepts } = f;
+  const { title, bool, date, remind, lookup, perms, draft, seed, shape, accepts } = f;
   const pkg = {
     name: s.name,
     description: s.desc,
@@ -329,6 +329,7 @@ export function forge(s: Spec, kit = false) {
       v: 1, id: s.id, icon: s.icon, color: s.color, ...(s.category ? { category: s.category } : {}), permissions: perms, ...(lookup ? { hosts: [lookup.host] } : {}), computed: computedOf(f),
       actions: actionsOf(f),
       lists: { [s.items]: shape },
+      ...(remind ? { "x-utopia-reminds": { [s.items]: { on: date!.key, title: title.key, ...(bool ? { done: bool.key } : {}) } } } : {}), // native/follow.ts keeps one reminder per row; the save's own call is for an older Utopia
       // Home-screen widget: the stat row's numbers; a checklist shows done out of all.
       widget: stats.map((x) => (x.id === "st_done" ? { label: bool!.label, value: "/view/s/done", of: "/view/s/count" }
         : { label: x.label, value: (x.value as { "@path": string })["@path"], ...("caption" in x && x.caption ? { unit: String(x.caption) } : {}) })),

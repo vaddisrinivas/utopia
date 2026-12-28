@@ -11,22 +11,26 @@ class ArPhysics(bodies: List<SceneBody>, private val gravity: Float = -9.81f) {
   val falling = bodies.filter { it.body == "dynamic" }.map { Falling(it) }
   private val solid = bodies.filter { it.body == "static" }
 
-  /** Height of the highest static surface under (x, z), or 0. */
-  fun floorAt(x: Float, z: Float): Float {
-    var top = 0f
-    for (s in solid) if (abs(x - s.position[0]) <= s.size[0] / 2 && abs(z - s.position[2]) <= s.size[2] / 2) top = maxOf(top, s.position[1] + s.size[1] / 2)
-    return top
+  /** Height of the highest static surface under (x, y, z), or 0: a table the thing is under is not its floor. */
+  fun floorAt(x: Float, y: Float, z: Float): Float {
+    var floor = 0f
+    for (s in solid) if (abs(x - s.position[0]) <= s.size[0] / 2 && abs(z - s.position[2]) <= s.size[2] / 2) (s.position[1] + s.size[1] / 2).let { if (it <= y) floor = maxOf(floor, it) }
+    return floor
   }
 
-  /** Advances every falling body by `dt` seconds (capped at 50 ms: a stalled frame must not let anything fall through). */
-  fun step(dt: Float) {
+  /** Its file was put in the room (again): it falls from where the scene has it. */
+  fun placed(id: String) { falling.firstOrNull { it.body.id == id }?.let { f -> f.body.position.copyInto(f.pos); f.vy = 0f; f.resting = false } }
+
+  /** Advances every falling body that is in the room (`here`) by `dt` seconds (capped at 50 ms: a stalled frame must not let anything fall through). */
+  fun step(dt: Float, here: (String) -> Boolean = { true }) {
     val t = dt.coerceIn(0f, 0.05f)
     for (f in falling) {
-      if (f.resting) continue
+      if (f.resting || !here(f.body.id)) continue
+      val was = f.pos[1]
       val half = f.body.size[1] / 2
       f.vy += gravity * t
       f.pos[1] += f.vy * t
-      val floor = floorAt(f.pos[0], f.pos[2]) + half
+      val floor = floorAt(f.pos[0], was, f.pos[2]) + half
       if (f.pos[1] <= floor) {
         f.pos[1] = floor
         if (abs(f.vy) < 0.3f) { f.vy = 0f; f.resting = true } else f.vy = -f.vy * f.body.restitution

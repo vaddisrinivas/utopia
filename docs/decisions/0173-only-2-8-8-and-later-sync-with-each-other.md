@@ -1,6 +1,6 @@
 # ADR 0173: 2.8.8 syncs and shares only with 2.8.8 or later
 
-- Status: Accepted (decided by the owner, 2026-12-23)
+- Status: Superseded by 0198 (accepted by the owner, 2026-12-23)
 - Date: 2026-12-23
 - Replaces the condition that 2.8.7 must still read what this version writes, in ADR 0115, 0143 to 0147, 0168, 0171 and 0172
 - Related: ADR 0116, 0141

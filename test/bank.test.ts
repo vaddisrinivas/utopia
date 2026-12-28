@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { ageOfMoney, categorize, dateOrder, guessMap, markDupes, monthly, parseAmount, parseBankCsv, parseDate, parseOfx, parseQif, parseStatement, payee, rollover, statementColumns, statementKind, targets, upsert, worthTrend } from "@utopia/blocks/bank";
 import { utopiaFunctions } from "@utopia/runtime/functions";
+import { localDay } from "@utopia/util/date";
 
 const call = (n: string, a: Record<string, unknown>): any => utopiaFunctions[n].run(a as never, undefined as never);
 
@@ -230,7 +231,7 @@ describe("reports", () => {
     expect(ageOfMoney({ income: [], spent: [{ amount: 5, date: "2026-11-11" }] })).toBe(0);
   });
   it("walks net worth back by each month's net", () => {
-    const w = worthTrend({ worth: 1000, income: [{ amount: 100, date: new Date().toISOString().slice(0, 10) }], spent: [], months: 2 });
+    const w = worthTrend({ worth: 1000, income: [{ amount: 100, date: localDay() }], spent: [], months: 2 });
     expect(w.map((r) => r.value)).toEqual([900, 1000]);
   });
 });

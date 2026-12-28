@@ -6,7 +6,7 @@ import { DATA_OPS, KEYS, KIT_COMPONENTS, OPS, UTOPIA_COMPONENTS } from "@utopia/
 import { utopiaCatalogSpec } from "@utopia/runtime/package";
 
 describe("language.yaml", () => {
-  it.skipIf(!!process.env.LANE_CHECK)("the generated files are current (run npx tsx scripts/language.mts)", async () => {
+  it("the generated files are current (run npx tsx scripts/language.mts)", async () => {
     const r = await runScript("scripts/language.mts", ["--check"]);
     expect(r.code, r.out).toBe(0);
   }, 60000);

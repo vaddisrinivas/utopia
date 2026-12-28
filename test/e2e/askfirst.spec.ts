@@ -15,9 +15,7 @@ const open = async (p: Page) => { await p.goto(`${url}/app/${ID}`); await expect
 
 /** An app allowed in its older version, then updated by a start of Utopia; the question is on screen. */
 async function updatedAndAsked(p: Page) {
-  await p.goto(`${url}/`);
-  await expect.poll(() => stored(p, "pkg"), { timeout: 30_000 }).not.toBeNull();
-  await p.goto(`${url}/app/${ID}`);
+  await p.goto(`${url}/app/${ID}`); // it ships, but a first run no longer puts it on Home: opening it gets it, and whoever has it still gets each release's copy
   await p.getByRole("button", { name: "Allow & open" }).click();
   await sample(p);
   await p.getByRole("button", { name: "Add your details" }).click();

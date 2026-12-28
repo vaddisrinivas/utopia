@@ -8,8 +8,7 @@ let loading: Promise<UtopiaPackage[]> | undefined, loaded: UtopiaPackage[] = [];
 const pinned = (p: UtopiaPackage) => !!ls()?.getItem(`utopia:signer:${p.utopia.id}`); // installed from its publisher (device.ts): it updates from there, and the unsigned copy shipped here is refused over it
 let kept: typeof import("@utopia/runtime/starters") | undefined;
 export const loadStarters = () => {
-  const fresh = !ls()?.getItem("utopia:apps"); // asked now: the callers install once this lands
-  return (loading ??= import("@utopia/runtime/starters").then((m) => { kept = m; setTimeout(() => { m.noteKept(loaded); m.offerMissing(loaded, fresh); tell(); }); return (loaded = m.STARTERS); })) // setTimeout: after the callers' installs, so the sidebar redraws with the apps
+  return (loading ??= import("@utopia/runtime/starters").then((m) => { kept = m; setTimeout(() => { m.noteKept(loaded); tell(); }); return (loaded = m.STARTERS); }).catch((e) => { loading = undefined; throw e; })) // setTimeout: after the callers' installs, so the sidebar redraws with the apps
     .then((all) => kept!.asKept(all.some(pinned) ? all.filter((p) => !pinned(p)) : all)); // the apps to install or update
 };
 /** Sync readers (Consent.publisher): the starters once loaded, none before. */

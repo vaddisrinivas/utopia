@@ -28,7 +28,7 @@ function load(r) {
   $("#tagline").textContent = r.tagline || "";
   document.title = `${r.name} · Move`;
   v2 = createView2D($("#c2d"), r);
-  if (scene) { scene.renderer.setAnimationLoop(null); scene.dispose(); scene.host.replaceChildren(); scene = xr = null; requestAnimationFrame(frame); }
+  if (scene) { scene.renderer.setAnimationLoop(null); scene.dispose(); scene.host.replaceChildren(); xr?.dispose(); scene = xr = null; requestAnimationFrame(frame); }
   reset();
   setView(view);
 }
@@ -176,7 +176,7 @@ function menu() {
   sheet.show(
     h("h1", {}, R.name), h("p", { class: "sub" }, R.tagline || ""),
     h("ul", {}, R.text.rules.map((r) => h("li", {}, r))),
-    h("div", { class: "seg lv", role: "tablist", "aria-label": "Difficulty" }, LEVELS.map((l) => h("button", { class: l === level ? "on" : "", "data-l": l, onclick: (e) => { level = l; e.target.parentNode.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === e.target)); resume = false; reset(l); } }, l[0].toUpperCase() + l.slice(1)))),
+    h("div", { class: "seg lv", role: "tablist", "aria-label": "Difficulty" }, LEVELS.map((l) => h("button", { class: l === level ? "on" : "", "data-l": l, onclick: () => { if (l !== level) (level = l, resume = false, reset(l), menu()); } }, l[0].toUpperCase() + l.slice(1)))),
     profile.best[key()] ? h("p", { class: "muted" }, `Best at ${level}: ${num(profile.best[key()])}`) : null,
     h("div", { class: "row", style: "justify-content:center" }, h("button", { class: "btn primary", "data-a": "play", onclick: go }, resume ? "Resume" : "Start")),
     h("h3", { class: "muted", style: "margin-top:14px" }, "Routines"),

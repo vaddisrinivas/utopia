@@ -46,6 +46,13 @@ describe("web app offline", () => {
     expect(existsSync("public/splash")).toBe(false);
   });
 
+  it("says it is UTF-8 where a browser looks for that, once: the scripts' words are real letters", () => {
+    build('<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <title>x</title></head><body><div id="root"></div></body></html>');
+    const page = readFileSync(join(last, "index.html"));
+    expect(page.subarray(0, 1024).toString()).toContain('<meta charset="utf-8"/>');
+    expect(page.toString().match(/charset=/gi)).toHaveLength(1);
+  });
+
   it("versions every icon URL so Chrome refetches a new icon", () => {
     build('<html><head><link rel="icon" href="/favicon.ico"/></head><body><div id="root"></div></body></html>', JSON.stringify({ icons: [{ src: "icon-192.png" }] }));
     const html = readFileSync(join(last, "index.html"), "utf8");

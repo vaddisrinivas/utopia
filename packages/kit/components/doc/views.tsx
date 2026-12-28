@@ -7,7 +7,9 @@ import { Image, Pressable, ScrollView, Text, TextInput, useWindowDimensions, Vie
 import { aggregate, optionsOf, plain, propText, rowsOf, type Db, type Flat } from "@utopia/blocks/notionView";
 import * as D from "@utopia/blocks/notionEdit";
 import type { PropertySchema, RichText as Rt } from "@utopia/blocks/notion";
-import { arraySource, type RowSource } from "@utopia/capabilities/compute/rows";
+import { addDays } from "@utopia/blocks/timeline";
+import { localDay } from "@utopia/util/date";
+import { arraySource } from "@utopia/capabilities/compute/rows";
 import { mark } from "@utopia/blocks/editor";
 import { Board } from "../board";
 import { Tex } from "./math";
@@ -26,8 +28,6 @@ import { theme } from "@utopia/theme/theme";
 import { w as tw } from "@utopia/core/host";
 
 const c = theme.paper;
-/** Rows a view draws from a source that isn't in the data model (a worker or storage query): register it under the view's database path. */
-const rowSources = new Map<string, RowSource>();
 
 const kids = (node: NodeApi, def: Record<string, unknown>): ReactNode => (def.children ? <View style={{ paddingLeft: theme.space(4), gap: theme.space(1) }}>{node.children(def.children)}</View> : null);
 const rt = (node: NodeApi, v: unknown) => node.resolve(v) as Rt | undefined;
@@ -103,8 +103,8 @@ const Empty = () => <Text style={{ color: c.muted, padding: theme.space(3) }}>{t
 const COLW = 170, STICKY = { position: "sticky", left: 0, zIndex: 1, backgroundColor: c.bg } as object; // Notion keeps each column's width, scrolls sideways, and keeps the first column in view
 function Rows({ node, def, line }: { node: NodeApi; def: Record<string, unknown>; line: "table" | "list" }) {
   const { p, db, rows, names } = useView(node, def), shown = line === "list" ? names.slice(0, 2) : names, titles = useMemo(() => pageTitles(node, p), [node, p, db]);
-  const source = useMemo(() => rowSources.get(p) ?? arraySource(rows), [p, rows]);
-  if (!rows.length && !rowSources.has(p)) return <Empty />;
+  const source = useMemo(() => arraySource(rows), [rows]);
+  if (!rows.length) return <Empty />;
   const cols = ["Name", ...shown], width = Math.max(cols.length * COLW, 0);
   const head = line === "table" ? (
     <View role="row" style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.bg }}>
@@ -192,20 +192,22 @@ const CalendarView: ComponentRenderer = ({ def, node }) => {
   const inner = { ...def, data: SENT, dateKey: key, value: { "@path": "/__rows/picked" } };
   return (
     <View style={[{ gap: theme.space(2) }, node.style]} {...node.a11y}>
-      <KIT.Calendar def={inner} node={{ ...feed(node, dated), write: (b, v) => (typeof v === "string" ? setPicked(v) : node.write(b, v)), resolve: (v, row) => (v === SENT ? dated : v === inner.value ? picked : node.resolve(v, row)) }} />
+      <KIT.Calendar def={inner} node={{ ...feed(node, dated), write: (b, v) => (typeof v === "string" ? setPicked(v) : node.write(b, v)), resolve: (v, row) => (v === SENT ? dated : v === inner.value ? picked : node.resolve(v, row)), string: (v) => (v === inner.value ? picked : node.string(v)) }} />
       {that.map((r) => <Pressable key={r.id} role="button" onPress={() => open(node, def, p, r)} style={{ minHeight: theme.minTarget, justifyContent: "center", paddingHorizontal: theme.space(2) }}><Text style={{ color: c.text }}>{r.title || tw("Untitled")}</Text></Pressable>)}
     </View>
   );
 };
 const TimelineView: ComponentRenderer = ({ def, node }) => {
-  const { p, rows } = useView(node, def), key = String(def.dateProperty);
+  const { p, rows } = useView(node, def), key = String(def.dateProperty), [turn, setTurn] = useState(0);
   const bars = rows.filter((r) => r[key]).map((r) => ({ ...r, date: String(r[key]).slice(0, 10), end: String(r[`${key}.end`] || r[key]).slice(0, 10) }));
   const first = bars.map((b) => b.date).sort()[0], last = bars.map((b) => b.end).sort().at(-1);
   if (!first || !last) return <Empty />;
-  const days = Math.min(90, Math.max(7, Math.round((Date.parse(last) - Date.parse(first)) / 86_400_000) + 1));
-  const inner = { id: "tl", component: "TimeGrid", layout: "timeline", data: SENT, date: first, days, dateKey: "date", endKey: "end", titleKey: "title", action: def.onOpenRow ? { event: { name: "open" } } : undefined };
+  const span = Math.round((Date.parse(last) - Date.parse(first)) / 86_400_000) + 1, days = Math.min(90, Math.max(7, span)), long = span > days; // more than the grid holds: today first, and a month at a time from there
+  const end = addDays(last, 1 - days), today = localDay(), from = long ? addDays(today < first ? first : today > end ? end : today, turn * 30) : first;
+  const go = (label: string, by: number, sign: string) => <Pressable role="button" aria-label={label} onPress={() => setTurn(turn + by)} style={{ minWidth: theme.minTarget, minHeight: theme.minTarget, alignItems: "center", justifyContent: "center" }}><Text aria-hidden style={{ color: c.text, fontSize: theme.size.lg }}>{sign}</Text></Pressable>;
+  const inner = { id: "tl", component: "TimeGrid", layout: "timeline", data: SENT, date: from, days, dateKey: "date", endKey: "end", titleKey: "title", action: def.onOpenRow ? { event: { name: "open" } } : undefined };
   const n = feed(node, bars);
-  return <KIT.TimeGrid def={inner} node={{ ...n, dispatch: (_a, row) => row && open(node, def, p, bars[row.index]) }} />;
+  return <>{long ? <View style={{ flexDirection: "row", justifyContent: "space-between" }}>{go(tw("Previous month"), -1, "‹")}{go(tw("Next month"), 1, "›")}</View> : null}<KIT.TimeGrid def={inner} node={{ ...n, dispatch: (_a, row) => row && open(node, def, p, bars[row.index]) }} /></>;
 };
 const GalleryView: ComponentRenderer = ({ def, node }) => {
   const { p, db, rows, names } = useView(node, def), ok = useLoadable(), w = { small: 120, medium: 180, large: 260 }[String(def.cardSize ?? "medium") as "medium"] ?? 180;

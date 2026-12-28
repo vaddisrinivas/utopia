@@ -241,7 +241,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/tasks"
+      "@path": "/view/counted"
      }
     }
    },
@@ -249,7 +249,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/tasks"
+      "@path": "/view/counted"
      },
      "where": {
       "done": false
@@ -313,7 +313,7 @@
               "@call": "filter",
               "args": {
                "list": {
-                "@path": "/tasks"
+                "@path": "/view/counted"
                },
                "where": {
                 "id": {
@@ -354,7 +354,7 @@
             "@call": "filter",
             "args": {
              "list": {
-              "@path": "/tasks"
+              "@path": "/view/counted"
              },
              "where": {
               "id": {
@@ -400,7 +400,7 @@
               "@call": "filter",
               "args": {
                "list": {
-                "@path": "/tasks"
+                "@path": "/view/counted"
                },
                "where": {
                 "id": {
@@ -441,7 +441,7 @@
             "@call": "filter",
             "args": {
              "list": {
-              "@path": "/tasks"
+              "@path": "/view/counted"
              },
              "where": {
               "id": {
@@ -513,7 +513,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/tasks"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -609,6 +609,29 @@
       }
      }
     }
+   },
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "field": "rounds",
+     "add": {
+      "@path": "/tally"
+     }
+    }
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
+     }
+    }
    }
   },
   "actions": {
@@ -667,6 +690,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/rounds"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/rounds"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/tasks",
          "id": {
           "@path": "/ui/editing"
@@ -674,9 +723,6 @@
          "with": {
           "task": {
            "@path": "/draft/task"
-          },
-          "rounds": {
-           "@path": "/draft/rounds"
           },
           "goal": {
            "@path": "/draft/goal"
@@ -728,12 +774,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/tasks"
+        "@path": "/view/counted"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/rounds"
      }
     },
     {
@@ -817,20 +869,12 @@
    ],
    "bump": [
     {
-     "patch": "/tasks",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "rounds": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -990,7 +1034,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/tasks"
+            "@path": "/view/counted"
            },
            "where": {
             "id": {
@@ -1001,20 +1045,12 @@
          },
          "do": [
           {
-           "patch": "/tasks",
-           "id": {
-            "@path": "/$event/item/id"
-           },
-           "with": {
-            "rounds": {
-             "@call": "add",
-             "args": {
-              "a": {
-               "@path": "/$event/item/rounds"
-              },
-              "b": 1
-             }
-            }
+           "call": "count_add",
+           "args": {
+            "id": {
+             "@path": "/$event/item/id"
+            },
+            "n": 1
            }
           }
          ]
@@ -1240,7 +1276,7 @@
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/tasks"
+            "@path": "/view/counted"
            },
            "where": {
             "id": {
@@ -1251,20 +1287,12 @@
          },
          "do": [
           {
-           "patch": "/tasks",
-           "id": {
-            "@path": "/$event/item/id"
-           },
-           "with": {
-            "rounds": {
-             "@call": "add",
-             "args": {
-              "a": {
-               "@path": "/$event/item/rounds"
-              },
-              "b": 1
-             }
-            }
+           "call": "count_add",
+           "args": {
+            "id": {
+             "@path": "/$event/item/id"
+            },
+            "n": 1
            }
           }
          ]
@@ -1446,6 +1474,121 @@
      "set": "/ui/day",
      "to": ""
     }
+   ],
+   "count_add": [
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": {
+       "@path": "/$event/n"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@path": "/ui/std/stored"
+      }
+     }
+    },
+    {
+     "patch": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    }
    ]
   },
   "lists": {
@@ -1454,7 +1597,8 @@
     "rounds": "number",
     "goal": "number",
     "project": "text",
-    "done": "bool"
+    "done": "bool",
+    "counted": "text"
    },
    "sessions": {
     "date": "date",
@@ -1462,6 +1606,14 @@
     "tag": "text",
     "task": "text",
     "note": "text"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "once": "text",
+    "was": "number"
    }
   },
   "top": {
@@ -1539,7 +1691,10 @@
     "tasks": {
      "text": "task"
     }
-   }
+   },
+   "blocks": [
+    "counting"
+   ]
   },
   "permissions": [
    "notify",
@@ -1729,15 +1884,19 @@
        "g": [
         ""
        ],
-       "editing": ""
+       "editing": "",
+       "was": 0,
+       "std": {}
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
        "id": "root",
        "component": "Column",
        "children": [
+        "ap",
         "hero",
         "cd",
         "round",
@@ -2236,7 +2395,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/tasks"
+            "@path": "/view/counted"
            }
           }
          },
@@ -2318,6 +2477,18 @@
        "component": "Media",
        "url": "https://www.youtube.com/watch?v=jfKfPfyJRdk",
        "title": "Lo-fi radio for focus"
+      },
+      {
+       "id": "ap",
+       "component": "CountQuestion",
+       "rows": "/view/apart",
+       "title": {
+        "@path": "task"
+       },
+       "count": {
+        "@path": "rounds"
+       },
+       "run": "count_is"
       }
      ]
     }
@@ -3109,7 +3280,8 @@
       "rounds": 0,
       "goal": 0,
       "project": "x",
-      "done": false
+      "done": false,
+      "counted": "x"
      }
     ],
     "sessions": [
@@ -3119,6 +3291,16 @@
       "tag": "x",
       "task": "x",
       "note": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

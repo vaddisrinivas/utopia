@@ -17,7 +17,7 @@ On a timer, it does what a phone does in the background:
 - Collects webhook posts your relay has queued for you.
 - Sends a push to your phone when a rule fires.
 
-On a phone the system decides when background work runs (Android about every 15 minutes, iPhone when it chooses, never after a swipe away). The runner is the answer to that limit: schedules and rules that must run on time run here. It reuses the same code as the app, and talks to your own relay. It is empty by default: with no relay set, it does nothing.
+On a phone the system decides when background work runs (Android about every 15 minutes, iPhone when it chooses, and only while Utopia is left open in the background). The runner is the answer to that limit: schedules and rules that must run on time run here. It reuses the same code as the app, and talks to your own relay. It is empty by default: with no relay set, it does nothing.
 
 ## Start it
 

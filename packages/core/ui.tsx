@@ -153,7 +153,7 @@ export const Sheet = ({ open, onClose, panel, children }: { open: boolean; onClo
 const SheetBody = ({ open, onClose, panel, children }: { open: boolean; onClose: () => void; panel?: boolean; children: ReactNode }) => (
   <Modal transparent visible animationType="none" onRequestClose={onClose}>
     <Animated.View style={[{ flex: 1, alignItems: "center", justifyContent: "center", padding: s(6) }, useIn(open, "scale")]}>
-      <Pressable role="button" onPress={onClose} tabIndex={isTV() ? -1 : undefined} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />{/* a remote closes with Back, and the scrim would swallow its focus */}
+      {isTV() ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} /> /* a remote closes with Back, and a scrim to press would swallow its focus */ : <Pressable role="button" onPress={onClose} accessibilityLabel={w("Close")} style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} />}
       {panel ? <Card variant="raised" style={{ width: "100%", maxWidth: 420 }}>{children}</Card> : children}
     </Animated.View>
   </Modal>
@@ -201,7 +201,7 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
       : (
         <>
           {title ? <Text numberOfLines={1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: "700" }}>{title}</Text> : null}
-          <ScrollView style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1) }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1) }}>
             {rows.map((m, i) => [
               m.group && m.group !== rows[i - 1]?.group ? <Text key={`g${i}`} style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: i ? s(2) : 0 }}>{m.group}</Text> : null,
               <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.a11y ?? m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}

@@ -1,7 +1,8 @@
 // One home per setting (ADR 0029): a per-app setting is editable on the app's page and nowhere else.
 // Every state-changing op of the shell screens that list apps is classified; a new one must say which kind it is.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { keptFiles } from "../scripts/lib/catalog";
 
 // Settings of one app, and the control on its page that owns each.
 const PAGE: Record<string, string> = {
@@ -48,7 +49,7 @@ describe("one home per setting", () => {
     }
   });
   it("an app's own option path is declared once per app", () => {
-    for (const f of readdirSync("apps").filter((x) => x.endsWith(".json"))) {
+    for (const f of keptFiles()) {
       const paths = (JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia?.settings ?? []).map((s: { path: string }) => s.path);
       expect(new Set(paths).size, f).toBe(paths.length);
     }

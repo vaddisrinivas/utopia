@@ -150,7 +150,7 @@
 "launch.askQ": "Utopiaに質問：「{q}」",
 "launch.askSub": "アプリをまたいで実行、変更、調べものができます",
 "launch.apps": "アプリ",
-"launch.getGroup": "入手",
+"launch.getGroup": "その他のアプリ",
 "launch.inApps": "アプリの中",
 "launch.suggest": "候補",
 "launch.createQ": "アプリを作成：「{q}」",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "ワークスペースのアプリ{n}個", "other": "ワークスペースのアプリ{n}個"},
 "backup.notIn": "このバックアップに含まれないもの: {what}。",
 "backup.keepFiles": "ファイルを残すには、フォルダーかクラウドと同期してください(設定 → ストレージ)。ファイルはそこに置かれ、同期コードを持つ端末が取り戻せます。",
+"backup.saveFiles": "これらのファイルも保存",
+"backup.filesSaved": {"one": "{n}個のファイルを保存しました", "other": "{n}個のファイルを保存しました"},
+"backup.filesLeft": "ファイルに含まれないもの: {what}。大きすぎる(max. {mb} MB)か、この端末にないか、バックアップではロックを開けないアプリのものです。",
+"backup.filesBack": {"one": "{n}個のファイルを戻しました", "other": "{n}個のファイルを戻しました"},
+"backup.filesBad": {"one": "{n}個のファイルは変更されているか、ここでは開けません", "other": "{n}個のファイルは変更されているか、ここでは開けません"},
 "backup.keepWorkspace": "ワークスペースのアプリは、再び参加すると戻ります。",
 "": ""
 }

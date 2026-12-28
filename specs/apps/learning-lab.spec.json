@@ -8961,6 +8961,9 @@
      "type": "switch",
      "path": "/settings/remind"
     }
+   ],
+   "x-utopia-real": [
+    "templates"
    ]
   },
   "permissions": [

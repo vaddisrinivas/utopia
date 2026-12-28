@@ -131,6 +131,7 @@ function chunk(t: string, id: string, text: string): string[] | null {
   for (let i = 0; i < text.length;) {
     let j = Math.min(text.length, i + PART);
     while (j - i > 1 && !fits(letter(parts.length, text.slice(i, j)))) j = i + Math.floor((j - i) * 0.8);
+    if (j - i > 1 && j < text.length && /[\uD800-\uDBFF]/.test(text[j - 1])) j--; // never between the halves of an emoji: a store that keeps UTF-8 loses them
     parts.push(text.slice(i, j));
     i = j;
     if (parts.length > MAXPARTS) return null;
@@ -191,16 +192,19 @@ export function acked(kv: Kv, q: Q, raw: string): boolean {
   if (m.ok) { q.sent(m.id, a.n); kv.set(`full:${m.id}`, ""); } else kv.set(`full:${m.id}`, "1");
   return true;
 }
-/** One `data` part in. When the last arrives: the sender's data as this side's agreement plus their changes (`theirs`, null if already joined or the agreement differs), and the ack letter to send back. */
-export function takeData(kv: Kv, raw: string, base: Json): { app: string; theirs: string | null; ack: string } | null {
+/** One `data` part in. When the last arrives: the sender's data as this side's agreement plus their changes (`theirs`, null if already joined or the agreement differs), and the ack letter to send back.
+ *  `store` puts it away: only then is it noted as joined and acknowledged. When it can't (false) nothing is returned, and the sender sends it again. */
+export function takeData(kv: Kv, raw: string, base: Json, store: (theirs: string) => boolean = () => true): { app: string; theirs: string | null; ack: string } | null {
   const g = gather(kv, raw, "data");
   if (!g) return null;
   const ack = (ok: boolean) => JSON.stringify({ v: 1, t: "ack", id: g.id, rev: g.rev, ok });
   if (kv.get(`applied:${g.id}`) === g.rev) return { app: g.id, theirs: null, ack: ack(true) }; // a resend of what is joined already
   const { bh, patch } = JSON.parse(g.text) as { bh: string; patch: Patch };
   if (bh && bh !== sum(canonRows(strip(base)))) return { app: g.id, theirs: null, ack: ack(false) };
+  const theirs = JSON.stringify(patched(strip(base), patch));
+  if (!store(theirs)) return null;
   kv.set(`applied:${g.id}`, g.rev);
-  return { app: g.id, theirs: JSON.stringify(patched(strip(base), patch)), ack: ack(true) };
+  return { app: g.id, theirs, ack: ack(true) };
 }
 /** Whether joining took a whole table away from what this side had (a list emptied, a key gone): the caller keeps a copy first, so it can be restored. */
 export const wipes = (before: Json, after: Json) => Object.entries(strip(before)).some(([k, v]) => (Array.isArray(v) ? v.length > 0 : isObj(v) && Object.keys(v).length > 0) && (strip(after)[k] === undefined || (Array.isArray(strip(after)[k]) && (strip(after)[k] as unknown[]).length === 0)));

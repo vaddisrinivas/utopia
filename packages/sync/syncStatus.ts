@@ -1,4 +1,4 @@
-import { flatten } from "@utopia/runtime/session/crdt";
+import { flatten, Past } from "@utopia/runtime/session/crdt";
 
 /**
  * What state your data is in, for the indicator on an app and on Home and for Settings › Sync. Four states, one per app and one overall:
@@ -9,7 +9,7 @@ import { flatten } from "@utopia/runtime/session/crdt";
  * Pure: device.ts keeps the facts (`Diag`), these functions say what they mean in plain words. Nothing here holds data, codes or addresses.
  */
 export type SyncState = "device" | "uploaded" | "waiting" | "conflicted";
-export type Why = "offline" | "limit" | "pause" | "format" | "held" | "closed" | "other";
+export type Why = "offline" | "limit" | "pause" | "format" | "held" | "closed" | "stopped" | "other";
 export type Diag = {
   ok?: number; // last round that worked
   err?: { at: number; why: Why; msg: string }; // last failure, already in plain words
@@ -22,10 +22,13 @@ const KEY = "utopia:syncDiag";
 /** A failure said plainly, and what to do about it. No codes, addresses or data: only what the person can act on. */
 export function plain(e: unknown): { why: Why; msg: string } {
   const m = e instanceof Error ? e.message : String(e ?? "");
+  if (e instanceof Past) return { why: "format", msg: m };
   if (/took too long|network|fetch|offline|ENOTFOUND|ECONN|timed? ?out|unreachable|load failed/i.test(m)) return { why: "offline", msg: "Can't reach the relay. You may be offline or the relay may be down. Your changes are saved here and go when it is back." };
   if (/\b413\b|(size|MB) limit|too (large|big)/i.test(m)) return { why: "limit", msg: "The relay's size limit is reached, so new changes can't be sent. Your changes are saved here. Remove large items or use a relay with a higher limit." };
   if (/429|too many|slow down|rate.?limit/i.test(m)) return { why: "pause", msg: "The relay asked this device to slow down. Sync tries again by itself in a little while." };
   if (/update this device|newer|format|version/i.test(m)) return { why: "format", msg: "Another of your devices uses a newer sync format. Update this device to sync again." };
+  // devicesync.ts says it whole, with what to do
+  if (/^Sync has stopped on|removed from your devices/.test(m)) return { why: "stopped", msg: m };
   if (/closed|removed from/i.test(m)) return { why: "closed", msg: "This share was closed, or you were removed from it. Your copy stays on this device." };
   if (/\b5\d\d\b/.test(m)) return { why: "offline", msg: "The relay had a problem on its side. Your changes are saved here and go when it is back." };
   return { why: "other", msg: `Sync stopped: ${m.replace(/https?:\/\/\S+/g, "").replace(/\b[0-9a-f-]{16,}\b/gi, "").replace(/\s+/g, " ").trim().slice(0, 120) || "unknown problem"}.` };

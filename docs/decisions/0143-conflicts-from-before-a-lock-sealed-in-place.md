@@ -2,7 +2,7 @@
 
 - Status: Accepted by the front desk 2026-12-22
 - Date: 2026-12-22
-- Related: ADR 0022, ADR 0108
+- Related: ADR 0022, ADR 0108; ADR 0206 seals these rows in the sync folder too
 
 ## Context
 When two devices change the same field, both versions are kept as a row in the sync store until a person chooses. If the app is locked later, its data is sealed, but rows from before the lock kept both versions readable in the store's file on the device. The row also syncs: every device holds the same row under the same stamps, and older versions of Utopia read its text as it is.

@@ -15,7 +15,8 @@
       "diagnostics.read",
       "diagnostics.refresh",
       "diagnostics.save",
-      "diagnostics.send"
+      "diagnostics.send",
+      "nav.go"
     ],
     "icon": "stethoscope",
     "actions": {
@@ -26,7 +27,8 @@
       "auto": [{"op": "native", "name": "sys.diagnostics.auto"}],
       "send": [{"op": "native", "name": "sys.diagnostics.send", "args": {"id": {"@path": "/$event/id"}}}],
       "forget": [{"op": "native", "name": "sys.diagnostics.forget", "args": {"id": {"@path": "/$event/id"}}}],
-      "forgetAll": [{"op": "native", "name": "sys.diagnostics.forgetAll"}]
+      "forgetAll": [{"op": "native", "name": "sys.diagnostics.forgetAll"}],
+      "report": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/report?from=diagnostics"}}]
     }
   },
   "messages": [
@@ -68,13 +70,15 @@
           {"id": "event", "component": "Column", "children": ["eventMsg", "eventSub"]},
           {"id": "eventMsg", "component": "Text", "text": {"@path": "msg"}},
           {"id": "eventSub", "component": "Text", "variant": "caption", "text": {"@path": "sub"}},
-          {"id": "buttons", "component": "Row", "align": "center", "children": ["copy", "save", "refresh"]},
+          {"id": "buttons", "component": "Row", "align": "center", "children": ["copy", "save", "refresh", "problem"]},
           {"id": "copy", "component": "Button", "child": "copyText", "action": {"event": {"name": "copy"}}},
           {"id": "copyText", "component": "Text", "text": {"@path": "/$sys/t/diag.copy"}},
           {"id": "save", "component": "Button", "child": "saveText", "action": {"event": {"name": "save"}}},
           {"id": "saveText", "component": "Text", "text": {"@path": "/$sys/t/diag.save"}},
           {"id": "refresh", "component": "Button", "child": "refreshText", "action": {"event": {"name": "refresh"}}},
           {"id": "refreshText", "component": "Text", "text": {"@path": "/$sys/t/diag.refresh"}},
+          {"id": "problem", "component": "Button", "child": "problemText", "action": {"event": {"name": "report"}}},
+          {"id": "problemText", "component": "Text", "text": "Send this problem"},
           {"id": "divider", "component": "Divider"},
           {"id": "contractsHead", "component": "Text", "variant": "h3", "markdown": true, "text": {"@path": "/$sys/t/diag.contracts"}},
           {"id": "contractsNote", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/diag.contractsNote"}},

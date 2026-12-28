@@ -85,18 +85,17 @@ describe("rules, whichever way it goes wrong", () => {
   });
 });
 describe("erase a workspace", () => {
-  it.each(["trash", "conflicts", "requests", "folder"])("6 Personal's %s that hold a word equal to a managed app's id stay byte for byte", async (what) => {
+  it.each(["trash", "requests", "folder"])("6 Personal's %s that hold a word equal to a managed app's id stay byte for byte", async (what) => {
     add("diary", { tags: ["stock", "milk"] });
     if (what === "trash") { add("old", { tags: ["stock", "milk"] }); library.remove("old"); }
-    if (what === "conflicts") localStorage.setItem("utopia:conflicts", JSON.stringify([{ id: "c", app: "diary", path: "tags", other: ["stock", "milk"], keep: ["milk"], at: 1 }]));
     if (what === "requests") localStorage.setItem("utopia:requests", JSON.stringify([{ id: "r", app: "diary", args: { stock: 3, tags: ["stock"] } }]));
     if (what === "folder") localStorage.setItem("utopia:folders", JSON.stringify([{ id: "stock", name: "My stock", apps: ["diary"] }]));
     const before = all();
     add("stock"); ws("shop", ["stock"]); take(1, { scope: "workspace" });
-    for (const k of ["utopia:folders", "utopia:conflicts", "utopia:requests"]) if (before[k]) localStorage.setItem(k, before[k]!);
+    for (const k of ["utopia:folders", "utopia:requests"]) if (before[k]) localStorage.setItem(k, before[k]!);
     await eraseWorkspace("shop");
     const after = all();
-    for (const k of ["utopia:trash", "utopia:conflicts", "utopia:requests", "utopia:folders", "utopia:data:diary"]) expect([k, after[k]]).toEqual([k, before[k]]);
+    for (const k of ["utopia:trash", "utopia:requests", "utopia:folders", "utopia:data:diary"]) expect([k, after[k]]).toEqual([k, before[k]]);
   });
 });
 describe("lock and erase", () => {

@@ -21,7 +21,9 @@ waive_parse() { local l k r IFS=$'\n'; for l in $(printf '%s' "${MIRROR_WAIVE:-}
       [[ "$k" == *"$p"* || "$p" == *"$k"* ]] && { echo "'$k' is a protected check ($p) and cannot be waived" >&2; return 1; }; done
     WK+=("$k"); WR+=("$r"); WHIT+=(0); done; return 0; }
 # waive_for <step name> <its log>: sets WAIVE_WHY to the reason (not W: mirror.sh keeps its temp dir there) (no subshell, the mark must survive) and marks the waiver used, status 1 if none matches
-waive_for() { [ "$1" != "$FREEZE_STEP" ] || freeze_288 "${2:-}" || return 1; local i; for i in "${!WK[@]}"; do [[ "$1" == *"${WK[$i]}"* ]] && { WHIT[$i]=1; WAIVE_WHY=${WR[$i]}; return 0; }; done; return 1; }
+# A protected step is never waived, whatever word of its name the waiver uses; the freeze check only by its whole name.
+waive_for() { if [ "$1" = "$FREEZE_STEP" ]; then freeze_288 "${2:-}" || return 1; elif [[ "$1" =~ $WAIVE_PROTECTED ]]; then return 1; fi
+  local i; for i in "${!WK[@]}"; do [ "$1" != "$FREEZE_STEP" ] || [ "${WK[$i]}" = "$FREEZE_STEP" ] || continue; [[ "$1" == *"${WK[$i]}"* ]] && { WHIT[$i]=1; WAIVE_WHY=${WR[$i]}; return 0; }; done; return 1; }
 waive_unused() { local i; for i in "${!WK[@]}"; do [ "${WHIT[$i]}" = 1 ] || { echo "waiver names no step: '${WK[$i]}'" >&2; return 1; }; done; return 0; }
 # fingerprint of everything a step could read: whole tree of HEAD + the tools commit
 fp() { echo "$(git rev-parse 'HEAD^{tree}') tools=${TOOLS:-}"; }

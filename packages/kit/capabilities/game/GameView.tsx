@@ -115,7 +115,7 @@ export default function GameView({ game, w, label, still, hosts, level, autoplay
       void device.accelerometer(33, ({ x, y }) => { g.feed("tilt:x", x); g.feed("tilt:y", y); }).then((s) => { if (gone) s(); else stop = s; }, () => undefined);
       off.push(() => { gone = true; stop?.(); });
     }
-    return () => off.forEach((f) => f());
+    return () => { off.forEach((f) => f()); binds.forEach((b) => g.feed(b, 0)); }; // let go while paused: nothing stays held
   }, [playing, g]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const at2 = (e: unknown) => at(e as Point) ?? [0, 0];

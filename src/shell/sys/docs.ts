@@ -28,7 +28,7 @@ provide("docs", "Help pages (the user guide and the generated reference, bundled
   };
 }, {
   reset: () => void (q = ""),
-  warm: () => import("@utopia/docs/content.gen").then((c) => void (content = c), () => void (failed = true)),
+  warm: () => import("@utopia/docs/content.gen").then((c) => void ((content = c), (failed = false)), () => void (failed = true)),
 });
 ops("docs", {
   search: ["Set the words searched for in Help", "q:string", (a) => void (q = String(a.q ?? ""))],

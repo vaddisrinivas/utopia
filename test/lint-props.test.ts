@@ -1,7 +1,8 @@
 // @no-shell
 import { describe, expect, it } from "vitest";
 import { lint, validatePackage } from "@utopia/runtime/package";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { keptFiles } from "../scripts/lib/catalog";
 
 // ADR 0106 item E: a key no renderer reads is warned with the nearest real one.
 const base = JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"));
@@ -27,7 +28,7 @@ describe("lint: unknown component props", () => {
   });
   it("shipped apps hold only the dead keys already found (score, vis)", () => {
     const hits: string[] = [];
-    for (const f of readdirSync("apps").filter((n) => n.endsWith(".utopia.json"))) {
+    for (const f of keptFiles()) {
       const v = validatePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8")), { lint: true });
       if (v.pkg) hits.push(...lint(v.pkg).filter((w) => w.includes("ignored;") && w.includes("unknown key")).map((w) => `${f}: ${w}`));
     }

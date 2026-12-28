@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { parseQuick } from "@utopia/util/quickadd";
 import { coerce } from "@utopia/runtime/package";
-import { parseYnab } from "@utopia/import/ynab";
+import { readRows } from "@utopia/import/rows";
 import { parseAmount } from "@utopia/blocks/bank";
 
 describe("comma decimals", () => {
@@ -15,7 +15,7 @@ describe("comma decimals", () => {
     expect(["12,50", "1.234,56", "1,200", "1,234.5", "1,000,000", "0,125", "3.141", "007", "1.2.3"].map((v) => coerce(v, "number"))).toEqual([12.5, 1234.56, 1200, 1234.5, 1000000, 0.125, 3.141, "007", "1.2.3"]);
   });
   it("YNAB and bank amounts", () => {
-    expect(parseYnab('Date,Payee,Outflow,Inflow\n2026-01-02,Cafe,"12,50€","0,00€"')[0].amount).toBe(-12.5);
+    expect(readRows("ynab", 'Date,Payee,Outflow,Inflow\n2026-01-02,Cafe,"12,50€","0,00€"')[0].amount).toBe(-12.5);
     expect([parseAmount("1.234"), parseAmount("12.50"), parseAmount("0.125")]).toEqual([1234, 12.5, 0.13]);
   });
 });

@@ -23,6 +23,8 @@ struct LocalStore {
   private static let notes: Set<String> = ["said", "failed", "buzz"]
   static func get(_ key: String) -> String? { notes.contains(key) ? memory[key] : try? String(contentsOf: file(key), encoding: .utf8) }
   static func set(_ key: String, _ value: String) { if notes.contains(key) { memory[key] = value } else { try? value.write(to: file(key), atomically: true, encoding: .utf8) } }
+  /// Erasing: every file goes, and the folder is there again for what is kept next.
+  static func wipe() { memory = [:]; try? FileManager.default.removeItem(at: dir); try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
   /// The ids of the apps the phone sent here (`pkg:<id>`, Mailbox letters of kind `app`).
   static func sentApps() -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasPrefix("pkg-") && $0.hasSuffix(".json") }.map { String($0.dropFirst(4).dropLast(5)) } }
 }
@@ -65,7 +67,7 @@ final class WatchRuntime: ObservableObject {
     guard let op = op.map(String.init(cString:)), let a = a.map(String.init(cString:)) else { return nil }
     switch op {
     case "zone": TimeZone.ReferenceType.resetSystemTimeZone(); return strdup(TimeZone.current.identifier)
-    case "get": return LocalStore.get(a).flatMap { strdup($0) }
+    case "get": return a == "lang" ? strdup(Locale.preferredLanguages.first ?? "en") : LocalStore.get(a).flatMap { strdup($0) }
     case "set":
       let v = b.map(String.init(cString:)) ?? ""
       if a == "buzz" { WKInterfaceDevice.current().play(.click); return nil }
@@ -82,11 +84,19 @@ final class WatchRuntime: ObservableObject {
 
   nonisolated static func fetch(id: String, req: String) async {
     var out: [String: Any] = ["status": 0, "body": ""]
-    if let o = (try? JSONSerialization.jsonObject(with: Data(req.utf8))) as? [String: Any], let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", let (d, r) = try? await URLSession.shared.data(from: url) {
+    if let o = (try? JSONSerialization.jsonObject(with: Data(req.utf8))) as? [String: Any], let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", let (d, r) = try? await URLSession.shared.data(for: request(url, o["init"] as? [String: Any] ?? [:])) {
       out = ["status": (r as? HTTPURLResponse)?.statusCode ?? 0, "body": String(data: d.prefix(200_000), encoding: .utf8) ?? ""]
     }
     let json = (try? JSONSerialization.data(withJSONObject: out)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     await MainActor.run { _ = WatchRuntime.shared.call("fetched", id, json); WatchRuntime.shared.refresh() }
+  }
+
+  nonisolated private static func request(_ url: URL, _ o: [String: Any]) -> URLRequest {
+    var r = URLRequest(url: url)
+    r.httpMethod = o["method"] as? String ?? "GET"
+    for (k, v) in o["headers"] as? [String: Any] ?? [:] { r.setValue("\(v)", forHTTPHeaderField: k) }
+    r.httpBody = (o["body"] as? String).map { Data($0.utf8) }
+    return r
   }
 
   /// Starts the engine and loads the runtime bundle once.
@@ -104,13 +114,15 @@ final class WatchRuntime: ObservableObject {
     return String(cString: r)
   }
 
-  /// Opens an app on this watch's own data: the package (a compiled app, JSON) from the bundle, or one synced here.
+  /// Opens an app on this watch's own data: the package (a compiled app, JSON) the iPhone sent, which is the version it runs, or the one in the bundle. Unpaired, or with another iPhone than it was paired with, no newer one comes: the bundle's then.
   func open(_ id: String) {
     start()
     error = ""
     let bundled = (Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "apps") ?? Bundle.main.url(forResource: id, withExtension: "json")).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-    guard w != nil, let pkg = bundled ?? LocalStore.get("pkg:\(id)") else { if error.isEmpty { error = "No app \(id)" }; return }
-    let r = call("open", pkg)
+    let sent = bundled == nil || Mailbox.fed ? LocalStore.get("pkg:\(id)") : nil
+    guard w != nil, let pkg = sent ?? bundled else { if error.isEmpty { error = "No app \(id)" }; return }
+    var r = call("open", pkg)
+    if r.hasPrefix("!error"), sent != nil, let bundled { r = call("open", bundled) } // the one sent asks for a newer watch app
     if r.hasPrefix("!error") { error = r; return }
     app = try? JSONDecoder().decode(AppInfo.self, from: Data(r.utf8))
     refresh()
@@ -131,6 +143,8 @@ final class WatchRuntime: ObservableObject {
   func toggle(_ path: String, _ on: Bool) { call("write", path, on ? "true" : "false"); refresh() }
   func back() { call("back"); refresh() }
   func close() { app = nil; screen = nil }
+  /// Erasing: the open app closes and the engine that holds its data is let go; the next app starts a new one. (Not freed: quickjs ends the process if anything is still held.)
+  func reset() { close(); w = nil; error = "This watch was erased"; syncNote = "" }
   /// What another device sent for the open app, joined in (Sync.swift).
   func merge(_ json: String) -> Int { Int(call("merge", json)) ?? 0 }
   func data() -> String { call("data") }

@@ -5,6 +5,7 @@ import { b64, utf8 } from "@utopia/util/bytes";
 import { UserError } from "@utopia/util/say";
 import { mayOpen } from "@utopia/net/rules";
 import { library } from "@utopia/util/libraryPort";
+import { hasLocked, showData } from "@utopia/runtime/shut";
 import { initialData, parsePackage } from "@utopia/runtime/package";
 import { redirectUri } from "@utopia/runtime/oauth";
 import { notionToApps } from "@utopia/blocks/convert";
@@ -45,9 +46,10 @@ export const install = (x: Awaited<ReturnType<typeof importFromNotion>>, tell: (
 };
 
 /** Notes sends its pages out as Notion pages and databases. */
-const notesOut = (p: Pkg) => (p.utopia.id === "notes" ? notesToNotion(((library.data("notes") as { pages?: never[] } | undefined)?.pages ?? []) as never) : null);
+type Notes = { pages?: never[]; checks?: never[]; images?: { page?: string }[] };
+const notesOut = (p: Pkg, d = showData("notes", "sent", library.data("notes") as Notes | undefined)) => (p.utopia.id === "notes" ? notesToNotion(d?.pages ?? [], d?.checks) : null);
 /** The selected app as Notion API JSON, where it maps. */
-export const outJson = (p: Pkg) => { if (!mayOpen(p.utopia.id)) throw new UserError("{name} is closed on this device", { name: p.name }); return notesOut(p) ?? appsToNotionJson([p as never], () => real(p as never, library.data(p.utopia.id))); };
+export const outJson = (p: Pkg) => { if (!mayOpen(p.utopia.id)) throw new UserError("{name} is closed on this device", { name: p.name }); return notesOut(p) ?? appsToNotionJson([p as never], () => showData(p.utopia.id, "sent", real(p as never, library.data(p.utopia.id))) ?? {}); };
 
 /** Sign in with Notion using your own OAuth client (PKCE and the redirect like Drive); returns the access token. */
 export async function oauthToken(c: { user?: string; token?: string }, w: W): Promise<string> {
@@ -65,10 +67,11 @@ export async function oauthToken(c: { user?: string; token?: string }, w: W): Pr
 
 /** Export to Notion: new pages for the app under `parent`, resumable; returns the links made and the note to show. */
 export async function sendOut(api: NotionApi, p: Pkg, parent: Found, w: W): Promise<{ links: Created[]; info: string }> {
-  const x = outJson(p), key = `utopia:notionExport:${p.utopia.id}`, saved = globalThis.localStorage?.getItem(key);
-  const r = await exportToNotion(api, x, { parent: parent.id, title: p.name, ...(saved ? { state: JSON.parse(saved) as ExportState } : {}), onState: (state) => void globalThis.localStorage?.setItem(key, JSON.stringify(state)) });
+  const x = outJson(p), key = `utopia:notionExport:${p.utopia.id}`, saved = JSON.parse(globalThis.localStorage?.getItem(key) ?? "null") as (ExportState & { parent?: string }) | null;
+  const r = await exportToNotion(api, x, { parent: parent.id, title: p.name, ...(saved && (saved.parent ?? parent.id) === parent.id ? { state: saved } : {}), onState: (state) => void globalThis.localStorage?.setItem(key, JSON.stringify({ ...state, parent: parent.id })) }); // progress counts only under the page it was made under
   globalThis.localStorage?.removeItem(key);
+  const out = new Set(x.pages.map((n) => n.id)), left = [...(hasLocked(p.utopia.id, library.data(p.utopia.id)) ? [w("locked entries")] : []), ...(p.utopia.id === "notes" && (library.data("notes") as Notes | undefined)?.images?.some((i) => out.has(i.page ?? "")) ? ["pictures and files attached to notes"] : []), ...r.skipped];
   // a retry doesn't make the root again, so it comes back without its name and address
   const root: Created = { id: r.root.id, kind: "page", title: p.name, url: r.root.url ?? `https://www.notion.so/${r.root.id.replace(/-/g, "")}` };
-  return { links: [root, ...r.created.filter((c) => c.id !== r.root.id)].slice(0, 20), info: r.skipped.length ? w("Done. Left out: {things}", { things: r.skipped.slice(0, 3).join("; ") }) : w("Done: new pages made in Notion") };
+  return { links: [root, ...r.created.filter((c) => c.id !== r.root.id)].slice(0, 20), info: left.length ? w("Done. Left out: {things}", { things: left.slice(0, 3).join("; ") }) : w("Done: new pages made in Notion") };
 }

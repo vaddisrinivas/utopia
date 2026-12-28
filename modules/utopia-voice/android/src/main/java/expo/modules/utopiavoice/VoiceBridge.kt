@@ -17,6 +17,8 @@ object VoiceBridge {
   /** The apps in the index, or none before Utopia first ran. */
   fun apps(ctx: Context): JSONArray = runCatching { JSONObject(file(ctx).readText()).getJSONArray("apps") }.getOrDefault(JSONArray())
 
+  /** Utopia's JS is there: no answer from it means it is still at it. */
+  val listening get() = synchronized(this) { send != null }
   @Synchronized fun listen(f: ((String, String) -> Unit)?) { send = f }
   @Synchronized fun reply(id: String, json: String) { waiting.remove(id)?.complete(json) }
 

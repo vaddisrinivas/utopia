@@ -27,3 +27,15 @@ export const tryParse = <T,>(text: string | null | undefined, fallback: T): T =>
   if (text == null) return fallback;
   try { return JSON.parse(text) as T; } catch { return fallback; }
 };
+/** The `{…}` that starts at `start` in `text`, balanced (strings and escapes respected); "" when it never closes. */
+export function objectAt(text: string, start: number): string {
+  let depth = 0, inStr = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) { if (c === "\\") i++; else if (c === '"') inStr = false; }
+    else if (c === '"') inStr = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return text.slice(start, i + 1);
+  }
+  return "";
+}

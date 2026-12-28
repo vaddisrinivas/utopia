@@ -1,12 +1,13 @@
 // New widget (ADR 0060): from the catalog, built by hand, or asked of the assistant. Each way ends in the one checker; a widget reads another app only after the person allows it (and says so in plain words);
 // nothing is saved before the person has seen it. The screen is apps/system/widgetnew.utopia.json; this is its state and the ops behind its buttons.
+import { mayShow } from "@utopia/runtime/shut";
 import { smallAI } from "@utopia/ai/brain";
 import { library } from "@utopia/device/device";
 import { widgetCatalog } from "@utopia/device/page";
 import { chips, exampleDef, exampleFor, fromSentence, gridTiles, joinQuick } from "@utopia/device/widgetSpec";
-import { build, custom, grants, LAYOUTS, pickSize, type Layout, type WidgetDef } from "@utopia/device/widgets";
+import { build, custom, freeId, grants, LAYOUTS, pickSize, type Layout, type WidgetDef } from "@utopia/device/widgets";
 import { ops, provide, system } from "../capabilities";
-import { w } from "../strings/localize";
+import { said, w } from "../strings/localize";
 import { addWidget } from "./page";
 import { lazyApp } from "./kit";
 const app = lazyApp("widgetnew");
@@ -28,7 +29,7 @@ provide("widgetnew", "The new-widget screen: which way is chosen, the catalog, t
 }, { reset });
 ops("widgetnew", {
   way: ["Choose how to make the widget: catalog, build or ask", "way:string", (a) => { way = a.way as Way; draft = null; err = ""; }],
-  review: ["Preview a catalog widget before adding it", "id:string", (a) => { draft = exampleDef(String(a.id)) ?? { ...widgetCatalog.find((c) => c.widget.id === a.id)!.widget }; err = ""; size = ""; }], size: ["Pick the size the preview shows", "size:string", (a) => { size = String(a.size); }],
+  review: ["Preview a catalog widget before adding it", "id:string", (a) => { const c = widgetCatalog.find((x) => x.widget.id === a.id)?.widget; draft = exampleDef(String(a.id)) ?? { ...c!, id: freeId(c!.id) }; err = ""; size = ""; }], size: ["Pick the size the preview shows", "size:string", (a) => { size = String(a.size); }],
   build: ["Preview a widget built by hand from an app, what to read and a layout", "title:string app:string paths:string layout:string", (a) => {
     err = "";
     draft = build({ title: String(a.title).trim(), layout: a.layout as Layout, sources: [{ app: String(a.app).trim(), paths: String(a.paths).split(",").map((p) => `/${p.trim().replace(/^\//, "")}`).filter((p) => p !== "/") }] });
@@ -38,14 +39,14 @@ ops("widgetnew", {
     try {
       const ai = smallAI();
       if (!ai) return void ((draft = exampleFor(String(a.prompt)) ?? null) || (err = w("No assistant is set up: pick an example, add one in Settings, or build the widget by hand.")));
-      const sources = library.all().map((p) => ({ app: p.utopia.id, paths: Object.keys(library.data(p.utopia.id) ?? {}).filter((k) => !/^(ui|draft|view|\$)/.test(k)).map((k) => `/${k}`) })).filter((s) => s.paths.length).slice(0, 12);
+      const sources = library.all().filter((p) => mayShow(p.utopia.id, "ai")).map((p) => ({ app: p.utopia.id, paths: Object.keys(library.data(p.utopia.id) ?? {}).filter((k) => !/^(ui|draft|view|\$)/.test(k)).map((k) => `/${k}`) })).filter((s) => s.paths.length).slice(0, 12);
       const r = await fromSentence(ai, String(a.prompt), "yours", sources); // the person allows each app on the preview; the checker still refuses anything unknown
       if (r.ok) draft = r.widget; else err = w(r.text);
     } catch { err = w("The assistant couldn't answer: try again, or build it by hand."); }
   }],
   allow: ["Allow the draft widget to read an app", "app:string", (a) => { if (draft) for (const x of String(a.app).split(",")) grants.set(draft.id, x, true); }],
   save: ["Save the draft widget and add it to Home's page; a problem comes back as a banner list", "", () => {
-    try { if (draft) { const d = custom.save(draft); addWidget("yours", d); joinQuick(d); } } catch (e) { return [{ msg: (e as Error).message }]; }
+    try { if (draft) { const d = custom.save(draft); addWidget("yours", d); joinQuick(d); } } catch (e) { return [{ msg: said(e, false) }]; }
     return [];
   }, "array"],
 });

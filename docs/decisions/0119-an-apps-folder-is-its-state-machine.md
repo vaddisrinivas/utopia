@@ -31,3 +31,6 @@ Codec and replay; every write through one door; the journal beside the data, rea
 - Going back is safe: deleting the journal keys leaves an older build with all its data.
 - Each edit costs a little more. Above a row limit, a very large app records its changes at snapshots instead of on every edit.
 - The journal holds deleted values until they are trimmed by age and size.
+
+## Note, 2026-12-27: the journal code is removed
+The codec, replay, undo, snapshot, trim and folder file names in `packages/util/oplog.ts` were deleted: no app code ever called them, so no build wrote these files and there is nothing to read back. `byId`, `diff` and `patched` stay (watch sync, row undo). Git history has the rest (first added in 136b4b8be).

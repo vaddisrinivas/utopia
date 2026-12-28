@@ -35,3 +35,7 @@ Hosted queues need a server. BullMQ needs Redis. MCP tasks (experimental) track 
 ## Consequences
 
 `packages/runner` gains `queue.ts` later; relay gains a sealed `/jobs` mailbox (same limits as `/signal`). `action.pipeline-run` is unchanged.
+
+## Update 2026-12-27
+
+`packages/runner/pipeline.ts` is removed: nothing ran a pipeline, and no released version saved one. The published shapes `job.envelope` (read by `packages/sync/jobs.ts`) and `action.pipeline-run` are unchanged.

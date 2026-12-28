@@ -27,6 +27,7 @@ export default function make({ w = 3, h = 3, k = 3, gravity = false } = {}) {
     cols: w, rows: h, style: "squares",
     init: () => ({ b: Array(N).fill(0), t: 0, n: 0, l: -1, wl: [] }),
     seat: (c) => c.t,
+    tap: (i) => (gravity ? i % w : i), // with gravity a tap anywhere in a column is that column's move
     moves(c) {
       if (c.wl.length || c.n === N) return [];
       const out = [];

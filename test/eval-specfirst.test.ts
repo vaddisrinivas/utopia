@@ -28,6 +28,9 @@ describe("spec-first", () => {
     expect(Object.keys(r.pkg.utopia.lists ?? {})).toContain(real.items);
     expect(toVariant(asSpec(real)).seed[0]).toMatchObject({ what: real.seed[0].what });
   });
+  it("a no on the confirm screen is a cancel, not a missing family", async () => {
+    expect(await specFirst({ name: "m", reply: async () => JSON.stringify(asSpec(real)) }, "allowance tracker", undefined, { confirm: async () => null })).toEqual({ cancelled: true });
+  });
   it("none and a bad spec both fall back (no app returned)", async () => {
     expect(await specFirst({ name: "m", reply: async () => JSON.stringify({ ...asSpec(real), family: "none" }) }, "a game")).toEqual({ none: true });
     let n = 0;

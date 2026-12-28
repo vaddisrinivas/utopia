@@ -24,9 +24,8 @@ const config: KnipConfig = {
       ]
     },
     // files loaded by path, beside each package's top-level entries
-    "packages/forge": { "entry": ["*.{ts,tsx,cjs}", "sdk/bin/*.mts"] }, // command-line tools, run with tsx
     "packages/kit": { "entry": ["*.{ts,tsx,cjs}", "components/doc/editorHtml.web.ts"] }, // the bundler's web variant of editorHtml.ts
-    "packages/runtime": { "entry": ["*.{ts,tsx,cjs}", "wasm/spawn.web.ts", "wasm/workerEntry.web.ts"] }, // the web variant, and the Worker it starts by URL
+    "packages/runtime": { "entry": ["*.{ts,tsx,cjs}"] },
     "packages/tools": {
       "ignoreDependencies": ["@utopia/ai", "@utopia/device", "@utopia/sync"],
       "entry": [
@@ -69,7 +68,6 @@ const config: KnipConfig = {
     "ffmpeg",
     "openssl",
     "adb",
-    "pueue",
     "clang", // test/native-sandbox.test.ts compiles the vendored sandbox with the system compiler
     "clang++"
   ],

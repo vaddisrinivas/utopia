@@ -5,6 +5,7 @@ import { b64, unb64 } from "@utopia/util/bytes";
 import { shaHex } from "@utopia/util/hash";
 import { readJson, writeJson } from "@utopia/util/store";
 import { UserError } from "@utopia/util/say";
+import { tryParse } from "@utopia/util/json";
 import { utf8ToBytes } from "@noble/hashes/utils.js";
 import { sum, type Store } from "./folder";
 import { binary, pack, unpack } from "./sealed";
@@ -41,6 +42,8 @@ export async function reseal(s: Store, keys: Uint8Array[], o: Reseal): Promise<{
   return { moved, left: Math.max(0, todo.length - (o.most ?? 5)), bad: did.bad };
 }
 
+/** Android empties a file before it writes: cut short there, it has no seal left, and its copy is what counts. */
+const torn = async (s: Store, n: string, copies: string[]) => copies.length > 0 && (binary(n) ? !itself(n, (await s.readBytes(n))!) : tryParse(await s.read(n), null) === null);
 async function move(s: Store, keys: Uint8Array[], n: string, copies: string[], o: Reseal): Promise<"moved" | "good" | "bad"> {
   const get = (at: string) => (binary(n) ? s.readBytes(at) : s.read(at)), put = (at: string, b: Uint8Array) => (binary(n) ? s.writeBytes(at, b, "application/octet-stream") : s.write(at, new TextDecoder().decode(b)));
   const open = async (at: string): Promise<{ data: Uint8Array; at: number } | "plain" | null> => { const had = await get(at); try { return had == null ? null : (unpack(keys, n, had) ?? "plain"); } catch { return null; } };
@@ -49,8 +52,8 @@ async function move(s: Store, keys: Uint8Array[], n: string, copies: string[], o
   const mine = `.moving-${o.me}-${n}`;
   const clear = async () => { for (const c of copies) if (c === mine || !o.devices.includes(SIDE.exec(c)![1]!)) await s.remove(c); };
   const first = await open(n);
-  if (first === "plain") return "good"; // written readable on purpose, or by hand: not ours to seal here
-  let is = first && itself(n, first.data) ? first : null;
+  if (first === "plain" && !(await torn(s, n, copies))) return "good"; // written readable on purpose, or by hand: not ours to seal here
+  let is = first && first !== "plain" && itself(n, first.data) ? first : null;
   for (const c of copies) if (!is) { const x = await open(c); if (x && x !== "plain" && itself(n, x.data)) is = x; } // cut short while the file itself was written
   if (!is) return "bad";
   const next = renew(is.data), want = b64(next);

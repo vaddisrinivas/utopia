@@ -1,7 +1,8 @@
 import { log } from "@utopia/net/log";
 import type { Flow } from "@utopia/runner/flows";
-import { ls } from "@utopia/util/store";
+import { ls, readList } from "@utopia/util/store";
 import { isIOS, isWeb } from "@utopia/util/platform";
+import { w } from "@utopia/util/say";
 
 /**
  * Place triggers (`when: "place"`, flows.ts): a rule with `lat`, `lng`, `radius` (metres, 100 or more) fires on `arrive` or `leave`.
@@ -51,13 +52,7 @@ export function placeFire(f: Flow, crossings: { id: string; type: string }[], wa
   return { note: at ?? 0, fire };
 }
 
-const readQueue = (): Crossing[] => {
-  try {
-    return (JSON.parse(ls().getItem(QUEUE) ?? "[]") as Crossing[]).filter((c) => c && typeof c === "object");
-  } catch {
-    return [];
-  }
-};
+const readQueue = (): Crossing[] => readList<Crossing>(QUEUE).filter((c) => c && typeof c === "object");
 const enqueue = (c: Crossing) => {
   try {
     ls().setItem(QUEUE, JSON.stringify([...readQueue(), c].slice(-100)));
@@ -95,13 +90,14 @@ const native = (): Native | null => {
 };
 const n = native();
 if (n) {
-  // Each crossing: note it, then run one check (loads saved data first, like the background task) so the rule fires even while Utopia is closed.
+  // Each crossing: note it, then run one check (loads saved data first, like the background task) so on Android the rule fires even while Utopia is closed (on iOS the crossing waits until a person opens it, or is lost).
   n.TM.defineTask(GEOFENCE_TASK, async ({ data, error }) => {
     if (error || !data?.region?.identifier) return;
     try {
       const { openStorage } = await import("@utopia/sync/storage");
       await openStorage();
-      if ((await import("@utopia/net/rules")).heldBy() || (await import("@utopia/util/floor")).shut()) return;
+      const { shut, unanswered } = await import("@utopia/util/floor");
+      if ((await import("@utopia/net/rules")).heldBy() || shut() || unanswered()) return;
       enqueue({ id: data.region.identifier, type: data.eventType === n.Loc.GeofencingEventType.Enter ? "arrive" : "leave", at: Date.now() });
       const { checkToEnd } = await import("@utopia/runner/flows");
       await checkToEnd();
@@ -124,8 +120,7 @@ if (n) {
 
 let asked = false; // background location is asked for once, the first time there's a place to watch
 /**
- * Starts, refreshes or stops watching the place rules' regions. Phones only. The first time there's a region to watch it asks for
- * location in the background (in plain words, through the system); with no regions it stops. A rule left over the cap is said so.
+ * Starts, refreshes or stops (with no regions) watching the place rules' regions. Phones only. The first time it asks for location in the background. A rule left over the cap is said so.
  */
 export async function syncPlaces(rules: Flow[], note?: (title: string, body: string) => void): Promise<void> {
   if (!n) return;
@@ -140,13 +135,14 @@ export async function syncPlaces(rules: Flow[], note?: (title: string, body: str
     if (!asked) {
       asked = true;
       if (!(await n.Loc.requestForegroundPermissionsAsync()).granted || !(await n.Loc.requestBackgroundPermissionsAsync()).granted) {
-        note?.("Place rules need background location", "Turn on Location for Utopia, set to Always, so a place rule can run while Utopia is closed.");
+        note?.(w("Place rules need background location"), w(isIOS() ? "Set Location for Utopia to Always in Settings. With While Using the App, no place rule runs, not even while Utopia is open." : "Turn on Location for Utopia, set to Always, so a place rule can run while Utopia is closed."));
         asked = false;
         return;
       }
     }
     if (refused.length) ({ regions, refused } = placeRegions(rules, (await n.Loc.getLastKnownPositionAsync().catch(() => null))?.coords)); // over the cap: the nearest
     await n.Loc.startGeofencingAsync(GEOFENCE_TASK, regions); // starting again replaces the watched set
+    if (isIOS() && !running) note?.(w("A place rule can be missed here"), w("On iPhone and iPad, place rules run only while Utopia is open or left open in the background. Once you or the system closed it, they come late or not at all. For a reminder that must come, use Apple's Reminders or an automation in Shortcuts.")); // iOS wakes a closed Utopia for a crossing, but starts no code: said once, with the first place
     refused.forEach((f) => note?.("Too many places to watch", `This phone watches ${regions.length} places at once, the nearest first, so "${f.name || f.id}" isn't watched. Turn off another place rule first.`));
   } catch (e) {
     log("workflows", "workflow", `couldn't watch places: ${String(e)}`);

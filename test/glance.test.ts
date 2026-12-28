@@ -9,7 +9,9 @@ vi.mock("@utopia/device/home", () => ({
   lists: (p: { utopia: { id: string } }) => Object.entries(mem.data.get(p.utopia.id) ?? {}).filter(([, v]) => Array.isArray(v)),
   widget: (p: { utopia: { id: string } }) => (p.utopia.id === "water" ? { stats: [{ label: "glasses", value: "3", pct: 0.5 }] } : null),
 }));
-vi.mock("@utopia/device/device", () => ({ library: { pinned: () => mem.pinned, inbox: () => mem.inbox } }));
+const library = vi.hoisted(() => ({ pinned: () => mem.pinned, inbox: () => mem.inbox, get: (id: string) => mem.apps.find((a) => a.utopia.id === id) ?? null }));
+vi.mock("@utopia/device/device", () => ({ library }));
+vi.mock("@utopia/util/libraryPort", async (orig) => ({ ...(await orig<object>()), library }));
 vi.mock("@utopia/runtime/registry", () => ({ risky: (a: string) => /^(delete|remove|clear)/.test(a) }));
 vi.mock("@utopia/util/brand", () => ({ BRAND: { name: "Utopia" }, schemaUrl: () => "https://example.com/contracts/app.file/v2.schema.json" }));
 vi.mock("@utopia/device/voice", () => ({

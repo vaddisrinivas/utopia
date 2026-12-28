@@ -7,7 +7,7 @@ import { authorise, refused, workspaceDeny } from "./perms";
 import { permAllowed } from "@utopia/net/egress";
 import { allows, trust, verify } from "@utopia/spec/tokens";
 import type { UtopiaMeta } from "./package";
-import type { Action, ArgType } from "./registry";
+import type { ArgType } from "./registry";
 import { CORE_CAPABILITIES, type Caller as V3Caller, type Result, type Run } from "../../spec/v3/capability";
 import type { Adapter, Resolve } from "../../spec/v3/storage";
 import { readConfig, writeConfig } from "./appsettingsConfig";
@@ -50,13 +50,6 @@ export type RunOpts = { cap: string; args?: unknown; caller: Caller; approved?: 
 export const risky = (action: string) => /delete|remove|clear|reset|wipe|erase/i.test(action);
 
 const RAN = z.object({ ok: z.boolean(), text: z.string(), partial: z.boolean().optional() });
-/** The descriptor (capability.descriptor) of an app's action: what it takes, what it returns, what it changes. */
-export const descriptorOf = (a: Action) => ({
-  name: `${a.app}.${a.action}`, title: a.name, description: `${a.name} — ${a.appName}`,
-  inputSchema: { type: "object", properties: Object.fromEntries(a.args.map((g) => [g.name, { type: JSON_TYPE[g.type] ?? "string" }])), additionalProperties: false },
-  outputSchema: z.toJSONSchema(RAN) as Record<string, unknown>, perm: null, effects: ["write" as const],
-  annotations: { readOnlyHint: false, destructiveHint: risky(a.action), idempotentHint: false, openWorldHint: false },
-});
 
 /** ADR 0047: a pass (capability token) presented by a guest, session, job or device must be good now, made for that caller, and cover this call; the refusal is kept in the audit trail. With no pass, the caller's own rules stand. `caller.id` is the holder's device key. */
 export function pass(caller: Caller, cap: string, o: Pick<RunOpts, "token" | "roots" | "session">): string | null {

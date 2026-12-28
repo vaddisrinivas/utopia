@@ -10,16 +10,14 @@ Modules other packages, `src/`, scripts or tests import (`@utopia/capabilities/<
 - `compute/rows` (3)
 - `media/ops` (3)
 - `registry.gen` (3)
-- `compute/pool` (2, tests only)
 - `compute/register` (2)
 - `pure` (2)
 - `types` (2)
-- `compute/gpu` (1, tests only)
 
 ## Dependencies
 
 - Imports: `blocks`, `spec`
-- Imported by: `ai`, `core`, `kit`, `native`, `runtime`, `scene`
+- Imported by: `ai`, `core`, `kit`, `native`, `runtime`
 
 ## Injected / ported
 

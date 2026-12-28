@@ -1,4 +1,4 @@
-// The embed tool and the model runner (ADR 0039): meaning when the tool is there, words when it isn't; phones say "not yet".
+// The embed tool (ADR 0039): meaning when the tool is there, words when it isn't.
 import { describe, expect, it, vi } from "vitest";
 
 const VEC: Record<string, number[]> = { reimbursements: [1, 0], "Expenses. claims and receipts": [0.9, 0.1], "Recipes. cook": [0, 1] };
@@ -7,12 +7,11 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn() } }));
 let tool = true;
 const run = vi.fn(async (op: string, form: Record<string, unknown>) => {
   if (op === "embed") return { ok: true, files: [], text: JSON.stringify((JSON.parse(String(form.texts)) as string[]).map((t) => VEC[t] ?? [0, 0.1])) };
-  return { ok: true, files: [], text: op === "run" ? JSON.stringify({ out: 1 }) : "" };
+  return { ok: true, files: [], text: "" };
 });
 vi.doMock("@utopia/runtime/toolload", () => ({ loadFamily: async () => { if (!tool) throw new Error("offline"); return { ids: [], run }; } }));
 vi.doMock("@utopia/device/device", () => ({ library: { data: () => ({}), all: () => [], get: () => undefined } }));
 const { closest, embed } = await import("@utopia/runtime/embed");
-const { modelRunner, phone, web, NOT_YET } = await import("@utopia/ai/modelrunner");
 
 describe("embed", () => {
   it("ranks by meaning, unit vectors, each text fetched once", async () => {
@@ -31,22 +30,5 @@ describe("embed", () => {
     expect(await sc.run("embed.rank", { query: "reimbursements", items })).toMatchObject({ by: "meaning" });
     tool = false;
     expect(await sc.run("embed.rank", { query: "cook recipes", items })).toEqual({ by: "words", hits: [{ i: 0, score: 1 }] });
-  });
-});
-
-describe("model runner", () => {
-  it("phones say models aren't there yet; no document means not the web one", async () => {
-    expect(modelRunner()).toBe(phone);
-    await expect(phone.load("m")).rejects.toThrow(NOT_YET);
-    await expect(phone.run("m", 1)).rejects.toThrow(NOT_YET);
-  });
-  it("web: load, run, unload go to the models tool with the backend", async () => {
-    tool = true;
-    expect(["webgpu", "wasm"]).toContain(web.backend);
-    await web.load("m");
-    expect(await web.run("m", { x: 1 })).toEqual({ out: 1 });
-    await web.unload("m");
-    expect(run.mock.calls.map((c) => c[0]).slice(-3)).toEqual(["load", "run", "unload"]);
-    expect(run.mock.calls.at(-1)![1]).toMatchObject({ model: "m", backend: web.backend });
   });
 });

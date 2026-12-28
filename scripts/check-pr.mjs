@@ -27,7 +27,7 @@ export function plan(files) {
   if (!code.length) return [['docs-only', 'true', []]]
   const lint = files.filter((f) => LINT.test(f))
   // WS3: an apps-only diff skips the project-wide typecheck (no tsc -b yet, so a package-scoped typecheck is not possible); every other kind keeps it.
-  const steps = affected(files, new Map()).kind === 'apps' ? [] : [['typecheck', 'npx', ['tsgo', '--noEmit']]] // the native preview, as lane.sh and the merge step use: 14 to 22 s where tsc took 113 to 123
+  const steps = affected(files, new Map()).kind === 'apps' ? [] : [['typecheck', 'npx', ['tsgo', '--noEmit']]] // the native preview: 14 to 22 s where tsc took 113 to 123
   if (lint.length) steps.push(['lint', 'npx', ['eslint', '--cache', ...lint]])
   const rel = files.filter((f) => CODE.test(f) && /^(src|packages|apps|scripts|test|desktop|modules|plugins|games)\//.test(f))
   const apps = appTests(rel)

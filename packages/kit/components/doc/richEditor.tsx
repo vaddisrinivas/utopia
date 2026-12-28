@@ -62,9 +62,9 @@ export function BlockEditor({ value: val, onChange, pages, readOnly, onOpen, onE
   useEffect(() => {
     const s = canon(val), same = s === canon(mine.current), late = same ? -1 : sent.current.indexOf(s);
     if (late >= 0) return void sent.current.splice(0, late); // our own change, drawn after more was typed (it stays listed: it can be drawn again): sent back it would undo the newer text, and the page stops reporting
-    if (!same && next.current) { // typed text still waits: it is newer. What the other side did to other blocks stays
-      const t = typedFrom(mine.current, next.current), have = new Set(val.map(canon)), both = t.was.every((b) => have.has(canon(b))) && withTyped(val, t);
-      if (both) { mine.current = val; next.current = both; post({ v: V, t: "set", blocks: both }); }
+    if (!same && next.current) { // typed text still waits: it goes into what the other side wrote. The same block changed on both: both are kept
+      const both = withTyped(val, typedFrom(mine.current, next.current)) ?? val;
+      mine.current = val; next.current = both; post({ v: V, t: "set", blocks: both });
       return save();
     }
     sent.current = [s]; mine.current = val;

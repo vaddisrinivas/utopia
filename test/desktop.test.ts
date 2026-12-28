@@ -2,7 +2,9 @@
 // The Mac bridge from the page's side: the real shim (desktop/mac/shim.js) over a fake WebKit handler, and no bridge at all.
 // The origin rule itself is native; desktop/mac/check.swift tests it in a real web view (scripts/mac.sh check).
 import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parse } from "yaml";
 
 const SHIM = readFileSync("desktop/mac/shim.js", "utf8");
 const g = globalThis as Record<string, unknown>;
@@ -95,6 +97,70 @@ describe("onDesktop and desktopFile (the ops that pick, record and save through 
 });
 
 describe("the Windows and Linux app (desktop/tauri): the same door under another name", () => {
+  it("makes nothing for the Mac, which has its own app (ADR 0187)", () => {
+    const { targets, icon } = JSON.parse(readFileSync("desktop/tauri/tauri.conf.json", "utf8")).bundle as { targets: string[]; icon: string[] };
+    expect(targets.filter((t) => ["app", "dmg", "all"].includes(t))).toEqual([]);
+    expect(icon.filter((f) => f.endsWith(".icns"))).toEqual([]);
+    expect(readFileSync(".github/workflows/desktop.yml", "utf8")).not.toMatch(/macos-/);
+  });
+  describe("desktop.yml builds it", () => {
+    type Step = { run?: string; uses?: string; shell?: string; with?: Record<string, string> };
+    const wf = parse(readFileSync(".github/workflows/desktop.yml", "utf8")) as { defaults?: { run?: { shell?: string } }; jobs: Record<string, { "runs-on": string; needs?: string; env?: Record<string, string>; steps: Step[] }> };
+    const { build } = wf.jobs, steps = Object.values(wf.jobs).flatMap((j) => j.steps), run = steps.map((s) => s.run ?? "").join("\n");
+    const conf = JSON.parse(readFileSync("desktop/tauri/tauri.conf.json", "utf8")) as { version: string; build: { frontendDist: string }; bundle: { linux: { deb: { depends: string[] }; rpm: { depends: string[] } } } };
+    it("stops at the first command that fails: PowerShell, the Windows runner's own shell, reports only the last one's result", () => {
+      expect(wf.defaults?.run?.shell).toBe("bash");
+      expect(steps.filter((s) => s.shell && s.shell !== "bash")).toEqual([]);
+    });
+    it("installs clippy, which neither the runner nor the minimal profile has, and every tool at one exact version", () => {
+      const at = build.env!.RUSTUP_TOOLCHAIN;
+      expect(at).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(run).toContain("rustup toolchain install \"$RUSTUP_TOOLCHAIN\" --profile minimal --component clippy");
+      expect([...run.matchAll(/cargo install .*--version (\S+)/g)].map((m) => m[1])).toEqual([expect.stringMatching(/^\d+\.\d+\.\d+$/), expect.stringMatching(/^\d+\.\d+\.\d+$/)]);
+      expect(run.match(/cargo install /g)).toHaveLength(2);
+    });
+    it("installs what the speech library's bindings are made with (libclang)", () => expect(run).toMatch(/apt-get install .*\blibclang-dev\b/));
+    it("ships the tool pack, the apps and the games, and stops without the first two, as the Mac app does", () => {
+      expect(steps.filter((s) => s.uses?.startsWith("actions/checkout@") && s.with?.path).map((s) => [s.with!.ref, s.with!.path])).toEqual([["apps", "public/catalog"], ["games", "public/catalog-games"], ["tools", ".tools"]]);
+      expect(run).toMatch(/test -f public\/toolpack\/index\.json && test -f public\/catalog\/index\.json \|\|/);
+    });
+    it("scans the web build for secrets and for another publisher's signature, as the site's is, before anyone gets it", () => {
+      const at = (s: string) => wf.jobs.web.steps.findIndex((x) => (x.run ?? x.uses ?? "").includes(s)), site = readFileSync(".github/workflows/pages.yml", "utf8");
+      for (const s of ["scripts/scan-release.sh dist", "scripts/check-publisher.mts dist"]) {
+        expect(site).toContain(s);
+        expect(at(s)).toBeGreaterThan(at("expo export"));
+        expect(at(s)).toBeLessThan(at("actions/upload-artifact@"));
+      }
+    });
+    it("uploads installers only, none left from an earlier run, and keeps them for days", () => {
+      const up = build.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"))!.with!, cache = build.steps.find((s) => s.uses?.startsWith("actions/cache@"))!.with!;
+      expect(up.path.trim().split("\n").map((p) => p.replace("desktop/tauri/target/release/bundle/", ""))).toEqual(["nsis/*.exe", "msi/*.msi", "deb/*.deb", "rpm/*.rpm", "appimage/*.AppImage"]);
+      expect(cache.path).not.toContain("target");
+      for (const j of Object.values(wf.jobs)) for (const s of j.steps) if (s.uses?.startsWith("actions/upload-artifact@")) expect(Number(s.with!["retention-days"])).toBeLessThanOrEqual(7);
+    });
+    it("the installers carry this repo's licence and the Rust libraries' notices; a licence not on the list stops the build", () => {
+      const line = /^license = "(.+)"$/m.exec(readFileSync("desktop/tauri/Cargo.toml", "utf8"))![1];
+      expect(line).toBe(JSON.parse(readFileSync("package.json", "utf8")).license);
+      expect(readFileSync("LICENSE", "utf8")).toContain(`# ${line.replace(/-/g, " ").replace(/ (\d)/, " License $1")}`);
+      const { resources } = JSON.parse(readFileSync("desktop/tauri/tauri.installers.json", "utf8")).bundle as { resources: Record<string, string> };
+      expect(Object.keys(resources).map((f) => join("desktop/tauri", f))).toEqual(["LICENSE", "desktop/tauri/target/notices.html"]);
+      expect(run).toMatch(/cargo about generate --locked --fail -o target\/notices\.html about\.hbs\n[^]*cargo tauri build --config tauri\.installers\.json/);
+      expect(readFileSync("desktop/tauri/about.toml", "utf8")).not.toMatch(/GPL|\[[\w-]+\]$/m);
+    });
+    it("makes the web build once, on Linux, and puts it where the shell takes it from", () => {
+      expect(wf.jobs.web["runs-on"]).toMatch(/^ubuntu-/);
+      expect(build.needs).toBe("web");
+      const up = wf.jobs.web.steps.find((s) => s.uses?.startsWith("actions/upload-artifact@"))!.with!, down = build.steps.find((s) => s.uses?.startsWith("actions/download-artifact@"))!.with!;
+      expect(down.name).toBe(up.name);
+      expect([up.path, down.path].map((p) => resolve(p))).toEqual(Array(2).fill(resolve("desktop/tauri", conf.build.frontendDist)));
+      expect(build.steps.map((s) => s.run ?? "").join("\n")).not.toMatch(/\bnpm\b|\bnpx\b/);
+    });
+    it("the installers carry this release's version", () => expect(JSON.parse(readFileSync(join(dirname("desktop/tauri/tauri.conf.json"), conf.version), "utf8")).version).toBe(JSON.parse(readFileSync("app.json", "utf8")).expo.version));
+    it("the Linux packages ask for the speech library the program is linked to", () => {
+      expect(conf.bundle.linux.deb.depends).toContain("libspeechd2");
+      expect(conf.bundle.linux.rpm?.depends).toContain("libspeechd.so.2()(64bit)");
+    });
+  });
   const SHIM = /const SHIM: &str = r#"(.*?)"#;/s.exec(readFileSync("desktop/tauri/src/lib.rs", "utf8"))![1];
   afterEach(() => void delete g.utopiaDesktop);
   /** What Tauri gives a page (__TAURI_INTERNALS__.invoke) with the real shim on top. */

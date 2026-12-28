@@ -1,10 +1,11 @@
 // @no-shell
 // ADR 0077 §5 (R6) acceptance: seed rows are demo data. A fresh install opens empty; asked for, the seed rows come tagged; sample rows are tagged; start fresh deletes only tagged rows; an existing install's untouched seed rows get tagged and edited rows never do.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { autoTrack, demoCount, isEmpty, prepare, removable, restoreDemo, seedLists, startData, TAGGED, withoutDemo, withSample } from "@utopia/runtime/demoData";
+import { autoTrack, clear, demoCount, isEmpty, prepare, removable, restoreDemo, seedLists, startData, TAGGED, withoutDemo, withSample } from "@utopia/runtime/demoData";
 import { AppRuntime } from "@utopia/runtime/runtime";
-import { parsePackage } from "@utopia/runtime/package";
+import { initialData, parsePackage } from "@utopia/runtime/package";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 const seed = seedLists(habits).habits;
@@ -20,7 +21,7 @@ describe("demo data", () => {
     expect((new AppRuntime(habits, d).data.habits as unknown[]).length).toBe(seed.length);
   });
   it("every starter app opens empty, and its examples are still told apart once the app holds them", () => {
-    const wrong = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).filter((f) => {
+    const wrong = keptFiles().filter((f) => {
       const p = parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8")));
       if (!Object.keys(seedLists(p)).length) return false;
       const d = withSample(p, undefined);
@@ -113,5 +114,28 @@ describe("sample marker", () => {
     const { unmarkedLists } = await import("@utopia/runtime/package");
     expect(unmarkedLists(content(["demo", "sections"]))).toEqual([]);
     expect(unmarkedLists(content())).toHaveLength(2);
+  });
+  it("rows tagged as examples lose the tag once their list is the app's own content; the examples keep it", () => {
+    const p = content(["demo"]), rows = (k: string) => (initialData(p)[k] as object[]).map((r) => ({ ...r, $demo: true }));
+    const got = prepare(p, { demo: rows("demo"), sections: rows("sections"), [TAGGED]: true } as never)!;
+    expect(got.sections).toEqual(initialData(p).sections);
+    expect((got.demo as { $demo?: boolean }[]).every((r) => r.$demo)).toBe(true);
+    expect(prepare(p, got)).toBe(got);
+  });
+  it("a list the app marks as real content (x-utopia-real) is there on a fresh start; people who have the app keep what they have", async () => {
+    const { lint, rowLists } = await import("@utopia/runtime/package");
+    const marked = (key: string, rows: object[], sample = ["demo"]) => { const p = content(sample); (p.utopia as Record<string, unknown>)["x-utopia-real"] = [key]; const s = (p.messages[0] as unknown as { createSurface: { dataModel: Record<string, unknown> } }).createSurface; s.dataModel = { demo: s.dataModel.demo, [key]: rows }; return p; };
+    const p = marked("aisles", [{ id: "a", name: "Produce", at: "", kg: 0 }, { id: "b", name: "Bakery" }]);
+    expect(rowLists(p)).toEqual([]); // spec-build marks only what is left as sample
+    expect(lint(p).filter((x) => /real/.test(x))).toEqual([]);
+    expect(startData(p).aisles).toHaveLength(2);
+    for (const aisles of [[], [{ id: "b", name: "Bakery" }]]) expect((new AppRuntime(p, prepare(p, { aisles, [TAGGED]: true } as never)).data.aisles)).toEqual(aisles);
+    expect(clear(p, withSample(p, undefined)).aisles).toHaveLength(2);
+    const says = (q: ReturnType<typeof content>) => lint(q).filter((x) => /real/.test(x)).join();
+    for (const row of [{ who: "Ana" }, { amount: 4 }, { note: "2026-12-01" }, { mail: "ana@example.com" }, { call: "+1 555 0101" }]) expect(says(marked("aisles", [{ id: "a", ...row }]))).toContain(`"${Object.keys(row)[0]}" reads as somebody's own entry`);
+    expect(says(marked("people", [{ id: "a", name: "Ana" }]))).toContain("somebody's own entry");
+    expect(says(marked("aisles", []))).toContain("no starting rows");
+    expect(says(marked("aisles", [{ id: "a" }], ["demo", "aisles"]))).toContain("sample too");
+    expect(says(content())).toContain("sections: this list is kept as real content"); // an unmarked list is told as before
   });
 });

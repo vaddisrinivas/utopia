@@ -9,11 +9,14 @@ import android.content.res.Configuration
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.os.bundleOf
 import com.google.mlkit.genai.common.FeatureStatus
@@ -80,7 +83,10 @@ class UtopiaVoiceModule : Module() {
       ShortcutManagerCompat.removeAllDynamicShortcuts(ctx)
       // a pinned shortcut is the launcher's: an app can't remove one, only turn it off
       val pinned = { ShortcutManagerCompat.getShortcuts(ctx, ShortcutManagerCompat.FLAG_MATCH_PINNED).filter { it.isEnabled && !it.isDeclaredInManifest } }
-      pinned().map { it.id }.let { if (it.isNotEmpty()) ShortcutManagerCompat.disableShortcuts(ctx, it, null) }
+      // and what stays there greyed says Utopia, not an app's or an entry's name: renamed first, as one turned off can't be changed
+      val name = ctx.applicationInfo.loadLabel(ctx.packageManager)
+      val blank = pinned().map { ShortcutInfoCompat.Builder(ctx, it.id).setShortLabel(name).setLongLabel(name).setIcon(IconCompat.createWithAdaptiveBitmap(glyph("·"))).setIntent(Intent(Intent.ACTION_MAIN).setPackage(ctx.packageName)).build() }
+      if (blank.isNotEmpty()) { runCatching { ShortcutManagerCompat.updateShortcuts(ctx, blank) }; ShortcutManagerCompat.disableShortcuts(ctx, blank.map { it.id }, null) }
       // access to a folder the person picked is handed back; the folder and its files stay theirs
       val held = { ctx.contentResolver.persistedUriPermissions }
       held().forEach { p ->
@@ -143,11 +149,12 @@ class UtopiaVoiceModule : Module() {
     val prefs = ctx.getSharedPreferences("utopia-voice", Context.MODE_PRIVATE)
     val had = prefs.getStringSet("pushed", emptySet())!!
     val now = mutableSetOf<String>()
+    val face by lazy { iconFont(ctx) }
     for (i in 0 until apps.length()) {
       val a = apps.getJSONObject(i)
-      val id = a.getString("id"); val name = a.getString("name"); val icon = a.optString("icon")
+      val id = a.getString("id"); val name = a.getString("name"); val icon = a.optString("icon"); val color = a.optString("color")
       if (id == "shell") continue // Utopia's own commands: Gemini runs them (AppFunctions); the launcher already has Utopia
-      val key = "$id\t$name\t$icon"
+      val key = "$id\t$name\t$icon\t$color"
       now += key
       if (key in had) continue
       val s = ShortcutInfoCompat.Builder(ctx, "app:$id")
@@ -155,7 +162,7 @@ class UtopiaVoiceModule : Module() {
         .setLongLabel("Open $name")
         .setIntent(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://app/$id")).setPackage(ctx.packageName))
         .addCapabilityBinding("actions.intent.OPEN_APP_FEATURE", "feature.name", listOf(name))
-        .apply { if (icon.isNotEmpty()) setIcon(IconCompat.createWithAdaptiveBitmap(glyph(icon))) }
+        .setIcon(IconCompat.createWithAdaptiveBitmap(glyph(mark(icon, name, face != null), runCatching { Color.parseColor(color) }.getOrDefault(PLAIN), face)))
         .build()
       ShortcutManagerCompat.pushDynamicShortcut(ctx, s)
     }
@@ -173,14 +180,37 @@ class UtopiaVoiceModule : Module() {
     prefs.edit().putStringSet("pushed", now).apply()
   }
 
-  /** An app's emoji, drawn in the middle of an adaptive icon's 108 dp square (its inner 72 stay visible). */
-  private fun glyph(s: String): Bitmap {
+  /** The icon font the app's own screens draw with, as the build packs it. Null when it isn't there: the letter stands in. */
+  private fun iconFont(ctx: Context): Typeface? = runCatching {
+    val id = ctx.resources.getIdentifier("node_modules_expo_vectoricons_build_vendor_reactnativevectoricons_fonts_materialcommunityicons", "raw", ctx.packageName)
+    val file = File(ctx.cacheDir, "icons.ttf")
+    ctx.resources.openRawResource(id).use { from -> file.outputStream().use { from.copyTo(it) } }
+    Typeface.createFromFile(file)
+  }.getOrNull()
+
+  /** `s` (`mark`), drawn on `bg` in the middle of an adaptive icon's 108 dp square (its inner 72 stay visible). */
+  private fun glyph(s: String, bg: Int = PLAIN, face: Typeface? = null): Bitmap {
     val b = Bitmap.createBitmap(216, 216, Bitmap.Config.ARGB_8888)
     Canvas(b).apply {
-      drawColor(0xFFF2F4F8.toInt())
-      val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 88f; textAlign = Paint.Align.CENTER }
+      drawColor(bg)
+      val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 88f; textAlign = Paint.Align.CENTER
+        color = if (ColorUtils.calculateLuminance(bg) < 0.4) Color.WHITE else Color.BLACK
+        if (ownDrawing(s)) typeface = face
+      }
       drawText(s, 108f, 108f - (p.descent() + p.ascent()) / 2, p)
     }
     return b
   }
+}
+
+private const val PLAIN = 0xFFF2F4F8.toInt()
+/** The icon font keeps its drawings among the private-use letters, where no other font has any. */
+internal fun ownDrawing(s: String) = s.isNotEmpty() && s.codePointAt(0) >= 0xF0000
+/** What a shortcut's picture shows: the app's drawing from the icon font, its emoji, or else (no font, no icon, an icon's bare name) the first letter of its name. */
+internal fun mark(icon: String, name: String, font: Boolean): String = when {
+  ownDrawing(icon) && font -> icon
+  !ownDrawing(icon) && icon.isNotEmpty() && icon[0].code > 0x7F -> icon
+  name.isBlank() -> "\u00B7"
+  else -> String(Character.toChars(name.trim().codePointAt(0))).uppercase()
 }

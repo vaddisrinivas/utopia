@@ -65,10 +65,12 @@ export function saveMode(m: Partial<Mode> & { name: string } | null, remove?: st
   tell();
   return made;
 }
+/** The mode with exactly this id or name: what is changed or deleted. */
+export const modeNamed = (said: unknown): Mode | undefined => { const x = String(said ?? "").trim().toLowerCase(), all = modes(); return all.find((m) => m.id === x) ?? all.find((m) => m.name.toLowerCase() === x); };
 /** A mode by id or name as said ("work", "Work mode"). */
 export const modeOf = (said: unknown): Mode | undefined => {
-  const w = String(said ?? "").trim().toLowerCase().replace(/\s+mode$/, "");
-  return w ? modes().find((m) => m.id === w) ?? modes().find((m) => m.name.toLowerCase() === w) : undefined;
+  const bare = (x: string) => x.replace(/\s+mode$/, ""), x = bare(String(said ?? "").trim().toLowerCase());
+  return x ? modeNamed(said) ?? modeNamed(x) ?? modes().find((m) => bare(m.name.toLowerCase()) === x) : undefined; // "Study mode" may be the name itself
 };
 const on = () => read<On | null>(ON, null);
 export const activeMode = (): Mode | undefined => {
@@ -96,17 +98,21 @@ const look = async (set: Record<string, string | null>) => {
 /** The Settings keys a mode sets, with the values it wants. */
 const wants = (m: Mode): Record<string, string> => ({ ...(m.theme && { [THEME]: m.theme }), ...Object.fromEntries(Object.entries(m.look ?? {}).flatMap(([k, v]) => (v && k in LOOKS ? [[LOOKS[k as keyof typeof LOOKS], v]] : []))) });
 
+/** What a mode replaced (an older saved state kept only the theme). */
+const replaced = (o: On | null) => o?.was ?? (o?.theme !== undefined ? { [THEME]: o.theme } : {});
 /** Switches a mode on (another one on is left first): its enter commands, then its theme. `by` says what switched it (a person, focus, a rule). */
 export async function enterMode(said: unknown, by = "you", run: Run = shell): Promise<string> {
   const m = modeOf(said);
   if (!m) return `No mode ${String(said ?? "")}: yours are ${modes().map((x) => x.name).join(", ")}`;
   if (on()?.id === m.id) return `${m.name} is already on`;
-  const was = on()?.id ? await leaveMode(undefined, run, true) : "";
-  const set = wants(m);
-  ls().setItem(ON, JSON.stringify({ id: m.id, by, at: Date.now(), ...(Object.keys(set).length && { was: Object.fromEntries(Object.keys(set).map((k) => [k, ls().getItem(k)])) }) } satisfies On));
+  const old = replaced(on()), was = on()?.id ? await leaveMode(undefined, run, true) : "";
+  const set = wants(m), at = Date.now(), own = Object.fromEntries(Object.keys(set).map((k) => [k, k in old ? old[k] : ls().getItem(k)]));
+  const note = (w: NonNullable<On["was"]>) => ls().setItem(ON, JSON.stringify({ id: m.id, by, at, ...(Object.keys(w).length && { was: w }) } satisfies On));
+  note({ ...old, ...own }); // closed during the commands below, leaving still puts back what the mode before changed
   tell();
   const said2 = await steps(m.enter, run);
-  await look(set);
+  if (on()?.at === at) note(own);
+  await look({ ...old, ...set }); // in one go: what the mode before changed and this one doesn't goes back
   return [was, `${m.name} is on`, ...said2].filter(Boolean).join(". ");
 }
 /** Switches the mode off (only `said` when named): its exit commands, then the theme it replaced. */
@@ -117,7 +123,7 @@ export async function leaveMode(said?: unknown, run: Run = shell, quietly = fals
   ls().removeItem(ON);
   tell();
   const said2 = await steps(m?.exit, run);
-  if (!quietly) await look(o.was ?? (o.theme !== undefined ? { [THEME]: o.theme } : {})); // what it replaced (an older saved state kept only the theme)
+  if (!quietly) await look(replaced(o));
   return [`${m?.name ?? "The mode"} is off`, ...said2].join(". ");
 }
 

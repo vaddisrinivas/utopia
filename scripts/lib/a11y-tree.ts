@@ -1,12 +1,11 @@
-// Rendered element tree (role, name, text, bounds, focusable, checked/expanded) read from the live DOM, plus the checks the crawler and
-// scripts/a11y-audit.mts run on it. Format: scripts/schemas/a11y-tree.schema.json (v1). Idea from Rune's --tree dump (docs/roadmap/reports/RUNE1.md).
+// Rendered element tree (role, name, text, bounds, focusable, checked/expanded) read from the live DOM, plus the checks the crawler
+// runs on it. Format: scripts/schemas/a11y-tree.schema.json (v1). Idea from Rune's --tree dump (docs/roadmap/reports/RUNE1.md).
 import type { Page } from "playwright";
 
 export type A11yNode = { role: string; name: string; text: string; bounds: [number, number, number, number]; focusable: boolean; disabled?: boolean; checked?: boolean | "mixed"; expanded?: boolean; children?: A11yNode[] };
 export type A11yTree = { v: 1; route: string; viewport: { w: number; h: number }; root: A11yNode };
 export type FindingType = "no-name" | "duplicate-name" | "not-focusable" | "small-target";
 export type Finding = { type: FindingType; role: string; name: string; note: string };
-export const FINDING_TYPES: FindingType[] = ["no-name", "duplicate-name", "not-focusable", "small-target"];
 
 /** Page-side walk. Keeps an element when it has a role (explicit or implied) or own text; everything else is passed through to its children. Hidden and aria-hidden subtrees are dropped. */
 export const TREE_JS = `(() => {
@@ -57,20 +56,3 @@ export function auditTree(tree: A11yTree, minTarget = 44): Finding[] {
   return out;
 }
 
-/** The screen an app id opens: apps by id, system screens by route. */
-export const routeOf = (id: string) => (id === "home" ? "/" : /^(discover|create|find|chat|settings|data)$/.test(id) ? `/${id}` : `/app/${id}`);
-
-/** Opens an app fresh (intro seen, fixed locale/zone, no service worker), takes consent, shoots it and dumps its tree. */
-export async function openAndSnap(browser: import("playwright").Browser, url: string, id: string, size: [number, number], tvLike = false) {
-  const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: "en-US", timezoneId: "UTC", reducedMotion: "reduce", colorScheme: "light", deviceScaleFactor: 1, serviceWorkers: "block" });
-  await ctx.addInitScript({ content: `try { localStorage.setItem("utopia:intro","1"); localStorage.setItem("utopia:theme","light"); } catch {}` });
-  const page = await ctx.newPage();
-  try {
-    await page.goto(`${url}${routeOf(id)}${tvLike ? "?tv=1" : ""}`, { waitUntil: "networkidle" }).catch(() => {});
-    await page.waitForTimeout(1200);
-    await page.getByText("Allow & open").first().click({ timeout: 2000 }).catch(() => {});
-    await page.waitForTimeout(1500);
-    const tree = await dumpTree(page), png = await page.screenshot({ animations: "disabled", caret: "hide" });
-    return { tree, png };
-  } finally { await ctx.close(); }
-}

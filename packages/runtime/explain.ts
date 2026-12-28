@@ -4,7 +4,7 @@ import { ROOT_SCOPE, evaluate, getAt, parsePointer, type JsonObject } from "@uto
 import { utopiaCatalogSpec, type UtopiaPackage } from "./package";
 import { AppRuntime } from "./runtime";
 import { getConfig } from "./appsettingsConfig";
-import { isObj } from "@utopia/util/obj";
+import { isObj, objRows as list } from "@utopia/util/obj";
 
 type Row = JsonObject;
 /** Developer detail (function names, paths, kinds) shows only with Debug on: a debug build or the Debug switch on this device (ADR 0064). */
@@ -13,7 +13,6 @@ const KIND: Record<string, string> = { sum: "Total", avg: "Average", min: "Lowes
 const nameOf = (p: string) => { const t = (p.split("/").filter(Boolean).pop() ?? p).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const AGG = new Set(["sum", "avg", "min", "max", "count"]);
 const ev = (expr: unknown, data: unknown): unknown => { try { return evaluate(expr as never, { data, scope: ROOT_SCOPE, functions: utopiaCatalogSpec.functions } as never); } catch { return undefined; } };
-const list = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isObj) as Row[] : []);
 /** The first aggregate (sum, avg, min, max, count) inside an expression, outermost first. */
 function aggregate(e: unknown): { fn: string; args: Record<string, unknown> } | null {
   if (!isObj(e)) return null;

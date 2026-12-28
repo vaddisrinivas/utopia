@@ -54,7 +54,8 @@
   ],
   "omit": [
    "arplace"
-  ]
+  ],
+  "counted": "solved"
  },
  "extras": {
   "computed": {
@@ -62,7 +63,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/sets"
+      "@path": "/view/counted"
      },
      "by": "difficulty",
      "field": "solved"
@@ -77,7 +78,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -95,20 +96,12 @@
   "actions": {
    "bump": [
     {
-     "patch": "/sets",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "solved": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
-       }
-      }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
      }
     },
     {
@@ -164,6 +157,32 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/solved"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/solved"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/sets",
          "id": {
           "@path": "/ui/editing"
@@ -171,9 +190,6 @@
          "with": {
           "theme": {
            "@path": "/draft/theme"
-          },
-          "solved": {
-           "@path": "/draft/solved"
           },
           "difficulty": {
            "@call": "first",
@@ -363,7 +379,18 @@
      {
       "theme": "x",
       "solved": 0,
-      "difficulty": "x"
+      "difficulty": "x",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

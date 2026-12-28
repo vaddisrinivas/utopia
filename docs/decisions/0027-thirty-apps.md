@@ -1,6 +1,6 @@
 # ADR 0027: Thirty apps, curated
 
-- Status: Accepted (owner)
+- Status: Accepted (owner); which apps are in front, and how many, superseded by [ADR 0187](0187-five-things-we-stop.md)
 - Date: 2026-12-12
 
 ## Context

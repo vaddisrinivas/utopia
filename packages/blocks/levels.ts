@@ -181,10 +181,14 @@ const OKEY = (name: string) => `/ui/ok_${name}`;
 function action(name: string, a: J): Out {
   const body = steps(a.steps), risky = body.some((s) => isStep(s) && "remove" in s), confirm = a.confirm ?? risky, label = a.label ?? words(name);
   const text = typeof confirm === "string" ? confirm : `${label}?`, ui: J = {}, snaps = a.undo ? touched(body) : [];
-  const run: J[] = [...snaps.map((p, i) => ({ op: "add", path: `/ui/undo_${name}_${i}`, value: P(p) })), ...body];
-  const actions: Record<string, unknown> = { [name]: confirm ? [{ op: "if", when: P(OKEY(name)), then: [{ op: "add", path: OKEY(name), value: false }, ...run], else: [{ op: "add", path: OKEY(name), value: true }, { op: "toast", message: `${text} Tap again to confirm.` }] }] : run };
+  const run: J[] = [...snaps.map((p, i) => ({ op: "add", path: `/ui/undo_${name}_${i}`, value: P(p) })), ...(a.undo ? [{ op: "add", path: `/ui/undo_${name}`, value: true }] : []), ...body];
+  const row = body.find((s) => isStep(s) && "remove" in s)?.remove.id ?? true; // the yes is for this row only: the next Delete, on another one, asks again
+  const actions: Record<string, unknown> = { [name]: confirm ? [{ op: "if", when: call("eq", { a: P(OKEY(name)), b: row }), then: [{ op: "add", path: OKEY(name), value: false }, ...run], else: [{ op: "add", path: OKEY(name), value: row }, { op: "toast", message: `${text} Tap again to confirm.` }] }] : run };
   if (confirm) ui[`ok_${name}`] = false;
-  if (a.undo) { actions[`undo_${name}`] = [...snaps.map((p, i) => ({ op: "add", path: p, value: P(`/ui/undo_${name}_${i}`) })), { op: "toast", message: `${label} undone` }]; snaps.forEach((_, i) => (ui[`undo_${name}_${i}`] = "")); }
+  if (a.undo) { // only what a run kept is put back: before the first one there is nothing, and "" is not the list
+    ui[`undo_${name}`] = false; snaps.forEach((_, i) => (ui[`undo_${name}_${i}`] = ""));
+    actions[`undo_${name}`] = [{ op: "if", when: P(`/ui/undo_${name}`), then: [...snaps.map((p, i) => ({ op: "add", path: p, value: P(`/ui/undo_${name}_${i}`) })), { op: "add", path: `/ui/undo_${name}`, value: false }, { op: "toast", message: `${label} undone` }], else: [{ op: "toast", message: "Nothing to undo" }] }];
+  }
   return { actions, ui };
 }
 /** Level 3: a Flow runs several actions (names, or Actions written inline), then notifies and logs. */
@@ -221,13 +225,12 @@ export function expandActions(actions: J, at: (string | number)[] = []): Out {
   const out: Out = { actions: {}, ui: {}, schedule: [], flows: [] };
   const todo = Object.entries(actions);
   for (let n = 0; todo.length; ) {
-    if (++n > 200) throw new LevelError(at, "actions nest too deep");
     const [name, def] = todo.shift()!, lv = actionLevel(def);
     if (lv === 0) { out.actions[name] = def; continue; }
+    if (++n > 1000) throw new LevelError(at, "actions nest too deep");
     if (lv < 0) throw new LevelError([...at, name], `unknown action level "${(def as J).use}"; use Action, Flow, Automation`);
     const o = actionOnce(name, def as J, [...at, name]);
     todo.push(...Object.entries(o.actions)); Object.assign(out.ui!, o.ui); out.schedule!.push(...(o.schedule ?? [])); out.flows!.push(...(o.flows ?? []));
-    if (Array.isArray(def)) { /* steps done in one pass */ }
   }
   return out;
 }

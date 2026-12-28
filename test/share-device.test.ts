@@ -13,6 +13,7 @@ import { takeRules } from "@utopia/net/manage";
 import { rulesChanged } from "@utopia/net/rules";
 import { keygen, sign } from "@utopia/spec/sign";
 import { parseV1 } from "./support/v1";
+import { setMyName } from "@utopia/util/profile";
 vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // these features may ship switched off
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
@@ -26,8 +27,12 @@ const on = (d: string) => { const mine = disks.get(d) ?? disks.set(d, new Map())
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store().get(k) ?? null, setItem: (k: string, v: string) => void store().set(k, String(v)), removeItem: (k: string) => void store().delete(k), clear: () => store().clear(), key: (i: number) => [...store().keys()][i] ?? null, get length() { return store().size; } } });
 vi.setConfig({ testTimeout: 90_000 }); // the machine runs these at the lowest priority
 const { library } = await import("@utopia/device/device");
+const { nameForOthers, setHardware } = await import("@utopia/runtime/descriptor"); // once: a case that restarts loads the modules anew
+const crdt = await import("@utopia/runtime/session/crdt"), shared = await import("@utopia/runtime/session/shared");
 const ws = await import("@utopia/device/workspace");
 const team = await import("@utopia/device/workspaceShare");
+const { followCode } = await import("@utopia/device/asks");
+const { shareCode } = await import("@utopia/device/shareScope");
 const { everyShare } = await import("@utopia/device/shareRounds");
 library.syncSoon = (() => undefined) as never; // rounds happen when a test asks for one
 
@@ -69,6 +74,30 @@ const family = async (...apps: string[]) => {
   await go(a); await library.admit(index, m, "editor"); await go(a); await go(b); await go(b);
   return { a, b, m, id, index };
 };
+
+describe("a request to join", () => {
+  /** The next request that writes gets no answer; `arrives`: the relay has it all the same. */
+  const cut = (arrives: boolean) => { const real = globalThis.fetch; globalThis.fetch = (async (u: string, o?: RequestInit) => { if ((o?.method ?? "GET") !== "PUT") return real(u, o); globalThis.fetch = real; if (arrives) await real(u, o); throw new TypeError("Load failed"); }) as typeof fetch; };
+  it.each([true, false])("the page is left as it is sent: this device stays the one that asked, and is let in (the relay had it: %s)", async (arrives) => {
+    const a = `o${++n}`, b = `m${n}`;
+    on(a); put("notes", "one"); await library.share("notes", relay, "Asha"); const text = shareText(library.shareOf("notes")!);
+    on(b); cut(arrives); await library.join(text, "Ben"); const m = library.shareOf("notes")!.me;
+    if (!arrives) await go(b);
+    await go(a); expect(Object.keys(library.shareAsks("notes"))).toEqual([m]);
+    await library.admit("notes", m, "editor"); await go(b); await go(b); expect(texts("notes")).toEqual(["one"]);
+  });
+  it("an invite for one person isn't used up by a round that failed", async () => {
+    const a = `o${++n}`, b = `m${n}`, { make: invite } = await import("@utopia/runtime/session/invite");
+    on(a); put("notes", "one"); await library.share("notes", relay, "Asha"); const text = shareText(library.shareOf("notes")!), secret = keygen().secret;
+    const { invite: { id } } = invite({ session: "s", app: "notes", role: "editor", transport: "relay", secret } as never);
+    on(b); await library.join(text, "Ben"); const m = library.shareOf("notes")!.me;
+    await go(a); const ask = { ...library.shareAsks("notes")[m]!, inv: id }, let_in = () => { localStorage.setItem("utopia:shareAsks:notes", JSON.stringify({ [m]: ask })); return library.admit("notes", m, "editor"); };
+    const real = globalThis.fetch; globalThis.fetch = (async () => { throw new TypeError("offline"); }) as typeof fetch;
+    await expect(let_in()).rejects.toThrow(); globalThis.fetch = real;
+    await let_in();
+    expect(Object.keys(library.sharedBase("notes").members ?? {})).toContain(m);
+  });
+});
 
 describe("made a reader", () => {
   // Until 23 December these wanted what was not sent out of the app and into History. It is the person's own text, so it stays; it reaches nobody else, and the note says so.
@@ -344,5 +373,43 @@ describe("somebody else changed the same text, and this person may only read now
     const f = await clash(); for (let i = 0; i < 3; i++) await go(f.b);
     const said = told().filter((x) => /changed/.test(x) && !/the others don't have/.test(x)); expect(said).toHaveLength(1);
     expect(said[0]).toMatch(/^Somebody else changed .*notes/); expect(said[0]).toMatch(/Yours is kept.*Conflicts/); expect(said[0]).not.toMatch(/device|zebrafish77|kingfisher88/i);
+  });
+});
+
+describe("the name the others see", () => {
+  it("is the one given in Settings › You, not the device's, for a link, a short road and a workspace of one's own", async () => {
+    const a = `o${++n}`, b = `m${n}`;
+    on(a); setMyName("Asha K"); put("notes", "one"); const id = ws.create("Club"); put("lists", "x"); ws.assign(id, "lists", true); await team.share(id, relay);
+    const owner = `p${n}`; on(owner); put("notes", "one"); await library.share("notes", relay); const text = shareText(library.shareOf("notes")!);
+    on(b); setMyName("Ben K"); await followCode("share", text);
+    expect(library.shareOf("notes")!.name).toBe("Ben K");
+    on(a); expect(library.shareOf(team.indexId(id))!.name).toBe("Asha K");
+    put("by-code", "y"); await shareCode("by-code", relay); expect(library.shareOf("by-code")!.name).toBe("Asha K");
+  });
+  it("without one is the kind of device, never the name it has, whoever starts it: a link, a command, Storage", async () => {
+    try {
+      const a = `o${++n}`, b = `m${n}`; on(a); setHardware({ name: "Asha's own phone", model: "Phone 9" });
+      put("notes", "one"); await shareCode("notes", relay); const text = shareText(library.shareOf("notes")!);
+      expect(library.shareOf("notes")!.name).toBe("Phone 9");
+      on(b); await followCode("share", text);
+      expect(library.shareOf("notes")!.name).toBe("Phone 9");
+      setHardware({ name: "Asha's own phone" }); expect(nameForOthers()).not.toContain("Asha");
+    } finally { setHardware({}); }
+  });
+  it("goes with the content too, also where an older Utopia said the device's own; one's own devices still see that", async () => {
+    try {
+      const a = `o${++n}`; on(a); setHardware({ name: "Asha's own phone", model: "Phone 9" });
+      put("notes", "one"); await library.share("notes", relay); const c = library.shareOf("notes")!;
+      const there = async () => { const s = shared.space(c.code), at = await shared.pull(c.relay, s); return JSON.stringify(at.t); };
+      expect(await there()).toContain("Phone 9"); expect(await there()).not.toContain("Asha");
+      expect(JSON.stringify(library.nearWire())).toContain("Asha's own phone");
+      crdt.identify(localStorage.getItem("utopia:deviceId")!, "Asha's own phone"); // as it was before: one name for all
+      const own = vi.spyOn(crdt, "identify").mockImplementation(() => undefined);
+      put("notes", "one", "two"); await library.syncShared("notes"); expect(await there()).toContain("Asha");
+      own.mockRestore(); library.nearWire(); // nothing is changed here since
+      await library.syncShared("notes"); expect(await there()).not.toContain("Asha");
+      const before = (await shared.pull(c.relay, shared.space(c.code))).rev; await library.syncShared("notes");
+      expect((await shared.pull(c.relay, shared.space(c.code))).rev).toBe(before); // said once
+    } finally { vi.restoreAllMocks(); setHardware({}); }
   });
 });

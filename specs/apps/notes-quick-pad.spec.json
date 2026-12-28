@@ -1034,10 +1034,22 @@
       {
        "native": "notify",
        "args": {
+        "id": {
+         "@path": "/view/note/rid"
+        },
         "title": {
-         "@call": "formatString",
+         "@call": "if",
          "args": {
-          "value": "📝 ${/view/note/title}"
+          "condition": {
+           "@path": "/view/note/locked"
+          },
+          "then": "Quick Pad",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "📝 ${/view/note/title}"
+           }
+          }
          }
         },
         "body": "From your Quick Pad",
@@ -1059,6 +1071,9 @@
        },
        "then": [
         {
+         "call": "ring"
+        },
+        {
          "toast": "That time has passed"
         }
        ],
@@ -1071,6 +1086,9 @@
          "with": {
           "remind": {
            "@path": "/ui/when"
+          },
+          "rid": {
+           "@path": "/ui/set"
           }
          }
         },
@@ -1126,6 +1144,9 @@
          "else": "Unlocked"
         }
        }
+      },
+      {
+       "call": "ring"
       }
      ]
     }
@@ -1903,6 +1924,52 @@
       "@path": "/$event/id"
      }
     }
+   ],
+   "ring": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/note/rid"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@path": "/view/note/rid"
+        },
+        "title": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@path": "/view/note/locked"
+          },
+          "then": "Quick Pad",
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "📝 ${/view/note/title}"
+           }
+          }
+         }
+        },
+        "body": "From your Quick Pad",
+        "at": {
+         "@path": "/view/note/remind"
+        }
+       }
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -1917,7 +1984,8 @@
     "color": "text",
     "sketch": "longtext",
     "archived": "bool",
-    "folder": "text"
+    "folder": "text",
+    "rid": "text"
    },
    "checks": {
     "note": "text",
@@ -3990,7 +4058,8 @@
       "color": "x",
       "sketch": "x",
       "archived": false,
-      "folder": "x"
+      "folder": "x",
+      "rid": "x"
      }
     ],
     "checks": [

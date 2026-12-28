@@ -1,7 +1,8 @@
 # Drime Cloud API, only the routes Utopia calls (client.ts, store.ts, the Drime connector test) and what they refer to.
 # Base: the official spec, https://docs.drime.cloud/openapi.yaml (linked from docs.drime.cloud/llms.txt), fetched
 # 2026-12-07; /uploads gains lastModified and fileHash, which the uploads guide documents but the spec leaves out
-# (x-from-docs). For another route, copy it from the official spec.
+# (x-from-docs). Shortened: each route keeps only its success answer, as number and description. For the error answers
+# (401, 403, 404, 422), the fields of an answer, or another route, see the official spec.
 openapi: 3.0.0
 info:
   description: 'Access token should be sent along with every request to Drime Cloud API in authorization header: `Authorization: Bearer <Token>` <br> Use a personal access token from your [Account Settings](https://app.drime.cloud/account-settings#developers) for your own account, or an [OAuth](https://docs.drime.cloud/oauth/overview) access token for an application other users connect to.'
@@ -33,19 +34,6 @@ paths:
       responses:
         '200':
           description: Successfully retrieved user information
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  user:
-                    $ref: '#/components/schemas/User'
-                  status:
-                    type: string
-                    example: success
-        '401':
-          $ref: '#/components/responses/401-Response'
-
   /user/space-usage:
     get:
       tags:
@@ -57,26 +45,6 @@ paths:
       responses:
         '200':
           description: Successfully retrieved space usage
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  used:
-                    type: integer
-                    description: Total space used in bytes
-                    example: 120042057597
-                  available:
-                    type: integer
-                    description: Available space in bytes
-                    example: 6597069766656
-                  status:
-                    type: string
-                    example: success
-
-        '401':
-          $ref: '#/components/responses/401-Response'
-
   /uploads:
     post:
       tags:
@@ -116,27 +84,6 @@ paths:
       responses:
         '201':
           description: File was uploaded
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: success
-                  fileEntry:
-                    $ref: '#/components/schemas/FileEntry'
-        '401':
-          $ref: '#/components/responses/401-Response'
-        '403':
-          $ref: '#/components/responses/403-Response'
-        '422':
-          description: Invalid data specified
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-
   /drive/file-entries:
     get:
       tags:
@@ -252,64 +199,6 @@ paths:
       responses:
         '200':
           description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/FileEntry'
-                  folder:
-                    type: object
-                    nullable: true
-                    description: The current folder info, null if listing root
-                  current_page:
-                    type: integer
-                  last_page:
-                    type: integer
-                  per_page:
-                    type: integer
-                  total:
-                    type: integer
-                  from:
-                    type: integer
-                  to:
-                    type: integer
-              examples:
-                rootListing:
-                  summary: List files in root folder
-                  value:
-                    data:
-                      - id: 485529677
-                        name: 'My Documents'
-                        type: 'folder'
-                        hash: 'NDg1NTI5Njc3fA'
-                        file_size: 0
-                        parent_id: null
-                        created_at: '2024-01-15T10:30:00.000000Z'
-                        updated_at: '2024-01-15T10:30:00.000000Z'
-                      - id: 485529678
-                        name: 'photo.jpg'
-                        type: 'image'
-                        hash: 'NDg1NTI5Njc4fA'
-                        file_size: 2048576
-                        parent_id: null
-                        mime: 'image/jpeg'
-                        created_at: '2024-01-14T08:20:00.000000Z'
-                        updated_at: '2024-01-14T08:20:00.000000Z'
-                    folder: null
-                    current_page: 1
-                    last_page: 1
-                    per_page: 50
-                    total: 2
-                    from: 1
-                    to: 2
-        '401':
-          $ref: '#/components/responses/401-Response'
-        '403':
-          $ref: '#/components/responses/403-Response'
   /file-entries/delete:
     post:
       tags:
@@ -359,25 +248,6 @@ paths:
       responses:
         '200':
           description: Entries deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: success
-        '401':
-          $ref: '#/components/responses/401-Response'
-        '403':
-          $ref: '#/components/responses/403-Response'
-        '422':
-          description: Invalid data specified
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
-
   /file-entries/download/{hash}:
     get:
       tags:
@@ -395,29 +265,6 @@ paths:
       responses:
         '200':
           description: File downloaded successfully
-          headers:
-            Content-Disposition:
-              schema:
-                type: string
-              description: Contains the filename
-              example: attachment; filename="image.png"
-          content:
-            application/octet-stream:
-              schema:
-                type: string
-                format: binary
-            application/zip:
-              schema:
-                type: string
-                format: binary
-                description: Returned for folder downloads (auto-zipped)
-        '401':
-          $ref: '#/components/responses/401-Response'
-        '403':
-          $ref: '#/components/responses/403-Response'
-        '404':
-          description: File entry not found
-
   /folders:
     post:
       tags:
@@ -453,229 +300,7 @@ paths:
       responses:
         '200':
           description: Folder created
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: success
-                  folder:
-                    $ref: '#/components/schemas/FileEntry'
-        '401':
-          $ref: '#/components/responses/401-Response'
-        '403':
-          $ref: '#/components/responses/403-Response'
-        '422':
-          description: Invalid data specified
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ValidationError'
 components:
-  schemas:
-    FileEntry:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-          example: image.png
-        description:
-          type: string
-          nullable: true
-          example: Example description entered by user
-        file_name:
-          type: string
-          example: j6oWHDG1z613UqFHLZpE1Yrqngw0N8XLuGNLNWJV
-          description: actual file name for this entry on storage
-        color:
-          type: string
-          nullable: true
-        file_size:
-          type: integer
-          format: int64
-          example: 111863
-          description: In bytes
-        parent_id:
-          type: integer
-          nullable: true
-          format: int64
-          example: 1
-          description: Parent folder ID
-        parent:
-          $ref: '#/components/schemas/FileEntry'
-        thumbnail:
-          type: string
-          example: thumbnail.png
-          description: Relative path to thumbnail image for the file (if it exists)
-        thumbnail_id:
-          type: integer
-          nullable: true
-          format: int64
-        thumbnail_url:
-          type: string
-          nullable: true
-        mime:
-          type: string
-          example: image/png
-        url:
-          type: string
-          nullable: true
-          example: secure/uploads/3260
-          description: relative url for previewing file or folder contents
-        hash:
-          type: string
-          example: MzI2MHxwYWRkaQ
-          description: URL-safe encoded identifier used in share links and download URLs (not a content hash)
-        file_hash:
-          type: string
-          nullable: true
-          example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
-          description: SHA-256 hex digest of the file content, when available
-        type:
-          type: string
-          enum:
-            - 'image'
-            - 'folder'
-            - 'file'
-            - 'text'
-            - 'audio'
-            - 'video'
-            - 'pdf'
-        extension:
-          type: string
-          nullable: true
-        deleted_at:
-          type: string
-          example: '2021-02-23T14:42:38.000000Z'
-          description: date entry was moved to trash (if it's in trash currently)
-        created_at:
-          type: string
-          example: '2021-02-23T14:42:38.000000Z'
-          description: date entry was uploaded
-        updated_at:
-          type: string
-          example: '2021-02-23T14:42:38.000000Z'
-          description: date entry was last modified (content, name or location changed)
-        client_last_modified:
-          type: integer
-          nullable: true
-          format: int64
-          example: 1712345678000
-          description: original modification time of the file on the client machine, Unix epoch in milliseconds
-        captured_at:
-          type: string
-          nullable: true
-          example: '2021-02-20T09:15:00.000000Z'
-          description: EXIF capture date for photos and videos
-        path:
-          type: string
-          example: '3260/3261/3262'
-          description: full path of parent folder IDs for this entry up to root
-        disk_prefix:
-          type: string
-          nullable: true
-        mux_status:
-          type: string
-          nullable: true
-        public:
-          type: boolean
-        backup:
-          type: boolean
-        tracked:
-          type: integer
-        is_encrypted:
-          type: integer
-        iv:
-          type: string
-          nullable: true
-        workspace_id:
-          type: integer
-        vault_id:
-          type: integer
-          format: int64
-          nullable: true
-        owner_id:
-          type: integer
-          format: int64
-          nullable: true
-        permissions:
-          type: object
-          description: Capability flags for the current user on this entry
-          additionalProperties:
-            type: boolean
-        tags:
-          type: array
-          items:
-            $ref: '#/components/schemas/Tag'
-        users:
-          type: array
-          items:
-            type: object
-            properties:
-              id:
-                type: integer
-                format: int64
-              email:
-                type: string
-                example: 'example@gmail.com'
-    User:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        access_token:
-          type: string
-          description: Access token that can be used to authenticate API requests for this user
-        display_name:
-          type: string
-        first_name:
-          type: string
-        last_name:
-          type: string
-        email:
-          type: string
-        created_at:
-          type: string
-          example: '2021-02-23T14:42:38.000000Z'
-        updated_at:
-          type: string
-          example: '2021-02-23T14:42:38.000000Z'
-    Tag:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-      xml:
-        name: Tag
-    ValidationError:
-      type: object
-      description: Validation error response
-      properties:
-        status:
-          type: string
-          example: error
-        message:
-          type: string
-          example: 'Reason for the error'
-        errors:
-          type: object
-          properties:
-            some_data_1:
-              type: string
-              example: Error message for data 1
-            some_data_2:
-              type: string
-              example: Error message for data 2
-
   parameters:
     WorkspaceId:
       name: workspaceId
@@ -689,11 +314,6 @@ components:
         Optional workspace context.
         Use `0` for the user's default personal workspace.
         The web client often supplies `workspaceId` as a query parameter even when an endpoint also accepts it in the JSON request body.
-  responses:
-    401-Response:
-      description: Unauthenticated. Either access token is not provided or is invalid.
-    403-Response:
-      description: Unauthorized access. You don't have permissions required to perform this operation.
   securitySchemes:
     accessToken:
       type: http

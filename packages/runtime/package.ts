@@ -19,7 +19,7 @@ import { knownType, TYPE_IDS, typeAccepts, typeShape } from "@utopia/blocks/type
 import { contributesProblems, pointersOf } from "./contributes";
 import { targetProblems, type Op, type UtopiaMeta, CATEGORIES, categoryOf, FIELD_TYPES, type FieldType, type Shape, ROLES, type Accepts, type UtopiaPackage, EVERY, CATALOG_ID, UTOPIA_COMPONENTS, KIT_COMPONENTS, PERMISSIONS, type Permission, OPS, KEYS, DATA_OPS, DATA_VERSION, LEVEL, LIMITS, repeatOf, needsScreen, connectorIds, connectorAsks, kb, HHMM, SETTING_TYPES, type SettingField } from "@utopia/spec/src/format";
 import { OP_V2 } from "@utopia/spec/src/language.gen";
-import { isObj } from "@utopia/util/obj";
+import { isObj, objRows as rowsOf } from "@utopia/util/obj";
 import { majorOf, PERMISSION_V2, v2to1 } from "@utopia/spec/src/v1to2";
 import { v3to2 } from "@utopia/spec/src/deprecated";
 import { fileOf, follows, revOf, verify, type Signed } from "@utopia/spec/sign";
@@ -327,7 +327,6 @@ function connectorRules({ p }: Checked): string[] {
   return [...each, ...(new Set(seen).size !== seen.length ? ["connectors: each id once"] : []), ...(seen.length && !(p.utopia.permissions ?? []).includes("web") ? ['connectors need permission "web"'] : [])];
 }
 const rowReads = (rule: unknown) => reads(rule).filter((r) => r.startsWith("/$row/")).map((r) => r.slice(6).split("/")[0]);
-const rowsOf = (v: unknown) => (Array.isArray(v) ? (v as unknown[]) : []).filter(isObj);
 function modelRules({ p, start }: Checked): string[] {
   if (p.utopia.model === undefined) return [];
   const bad = modelProblems(p.utopia.model, (k) => shapeOf(p, k), rowReads);
@@ -604,11 +603,18 @@ export function unknownFunctions(p: UtopiaPackage): string[] {
   [p.utopia.actions, p.utopia.computed, p.utopia.functions].forEach(walk);
   return [...found];
 }
-/** Lists with starting rows that no `sample` names: kept as real content. utopia-check says so, in case they were meant as demo data. */
+/** Starting lists an app marks as real content, each new person's from the start (`x-utopia-real`, docs/reference/app-file.md). Told by that key, not a format field: an older Utopia keeps the rows as it did. */
+const realLists = (p: UtopiaPackage) => listOf((p.utopia as Dict)["x-utopia-real"]);
+/** What only a person's own rows hold: people, money, a day, a result. A name in a list, or a value of that kind. */
+const PERSONAL = /^(people|persons?|members|contacts|clients|customers|kids|students|friends|players|who|owner|by|email|phone|amount|price|cost|balance|budget|limit|paid|spent|kg|weight|pr|e1rm|prdate|score|streak|runs|last|date|due|at)$/i;
+const ownRow = (r: Dict) => Object.entries(r).find(([f, v]) => v && (PERSONAL.test(f) || (typeof v === "string" && /^(\d{4}-\d\d-\d\d\b|\S+@\S+\.\w+$|\+\d[\d ]{6,}$)/.test(v))))?.[0];
+/** Lists with starting rows that neither `sample` nor the app's own mark names: kept as real content. utopia-check says so, in case they were meant as demo data. */
 export const rowLists = (p: UtopiaPackage): string[] =>
-  Object.entries(initialData(p)).filter(([k, v]) => !k.startsWith("$") && !(p.utopia.sample ?? []).includes(k) && Array.isArray(v) && v.length > 0 && v.every((r) => isObj(r) && typeof r.id === "string")).map(([k]) => k);
-export const unmarkedLists = (p: UtopiaPackage): string[] =>
-  rowLists(p).map((k) => `${k}: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data`);
+  Object.entries(initialData(p)).filter(([k, v]) => !k.startsWith("$") && !(p.utopia.sample ?? []).includes(k) && !realLists(p).includes(k) && Array.isArray(v) && v.length > 0 && v.every((r) => isObj(r) && typeof r.id === "string")).map(([k]) => k);
+export const unmarkedLists = (p: UtopiaPackage): string[] => [
+  ...rowLists(p).map((k) => `${k}: this list is kept as real content, rows and all; mark it sample (utopia.data.sample) if it is demo data`),
+  ...realLists(p).flatMap((k) => { const rows = listOf(initialData(p)[String(k)]).filter(isObj), f = PERSONAL.test(String(k)) ? k : rows.map(ownRow).find(Boolean); return !rows.length || (p.utopia.sample ?? []).includes(String(k)) ? [`${k}: x-utopia-real names a list with no starting rows, or one that is sample too`] : f ? [`${k}: marked as real content (x-utopia-real), but "${f}" reads as somebody's own entry; leave it out or mark the list sample`] : []; }),
+];
 
 type Linted = { p: UtopiaPackage; data: ReturnType<typeof initialData>; provider?: (app: string) => UtopiaPackage | undefined; strict: boolean };
 type Dict = Record<string, unknown>;
@@ -696,7 +702,7 @@ const widgetWarnings = ({ p }: Linted) => ((p.utopia.widget?.length ?? 0) > 3 ? 
 /** A changed option's action runs without the screen, like a schedule's. */
 function settingRun(acts: Dict, run: unknown, at: string): string[] {
   if (run === undefined) return [];
-  const screen = typeof run === "string" && Object.hasOwn(acts, run) ? needsScreen(acts[run] as Op[]) : null;
+  const screen = typeof run === "string" && Object.hasOwn(acts, run) ? needsScreen(acts[run], acts) : null;
   if (screen === null) return [`${at}: run ${short(run)} isn't one of its actions`];
   return screen ? [`${at}: run ${String(run)} uses ${screen}, which needs the app on screen; it runs without it`] : [];
 }

@@ -41,7 +41,7 @@ async function round(p: P, members?: Members) {
   if (edited) { const s = crdt.seed(slice(part as never, "g")); crdt.edit(s, sent, mine); take = { ...part, ...(crdt.snapshot(s) as Slice) }; }
   p.lib = within(p.lib as never, "g", take) as S;
   p.open.push(...copy(part.conflicts ?? []));
-  p.base = { ...slice(p.lib, "g"), ...(edited && slice(unseenKept(part, sent, mine) as never, "g")), members: part.members, roster: part.roster, head: part.head, asks: part.asks };
+  p.base = { ...slice(p.lib, "g"), ...(edited && slice(unseenKept(part, sent, mine) as never, "g")), members: part.members, head: part.head, asks: part.asks };
 }
 async function history(seed: number) {
   const r = rng(seed), pick = <T,>(l: T[]): T => l[Math.floor(r() * l.length)]!, log: string[] = [], written = new Set<string>(), replaced = new Set<string>();

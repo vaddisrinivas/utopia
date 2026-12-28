@@ -2,7 +2,7 @@
 // is read as it is, so an imported or exported database keeps its expressions byte for byte; only the computed VALUES are ours to keep fresh. Pure and total:
 // a formula this file cannot read (or a rollup whose relation is not here) leaves the value it already had (a Notion import keeps Notion's answer), never an error on screen.
 import type { Database, DateValue, FormulaValue, Page, PropertySchema, PropertyValue, RollupValue } from "./notion";
-import { utcDay } from "@utopia/util/date";
+import { localDay, utcDay } from "@utopia/util/date";
 import { DAY, step } from "@utopia/util/recur";
 import { plain } from "./notionView";
 
@@ -15,6 +15,8 @@ type Ctx = { page: Page; schema: Record<string, PropertySchema>; lookup?: Lookup
 
 const isD = (v: unknown): v is D => !!v && typeof v === "object" && !Array.isArray(v) && "d" in (v as object);
 const ms = (v: V): number => (isD(v) ? Date.parse(v.d) : typeof v === "string" ? Date.parse(v) : typeof v === "number" ? v : NaN);
+/** `ms` moved so that its UTC parts are the clock where the person is; a day with no time is that day everywhere. */
+const wall = (v: V): number => { const t = ms(v), s = isD(v) ? v.d : v; return typeof s === "string" && s.length <= 10 ? t : t - new Date(t).getTimezoneOffset() * 6e4; };
 const iso = (t: number, full: boolean) => (full ? new Date(t).toISOString() : utcDay(t));
 const mk = (t: number, full = true): D => ({ d: iso(t, full) });
 const num = (v: V): number => (typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : typeof v === "string" && v.trim() !== "" ? Number(v) : isD(v) ? ms(v) : NaN);
@@ -29,6 +31,7 @@ function shift(t: number, n: number, u: string): number {
 }
 const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function fmtDate(t: number, f: string): string {
+  if (Number.isNaN(t)) return "";
   const x = new Date(t), p = (n: number, w = 2) => String(n).padStart(w, "0"), h = x.getUTCHours();
   const map: Record<string, string> = { YYYY: p(x.getUTCFullYear(), 4), YY: p(x.getUTCFullYear() % 100), MMMM: MON[x.getUTCMonth()], MMM: MON[x.getUTCMonth()].slice(0, 3), MM: p(x.getUTCMonth() + 1), M: String(x.getUTCMonth() + 1), DD: p(x.getUTCDate()), D: String(x.getUTCDate()), dddd: DOW[x.getUTCDay()], ddd: DOW[x.getUTCDay()].slice(0, 3), HH: p(h), hh: p(h % 12 || 12), mm: p(x.getUTCMinutes()), A: h < 12 ? "AM" : "PM" };
   return f.replace(/YYYY|YY|MMMM|MMM|MM|M|DD|D|dddd|ddd|HH|hh|mm|A/g, (k) => map[k]);
@@ -42,7 +45,7 @@ const FN: Record<string, Fn> = {
   round: (x, k) => rnd(num(x), k === undefined ? 0 : num(k)), floor: (x) => Math.floor(num(x)), ceil: (x) => Math.ceil(num(x)), abs: (x) => Math.abs(num(x)), sqrt: (x) => Math.sqrt(num(x)), cbrt: (x) => Math.cbrt(num(x)), sign: (x) => Math.sign(num(x)),
   pow: (a, b) => num(a) ** num(b), mod: (a, b) => num(a) % num(b), exp: (x) => Math.exp(num(x)), ln: (x) => Math.log(num(x)), log10: (x) => Math.log10(num(x)), min: (...a) => { const n = nums(a); return n.length ? Math.min(...n) : null; }, max: (...a) => { const n = nums(a); return n.length ? Math.max(...n) : null; },
   sum: (...a) => nums(a).reduce((s, x) => s + x, 0), mean: (...a) => { const n = nums(a); return n.length ? n.reduce((s, x) => s + x, 0) / n.length : null; }, median: (...a) => { const n = nums(a).sort((x, y) => x - y); return n.length ? (n[(n.length - 1) >> 1] + n[n.length >> 1]) / 2 : null; },
-  toNumber: (x) => { const n = num(x); return Number.isNaN(n) ? (typeof x === "string" ? Number(x.replace(/[^\d.+-eE]/g, "")) || 0 : 0) : n; }, format: (x) => text(x),
+  toNumber: (x) => { const n = num(x); return Number.isNaN(n) ? (typeof x === "string" ? Number(/[-+]?[\d.]+(e[-+]?\d+)?/i.exec(x.replace(/,/g, ""))?.[0]) || 0 : 0) : n; }, format: (x) => text(x),
   concat: (...a) => (a.some(Array.isArray) ? a.flatMap((x) => (Array.isArray(x) ? x : [x])) : a.map(text).join("")), join: (l, s) => (Array.isArray(l) ? l : [l]).map(text).join(s === undefined ? "," : text(s)),
   length: (x) => (Array.isArray(x) ? x.length : text(x).length), empty: (x) => x === null || x === "" || (Array.isArray(x) && x.length === 0), contains: (s, t) => (Array.isArray(s) ? s.some((x) => text(x) === text(t)) : text(s).toLowerCase().includes(text(t).toLowerCase())),
   lower: (s) => text(s).toLowerCase(), upper: (s) => text(s).toUpperCase(), trim: (s) => text(s).trim(), replace: (s, a, b) => text(s).replace(text(a), text(b)), replaceAll: (s, a, b) => text(s).split(text(a)).join(text(b)),
@@ -50,8 +53,8 @@ const FN: Record<string, Fn> = {
   first: (l) => (Array.isArray(l) ? (l[0] ?? null) : l), last: (l) => (Array.isArray(l) ? (l.at(-1) ?? null) : l), at: (l, i) => (Array.isArray(l) ? (l[num(i)] ?? null) : null), reverse: (l) => (Array.isArray(l) ? [...l].reverse() : l),
   unique: (l) => (Array.isArray(l) ? l.filter((x, i) => l.findIndex((y) => text(y) === text(x)) === i) : l), sort: (l) => (Array.isArray(l) ? [...l].sort((a, b) => (typeof a === "number" && typeof b === "number" ? a - b : text(a) < text(b) ? -1 : 1)) : l),
   and: (...a) => a.every(truthy), or: (...a) => a.some(truthy), not: (x) => !truthy(x), start: (d) => d, end: (d) => d,
-  year: (d) => new Date(ms(d)).getUTCFullYear(), month: (d) => new Date(ms(d)).getUTCMonth() + 1, date: (d) => new Date(ms(d)).getUTCDate(), day: (d) => new Date(ms(d)).getUTCDay() || 7, hour: (d) => new Date(ms(d)).getUTCHours(), minute: (d) => new Date(ms(d)).getUTCMinutes(),
-  timestamp: (d) => ms(d), fromTimestamp: (n) => mk(num(n)), formatDate: (d, f) => fmtDate(ms(d), f === undefined ? "YYYY-MM-DD" : text(f)),
+  year: (d) => new Date(wall(d)).getUTCFullYear(), month: (d) => new Date(wall(d)).getUTCMonth() + 1, date: (d) => new Date(wall(d)).getUTCDate(), day: (d) => new Date(wall(d)).getUTCDay() || 7, hour: (d) => new Date(wall(d)).getUTCHours(), minute: (d) => new Date(wall(d)).getUTCMinutes(),
+  timestamp: (d) => ms(d), fromTimestamp: (n) => mk(num(n)), formatDate: (d, f) => fmtDate(wall(d), f === undefined ? "YYYY-MM-DD" : text(f)),
   dateAdd: (d, n, u) => { const full = isD(d) && d.d.length > 10, t = shift(ms(d), num(n), unit(u)); return mk(t, full); }, dateSubtract: (d, n, u) => { const full = isD(d) && d.d.length > 10, t = shift(ms(d), -num(n), unit(u)); return mk(t, full); },
   dateBetween: (a, b, u) => { const x = ms(a), y = ms(b), k = unit(u); const n = k in UNIT ? (x - y) / UNIT[k] : k === "years" ? months(x, y) / 12 : k === "quarters" ? months(x, y) / 3 : months(x, y); return Math.trunc(n) || 0; },
 };
@@ -110,7 +113,7 @@ export function compile(src: string): Code {
     if (name === "if") return (c) => (truthy(args[0](c)) ? args[1](c) : args[2] ? args[2](c) : null);
     if (name === "ifs") return (c) => { for (let k = 0; k + 1 < args.length; k += 2) if (truthy(args[k](c))) return args[k + 1](c); return args.length % 2 ? args.at(-1)!(c) : null; };
     if (name === "now") return (c) => mk(c.now);
-    if (name === "today") return (c) => mk(Math.floor(c.now / DAY) * DAY, false);
+    if (name === "today") return (c) => ({ d: localDay(c.now) });
     const f = FN[name];
     if (!f) throw new Error(`formula "${src}": unknown function ${name}`);
     return (c) => f(...args.map((a) => a(c)));
@@ -209,8 +212,18 @@ export function rollup(fn: string, vals: PropertyValue[], count: number): Rollup
 
 // ---------- refresh ----------
 const stable = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** The rollups by the id of the property they read in the other database, so they follow it to a new name; one without an id gets it while its name still fits. */
+function followed<T extends Db>(db: T, lookup?: Lookup): T {
+  const props = db.schema.properties, moved = Object.entries(props).flatMap(([k, s]) => {
+    const r = s.type === "rollup" ? s.rollup : undefined, rel = r && props[r.relation_property_name], there = rel?.type === "relation" ? lookup?.(rel.relation.database_id)?.schema.properties ?? {} : {};
+    const p = r && (Object.values(there).find((x) => x.id && x.id === r.rollup_property_id) ?? there[r.rollup_property_name]);
+    return p && (p.id !== r.rollup_property_id || p.name !== r.rollup_property_name) ? [[k, { ...s, rollup: { ...r, rollup_property_id: p.id, rollup_property_name: p.name } }]] : [];
+  });
+  return moved.length ? { ...db, schema: { ...db.schema, properties: { ...props, ...Object.fromEntries(moved) } } } : db;
+}
 /** The database with every formula and rollup worked out again. Same object back when nothing changed; a value that can't be worked out keeps what it had. */
-export function refreshDb<T extends Db>(db: T, lookup?: Lookup, now = Date.now()): T {
+export function refreshDb<T extends Db>(was: T, lookup?: Lookup, now = Date.now()): T {
+  const db = followed(was, lookup);
   const calc = Object.values(db.schema.properties).filter((s) => s.type === "formula" || s.type === "rollup");
   if (!calc.length) return db;
   const code = new Map<string, Code | null>();

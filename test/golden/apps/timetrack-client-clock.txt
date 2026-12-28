@@ -212,7 +212,6 @@ ai_summary button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 bill_make button={} toast=["Set your rate for an hour in the app's settings first"]
-  headless ok "Set your rate for an hour in the app's settings first" #4e2e6d63ed
 bill_paid args={}
   headless refused "Client Clock: What it was to change isn't there, so nothing changed"
 bill_send event={"amount":"Sample","client":"Sample","hours":"Sample","id":"Sa…#bb928d99b7 toast=["moneyFormat: \"Sample\" is not an amount"] failed=["moneyFormat: \"Sample\" is not an amount"]

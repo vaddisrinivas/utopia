@@ -4,6 +4,7 @@
 // links all read this list; the screens call `command()` too where that is cheap. Apps' own actions stay in registry.ts.
 // A destructive command always waits for a person: the chat's Allow, or the confirm screen (src/app/voice/[do].tsx) naming it.
 // Heavy modules load when a command runs, so the list itself is cheap to read (tests, the voice index).
+import { endedWell } from "@utopia/native/updates";
 import { parseText } from "@utopia/blocks/yaml";
 import { fixedLook } from "@utopia/net/manage";
 import { WEEK_START_KEY } from "@utopia/util/week";
@@ -17,6 +18,7 @@ import { takesOver } from "@utopia/runtime/toolload";
 import { asked } from "./Consent";
 import { ran } from "@utopia/sync/channel";
 import { library, linkFor, type Listing } from "@utopia/device/device";
+import { nameForOthers } from "@utopia/runtime/descriptor";
 import type { Signed } from "@utopia/spec/sign";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { INDIC, lang, languages, redraw, rtl, setCalendar, setDigits, setLang } from "./strings";
@@ -46,7 +48,7 @@ export function appOf(said: unknown): UtopiaPackage {
   if (!w || !p) throw new Error(w ? tw("No app called {p1} here", { p1: s(said) }) : tw("Say which app"));
   return p;
 }
-const reload = (why: string) => void import("expo").then((e) => e.reloadAppAsync(why)).catch(() => undefined);
+const reload = (why: string) => void import("expo").then((e) => (endedWell(), e.reloadAppAsync(why))).catch(() => undefined);
 /** A look or language choice: saved, then Utopia reloads to show it (each is read as the app starts). */
 export const pref = (key: string, v: string | null, why = "Settings changed") => {
   v = fixedLook()[key] ?? v; // a manager's rule holds it (ADR 0172)
@@ -81,7 +83,7 @@ export const COMMANDS: Command[] = [
   { id: "open", title: "Open a screen", about: "Show a screen: /app/<id>, /settings/<section>, /discover, /inbox, /data, /create, /find, /history, /publish, /scan, /chat or / (home).",
     params: { path: { type: "string", about: "the screen's path" } }, run: (p) => go(s(p.path).replace(/^\/?/, "/")) },
   { id: "open_app", title: "Open an app", about: "Open one of your installed apps.", params: app, run: (p) => go(`/app/${appOf(p.app).utopia.id}`) },
-  { id: "open_settings", title: "Open settings", about: "Open Settings, or one section of it (storage, backup, connections, import, ai, apps, sources, home, solo, features, shortcuts, privacy, lock, appearance, accessibility, language, help, diagnostics).",
+  { id: "open_settings", title: "Open settings", about: "Open Settings, or one section of it (storage, backup, connections, import, ai, apps, sources, home, solo, features, shortcuts, privacy, lock, appearance, accessibility, language, help, diagnostics, report).",
     params: { section: { type: "string", about: "a section id", optional: true } }, run: (p) => go(p.section ? `/settings/${s(p.section)}` : "/settings") },
   { id: "go_home", title: "Go home", about: "Back to the home screen.", run: () => go("/") },
 
@@ -155,7 +157,7 @@ export const COMMANDS: Command[] = [
   { id: "unfreeze_home", title: "Unfreeze Home's layout", about: "Let Home's pins and folders change again.", destructive: true,
     run: async () => ((await import("@utopia/device/home")).freezeHome(false), "Home can change again") },
   { id: "archive_app", title: "Archive or unarchive an app", about: "Put an app away: off Home, still found by search and openable.", params: app,
-    run: async (p) => { const a = appOf(p.app), h = await import("@utopia/device/home"), on = !h.archived().includes(a.utopia.id); h.setArchived(a.utopia.id, on); return `${on ? "Archived" : "Unarchived"} ${a.name}`; } },
+    run: async (p) => { const a = appOf(p.app), h = await import("@utopia/device/home"); if (h.homeFrozen()) return "Home is frozen: unfreeze it first"; const on = !h.archived().includes(a.utopia.id); h.setArchived(a.utopia.id, on); return `${on ? "Archived" : "Unarchived"} ${a.name}`; } },
   { id: "pin_app", title: "Pin or unpin an app", about: "Pin an app to the top of home, or unpin it.", params: app,
     run: async (p) => { const a = appOf(p.app); if ((await import("@utopia/device/home")).homeFrozen()) return "Home is frozen: unfreeze it first"; return `${(await import("@utopia/device/home")).togglePin(a.utopia.id) ? "Pinned" : "Unpinned"} ${a.name}`; } },
   { id: "move_app", title: "Move an app to a folder", about: "Put an app in a home-screen folder (made when new), or out of its folder when no folder is given.", params: { ...app, folder: { type: "string", about: "the folder's name", optional: true } },
@@ -168,9 +170,9 @@ export const COMMANDS: Command[] = [
       return tw("Moved {name} to {name2}", { name: a.name, name2: name });
     } },
   { id: "rename_folder", title: "Rename a folder", about: "Rename a home-screen folder.", params: { folder: { type: "string", about: "its name now" }, name: { type: "string", about: "the new name" } },
-    run: async (p) => { const h = await import("@utopia/device/home"), f = h.folders().find((x) => x.name.toLowerCase() === s(p.folder).toLowerCase()); if (!f) return tw("No folder {p1}", { p1: s(p.folder) }); h.renameFolder(f.id, s(p.name)); return tw("Renamed to {p1}", { p1: s(p.name) }); } },
+    run: async (p) => { const h = await import("@utopia/device/home"), f = h.folders().find((x) => x.name.toLowerCase() === s(p.folder).toLowerCase()); if (h.homeFrozen()) return "Home is frozen: unfreeze it first"; if (!f) return tw("No folder {p1}", { p1: s(p.folder) }); h.renameFolder(f.id, s(p.name)); return tw("Renamed to {p1}", { p1: s(p.name) }); } },
   { id: "delete_folder", title: "Delete a folder", about: "Delete a home-screen folder; its apps go back on the home screen.", params: { folder: { type: "string", about: "its name" } },
-    run: async (p) => { const h = await import("@utopia/device/home"), f = h.folders().find((x) => x.name.toLowerCase() === s(p.folder).toLowerCase()); if (!f) return tw("No folder {p1}", { p1: s(p.folder) }); h.deleteFolder(f.id); return tw("Deleted {name}", { name: f.name }); } },
+    run: async (p) => { const h = await import("@utopia/device/home"), f = h.folders().find((x) => x.name.toLowerCase() === s(p.folder).toLowerCase()); if (h.homeFrozen()) return "Home is frozen: unfreeze it first"; if (!f) return tw("No folder {p1}", { p1: s(p.folder) }); h.deleteFolder(f.id); return tw("Deleted {name}", { name: f.name }); } },
   { id: "share_app", title: "Share an app", about: "A link anyone can open to get the app (without your data).", params: app, run: (p) => linkFor(appOf(p.app)) },
   { id: "allow_app", title: "Allow an app", about: "Let an app use what it asked for (its data from other apps, reminders and so on), as on first open.", params: app, destructive: true,
     run: (p) => { const a = appOf(p.app); if (!library.granted(a.utopia.id)) library.grant(a.utopia.id); return tw("{name} is allowed", { name: a.name }); } },
@@ -206,7 +208,7 @@ export const COMMANDS: Command[] = [
     params: { name: { type: "string", about: "the mode's name" }, apps: { type: "string", about: "apps home shows, comma-separated (empty: all)", optional: true }, quiet: { type: "boolean", about: "hold back notifications of apps not listed", optional: true },
       theme: { type: "string", about: "the theme while on", enum: ["system", "light", "dark"], optional: true }, density: { type: "string", about: "the density while on", enum: [...DENSITIES], optional: true }, font: { type: "string", about: "the font while on", enum: Object.keys(FONTS), optional: true }, text_size: { type: "string", about: "the text size while on", enum: [...TEXT_SCALES], optional: true }, language: { type: "string", about: "the language code while on", optional: true }, enter: { type: "string", about: "commands on enter, like set_accent green; sync_now", optional: true }, exit: { type: "string", about: "commands on exit", optional: true } },
     run: async (p) => {
-      const m = await import("@utopia/device/modes"), was = m.modeOf(p.name), list = (v: unknown) => s(v).split(",").map((x) => x.trim()).filter(Boolean).map((x) => appOf(x).utopia.id);
+      const m = await import("@utopia/device/modes"), was = m.modeNamed(p.name), list = (v: unknown) => s(v).split(",").map((x) => x.trim()).filter(Boolean).map((x) => appOf(x).utopia.id);
       const cmds = (v: unknown) => s(v).split(";").map((x) => x.trim().split(/\s+/)).filter((x) => x[0]).map(([id, ...v]) => {
         const c = commandOf(id);
         if (!c) throw new Error(tw("No command {id}", { id }));
@@ -219,7 +221,7 @@ export const COMMANDS: Command[] = [
       return `${was ? "Changed" : "Made"} ${made.name}`;
     } },
   { id: "delete_mode", title: "Delete a mode", about: "Delete one of your modes (the rules that switch it stay in Workflows).", params: { mode: { type: "string", about: "the mode's name" } }, destructive: true,
-    run: async (p) => { const m = await import("@utopia/device/modes"), x = m.modeOf(p.mode); if (!x) return tw("No mode {p1}", { p1: s(p.mode) }); if (m.activeMode()?.id === x.id) await m.leaveMode(); m.saveMode(null, x.id); return tw("Deleted {name}", { name: x.name }); } },
+    run: async (p) => { const m = await import("@utopia/device/modes"), x = m.modeNamed(p.mode); if (!x) return tw("No mode {p1}", { p1: s(p.mode) }); if (m.activeMode()?.id === x.id) await m.leaveMode(); m.saveMode(null, x.id); return tw("Deleted {name}", { name: x.name }); } },
   { id: "mode_trigger", title: "Switch a mode automatically", about: "A Workflows rule that switches a mode on (or off) by itself: at a time (at HH:MM), on a Wi-Fi network, a Bluetooth device (car, headphones), charging, or the phone's own Do Not Disturb / Focus.",
     params: { mode: { type: "string", about: "the mode's name" }, when: { type: "string", about: "what switches it", enum: ["time", "wifi", "bluetooth", "charging", "focus"] },
       is: { type: "string", about: "the time (HH:MM), the Wi-Fi or Bluetooth name, or the focus (dnd, priority, alarms, on)", optional: true }, off: { type: "boolean", about: "true: switch it off instead (also when that ends)", optional: true } },
@@ -278,7 +280,7 @@ export const COMMANDS: Command[] = [
   { id: "nearby", title: "Find my devices nearby", about: "Let your devices find each other on the local network and sync directly, or stop.", params: on,
     run: async (p) => { const n = await import("@utopia/sync/nearbyHere"); library.setNearby(!!p.on); void (p.on ? n.startNearby() : n.stopNearby()); return `Nearby ${p.on ? "on" : "off"}`; } },
   { id: "join_shared", title: "Join a shared app", about: "Join an app someone shared with you, from their share link.", params: { link: { type: "string", about: "the share link" } }, destructive: true,
-    run: async (p) => { const c = await library.join(s(p.link)); return tw("Joined {p1}", { p1: library.get(c.app)?.name ?? c.app }); } },
+    run: async (p) => { const c = await library.join(s(p.link), nameForOthers()); return tw("Joined {p1}", { p1: library.get(c.app)?.name ?? c.app }); } },
 
   { id: "storage_local", title: "Keep data on this device", about: "Stop keeping your data in a folder, WebDAV or Google Drive; it stays here.", destructive: true,
     run: async () => ((await import("@utopia/runtime/session/drive")).forgetDrive(), await (await import("@utopia/sync/store")).forgetFolder(), "Your data stays on this device") },

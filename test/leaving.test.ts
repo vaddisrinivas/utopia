@@ -17,7 +17,7 @@ await import("../src/shell/sys/publish");
 const { setFormat, stateOf } = await import("@utopia/sync/publish");
 const { scope } = await import("../src/shell/capabilities");
 const { BRAND } = await import("@utopia/util/brand");
-const sys = scope(["library.qr", "publish", "publish.toggle"], true);
+const sys = scope(["library.qr", "publish", "publish.toggle", "publish.again"], true);
 const qr = (o: object = {}) => sys.run("library.qr", { id: "habits", ...o });
 type Row = { id: string; key: string; title: string; formats: { f: string; label: string; on: boolean }[] };
 const lists = () => (sys.state({}) as unknown as { publish: { lists: Row[] } }).publish.lists;
@@ -51,6 +51,20 @@ it("a published list stays on the Publish screen after its app is removed, and o
   expect(sent.mock.calls.map((c) => (c[1] as { method: string }).method)).toEqual(["DELETE"]); // never the page again, emptied
   expect(stateOf("habits", "habits")).toBeNull();
   expect(lists()).toEqual([]);
+});
+it("Send again puts a published list's rows as they are now under the same links; a list that isn't public is not sent", async () => {
+  secrets.set("sync", JSON.stringify({ relay: "https://relay.test", code: "x" }));
+  await sys.run("publish.again", { id: "habits", key: "habits" });
+  expect(sent).not.toHaveBeenCalled();
+  await setFormat("habits", "habits", "page", true);
+  const was = stateOf("habits", "habits");
+  library.save("habits", { habits: [{ id: "h1", name: "NEW-ROW" }] });
+  sent.mockClear();
+  await sys.run("publish.again", { id: "habits", key: "habits" });
+  expect(sent.mock.calls.map((c) => [String(c[0]), (c[1] as { method: string }).method])).toEqual([[`https://relay.test/p/${was!.id}`, "PUT"]]);
+  expect((sent.mock.calls[0]![1] as { body: string }).body).toContain("NEW-ROW");
+  expect(stateOf("habits", "habits")).toEqual(was);
+  expect(said).toHaveBeenLastCalledWith("Up to date");
 });
 it("a share sheet that fails copies the link and says so; one the person closes does nothing", async () => {
   const { Platform } = await import("react-native"), was = Platform.OS, share = vi.fn();

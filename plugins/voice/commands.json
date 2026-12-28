@@ -26,7 +26,7 @@
  {
   "id": "open_settings",
   "title": "Open settings",
-  "about": "Open Settings, or one section of it (storage, backup, connections, import, ai, apps, sources, home, solo, features, shortcuts, privacy, lock, appearance, accessibility, language, help, diagnostics).",
+  "about": "Open Settings, or one section of it (storage, backup, connections, import, ai, apps, sources, home, solo, features, shortcuts, privacy, lock, appearance, accessibility, language, help, diagnostics, report).",
   "params": [
    {
     "name": "section",

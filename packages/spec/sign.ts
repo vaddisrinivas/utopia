@@ -10,7 +10,7 @@ import { majorOf, v1to2, v2to1 } from "./src/v1to2";
  * The device pins the first key it sees per app id, so an update signed by anyone else is refused, unless the publisher's offline
  * recovery key moved it to a new key (`keys`: key notes; docs/roadmap/design/publisher-keys.md). An index is signed the same way.
  */
-export type Signature = { key: string; sig: string; keys?: KeyNote[] };
+export type Signature = { key: string; sig: string; keys?: KeyNote[]; /** when it was signed, and that said by the same key (ADR 0194): beside the app, so it changes no rev and older devices pass over it */ at?: number; atSig?: string };
 export type Signed = UtopiaPackage & { signature?: Signature };
 /** The file an app was compiled from (package.ts `upgrade` records it): a signature and a rev are over that exact file, never a converted copy of it. */
 const files = new WeakMap<object, object>();
@@ -39,6 +39,9 @@ export const revOf = (file: object) => { const { signature: _, cosigs: __, $sche
 /** What a file holds, whole, whatever revision it claims or had remembered for it: what a yes, or "it came with Utopia", is decided by; never by `rev`. */
 export const contentOf = (p: object) => shaHex(bare(noRev(p)));
 export const sameAsOneOf = (known: Signed[], p: Signed) => known.some((k) => k.utopia.id === p.utopia.id && contentOf(k) === contentOf(p));
+const signedAt = ({ signature: s }: Signed) => (s && typeof s.at === "number" && typeof s.atSig === "string" && holds(s.atSig, { of: s.sig, at: s.at }, s.key) ? s.at : 0);
+/** May `p` be older than `have`? It was here before (`was`), or its date is earlier, or it has none where `have` has one. It is asked about, never refused: a date can be wrong. */
+export const olderThanHere = (have: Signed | null, was: Signed[], p: Signed) => sameAsOneOf(was, p) || (!!have && signedAt(p) < signedAt(have));
 const revs = new WeakMap<object, string>();
 /** A rev worked out before, for a file of the very same text (startersKept.ts). */
 export const revKnown = (p: Signed, r: string) => void revs.set(p, r);
@@ -54,9 +57,11 @@ export const keygen = () => {
 export const keyOf = (secret: string) => bytesToHex(ed25519.getPublicKey(hexToBytes(secret)));
 const sigOver = (v: object, secret: string) => bytesToHex(ed25519.sign(body(v), hexToBytes(secret)));
 const holds = (sig: string, v: object, key: string) => { try { return bodies(v).some((b) => ed25519.verify(hexToBytes(sig), b, hexToBytes(key))); } catch { return false; } };
-/** Signs an app (or an index: any object). `keys` rides along outside the signed body; each note is signed on its own. */
-export const sign = <T extends object>(v: T & { signature?: Signature }, secret: string, keys?: KeyNote[]): T & { signature: Signature } =>
-  ({ ...v, signature: { key: keyOf(secret), sig: sigOver(v, secret), ...(keys?.length && { keys }) } });
+/** Signs an app (or an index: any object). `keys` and `at` (when, in ms) ride along outside the signed body; each is signed on its own. */
+export const sign = <T extends object>(v: T & { signature?: Signature }, secret: string, keys?: KeyNote[], at?: number): T & { signature: Signature } => {
+  const sig = sigOver(v, secret);
+  return { ...v, signature: { key: keyOf(secret), sig, ...(keys?.length && { keys }), ...(at && { at, atSig: sigOver({ of: sig, at }, secret) }) } };
+};
 /** The signer's key if the signature holds, null if unsigned, false if it was changed after signing. */
 export function verify<T extends { signature?: Signature }>(v: T): string | null | false {
   if (!v.signature) return null;

@@ -11,7 +11,7 @@ export type Standing = {
   /** the ask-first invite this device made and still listens to */ invite?: { link: string; until: number };
   /** the stand-in asked to take over; the owner may refuse until then. `ready`: it has, and this person may choose */ claim?: { by: string; until: number; ready?: true };
   /** two words stand against each other: who took over and when, and until this person chose nothing is sent */ both?: { name: string; at: number; /** one's own removed device handed it to them: what is known about that */ handed?: string };
-  /** a member can't get further with the owner: its device needs a newer Utopia, it said nothing for `SILENT`, or the shared space is gone */ stuck?: "update" | "silent" | "gone";
+  /** a member can't get further with the owner: it said nothing for `SILENT`, or the shared space is gone */ stuck?: "silent" | "gone";
   /** someone else took over while this device, the owner's, was away */ taken?: { by: string; name: string; at: number };
   /** this device's answer to the offer that ended or ends at `until` */ said?: { until: number; yes: boolean };
 };

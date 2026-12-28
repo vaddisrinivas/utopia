@@ -32,7 +32,7 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0024](0024-games-on-their-own-branch.md) | Games live on their own branch | Accepted | 2026-12-12 |
 | [0025](0025-capability-manifests.md) | Building blocks are manifests, and apps say where they work | Accepted | 2026-12-12 |
 | [0026](0026-sealed-web-games.md) | Real games run sealed, with a narrow bridge | Accepted | 2026-12-12 |
-| [0027](0027-thirty-apps.md) | Thirty apps, curated | Accepted | 2026-12-12 |
+| [0027](0027-thirty-apps.md) | Thirty apps, curated (the number superseded by 0187) | Accepted | 2026-12-12 |
 | [0028](0028-games-as-json-on-engines.md) | Games are JSON, played on a few shared engines | Accepted | 2026-12-12 |
 | [0029](0029-app-settings-in-one-place.md) | Every app's settings in one place | Accepted | 2026-12-12 |
 | [0030](0030-one-file-every-device.md) | One app file, a layout for every device | Accepted | 2026-12-12 |
@@ -165,9 +165,38 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0169](0169-phone-search.md) | An app's items in the system search, one switch per app | Accepted | 2026-12-23 |
 | [0170](0170-the-mac-app-syncs-into-a-chosen-folder.md) | The Mac app syncs into a folder the person chooses | Accepted | 2026-12-23 |
 | [0172](0172-devices-are-managed-through-their-workspace.md) | Devices are managed through the workspace they belong to | Accepted | 2026-12-23 |
-| [0173](0173-only-2-8-8-and-later-sync-with-each-other.md) | 2.8.8 syncs and shares only with 2.8.8 or later | Accepted | 2026-12-23 |
+| [0173](0173-only-2-8-8-and-later-sync-with-each-other.md) | 2.8.8 syncs and shares only with 2.8.8 or later | Superseded | 2026-12-23 |
 | [0174](0174-the-shell-downloads-the-rest-signed.md) | The shell downloads the rest, signed | Proposed | 2026-12-24 |
 | [0175](0175-twenty-one-changes-to-core-recorded-afterwards.md) | Twenty-one changes to core in 2.8.8, recorded afterwards | Accepted | 2026-12-24 |
+| [0176](0176-a-change-back-is-still-a-change.md) | A change put back before a share round is still a change | Accepted | 2026-12-26 |
+| [0177](0177-notion-is-one-kind-of-file-not-our-own-importer.md) | Notion is one kind of file, not an importer of our own | Accepted | 2026-12-27 |
+| [0178](0178-a-screen-without-a-name-shows-none.md) | A screen that has not named itself yet shows no name | Accepted | 2026-12-27 |
+| [0179](0179-a-change-back-in-the-own-sync.md) | A change put back is still a change in a person's own sync | Accepted | 2026-12-27 |
+| [0180](0180-a-backups-files-in-a-file-beside-it.md) | A backup's photos and recordings go in a second file beside it | Accepted | 2026-12-27 |
+| [0181](0181-a-folder-file-is-written-only-if-unchanged.md) | A folder's file is written only if nobody changed it since it was read | Accepted | 2026-12-27 |
+| [0182](0182-compare-sync-libraries-before-our-own-merge-grows.md) | Stay with our own merge for now; Yjs is the one to move to if it falls behind again | Accepted | 2026-12-27 |
+| [0183](0183-an-iphones-live-status-is-kept-with-its-own-id.md) | An iPhone's live status is kept with its own id | Accepted | 2026-12-27 |
+| [0186](0186-a-backup-counts-once-it-was-read-back.md) | A backup counts as good once it was read back and compared | Accepted | 2026-12-27 |
+| [0187](0187-five-things-we-stop.md) | Five things we stop: untested apps in front, new AR, watch and car work, a second desktop app, copying Notion, release machinery | Accepted | 2026-12-27 |
+| [0188](0188-one-gate-for-what-leaves-an-apps-screen.md) | One gate for what leaves an app's own screen | Accepted | 2026-12-27 |
+| [0189](0189-big-workflows-go-out-by-webhook.md) | Small rules stay built in, big ones go out by webhook | Accepted | 2026-12-27 |
+| [0190](0190-what-waits-for-a-removed-apps-lock.md) | What waits for a removed app's lock goes with the removed copy | Accepted | 2026-12-27 |
+| [0191](0191-an-installed-connector-is-kept-as-it-came.md) | An installed connector is kept as it came, and its key stays with its address | Accepted | 2026-12-27 |
+| [0192](0192-the-crash-screen-offers-a-report.md) | The crash screen offers a report | Proposed | 2026-12-27 |
+| [0193](0193-what-a-device-without-the-key-types-stays-on-it.md) | What is typed in a locked app on a device without its key stays on that device | Accepted | 2026-12-27 |
+| [0194](0194-a-signed-app-says-when.md) | A signed app says when it was signed, so an older copy is asked about | Accepted | 2026-12-27 |
+| [0195](0195-an-app-says-which-starting-lists-are-real.md) | An app says which of its starting lists are real | Accepted | 2026-12-27 |
+| [0196](0196-a-synced-series-notes-what-google-moved.md) | A synced series notes which showings Google moved | Accepted | 2026-12-27 |
+| [0198](0198-only-2-8-10-and-later-sync-with-each-other.md) | Only 2.8.10 and later sync with each other | Accepted | 2026-12-27 |
+| [0199](0199-only-what-2-8-9-holds-opens.md) | Only what a device on 2.8.9 holds must open | Accepted | 2026-12-27 |
+| [0200](0200-a-game-stays-in-its-frame.md) | A game stays in its frame | Accepted | 2026-12-27 |
+| [0201](0201-known-faults-in-the-core-are-put-right.md) | The known faults in the frozen core are put right in 2.8.10 | Accepted | 2026-12-27 |
+| [0203](0203-what-runs-out-is-said-in-time.md) | What runs out is said in time, and a change needs an installer only for native code | Accepted | 2026-12-27 |
+| [0204](0204-counting-is-in-the-format-once.md) | What every counting app repeats is in the format once | Accepted | 2026-12-27 |
+| [0206](0206-a-locked-apps-questions-are-sealed-in-the-folder.md) | A locked app's questions are sealed in the sync folder too | Accepted | 2026-12-27 |
+| [0207](0207-two-texts-that-never-met-are-a-question.md) | Two texts that never met are a question | Accepted | 2026-12-27 |
+| [0208](0208-optional-parts-live-outside-the-core.md) | Optional parts live outside the core | Accepted | 2026-12-27 |
+| [0209](0209-the-car-lives-outside-core.md) | The car lives outside core | Accepted | 2026-12-27 |
 
 ## Writing a new one
 

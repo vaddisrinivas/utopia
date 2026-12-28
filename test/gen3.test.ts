@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { check } from "@utopia/runtime/package";
-import { checkIntent, compileIntent, intentJsonSchema, intentProblems, intentSchema, type Intent } from "@utopia/ai/intent";
+import { compileIntent, intentJsonSchema, intentProblems, intentSchema, type Intent } from "@utopia/ai/intent";
 import { coverage, generateFromIntent, INTENT_SYSTEM } from "@utopia/ai/intentgen";
 import type { AI } from "@utopia/ai/ai";
 import examples from "@utopia/ai/intent.examples.json";
@@ -22,6 +22,13 @@ describe("GEN3: intent -> app", () => {
     expect(m.clients.unique).toEqual([{ fields: ["email"] }]);
     expect((p.utopia as any).lists.jobs.client).toBe("id");
   });
+  it("Next moves one step on from every state of a long process", () => {
+    const i = clone(relState), st = i.states[0], names = ["quote", "booked", "done", "paid"];
+    st.start = "quote"; st.moves = names.slice(1).map((to, n) => ({ from: names[n], to, needs: [] })) as never;
+    const ops = (compileIntent(i).utopia as any).actions[`next_${st.entity}`];
+    const run = (list: any[], state: string): string[] => list.flatMap((o) => (o.if ? run(o.if.args.b === state ? o.then : o.else, state) : [o.with[st.field]]));
+    expect(names.slice(0, 3).map((s) => run(ops, s))).toEqual([["booked"], ["done"], ["paid"]]);
+  });
   it("schedule + share + calc builds a valid app", () => {
     const p = compileIntent(schedShare), u = p.utopia as any;
     expect(check(p, false, true)).toEqual([]);
@@ -34,11 +41,11 @@ describe("GEN3: intent -> app", () => {
     const i = clone(relState); i.relations[0].to = "nobody"; i.rules[0].other = "zzz";
     expect(intentProblems(i).join(" ")).toMatch(/I-rel:.*I-rule:/);
     expect(() => compileIntent(i)).toThrow(/I-rel/);
-    expect(checkIntent(i)[0]).toMatch(/I-rel/);
+    expect(() => check(compileIntent(i), false, true)).toThrow(/I-rel/);
   });
   it("every entity, even with no extras, passes check()", () => {
     const i = clone(schedShare); i.schedules = []; i.shares = []; i.calcs = [];
-    expect(checkIntent(i)).toEqual([]);
+    expect(check(compileIntent(i), false, true)).toEqual([]);
   });
 
   const fake = (replies: unknown[]): AI & { n: number } => { const a = { name: "fake", n: 0, reply: async () => JSON.stringify(replies[Math.min(a.n++, replies.length - 1)]) }; return a; };
@@ -89,8 +96,9 @@ describe("GEN3: intent -> app", () => {
 });
 
 import { appToIntent, nearest } from "@utopia/ai/intentbase";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { v2to1 } from "@utopia/spec/src/v1to2";
+import { keptFiles } from "../scripts/lib/catalog";
 describe("GEN3 config B: nearest verified app as the starting intent", () => {
   const catalog = ["client-jobs", "household-os", "field-notebook"].map((id) => v2to1(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))) as never);
   it("routes by words and the base is a valid intent that compiles", () => {
@@ -103,7 +111,7 @@ describe("GEN3 config B: nearest verified app as the starting intent", () => {
     expect(nearest("zzzz qqqq", catalog)).toBeNull();
   });
   it("the whole catalog turns into intents without throwing", () => {
-    const names = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).slice(0, 120);
+    const names = keptFiles().slice(0, 120);
     for (const f of names) { const i = appToIntent(v2to1(JSON.parse(readFileSync(`apps/${f}`, "utf8"))) as never); if (!i) continue; const r = intentSchema.safeParse(i); expect(r.success ? "" : f + JSON.stringify(r.error.issues.slice(0, 2))).toBe(""); }
   });
 });

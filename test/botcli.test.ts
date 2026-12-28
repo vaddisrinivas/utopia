@@ -72,6 +72,9 @@ describe("utopia, the headless bot command", () => {
     const full = { ...library, save: () => false }; // the device refuses the write
     on("bot");
     await expect(run(full as never, ["add", "habits", "habits", '{"name":"Row"}'])).rejects.toThrow(/Nothing was added/);
+    const ended = { ...library, save: () => true, syncShared: async () => false }; // the round ran, but the owner's side didn't take it
+    expect(await run(ended as never, ["add", "habits", "habits", '{"name":"Row"}'])).toMatchObject({ synced: false });
+    expect(await run(ended as never, ["leave", "habits"])).toMatchObject({ left: "habits", note: expect.stringContaining("wasn't told") });
     await refused(bot("frobnicate"), /utopia join/);
   });
 

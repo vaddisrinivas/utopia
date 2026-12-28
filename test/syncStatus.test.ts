@@ -37,12 +37,14 @@ describe("the state, from facts", () => {
   });
   it("a conflict wins over everything", () => expect(stateOf({ ...f, conflicts: 2, diag: { err: { at: NOW, why: "offline", msg: "" } } }).state).toBe("conflicted"));
   it("a closed share is not a sync failure", () => expect(stateOf({ ...f, diag: { ok: NOW - 9 * MIN, err: { at: NOW, why: "closed", msg: "" } } }).state).toBe("uploaded"));
+  it("a device off its own person's list is one, unlike a closed share", () => expect(stateOf({ ...f, diag: { ok: NOW - 9 * MIN, err: { at: NOW, why: "stopped", msg: "" } } as Diag })).toEqual({ state: "waiting", why: "stopped" }));
 });
 
 describe("errors in plain words", () => {
   it.each([
     ["Failed to fetch", "offline"], ["took too long", "offline"], ["Sync relay said 413", "limit"], ["Sync relay said 429", "pause"],
     ["Sync relay said 503", "offline"], ["That blob was written by a newer Utopia: update this device", "format"], ["This share was closed, or you were removed from it", "closed"], ["weird", "other"],
+    ["This device was removed from your devices. Your data stays here; to sync again, join with the recovery key or ask for a new approval", "stopped"],
   ])("%s → %s", (m, why) => expect(plain(new Error(m)).why).toBe(why));
   it("never carries an address or a long id", () => expect(plain(new Error("boom at https://relay.example.test/s/0123456789abcdef0123456789abcdef x")).msg).not.toMatch(/https|0123456789abcdef/));
 });
@@ -90,6 +92,13 @@ describe("on a device", () => {
     expect(await library.probe()).toMatchObject({ up: true });
     await library.sync();
     expect(library.dataState("habits")).toMatchObject({ state: "uploaded", pending: 0 });
+  });
+
+  it("a settled conflict no longer counts: Home said Conflicted and there was nothing to settle", () => {
+    library.install(habits);
+    const c = { id: "c1", app: "habits", path: "habits/a/name", keep: "Run", other: "Walk", at: 1 }, at = (found: object[]) => library.dataState("habits", { snap: {}, base: {}, found } as never);
+    expect(at([c])).toMatchObject({ state: "conflicted", conflicts: 1 });
+    expect(at([{ ...c, done: { at: 2, pick: "keep" } }])).toMatchObject({ state: "device", conflicts: 0 });
   });
 
   it("the stored diagnostics never hold the code, the relay address or an app's data", async () => {

@@ -37,6 +37,8 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     WCSession.default.activate()
     notes.start(self)
     mailbox.start(self)
+    workouts.heard = { [weak self] n in if let self, self.wantHR { self.heard(n) } }
+    workouts.changed = { [weak self] on in if let self, self.wantHR { if on { self.letGo() } else { self.beginHR() } } }
     timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
       Task { @MainActor in
         guard let self else { return }
@@ -63,11 +65,17 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   // MARK: the phone's word
 
   private func take(_ context: [String: Any]) {
-    if context["erase"] != nil { return erase() }
+    if context["erase"] != nil { // the system hands the last context over at each launch: one order is one erase, and what was entered here since stays
+      let at = context["at"] as? Double ?? 0
+      if at != UserDefaults.standard.object(forKey: "erased") as? Double { erase(); UserDefaults.standard.set(at, forKey: "erased") }
+      tell(["v": 1, "t": "erased"])
+      return
+    }
     if let l = context["layout"] as? String, let o = Self.object(l), let p = o["parts"] as? [String] { parts = p.filter { Self.all.contains($0) } }
     if let s = context["session"] as? String, let o = Self.object(s) { apply(on: o["on"] as? Bool ?? false, hr: o["hr"] as? Bool ?? false) }
     if let g = context["glance"] as? String { store.keep(g) }
     if let m = context["mailbox"] as? String { mailbox.keep(m) }
+    if let p = context["paired"] as? String { Mailbox.heard(p) }
     for (k, v) in context where k.hasPrefix("sync:") { // the iPhone's copy of an app's data (one entry per app); joining it twice changes nothing
       if let l = v as? String, seenSync[k] != l, let o = Self.object(l), let app = o["app"] as? String, let d = o["data"] as? String { seenSync[k] = l; mailbox.onSync?(app, d) }
     }
@@ -75,19 +83,24 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   }
   /// The iPhone is being erased (ADR 0172): everything kept here goes, then it is told so.
   private func erase() {
+    for t in WCSession.default.outstandingUserInfoTransfers { t.cancel() } // the system would still bring them to the iPhone, after its erase
     mailbox.unpair()
-    try? FileManager.default.removeItem(at: LocalStore.dir)
+    pulse(false); apply(on: false, hr: false) // first: the end of a workout would give the heart sensor back to a readout
+    workouts.drop()
+    WatchRuntime.shared.reset()
+    LocalStore.wipe()
+    seenSync = [:]
     for d in [Bundle.main.bundleIdentifier, Spec.group].compactMap({ $0 }) { UserDefaults.standard.removePersistentDomain(forName: d) }
     store.clear()
     WidgetCenter.shared.reloadAllTimelines()
-    tell(["v": 1, "t": "erased"])
   }
   /// The iPhone's answer to an ask, by the link or the mailbox: the ask is over. The answer to a repeat has no text and leaves the screen as it is.
   func done(_ o: [String: Any]) {
     if let id = o["id"] as? String { mailbox.pending[id] = nil }
     if let text = o["text"] as? String, !text.isEmpty { store.said = text; buzz() }
   }
-  private var lastDone = ""
+  /// Kept over a launch, which reads the last context again.
+  private var lastDone: String { get { UserDefaults.standard.string(forKey: "lastDone") ?? "" } set { UserDefaults.standard.set(newValue, forKey: "lastDone") } }
   private var seenSync: [String: String] = [:]
 
   /// An app's data for the iPhone, by the link's queue (it is delivered when the iPhone is back, and survives a restart); an older one for the same app is replaced. False when the link isn't up.
@@ -109,6 +122,9 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     else { WCSession.default.transferUserInfo(["json": json]); store.said = "Queued: it runs when your iPhone is back" }
   }
 
+  /// A notification's button can start the app: its ask waits for the link to be up (2 seconds at most).
+  func linked() async { for _ in 0..<20 where WCSession.default.activationState != .activated { try? await Task.sleep(nanoseconds: 100_000_000) } }
+
   /// Asks the iPhone to pair this watch's key for the relay mailbox (Mailbox.swift).
   func pair() { if tell(mailbox.request) { mailbox.status = "Asking your iPhone" } }
 
@@ -120,7 +136,8 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   }
 
   /// Heart rate on its own, outside a live game: the readout shows it and nothing leaves the watch (the phone drops a reading with no session).
-  func pulse(_ on: Bool) { if on { beginHR() } else { endHR(); bpm = 0 } }
+  private var pulsing = false
+  func pulse(_ on: Bool) { pulsing = on; if on { beginHR() } else { endHR(); bpm = 0 } }
 
   private static func object(_ json: String) -> [String: Any]? {
     (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]
@@ -130,7 +147,7 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     live = on
     if on { lastSeen = Date() }
     if on && parts.contains("tilt") { startTilt() } else { motion.stopDeviceMotionUpdates() }
-    if on && hr { beginHR() } else { endHR(); bpm = 0 }
+    if on && hr { beginHR() } else if !pulsing { endHR(); bpm = 0 } // the readout the person turned on isn't the session's to end
   }
 
   private func startTilt() {
@@ -148,11 +165,12 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
   private func beginHR() {
     guard workout == nil, HKHealthStore.isHealthDataAvailable() else { return }
     wantHR = true
+    if workouts.busy { return } // the watch runs one session: a second would end the workout, which reads the heart itself
     let heart = HKQuantityType(.heartRate)
     health.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [heart]) { ok, _ in
       guard ok else { return }
       Task { @MainActor in
-        guard self.wantHR, self.workout == nil else { return }
+        guard self.wantHR, self.workout == nil, !self.workouts.busy else { return }
         let c = HKWorkoutConfiguration()
         c.activityType = .other
         c.locationType = .unknown
@@ -171,6 +189,9 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
 
   private func endHR() {
     wantHR = false
+    letGo()
+  }
+  private func letGo() {
     guard let s = workout, let b = builder else { return }
     workout = nil
     builder = nil
@@ -182,11 +203,9 @@ final class Link: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutSessio
     let heart = HKQuantityType(.heartRate)
     guard types.contains(heart), let q = b.statistics(for: heart)?.mostRecentQuantity() else { return }
     let n = Int(q.doubleValue(for: HKUnit.count().unitDivided(by: .minute())).rounded())
-    Task { @MainActor in
-      self.bpm = n
-      if n >= 20 { self.send("hr", ["bpm": n]) }
-    }
+    Task { @MainActor in self.heard(n) }
   }
+  private func heard(_ n: Int) { bpm = n; if n >= 20 { send("hr", ["bpm": n]) } }
   nonisolated func workoutBuilderDidCollectEvent(_ b: HKLiveWorkoutBuilder) {}
   nonisolated func workoutSession(_ s: HKWorkoutSession, didChangeTo to: HKWorkoutSessionState, from: HKWorkoutSessionState, date: Date) {}
   nonisolated func workoutSession(_ s: HKWorkoutSession, didFailWithError error: Error) {}

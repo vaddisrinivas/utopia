@@ -129,6 +129,7 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Notes (`notes`) | `db_remind` | — |
 | Notes (`notes`) | `add_recurring_rows` | — |
 | Notes (`notes`) | `sync_paste` | `source` |
+| Notes (`notes`) | `ring` | — |
 | Money (`money`) | `new` | — |
 | Money (`money`) | `quick` | `cat`, `name` |
 | Money (`money`) | `save` | — |
@@ -204,7 +205,7 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Business Card (`business-card`) | `log_del` | `id` |
 | Business Card (`business-card`) | `snooze` | `id` |
 | Habits (`habits`) | `add_habit` | — |
-| Habits (`habits`) | `check` | `do`, `id`, `count`, `done`, `goal`, `streak`, `name`, `note`, `skipped` |
+| Habits (`habits`) | `check` | `do`, `done`, `id`, `goal`, `streak`, `name`, `note`, `skipped` |
 | Habits (`habits`) | `delete` | `id` |
 | Food (`food`) | `open_recipe` | `id` |
 | Food (`food`) | `open_meal` | `id` |

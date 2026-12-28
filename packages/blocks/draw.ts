@@ -9,6 +9,8 @@ export const hostOk = (url: string, hosts: readonly string[]) => {
     return false;
   }
 };
+/** An address as a browser reads it: no spaces or line breaks around or inside it, a backslash is a slash. */
+export const address = (url: string) => url.replace(/[^!-\uffff]+/g, "").replace(/\\/g, "/");
 /** The host an address names, for a "blocked" note; a half-written one ("https://") comes back as written instead of throwing. */
 export const hostName = (url: string) => { try { return new URL(url, "file:///").hostname || "that file"; } catch { return url; } }; // error-ok: render fallback, not a message
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -21,8 +23,8 @@ export function cleanSvg(xml: string, hosts: readonly string[] = []): string {
     .replace(/<\?[\s\S]*?\?>|<!DOCTYPE[\s\S]*?(\]>|>)|<!--[\s\S]*?-->|<!\[CDATA\[|\]\]>/gi, "")
     .replace(/<(script|foreignObject|iframe|object|embed|handler|listener|set|animate|animateMotion|animateTransform)\b[\s\S]*?(<\/\1\s*>|\/>)/gi, "")
     .replace(/<\/?(script|foreignObject|iframe|object|embed)\b[^>]*>/gi, "")
-    .replace(/\s(on[a-z]+|xmlns:xlink|xml:base)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, name: string) => (name === "xmlns:xlink" ? m : ""))
-    .replace(/\s((?:xlink:)?href|src)\s*=\s*("([^"]*)"|'([^']*)')/gi, (m, _n, _q, a?: string, b?: string) => (okRef((a ?? b ?? "").trim()) ? m : ""))
+    .replace(/(?<=[\s"'/])(on[a-z]+|xmlns:xlink|xml:base)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, (m, name: string) => (name === "xmlns:xlink" ? m : ""))
+    .replace(/(?<=[\s"'/])((?:xlink:)?href|src)\s*=\s*("([^"]*)"|'([^']*)')/gi, (m, _n, _q, a?: string, b?: string) => (okRef((a ?? b ?? "").trim()) ? m : ""))
     .replace(/url\(\s*(["']?)([^)"']*)\1\s*\)/gi, (m, _q, r: string) => (okRef(r.trim()) ? m : "none"))
     .replace(/@import[^;]*;?/gi, "");
 }
@@ -57,4 +59,8 @@ export function parseDraw(v: unknown, depth = 0, left = { n: MAX_CMDS }): Cmd[] 
 }
 /** Every `image` url in a drawing that isn't local or on a declared host. */
 export const drawBlocked = (cmds: Cmd[], hosts: readonly string[]): string[] =>
-  cmds.flatMap((c) => (c.t === "group" ? drawBlocked(c.draw as Cmd[], hosts) : c.t === "image" && typeof c.url === "string" && /^[a-z][a-z0-9+.-]*:/i.test(c.url) && !/^(file|blob|data|media):/i.test(c.url) && !hostOk(c.url, hosts) ? [c.url] : []));
+  cmds.flatMap((c) => {
+    if (c.t === "group") return drawBlocked(c.draw as Cmd[], hosts);
+    const u = c.t === "image" && typeof c.url === "string" ? address(c.url) : "";
+    return /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u) && !/^(file|blob|data|media):/i.test(u) && !hostOk(u, hosts) ? [c.url as string] : [];
+  });

@@ -3,14 +3,14 @@
 // the primary action and the ⋯ menu in the one header bar, the sections as a bottom bar (phone), a column (expanded) or the segmented strip in place (tablet).
 // An app names meaning (a Button); where it goes is decided here, by the window.
 import { createContext, useEffect, useSyncExternalStore } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import { Panel } from "@utopia/ui/panel";
 import { glyph } from "@utopia/ui/glyph";
 import { theme } from "@utopia/theme/theme";
 import { w } from "./host";
 import { useWindowClass } from "./layout"; import { useAccent } from "./look";
 
-export type Act = { key: string; label: string; icon?: string; on?: boolean; run: () => void; /** the accent of the app that handed it up */ tone?: { accent: string; accentText: string } };
+export type Act = { key: string; label: string; icon?: string; on?: boolean; /** the screen it opens: no language changes it */ to?: string; run: () => void; /** the accent of the app that handed it up */ tone?: { accent: string; accentText: string } };
 export type Chrome = { primary?: Act; extra: Act[]; tabs: Act[] };
 const EMPTY: Chrome = { extra: [], tabs: [] };
 let now: Chrome = EMPTY;
@@ -56,7 +56,7 @@ export function PublishTabs({ tabs }: { tabs: Act[] }) {
   return null;
 }
 
-/** A section's icon when the app names none: by what its words say (English words; any other falls back to a dot). The app names meaning; the shell picks the mark. */
+/** A section's icon when the app names none: by what its words say (English words; in another language by its screen's id, else a dot). The app names meaning; the shell picks the mark. */
 export const SECTION_ICONS: [RegExp, string][] = [
   [/^home$/, "home-outline"], [/overview|summary|dashboard/, "view-dashboard-outline"], [/today|^day$/, "calendar-today"], [/week/, "calendar-week"], [/month|calendar|plan|schedule|agenda/, "calendar-month-outline"],
   [/spend|expense|transaction|payment/, "credit-card-outline"], [/budget|bucket|goal|target/, "target"], [/bill|invoice|due/, "receipt-text-outline"], [/book|library|read/, "book-open-page-variant-outline"],
@@ -65,18 +65,18 @@ export const SECTION_ICONS: [RegExp, string][] = [
   [/^more$/, "dots-horizontal"], [/^(add|new|create)/, "plus-circle-outline"], [/food|meal|recipe|eat/, "silverware-fork-knife"], [/workout|train|exercise|fitness/, "dumbbell"], [/map|place|trip|travel/, "map-marker-outline"],
   [/shop|cart|store/, "cart-outline"], [/inbox|message|chat/, "message-outline"], [/photo|gallery|media/, "image-outline"], [/tool|build/, "hammer-wrench"],
 ];
-const markFor = (a: Act) => a.icon ?? SECTION_ICONS.find(([re]) => re.test(a.label.toLowerCase()))?.[1] ?? "circle-medium";
+const markFor = (a: Act) => a.icon ?? [a.label, a.to ?? ""].flatMap((x) => SECTION_ICONS.find(([re]) => re.test(x.toLowerCase()))?.[1] ?? [])[0] ?? "circle-medium";
 
 const c = theme.color, s = theme.space;
-/** The header's one primary action, in the app's accent. */
+/** The header's one primary action, in the app's accent. The iPhone's own bar shows 36 points of what stands in it and cuts the rest, so there it is that high and reaches further; a bar doesn't grow with the text size, so the label grows a little and no more. */
 export function HeadPrimary({ accent, text }: { accent: string; text: string }) {
   const p = useChrome().primary, narrow = useWindowClass() === "compact";
   if (!p) return null;
   const iconOnly = narrow && !!p.icon; // on a phone the pill is its icon alone, so the title keeps its room; a label with no icon is capped instead
   return (
-    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: theme.minTarget, minWidth: theme.minTarget, justifyContent: "center", paddingHorizontal: iconOnly ? s(2.5) : s(3.5), maxWidth: narrow ? 120 : undefined, borderRadius: theme.round.pill, backgroundColor: p.tone?.accent ?? accent, opacity: pressed ? 0.8 : 1 })}>
+    <Pressable role="button" accessibilityLabel={p.label} onPress={p.run} hitSlop={4} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: s(1), height: Platform.OS === "ios" ? 36 : theme.minTarget, minWidth: theme.minTarget, justifyContent: "center", paddingHorizontal: iconOnly ? s(2.5) : s(3.5), maxWidth: narrow ? 120 : undefined, borderRadius: theme.round.pill, backgroundColor: p.tone?.accent ?? accent, opacity: pressed ? 0.8 : 1 })}>
       {p.icon ? glyph(p.icon, 18, p.tone?.accentText ?? text) : null}
-      {iconOnly ? null : <Text numberOfLines={1} style={{ color: p.tone?.accentText ?? text, fontSize: theme.size.md, fontWeight: "700", flexShrink: 1 }}>{p.label}</Text>}
+      {iconOnly ? null : <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ color: p.tone?.accentText ?? text, fontSize: theme.size.md, fontWeight: "700", flexShrink: 1 }}>{p.label}</Text>}
     </Pressable>
   );
 }
@@ -86,7 +86,7 @@ export function TabBar({ tabs, accent, more, bottom = 0 }: { tabs: Act[]; accent
   const shown = tabs.length > 5 ? [...tabs.slice(0, 4), { key: "more", label: w("More"), icon: "dots-horizontal", run: more } as Act] : tabs;
   const bar = theme.look.nav.tab, floating = bar.inset > 0, round = bar.radius === "pill" ? theme.round.pill : theme.round[bar.radius as "sm"];
   return (
-    <Panel role="tablist" variant="glass" radius={floating ? round : 0} style={[{ flexDirection: "row", paddingBottom: bottom }, floating ? { marginHorizontal: bar.inset, marginBottom: bar.inset, paddingBottom: 0, backgroundColor: c[bar.fill as "bg"] } : { borderWidth: 0, borderTopWidth: 1, backgroundColor: c.bg }]}>
+    <Panel role="tablist" variant="glass" radius={floating ? round : 0} style={[{ flexDirection: "row", paddingBottom: bottom }, floating ? { marginHorizontal: bar.inset, marginBottom: bar.inset + bottom, paddingBottom: 0, backgroundColor: c[bar.fill as "bg"] } : { borderWidth: 0, borderTopWidth: 1, backgroundColor: c.bg }]}>
       {shown.map((t) => (
         <Pressable key={t.key} role="tab" aria-selected={!!t.on} accessibilityLabel={t.label} onPress={t.run} style={({ pressed }) => ({ flex: 1, minHeight: floating ? bar.height : theme.nav.tab, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: s(1.5), opacity: pressed ? 0.7 : 1 })}>
           {glyph(markFor(t), 22, t.on ? (floating ? c.barOn : t.tone?.accent ?? accent) : floating ? c.barInk : c.muted)}

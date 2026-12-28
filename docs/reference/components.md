@@ -256,6 +256,7 @@ Money is a decimal string, never a float. Dates keep their kind: a date, a local
 | `mul` | number |
 | `neq` | boolean |
 | `newId` | string |
+| `nextAt` | string |
 | `nextDate` | string |
 | `nextStart` | string |
 | `not` | boolean |
@@ -344,5 +345,59 @@ From `apps/tip-and-split.utopia.json`, a function call inside a value:
     },
     "currency": "USD"
   }
+}
+```
+
+### Counting on several devices
+
+A +1 that saves the new number is lost when another device saves the same number. Any app that counts keeps each change as an entry of a list instead, and works the number out:
+
+1. **Entries.** A list beside your own, for example `/tally`: `item` (the row's id), `amount` (what is added, may be below 0), `to` (a count that replaces what came before), `was` (the row's `stored` number when the entry was made), `at` (when) and, for a thing that counts once however often it is done, a name in `once`.
+2. **The number.** `counted(list, field, add, less?, below?)` in `computed` gives your rows with `field` worked out from the saved number and the entries. Show and edit that list, never the saved one. `less`: rows of another list that take away (sales); `below`: the number may go under 0.
+3. **The time.** `nextAt(lists)` is now, or a thousandth of a second after the newest `at` in those lists when another device's clock is ahead. Give it every list you give `counted`.
+4. **A new count.** An entry with `to`, and the row's own `counted` field set to `recount(was, to)`.
+5. **The question.** Rows two devices left different are marked `apart` and carry the `other` number. `"blocks": ["counting"]` gives `CountQuestion`: `rows` (the path of those rows), `title` and `count` (bound to a row's fields), and `run`, your action that gets `id` and `to`. It shows nothing while there are none.
+
+List `function:counted`, `function:recount` and `function:nextAt` in `utopia.needs`. `nextAt` and the `counting` blocks came together, so an older Utopia says the app needs a newer one instead of opening it half.
+
+From `apps/tip-and-split.utopia.json`, one more, as an entry:
+
+```json
+{
+  "op": "append",
+  "path": "/tally",
+  "item": {
+    "at": {
+      "@call": "nextAt",
+      "args": {
+        "lists": [
+          {
+            "@path": "/tally"
+          }
+        ]
+      }
+    },
+    "item": {
+      "@path": "/$event/id"
+    },
+    "amount": 1
+  }
+}
+```
+
+From `apps/tip-and-split.utopia.json`, the question:
+
+```json
+{
+  "id": "ask",
+  "component": "CountQuestion",
+  "rows": "/view/apart",
+  "title": {
+    "@path": "name"
+  },
+  "count": {
+    "@path": "glasses"
+  },
+  "run": "count_is"
 }
 ```

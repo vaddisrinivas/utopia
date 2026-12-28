@@ -42,6 +42,22 @@
      {
       "add": "/tally",
       "item": {
+       "at": {
+        "@call": "nextAt",
+        "args": {
+         "lists": [
+          {
+           "@path": "/tally"
+          },
+          {
+           "$if": "countLess",
+           "then": {
+            "@path": "{{countLess}}"
+           }
+          }
+         ]
+        }
+       },
        "item": {
         "@path": "/$event/id"
        },

@@ -104,35 +104,44 @@ async function fromVault(vault: Vault, db: UseStore | null, mine = new Set<Secre
   }
 }
 
+/** One tab at a time, where the browser can: two that start together would each make a key, and what the first then saves opens for nobody. */
+const alone = <T,>(f: () => Promise<T>): Promise<T> => { const locks = globalThis.navigator?.locks; return locks ? (locks.request("utopia:secrets", f) as Promise<T>) : f(); };
+/** The key (made if there is none, or if what lies here doesn't open with it) and what opens with it, into `mem`. */
+async function begin(db: UseStore) {
+  let key = await get<CryptoKey>("key", db);
+  const sealed = await Promise.all(ALL.map(async (n) => [n, await get<Sealed>(`v:${n}`, db)] as const));
+  let lost = false;
+  mem.clear();
+  for (const [n, s] of sealed) {
+    if (!s || !key) continue;
+    try {
+      mem.set(n, await open(key, n, s));
+    } catch {
+      lost = true; // wrong key or damaged
+    }
+  }
+  const mine = new Set(sealed.filter(([, s]) => s?.mine).map(([n]) => n));
+  const had = (ls()?.getItem(MARK) ?? "").split(",").filter(Boolean);
+  if (!key || lost) lost = lost || sealed.some(([, s]) => s) || had.length > 0;
+  if (!key || lost) {
+    key = undefined;
+    mem.clear();
+  } // start over rather than keep entries that can't be read
+  if (!key) {
+    key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    await Promise.all(ALL.map((n) => del(`v:${n}`, db)));
+    await set("key", key, db);
+  }
+  return { key, lost, mine, had };
+}
+
 /** Start-up (web, after storage): decrypts into memory, moves plain copies over once. Resolves true when the key was lost (site data cleared). */
 export async function openSecrets(db?: UseStore, vault?: Vault, missing?: () => Promise<Vault>): Promise<boolean> {
   if (!sealable()) return false; // nothing is stored: see setSecret
   try {
-    db ??= createStore("utopia-secrets", "kv");
-    let key = await get<CryptoKey>("key", db);
-    const sealed = await Promise.all(ALL.map(async (n) => [n, await get<Sealed>(`v:${n}`, db)] as const));
-    let lost = false;
-    mem.clear();
-    for (const [n, s] of sealed) {
-      if (!s || !key) continue;
-      try {
-        mem.set(n, await open(key, n, s));
-      } catch {
-        lost = true; // wrong key or damaged
-      }
-    }
-    const mine = new Set(sealed.filter(([, s]) => s?.mine).map(([n]) => n));
-    const had = (ls()?.getItem(MARK) ?? "").split(",").filter(Boolean);
-    if (!key || lost) lost = lost || sealed.some(([, s]) => s) || had.length > 0;
-    if (!key || lost) {
-      key = undefined;
-      mem.clear();
-    } // start over rather than keep entries that can't be read
-    if (!key) {
-      key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-      await Promise.all(ALL.map((n) => del(`v:${n}`, db)));
-      await set("key", key, db);
-    }
+    const store = (db ??= createStore("utopia-secrets", "kv"));
+    const { key, lost: gone, mine, had } = await alone(() => begin(store));
+    let lost = gone;
     ready = { db, key };
     if (!tabs && globalThis.BroadcastChannel) (tabs = new BroadcastChannel("utopia:secrets")).onmessage = (e) => void (ALL.includes(e.data) && heard(e.data));
     for (const n of ALL) {
@@ -173,7 +182,7 @@ export function setSecret(n: Secret, v: string) {
   else mem.delete(n);
   mark();
   waiting.set(n, (waiting.get(n) ?? 0) + 1);
-  const save = async () => {
+  const save = async () => { // read, change and write as one, against the other tabs
     if (LISTS.has(n)) v = joined(await stored(now, n), was, v);
     if (waiting.get(n) === 1) { if (v) mem.set(n, v); else mem.delete(n); }
     if (!v) {
@@ -184,8 +193,7 @@ export function setSecret(n: Secret, v: string) {
     await set(`v:${n}`, { ...(await seal(key, n, v)), ...(vault && { mine: true }) }, db);
     if (vault) await keep(db, vault, n, v, true);
   };
-  const locks = globalThis.navigator?.locks; // read, change and write as one, against the other tabs
-  chain = chain.then(() => (locks ? locks.request("utopia:secrets", save) : save())).then(() => tabs?.postMessage(n)).catch(saveFailed).finally(() => waiting.set(n, waiting.get(n)! - 1));
+  chain = chain.then(() => alone(save)).then(() => tabs?.postMessage(n)).catch(saveFailed).finally(() => waiting.set(n, waiting.get(n)! - 1));
 }
 
 /** As secrets.ts: once the writes have landed, is something still stored under `n`? True when it can't be read. */

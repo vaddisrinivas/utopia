@@ -12,10 +12,10 @@ import { AppView } from "@utopia/core/AppView";
 
 afterEach(() => (cleanup(), localStorage.clear()));
 type Data = Record<string, unknown>;
-function open(id: string) {
+function open(id: string, over: Data = {}) {
   const said: string[] = [];
   const pkg = parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
-  const rt = new AppRuntime(pkg, startData(pkg), { native: async () => null, save: () => undefined, toast: (m) => void said.push(String(m)) });
+  const rt = new AppRuntime(pkg, { ...startData(pkg), ...over } as never, { native: async () => null, save: () => undefined, toast: (m) => void said.push(String(m)) });
   render(<AppView runtime={rt} />);
   return { rows: (list: string) => (rt.data[list] as unknown[] | undefined)?.length ?? 0, said: () => said.join(" | "), go: (to: string) => act(async () => void rt.run([{ go: to }], {})), type: (path: string, value: unknown) => act(async () => void rt.write(path, value)) };
 }
@@ -48,7 +48,7 @@ it.each(PLAIN)("%s: the first entry saves from an empty app", async (id, add, fi
 });
 
 it("story-branching: the first scene and a choice are made on the one author screen", async () => {
-  const app = open("story-branching");
+  const app = open("story-branching", { scenes: [], choices: [] }); // it comes with a story; here it is empty
   await press(/Start|Write|Edit/);
   await app.type("/draft/sc/title", "The door");
   await press("Save scene");

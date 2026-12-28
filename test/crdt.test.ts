@@ -147,15 +147,12 @@ describe("migration from the old snapshot model", () => {
     expect(a.lib.data).toEqual(old.data);
     expect(a.lib.apps).toEqual(old.apps);
   });
-  it("an old device's blob on the relay is filled in without overwriting or deleting, and the next push is the new format", async () => {
-    const box = mailbox();
-    box.blob = seal(s.key, old, s.id, 1); // an old device pushed it
-    box.rev = 1;
-    const a = device(lib([{ id: 1, t: "newer here" }, { id: 3, t: "mine" }]), lib([{ id: 1, t: "kept" }, { id: 3, t: "mine" }]));
-    await a.sync(box.io);
-    expect(notes(a.lib as S)).toEqual(["1:newer here", "2:also", "3:mine"]); // the old side's 2 is added, mine wins on 1
-    const { open } = await import("@utopia/runtime/session/sync");
-    expect(open(s.key, box.blob!, s.id, box.rev)).toHaveProperty("crdt");
+  it("an old device's blob on the relay stays as it is, and so does what is here (ADR 0198)", async () => {
+    const box = mailbox(), blob = seal(s.key, old, s.id, 1);
+    box.blob = blob; box.rev = 1;
+    const a = device(lib([{ id: 1, t: "newer here" }, { id: 3, t: "mine" }]), lib([{ id: 1, t: "kept" }, { id: 3, t: "mine" }])), mine = JSON.stringify(a.lib);
+    await expect(a.sync(box.io)).rejects.toThrow(crdt.Past);
+    expect([box.rev, box.blob, JSON.stringify(a.lib)]).toEqual([1, blob, mine]);
   });
   it("old data left in place: a device whose sync fails keeps the library it had", async () => {
     const a = device(JSON.parse(JSON.stringify(old)), JSON.parse(JSON.stringify(old)));

@@ -82,11 +82,33 @@ export function addProperty(db: { properties: Schema }, rows: Page[], name: stri
   const s = newProperty(n, type);
   return { properties: { ...db.properties, [n]: s }, rows: rows.map((r) => ({ ...r, properties: { ...r.properties, [n]: { ...emptyValue(s), id: s.id } as PropertyValue } })) };
 }
+const canRename = (props: Schema, from: string, to: string) => !!to.trim() && to.trim() !== from && !props[to.trim()] && !!props[from];
+const REFS = ["property", "groupBy", "dateProperty", "relation_property_name"];
+/** Everything beside the rows that names a property (views, buttons, automations, reminders, formulas), after `from` became `to`. */
+export function renameRefs<T>(v: T, props: Schema, from: string, to: string): T {
+  if (!canRename(props, from, to)) return v;
+  const name = to.trim(), f = (x: unknown, key = ""): unknown => (typeof x === "string" ? (REFS.includes(key) && x === from ? name : x.replaceAll(`prop(${JSON.stringify(from)})`, `prop(${JSON.stringify(name)})`))
+    : Array.isArray(x) ? x.map((y) => (key === "properties" && y === from ? name : f(y))) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, y]) => [(key === "set" || key === "add") && k === from ? name : k, f(y, k)])) : x);
+  return f(v) as T;
+}
+/** A filter without the conditions on a property, also inside `and` and `or`; undefined when none is left. */
+const without = (f: Record<string, unknown>, gone: string): Record<string, unknown> | undefined => {
+  const k = ["and", "or"].find((x) => Array.isArray(f[x]));
+  if (!k) return f.property === gone ? undefined : f;
+  const list = (f[k] as Record<string, unknown>[]).flatMap<Record<string, unknown>>((x) => without(x, gone) ?? []);
+  return list.length > 1 ? { [k]: list } : list[0];
+};
+/** The views without a property that was removed: its conditions, sorts and column go, a board or calendar takes the next property that fits. */
+export function dropRefs(views: View[], props: Schema, gone: string): View[] {
+  if (props[gone]?.type === "title" || !props[gone]) return views;
+  const rest = Object.fromEntries(Object.entries(props).filter(([k]) => k !== gone));
+  return views.map((v) => { const next = newView(v.type, rest); return { ...v, ...(v.filter && { filter: without(v.filter, gone) }), ...(v.sorts && { sorts: v.sorts.filter((s) => s.property !== gone) }), ...(v.properties && { properties: v.properties.filter((p) => p !== gone) }), ...(v.groupBy === gone && { groupBy: next.groupBy }), ...(v.dateProperty === gone && { dateProperty: next.dateProperty }) }; });
+}
 export function renameProperty(db: { properties: Schema }, rows: Page[], from: string, to: string): { properties: Schema; rows: Page[] } {
+  if (!canRename(db.properties, from, to)) return { properties: db.properties, rows };
   const name = to.trim();
-  if (!name || name === from || db.properties[name] || !db.properties[from]) return { properties: db.properties, rows };
   const swap = <T,>(o: Record<string, T>, f: (v: T) => T) => Object.fromEntries(Object.entries(o).map(([k, v]) => (k === from ? [name, f(v)] : [k, v])));
-  return { properties: swap(db.properties, (s) => ({ ...s, name })), rows: rows.map((r) => ({ ...r, properties: swap(r.properties, (v) => v) })) };
+  return { properties: renameRefs(swap(db.properties, (s) => ({ ...s, name })), db.properties, from, to), rows: rows.map((r) => ({ ...r, properties: swap(r.properties, (v) => v) })) };
 }
 /** The title property is never removed (a database needs one). */
 export function removeProperty(db: { properties: Schema }, rows: Page[], name: string): { properties: Schema; rows: Page[] } {

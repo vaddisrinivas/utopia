@@ -421,7 +421,7 @@ Match the idea to one family below, start from its named template (never write a
 - **Needs:** `utopia.session` (`phases: [{"id": "choose", "turns": "each"}]`), lists `sessions`, `moves`, `scenes`, `choices` (with `gives` / `needs` flags), `sessionState`, `sessionMove`, `sessionGate`; no permissions.
 - **Example:** `"session": {"rounds": 1000, "players": {"min": 1, "max": 8}, "phases": [{"id": "choose", "turns": "each"}]}`; choices `{"label": "Open the door", "to": "hall", "gives": "key", "needs": ""}`.
 - **Mistakes:** an action that removes or resets `moves` (refused: a mistake is a new move); a scene nobody can reach; a choice needing a flag no choice gives.
-- **Start from:** `apps/story-branching`, `story-mystery`, `story-training` (Forge `play: "story"`; a new story is a spec in `specs/play-*.jsonl`, not a copy); `docs/guide/sessions.md`.
+- **Start from:** `apps/story-branching`, `story-mystery`, `story-training` (their spec is `specs/apps/story-branching.spec.json`; a new story is that spec under its own id, with its own scenes); `docs/guide/sessions.md`.
 
 ### Quests (cooperative hunts, QR clues, shared progress)
 - **Use when:** a group finds clues by QR, code or photo; progress and points are shared.

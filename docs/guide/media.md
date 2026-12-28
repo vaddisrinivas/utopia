@@ -15,4 +15,4 @@ Native ops `media.trim` and `media.render` (ADR 0084; args in contract `action.n
 
 ## Studio family
 
-Record, trim, mix and place clips with `clip-trimmer`, `multitrack-mixer` and `spatial-mix`. They come from `catalog/families/studio.template.json` and the specs in `catalog/variants/studio/` (`npm run gen:family catalog/variants/studio/<id>.json`). The feature matrix against GarageBand, Audacity and others is `catalog/families/studio.features.json`.
+Record, trim, mix and place clips with `clip-trimmer`, `multitrack-mixer` and `spatial-mix`. They come from `catalog/families/studio.template.json` and the specs in `catalog/variants/studio/` (`npm run gen:family -- --only=<id>`). The feature matrix against GarageBand, Audacity and others is `catalog/families/studio.features.json`.

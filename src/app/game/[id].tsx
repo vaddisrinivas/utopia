@@ -6,7 +6,7 @@ import { theme } from "@utopia/theme/theme";
 import { bridge } from "../../games/bridge";
 import Frame from "../../games/Frame.dom";
 import { frameDoc } from "../../games/sandbox";
-import { whoAmI } from "../../../packages/device/device";
+import { myName } from "@utopia/util/profile";
 import { isWeb } from "@utopia/util/platform";
 import { SysApp } from "../../shell/sys";
 import { w } from "../../shell/strings/localize";
@@ -21,7 +21,7 @@ function Player({ id }: { id: string }) {
   }, [id]);
   const call = useMemo(() => bridge(play.be), [play]);
   useEffect(() => () => play.be.flush(), [play]);
-  return <Frame doc={play.doc} allow={play.allow} call={call} relay={relay()} name={whoAmI()} stun={liveStun()} colors={theme.color} shell={isWeb() ? `${process.env.EXPO_BASE_URL ?? ""}/game-frame.html` : ""} dom={{ style: { width: "100%", height: "100%" }, scrollEnabled: false, bounces: false }} />;
+  return <Frame doc={play.doc} allow={play.allow} call={call} relay={relay()} name={myName()} stun={liveStun()} colors={theme.color} shell={isWeb() ? `${process.env.EXPO_BASE_URL ?? ""}/game-frame.html` : ""} dom={{ style: { width: "100%", height: "100%" }, scrollEnabled: false, bounces: false }} />;
 }
 
 /** /game/<id>: the game's permission screen (a system app, apps/system/game.utopia.json), then the sealed frame once it says Play (`?play=1`). `?url=` is a catalog game's entry. */

@@ -153,5 +153,6 @@ export function classicProblems(g: ClassicGame): string[] {
   if (m === "boxes") { int("w", 2, 8); int("h", 2, 8); }
   if (m === "draughts") int("size", 8, 10);
   if (m === "reversi") int("size", 6, 10);
+  if ((m === "draughts" || m === "reversi") && Number(o.size) % 2) bad.push("rules.options.size must be an even number");
   return bad;
 }

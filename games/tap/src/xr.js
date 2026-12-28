@@ -79,7 +79,7 @@ export function setupXR(o) {
         const f = new THREE.Vector3(0, 0, 1).applyQuaternion(rot);
         rot.setFromAxisAngle(UP, Math.atan2(f.x, f.z));
       }
-      if (a === "move") ((placing = true), (world.visible = false), say(TIPS.place), o.release());
+      if (a === "move" && hitSource) ((placing = true), (world.visible = false), say(TIPS.place), o.release());
       if (a === "exit") return session?.end(); // the end handler resets the pose; applying the old one after it left the page shrunk
       applyPose();
     }),

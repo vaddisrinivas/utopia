@@ -70,25 +70,38 @@ describe("the game's iframe", () => {
     await ask(mine, "https://evil.example");
     expect(post).toHaveBeenCalledTimes(2);
   });
-  it("the shell page keeps asking until the game arrives, then becomes it, once", () => {
+  it("on a phone the page lets only a blob into its frame, so a game can't move itself to an outside page", async () => {
+    document.head.innerHTML = "";
+    await open();
+    expect(document.head.querySelector<HTMLMetaElement>('meta[http-equiv="Content-Security-Policy"]')?.content).toBe("frame-src blob:");
+  });
+  it("the shell page keeps asking until the game arrives, then holds it, once, in a frame that can go nowhere, and passes messages on", () => {
     const html = readFileSync("public/game-frame.html", "utf8"), code = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
+    expect(html).toContain(`<meta http-equiv="Content-Security-Policy" content="frame-src 'none'">`); // the policy a game's own moves are held to (test/e2e/engines.spec.ts tries them in a browser)
     vi.useFakeTimers();
-    const asks = vi.fn(), write = vi.fn();
-    const listeners: ((e: unknown) => void)[] = [];
-    const fake = { parent: { postMessage: asks }, addEventListener: (_: string, f: (e: unknown) => void) => void listeners.push(f), setInterval, clearInterval, document: { open: vi.fn(), write, close: vi.fn() } };
+    document.body.innerHTML = "";
+    const up = vi.fn(), down = vi.fn(), listeners: ((e: unknown) => void)[] = [];
+    const fake = { parent: { postMessage: up }, addEventListener: (_: string, f: (e: unknown) => void) => void listeners.push(f), setInterval, clearInterval, document };
     new Function(...Object.keys(fake), code)(...Object.values(fake));
-    expect(asks).toHaveBeenCalledWith({ utopiaShell: 1 }, "*");
+    expect(up).toHaveBeenCalledWith({ utopiaShell: 1 }, "*");
     vi.advanceTimersByTime(1000);
-    expect(asks.mock.calls.length).toBeGreaterThan(3); // an early ask that nobody heard is repeated
+    expect(up.mock.calls.length).toBeGreaterThan(3); // an early ask that nobody heard is repeated
     listeners[0]({ source: {}, data: { utopiaDoc: "bad" } }); // not from the parent
-    expect(write).not.toHaveBeenCalled();
+    expect(document.querySelector("iframe")).toBeNull();
     listeners[0]({ source: fake.parent, data: { utopiaDoc: "<p>game</p>" } });
     listeners[0]({ source: fake.parent, data: { utopiaDoc: "<p>again</p>" } });
-    expect(write).toHaveBeenCalledTimes(1);
-    expect(write).toHaveBeenCalledWith("<p>game</p>");
-    const n = asks.mock.calls.length;
+    const [game, second] = document.querySelectorAll("iframe");
+    expect(second).toBeUndefined();
+    expect([game.getAttribute("srcdoc"), game.getAttribute("sandbox")]).toEqual(["<p>game</p>", "allow-scripts"]);
+    const n = up.mock.calls.length;
     vi.advanceTimersByTime(1000);
-    expect(asks.mock.calls.length).toBe(n); // and stops asking
+    expect(up.mock.calls.length).toBe(n); // and stops asking
+    Object.defineProperty(game.contentWindow!, "postMessage", { value: down });
+    listeners[0]({ source: game.contentWindow, data: { utopia: 1, id: 1, op: "load" } });
+    expect(up).toHaveBeenLastCalledWith({ utopia: 1, id: 1, op: "load" }, "*");
+    listeners[0]({ source: fake.parent, data: { utopia: 1, id: 1, value: 7 } });
+    listeners[0]({ source: {}, data: { utopia: 1, id: 1, value: 8 } }); // another window's word is not Utopia's
+    expect(down.mock.calls).toEqual([[{ utopia: 1, id: 1, value: 7 }, "*"]]);
     vi.useRealTimers();
   });
 });

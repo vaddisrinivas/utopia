@@ -1,4 +1,4 @@
-// What the native AR viewers (modules/utopia-ar) read straight from a scene, next to the files and pictures the engine already gives them (toNodes, toImages, arConfig):
+// What the native AR viewers (modules/utopia-ar) read straight from a scene, next to the files and pictures the engine already gives them:
 // sound sources, physics bodies and what to persist. A plane has no thickness (size y 0). Positions are metres relative to the entity's anchor (labelled as above), so a tag, a sound or a ball follows a tracked picture or the placed plane.
 // The viewer hands this over as one JSON string (`scene` prop of the native view) and decodes it with its own Codable/Record types: change both when a field changes.
 import { worldPoses, type Poses, type SceneDoc } from "./index";

@@ -1978,6 +1978,149 @@
       "@path": "/view/digits"
      }
     }
+   },
+   "/view/budget_plans": {
+    "@call": "filter",
+    "args": {
+     "list": [
+      {
+       "tpl": "zero",
+       "cat": "Rent",
+       "icon": "🏠",
+       "tag": "🏠 Rent",
+       "share": 35,
+       "kind": "Need"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Groceries",
+       "icon": "🛒",
+       "tag": "🛒 Groceries",
+       "share": 18,
+       "kind": "Need"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Utilities",
+       "icon": "💡",
+       "tag": "💡 Utilities",
+       "share": 8,
+       "kind": "Need"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Transport",
+       "icon": "🚇",
+       "tag": "🚇 Transport",
+       "share": 7,
+       "kind": "Need"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Health",
+       "icon": "💊",
+       "tag": "💊 Health",
+       "share": 4,
+       "kind": "Need"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Fun",
+       "icon": "🎬",
+       "tag": "🎬 Fun",
+       "share": 8,
+       "kind": "Want"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Savings",
+       "icon": "🏦",
+       "tag": "🏦 Savings",
+       "share": 15,
+       "kind": "Save"
+      },
+      {
+       "tpl": "zero",
+       "cat": "Buffer",
+       "icon": "🛟",
+       "tag": "🛟 Buffer",
+       "share": 5,
+       "kind": "Save"
+      },
+      {
+       "tpl": "split",
+       "cat": "Needs",
+       "icon": "🧱",
+       "tag": "🧱 Needs",
+       "share": 50,
+       "kind": "Need"
+      },
+      {
+       "tpl": "split",
+       "cat": "Wants",
+       "icon": "🎈",
+       "tag": "🎈 Wants",
+       "share": 30,
+       "kind": "Want"
+      },
+      {
+       "tpl": "split",
+       "cat": "Savings",
+       "icon": "🏦",
+       "tag": "🏦 Savings",
+       "share": 20,
+       "kind": "Save"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Food",
+       "icon": "🍜",
+       "tag": "🍜 Food",
+       "share": 25,
+       "kind": "Need"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Transport",
+       "icon": "🚇",
+       "tag": "🚇 Transport",
+       "share": 7,
+       "kind": "Need"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Shopping",
+       "icon": "🛍️",
+       "tag": "🛍️ Shopping",
+       "share": 10,
+       "kind": "Want"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Bills",
+       "icon": "🧾",
+       "tag": "🧾 Bills",
+       "share": 20,
+       "kind": "Need"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Fun",
+       "icon": "🎬",
+       "tag": "🎬 Fun",
+       "share": 8,
+       "kind": "Want"
+      },
+      {
+       "tpl": "daily",
+       "cat": "Health",
+       "icon": "💊",
+       "tag": "💊 Health",
+       "share": 5,
+       "kind": "Need"
+      }
+     ]
+    }
    }
   },
   "actions": {
@@ -6647,7 +6790,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/templates"
+        "@path": "/view/budget_plans"
        },
        "where": {
         "tpl": {
@@ -7764,14 +7907,6 @@
     "debts": "number",
     "net": "number"
    },
-   "templates": {
-    "tpl": "text",
-    "cat": "text",
-    "icon": "text",
-    "tag": "text",
-    "share": "number",
-    "kind": "text"
-   },
    "moves": {
     "name": "text",
     "amount": "number",
@@ -7979,8 +8114,7 @@
     "deposits",
     "people",
     "rates",
-    "worthlog",
-    "templates"
+    "worthlog"
    ],
    "widget": [
     {
@@ -9313,15 +9447,15 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@call": "isEmpty",
+             "@call": "gt",
              "args": {
-              "value": {
+              "a": {
                "@path": "orig"
-              }
+              },
+              "b": 0
              }
             },
-            "then": "",
-            "else": {
+            "then": {
              "@call": "concat",
              "args": {
               "values": [
@@ -9335,7 +9469,8 @@
                }
               ]
              }
-            }
+            },
+            "else": ""
            }
           }
          ]
@@ -10243,7 +10378,7 @@
        "remind": true,
        "remind_days": 3,
        "auto_snapshot": true,
-       "me": "Alex"
+       "me": ""
       },
       "people": [
        {
@@ -10383,161 +10518,6 @@
         "assets": 11188.5,
         "debts": 7212.3,
         "net": 3976.2
-       }
-      ],
-      "templates": [
-       {
-        "id": "t1",
-        "tpl": "zero",
-        "cat": "Rent",
-        "icon": "🏠",
-        "tag": "🏠 Rent",
-        "share": 35,
-        "kind": "Need"
-       },
-       {
-        "id": "t2",
-        "tpl": "zero",
-        "cat": "Groceries",
-        "icon": "🛒",
-        "tag": "🛒 Groceries",
-        "share": 18,
-        "kind": "Need"
-       },
-       {
-        "id": "t3",
-        "tpl": "zero",
-        "cat": "Utilities",
-        "icon": "💡",
-        "tag": "💡 Utilities",
-        "share": 8,
-        "kind": "Need"
-       },
-       {
-        "id": "t4",
-        "tpl": "zero",
-        "cat": "Transport",
-        "icon": "🚇",
-        "tag": "🚇 Transport",
-        "share": 7,
-        "kind": "Need"
-       },
-       {
-        "id": "t5",
-        "tpl": "zero",
-        "cat": "Health",
-        "icon": "💊",
-        "tag": "💊 Health",
-        "share": 4,
-        "kind": "Need"
-       },
-       {
-        "id": "t6",
-        "tpl": "zero",
-        "cat": "Fun",
-        "icon": "🎬",
-        "tag": "🎬 Fun",
-        "share": 8,
-        "kind": "Want"
-       },
-       {
-        "id": "t7",
-        "tpl": "zero",
-        "cat": "Savings",
-        "icon": "🏦",
-        "tag": "🏦 Savings",
-        "share": 15,
-        "kind": "Save"
-       },
-       {
-        "id": "t8",
-        "tpl": "zero",
-        "cat": "Buffer",
-        "icon": "🛟",
-        "tag": "🛟 Buffer",
-        "share": 5,
-        "kind": "Save"
-       },
-       {
-        "id": "t9",
-        "tpl": "split",
-        "cat": "Needs",
-        "icon": "🧱",
-        "tag": "🧱 Needs",
-        "share": 50,
-        "kind": "Need"
-       },
-       {
-        "id": "t10",
-        "tpl": "split",
-        "cat": "Wants",
-        "icon": "🎈",
-        "tag": "🎈 Wants",
-        "share": 30,
-        "kind": "Want"
-       },
-       {
-        "id": "t11",
-        "tpl": "split",
-        "cat": "Savings",
-        "icon": "🏦",
-        "tag": "🏦 Savings",
-        "share": 20,
-        "kind": "Save"
-       },
-       {
-        "id": "t12",
-        "tpl": "daily",
-        "cat": "Food",
-        "icon": "🍜",
-        "tag": "🍜 Food",
-        "share": 25,
-        "kind": "Need"
-       },
-       {
-        "id": "t13",
-        "tpl": "daily",
-        "cat": "Transport",
-        "icon": "🚇",
-        "tag": "🚇 Transport",
-        "share": 7,
-        "kind": "Need"
-       },
-       {
-        "id": "t14",
-        "tpl": "daily",
-        "cat": "Shopping",
-        "icon": "🛍️",
-        "tag": "🛍️ Shopping",
-        "share": 10,
-        "kind": "Want"
-       },
-       {
-        "id": "t15",
-        "tpl": "daily",
-        "cat": "Bills",
-        "icon": "🧾",
-        "tag": "🧾 Bills",
-        "share": 20,
-        "kind": "Need"
-       },
-       {
-        "id": "t16",
-        "tpl": "daily",
-        "cat": "Fun",
-        "icon": "🎬",
-        "tag": "🎬 Fun",
-        "share": 8,
-        "kind": "Want"
-       },
-       {
-        "id": "t17",
-        "tpl": "daily",
-        "cat": "Health",
-        "icon": "💊",
-        "tag": "💊 Health",
-        "share": 5,
-        "kind": "Need"
        }
       ],
       "cdraft": {
@@ -10750,9 +10730,29 @@
        "id": "title",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "${formatCurrency(value: ${/view/s/list_total}, currency: ${/settings/currency})} in ${/view/s/list_n} entries"
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/view/s/list_n"
+           },
+           "b": 1
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "${formatCurrency(value: ${/view/s/list_total}, currency: ${/settings/currency})} in 1 entry"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "${formatCurrency(value: ${/view/s/list_total}, currency: ${/settings/currency})} in ${/view/s/list_n} entries"
+          }
+         }
         }
        },
        "variant": "caption",
@@ -10915,7 +10915,20 @@
        "value": {
         "@path": "/ui/w"
        },
-       "variant": "mutuallyExclusive"
+       "variant": "mutuallyExclusive",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/people"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "list",
@@ -11002,15 +11015,15 @@
            "@call": "if",
            "args": {
             "condition": {
-             "@call": "isEmpty",
+             "@call": "gt",
              "args": {
-              "value": {
+              "a": {
                "@path": "orig"
-              }
+              },
+              "b": 0
              }
             },
-            "then": "",
-            "else": {
+            "then": {
              "@call": "concat",
              "args": {
               "values": [
@@ -11024,7 +11037,8 @@
                }
               ]
              }
-            }
+            },
+            "else": ""
            }
           }
          ]
@@ -11588,7 +11602,22 @@
              "b": 0
             }
            },
-           "then": "You are over your budget for the month.",
+           "then": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@path": "/view/s/budget"
+               },
+               "b": 0
+              }
+             },
+             "then": "You are over your budget for the month.",
+             "else": ""
+            }
+           },
            "else": {
             "@call": "formatString",
             "args": {
@@ -14347,7 +14376,12 @@
         "@path": "/ui/pname"
        },
        "variant": "shortText",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "add_person"
+        }
+       }
       },
       {
        "id": "pn_b",
@@ -15016,8 +15050,8 @@
         "f_conv",
         "f_cat",
         "f_who",
-        "f_name",
         "f_hint",
+        "f_name",
         "b_all",
         "f_date",
         "f_note",
@@ -18329,16 +18363,6 @@
       "assets": 0,
       "debts": 0,
       "net": 0
-     }
-    ],
-    "templates": [
-     {
-      "tpl": "x",
-      "cat": "x",
-      "icon": "x",
-      "tag": "x",
-      "share": 0,
-      "kind": "x"
      }
     ],
     "moves": [

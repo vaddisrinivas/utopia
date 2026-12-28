@@ -155,6 +155,12 @@ describe("an update that asks for more, built into Utopia", () => {
     const { mayNow } = await import("@utopia/device/askFirst");
     for (let i = 0; i < 2; i++) { const go = mayNow("trial", ["permissions:biometrics"]); await settle(); expect(question()).toBeTruthy(); answer(false); expect(await go).toContain("may not use"); }
   });
+  it("Not now says what is off and where to turn it on, not that something stopped halfway", async () => {
+    const rt = (await updated()).current.runtime!, said: string[] = [];
+    (rt as unknown as { host: { toast: (m: string) => void } }).host.toast = (m) => said.push(m);
+    await act(async () => { const go = rt.call("think"); await wait(); answer(false); await go; });
+    expect(said).toEqual(["trial may not use AI: turn it on in Settings"]);
+  });
   it("ten syncs change nothing in the open app", async () => {
     const app = await updated(), { gen, runtime } = app.current;
     for (let i = 0; i < 10; i++) await act(async () => tell());
@@ -224,19 +230,6 @@ it("an unsigned starter (Money): the start puts it in and it opens with its data
   expect(library.openAsks("trial")).toEqual(["uses:lender/notes"]);
 });
 
-it("a starter that lost its yes on 2.8.7, because a sync brought the newer file first, opens on 2.8.8 with its data and everything off; one never opened here still asks first", async () => {
-  const { offerMissing } = await import("@utopia/runtime/startersKept");
-  starters = [make("trial", "new", { uses: ["lender/notes"] }), make("fresh", "new")];
-  starters.forEach((p) => library.install(p)); library.save("trial", { notes: [{ id: "1" }] } as never); library.opened("trial"); // as 2.8.7 left it: the new file, the data, no yes and no note of one
-  expect([library.granted("trial"), library.waits("trial")]).toEqual([false, false]);
-  offerMissing(starters, false); // the first start of 2.8.8
-  const app = await start();
-  expect(app.current.runtime?.data).toMatchObject({ notes: [{ id: "1" }] });
-  expect(library.mayUse("trial")!.utopia).toMatchObject({ permissions: [], uses: [] });
-  expect(library.granted("fresh")).toBe(false);
-  library.revoke("trial"); offerMissing(starters, false);
-  expect(library.granted("trial")).toBe(false); // the person's own no is not undone at the next start
-});
 it("on 2.8.8 a sync that brings a starter this build doesn't have yet leaves it waiting; the build that ships it gives the earlier yes back", async () => {
   library.install(make("trial", "old")); library.grant("trial"); library.save("trial", { notes: [{ id: "1" }] } as never);
   const next = make("trial", "new", { uses: ["lender/notes"] }), snap = library.snapshot() as never as { apps: Record<string, UtopiaPackage> };
@@ -286,9 +279,9 @@ describe("a backup put back brings an older built-in app", () => {
   const backup = (...apps: UtopiaPackage[]) => JSON.stringify({ utopia: "backup", v: 1, at: 1, order: apps.map((p) => p.utopia.id), apps: fileApps(Object.fromEntries(apps.map((p) => [p.utopia.id, p]))), data: Object.fromEntries(apps.map((p) => [p.utopia.id, { note287: "from the backup" }])), grants: Object.fromEntries(apps.map((p) => [p.utopia.id, true])), folders: [], pinned: [] });
   /** Utopia starts, as src/app/_layout.tsx has it. */
   const starts = async () => {
-    const { asKept, noteKept, offerMissing } = await import("@utopia/runtime/startersKept");
+    const { asKept, noteKept } = await import("@utopia/runtime/startersKept");
     for (const p of asKept(starters)) { const have = library.get(p.utopia.id); if (have && rev(have) !== rev(p) && !library.signer(p.utopia.id)) library.install(p); if (have) library.hold(p.utopia.id, starters); }
-    noteKept(starters); offerMissing(starters, false);
+    noteKept(starters);
   };
   /** A device on this version that was given its built-in apps, with a yes to all of each. */
   const has = async (...ids: string[]) => { starters = ids.map(today); starters.forEach((p) => library.install(p)); await starts(); for (const id of ids) { library.revoke(id); library.grant(id); expect(library.openAsks(id)).toEqual([]); } };

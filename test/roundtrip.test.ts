@@ -1,6 +1,6 @@
 // Reading and writing keeps what it doesn't understand (U063): extension keys and unknown keys survive every tool that rewrites an app file.
-import { compile } from "../scripts/lib/catalog";
-import { readFileSync, readdirSync } from "node:fs";
+import { compile, keptFiles } from "../scripts/lib/catalog";
+import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { canonical, rename } from "@utopia/spec/src/refactor";
@@ -29,7 +29,7 @@ describe("round trips keep unknown and extension keys", () => {
     }), { numRuns: 40 });
   });
   it("every app in apps/ is unchanged by canonical → JSON → canonical, in content", () => {
-    for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json")).slice(0, 120)) {
+    for (const f of keptFiles().slice(0, 120)) {
       const a = JSON.parse(readFileSync(`apps/${f}`, "utf8"));
       expect(JSON.parse(JSON.stringify(canonical(a))), f).toEqual(a);
     }

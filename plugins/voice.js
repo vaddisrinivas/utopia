@@ -72,6 +72,24 @@ const shortcutsXml = (scheme, pkg) => `<?xml version="1.0" encoding="utf-8"?>
 </shortcuts>
 `;
 
+// The pictures of the launcher's long-press places (packages/native/quickActions.ts), `place_<screen>`: Material Design Icons' own outlines
+// (Pictogrammers, Apache-2.0; the app's one icon set) on the app icon's colour. Only named from JS, so they are kept from the resource shrinker.
+const PLACES = {
+  create: "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z",
+  discover: "M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z",
+  inbox: "M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M14,21A2,2 0 0,1 12,23A2,2 0 0,1 10,21",
+  chat: "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2Z",
+};
+const ANDROID = 'xmlns:android="http://schemas.android.com/apk/res/android"', made = (body) => `<?xml version="1.0" encoding="utf-8"?>\n<!-- Made by plugins/voice.js -->\n${body}\n`;
+function placePictures(bg) {
+  const out = { "raw/utopia_keep.xml": made('<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/place_*" />') };
+  for (const [id, d] of Object.entries(PLACES)) {
+    out[`drawable/place_${id}_mark.xml`] = made(`<vector ${ANDROID} android:width="108dp" android:height="108dp" android:viewportWidth="54" android:viewportHeight="54"><group android:translateX="15" android:translateY="15"><path android:fillColor="#FFFFFF" android:pathData="${d}" /></group></vector>`);
+    out[`drawable/place_${id}.xml`] = made(`<adaptive-icon ${ANDROID}><background><color android:color="${bg}" /></background><foreground android:drawable="@drawable/place_${id}_mark" /></adaptive-icon>`);
+  }
+  return out;
+}
+
 const android = (config) => {
   config = withAndroidManifest(config, (c) => {
     const main = AndroidConfig.Manifest.getMainActivityOrThrow(c.modResults);
@@ -79,7 +97,8 @@ const android = (config) => {
     return c;
   });
   return withDangerousMod(config, ["android", (c) => {
-    const dir = path.join(c.modRequest.platformProjectRoot, "app/src/main/res/xml");
+    const res = path.join(c.modRequest.platformProjectRoot, "app/src/main/res"), dir = path.join(res, "xml");
+    for (const [name, body] of Object.entries(placePictures(c.android.adaptiveIcon?.backgroundColor ?? "#000000"))) { fs.mkdirSync(path.dirname(path.join(res, name)), { recursive: true }); fs.writeFileSync(path.join(res, name), body); }
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "shortcuts.xml"), shortcutsXml(c.scheme, c.android.package));
     return c;
@@ -88,3 +107,4 @@ const android = (config) => {
 
 module.exports = (config) => android(ios(config));
 module.exports.commandsSwift = commandsSwift;
+module.exports.placePictures = placePictures;

@@ -38,6 +38,8 @@ const inDate = (c: X509Certificate) => Date.parse(c.validFrom) <= Date.now() && 
 if (!cert.verify(root.publicKey)) stop("the certificate was not signed by the root the shell holds");
 if (!cert.checkPrivateKey(key)) stop("the key does not belong to the certificate");
 if (!inDate(cert)) stop(`the certificate is valid ${cert.validFrom} to ${cert.validTo} only`);
+const left = Math.floor((Date.parse(cert.validTo) - Date.now()) / 864e5);
+if (left < 90) console.log(`WARN the yearly certificate ends in ${left} days (${cert.validTo}): then no phone takes an update and a new install can't open. Renew it: docs/maintainer/without-a-release.md`);
 // the date inside the update decides what is newer: a wrong clock here holds every later update back
 if (!dry) {
   const served = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(10_000) }).then((r) => Date.parse(r.headers.get("date") ?? ""), () => NaN);
@@ -56,12 +58,13 @@ for (const platform of ["ios", "android"]) {
   const runtime: string = set[platform].runtimeVersion, names: string[] = [];
   // the hash is the name; a .js name is what a host compresses (the phone tells bytecode from text by its first bytes)
   // the CDN in front of the site rewrites every *.html it serves, so such a file is .bin there (the phone saves it as fileExtension says)
-  const put = (path: string, id: string, ext: string, contentType: string) => {
+  // a phone stores files by key and never downloads one it holds, so the key has to change with the code
+  const put = (path: string, id: string | undefined, ext: string, contentType: string) => {
     const data = readFileSync(join(work, path)), hash = createHash("sha256").update(data).digest("base64url"), name = `${hash}.${ext === "html" ? "bin" : ext}`;
     files.set(name, data); names.push(name);
-    return { hash, key: id, contentType, fileExtension: `.${ext === "js" ? "bundle" : ext}`, url: `${url}/files/${name}` };
+    return { hash, key: id ?? `bundle-${hash}`, contentType, fileExtension: `.${ext === "js" ? "bundle" : ext}`, url: `${url}/files/${name}` };
   };
-  const launchAsset = put(exported[platform].bundle, `bundle-${runtime}`, "js", "application/javascript");
+  const launchAsset = put(exported[platform].bundle, undefined, "js", "application/javascript");
   const assets = exported[platform].assets.map((x: { path: string; ext: string }) => put(x.path, basename(x.path), x.ext, "application/octet-stream"));
   // metadata stays empty: an unsigned filter could otherwise make room for an older update (ADR 0174)
   const body = Buffer.from(JSON.stringify({ id: randomUUID(), createdAt: new Date().toISOString(), runtimeVersion: runtime, launchAsset, assets, metadata: {}, extra: { expoClient: config } }));

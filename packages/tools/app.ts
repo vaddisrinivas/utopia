@@ -10,9 +10,12 @@ const LOOK: Record<Group, [string, string]> = {
 };
 const label = (f: Field) => f.label ?? f.name.replace(/[-_]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
+/** Where a field's value is kept: a password or key only until the app closes (/$session is never saved or synced). */
+const at = (f: Field) => `/${f.kind === "secret" ? "$session" : "in"}/${f.name}`;
+
 /** A tool becomes an ordinary Utopia app: a form from its inputs, a Run button, the result with Copy / Share. */
 export function toolApp(t: ToolInfo): UtopiaPackage {
-  const [icon, color] = LOOK[t.group], files = t.in.some((f) => f.kind === "file" || f.kind === "files");
+  const [icon, color] = LOOK[t.group], files = t.in.some((f) => f.kind === "file" || f.kind === "files"), secrets = t.in.filter((f) => f.kind === "secret");
   const comps: Record<string, unknown>[] = [], kids: string[] = [], add = (c: Record<string, unknown>, top = true) => (comps.push(c), top && kids.push(String(c.id)));
   const txt = (id: string, text: unknown) => add({ id, component: "Text", text }, false);
   const btn = (id: string, text: string, event: string, primary = false, context?: object) => (txt(`${id}_t`, text), add({ id, component: "Button", child: `${id}_t`, action: { event: { name: event, ...(context && { context }) } }, ...(primary && { variant: "primary" }) }, false), id);
@@ -21,7 +24,7 @@ export function toolApp(t: ToolInfo): UtopiaPackage {
   add({ id: "title", component: "Text", text: `# ${icon} ${t.name}` });
   if (t.summary) add({ id: "about", component: "Text", text: t.summary });
   t.in.forEach((f, n) => {
-    const id = `f${n}`, path = { "@path": `/in/${f.name}` };
+    const id = `f${n}`, path = { "@path": at(f) };
     if (f.value !== undefined) data[f.name] = f.kind === "choice" ? [f.value] : f.value;
     if (f.kind === "choice") add({ id, component: "ChoicePicker", label: label(f), displayStyle: "chips", variant: "mutuallyExclusive", value: path, options: (f.options ?? []).map((o) => ({ label: o, value: o })) });
     else if (f.kind === "bool") add({ id, component: "CheckBox", label: label(f), value: path });
@@ -43,14 +46,14 @@ export function toolApp(t: ToolInfo): UtopiaPackage {
     utopia: {
       v: 1, id: slug(t.id), icon, color, category: "Tools", permissions: files ? ["files", "share"] : ["share"],
       actions: {
-        run: [{ set: "/out", to: { text: "Running…", files: [] } }, { native: "tool", args: { id: t.id, input: { "@path": "/in" } }, into: "/out" }],
-        clear: [{ set: "/out", to: { text: "", files: [] } }],
+        run: [{ set: "/out", to: { text: "Running…", files: [] } }, { native: "tool", args: { id: t.id, input: secrets.length ? Object.fromEntries(t.in.map((f) => [f.name, { "@path": at(f) }])) : { "@path": "/in" } }, into: "/out" }],
+        clear: [{ set: "/out", to: { text: "", files: [] } }, ...secrets.map((f) => ({ set: at(f), to: "" }))],
         ...(files && { pick: [{ native: "pickFile", into: "/in/${/$event/field}" }] }),
         copy: [{ native: "clipboard", args: { "@path": "/out/text" } }, { toast: "Copied" }],
         share: [{ native: "shareFile", args: { "@path": "/out" } }],
       },
     },
-    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { in: data, out: { text: "", files: [] } }, components: [{ id: "root", component: "Column", children: kids }, ...comps] } }],
+    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { in: data, out: { text: "", files: [] }, ...(secrets.length && { $session: Object.fromEntries(secrets.map((f) => [f.name, ""])) }) }, components: [{ id: "root", component: "Column", children: kids }, ...comps] } }],
   } as unknown as UtopiaPackage;
 }
 

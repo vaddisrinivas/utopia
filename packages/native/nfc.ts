@@ -2,6 +2,7 @@
 // {cancel: true}, leaving the app's screen, or the app going to the background ends the wait, and a tag held after that is left alone.
 import { UserError, w } from "@utopia/util/say";
 import { hold } from "@utopia/util/held";
+import { unutf8 } from "@utopia/util/bytes";
 import { wait } from "@utopia/util/waiting";
 import { defineNative, type Call } from "./registry";
 import { isAndroid, isIOS } from "@utopia/util/platform";
@@ -36,6 +37,11 @@ async function session(app: string, prompt: string, work: (ended: AbortSignal) =
 
 type Reader = { scan(o: { signal: AbortSignal }): Promise<void>; write(m: unknown, o: { signal: AbortSignal }): Promise<void>; onreading: (e: { serialNumber: string; message: { records: { data: DataView }[] } }) => void; onreadingerror: () => void };
 
+/** What a record says: a text and a link have a form of their own, a contact card or an app's record is plain text. */
+const recordText = ({ uri, text }: Awaited<ReturnType<typeof driver.nfc>>["Ndef"], rec: { type: unknown; payload: unknown }) => {
+  const type = String.fromCharCode(...(rec.type as number[])), bytes = Uint8Array.from(rec.payload as number[]);
+  return type === "U" ? uri.decodePayload(bytes) : type === "T" ? text.decodePayload(bytes) : unutf8(bytes);
+};
 defineNative("nfc", { run: async ({ a, web, app }: Call) => {
   // write: "<text or url>" writes a tag; otherwise hold a tag to read → {id, text} (text records and links).
   // A url like utopia://run/<app>/<action> written here opens Utopia and runs it through the action links (same consent).
@@ -71,7 +77,7 @@ defineNative("nfc", { run: async ({ a, web, app }: Call) => {
       await N.default.writeNdefMessage(msg);
       return "written";
     }
-    const tag = await N.default.getTag(), rec = tag?.ndefMessage?.[0], bytes = rec ? Uint8Array.from(rec.payload as number[]) : null;
-    return { id: tag?.id ?? "", text: !bytes ? "" : String.fromCharCode(...(rec!.type as number[])) === "U" ? N.Ndef.uri.decodePayload(bytes) : N.Ndef.text.decodePayload(bytes) };
+    const tag = await N.default.getTag(), rec = tag?.ndefMessage?.[0];
+    return { id: tag?.id ?? "", text: rec ? recordText(N.Ndef, rec) : "" };
   });
 } });

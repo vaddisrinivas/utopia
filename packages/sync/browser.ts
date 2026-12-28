@@ -20,8 +20,8 @@ export async function giveFile(uri: string, name: string, mime = ""): Promise<"s
       return await w.close(), "saved";
     }
   } catch (e) {
-    if (!aborted(e)) throw e;
-    return "cancelled"; // the person closed the sheet: nothing went out
+    if (aborted(e)) return "cancelled"; // the person closed the sheet: nothing went out
+    if (!/^(NotAllowed|Security)Error$/.test((e as Error).name)) throw e; // too long after the tap for a sheet (a large file): a plain download still goes
   }
   Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }).click();
   return "downloaded";

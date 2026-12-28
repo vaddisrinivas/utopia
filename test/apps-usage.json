@@ -8,6 +8,9 @@
   "habits"
  ],
  "test/agentic-validate.test.tsx": "all",
+ "test/agents-run.test.ts": [
+  "agents-studio"
+ ],
  "test/agents-studio.test.ts": [
   "agents-studio"
  ],
@@ -39,13 +42,13 @@
   "notes"
  ],
  "test/appframe.test.tsx": [
-  "habits"
+  "habits",
+  "system/appframe"
  ],
  "test/applock-screen.test.tsx": [
   "habits"
  ],
  "test/applock.test.ts": "all",
- "test/apps-parity.test.ts": "none",
  "test/apps-run.tsx": "all",
  "test/apps-usage.test.ts": "all",
  "test/arSceneDoc.test.tsx": [
@@ -81,6 +84,8 @@
  "test/back-forth.test.ts": [
   "audio-loop"
  ],
+ "test/backup-files.test.ts": "all",
+ "test/backup-proof.test.ts": "all",
  "test/backup.test.ts": "all",
  "test/backupSlot.test.ts": [
   "habits"
@@ -117,15 +122,12 @@
  "test/clock.test.ts": [
   "habits"
  ],
- "test/collection-branches.test.ts": [
-  "system/removed"
- ],
  "test/commands.test.ts": [
   "habits"
  ],
- "test/conflicts.test.ts": [
-  "habits",
-  "my-day"
+ "test/conflicts.test.ts": "all",
+ "test/connections-again.test.ts": [
+  "system/connections"
  ],
  "test/consent-288.test.ts": "all",
  "test/consent-absent.test.ts": "all",
@@ -141,6 +143,9 @@
   "system/nav"
  ],
  "test/corpus.test.ts": "none",
+ "test/corrupt-key.test.ts": [
+  "habits"
+ ],
  "test/counted-287.test.ts": "none",
  "test/counted-taps.test.ts": "none",
  "test/coveredApp.test.tsx": "all",
@@ -172,10 +177,7 @@
  "test/dataloss/form-move.test.ts": [
   "habits"
  ],
- "test/dataloss/from287.test.ts": [
-  "habits",
-  "money"
- ],
+ "test/dataloss/from289.test.ts": "all",
  "test/dataloss/fullstore.test.ts": [
   "habits"
  ],
@@ -198,9 +200,10 @@
  "test/dataloss/share-answers-own-sync.test.ts": "all",
  "test/dataloss/share-answers-workspace-own-sync.test.ts": "all",
  "test/dataloss/share-answers-workspace.test.ts": "all",
- "test/dataloss/share287.test.ts": [
+ "test/dataloss/share289.test.ts": [
   "habits"
  ],
+ "test/dataloss/starting-lists.test.ts": "all",
  "test/dataloss/sys-own.test.ts": "all",
  "test/dataloss/twoTabs.test.ts": [
   "habits"
@@ -217,6 +220,7 @@
  ],
  "test/device-over-places.test.ts": "all",
  "test/device-removal.test.ts": [
+  "habits",
   "system/devices",
   "system/storage"
  ],
@@ -268,6 +272,8 @@
  "test/examples-leave.test.ts": [
   "habits"
  ],
+ "test/export-all.test.ts": "all",
+ "test/export-zip.test.ts": "all",
  "test/family-faults.test.ts": "all",
  "test/family-food-health.test.ts": "all",
  "test/family-keeps.test.ts": "all",
@@ -286,6 +292,7 @@
  "test/find.test.ts": "all",
  "test/findcode.test.ts": "all",
  "test/first-data.test.ts": "all",
+ "test/first-line.test.tsx": "all",
  "test/firstrun3.test.ts": [
   "system/sections"
  ],
@@ -302,6 +309,7 @@
  "test/flow-review.test.ts": [
   "workflows"
  ],
+ "test/flow-webhook.test.ts": "none",
  "test/flows.test.ts": [
   "workflows"
  ],
@@ -329,8 +337,18 @@
   "notes"
  ],
  "test/fuzz.test.ts": "all",
+ "test/gallery.test.ts": [
+  "habits"
+ ],
  "test/game.test.ts": "none",
+ "test/games-chips.test.ts": [
+  "system/games"
+ ],
+ "test/gate.test.ts": "all",
  "test/gen3.test.ts": "all",
+ "test/geofence.test.ts": [
+  "system/features"
+ ],
  "test/golden-run.ts": "none",
  "test/gradient-ink.test.ts": [
   "lexi-hunt"
@@ -338,6 +356,7 @@
  "test/gridlayout-buttons.test.tsx": [
   "workspace-simple"
  ],
+ "test/heading-row.test.ts": "all",
  "test/headlessHunt.test.ts": "all",
  "test/held-whole-way.test.ts": [
   "habits",
@@ -352,6 +371,9 @@
  "test/home-layout.test.tsx": "all",
  "test/home-once.test.ts": "all",
  "test/home-page.test.tsx": "all",
+ "test/home-picker.test.ts": [
+  "system/start"
+ ],
  "test/home-sample.test.ts": "all",
  "test/home-today-reach.test.ts": "all",
  "test/home-workspaces-link.test.ts": [
@@ -360,6 +382,9 @@
  "test/hooks.test.ts": "all",
  "test/household.test.ts": [
   "household-os"
+ ],
+ "test/hunt-ui.test.tsx": [
+  "my-day"
  ],
  "test/icon-override.test.tsx": [
   "notes"
@@ -377,9 +402,13 @@
   "notes"
  ],
  "test/install.test.ts": "all",
+ "test/ios-while-open.test.ts": [
+  "system/features"
+ ],
  "test/journeys/journeys.test.ts": [
   "habits"
  ],
+ "test/kept.test.ts": "all",
  "test/keys-backup.test.ts": [
   "habits"
  ],
@@ -404,10 +433,16 @@
  "test/limits.test.ts": [
   "habits"
  ],
+ "test/link-field.test.tsx": [
+  "system/discover"
+ ],
  "test/linked.test.ts": "all",
  "test/links.test.ts": "all",
  "test/lint-props.test.ts": "all",
  "test/lists.test.ts": [
+  "habits"
+ ],
+ "test/lock-nokey.test.ts": [
   "habits"
  ],
  "test/lock-relay.test.ts": [
@@ -460,6 +495,9 @@
  "test/money-input.test.ts": [
   "money"
  ],
+ "test/money-languages.test.ts": [
+  "money"
+ ],
  "test/moved-apps.test.ts": "none",
  "test/moved-stock.test.ts": "none",
  "test/my-day.test.ts": "all",
@@ -487,9 +525,7 @@
  "test/notes-open.test.ts": [
   "notes"
  ],
- "test/notes-templates-n3.test.ts": [
-  "notes"
- ],
+ "test/notes-templates-n3.test.ts": "all",
  "test/notion-bridge.test.ts": [
   "notes"
  ],
@@ -511,7 +547,7 @@
  "test/one-search-box.test.ts": "all",
  "test/open-asks.test.tsx": "all",
  "test/open-running.test.ts": "all",
- "test/oplog.test.ts": "all",
+ "test/outside-names.test.ts": "none",
  "test/own-form.test.tsx": "all",
  "test/own-lock-cover.test.tsx": "all",
  "test/own-lock-ui.test.tsx": "all",
@@ -564,10 +600,14 @@
  "test/phone-search.test.ts": "all",
  "test/pick-called-off.test.ts": "all",
  "test/pickers-empty.test.tsx": "all",
+ "test/play.test.ts": "none",
  "test/presets-apply.test.ts": "all",
  "test/proof-rows.test.ts": "all",
  "test/publish-kinds.test.ts": "all",
  "test/publisher.test.ts": "all",
+ "test/questions-289.test.ts": [
+  "habits"
+ ],
  "test/quick-search.test.ts": [
   "system/quick"
  ],
@@ -584,7 +624,14 @@
  "test/relay-cut.test.ts": [
   "habits"
  ],
+ "test/reminder-open.test.tsx": [
+  "my-day"
+ ],
+ "test/reminder-tap.test.ts": "all",
  "test/removed-apps.test.ts": [
+  "habits"
+ ],
+ "test/report.test.tsx": [
   "habits"
  ],
  "test/retired.test.ts": "all",
@@ -606,6 +653,9 @@
   "habits"
  ],
  "test/save-answer.test.tsx": "all",
+ "test/save-wait.test.ts": [
+  "reward-chart"
+ ],
  "test/sceneContract.test.ts": [
   "fitness"
  ],
@@ -617,11 +667,6 @@
   "notes"
  ],
  "test/script-sandbox.test.ts": "all",
- "test/sdk.test.ts": [
-  "action-items",
-  "notes",
-  "system/nav"
- ],
  "test/secrets.test.ts": [
   "notes"
  ],
@@ -634,6 +679,9 @@
  ],
  "test/settings-controls.test.ts": "all",
  "test/settings-tree.test.ts": "all",
+ "test/settings-words.test.ts": [
+  "system/storage"
+ ],
  "test/share-offline.test.ts": [
   "habits"
  ],
@@ -644,10 +692,12 @@
  "test/shared-files.test.ts": "all",
  "test/shared-library.test.ts": "all",
  "test/shared-poll-race.test.ts": "all",
+ "test/shared-screen-state.test.ts": "all",
  "test/shell-logic.test.ts": "none",
  "test/shipped-apps.test.tsx": [
   "notes"
  ],
+ "test/shipped-lists.test.ts": "none",
  "test/short-form-lsp.test.ts": [
   "client-jobs"
  ],
@@ -688,7 +738,7 @@
  "test/storage-backends.test.ts": [
   "habits"
  ],
- "test/style.test.ts": "none",
+ "test/style.test.ts": "all",
  "test/support/families.ts": "all",
  "test/sw-offline.test.ts": "none",
  "test/switches.test.ts": "all",
@@ -701,11 +751,16 @@
  "test/syncStatus.test.ts": [
   "habits"
  ],
+ "test/sys-action-paths.test.ts": "all",
  "test/sys-apps-privacy-backup.test.tsx": "all",
  "test/sys-lazy.test.ts": "all",
+ "test/sys-notes-kept.test.ts": [
+  "system/appsettings"
+ ],
  "test/sys-screens-draw.test.tsx": "all",
  "test/sys-screens.test.tsx": [
-  "habits"
+  "habits",
+  "notes"
  ],
  "test/system-actions-reserved.test.ts": "all",
  "test/system-apps.test.tsx": "none",
@@ -716,6 +771,7 @@
   "timetrack-weekly-hours"
  ],
  "test/targets.test.ts": "all",
+ "test/tick-in-view.test.tsx": "all",
  "test/timeline.test.tsx": [
   "studio-os"
  ],
@@ -724,10 +780,14 @@
   "travel"
  ],
  "test/travel.test.tsx": "all",
+ "test/tv-appbar.test.tsx": [
+  "food"
+ ],
  "test/two-screens.test.tsx": "all",
  "test/typed-allapps.test.ts": "all",
  "test/typed-libs.test.tsx": "all",
  "test/typed-quick.test.tsx": "all",
+ "test/typing-redraws.test.tsx": "all",
  "test/undo-note.test.tsx": "all",
  "test/undo.test.tsx": "all",
  "test/unique-ids.test.ts": "none",
@@ -767,5 +827,6 @@
  "test/wr2-wiring.test.ts": "all",
  "test/wr3-library.test.ts": [
   "habits"
- ]
+ ],
+ "test/zip-screens.test.tsx": "all"
 }

@@ -1,0 +1,1 @@
+{ "bundle": { "resources": { "../../LICENSE": "LICENSE.txt", "target/notices.html": "THIRD-PARTY.html" } } }

@@ -22,22 +22,18 @@ vi.stubGlobal("fetch", async (url: string, init?: { method?: string; body?: stri
   return { ok: true, status: 200, json: async () => ({ rev: rev + 1 }) }; // as scripts/relay.mts answers
 });
 const { library, laneLimit } = await import("@utopia/device/device");
-const { space } = await import("@utopia/runtime/session/sync");
 const { parsePackage } = await import("@utopia/runtime/package");
 const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")));
 
 // saves ask for a background round 1.5 s later (syncSoon); on a busy machine it ran inside the window below, and its reads were counted against the dead round
 vi.spyOn(library, "syncSoon").mockImplementation(() => undefined as never);
 
-it.each([
-  ["the first read", (url: string) => url.endsWith(space(library.vaultCode()).id)], // the v1 space, read first inside the round
-  ["the delta read", (url: string) => url.includes("?since=")],
-])("a round stalled at %s releases the lane, the next one syncs, and the late finish does nothing", async (_at, at) => {
+it("a round stalled at its first read releases the lane, the next one syncs, and the late finish does nothing", async () => {
   library.install(habits);
   library.save("habits", { habits: [{ id: "a", name: "Run" }] });
   library.setSync({ relay: "http://relay.test", code: library.vaultCode() });
   laneLimit.ms = 300;
-  hang = at;
+  hang = (url) => url.includes("?since=");
   release = () => { throw new Error("the stall was never reached"); };
   await expect(library.syncRelay()).rejects.toThrow(/took too long/);
   hang = undefined;

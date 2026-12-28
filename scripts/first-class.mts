@@ -11,6 +11,7 @@
 //   npx tsx scripts/first-class.mts --check    exit 1 when either is out of date (test/first-class.test.ts holds the ratchet)
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MANIFESTS } from "@utopia/capabilities/registry.gen";
@@ -59,7 +60,7 @@ const INHERIT: Partial<Record<Fine, Fine>> = { ipados: "ios", tvAndroid: "androi
 
 // ---- the generic bridges (a cell it would fill points here) ---------------------------------------------------------------------------------------------------
 export const BRIDGES: Record<string, { name: string; libs: string; effort: number; note: string }> = {
-  tauri: { name: "Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow)", libs: "tauri (Apache-2.0/MIT); plugins notification, dialog, fs, clipboard-manager, global-shortcut, deep-link, autostart, os (Apache-2.0/MIT); btleplug / tauri-plugin-blec (MIT/Apache-2.0); tauri-plugin-serialplugin (MIT); tts (MIT); windows-rs (MIT/Apache-2.0) for Hello, geolocation, share", effort: 4, note: "one shell, one bridge file per op as desktop/mac/ops does" },
+  tauri: { name: "Tauri 2 desktop shell for Windows and Linux", libs: "tauri (Apache-2.0/MIT); plugins notification, dialog, fs, clipboard-manager, global-shortcut, deep-link, autostart, os (Apache-2.0/MIT); btleplug / tauri-plugin-blec (MIT/Apache-2.0); tauri-plugin-serialplugin (MIT); tts (MIT); windows-rs (MIT/Apache-2.0) for Hello, geolocation, share", effort: 4, note: "one shell, one bridge file per op as desktop/mac/ops does" },
   "mac-ops": { name: "More handlers in desktop/mac/ops (AppKit, UserNotifications, AVFoundation)", libs: "system frameworks only", effort: 2, note: "one Swift enum per op, the pattern already there" },
   "own-module": { name: "Thin own Expo modules over system SDKs (modules/utopia-*)", libs: "expo-modules-core (MIT); system SDKs", effort: 3, note: "ActivityKit, App Intents, AppFunctions, Health Services bits not in a library" },
   "expo-widgets": { name: "expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets", libs: "expo-widgets, @expo/ui (MIT)", effort: 2, note: "already a dependency; add the missing families and a Live Activity" },
@@ -171,12 +172,20 @@ const find = (path: RegExp, body?: RegExp) => files.find((p) => path.test(p) && 
 
 type Pkg = { android: boolean; ios: boolean; web: boolean; native: boolean };
 const pkgCache = new Map<string, Pkg>();
+const listed = Object.keys((JSON.parse(read("package.json")) as { dependencies: Record<string, string> }).dependencies);
+/** Where a package is installed, looked for as Node does: a git worktree inside the checkout has none of its own and uses the one above it. */
+export function dirOf(name: string, from = root): string | undefined {
+  const dir = (createRequire(join(from, "package.json")).resolve.paths(name) ?? []).map((d) => join(d, name)).find((d) => existsSync(d));
+  if (!dir && listed.includes(name)) throw new Error(`${name} is in package.json but not installed: run npm ci first, or its cells would wrongly read "missing"`);
+  return dir;
+}
 function pkg(name: string): Pkg {
   if (pkgCache.has(name)) return pkgCache.get(name)!;
-  const dir = join(root, "node_modules", name), none: Pkg = { android: false, ios: false, web: false, native: false };
+  const none: Pkg = { android: false, ios: false, web: false, native: false };
   let out = none;
+  const dir = dirOf(name);
   if (name === "react-native") out = { android: true, ios: true, web: false, native: true };
-  else if (existsSync(dir)) {
+  else if (dir) {
     const cfg = existsSync(join(dir, "expo-module.config.json")) ? (JSON.parse(readFileSync(join(dir, "expo-module.config.json"), "utf8")) as { platforms?: string[] }) : null;
     const plat = cfg?.platforms ?? [];
     const android = plat.includes("android") || existsSync(join(dir, "android")), ios = plat.some((p) => p === "ios" || p === "apple") || existsSync(join(dir, "ios"));
@@ -206,10 +215,11 @@ function closing(src: string, from: number) {
   return src.length;
 }
 type Look = { file?: string; pkgs: Set<string>; web: boolean };
-/** Ops of deviceRun.ts → the file that runs them: `op: () => import("./file")`, or a name for the same. */
+/** Ops of deviceRun.ts and of the optional parts (ADR 0208) → the file that runs them: `op: () => import("./file")`, or a name for the same. */
 const lazyOps = (() => {
   const src = read("packages/native/deviceRun.ts"), at = new Map([...src.matchAll(/(\w+)(?:: | = )\(\) => import\("\.\/(\w+)"\)/g)].map((m) => [m[1], `packages/native/${m[2]}.ts`]));
   for (const [, op, name] of src.matchAll(/(\w+): (\w+)(?=[,\n])/g)) if (at.has(name)) at.set(op, at.get(name)!);
+  for (const [, op, file] of read("src/parts/index.ts").matchAll(/^op\("(\w+)", \(\) => import\("\.\/([\w/]+)"\)/gm)) at.set(op, `src/parts/${file}.ts`);
   return at;
 })();
 /** The npm packages an op's code reaches (its own body and the local code it calls, two files deep) and whether it has a browser branch. */
@@ -299,7 +309,7 @@ function componentRow(name: string, kind: Row["kind"] = "component"): Row {
   const hw = spec?.permission ? [PERM_HW[spec.permission] ?? ""].filter(Boolean) : [];
   const devices = cap && typeof cap.targets !== "function" ? cap.targets.devices : undefined;
   if (devices) { const ok = new Set(devices.flatMap((d) => DEVICE_FINE[d] ?? [])); for (const x of FINE) if (!ok.has(x) && !hw.some((h) => LACKS[x].includes(h))) fine[x] = E("missing", `manifest ${cap!.name}: devices ${devices.join(", ")}`); }
-  if (name === "ARScene") for (const x of ["android", "ios", "ipados"] as Fine[]) fine[x] = has("modules/utopia-ar/expo-module.config.json") ? E("native", "modules/utopia-ar") : E("fallback", "packages/native/ar.ts (Scene Viewer / AR Quick Look, system viewers)");
+  if (name === "ARScene") for (const x of ["android", "ios", "ipados"] as Fine[]) fine[x] = has("modules/utopia-ar/expo-module.config.json") ? E("native", "modules/utopia-ar") : E("fallback", "src/parts/ar/ops.ts (Scene Viewer / AR Quick Look, system viewers)");
   if (name === "ARScene") { const x = files.find((p) => /^packages\/core\/ar\.tsx$/.test(p) && /immersive-ar|WebXR/.test(read(p))); if (x) fine.web = fine.headset = E("web", `${x} (WebXR)`); }
   if (name === "ARScene") { const v = files.find((p) => /^modules\/utopia-ar\/visionos\/.*\.swift$/.test(p)), a = files.find((p) => /^modules\/utopia-ar\/androidxr\/.*\.kt$/.test(p)); if (v && a) fine.headset = E("native", `${v} (RealityKit) and ${a} (SceneCore)`); }
   const row: Row = { kind, id: name, feature: feat.id, api, fine };

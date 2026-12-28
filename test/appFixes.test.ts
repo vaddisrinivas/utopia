@@ -1,8 +1,9 @@
 // @no-shell
 import { describe, expect, it, vi } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
+import { keptFiles } from "../scripts/lib/catalog";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 
@@ -26,7 +27,7 @@ describe("app fixes", () => {
   it("no app puts a heading mark inside a button", () => {
     const bad: string[] = [];
     const marked = (t: unknown): boolean => (typeof t === "string" ? /^#+ /.test(t) : !!t && typeof t === "object" && Object.values(t).some(marked));
-    for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json"))) {
+    for (const f of keptFiles()) {
       const walk = (o: unknown): void => {
         if (!o || typeof o !== "object") return;
         const list = (o as { components?: Record<string, unknown>[] }).components;

@@ -1,7 +1,7 @@
 // Watch an app file; on every save, validate it (check + lint) and run its examples/tests, then print.
 //   npx tsx scripts/dev.mts <file.utopia.json or .utopia.yaml>
 // Like test-app.mts but it stays open and re-runs on change; it never writes, builds or uploads.
-import { existsSync, watch } from "node:fs";
+import { existsSync, watchFile } from "node:fs";
 import { formatVersion, loadApp, runCases, validate, type WithCases } from "./devkit.mts";
 import { openLink, serveApp } from "./lib/serve-app";
 import type { UtopiaPackage } from "@utopia/runtime/package";
@@ -48,5 +48,4 @@ const { url } = await serveApp(() => loadApp(file), Number(process.env.DEV_PORT 
 console.log(`open in a web build: ${openLink(url)}`);
 console.log(`watching ${file} — save it to re-check (Ctrl-C to stop)`);
 schedule();
-let timer: NodeJS.Timeout | undefined;
-watch(file, () => { clearTimeout(timer); timer = setTimeout(schedule, 50); }); // coalesce the burst of events one save emits
+watchFile(file, { interval: 200 }, (now) => { if (now.mtimeMs) schedule(); }); // by name: an editor that saves a new file over the old one stays watched

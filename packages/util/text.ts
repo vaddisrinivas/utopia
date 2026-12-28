@@ -13,3 +13,11 @@ export const slug = (s: string, o: { fallback?: string; max?: number } = {}) => 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Escape & < > " ' for HTML text and attributes. */
 export const escHtml = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+/** The one-time code in a text: a 4–10 character run of letters and digits with a digit in it (Google's rule for SMS User Consent), nearest a word like "code", digits first; "482 913" counts as one. */
+export function codeIn(text: string) {
+  const t = text.replace(/\b(\d{3})[ -](\d{3})\b/g, "$1$2"), key = /\b(code|otp|pin|passcode|password|verification)\b/i.exec(t)?.index;
+  const score = (m: RegExpMatchArray) => (key == null ? 0 : Math.abs(m.index! - key) * 2) + (/^\d+$/.test(m[0]) ? 0 : 1);
+  return [...t.matchAll(/[A-Za-z0-9]+/g)].filter(([r]) => r.length >= 4 && r.length <= 10 && /\d/.test(r)).sort((a, b) => score(a) - score(b))[0]?.[0];
+}
+/** What a person calls a row: its title, name or text. */
+export const shownName = (r: Record<string, unknown>) => [r.title, r.name, r.text].find((v): v is string => typeof v === "string" && !!v.trim());

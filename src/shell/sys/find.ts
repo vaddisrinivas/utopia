@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { catalog } from "@utopia/runtime/bundled";
+import curated from "@utopia/device/curated.json";
 import { hiddenRoute } from "@utopia/device/bundle";
 import { library } from "@utopia/device/device";
 import { find as findData, installed, lists } from "@utopia/device/home";
@@ -10,7 +11,7 @@ import type { UtopiaPackage } from "@utopia/runtime/package";
 import { ops, provide, system } from "../capabilities";
 import { howToFix } from "@utopia/util/failure";
 import { hand } from "@utopia/util/handed";
-import { isShut } from "@utopia/runtime/shut";
+import { isPrivate } from "@utopia/runtime/shut";
 import { openCode } from "../incoming";
 import { t as tr } from "../strings";
 import { localize, w } from "../strings/localize";
@@ -41,9 +42,9 @@ const reindex = async () => {
     }
   }
 };
-const similar = async (line: string) => (line ? (await index.query(line, { limit: 8, semantic: true })).flatMap((h) => rows.get(`${h.collection}\0${h.id}`) ?? []).filter((h) => !isShut(h.app.utopia.id)) : []);
+const similar = async (line: string) => (line ? (await index.query(line, { limit: 8, semantic: true })).flatMap((h) => rows.get(`${h.collection}\0${h.id}`) ?? []).filter((h) => !isPrivate(h.app.utopia.id)) : []);
 const go = (id: string) => router.push({ pathname: "/app/[id]", params: { id } });
-const dedupe = (h: DataHit[]) => h.filter((x, i) => h.findIndex((y) => y.app === x.app && y.key === x.key && y.id === x.id) === i);
+const dedupe = (h: DataHit[]) => h.filter((x, i) => h.findIndex((y) => y.app.utopia.id === x.app.utopia.id && y.key === x.key && y.id === x.id) === i);
 const hits = (): Hit[] => {
   const mine = shownApps(installed()).map((a) => localize(a)), line = q.trim(), use = library.usage();
   if (line) return boxHits(line, { apps: mine, store: store.filter((p) => !library.get(p.utopia.id)), data: dedupe([...findData(line, mine).hits, ...extra]), go: settingsHits(line), ask: !hiddenRoute("/chat"), create: !hiddenRoute("/create") });
@@ -73,17 +74,30 @@ const pick = async (h?: Hit) => {
   }
 };
 
+/** What the list shows, and the rows it was made of: a tap takes the app, page or entry that was seen (Ask and Create take the line as it is typed). `letters`: which letter is waited for; 0: the list says what is typed, and a letter still waiting ends: it must not write its line on the page a tap just opened. */
+let shown: { q: string; rows: unknown[]; failed: unknown[] } | undefined, taken: Hit[] = [], letters = 0, typed = 0;
+const PAUSE = 150; // ms without a letter before it searches
 /** `/find?q=…`, ⌘K, voice and Shortcuts: the one box. Apps by name, apps to get, what is inside your apps, a pasted Utopia code, Ask Utopia and Create with the line typed. */
 provide("find", "The one box: what the typed line finds (apps, apps to get, items inside apps, a pasted code, Ask, Create), each with its group", () => {
-  const all = hits();
-  return { q, rows: all.map((h, i) => ({ i, ...row(h), head: group(h) && group(h) !== (all[i - 1] && group(all[i - 1])) ? [{ text: group(h) }] : [] })), failed: failed ? [{ text: failed }] : [] };
+  if (letters && shown) return shown;
+  const all = (taken = hits());
+  return (shown = { q, rows: all.map((h, i) => ({ i, ...row(h), head: group(h) && group(h) !== (all[i - 1] && group(all[i - 1])) ? [{ text: group(h) }] : [] })), failed: failed ? [{ text: failed }] : [] });
 }, {
-  reset: (p) => { q = p?.q ?? ""; failed = ""; extra = []; },
-  warm: () => Promise.all([catalog().then((x) => void (store = x)), reindex().catch((e: unknown) => log("", "sync", `search index not built: ${String(e)}`))]).then(() => undefined),
+  reset: (p) => { q = p?.q ?? ""; failed = ""; extra = []; shown = undefined; taken = []; letters = 0; },
+  warm: () => Promise.all([catalog().then((x) => void (store = [...x].sort((a, b) => Number(b.utopia.id in curated.ids) - Number(a.utopia.id in curated.ids)))), reindex().catch((e: unknown) => log("", "sync", `search index not built: ${String(e)}`))]).then(() => undefined),
 });
 ops("find", {
-  type: ["Set the line typed in the box", "q:string", async (a) => { q = String(a.q ?? ""); failed = ""; router.setParams?.({ q }); extra = await similar(q.trim()).catch(() => []); }],
-  pick: ["Take the row at index i (open, get, join, ask, create)", "i:number", (a) => pick(hits()[Number(a.i)])],
-  first: ["Take the first row (Enter)", "", () => { const h = hits()[0]; return h?.kind === "get" ? router.push({ pathname: "/discover", params: { q: h.app.name } }) : pick(h); }], // Enter never installs
+  type: ["Set the line typed in the box", "q:string", async (a) => {
+    const asked = (q = String(a.q ?? "")), me = (letters = ++typed);
+    failed = "";
+    await new Promise((r) => setTimeout(r, PAUSE));
+    if (letters !== me) return; // another letter came: only the last looks through the apps, the store and the data, and until then the list stays as it is
+    const more = await similar(asked.trim()).catch(() => []);
+    if (letters !== me) return; // a slower, older answer is dropped
+    extra = more; letters = 0;
+    router.setParams?.({ q });
+  }],
+  pick: ["Take the row at index i (open, get, join, ask, create)", "i:number", (a) => { const h = (taken.length ? taken : hits())[Number(a.i)]; letters = 0; return pick(h); }],
+  first: ["Take the first row (Enter)", "", () => { const h = hits()[0]; letters = 0; return h?.kind === "get" ? router.push({ pathname: "/discover", params: { q: h.app.name } }) : pick(h); }], // Enter never installs
 });
 export const find = system("find", app, () => ({ q }));

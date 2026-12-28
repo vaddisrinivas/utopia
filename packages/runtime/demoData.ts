@@ -1,6 +1,7 @@
 // ADR 0077 §5: seed rows are examples, not the person's data. An app starts without them; asking (Show me an example, or keeping a demo's rows) adds them tagged `$demo: true`. Clear removes only tagged rows still as shipped.
 import type { JsonObject } from "@utopia/a2ui";
 import { initialData, surfaces, type UtopiaPackage } from "./package";
+import { canon } from "@utopia/util/json";
 import { isObj } from "@utopia/util/obj";
 /** Root marker: this app's data has been through the demo tagging (a fresh start, or an existing install's seed rows tagged once). */
 export const TAGGED = "$demoTagged";
@@ -29,6 +30,8 @@ export function startData(pkg: UtopiaPackage): JsonObject {
 }
 /** Saved data before the app opens: none → `startData`; data from before tagging → its untouched seed rows tagged (an edited row, or one the person added, never is). */
 export function prepare(pkg: UtopiaPackage, saved: JsonObject | undefined): JsonObject | undefined {
+  const was = Object.entries(saved ?? {}).filter(([k, v]) => !pkg.utopia.sample?.includes(k) && Array.isArray(v) && v.some(isDemo)); // examples once, the app's own content since: no longer marked, so counted like any row
+  if (was.length) return prepare(pkg, { ...saved, ...Object.fromEntries(was.map(([k, v]) => [k, (v as object[]).map((r) => owned(r, {}))])) } as JsonObject);
   if (!hasSeed(pkg) || saved?.[TAGGED] || saved?.$locked) return saved; // sealed: neither fresh nor empty, it says it is locked
   if (!saved || !Object.keys(saved).some((k) => !k.startsWith("$"))) return startData(pkg); // never saved (or saved nothing but bookkeeping)
   const out: JsonObject = { ...saved, [TAGGED]: true };
@@ -38,6 +41,11 @@ export function prepare(pkg: UtopiaPackage, saved: JsonObject | undefined): Json
   }
   return out;
 }
+/** The lists the app came with (not examples), while nothing at all was entered in the app: nobody's edit. A first sync puts them behind what the person's other devices have (device.ts). After any entry they are part of it: a task names the list it is in. */
+export const untouched = (pkg: UtopiaPackage, data: JsonObject | undefined): JsonObject => {
+  const start = startData(pkg), entered = Object.keys({ ...start, ...data }).some((k) => !k.startsWith("$") && !["view", "ui", "draft", "stats"].includes(k) && canon(data?.[k]) !== canon(start[k])); // the screen's own state is no entry
+  return entered ? {} : Object.fromEntries(Object.entries(start).filter(([k, v]) => Array.isArray(v) && v.length > 0 && !(pkg.utopia.sample ?? []).includes(k))) as JsonObject;
+};
 /** The data as anything outside the app's own screen may count it: without the examples. */
 export const real = (pkg: UtopiaPackage, saved: JsonObject | undefined): JsonObject => withoutDemo(prepare(pkg, saved) ?? {});
 /** The sample data added: each seed row not there yet, tagged. Rows the person has are kept as they are. */

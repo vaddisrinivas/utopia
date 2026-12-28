@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gridCols, plain, spaced } from "@utopia/core/look";
 import { currencyOf } from "@utopia/a2ui/functions";
 import { money } from "@utopia/kit/components/money";
 import { accentOf, contrast, palettes, readable, theme, tinted } from "@utopia/theme/theme";
+import { keptFiles } from "../scripts/lib/catalog";
 
 // The shared look (packages/core/look.tsx): one rule in the renderer, so no app has to carry it.
 describe("look", () => {
@@ -44,7 +45,7 @@ describe("look", () => {
   });
 
   it("gives every app an accent that reads on the palette's surfaces, with text that reads on it", () => {
-    const colours = new Set(readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => (JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia.color as string | undefined) ?? ""));
+    const colours = new Set(keptFiles().map((f) => (JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia.color as string | undefined) ?? ""));
     expect(colours.size).toBeGreaterThan(10);
     for (const hex of colours) {
       if (!/^#[0-9a-f]{6}$/i.test(hex)) continue;

@@ -4,7 +4,7 @@ import { command } from "../commands";
 import { library } from "@utopia/device/device";
 import { auditLog, movedOn, undoLast } from "@utopia/runtime/safety";
 import { readConfig, writeConfig } from "@utopia/runtime/appsettingsConfig";
-import { addSkill, userLayer } from "@utopia/ai/layers";
+import { addSkill, CAP, fits, userLayer } from "@utopia/ai/layers";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
@@ -24,7 +24,7 @@ ops("ai", {
     const num = (v: unknown) => (s(v).trim() === "" ? undefined : Number(v)), list = s(a.unattended).split(",").map((x) => x.trim()).filter(Boolean);
     writeConfig("agent", { callsPerDay: num(a.calls), monthlyCost: num(a.cost), unattended: list.length ? list : undefined });
   }],
-  notes: ["Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)", "prompt?:string", (a) => void writeConfig("ai.prompt", s(a.prompt).slice(0, 4000))],
+  notes: ["Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)", "prompt?:string", (a) => void writeConfig("ai.prompt", fits(s(a.prompt), CAP.prompt))],
   skillAdd: ["Add one of your own skills for the assistant: a kebab-case name, a one-line description and the guide text", "name:string description?:string body:string", (a) => {
     writeConfig("ai.skills", addSkill(userLayer().skills, { name: s(a.name).trim(), description: s(a.description), body: s(a.body) }));
   }],

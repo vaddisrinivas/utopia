@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { specFirst, type Spec } from "@utopia/ai/specfirst";
-import { addField, applyPatch, build, patchSpec, plan, planLine, removeField, renameApp, setFamily, suggested } from "@utopia/ai/specedit";
+import { addField, applyPatch, build, patchSpec, removeField, renameApp, setFamily, suggested } from "@utopia/ai/specedit";
 import { generate } from "@utopia/ai/ai";
 import type { AI } from "@utopia/ai/ai";
 
@@ -31,13 +31,6 @@ describe("a patch that removes and adds", () => {
 });
 
 describe("confirm screen", () => {
-  it("plan names the fields, screens and actions", () => {
-    const l = planLine(plan(spec));
-    expect(l.startsWith(`I'll make: ${spec.name} — fields `)).toBe(true);
-    for (const f of spec.fields) expect(l).toContain(f.label);
-    expect(l).toContain("screens");
-    expect(l).toContain("actions");
-  });
   it("edits change the spec only, seeds stay aligned", () => {
     const k = spec.fields[spec.fields.length - 1].key, r = removeField(spec, k);
     expect(r.fields.length).toBe(spec.fields.length - 1);
@@ -56,7 +49,7 @@ describe("confirm screen", () => {
     const r = await specFirst(ai, "allowance", undefined, { confirm: async (s) => (seen.push(s.name), renameApp(s, "Renamed")) });
     expect(seen).toEqual([spec.name]);
     expect("pkg" in r && r.pkg.name).toBe("Renamed");
-    expect(await specFirst(ai, "allowance", undefined, { confirm: async () => null })).toEqual({ none: true });
+    expect(await specFirst(ai, "allowance", undefined, { confirm: async () => null })).toEqual({ cancelled: true });
   });
 });
 

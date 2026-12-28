@@ -9,8 +9,11 @@ import { asObj as obj, asText as str } from "@utopia/util/obj";
 
 type Json = Record<string, unknown>;
 const arr = (v: unknown): Json[] => (Array.isArray(v) ? v.map(obj) : []);
-const DAY = 86_400_000, MAX_MEDIA = 100 * 1024 * 1024, MAX_COLLECTION = 1024 * 1024 * 1024;
-const ENT: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
+const DAY = 86_400_000;
+const MAX_COLLECTION = 1024 * 1024 * 1024; export const MAX_MEDIA = 100 * 1024 * 1024;
+/** HTML's Latin-1 names, in code order from U+00A0: fast-xml-parser's `htmlEntities` leaves the accented letters out. */
+export const LATIN1 = "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml".split(" ").map((n, i) => [n, String.fromCharCode(160 + i)] as const);
+const ENT: Record<string, string> = { ...Object.fromEntries(LATIN1), nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bull: "•", euro: "€", trade: "™" };
 
 /** Anki's HTML as plain text with the marks Markdown has: line breaks, bold, italic, images. */
 export function ankiText(html: string): string {
@@ -21,7 +24,7 @@ export function ankiText(html: string): string {
     .replace(/<(?:b|strong)>([\s\S]*?)<\/(?:b|strong)>/gi, "**$1**")
     .replace(/<(?:i|em)>([\s\S]*?)<\/(?:i|em)>/gi, "*$1*")
     .replace(/<[^>]+>/g, "")
-    .replace(/&(#?\w+);/g, (m, e: string) => ENT[e] ?? (/^#\d+$/.test(e) && Number(e.slice(1)) <= 0x10ffff ? String.fromCodePoint(Number(e.slice(1))) : m))
+    .replace(/&(#?\w+);/g, (m, e: string) => ENT[e] ?? (/^#(\d+|x[\da-f]+)$/i.test(e) && Number(e.slice(1).replace(/^x/i, "0x")) <= 0x10ffff ? String.fromCodePoint(Number(e.slice(1).replace(/^x/i, "0x"))) : m))
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 const media = (html: string) => [...html.matchAll(/\[sound:([^\]]+)\]|<img[^>]*\bsrc=["']([^"']+)["']/gi)].map((m) => m[1] ?? m[2]);
@@ -42,6 +45,15 @@ const REF = /\{\{\s*(?:[\w-]+:)*([^}:]+?)\s*\}\}/g;
 /** The fields a template shows, in order, without the special ones (FrontSide, Tags, Deck…). */
 const shown = (tmpl: string, names: string[]) => [...tmpl.matchAll(REF)].map((m) => m[1]).filter((n) => names.includes(n));
 const cloze = (text: string, n: number, reveal: boolean) => text.replace(/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g, (_, i: string, a: string, h?: string) => (reveal || Number(i) !== n ? a : `[${h ?? "..."}]`));
+
+/** A card's question and answer, as Anki's HTML: every field its front shows, and every other one its back does. */
+function sides(model: Json, ord: number, values: string[]): [string, string] {
+  const fields = arr(model.flds).map((f) => str(f.name)), tmpl = arr(model.tmpls)[model.type === 1 ? 0 : ord] ?? {}, t = values[0] ?? "";
+  const show = (l: string[]) => l.map((n) => values[fields.indexOf(n)] ?? "").filter(Boolean).join("<br>"), back = [...new Set(shown(str(tmpl.afmt), fields))];
+  if (model.type === 1) return [cloze(t, ord + 1, false), [cloze(t, ord + 1, true), show([...new Set([fields[1] ?? "", ...back])].filter((n) => n !== fields[0]))].filter(Boolean).join("<br>")];
+  const front = [...new Set(shown(str(tmpl.qfmt).replace(/\{\{\s*type:[^}]*\}\}/g, ""), fields))], qs = front.length ? front : [fields[ord === 1 ? 1 : 0] ?? ""], rest = back.filter((n) => !qs.includes(n)); // {{type:Back}} on the front is a box to type in, not the answer
+  return [show(qs), show(rest.length ? rest : [fields.find((n) => !qs.includes(n)) ?? ""])];
+}
 
 /** Reads an .apkg's bytes: one row per card. A card that can't be read is left out and listed in `skipped`. */
 export function parseApkg(zip: Uint8Array): ImportRow[] & { skipped?: { title: string }[] } {
@@ -67,14 +79,7 @@ export function parseApkg(zip: Uint8Array): ImportRow[] & { skipped?: { title: s
     try {
       if (!note) throw new Error();
       const model = obj(models[str(note[2])]), fields = arr(model.flds).map((f) => str(f.name)), values = str(note[6]).split("\x1f");
-      const by = (n: string) => values[fields.indexOf(n)] ?? "";
-      const tmpl = arr(model.tmpls)[ord] ?? {};
-      let q: string, a: string;
-      if (model.type === 1) { const t = values[0] ?? ""; q = cloze(t, ord + 1, false); a = [cloze(t, ord + 1, true), values[1] ?? ""].filter(Boolean).join("\n"); }
-      else {
-        const qf = shown(str(tmpl.qfmt), fields)[0] ?? fields[ord === 1 ? 1 : 0], af = shown(str(tmpl.afmt), fields).filter((n) => n !== qf).pop() ?? fields.find((n) => n !== qf) ?? "";
-        q = by(qf); a = by(af);
-      }
+      const [q, a] = sides(model, ord, values);
       const all = values.join("\n"), used = media(all);
       used.forEach((m) => want.add(m));
       const deck = str(obj(decks[String(did)]).name);

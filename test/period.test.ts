@@ -1,9 +1,10 @@
 // "This week", "This month" and "Last 7 days" count from their first day to their last, on the device's own clock: an entry dated ahead is not in them.
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { forge } from "@utopia/ai/forge";
 import { useCatalog, type Variant } from "../scripts/lib/familygen.mjs";
 import { make, open, shipped } from "./support/families";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const J = (f: string) => JSON.parse(readFileSync(f, "utf8"));
 useCatalog({ part: (id) => J(`catalog/parts/${id}.json`), template: (f) => J(`catalog/families/${f}.template.json`) });
@@ -106,6 +107,6 @@ it("no app has a figure for the past days that is open towards the future", () =
     if (/"today","args":\{\}\},"days":-(?!1\})\d/.test(JSON.stringify(a?.above ?? "")) && !bounded && !a!.below && !JSON.stringify(a!.list ?? "").includes('"below"')) open.push(`${id} ${at}`);
     for (const [k, v] of Object.entries(o)) look(id, v, `${at}~${k}`, k === "args" || k === "list" ? bounded || !!a?.below || !!(o as { below?: unknown }).below : false);
   };
-  for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json"))) look(f, J(`apps/${f}`));
+  for (const f of keptFiles()) look(f, J(`apps/${f}`));
   expect(open.filter((x) => !/week_done|tickeach/.test(x))).toEqual([]); // days the app itself writes when something is done
 });

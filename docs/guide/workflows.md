@@ -85,7 +85,7 @@ Give a trigger an `id:` and test it in a condition with `condition: trigger`, `i
 | `action: set_field`, `data` | Changes fields of the item that started the workflow. |
 | `action: run_action`, `target: app/action` | Runs an app's action in the background. `data` is its event (the item, if left out). |
 | `action: command`, `target: id` | Runs a Utopia command that takes nothing away. |
-| `action: connector`, `target: account/op`, `data` | Calls a connected service. |
+| `action: connector`, `target: account/op`, `data` | Calls a connected service. Only a [webhook](n8n.md) gives its answer to later steps. |
 | `delay` | `"00:10:00"`, `{ minutes: 10 }`, `600` (seconds) or `10m`. |
 | `variables` | `{ who: "{name}" }`: later actions and conditions read `{who}`. |
 | `if`, `then`, `else` | A list of conditions, then the actions for each case. |
@@ -159,7 +159,7 @@ Starts when an item is deleted from a list. You can't use "change the item" here
 
 ### Time
 
-Pick **Every** hour, day, week or month, and **At** a time such as 08:00. No list is needed. It runs once each time it comes due, never a backlog. Timed rules run while Utopia is open, and once when you come back to it. While Utopia is closed, phones run them when the system allows: Android about every 15 minutes (sometimes later), iPhone and iPad when the system chooses, often hours apart. For an exact time, use a reminder. Templates can use `{date}` and `{time}`.
+Pick **Every** hour, day, week or month, and **At** a time such as 08:00. No list is needed. It runs once each time it comes due, never a backlog. Timed rules run while Utopia is open, and once when you come back to it. While Utopia is closed, Android runs them about every 15 minutes (sometimes later). iPhone and iPad run them only while Utopia is left open in the background, when the system chooses, often hours apart. For an exact time, use a reminder. Templates can use `{date}` and `{time}`.
 
 ### Battery
 
@@ -174,7 +174,8 @@ Pick **Goes offline**, **Comes back online** or **Joins Wi-Fi**. Same rule: it f
 Fires when you arrive at or leave a spot: a point on the map plus a radius of at least 100 metres.
 
 - The Workflows editor has no place option yet. Place rules are saved as rule data.
-- Utopia asks for background location the first time you save one.
+- Utopia asks for background location the first time you save one. Choose **Always** (Android: **Allow all the time**). With **While Using the App**, no place rule runs, not even while Utopia is open.
+- On iPhone and iPad a place rule runs only while Utopia is open or left open in the background. Once you or the system closed Utopia, it comes late (when you open Utopia again) or not at all. For a reminder that must come, use Apple's Reminders or an automation in Shortcuts.
 - iPhone watches at most 20 places. Extra rules are left off, and the inbox tells you.
 - Web, Mac app and Windows can't watch places, so a place rule does nothing there. On iPhone, a Shortcuts *Arrive* or *Leave* automation can open an [action link](action-links.md) instead.
 
@@ -186,7 +187,7 @@ Rules made from [Modes](modes.md) (or saved as rule data) can fire on the phone'
 - `when: "bluetooth"`, `is`: part of a connected device's name, like "car" or "Buds". On Android Utopia asks for Nearby devices. On iPhone only audio devices count (headphones, the car, CarPlay).
 - `when: "focus"`, `is`: `on` for any, or on Android `dnd`, `priority`, `alarms` or `none` (the Do Not Disturb filter). On iPhone a Focus counts only once you add Utopia's filter to it (see [Modes](modes.md#iphone-focus)).
 
-While Utopia runs they fire at once. Closed, they're checked in the next background run, so up to about 15 minutes late on Android and whenever iOS allows on iPhone.
+While Utopia runs they fire at once. Closed, they're checked in the next background run, so up to about 15 minutes late on Android. On iPhone that run comes when iOS allows, and only while Utopia is left open in the background; else when you open it.
 
 ### Connector
 
@@ -196,7 +197,7 @@ While Utopia runs they fire at once. Closed, they're checked in the next backgro
 
 **A webhook arrives.** Another service (n8n, Zapier, GitHub, a script) posts JSON to an address on your relay. Tap **📋 Copy the address** in the editor. The relay seals each post so only this device can open it, and keeps it 3 days at most. You can limit it to posts where a field has a value. This needs a relay; without one there is no address.
 
-**Posts must be signed.** A new address has a secret. The sender adds `ts` (the time in milliseconds) and `sig` (the HMAC-SHA256, in hex, of `ts.` followed by the rest of the JSON, using the secret) to what it posts. A post may wait on the relay (up to 3 days) before your device takes it: `ts` must be within 5 minutes of the time the relay received it, so keep both clocks right (a relay from before this is judged by when the device takes it). Unsigned, forged, late-sent, repeated or over 64 KB posts are dropped and logged. A post leaves the relay once its run is recorded; one cut off mid-run is reported in Your data, not run again. Addresses made before this accept unsigned posts until you make a new one.
+**Posts must be signed.** A new address has a secret: with a [webhook](n8n.md) added in Settings → Connections, **Copy token** there copies it. The sender adds `ts` (the time in milliseconds) and `sig` (the HMAC-SHA256, in hex, of `ts.` followed by the rest of the JSON, using the secret) to what it posts. A post may wait on the relay (up to 3 days) before your device takes it: `ts` must be within 5 minutes of the time the relay received it, so keep both clocks right (a relay from before this is judged by when the device takes it). Unsigned, forged, late-sent, repeated or over 64 KB posts are dropped and logged. A post leaves the relay once its run is recorded; one cut off mid-run is reported in Your data, not run again. Addresses made before this accept unsigned posts until you make a new one.
 
 ## Then (actions)
 
@@ -206,7 +207,7 @@ Pick one or more:
 - **🔔 Notify me.** Sends a notification with your message.
 - **🗣️ Read aloud.** Speaks your message, and leaves it in your inbox.
 - **Run an app's action.** Runs an action of a switched-on app in the background. The item arrives as the action's event. Only actions that need no screen are offered.
-- **Call a connector.** Sends the item to a connected service, such as adding a row to a Notion database.
+- **Call a connector.** Sends the item to a connected service, such as adding a row to a Notion database, or to [n8n or any web address](n8n.md).
 - **✏️ Change the item.** Sets fields on the item that started the rule. Not available for "removed".
 
 Results land in your inbox. A failure is recorded and also sent to the inbox.
@@ -238,7 +239,7 @@ Open **Settings → Your data**. Under **Workflow rules**, tap **Test** on a rul
 - Changes that arrive by sync fire nothing.
 - A workflow that has `delay` keeps its place for later, but a `mode` doesn't count a run that is waiting on a delay as running.
 - A rule that feeds another rule is fine. A loop stops after a few hops.
-- Rules on a phone run only while Utopia is open or when the system wakes it.
+- Rules on a phone run only while Utopia is open or when the system wakes it. An iPhone or iPad wakes it only while it was left open in the background.
 
 ## Staying safe
 

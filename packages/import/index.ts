@@ -8,9 +8,7 @@ import { columns, keepRaw, keyed, unread, type Unread } from "./csvApp";
 export { itemId } from "./csvApp";
 import { parseCsvRows } from "@utopia/runtime/formats/csv";
 import { parseNotion, parseNotionBytes } from "./notion";
-import { parseYnab } from "./ynab";
-import { parseTodoist } from "./todoist";
-import { parseKeep } from "./keep";
+import { readRows, TABLE } from "./rows";
 import { parseAppleNotes } from "./apple";
 import { FORMATS } from "@utopia/runtime/formats/formats";
 
@@ -66,8 +64,8 @@ export function toImport(pkg: UtopiaPackage, data: JsonObject | undefined, list:
   });  return { mapped, unknown, unread: unread(items, shape), lost: [...(source?.lost ?? []), ...unknown.map((k) => `column ${k} (kept with each item in $raw)`)], items };
 }
 
-/** A source of data to import: id, label, a hint, the file types its picker offers, and its pure parser (`bytes` instead of `parse` for a binary file: the picker then reads bytes, not text). */
-export type Source = { id: string; label: string; hint: string; types: string[]; parse: (text: string, locale?: string) => ImportRow[]; bytes?: (data: Uint8Array) => ImportRow[]; lost: string[] };
+/** A source of data to import: id, label, a hint, the file types its picker offers, and its pure parser (`bytes` instead of `parse` for a binary file: the picker then reads bytes, not text). `zip`: a ZIP goes to zip.ts, loaded when one is picked. */
+export type Source = { zip?: boolean; id: string; label: string; hint: string; types: string[]; parse: (text: string, locale?: string) => ImportRow[]; bytes?: (data: Uint8Array) => ImportRow[]; lost: string[] };
 
 const HINTS: Record<string, string> = {
   vcard: "Contacts exported as a .vcf file.", ical: "A calendar exported as a .ics file.", gpx: "A route or waypoints as a .gpx file.", markdown: "Notes with front matter (Obsidian, Bear).",
@@ -80,12 +78,11 @@ const HINTS: Record<string, string> = {
   trello: "A board exported as JSON.", linear: "Issues exported as JSON.", anki: "A deck exported as plain text.", goodreads: "Your library exported as CSV.", letterboxd: "Your diary exported as CSV.", recipe: "A recipe as schema.org JSON-LD or a web page.",
 };
 
+/** Sources whose text has no columns or fields to map. */
+const OWN: Record<string, Source["parse"]> = { notion: parseNotion, zip: parseCsvRows, apple: parseAppleNotes };
+
 export const SOURCES: Source[] = [
-  { id: "notion", label: "Notion", hint: "An export zip, a database exported as CSV, or a page exported as Markdown.", types: ["application/zip", "text/csv", "text/markdown", "text/plain"], parse: parseNotion, bytes: parseNotionBytes, lost: ["page images and files", "relations and rollups", "formatting beyond plain text"] },
-  { id: "todoist", label: "Todoist", hint: "A backup or template as CSV, or a Sync-API export as JSON.", types: ["text/csv", "application/json", "text/plain"], parse: parseTodoist, lost: ["projects and sections", "sub-task nesting", "recurring due rules", "comments and attachments"] },
-  { id: "ynab", label: "YNAB", hint: "A register exported as CSV.", types: ["text/csv", "text/plain"], parse: parseYnab, lost: ["budget categories and targets", "split transactions", "cleared state"] },
-  { id: "keep", label: "Google Keep", hint: "A note (or array of notes) from Google Takeout JSON.", types: ["application/json", "text/plain"], parse: parseKeep, lost: ["images, drawings and audio", "note colour and pinning", "reminders"] },
-  { id: "apple", label: "Apple Notes", hint: "A note exported as plain text or HTML.", types: ["text/plain", "text/html"], parse: parseAppleNotes, lost: ["attachments and images", "formatting beyond plain text", "folders"] },
+  ...TABLE.map(({ id, label, hint, types, lost, zip }): Source => ({ id, label, hint, types, lost, zip: !!zip, parse: OWN[id] ?? ((t, l) => readRows(id, t, l)), ...(zip ? { bytes: parseNotionBytes } : {}) })), // sources.json: one row per app
   ...Object.values(FORMATS).map((f): Source => ({ id: f.id, label: f.label, hint: HINTS[f.id], types: [f.mime, "text/plain"], parse: (t) => f.read(t), ...(f.binary ? { bytes: (b: Uint8Array) => f.read(b) } : {}), lost: [] })), // formats.ts: one entry per readable format
   { id: "csv", label: "Plain CSV", hint: "Any CSV whose first row is the column names.", types: ["text/csv", "text/plain"], parse: parseCsvRows, lost: [] },
 ];

@@ -1,8 +1,8 @@
-// app-hotkeys: an app names keys for its own actions in `utopia.keys` ({"mod+n": "add", "/": {"action": "search", "label": "Find"}}). The key names are UI Events' KeyboardEvent.key;
+// app-hotkeys: an app names keys for its own actions in `utopia.keys` ({"mod+e": "add", "/": {"action": "search", "label": "Find"}}). The key names are UI Events' KeyboardEvent.key;
 // `mod` is Command on a Mac and iPad, Control elsewhere. The shell's own keys (shell/keys.web.ts: ⌘K, ⌘, ⌘1 to ⌘9, Esc) and the browser's are never an app's; `?` opens the list.
 type KeyDef = string | { action: string; label?: string };
 export type Combo = { mod: boolean; ctrl: boolean; alt: boolean; shift: boolean; key: string };
-type Ev = { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean };
+type Ev = { key: string; code?: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean };
 
 const NAMED: Record<string, string> = { enter: "Enter", return: "Enter", esc: "Escape", escape: "Escape", space: " ", tab: "Tab", backspace: "Backspace", delete: "Delete", del: "Delete", home: "Home", end: "End", pageup: "PageUp", pagedown: "PageDown", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", arrowup: "ArrowUp", arrowdown: "ArrowDown", arrowleft: "ArrowLeft", arrowright: "ArrowRight" };
 const SHOWN: Record<string, string> = { " ": "Space", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Escape: "Esc" };
@@ -30,7 +30,7 @@ export function keysProblems(keys: unknown, actions: Record<string, unknown> | u
   const out: string[] = [], seen = new Map<string, string>();
   for (const [text, def] of Object.entries(keys)) {
     const action = typeof def === "string" ? def : def && typeof def === "object" ? (def as { action?: unknown }).action : undefined, c = parseCombo(text), name = c && canon(c);
-    if (!c || !name) out.push(`keys: "${text}" is not a key (like "mod+n", "/", "Enter", "shift+ArrowDown")`);
+    if (!c || !name) out.push(`keys: "${text}" is not a key (like "mod+e", "/", "Enter", "shift+ArrowDown")`);
     else if (RESERVED.has(name)) out.push(`keys: "${text}" belongs to the shell or the browser; pick another`);
     else if (seen.has(name)) out.push(`keys: "${text}" and "${seen.get(name)}" are the same key`);
     else seen.set(name, text);
@@ -56,9 +56,11 @@ export function bindings(keys: unknown, mac: boolean): Binding[] {
     return c && !RESERVED.has(canon(c)) && typeof action === "string" && action ? [{ combo: c, shown: show(c, mac), action, label }] : [];
   });
 }
+/** The key pressed. Option turns a Mac's letters into symbols: there the key itself counts. */
+const keyOf = (e: Ev, mac: boolean) => { const k = (mac && e.altKey && /^(?:Key|Digit)(.)$/.exec(e.code ?? "")?.[1]) || e.key; return k.length === 1 && letter(k) ? k.toLowerCase() : k; };
 /** Whether a keydown is this combination. A symbol that needs Shift to type (`?`) ignores the Shift state; a letter does not. */
 export function matches(e: Ev, c: Combo, mac: boolean): boolean {
-  const k = e.key.length === 1 && letter(e.key) ? e.key.toLowerCase() : e.key;
+  const k = keyOf(e, mac);
   if (k !== c.key) return false;
   const ctrl = mac ? c.ctrl : c.mod || c.ctrl, meta = mac && c.mod; // `mod` is Command on a Mac, Control elsewhere
   if (e.ctrlKey !== ctrl || e.metaKey !== meta || e.altKey !== c.alt) return false;

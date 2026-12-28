@@ -150,7 +150,7 @@
 "launch.askQ": "Demander à Utopia : « {q} »",
 "launch.askSub": "Faites-le, modifiez-le ou renseignez-vous, dans toutes vos apps",
 "launch.apps": "Apps",
-"launch.getGroup": "Obtenir",
+"launch.getGroup": "Autres applications",
 "launch.inApps": "Dans vos apps",
 "launch.suggest": "Suggestions",
 "launch.createQ": "Créer une app : « {q} »",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "{n} app de votre espace de travail", "other": "{n} apps de votre espace de travail"},
 "backup.notIn": "Absent de cette sauvegarde : {what}.",
 "backup.keepFiles": "Pour garder les fichiers, synchronisez avec un dossier ou un cloud (Réglages → Stockage) : ils s’y trouvent, et un appareil avec votre code de synchro les récupère.",
+"backup.saveFiles": "Enregistrer aussi ces fichiers",
+"backup.filesSaved": {"one": "{n} fichier enregistré", "other": "{n} fichiers enregistrés"},
+"backup.filesLeft": "Absent du fichier : {what}. Trop volumineux (max. {mb} MB), pas sur cet appareil, ou dans une app dont une sauvegarde ne peut pas ouvrir le verrou.",
+"backup.filesBack": {"one": "{n} fichier récupéré", "other": "{n} fichiers récupérés"},
+"backup.filesBad": {"one": "{n} fichier a été modifié ou ne peut pas être ouvert ici", "other": "{n} fichiers ont été modifiés ou ne peuvent pas être ouverts ici"},
 "backup.keepWorkspace": "Les apps de l’espace de travail reviennent quand vous le rejoignez.",
 "": ""
 }

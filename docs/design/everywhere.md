@@ -29,18 +29,14 @@ The old design merged whole snapshots against a base (`merge3`). It is gone. The
 - **Conflict notes stay.** `lost()` finds this device's edits since the last sync that a merge overwrote. `library.lose()` keeps them 90 days (20 at most) in `utopia:conflicts` and posts an inbox note ("Sync kept the newer X entry"). A locked app's note says where, never what. They are local to the device that lost.
 - **Where it lives.** `utopia:crdt` (the store) and `utopia:syncBase` (the library after the last round), written by `crdtStore`, `crdtCommit` and `crdtRound` in `device.ts`. TinyBase persisters were not used: they are async and would need a second database beside the synchronous key store.
 
-### Wire format `ut3`
+### Wire format
 
-The blob is `TAG + nonce + ciphertext`, AES-GCM, with `"spaceId:rev"` as additional data. The tag `ut3\0` marks CRDT content. `ut2\0` was a snapshot. A blob with no tag is older still.
-
-- A device on an older Utopia cannot open `ut3` and fails. It never merges it wrong. Its own error text cannot be changed.
-- A format newer than this build throws `crdt.Newer`: "Another of your devices uses a newer Utopia. Update this device to sync with it." The sync error shows it. Update every device.
+The blob is `TAG + nonce + ciphertext`, AES-GCM, with `"spaceId:rev"` as additional data. The tags, and what an older or newer version does with them: [sync format](../maintainer/sync-format.md#what-is-versioned).
 
 ### Migration from old snapshots
 
 - The first round seeds the store from the old `utopia:syncBase` (read only). Old keys are never changed. Delete `utopia:crdt` to seed again.
-- A new device reads an old `{snapshot}` blob once, and fills it in (never overwriting).
-- Folder sync adds `utopia.crdt.json` next to the readable per-app files. The index vouches for its hash. If an older Utopia edits the files later, the index lacks the new hash and those edits are taken as edits.
+- Folder sync adds `utopia.crdt.json` next to the readable per-app files. The index vouches for its hash. A file edited by hand is taken as an edit.
 - Shared apps carry `{crdt, members, roster}` in the signed envelope. Inbox asks are cells.
 
 ## How it travels

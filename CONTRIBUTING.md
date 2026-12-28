@@ -1,6 +1,6 @@
 # Contributing
 
-The best contribution is a good app. Fixes to the shell, renderer and kit are welcome too.
+The best contribution is a good app that does something no app here does yet. Fixes to the shell, renderer and kit are welcome too. What we no longer take on: [five things we stop](docs/decisions/0187-five-things-we-stop.md).
 
 Find your layer in the [docs map](docs/index.md): [developer](docs/developer/index.md) (apps), [contributor](docs/contributor/index.md) (code: [architecture](docs/contributor/architecture.md), [adding a component, op or tool](docs/contributor/adding.md), [testing](docs/contributor/testing.md)). Big changes: read the [decisions](docs/decisions/index.md) first and add one if you change one.
 
@@ -9,7 +9,7 @@ Find your layer in the [docs map](docs/index.md): [developer](docs/developer/ind
 ```bash
 npm install
 npm run web      # the app in your browser
-npm run check    # typecheck + every test, including every app in apps/
+npm run check    # typecheck + every test, including the kept apps (ADR 0187)
 ```
 
 ## Add an app
@@ -27,10 +27,10 @@ Add one line to a file in `specs/` (use a `clones-*.jsonl` file to get kit compo
  "seed": [{"name": "Lunch", "date": "2026-12-01", "amount": 14, "cat": "Food"}]}
 ```
 
-Then run `npx tsx scripts/forge.mts specs/your-file.jsonl`.
+Then run `npm run forge -- specs/your-file.jsonl`.
 
 - Field types are `text`, `longtext`, `number`, `choice`, `bool` and `date`. Forge declares them in the app's `lists` and refuses seed rows that don't fit them (a date is a real `YYYY-MM-DD`). A field named `photo`, `place` or `contact` turns off the device feature of that name.
-- `category` is one of `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun` or `Tools`. Leave it out and `npx tsx scripts/categorize.mts --write` picks one from the name and description.
+- `category` is one of `Home`, `Food`, `Money`, `Health`, `Fitness`, `Work`, `Study`, `Travel`, `Family`, `Hobbies`, `Social`, `Fun` or `Tools`. Left out, the app is listed under Other.
 - `kind` is `list`, `counter`, `checklist` or `log`. Leave it out to have it inferred.
 - Forge never overwrites an app that's already committed, so hand-tuned apps are safe.
 
@@ -47,11 +47,15 @@ Start from the example in the [app file guide](docs/developer/app-file-guide.md)
 - `lists`: each list's fields and their types (`text`, `longtext`, `number`, `choice`, `bool`, `date`, `image`, `url`)
 - `category`: where Discover files it (one of the categories above)
 
+### In front, or in the gallery
+
+Discover puts the kept apps first and the slow tests walk only those; every other app is listed under "More apps, not tested". An app joins the kept ones when it is the best of a family that has none, or the first to use some part of Utopia: add its id and the reason to `packages/device/curated.json`. `npx tsx scripts/kept.mts` prints what only one app uses.
+
 ### Check it
 
 ```bash
 npm run check-app -- apps/your-id.utopia.json   # errors, warnings, schema (new here? start at docs/guide/first-app.md)
-npm test                          # validates and renders every app
+npm test                          # validates and renders the kept apps
 APPS=your-id npx vitest run test/apps.[0-9].test.tsx   # just yours
 ```
 

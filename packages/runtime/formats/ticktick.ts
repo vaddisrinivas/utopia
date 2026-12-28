@@ -41,7 +41,7 @@ export function parseTickTick(text: string): ImportRow[] {
     if (rule) { row.rule = rule; const f = /^FREQ=(\w+)(?:;INTERVAL=1)?$/.exec(rule); if (f && EVERY[f[1]]) row.repeat = EVERY[f[1]]; }
     if (PRIORITY[c.Priority]) row.priority = PRIORITY[c.Priority];
     row.done = c.Status === "1";
-    if (c.Status === "2") row.archived = true;
+    if (c.Status === "2") row.archived = true, row.done = "Completed Time" in c; // archived after it was finished (an empty cell is left out of `c`)
     if (c["List Name"]) row.list = c["List Name"];
     if (c["Folder Name"]) row.folder = c["Folder Name"];
     if (c["Created Time"]) row.created = c["Created Time"];

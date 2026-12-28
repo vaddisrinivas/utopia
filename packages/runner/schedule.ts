@@ -4,6 +4,7 @@ import { unattendedFor } from "@utopia/runtime/safety";
 import { pad2 } from "@utopia/util/date";
 import { lastDue } from "@utopia/util/recur";
 import { library } from "@utopia/util/libraryPort";
+import { sealedShut } from "@utopia/sync/applock";
 import { heardHere, unasked } from "@utopia/net/rules";
 import { actionName } from "@utopia/runtime/ran";
 import { run as runCap } from "@utopia/runtime/capabilities";
@@ -11,12 +12,12 @@ import { allowed } from "./headless";
 import { installed } from "@utopia/device/home";
 import { runsHere } from "@utopia/device/workspaceShare";
 import { locale, w } from "@utopia/util/say";
+import { readJson } from "@utopia/util/store";
 import { scheduleOf, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 
 /**
  * App schedules (`utopia.schedule`): while Utopia is open, each entry due since it last ran runs once through the headless runner, never a backlog
- * after days away. Checked at start, on each return to the foreground and every minute, the same on every platform; while Utopia is closed, only phones
- * run them, when the system wakes Utopia (background.ts).
+ * after days away. Checked at start, on each return to the foreground and every minute; Android also runs them while Utopia is closed, iOS while it is left open in the background (background.ts).
  * When each entry last ran is kept on this device only.
  */
 export type Entry = NonNullable<ReturnType<typeof scheduleOf>>;
@@ -29,17 +30,11 @@ const busy = new Set<string>(); // the apps whose runs are going: only their own
 /** Said wherever schedules and timed rules are listed, and in Settings: when they run on this device. */
 export const whileOpen = () => `${w("These run while Utopia is open, and once when you come back to it, never piling up.")} ${
   Platform.OS === "android" ? w("While it's closed, Android runs them about every 15 minutes, sometimes later.")
-  : Platform.OS === "ios" ? w("While it's closed, iPhone and iPad run them when the system chooses, often hours apart, and never after you swipe Utopia away.")
+  : Platform.OS === "ios" ? w("While it's left open in the background, iPhone and iPad run them when the system chooses, often hours apart, and never once Utopia is closed, by you or by the system.")
   : w("While Utopia is closed, nothing runs here.")} ${w("For an exact time, use a reminder.")}`;
 
 const ASKED = "utopia:asked-schedules", MAX_ASKED = 5;
-const readAsked = (): Record<string, unknown[]> => {
-  try {
-    return JSON.parse(globalThis.localStorage.getItem(ASKED) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-};
+const readAsked = (): Record<string, unknown[]> => readJson(ASKED, {}) ?? {};
 /** The runs an app asked for while running (the `background` native), that this Utopia can read; on this device only, run like its `schedule` entries. */
 export const asked = (id: string) => (readAsked()[id] ?? []).flatMap((s) => scheduleOf(s) ?? []);
 /** Records (or with `off`, drops) an app's request to run `run`; returns what it has asked for now. The caller has checked the action exists. */
@@ -52,16 +47,10 @@ export function ask(id: string, s: { run: string; every?: unknown; at?: unknown;
   return asked(id);
 }
 
-const read = (): Record<string, number> => {
-  try {
-    return JSON.parse(globalThis.localStorage.getItem(KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-};
+const read = (): Record<string, number> => readJson(KEY, {}) ?? {};
 
-/** Not now: it is running, or the phone wasn't unlocked yet and can't say whether a workplace's app is open here. */
-const later = (id: string) => busy.has(id) || (heardHere.unsure() && unasked(id));
+/** Not now: it is running, it is locked (it runs once after the person opens it), or the phone wasn't unlocked yet and can't say whether a workplace's app is open here. */
+const later = (id: string) => busy.has(id) || sealedShut(id) || (heardHere.unsure() && unasked(id));
 /**
  * Runs each entry due since it last ran, once, and returns how many ran. An entry seen for the first time (a new app, a changed entry) only starts
  * counting, so installing runs nothing; an app you haven't allowed yet is skipped, and what came due meanwhile doesn't run later.
@@ -80,7 +69,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
   if (JSON.stringify(next) !== JSON.stringify(last)) globalThis.localStorage.setItem(KEY, JSON.stringify(next)); // claimed before running, so another tab doesn't run it too
   const apps = new Set(due.map(([p]) => p));
   apps.forEach((p) => busy.add(p.utopia.id));
-  await Promise.all([...apps].map(async (pkg) => { try { for (const [, s] of due.filter(([p]) => p === pkg)) {
+  const mine = Promise.all([...apps].map(async (pkg) => { try { for (const [, s] of due.filter(([p]) => p === pkg)) {
     // A schedule that writes records asks the person once (the approval inbox); their yes then holds for this app's action, their no is not asked again.
     const id = pkg.utopia.id, who = `job:${id}`, cap = `${id}.${s.run}`, asked = () => inbox.all().find((h) => h.who === who && h.cap === cap && h.status !== "failed")?.status;
     if (asked() === "done") unattendedFor(who, ["data.write"]);
@@ -91,8 +80,14 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
     if (question) { if (!asked()) inbox.hold(who, cap, {}); }
     else if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
   } } finally { busy.delete(pkg.utopia.id); } }));
+  going.add(mine);
+  await mine.finally(() => going.delete(mine));
   return due.length;
 }
+
+const going = new Set<Promise<unknown>>();
+/** Until the schedules that are running are done, whoever began them. */
+export const schedulesDone = () => Promise.allSettled(going);
 
 /** Starts checking (at once, on each return to the foreground, every minute) schedules and the automatic backup (backups.ts); `rec` lists each run (the workflow run list), `also` checks too (workflows' time rules). Returns what stops it. */
 export function startSchedules(rec: Recorder, also?: () => void) {

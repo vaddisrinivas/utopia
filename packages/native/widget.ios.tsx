@@ -10,6 +10,7 @@ import { log } from "@utopia/net/log";
 import { onRules } from "@utopia/net/rules";
 import { widgetsSnapshot, type WidgetsSnapshot } from "@utopia/device/widgetNodes";
 import { page } from "@utopia/device/page";
+import { onLocks } from "@utopia/sync/applock";
 import { onHome, widgetSnapshot, type WidgetSnapshot } from "@utopia/device/home";
 import { palettes } from "@utopia/theme/theme";
 import { link } from "@utopia/util/brand";
@@ -137,12 +138,12 @@ export async function emptyWidgets() {
 /** Keeps the widget current: on start, after saves (debounced; a pinned app may read another's data), a pin or unpin, and on leaving Utopia (formulas read today()). */
 export function startWidget() {
   const soon = () => (clearTimeout(timer), (timer = setTimeout(() => (push(), pushWidgets()), 1500)));
-  const offSave = library.onSave(() => void (library.pinned().length && soon()));
-  const offHome = onHome(soon), offRules = onRules(() => (push(), pushWidgets())); // an app closed here: its rows go at once
+  const offSave = library.onSave(soon); // Home's widgets draw with no app pinned too
+  const offHome = onHome(soon), now = () => (push(), pushWidgets()), offRules = onRules(now), offLocks = onLocks(now); // an app closed or locked here: its rows go at once
   const away = AppState.addEventListener("change", (s) => void (s === "background" && push()));
   push(); pushWidgets();
   const offPage = page.on(() => setTimeout(pushWidgets, 1500));
   const offActions = startActions((a) => actions.updateSnapshot({ ...a, look, home: link() }), tapsOnIos);
   const offUtopia = startActions(() => ((lastW = ""), pushWidgets()), tapsOnUtopia, "Utopia"); // a widget's buttons run through the same tap path, then the widget redraws
-  return () => (offRules(), offPage(), offSave(), offHome(), away.remove(), offActions(), offUtopia(), clearTimeout(timer));
+  return () => (offRules(), offLocks(), offPage(), offSave(), offHome(), away.remove(), offActions(), offUtopia(), clearTimeout(timer));
 }

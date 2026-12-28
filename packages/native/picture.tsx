@@ -30,7 +30,7 @@ export async function makePicture(a: PictureArgs, hosts: readonly string[] = [])
   if (a.chart) {
     const v = vegaSpec(a.chart, a.data, hosts);
     if (!v.spec) throw new Error(`Chart: ${v.problem}`);
-    xml = cleanSvg(await vegaSvg(v.spec, w, h), hosts);
+    xml = cleanSvg(await vegaSvg(v.spec, w, h, hosts), hosts);
   }
   if (xml && Platform.OS === "web") return rasterise(xml, w, h, a.background);
   const cmds = parseDraw(a.skia);

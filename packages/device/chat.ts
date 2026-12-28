@@ -66,7 +66,7 @@ export const view = () => {
   };
 };
 
-export const send = async (text: string) => { if (!text.trim() || busy()) return; points = new Map(); await chat.sendMessage({ text: text.trim() }); };
+export const send = async (text: string) => { if (!text.trim() || busy()) return false; points = new Map(); await chat.sendMessage({ text: text.trim() }); return true; }; // false: not taken, the box gets the words back
 /** A new visit: nothing of the last one, then the line handed over from Home or Siri (handed.ts) goes straight on, once. */
 export const open = (q?: string) => { chat = make(); saving = ""; cloudNow = false; asked = false; doubt = ""; void probeDevice().then(tell); if (q) void start(q); };
 const start = async (q: string) => { if (asked || !assistant()) return; asked = true; await send(q); };
@@ -92,7 +92,7 @@ export const act = {
   allow: (m: string) => waiting(find(m)).forEach((p) => void chat.addToolApprovalResponse({ id: p.approval.id, approved: true })),
   undo: (m: string, j: number) => void (undos(m, j).some(movedOn) ? (doubt = `${m}/${j}`) : restore(m, j)), // changed since, by hand or by sync: a yes first
   cloud: () => void (cloudNow = !cloudNow),
-  dictate: async () => { try { const heard = String((await native("dictate", {})) ?? ""); if (heard) await send(heard); } catch (e) { toast(howToFix(e)); } }, // a mic that fails says why in plain words, never the raw error
+  dictate: async () => { try { const heard = String((await native("dictate", {})) ?? ""); return !heard || (await send(heard)) ? "" : heard; } catch (e) { toast(howToFix(e)); } return ""; }, // a mic that fails says why in plain words, never the raw error
   speak: (m: string) => void native("speak", said(find(m))),
   make: (m: string, prev: string) => router.push(createRoute(prev, said(find(m)))),
   saving: (m: string) => void (saving = m),

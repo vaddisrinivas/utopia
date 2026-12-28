@@ -1,7 +1,7 @@
-import { library, whoAmI } from "@utopia/device/device";
+import { library } from "@utopia/device/device";
 import { backupText, makeBackup, notIn, parseBackup, type Backup } from "@utopia/device/backup";
 import { plan, targetName } from "@utopia/device/backups";
-import { mayMoveLocks } from "@utopia/sync/applock";
+import { clashKeys, mayMoveLocks as mayI } from "@utopia/sync/applock";
 import { apply, approveDevice, askList, codeMark, info, learnCode, rooms, SORT, turnOn, validRecovery } from "@utopia/sync/devicesync";
 import { endPasskeys, googleFile } from "@utopia/sync/google";
 import { fetchBlob } from "@utopia/sync/blobs";
@@ -9,7 +9,9 @@ import { readFile } from "@utopia/sync/folder";
 import { homeStore } from "@utopia/sync/sealed";
 import { openFolder } from "@utopia/sync/store";
 import { blobHome, kept, named } from "./mediaStore";
-import { keepBack } from "@utopia/sync/hold";
+import { openRows } from "@utopia/sync/clashseal";
+import { keepBack, MIDWAY } from "@utopia/sync/hold";
+import { deviceName } from "@utopia/runtime/descriptor";
 import { load, take, type Unsent } from "@utopia/runtime/session/crdt";
 import { openDelta } from "@utopia/runtime/session/deltas";
 import { newCode, open, openFor, space2, type Io } from "@utopia/runtime/session/sync";
@@ -43,7 +45,7 @@ export function overStep(o: Over, now: Now): { step: OverStep; missing: { id: st
   return { step: next(), missing };
 }
 
-const KEY = "utopia:startOver", COPY = "utopia:startOverCopy", OWN = "utopia:startOverOwn";
+const KEY = "utopia:startOver", COPY = "utopia:startOverCopy", OWN = MIDWAY, BASE = "utopia:syncBase";
 /** Where this library meets the person's other devices; `relay` is empty for a folder. */
 const cfg = () => library.syncConfig() ?? (library.folderAt() ? { relay: "", code: library.vaultCode() } : null);
 /** It has met other devices under its code, so somebody with a lost one may have written into it. */
@@ -54,8 +56,12 @@ const saved = () => tryParse<Over | null>(ls().getItem(KEY), null), save = (o: O
 const now = (): Now => { const i = info(cfg()); return { at: codeMark(library.vaultCode()), folder: !cfg()?.relay, waits: i.status === "waiting", keys: i.status !== "off" && i.status !== "waiting", listed: i.devices, paper: i.recovery && validRecovery(), synced: cfg()?.relay ? library.syncedAt() : library.folderAt() }; };
 const near = async () => void (await import("@utopia/sync/nearbyHere")).startNearby(); // its tag comes from the code
 
-/** What is typed from here on counts as an edit: the store has everything up to now. */
-const takeCode = (to: { relay: string; code: string }) => { const now = JSON.stringify(library.snapshot()); library.setSync(to); ls().setItem("utopia:syncBase", now); }; // read before: under the new code the app locks are wrapped anew, and that has to go out
+/** A try the program stopped in had put apps away already: left in the base, the next one would take that for the person's removal, everywhere. */
+const putAway = () => {
+  const base = tryParse<Record<string, unknown>>(ls().getItem(BASE), {}), here = library.ids(), gone = new Set(Object.keys(base.apps ?? {}).filter((id) => !here.includes(id))), of = (k: string) => gone.has(k.split("#")[0]!); // (a lock's key is `<app>#<key>`)
+  const less = (v: unknown) => (Array.isArray(v) ? v.filter((x) => !gone.has(x as string)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => !of(k))) : v);
+  if (gone.size) ls().setItem(BASE, JSON.stringify(Object.fromEntries(Object.entries(base).map(([k, v]) => [k, less(v)]))));
+};
 
 /** Where a starting-over stands, for as long as it isn't finished; null when there is none. */
 export const startingOver = () => { const o = saved(); return o && { first: o.first, since: o.since, lacks: o.lacks ?? [], ...overStep(o, now()) }; };
@@ -75,7 +81,7 @@ const fresh = (first: boolean, devices: Kept[]): Over => ({ v: 1, since: Date.no
 
 type Names = Record<string, [{ n?: [unknown] }]>;
 /** Without a list: the names of the devices that ever wrote into this library, the lost one's too, to choose from. A device that never wrote isn't there. */
-export const devicesKnown = () => { const d = (library.nearWire() as { crdt: [[{ d?: [Names] }]] }).crdt[0][0].d?.[0] ?? {}; return [...new Set(Object.values(d).map((x) => String(x[0].n?.[0] ?? "").slice(0, 60)))].filter((n) => n && n !== whoAmI()); };
+export const devicesKnown = () => { const d = (library.nearWire() as { crdt: [[{ d?: [Names] }]] }).crdt[0][0].d?.[0] ?? {}; return [...new Set(Object.values(d).map((x) => String(x[0].n?.[0] ?? "").slice(0, 60)))].filter((n) => n && n !== deviceName()); };
 /** Begins, on the device in hand, with the devices the person keeps (ids from `info(c).devices`; without a list, their names); called again it goes on with the copy. Call it before the removal, so that it stays named if the app is closed in between. */
 export function startOver(keep: string[]) {
   const c = cfg();
@@ -112,45 +118,48 @@ export async function takeNewCode(without = false): Promise<boolean> {
   const c = cfg();
   let o = saved();
   if (!o || !c || startingOver()?.step !== "code") throw new UserError("Nothing is waiting for a choice");
-  if (!(await mayMoveLocks(library.ids()))) return false;
+  if (!(await mayI(library.ids()))) return false;
   const lacks = byApp(await fetchFiles(c.code), (id) => library.get(id)?.name ?? id);
   save((o = { ...o, lacks: lacks.length ? lacks : undefined }));
   if (lacks.length && !without) throw new UserError("These files couldn't be fetched to this device: {what}. They lie in your storage, where a lost device may delete them, or only on another of your devices. Connect this device and try again, or go on without them", { what: lacks.map((x) => `${x.app} (${x.n})`).join(", ") });
   const push = o.push || library.push.tokens().length;
   library.push.tokens().forEach(library.push.forget); // the lost phone's is among them, and nothing says which
   learnCode(c.code);
-  takeCode({ relay: c.relay, code: newCode() });
+  library.setSync({ relay: c.relay, code: newCode() }, true);
   save({ ...o, moved: Date.now(), push });
   void near();
-  if (o.keys) await turnOn(cfg(), whoAmI(), () => library.sync());
+  if (o.keys) await turnOn(cfg(), deviceName(), () => library.sync());
   else if (c.relay) await library.sync(true); // a folder waits for a new, empty one
   if (c.relay === "google") await endPasskeys(); // the new file was read back by then
   return true;
 }
+/** The code a recovery key gave: the locks wrapped anew under it go out where this device has synced before; one that was always alone sends all it has. */
+export const takeRecovered = (to: { relay: string; code: string }) => library.setSync(to, hasSynced());
+/** Before any other sync code: the locks' keys are wrapped under this one, and a browser has no other copy. After the check this device keeps the code it leaves, so they open and go along. False: refused. */
+export const mayMoveLocks = async () => (await mayI(library.ids())) && (learnCode(library.vaultCode()), true);
 /** The way in for every code that comes from another device. Has this one synced before: its own copy first, then the code; then it waits for approval where there is a list, for the new folder, or starts from the new place at once. The code it left is the way back. False: the device check was refused. */
 export async function comeOver(to: { relay: string; code: string }): Promise<boolean> {
-  const had = saved(), o = { ...(had ?? fresh(false, [])), first: false, devices: [] }, was = cfg();
+  const had = saved(), o = { ...(had ?? fresh(false, [])), first: false, devices: [] }, mine = !had && !hasSynced();
   if (had?.moved && to.code === library.vaultCode()) return library.setSync(to), true; // the code it already took, entered again or synced with: the first device stays the first
   if (codeMark(to.code) === o.from) return library.setSync(to), giveUpOver(); // the code it has, or had: nothing starts over
-  if (!had && !hasSynced()) return library.setSync(to), true; // a new device, or one that was always alone: all it has is its own
+  if (!(await mayMoveLocks())) return false; // before the copy: that one says a starting-over has begun
+  if (mine) return library.setSync(to), true; // a new device, or one that was always alone: all it has is its own
   if (!o.copy) keepCopy(o);
-  if (!(await mayMoveLocks(library.ids()))) return false;
-  if (was) learnCode(was.code);
   ls().setItem(SORT, codeMark(to.code)); // first, so that nothing goes out unsorted
-  takeCode(to);
+  library.setSync(to, true);
   save({ ...o, copy: true, moved: Date.now() });
   void near();
   await bringOver().catch((e) => { if (to.relay && info(cfg()).status !== "waiting") throw e; }); // a folder: the new one is chosen next
   return true;
 }
-type Own = Record<string, [Record<string, [unknown, string]>]>;
-type Cells = Record<string, [Record<string, [Record<string, [unknown, string]>]>]>;
+type Own = Record<string, [Record<string, NonNullable<Unsent[2]>>]>;
+type Cells = Record<string, [Own]>;
 const nowhere = () => new UserError("Not synced: none of your devices or relays could be reached");
 /** What lies at the new place: the library as the person's other devices have it. A folder that is still the old one doesn't open under this code, and says so. */
 async function there(c: { relay: string; code: string }) {
   const out = load(), put = (x: unknown) => { if (x) take(out, x as never, undefined, { mirror: true }); };
   if (c.relay) await fromRelay(c, put);
-  else put(tryParse<object | null>((await (await homeStore(await openFolder(true), c.code))?.read("utopia.crdt.json")) ?? null, null));
+  else { const x = tryParse<{ crdt?: unknown } | null>((await (await homeStore(await openFolder(true), c.code))?.read("utopia.crdt.json")) ?? null, null); put(x && { ...x, crdt: openRows(x.crdt, clashKeys()).content }); }
   if (!out.hasTables()) throw nowhere();
   return out;
 }
@@ -168,17 +177,19 @@ async function fromRelay(c: { relay: string; code: string }, put: (x: unknown) =
 export async function bringOver(): Promise<boolean> {
   const c = cfg();
   if (!c || ls().getItem(SORT) !== codeMark(c.code)) return library.sync();
-  await askList(c, whoAmI());
+  await askList(c, deviceName());
   const status = info(c).status;
   if (status === "on" ? !apply(c.code) : status !== "off") return library.sync(); // no key yet, or a question: it says what it waits for
-  const theirs = await there(c), all = (library.nearWire() as { crdt: [[Cells]] }).crdt, typed = tryParse<{ cells?: Unsent[] }>(ls().getItem("utopia:unsent"), {}).cells ?? [];
-  const had = tryParse<{ at: string; mine: Own } | null>(ls().getItem(OWN), null), mine: Own = had?.at === codeMark(c.code) ? had.mine : {}; // from a try the app was closed in: the library no longer has them, or not all
-  for (const [r, k, , stamp] of typed) { const x = all[0][0].j?.[0][r]?.[0][k]; if (x?.[1] === stamp) (mine[r] ??= [{}])[0][k] = x; }
+  const theirs = await there(c); putAway();
+  const all = (library.nearWire() as { crdt: [[Cells]] }).crdt, typed = tryParse<{ cells?: Unsent[] }>(ls().getItem("utopia:unsent"), {}).cells ?? [];
+  const had = tryParse<{ at: string; mine: Own } | null>(ls().getItem(OWN), null), mine: Own = had?.at === codeMark(c.code) ? had.mine : {}, over: Own = {}; // from a try the app was closed in: the library no longer has them, or not all
+  const put = (to: Own, r: string, k: string, x: Unsent[2]) => { if (x) (to[r] ??= [{}])[0][k] = x; };
+  for (const [r, k, was, stamp] of typed) { const x = all[0][0].j?.[0][r]?.[0][k]; if (x?.[1] === stamp) { put(mine, r, k, x); put(over, r, k, was); } }
   ls().setItem(OWN, JSON.stringify({ at: codeMark(c.code), mine }));
   keepBack(theirs, all, undefined, undefined, "came"); // everything first, mine too: if the app stops here, nothing is gone
   ls().setItem("utopia:crdt", JSON.stringify(theirs.getMergeableContent()));
-  ls().setItem("utopia:syncBase", JSON.stringify(library.snapshot())); // so that what this device shows isn't taken for an edit
-  library.nearTake({ crdt: [[{ j: [mine] }], [{}], 1] });
+  ls().setItem(BASE, JSON.stringify(library.snapshot())); // so that what this device shows isn't taken for an edit
+  library.nearTake({ crdt: [[{ j: [mine] }], [{}], 1] }, false, [[{ j: [over] }], [{}], 1]); // over the very text that is there, it is an ordinary edit
   ls().removeItem(SORT);
   ls().removeItem(OWN); // last: until then a second try needs them
   return library.sync();

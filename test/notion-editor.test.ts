@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import * as E from "@utopia/blocks/editor";
 import * as D from "@utopia/blocks/notionEdit";
+import { dbTable, dbViews } from "@utopia/blocks/dbPage";
 import { rowsOf } from "@utopia/blocks/notionView";
 import type { Block, Database, Page } from "@utopia/blocks/notion";
 
@@ -25,6 +26,22 @@ describe("database edits", () => {
     expect(r.properties.Deadline.name).toBe("Deadline"); expect(r.rows[1].properties.Deadline).toBeTruthy(); expect(r.properties.Due).toBeUndefined();
     expect(D.removeProperty({ properties: r.properties }, r.rows, "Deadline").rows[0].properties.Deadline).toBeUndefined();
     expect(D.removeProperty({ properties: r.properties }, r.rows, "Name").properties.Name).toBeTruthy();
+  });
+  it("what names a property follows its new name, and lets go of one that was removed", () => {
+    const schema = { properties: { ...props, Other: { ...D.newProperty("Other", "select"), name: "Other" }, F: { id: "f", name: "F", type: "formula", formula: { expression: 'if(prop("Status") == "Status", 1, 0)' } } } }, db = { schema, rows: [] } as never;
+    const views = [{ id: "b", name: "Board", type: "board", groupBy: "Status", properties: ["Name", "Status"], filter: { and: [{ property: "Status", select: { equals: "Status" } }, { property: "N", number: { equals: 1 } }] }, sorts: [{ property: "Status", direction: "ascending" }] }] as D.View[];
+    const [v] = dbViews({ views, db, op: "rename", from: "Status", to: " Stage " });
+    expect(v).toEqual({ id: "b", name: "Board", type: "board", groupBy: "Stage", properties: ["Name", "Stage"], filter: { and: [{ property: "Stage", select: { equals: "Status" } }, { property: "N", number: { equals: 1 } }] }, sorts: [{ property: "Stage", direction: "ascending" }] });
+    expect(dbViews({ views, db, op: "rename", from: "Status", to: "Done" })).toEqual(views); // taken: the database refuses it too
+    expect(JSON.stringify(dbTable({ db, op: "rename", from: "Status", to: "Stage" }).schema.properties.F)).toContain('prop(\\"Stage\\") == \\"Status\\"');
+    expect(dbViews({ views: [{ do: [{ set: { Status: '=prop("Status")' } }] }] as never, db, op: "rename", from: "Status", to: "Stage" })).toEqual([{ do: [{ set: { Stage: '=prop("Stage")' } }] }]);
+    expect(dbViews({ views, db, op: "drop", from: "Status" })[0]).toMatchObject({ groupBy: "Other", properties: ["Name"], filter: { property: "N" }, sorts: [] });
+    const any = { or: [{ property: "Status", select: { equals: "a" } }, { property: "N", number: { equals: 1 } }, { and: [{ property: "Status", select: { equals: "b" } }, { property: "Name", title: { equals: "x" } }] }] };
+    expect(dbViews({ views: [{ ...views[0]!, filter: any }], db, op: "drop", from: "Status" })[0]!.filter).toEqual({ or: [any.or[1], { property: "Name", title: { equals: "x" } }] });
+  });
+  it("Enter in the empty New option field changes nothing", () => {
+    const db = { schema: { properties: props }, rows: [{ ...D.newRow({ properties: props }, "x", { Status: "Todo" }), id: "r" }] } as never;
+    expect(dbTable({ db, ui: { pickRow: "r", pickProp: "Status" }, op: "pick", type: "new", raw: "" })).toBe(db);
   });
   it("edits cells by type in Notion's shapes", () => {
     const row = D.newRow({ properties: props }, "x");

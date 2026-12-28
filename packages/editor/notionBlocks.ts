@@ -2,6 +2,7 @@
 // A block keeps its Notion id as the BlockNote id, and the Notion block it came from is remembered (`Origin`): what the editor has no field for (colour, icon, meta, unknown fields) comes back untouched.
 // Blocks the editor has no block for (database, synced block, embeds, sketch...) travel inside one atom, `opaque`, verbatim.
 import { newId } from "@utopia/util/id";
+import { plainOf } from "@utopia/blocks/editor";
 import type { Block, RichText, RichTextItem } from "@utopia/blocks/notion";
 
 export const CONVERTER_VERSION = 1;
@@ -14,7 +15,7 @@ const kids = (b: Block): Block[] => b.children ?? [];
 const SIMPLE: Record<string, string> = { paragraph: "paragraph", bulleted_list_item: "bulletListItem", numbered_list_item: "numberedListItem", to_do: "checkListItem", toggle: "toggleListItem", quote: "quote", callout: "callout", divider: "divider" };
 const BACK = Object.fromEntries(Object.entries(SIMPLE).map(([k, v]) => [v, k]));
 const lang = (l: unknown) => (l === "plain text" ? "text" : String(l ?? "text")), unlang = (l: unknown) => (l === "text" ? "plain text" : String(l));
-const text = (rt: RichText | undefined) => (rt ?? []).map((r) => r.plain_text ?? "").join("");
+const text = plainOf; // a code block or caption written by hand or by an AI may have no plain_text
 
 /** A link's path as words for its card; an address with a bare "%" is shown as written. */
 export const linkWords = (u: URL) => { let p = u.pathname + u.search; try { p = decodeURIComponent(p); } catch { /* error-ok: shown as written */ } return p.replace(/[/?&=_-]+/g, " ").trim(); };

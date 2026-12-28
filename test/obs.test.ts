@@ -1,22 +1,13 @@
 // Extension slots (contributes.slots/fills) and per-app opt-in logs/traces with the stripped report (ADR 0067).
 import { beforeEach, describe, expect, it } from "vitest";
-import { contributesProblems, slotItems } from "@utopia/runtime/contributes";
-import type { UtopiaPackage } from "@utopia/runtime/package";
+import { contributesProblems } from "@utopia/runtime/contributes";
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
 const { enabled, note, report, setEnabled, trace, traces } = await import("@utopia/device/obs");
-const pkg = (id: string, contributes: unknown) => ({ name: id, description: "", utopia: { v: 1, id, contributes } }) as unknown as UtopiaPackage;
 beforeEach(() => store.clear());
 
 describe("slots", () => {
-  const host = pkg("host", { slots: { badges: { fields: { text: "text" }, max: 2 } } });
-  it("fills only declared fields, capped, and ignores unknown slots", () => {
-    const a = pkg("a", { fills: { "host.badges": [{ text: "x", secret: "y" }, { text: "z" }, { text: "q" }], "host.nope": [{ text: "1" }] } });
-    expect(slotItems([host, a], "host.badges")).toEqual([{ app: "a", item: { text: "x" } }, { app: "a", item: { text: "z" } }]);
-    expect(slotItems([host, a], "host.nope")).toEqual([]);
-    expect(slotItems([a], "host.badges")).toEqual([]);
-  });
   it("checks shapes", () => {
     expect(contributesProblems({ slots: { badges: { fields: { text: "text" } } }, fills: { "h.b": [{}] } }, [], [], ["text"])).toEqual([]);
     expect(contributesProblems({ slots: { Bad: { fields: {} } }, fills: { x: [] } }, [], [], ["text"]).length).toBe(2);

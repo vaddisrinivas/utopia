@@ -63,6 +63,14 @@ describe("Plot3D layout", () => {
     expect(p.row("surface:0")).toBeDefined();
     expect(p.row("surface:12")).toBeUndefined();
   });
+  it("a hole in the grid and rows that add up stay between the floor and the top, in real colours", () => {
+    const rows = [{ x: 0, y: 0, z: 100 }, { x: 0, y: 0, z: 100 }, { x: 1, y: 0, z: 110 }, { x: 0, y: 1, z: 105 }];
+    const mesh = plotScene(rows, opts({ kind: "surface" }), colors).scene.nodes.find((n) => n.id === "surface")!.mesh!, up = mesh.position.filter((_, i) => i % 3 === 1);
+    expect(Math.min(...up)).toBeGreaterThanOrEqual(0); expect(Math.max(...up)).toBeLessThanOrEqual(3);
+    expect(mesh.color!.every((c) => /^#[0-9a-f]{6}$/i.test(c))).toBe(true);
+    const bars = plotScene(rows, opts({ kind: "bars" }), colors).scene.nodes; // the axis goes as high as the sum
+    expect(Math.max(...bars.find((n) => n.id === "bars")!.instances!.scale.map((s) => s[1]))).toBeLessThanOrEqual(bars.find((n) => n.id === "axis-z")!.size[1] + 1e-9);
+  });
   it("keeps a bar grid or surface under the cap however many categories there are", () => {
     const rows = Array.from({ length: MAX_POINTS }, (_, i) => ({ x: `a${i}`, y: `b${i}`, z: 1 }));
     expect(plotScene(rows, opts({ kind: "bars" }), colors).scene.nodes.find((n) => n.id === "bars")!.instances!.at.length).toBeLessThanOrEqual(70);

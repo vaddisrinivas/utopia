@@ -43,7 +43,7 @@ A list whose app you removed stays public, and stays on this screen with one swi
 ### What to know
 
 - Published data is **not encrypted** on the relay. That is the point: anyone with the link can open it. Don't publish anything private.
-- Sending is manual. A list is sent when you switch a format on. If the list changes later, switch a format off and on again to refresh it. (This is how the code works today.)
+- Sending is manual. A list is sent when you switch a format on, or one of several off. If the list changes later, tap **Send again**: the rows go out as they are now and the links stay the same. Don't switch the only format off to refresh a list: that ends the link, and a new one gets another address.
 - A locked app's data is not published while the app is locked. See [One app only](one-app.md).
 - If your relay has publishing turned off, you get "Publishing is off on your relay".
 - There are no accounts, sign-ins or tracking on the link.
@@ -98,7 +98,7 @@ Details:
 
 ### Discover
 
-**Discover** shows apps from the built-in catalog and from your sources. Games sit under their own **Games** chip, whether they come with Utopia or from a games source. 3D and AR apps that aren't games are under **3D & AR**. Before you install, it shows the permissions the app asks for and who signed it ("Publisher" plus a short code). Tap **Get** to install, or **Get pack** for a pack of apps. Packs are several apps installed at once, in one folder.
+**Discover** shows apps from the built-in catalog and from your sources. Games sit under their own **Games** chip, whether they come with Utopia or from a games source. 3D and AR apps that aren't games are under **3D & AR**. The apps we test come first; the others are at the end, under **More apps, not tested**, and a search finds them after the tested ones. Before you install, it shows the permissions the app asks for and who signed it ("Publisher" plus a short code). Tap **Get** to install, or **Get pack** for a pack of apps. Packs are several apps installed at once, in one folder.
 
 ### Share a single app without a source
 

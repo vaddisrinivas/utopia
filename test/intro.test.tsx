@@ -99,6 +99,17 @@ describe("first-run intro", () => {
     expect(screen.queryByText("This device only")).toBeNull();
   });
 
+  it("an empty WebDAV address can't be used: it would only say Not connected over the storage that is", async () => {
+    render(<SysApp id="storage" />);
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    await act(async () => void fireEvent.click(screen.getByText("A folder")));
+    await act(async () => void fireEvent.click(screen.getByText("More")));
+    const use = () => screen.getByText("Use WebDAV").closest('[role="button"]')!;
+    expect(use().getAttribute("aria-disabled")).toBe("true");
+    fireEvent.change(screen.getByRole("textbox", { name: "WebDAV address" }), { target: { value: "https://host.test/Utopia/" } });
+    expect(use().getAttribute("aria-disabled")).not.toBe("true");
+  });
+
   it("is not shown on a link straight into an app (or any page but home), and doesn't use up the one showing", async () => {
     for (const path of ["/app/habits", "/settings", "/discover"]) {
       await launch(path);

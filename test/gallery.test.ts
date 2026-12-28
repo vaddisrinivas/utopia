@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { inflateSync } from "fflate";
 import { run } from "@utopia/blocks/playground";
 import { fromLink } from "@utopia/device/device";
@@ -78,5 +78,27 @@ describe("playground run()", () => {
   it("names the line of a YAML syntax error and of a missing name", () => {
     expect(run("name: X\nlists:\n  a: [b\n")).toMatchObject({ ok: false });
     expect(run("lists:\n  a: [x]\n")).toMatchObject({ ok: false, message: expect.stringContaining("name") });
+  });
+});
+
+describe("playground page", () => {
+  const open = async (hash: string) => {
+    const el = () => ({ value: "name: Start\nlists:\n  things: [name]\n", innerHTML: "", textContent: "", hidden: false, dataset: {} as Record<string, string>, href: "" }), at: Record<string, ReturnType<typeof el>> = { src: el(), out: el(), err: el(), open: el(), wa: el() };
+    vi.stubGlobal("document", { getElementById: (id: string) => at[id] ?? null, documentElement: { dataset: {} } });
+    vi.stubGlobal("location", { hash, origin: "https://apps.example.com" });
+    vi.resetModules();
+    try { await import("../scripts/gallery-client"); } finally { vi.unstubAllGlobals(); }
+    return at;
+  };
+  it("a link's description is shown as text, never run as markup", async () => {
+    const app = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"));
+    const at = await open(`#src=${encodeURIComponent(JSON.stringify({ ...app, description: "<img src=x onerror=alert(1)>" }))}`);
+    expect(at.err.textContent).toBe("");
+    expect(at.out.innerHTML).toBe("<p>&lt;img src=x onerror=alert(1)&gt;</p>");
+  });
+  it("a cut-off link leaves the starter text working", async () => {
+    const at = await open("#src=%");
+    expect(at.src.value).toContain("Start");
+    expect(at.out.innerHTML).toContain("<table>");
   });
 });

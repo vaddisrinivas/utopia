@@ -1,5 +1,5 @@
 // SC3: the Home object finder in a real browser (web fallback: 3D floor map and list; AR says what this device can't do). Shots at phone and desktop.
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port SC3) npx playwright test --project=homefinder --workers=1
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=homefinder --workers=1
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

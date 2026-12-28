@@ -26,13 +26,13 @@ Utopia checks at start, when you come back to it, and every minute. If something
 | Web | Nothing. It catches up when you open it. |
 | Mac app | Nothing. It catches up when you open it. |
 | Android | About every 15 minutes, sometimes later |
-| iPhone, iPad | When the system chooses, often hours apart. Never after you swipe Utopia away |
+| iPhone, iPad | Only while Utopia is left open in the background: when the system chooses, often hours apart. Nothing once you swiped it away or the system closed it, which it may do at any time. It catches up when you open it |
 
 Utopia also notes this wherever schedules are shown.
 
 For an exact time, use a reminder. On phones the system delivers reminders even with Utopia closed. On the web they work only while a tab is open, and missed ones land in the Inbox. The Mac app holds reminders as a phone does, so they arrive with its window closed.
 
-Place rules ("when I arrive") use the phone's own location watching. They ask for background location when you save the first one.
+Place rules ("when I arrive") use the phone's own location watching. They ask for background location when you save the first one. Choose **Always** (Android: **Allow all the time**), or no place rule runs. On iPhone and iPad they too need Utopia open or left open in the background: once it was closed, a rule comes late or not at all.
 
 ## What a run can do
 
@@ -46,10 +46,10 @@ For exact, steady runs, leave a [runner](runner.md) on a computer that stays on.
 
 | Web | Mac app | iPhone / iPad | Android |
 | --- | --- | --- | --- |
-| Only while open | Only while open | Yes, system-timed | Yes, about every 15 min |
+| Only while open | Only while open | Only while open or left open in the background, system-timed | Yes, about every 15 min |
 
 Webhook-fired rules also add a ledger record (`source: "webhook"`, `flow`, `ok`, `error`) next to the per-pass ones.
 
 ## Your own agents
 
-Agents Studio (`apps/agents-studio.utopia.json`, made from `catalog/families/agents.spec.json` with `npm run gen:family`) keeps a list of agents you define: name, goal, what each may do (for example `notes.*`), how often it runs and a daily call budget. Switching one off pauses it. Steps an agent wants to take wait in the Inbox for your approval. Its family files are `catalog/families/agents.features.json` and `agents.template.json`.
+Agents Studio (`apps/agents-studio.utopia.json`, made from `specs/apps/agents-studio.spec.json`) keeps a list of agents you define: name, goal, what each may do (for example `notes.*`), how often it runs and a daily call budget. Switching one off pauses it. Steps an agent wants to take wait in the Inbox for your approval. Its family files are `catalog/families/agents.features.json` and `agents.template.json`.

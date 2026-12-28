@@ -26,7 +26,7 @@ function build() {
   if (existsSync(BIN) && !flag("build")) return;
   sh("sh", ["scripts/mac.sh"], { env: { ...process.env, WEB, OUT, ID }, stdio: "inherit" });
   // never the handler for utopia:// links or .utopia.json files (as scripts/vmac.sh does for its copy)
-  for (const k of ["CFBundleURLTypes", "CFBundleDocumentTypes", "UTExportedTypeDeclarations"]) try { sh("/usr/libexec/PlistBuddy", ["-c", `Delete :${k}`, `${OUT}/Utopia.app/Contents/Info.plist`]); } catch { /* not there */ }
+  for (const k of ["CFBundleURLTypes", "CFBundleDocumentTypes", "UTExportedTypeDeclarations"]) try { sh("/usr/libexec/PlistBuddy", ["-c", `Delete :${k}`, `${OUT}/${BRAND.name}.app/Contents/Info.plist`]); } catch { /* not there */ }
   sh("codesign", ["--force", "--deep", "-s", "-", `${OUT}/${BRAND.name}.app`]);
   // WebKit keeps a key for stored CryptoKeys in the login keychain, readable only by the build that made it: a new ad-hoc build would
   // be asked for it (a keychain prompt, and a page that waits). Its own bundle id keeps it apart from the real app; dropping the old key lets this build make its own.

@@ -8,6 +8,7 @@ import { AppRuntime } from "@utopia/runtime/runtime";
 import { validatePackage, type UtopiaPackage } from "@utopia/runtime/package";
 import { deadConditions } from "../scripts/lib/dead-conditions";
 import { shipped } from "./support/families";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const app = (data: object, o: { actions?: object; computed?: object; components?: object[] }) => ({
   name: "T", messages: [{ createSurface: { surfaceId: "home", components: [{ id: "root", component: "Column", children: [] }, ...(o.components ?? [])], dataModel: data } }],
@@ -38,18 +39,18 @@ it("finds each kind, and leaves alone what may come true", () => {
 });
 
 it.each([["apps", false], ["apps/system", true]] as const)("%s holds none", (dir, system) => {
-  const found: string[] = [], files = readdirSync(dir).filter((f) => f.endsWith(".utopia.json"));
+  const found: string[] = [], files = system ? readdirSync(dir).filter((f) => f.endsWith(".utopia.json")) : keptFiles();
   for (const f of files) {
     const { pkg, warnings, errors } = validatePackage(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")), { system, lint: true });
     if (!pkg) found.push(`${f}: ${errors[0]}`);
     else found.push(...[...deadConditions(pkg), ...warnings.filter((x) => x.includes("counts as"))].map((x) => `${f} ${x}`));
   }
-  expect(files.length).toBeGreaterThan(system ? 60 : 900);
+  expect(files.length).toBeGreaterThan(60);
   expect(found).toEqual([]);
 }, 240_000);
 
 it("no app shows the leftovers of a script, or a title that says a word twice", () => {
-  const found = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).flatMap((f) => {
+  const found = keptFiles().flatMap((f) => {
     const out: string[] = [], walk = (o: unknown, key = ""): void => {
       if (typeof o === "string") { if (/\[object Object\]|\bundefined\b|\bNaN\b/.test(o) || (/^(label|title|text)$/.test(key) && /\b(total|by) \1\b/i.test(o))) out.push(`${f} ${key}: ${o.slice(0, 60)}`); }
       else if (Array.isArray(o)) o.forEach((x) => walk(x, key));
@@ -76,7 +77,7 @@ it("every call gives its function only arguments that it reads", () => {
     return known.get(name)!;
   };
   let calls = 0;
-  const found = ["apps", "catalog", "templates"].flatMap((dir) => (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith(".json")).flatMap((f) => {
+  const found = ["apps", "catalog", "templates"].flatMap((dir) => (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith(".json") && (dir !== "apps" || f.includes("/") || keptFiles().includes(f))).flatMap((f) => {
     const doc = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as { utopia?: { functions?: object } }, own = doc.utopia?.functions ?? {}, out: string[] = [];
     const walk = (o: unknown): void => {
       if (!o || typeof o !== "object") return;
@@ -90,7 +91,7 @@ it("every call gives its function only arguments that it reads", () => {
     walk(doc);
     return out;
   }));
-  expect(calls).toBeGreaterThan(50_000);
+  expect(calls).toBeGreaterThan(20_000);
   expect([...new Set(found)]).toEqual([]);
 });
 

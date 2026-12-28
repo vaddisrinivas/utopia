@@ -46,17 +46,50 @@ const idem = (m: string) => m === "GET" || m === "HEAD";
 const gone = (e: unknown) => (e as Error)?.name === "AbortError" && !/took too long/.test(String((e as Error)?.message));
 const shared = new Map<string, { p: Promise<Response>; n: number }>();
 const copyable = (r: Response) => typeof r.clone === "function" && !!r.body && !r.bodyUsed && !(Number(r.headers?.get("content-length") ?? NaN) >= 2_000_000) && !/event-stream|octet-stream|video|audio|zip/.test(r.headers?.get("content-type") ?? ""); // a big or streaming body is not held twice
-import { sleep } from "@utopia/util/time";
+import { sleep } from "@utopia/util/time"; import { UNSURE } from "@utopia/util/say";
 const offline = () => globalThis.navigator?.onLine === false;
+/** The device says it is offline, so nothing leaves it for `url`; a server on this device or network (http) may still answer. */
+export const cutOff = (url: string) => offline() && url.startsWith("https:");
 
 const late = () => new Error("The network took too long to answer");
 /** In the error of a call that may have reached the service: nothing repeats it on its own, and the run's record says so. */
-export const UNSURE = "it may have been done already, so it wasn't sent again";
-/** A failure from before the request left (refused, unknown name, no route, refused by policy): nothing can have arrived. */
+export { UNSURE };
+type Cause = { code?: string; syscall?: string; errors?: Cause[] };
+/** No route, said while connecting (to each address of the name). An open connection can end with the same code after the request arrived. */
+const noRoute = (c?: Cause): boolean => /^E(NET|HOST)UNREACH$/.test(c?.code ?? "") && (c!.errors ?? [c!]).every((x) => /^(connect|getaddrinfo)$/.test(x.syscall ?? ""));
+/** A failure from before the request left (refused, unknown name, no route, refused by policy): nothing can have arrived. Never an answer (`status`), whatever its text quotes. */
 export const unsent = (e: unknown): boolean => {
-  const x = e as { unsent?: boolean; message?: string; cause?: { code?: string } } | undefined;
-  return !!x?.unsent || /ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|doesn't allow reaching/.test(`${x?.cause?.code} ${x?.message}`);
+  const x = e as { unsent?: boolean; status?: number; message?: string; cause?: Cause } | undefined;
+  return !!x?.unsent || !x?.status && !x?.message?.includes(UNSURE) && (noRoute(x?.cause) || /ECONNREFUSED|ENOTFOUND|EAI_AGAIN|doesn't allow reaching/.test(`${x?.cause?.code} ${x?.message}`));
 };
+/** The service says it did not take the request: sending it again is safe whatever it does. */
+export const notTaken = (r: Response) => r.status === 429 || (r.status === 503 && !!r.headers?.has("retry-after"));
+/** `msg`, saying once that it may have been done. */
+export const unsure = (msg: string) => (msg.includes(UNSURE) ? msg : `${msg}: ${UNSURE}`);
+const NODE = !!(globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node, READS = /^(GET|HEAD|PROPFIND)$/;
+/** The request fetch itself would make after the redirect `r`: read with GET and nothing sent along (`bare`) or the same again; sign-ins stay at their own address. */
+function onward(r: Response, at: string, init: RequestInit = {}): [string, RequestInit] {
+  const url = new URL(r.headers.get("location")!, at), bare = r.status === 303 || (r.status < 303 && init.method === "POST"), away = url.origin !== new URL(at).origin;
+  const headers = Object.entries(init.headers ?? {}).filter(([k]) => !(bare && /^content-/i.test(k)) && !(away && /^(authorization|cookie|proxy-authorization)$/i.test(k)));
+  return [url.href, { ...init, headers: Object.fromEntries(headers), ...(bare && { method: "GET", body: undefined }) }];
+}
+/**
+ * `f`; for a write, over all its tries and pages, one whose failure is `unsent` only while nothing of it has arrived anywhere. So a first redirect is taken here and not inside
+ * fetch, which doesn't tell which address failed. Outside Node that can't be seen, so only our own refusal is certain there.
+ */
+export function writing(f: typeof fetch, method: string, ro = false): typeof fetch {
+  let came = false;
+  const sure = (e: unknown) => !came && (NODE || (e as { unsent?: boolean }).unsent);
+  return ro || READS.test(method) ? f : async (at, init) => {
+    try {
+      const r = await f(at, NODE ? { ...init, redirect: "manual" } : init);
+      came ||= !notTaken(r);
+      if (!NODE || ![301, 302, 303, 307, 308].includes(r.status) || !r.headers.get("location")) return r;
+      await r.body?.cancel();
+      return await f(...onward(r, String(at), init));
+    } catch (e) { throw unsent(e) && !sure(e) ? new Error(unsure((e as Error).message)) : e; }
+  };
+}
 /** `p`, or `give()` and a failure when nothing came within `ms`. */
 async function within<T>(p: Promise<T>, ms: number, give: () => void): Promise<T> {
   let t: ReturnType<typeof setTimeout> | undefined;
@@ -136,6 +169,9 @@ async function dedupe(real: typeof fetch, url: string, input: Parameters<typeof 
   return mine.n > 0 && copyable(r) ? r.clone() : r; // the first asker keeps the original unless others will copy it
 }
 
+/** Hears how far (ms) a relay's clock is ahead of this device's, by its answer to something sent (never one the browser kept): 0 when its time lies between sending and answer, however long that took. */
+export const relayClock = { heard: (_ms: number) => {} };
+const heardBy = (r: Response, o: Opts, method: string, sent: number) => { const at = o.gate === "relays" && !idem(method) ? Date.parse(r.headers?.get("date") ?? "") : 0; if (at) relayClock.heard(Math.max(0, at - Date.now()) || Math.min(0, at - sent)); return r; };
 /** A `fetch` for `app` ("shell", "sync", an app id…). Requests to blob:, data:, file: and the page's own origin never leave the device: not gated, not logged. */
 export function netFetch(app: string, o: Opts = {}): typeof fetch {
   return (async (...args: Parameters<typeof fetch>) => {
@@ -149,10 +185,10 @@ export function netFetch(app: string, o: Opts = {}): typeof fetch {
     const e: EgressEntry = { at: Date.now(), app, caller: { kind: o.kind ?? "app", id: app }, host, method, out: sizeOf(init?.body), in: 0, allowed: true, ...(o.via && { via: o.via }) };
     if (host && !allowedFor(o.gate ?? "hosts", url, app)) {
       logEgress({ ...e, allowed: false, why: "policy" });
-      throw new Error(`This build or your administrator doesn't allow reaching ${host}`);
+      throw Object.assign(new Error(`This build or your administrator doesn't allow reaching ${host}`), { unsent: true });
     }
     try {
-      const r = await dedupe(real, url, input, init, method);
+      const r = heardBy(await dedupe(real, url, input, init, method), o, method, e.at);
       logEgress({ ...e, status: r.status, in: Number(r.headers?.get("content-length")) || 0 });
       return r;
     } catch (err) {

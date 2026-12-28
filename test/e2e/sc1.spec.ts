@@ -1,5 +1,5 @@
 // SC1: the Workspace showcase app in a real browser: the hub, tasks board, calendar, people, money and share screens, at phone and desktop widths.
-//   npm run build:web (once), then E2E_URL=http://localhost:$(scripts/lane.sh port SC1) npx playwright test --project=sc1 --workers=1
+//   npm run build:web (once), then E2E_URL=http://localhost:<port> npx playwright test --project=sc1 --workers=1
 import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

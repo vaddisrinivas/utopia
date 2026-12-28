@@ -2,7 +2,7 @@
 // above this page and lets players in; this page only hears `join`, `leave` and `input` and sets what the phones show (`live.layout`). The game has no network.
 import games from "engine:games";
 import { tone } from "../../shared/audio.js";
-import { count, deal, pay, settle, standings } from "./rules.js";
+import { count, deal, pay, settle, standings, winners } from "./rules.js";
 
 const G = games[0], COLORS = [1, 3, 5, 4], CSS = ["#ff6b6b", "#ffd43b", "#69db7c", "#74c0fc"]; // controller colour slots 0-7 -> the same hues here
 const app = document.getElementById("app"), u = window.utopia;
@@ -25,7 +25,8 @@ const tell = () => (S.phase === "reveal" ? Promise.all(ids().map(layout)) : layo
 function view() {
   const who = ids().map((id) => `<span class="chip ${S.picks[id] !== undefined ? "in" : ""}">${esc(S.names[id])}</span>`).join("");
   if (S.phase === "lobby") return `<h1>Odd Pack</h1><p class="muted">${esc(G.tagline)}. Scan the code, then pick the answer nobody else picks.</p><div class="who">${who || '<span class="chip">Waiting for players…</span>'}</div><button class="btn primary" id="go" ${ids().length < 2 ? "disabled" : ""}>Start (${G.rounds} rounds)</button>`;
-  if (S.phase === "end") return `<h1>${esc(standings(S.scores, S.names)[0]?.name ?? "")} wins</h1><table>${standings(S.scores, S.names).map((r, i) => `<tr class="${i ? "" : "win"}"><td>${i + 1}. ${esc(r.name)}</td><td>${r.pts}</td></tr>`).join("")}</table><button class="btn primary" id="go">Play again</button>`;
+  const rows = standings(S.scores, S.names), top = winners(rows);
+  if (S.phase === "end") return `<h1>${esc(top.map((r) => r.name).join(" & "))} ${top.length > 1 ? "win" : "wins"}</h1><table>${rows.map((r, i) => `<tr class="${top.includes(r) ? "win" : ""}"><td>${i + 1}. ${esc(r.name)}</td><td>${r.pts}</td></tr>`).join("")}</table><button class="btn primary" id="go">Play again</button>`;
   const p = prompt(), max = Math.max(1, ...S.counts), reveal = S.phase === "reveal", pays = pay(S.counts);
   const opts = p.a.map((a, i) => `<div class="glass opt ${reveal && pays[i] === 3 ? "odd" : ""}" style="--c:${CSS[i]};--w:${reveal ? (S.counts[i] / max) * 100 : 0}%"><i></i><span>${esc(a)}</span>${reveal ? `<b>${S.counts[i]}</b>` : ""}</div>`).join("");
   return `<div class="round">Round ${S.round + 1} of ${G.rounds}</div><h2>${esc(p.q)}</h2><div class="opts">${opts}</div>${reveal ? "" : `<div class="clock"><i style="--w:${(S.left / G.seconds) * 100}%"></i></div>`}<div class="who">${who}</div>`;

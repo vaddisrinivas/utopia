@@ -29,6 +29,7 @@ import { installable } from "../../packages/native/pwa";
 import { closeShell, shellOpen, showAsOne, solo, soloLive, soloRoute, wear } from "../../packages/device/solo";
 import { openStorage, takeSecretsLost } from "../../packages/sync/storage";
 import { heldAtStart, heldStep, useHeld } from "../shell/held";
+import { screenCaught } from "../shellui/ScreenCaught";
 import { SaveBanner } from "../shell/SaveBanner";
 import { KeepNote } from "../shell/KeepNote";
 import { Intro } from "../shell/Intro";
@@ -102,8 +103,8 @@ void setBackgroundColorAsync(c.bg).catch(() => undefined); // behind the screens
 
 /** Android: a link to an app already in the stack goes back to it (util/popTo.ts). */
 const noMoves: NonNullable<ComponentProps<typeof Stack>["UNSTABLE_router"]> = (router) => (Platform.OS !== "android" ? {} : { getStateForAction: (state, action, options) => resultBackNotMove(state, router.getStateForAction(state, action, options)) });
-const clear = theme.look.ambient ? "transparent" : c.bg;
-const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: clear, card: clear, border: c.border, text: c.text } }; // the router paints each screen in its theme's colour: clear, where the look draws its own page // a look with an ambient page draws it once, from the root: the screens over it are clear
+const ground = theme.look.ground, clear = ground.backgroundColor;
+const navTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: clear, card: clear, border: c.border, text: c.text } }; // the router paints each screen in its theme's colour: see theme.look.ground
 const OPEN = ["/settings", "/data", "/scan", "/oauth", "/docs"]; // one app only: where Settings can still take you (and any Help page)
 
 export default function RootLayout() {
@@ -153,11 +154,12 @@ function Shell() {
           <View role="main" style={{ flex: 1 }}>
             <Stack
               UNSTABLE_router={noMoves}
+              screenLayout={screenCaught} // a screen that throws fails alone
               screenOptions={({ navigation }) => ({
                 headerStyle: { backgroundColor: clear },
                 headerTintColor: c.text,
-                headerShadowVisible: false,
-                contentStyle: { backgroundColor: clear },
+                headerShadowVisible: false, title: "", // until a screen names itself: never the route's own name (ADR 0178)
+                contentStyle: ground,
                 // opened from a link, nothing to go back to: a way home (the sidebar has one where it shows)
                 headerLeft: navigation.canGoBack() || rail || tabs ? undefined : () => <HeadBtn icon="home" a11y={t("nav.home")} onPress={() => router.replace("/")} />,
               })}
@@ -179,18 +181,18 @@ function Shell() {
   );
 }
 
-/** Any screen that throws (a broken app file, a bad update) lands here instead of a blank screen. */
+/** What fails outside a screen (the layout, a bad update) lands here instead of a blank screen. */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useEffect(() => void record(error), [error]);
   return (
-    <View style={[page, { flex: 1, justifyContent: "center", backgroundColor: c.bg }]}>
+    <SafeAreaView style={[page, { flex: 1, backgroundColor: c.bg }]}>
       <H>{t("error.title")}</H>
       <Muted>{error.message}</Muted>
       <Row>
         <Btn label={t("error.retry")} kind="primary" onPress={retry} />
-        <Btn label={t("nav.home")} kind="ghost" onPress={() => router.replace("/")} />
+        <Btn label={t("nav.home")} kind="ghost" onPress={() => void retry().then(() => router.replace("/"))} />
       </Row>
       <SysApp id="bootstrap" />{/* the frozen start screen of this device (ADR 0076): a broken layer never leaves a device without a way in */}
-    </View>
+    </SafeAreaView>
   );
 }

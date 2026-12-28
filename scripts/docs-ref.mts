@@ -7,7 +7,7 @@ import { TYPE_DOC } from "@utopia/runtime/typefns";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import yaml from "js-yaml";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { BASIC_COMPONENT_TYPES } from "@utopia/a2ui/catalog";
 import { BUILT_INS as CONNECTORS } from "@utopia/runtime/builtins";
 import { EVERY, FIELD_TYPES, KEYS, KIT_COMPONENTS, LEVEL, LIMITS, NATIVE, OPS, PERMISSIONS, ROLES, SCREEN, UTOPIA_COMPONENTS, utopiaCatalogSpec } from "@utopia/runtime/package";
@@ -128,6 +128,22 @@ ${table(["Call", "Does"], TYPE_DOC.map(([a, b]) => [code(a), b]))}
 ${table(["Function", "Returns"], Object.keys(fns).sort().map((k) => [code(k), fns[k].returnType]))}
 
 ${e("a function call inside a value", demoPart("s1").value)}
+
+### Counting on several devices
+
+A +1 that saves the new number is lost when another device saves the same number. Any app that counts keeps each change as an entry of a list instead, and works the number out:
+
+1. **Entries.** A list beside your own, for example \`/tally\`: \`item\` (the row's id), \`amount\` (what is added, may be below 0), \`to\` (a count that replaces what came before), \`was\` (the row's \`stored\` number when the entry was made), \`at\` (when) and, for a thing that counts once however often it is done, a name in \`once\`.
+2. **The number.** \`counted(list, field, add, less?, below?)\` in \`computed\` gives your rows with \`field\` worked out from the saved number and the entries. Show and edit that list, never the saved one. \`less\`: rows of another list that take away (sales); \`below\`: the number may go under 0.
+3. **The time.** \`nextAt(lists)\` is now, or a thousandth of a second after the newest \`at\` in those lists when another device's clock is ahead. Give it every list you give \`counted\`.
+4. **A new count.** An entry with \`to\`, and the row's own \`counted\` field set to \`recount(was, to)\`.
+5. **The question.** Rows two devices left different are marked \`apart\` and carry the \`other\` number. \`"blocks": ["counting"]\` gives \`CountQuestion\`: \`rows\` (the path of those rows), \`title\` and \`count\` (bound to a row's fields), and \`run\`, your action that gets \`id\` and \`to\`. It shows nothing while there are none.
+
+List \`function:counted\`, \`function:recount\` and \`function:nextAt\` in \`utopia.needs\`. \`nextAt\` and the \`counting\` blocks came together, so an older Utopia says the app needs a newer one instead of opening it half.
+
+${e("one more, as an entry", { op: "append", path: "/tally", item: { at: { "@call": "nextAt", args: { lists: [{ "@path": "/tally" }] } }, item: { "@path": "/$event/id" }, amount: 1 } })}
+
+${e("the question", { id: "ask", component: "CountQuestion", rows: "/view/apart", title: { "@path": "name" }, count: { "@path": "glasses" }, run: "count_is" })}
 `);
 
 // ── Ops and the action registry ────────────────────────────────────────────
@@ -189,7 +205,7 @@ Beyond \`path\`, \`method\`, \`query\`, \`body\`, \`type\` and \`pick\`, an op m
 - \`map\`: the picked answer, each item of a list, reshaped with an A2UI value read against it: \`{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "\${name}!"}}}\`.
 - \`form\`: a multipart form (\`{"kind": "{kind}", "file": "{data}"}\`); an argument of bytes becomes a file part named by the \`name\` and \`mime\` arguments. A \`body\` that is only \`"{data}"\` with bytes sends the file itself.
 - \`as\`: \`"bytes"\`: the answer comes back as bytes, up to 25 MB.
-- \`stream\`: \`"sse"\` or \`"ws"\`: a live stream, opened with \`streamConnector\`; each message is picked and mapped like an answer.
+- \`stream\`: \`"sse"\` or \`"ws"\`: a live stream. Accepted, but nothing in Utopia opens one yet: a call on it says so.
 - \`method\`: also \`PROPFIND\`, for WebDAV.
 
 On the connector: \`sign\` (\`{"type": "hmac", "header": "X-Signature", "alg": "sha256", "over": "body" | "url", "encoding": "hex" | "base64", "prefix": "sha256="}\` or \`{"type": "sigv4", "region": "…", "service": "s3"}\`; the account's token is the signing key, and for AWS its user is the access key id; set \`auth\` to \`{"type": "basic"}\` so Settings asks for them) and \`retry\` (\`{"max": 3, "base": 500}\`). A connector with \`list\`, \`get\`, \`put\` and \`delete\` ops is also a storage: [Storage](../guide/storage.md#any-storage-s3-your-own-server).
@@ -257,7 +273,7 @@ export const parse = (md: string): Meta => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(md), head = Object.fromEntries((m?.[1] ?? "").split("\n").map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
   return { title: head.title ?? "", summary: head.summary ?? "", body: (m ? md.slice(m[0].length) : md).replace(/<!--[\s\S]*?-->\n*/g, "").trim() };
 };
-const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "app-logic", "action-links", "home", "themes-accessibility", "accessibility-conformance", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "managed-devices", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "bots", "mcp", "health", "barcodes", "devices"];
+const ORDER = ["index", "getting-started", "first-app", "making-apps", "storage", "connectors", "workflows", "n8n", "app-logic", "action-links", "home", "themes-accessibility", "accessibility-conformance", "languages", "sharing", "share-into", "search", "privacy", "child-apps", "one-app", "managed-devices", "data-backup", "importers", "publishing", "publisher-keys", "background-runs", "runner", "bots", "mcp", "health", "barcodes", "devices"];
 /** A PNG's width and height, from its IHDR chunk. Screenshots are PNG only. */
 const size = (f: string): [number, number] => {
   const b = readFileSync(f);
@@ -298,7 +314,7 @@ export function stale(): string[] {
   return Object.entries(want).filter(([f, v]) => !existsSync(join(root, f)) || readFileSync(join(root, f), "utf8") !== v).map(([f]) => f);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv.includes("--check")) {
     const s = stale();
     if (s.length) { console.error(`docs out of date: ${s.join(", ")}\nrun: npx tsx scripts/docs-ref.mts`); process.exit(1); }

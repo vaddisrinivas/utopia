@@ -3,7 +3,7 @@
 // fields only, case and accents ignored. Field labels follow a list's shared type (utopia.types / lists) where present.
 import { fold } from "@utopia/util/text";
 export { fold };
-import { isLocked, openRows } from "./shut";
+import { isLocked, mayShow, openRows } from "./shut";
 import { library } from "@utopia/util/libraryPort";
 import { usable } from "./ran";
 import { shapeOf, type UtopiaPackage } from "./package";
@@ -42,7 +42,7 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
     const shape = shapeOf(app, key), type = typeOfList(app, key), typeLabel = type ? TYPES[type]?.label : undefined;
     const order = shape ? Object.keys(shape) : []; // a shared type / `lists` gives a stable field order; undeclared lists keep their own
     const rank = (f: string) => { const i = order.indexOf(f); return i < 0 ? order.length : i; };
-    openRows(raw).forEach((item, i) => {
+    openRows(raw, app.utopia.id).forEach((item, i) => {
       if (!isObj(item) || item.$demo) return; // an example is nothing you have
       const entries = Object.entries(item).filter(([f, v]) => f !== "id" && !f.startsWith("$") && (typeof v === "string" || typeof v === "number")).sort((a, b) => rank(a[0]) - rank(b[0]));
       const strs = entries.filter((e): e is [string, string] => typeof e[1] === "string" && !!e[1].trim());
@@ -58,9 +58,9 @@ export function indexApp(app: UtopiaPackage, data: Record<string, unknown> = lib
   return out;
 }
 
-/** The whole index: every list item of every app you allowed, in library order. A locked app is never in it, open or not (nor in the OS's search). */
+/** The assistant's index: every list item of every app you allowed that is open to AI, in library order. A locked app is never in it, open or not (nor in the OS's search). */
 export function buildIndex(apps: UtopiaPackage[] = library.all()): IndexItem[] {
-  return apps.filter((a) => usable(a.utopia.id) && !isLocked(a.utopia.id) && !isGameApp(a.utopia.id)).flatMap((a) => indexApp(a));
+  return apps.filter((a) => usable(a.utopia.id) && mayShow(a.utopia.id, "ai") && !isLocked(a.utopia.id) && !isGameApp(a.utopia.id)).flatMap((a) => indexApp(a));
 }
 
 // One MiniSearch per index array (the index is rebuilt per request, so the cache is keyed on the array, not the app list).

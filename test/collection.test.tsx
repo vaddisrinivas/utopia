@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-// The one collection (ADR 0040): what the migration carries over (who sees an action, its screen reader name, danger never the row's tap) and what the renderer does with it.
+// The one collection (ADR 0040): who sees an action, its screen reader name, and danger never the row's tap.
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { MessageProcessor } from "@utopia/a2ui";
-import { collections } from "../scripts/lib/collection";
 
 const win = vi.hoisted(() => ({ width: 1200 }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), useWindowDimensions: () => ({ width: win.width, height: 800, scale: 1, fontScale: 1 }) }));
@@ -25,33 +24,6 @@ const mount = async (list: Record<string, unknown>, width = 1200, data: unknown 
   return { view, errors, onAction };
 };
 const names = () => screen.queryAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
-
-describe("the migration carries an extracted button's visible condition and screen reader label", () => {
-  const app = () => ({ messages: [{ createSurface: { components: [
-    { id: "root", component: "List", children: { componentId: "row", path: "/rows" } },
-    { id: "row", component: "Row", children: ["t", "edit", "gone"] },
-    { id: "t", component: "Text", text: { "@path": "name" } },
-    { id: "edit", component: "Button", child: "et", variant: "borderless", visible: { "@path": "/view/teacher" }, action: ev("edit"), "@accessibility": { label: "Edit campaign" } },
-    { id: "et", component: "Text", text: "Edit" },
-    { id: "gone", component: "Button", child: "gt", variant: "danger", action: ev("remove") },
-    { id: "gt", component: "Text", text: "Remove" },
-  ] } }] });
-  it("an action keeps `visible` and `a11y`; a danger button is an action, never the primary", () => {
-    const list = (collections(app()).messages[0].createSurface.components as Record<string, unknown>[])[0];
-    expect(list.item).toBeDefined();
-    expect(list.primary).toBeUndefined();
-    expect(list.actions).toEqual([
-      { label: "Edit", action: ev("edit"), visible: { "@path": "/view/teacher" }, a11y: "Edit campaign" },
-      { label: "Remove", action: ev("remove"), danger: true },
-    ]);
-  });
-  it("a button inside a container with a condition inherits it (both must hold)", () => {
-    const a = app(), cs = a.messages[0].createSurface.components as Record<string, unknown>[];
-    Object.assign(cs[1], { visible: { "@path": "/view/open" } });
-    const list = (collections(a).messages[0].createSurface.components as { actions?: { visible?: unknown }[] }[])[0];
-    expect(list.actions?.[0].visible).toEqual({ "@call": "and", args: { values: [{ "@path": "/view/teacher" }, { "@path": "/view/open" }] } });
-  });
-});
 
 describe("the collection renderer", () => {
   const open = { label: "Open", action: ev("open") };

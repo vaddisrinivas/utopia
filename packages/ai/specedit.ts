@@ -12,16 +12,6 @@ import type { AI } from "./ai";
 export type { Spec };
 type Field = Spec["fields"][number];
 
-/** What the person is shown before anything is built: the app's name, its fields, and the screens and actions the family will give it. */
-export type Plan = { name: string; family: string; fields: string[]; screens: string[]; actions: string[] };
-export const plan = (s: Spec): Plan => ({
-  name: s.name, family: s.family, fields: s.fields.map((f) => f.label),
-  screens: [s.items, `add ${s.item}`, `${s.item} details`],
-  actions: ["add", "edit", "delete", ...(s.kind === "counter" ? ["count up"] : s.kind === "checklist" ? ["check off"] : [])],
-});
-/** The one line the confirm screen leads with. */
-export const planLine = (p: Plan) => `I'll make: ${p.name} — fields ${p.fields.join(", ")}; screens ${p.screens.join(", ")}; actions ${p.actions.join(", ")}`;
-
 /** Fields a person often wants next; only those whose key the spec does not have yet. */
 const SUGGEST: Field[] = [
   { key: "notes", label: "Notes", type: "longtext", options: [], unit: "", min: null, max: null },

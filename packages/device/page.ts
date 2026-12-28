@@ -4,7 +4,7 @@ import { apply, clean, did, merge, SIZES, type Block, type Page, type Template }
 import { newId } from "@utopia/util/id";
 import { library } from "./device";
 import { onHome } from "./home";
-import { checkWidget, custom, grants, widgetsOf, type WidgetDef } from "./widgets";
+import { widgetsOf, type WidgetDef } from "./widgets";
 import classic from "../../catalog/home-templates/classic.json";
 import family from "../../catalog/home-templates/family.json";
 import fitness from "../../catalog/home-templates/fitness.json";
@@ -30,14 +30,6 @@ export const templates = [focus, family, fitness, minimal, classic] as unknown a
 export type CatalogWidget = { widget: WidgetDef; about: string; needs: string[] };
 export const widgetCatalog: CatalogWidget[] = ([bikeWeek, caffeine, cashFlow, coldPlunge, courses, focusSessions, nextBills, quotes, spending, actions] as unknown as { widget: WidgetDef; about: string }[])
   .map((c) => ({ ...c, needs: (c.widget.sources ?? []).map((s) => s.app) }));
-/** Installs a catalog widget as a custom one, once the person has allowed each app it reads (`allow`: the apps they said yes to). Same checker as everything else. */
-export function installCatalog(c: CatalogWidget, allow: string[]): WidgetDef {
-  for (const a of c.needs) if (allow.includes(a)) grants.set(c.widget.id, a, true);
-  return custom.save(c.widget, (a) => grants.has(c.widget.id, a));
-}
-/** Every catalog widget passes the gate once its apps are allowed: what publishing checks. */
-export const verifyCatalog = (c: CatalogWidget) => checkWidget(c.widget, { granted: () => true });
-
 /** The page made from what is installed (ids are fixed, so the same apps give the same page and a screen can read it again and again): a heading, then each app that has numbers, the first two wider. */
 export function defaultPage(): Page {
   const apps = library.all(), pins = library.pinned(), order = [...pins.flatMap((id) => apps.filter((a) => a.utopia.id === id)), ...apps.filter((a) => !pins.includes(a.utopia.id))];

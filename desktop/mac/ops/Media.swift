@@ -12,7 +12,7 @@ private func chosenFile(_ types: [UTType], limit: Int, what: String) throws -> [
   p.canChooseDirectories = false
   p.message = what
   guard p.runModal() == .OK, let url = p.url else { return nil }
-  if ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > limit { throw Refused(why: "That file is over 25 MB, too big to keep in an app. Choose a smaller one.") }
+  if ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > limit { throw Refused(why: "That file is over \(limit >> 20) MB, too big to keep in an app. Choose a smaller one.") }
   return ["data": try Data(contentsOf: url).base64EncodedString(), "mime": UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream", "name": url.lastPathComponent]
 }
 

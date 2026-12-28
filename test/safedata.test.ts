@@ -160,6 +160,25 @@ describe("a watch and its phone", () => {
     expect(x.saves).toEqual([]);
     expect(x.m.get("utopia:watchBase:x")).toBe(JSON.stringify({ t: "Run" }));
   });
+  it("a large edit this device couldn't save is not acknowledged, and is taken when it comes again", () => {
+    let room = false, now: Record<string, unknown> | undefined = { $locked: true };
+    const x = io(() => now, (d) => (room && (now = d as typeof now), room)), send = () => toWatch(io(() => JSON.parse(long)), "x", 1)!.letters.map((p) => fromParts(x, outbox(x), p)).filter(Boolean);
+    expect(send()).toEqual([]); // locked: what it holds isn't known
+    now = { t: "Run" };
+    expect(send()).toEqual([]); // no room, or only read here
+    room = true;
+    expect(send()).toMatchObject([{ ack: expect.stringContaining('"ok":true') }]);
+    expect(now).toEqual(JSON.parse(long));
+    expect(send()).toHaveLength(1); // a resend after that is acknowledged and changes nothing
+    expect(x.saves).toHaveLength(2);
+  });
+  it("an app that is no longer on the phone: its data is acknowledged, or the watch sends it all again for ever", () => {
+    const x = io(() => undefined);
+    expect(toWatch(io(() => JSON.parse(long)), "x", 1)!.letters.map((p) => fromParts(x, outbox(x), p)).filter(Boolean)).toMatchObject([{ ack: expect.stringContaining('"ok":true'), reply: false }]);
+    expect(x.saves).toEqual([]);
+    const y = { ...io(() => undefined), has: () => true }; // installed, but its data was reset: the watch may hold the only copy
+    expect(toWatch(io(() => JSON.parse(long)), "x", 1)!.letters.map((p) => fromParts(y, outbox(y), p)).filter(Boolean)).toEqual([]);
+  });
   it("an edit this device couldn't save is not marked as agreed", () => {
     const x = io(() => ({ t: "Run" }), () => false);
     fromWatch(x, "x", JSON.stringify({ t: "Swim" }));

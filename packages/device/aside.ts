@@ -58,7 +58,7 @@ function title(key: string): string {
 }
 
 export const asideList = (): Aside[] => [
-  ...Object.keys(quarantined()).map((key) => ({ key, title: when(Number(key.split("#")[1]), title(key)), back: key.startsWith("backup:") || LISTS.includes(real(key)) || !!library.get(dataOf(key) ?? "") })),
+  ...Object.keys(quarantined()).map((key) => ({ key, title: when(Number(/#(\d+)$/.exec(key)?.[1]), title(key)), back: key.startsWith("backup:") || LISTS.includes(real(key)) || !!library.get(dataOf(key) ?? "") })),
   ...(ls().getItem(SLOT_KEY) ? [{ key: "slot", title: when(Number(/"at":\s*(\d+)/.exec(ls().getItem(SLOT_KEY)!)?.[1]), w("Automatic backup kept on this device")), back: true }] : []),
   ...(ls().getItem(OVER) ? [{ key: "beforeOver", title: when(Number(/"at":\s*(\d+)/.exec(ls().getItem(OVER)!)?.[1]), w("Everything as it was before the new sync code")), back: true }] : []),
   ...(ls().getItem(KEYS) ? [{ key: "beforeKeys", title: when(keysAt(ls().getItem(KEYS)), w("Everything as it was before your device keys changed")), back: true }] : []),

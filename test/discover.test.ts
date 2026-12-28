@@ -21,8 +21,8 @@ const INDEX = [
   app("bare", "Bare", {}), // another source: no category, score or date
   app("odd", "Oddity", { category: "Gardening", score: "high", updated: "yesterday" }), // a newer Utopia's category, junk values
 ];
-// the fixture apps are the curated ones here; the real list is checked below
-vi.doMock("@utopia/device/curated.json", () => ({ default: { ids: ["tea", "budget", "bills", "runs", "old", "bare", "odd"] } }));
+// the fixture apps are the kept ones here; the real list is checked below
+vi.doMock("@utopia/device/curated.json", () => ({ default: { ids: Object.fromEntries(["tea", "budget", "bills", "runs", "old", "bare", "odd"].map((id) => [id, "a fixture"])) } }));
 vi.doMock("@utopia/runtime/bundled", () => ({ catalog: async () => INDEX }));
 await import("../src/shell/sys/shared"); // nav.go, which the Discover app declares, is a shared capability the shell loads once
 const { discover } = await import("../src/shell/sys/discover");
@@ -203,25 +203,53 @@ describe("Get is the one yes (W0001-017)", () => {
   });
 });
 
-describe("Thirty apps (ADR 0027)", () => {
-  it("the real list is thirty distinct apps that all ship, and browse over the whole catalog shows 30", () => {
-    const ids: string[] = JSON.parse(readFileSync("packages/device/curated.json", "utf8")).ids, list = new Set(ids);
-    expect(list.size).toBe(30);
+describe("The kept apps in front (ADR 0187)", () => {
+  type State = { more: { label: string }[]; about: { untested: { text: string }[] }[]; rows: { id: string }[] };
+  const state = () => discover.state?.() as unknown as State, more = (rt: { data: Record<string, unknown> }) => rt.data.moreRows as { label: string }[];
+  const extras = async (run: () => Promise<void>) => {
+    INDEX.push(app("extra", "A Zebra Budget", { category: "Money", score: 99 }), app("tool-hash", "Hash", { category: "Tools" }));
+    try { await run(); } finally { INDEX.length -= 2; }
+  };
+  it("the real list ships whole, and Discover has a row for each of it", () => {
+    const list = new Set(Object.keys(JSON.parse(readFileSync("packages/device/curated.json", "utf8")).ids));
     const all = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8")) as Listing);
-    expect(all.filter((p) => list.has(p.utopia.id))).toHaveLength(30);
-    expect(rank(all).filter((e) => list.has(e.p.utopia.id) && !e.p.utopia.id.startsWith("tool-"))).toHaveLength(30);
+    expect(rank(all).filter((e) => list.has(e.p.utopia.id) && !e.p.utopia.id.startsWith("tool-"))).toHaveLength(list.size);
   });
-  it("another app is not browsed but a search still finds it; tools stay listed", async () => {
-    INDEX.push(app("extra", "Zebra Counter", { category: "Money", score: 99 }), app("tool-hash", "Hash", { category: "Tools" }));
-    try {
-      const { ids, set, chips } = await open();
-      expect(ids()).not.toContain("extra");
-      expect(chips("about").All).toBe(8); // a search counts every app it finds, browsed or not
-      set("q", "zebra");
-      expect(ids()).toEqual(["extra"]);
-      expect(chips().All).toBe(1);
-    } finally { INDEX.length -= 2; }
-  });
+  it("another app is under one entry at the end, not in the list or on a shelf; tools stay listed apart", () => extras(async () => {
+    const { ids, set, chips, rt } = await open();
+    expect(ids()).not.toContain("extra");
+    expect(state().rows.map((r) => r.id)).not.toContain("More");
+    expect(Object.keys(chips())).not.toContain("More");
+    expect(more(rt)).toEqual([{ label: "More apps, not tested" }]);
+    await rt.onAction({ version: "1.0", action: { name: "seeAll", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: { id: "More" } } } as never);
+    expect(ids()).toEqual(["extra"]);
+    expect(rt.data.heading).toBe("More apps, not tested · 1");
+    expect(more(rt)).toEqual([]);
+    set("cat", ["Money"]);
+    expect(more(rt)).toEqual([]);
+  }));
+  it("a search finds it, after the kept ones, however it is sorted", () => extras(async () => {
+    const { ids, set, chips, rt } = await open(), sorted = () => (rt.data.sorted as { id: string }[]).map((r) => r.id);
+    expect(chips("about").All).toBe(8); // a search counts every app it finds
+    set("q", "budget");
+    expect(sorted()).toEqual(["budget", "extra"]); // though it scores higher
+    set("sort", ["name"]);
+    expect(sorted()).toEqual(["budget", "extra"]);
+    expect(more(rt)).toEqual([]);
+    set("q", "zebra");
+    expect(ids()).toEqual(["extra"]);
+    expect(chips().All).toBe(1);
+  }));
+  it("its page says it is not tested; a kept app's does not", () => extras(async () => {
+    await open();
+    await discover.ops!.pick({ id: "extra" });
+    expect(state().about[0].untested).toEqual([{ text: "We don't test this app, so parts of it may not work." }]);
+    await discover.ops!.close({});
+    await discover.ops!.pick({ id: "bills" }); // the earlier tests got the others
+    expect(state().about[0].untested).toEqual([]);
+    await discover.ops!.close({});
+  }));
+  it("with every app kept there is no such entry", async () => expect(more((await open()).rt)).toEqual([]));
 });
 
 describe("App sheet", () => {
@@ -261,4 +289,12 @@ it("a link that is no app says why, not only that it is not one (AUDIT285-2)", a
   await rt.native("sys.discover.paste", { link: '{"name":"x"}' });
   const [said] = (discover.state!() as { fail: { link: { msg: string }[] } }).fail.link;
   expect(said?.msg).toContain("This app file has problems");
+});
+it("a refused link offers the page that explains it", async () => {
+  const { doctor } = await import("../src/shell/sys/doctor"), { rt } = await open();
+  await rt.native("sys.discover.paste", { link: '{"name":"x"}' });
+  expect((doctor.state!() as { some: unknown[] }).some).toHaveLength(1);
+  const text = readFileSync("apps/system/discover.utopia.json", "utf8"), app = JSON.parse(text) as { utopia: { actions: Record<string, unknown> } };
+  expect(text).toContain('"children": {"componentId": "linkWhy", "path": "/$sys/discover/fail/link"}');
+  expect(app.utopia.actions.why).toEqual([{ op: "native", name: "sys.nav.go", args: { to: "/doctor" } }]);
 });

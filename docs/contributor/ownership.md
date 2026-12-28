@@ -21,7 +21,7 @@ Libraries are checked for licences on every tools build (`scripts/tools-licences
 
 ## Touching core (ADR 0090)
 
-A lane may change core (the paths in `scripts/core-guard.mts`) only if `docs/decisions/core-allow.yaml` has an `open` entry for its exact id, covering those paths, and the lane's net core lines against its merge-base stay within `maxNet`; `scripts/lane.sh check` fails with the number otherwise. Only the owner edits that file (agents are denied; commits need `Approved-by: owner`). The `src` ceiling lives there too and only ratchets down after merges; raising it needs an owner `budget.raises` entry. Prefer an extension point (a `visible` binding, theme tokens, a JSON app) over a core edit. `lane.sh check` also always runs the tests in `scripts/always-tests.txt`.
+A lane may change core (the paths in `scripts/core-guard.mts`) only if `docs/decisions/core-allow.yaml` has an `open` entry for its exact id, covering those paths, and the lane's net core lines against its merge-base stay within `maxNet`; `npx tsx scripts/core-allow.mts lane <ID>` fails with the number otherwise (run it before merging). Only the owner edits that file (agents are denied; commits need `Approved-by: owner`). The `src` ceiling lives there too and only ratchets down after merges; raising it needs an owner `budget.raises` entry. Prefer an extension point (a `visible` binding, theme tokens, a JSON app) over a core edit.
 
 ## Core fitness ratchets (CORE3)
 

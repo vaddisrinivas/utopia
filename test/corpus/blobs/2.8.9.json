@@ -1,0 +1,144 @@
+{
+ "tag": "2.8.9",
+ "code": "corp-us00-demo-0001",
+ "rev": 7,
+ "snapshot": {
+  "order": [
+   "notes"
+  ],
+  "apps": {
+   "notes": {
+    "name": "Notes"
+   }
+  },
+  "data": {
+   "notes": {
+    "title": "T",
+    "items": [
+     {
+      "id": 1,
+      "t": "a"
+     },
+     {
+      "id": 2,
+      "t": "b"
+     }
+    ]
+   }
+  },
+  "grants": {
+   "notes": true
+  }
+ },
+ "format": "ut4",
+ "payload": {
+  "v": 4,
+  "crdt": [
+   [
+    {
+     "j": [
+      {
+       "[\"apps\"]": [
+        {
+         "notes": [
+          "{\"name\":\"Notes\"}",
+          "------0----fob_3",
+          2055168426
+         ]
+        },
+        "",
+        884885183
+       ],
+       "[\"data\",\"notes\",\"items\",[1]]": [
+        {
+         "id": [
+          "1",
+          "------0---0fob_3",
+          4011335966
+         ],
+         "t": [
+          "\"a\"",
+          "------0---1fob_3",
+          3615103215
+         ]
+        },
+        "",
+        1795071261
+       ],
+       "[\"data\",\"notes\",\"items\",[2]]": [
+        {
+         "id": [
+          "2",
+          "------0---2fob_3",
+          912324481
+         ],
+         "t": [
+          "\"b\"",
+          "------0---3fob_3",
+          3842728128
+         ]
+        },
+        "",
+        3752913349
+       ],
+       "[\"data\",\"notes\",\"items\"]": [
+        {
+         "\u0000o": [
+          "[1,2]",
+          "------0---4fob_3",
+          680378480
+         ]
+        },
+        "",
+        4228592180
+       ],
+       "[\"data\",\"notes\"]": [
+        {
+         "title": [
+          "\"T\"",
+          "------0---5fob_3",
+          1296027924
+         ]
+        },
+        "",
+        2844712634
+       ],
+       "[\"grants\"]": [
+        {
+         "notes": [
+          "true",
+          "------0---6fob_3",
+          1168282461
+         ]
+        },
+        "",
+        2579401981
+       ],
+       "[]": [
+        {
+         "order": [
+          "[\"notes\"]",
+          "------0---7fob_3",
+          3417147395
+         ]
+        },
+        "",
+        2417681220
+       ]
+      },
+      "",
+      2864532538
+     ]
+    },
+    "",
+    3409375375
+   ],
+   [
+    {},
+    "",
+    0
+   ]
+  ]
+ },
+ "blob": "75743400cd4e743959729c109c9a14bcec1c93691af3bd34c5e674b2868283f5cc5c58a7265774789c13e6be885e96f5e0e83ec98c18cc8f231909f159f42545f8123c1f2524d37125c95b5d94f67a6198c8b41f6eff853c1957ecc3e5b23bf0752e047ca0794870a7201d55fe58015db2ee8f731c3534c127d55b1fd1f43f5c2cefb85deb05a8038a74ae9ed5c61661e5b34d87d39834d6f10b0f0d0b924b1fff010197ac26d31ee59cb12a7631cc4b12a3f222c06b7e027e2916028dd0ab98be6eb32932a7df9182a3ef39d5406a60179a5cb469a6421b4e1e7744550acce7d939e75e1f41d11bde70bf370e982b04030f5c88a11a316fe12c15df5c324c780a89079611b379285a40413b1fe5427c07d5dd81db9234bd4470aed9413c68f25b7dc5acee11aa06c4366014d3c1a7aebdb1e969f8344cf9a464ccad9395baa5fa33290b46bed99118403f3f1ba5628c3dcb78c4771cce5ad357a53b5085d56fc6e0398ff8e67e9d3d8c7f72998a3e93f8b60c1f42825daead9b63d03be76d829aad4d5faba2a5055005a621b1665531cdc232d6ce07981ad534ee855a6b988cab5d8ea29415a4e445a1b1d36625a3ba6042bd5c5fc7a98d9a28a11079825e89070b495a09987f623f23b860972a7746ccc64df247962fc9a784cbac1e95cb39e8ed90188d8babcf342b10a09325169c681123daf705800a6984b20c738a808acb38f1c1770a5d870f27b85b116f6dda476e71762dce46530e2a11e1f4862f4f0eaf83e1c2eef8becf7f650f89a1e8a317b9134345df7d37fcb8daaeb86a2719fb47093fc001c5555a00c33b4db628d231f8a166bd60e83928ef07db904256cc54734acc68bc3bdaeb71bb4438ed812303a6c506dd0f13a62f53b1b98d8b42cd7f6ba96ff7124f22c0dad90925ff9a4e7d6ab76a8a97e50e99ad14409ee9849643888f28c9e69f09c9b149192a759430da18cb632e4c5e315ad7870e1111b470cbd50b84ce9ec3da5ecad4113a656bf98956019d342da452d6f28d0f119ef4e67c7ef977cf9cdd4cbba095cae30177d69566fa6a6dd8d0c277ade0616399b583108fe8c6c9c7592529d9ec6230b3fcb27ff23ca80d319c50f54832338d23b5bf70f3a33511c1ee77471c5dbe5c02c694"
+}

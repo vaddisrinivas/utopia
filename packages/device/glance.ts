@@ -4,10 +4,12 @@
 // For cars (ADR 0035, docs/guide/cars.md) it also lists audio any app holds (`media`: Android Auto's media browser), saved places (`places`: its point-of-interest screen)
 // and the inbox (`messages`: read aloud as messaging notifications, answered by voice).
 import { day, installed, lists, onlySamples, widget } from "./home";
+import { shownName } from "@utopia/util/text";
 import { isDemo } from "@utopia/runtime/demoData";
 import { library } from "./device";
-import { ownOnly } from "@utopia/net/manage";
-import { heldBy, mayOpen } from "@utopia/net/rules"; // locked as lost or being erased: a car or watch is shown nothing
+import { workOf } from "@utopia/net/manage";
+import { mayShow, outside } from "@utopia/runtime/shut";
+import { heldBy } from "@utopia/net/rules"; // locked as lost or being erased: a car or watch is shown nothing
 import { BRAND } from "@utopia/util/brand";
 import { risky } from "@utopia/runtime/registry";
 import { voiceIndex } from "./voice";
@@ -56,13 +58,12 @@ function due(item: Record<string, unknown>, today: string): { text: string; late
 }
 
 const AUDIO = /^https?:\/\/\S+\.(mp3|m4a|aac|wav|ogg|opus|flac)(\?\S*)?$/i; // the kit's audio kinds (renderer/kit.tsx)
-const nameOf = (r: Record<string, unknown>) => [r.title, r.name, r.text].find((v): v is string => typeof v === "string" && !!v.trim());
 
 /** Audio links and saved places in an app's lists: found by what the rows hold, so any app with audio or a `place` list is in the car. */
 function found(p: { utopia: { id: string } }, rows: [string, Record<string, unknown>[]][], media: GlanceMedia[], places: GlancePlace[]) {
   for (const [list, rs] of rows)
     for (const r of rs) {
-      const key = `${list}/${String(r.id)}`, app = p.utopia.id, name = nameOf(r), url = Object.values(r).find((v): v is string => typeof v === "string" && AUDIO.test(v));
+      const key = `${list}/${String(r.id)}`, app = p.utopia.id, name = shownName(r), url = Object.values(r).find((v): v is string => typeof v === "string" && AUDIO.test(v));
       const lon = r.lon ?? r.lng;
       if (url && r.id !== undefined) media.push({ key, app, title: name ?? url, url });
       if (typeof r.lat === "number" && typeof lon === "number" && name && r.id !== undefined) places.push({ key, app, name, lat: r.lat, lon });
@@ -101,16 +102,14 @@ function view(name: string, stats: { label: string; value: string; pct?: number 
 /** An app's lists as the watch and the car see them: the person's own rows, never sample rows (ADR 0077). */
 const own = (p: Parameters<typeof lists>[0]) => lists(p).map(([k, rows]): [string, Record<string, unknown>[]] => [k, rows.filter((r) => !isDemo(r))]);
 
-const shownApps = (mine?: boolean) => (heldBy() ? [] : mine ? ownOnly(installed(), (p) => p.utopia.id) : installed()); // a held device shows nothing outside either
-
-const messagesFor = (all: ReturnType<typeof installed>, mine?: boolean) => {
-  const inbox = heldBy() ? [] : library.inbox();
-  return (mine ? ownOnly(inbox, (n) => n.app) : inbox).filter((n) => !n.info && (mayOpen(n.app) || !installed().some((p) => p.utopia.id === n.app))).slice(0, 5).map((n) => ({ id: String(n.at), app: n.app, from: all.find((p) => p.utopia.id === n.app)?.name ?? BRAND.name, title: n.title, text: n.body ?? n.title }));
+const messagesFor = (all: ReturnType<typeof installed>, at: "kept" | "car") => {
+  return (heldBy() ? [] : library.inbox()).filter((n) => !n.info && (library.get(n.app) ? mayShow(n.app, at) : at === "car" || !workOf(n.app)) /* no app here: Utopia's own line, or of an app that is gone */).slice(0, 5).map((n) => ({ id: String(n.at), app: n.app, from: all.find((p) => p.utopia.id === n.app)?.name ?? BRAND.name, title: n.title, text: n.body ?? n.title }));
 };
 
 /** `mine`: for the person's watch, which keeps it: without a managed workspace's apps and what the inbox says of them. */
-export function glance(max = 20, mine = false): Glance {
-  const reach = new Map(voiceIndex().apps.map((a) => [a.id, a])), all = shownApps(mine).filter((p) => reach.has(p.utopia.id));
+export const glance = (max = 20, mine = false): Glance => outside(mine ? "kept" : "car", () => glanceOf(max, mine ? "kept" : "car"));
+function glanceOf(max: number, at: "kept" | "car"): Glance {
+  const reach = new Map(voiceIndex().apps.map((a) => [a.id, a])), all = (heldBy() ? [] : installed()).filter((p) => reach.has(p.utopia.id));
   const pinned = library.pinned().flatMap((id) => all.filter((p) => p.utopia.id === id));
   const today = day(0), items: GlanceItem[] = [], media: GlanceMedia[] = [], places: GlancePlace[] = [];
   for (const p of all) {
@@ -134,7 +133,7 @@ export function glance(max = 20, mine = false): Glance {
   return {
     v: 1, at: Date.now(),
     stat: first ? { label: first.label, value: first.value, ...(typeof first.pct === "number" && { pct: clamp(first.pct) }) } : { label: "today", value: String(items.length) },
-    media: media.slice(0, max), places: places.slice(0, max), messages: messagesFor(all, mine),
+    media: media.slice(0, max), places: places.slice(0, max), messages: messagesFor(all, at),
     items: items.slice(0, max),
     apps: shown,
   };

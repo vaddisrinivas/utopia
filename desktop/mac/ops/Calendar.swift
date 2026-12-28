@@ -22,6 +22,8 @@ enum Cal {
 struct RepeatRule: Equatable {
   static let freqs = ["daily", "weekly", "monthly", "yearly"], days = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
   var freq: String, interval = 1, count: Int? = nil, until: Date? = nil, days: [Int] = []
+  /// Read from a calendar only: which week a day is in ("2TU"), days of the month, months, positions.
+  var nth: [String] = [], more: [String] = []
 
   static func parse(_ v: Any?) throws -> RepeatRule? {
     guard let a = v as? [String: Any] else { return nil }
@@ -40,7 +42,8 @@ struct RepeatRule: Equatable {
   var text: String {
     var p = ["FREQ=\(freq.uppercased())"]
     if interval > 1 { p.append("INTERVAL=\(interval)") }
-    if !days.isEmpty { p.append("BYDAY=" + days.sorted().map { RepeatRule.days[$0 - 1] }.joined(separator: ",")) }
+    if !nth.isEmpty { p.append("BYDAY=" + nth.joined(separator: ",")) } else if !days.isEmpty { p.append("BYDAY=" + days.sorted().map { RepeatRule.days[$0 - 1] }.joined(separator: ",")) }
+    p += more
     if let c = count { p.append("COUNT=\(c)") }
     if let u = until { p.append("UNTIL=\(Int(u.timeIntervalSince1970))") }
     return p.joined(separator: ";")
@@ -57,19 +60,28 @@ struct RepeatRule: Equatable {
     self.init(freq: ["daily", "weekly", "monthly", "yearly"][min(3, e.frequency.rawValue)], interval: e.interval)
     count = e.recurrenceEnd.flatMap { $0.occurrenceCount > 0 ? $0.occurrenceCount : nil }
     until = e.recurrenceEnd?.endDate
-    days = (e.daysOfTheWeek ?? []).map { $0.dayOfTheWeek.rawValue }
+    let on = e.daysOfTheWeek ?? []
+    days = on.map { $0.dayOfTheWeek.rawValue }
+    if on.contains(where: { $0.weekNumber != 0 }) { nth = on.map { ($0.weekNumber == 0 ? "" : String($0.weekNumber)) + RepeatRule.days[$0.dayOfTheWeek.rawValue - 1] } }
+    for (k, v) in [("BYMONTHDAY", e.daysOfTheMonth), ("BYMONTH", e.monthsOfTheYear), ("BYSETPOS", e.setPositions)] { if let v, !v.isEmpty { more.append("\(k)=" + v.map(\.stringValue).joined(separator: ",")) } }
   }
 }
 
 enum Events: MacOp {
   static let name = "events"
+  /// Which of the occurrences to hand over. Asked for the most there is (the calendar import): a repeating event counts once, as on the phones, or the rest is cut off and taken for deleted.
+  static func once(_ list: [(id: String, repeats: Bool)], max: Int) -> [Int] {
+    var seen: Set<String> = []
+    return list.indices.filter { max < 500 || !list[$0].repeats || seen.insert(list[$0].id).inserted }
+  }
   static func run(_ a: [String: Any], _ ctx: Ctx) async throws -> Any? {
     try await Cal.allowed()
     let iso = ISO8601DateFormatter()
     let from = Date().addingTimeInterval(-min(36500, num(a["back"], 0)) * 86400), to = Date().addingTimeInterval(min(36500, num(a["days"], 7)) * 86400)
-    let list = Cal.store.events(matching: Cal.store.predicateForEvents(withStart: from, end: to, calendars: nil)).sorted { $0.startDate < $1.startDate }.prefix(min(500, max(0, Int(num(a["max"], 50)))))
-    return list.map { e in
-      ["id": e.eventIdentifier ?? "", "title": e.title ?? "", "start": iso.string(from: e.startDate), "end": iso.string(from: e.endDate), "place": e.location ?? "", "allDay": e.isAllDay,
+    let list = Cal.store.events(matching: Cal.store.predicateForEvents(withStart: from, end: to, calendars: nil)).sorted { $0.startDate < $1.startDate }, most = min(500, max(0, Int(num(a["max"], 50))))
+    return once(list.map { ($0.eventIdentifier ?? "", $0.hasRecurrenceRules) }, max: most).prefix(most).map { i in
+      let e = list[i]
+      return ["id": e.eventIdentifier ?? "", "title": e.title ?? "", "start": iso.string(from: e.startDate), "end": iso.string(from: e.endDate), "place": e.location ?? "", "allDay": e.isAllDay,
        "notes": e.notes ?? "", "updated": e.lastModifiedDate.map { iso.string(from: $0) } ?? "", "rule": e.recurrenceRules?.first.map { RepeatRule($0).text } ?? ""] as [String: Any]
     }
   }

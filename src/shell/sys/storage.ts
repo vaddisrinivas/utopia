@@ -1,9 +1,9 @@
 import { moment } from "@utopia/util/say";
 import { tell } from "@utopia/util/changes";
 import { router } from "expo-router";
-import { Platform } from "react-native";
+import { isWeb } from "@utopia/util/platform";
 import { toast } from "@utopia/core/ui";
-import { forgetFolder, pickFolder } from "@utopia/sync/store";
+import { forgetFolder, leaveFolder, pickFolder } from "@utopia/sync/store";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { keepStorage, storageState } from "@utopia/sync/persist";
 import { sizeText } from "@utopia/sync/syncStatus";
@@ -15,6 +15,7 @@ import { defaultRelay } from "@utopia/device/bundle";
 import type { DavSecret } from "@utopia/sync/folder";
 import { bringOver, comeOver, hasSynced, startingOver } from "@utopia/device/startOver";
 import { library, pickText } from "@utopia/device/device";
+import { nameForOthers } from "@utopia/runtime/descriptor";
 import { plan } from "@utopia/device/backups";
 import { isNostr } from "@utopia/sync/nostrRoute";
 import { relayWarnings } from "@utopia/sync/syncWarn";
@@ -34,11 +35,12 @@ import { ago, locale, t } from "../strings";
 import { isOn } from "@utopia/util/switches";
 import { fail, safe, lazyApp } from "./kit";
 import { close, wantsKey } from "./removal";
+import { others } from "./first";
 import { harm, startAnew } from "./startover";
 import { folderBusy } from "./sync";
 import { ls } from "@utopia/util/store";
 const app = lazyApp("storage");
-const web = Platform.OS === "web";
+const web = isWeb();
 const s = (v: unknown) => String(v ?? "").trim(), one = (on: unknown, x: object = {}) => (on ? [x] : []);
 const dav = () => JSON.parse(secret("dav") || "null") as DavSecret | null;
 const folderName = () => ls().getItem("utopia:folderName") ?? (dav() ? new URL(dav()!.url).host : "");
@@ -79,6 +81,8 @@ const folderNow = safe(async () => {
 const shut = () => { const l = leftShut(); return one(l.length, { text: w("No key on this device opens these files, or they aren't what their name says: {files}. They stay where they are and aren't used. Another of your devices may still open them: open Utopia there and sync.", { files: `${l.slice(0, 5).join(", ")}${l.length > 5 ? ` + ${l.length - 5}` : ""}` }) }); };
 /** Another folder steps in: the others step aside, then it syncs. */
 const into = (connect: () => Promise<unknown>) => connect().then(folderNow, fail);
+/** A server was set up: a folder picked before is no longer the one in use, nor named as it. */
+const leavePicked = async () => { if (ls().getItem("utopia:folderName")) await leaveFolder(); };
 /** The same for an account sign-in, saying whether it connected: what was typed for it is cleared only then. */
 const signIn = (connect: () => Promise<unknown>) => connect().then(async () => ({ ok: true, text: await folderNow() }), (e) => ({ ok: false, text: fail(e) }));
 
@@ -119,10 +123,14 @@ const warned = () => {
     addWarn: both(w("Whoever holds this device can see, change and share everything of yours."), w("For a child or an employee, invite it to a workspace instead.")),
   };
 };
-provide("storage", "Where your data lives: what is in use, the folder, Google Drive or Drime, nearby pairing, your Google account and its sync code; /storage?only=relay is just the pair step", (p) => {
+/** Pair on a device whose data is nowhere else: showing the code alone would leave it waiting for nothing. `begun`: Pair turned it on; `ending`: the code was closed, and a last round looks whether a device joined. */
+let begun = false, ending = false;
+const offAgain = () => w("Sync is off again: no other device had joined. Tap Pair to try again.");
+const starting = () => one(ending || (!library.syncConfig() && !library.folderAt() && !folderName() && !others()));
+provide("storage", "Where your data lives: what is in use, the folder, Google Drive or Drime, nearby pairing, your Google account and its sync code; /storage?only=relay is just the pair step; `starting`: sync is off, so Pair turns it on here too, until the code is closed with no device joined", (p) => {
   const name = folderName(), drive = driveOn(), drime = drimeOn(), id = googleClientId(), mine = myGoogleClient(), on = onGoogle();
   return {
-    whole: one(!p?.only && !p?.join), only: one(p?.only), joining: one(p?.join),
+    whole: one(!p?.only && !p?.join), only: one(p?.only), starting: starting(), joining: one(p?.join),
     ...warned(), typeKey: one(wantsKey()),
     harm: harm(), inUse: inUse().text, kept: keptText(),
     folderSub: t("storage.folderSub"), readable: readable(),
@@ -141,7 +149,7 @@ provide("storage", "Where your data lives: what is in use, the folder, Google Dr
     signedIn: one(on, { sub: `${on ? library.vaultCode() : ""} · ${w("Write it down: if you lose every device, it opens your data on a new one")}`, pair: on ? asLink(`utopia-sync:${JSON.stringify({ relay: "google", code: library.vaultCode() })}`, BRAND.domain) : "" }),
   };
 }, {
-  reset: () => void (answerAdding(null), close(), (locked = false)), // on opening and on leaving
+  reset: () => void (answerAdding(null), close(), (locked = false), storage.ops!.pairEnd({})), // on opening and on leaving
   warm: async () => {
     radios = !!(await radio());
     if (web) await keepStorage().then(storageState).then((x) => void (kept.text = `${x.persistent ? w("Kept: the browser won't delete it when space runs low.") : w("Not guaranteed: the browser may delete it when space runs low or after a long time away.")}${x.used != null ? ` ${x.quota ? w("{used} used of {quota}.", { used: sizeText(x.used), quota: sizeText(x.quota) }) : w("{used} used.", { used: sizeText(x.used) })}` : ""}`));
@@ -168,7 +176,7 @@ ops("storage", {
     }
     forgetDrive();
     forgetDrime();
-    return folderNow();
+    return into(leavePicked);
   }, "string"],
   connector: ["Any HTTP storage: a connector's JSON (S3, WebDAV, your own server) and the account's key (user:secret for AWS); returns a status line", "json:string key:string", (a) => {
     let c: Connector;
@@ -179,7 +187,7 @@ ops("storage", {
     setSecret("dav", JSON.stringify({ url: c.base, user: split ? k.slice(0, i) : "", pass: split ? k.slice(i + 1) : k, connector: c } satisfies DavSecret));
     forgetDrive();
     forgetDrime();
-    return folderNow();
+    return into(leavePicked);
   }, "string"],
   routes: ["The order sync tries its routes and the addresses of your devices to try (host:port; empty: the default order)", "routes:string addrs:string", (a) => {
     library.setRoutes(s(a.routes));
@@ -192,17 +200,36 @@ ops("storage", {
   newCode: ["Make a new sync code", "", () => (made = newCode()), "string"],
   relaySync: ["Sync through a relay under a code (one place at a time); empty fields turn sync off; returns a status line", "relay:string code:string key?:string", async (a) => {
     const relay = s(a.relay), code = s(a.code);
+    begun = ending = false;
     if (!relay && code && library.folderAt() && code !== library.vaultCode()) return (await comeOver({ relay, code })) ? w("Settings › Devices says what is left to do.") : ""; // the new code of a folder
     if (!relay || !code) return (await command("sync_off"), w("Sync off"));
     if (isNostr(relay) && codeLevel(code) === "weak") return w("This sync code is easy to guess (about {bits} bits), and public relays would hold your data. Nothing was sent: use Make a code, or a long phrase.", { bits: codeBits(code) }); // warn before anything reaches a public relay
     if (code === made && code !== library.vaultCode() && hasSynced()) return startAnew(relay, a.key); // nobody has this code yet, so there is nothing to come over to: this device begins (startover.ts)
     if (!(await comeOver({ relay, code }))) return "";
+    tell(); // sync is on from here: the screen shows it now, not after the first round
     void startNearby(); // its tag comes from the code
     forgetDrive(); void forgetFolder();
     const weak = codeLevel(code) === "weak" ? ` · ${w("This sync code is easy to guess (about {bits} bits). Anyone who guesses it can read your synced data. Use Make a code, or a long phrase.", { bits: codeBits(code) })}` : ""; // a typed code only warns: a pairing link is never refused
     return (await safe(async () => (await bringOver(), tell(), synced() + (startingOver() ? ` · ${w("Settings › Devices says what is left to do.")}` : "")))()) + weak; // a failure keeps its warning too
   }, "string"],
   pair: ["The pairing link for a relay and code", "relay:string code:string", (a) => asLink(`utopia-sync:${JSON.stringify({ relay: s(a.relay), code: s(a.code) })}`, BRAND.domain), "string"],
+  pairOn: ["Turn sync on for the pair step, until pairEnd; returns a status line", "relay:string code:string", async (a) => {
+    const round = storage.ops!.relaySync(a);
+    begun = true;
+    const said = await round;
+    return begun || ending || library.syncConfig() ? said : offAgain();
+  }, "string"],
+  pairEnd: ["The pairing code was closed: sync goes off again if pairOn turned it on and no device joined; returns the status line", "text?:string", async (a) => {
+    if (!begun || !library.syncConfig()) return (begun = false), s(a.text);
+    begun = false; ending = true;
+    await library.sync().catch(() => undefined); // one that has just joined may not have been heard yet
+    if (!ending) return s(a.text); // Pair or Sync now was tapped meanwhile
+    ending = false;
+    if (others()) return synced();
+    await command("sync_off");
+    tell();
+    return offAgain();
+  }, "string"],
   nearby: ["Find other devices nearby, or stop", "on:boolean", async (a) => void (await command("nearby", { on: !!a.on }))],
   pairNearby: ["Wait for one of your devices to pair; returns {code, text}", "code?:string", async (a) => {
     const r = await command("pair_device"), ok = r.ok && !!library.syncConfig();
@@ -212,7 +239,7 @@ ops("storage", {
   addDevice: ["Let one new device nearby get your sync, for two minutes; returns a status line", "", async () => t(`pair.${await addDevice()}` as const), "string"],
   addAnswer: ["The number the new device shows; empty closes Add a device", "number?:string", (a) => answerAdding(s(a.number) || null)],
   scan: ["Open the QR scanner", "", () => router.push("/scan")],
-  join: ["Join a sync from a pairing link, then open its app; returns an error line if it fails", "link:string", (a) => library.join(String(a.link ?? "")).then((c) => (tell(), router.push({ pathname: "/app/[id]", params: { id: c.app } }), ""), fail), "string"],
+  join: ["Join a sync from a pairing link, then open its app; returns an error line if it fails", "link:string", (a) => library.join(String(a.link ?? ""), nameForOthers()).then((c) => (tell(), router.push({ pathname: "/app/[id]", params: { id: c.app } }), ""), fail), "string"],
   signIn: ["Sign in to your Google account and sync with it; returns a status line", "", () => google(async () => (await signInGoogle(googleClientId()), useCode(library.vaultCode()))), "string"],
   unlock: ["Unlock your Google account's data with a passkey", "", () => google(async () => { const c = await unlockWithPasskey(); return c ? useCode(c) : w("No passkey answered: type the sync code from your other device."); }), "string"],
   useCode: ["Unlock your Google account's data with the sync code of your other devices", "code:string", (a) => google(() => useCode(s(a.code))), "string"],

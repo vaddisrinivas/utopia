@@ -31,3 +31,24 @@ it("left the usual way: saved once; opened and not typed in: nothing is saved", 
   f.view.unmount();
   expect(f.set).not.toHaveBeenCalled();
 });
+it("a blur that says nothing of the text (Android) still saves what was typed", () => {
+  const e = open();
+  act(() => void fireEvent.change(e.box, { target: { value: "new words" } }));
+  (e.box as HTMLInputElement).value = "old";
+  act(() => void fireEvent.blur(e.box));
+  expect(e.set.mock.calls).toEqual([["new words"]]);
+});
+it("a value synced in while the cell is open, with nothing typed, is not written back to the old one", () => {
+  const e = open(), theirs = structuredClone(page); theirs.properties.Name.rich_text[0]!.plain_text = "theirs";
+  e.view.rerender(<Cell schema={{ name: "Name", type: "rich_text" } as never} page={theirs as never} set={e.set} pick={() => undefined} />);
+  act(() => void fireEvent.blur(e.box));
+  expect(e.set).not.toHaveBeenCalled();
+});
+it("the app is left while a cell is being typed in: saved at once, as the app may be closed next", () => {
+  const e = open();
+  act(() => void fireEvent.change(e.box, { target: { value: "new words" } }));
+  const seen = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  act(() => void document.dispatchEvent(new Event("visibilitychange")));
+  seen.mockRestore();
+  expect(e.set.mock.calls).toEqual([["new words"]]);
+});

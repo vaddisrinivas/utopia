@@ -15,6 +15,10 @@ describe("brand.json", () => {
   it("the shipped one is valid", () => {
     expect(brandErrors(JSON.parse(readFileSync("brand.json", "utf8")))).toEqual([]);
   });
+  it("the tools have a second address that needs no domain: GitHub's own for this repo (ADR 0203)", () => {
+    const b = JSON.parse(readFileSync("brand.json", "utf8")), [owner, repo] = b.repo.split("/");
+    expect(b.mirrors).toEqual([`https://${owner}.github.io/${repo}`]);
+  });
   it("a fork's own is valid, with or without what it ships with", () => {
     expect(brandErrors(ok)).toEqual([]);
     expect(brandErrors({ ...ok, bundle: { solo: "audio-loop", hide: ["create", "chat"], ai: { url: "http://ollama.local:11434/v1", model: "llama3.1" }, relay: "https://sync.example.com" } })).toEqual([]);

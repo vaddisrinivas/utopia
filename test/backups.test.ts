@@ -36,6 +36,16 @@ describe("backups in a store", () => {
     expect(await listBackups(s)).toEqual([next, good]);
     expect(s.f.size).toBe(2);
   });
+  it("one cut off halfway in one place is no backup there either after a backup to another place", async () => {
+    const [a, b] = [mem(), mem()], text = backupText(false), whole = a.write, good = await backupTo(a, text, 5, at(1));
+    a.write = (n, t) => { a.f.set(n, t.slice(0, 40)); return new Promise(() => undefined); };
+    void backupTo(a, text, 5, at(2)); await Promise.resolve();
+    await backupTo(b, text, 5, at(3));
+    expect(await listBackups(a)).toEqual([good]);
+    a.write = whole;
+    const next = await backupTo(a, text, 5, at(4));
+    expect([...a.f.keys()].filter((n) => n.startsWith("utopia-backup"))).toEqual([good, next]); // and it goes once that place is used again
+  });
   it("writes one timed file next to the library's own files and leaves those alone", async () => {
     const s = mem({ "utopia.json": "{}", "habits.data.json": "{}" });
     const name = await backupTo(s, backupText(), 10, at(9, 7));

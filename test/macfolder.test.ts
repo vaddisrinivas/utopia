@@ -55,6 +55,19 @@ it("chooses, syncs, is still chosen after a restart, and is forgotten", async ()
   expect(await (await load()).openFolder()).toBeNull();
 });
 
+it("a folder chosen while a server is in use takes over, and a server set up later lets go of the folder", async () => {
+  const s = await load(), { secret, setSecret } = await import("@utopia/net/secrets"), dav = JSON.stringify({ url: "https://nas.example/dav/", user: "", pass: "" });
+  setSecret("dav", dav);
+  expect((await s.openFolder())!.name).not.toBe("Library");
+  await s.pickFolder();
+  expect([secret("dav"), (await s.openFolder())!.name]).toEqual(["", "Library"]);
+  setSecret("dav", dav);
+  await s.leaveFolder();
+  expect(local.has("utopia:folderName")).toBe(false);
+  setSecret("dav", "");
+  expect(await s.openFolder()).toBeNull(); // the server taken away: not back to a folder no screen names
+});
+
 it("says what is wrong in words, and a failed read is never an empty folder", async () => {
   const s = await load();
   await s.pickFolder();

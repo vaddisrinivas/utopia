@@ -12,56 +12,56 @@
   "car"
  ],
  "matrix": {
-  "rows": 1262,
+  "rows": 1286,
   "columns": 9,
   "covered": 0,
-  "na": 1748,
-  "pending": 9610,
+  "na": 1800,
+  "pending": 9774,
   "perColumn": {
    "phoneIos": {
     "covered": 0,
-    "na": 29,
-    "pending": 1233
+    "na": 31,
+    "pending": 1255
    },
    "phoneAndroid": {
     "covered": 0,
-    "na": 24,
-    "pending": 1238
+    "na": 26,
+    "pending": 1260
    },
    "tablet": {
     "covered": 0,
-    "na": 42,
-    "pending": 1220
+    "na": 44,
+    "pending": 1242
    },
    "mac": {
     "covered": 0,
-    "na": 39,
-    "pending": 1223
+    "na": 40,
+    "pending": 1246
    },
    "windows": {
     "covered": 0,
-    "na": 42,
-    "pending": 1220
+    "na": 43,
+    "pending": 1243
    },
    "web": {
     "covered": 0,
-    "na": 30,
-    "pending": 1232
+    "na": 31,
+    "pending": 1255
    },
    "watch": {
     "covered": 0,
-    "na": 919,
-    "pending": 343
+    "na": 939,
+    "pending": 347
    },
    "androidTv": {
     "covered": 0,
-    "na": 156,
-    "pending": 1106
+    "na": 163,
+    "pending": 1123
    },
    "car": {
     "covered": 0,
-    "na": 467,
-    "pending": 795
+    "na": 483,
+    "pending": 803
    }
   },
   "undeclared": [
@@ -475,6 +475,12 @@
    "capability-op:backup.bring on mac",
    "capability-op:backup.bring on windows",
    "capability-op:backup.bring on web",
+   "capability-op:backup.check on phoneIos",
+   "capability-op:backup.check on phoneAndroid",
+   "capability-op:backup.check on tablet",
+   "capability-op:backup.check on mac",
+   "capability-op:backup.check on windows",
+   "capability-op:backup.check on web",
    "capability-op:backup.connect on phoneIos",
    "capability-op:backup.connect on phoneAndroid",
    "capability-op:backup.connect on tablet",
@@ -499,6 +505,12 @@
    "capability-op:backup.every on mac",
    "capability-op:backup.every on windows",
    "capability-op:backup.every on web",
+   "capability-op:backup.files on phoneIos",
+   "capability-op:backup.files on phoneAndroid",
+   "capability-op:backup.files on tablet",
+   "capability-op:backup.files on mac",
+   "capability-op:backup.files on windows",
+   "capability-op:backup.files on web",
    "capability-op:backup.find on phoneIos",
    "capability-op:backup.find on phoneAndroid",
    "capability-op:backup.find on tablet",
@@ -843,6 +855,13 @@
    "capability-op:connections.save on windows",
    "capability-op:connections.save on web",
    "capability-op:connections.save on androidTv",
+   "capability-op:connections.signing on phoneIos",
+   "capability-op:connections.signing on phoneAndroid",
+   "capability-op:connections.signing on tablet",
+   "capability-op:connections.signing on mac",
+   "capability-op:connections.signing on windows",
+   "capability-op:connections.signing on web",
+   "capability-op:connections.signing on androidTv",
    "capability:consent on phoneIos",
    "capability:consent on phoneAndroid",
    "capability:consent on tablet",
@@ -1326,6 +1345,20 @@
    "capability-op:find.type on windows",
    "capability-op:find.type on web",
    "capability-op:find.type on androidTv",
+   "capability:first on phoneIos",
+   "capability:first on phoneAndroid",
+   "capability:first on tablet",
+   "capability:first on mac",
+   "capability:first on windows",
+   "capability:first on web",
+   "capability:first on androidTv",
+   "capability-op:first.close on phoneIos",
+   "capability-op:first.close on phoneAndroid",
+   "capability-op:first.close on tablet",
+   "capability-op:first.close on mac",
+   "capability-op:first.close on windows",
+   "capability-op:first.close on web",
+   "capability-op:first.close on androidTv",
    "capability:flows on phoneIos",
    "capability:flows on phoneAndroid",
    "capability:flows on tablet",
@@ -1479,6 +1512,12 @@
    "capability:import on mac",
    "capability:import on windows",
    "capability:import on web",
+   "capability-op:import.any on phoneIos",
+   "capability-op:import.any on phoneAndroid",
+   "capability-op:import.any on tablet",
+   "capability-op:import.any on mac",
+   "capability-op:import.any on windows",
+   "capability-op:import.any on web",
    "capability-op:import.app on phoneIos",
    "capability-op:import.app on phoneAndroid",
    "capability-op:import.app on tablet",
@@ -1653,6 +1692,13 @@
    "capability-op:library.export on windows",
    "capability-op:library.export on web",
    "capability-op:library.export on androidTv",
+   "capability-op:library.exportZip on phoneIos",
+   "capability-op:library.exportZip on phoneAndroid",
+   "capability-op:library.exportZip on tablet",
+   "capability-op:library.exportZip on mac",
+   "capability-op:library.exportZip on windows",
+   "capability-op:library.exportZip on web",
+   "capability-op:library.exportZip on androidTv",
    "capability-op:library.grant on phoneIos",
    "capability-op:library.grant on phoneAndroid",
    "capability-op:library.grant on tablet",
@@ -2634,6 +2680,13 @@
    "capability:publish on windows",
    "capability:publish on web",
    "capability:publish on androidTv",
+   "capability-op:publish.again on phoneIos",
+   "capability-op:publish.again on phoneAndroid",
+   "capability-op:publish.again on tablet",
+   "capability-op:publish.again on mac",
+   "capability-op:publish.again on windows",
+   "capability-op:publish.again on web",
+   "capability-op:publish.again on androidTv",
    "capability-op:publish.copy on phoneIos",
    "capability-op:publish.copy on phoneAndroid",
    "capability-op:publish.copy on tablet",
@@ -2837,6 +2890,34 @@
    "capability-op:removed.restore on windows",
    "capability-op:removed.restore on web",
    "capability-op:removed.restore on androidTv",
+   "capability:report on phoneIos",
+   "capability:report on phoneAndroid",
+   "capability:report on tablet",
+   "capability:report on mac",
+   "capability:report on windows",
+   "capability:report on web",
+   "capability:report on androidTv",
+   "capability-op:report.copy on phoneIos",
+   "capability-op:report.copy on phoneAndroid",
+   "capability-op:report.copy on tablet",
+   "capability-op:report.copy on mac",
+   "capability-op:report.copy on windows",
+   "capability-op:report.copy on web",
+   "capability-op:report.copy on androidTv",
+   "capability-op:report.page on phoneIos",
+   "capability-op:report.page on phoneAndroid",
+   "capability-op:report.page on tablet",
+   "capability-op:report.page on mac",
+   "capability-op:report.page on windows",
+   "capability-op:report.page on web",
+   "capability-op:report.page on androidTv",
+   "capability-op:report.share on phoneIos",
+   "capability-op:report.share on phoneAndroid",
+   "capability-op:report.share on tablet",
+   "capability-op:report.share on mac",
+   "capability-op:report.share on windows",
+   "capability-op:report.share on web",
+   "capability-op:report.share on androidTv",
    "capability:requests on phoneIos",
    "capability:requests on phoneAndroid",
    "capability:requests on tablet",
@@ -3110,12 +3191,24 @@
    "capability-op:storage.pair on mac",
    "capability-op:storage.pair on windows",
    "capability-op:storage.pair on web",
+   "capability-op:storage.pairEnd on phoneIos",
+   "capability-op:storage.pairEnd on phoneAndroid",
+   "capability-op:storage.pairEnd on tablet",
+   "capability-op:storage.pairEnd on mac",
+   "capability-op:storage.pairEnd on windows",
+   "capability-op:storage.pairEnd on web",
    "capability-op:storage.pairNearby on phoneIos",
    "capability-op:storage.pairNearby on phoneAndroid",
    "capability-op:storage.pairNearby on tablet",
    "capability-op:storage.pairNearby on mac",
    "capability-op:storage.pairNearby on windows",
    "capability-op:storage.pairNearby on web",
+   "capability-op:storage.pairOn on phoneIos",
+   "capability-op:storage.pairOn on phoneAndroid",
+   "capability-op:storage.pairOn on tablet",
+   "capability-op:storage.pairOn on mac",
+   "capability-op:storage.pairOn on windows",
+   "capability-op:storage.pairOn on web",
    "capability-op:storage.passkey on phoneIos",
    "capability-op:storage.passkey on phoneAndroid",
    "capability-op:storage.passkey on tablet",
@@ -3374,20 +3467,6 @@
    "capability-op:workspace.list on windows",
    "capability-op:workspace.list on web",
    "capability-op:workspace.list on androidTv",
-   "capability-op:workspace.moveLater on phoneIos",
-   "capability-op:workspace.moveLater on phoneAndroid",
-   "capability-op:workspace.moveLater on tablet",
-   "capability-op:workspace.moveLater on mac",
-   "capability-op:workspace.moveLater on windows",
-   "capability-op:workspace.moveLater on web",
-   "capability-op:workspace.moveLater on androidTv",
-   "capability-op:workspace.moveNow on phoneIos",
-   "capability-op:workspace.moveNow on phoneAndroid",
-   "capability-op:workspace.moveNow on tablet",
-   "capability-op:workspace.moveNow on mac",
-   "capability-op:workspace.moveNow on windows",
-   "capability-op:workspace.moveNow on web",
-   "capability-op:workspace.moveNow on androidTv",
    "capability-op:workspace.new on phoneIos",
    "capability-op:workspace.new on phoneAndroid",
    "capability-op:workspace.new on tablet",
@@ -4913,6 +4992,13 @@
    "connector:MCP on my tailnet on windows",
    "connector:MCP on my tailnet on web",
    "connector:MCP on my tailnet on androidTv",
+   "connector:Webhook on phoneIos",
+   "connector:Webhook on phoneAndroid",
+   "connector:Webhook on tablet",
+   "connector:Webhook on mac",
+   "connector:Webhook on windows",
+   "connector:Webhook on web",
+   "connector:Webhook on androidTv",
    "connector:utopia.connectors on phoneIos",
    "connector:utopia.connectors on phoneAndroid",
    "connector:utopia.connectors on tablet",
@@ -5619,20 +5705,6 @@
    "setting:workspaces.unjoin on windows",
    "setting:workspaces.unjoin on web",
    "setting:workspaces.unjoin on androidTv",
-   "setting:workspaces.moveNow on phoneIos",
-   "setting:workspaces.moveNow on phoneAndroid",
-   "setting:workspaces.moveNow on tablet",
-   "setting:workspaces.moveNow on mac",
-   "setting:workspaces.moveNow on windows",
-   "setting:workspaces.moveNow on web",
-   "setting:workspaces.moveNow on androidTv",
-   "setting:workspaces.moveLater on phoneIos",
-   "setting:workspaces.moveLater on phoneAndroid",
-   "setting:workspaces.moveLater on tablet",
-   "setting:workspaces.moveLater on mac",
-   "setting:workspaces.moveLater on windows",
-   "setting:workspaces.moveLater on web",
-   "setting:workspaces.moveLater on androidTv",
    "setting:workspaces.share on phoneIos",
    "setting:workspaces.share on phoneAndroid",
    "setting:workspaces.share on tablet",
@@ -6248,6 +6320,20 @@
    "setting:storage.pair on windows",
    "setting:storage.pair on web",
    "setting:storage.pair on androidTv",
+   "setting:storage.pairStart on phoneIos",
+   "setting:storage.pairStart on phoneAndroid",
+   "setting:storage.pairStart on tablet",
+   "setting:storage.pairStart on mac",
+   "setting:storage.pairStart on windows",
+   "setting:storage.pairStart on web",
+   "setting:storage.pairStart on androidTv",
+   "setting:storage.pairEnd on phoneIos",
+   "setting:storage.pairEnd on phoneAndroid",
+   "setting:storage.pairEnd on tablet",
+   "setting:storage.pairEnd on mac",
+   "setting:storage.pairEnd on windows",
+   "setting:storage.pairEnd on web",
+   "setting:storage.pairEnd on androidTv",
    "setting:storage.scan on phoneIos",
    "setting:storage.scan on phoneAndroid",
    "setting:storage.scan on tablet",
@@ -6441,6 +6527,20 @@
    "setting:backup.pick on windows",
    "setting:backup.pick on web",
    "setting:backup.pick on androidTv",
+   "setting:backup.files on phoneIos",
+   "setting:backup.files on phoneAndroid",
+   "setting:backup.files on tablet",
+   "setting:backup.files on mac",
+   "setting:backup.files on windows",
+   "setting:backup.files on web",
+   "setting:backup.files on androidTv",
+   "setting:backup.check on phoneIos",
+   "setting:backup.check on phoneAndroid",
+   "setting:backup.check on tablet",
+   "setting:backup.check on mac",
+   "setting:backup.check on windows",
+   "setting:backup.check on web",
+   "setting:backup.check on androidTv",
    "setting:backup.to on phoneIos",
    "setting:backup.to on phoneAndroid",
    "setting:backup.to on tablet",
@@ -6590,6 +6690,13 @@
    "setting:import.pick on windows",
    "setting:import.pick on web",
    "setting:import.pick on androidTv",
+   "setting:import.any on phoneIos",
+   "setting:import.any on phoneAndroid",
+   "setting:import.any on tablet",
+   "setting:import.any on mac",
+   "setting:import.any on windows",
+   "setting:import.any on web",
+   "setting:import.any on androidTv",
    "setting:import.reset on phoneIos",
    "setting:import.reset on phoneAndroid",
    "setting:import.reset on tablet",
@@ -7028,6 +7135,13 @@
    "setting:connections.save on windows",
    "setting:connections.save on web",
    "setting:connections.save on androidTv",
+   "setting:connections.sign on phoneIos",
+   "setting:connections.sign on phoneAndroid",
+   "setting:connections.sign on tablet",
+   "setting:connections.sign on mac",
+   "setting:connections.sign on windows",
+   "setting:connections.sign on web",
+   "setting:connections.sign on androidTv",
    "setting:connections.reload on phoneIos",
    "setting:connections.reload on phoneAndroid",
    "setting:connections.reload on tablet",
@@ -7100,6 +7214,13 @@
    "setting:help.open on windows",
    "setting:help.open on web",
    "setting:help.open on androidTv",
+   "setting:help.report on phoneIos",
+   "setting:help.report on phoneAndroid",
+   "setting:help.report on tablet",
+   "setting:help.report on mac",
+   "setting:help.report on windows",
+   "setting:help.report on web",
+   "setting:help.report on androidTv",
    "settings-section:whatsnew on windows",
    "settings-section:whatsnew on androidTv",
    "setting:whatsnew.seen on phoneIos",
@@ -7183,6 +7304,36 @@
    "setting:diagnostics.forgetAll on windows",
    "setting:diagnostics.forgetAll on web",
    "setting:diagnostics.forgetAll on androidTv",
+   "setting:diagnostics.report on phoneIos",
+   "setting:diagnostics.report on phoneAndroid",
+   "setting:diagnostics.report on tablet",
+   "setting:diagnostics.report on mac",
+   "setting:diagnostics.report on windows",
+   "setting:diagnostics.report on web",
+   "setting:diagnostics.report on androidTv",
+   "settings-section:report on windows",
+   "settings-section:report on androidTv",
+   "setting:report.copy on phoneIos",
+   "setting:report.copy on phoneAndroid",
+   "setting:report.copy on tablet",
+   "setting:report.copy on mac",
+   "setting:report.copy on windows",
+   "setting:report.copy on web",
+   "setting:report.copy on androidTv",
+   "setting:report.share on phoneIos",
+   "setting:report.share on phoneAndroid",
+   "setting:report.share on tablet",
+   "setting:report.share on mac",
+   "setting:report.share on windows",
+   "setting:report.share on web",
+   "setting:report.share on androidTv",
+   "setting:report.page on phoneIos",
+   "setting:report.page on phoneAndroid",
+   "setting:report.page on tablet",
+   "setting:report.page on mac",
+   "setting:report.page on windows",
+   "setting:report.page on web",
+   "setting:report.page on androidTv",
    "setting:utopia:accent on phoneIos",
    "setting:utopia:accent on phoneAndroid",
    "setting:utopia:accent on tablet",
@@ -7232,13 +7383,6 @@
    "setting:utopia:config on windows",
    "setting:utopia:config on web",
    "setting:utopia:config on androidTv",
-   "setting:utopia:conflicts on phoneIos",
-   "setting:utopia:conflicts on phoneAndroid",
-   "setting:utopia:conflicts on tablet",
-   "setting:utopia:conflicts on mac",
-   "setting:utopia:conflicts on windows",
-   "setting:utopia:conflicts on web",
-   "setting:utopia:conflicts on androidTv",
    "setting:utopia:crdt on phoneIos",
    "setting:utopia:crdt on phoneAndroid",
    "setting:utopia:crdt on tablet",
@@ -8341,6 +8485,9 @@
    "shortcut:Cmd/Ctrl+1 to Cmd/Ctrl+9 on mac",
    "shortcut:Cmd/Ctrl+1 to Cmd/Ctrl+9 on windows",
    "shortcut:Cmd/Ctrl+1 to Cmd/Ctrl+9 on web",
+   "shortcut:Cmd/Ctrl+Z on mac",
+   "shortcut:Cmd/Ctrl+Z on windows",
+   "shortcut:Cmd/Ctrl+Z on web",
    "shortcut:Esc on mac",
    "shortcut:Esc on windows",
    "shortcut:Esc on web",
@@ -8356,10 +8503,11 @@
    "voice:car.confirm on car",
    "voice:car.empty on car",
    "voice:car.nothing on car",
-   "voice:car.nonav on car"
+   "voice:car.nonav on car",
+   "voice:car.quick on car"
   ],
   "orphanRefs": [],
-  "uncoveredRows": 1228
+  "uncoveredRows": 1251
  },
  "showcase": {
   "workspace": [
@@ -8426,10 +8574,10 @@
  },
  "totals": {
   "features": 11,
-  "subfeatures": 199,
-  "settings": 361,
-  "items": 1102,
-  "uncovered": 974
+  "subfeatures": 202,
+  "settings": 369,
+  "items": 1123,
+  "uncovered": 994
  },
  "rows": [
   {
@@ -10588,6 +10736,44 @@
   {
    "feature": "Capabilities",
    "sub": "backup",
+   "leaf": "check",
+   "kind": "capability-op",
+   "id": "backup.check",
+   "about": "Check a backup file, or the file of photos and recordings beside one, without taking anything in",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op backup.check (first-class)",
+    "androidTv": "no androidTv surface for capability-op backup.check (first-class)",
+    "car": "no car surface for capability-op backup.check (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "backup",
    "leaf": "connect",
    "kind": "capability-op",
    "id": "backup.connect",
@@ -10739,6 +10925,44 @@
     "watch": "no watch surface for capability-op backup.every (first-class)",
     "androidTv": "no androidTv surface for capability-op backup.every (first-class)",
     "car": "no car surface for capability-op backup.every (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "backup",
+   "leaf": "files",
+   "kind": "capability-op",
+   "id": "backup.files",
+   "about": "Save the photos, recordings and other files the backup leaves out, in a file of their own",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op backup.files (first-class)",
+    "androidTv": "no androidTv surface for capability-op backup.files (first-class)",
+    "car": "no car surface for capability-op backup.files (first-class)"
    }
   },
   {
@@ -12642,6 +12866,42 @@
    "proofBy": {},
    "naWhy": {
     "watch": "no watch surface for capability-op connections.save (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "connections",
+   "leaf": "signing",
+   "kind": "capability-op",
+   "id": "connections.signing",
+   "about": "Copy the token a service signs its posts to this device's webhook address with",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op connections.signing (first-class)"
    }
   },
   {
@@ -15169,6 +15429,72 @@
   },
   {
    "feature": "Capabilities",
+   "sub": "first",
+   "kind": "capability",
+   "id": "first",
+   "about": "What Home offers a new person until it is done or closed:",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "first",
+   "leaf": "close",
+   "kind": "capability-op",
+   "id": "first.close",
+   "about": "Close the line for a new person for good",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
    "sub": "flows",
    "kind": "capability",
    "id": "flows",
@@ -15947,6 +16273,44 @@
     "watch": "no watch surface for capability import (first-class)",
     "androidTv": "no androidTv surface for capability import (first-class)",
     "car": "no car surface for capability import (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "import",
+   "leaf": "any",
+   "kind": "capability-op",
+   "id": "import.any",
+   "about": "Pick a file from another app:",
+   "params": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op import.any (first-class)",
+    "androidTv": "no androidTv surface for capability-op import.any (first-class)",
+    "car": "no car surface for capability-op import.any (first-class)"
    }
   },
   {
@@ -16910,6 +17274,44 @@
    "proofBy": {},
    "naWhy": {
     "watch": "no watch surface for capability-op library.export (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "library",
+   "leaf": "exportZip",
+   "kind": "capability-op",
+   "id": "library.exportZip",
+   "about": "Export everything an app keeps as one ZIP:",
+   "params": [
+    "id"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op library.exportZip (first-class)"
    }
   },
   {
@@ -18972,6 +19374,7 @@
    "id": "modes.save",
    "about": "Make a mode, or change one, from its form",
    "params": [
+    "id",
     "name",
     "apps",
     "quiet",
@@ -22029,6 +22432,45 @@
   {
    "feature": "Capabilities",
    "sub": "publish",
+   "leaf": "again",
+   "kind": "capability-op",
+   "id": "publish.again",
+   "about": "Send a published list's rows as they are now;",
+   "params": [
+    "id",
+    "key"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op publish.again (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "publish",
    "leaf": "copy",
    "kind": "capability-op",
    "id": "publish.copy",
@@ -23065,6 +23507,149 @@
    "naWhy": {
     "watch": "no watch surface for capability-op removed.restore (first-class)"
    }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "report",
+   "kind": "capability",
+   "id": "report",
+   "about": "Whether this device has a share sheet",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "report",
+   "leaf": "copy",
+   "kind": "capability-op",
+   "id": "report.copy",
+   "about": "Copy the report's text",
+   "params": [
+    "lines",
+    "words"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "report",
+   "leaf": "page",
+   "kind": "capability-op",
+   "id": "report.page",
+   "about": "Open the project's public issue page with the report's text filled in;",
+   "params": [
+    "lines",
+    "words"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "report",
+   "leaf": "share",
+   "kind": "capability-op",
+   "id": "report.share",
+   "about": "Hand the report's text to the system's share sheet",
+   "params": [
+    "lines",
+    "words"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
   },
   {
    "feature": "Capabilities",
@@ -24635,6 +25220,46 @@
   {
    "feature": "Capabilities",
    "sub": "storage",
+   "leaf": "pairEnd",
+   "kind": "capability-op",
+   "id": "storage.pairEnd",
+   "about": "The pairing code was closed:",
+   "params": [
+    "text"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op storage.pairEnd (first-class)",
+    "androidTv": "no androidTv surface for capability-op storage.pairEnd (first-class)",
+    "car": "no car surface for capability-op storage.pairEnd (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "storage",
    "leaf": "pairNearby",
    "kind": "capability-op",
    "id": "storage.pairNearby",
@@ -24670,6 +25295,47 @@
     "watch": "no watch surface for capability-op storage.pairNearby (first-class)",
     "androidTv": "no androidTv surface for capability-op storage.pairNearby (first-class)",
     "car": "no car surface for capability-op storage.pairNearby (first-class)"
+   }
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "storage",
+   "leaf": "pairOn",
+   "kind": "capability-op",
+   "id": "storage.pairOn",
+   "about": "Turn sync on for the pair step, until pairEnd;",
+   "params": [
+    "relay",
+    "code"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for capability-op storage.pairOn (first-class)",
+    "androidTv": "no androidTv surface for capability-op storage.pairOn (first-class)",
+    "car": "no car surface for capability-op storage.pairOn (first-class)"
    }
   },
   {
@@ -26031,74 +26697,6 @@
   {
    "feature": "Capabilities",
    "sub": "workspace",
-   "leaf": "moveLater",
-   "kind": "capability-op",
-   "id": "workspace.moveLater",
-   "about": "Leave those shares paused for now",
-   "params": [],
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "web",
-    "windows": "web",
-    "web": "web",
-    "watch": "missing",
-    "androidTv": "native",
-    "car": "missing"
-   },
-   "usedBy": [],
-   "proof": {
-    "phoneIos": "pending",
-    "phoneAndroid": "pending",
-    "tablet": "pending",
-    "mac": "pending",
-    "windows": "pending",
-    "web": "pending",
-    "watch": "pending",
-    "androidTv": "pending",
-    "car": "pending"
-   },
-   "proofBy": {},
-   "naWhy": {}
-  },
-  {
-   "feature": "Capabilities",
-   "sub": "workspace",
-   "leaf": "moveNow",
-   "kind": "capability-op",
-   "id": "workspace.moveNow",
-   "about": "Move the shares an older Utopia made to new codes:",
-   "params": [],
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "web",
-    "windows": "web",
-    "web": "web",
-    "watch": "missing",
-    "androidTv": "native",
-    "car": "missing"
-   },
-   "usedBy": [],
-   "proof": {
-    "phoneIos": "pending",
-    "phoneAndroid": "pending",
-    "tablet": "pending",
-    "mac": "pending",
-    "windows": "pending",
-    "web": "pending",
-    "watch": "pending",
-    "androidTv": "pending",
-    "car": "pending"
-   },
-   "proofBy": {},
-   "naWhy": {}
-  },
-  {
-   "feature": "Capabilities",
-   "sub": "workspace",
    "leaf": "new",
    "kind": "capability-op",
    "id": "workspace.new",
@@ -27274,6 +27872,7 @@
     "car": "missing"
    },
    "usedBy": [
+    "workspace",
     "fitness",
     "food"
    ],
@@ -35229,6 +35828,43 @@
   },
   {
    "feature": "Connectors",
+   "sub": "MCP presets",
+   "leaf": "Webhook",
+   "kind": "connector",
+   "id": "Webhook",
+   "about": "https://<your-n8n>/webhook (auth none)",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [
+    "automations"
+   ],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for connector Webhook (first-class)"
+   }
+  },
+  {
+   "feature": "Connectors",
    "sub": "App connectors",
    "leaf": "utopia.connectors",
    "kind": "connector",
@@ -39127,80 +39763,6 @@
   {
    "feature": "Settings",
    "sub": "workspaces / Workspaces",
-   "leaf": "moveNow",
-   "kind": "setting",
-   "id": "workspaces.moveNow",
-   "about": "",
-   "values": [],
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "native",
-    "windows": "native",
-    "web": "native",
-    "watch": "n/a",
-    "androidTv": "native",
-    "car": "n/a"
-   },
-   "usedBy": [],
-   "proof": {
-    "phoneIos": "pending",
-    "phoneAndroid": "pending",
-    "tablet": "pending",
-    "mac": "pending",
-    "windows": "pending",
-    "web": "pending",
-    "watch": "n/a",
-    "androidTv": "pending",
-    "car": "n/a"
-   },
-   "proofBy": {},
-   "naWhy": {
-    "watch": "no watch surface for setting workspaces.moveNow (first-class)",
-    "car": "no car surface for setting workspaces.moveNow (first-class)"
-   }
-  },
-  {
-   "feature": "Settings",
-   "sub": "workspaces / Workspaces",
-   "leaf": "moveLater",
-   "kind": "setting",
-   "id": "workspaces.moveLater",
-   "about": "",
-   "values": [],
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "native",
-    "windows": "native",
-    "web": "native",
-    "watch": "n/a",
-    "androidTv": "native",
-    "car": "n/a"
-   },
-   "usedBy": [],
-   "proof": {
-    "phoneIos": "pending",
-    "phoneAndroid": "pending",
-    "tablet": "pending",
-    "mac": "pending",
-    "windows": "pending",
-    "web": "pending",
-    "watch": "n/a",
-    "androidTv": "pending",
-    "car": "n/a"
-   },
-   "proofBy": {},
-   "naWhy": {
-    "watch": "no watch surface for setting workspaces.moveLater (first-class)",
-    "car": "no car surface for setting workspaces.moveLater (first-class)"
-   }
-  },
-  {
-   "feature": "Settings",
-   "sub": "workspaces / Workspaces",
    "leaf": "share",
    "kind": "setting",
    "id": "workspaces.share",
@@ -42751,6 +43313,80 @@
   {
    "feature": "Settings",
    "sub": "sync / Storage",
+   "leaf": "pairStart",
+   "kind": "setting",
+   "id": "storage.pairStart",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting storage.pairStart (first-class)",
+    "car": "no car surface for setting storage.pairStart (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Storage",
+   "leaf": "pairEnd",
+   "kind": "setting",
+   "id": "storage.pairEnd",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting storage.pairEnd (first-class)",
+    "car": "no car surface for setting storage.pairEnd (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Storage",
    "leaf": "scan",
    "kind": "setting",
    "id": "storage.scan",
@@ -43820,6 +44456,80 @@
   {
    "feature": "Settings",
    "sub": "sync / Backup",
+   "leaf": "files",
+   "kind": "setting",
+   "id": "backup.files",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting backup.files (first-class)",
+    "car": "no car surface for setting backup.files (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Backup",
+   "leaf": "check",
+   "kind": "setting",
+   "id": "backup.check",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting backup.check (first-class)",
+    "car": "no car surface for setting backup.check (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Backup",
    "leaf": "to",
    "kind": "setting",
    "id": "backup.to",
@@ -44627,6 +45337,43 @@
    "naWhy": {
     "watch": "no watch surface for setting import.pick (first-class)",
     "car": "no car surface for setting import.pick (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Import",
+   "leaf": "any",
+   "kind": "setting",
+   "id": "import.any",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting import.any (first-class)",
+    "car": "no car surface for setting import.any (first-class)"
    }
   },
   {
@@ -47167,6 +47914,43 @@
   {
    "feature": "Settings",
    "sub": "assistant / Connections",
+   "leaf": "sign",
+   "kind": "setting",
+   "id": "connections.sign",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting connections.sign (first-class)",
+    "car": "no car surface for setting connections.sign (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "assistant / Connections",
    "leaf": "reload",
    "kind": "setting",
    "id": "connections.reload",
@@ -47567,6 +48351,43 @@
    "naWhy": {
     "watch": "no watch surface for setting help.open (first-class)",
     "car": "no car surface for setting help.open (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "about / Help",
+   "leaf": "report",
+   "kind": "setting",
+   "id": "help.report",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting help.report (first-class)",
+    "car": "no car surface for setting help.report (first-class)"
    }
   },
   {
@@ -48083,6 +48904,189 @@
   },
   {
    "feature": "Settings",
+   "sub": "about / Diagnostics",
+   "leaf": "report",
+   "kind": "setting",
+   "id": "diagnostics.report",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting diagnostics.report (first-class)",
+    "car": "no car surface for setting diagnostics.report (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "about / Report a problem",
+   "kind": "settings-section",
+   "id": "report",
+   "about": "Tell the people who make Utopia what went wrong",
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for settings-section report (first-class)",
+    "car": "no car surface for settings-section report (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "about / Report a problem",
+   "leaf": "copy",
+   "kind": "setting",
+   "id": "report.copy",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting report.copy (first-class)",
+    "car": "no car surface for setting report.copy (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "about / Report a problem",
+   "leaf": "share",
+   "kind": "setting",
+   "id": "report.share",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting report.share (first-class)",
+    "car": "no car surface for setting report.share (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "about / Report a problem",
+   "leaf": "page",
+   "kind": "setting",
+   "id": "report.page",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting report.page (first-class)",
+    "car": "no car surface for setting report.page (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
    "sub": "config keys",
    "leaf": "utopia:accent",
    "kind": "setting",
@@ -48324,41 +49328,6 @@
    "proofBy": {},
    "naWhy": {
     "watch": "no watch surface for setting utopia:config (first-class)"
-   }
-  },
-  {
-   "feature": "Settings",
-   "sub": "config keys",
-   "leaf": "utopia:conflicts",
-   "kind": "setting",
-   "id": "utopia:conflicts",
-   "about": "saved on this device, and synced",
-   "devices": {
-    "phoneIos": "native",
-    "phoneAndroid": "native",
-    "tablet": "native",
-    "mac": "web",
-    "windows": "web",
-    "web": "web",
-    "watch": "n/a",
-    "androidTv": "native",
-    "car": "missing"
-   },
-   "usedBy": [],
-   "proof": {
-    "phoneIos": "pending",
-    "phoneAndroid": "pending",
-    "tablet": "pending",
-    "mac": "pending",
-    "windows": "pending",
-    "web": "pending",
-    "watch": "n/a",
-    "androidTv": "pending",
-    "car": "pending"
-   },
-   "proofBy": {},
-   "naWhy": {
-    "watch": "no watch surface for setting utopia:conflicts (first-class)"
    }
   },
   {
@@ -54634,6 +55603,46 @@
   {
    "feature": "Keyboard shortcuts",
    "sub": "Shell",
+   "leaf": "Cmd/Ctrl+Z",
+   "kind": "shortcut",
+   "id": "Cmd/Ctrl+Z",
+   "about": "Undo",
+   "devices": {
+    "phoneIos": "n/a",
+    "phoneAndroid": "n/a",
+    "tablet": "n/a",
+    "mac": "web",
+    "windows": "web",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "n/a",
+    "phoneAndroid": "n/a",
+    "tablet": "n/a",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "phoneIos": "no phoneIos surface for shortcut Cmd/Ctrl+Z (first-class)",
+    "phoneAndroid": "no phoneAndroid surface for shortcut Cmd/Ctrl+Z (first-class)",
+    "tablet": "no tablet surface for shortcut Cmd/Ctrl+Z (first-class)",
+    "watch": "no watch surface for shortcut Cmd/Ctrl+Z (first-class)",
+    "androidTv": "no androidTv surface for shortcut Cmd/Ctrl+Z (first-class)",
+    "car": "no car surface for shortcut Cmd/Ctrl+Z (first-class)"
+   }
+  },
+  {
+   "feature": "Keyboard shortcuts",
+   "sub": "Shell",
    "leaf": "Esc",
    "kind": "shortcut",
    "id": "Esc",
@@ -55132,6 +56141,48 @@
     "web": "no web surface for voice car.nonav (first-class)",
     "watch": "no watch surface for voice car.nonav (first-class)",
     "androidTv": "no androidTv surface for voice car.nonav (first-class)"
+   }
+  },
+  {
+   "feature": "Voice commands",
+   "sub": "Car words",
+   "leaf": "quick",
+   "kind": "voice",
+   "id": "car.quick",
+   "about": "said and drawn by Android Auto and CarPlay in the person's language",
+   "devices": {
+    "phoneIos": "n/a",
+    "phoneAndroid": "n/a",
+    "tablet": "n/a",
+    "mac": "n/a",
+    "windows": "n/a",
+    "web": "n/a",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "native"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "n/a",
+    "phoneAndroid": "n/a",
+    "tablet": "n/a",
+    "mac": "n/a",
+    "windows": "n/a",
+    "web": "n/a",
+    "watch": "n/a",
+    "androidTv": "n/a",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "phoneIos": "no phoneIos surface for voice car.quick (first-class)",
+    "phoneAndroid": "no phoneAndroid surface for voice car.quick (first-class)",
+    "tablet": "no tablet surface for voice car.quick (first-class)",
+    "mac": "no mac surface for voice car.quick (first-class)",
+    "windows": "no windows surface for voice car.quick (first-class)",
+    "web": "no web surface for voice car.quick (first-class)",
+    "watch": "no watch surface for voice car.quick (first-class)",
+    "androidTv": "no androidTv surface for voice car.quick (first-class)"
    }
   }
  ]

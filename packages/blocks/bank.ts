@@ -1,8 +1,7 @@
 // Bank statements (budget apps): CSV with a column map or a saved/known layout, OFX/QFX, QIF → one row shape; duplicates against
 // what is already there; payee → category rules, learned from past edits; month sums for reports. Pure: apps call these as functions.
-import { localDay } from "@utopia/util/date";
 import Papa from "papaparse";
-import { pad2 } from "@utopia/util/date";
+import { localDay, pad2 } from "@utopia/util/date";
 import { hash32 } from "@utopia/util/hash";
 import { amountText, asciiDigits, decimalMark, parseNumber, type Mark } from "@utopia/util/decimal";
 
@@ -159,7 +158,7 @@ export function parseBankCsv(text: string, given: BankMap & { preset?: string } 
 
 /** OFX 1 (SGML, tags may stay open) and OFX 2 (XML); QFX is OFX with an Intuit header. Account numbers are never read. */
 export function parseOfx(text: string): Txn[] {
-  const tag = (b: string, t: string) => { const m = new RegExp(`<${t}>([^<\\r\\n]*)`, "i").exec(b); return m ? m[1].trim().replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">") : ""; };
+  const tag = (b: string, t: string) => { const m = new RegExp(`<${t}>([^<\\r\\n]*)`, "i").exec(b); return m ? m[1].trim().replace(/&(amp|lt|gt|quot|apos|#\d{1,6}|#x[\da-f]{1,5});/gi, (_, e: string) => (e[0] === "#" ? String.fromCodePoint(Number(e.slice(1).replace(/^x/i, "0x"))) : ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" } as Record<string, string>)[e.toLowerCase()])) : ""; };
   return [...text.matchAll(/<STMTTRN>([\s\S]*?)(?:<\/STMTTRN>|(?=<STMTTRN>|<\/BANKTRANLIST>))/gi)].flatMap(([, b]) => {
     const date = parseDate(tag(b, "DTPOSTED") || tag(b, "DTUSER")), amount = parseAmount(tag(b, "TRNAMT"), tag(b, "TRNAMT").includes(",") ? "," : "."); // OFX writes no grouping: a lone mark is the decimal
     if (!date || amount === null) return [];
@@ -207,18 +206,22 @@ type Item = Record<string, unknown>;
 
 /**
  * Marks lines already in `existing`: the same ref, else the same amount (either sign: a budget keeps spending positive) within
- * `within` days (default 3; a hand-typed expense rarely has the bank's date). Each existing item matches one line at most.
+ * `within` days (default 3; a hand-typed expense rarely has the bank's date), the same day first. Not one that is in this file under its own ref,
+ * nor, when both have a bank's id (OFX), one from outside the file's days: two ids are two payments. Each existing item matches one line at most.
  */
 export function markDupes<T extends { date: string; amount: number; ref?: string }>(rows: T[], existing: Item[], o: { within?: number; date?: string; amount?: string } = {}): (T & { dup: boolean; dupOf: string })[] {
   const within = o.within ?? 3, dk = o.date ?? "date", ak = o.amount ?? "amount";
-  const used = new Set<Item>(), byRef = new Map(existing.filter((e) => e.ref).map((e) => [String(e.ref), e]));
-  return rows.map((r) => {
-    let hit = r.ref ? byRef.get(r.ref) : undefined;
-    if (hit && used.has(hit)) hit = undefined;
-    hit ??= existing.find((e) => !used.has(e) && !(e.ref && r.ref && e.ref === r.ref) && Math.abs(Math.abs(stored(e[ak])) - Math.abs(r.amount)) < 0.005 && typeof e[dk] === "string" && days(String(e[dk]).slice(0, 10), r.date) <= within);
-    if (hit) used.add(hit);
-    return { ...r, dup: !!hit, dupOf: hit ? String(hit.id ?? "") : "" };
-  });
+  const used = new Set<Item>(), refOf = (e: Item) => String(e.split || e.ref || ""); // a split line's parts name it in `split`
+  const inFile = new Set(rows.map((r) => r.ref)), start = rows.reduce((a, r) => (r.date < a ? r.date : a), "9999"), end = rows.reduce((a, r) => (r.date > a ? r.date : a), ""), hits = new Map<T, Item>(), sums = new Map(existing.map((e) => [e, Math.abs(stored(e[ak]))]));
+  const like = (e: Item, r: T, far: number) => {
+    const day = String(e[dk] ?? "").slice(0, 10), ref = refOf(e);
+    return Math.abs(sums.get(e)! - Math.abs(r.amount)) < 0.005 && days(day, r.date) <= far && !(ref && inFile.has(ref)) && !(ref[0] === "o" && r.ref?.[0] === "o" && (day < start || day > end));
+  };
+  for (const is of [(e: Item, r: T) => !!r.ref && refOf(e) === r.ref, (e: Item, r: T) => like(e, r, 0), (e: Item, r: T) => like(e, r, within)]) for (const r of rows) {
+    const hit = hits.has(r) ? undefined : existing.find((e) => !used.has(e) && is(e, r));
+    if (hit) { used.add(hit); hits.set(r, hit); }
+  }
+  return rows.map((r) => ({ ...r, dup: hits.has(r), dupOf: String(hits.get(r)?.id ?? "") }));
 }
 
 export type Rule = { match: string; cat: string; rename?: string };

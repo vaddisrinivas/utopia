@@ -1,7 +1,6 @@
 // @no-shell
 import { describe, expect, it } from 'vitest'
 import { appTests, plan } from '../scripts/check-pr.mjs'
-import { slowest } from '../scripts/test-durations.mjs'
 
 const names = (f: string[]) => plan(f).map((s) => s[0])
 describe('check:pr plan', () => {
@@ -20,14 +19,5 @@ describe('check:pr on an apps-only diff (AUDIT285-22)', () => {
   })
   it('anything else keeps vitest related', () => {
     for (const f of [['apps/system/home.utopia.json'], ['apps/habits.utopia.json', 'src/x.ts'], []]) expect(appTests(f, usage)).toBeNull()
-  })
-})
-describe('test durations', () => {
-  it('sorts slowest first and splits setup time from test time', () => {
-    const r = slowest({ testResults: [
-      { name: '/a', startTime: 0, endTime: 100, assertionResults: [{ duration: 10 }] },
-      { name: '/b', startTime: 0, endTime: 900, assertionResults: [{ duration: 100 }] }] }, 1)
-    expect(r).toHaveLength(1)
-    expect(r[0]).toMatchObject({ file: '/b', ms: 900, setupMs: 800 })
   })
 })

@@ -48,7 +48,7 @@ export function newModel(kit) {
       history.push({ undo: "remove", id });
       return id;
     },
-    take(id) { const b = remove(id); b && history.push({ undo: "add", b }); return b; },
+    take(id, forget) { const b = remove(id); b && !forget && history.push({ undo: "add", b }); return b; },
     undo() {
       const h = history.pop();
       if (!h) return null;

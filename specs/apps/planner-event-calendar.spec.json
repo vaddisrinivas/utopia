@@ -4777,6 +4777,9 @@
      "max": 365,
      "unit": "days"
     }
+   ],
+   "x-utopia-real": [
+    "calendars"
    ]
   },
   "permissions": [
@@ -5224,7 +5227,12 @@
        },
        "variant": "shortText",
        "placeholder": "Lunch Friday 1pm at Bistro",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "quick_add"
+        }
+       }
       },
       {
        "id": "tex8",
@@ -5409,7 +5417,20 @@
        "children": [
         "cals",
         "but25"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/calendars"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "tex27",
@@ -7006,6 +7027,19 @@
        },
        "options": {
         "@path": "/calendars"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/calendars"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -7937,6 +7971,19 @@
        },
        "options": {
         "@path": "/calendars"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/calendars"
+           }
+          }
+         }
+        }
        }
       }
      ]

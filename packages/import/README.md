@@ -6,21 +6,20 @@ Importers that turn external files and formats into Utopia data and apps.
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/import/<path>`, importer count):
 
-- `csvApp` (8)
+- `csvApp` (11)
+- `notionBridge` (6)
 - `(package root)` (5)
-- `ynab` (3, tests only)
-- `notionBridge` (2)
-- `propose` (2)
+- `index` (4, tests only)
+- `rows` (4, tests only)
+- `zip` (4)
+- `propose` (3)
+- `notion` (2, tests only)
 - `quickadd` (2)
 - `apple` (1, tests only)
-- `index` (1, tests only)
-- `keep` (1, tests only)
-- `notion` (1, tests only)
-- `todoist` (1, tests only)
 
 ## Dependencies
 
-- Imports: `a2ui`, `ai`, `blocks`, `runtime`, `util`
+- Imports: `a2ui`, `ai`, `blocks`, `net`, `runtime`, `util`
 - Imported by: `kit`
 
 ## Injected / ported

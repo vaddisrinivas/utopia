@@ -5,6 +5,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { disk, fresh, restart } from "./env";
 import { parsePackage } from "@utopia/runtime/package";
 import * as crdt from "@utopia/runtime/session/crdt";
+import { byRecord, shown } from "@utopia/sync/conflicts";
 
 const { library } = await import("@utopia/device/device");
 library.syncSoon = (() => undefined) as never;
@@ -65,29 +66,53 @@ it.each(["{cut", "null", "[]", '{"made":5,"cells":[null,[1]],"ws":[]}'])("damage
   carried();
   expect([name(), clashes()]).toEqual(["Read", []]);
 });
-for (const mode of ["dead", "quota"] as const) it(`${mode === "dead" ? "power cut" : "disk full"} at every write of sending and taking back: the edit here and the other device's are both there after`, () => {
-  let ran = 0;
-  for (let at = 1; at < 60; at++) {
-    fresh();
-    library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
-    library.save("habits", rows("Run")); carried(); carried();
-    const id = disk.store.get("utopia:deviceId")!, other = crdt.load(JSON.parse(disk.store.get("utopia:crdt")!) as never);
-    crdt.identify("another-device", "B");
-    crdt.edit(other, { data: { habits: library.data("habits") } }, { data: { habits: { ...library.data("habits"), habits: [{ ...(library.data("habits")!.habits as object[])[0], name: "Theirs" }] } } });
-    const theirs = JSON.parse(JSON.stringify(crdt.wire(other)));
-    crdt.identify(id, "A");
-    library.save("habits", rows("Mine"));
-    Object.assign(disk, { writes: 0, failAt: at, mode });
-    try { library.nearWire(); library.nearTake(theirs); } catch { /* the cut */ }
-    const fired = disk.writes >= at;
-    restart();
-    if (!fired) break;
-    ran++;
-    library.nearTake(theirs);
-    expect([name(), ...clashes().flat()].sort().filter((x, i, l) => x !== l[i - 1]), `write ${at}`).toEqual(["Mine", "Theirs"]);
-    expect(clashes(), `write ${at}`).toHaveLength(1);
-  }
-  expect(ran).toBeGreaterThan(4);
+/** Whose edit is the later one, by a fixed clock; in one millisecond the ids decide, so both ways round. */
+const ORDERS = [["the other's edit later", 5, "289e3e02dec3bdb9ea55ff7c", false], ["the other's edit earlier", -5, "289e3e02dec3bdb9ea55ff7c", true], ["one millisecond, the other's id the higher", 0, "289e3e02dec3bdb9ea55ff7c", false], ["one millisecond, this id the higher", 0, "b12150fe584176ef6c0561e5", true]] as const;
+for (const mode of ["dead", "quota"] as const) it.each(ORDERS)(`${mode === "dead" ? "power cut" : "disk full"} at every write of sending and taking back, %s: both edits are there after, as one question, and its answer stands on both devices`, (_, gap, id, wins) => {
+  const real = Date.now;
+  let ran = 0, fired = true, twice = 0, t = 1_798_000_000_000;
+  Date.now = () => t;
+  try {
+    for (const pick of ["keep", "other"] as const) { for (let at = 1; at < 60; at++) {
+      fresh();
+      disk.store.set("utopia:deviceId", id);
+      t += 60_000;
+      library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+      library.save("habits", rows("Run")); carried(); carried();
+      const other = crdt.load(JSON.parse(disk.store.get("utopia:crdt")!) as never), copy = <X,>(x: X): X => JSON.parse(JSON.stringify(x));
+      const there = <X,>(f: () => X) => { crdt.identify("another-device", "B"); try { return f(); } finally { crdt.identify(id, "A"); } };
+      const mine = (t += 1000);
+      t = mine + gap;
+      const theirs = there(() => { crdt.edit(other, { data: { habits: library.data("habits") } }, { data: { habits: { ...library.data("habits"), habits: [{ ...(library.data("habits")!.habits as object[])[0], name: "Theirs" }] } } }); return copy(crdt.wire(other)); });
+      t = mine;
+      library.save("habits", rows("Mine"));
+      Object.assign(disk, { writes: 0, failAt: at, mode });
+      try { library.nearWire(); library.nearTake(theirs); } catch { /* the cut */ }
+      fired = disk.writes >= at;
+      restart();
+      if (!fired) break;
+      ran++;
+      t += 1000;
+      library.nearTake(theirs);
+      expect([name(), ...clashes().flat()].sort().filter((x, i, l) => x !== l[i - 1]), `write ${at}`).toEqual(["Mine", "Theirs"]);
+      // Cut off between the store and the app, the store has this pair once more the other way round, where the other's edit is the later one. A person sees one question, and both texts in it.
+      const kept = library.conflicts();
+      expect(kept.filter((x) => x.done), `write ${at}`).toEqual([]);
+      expect(wins ? [1] : [1, 2], `write ${at}`).toContain(kept.length);
+      if (kept.length === 2) twice++;
+      const asked = shown(library.conflicts()), c = asked[0]!;
+      expect([asked.length, byRecord(library.conflicts()).length, ...[c.keep, c.other].sort()], `write ${at}`).toEqual([1, 1, "Mine", "Theirs"]);
+      const want = pick === "keep" ? c.keep : c.other;
+      t += 1000;
+      library.settle(c.id!, pick);
+      for (let i = 0; i < 2; i++) { const sent = copy(library.nearWire()); t += 1000; library.nearTake(there(() => { crdt.take(other, sent); return copy(crdt.wire(other)); })); }
+      const b = there(() => [(crdt.snapshot(other) as { data: { habits: ReturnType<typeof rows> } }).data.habits.habits[0]!.name, crdt.open(other).length]);
+      expect([name(), library.conflicts().filter((x) => !x.done).length, ...b], `write ${at}, ${pick}`).toEqual([want, 0, want, 0]);
+    }
+    expect(fired, "every write was tried").toBe(false); }
+  } finally { Date.now = real; }
+  expect(ran).toBeGreaterThan(8);
+  if (mode === "dead") expect(twice > 0, "a cut that leaves the pair twice").toBe(!wins);
 }, 120_000);
 it("what was typed while the device was taking an answer in is still to be sent, and noting a conflict carries nothing", () => {
   library.save("habits", rows("One"));

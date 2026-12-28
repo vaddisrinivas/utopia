@@ -12,7 +12,7 @@ const { parsePackage } = await import("@utopia/runtime/package");
 const { rev, revKnown, sameAsOneOf } = await import("@utopia/spec/sign");
 const { loadStarters } = await import("@utopia/runtime/startersLoad");
 const { allowApp, appsFor } = await import("@utopia/runtime/connectors");
-const { publisher } = await import("../src/shell/Consent");
+const { publisher } = await import("../src/shell/Consent"), { localize } = await import("../src/shell/strings/localize"), { loadWords } = await import("../src/shell/strings/tables");
 
 const starters = await loadStarters();
 const real = (id: string) => starters.find((p) => p.utopia.id === id)!;
@@ -27,6 +27,13 @@ describe.each(["notes", "food", "habits"])("%s", (id) => {
   it("the real file does, however it arrived", () => {
     library.install(parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))));
     expect(publisher(library.get(id)!)).toMatchObject({ ok: true });
+  });
+  it("also when the page shows it in the person's language", async () => {
+    await loadWords("ar"); library.install(real(id));
+    const shown = localize(library.get(id)!, "ar");
+    expect([shown.name === real(id).name, publisher(shown).ok]).toEqual([false, true]);
+    library.install(claims(id));
+    expect(publisher(localize(library.get(id)!, "ar")).ok).toBe(false);
   });
 });
 

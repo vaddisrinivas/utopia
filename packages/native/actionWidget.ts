@@ -5,8 +5,8 @@ import { router } from "expo-router";
 import { AppState } from "react-native";
 import { addUserInteractionListener } from "expo-widgets";
 import { log } from "@utopia/net/log";
-import { workOf } from "@utopia/net/manage";
 import { onRules } from "@utopia/net/rules";
+import { mayShow } from "@utopia/runtime/shut";
 import { w } from "@utopia/util/say";
 import { onQuick, quick, runTapped, withApps } from "@utopia/device/quick";
 import { tell } from "./reminders";
@@ -35,7 +35,7 @@ export function startActions(draw: (p: ActionProps) => void, read: () => Promise
     let ran = false;
     await runTapped(taps(await read().catch(() => []), e), (d, q) => {
       ran = true;
-      said = `${q.label}: ${workOf(q.ask.app ?? "") ? w("Open it to see") : d.text}`.slice(0, 80);
+      said = `${q.label}: ${mayShow(q.ask.app ?? "", "kept") ? d.text : w("Open it to see")}`.slice(0, 80);
       if (d.open == null) return;
       if (AppState.currentState === "active") router.push(`/${d.open}` as never); // a confirm screen, or a screen it opens
       else tell(`${q.label}: tap to finish in Utopia`, d.open);

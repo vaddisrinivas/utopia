@@ -107,6 +107,13 @@ describe("sending an app out to Notion", () => {
     save([{ object: "block", id: "b", type: "synced_block", synced_block: {} }]);
     expect((await sendOut(fake().api, notes(), parent, w)).info).toBe("Done. Left out: synced_block block (Notion can't create it through the API)");
   });
+  it("a retry under another ticked page starts there, not under the page of the failed try", async () => {
+    save([]);
+    await expect(sendOut(fake(2).api, notes(), parent, w)).rejects.toThrow("no room");
+    const again = fake();
+    await sendOut(again.api, notes(), { ...parent, id: "other" }, w);
+    expect(again.made).toHaveLength(2); // a new root under the new page, and the page under it
+  });
   it("after a failure, trying again makes only what is missing, then forgets the progress", async () => {
     save([]);
     await expect(sendOut(fake(2).api, notes(), parent, w)).rejects.toThrow("no room");

@@ -42,7 +42,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
   const laid = lay(cards, cols, s), last = cols[cols.length - 1]?.name, now = today();
 
   const [drag, setDrag] = useState<{ id: unknown; x: number; y: number } | null>(null), [origin, setOrigin] = useState({ x: 0, y: 0 }); // the board's place on screen, for the dragged card
-  const [editing, setEditing] = useState(""), [adding, setAdding] = useState("");
+  const [editing, setEditing] = useState(""), [adding, setAdding] = useState(""), typed = useRef<{ name?: string; wip?: string }>({}); // in the column being edited, not saved yet
   const live = useRef<{ id: unknown; moved: boolean } | null>(null);
   const refs = useRef(new Map<string, Measurable | null>()), rects = useRef(new Map<string, Rect>());
   const put = (list: Card[]) => node.write(def.data, list), putCols = (list: Column[]) => node.write(def.columns, list);
@@ -105,25 +105,32 @@ export const Board: ComponentRenderer = ({ def, node }) => {
     );
   };
 
+  const doneEditing = (name: string) => { // the limit first: it is found by the column's name
+    const { name: to = name, wip } = typed.current, limited = wip === undefined ? allCols : setWip(allCols, name, wip ? Number(wip) : "", s.board), r = renameColumn(limited, cards, name, to, s);
+    typed.current = {};
+    if (r.columns !== allCols) putCols(r.columns);
+    if (r.cards !== cards) put(r.cards);
+    setEditing("");
+  };
   const header = (col: Column, n: number) => {
     const full = over(col, n), wip = typeof col.wip === "number" && col.wip > 0 ? `/${col.wip}` : "";
     if (editing === col.name) return (
       <View style={{ gap: 6 }}>
-        <TextInput defaultValue={col.name} aria-label={tw("Column name")} style={input} onSubmitEditing={(e) => { const r = renameColumn(allCols, cards, col.name, e.nativeEvent.text, s); putCols(r.columns); put(r.cards); setEditing(""); }} />
+        <TextInput defaultValue={col.name} aria-label={tw("Column name")} style={input} onChangeText={(x) => void (typed.current.name = x)} onSubmitEditing={() => doneEditing(col.name)} />
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Text style={{ color: c.muted, fontSize: theme.size.sm }}>{tw("WIP limit")}</Text>
           <TextInput defaultValue={col.wip ? String(col.wip) : ""} inputMode="numeric" aria-label={tw("Work-in-progress limit")} placeholder="none" style={[input, { width: 56 }]}
-            onSubmitEditing={(e) => putCols(setWip(allCols, col.name, e.nativeEvent.text ? Number(e.nativeEvent.text) : "", s.board))} />
+            onChangeText={(x) => void (typed.current.wip = x)} onSubmitEditing={() => doneEditing(col.name)} />
           <View style={{ flex: 1 }} />
           {allCols[0]?.name !== col.name ? <Tiny label={tw("Move column left")} icon="arrow-left" onPress={() => putCols(shiftColumn(allCols, col.name, -1, s.board))} /> : null}
           {allCols[allCols.length - 1]?.name !== col.name ? <Tiny label={tw("Move column right")} icon="arrow-right" onPress={() => putCols(shiftColumn(allCols, col.name, 1, s.board))} /> : null}
           {!laid.get(col.name)?.length && cols.length > 1 ? <Tiny label={tw("Remove empty column")} icon="delete-outline" onPress={() => (putCols(removeColumn(allCols, cards, col.name, s)), setEditing(""))} /> : null /* none at all, also none that `where` hides */}
-          <Tiny label={tw("Done editing column")} icon="check" onPress={() => setEditing("")} />
+          <Tiny label={tw("Done editing column")} icon="check" onPress={() => doneEditing(col.name)} />
         </View>
       </View>
     );
     return (
-      <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => setEditing(col.name)} style={{ minHeight: editable ? theme.minTarget : undefined, flexDirection: "row", alignItems: "center", gap: 6 }}>
+      <Pressable role={editable ? "button" : undefined} disabled={!editable} aria-label={editable ? tw("Edit column {name}", { name: col.name }) : undefined} onPress={() => (void (typed.current = {}), setEditing(col.name))} style={{ minHeight: editable ? theme.minTarget : undefined, flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Text role="heading" style={{ color: c.text, fontWeight: "700", fontSize: theme.size.md, flex: 1 }}>{col.name}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>{full ? glyph("alert-outline", 14, c.danger) : null}<Text style={{ color: full ? c.danger : c.muted, fontWeight: full ? "700" : "400", fontSize: theme.size.sm }}>{n}{wip}</Text></View>
         {editable ? glyph("dots-horizontal", 18, c.muted) : null}

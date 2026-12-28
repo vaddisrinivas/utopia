@@ -25,7 +25,7 @@ const s = (v: unknown) => String(v ?? "").trim(), OFF = ["camera", "microphone",
 type Draft = { ws: string; id: string; name: string; limits: Limits };
 /** What this visit has open: a device, the order being asked about and how far (1: what it does, 2: really), a group being edited. */
 type Asked = "lock" | "erase" | "remove";
-let at: { ws: string; id: string } | null = null, ask: { what: Asked; step: 1 | 2 } | null = null, draft: Draft | null = null, qr = "", stuck = "";
+let at: { ws: string; id: string } | null = null, ask: { what: Asked; step: 1 | 2 } | null = null, draft: Draft | null = null, qr = "", stuck = "", turned = false;
 const d = (): Desk => { const x = desk(); if (!x) throw new UserError("This device doesn't manage any others."); return x; };
 const appName = (id: string) => { const a = library.get(id); return a ? nm(a) : id; };
 
@@ -179,7 +179,10 @@ provide("managed", "Who manages this device and their limits; for an owner: mana
     draft: draft ? [{ name: draft.name, switches: switches(draft), apps: choosable(draft).map((a) => ({ id: a.utopia.id, name: nm(a), on: !!draft!.limits.apps?.includes(a.utopia.id), only: one(draft!.limits.scope === "all", { id: a.utopia.id, one: draft!.limits.one === a.utopia.id }) })), every: !draft.limits.apps }] : [],
     qr: one(qr, { url: qr }),
   };
-}, { reset: () => { at = ask = draft = null; qr = stuck = ""; } });
+}, { reset: (p) => { // turning the phone mounts the screen anew before the old one goes: the open sheet and unsaved limits stay then, and end when the page is left
+  if (!p && !turned) at = draft = null;
+  turned = !!p && !!(at || draft); ask = null; qr = stuck = "";
+} });
 
 /** An op that says what went wrong on the screen's one line, or `ok`. */
 const does = (f: (a: Record<string, unknown>) => unknown, ok = "") => async (a: Record<string, unknown>) => { try { const said = await f(a); return typeof said === "string" ? said : ok && w(ok); } catch (e) { return fail(e); } };

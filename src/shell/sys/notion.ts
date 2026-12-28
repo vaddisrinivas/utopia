@@ -1,7 +1,8 @@
 // Settings › Notion (ADR 0073): bring Notion pages and databases in as Utopia apps, and send apps out as Notion JSON or as new Notion pages.
 // Three ways in: a pasted link (read through the official API, which needs a token for anything not public-API readable), an integration token,
 // or Sign in with Notion (your own OAuth client, pasted in this screen: none is baked in). The token and client live with the other connector secrets, never in an app.
-import { Platform } from "react-native";
+import { hasLocked } from "@utopia/runtime/shut";
+import { isWeb } from "@utopia/util/platform";
 import { toast } from "@utopia/core/ui";
 import { tell } from "@utopia/util/changes";
 import { library } from "@utopia/device/device";
@@ -18,7 +19,7 @@ import { lazyApp } from "./kit";
 const app = lazyApp("notion");
 
 const KEY = "notion", CLIENT = "notion.client"; // connector accounts: the token, and your OAuth client (id in `user`, secret in `token`)
-const web = Platform.OS === "web";
+const web = isWeb();
 const s = (v: unknown) => String(v ?? "").trim(), one = <T,>(x: T | false | "" | undefined | null) => (x ? [x] : []);
 let st: { err?: string; info?: string; found?: Found[]; picked: Set<string>; app?: string; links: Created[]; busy?: boolean } = { picked: new Set(), links: [] };
 const token = () => cred(KEY)?.token ?? "";
@@ -53,7 +54,7 @@ provide("notion", "Notion import and export: connection, the pages found, the ap
   busy: one(st.busy),
 }), { reset: () => void (st = { picked: new Set(), links: [], found: st.found }) });
 
-const run = async (f: () => Promise<void>) => { st.err = ""; st.info = ""; st.busy = true; try { await f(); } catch (e) { fail(e); } st.busy = false; };
+const run = async (f: () => Promise<void>) => { if (st.busy) return; st.err = ""; st.info = ""; st.busy = true; try { await f(); } catch (e) { fail(e); } st.busy = false; };
 
 const install = (x: Awaited<ReturnType<typeof importFromNotion>>) => installNotion(x, tell);
 
@@ -101,9 +102,10 @@ ops("notion", {
     const x = await unlockFirst(p.utopia.id, () => outJson(p));
     if (!x.databases.length && !x.pages.length) throw new UserError("This app has no lists that map to Notion");
     await sendFile(`${p.utopia.id}.notion.json`, JSON.stringify(x, null, 2), "application/json", p.name);
+    if (hasLocked(p.utopia.id, library.data(p.utopia.id))) toast(w("Not in this file: {what}.", { what: w("locked entries") }));
   })],
   toNotion: ["Export to Notion: make new pages for the selected app under the ticked page; never changes an existing page", "", () => run(async () => {
-    const p = pkg(), parent = (st.found ?? []).find((f) => st.picked.has(f.id) && f.kind === "page");
+    const p = pkg(), parent = [...st.picked].reverse().flatMap((id) => st.found?.find((f) => f.id === id && f.kind === "page") ?? [])[0]; // the one ticked last
     if (!p) throw new UserError("Choose an app first");
     if (!parent) throw new UserError("Tick the page the new pages go under");
     const r = await unlockFirst(p.utopia.id, () => sendOut(api(), p, parent, w));

@@ -133,6 +133,16 @@ describe("offline web app", () => {
     await b.install();
     expect(asked).toMatchObject({ "/": "reload", "/embed.js": "reload", "/splash.js": "reload", "/_expo/static/js/entry.js": "default" });
   });
+  it("the template gallery's pages are left to the network and never become the start page", async () => {
+    const b = browser();
+    b.net.set(`${ORIGIN}/gallery/playground`, "gallery page");
+    b.net.set(`${ORIGIN}/gallery/`, "gallery page");
+    await b.install();
+    for (const p of ["gallery/", "gallery/playground", "gallery/playground?a=1"]) expect(await b.get(`${ORIGIN}/${p}`, "navigate")).toBeUndefined(); // the browser asks the server itself
+    await new Promise((r) => setTimeout(r, 0));
+    b.go(false);
+    expect(await (await b.get(`${ORIGIN}/`, "navigate"))!.text()).toBe("<html>shell</html>");
+  });
   it("another file of the site is shown as itself and never becomes the start page (REL-4)", async () => {
     const b = browser();
     b.net.set(`${ORIGIN}/run.html`, "run page");

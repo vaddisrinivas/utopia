@@ -13,9 +13,12 @@ import { emitRemoved } from "@utopia/util/removed";
 import { release } from "@utopia/util/held";
 import { makeRequests, Request } from "@utopia/sync/requests";
 import { type Lock, type Sealed, check, clashKeys, dropParked, foldIn, forgetLock, hadLock, holdBack, isHeldBack, isLocked, letGo as letHeld, isSealed, isShut, landed, newLock, noKeyHere, openVersion, parkLock, resting, sealArrived, sealClashes, sealCopies, sealNow, sealVersion, sealWith, setDoor, snapLocks, takeLocks, toStore, unfinished, unlock, unparkLock, unseal, view } from "@utopia/sync/applock";
+import { backUnasked } from "@utopia/sync/putback289";
 import type { JsonObject } from "@utopia/a2ui";
+import { untouched } from "@utopia/runtime/demoData";
 import type { Listing } from "@utopia/runtime/package";
-import { asksAny, asksMore, catalogFile, dataVersionOf, extraAsks, olderThan, parsePackage, permsAsked, tooNew, type UtopiaMeta, type UtopiaPackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
+import { asksAny, asksMore, catalogFile, dataVersionOf, extraAsks, initialData, olderThan, parsePackage, permsAsked, tooNew, type UtopiaMeta, type UtopiaPackage } from "@utopia/runtime/package";
 import { accessChanged, forget, perms, workspaces } from "@utopia/runtime/perms";
 import { canWait, onlyThese, openThings, withYes, without } from "@utopia/runtime/openAsks";
 import { startersNow } from "@utopia/runtime/startersLoad";
@@ -38,6 +41,7 @@ import { cellsOf, landedBase, ownStore, withoutApp } from "@utopia/runtime/sessi
 import * as crdt from "@utopia/runtime/session/crdt";
 import { readText } from "@utopia/runtime/session/counted";
 import { bothShut, heldShut, openRows, sealRows } from "@utopia/sync/clashseal";
+import { keepRowLock } from "@utopia/runtime/shut";
 import { appOnScreen } from "@utopia/ai/here";
 import { UserError, w } from "@utopia/util/say";
 import type { Conflict } from "@utopia/runtime/session/crdt";
@@ -52,12 +56,12 @@ import { setNostrIo } from "@utopia/runtime/session/nostrPort";
 import { googleIo } from "@utopia/sync/google";
 import { blobKey, putBlobs } from "@utopia/sync/blobs";
 import { BACKUP_KEY, confirmSynced } from "@utopia/spec/src/migrate";
-import { deviceName } from "@utopia/runtime/descriptor";
+import { deviceName, nameForOthers } from "@utopia/runtime/descriptor";
 import type { Members, Role } from "@utopia/runtime/session/session";
-import { Asked, close, Closed, handOver, joinShare, newShare, offScreen, passes, passOf, roleOf, sessionId, rotate, signedByOwner, slice, syncShare, ToMove, unseenKept, untilAsked, within, type Asks, type Share as LiveShare, type Slice } from "@utopia/runtime/session/shared";
+import { Asked, close, Closed, handOver, joinShare, lib, newShare, offScreen, passes, passOf, roleOf, sessionId, rotate, signedByOwner, slice, syncShare, unseenKept, unheard, untilAsked, within, type Asks, type Share as LiveShare, type Slice } from "@utopia/runtime/session/shared";
 import { alive, type Source } from "./attention";
-import { hearOthers, leftHere, newOwner, ownerBehind, stillGoing, tellAgain, toldNow } from "./shareOwners";
-import { myNotes, takeNotes } from "./ownNotes";
+import { hearOthers, leftHere, newOwner, stillGoing, tellAgain, toldNow } from "./shareOwners";
+import { myNotes, noteAt, takeNotes } from "./ownNotes";
 import { didLetIn, didShare } from "./deviceDeeds";
 import { mayTakeCode } from "./notTheirs";
 import { ending, heardBack, heardFirst, passOn, spoke, withOwners } from "./managedRounds";
@@ -74,7 +78,7 @@ import { sourceAllowed } from "@utopia/net/egress";
 import { inLog } from "@utopia/sync/transparency";
 import { parseText } from "@utopia/blocks/yaml";
 
-import { keepForms, nobodyTyped, noteTyped } from "./forms";
+import { answering, keepForms, nobodyTyped, noteTyped } from "./forms";
 import { blobHome, dropBlob, kept, namedOwn, sweep, tidy, unnamed } from "./mediaStore";
 import { netFetch } from "@utopia/net/fetch";
 import * as tokens from "@utopia/spec/tokens";
@@ -119,7 +123,6 @@ const stillGranted = (t: Trashed) => !!t.granted && isObj(t.keys) && Object.valu
 const takenOff = (id: string) => !library.get(id) && !!library.sharedBase(id).apps?.[id];
 /** Why a share's round failed, for the person; null when the share itself is closed, or somebody has to be asked first. */
 function whyNot(id: string, c: LiveShare, e: unknown): Error | null {
-  if (e instanceof crdt.Behind) ownerBehind(id);
   if (e instanceof Unreadable && e.stuck && c.role !== "owner") return new UserError("The shared copy of {name} can't be read. Its owner's device puts it back the next time it syncs. Your changes stay here until then", { name: library.get(id)?.name ?? id });
   return e instanceof Closed || e instanceof Asked ? null : (e as Error);
 }
@@ -134,7 +137,7 @@ function landRound(id: string, c: LiveShare, had: LiveShare, part: Slice, sent: 
   if (c.role === "owner") manyGone(id, sent, part);
   const was = library.sharedBase(id);
   landShare(id, part, sent);
-  if (!part.waits) so.done();
+  if (!part.waits) { so.done(); carried(id, part, sent); }
   if (c.role === "owner") { keepAsks(id, part); heardBack(id, part); }
   c.role = roleOf(part, c) ?? (c.code || c.ask ? "viewer" : c.role);
   keepShare(id, had, c); // moved to a new code, or the owner changed your role
@@ -150,14 +153,6 @@ function keepAsks(id: string, part: Slice) {
 function keepShare(id: string, had: LiveShare, c: LiveShare) {
   const news = Object.fromEntries((Object.keys({ ...had, ...c }) as (keyof LiveShare)[]).filter((k) => JSON.stringify(c[k]) !== JSON.stringify(had[k])).map((k) => [k, c[k]]));
   if (Object.keys(news).length) library.setShare(id, { ...library.shareOf(id)!, ...news });
-}
-/** An older Utopia handed the share to this person, and it rests until they move it: that they own it, and with whom, is written down, else nobody could move it. */
-function nowTheirs(id: string, c: LiveShare, had: LiveShare, e: unknown) {
-  if (!(e instanceof ToMove) || c.owner === had.owner || library.shareOf(id)?.code !== had.code) return;
-  const was = library.sharedBase(id);
-  write(`utopia:shareBase:${id}`, { ...was, members: e.members, head: undefined, roster: undefined });
-  keepShare(id, had, c);
-  newOwner(id, c, had, was);
 }
 let rounds = 0;
 /** Runs `f` again when a round of this device went ahead of it: what it asks for was not sent. */
@@ -206,15 +201,6 @@ export const quarantined = (): Record<string, string> => {
   for (let i = 0; i < s.length; i++) { const k = s.key(i) ?? ""; if (k.startsWith(BAD)) out[k.slice(BAD.length)] = s.getItem(k) ?? ""; }
   return out;
 };
-/** Puts a quarantined key's raw text back where it was (the owner fixed it or wants it as it was) and drops the copy; false if it still doesn't parse. */
-export const restoreQuarantined = (k: string): boolean => {
-  const raw = ls().getItem(BAD + k);
-  if (raw == null) return false;
-  try { parseJson(raw); } catch { return false; }
-  ls().setItem(k, raw);
-  ls().removeItem(BAD + k);
-  return true;
-};
 /**
  * `utopia:wat`: when this device last edited each cell of each app's data (`row cell`; "" stands for every cell not named). A plain number, from an older
  * version or a device that never synced (its first round needs no times), is one time for the whole app. Past WAT_MAX characters every app falls back to
@@ -227,11 +213,45 @@ const noteEdits = (app: string, was: string | null, now: unknown) => {
   if (!ls().getItem("utopia:deviceId")) return put({ ...wat, [app]: t });
   const at: Record<string, number> = typeof had === "number" ? { "": had } : { ...had };
   crdt.touched(app, tryParse<unknown>(was, undefined), now, (r, c) => { at[`${r} ${c}`] = t; });
-  const next: Wat = { ...wat, [app]: isSealed(now) ? { [`["data"] ${app}`]: t } : at }; // locked: the names of its fields and rows go too
-  const short = () => put(Object.fromEntries(Object.entries(next).map(([id, w]) => [id, typeof w === "number" ? w : Object.values(w).reduce((a, b) => Math.max(a, b), 0)])));
+  const { [`~${app}`]: _, ...rest } = wat, next: Wat = isSealed(now) ? { ...rest, [app]: { [`["data"] ${app}`]: t } } : { ...wat, [app]: at }; // locked: the names of its fields and rows go too
+  const short = () => put(Object.fromEntries(Object.entries(next).map(([id, w]) => [id, typeof w === "number" || id[0] === "~" ? w : Object.values(w).reduce((a, b) => Math.max(a, b), 0)])));
   if (JSON.stringify(next).length > WAT_MAX) return short();
   try { put(next); } catch { short(); } // a store this full took the data: the times shrink rather than fail that save
 };
+/**
+ * `utopia:shareEdits:<app>` (ADR 0176), and for the person's own sync `~<app>` in `utopia:wat` (ADR 0179): the cells changed here and put back to what was
+ * last synced, before a round took them along: by value they read as never touched. Never sent.
+ */
+const shareEdits = (id: string) => read<Record<string, number>>(`utopia:shareEdits:${id}`, {});
+/** Too many to list: all of the app's. */
+const listed = (had: unknown, cells: Record<string, number>) => (typeof had === "number" || JSON.stringify(cells).length > WAT_MAX / 2 ? Date.now() : cells);
+function noteShared(id: string, before: unknown, after: unknown): boolean {
+  const shared = !!(library.shareOf(id) || takeHome(id)), own = ownSyncOn();
+  if (isLocked(id) || !(shared || own)) return true;
+  const cells = new Set<string>();
+  crdt.touched(id, before, after, (r, c) => void cells.add(`${r}\0${c}`));
+  const noted = (had: Record<string, number>, base: unknown) => {
+    const away = new Set<string>(), now = { ...had };
+    if (cells.size) crdt.touched(id, base, after, (r, c) => void away.add(`${r}\0${c}`));
+    for (const k of cells) if (away.has(k)) delete now[k]; else now[k] = Math.max(Date.now(), (had[k] ?? 0) + 1); // away from it, it reads as an edit anyway
+    return JSON.stringify(now) === JSON.stringify(had) ? undefined : now;
+  };
+  const wat = own ? read<Wat>("utopia:wat", {}) : {}, had = wat[`~${id}`], mine = own && noted(isObj(had) ? had as Record<string, number> : {}, ownBase<Partial<Snapshot>>({}).data?.[id]);
+  if (mine && !write("utopia:wat", { ...wat, [`~${id}`]: listed(had, mine) })) return false;
+  const theirs = shared && noted(shareEdits(id), library.sharedBase(id).data?.[id]);
+  return !theirs || write(`utopia:shareEdits:${id}`, theirs);
+}
+/** `+<app>` in `utopia:wat`: when its person removed an app or put it back (ADR 0179). `-<app>`: put back (`back`) before any round took the removal along. It was never away, and as an edit of every line it would take the place of what was typed elsewhere: only an older removal by another device is undone (`movedCells`), for as long as one can come in. */
+function noteMoved(id: string, back = false) {
+  const { [`+${id}`]: had, [`-${id}`]: _, ...wat } = read<Wat>("utopia:wat", {}), t = Date.now();
+  if (ownSyncOn()) write("utopia:wat", { ...wat, [id]: t, [`${back && had ? "-" : "+"}${id}`]: t });
+}
+/** What `edit` takes `again` for the person's own sync: the cells noted as put back, and those of the apps removed or put back. Not of one that gave its data to another app (`migrate`): what others typed in it, unseen here, isn't deleted with it. */
+function ownAgain(s: MergeableStore, mine: Snapshot): Record<string, number> {
+  const all = Object.entries(read<Wat>("utopia:wat", {})), out = [notOwn().ids, waitsShut()], by = (c: string) => all.filter(([k]) => k[0] === c && !out.some((x) => x.has(k.slice(1)))), alias = read<object>("utopia:alias", {});
+  const moved = [...by("~"), ...by("+").filter(([k]) => !Object.hasOwn(alias, k.slice(1)) || library.get(k.slice(1)))].flatMap(([k, at]) => (typeof at === "number" ? [[k.slice(1), at]] : [])), undone = by("-").map(([k, at]) => [k.slice(1), at as number]);
+  return Object.assign(moved.length || undone.length ? crdt.movedCells(s, mine, Object.fromEntries(moved), Object.fromEntries(undone)) : {}, ...by("~").map(([, v]) => (isObj(v) ? v : {})));
+}
 export const write = (k: string, v: unknown) => {
   try {
     const text = JSON.stringify(v), cap = limit("storageMB");
@@ -278,7 +298,7 @@ function putTogether(id: string, mine: Version, s: MergeableStore, at: number, c
   let all = mine;
   for (const c of crdt.waiting(s, id)) {
     const two = crdt.isClear(c.other) ? [{ data: {}, ...c.other }] : [c.keep, ...(c.gone ? [] : [c.other])].map((x) => openVersion(id, x as never));
-    if (two.some((x) => !x)) continue; // its key isn't here: it waits on
+    if (two.some((x) => !x || (x.old && !isLocked(id)))) continue; // its key isn't here, or the lock is off and nothing says when it was made: it waits on
     const wins = two.map((x) => unsure(id, mine, x!));
     if (wins.some(Boolean)) {
       waits.push(c.id!);
@@ -295,7 +315,7 @@ export function whichNewer(app: string): Conflict[] {
   const was = raw(app), mine = isSealed(was) && !isShut(app) ? openVersion(app, was) : undefined;
   if (!mine?.old) return [];
   const { all, waits } = putTogether(app, mine, waitStore(app), Date.now(), true);
-  return waits.length ? [{ id: waits[0], app, path: w("It was locked before an update, so it isn't known which version is newer. The other version is yours with the other device's changes in it."), at: 0, other: all.data, keep: mine.data, keepBy: "here" }] : [];
+  return waits.length ? [{ id: waits[0], app, path: w("It was locked before an update, so it isn't known which version is newer. The other version is yours with the other device's changes in it. Entries deleted before the update may be back in it."), at: 0, other: all.data, keep: mine.data, keepBy: "here" }] : [];
 }
 /** The app opened to turn its lock off: not while that question waits, as its times go with the lock, and then nobody could tell the other version from an old one. Nor while another device's version can't be opened here. */
 const openToEnd = async (id: string, name: string) => {
@@ -312,21 +332,30 @@ function sayWaits(app: string) {
   library.dropNotes(key);
   library.note({ app, key, title: w("Two devices changed {name}", { name: library.get(app)?.name ?? app }), body });
 }
+/** An app as `joinShut` finds it: open under its lock, or with the lock turned off elsewhere (`off`) while versions sealed under it waited here. */
+function asItIs(id: string, its: boolean): { from: MergeableStore; mine: Version; off?: boolean } | undefined {
+  const was = raw(id), from = waitStore(id), mine = isSealed(was) ? openVersion(id, was) : undefined;
+  if (mine || isLocked(id) || !was || !hadLock(id) || !crdt.waiting(from, id).length) return mine && { from, mine };
+  const { s } = storeOf(id, its);
+  return { from: s, mine: crdt.known(s, id) as Version, off: true };
+}
 /** Puts the versions of an open locked app that two devices made (crdt.ts `waiting`) together: the app holds what each changed, and only a field both changed is asked. `how`: the answer to `whichNewer`; what isn't taken goes to History. */
 function joinShut(id: string, how?: "keep" | "other") {
-  if (isShut(id) || !isLocked(id)) return;
+  if (isShut(id)) return;
   foldIn(id); // plain edits that ride along first: a version put together with others has them in it
-  const its = notOwn().ids.has(id), was = raw(id), mine = isSealed(was) ? openVersion(id, was) : undefined;
-  if (!mine) return;
+  const its = notOwn().ids.has(id);
   if (its) putAside(); // what waits in the person's own store from before goes to the app's file first
-  const at = Date.now(), from = waitStore(id), got = putTogether(id, mine, from, at, !!how), { all, asks } = how === "keep" ? putTogether(id, mine, from, at) : got, { done } = got;
+  const at = Date.now(), here = asItIs(id, its);
+  if (!here) return;
+  const { from, mine, off } = here;
+  const got = putTogether(id, mine, from, at, !!how), { all, asks } = how === "keep" ? putTogether(id, mine, from, at) : got, { done } = got;
   if (!how && got.waits.length) sayWaits(id);
   if (how === "keep") library.keep(id, "Before a sync", sealVersion(id, got.all) as unknown as JsonObject);
   asks.unshift(...asked.filter((c) => c.app === id));
   if (!done.length && !asks.length) return;
   if (!equal(id, all, mine)) {
     library.keep(id, "Before a sync");
-    putData(id, sealVersion(id, all), true);
+    putData(id, off ? all.data : sealVersion(id, all), true);
   }
   const { s, keep } = storeOf(id, its);
   crdt.record(s, asks, at);
@@ -341,7 +370,7 @@ const asLocked = (id: string, data: JsonObject) => (!isSealed(data) ? toStore(id
 /** A round with no one else, where this device syncs: the store has every edit then. */
 const soloRound = async () => {
   if (!ls().getItem("utopia:crdt")) return;
-  const busy = !!waiting, round = crdtRound(async () => undefined).catch(saveFailed);
+  const busy = !!waiting, round = crdtRound(async () => undefined, true).catch(saveFailed);
   if (!busy) await round;
 };
 /** Settles a question about a locked app: on its opened data, saved like any edit, as the sync store holds it only sealed. `its`: the question lies in the app's own file. */
@@ -418,6 +447,7 @@ function migrate(old: string, pkg: UtopiaPackage, vouched: boolean) {
   const id = pkg.utopia.id, was = library.get(old);
   if (old === id || !was || isLocked(old) || workOf(old, id) || !(vouched || (!!library.signer(old) && !!library.signer(id) && follows(library.signer(old), library.signer(id)))) || tooNew(pkg, raw(old), {})) return; // the last: this app could only read that data, so both stay
   library.keep(old, `Replaced by ${id}`);
+  keepRowLock(id, was);
   copyData(old, id);
   carry("moves", old, id);
   if (!library.granted(id) && library.granted(old) && !asksMore(library.narrow(was).utopia, pkg.utopia)) library.grant(id);
@@ -506,7 +536,7 @@ function grantBack(t: Trashed) {
 }
 /** The parts of an app file that ask the person for something: what an update is compared with. */
 const ASKS = ["permissions", "hosts", "connectors", "uses", "reads", "writes", "subscribes", "shares", "schedule"] as const;
-export type Trashed = { id: string; at: number; /** the day of the count it went on (`daySeen`) */ n?: number; flows?: boolean; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean; lock?: Lock; /** its other keys as stored (util/keys.ts `kept`), and its use log. `keys` is always written: without it (before 2.8.8) the consent does not come back */ keys?: Partial<Record<AppKey, string>>; uses?: ReturnType<typeof perms.uses> };
+export type Trashed = { id: string; at: number; /** the day of the count it went on (`daySeen`) */ n?: number; flows?: boolean; pkg: UtopiaPackage; data?: JsonObject; history: Kept[]; granted: boolean; lock?: Lock; /** its other keys as stored (util/keys.ts `kept`), and its use log. `keys` is always written: without it (before 2.8.8) the consent does not come back */ keys?: Partial<Record<AppKey, string>>; uses?: ReturnType<typeof perms.uses>; /** what waited for its lock when a new copy was installed over it, as the store's file keeps it (ADR 0190) */ waits?: crdt.Content };
 /** A restore never gives more than the person's last word (ADR 0161): taking a yes back, or switching workflows off, reaches the entries already in Recently removed, and what a newer removal holds switched off goes to the older ones. */
 const unsay = (id: string, change: (t: Trashed) => Trashed) => { const all = library.trash(); if (all.some((t) => t.id === id)) write("utopia:trash", all.map((t) => (t.id === id ? change(t) : t))); };
 /** What waited for an app that is gone for good goes with it, on every device: a fresh install takes nothing old in. */
@@ -517,6 +547,25 @@ function dropWaiting(ids: string[]) {
   crdt.joinedShut(s, out);
   write("utopia:crdt", sealRows(s.getMergeableContent() as crdt.Content, clashKeys(), Object.fromEntries(left)));
   library.syncSoon();
+}
+/** A new copy goes in where a removed one is still in Recently removed: what waits for the old one's lock goes into its entry beside what is there already, and comes back with it. The person is told: another device may never have heard of it. */
+function keepWaiting({ utopia: { id }, name }: UtopiaPackage, own = false) {
+  const all = library.trash(), locked = all.findIndex((t) => t.id === id && t.lock), i = locked < 0 ? all.findIndex((t) => t.id === id) : locked;
+  if (own || library.get(id) || i < 0 || !ls().getItem("utopia:crdt")) return;
+  const { content, shut } = opened(), s = crdt.load(content), its = crdt.waiting(s, id), left = Object.fromEntries(Object.entries(shut).filter(([, r]) => r[0].a?.[0] === id));
+  if (!its.length && !Object.keys(left).length) return;
+  const was = openRows(all[i].waits ?? NONE, clashKeys());
+  commit("utopia:trash", all.map((t, n) => (n === i ? { ...t, waits: sealRows(rowsOf(s, its.map((c) => c.id!), was.content), clashKeys(), bothShut(was.shut, left)) } : t)));
+  dropWaiting([id]);
+  library.note({ app: id, title: w("Recently removed"), body: w("Something changed in the {name} you removed was still waiting for its lock. It is kept with that copy in Recently removed, and isn't in this new one.", { name }) });
+}
+const NONE = crdt.load().getMergeableContent() as crdt.Content;
+const rowsOf = (s: MergeableStore, ids: string[], into?: crdt.Content) => { const file = crdt.load(into); for (const id of ids) file.setRow("k", id, s.getRow("k", id)); return file.getMergeableContent() as crdt.Content; };
+function waitAgain({ waits }: Trashed) {
+  if (!waits) return;
+  const { content, shut } = opened(), s = crdt.load(content, undefined, identify()), its = openRows(waits, clashKeys());
+  for (const [id, row] of Object.entries(crdt.load(its.content).getTable("k"))) s.setRow("k", id, row);
+  write("utopia:crdt", sealRows(s.getMergeableContent() as crdt.Content, clashKeys(), { ...shut, ...its.shut }));
 }
 /** Entries that have left Recently removed for good: their keys go, what waited for them, and the media files nothing else here names. */
 const letGo = (gone: Trashed[]) => {
@@ -541,8 +590,8 @@ const retain = (all: Kept[]) => {
 export type Kept = { at: number; why: string; pkg: UtopiaPackage; data?: JsonObject };
 let soon: ReturnType<typeof setTimeout> | undefined;
 
-/** The name the people you share an app with see by default: this device's name. */
-export const whoAmI = deviceName;
+/** The name other people see: in a share, a live game, a managed workspace. One's own devices see `deviceName`. */
+export const whoAmI = nameForOthers;
 
 /**
  * Sync state (crdt.ts): `utopia:crdt` is this device's CRDT store, `utopia:syncBase` what the library looked like after the last round.
@@ -559,7 +608,7 @@ const identify = () => {
   let id = ls().getItem(k);
   if (!id) ls().setItem(k, (id = newId(12)));
   const u = read<Partial<Sent>>("utopia:unsent", {}), cells = Array.isArray(u.cells) ? u.cells.filter((x) => Array.isArray(x) && typeof x[0] === "string" && typeof x[1] === "string") : [];
-  crdt.identify(id, whoAmI(), (mine = { ...crdt.madeFrom(u.made), ws: isObj(u.ws) ? u.ws as crdt.Kept["ws"] : {} }));
+  crdt.identify(id, deviceName(), (mine = { ...crdt.madeFrom(u.made), ws: isObj(u.ws) ? u.ws as crdt.Kept["ws"] : {} }), whoAmI);
   return cells;
 };
 /** The device has its name also before any round of its own ran: a question about what two typed says who typed it. Once only, so that a round under way keeps what it noted. */
@@ -577,28 +626,31 @@ function ownShare(id: string): LiveShare | null {
 }
 /**
  * `utopia:unsent`: this device's own edits (crdt.ts `Kept`): the last 1,000 times it stamped any with and on which cells, each workspace as it was before its last edits, and the cells the store holds
- * that no finished round has carried. Written with the store before a round sends anything, never at a save, and before the store: a cell whose edit isn't there counts for nothing.
+ * that no finished round has carried (`all`: every such one, also of a round with no one else). Written with the store before a round sends anything, never at a save, and before the store: a cell whose edit isn't there counts for nothing.
  */
-type Sent = { made: (number | string)[]; ws: Record<string, string | null>; cells: crdt.Unsent[] };
+type Sent = { made: (number | string)[]; ws: Record<string, string | null>; cells: crdt.Unsent[]; all?: 1 };
 let mine: crdt.Kept = { ...crdt.madeFrom([]), ws: {} };
 const UNSENT = 5000; // more cells than that aren't kept: they get their time at the round that carries them
 const made = (e: { times: number[] }) => e.times.forEach((t) => (mine.made.delete(t), mine.made.add(t)));
-const noteSent = (cells: crdt.Unsent[]) => {
-  const of = (r: string, c: string) => { const p = parseJson<unknown[]>(r); return p[0] === "data" ? String(p.length > 1 ? p[1] : c) : ""; };
-  const left = cells.length > UNSENT ? [] : cells.filter(([r, c]) => !isLocked(of(r, c))); // what a locked app's cells were before isn't kept in the clear
-  const v = JSON.stringify({ made: crdt.madeText(mine), ws: Object.fromEntries(Object.entries(mine.ws).slice(-50)), cells: left } satisfies Sent);
-  if ((mine.made.size || left.length) && ls().getItem("utopia:unsent") !== v) ls().setItem("utopia:unsent", v);
+/** Whether the cells no other device has are all listed: not in what a version before 2.8.10 left. */
+const allListed = () => !!read<Partial<Sent>>("utopia:unsent", {}).all || !ls().getItem("utopia:crdt");
+/** `done`: a round with others has ended. */
+const noteSent = (cells: crdt.Unsent[], done?: boolean) => {
+  const of = (r: string, c: string) => (r.startsWith('["data"') ? crdt.cellOf(r, c)! : ""), few = cells.length <= UNSENT, shut = new Set([...new Set(cells.map(([r, c]) => of(r, c)))].filter((id) => isLocked(id) && (!raw(id) || isSealed(raw(id)))));
+  const left = few ? cells.filter(([r, c]) => !shut.has(of(r, c))) : [], all = few && (done || allListed()); // what a locked app's cells were before isn't kept in the clear, once it is sealed
+  const v = JSON.stringify({ made: crdt.madeText(mine), ws: Object.fromEntries(Object.entries(mine.ws).slice(-50)), cells: left, ...(all && { all: 1 }) } satisfies Sent);
+  if ((mine.made.size || left.length || all) && ls().getItem("utopia:unsent") !== v) ls().setItem("utopia:unsent", v);
 };
 /** What each open store's edits were noted in (written when they are), and which of its unsent cells another device has once the round ends well. */
-const noted = new WeakMap<object, { kept: crdt.Kept; gone: Set<string>; left: crdt.Unsent[] }>();
+const noted = new WeakMap<object, { kept: crdt.Kept; gone: Set<string>; left: crdt.Unsent[]; /** a round with others */ all?: boolean }>();
 const stampOf = ([r, c, , at]: crdt.Unsent) => `${r}\0${c}\0${at}`;
 /** Notes an edit's times, and the cells no other device gets with the round under way. */
 const typed = (s: MergeableStore, e: ReturnType<typeof crdt.edit>) => { made(e); const left = noted.get(s)?.left; for (const x of e.unsent) left?.push(x); };
-/** When the user last edited a cell of an app's data (`write` notes it): sync stamps a change with that, not with the time of the sync. Never later than now: a clock that was ahead has been put right since. */
+/** When the user last edited a cell of an app's data (`write` notes it): sync stamps a change with that, not with the time of the sync. Never later than now: a clock that was ahead has been put right since. An app just put back is as new as its lines, or a removal in between would take them alone. */
 const watOf = () => {
   const wat = read<Wat>("utopia:wat", {}), now = Date.now();
   return (p: unknown[], c: string) => {
-    const w = p[0] === "data" ? wat[(p.length > 1 ? p[1] : c) as string] : undefined, at = typeof w === "object" ? (w[`${JSON.stringify(p)} ${c}`] ?? w[""]) : w;
+    const id = (p.length > 1 ? p[1] : c) as string, own = wat[id], back = wat[`-${id}`], w = p[0] === "data" ? own : p[0] === "apps" ? (wat[`+${id}`] ?? (back === (isObj(own) ? own[""] : own) ? back : undefined)) : undefined, at = typeof w === "object" ? (w[`${JSON.stringify(p)} ${c}`] ?? w[""]) : w;
     return at === undefined ? undefined : Math.min(at, now);
   };
 };
@@ -611,9 +663,7 @@ const clashStore = (app: string) => {
   const { content, shut } = openRows(read<crdt.Content | undefined>(CLASH(app), undefined), clashKeys()), s = crdt.seed(slice(library.snapshot(), app)), had = crdt.load(content);
   for (const [id, row] of Object.entries(had.getTable("k"))) s.setRow("k", id, row);
   return { s, keep() {
-    const file = crdt.load();
-    for (const [id, row] of Object.entries(s.getTable("k"))) file.setRow("k", id, row);
-    write(CLASH(app), sealRows(file.getMergeableContent() as crdt.Content, clashKeys(), shut));
+    write(CLASH(app), sealRows(rowsOf(s, s.getRowIds("k")), clashKeys(), shut));
     nothingLeft();
   } };
 };
@@ -624,8 +674,6 @@ const storeOf = (app: string, its: boolean) => { if (its) return clashStore(app)
  * that id as well: whose question it is can't be told there, and one's own is never taken away.
  */
 function putAside(apps = managedIds()) {
-  const old = legacyConflicts(), its = old.filter((c) => apps.has(c.app));
-  if (its.length) { library.keepBoth(its); write("utopia:conflicts", old.filter((c) => !apps.has(c.app))); }
   if (!apps.size || !listIn("utopia:crdt").some((c) => apps.has(c.app))) return;
   const { content, shut } = opened(), s = crdt.load(content, undefined, identify()), mine = (crdt.snapshot(s) as Partial<Snapshot>).apps ?? {};
   const out = crdt.conflicts(s).filter((c) => apps.has(c.app) && !mine[c.app]);
@@ -654,6 +702,8 @@ const lastSynced = (): Partial<Snapshot> | undefined => { let raw: string | null
 const began = new WeakMap<object, object>(); // the library as a round started: what was saved after is an edit made during the round
 /** The library as another round noted it in the store while this one waited: the store has every edit up to here. Compared with its start alone, a value changed and changed back would look untouched, and the one in between would stand. */
 const sinceNoted = new WeakMap<object, object>();
+/** What this device changed since `base`, written into `s` with its times. */
+const saved = (s: MergeableStore, base: object, now = ownSnapshot()) => crdt.edit(s, base, now, watOf(), undefined, ownAgain(s, now));
 /** What goes to the person's own devices and folder: never a workspace somebody else manages here (ADR 0172). */
 const ownSnapshot = () => withoutManaged(library.snapshot(), notOwn());
 /** What it looked like after the last round, under the same rule: an app that went over the person's own sync before the device was managed isn't "deleted" now. */
@@ -665,26 +715,43 @@ const fromShares = (snap: Snapshot): Partial<Snapshot> => {
   const ids = Object.keys(snap.apps ?? {}).filter((id) => library.shareOf(id) && held(id).apps?.[id] && !isLocked(id));
   return ids.length ? ids.reduce<Snapshot>((all, id) => within(all, id, slice(held(id), id)), snap) : {};
 };
+/** The very first round leaves out what each app came with and nobody touched (`untouched`): a person's other devices may have their own rows there, and these would stand beside them. Once theirs are in, what nobody has goes back, as old as can be. */
+const starts = new WeakMap<object, Record<string, JsonObject>>();
+const asCame = (ids: string[]) => Object.fromEntries(ids.flatMap((id) => { const p = library.get(id), d = p && !isLocked(id) ? untouched(p, library.data(id)) : {}; return Object.keys(d).length ? [[id, d]] : []; }));
+const startsOut = (s: MergeableStore, snap: Snapshot, base: Partial<Snapshot>): Snapshot => {
+  const all = Object.entries(snap.data ?? {}), kept = asCame(all.flatMap(([id]) => (base.data?.[id] ? [] : [id])));
+  starts.set(s, kept);
+  return { ...snap, data: Object.fromEntries(all.map(([id, d]) => [id, kept[id] ? Object.fromEntries(Object.entries(d as object).filter(([k]) => !(k in kept[id]))) : d])) } as Snapshot;
+};
+const startsBack = (s: MergeableStore) => {
+  const kept = starts.get(s) ?? {}, ids = Object.keys(kept);
+  starts.delete(s);
+  if (!ids.length) return;
+  const has = (crdt.snapshot(s) as Partial<Snapshot>).data ?? {}, still = asCame(ids);
+  crdt.take(s, { data: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(Object.entries(kept[id]).filter(([k]) => !(k in (has[id] ?? {})) || !(k in (still[id] ?? {}))))])) });
+};
 /**
  * `out`: "goes": it is about to leave this device, so its edits are stored first: should no answer come, the next round sends the same edits, not newer ones.
  * "went": it did, and this is the answer. Without: nothing leaves this device.
  */
 const crdtStore = (out?: "goes" | "went") => {
   putAside();
+  const cut = waitsShut();
+  if (cut.size) unnote(cut);
   const cells = identify(), { content: state, shut } = opened();
-  const snap = ownSnapshot(), had = ownBase({}), base = state || Object.keys(had).length ? had : fromShares(snap), s = state ? crdt.load(state, undefined, cells) : crdt.seed(base);
-  const e = crdt.edit(s, base, snap, watOf());
-  noted.set(s, { kept: mine, gone: new Set((out === "goes" ? e.unsent : out ? cells : []).map(stampOf)), left: [] });
+  const snap = ownSnapshot(), had = ownBase({}), begun = !!state || Object.keys(had).length > 0, base: Partial<Snapshot> = begun ? had : fromShares(snap), s = state ? crdt.load(state, undefined, cells) : crdt.seed(base, undefined, !begun);
+  const e = saved(s, base, begun ? snap : startsOut(s, snap, base));
+  noted.set(s, { kept: mine, gone: new Set((out === "goes" ? e.unsent : out ? cells : []).filter(([r, c]) => !cut.has(crdt.cellOf(r, c)!)).map(stampOf)), left: [] });
   typed(s, e);
-  if (out === "goes" && (state || base === had) && e.times.length && e.unsent.length <= UNSENT) {
+  if (out === "goes" && (cut.size || ((state || base === had) && e.times.length && e.unsent.length <= UNSENT))) {
     noteSent(e.unsent);
     write("utopia:crdt", sealRows(s.getMergeableContent() as crdt.Content, clashKeys(), shut));
     if (waiting) sinceNoted.set(waiting, snap);
   }
   began.set(s, snap);
-  crdt.record(s, legacyConflicts()); // the list older builds kept on this device alone moves into the store (and so to every device)
   return s;
 };
+crdt.onStart((p) => initialData(p as unknown as UtopiaPackage));
 /** Content stamped well ahead of this clock was held back (crdt.ts): one of your devices' date or time is off. Said once a day, in the inbox. */
 crdt.onSkew((ms) => {
   status.note({ held: true });
@@ -697,7 +764,6 @@ crdt.onLate((who) => {
   const title = w("Update Utopia on {name}", { name: who.join(", ") });
   if (!library.inbox().some((n) => n.app === "utopia" && n.title === title && Date.now() - n.at < 864e5)) library.note({ app: "utopia", title, body: w("It has an older version, which no longer syncs with this device. Nothing made there is lost: its changes come in once it is updated.") });
 });
-const legacyConflicts = () => read<Conflict[]>("utopia:conflicts", []);
 let waiting: MergeableStore | undefined; // the round out on the network
 /** The app on screen, and every app with something half typed here (forms.ts), keep form, view and ui over `theirs`: no other device's text replaces them. Every other app takes the newest. */
 export const keepOpen = <T,>(theirs: Record<string, T>, mine: Record<string, unknown> | undefined): Record<string, T> => keepForms(theirs, mine, appOnScreen());
@@ -730,10 +796,16 @@ const inStore = (id: string) => ["utopia:crdt", "utopia:syncBase"].every((k) => 
 const ownRoad = (id: string): MergeableStore | undefined => (ownSyncOn() && inStore(id) ? crdtStore("goes") : undefined);
 const cellsIn = (s: MergeableStore) => s.getMergeableContent() as crdt.Content;
 /** The app as a round of its share takes it along: with the stamps the own store has for it (roads.ts). */
-export const taking = (id: string): Slice => ({ ...slice(library.snapshot(), id), cells: () => { const s = ownRoad(id); return s && cellsOf(cellsIn(s), id, library.get(id), true); }, typed: watOf() });
+export const taking = (id: string): Slice => ({ ...slice(library.snapshot(), id), cells: () => { const s = ownRoad(id); return s && cellsOf(cellsIn(s), id, library.get(id), true); }, typed: watOf(), again: shareEdits(id) });
+/** What was typed under the lock is an edit for the share, also where it is back to what the share has. */
+function noteUnderLock(id: string, d: unknown) {
+  const v = library.shareOf(id) && isSealed(d) && openVersion(id, d), typed = v ? crdt.typedUnder(opened().content!, id, v.t) : {};
+  if (Object.keys(typed).length) write(`utopia:shareEdits:${id}`, listed({}, { ...shareEdits(id), ...typed }));
+}
 /** What a share brought goes into the own store with its stamps, before the library changes: should that stop half way, the library is behind the store. Returns what is left to do after. */
 function noteLanded(id: string, s: MergeableStore, theirs: crdt.Content, settled: Conflict[] = []) {
   crdt.takeAnswers(s, settled); // first the answers: what one of them chose is nothing to ask about
+  crdt.giveWay(s, cellsOf(theirs, id, library.get(id)), lib(library.sharedBase(id)), shareEdits(id));
   crdt.take(s, { crdt: cellsOf(theirs, id, library.get(id), true) }, undefined, { guest: true });
   const held = cellsIn(s), was = library.snapshot();
   write("utopia:crdt", sealRows(held, clashKeys(), opened().shut));
@@ -769,20 +841,33 @@ function joined(id: string, part: Slice, { sent, mine, asked }: { sent: Slice; m
   return { take: { ...take, ...(crdt.snapshot(store) as Slice) }, landed };
 }
 /** What a round of a shared app brought, put into the library, and noted as what the space holds. `sent`: the app as the round took it along. */
+/** A round that landed took these along: they are no longer owed. */
+export function carried(id: string, part: Slice, { again }: Slice) {
+  const had = shareEdits(id), left = Object.entries(had).filter(([k, at]) => again?.[k] !== at);
+  if (!part.over && !part.doubt && left.length < Object.keys(had).length) write(`utopia:shareEdits:${id}`, Object.fromEntries(left));
+}
+const stays = <T extends Slice>(x: T, was: Slice, back: Conflict[]): T => (back.length ? { ...x, ...untilAsked(lib(x), was, back) } : x); // `x` as `was` at the cells `back`
+/** The cells put back while a round was out (ADR 0176): it did not take them along, so what it brought does not take their place. */
+const backSince = (id: string, { again }: Slice) => Object.entries(shareEdits(id)).filter(([k, at]) => again?.[k] !== at).map(([k]) => { const i = k.indexOf("\0"); return { row: k.slice(0, i), cell: k.slice(i + 1) } as Conflict; });
+const typedSince = (mine: Slice, sent: Slice, back: Conflict[]) => back.length > 0 || JSON.stringify(mine) !== JSON.stringify({ ...sent, again: undefined });
+const sawBy = (part: Slice) => part.cells && { saw: crdt.sawIn(part.cells()) };
+/** A share brought something: open screens reload, and one's own other devices hear of it. */
+const brought = () => { changed({ why: "sync" }); if (library.syncConfig()) library.syncSoon(); };
 export function landShare(id: string, part: Slice, sent: Slice) {
   if (part.waits || isHeldBack(id)) return keepList(id, part); // not certain yet what this device may still send, or a lock without its key came in meanwhile (431): its copy stays as it is
   const before = JSON.stringify([library.get(id), raw(id)]), mine = slice(library.snapshot(), id);
   // edited while the round was on the network: those edits go on top of what came, or applying it would drop them
-  const edited = !!part.apps?.[id] && JSON.stringify(mine) !== JSON.stringify(sent);
+  const back = backSince(id, sent);
+  const edited = !!part.apps?.[id] && typedSince(mine, sent, back);
   const [asked, clashes] = [part.asked, part.conflicts].map(anew) as [Conflict[], Conflict[]];
   if (part.dropped) keepNew(id, clashes, asked); // the questions first: a stop in between asks again, and loses nothing
-  const { take, landed } = joined(id, part, { sent, mine: edited ? mine : undefined, asked }), now = library.apply(within(library.snapshot(), id, take), true); // kept: `take` is both sides put together, what was typed during the round too; two texts for one line are asked
+  const { take, landed } = joined(id, part, { sent, mine: edited ? mine : undefined, asked }), now = library.apply(within(library.snapshot(), id, stays(take, mine, back)), true); // kept: `take` is both sides put together, what was typed during the round too; two texts for one line are asked
   landed?.();
   landing = { id, part };
   try { if (!part.dropped) keepNew(id, clashes); } finally { landing = undefined; }
   takeAnswers(id, part.settled, sent);
-  write(`utopia:shareBase:${id}`, { ...slice(edited ? unseenKept(part, sent, mine) : part.over ? part : now, id), members: part.members, head: part.head, ...(part.doubt && { doubt: true }) }); // edited: what the space holds, so the next round sends what was edited meanwhile
-  if (JSON.stringify([library.get(id), raw(id)]) !== before) changed({ why: "sync" }); // someone changed it: open screens reload
+  write(`utopia:shareBase:${id}`, { ...slice(edited ? stays(unseenKept(part, sent, mine), sent, back) : part.over ? part : now, id), members: part.members, head: part.head, ...sawBy(part), ...(part.doubt && { doubt: true }) }); // edited: what the space holds, so the next round sends what was edited meanwhile
+  if (JSON.stringify([library.get(id), raw(id)]) !== before) brought(); // someone changed it
   tellUnsent(id, part.asked ? 0 : (part.dropped ?? 0), "read");
   nothingLeft();
 }
@@ -804,26 +889,83 @@ function ownHere(c: crdt.Content, out: Theirs) {
 }
 /** What another round noted in the store while this one waited is this round's too (`late`: its own last edits). */
 const takeNoted = (kept: typeof mine) => { made({ times: [...kept.made] }); kept.cells?.forEach((on, at) => { const had = mine.cells?.get(at); mine.cells?.set(at, on === "any" || had === "any" ? "any" : new Set([...(had ?? []), ...on])); }); Object.assign(mine.ws, kept.ws); };
+/**
+ * An app's newer version keeps its data in another shape, and one of two devices went on in the old one: here (`own`: not sent yet, or just now), or there before the update made here was sent.
+ * What was typed in the old shape goes through the update's steps as well, on this device (`renamed` in crdt.ts does it for a renamed field, on any).
+ */
+function inNewShape(m: MergeableStore, s: MergeableStore, cells: crdt.Unsent[]): Snapshot {
+  const now = crdt.snapshot(m) as Snapshot, was = ownBase<Partial<Snapshot>>({}).data ?? {}, own = [...cells, ...(noted.get(s)?.left ?? [])];
+  const late = Object.entries(now.data ?? {}).flatMap(([id, d]) => {
+    const pkg = now.apps?.[id] as UtopiaPackage | undefined, base = was[id];
+    if (!pkg || !base || formOf(d) !== dataVersionOf(pkg) || formOf(base) >= formOf(d)) return [];
+    const here = raw(id), last = formOf(here) < formOf(d) ? here : (crdt.formOf(s, id) ?? 0) < formOf(d) ? (crdt.theirsOf(m, id, own) as JsonObject | undefined) : undefined;
+    if (!last || JSON.stringify(base) === JSON.stringify(last)) return [];
+    const others = crdt.asides(m, id, base, last);
+    return stepped(pkg, [base, last, ...others.map((x) => x.data as JsonObject)], ([from, to, ...more]) => crdt.reshaped(m, id, base, last, from!, to!, others.map((x, i) => ({ ...x, data: more[i]! }))));
+  });
+  if (!late.length) return now;
+  late.forEach(made); // not listed as unsent (`typed`): after a power cut before the library has it, that would read as typed and taken back
+  library.syncSoon();
+  return crdt.snapshot(m) as Snapshot;
+}
+const formOf = (d: unknown) => (isObj(d) && !isSealed(d) ? Number(d.$version) || 0 : Infinity);
+/**
+ * `f` of data after the app's update steps. Without the entries a step gives a new id each time: the update made them once already. Not where they fail on it, nor where such an entry holds what the first of `data` has not
+ * (typed text a step made an entry of): then all of it stays in its old place, where it is found, and isn't emptied.
+ */
+function stepped<T>(pkg: UtopiaPackage, data: JsonObject[], f: (to: JsonObject[]) => T): T[] {
+  const up = (x: JsonObject) => confirmSynced(new AppRuntime(pkg, undefined, {}, true).migrate(x)) as Record<string, any>, text = JSON.stringify;
+  try {
+    const all = data.map((x) => {
+      const y = up(x), z = up(x), again = text(z), anew: string[] = [];
+      const known = (k: string, r: unknown, i: number) => !isObj(r) || typeof r.id !== "string" || again.includes(text(r.id)) || !anew.push(text(Object.entries(r).filter(([n, v]) => text(v) === text(z[k]?.[i]?.[n]))));
+      const to = Object.fromEntries(Object.entries(y).map(([k, l]) => [k, Array.isArray(l) ? l.filter((r, i) => known(k, r, i)) : l])) as JsonObject;
+      return { to, anew, ok: formOf(to) > formOf(x) && [...text(to).matchAll(/"id":("[^"]*")/g)].every(([, id]) => again.includes(id!)) };
+    });
+    return all.every(({ ok, anew }) => ok && anew.every((r) => all[0]!.anew.includes(r))) ? [f(all.map((x) => x.to))] : [];
+  } catch (e) { log(pkg.utopia.id, "sync", `what was typed before the update stays in its old shape: ${String(e)}`); return []; } // an app that can't run here never stops the round
+}
+/**
+ * What a removal left behind in the store, put where it belongs, as this device's edit. The entries made elsewhere in an app that another one took over here (`migrate`): into that one, once (crdt.under); where others are in it, who may never have seen the old one, each is asked about.
+ * An app that is back since this device updated it while another removed it: with all its data. Not where the other put it in anew: there it is empty on purpose. Nothing under a lock is touched.
+ */
+function carriedOver(m: MergeableStore, before?: crdt.Content, was = crdt.snapshot(m) as Snapshot): Snapshot {
+  const alias = read<Record<string, string>>("utopia:alias", {}), mine = ownSnapshot(), of = (id: string, l = mine.locks) => Object.entries(l ?? {}).filter(([k]) => k.split("#")[0] === id);
+  const data = was.data ?? {} /* none at all: no app has any */, moves = Object.entries(data).flatMap(([old, late]): Parameters<typeof crdt.under>[1] => {
+    let id = old;
+    for (let n = 0; n < 9 && !was.apps?.[id] && alias[id]; n++) id = alias[id]!;
+    return id === old || !was.apps?.[id] || [late, data[id]].some(isSealed) || [old, id].some((x) => isLocked(x) || of(x, was.locks).length) ? [] : [[old, id, !!(library.shareOf(id) || takeHome(id) || noteAt(`share/${id}`))]];
+  }), to = moves.length ? (crdt.under(m, moves, before) as Snapshot).data : {};
+  let now = { ...was, data: { ...data, ...Object.fromEntries(moves.map(([, id]) => [id, to[id]!])) } };
+  for (const id of Object.keys(was.apps ?? {})) if (!now.data[id] && mine.data[id] && crdt.makerAt(m.getMergeableContent(), '["apps"]', id) === crdt.devId()) now = { ...now, data: { ...now.data, [id]: mine.data[id]! }, locks: { ...now.locks, ...Object.fromEntries(of(id)) } };
+  if (JSON.stringify(now.data) === JSON.stringify(data)) return was;
+  made(crdt.edit(m, was, now)); // not among the unsent (`typed`): cut off before the app has it, the next start would take it for typed and taken back, and delete it
+  library.syncSoon();
+  return now;
+}
+/** What the next round compares with: a lock's record or key that only this device has isn't sent yet, so it goes out then. */
+const locksSent = (now: Snapshot, sent: Snapshot["locks"]): Snapshot => (now.locks ? { ...now, locks: Object.fromEntries(Object.entries(now.locks).filter(([r, l]) => (sent?.[r] && (sent[r].w || !l.w)) || asLast(r.split("#")[0]))) } : now);
 const crdtCommit = (s: MergeableStore) => {
+  startsBack(s);
   const late = mine, cells = identify(), more = noted.get(s); // `late`: with another round in between, this one's last edits were noted there
   new Set(more && [more.kept, late]).forEach(takeNoted);
   const before = waiting && waiting !== s ? ownSnapshot() : undefined;
   const out = notOwn(), { content, shut } = opened(), m = crdt.load(content, undefined, cells), had = new Set([...crdt.open(m).map((c) => c.id!), ...Object.keys(shut)]);
   crdt.take(m, crdt.own(s), undefined, { own: true });
-  crdt.record(m, legacyConflicts());
-  if (began.has(s)) typed(s, crdt.edit(m, withoutManaged(sinceNoted.get(s) ?? began.get(s)!, out), ownSnapshot(), watOf())); // what was saved while the round was away goes in, so applying the merge can't undo it
-  const merged = crdt.snapshot(m) as Snapshot, known = heldShut(m.getMergeableContent(), shut), lost = crdt.open(m).filter((c) => !had.has(c.id!) && !known.has(c.id!) && !out.ids.has(c.app)); // clashes this round found (crdt.ts), and the ones other devices sent
+  if (began.has(s)) typed(s, saved(m, withoutManaged(sinceNoted.get(s) ?? began.get(s)!, out))); // what was saved while the round was away goes in, so applying the merge can't undo it
+  const merged = carriedOver(m, content, inNewShape(m, s, cells)), wat = read<Wat>("utopia:wat", {});
+  crdt.record(m, backUnasked(content, ownBase<Partial<Snapshot>>({}), ownSnapshot(), merged, (id) => isLocked(id) || isSealed(merged.data?.[id]) || `+${id}` in wat || `-${id}` in wat));
+  const known = heldShut(m.getMergeableContent(), shut), lost = crdt.open(m).filter((c) => !had.has(c.id!) && !known.has(c.id!) && !out.ids.has(c.app)); // clashes this round found (crdt.ts), and the ones other devices sent
   if (merged.data) merged.data = keepOpen(merged.data, library.snapshot().data); // the store keeps the newest, so the app takes it at the first merge after it is closed with nothing half typed
   crdt.compact(m);
   const left = [...new Map(more?.left.map((x) => [stampOf(x), x])).values()].filter((x) => !more!.gone.has(stampOf(x)));
   noteSent([...cells, ...left]);
   write("utopia:crdt", sealRows(ownHere(m.getMergeableContent() as crdt.Content, out), clashKeys(), shut)); // the store first: if applying stops half way, the next round finds the library behind the store, not the store behind the library
-  ls().removeItem("utopia:conflicts"); // (now in the store)
   const plain = library.ids().filter((id) => !isLocked(id)), free = plain.filter(hadLock);
-  write("utopia:syncBase", withoutManaged(library.apply(withManaged(merged, library.snapshot(), out), false, true), out));
+  write("utopia:syncBase", locksSent(withoutManaged(library.apply(withManaged(merged, library.snapshot(), out), false, true), out), merged.locks));
   for (const id of free.filter(isLocked)) library.note({ app: id, title: w("{name} is locked again", { name: library.get(id)?.name ?? id }), body: w("Another of your devices has its lock on. To turn it off, unlock it and turn the lock off once more.") });
   plain.filter(isLocked).forEach(sealArrived);
-  noteSent(left); // the rest is carried
+  noteSent(left, more?.all); // the rest is carried
   sealClashes(); // a lock from another device is known only now
   if (before) sinceNoted.set(waiting!, ownSnapshot());
   if (before) began.set(waiting!, patched(began.get(waiting!), diff(before, ownSnapshot())) as object); // what arrived is not this device's edit: the waiting round must not stamp it as one
@@ -841,25 +983,44 @@ const until = <T extends object>(o: T, dead: () => boolean): T => new Proxy(o, {
 } });
 type Live = <T extends object>(o: T) => T;
 const cutOff = (id: string) => unfinished(id) && !isSealed(ownBase<Partial<Snapshot>>({}).data?.[id]);
-/** Before anything leaves: a lock that was cut off and can't be finished (no key, no room) whose app was last synced in the clear. What was typed since would go out readable, so nothing goes at all. */
-const allSealed = () => {
+/** Locks that were cut off and can't be finished (no key, no room) whose app was last synced in the clear: what was typed since would go out readable, so a round leaves these apps out, and says so at its end. */
+const waitsShut = () => { const cut = library.ids().filter(cutOff); return new Set(cut.length && allListed() ? cut : []); };
+const leaving = () => { const s = crdtStore("goes"), out = waitsShut(); if (out.size) crdt.leaveOut(s, out); return s; };
+/** What the round before the lock noted of these apps, and nobody was sent, is still to be noted: stamped when they go out, it is later than all this device has told of itself by then, so nobody counts as having seen it. */
+function unnote(cut: Set<string>) {
+  const cells = identify(), { content, shut } = opened(), its = (x: crdt.Unsent) => x[0] !== '["locks"]' && cut.has(crdt.cellOf(x[0], x[1])!), base = ownBase<Partial<Snapshot>>({});
+  if (!content || !cells.some(its)) return;
+  for (const id of cut) {
+    const { was, back, edits } = crdt.unnoted(content, cells.filter((x) => its(x) && crdt.cellOf(x[0], x[1]) === id)), old = crdt.snapshot(crdt.load(was)) as Partial<Snapshot>, wat = read<Wat>("utopia:wat", {}), at = (k: string) => (typeof wat[k] === "number" ? { "": wat[k] } : wat[k]);
+    write("utopia:wat", { ...wat, [id]: { ...at(id), ...edits }, ...(typeof wat[`~${id}`] !== "number" && { [`~${id}`]: { ...at(`~${id}`), ...back } }) });
+    for (const k of ["apps", "data", "grants", "signers"] as const) { const { [id]: _, ...rest } = base[k] ?? {}, x = old[k]?.[id]; Object.assign(base, { [k]: x === undefined ? rest : { ...rest, [id]: x } }); }
+  }
+  write("utopia:syncBase", base);
+  write("utopia:crdt", sealRows(crdt.unnoted(content, cells.filter(its)).was, clashKeys(), shut));
+  noteSent(cells.filter((x) => !its(x)));
+}
+/** `end`: of the round. Before it, only where it isn't known what of such an app nobody was sent: then nothing goes at all. */
+const allSealed = (end?: boolean) => {
   const id = library.ids().find(cutOff);
-  if (id) throw new UserError("{name} is locked: unlock it first", { name: library.get(id)?.name ?? id });
+  if (id && (end || !allListed())) throw new UserError("{name} is locked: unlock it first", { name: library.get(id)?.name ?? id });
 };
-const crdtRound = (f: (s: MergeableStore, live: Live) => Promise<unknown>) =>
+const crdtRound = (f: (s: MergeableStore, live: Live) => Promise<unknown>, solo?: boolean) =>
   (lane = lane.catch(() => undefined).then(async () => {
-    const t0 = Date.now(), s = crdtStore("goes");
+    const t0 = Date.now(), s = leaving(), cut = waitsShut();
+    if (solo) noted.get(s)!.gone.clear(); else noted.get(s)!.all = true;
     waiting = s;
     let dead = false, limit: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([f(s, (o) => until(o, () => dead)), new Promise<never>((_, no) => { limit = setTimeout(() => { dead = true; no(new Error("The network took too long to answer")); }, laneLimit.ms); })]);
       clearTimeout(limit);
       await alone(() => {
-        typed(s, crdt.edit(s, withoutManaged(sinceNoted.get(s) ?? began.get(s) ?? {}, notOwn()), ownSnapshot())); // what changed on this device while the round waited on the network (an app installed, an item added) goes in too: applying the merge would drop it
+        startsBack(s);
+        typed(s, saved(s, withoutManaged(sinceNoted.get(s) ?? began.get(s) ?? {}, notOwn()))); // what changed on this device while the round waited on the network (an app installed, an item added) goes in too: applying the merge would drop it
         crdtCommit(s);
         const end = Date.now(), later = (at: number) => at > t0 && at <= end; // the rest is what this round took in
         ls().setItem("utopia:wat", JSON.stringify(Object.fromEntries(Object.entries(read<Wat>("utopia:wat", {})).flatMap(([id, w]): [string, Wat[string]][] => {
-          if (typeof w === "number") return later(w) ? [[id, w]] : [];
+          if (cut.has(id.replace(/^[~+-]/, ""))) return [[id, w]];
+          if (typeof w === "number") return later(w) || (id[0] === "-" && w > end - crdt.HORIZON) ? [[id, w]] : [];
           const left = Object.entries(w).filter(([, at]) => later(at));
           return left.length ? [[id, Object.fromEntries(left)]] : [];
         }))));
@@ -960,6 +1121,15 @@ const askedIn = (id: string) => {
 const mustFit = (p: UtopiaPackage | null, data: JsonObject) => { if (p && olderThan(p, data)) throw new UserError(noFit(p.name)); };
 /** What a shared app's round brought for an app: its file and data fit each other, and what is here (`had`, `d`). A member could shut it for everyone, by the data's number or by an older file. */
 const mustFitShared = (pkg: UtopiaPackage, sent: JsonObject | undefined, had: UtopiaPackage | null, d: JsonObject | undefined) => { if (tooNew(pkg, sent, d) || (had && olderThan(pkg, sent ?? d) && !olderThan(had, d))) throw new UserError(noFit(pkg.name)); };
+/** Whether the app file here stays while the data that came with `next` is taken: it is the same one, or the copy without a signature on another of the person's own devices (`had`: the one here), where what they typed is theirs all the same. */
+function fileStays(next: Signed | undefined, pin: string, had: UtopiaPackage | null, came: JsonObject | undefined, tell: (e: unknown) => void): boolean {
+  if (!next) return true;
+  try { admit(next, pin); return false; } catch (e) {
+    if (!had || next.signature || olderThan(had, came)) throw e;
+    tell(e);
+    return true;
+  }
+}
 /** An app removed here and brought back on another device: what was switched off here stays off. */
 const offAsBefore = (id: string) => { const was = library.trash().find((t) => t.id === id)?.keys; for (const k of appKeys("limits")) { const v = was?.[k]; if (typeof v === "string" && ls().getItem(`utopia:${k}:${id}`) == null) ls().setItem(`utopia:${k}:${id}`, v); } };
 /** The app kept here is behind the file that was refused: noted for its screen. */
@@ -992,8 +1162,10 @@ export const library = {
     if (!library.get(pkg.utopia.id) && library.ids().length >= (limit("maxApps") ?? Infinity)) throw new UserError("This build holds at most {n} apps: remove one first", { n: limit("maxApps") });
     const had = library.get(pkg.utopia.id), signer = admit(pkg as Signed, library.signer(pkg.utopia.id));
     if (had && why && rev(had) !== rev(pkg)) library.keep(pkg.utopia.id, why);
+    keepRowLock(pkg.utopia.id, had);
     if (had) pinCreds(pkg.utopia.id, had.utopia.connectors); // a stored sign-in stays bound to where it was made
     else if (!sameAsOneOf(library.trash().map((t) => t.pkg), pkg)) forgetAllowed(pkg.utopia.id); // a different file on a removed app's id (the same file coming back keeps them)
+    keepWaiting(pkg, own); // first: with no room for it nothing is installed
     write(`utopia:pkg:${pkg.utopia.id}`, pkg);
     if (JSON.stringify(library.get(pkg.utopia.id)) !== JSON.stringify(pkg)) throw new UserError(had ? "{name} wasn't updated: this device couldn't save it, so the version you have is kept" : "{name} wasn't installed: this device couldn't save it", { name: pkg.name }); // atomic: the file is stored whole before anything else changes
     if (signer) ls().setItem(`utopia:signer:${pkg.utopia.id}`, signer);
@@ -1032,9 +1204,9 @@ export const library = {
   bringBack(held: Trashed) {
     const t = library.trash().find((x) => x.at === held.at && x.id === held.id) ?? held; // the stored entry has the last word, not one an Undo still holds
     if (library.get(t.id)) throw new UserError("An app with that id is installed already");
-    library.install(t.pkg, "", false, true);
-    try { // stored and read back before the entry, the only other copy, is dropped
+    try { // stored and read back before the entry, the only other copy, is dropped; the data before the app is listed: cut off there, the app is still only in Recently removed
       if (t.data !== undefined) putData(t.id, t.data, true);
+      library.install(t.pkg, "", false, true);
       if (t.history?.length) commit(`utopia:history:${t.id}`, t.history);
       for (const k of appKeys("kept")) { const v = t.keys?.[k]; if (typeof v === "string") ls().setItem(`utopia:${k}:${t.id}`, v); }
       if (!library.ids().includes(t.id)) commit("utopia:apps", [t.id, ...library.ids()]); // install's own write of the list was refused: unlisted, its data would be out of reach
@@ -1047,8 +1219,10 @@ export const library = {
     }
     perms.putBack(t.uses ?? []);
     if (t.lock) unparkLock(t.id, `trash.${t.at}`, t.lock); // its key comes back with it: unlocking works again
+    waitAgain(t);
     if (stillGranted(t)) grantBack(t); // an entry from before 2.8.8 has no `keys`, so what was switched off is unknown: ask again. Empty means nothing was
     if (t.flows) library.setFlows(t.id, true);
+    noteMoved(t.id, true);
   },
   /** Deletes what was kept (the person chose to): it is gone for good. */
   emptyTrash() {
@@ -1057,7 +1231,7 @@ export const library = {
     letGo(gone);
   },
   /** Removes an app and returns what it took (its entry in Recently removed). */
-  remove(id: string): Trashed | undefined {
+  remove(id: string, synced?: unknown): Trashed | undefined {
     const was = library.get(id), keep = library.trash();
     if (was) pinCreds(id, was.utopia.connectors); // another file on this id must not inherit the sign-in
     let took: Trashed | undefined;
@@ -1078,6 +1252,7 @@ export const library = {
     dropData(id);
     forget(id); // its other keys and use log
     emitRemoved(id); // reminders end with their app (native/reminders.ts registers here)
+    if (synced !== true) noteMoved(id); // (`forEach(library.remove)` gives a number)
     forgetLock(id); // its key, and its wrap in the next snapshot
     changed({ why: "list", id });
     return took;
@@ -1120,7 +1295,7 @@ export const library = {
     const stored = toStore(id, data, library.get(id)?.name);
     if (lost(`utopia:data:${id}`)) unbase(id);
     if (before && before.$version !== data.$version) library.keep(id, "Before a data update"); // its migrations (runtime.ts) reshaped it
-    if (!putData(id, stored)) return false; // refused (the banner says so): nothing was saved, so nothing is told
+    if (!noteShared(id, before, data) || !putData(id, stored)) return false; // the note first (ADR 0176); refused (the banner says so): nothing was saved, so nothing is told
     noteTyped(id, before, data);
     changed({ why: "save", id, before, after: data });
     tally("record.save");
@@ -1267,6 +1442,7 @@ export const library = {
       const hist = library.history(id), d = raw(id);
       const data = unseal(id, d, name), kept = hist.map((h) => ({ ...h, data: unseal(id, h.data, name) as JsonObject | undefined }));
       try { // plain data written and read back first: only then does the key go
+        noteUnderLock(id, d);
         if (data) putData(id, data, true);
         if (hist.length) commit(`utopia:history:${id}`, kept);
       } catch {
@@ -1316,7 +1492,7 @@ export const library = {
     library.ids().filter((id) => !ids.includes(id)).forEach((id) => { // removed on another device: remove() keeps each in Recently removed
       if (lost(`utopia:pkg:${id}`)) return void stay.push(id); // its file can't be read and there is no copy to restore from: it stays, data too
       const name = library.get(id)?.name ?? id;
-      try { library.remove(id); } catch (e) { // no room for the recovery copy: it stays and is tried again, the rest of the sync goes on // kept: remove() puts it in Recently removed first, or refuses (test/dataloss/fullstore.test.ts)
+      try { library.remove(id, true); } catch (e) { // no room for the recovery copy: it stays and is tried again, the rest of the sync goes on // kept: remove() puts it in Recently removed first, or refuses (test/dataloss/fullstore.test.ts)
         stay.push(id);
         saveFailed(e);
         tell(id, w("{name} wasn't removed here", { name }), e);
@@ -1332,7 +1508,7 @@ export const library = {
         signer = false;
         const next = same ? undefined : parsePackage(pkg, false, true) as Signed;
         signer = true;
-        if (next) admit(next, pinned || s.signers?.[id] || ""); // throws: broken, tampered, or another publisher
+        same = fileStays(next, pinned || s.signers?.[id] || "", round ? had : null, came, (e) => tell(id, `Sync skipped ${pkg.name}`, e)); // throws: broken, tampered, or another publisher
         if (had && changedThere(d, came, same)) library.keep(id, "Before a sync"); // another device changed it
         if (!same) library.install(pkg, "", false, !shared); // pins its signer; asks again if it asks for more
         if (!had) offAsBefore(id);
@@ -1390,11 +1566,11 @@ export const library = {
   /** Sync on: where to (a relay URL, "nostr" for the public Nostr relays, "google" for your Google account) and your code. Null while off; the code stays (vaultCode). */
   syncConfig: (): { relay: string; code: string } | null => { const c = syncSecret(); return c?.relay && c.code ? c : null; },
   /** Off (null) keeps your code: it is who you are on every device (docs/design/everywhere.md). A new code starts a fresh merge. */
-  setSync: (c: { relay: string; code: string } | null) => {
+  setSync: (c: { relay: string; code: string } | null, keep = false) => { // `keep`: what is typed from here on counts as an edit (startOver.ts)
     if (c && c.code !== syncSecret()?.code) {
       mayTakeCode(c.code);
       if (ls().getItem("utopia:crdt")) crdtCommit(crdtStore()); // what was changed since the last round is noted as an edit first; without a base nothing counts as one
-      ls().removeItem("utopia:syncBase");
+      if (keep) ls().setItem("utopia:syncBase", JSON.stringify(library.snapshot())); else ls().removeItem("utopia:syncBase"); // before the code: a stop in between leaves a base that is true under the old one too, and under the new one the locks, wrapped anew, still go out
     }
     setSecret("sync", JSON.stringify(c ?? { relay: "", code: library.vaultCode() }));
   },
@@ -1407,7 +1583,7 @@ export const library = {
    */
   dataState(id?: string, at: { snap: Snapshot; base: Snapshot; found: Conflict[] } = { snap: library.snapshot(), base: read<Snapshot>("utopia:syncBase", {} as Snapshot), found: library.conflicts() }) {
     const part = (s: Snapshot) => (id ? status.only(s, id) : { apps: s.apps, data: s.data });
-    const pending = status.changes(part(at.snap), part(at.base)), conflicts = at.found.filter((c) => !id || c.app === id).length;
+    const pending = status.changes(part(at.snap), part(at.base)), conflicts = at.found.filter((c) => !c.done && (!id || c.app === id)).length;
     return { ...status.stateOf({ on: !!library.syncConfig() || !!library.folderAt(), pending, conflicts, diag: status.diag() }), pending, conflicts };
   },
   /** `syncState` for every app and overall, reading the library once. */
@@ -1477,12 +1653,13 @@ export const library = {
     if (!s) return false;
     allSealed();
     // media files first, then the data naming them; never a download here (playable fetches on first use)
-    const stuck = await putFiles(s, namedOwn(), kept.get);
+    const stuck = await putFiles(s, namedOwn(waitsShut()), kept.get);
     if (stuck.length) log("", "sync", `${stuck.length} media file(s) didn't reach the folder. Trying again next sync`);
-    if (!(await crdtRound((store, live) => syncFolder(live(s), store, read("utopia:syncBase", null))).then(() => true, (e) => { if (e instanceof Busy) return !(library.folderBusy = true); throw e; }))) return false; // nothing counts as synced: the next round goes on
+    if (!(await crdtRound((store, live) => syncFolder(live(s), store, read("utopia:syncBase", null), (of) => ({ ...clashKeys(of), stays: saidHeld }))).then(() => true, (e) => { if (e instanceof Busy) return !(library.folderBusy = true); throw e; }))) return false; // nothing counts as synced: the next round goes on
     // a media file named at the last round and by no data now (its item or app removed, here or on another device) leaves the folder
     write("utopia:files", await tidy(read<string[]>("utopia:files", []), (n) => s.remove(n)));
     write("utopia:folderAt", Date.now());
+    allSealed(true);
     return true;
   },
   /** `via`: another route's address for this round (the public Nostr relays as a fallback), with the same code. */
@@ -1490,32 +1667,28 @@ export const library = {
     const c0 = library.syncConfig(), c = c0 && via ? { ...c0, relay: via } : c0, io = c?.relay === "google" ? await googleIo(ask) : c?.relay;
     if (!c || !io) return false; // your Google account without a token yet: a tap signs in again
     allSealed();
-    const legacy = isNostr(c.relay) ? nostrIo(c.relay, space(c.code)) : undefined; // the v1 space has its own Nostr address (sync.ts space2)
-    keys[c.code] ??= space(c.code);
-    await ownOrders(c, () => follow(c, whoAmI())); // orders between your own devices come before anything is sent or taken (ADR 0172). device keys (devicekeys.ts): a no-op until this group turns them on
+    await ownOrders(c, () => follow(c, deviceName())); // orders between your own devices come before anything is sent or taken (ADR 0172). device keys (devicekeys.ts): a no-op until this group turns them on
     // media files first, sealed, to the storage you picked (blobs.ts); the relay carries only the data naming them
     const home = await blobHome(ask), bk = blobKey(library.nearSpace()!.key); // the content key with device keys on, else the code's (ADR 0123)
     if (home) {
-      const { stuck, big } = await putBlobs(home, bk, namedOwn(), kept.get, library.mediaKeys());
+      const { stuck, big } = await putBlobs(home, bk, namedOwn(waitsShut()), kept.get, library.mediaKeys());
       if (stuck.length) log("", "sync", `${stuck.length} file(s) didn't reach ${home.name}. Trying again next sync`);
       if (big.length) log("", "sync", `${big.length} file(s) are over 2 GB and stay on this device`);
     }
     const s2 = space2(c.code), seen = `utopia:syncRev:${s2.id}@${c.relay}`; // per relay: moving to a new relay starts its count afresh
-    const moved = `utopia:syncMoved:${s2.id}@${c.relay}`, v2 = `utopia:syncV2:${s2.id}`; // per space: once a tagged blob is seen, an untagged one is a downgrade
-    const at = isNostr(c.relay) ? nostrIo(c.relay, s2) : typeof io === "string" ? httpIo(io, s2.id) : io, v1 = legacy ?? (typeof io === "string" && s2.old ? httpIo(io, s2.old.id) : undefined); // built after `follow`, so a Nostr address is the current key's; as objects, so the lane can cut them off
+    const at = isNostr(c.relay) ? nostrIo(c.relay, s2) : typeof io === "string" ? httpIo(io, s2.id) : io; // built after `follow`, so a Nostr address is the current key's; as an object, so the lane can cut it off
     await crdtRound((store, live) => syncCrdt(live(at), s2, store, live({
       get: () => read<number>(seen, 0), set: (n: number) => write(seen, Math.max(n, read<number>(seen, 0))), // highest revision seen: never accept lower
       had: () => read<number>("utopia:syncAt", 0) > 0, // a round has finished on this device: it may rebuild a space nobody can read (sync.ts)
-      tagged: () => read<boolean>(v2, false), tag: () => write(v2, true),
       size: (used: number, limit: number) => write("utopia:syncSize", { used, limit }), // the relay's own count, for Settings › Storage's warning before a write would be refused
-      moved: () => read<boolean>(moved, false), move: () => write(moved, true), // the v1 space's upgrade marker is confirmed
-    }), undefined, v1 && live(v1))).catch(async (e) => { // the list is asked for every ten minutes only: another device may have turned device keys on since, and left nothing readable under the code
-      if (info(c).status === "off") { await askList(c, whoAmI()); await follow(c, whoAmI()); }
+    }))).catch(async (e) => { // the list is asked for every ten minutes only: another device may have turned device keys on since, and left nothing readable under the code
+      if (info(c).status === "off") { await askList(c, deviceName()); await follow(c, deviceName()); }
       throw e;
     });
     if (home) write("utopia:blobs", await tidy(read<string[]>("utopia:blobs", []), (n) => dropBlob(home, bk, library.mediaKeys(), n)));
     write("utopia:syncAt", Date.now());
     library.ids().forEach((id) => { const d = library.data(id); if (d && BACKUP_KEY in d && !library.readOnly(id)) library.save(id, confirmSynced(d as never) as JsonObject); }); // ADR 0066: a finished sync ends the kept copy of data from before a migration
+    allSealed(true);
     return true;
   },
   // --- your devices nearby (nearbyHere.ts): straight to each other over the local network, no relay ---
@@ -1542,13 +1715,14 @@ export const library = {
     await crdtRound((store, live) => syncCrdt(live({ ...io, put }), s, store));
     write("utopia:nearAt", Date.now());
     changed({ why: "sync" });
+    allSealed(true);
   },
   /** This device's content for a device that connected to it, and what that device sent back (merged in, applied, kept). */
-  nearWire: () => crdt.wire(crdtStore("goes")),
-  nearTake(theirs: unknown, live = false) { // `live`: that device is on the line (one with an older Utopia is refused); without, content a person chose to take (hold.ts)
+  nearWire: () => crdt.wire(leaving()),
+  nearTake(theirs: unknown, live = false, onto?: crdt.Content) { // `live`: that device is on the line (one with an older Utopia is refused); without, content a person chose to take (hold.ts)
     if (live) crdt.late(theirs, true);
     const s = crdtStore("went");
-    crdt.take(s, theirs);
+    crdt.take(s, theirs, undefined, { onto, chosen: !live });
     crdtCommit(s);
     write("utopia:nearAt", Date.now());
     changed({ why: "sync" });
@@ -1556,7 +1730,7 @@ export const library = {
   /** Changes two devices made to the same thing (the newer one stands, the other is kept here with it until someone settles it; a locked app's versions stay sealed). It lives in the synced store: every device lists the same. */
   conflicts: (): Conflict[] => shownClashes(library.allConflicts()),
   /** Every one as it is kept, for what must not miss any (the media files they name); a managed workspace's apps have theirs in files of their own. */
-  allConflicts: (): Conflict[] => [...listIn("utopia:crdt"), ...library.ids().filter((id) => ls().getItem(CLASH(id)) !== null).flatMap((id) => listIn(CLASH(id))), ...legacyConflicts()],
+  allConflicts: (): Conflict[] => [...listIn("utopia:crdt"), ...library.ids().filter((id) => ls().getItem(CLASH(id)) !== null).flatMap((id) => listIn(CLASH(id)))],
   /** Versions that were set aside rather than merged (a backup's, at cells you also have): kept as open conflicts, like any other. */
   keepBoth(found: Conflict[]) {
     if (!found.length) return;
@@ -1579,9 +1753,11 @@ export const library = {
     const over = how === "undo" ? undefined : crdt.conflicts(s).find((c) => c.id === id && overOff(c) && library.data(c.app));
     if (over) { settleOver(s, over, how as "keep", merged); if (at) at.keep(); else crdtCommit(s); } else if (app && isLocked(app)) settleShut(app, id, how, merged, !!at);
     else {
+      const form = answering(app, id, s);
       if (how === "undo") crdt.unresolve(s, id);
       else crdt.resolve(s, id, how, merged, undefined, library.snapshot());
       if (at) { library.apply(within(library.snapshot(), theirs!, crdt.snapshot(s) as Slice), true); at.keep(); } else crdtCommit(s); // the answer first: a stop in between asks again
+      form();
     }
     changed({ why: "sync" });
     library.syncSoon();
@@ -1605,7 +1781,8 @@ export const library = {
   setShare(id: string, c: LiveShare | null) {
     const { [id]: had, ...rest } = library.shares(), all = c ? { ...rest, [id]: c } : rest;
     setSecret("share", Object.keys(all).length ? JSON.stringify(all) : "");
-    if (!c) ["shareBase", "shareOut", "shareAsks", "shareHeard", "shareWas", "shareSeen", "shareTold"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
+    if (!c && had) delete keys[had.code];
+    if (!c) ["shareBase", "shareOut", "shareAsks", "shareHeard", "shareWas", "shareSeen", "shareTold", "shareEdits"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     if (isIndex(id) && (c?.no ?? 0) > (had?.no ?? 0)) spoke(id.slice(3)); // here, for an open app reads the owner's word too, every 20 seconds and mostly first
   },
   sharedBase: (id: string): Slice => {
@@ -1640,8 +1817,9 @@ export const library = {
     if (have && !mine && !returns) throw new SameApp(text, c.app, have.name);
     const back = have && mine === "aside" ? setAside(c.app) : undefined;
     library.setShare(c.app, Object.assign(c, { from: fromHere(link) })); // only now: a refused join writes nothing
-    await library.syncShared(c.app)
-      .then(() => { if (!library.shareOf(c.app)) throw new UserError("This link has ended. Ask for a new one"); if (back && !c.ask && !library.get(c.app)) throw new UserError("That share has nothing in it yet: ask its owner to open the app, then try again"); })
+    let asked = false; // the page was left, or the network went, as the ask was on its way: the relay may have it, so this device stays the one that asked
+    await library.syncShared(c.app).catch((e) => { asked = unheard.has(c.me); if (!asked) throw e; })
+      .then(() => { if (asked) return; if (!library.shareOf(c.app)) throw new UserError("This link has ended. Ask for a new one"); if (back && !c.ask && !library.get(c.app)) throw new UserError("That share has nothing in it yet: ask its owner to open the app, then try again"); })
       .catch((e) => { library.setShare(c.app, null); back?.(); throw e; });
     return c;
   },
@@ -1666,7 +1844,6 @@ export const library = {
     try {
       part = await underWay(id, askShare(id, c, s, sent, so, { leave, members, again }));
     } catch (e) {
-      nowTheirs(id, c, had, e);
       const why = whyNot(id, c, e);
       if (why) throw why;
       if (library.shareOf(id)?.code !== code) return false; // moved or left here meanwhile: what closed is the old one
@@ -1705,8 +1882,8 @@ export const library = {
     if (!key) throw new UserError("That device hasn't asked to join");
     const already = !!had, inv = already ? undefined : ask?.inv;
     mayGrow(id, already);
-    if (inv) spend(inv); // an invite that was made for one person lets one person in
-    await library.syncShared(id, false, { ...library.sharedBase(id).members, [who]: { ...had, role, key, ...(name && { name }) } }); // still the stand-in, and a lock that is on its way keeps its name on the list
+    const back = inv ? spend(inv) : undefined; // an invite that was made for one person lets one person in
+    await library.syncShared(id, false, { ...library.sharedBase(id).members, [who]: { ...had, role, key, ...(name && { name }) } }).catch((e) => { back?.(); throw e; }); // still the stand-in, and a lock that is on its way keeps its name on the list
     if (!already) didLetIn(id, who, name);
   }),
   /** Removes people by moving the share to a new code; the others follow on their own, the removed can't read or change it any more. */

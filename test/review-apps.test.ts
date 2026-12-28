@@ -11,7 +11,7 @@ import { compile } from "../scripts/lib/catalog";
 import { withRemoved } from "@utopia/device/rowUndo";
 
 vi.mock("expo-router", () => ({}));
-vi.mock("@utopia/device/device", () => ({ library: {} }));
+vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => file(id) } }));
 vi.mock("@utopia/core/ui", () => ({}));
 type Row = Record<string, unknown> & { id: string };
 const file = (id: string) => compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));

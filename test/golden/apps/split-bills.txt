@@ -417,38 +417,38 @@ newer data kept: 2
 ask_delete button={}
   /ui/confirm = true
   /view/confirmOn = [{"k":1}]
-  headless ok "Done" #807c9932d1
+  headless ok "Done" #6b169a6021
 ask_delete2 args={} →expense
   /ui/confirm = true
   /view/confirmOn = [{"k":1}]
-  headless ok "Done" #807c9932d1
+  headless ok "Done" #6b169a6021
 build_plan args={}
   /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#1d6f1d4df5
   /ui/cur2 = 3.86
   /ui/d = "Cy"
   /ui/pay = 3.86
   /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#2312d5baf9
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 cancel button={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 cancel_pay button={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 comment_add button={} toast=["Write a comment first."]
-  headless ok "Write a comment first." #f98bb334e4
+  headless ok "Write a comment first." #949f51cce2
 del_comment button={"id":"cm1"}
   /comments = [{"exp":"e3","group":"Lisbon trip","id":"cm2","text":"…#93c8bd227b
   /view/xComments = [{"exp":"e3","group":"Lisbon trip","id":"cm2","text":"…#93c8bd227b
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 del_payment button={"id":"d20"} toast=["Payment deleted. Balances updated."]
   /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#e9e9f64268
   /debts = [{"amount":60,"creditor":"Ana","date":"2026-12-08","de…#cc75231fec
   /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#faac1767bb
   /view/payments = []
-  headless ok "Payment deleted. Balances updated." #735ca6d1d5
+  headless ok "Payment deleted. Balances updated." #c31bc8cff2
 delete_x args={} toast=["Nothing to delete."]
-  headless ok "Nothing to delete." #f98bb334e4
+  headless ok "Nothing to delete." #949f51cce2
 done button={} →home
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 edit button={"id":""} →add
   /draft/amount = 240
   /draft/cat = "Stay"
@@ -487,20 +487,20 @@ edit button={"id":""} →add
   /view/rateOn = []
   /view/wHint = "146.00 shares in total"
   /view/wsum = 146
-  headless ok "Done" #8ecabea660
+  headless ok "Done" #f108dc6aef
 export_csv button={} native=[["shareFile",{"mime":"text/csv","name":"split-Lisbon trip.csv","text":"date,what,paid by,amount,currency,in group currency,category\n2026-12-…#b36deb46c2
   /ui/lines = ["date,what,paid by,amount,currency,in group currency,…#139e4dc6d3
 group_archive args={} →groups toast=["Archived. Bring it back from Groups."]
-  headless ok "Keep at least one group." #f98bb334e4
+  headless ok "Keep at least one group." #949f51cce2
 group_ask args={}
   /ui/gconfirm = true
   /view/gConfirmOn = [{"k":1}]
-  headless ok "Done" #f5ae60a63b
+  headless ok "Done" #b5dc2df89a
 group_cancel button={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 group_delete args={} →groups toast=["Group deleted."]
   /ui/gv = ∅
-  headless ok "Keep at least one group." #f98bb334e4
+  headless ok "Keep at least one group." #949f51cce2
 group_edit button={"id":"g1"} →group
   /gdraft/budget = 1200
   /gdraft/currency = "EUR"
@@ -524,31 +524,31 @@ group_edit button={"id":"g1"} →group
   /view/gEditOn = [{"k":1}]
   /view/gNewOn = []
   /view/gTrip = [{"k":1}]
-  headless ok "Done" #7d1c904619
+  headless ok "Done" #ce8892d807
 group_new button={} →group
   /gdraft/members = [{"at":"2026-03-14T15:09:26.000Z","id":"0000000000000013","label":"Me"}]
-  headless ok "Done" #7125ac2f05
+  headless ok "Done" #946e5b3cf1
 group_open button={"v":"Lisbon trip"} →home
   /ui/q = ""
-  headless ok "Done" #6273493ecc
+  headless ok "Done" #0fb7fec035
 group_save button={} toast=["Give the group a name."]
   /ui/err = "Give the group a name."
-  headless ok "Give the group a name." #cb8902a0fb
+  headless ok "Give the group a name." #443bc23b93
 group_unarchive args={}
-  headless refused "Split: Only part of it was done, and that part is saved. Don't run it again" #f98bb334e4
+  headless refused "Split: Only part of it was done, and that part is saved. Don't run it again" #949f51cce2
 groups button={} →groups
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 log args={}
   /activity = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#ca35a960bb
   /view/feed = [{"at":"2026-03-14T15:09:26.000Z","group":"Lisbon trip…#96f7470d5b
-  headless ok "Done" #1fb36cddc8
+  headless ok "Done" #e54316042e
 member_add button={} toast=["Type a name first."]
-  headless ok "Type a name first." #f98bb334e4
+  headless ok "Type a name first." #949f51cce2
 member_del args={}
   /ui/mx = ∅
-  headless ok "Done" #129c8fc034
+  headless ok "Done" #3a415f1e31
 method button={"m":"equal"}
-  headless ok "Done" #d84cf58bf3
+  headless ok "Done" #192f06adf3
 new button={} →add
   /draft/currency = "EUR"
   /draft/date = "2026-03-14"
@@ -563,7 +563,7 @@ new button={} →add
   /view/rateOn = []
   /view/wHint = "4.00 shares in total"
   /view/wsum = 4
-  headless ok "Done" #7af08b5c23
+  headless ok "Done" #8eb35b49bd
 nudge button={"name":"Me"} toast=["That's you."]
   /ui/amt = 100.32
 nudge_plan event={"amount":"Sample","name":"Sample","to":"Sample"} native=[["share","Hi Sample, please pay Sample €NaN to settle Lisbon trip. Open Split for the plan."]]
@@ -584,54 +584,54 @@ open_x button={"id":"e7"} →expense
   /view/xComments = []
   /view/xMine = 45
   /view/xSplits = [{"exp":"e7","group":"Lisbon trip","id":"s24","name":"…#cb4fb72484
-  headless ok "Done" #c3f0ed786d
+  headless ok "Done" #8bff9ef9d2
 pay_new button={} →pay
   /pay/date = "2026-03-14"
-  headless ok "Done" #b5f71646bb
+  headless ok "Done" #5c379cf6cf
 photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
   /view/photoOn = [{"k":1}]
 post_due args={} native=[["haptic",null]]
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 q_add button={} toast=["Enter the bill first."]
-  headless ok "Enter the bill first." #f98bb334e4
+  headless ok "Enter the bill first." #949f51cce2
 q_less button={}
   /quick/people = 1
-  headless ok "Done" #a6318e1abb
+  headless ok "Done" #83570ba771
 q_more button={}
   /quick/people = 3
-  headless ok "Done" #743564c41c
+  headless ok "Done" #982064f243
 q_share button={} native=[["share","Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."]]
 q_tip button={"t":0}
   /quick/tip = 0
-  headless ok "Done" #c258fb217d
+  headless ok "Done" #906eb0b115
 record args={} toast=["Enter an amount"]
-  headless ok "Recorded: Sample paid Sample $3.00." #b38f45f474
+  headless ok "Recorded: Sample paid Sample $3.00." #c5feb57f40
 rows_all button={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 rows_none button={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 save button={} toast=["Add what it was for."]
   /ui/err = "Add what it was for."
-  headless ok "Add what it was for." #9dc2bb720d
+  headless ok "Add what it was for." #7bd90e9466
 save_payment button={} toast=["Choose who paid."]
   /ui/err = "Choose who paid."
-  headless ok "Choose who paid." #340cfaf22d
+  headless ok "Choose who paid." #1eb397b8ef
 settle_up button={} →settle
   /ui/bal = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#944fd846ed
   /ui/cur2 = 3.86
   /ui/d = "Cy"
   /ui/pay = 3.86
   /ui/plan = [{"amount":100.32,"at":"2026-03-14T15:09:26.000Z","fro…#593146732e
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 share_plan button={} native=[["share","💸 Lisbon trip: settle up\nEveryone is square."]]
 toggle_simplify button={}
   /settings/simplify = false
   /ui/a = "Cy"
   /ui/plan = [{"amount":47.5,"at":"2026-03-14T15:09:26.000Z","from"…#fb887de612
-  headless ok "Done" #1869eeb267
+  headless ok "Done" #1a62cb60b5
 unphoto args={}
-  headless ok "Done" #f98bb334e4
+  headless ok "Done" #949f51cce2
 
 ## expressions ×232
 {"@call":"Who","args":{"name":{"@path":"name"}}} → ! Unknown function Who

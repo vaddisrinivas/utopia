@@ -8,6 +8,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { parsePackage } from "@utopia/runtime/package";
 vi.mock("react-native", async (orig) => ({ ...(await orig<object>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
 vi.mock("@utopia/net/secrets", () => ({ secret: (n: string) => globalThis.localStorage.getItem(`utopia:${n}`) ?? "", setSecret: (n: string, v: string) => (v ? globalThis.localStorage.setItem(`utopia:${n}`, v) : globalThis.localStorage.removeItem(`utopia:${n}`)), secretsReady: async () => undefined }));
+for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-linking", "expo-media-library/legacy", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-local-authentication", "expo-location", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
+vi.doMock("expo-notifications", () => ({ setNotificationHandler() {}, addNotificationResponseReceivedListener: () => ({ remove() {} }) }));
+vi.doMock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, isRunningInExpoGo: () => false }));
+vi.doMock("expo-router", () => ({ router: { push() {}, replace() {}, back() {}, canDismiss: () => false } }));
 type Phone = { disk: Map<string, string>; files?: Map<string, string>; off: number; lib: any; /** how many more writes its folder takes */ writes?: number; /** its storage takes no more from the first write of a round on */ full?: boolean };
 const wrote: string[] = [];
 // Whose turn it is goes with the work itself: what a device still does after its turn reaches its own storage, never the next one's.
@@ -36,13 +40,13 @@ const load = async () => {
 const start = (disk: Map<string, string>, shared: Map<string, string> | undefined, off = 0, lib?: unknown) => { const p: Phone = { disk, files: shared, off, lib: null }; return turn.run(p, async () => { p.lib = lib ?? await load(); p.lib.syncSoon = () => undefined; return p; }); };
 type Row = { id: string; name: string };
 const text = (x: unknown): string => JSON.stringify(((x as { sounds?: Row[] })?.sounds ?? []).map((r) => `${r.id}=${r.name}`));
-type Make = { devices: 2 | 3; restart?: boolean; /** the files in the folder stay sealed, as they are by default */ sealed?: boolean; /** what the second device runs until it is started again */ second?: unknown };
-async function world({ devices, restart, sealed, second }: Make) {
+type Make = { devices: 2 | 3; restart?: boolean; /** the files in the folder stay sealed, as they are by default */ sealed?: boolean; /** what each device runs until it is started again */ begun?: unknown[] };
+async function world({ devices, restart, sealed, begun }: Make) {
   const shared = new Map<string, string>(), code = `cut round apple river stone ${++lives}`, log: string[] = [];
   let clock = 1_700_000_000_000 + lives * 30 * 864e5;
   const as = (p: Phone, name: string, ...a: unknown[]) => { vi.setSystemTime(clock + p.off); return turn.run(p, () => p.lib[name](...a)); };
   const rows = (p: Phone) => (as(p, "data", APP)?.sounds ?? []) as Row[], save = (p: Phone, sounds: Row[]) => { as(p, "save", APP, { ...as(p, "data", APP), sounds }); clock += 1000; };
-  const all: Phone[] = []; for (let i = 0; i < devices; i++) { const p = await start(new Map(sealed ? [] : [["utopia:storePlain", "1"]]), shared, 0, i === 1 ? second : undefined); as(p, "setSync", { relay: "folder-only", code }); all.push(p); } // storePlain: the files as they are, so a test can read and change them
+  const all: Phone[] = []; for (let i = 0; i < devices; i++) { const p = await start(new Map(sealed ? [] : [["utopia:storePlain", "1"]]), shared, 0, begun?.[i]); as(p, "setSync", { relay: "folder-only", code }); all.push(p); } // storePlain: the files as they are, so a test can read and change them
   const file = () => [...shared.keys()].find((n) => n.endsWith(".data.json") && n.includes(APP))!, read = (n: string) => { try { return JSON.parse(shared.get(n) ?? "null") as any; } catch { return null; } }; // null: sealed
   const say = (what: string) => log.push(`${what.padEnd(26)} ${all.map((p, i) => `${"abc"[i]}: ${text(as(p, "data", APP))} asks ${as(p, "conflicts").length}`).join(" | ")} | file ${text(read(file()))}`);
   const type = (p: Phone, name: string, id = "s1") => save(p, rows(p).map((r) => (r.id === id ? { ...r, name } : r)));
@@ -110,12 +114,11 @@ it.each(HOW)("the merge's file is lost while a text here isn't sent and the file
     w.say("a's round");
   }), "MINE", "THEIRS");
 }, 180_000);
-// quarantine: srinivas until 2027-03-31: 2.8.7 dropped by the owner (2026-12-24); the last round a 2.8.7 device ran was cut before the update
-it.fails.each([["readable", {}], ["sealed", { sealed: true }]] as const)("the last round before the update from 2.8.7 was cut: the later text is there, and the other device's (%s)", async (_, make) => {
-  const { libs, done } = await (await import("./support/library287")).library287("cut");
+it.each([["readable", {}], ["sealed", { sealed: true }]] as const)("the last round before the update from 2.8.9 was cut: the later text is there, and the other device's (%s)", async (_, make) => {
+  const { libs, done } = await (await import("./support/released")).library289("a", "b");
   try {
-    both(await run({ ...make, second: libs[0]!.library }, async (w) => {
-      expect(w.all[1]!.lib).toBe(libs[0]!.library); own(w, "OWN1"); await cut(w); await w.again(1); own(w, "OWN2"); w.type(w.all[0]!, "MINE"); await w.sync(w.all[0]!); w.say("a's round");
+    both(await run({ ...make, begun: libs.map((l) => l.library) }, async (w) => {
+      expect(w.all.map((p) => p.lib)).toEqual(libs.map((l) => l.library)); own(w, "OWN1"); await cut(w); await w.again(1); await w.again(0); own(w, "OWN2"); w.type(w.all[0]!, "MINE"); await w.sync(w.all[0]!); w.say("a's round");
     }), "OWN2", "MINE");
   } finally { done(); }
 }, 180_000);

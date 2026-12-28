@@ -151,6 +151,8 @@ describe("one item's history", () => {
     expect(h[2]).toMatchObject({ item: { name: "Run" }, changed: ["name"] });
     expect(itemHistory(versions, library.data("habits"), "habits", "b").map((x) => x.why)).toEqual(["now"]); // never changed
     expect(itemHistory(versions, library.data("habits"), "habits", "zzz")).toHaveLength(1);
+    const v = (at: number, notes: unknown[]) => ({ at, why: "x", data: { notes } }), n = { id: "n", t: "1" };
+    expect(itemHistory([v(3, []), v(2, [n]), v(1, [])], { notes: [n] }, "notes", "n").map((x) => !!x.deleted)).toEqual([false, true, false]); // deleted and put back is said; "deleted" before it was made is not
   });
 });
 

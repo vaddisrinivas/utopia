@@ -1,5 +1,5 @@
 import * as crdt from "@utopia/runtime/session/crdt";
-import { space, syncCrdt } from "@utopia/runtime/session/sync";
+import { space, syncCrdt, type Space } from "@utopia/runtime/session/sync";
 import { syncFolder as round, type Snapshot, type Store } from "@utopia/sync/folder";
 
 /** One folder round as a device with the old base model: its store is seeded from `base`, its edits since go in. Returns the merged snapshot. */
@@ -11,7 +11,7 @@ export async function syncFolder(s: Store, mine: Snapshot, base: unknown): Promi
 }
 
 /** One relay round as a device with a base (the old test shape): returns the merged snapshot. */
-export async function syncOnce(relay: Parameters<typeof syncCrdt>[0], code: string, base: unknown, mine: unknown, s = space(code), seen?: Parameters<typeof syncCrdt>[3]) {
+export async function syncOnce(relay: Parameters<typeof syncCrdt>[0], code: string, base: unknown, mine: unknown, s: Space = space(code), seen?: Parameters<typeof syncCrdt>[3]) {
   const store = crdt.seed(base);
   crdt.edit(store, base, mine);
   await syncCrdt(relay, s, store, seen);

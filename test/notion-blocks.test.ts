@@ -1,6 +1,6 @@
 // @no-shell
 import { describe, expect, it } from "vitest";
-import { fromA2ui, databaseFromA2ui } from "@utopia/blocks/fromA2ui";
+import { fromA2ui } from "@utopia/blocks/fromA2ui";
 import { PROPERTY_TYPES, type Block, type Database, type Page, type RichText } from "@utopia/blocks/notion";
 import { NOTION_COMPONENT_TYPES, notionCatalog } from "@utopia/blocks/notionCatalog";
 import { databaseToA2ui, toA2ui } from "@utopia/blocks/toA2ui";
@@ -102,8 +102,8 @@ describe("Notion <-> A2UI (ADR 0073)", () => {
     expect(new Set(Object.values(db.properties).map((p) => p.type))).toEqual(new Set(PROPERTY_TYPES));
     expect(new Set(Object.values(row.properties).map((p) => p.type))).toEqual(new Set(PROPERTY_TYPES));
     const m = databaseToA2ui(structuredClone(db), [structuredClone(row)], "BoardView");
-    const back = databaseFromA2ui(JSON.parse(JSON.stringify(m)), "db1");
-    expect(back).toEqual({ database: db, rows: [row] });
+    const kept = JSON.parse(JSON.stringify(m)).dataModel.notion.databases.db1;
+    expect(kept).toEqual({ schema: db, rows: [row] });
     expect(m.components[0]).toMatchObject({ component: "BoardView", database: { path: "/notion/databases/db1" } });
   });
 

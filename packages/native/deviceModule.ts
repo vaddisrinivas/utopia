@@ -31,6 +31,8 @@ export type DeviceModule = {
   asked?(ws: string): boolean;
   setAsked?(ws: string): void;
   wipe?(): number;
+  /** The app switcher shows no picture of Utopia while this is on (iPhone and iPad: an empty page). Below Android 13 screenshots are refused as well, the only way there. */
+  recents?(hide: boolean): void;
   addListener?(event: "searchTap", f: () => void): { remove(): void };
 };
 /** The module, or null on the web and in a build from before it. */

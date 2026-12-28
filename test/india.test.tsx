@@ -12,7 +12,7 @@ import { blueprintOf, expand } from "@utopia/blocks/shortForm";
 import { upiLink, waLink, csvOf } from "@utopia/blocks/india";
 import { parseCsv } from "@utopia/blocks/csvText";
 import { parseText } from "@utopia/blocks/yaml";
-import { qrCollector, qrFrames } from "@utopia/blocks/qr";
+import { qrCollector } from "@utopia/blocks/qr";
 import { fromLink, linkFor } from "@utopia/device/device";
 import { check, parsePackage } from "@utopia/runtime/package";
 import { AppRuntime } from "@utopia/runtime/runtime";
@@ -110,6 +110,7 @@ describe("UPI and WhatsApp links are built, never sent", () => {
     expect(waLink("09810000001", "₹18,250 बाकी")).toBe(`https://wa.me/919810000001?text=${encodeURIComponent("₹18,250 बाकी")}`);
     expect(waLink("", "Notice")).toBe("https://wa.me/?text=Notice");
     expect(waLink("12345", "x")).toBe("");
+    expect([waLink("+65 8123 4567"), waLink("0065 8123 4567"), waLink("+1 415 555 0100")]).toEqual(["https://wa.me/6581234567", "https://wa.me/6581234567", "https://wa.me/14155550100"]); // its own country code
   });
   it("kirana: Pay opens the UPI link, Remind opens WhatsApp with the amount in lakh style; both go through openUrl and nothing else", async () => {
     const m = run("kirana-khata");
@@ -160,15 +161,13 @@ describe("low stock and the daily alert", () => {
 });
 
 describe("share: any app as a WhatsApp link and a QR; any list as CSV", () => {
-  it("the app link round-trips, goes into a wa.me message, and its QR frames read back", () => {
+  it("the app link round-trips, goes into a wa.me message, and its QR code reads back", () => {
     for (const id of APPS) {
       const pkg = parsePackage(expand(read(id))), link = linkFor(pkg), wa = waLink("", `${pkg.name}\n${link}`);
       expect(fromLink(link).pkg.utopia.id, id).toBe(pkg.utopia.id);
       expect(wa.startsWith("https://wa.me/?text="), id).toBe(true);
       expect(decodeURIComponent(wa.slice(20))).toContain(link);
-      const take = qrCollector(); let done: string | undefined;
-      for (const f of qrFrames(link)) done = take(f).done ?? done;
-      expect(done, id).toBe(link);
+      expect(qrCollector()(link).done, id).toBe(link);
     }
   });
   it("Export is a CSV file, not a text list: header of labels, one row per item, commas and Indian words intact", async () => {

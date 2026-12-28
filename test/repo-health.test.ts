@@ -116,7 +116,7 @@ describe("scripts/scan-release.sh", () => {
   it("passes a clean tree, fails on a source map, a sourceMappingURL, a keystore and a private key", () => {
     const ok = tmp(); writeFileSync(join(ok, "a.js"), "console.log(1)");
     expect(run(ok).status).toBe(0);
-    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", `-----BEGIN ${PK}-----\n${B64}\n-----END ${PK}-----`], css: ["c.css", "a{}\n/*# sourceMappingURL=c.css.map */"], jspem: ["k.js", `const k="-----BEGIN RSA ${PK}-----\\n${B64}\\n-----END RSA ${PK}-----";`] };
+    const cases: Record<string, [string, string]> = { map: ["a.js.map", "{}"], url: ["b.js", "//# sourceMappingURL=b.js.map"], jks: ["up.jks", "x"], pem: ["k.txt", `-----BEGIN ${PK}-----\n${B64}\n-----END ${PK}-----`], crlf: ["k.json", `{"k":"-----BEGIN ${PK}-----\\r\\n${B64}\\r\\n-----END ${PK}-----"}`], css: ["c.css", "a{}\n/*# sourceMappingURL=c.css.map */"], jspem: ["k.js", `const k="-----BEGIN RSA ${PK}-----\\n${B64}\\n-----END RSA ${PK}-----";`] };
     for (const [name, [file, body]] of Object.entries(cases)) {
       const d = tmp(); writeFileSync(join(d, file), body);
       expect(run(d).status, name).toBe(1);

@@ -1,4 +1,4 @@
-import { Gunzip, unzipSync } from "fflate";
+import { Gunzip, type Inflate, unzipSync } from "fflate";
 import { UserError } from "@utopia/util/say";
 const BINARY = "That is a binary file, not an app file (.utopia.json or .utopia.yaml).";
 import { parseJson } from "@utopia/util/json";
@@ -32,6 +32,14 @@ export function fileBehind(html: string, base: string): string | null {
 const pointerTo = (s: string): string | null => { if (!s.startsWith("{") || s.length > 4000) return null; try { const j = parseJson(s) as { hosts?: unknown[]; path?: unknown }; return Array.isArray(j.hosts) && typeof j.hosts[0] === "string" && typeof j.path === "string" ? `https://${j.hosts[0]}${j.path}` : null; } catch { return null; } };
 
 type Big = (bytes?: number) => Error;
+/** Inflates a little at a time and stops past the limit: a small file or link can't balloon. */
+export function inflated(b: Uint8Array, Kind: typeof Gunzip | typeof Inflate, limit: number, big: Big): Uint8Array {
+  const out: Uint8Array[] = []; let n = 0;
+  const z = new Kind((c) => { if ((n += c.length) > limit) throw big(n); out.push(c); });
+  for (let i = 0; i < b.length; i += 1024) z.push(b.subarray(i, i + 1024), i + 1024 >= b.length);
+  const all = new Uint8Array(n); out.reduce((at, c) => (all.set(c, at), at + c.length), 0);
+  return all;
+}
 /** Bytes -> app text. A zip gives its one app file (none or several is said), a gzip its content (capped as it inflates); anything with NUL bytes or invalid UTF-8 is not an app file. */
 export function textOf(b: Uint8Array, limit: number, big: Big): string {
   let raw = b;
@@ -42,10 +50,7 @@ export function textOf(b: Uint8Array, limit: number, big: Big): string {
     if (names.length > 1) throw new UserError("That zip has {n} app files; add them one at a time.", { n: names.length });
     raw = found[names[0]];
   } else if (b[0] === 0x1f && b[1] === 0x8b) {
-    const out: Uint8Array[] = []; let n = 0;
-    const z = new Gunzip((c) => { if ((n += c.length) > limit) throw big(n); out.push(c); });
-    for (let i = 0; i < b.length; i += 1024) z.push(b.subarray(i, i + 1024), i + 1024 >= b.length);
-    raw = new Uint8Array(n); out.reduce((at, c) => (raw.set(c, at), at + c.length), 0);
+    raw = inflated(b, Gunzip, limit, big);
   }
   if (raw.length > limit) throw big(raw.length);
   if (raw.subarray(0, 4096).includes(0)) throw new UserError(BINARY);

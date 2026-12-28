@@ -63,6 +63,10 @@ describe("reminders on a phone", () => {
     expect(reminders().map((r) => [r.app, r.at])).toEqual([["meds", at(9)], ["vet", at(10)]]);
     expect(held()).toEqual([{ type: "date", date: at(9) }, { type: "date", date: at(10) }]);
     expect(await remind({ cancel: "pill" }, "meds")).toBe("pill");
+    for (const id of ["a", "b", "c"]) await remind({ id, title: id, inSeconds: 600 }, "meds");
+    await remind({ cancel: ["a", "c"] }, "meds");
+    expect(reminders().filter((r) => r.app === "meds").map((r) => r.id)).toEqual(["b"]);
+    await remind({ cancel: "b" }, "meds");
     expect(reminders().map((r) => r.app)).toEqual(["vet"]);
     expect(held()).toEqual([{ type: "date", date: at(10) }]);
     await remind({ id: "pill", at: "2020-01-01" }, "vet"); // moved into the past: replaced by nothing
@@ -154,6 +158,30 @@ describe("reminders on a phone", () => {
     expect(reminders()).toHaveLength(12); // all still listed; what comes due lands in the inbox either way
   });
 
+  it("a deleted row of a database in Notes takes its reminder along; a button's reminder and the other rows' stay", async () => {
+    const { remind, reminders, settle } = await start(), pages = (...rows: string[]) => ({ pages: [{ id: "n1", children: [{ id: "b1", child_database: { database: { rows: rows.map((id) => ({ id })) } } }] }] });
+    for (const id of ["b1:row-1:Due", "b1:row-2:Due", "b1:button"]) await remind({ id, title: id, at: "2030-01-07T09:00" }, "notes");
+    expect(settle("notes", pages("row-1", "row-2"))).toEqual([]);
+    expect(settle("notes", { $locked: "sealed" })).toEqual([]);
+    expect(settle("notes", pages("row-2"))).toEqual(["b1:row-1:Due"]);
+    expect(reminders().map((r) => r.id).sort()).toEqual(["b1:button", "b1:row-2:Due"]);
+  });
+  it("Undo brings a deleted item's reminder back, not one its app took away or that is past", async () => {
+    const { remind, reminders, settle } = await start(), rows = (...ids: string[]) => ({ pages: [{ id: "n1", children: ids.map((id) => ({ id })) }], todos: ids.map((id) => ({ id })) }), left = () => reminders().map((r) => r.id).sort();
+    for (const id of ["b1:row-1:Due", "b1:row-2:Due"]) await remind({ id, title: id, at: "2030-01-07T09:00" }, "notes");
+    await remind({ id: "r1", title: "Call", at: "2030-01-08T09:00", item: { list: "todos", id: "7" } }, "todo");
+    settle("notes", rows()); settle("todo", rows()); expect(left()).toEqual([]);
+    for (const none of [{}, { $locked: "sealed" }]) { settle("notes", none); settle("todo", none); expect(left()).toEqual([]); } // reset or locked: nothing there says that it is back
+    await remind({ cancel: "b1:row-2:Due" }, "notes");
+    settle("notes", rows("row-1", "row-2")); settle("todo", rows("7")); expect(left()).toEqual(["b1:row-1:Due", "r1"]);
+    settle("notes", rows()); vi.setSystemTime(at(7, 10)); settle("notes", rows("row-1")); expect(left()).toEqual(["r1"]);
+  });
+  it("a save writes Notes' pages out once, however many rows have a reminder", async () => {
+    const { remind, settle } = await start(); let n = 0;
+    for (let i = 0; i < 5; i++) await remind({ id: `b1:row-${i}:Due`, title: "x", at: "2030-01-07T09:00" }, "notes");
+    settle("notes", { pages: [{ id: "n1", toJSON: () => (n++, { rows: [0, 1, 2, 3, 4].map((i) => `row-${i}`) }) }] });
+    expect(n).toBe(1);
+  });
   it("a reminder's notice says where it came from, expires, and goes when its item is done or deleted", async () => {
     const { remind, reminders, settle, due } = await start();
     await remind({ id: "r1", title: "Call", at: "2030-01-07T09:00", item: { list: "todos", id: "7" } }, "todo");

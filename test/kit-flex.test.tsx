@@ -38,6 +38,17 @@ describe("a row or column of children", () => {
     expect((await box([row(["a", "b"]), txt("a", "A", { weight: 1 }), txt("b", "B")], "weighted")).width).toBe("100%");
     await box([row(["a", "b"], { shape: "pill" }), ...two], "pill");
   });
+  it("pulls a `tile` column back over its button's padding, and lets a `fill` column take the height it is given", async () => {
+    const style = async (more: Part) => {
+      const m = await mount([col(["a", "b"], more), ...two], {}, { name: Object.keys(more)[0] });
+      let el = m.view.getByText("A");
+      while (!el.contains(m.view.getByText("B"))) el = el.parentElement!;
+      const s = getComputedStyle(el);
+      return { left: s.marginLeft, self: s.alignSelf, gap: s.rowGap || s.gap, grow: s.flexGrow };
+    };
+    expect(await style({ tile: true })).toEqual({ left: "-16px", self: "flex-start", gap: "12px", grow: "0" });
+    expect(await style({ fill: true })).toEqual({ left: "0px", self: "auto", gap: "normal", grow: "1" });
+  });
   it("keeps a title and its captions close", async () => {
     const close = await box([col(["a", "b"]), txt("a", "A"), txt("b", "B", { variant: "caption" })], "pair");
     expect(close.gap).not.toBe((await box([col(["a", "b"]), ...two], "no-pair")).gap);

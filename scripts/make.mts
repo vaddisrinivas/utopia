@@ -1,7 +1,8 @@
 // Usage: tsx scripts/make.mts "app description" [...more] → apps/<id>.utopia.json (OPENAI_API_KEY, else Microsoft Foundry creds, from env)
 import { AnthropicFoundry } from "@anthropic-ai/foundry-sdk";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import type { AI } from "@utopia/ai/ai";
+import { freeId } from "./lib/catalog";
 
 await import("@utopia/runner/node-register"); // the AI code reaches device code, which needs the phone-only packages stood in
 const { MODEL, client, generate } = await import("@utopia/ai/ai");
@@ -27,6 +28,7 @@ const ai: AI = process.env.OPENAI_API_KEY ? client(process.env.OPENAI_API_KEY)! 
 for (const description of descriptions) {
   const t = Date.now();
   const pkg = await generate(ai, description, undefined, (s) => console.error(s));
+  pkg.utopia.id = freeId(pkg.utopia.id, (id) => existsSync(`apps/${id}.utopia.json`) || existsSync(`apps/presets/${id}.preset.json`)); // never over an app that is there
   writeFileSync(`apps/${pkg.utopia.id}.utopia.json`, JSON.stringify({ $schema: schemaUrl(), ...v1to2(pkg as never) }, null, 1));
   console.log(`${pkg.utopia.icon} ${pkg.name} → apps/${pkg.utopia.id}.utopia.json (${((Date.now() - t) / 1000).toFixed(0)}s)`);
 }

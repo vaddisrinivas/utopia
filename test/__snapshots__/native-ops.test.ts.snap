@@ -20,10 +20,10 @@ exports[`native op contract > every op: result or error, with no args and with a
   },
   "agent": {
     "full": {
-      "err": "agent: do is history, run or tick",
+      "err": "This app has a mistake in it, for its author to fix: agent is for Agents Studio only",
     },
     "none": {
-      "err": "agent: do is history, run or tick",
+      "err": "This app has a mistake in it, for its author to fix: agent is for Agents Studio only",
     },
   },
   "alarmCancel": {

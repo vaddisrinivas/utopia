@@ -10,12 +10,19 @@ for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-cam
 type Dev = { store: Map<string, string>; keys: Map<string, string> };
 const SYNC = JSON.stringify({ relay: "https://relay.example.test", code: "abcd-efgh-ijkl" });
 const dev = (): Dev => ({ store: new Map(), keys: new Map([["sync", SYNC]]) });
-let cur: Dev = dev();
-vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => void (v ? cur.keys.set(n, v) : cur.keys.delete(n)) }));
+let cur: Dev = dev(), writes = 0, stopAt = 0;
+/** The power goes at write number `stopAt`: nothing is written from there on. */
+const hit = () => { if (++writes >= stopAt && stopAt) throw new Error("power lost"); };
+vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => cur.keys.get(n) ?? "", setSecret: (n: string, v: string) => (hit(), void (v ? cur.keys.set(n, v) : cur.keys.delete(n))) }));
+/** The device keys' wrapping keys: the second one from a removal on. A device has them once it is told how many there are (`LK`). */
+const LK = [1, 2].map((n) => new Uint8Array(32).fill(n));
+vi.doMock("@utopia/sync/devicesync", async (orig) => { const real = await orig<typeof import("@utopia/sync/devicesync")>(); return { ...real, lockKeys: (c: string) => { const n = Number(cur.keys.get("LK") ?? 0); return n ? { now: LK[n - 1], all: LK.slice(0, n).reverse() } : real.lockKeys(c); } }; });
+let down = false;
 const files = new Map<string, string>();
-const folder: Store = { name: "test", list: async () => [...files.keys()], read: async (n) => files.get(n) ?? null, write: async (n, t) => void files.set(n, t), readBytes: async () => null, writeBytes: async () => undefined, remove: async (n) => void files.delete(n), url: async (n) => n };
+const folder: Store = { name: "test", list: async () => [...files.keys()], read: async (n) => files.get(n) ?? null, write: async (n, t) => { if (down) throw new Error("offline"); files.set(n, t); }, readBytes: async () => null, writeBytes: async () => undefined, remove: async (n) => void files.delete(n), url: async (n) => n };
+vi.doMock("@utopia/sync/nearbyHere", () => ({ startNearby: () => undefined, stopNearby: () => undefined })); // no radio here
 vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => void cur.store.set(k, String(v)), removeItem: (k: string) => void cur.store.delete(k), clear: () => cur.store.clear() } });
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => (hit(), void cur.store.set(k, String(v))), removeItem: (k: string) => (hit(), void cur.store.delete(k)), clear: () => cur.store.clear() } });
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
 /** The app starting again on `d`: nothing left in memory. */
@@ -352,4 +359,180 @@ describe("LOCK-two-devices: a locked app edited on two devices", () => {
     await rounds(D, [0, 1], 2);
     for (const d of D) expect((await rows(d)).sort()).toEqual(["first0", "first1"]);
   }, 60_000);
+});
+
+describe("LOCK-two-devices: what a removal left behind (ADR 0093)", () => {
+  const next = (parse: (x: unknown) => unknown) => { const p = JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")); return parse({ ...p, utopia: { ...p.utopia, id: "better", replaces: ["habits"] } }) as never; };
+  it("a late entry of a replaced app waits while the new one is locked, and is never beside it in the clear", async () => {
+    const D = (await setup()).slice(0, 2);
+    await add(D[1], "tablet");
+    { const { library, parsePackage } = await boot(D[0]); library.install(next(parsePackage as never), undefined, true); await library.setLock("better", true); await tick(); }
+    await rounds(D, [0, 1], 4);
+    for (const d of D) expect(d.store.get("utopia:crdt")).not.toMatch(/\\"better\\",[^}]*(tablet|Run)/);
+    { const { library, lock } = await boot(D[0]); await lock.unlock("better", "Better"); await library.setLock("better", false); await tick(); }
+    await rounds(D, [0, 1], 4);
+    for (const d of D) { const { library } = await boot(d); expect((library.data("better")!.habits as Row[]).map((r) => r.name).sort()).toEqual(["Run", "tablet"]); }
+  }, 60_000);
+  it("a locked app removed on one device and updated on the other is back on both, locked, with its entries", async () => {
+    const D = (await setup()).slice(0, 2);
+    await turnOn(D[0]); await rounds(D, [0, 1]);
+    { const { library } = await boot(D[0]); library.remove("habits"); await tick(); } await sync(D[0]);
+    { const { library } = await boot(D[1]); library.install({ ...library.get("habits")!, description: "newer" } as never, undefined, true); await tick(); }
+    await rounds(D, [1, 0], 4);
+    for (const d of D) { const { lock } = await boot(d); expect(lock.isLocked("habits")).toBe(true); expect(JSON.stringify([...d.store].filter(([k]) => !k.startsWith("utopia:trash"))) + [...files.values()]).not.toContain('"Run"'); expect(await rows(d)).toEqual(["Run"]); }
+  }, 60_000);
+});
+
+describe("a lock-off the power cut, while the other device's lock-off was on its way (history 381)", () => {
+  /** `f`, cut at its write `k`, and the app started anew; false when it has fewer writes. */
+  const cutAt = async (k: number, f: () => unknown) => { writes = 0; stopAt = k; try { await f(); } catch { /* the cut */ } const was = writes >= k; stopAt = 0; live = undefined; vi.resetModules(); return was; };
+  const sealed = (d: Dev) => JSON.parse(d.store.get("utopia:data:habits") ?? "{}").$k as string | undefined;
+  /** Typed as a person does: opened with the check first, where it is locked. */
+  const type = async (d: Dev, t: string) => { await rows(d); const { library } = await boot(d); if (live!.lock.isLocked("habits")) await live!.lock.unlock("habits", "Habits"); library.save("habits", { ...library.data("habits"), habits: [...(library.data("habits")!.habits as Row[]), { id: t, name: t }] }); await tick(); };
+  const off = async (d: Dev) => { const { library, lock } = await boot(d); await lock.unlock("habits", "Habits"); return () => library.setLock("habits", false); };
+  it("whatever its write was, both open the app and have all that was typed, and so has a device that joins then", async () => {
+    const red: string[] = []; let some = 0;
+    for (let k = 1; ; k++) {
+      const [a, b] = await setup() as [Dev, Dev];
+      await turnOn(a); await sync(a); await turnOn(b); // two keys: b hadn't heard of a's lock
+      await (await off(a))(); await tick(); await type(a, "from a");
+      if (!(await cutAt(k, await off(b)))) break;
+      some++; await sync(b); await type(b, "from b"); for (const d of [a, b, a, b]) await sync(d);
+      const c = dev(); for (const d of [c, a, b, c]) await sync(d);
+      for (const [n, d] of [["a", a], ["b", b], ["new", c]] as const) { const got = await rows(d).catch((e: Error) => [e.message]); if (!["Run", "from a", "from b"].every((t) => got.includes(t))) red.push(`cut at ${k}, ${n}: ${got}`); }
+      if (new Set([a, b, c].map(sealed)).size > 1) red.push(`cut at ${k}: keys ${[a, b, c].map(sealed)}`);
+    }
+    expect(red).toEqual([]); expect(some).toBeGreaterThan(3);
+  }, 240_000);
+  const saved = async (D: Dev[]) => { const out: string[] = []; for (const [i, d] of D.entries()) { await type(d, `new ${i}`); out.push(sealed(d) ?? "plain"); for (const x of D) await sync(x); } return out; };
+  it.each([true, false])("after a device was removed, a lock put back leads to the new key: what was sealed before that, and a round that failed (the others heard of the removal first: %s)", async (first) => {
+    const [a, b, lost] = await setup() as [Dev, Dev, Dev]; for (const d of [a, b, lost]) d.keys.set("LK", "1");
+    await turnOn(a); for (const d of [a, b, lost, a]) await sync(d); const old = sealed(lost);
+    await type(a, "offline"); a.keys.set("LK", "2"); b.keys.set("LK", "2"); if (first) await sync(b);
+    down = true; await sync(a).catch(() => undefined); down = false; expect(sealed(a)).toBe(old);
+    if (!first) await sync(b);
+    await (await off(b))(); await tick(); await sync(b); for (let i = 0; i < 3; i++) for (const d of [a, b]) await sync(d);
+    const c = dev(); c.keys.set("LK", "2"); await sync(c);
+    for (const d of [a, b, c]) expect((await rows(d)).sort()).toEqual(["Run", "offline"]);
+    for (const k of await saved([a, b, c])) expect(k).not.toBe(old);
+  }, 60_000);
+  it("the same with the lock's record gone on both sides: the lock-off cut anywhere, after a removal", async () => {
+    const red: string[] = [];
+    for (let k = 1; ; k++) {
+      const [a, b] = await setup() as [Dev, Dev]; for (const d of [a, b]) d.keys.set("LK", "1");
+      await turnOn(a); await sync(a); await turnOn(b); const old = [sealed(a), sealed(b)];
+      for (const d of [a, b]) d.keys.set("LK", "2");
+      await (await off(a))(); await tick(); await type(a, "from a");
+      if (!(await cutAt(k, await off(b)))) break;
+      for (const d of [b, a, b, a, b]) await sync(d);
+      const c = dev(); c.keys.set("LK", "2"); for (const d of [c, a, b, c]) await sync(d);
+      for (const [n, d] of [["a", a], ["b", b], ["new", c]] as const) { const got = await rows(d).catch((e: Error) => [e.message]); if (!["Run", "from a"].every((t) => got.includes(t))) red.push(`cut at ${k}, ${n}: ${got}`); }
+      const now = await saved([a, b, c]).catch((e: Error) => [e.message]); if (now.some((x) => old.includes(x) || / /.test(x)) || new Set(now).size > 1) red.push(`cut at ${k}: sealed with ${now}, before the removal ${old}`);
+    }
+    expect(red).toEqual([]);
+  }, 240_000);
+  describe("a record that names no key yet", () => {
+    /** The app locked on two devices in step, before a removal that `heard` know of; then the record is empty in what comes in. */
+    const empty = async (heard: number) => { const D = (await setup()).slice(0, 2); for (const d of D) d.keys.set("LK", "1"); await turnOn(D[0]); for (const i of [0, 1, 0]) await sync(D[i]); await type(D[1], "typed"); for (const i of [1, 0, 1]) await sync(D[i]); for (const d of D.slice(0, heard)) d.keys.set("LK", "2"); return { D, old: sealed(D[0])!, all: { ...JSON.parse(D[0].store.get("utopia:locks")!), habits: {} } }; };
+    const rec = (d: Dev) => JSON.parse(d.store.get("utopia:locks")!).habits as { s?: string; w?: string };
+    it("a device whose own record is good keeps its entries readable, with the app shut, its key in the Keychain or not", async () => {
+      for (const key of [true, false]) {
+        const { D: [a], old, all } = await empty(2), was = a.store.get("utopia:data:habits")!; if (!key) a.keys.delete("lock.habits");
+        const { lock, library } = await boot(a); lock.takeLocks(all, () => JSON.parse(was), ["habits"]); library.snapshot(); // in the background: nobody has opened it
+        expect(rec(a).w).toBeTruthy(); expect(a.store.get("utopia:data:habits")).toBe(was); expect((await rows(a)).sort()).toEqual(["Run", "typed"]);
+        await type(a, "new"); expect(sealed(a)).not.toBe(old);
+      }
+    });
+    it("filled on two devices at once, one of which hasn't heard of the removal: one key in the end, and not the removed device's", async () => {
+      const { D: [a, b], old, all } = await empty(1);
+      for (const d of [a, b]) { const { lock, library } = await boot(d); d.store.set("utopia:locks", JSON.stringify(all)); d.keys.delete("lock.habits"); lock.takeLocks(all, () => JSON.parse(d.store.get("utopia:data:habits")!), ["habits"]); library.snapshot(); live = undefined; vi.resetModules(); }
+      await sync(b); b.keys.set("LK", "2"); for (const d of [a, b, a, b]) await sync(d);
+      const c = dev(); c.keys.set("LK", "2"); await sync(c); for (const d of [a, b, c]) expect((await rows(d)).sort()).toEqual(["Run", "typed"]);
+      const now = await saved([a, b, c]); expect(new Set(now).size).toBe(1); expect(now[0]).not.toBe(old);
+    }, 60_000);
+    it("a newer lock's own record stays when an older sealed version comes with none", async () => {
+      const crdt = await import("@utopia/runtime/session/crdt"), s = crdt.load(undefined), row = '["locks"]', seal = (k: string) => JSON.stringify({ $sealed: "00", $k: k });
+      s.setCell("j", '["data"]', "habits", seal("k1")); s.setCell("j", row, "habits#k1", '{"s":"1","w":"e1"}'); s.setCell("j", row, "habits", '{"s":"1","w":"r1"}');
+      const older = JSON.parse(JSON.stringify(s.getMergeableContent())); await tick();
+      s.setCell("j", '["data"]', "habits", seal("k2")); s.setCell("j", row, "habits#k2", '{"s":"1","w":"e2"}'); s.setCell("j", row, "habits", '{"s":"1","w":"r2"}'); s.delCell("j", row, "habits#k1", true);
+      crdt.take(s, { crdt: older }); expect(s.getRow("j", row)).toEqual({ "habits#k2": '{"s":"1","w":"e2"}', habits: '{"s":"1","w":"r2"}' });
+    });
+  });
+  it("data sealed with a key that isn't here stays as it came: not opened, not sealed anew, and no lock record names another key for it", async () => {
+    const [a, b] = await setup() as [Dev, Dev]; await turnOn(a); await turnOn(b); // each its own key
+    const came = a.store.get("utopia:data:habits")!, { lock } = await boot(b), all = JSON.parse(b.store.get("utopia:locks")!);
+    delete all.habits; b.store.set("utopia:data:habits", came); b.store.set("utopia:locks", JSON.stringify(all)); lock.takeLocks(undefined, () => JSON.parse(came), ["habits"]);
+    for (let i = 0; i < 2; i++) { const now = await boot(b); now.library.snapshot(); await expect(now.lock.unlock("habits", "Habits")).rejects.toThrow(/another key/); expect(b.store.get("utopia:data:habits")).toBe(came); expect(JSON.parse(b.store.get("utopia:locks")!).habits.w).toBeUndefined(); live = undefined; vi.resetModules(); }
+  });
+  describe("two devices that come from 2.8.9 with the app sealed, and the lock's record and keys gone from what they sync", () => {
+    /** The app locked on both and in step; then the lock's cells are deleted in every store, as a lock-off that lost did, and the first device has `left` for its lock. */
+    const broken = async (left: "nothing" | "another key") => {
+      const crdt = await import("@utopia/runtime/session/crdt"), D = await setup(); await turnOn(D[0]); for (const i of [0, 1, 0, 1]) await sync(D[i]); await type(D[1], "typed"); await sync(D[1]); await sync(D[0]);
+      const cutOut = (text: string) => { const x = JSON.parse(text), s = crdt.load(x.crdt ?? x), row = '["locks"]'; for (const k of Object.keys(s.getRow("j", row))) s.delCell("j", row, k, true); const c = s.getMergeableContent(); return JSON.stringify(x.crdt ? { ...x, crdt: c } : c); };
+      for (const d of [D[0], D[1]]) d.store.set("utopia:crdt", cutOut(d.store.get("utopia:crdt")!));
+      files.clear(); // (sealed there: the first round writes it anew from the first device)
+      D[0].store.set("utopia:locks", JSON.stringify({ habits: {} })); for (const k of [...D[0].keys.keys()]) if (k.startsWith("lock.habits")) D[0].keys.delete(k);
+      if (left === "another key") D[0].keys.set("lock.habits", "11".repeat(32));
+      live = undefined; vi.resetModules();
+      return D;
+    };
+    it.each(["nothing", "another key"] as const)("the one that still has them gives them back, to the other (%s left there) and to a new device", async (left) => {
+      const [a, b] = await broken(left), c = dev(); await type(b, "after"); for (const d of [a, b, a, b, a, c]) await sync(d); // the second round of the one that has them sends them
+      for (const d of [a, b, c]) expect((await rows(d)).sort()).toEqual(["Run", "after", "typed"]);
+      expect(new Set([a, b, c].map(sealed)).size).toBe(1);
+    }, 60_000);
+    it("they are sent once: not again in the rounds after, whether the other device has answered by then or not", async () => {
+      const crdt = await import("@utopia/runtime/session/crdt"), [a, b] = await broken("nothing"), cells = (d: Dev) => JSON.stringify((crdt.load(JSON.parse(d.store.get("utopia:crdt")!)).getMergeableContent() as never as [[{ j: [Record<string, unknown>] }]])[0][0].j[0]['["locks"]']);
+      const run = async (d: Dev, n: number) => { const was: string[] = [cells(d)]; for (let i = 0; i < n; i++) { await sync(d); was.push(cells(d)); } return was.filter((x, i) => i && x !== was[i - 1]).length; };
+      await sync(a);
+      await sync(b); // hears that they are gone there
+      expect(await run(b, 5)).toBe(1); // sends them, while the other says nothing
+      expect(JSON.parse(cells(b))[0].habits[0]).toContain('"w"'); // the record too, over the other's empty one
+      await sync(a); expect(await rows(a)).toEqual(await rows(b));
+      expect([await run(b, 3), await run(a, 3), await run(b, 3)]).toEqual([0, 0, 0]);
+      const rest = JSON.stringify([...files]); await sync(b); expect(JSON.stringify([...files])).toBe(rest); // as with any app: a second round in a row writes nothing
+    }, 60_000);
+    it("where none has them the sealed data stays as it is, and the app says that the key isn't here", async () => {
+      const [a, b] = await broken("another key"), was = a.store.get("utopia:data:habits"); b.store.set("utopia:locks", JSON.stringify({ habits: {} })); for (const k of [...b.keys.keys()]) if (k.startsWith("lock.habits")) b.keys.delete(k);
+      for (const d of [a, b, a, b]) await sync(d);
+      for (const d of [a, b]) { expect(d.store.get("utopia:data:habits")).toBe(was); await expect(rows(d)).rejects.toThrow(/key/); expect(JSON.parse(d.store.get("utopia:locks")!).habits.w).toBeUndefined(); }
+    }, 60_000);
+  });
+});
+
+describe("another sync code taken, with the program stopped at any of its writes", () => {
+  const to = { relay: "", code: "mnop-qrst-uvwx" };
+  const put = (m: Map<string, string>) => { files.clear(); for (const [k, v] of m) files.set(k, v); };
+  /** a and b share a locked app under the old code, a has a text it hasn't sent; the new place has a device of its own. a's coming over stops at write `k`. */
+  const cut = async (k: number, over: (d: Dev) => Promise<unknown>) => {
+    const [a, b] = await setup() as [Dev, Dev]; await turnOn(a); for (const d of [a, b, a]) await sync(d); await add(a, "unsent"); const old = new Map(files);
+    files.clear(); const there = dev(); there.keys.clear(); (await boot(there)).library.setSync(to); await sync(there); await sync(there);
+    await boot(a); writes = 0; stopAt = k; await over(a).catch(() => undefined); const hits = writes >= k; stopAt = 0; live = undefined; vi.resetModules();
+    return { a, b, there, old, hits };
+  };
+  const comeOver = async () => (await import("@utopia/device/startOver")).comeOver(to), code = async (d: Dev) => (await boot(d)).library.vaultCode();
+  const settle = async (d: Dev) => { const held = await import("@utopia/sync/hold"), { library } = await boot(d); for (const g of held.heldGroups()) held.takeHeld(g.id, (x) => library.nearTake(x)); await tick(); };
+  const want = async (k: number, who: string, d: Dev, red: string[]) => { const got = await rows(d).catch((e: Error) => [e.message]); if (!["Run", "unsent"].every((t) => got.includes(t))) red.push(`write ${k}, ${who}: ${got}`); };
+  /** "Sync now", as Settings does it: also where the coming over isn't finished. */
+  const syncNow = async (d: Dev) => { await boot(d); await (await import("@utopia/device/startOver")).bringOver().catch(() => undefined); await sync(d).catch(() => undefined); };
+  it.each(["then what was kept aside is taken", "and before that the person tried to take what was kept aside"])("gone on with by Sync now, %s: the lock opens here and on the device of the new place, with what was typed", async (when) => {
+    const red: string[] = [], said1 = new Set<string>();
+    for (let k = 1; ; k++) {
+      const { a, there, hits } = await cut(k, comeOver); if (await code(a) !== to.code) { await boot(a); await comeOver().catch(() => undefined); }
+      if (when.startsWith("and")) { const midway = ["utopia:startOverOwn", "utopia:overSort"].every((x) => a.store.get(x)), said = await settle(a).then(() => "", (e: Error) => e.message); if (midway && said) said1.add(said); }
+      for (let i = 0; i < 2; i++) { await syncNow(a); await settle(a); } for (const d of [a, there, a, there]) await sync(d).catch(() => undefined);
+      await want(k, "here", a, red); await want(k, "there", there, red);
+      if (!hits) break;
+    }
+    expect(red).toEqual([]);
+    if (when.startsWith("and")) { expect(said1.size).toBe(1); expect([...said1][0]).toMatch(/Tap Sync now/); }
+  }, 600_000);
+  it("left at the old code by the stop, and the person stays there: nothing typed is taken for sent", async () => {
+    const red: string[] = []; let some = 0;
+    for (let k = 1; ; k++) {
+      const { a, b, old, hits } = await cut(k, comeOver); if (!hits) break; if (await code(a) === to.code) continue;
+      some++; put(old); for (const d of [a, b, a, b]) await sync(d); await want(k, "here", a, red); await want(k, "the old other one", b, red);
+    }
+    expect(some).toBeGreaterThan(0); expect(red).toEqual([]);
+  }, 300_000);
 });

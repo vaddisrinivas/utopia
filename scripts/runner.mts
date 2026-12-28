@@ -6,7 +6,7 @@ import { loadConfig } from "@utopia/runner/config";
 import { health, serveHealth } from "@utopia/runner/health";
 import { makeRunner } from "@utopia/runner/loop";
 import { nodeJobs, pair } from "@utopia/runner/node";
-import { expoPush, pushNative } from "@utopia/runner/push";
+import { expoPush, pushOps } from "@utopia/runner/push";
 import { fileStore } from "@utopia/runner/store";
 
 const config = loadConfig();
@@ -20,15 +20,13 @@ if (arg[0] === "pair") { log(await pair(store, config.relay, arg[1] ?? process.e
 
 // Push (N7): the tokens come from the synced snapshot (library.push, key `utopia:push`), so the runner reaches every phone that
 // registered. expoPush POSTs to Expo's push service; with no token yet it logs. A token Expo says is gone is dropped from the
-// store, so the next sync forgets it. pushNative adapts a firing rule's native("notify"|"speak") into one of these pushes.
+// store, so the next sync forgets it. pushOps (below, once the device code is loaded) makes a firing rule's notify and speak one of these pushes.
 const reg = (): Record<string, { platform: string; at: number }> => { try { return JSON.parse(store.getItem("utopia:push") ?? "{}"); } catch { return {}; } };
 const push = expoPush({
   tokens: () => Object.keys(reg()),
   log,
   forget: (t) => { const r = reg(); delete r[t]; store.setItem("utopia:push", JSON.stringify(r)); },
 });
-const toPush = pushNative(push);
-void toPush; // wired as the headless `native` so a firing rule reaches the phone; see packages/runner/README.md (after-landing: the headless build routes device.native here).
 
 /**
  * Loads the device background path and returns one-pass runBackground. The app's phone-only packages (expo-*, react-native) resolve to
@@ -38,6 +36,9 @@ async function background(): Promise<(now: number) => Promise<unknown>> {
   try {
     await import("@utopia/runner/node-register");
     const { backgroundRun } = (await import("@utopia/runner/background")) as { backgroundRun: (now: number) => Promise<boolean> };
+    await import("../src/parts"); // the optional parts, as the shell loads them
+    const { natives } = await import("@utopia/native/registry"), { library } = await import("@utopia/device/device"), { isLocked } = await import("@utopia/sync/applock");
+    pushOps(natives as Parameters<typeof pushOps>[0], push, (app) => (isLocked(app) ? library.get(app)?.name ?? "Utopia" : undefined));
     return async (now) => { if (!(await backgroundRun(now))) throw new Error("the background run failed (the app log has why)"); };
   } catch (e) {
     log(`[runner] device background path not loadable here (${e instanceof Error ? e.message : String(e)}).`);

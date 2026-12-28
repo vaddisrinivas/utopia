@@ -66,7 +66,7 @@ export function risky(code: string) {
 }
 
 /** The install and make calls a snippet writes out, with what each asks for: only these can be shown before the tap. */
-const adds = (code: string) => [...code.matchAll(/\b(install|make)\s*\(\s*(["'`])((?:(?!\2)[^\\$])+)\2\s*\)/g)].map((m) => [m[1] as Kind, m[3]] as const);
+const adds = (code: string) => [...code.matchAll(/\b(install|make)\s*\(\s*(["'`])((?:(?!\2|\$\{)[^\\])+)\2\s*\)/g)].map((m) => [m[1] as Kind, m[3]] as const);
 /** The card for this code was refused. */
 export const dropAdds = (code: string) => adds(code).forEach(([k, a]) => drop(k, a));
 export const addsText = (code: string) => adds(code).flatMap(([k, a]) => offerText(k, a) ?? []).join("\n");
@@ -85,7 +85,7 @@ export function leanTools(points: Points = new Map()): ToolSet {
         const allowed = risky(code), undos: Points = new Map(); // the apps this run changed
         let read = false; // it saw text from outside: what it prints is fenced
         const tap = (what: string) => { if (!allowed) throw new Error(`${what} needs the person's tap: write that call out literally in a run of its own so they're asked`); };
-        const open = (app: string) => { if (!library.get(app) || shutToAi(app)) throw new Error(`No open app ${app}`); return app; };
+        const open = (app: string) => { if (shutToAi(app)) throw new Error(`No open app ${app}`); return app; };
         const own = new Set(adds(code).map(([k, a]) => `${k} ${a}`)); // what this run's own card showed
         const add = (kind: Kind, arg: string) => {
           tap(kind === "make" ? "Making an app" : `Installing ${arg}`);
@@ -115,7 +115,7 @@ export function leanTools(points: Points = new Map()): ToolSet {
             if (r.undo) undos.set(app, points.get(app)!);
             return { ok: r.ok, text: r.text };
           },
-          search: (q: string) => ((read = true), searchIndex(buildIndex(), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields }))),
+          search: (q: string) => ((read = true), searchIndex(buildIndex(library.all().filter((a) => !shutToAi(a.utopia.id))), q, 20).map((i) => ({ app: i.appId, list: i.key, id: i.id, title: i.title, fields: i.fields }))),
           find: async (q: string) => { const w = q.toLowerCase().split(/\s+/); return (await catalog()).filter((a) => w.every((x) => `${a.name} ${a.description}`.toLowerCase().includes(x))).slice(0, 10).map((a) => ({ id: a.utopia.id, name: a.name, description: a.description })); },
           install: async (id: string) => `Installed ${add("install", id).pkg.name}`,
           make: async (description: string) => { const { pkg } = add("make", description); return `Made ${pkg.name} (${pkg.utopia.id})`; },

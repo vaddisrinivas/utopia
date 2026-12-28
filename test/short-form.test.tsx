@@ -56,6 +56,19 @@ describe("the defaults fill in what every app repeats", () => {
   it("types are inferred where obvious", () => {
     expect([infer("due"), infer("amount"), infer("is_open"), infer("phone"), infer("notes"), infer("streak"), infer("x", ["a"]), infer("x", true), infer("name")]).toEqual(["date", "money", "check", "phone", "longtext", "number", "select", "check", "text"]);
   });
+  it("a word inside another word says nothing about the type", () => {
+    const of = (...keys: string[]) => keys.map((k) => infer(k));
+    expect(of("message", "page", "image", "village", "account", "parent", "current", "feedback", "issue", "island", "isbn", "hashtag")).toEqual(Array(12).fill("text"));
+    expect(of("age", "head_count", "daysLeft", "unit_price", "rent", "lateFees", "is_open", "hasPaid")).toEqual(["number", "number", "number", "money", "money", "money", "check", "check"]);
+  });
+  it("an alert says its count where {n} stands, each time, and not at all without it", () => {
+    const said = (text: string) => {
+      const a = expand({ name: "Stock", lists: { items: { fields: { item: "text", low: "check" } } }, alerts: { low: { list: "items", where: { low: true }, text } } }) as J, found: unknown[][] = [];
+      JSON.stringify(a.utopia, (_k, v) => { if (v?.name === "notify") found.push(v.args.title.args.values); return v; });
+      return found[0]!.map((x) => (typeof x === "string" ? x : 3)).join("");
+    };
+    expect([said("Restock today"), said("{n} low, {n} to buy"), said("Low: {n}")]).toEqual(["Restock today", "3 low, 3 to buy", "Low: 3"]);
+  });
   it("long form overrides any part", () => {
     const o = expand({ ...read("habits"), long: { name: "Mine", utopia: { color: "#000000", actions: { extra: [{ op: "toast", message: "hi" }] } } } }) as J;
     expect(o.name).toBe("Mine");

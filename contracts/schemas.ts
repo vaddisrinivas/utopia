@@ -92,7 +92,7 @@ export const flow = obj({
 export const preset = obj({ extends: id, swap: z.array(z.tuple([z.string(), z.string()])).optional(), patch: z.array(obj({ op: z.enum(["replace", "add", "remove"]), path: z.string().regex(/^\//), value: z.unknown().optional(), at: z.number().optional() })) });
 /** tool.manifest: what a plugin (tool pack, extension) declares: only capability ids the host offers, no code or hosts of its own (packages/runtime/capabilities.ts). Closed: an unknown key is refused. */
 export const toolManifest = z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/), version: z.string().regex(/^\d+\.\d+\.\d+$/), capabilities: z.array(z.string()) });
-/** action.pipeline-run: one run of a typed pipeline, as kept in its history (packages/runner/pipeline.ts). */
+/** action.pipeline-run: one run of a typed pipeline: the published shape of its record (ADR 0046). */
 export const pipelineRun = obj({
   id: z.string(), pipeline: z.string(), input: z.unknown(), status: z.enum(["running", "done", "failed", "cancelled"]), at: z.number(), ended: z.number().optional(), step: z.number(),
   outputs: z.array(z.unknown()), sent: z.record(z.string(), z.unknown()), error: z.string().optional(), progress: z.number(),

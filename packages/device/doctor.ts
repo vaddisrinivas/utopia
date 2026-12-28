@@ -13,14 +13,6 @@ export type Diagnosis = { saw: UserError; rule: UserError; fixes: Fix[]; link?: 
 
 const host = (s?: string) => { try { return s ? new URL(s).host : ""; } catch { return ""; } };
 const kb = (n: number) => Math.round(n / 1024);
-/** Newer engines say `Unexpected token 'X', ..."context" is not valid JSON` without a position: the context starts 10 characters before the token (or at the text's start, with no leading dots). */
-const snippetAt = (msg: string, text: string) => {
-  const m = /^Unexpected token '(.)', (\.\.\.)?"([^]*)" is not valid JSON$/.exec(msg);
-  if (!m) return undefined;
-  const start = text.indexOf(m[3]);
-  return start < 0 ? undefined : String(start + (m[2] ? Math.min(10, m[3].length - 1) : Math.max(0, m[3].indexOf(m[1]))));
-};
-
 /** Where JSON.parse stopped: older engines say "position N"; newer ones quote `Unexpected token 'X', "...context..." is not valid JSON` (10 characters before the token). */
 const jsonPosition = (text: string, msg: string): string | undefined => {
   const p = /position (\d+)/.exec(msg)?.[1];

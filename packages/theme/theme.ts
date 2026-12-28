@@ -9,7 +9,7 @@ import { isTV } from "@utopia/util/tv";
 export type Extras = { edge: string; accentSoft: string; solidSurface: string; solidRaised: string; barFill: string; barInk: string; barOn: string; hard: string };
 export type Palette = { bg: string; surface: string; raised: string; border: string; text: string; muted: string; accent: string; accentText: string; danger: string; good: string; warn: string; white: string; black: string; scrim: string; series: string[] };
 const tokens = fromDtcg(tokenFile)!; // colours light and dark, radii; sizes and spacing are read below
-// dark: marks on a coloured fill (white), behind video (black), the scrim behind a sheet, six-digit hex series for charts and avatars. light: text and accents at 4.5:1 or more on bg, surface and raised (scripts/contrast.mts checks app icons; owner item O4).
+// dark: marks on a coloured fill (white), behind video (black), the scrim behind a sheet, six-digit hex series for charts and avatars. light: text and accents at 4.5:1 or more on bg, surface and raised (owner item O4).
 const dark = tokens.dark as Palette, light = tokens.light as Palette;
 type Tok<T> = { $value: T };
 const file = tokenFile as unknown as Record<string, Record<string, Record<string, Tok<unknown>> & Tok<{ value: number }>>>;
@@ -64,7 +64,7 @@ export const lookPalette = (id: LookId, mode: Mode): Palette & Extras => {
   return { ...p, edge: lookSets[id].color[mode].edge ?? p.border, accentSoft: lookSets[id].color[mode].accentSoft ?? p.raised, solidSurface: lookSets[id].color[mode].solidSurface ?? p.surface, solidRaised: lookSets[id].color[mode].solidRaised ?? p.raised, barFill: lookSets[id].color[mode].barFill ?? p.bg, barInk: lookSets[id].color[mode].barInk ?? p.muted, barOn: lookSets[id].color[mode].barOn ?? p.accent, hard: lookSets[id].color[mode].hard ?? p.border };
 };
 
-/** WCAG contrast of two #rrggbb colours, 1 to 21: test/style.test.ts holds the palettes to it, scripts/contrast.mts the app icons. */
+/** WCAG contrast of two #rrggbb colours, 1 to 21: test/style.test.ts holds the palettes to it, scripts/score.mts the app icons. */
 export const contrast = (a: string, b: string) => {
   const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
@@ -278,7 +278,7 @@ if (eink) Object.assign(color, einkColors, { edge: einkColors.border, accentSoft
 const minTarget = Math.max(pickTarget(read(TARGET_SIZE_KEY)), eink || ((globalThis as { innerWidth?: number }).innerWidth || 999) <= 360 ? dim("target", "watch") : 0, isTV() ? dim("target", "tv") : 0); // a TV is read from the sofa and aimed with arrows
 
 /** Five text sizes: icon labels, notes, controls and lists, reading and fields, headings. The home clock is the one exception. Each is scaled by the text-scale choice. */
-const px = (n: number) => Math.round(n * scaleFactor(textScale) * tk("type", "factor", isTV() ? "tv" : "phone")); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
+export const px = (n: number) => Math.round(n * scaleFactor(textScale) * tk("type", "factor", isTV() ? "tv" : "phone")); // the 10-foot scale on a TV (docs/decisions/0034-tv.md)
 const sz = (k: keyof NonNullable<LookTokens["size"]>) => L.size?.[k] ?? dim("size", k); // a look may set its own scale; classic keeps the file's
 const sizes = () => ({ xs: px(sz("xs")), sm: px(sz("sm")), md: px(sz("md")), lg: px(sz("lg")), xl: px(sz("xl")) }), size = sizes();
 const fonts = () => ({ body: size.lg, caption: size.sm, /** the app's own page title */ title: px(sz("title")), /** a big figure */ h1: px(sz("h1")), /** a section heading, and the title of a chart */ h2: px(sz("h2")), h3: px(sz("h3")) });
@@ -316,6 +316,8 @@ const look = {
   solid,
   /** The page behind everything: a style for the root view and each screen, or null for the plain `color.bg`. */
   ambient,
+  /** What a screen paints under itself. The web draws the page once, at the root, and its screens are clear; a phone moves whole screens over each other, so each has a ground of its own. */
+  ground: !ambient ? { backgroundColor: color.bg } : isWeb() ? { backgroundColor: "transparent" } : ambient,
   /** Corner of a widget or card, and of the sidebar and tab bar. */
   widget: L.round.widget,
   surface: L.surface,

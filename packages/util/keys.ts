@@ -10,6 +10,7 @@ export const APP_KEYS = {
   pkg: { big: true, rescue: true }, // the app file: remove() drops it first
   data: { big: true, rescue: true }, // only through the data door (device.ts)
   history: { big: true, rescue: true, dies: true, moves: true }, // Recently removed holds these three, consent, flows and the lock by name
+  rowLock: { dies: true, kept: true, moves: true }, // a file that locked entries one by one was here: they stay locked under one that can't (runtime/shut.ts)
   grant: { dies: true },
   flows: { dies: true, moves: true },
   signer: { dies: true },
@@ -24,7 +25,7 @@ export const APP_KEYS = {
   watchBase: { dies: true }, // without it the watch and the phone add up, and nothing reads as deleted
   watchClash: { dies: true }, // both values of what the watch and the phone changed at once, so that none is told twice: readable, and gone with the app or an erase
   clash: { dies: true }, // questions in an app of a managed workspace, both versions: on this device alone (device.ts)
-  shareBase: {}, shareOut: {}, shareAsks: {}, shareHeard: {}, shareWas: {}, shareSeen: {}, shareTold: {}, // end with the share (setShare)
+  shareBase: {}, shareOut: {}, shareAsks: {}, shareHeard: {}, shareWas: {}, shareSeen: {}, shareTold: {}, shareEdits: {}, // end with the share (setShare)
   ahead: { dies: true, kept: true }, // the data version of a newer copy a sync brought and this Utopia refused, and whether for its signer: until the app here has it, it is only read (device.ts readOnly)
   runLinks: {}, // ends when a different file takes the id (forgetAllowed)
   publish: {}, notionExport: {}, // where it was published to: an address of the person's, not the app's

@@ -24,6 +24,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
 const { library, native } = await import("@utopia/device/device");
+const { comeOver } = await import("@utopia/device/startOver");
 const { sealedStore, storeKey } = await import("@utopia/sync/sealed");
 const plain = async (n: string) => sealedStore(folder, storeKey(library.vaultCode())).read(n); // what the folder holds, opened
 const { clashKeys, copyKv, isLocked, isSealed, isShut, relock, sealCopies, setRelockMin, unlock, unseal } = await import("@utopia/sync/applock");
@@ -137,13 +138,13 @@ describe("a locked app's data", () => {
     await library.syncFolder();
     on(A);
     await unlock("habits", "Habits");
-    library.save("habits", { habits: [{ id: "d", name: "Swim" }, { id: "a", name: "Run at six" }, mine.habits[1]] });
+    library.save("habits", { habits: [{ id: "d", name: "Swim laps" }, { id: "a", name: "Run at six" }, mine.habits[1]] });
     await library.syncFolder();
     const got = library.data("habits")!.habits as { id: string; name: string }[];
     expect(got.map((h) => h.id).sort()).toEqual(["a", "b", "c", "d"]);
     expect(got.find((h) => h.id === "a")!.name).toBe("Run at six");
     expect(library.conflicts().filter((c) => !c.done).map((c) => c.other)).toEqual(["Run at dawn"]);
-    expect([...files.values()].join("\n")).not.toMatch(/Morning run|Stretch|Swim|Run at/);
+    expect([...files.values()].join("\n")).not.toMatch(/Morning run|Stretch|Swim laps|Run at/);
     expect(JSON.parse((await plain("utopia.json"))!).locks.habits.w).toBeTruthy();
     on(B);
     await library.syncFolder();
@@ -166,6 +167,35 @@ describe("a locked app's data", () => {
     vi.setSystemTime(Date.now() + 36e5); library.save("habits", { habits: [{ id: "a", name: "ahead" }] }); await library.syncFolder();
     vi.setSystemTime(Date.now() - 36e5 + 5000); library.save("habits", { habits: [{ id: "a", name: "right" }] }); await library.syncFolder(); await library.syncFolder();
     expect(library.data("habits")).toEqual({ habits: [{ id: "a", name: "right" }] }); expect(library.conflicts()).toEqual([]);
+  });
+  it.each([false, true])("comes back on a new phone from a backup made before the app's next save, with device keys on (a device removed since: %s)", async (removed) => {
+    const { keep } = await import("@utopia/sync/devicesync"), { addRecovery, approve, enable, requests, revoke, round } = await import("@utopia/sync/devicekeys"), { openWithKey } = await import("@utopia/device/backup");
+    const CODE = "abcd-efgh-ijkl", boxes = new Map<string, { rev: number; blob?: string }>();
+    const io = (s: { id: string }) => { const b = boxes.get(s.id) ?? boxes.set(s.id, { rev: 0 }).get(s.id)!; return { get: async () => ({ ...b }), put: async (rev: number, blob: string) => (rev !== b.rev ? false : (b.rev++, (b.blob = blob), true)) }; };
+    await library.setLock("habits", true);
+    await enable(keep, CODE, io, "Phone"); library.snapshot(); // the lock's key moves on; the entries stay under the one before it
+    const words = await addRecovery(keep, io);
+    if (removed) {
+      let lost: ReturnType<typeof keep.get> = null;
+      await round({ get: () => lost, set: (s) => { lost = s; } }, CODE, io, "Lost");
+      const { id } = (await requests(keep.get()!, io))[0]; await approve(keep, io, id); await revoke(keep, io, id);
+    }
+    const file = backupText(true);
+    on(C); C.keys.set("sync", SYNC);
+    expect(() => parseBackup(file)).toThrow("another sync code");
+    restoreBackup(await openWithKey(words), "replace");
+    expect(await unlock("habits", "Habits")).toBe(true);
+    expect(library.data("habits")).toEqual(mine);
+  });
+  it("whose key is gone from here and can't be had from the file is named, and its backup is never the good one; one the file opens is", async () => {
+    const { backupNow, plan, setPlan } = await import("@utopia/device/backups"), { backupProof } = await import("../src/shell/backupCheck"), { shutIn } = await import("@utopia/device/backup"), day = Date.now();
+    setPlan({ to: "folder", every: "week" }); cur.store.set("utopia:folderName", "Drive");
+    await library.setLock("habits", true); await backupNow(false, true, day);
+    expect(backupProof().state).toBe("good"); const good = plan().good, whole = parseBackup(backupText()); expect(shutIn(whole)).toEqual([]);
+    relock(); for (const k of [...A.keys.keys()]) if (k.startsWith("lock.")) A.keys.delete(k); // the Keychain lost it, and the code is another one now
+    A.keys.set("sync", JSON.stringify({ relay: "https://relay.example.test", code: "mnop-qrst-uvwx" }));
+    await new Promise((ok) => setTimeout(ok, 1100)); await backupNow(false, true, day + 1); // names go by the second
+    expect(backupProof()).toMatchObject({ state: "part", said: expect.stringMatching(/can't open these locked apps: Habits/), good });
   });
   it("comes back from a backup: sealed in the file, its key from the wrap and the sync code", async () => {
     await library.setLock("habits", true);
@@ -229,8 +259,9 @@ describe("while locked, nothing else reads it", () => {
     const habits = library.get("habits")!, myDay = app("my-day");
     library.install(myDay);
     library.grant("my-day");
+    expect(find("run", [habits]).hits).toHaveLength(1); // no lock yet: as any app
     await library.setLock("habits", true);
-    expect(find("run", [habits]).hits).toHaveLength(1); // open: as any app
+    expect(isShut("habits")).toBe(false); expect(find("run", [habits]).hits).toEqual([]); // open, and still not in search: it has a lock (ad767e91f)
     relock();
     expect(find("run", [habits]).hits).toEqual([]);
     expect(linked(myDay)).toEqual({ habits: { habits: null } });
@@ -337,6 +368,32 @@ describe("plain copies beside a locked app", () => {
     cur.store.set = set;
     relock();
   };
+  for (const order of ["AB", "BA"]) for (const off of [600_000, 3600_000]) for (const end of ["key", "off"]) it(`a line changed and locked where the clock is ${off / 60_000} min ahead, and on the other device too, ${order}, ended by ${end}: both texts are kept or asked about`, async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    let t = Date.now(); const go = (d: Dev) => { on(d); vi.setSystemTime((t += 60_000) + (d === A ? off : 0)); }, settle = async () => { for (const d of [A, B, A, B]) { go(d); await library.syncFolder(); } };
+    await settle();
+    for (const d of order) { go(d === "A" ? A : B); library.save("habits", { habits: [{ id: "a", name: d === "A" ? "Mine" : "Theirs" }, mine.habits[1]] }); if (d === "A") await library.setLock("habits", true); else await library.syncFolder(); }
+    await settle(); t += 7200_000; await settle();
+    if (end === "off") { go(A); await unlock("habits"); await library.setLock("habits", false); }
+    await settle(); t += 7200_000; await settle(); await settle();
+    for (const d of [A, B]) { go(d); if (end === "key") expect(await unlock("habits")).toBe(true); expect(isLocked("habits")).toBe(end === "key"); const seen = JSON.stringify([library.data("habits"), library.conflicts().filter((c) => !c.done)]); expect(["Mine", "Theirs"].filter((x) => !seen.includes(x)), seen).toEqual([]); }
+  });
+  // The short way in skipped the check and forgot the code the lock's key is wrapped with: a browser has no other copy of that key (2.8.9).
+  it.each([["ios", false], ["web", false], ["web", true]] as const)("a device that never synced takes another one's sync code: after its check the lock opens here and there, and a refused check changes nothing (%s, had a relay: %s)", async (os, relay) => {
+    m.mac = os === "web"; m.os.OS = os;
+    A.keys.set("sync", JSON.stringify({ relay: relay ? "https://relay.example.test" : "", code: "abcd-efgh-ijkl" }));
+    const to = { relay: "https://relay.example.test", code: "mnop-qrst-uvwx" };
+    B.keys.set("sync", JSON.stringify(to));
+    await library.setLock("habits", true); relock();
+    const was = [A.store.get("utopia:locks"), stored()];
+    m.pass = false; expect(await comeOver(to)).toBe(false);
+    expect([library.vaultCode(), A.store.get("utopia:locks"), stored()]).toEqual(["abcd-efgh-ijkl", ...was]);
+    m.pass = true; expect(await comeOver(to)).toBe(true); expect(library.vaultCode()).toBe(to.code);
+    expect(library.data("habits")).toEqual(LOCKED);
+    expect(await unlock("habits", "Habits")).toBe(true); expect(library.data("habits")).toMatchObject(mine);
+    for (const d of [A, B, A]) { on(d); await library.syncFolder(); }
+    for (const d of [A, B]) { on(d); expect(library.data("habits")).toEqual(LOCKED); expect(await unlock("habits", "Habits")).toBe(true); expect(library.data("habits")).toMatchObject(mine); }
+  });
   it.each([0, 1, 2])("killed while the lock is turned on, %i writes in: the next time it is opened, data and History are sealed", async (n) => {
     library.keep("habits", "Before an update");
     await killed(true, n);
@@ -401,7 +458,7 @@ describe("plain copies beside a locked app", () => {
       cur.store.delete("utopia:locks"); // later: the lock is gone and the entries are plain
       back();
       expect([ids(), changesTo(b).filter((c) => c.id === "habits")]).toEqual([["a", "b", "c"], []]);
-      if (how === "one app") restoreApp(b, "habits");
+      if (how === "one app") expect(() => restoreApp(b, "habits")).toThrow("isn't in this backup");
       else restoreBackup(b, how as "replace" | "merge");
       expect(ids()).toEqual(["a", "b", "c"]);
     });
@@ -432,18 +489,62 @@ describe("plain copies beside a locked app", () => {
       on(B); await library.syncFolder();
       expect([await unlock("habits"), ids()]).toEqual([true, ["a", "b"]]);
     });
-    it("a lock that can't be finished here, over data last synced in the clear: the round says so and sends nothing", async () => {
+    it("a lock that can't be finished here, over data last synced in the clear: the round says so and sends nothing of that app", async () => {
       await settle();
       library.save("habits", { habits: [...mine.habits, { id: "c", name: "New here" }] });
       await killed(true, 0);
       const set = cur.store.set, before = [...files];
       cur.store.set = ((k: string, v: string) => { if (k === "utopia:data:habits") throw new Error("full"); return set.call(cur.store, k, v); }) as typeof set; // the key is there, the room isn't
       await expect(library.syncFolder()).rejects.toThrow("Habits is locked: unlock it first");
-      expect([...files]).toEqual(before);
-      cur.store.set = set;
+      expect([...files].filter(([n]) => n.startsWith("habits."))).toEqual(before.filter(([n]) => n.startsWith("habits."))); // the others went (below)
+      on(B); await library.syncFolder(); expect([ids(), [...B.store.values()].join().includes("New here"), library.conflicts()]).toEqual([["a", "b"], false, []]);
+      on(A); cur.store.set = set;
       await settle();
       expect((await all(A, B)).includes("New here")).toBe(false);
       on(B); expect([await unlock("habits"), ids()]).toEqual([true, ["a", "b", "c"]]);
+    });
+    it.each([0, 1, 2])("a line changed on both devices is asked about when a lock was cut off here and finished later, %i refused rounds in between", async (rounds) => {
+      await settle();
+      library.save("habits", { habits: [{ id: "a", name: "Mine" }, mine.habits[1]] });
+      await killed(true, 0);
+      const set = cur.store.set, full = ((k: string, v: string) => { if (k === "utopia:data:habits") throw new Error("full"); return set.call(cur.store, k, v); }) as typeof set;
+      on(B); library.save("habits", { habits: [{ id: "a", name: "Theirs" }, mine.habits[1]] }); await library.syncFolder();
+      on(A);
+      A.store.set = full;
+      for (let i = 0; i < rounds; i++) await expect(library.syncFolder()).rejects.toThrow("Habits is locked");
+      A.store.set = set;
+      await settle(); await settle();
+      const [shown, asked] = rounds ? ["Mine", "Theirs"] : ["Theirs", "Mine"]; // left out of a round, it gets its time when it goes out: later than all this device has told, so nobody counts as having seen it
+      for (const d of [A, B]) {
+        on(d); await unlock("habits");
+        expect([library.data("habits"), ...library.conflicts().filter((c) => !c.done).map((c) => [c.keep, c.other])]).toEqual([{ habits: [{ id: "a", name: shown }, mine.habits[1]] }, [shown, asked]]);
+      }
+    });
+    it("one app that can't be sealed here doesn't hold back the other apps", async () => {
+      await settle();
+      await killed(true, 0);
+      const set = cur.store.set;
+      cur.store.set = ((k: string, v: string) => { if (k === "utopia:data:habits") throw new Error("full"); return set.call(cur.store, k, v); }) as typeof set;
+      library.install(app("bird-sightings"));
+      await library.syncFolder().catch(() => undefined);
+      cur.store.set = set;
+      on(B); await library.syncFolder();
+      expect(JSON.parse(B.store.get("utopia:apps")!)).toContain("bird-sightings");
+    });
+    // What was typed here before the lock was cut off never went out, so an edit made over there meanwhile has not seen it: neither may take the other's place unasked.
+    for (const end of ["key", "off"] as const) for (const rounds of [0, 1, 2]) for (const first of [true, false]) it(`a text typed before that lock and one typed over there are both kept: the lock ends by ${end}, ${rounds} rounds here after theirs, one before: ${first}`, async () => {
+      await settle(); library.save("habits", { habits: [{ id: "a", name: "MINE" }, mine.habits[1]] }); await killed(true, 0);
+      const set = cur.store.set, code = A.keys.get("sync")!, nap = () => new Promise((ok) => setTimeout(ok, 5)), go = () => library.syncFolder().catch(() => undefined);
+      cur.store.set = ((k: string, v: string) => { if (k === "utopia:data:habits") throw new Error("full"); return set.call(cur.store, k, v); }) as typeof set;
+      await nap(); if (first) await go(); await nap();
+      on(B); await library.syncFolder(); library.save("habits", { habits: [{ id: "a", name: "THEIRS" }, mine.habits[1]] }); await library.syncFolder();
+      on(A); for (let i = 0; i < rounds; i++) await go();
+      cur.store.set = set;
+      if (end === "off") { A.keys.delete("lock.habits"); cur.store.set("utopia:locks", JSON.stringify({ habits: { s: "00000000", w: "00" } })); A.keys.delete("sync"); await library.setLock("habits", false); A.keys.set("sync", code); }
+      await settle(); await settle();
+      const seen: string[] = [];
+      for (const d of [A, B]) { on(d); if (isLocked("habits")) await unlock("habits"); seen.push(JSON.stringify([library.data("habits"), library.conflicts().filter((c) => !c.done)])); }
+      expect(seen.join()).toContain("MINE"); expect(seen.join()).toContain("THEIRS");
     });
     it("a lock cut off here, its key and the sync code gone: turned off, only its record goes, and the rounds run again", async () => {
       await settle();
@@ -542,7 +643,7 @@ describe("plain copies beside a locked app", () => {
     expect(kept()).toContain("Evening swim"); // the lock is off: readable again
   });
 
-  it("a sealed conflict reaches the other devices readable under its own stamp, and is sealed there too", async () => {
+  it("a sealed conflict reaches the other devices under its own stamp, sealed in the folder (ADR 0206), and is sealed there too", async () => {
     const c = clashed();
     await library.syncFolder();
     on(B);
@@ -552,8 +653,8 @@ describe("plain copies beside a locked app", () => {
     on(A);
     await library.setLock("habits", true);
     await library.syncFolder();
-    expect(await wire()).toContain("Evening swim"); // under the sync code's seal, as an older device reads it
-    expect(await wire()).not.toContain("$clash");
+    expect(await wire()).not.toMatch(/Evening swim|Morning run/); // nor under the sync code's seal: it is off with readable files
+    expect(await wire()).toContain("$clash");
     on(B);
     await library.syncFolder(); // the lock arrives with this round
     expect(isLocked("habits")).toBe(true);
@@ -562,7 +663,7 @@ describe("plain copies beside a locked app", () => {
     expect(library.conflicts().filter((x) => x.app === "habits").map((x) => [x.path, x.other])).toEqual([["habits", undefined]]); // shut: only that there is something
   });
 
-  it("a round without the key neither sends the sealed text nor drops the conflict, and says nothing twice", async () => {
+  it("a round without the key passes the sealed text on as it is, doesn't drop the conflict, and says nothing twice", async () => {
     const c = clashed();
     await library.setLock("habits", true);
     await library.syncFolder();
@@ -570,12 +671,12 @@ describe("plain copies beside a locked app", () => {
     relock();
     for (const k of [...A.keys.keys()]) if (k.startsWith("lock.")) A.keys.delete(k); // a Keychain that doesn't answer
     A.store.set("utopia:locks", JSON.stringify({ habits: {} }));
-    const notes = library.inbox().length;
+    const notes = library.inbox().length, sent = /"\{\\"\$clash.*"/.exec(await wire())![0];
     await library.syncFolder();
     expect(library.inbox().length).toBe(notes);
     expect(kept()).not.toMatch(/Evening swim/);
-    expect(await wire()).toContain("Evening swim");
-    expect(await wire()).not.toContain("$clash");
+    expect(await wire()).not.toMatch(/Evening swim/);
+    expect(await wire()).toContain(sent); // it goes on as it is
     expect(library.conflicts().filter((x) => x.app === "habits")).toHaveLength(1);
     A.keys = keys; A.store.set("utopia:locks", locks);
     expect(library.allConflicts().find((x) => x.id === c.id)).toMatchObject({ keep: "Morning run", other: "Evening swim" });

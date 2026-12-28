@@ -242,3 +242,44 @@ it.each([["an unsigned source", undefined], ["a second copy of our own signed li
   receive(held, { app: "replace" });
   expect(now("habits")).toMatchObject({ app: "Habits old", granted: false });
 });
+
+const now0 = () => library.get("reward-chart")!.name;
+it("the source an app came from offering a copy that was here before is asked about, never put in as an update", async () => {
+  const at = "https://apps.example.org/reward-chart.json";
+  const get = async () => { const id = "reward-chart"; if ((await discover.ops!.pick({ id })) === "app") await discover.ops!.get({}); };
+  const chart = (name: string) => listed(sign(raw("reward-chart", name), them.secret), at);
+  await source([chart("Chart old")], them.secret); await get();
+  await source([chart("Chart new")], them.secret); await get();
+  expect(now0()).toBe("Chart new");
+  push.mockClear();
+  await source([chart("Chart old")], them.secret); await get();
+  expect(push).toHaveBeenLastCalledWith(expect.objectContaining({ pathname: "/open" }));
+  expect(now0()).toBe("Chart new");
+});
+it("an older copy from a link or a file of a version that was here before is asked about too", async () => {
+  const copy = (name: string) => catalogFile(sign(raw("reward-chart", name), them.secret)).app;
+  receive({ pkg: copy("Chart old") }); receive({ pkg: copy("Chart new") });
+  expect(() => receive({ pkg: copy("Chart old") })).toThrow("Replace or Keep both");
+  expect(now0()).toBe("Chart new");
+});
+it("an older copy that was never here is told by the date beside its signature, and asked about; a newer one is an update (ADR 0194)", async () => {
+  const copy = (name: string, at?: number) => catalogFile(sign(raw("reward-chart", name), them.secret, undefined, at)).app;
+  receive({ pkg: copy("Chart 5", 5000) });
+  expect(() => receive({ pkg: copy("Chart 4", 4000) })).toThrow("Replace or Keep both");
+  expect(() => receive({ pkg: copy("Chart undated") })).toThrow("Replace or Keep both"); // the date taken off
+  const moved = copy("Chart 4", 4000); (moved as { signature?: object }).signature = { ...(moved as { signature?: object }).signature, at: 9000 };
+  expect(() => receive({ pkg: moved })).toThrow("Replace or Keep both"); // the date changed
+  receive({ pkg: copy("Chart 6", 6000) });
+  expect(now0()).toBe("Chart 6");
+  const at = "https://apps.example.org/reward-chart.json";
+  await source([listed(sign(raw("reward-chart", "Chart 7"), them.secret, undefined, 7000), at)], them.secret);
+  receive({ pkg: copy("Chart 8", 8000) });
+  push.mockClear();
+  if ((await discover.ops!.pick({ id: "reward-chart" })) === "app") await discover.ops!.get({});
+  expect(now0()).toBe("Chart 8");
+});
+it("a date changes no rev and no signature of the app itself, so an older Utopia takes a dated file as before", () => {
+  const f = raw("reward-chart"), plain = sign(f, them.secret), dated = sign(f, them.secret, undefined, 5000);
+  expect(dated.signature.sig).toBe(plain.signature.sig);
+  expect(catalogFile(dated).rev).toBe(catalogFile(plain).rev);
+});

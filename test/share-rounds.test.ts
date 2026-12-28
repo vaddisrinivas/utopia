@@ -85,19 +85,26 @@ for (const kind of ["shared alone", "in a shared workspace"] as const) for (cons
     expect(texts(f.b), "control: it came over his own sync").toEqual(["something else"]); const who = first.startsWith("Asha") ? f.a : f.l; say(who, "of Asha"); await pause(); await f.shares(who); await f.shares(f.b); expect.soft(texts(f.b), "right after the phone's round of the share").toEqual(["of Asha"]);
     await f.settle(); for (const d of f.all) { expect.soft(texts(d), d.name).toEqual(["of Asha"]); expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
   });
-  // Which of the delete-with-a-slow-clock cases ask without need today.
-  const road = `${kind}, ${ownSync ?? "none"}`, asksAlways = { "shared alone, relay": ["Asha"], "shared alone, folder": ["Asha"], "shared alone, none": ["Asha", "Ben"], "in a shared workspace, relay": [], "in a shared workspace, folder": [], "in a shared workspace, none": [] } as Record<string, string[]>;
+  if (ownSync === "relay" && kind === "shared alone") it("leaving on the phone while his laptop stays in: it says first that what he types here still goes to the others", async () => {
+    const f = await world(true), screen = (await as(f.b, () => import("@utopia/device/sharePeople"))), left = () => as(f.b, ({ library }) => library.leave("notes"));
+    await as(f.b, () => screen.leaveFirst("notes", left));
+    expect(as(f.b, () => screen.peopleState({ id: "notes" })).confirm[0]?.lines.map((l) => l.text).join()).toContain("through them");
+    expect(as(f.b, ({ library }) => !!library.shareOf("notes")), "nothing happened yet").toBe(true);
+    await as(f.b, () => screen.answered()); add(f.b, "typed after leaving"); await f.own(f.b); await f.own(f.l); await f.shares(f.l); await f.shares(f.a);
+    expect(texts(f.a), "as it said").toContain("typed after leaving");
+  });
+  if (ownSync === "relay" && kind === "in a shared workspace") it("leaving the workspace while one's own devices sync: the same is said", async () => {
+    const f = await world(), screen = await as(f.b, () => import("@utopia/device/sharePeople")), at = as(f.b, ({ library }) => Object.keys(library.shares()).find((x) => x.startsWith("ws-"))!);
+    expect(as(f.b, () => screen.stayLines(at)).join()).toContain("through them");
+    expect(as(f.a, () => screen.stayLines(at)), "its owner leaving ends it for everyone").toEqual([]);
+  });
   const deleted = async (who: "Asha" | "Ben") => {
     const f = await world(), [x, y] = who === "Asha" ? [f.a, f.b] : [f.b, f.a]; x.behind = 5 * 60_000; say(y, "renamed"); await pause(); await f.shares(y); await f.shares(x); expect(texts(x), "control: seen").toEqual(["renamed"]); await pause(); put(x, []); await pause(); await f.settle();
     return f;
   };
   for (const [who, other] of [["Asha", "Ben"], ["Ben", "Asha"]] as const) {
-    const always = asksAlways[road]!.includes(who), title = `an entry ${who} deletes with a clock five minutes behind, after ${other} renamed it: it stays gone`;
-    it(`${title}${always ? " on every device" : ", and nobody is asked"}`, async () => {
-      const f = await deleted(who);
-      for (const d of f.all) { expect.soft(texts(d), d.name).toEqual([]); if (!always) expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
+    it(`an entry ${who} deletes with a clock five minutes behind, after ${other} renamed it: it stays gone, and nobody is asked`, async () => {
+      for (const d of (await deleted(who)).all) { expect.soft(texts(d), d.name).toEqual([]); expect.soft(asks(d), `${d.name} is asked`).toEqual([]); }
     });
-    // quarantine: srinivas until 2027-03-31: (2026-12-24) asks too much when a clock is wrong or a device was away; nothing lost. Only the question; the case above holds the rest.
-    if (always) it.fails(`${title}, and nobody is asked`, async () => { for (const d of (await deleted(who)).all) expect(asks(d), `${d.name} is asked`).toEqual([]); });
   }
 });

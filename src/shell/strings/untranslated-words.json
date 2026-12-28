@@ -1,7 +1,15 @@
 {
  "ar": [
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "de": [
   "Text",
@@ -12,16 +20,32 @@
   "New York",
   "London",
   "Budget",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "es": [
   "{kind}, {kb} KB{from}",
   "Apps",
   "Manual",
   "widgets",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "fr": [
   "actions",
@@ -35,15 +59,31 @@
   "Budget",
   "modes",
   "widgets",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "hi": [
   "{kind}, {kb} KB{from}",
   "Ingredients",
   "Linked from",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "id": [
   "{kind}, {kb} KB{from}",
@@ -51,26 +91,58 @@
   "New York",
   "London",
   "Tokyo",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "ja": [
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "kn": [
   "{kind}, {kb} KB{from}",
   "Ingredients",
   "Linked from",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "mr": [
   "{kind}, {kb} KB{from}",
   "Ingredients",
   "Linked from",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "pt": [
   "Relay: {relay}",
@@ -78,29 +150,69 @@
   "Apps",
   "Manual",
   "widgets",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "ru": [
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "ta": [
   "{kind}, {kb} KB{from}",
   "Ingredients",
   "Linked from",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "te": [
   "{kind}, {kb} KB{from}",
   "Ingredients",
   "Linked from",
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ],
  "zh": [
-  "While an app of the workspace is open, the person can copy, print, share and export what they see. Locking the device or erasing ends that, but doesn't take back what already left.",
-  "While you have an app of the workspace open, you can copy, print, share and export what you see. If the device is locked or erased, that ends, but what already left isn't taken back."
+  "Markdown and CSV (ZIP)",
+  "A ZIP of notes and tables: Utopia's own export, or a folder from Obsidian, Bear or another app, zipped.",
+  "That ZIP holds ZIPs inside ZIPs, more than {n} deep, so it was not opened.",
+  "That ZIP holds more than {n} files, too many to read.",
+  "That ZIP unpacks to more than {mb} MB, too much to read here. Export it in smaller parts.",
+  "That ZIP couldn't be read: it is damaged, or not a ZIP.",
+  "Already in {name}, left as it is: {things}.",
+  "Export everything as a ZIP",
+  "Pages as Markdown and lists as CSV, with pictures. Made for Notion's Import and most notes apps. Colours, views and formulas are not in it.",
+  "drawings"
  ]
 }

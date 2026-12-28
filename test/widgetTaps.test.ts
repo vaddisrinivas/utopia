@@ -11,7 +11,7 @@ const widgetOf = (name: string) => ({
 });
 vi.mock("@utopia/util/store", () => ({ ls: () => ({ getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) }), readJson: (k: string, fallback: unknown) => (store.has(k) ? JSON.parse(store.get(k)!) : fallback) })); // the widget code reads stored JSON through readJson
 vi.mock("@utopia/device/device", () => ({ library: { all: () => [], granted: () => [], onSave: () => () => undefined, pinned: () => [] } }));
-vi.mock("@utopia/util/libraryPort", () => ({ library: { all: () => [], granted: () => [], onSave: () => () => undefined, pinned: () => [] } }));
+vi.mock("@utopia/util/libraryPort", () => ({ isOurs: () => false, library: { all: () => [], get: (id: string) => (id === "habits" ? { utopia: { id } } : undefined), granted: () => [], onSave: () => () => undefined, pinned: () => [] } }));
 vi.mock("@utopia/device/voice", () => ({ names: () => ({}), SHELL: "utopia", voice: async (a: { action: string }) => (ran.push(a.action), { ok: true, text: "Done" }) }));
 vi.mock("@utopia/runtime/contributes", () => ({ contributors: () => [], shortcutsOf: () => [] }));
 vi.mock("@utopia/device/widgetNodes", () => ({ widgetsSnapshot: () => ({ v: 1, at: 0, widgets: [] }) }));
@@ -19,6 +19,7 @@ vi.mock("@utopia/device/home", () => ({ widgetSnapshot: () => ({ v: 1, at: 0, ap
 vi.mock("@utopia/runtime/page", () => ({ page: { on: () => () => undefined } }));
 vi.mock("@utopia/native/widgetPics", () => ({ withPictures: async (x: unknown) => x }));
 vi.mock("@utopia/native/reminders", () => ({ tell: () => undefined }));
+vi.mock("@utopia/sync/applock", () => ({ onLocks: () => () => undefined }));
 vi.mock("expo-router", () => ({ router: { push: () => undefined } }));
 vi.mock("expo-widgets", () => ({ createWidget: (n: string) => widgetOf(n), addUserInteractionListener: (f: (e: object) => void) => (hears.push(f), { remove: () => undefined }) }));
 vi.mock("expo", async () => ({ requireOptionalNativeModule: () => ({ widgetProps: (n: string) => JSON.stringify({ tapped: stored[n] }) }), requireNativeView: () => () => null }));

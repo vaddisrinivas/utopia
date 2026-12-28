@@ -33,14 +33,19 @@ export const confirmFirst = (lines: string[], ok: string, run: () => unknown) =>
 export const dropQuestion = () => { pending = undefined; };
 /** The yes: the question goes, then what it asked about happens. */
 export const answered = async () => { const go = pending; dropQuestion(); tell(); await go?.run(); };
+/** Leaving while one's other devices may stay in it: what is changed here still goes to them, and through them to the others, so it says so first. */
+export const stayLines = (at: string) => (library.shareOf(at)?.role !== "owner" && library.syncConfig() ? [w("Your other devices that are in {name} stay in it. What you change here still reaches the others through them, until you leave there too.", { name: called(at) })] : []);
+export const leaveFirst = (at: string, go: () => unknown) => { const lines = stayLines(at); return lines.length ? confirmFirst(lines, w("Leave"), go) : go(); };
 /** The link to give someone: the ask-first one of a workspace, or one app's. */
 export const linkOf = (id: string) => { const c = library.shareOf(id)!; return wait(c.relay, id) ? "" : door.standing(id).invite?.link ?? (isIndex(id) ? "" : shareLink(c, BRAND.domain)); };
 
 type View = { at: string; c: NonNullable<ReturnType<typeof library.shareOf>>; owner: boolean; members: Record<string, Person>; st: ReturnType<typeof door.standing>; name: string };
 const roleLine = ({ at, c, owner, members }: View) => !library.shareSent(at) ? "" : owner ? (isIndex(at) ? w("You own this share. You decide who gets in and who can change it.") : w("You own this share. Anyone with the link sees its data; only editors you add can change it.")) : owner || members[c.me] ? w("Your role: {p1}.", { p1: may(c.role) }) : w("Waiting for the owner to add this device ({p1}). Until then you can only see it.", { p1: fingerprint(keyOf(c.key)) });
-const stuckLine = (s: string | undefined, name: string) => s === "update" ? w("Nothing new arrives in {name}: its owner's device needs a newer Utopia. Ask them to update it.", { name }) : s === "gone" ? w("The place where {name} was shared is gone.", { name }) : w("Nothing has come from the owner of {name} for a long time.", { name });
+const stuckLine = (s: string | undefined, name: string) => s === "gone" ? w("The place where {name} was shared is gone.", { name }) : w("Nothing has come from the owner of {name} for a long time.", { name });
 const offerTo = (at: string, m: string, members: Record<string, Person>) => one(m, { text: w("Waiting for {name} to accept. Until then you stay the owner. The offer ends {when}.", { name: person(at, m), when: moment(members[m]?.offer?.until ?? 0) }) });
 const mayTake = (x?: Person) => x?.standIn || x?.heir;
+/** This device said yes to an offer that still stands. */
+const saidYes = (x: Person | undefined, st: View["st"]) => !!st.said?.yes && st.said.until > Date.now() && st.said.until === x?.offer?.until;
 /** The offer this device hasn't answered yet. */
 const offeredTo = (x: Person | undefined, st: View["st"]) => !!x?.offer && x.offer.until > Date.now() && st.said?.until !== x.offer.until;
 /** The share handed over: offered by its owner, offered to this device, asked for by a stand-in, taken. */
@@ -60,18 +65,18 @@ const claimed = ({ at, c, owner, st, name }: View) => {
 };
 /** `stands`: who may be named as the stand-in, so never a device this owner manages; one that is named already can be taken back. */
 const memberRow = ({ at, c, owner }: View, m: string, { role, key, name, standIn }: Person) => ({
-  m, title: m === c.me ? w("This device") : `${name ? `${name} · ` : ""}Device ${fingerprint(key)}`, sub: standIn ? `${may(role)} · ${w("stand-in")}` : may(role),
-  manage: owner && m !== c.me ? [{ m, title: w("Remove {name}?", { name: name || `Device ${fingerprint(key)}` }), to: role === "editor" ? "viewer" : "editor", label: role === "editor" ? w("Make reader") : w("Make editor"), hand: one(isOn("workspaceShareAndHandOver"), { m }), stands: one(isOn("workspaceShareAndHandOver") && (standIn || !isManaged(at, m)), { stand: standIn ? w("No longer stand-in") : w("Make stand-in"), standTo: standIn ? "" : m }) }] : [],
+  m, title: m === c.me ? w("This device") : `${name ? `${name} · ` : ""}${w("Device {code}", { code: fingerprint(key) })}`, sub: standIn ? `${may(role)} · ${w("stand-in")}` : may(role),
+  manage: owner && m !== c.me ? [{ m, title: w("Remove {name}?", { name: name || w("Device {code}", { code: fingerprint(key) }) }), to: role === "editor" ? "viewer" : "editor", label: role === "editor" ? w("Make reader") : w("Make editor"), hand: one(isOn("workspaceShareAndHandOver"), { m }), stands: one(isOn("workspaceShareAndHandOver") && (standIn || !isManaged(at, m)), { stand: standIn ? w("No longer stand-in") : w("Make stand-in"), standTo: standIn ? "" : m }) }] : [],
 });
 /** The owner of a workspace invites, while that is switched on; into a single app people come by its link. */
 const mayInvite = ({ at, owner }: View) => owner && isIndex(at) && isOn("workspaceShareAndHandOver");
 const asksOf = (v: View) => Object.entries(v.owner && (!isIndex(v.at) || mayInvite(v)) ? library.shareAsks(v.at) : {});
 const shareCard = (v: View) => {
-  const { at, c, owner, members, st, name } = v, said = st.said?.yes && st.said.until === members[c.me]?.offer?.until ? w("You become the owner when their device has seen your answer") : "", no = wait(c.relay, at) || said, link = linkOf(at);
+  const { at, c, owner, members, st, name } = v, said = saidYes(members[c.me], st) ? w("You become the owner when their device has seen your answer") : "", no = wait(c.relay, at) || said, link = linkOf(at);
   return {
     owner, link, stays: staysBehind(), copy: one(link), wait: one(no, { text: no }), stop: owner ? w("Stop sharing") : w("Leave"), role: roleLine(v), ...handing(v), claim: claimed(v),
     invite: one(mayInvite(v) && !no && !st.invite), inviting: one(st.invite, { text: w("This lets someone ask to join. You decide who gets in. It ends {when}.", { when: moment(st.invite?.until ?? 0) }), copy: one(link) }),
-    stuck: one(!owner && st.stuck, { text: `${stuckLine(st.stuck, name)} ${w("What you have stays here, your changes too. You can go on alone, or share your copy anew as its owner. The others then need a new invitation.")}` }),
+    stuck: one(!owner && st.stuck).map(() => { const anew = one(!isIndex(at) || isOn("workspaceShareAndHandOver")); return { anew, text: `${stuckLine(st.stuck, name)} ${anew.length ? w("What you have stays here, your changes too. You can go on alone, or share your copy anew as its owner. The others then need a new invitation.") : w("What you have stays here, your changes too. You can go on alone.")}` }; }),
     asks: asksOf(v).filter(([, a]) => !forGroup(at, a.inv)).map(([m, a]) => ({ m, title: `${a.name ? `${a.name} · ` : ""}${w("Device {code} asks to join", { code: fingerprint(a.key) })}` })),
     noHeir: textIf(owner && isIndex(at) ? noHeir(at.slice(3)) : ""),
     members: Object.entries(members).sort(([, a], [, b]) => +(b.role === "owner") - +(a.role === "owner")).map(([m, x]) => memberRow(v, m, x)),

@@ -4979,39 +4979,39 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "mac": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     },
     "wearos": {
      "cell": "missing",
@@ -5031,7 +5031,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-audio)"
+     "ev": "packages/native/device.ts (expo-audio, expo-modules-core)"
     }
    }
   },
@@ -7897,7 +7897,7 @@
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-modules-core)"
+     "ev": "src/parts/sms/ops.ts (expo-modules-core)"
     },
     "ipados": {
      "cell": "n/a",
@@ -7905,7 +7905,7 @@
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-modules-core)"
+     "ev": "src/parts/sms/ops.ts (expo-modules-core)"
     },
     "mac": {
      "cell": "n/a",
@@ -9408,7 +9408,7 @@
     },
     "web": {
      "cell": "missing",
-     "ev": "packages/native/ar.ts"
+     "ev": "src/parts/ar/ops.ts"
     },
     "mac": {
      "cell": "n/a",
@@ -12788,6 +12788,70 @@
   },
   {
    "kind": "capability",
+   "id": "first",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/sys/first.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/sys/first.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
    "id": "flows",
    "feature": "shell",
    "api": {},
@@ -14992,6 +15056,70 @@
     "headset": {
      "cell": "web",
      "ev": "src/shell/sys/removed.ts"
+    }
+   }
+  },
+  {
+   "kind": "capability",
+   "id": "report",
+   "feature": "shell",
+   "api": {},
+   "fine": {
+    "android": {
+     "cell": "native",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "ios": {
+     "cell": "native",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "ipados": {
+     "cell": "native",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "web": {
+     "cell": "web",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "mac": {
+     "cell": "web",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "windows": {
+     "cell": "web",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "linux": {
+     "cell": "web",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "tvAndroid": {
+     "cell": "native",
+     "ev": "src/shell/sys/report.ts"
+    },
+    "tvos": {
+     "cell": "fallback",
+     "ev": "mirrored from a phone"
+    },
+    "wearos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "watchos": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "auto": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "carplay": {
+     "cell": "missing",
+     "ev": "not the runtime"
+    },
+    "headset": {
+     "cell": "web",
+     "ev": "src/shell/sys/report.ts"
     }
    }
   },

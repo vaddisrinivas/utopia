@@ -20,7 +20,7 @@ const ERROR_SCREEN = /Something went wrong|This app couldn't open|App not found|
 
 const want = new Set(env("CRAWL_APPS", "").split(",").filter(Boolean)), family = env("CRAWL_FAMILY", "");
 const manifest = (id: string) => { try { const j = JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")); return { name: j.name as string, utopia: { id, category: j.utopia?.category as string | undefined } }; } catch { return undefined; } };
-const jobs = appJobs().filter((j) => {
+const jobs = appJobs(want.size > 0).filter((j) => {
   if (want.size && !want.has(j.id) && !want.has(j.id.replace("system/", ""))) return false;
   if (!family) return true;
   const m = manifest(j.id); return !!m && familyOf(m).id === family;

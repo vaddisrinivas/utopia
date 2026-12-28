@@ -36,3 +36,7 @@ One door means consent, limits, logging and plain errors are written once, and a
 - L06 owns `packages/runtime/capabilities.ts` and the `data.*`/`file.read` handlers; L08 owns `packages/runtime/appsettings*` for `config.*`; L07 owns `packages/spec/` for the data-migration and deprecation fields.
 - Core stays frozen ([ADR 0059](0059-core-freeze.md)): all changes are in packages, none in `src/renderer`, `src/a2ui`, `src/app`.
 - Old direct calls stay until each lane's callers move; a test counts remaining direct storage calls and only goes down.
+
+## Update 2026-12-27
+
+`compute.run` and `compute.gpu` compute in place: the worker pool and the GPU port (`packages/capabilities/compute/pool.ts`, `gpu.ts`) are removed, since nothing ever passed a worker or a GPU in. Names, arguments and answers are unchanged.

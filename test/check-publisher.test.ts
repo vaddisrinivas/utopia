@@ -1,6 +1,6 @@
 // A release must not ship app files signed by another key than the pinned one: installed apps would refuse every one of them.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -24,3 +24,9 @@ it.each([["list", throwaway.secret, pinned.secret], ["app file", pinned.secret, 
   expect(r.stderr).toContain("not signed by the pinned publisher");
 }, 60_000);
 it("fails a build with no app list", () => expect(check(mkdtempSync(join(tmpdir(), "dist-"))).status).toBe(1), 60_000);
+
+it("runs in the GitHub deploy, before anything is uploaded", () => {
+  const yml = readFileSync(".github/workflows/pages.yml", "utf8"), at = yml.indexOf("scripts/check-publisher.mts dist");
+  expect(at).toBeGreaterThan(yml.indexOf("expo export -p web"));
+  expect(at).toBeLessThan(yml.indexOf("actions/upload-pages-artifact"));
+});

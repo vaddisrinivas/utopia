@@ -12,6 +12,7 @@ import { keygen, verify } from "@utopia/spec/sign";
 import { build, steps, sums } from "../scripts/custom.mts";
 
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), Platform: { OS: "web" }, Alert: {}, AppState: {}, Linking: {}, Share: {} }));
+vi.mock("expo-router", () => ({ router: {} })); // Diagnostics opens another screen
 vi.doMock("expo-localization", () => ({ getLocales: () => [{ languageCode: "de" }] })); // the phone is set to German
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const store = new Map<string, string>();
@@ -142,6 +143,20 @@ describe("the command", () => {
     const sig = JSON.parse(readFileSync(join(out, "SHA256SUMS.sig.json"), "utf8"));
     expect(verify(sig)).toBe(k.key);
   });
+  it("a Mac build takes only its own app, not another brand's beside it", () => {
+    const k = keygen(), out = build({ profile: { ...preset("family"), platforms: ["mac-dmg"] }, secret: k.secret, log: () => undefined, exec: () => {
+      const name = JSON.parse(readFileSync("brand.json", "utf8")).name as string;
+      for (const n of [name, "Other"]) { mkdirSync(`dist-mac/${n}.app`, { recursive: true }); writeFileSync(`dist-mac/${n}.app/x`, n); writeFileSync(`dist-mac/${n}.dmg`, n); }
+      return 0;
+    } }), text = readFileSync(join(out, "SHA256SUMS"), "utf8");
+    expect(text).toMatch(/mac\/.*\.dmg/);
+    expect(text).not.toContain("Other");
+  });
+  it("built again, the folder holds and lists only what this build made", () => {
+    const k = keygen(), go = () => build({ profile: { ...preset("family"), platforms: ["web"] }, secret: k.secret, log: () => undefined, exec: (_c: string, a: string[]) => { if (a.includes("export")) { mkdirSync("dist", { recursive: true }); writeFileSync("dist/index.html", "<html>"); } return 0; } });
+    writeFileSync(join(go(), "Old.apk"), "an earlier build");
+    expect(readFileSync(join(go(), "SHA256SUMS"), "utf8")).not.toContain("Old.apk");
+  });
   it("a failed step still puts brand.json back, and a leftover original stops the next build", () => {
     const k = keygen();
     expect(() => build({ profile: ok, secret: k.secret, log: () => undefined, exec: () => 1 })).toThrow(/failed/);
@@ -182,7 +197,7 @@ describe("the app enforces its manifest", () => {
       vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", JSON.stringify(s));
     } else vi.stubEnv("EXPO_PUBLIC_UTOPIA_BUILD", "");
     store.clear();
-    return { b: await import("@utopia/net/build"), pol: await import("@utopia/net/egress"), perms: await import("@utopia/runtime/perms"), ai: await import("@utopia/ai/ai"), routes: await import("@utopia/sync/routes"), dev: await import("@utopia/device/device"), conns: await import("@utopia/runtime/connectors"), bundle: await import("@utopia/device/bundle"), strings: await import("../src/shell/strings") };
+    return { b: await import("@utopia/net/build"), pol: await import("@utopia/net/egress"), perms: await import("@utopia/runtime/perms"), ai: await import("@utopia/ai/ai"), routes: await import("@utopia/sync/net/race"), dev: await import("@utopia/device/device"), conns: await import("@utopia/runtime/connectors"), bundle: await import("@utopia/device/bundle"), strings: await import("../src/shell/strings") };
   };
   afterEach(() => vi.unstubAllEnvs());
   it("a build's fileKB and bridgeKB only lower the stock limits", async () => {
@@ -228,7 +243,7 @@ describe("the app enforces its manifest", () => {
     expect(ai.client("k", "m", "https://my.ai/v1")).toBeNull();
     const tried: string[] = [];
     const run = Object.fromEntries(["nearby", "relay", "nostr", "folder"].map((r) => [r, () => (tried.push(r), Promise.resolve(false))]));
-    await routes.climb(["nearby", "relay", "nostr", "folder"], run);
+    await routes.climbRace(["nearby", "relay", "nostr", "folder"], run);
     expect(tried).toEqual(["relay"]);
     conns.setBuiltIns({ github: { id: "github", name: "GitHub", base: "https://api.github.com", auth: { type: "none" }, ops: {} } as never, notion: { id: "notion", name: "Notion", base: "https://api.notion.com", auth: { type: "none" }, ops: {} } as never });
     expect((await conns.usesOf("a", ["github", "notion"])).map((u: { key: string }) => u.key)).toEqual(["github"]);

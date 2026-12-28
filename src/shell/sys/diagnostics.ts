@@ -6,6 +6,7 @@ import { library } from "@utopia/device/device";
 import { CONTRACTS } from "@utopia/runtime/contracts.gen";
 import { diagnostics as report, events } from "@utopia/device/log";
 import { saveDiagnostics } from "@utopia/device/diagFile";
+import "./nav";
 import { command } from "../commands";
 import { ops, provide, system } from "../capabilities";
 

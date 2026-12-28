@@ -47,6 +47,10 @@ describe("workflow blocks", () => {
     const a = { alias: "Short", id: "short", trigger: { platform: "time", at: "07:00" }, action: { service: "notify.notify", data: { message: "hi" } } };
     expect(round(a)).toMatchObject({ triggers: [{ trigger: "time", at: "07:00" }], actions: [{ action: "notify", data: { message: "hi" } }] });
   });
+  it("a condition that asks for an empty field keeps asking for it", () => {
+    const a = { alias: "x", triggers: [{ trigger: "time", at: "08:00" }], conditions: [{ condition: "state", attribute: "notes", state: "" }], actions: [{ action: "notify", data: { message: "hi" } }] };
+    expect(round(a).conditions).toEqual(a.conditions);
+  });
   it("an empty workspace is an empty automation", () => expect(toAutomation({})).toEqual({}));
   it("layout lives under ui, which the engine and the YAML box carry untouched", () => {
     const a = { ...round(BIG), ui: { hash: fingerprint(BIG), blocks: { x: 1 } } };

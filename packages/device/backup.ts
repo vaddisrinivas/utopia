@@ -1,11 +1,12 @@
+import { AppState } from "react-native";
 import { UserError, w } from "@utopia/util/say";
 import { parseJson, tryParse } from "@utopia/util/json";
 import { localDay } from "@utopia/util/date";
 import type { JsonObject } from "@utopia/a2ui";
-import { comesShut, isHeldBack, isSealed, isShut, unfinished, wouldLockOut } from "@utopia/sync/applock";
+import { comesShut, isHeldBack, isSealed, isShut, opensWith, unfinished, wouldLockOut } from "@utopia/sync/applock";
 import { library } from "@utopia/util/libraryPort"; import { onSaveFailed } from "@utopia/net/failed";
 import { counts, dropData, keepOpen, notStored, putData, raw, whichNewer } from "@utopia/device/device";
-import { filesIn, homeFolders, type Snapshot } from "@utopia/sync/folder";
+import { filesIn, homeFolders, Unopened, type Snapshot } from "@utopia/sync/folder";
 import type { HomeFolder } from "@utopia/util/homeFolder";
 import { only, type FieldsIn } from "@utopia/util/snapshot";
 import { HOMES } from "@utopia/device/home";
@@ -19,9 +20,9 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { differ, union } from "@utopia/runtime/session/crdt";
 import { plain } from "@utopia/runtime/session/counted";
-import { open, seal, space } from "@utopia/runtime/session/sync";
+import { open, seal } from "@utopia/runtime/session/sync";
 import { fileSpaces, noteFor, takeNote } from "@utopia/sync/devicesync";
-import { pickText, sendFile } from "@utopia/sync/files";
+import { sendFile } from "@utopia/sync/files";
 import { isObj } from "@utopia/util/obj";
 import { managedApps, managedIds, withoutManaged } from "@utopia/net/manage";
 import { ls } from "@utopia/util/store";
@@ -33,7 +34,7 @@ import { ls } from "@utopia/util/store";
  */
 export type Backup = Pick<Snapshot, FieldsIn<"backup">> & { utopia: "backup"; v: 1; at: number; pinned: string[]; folders: HomeFolder[]; home?: string; left?: LeftOut[]; workspace?: number; unsealed?: string[]; past?: true }; // `workspace`: apps of a managed workspace that are not in it; `past`: a point in History, never in a file; older files have no folders or locks; `left` is never in a file: what reading it set apart
 /** An app today's check refuses: never opened or granted, its file and data kept as they came. */
-export type LeftOut = { id: string; name: string; pkg: unknown; data?: unknown; lock?: unknown };
+export type LeftOut = { id: string; name: string; pkg: unknown; data?: unknown; lock?: unknown; ring?: object };
 
 
 /** Apps as a backup file holds them (spec 2): the library and the sync store hold them as they run, which parseBackup leaves out as an old format. */
@@ -52,8 +53,8 @@ export function makeBackup(): Backup {
   return { utopia: "backup", v: 1, at: Date.now(), ...s, folders: s.folders ?? [], apps: fileApps(s.apps), pinned: library.pinned().filter((id) => !theirs.has(id)), home: ls().getItem("utopia:home") ?? undefined, ...(workspace && { workspace }), ...(unsealed.length && { unsealed, data: out(s.data), locks: out(s.locks) }) };
 }
 
-/** The locked apps a backup can't give back: no key wrapped by a sync code is in it (row 431). */
-export const shutIn = (b: Pick<Backup, "apps" | "data" | "locks">) => Object.keys(b.apps).filter((id) => (isSealed(b.data[id]) || b.locks?.[id]) && typeof (b.locks?.[id] as { w?: unknown } | undefined)?.w !== "string");
+/** The locked apps a backup can't give back: no key in it, wrapped by a sync code that is here, opens them (row 431). */
+export const shutIn = (b: Pick<Backup, "apps" | "data" | "locks">) => Object.keys(b.apps).filter((id) => (isSealed(b.data[id]) || b.locks?.[id]) && !opensWith(id, b.data[id], b.locks, new Map()));
 /** Said before a backup is saved, by app name; "" when there are none. */
 export function shutText(b: Pick<Backup, "apps" | "data" | "locks">): string {
   const names = shutIn(b).map((id) => library.get(id)?.name ?? id).join(", ");
@@ -70,28 +71,26 @@ export const backupName = (d = new Date()) => `utopia-backup-${localDay(d.getTim
 
 /**
  * "Encrypt with my sync code": a key of its own from your sync code (not the relay's or the vault's), so any device of yours opens it.
- * New backups use the v2 key (Argon2id then labelled HKDF, sync.ts `space2`, marked `k: 2`); an older sealed file (no `k`) still opens under the v1 key.
+ * Argon2id then labelled HKDF (sync.ts `space2`), marked `k: 2`. A sealed file without it is from an older version: it is left as it is and said so (ADR 0199).
  */
-const backupKeys = (v2 = true) => {
-  const code = library.vaultCode();
-  return v2 ? fileSpaces(code).map((k) => hkdf(sha256, k, undefined, utf8ToBytes("utopia/backup/v2"), 32)) : [sha256(new Uint8Array([...space(code).key, 4]))];
-};
+const backupKeys = () => fileSpaces(library.vaultCode()).map((k) => hkdf(sha256, k, undefined, utf8ToBytes("utopia/backup/v2"), 32));
 /** The file's text: the backup as is, or `sealed` (its `at` still readable, for the date). Indented for a person; `indent` 0 for the copy the device keeps. */
 export const backupText = (sealed = false, indent = 1, b = makeBackup()) => JSON.stringify(sealed ? sealBackup(b.at, b) : b, null, indent);
 /** `recovery`: the earlier and current keys for the recovery key alone, so that this one file opens with it (ADR 0168). */
 const sealBackup = (at: unknown, b: unknown) => ({ utopia: "backup", v: 1, k: 2, at, sealed: seal(backupKeys()[0], b), recovery: noteFor(library.vaultCode())?.note });
-/** A stored backup with its inner seal under today's key; the same text when it has none, or has it already. Throws when no key here opens it. */
+/** A stored backup with its inner seal under today's key; the same text when it has none, has it already, or is from an older version. Throws when no key here opens it. */
 export function renewSeal(text: string): string {
   const b = tryParse<unknown>(text, null);
-  if (!isObj(b) || typeof b.sealed !== "string") return text;
-  if (b.k === 2 && b.recovery) try { open(backupKeys()[0], b.sealed); return text; } catch { /* an earlier key */ }
-  return JSON.stringify(sealBackup(b.at, unseal(b.sealed, b.k === 2)), null, 1);
+  if (!isObj(b) || typeof b.sealed !== "string" || b.k !== 2) return text;
+  if (b.recovery) try { open(backupKeys()[0], b.sealed); return text; } catch { /* an earlier key */ }
+  return JSON.stringify(sealBackup(b.at, unseal(b.sealed, b.k)), null, 1);
 }
-function unseal(sealed: string, k2: boolean): unknown {
+function unseal(sealed: string, k: unknown): unknown {
+  if (k !== 2) throw new UserError("This backup was made by an older Utopia, and this one can't open it. The file stays as it is");
   try {
-    for (const key of backupKeys(k2)) try { return open(key, sealed); } catch { /* sealed before the key changed */ }
+    for (const key of backupKeys()) try { return open(key, sealed); } catch { /* sealed before the key changed */ }
   } catch { /* no sync code here: no key to try */ }
-  throw new UserError("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.");
+  throw new Unopened("This backup is encrypted with another sync code. Join your other devices with that code (Settings → Storage), then try again.", sealed);
 }
 /** The last backup no key here opened, when the recovery key could: the note beside it, and how to try again. */
 let shut: { note: string; again: () => Backup | Promise<Backup> } | undefined;
@@ -106,7 +105,15 @@ export async function openWithKey(text: string): Promise<Backup> {
 
 /** Reads a backup file; every app must be a valid package with an intact signature (a backup file is untrusted input). */
 const asMade = ({ workspace: n, unsealed: u }: Record<string, unknown>) => ({ ...(Number(n) > 0 && { workspace: Number(n) }), ...(Array.isArray(u) && { unsealed: u as string[] }) }); const emptied = (b: Backup, id: string) => !b.data[id] && !b.unsealed?.includes(id); // emptied: false for entries the file could not hold: what is here stays
-export function parseBackup(text: string): Backup {
+export function parseBackup(text: string): Backup { const r = reading(text); for (;;) { const x = r.next(); if (x.done) return x.value; } }
+/** The same, only to look (backupProve.ts): the screen gets its turn before each app, and no recovery key is asked for. */
+export async function look(text: string): Promise<Backup> { const r = reading(text, true); for (;;) { const x = r.next(); if (x.done) return x.value; await rest(); } }
+/** The screen's turn. In the background there is none to draw, and Android stops timers there. */
+export const rest = async () => { if (AppState.currentState !== "background") await new Promise<void>((ok) => setTimeout(ok, 0)); };
+/** A locked app's earlier keys (`<id>#<key id>`). */
+export const ringOf = (locks: unknown, id: string) => Object.fromEntries(Object.entries(isObj(locks) ? locks : {}).filter(([r]) => r.startsWith(`${id}#`)));
+/** The file's own fields, unsealed; throws when it isn't a backup this Utopia reads. */
+function fieldsOf(text: string, only: boolean) {
   let b: unknown;
   try {
     b = JSON.parse(text);
@@ -114,36 +121,39 @@ export function parseBackup(text: string): Backup {
     throw new UserError(text.trimStart().startsWith("{") ? "This backup file is damaged or cut short" : "That isn't a Utopia backup");
   }
   if (isObj(b) && b.utopia === "backup" && typeof b.sealed === "string") {
-    try { b = unseal(b.sealed, b.k === 2); } catch (e) { waitForKey((b as { recovery?: unknown }).recovery, () => parseBackup(text)); throw e; }
+    try { b = unseal(b.sealed, b.k); } catch (e) { if (!only) waitForKey((b as { recovery?: unknown }).recovery, () => parseBackup(text)); throw e; }
   }
   b = plain(b);
   if (isObj(b) && b.utopia === "backup" && Number(b.v) > 1) throw new UserError("This backup was made by a newer Utopia. Update Utopia, then restore it");
   if (!isObj(b) || b.utopia !== "backup" || b.v !== 1 || !isObj(b.apps)) throw new UserError("That isn't a Utopia backup");
-  const apps: Backup["apps"] = {}, left: LeftOut[] = [], held = (x: unknown, id: string) => (isObj(x) ? x[id] : undefined);
-  for (const [id, p] of Object.entries(b.apps)) {
-    let pkg;
-    try {
-      pkg = parsePackage(p);
-    } catch (e) { // one app must not stop the others; a wrong id or a broken signature still refuses the whole file
-      let made: Signed & { utopia?: { id?: string } };
-      try { made = (isObj(p) && p.spec ? v2to1(p) : p) as typeof made; } catch { throw e; }
-      if (made?.utopia?.id !== id) throw e;
-      admit(made, "");
-      left.push({ id, name: typeof made.name === "string" ? made.name : id, pkg: p, data: held(b.data, id), lock: held(b.locks, id) });
-      continue;
-    }
+  return b;
+}
+/** An app today's check refuses must not stop the others; a wrong id or a broken signature still refuses the whole file. */
+function refused(id: string, p: unknown, e: unknown, b: Record<string, unknown>): LeftOut {
+  let made: Signed & { utopia?: { id?: string } }; const held = (x: unknown) => (isObj(x) ? x[id] : undefined);
+  try { made = (isObj(p) && p.spec ? v2to1(p) : p) as typeof made; } catch { throw e; }
+  if (made?.utopia?.id !== id) throw e;
+  admit(made, "");
+  return { id, name: typeof made.name === "string" ? made.name : id, pkg: p, data: held(b.data), lock: held(b.locks), ring: ringOf(b.locks, id) };
+}
+function* reading(text: string, only = false): Generator<void, Backup> {
+  const b = fieldsOf(text, only), apps: Backup["apps"] = {}, left: LeftOut[] = [];
+  for (const [id, p] of Object.entries(b.apps as object)) {
+    let pkg; yield;
+    try { pkg = parsePackage(p); } catch (e) { left.push(refused(id, p, e, b)); continue; }
     if (pkg.utopia.id !== id) throw new UserError("{name} is filed under the wrong id", { name: pkg.name });
     admit(pkg as Signed, "");
     apps[id] = pkg;
   }
-  const mapOf = (x: unknown, ok: (v: unknown) => boolean) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([id, v]) => apps[id] && ok(v)));
+  const mapOf = (x: unknown, ok: (v: unknown) => boolean, of = (id: string) => id) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([id, v]) => apps[of(id)] && ok(v)));
   const strings = (x: unknown) => (Array.isArray(x) ? x.filter((i): i is string => typeof i === "string") : []);
   const read: { [K in FieldsIn<"backup">]-?: NonNullable<Snapshot[K]> } = { // each field the table puts in a backup is checked here, or this does not compile
     apps, // checked above
     order: [...new Set([...strings(b.order), ...Object.keys(apps)])].filter((id) => apps[id]),
     data: mapOf(b.data, isObj) as Backup["data"], grants: mapOf(b.grants, (g) => g === true) as Backup["grants"],
     folders: homeFolders(b.folders).map((f) => ({ ...f, apps: f.apps.filter((id) => apps[id]) })),
-    locks: mapOf(b.locks, (l) => isObj(l) && Object.values(l).every((x) => typeof x === "string")) as NonNullable<Backup["locks"]>,
+    // with each app's earlier keys (`<id>#<key id>`): entries not saved since the key moved on open with one of those
+    locks: mapOf(b.locks, (l) => isObj(l) && Object.values(l).every((x) => typeof x === "string"), (r) => r.split("#")[0]) as NonNullable<Backup["locks"]>,
   };
   return { utopia: "backup", v: 1, at: Number(b.at) || 0, ...read, ...asMade(b), ...(left.length && { left }), pinned: strings(b.pinned).filter((id) => apps[id]), home: typeof b.home === "string" && b.home in HOMES ? b.home : undefined };
 }
@@ -162,7 +172,7 @@ export const preview = (b: Backup) => ({
 /** Keeps each app the file holds but today's check refuses, with its data, under `utopia:bad:` (as other unreadable data is), and says so. Throws if it can't be stored, before anything changes. */
 export function setAside(b: Backup) {
   for (const l of b.left ?? []) {
-    const text = JSON.stringify({ pkg: l.pkg, data: l.data, lock: l.lock }), first = `utopia:bad:backup:${l.id}`, had = ls().getItem(first);
+    const text = JSON.stringify({ pkg: l.pkg, data: l.data, lock: l.lock, ...(l.lock !== undefined && { ring: l.ring }) }), first = `utopia:bad:backup:${l.id}`, had = ls().getItem(first);
     const key = had === null || had === text ? first : `${first}#${bytesToHex(sha256(utf8ToBytes(text))).slice(0, 8)}`;
     ls().setItem(key, text);
     const title = w("{name} was left out of the restore", { name: l.name });
@@ -240,7 +250,7 @@ export function restoreBackup(b: Backup, how: "merge" | "replace") {
 export function restoreApp(b: Backup, id: string) {
   const pkg = b.apps[id], data = b.data[id], out = b.left?.find((l) => l.id === id);
   if (out) { setAside(b); throw new UserError("{name} doesn't pass today's checks, so it wasn't brought back; it is kept on this device", { name: out.name }); }
-  if (!pkg) throw new UserError("That app isn't in this backup");
+  if (!pkg || b.unsealed?.includes(id)) throw new UserError("That app isn't in this backup"); // unsealed: its lock was half done then, so the file has none of its data
   if (isSealed(data)) throw new UserError("That app is locked: restore the whole backup to bring its data back");
   library.keep(id, "Before a restore");
   if (!library.get(id)) library.install(pkg, "", false, true);
@@ -250,10 +260,4 @@ export function restoreApp(b: Backup, id: string) {
 }
 
 /** The file goes out the way a shared app does: a download on the web, the Share sheet on a phone. */
-export const exportBackup = (sealed = false) => sendFile(backupName(), backupText(sealed), "application/json", "Utopia backup");
-
-/** A file picker (the system's on a phone). null when nothing was picked. */
-export async function pickBackup(): Promise<Backup | null> {
-  const text = await pickText(["application/json"]);
-  return text == null ? null : parseBackup(text);
-}
+export const exportBackup = (sealed = false, text = backupText(sealed)) => sendFile(backupName(), text, "application/json", "Utopia backup");

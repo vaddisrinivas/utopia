@@ -4,6 +4,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { localDay } from "@utopia/util/date";
+import { keepScreens } from "@utopia/runtime/session/crdt";
 import { shareText } from "@utopia/runtime/session/shared";
 import { parseV1 } from "./support/v1";
 vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // these features may ship switched off
@@ -122,5 +124,30 @@ describe("one's own devices", () => {
   it("filled in differently on both, both are kept: that may ask", async () => {
     const { a, t } = await two(); for (const [d, unit] of [[a, "cups"], [t, "miles"]]) { on(d); put({ new: { ...BLANK, unit } }); }
     await round(a, t, a); on(a); expect(H().new.unit).toBe("cups"); on(t); expect(H().new.unit).toBe("miles"); expect([...asks(a), ...asks(t)].join()).toMatch(/new\/unit/);
+  });
+  it("filled in differently on both: the form where it is answered shows the answer, and the first word again after Undo; what was typed since stays", async () => {
+    const { a, t } = await two(); for (const [d, unit] of [[a, "cups"], [t, "miles"]] as const) { on(d); put({ new: { ...BLANK, goal: 4, unit } }); }
+    await round(a, t, a); on(a); const { id } = library.conflicts().find((c) => c.path === "habits/new/unit" && !c.done)!, q = () => library.conflicts().find((c) => c.id === id)!;
+    library.settle(id!, q().other === "miles" ? "other" : "keep"); expect(H().new).toEqual({ ...BLANK, goal: 4, unit: "miles" }); await round(a, t, a); on(a); expect(H().new.unit).toBe("miles");
+    library.settle(id!, "undo"); const first = H().new.unit; library.settle(id!, "merge", "cups or miles"); expect(H().new.unit).toBe("cups or miles"); library.settle(id!, "undo"); expect(H().new.unit).toBe(first);
+    put({ new: { ...BLANK, unit: "steps" } }); library.settle(id!, "keep"); expect(H().new.unit).toBe("steps");
+  });
+  it("a date the app put into the form itself that day is nobody's; another day, or a date in an entry, is asked about", async () => {
+    const { a } = await two(), id = "billable-hours", at = Date.now() - 864e5, day = (ms: number) => localDay(ms); on(a); library.install(parseV1(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))));
+    const q = (cell: string, other: string, row = ["data", id, "inv"]) => ({ id: cell + other, app: id, path: [...row.slice(1), cell].join("/"), row: JSON.stringify(row), cell, at, by: "x", keepAt: at + 1, keepBy: "y", other, keep: "2020-01-01", ids: other });
+    library.keepBoth([q("issued", day(at)), q("due", day(at + 14 * 864e5))] as never); expect(library.conflicts()).toEqual([]); expect(asks(a)).toEqual([]);
+    library.keepBoth([q("issued", day(at - 864e5)), q("due", day(at)), q("date", day(at), ["data", id, "logs"])] as never); expect(library.conflicts().map((c) => c.path.split("/").pop()).sort()).toEqual(["date", "due", "issued"]);
+  });
+});
+describe("a form, and what others do meanwhile", () => {
+  it("what a share brought is on its way to one's own second device at once", async () => {
+    const f = await people(true); on(f.b); add("ben"); await round(f.b); on(f.a); let soon = 0; const { library: a } = copies.get(f.a)!, was = a.syncSoon; a.syncSoon = (() => void soon++) as never;
+    await round(f.a); a.syncSoon = was; on(f.a); expect(H().habits.map((x) => x.id)).toContain("ben"); expect(soon).toBeGreaterThan(0);
+  });
+  it("an entry somebody moved to another list while it is edited here is still that entry", () => {
+    const row = { id: "x", name: "Milk" }, mine = { items: [row], done: [], ui: { editing: "x" }, draft: { ...row, name: "Oat milk" } }, theirs = { items: [], done: [{ ...row, bought: true }], ui: {}, draft: {} };
+    expect((keepScreens({ shop: theirs }, { shop: mine }) as unknown as { shop: typeof mine }).shop).toMatchObject({ draft: { id: "x", name: "Oat milk" }, ui: { editing: "x" } });
+    const twin = { shop: { ...mine, log: [row] } } as unknown as { shop: typeof mine }; // the id is in two lists, so its place in the other says nothing of a move
+    expect((keepScreens({ shop: { ...theirs, log: [row] } }, twin) as unknown as { shop: typeof mine }).shop.draft).toEqual({ name: "Oat milk" });
   });
 });

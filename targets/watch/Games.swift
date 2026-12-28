@@ -90,7 +90,7 @@ struct Sweetspot: View {
   @State private var score = 0
   @State private var zone = 0.5
   @State private var prev: Int?
-  private let sweep = Sweep()
+  @State private var sweep = Sweep() // kept when the list behind redraws for a new best
 
   var body: some View {
     let half = max(0.04, 0.16 - Double(score) * 0.008)
@@ -127,7 +127,7 @@ private final class World {
   var blocks: [(x: Double, y: Double)] = []
   var spawn = 0.0, last: Date?, score = 0, dead = false, reported = false
   func step(_ now: Date, _ px: Double) {
-    let dt = last.map { now.timeIntervalSince($0) } ?? 0
+    let dt = last.map { min(0.1, now.timeIntervalSince($0)) } ?? 0 // a lowered wrist is a pause, not one long step
     last = now
     guard !dead else { return }
     spawn -= dt
@@ -147,7 +147,7 @@ struct Drift: View {
   let again: () -> Void
   @State private var crown = 0.5
   @State private var prev: Int?
-  private let world = World()
+  @State private var world = World() // kept when the list behind redraws for a new best
 
   var body: some View {
     let px = 0.2 + crown * 0.6

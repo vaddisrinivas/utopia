@@ -8685,6 +8685,9 @@
      "type": "switch",
      "path": "/settings/dinnerNudge"
     }
+   ],
+   "x-utopia-real": [
+    "foods"
    ]
   },
   "permissions": [
@@ -13495,7 +13498,12 @@
         "@path": "/draft/shop"
        },
        "placeholder": "Add an item",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "add_shop"
+        }
+       }
       },
       {
        "id": "sh_add_i",
@@ -17446,7 +17454,12 @@
         "@path": "/ui/cq"
        },
        "placeholder": "e.g. dal",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "find_recipes"
+        }
+       }
       },
       {
        "id": "c_go_t",

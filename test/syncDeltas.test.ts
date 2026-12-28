@@ -80,7 +80,7 @@ const device = (who: string, r: ReturnType<typeof relay>, items: S[] = []) => {
   };
   return d;
 };
-const seenOf = () => { let rev = 0, tagged = false; return { get: () => rev, set: (x: number) => void (rev = Math.max(rev, x)), tagged: () => tagged, tag: () => void (tagged = true) }; };
+const seenOf = () => { let rev = 0; return { get: () => rev, set: (x: number) => void (rev = Math.max(rev, x)) }; };
 
 describe("deltas", () => {
   it("send only what changed: a small edit to a big library is a small blob", async () => {
@@ -305,7 +305,7 @@ describe("faults", () => {
     expect(() => openDelta(sp.key, blob, "f".repeat(32), 5)).toThrow();
     expect(() => openDelta(space2("other").key, blob, sp.id, 5)).toThrow();
     expect(() => openFor(sp, blob, 5)).toThrow(); // an older build asked to open it as a snapshot says "update this device"
-    expect(() => openDelta(sp.key, seal(sp.key, {}, sp.id, 5, "v2"), sp.id, 5)).toThrow(); // and a snapshot isn't taken as a delta
+    expect(() => openDelta(sp.key, seal(sp.key, {}, sp.id, 5, true), sp.id, 5)).toThrow(); // and a snapshot isn't taken as a delta
   });
 
   it("a relay that rolls back is refused by the revision the device remembers", async () => {

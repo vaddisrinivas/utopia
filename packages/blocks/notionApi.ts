@@ -6,6 +6,7 @@ import { utcDay } from "@utopia/util/date";
 import { appsToNotion } from "./convert";
 import type { Block, Database, Page, PropertySchema, PropertyValue, RichText } from "./notion";
 import { fnvHex4 } from "@utopia/util/hash";
+import { walk } from "./notionTree";
 
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{ status: number; headers: { get(k: string): string | null }; json(): Promise<unknown> }>;
 export type ApiOptions = { fetch?: FetchLike; base?: string; /** Minimum ms between requests (Notion allows about 3 a second). 0 in tests. */ gap?: number; sleep?: (ms: number) => Promise<void>; retries?: number };
@@ -96,6 +97,9 @@ export async function readDatabase(api: NotionApi, id: string): Promise<{ databa
   const database = await api.req<Database>("GET", `/databases/${id}`);
   const rows = await all<Page>(api, "POST", `/databases/${id}/query`, {});
   const out: Page[] = [];
+  for (const r of rows) for (const v of Object.values(r.properties) as (PropertyValue & { has_more?: boolean })[]) if (v.type === "relation" && v.has_more) { // a query gives the first 25 links only
+    v.relation = (await all<{ relation: { id: string } }>(api, "GET", `/pages/${r.id}/properties/${v.id}`)).map((x) => x.relation); v.has_more = false;
+  }
   for (const r of rows) { const children = await readBlocks(api, r.id); out.push(children.length ? { ...r, children } : r); }
   return { database, rows: out };
 }
@@ -219,18 +223,33 @@ function exportRun(api: NotionApi, o: ExportOptions) {
     const c: Created = { kind, id: r.id, title, url: r.url };
     state.ids[key] = c.id; created.push(c); await o.onCreate?.(c); await save(`made:${key}`);
   };
-  const appendBlocks = async (parentId: string, blocks: Block[]) => {
+  const appendBlocks = async (parentId: string, blocks: Block[], key: string) => { // `key`: where these blocks are in their page; the ids of each hundred are noted as it is sent, after a mark of what and where that was: a resumed export sends none twice, and one changed since is sent as it is now
     for (let i = 0; i < blocks.length; i += 100) {
-      const slice = blocks.slice(i, i + 100), pairs = slice.map((b) => [b, inline(b, skipped)] as const).filter(([, c]) => c);
+      const at = `${key}:${i}`, slice = blocks.slice(i, i + 100), pairs = slice.map((b) => [b, inline(b, skipped)] as const).filter(([, c]) => c);
       if (!pairs.length) continue;
-      const r = await api.req<{ results: { id: string }[] }>("PATCH", `/blocks/${parentId}/children`, { children: pairs.map(([, c]) => c) });
-      for (let j = 0; j < pairs.length; j++) if (pairs[j][0].children?.length && !inlineKids.has(pairs[j][0].type)) await appendBlocks(r.results[j].id, pairs[j][0].children!);
+      const children = pairs.map(([, c]) => c), sum = fnvHex4(JSON.stringify([parentId, children]));
+      if (state.ids[at]?.split(" ")[0] !== sum) {
+        const r = await api.req<{ results: { id: string }[] }>("PATCH", `/blocks/${parentId}/children`, { children });
+        state.ids[at] = [sum, ...r.results.map((x) => x.id)].join(" ");
+        if (blocks.length > 100 || key.includes("/") || slice.some((b) => b.children?.length)) await o.onState?.(state); // more is to come before the page is done
+      }
+      const made = state.ids[at].split(" ").slice(1);
+      for (let j = 0; j < pairs.length; j++) await under(made[j], pairs[j][0], `${at}/${j}`);
     }
+  };
+  /** What is inside a made block: appended, or for columns (made with their first two levels) looked for further in. */
+  const under = async (id: string, b: Block, key: string): Promise<void> => {
+    if (!b.children?.length) return;
+    if (!inlineKids.has(b.type)) return appendBlocks(id, b.children, key);
+    if (![...walk(b.children)].some((k) => !inlineKids.has(k.type) && k.children?.length)) return;
+    const made = await all<{ id: string }>(api, "GET", `/blocks/${id}/children`), kept = b.children.filter((k) => cleanBlock(k, []));
+    for (let j = 0; j < kept.length; j++) if (made[j]) await under(made[j].id, kept[j], `${key}/${j}`);
   };
   /** The blocks under a page made under `key`, once. */
   const fill = async (key: string, children: Block[] | undefined) => {
     if (!children?.length || has(`blocks:${key}`)) return;
-    await appendBlocks(state.ids[key], children);
+    await appendBlocks(state.ids[key], children, `sent:${key}`);
+    for (const k of Object.keys(state.ids)) if (k.startsWith(`sent:${key}:`)) delete state.ids[k];
     await save(`blocks:${key}`);
   };
   return { api, state, created, skipped, has, save, make, fill };
@@ -315,7 +334,7 @@ type JS = { type?: string; format?: string; enum?: unknown[]; items?: JS; proper
 export function appsToNotionJson(apps: UtopiaApp[] | Record<string, any>[], data: (app: any) => Record<string, unknown> = () => ({})): NotionExport {
   const out: NotionExport = { databases: [], pages: [] };
   for (const app of apps as any[]) {
-    if (app.utopia?.notion) { const x = appsToNotion([app]); out.databases.push(...x.databases); out.pages.push(...x.pages); continue; }
+    if (app.utopia?.notion) { const x = appsToNotion([app], data); out.databases.push(...x.databases); out.pages.push(...x.pages); continue; }
     const props = (app.utopia?.data?.schema?.properties ?? {}) as Record<string, JS>, d = data(app);
     for (const [list, js] of Object.entries(props)) {
       if (js.type !== "array" || js.items?.type !== "object" || !js.items.properties) continue;

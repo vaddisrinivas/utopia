@@ -24,8 +24,10 @@ export const allowed = (url: string, hosts: readonly string[]) => {
     return false;
   }
 };
+/** An address as a browser reads it: nothing below "!" in front, no tab or line break, a backslash is a slash. */
+const asRead = (url: string) => url.replace(/[\t\n\r]/g, "").replace(/^[^!-\uffff]+/, "").replace(/\\/g, "/");
 /** Local URIs (file:, blob:, data:, media:, relative paths, bundled assets) always load; anything else must be https from the app's hosts. */
-export const loadable = (url: string, hosts: readonly string[]) => /^(file|blob|data|media):/i.test(url) || (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url) && url !== "") || allowed(url, hosts);
+export const loadable = (from: string, hosts: readonly string[], url = asRead(from)) => /^(file|blob|data|media):/i.test(url) || (!/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(url) && url !== "") || allowed(url, hosts);
 export const useLoadable = () => { const hosts = useContext(KitHosts); return (url: string) => loadable(url, hosts); };
 /** Links in text open under openUrl's rule: web, mail and phone links only. */
 export const openLink = (url: string) => (/^(https?|mailto|tel):/i.test(url) && void Linking.openURL(url), false);

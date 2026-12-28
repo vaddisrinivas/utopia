@@ -57,6 +57,48 @@ describe("enter and exit", () => {
     expect(["utopia:density", "utopia:textScale", "utopia:lang"].map((k) => localStorage.getItem(k))).toEqual(["comfortable", null, null]);
   });
 
+  it("a mode entered from another puts back what that one changed, and leaving it brings the look from before both", async () => {
+    localStorage.setItem("utopia:theme", "light");
+    M.saveMode({ id: "read", name: "Read", theme: "system", look: { font: "serif" } });
+    const look = () => ["utopia:theme", "utopia:textScale", "utopia:font"].map((k) => localStorage.getItem(k));
+    M.saveMode({ ...M.SIMPLE, theme: "dark" });
+    await M.enterMode("simple");
+    await M.enterMode("Drive"); // no look of its own
+    expect(look()).toEqual(["light", null, null]);
+    await M.enterMode("simple");
+    await M.enterMode("read");
+    expect(look()).toEqual(["system", null, "serif"]);
+    await M.leaveMode();
+    expect(look()).toEqual(["light", null, null]);
+  });
+
+  it("closed while the second mode's commands run: leaving still brings back the look from before both", async () => {
+    localStorage.setItem("utopia:theme", "light");
+    M.saveMode({ id: "drive", name: "Drive", enter: [{ do: "sync_now" }] });
+    await M.enterMode("sleep");
+    void M.enterMode("drive", "you", () => new Promise(() => undefined)); // never answers: as if closed there
+    await vi.waitFor(() => expect(M.activeMode()?.id).toBe("drive"));
+    expect(localStorage.getItem("utopia:theme")).toBe("dark");
+    await M.leaveMode();
+    expect(localStorage.getItem("utopia:theme")).toBe("light");
+  });
+
+  it("what is changed or deleted is named exactly: Focus isn't Focus mode", async () => {
+    const { commandOf } = await vi.importActual<typeof import("../src/shell/commands")>("../src/shell/commands"), run = (id: string, p: object) => (commandOf(id) as unknown as { run(p: object): Promise<string> }).run(p), names = () => M.modes().map((m) => m.name);
+    M.saveMode({ id: "f1", name: "Focus mode", quiet: true });
+    expect(await run("make_mode", { name: "Focus", theme: "dark" })).toBe("Made Focus");
+    expect(M.modes().find((m) => m.id === "f1")).toEqual({ id: "f1", name: "Focus mode", quiet: true });
+    await run("delete_mode", { mode: "focus" });
+    expect(names()).toContain("Focus mode"); expect(names()).not.toContain("Focus");
+    await run("delete_mode", { mode: "focus" });
+    expect(names()).toContain("Focus mode");
+  });
+
+  it("a mode whose own name ends in mode is found by it", () => {
+    M.saveMode({ id: "s1", name: "Study mode" }), M.saveMode({ id: "s2", name: "Work mode" });
+    expect(["Study mode", "study", "Work mode", "work", "Sleep mode"].map((x) => M.modeOf(x)?.id)).toEqual(["s1", "s1", "s2", "work", "sleep"]);
+  });
+
   it("Simple: plain Home (no widgets or cards), quiet, bigger text; leaving puts everything back", async () => {
     expect(M.plainHome()).toBe(false);
     expect(M.showsWidget("notes")).toBe(true);

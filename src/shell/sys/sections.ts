@@ -7,7 +7,8 @@ import { ACTIONS, byCategory, listed, search, type Category } from "../settings/
 import { theme, DEFAULT_LOOK } from "@utopia/theme/theme";
 import expo from "../../../app.json";
 import { ago } from "@utopia/core/asof";
-import { library, whoAmI } from "@utopia/device/device";
+import { library } from "@utopia/device/device";
+import { deviceName } from "@utopia/runtime/descriptor";
 import { current, nameOf } from "@utopia/device/workspace";
 import { isLocked } from "@utopia/sync/applock";
 import { plan } from "@utopia/device/backups";
@@ -29,7 +30,7 @@ const n = (k: number, one: string, many: string) => w(k === 1 ? one : many, { n:
 const join = (...x: (string | false | undefined)[]) => x.filter(Boolean).join(" · ");
 /** Each group's one line is its live state (never the group's own name or a list of its sections): ADR 0053, docs/design/settings.md. */
 const NOW: Record<Category, () => string> = {
-  you: () => { const c = library.syncConfig(), k = c ? info(c).devices.length : 0; return join(...managers().map((m) => m.rules && !m.free && w("Managed by {name} · {group}", { name: m.rules.by, group: m.rules.name })), whoAmI(), k > 1 && n(k, "{n} device", "{n} devices")); },
+  you: () => { const c = library.syncConfig(), k = c ? info(c).devices.length : 0; return join(...managers().map((m) => m.rules && !m.free && w("Managed by {name} · {group}", { name: m.rules.by, group: m.rules.name })), deviceName(), k > 1 && n(k, "{n} device", "{n} devices")); },
   workspaces: () => nameOf(current(), w("Personal")),
   look: () => join(t(theme.mode === "dark" ? "appearance.dark" : "appearance.light"), theme.look.id !== DEFAULT_LOOK && t(`appearance.look.${theme.look.id}` as StringKey), langName(lang())),
   access: () => join(now("scale") !== "default" && w("{size} text", { size: t(`accessibility.scale.${now("scale")}` as StringKey) }), now("contrast") === "on" && w("High contrast"), now("eink") === "on" && w("E-ink")) || w("Standard text and contrast"),

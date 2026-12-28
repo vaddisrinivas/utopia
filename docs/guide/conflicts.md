@@ -7,7 +7,7 @@ summary: When two of your devices change the same thing, Utopia keeps both versi
 
 Sync never throws a version away. If two of your devices change the same thing before they meet (you edit a note on your phone and on your Mac, or one device deletes what the other edited), the newer change stays in place and Utopia keeps the other version beside it. It stays there, on every device, until you choose.
 
-**Counts:** if two devices change the same number apart and end on different numbers (one tapped **+1** once, the other twice), that is a conflict too: you see both and pick one. If both end on the same number (each tapped **+1** once, 5 became 6 on both), Utopia sees one value and doesn't ask: the count is 6, not 7. Put the number right by hand if both should count.
+**Counts:** if two devices change the same number apart and end on different numbers (one tapped **+1** once, the other twice), that is a conflict too: you see both and pick one. If both end on the same number (each tapped **+1** once, 5 became 6 on both), Utopia sees one value and doesn't ask: the count is 6, not 7. Put the number right by hand if both should count. Nearly every app that comes with Utopia avoids this: its **+1** is an entry of its own, so both taps count and nobody is asked.
 
 ## Where to find them
 

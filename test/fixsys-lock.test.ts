@@ -22,7 +22,7 @@ const { autoBackup, readSlot, setPlan, writeSlot } = await import("@utopia/devic
 it("IOS-17: a locked phone makes no key, writes none and keeps the copy it had", async () => {
   library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
   kc.locked = true;
-  writeSlot(backupText(false));
+  await writeSlot(backupText(false));
   const old = readSlot();
   setPlan({ seal: true });
   kc.writes = 0;
@@ -33,9 +33,9 @@ it("IOS-17: a locked phone makes no key, writes none and keeps the copy it had",
   kc.locked = false;
   expect(library.vaultCode()).toBeTruthy();
 });
-it("IOS-17: a copy that would not open is not stored over the good one", () => {
-  writeSlot(backupText(false));
+it("IOS-17: a copy that would not open is not stored over the good one", async () => {
+  await writeSlot(backupText(false));
   const old = readSlot();
-  expect(() => writeSlot("{}")).toThrow();
+  await expect(writeSlot("{}")).rejects.toThrow();
   expect(readSlot()).toBe(old);
 });

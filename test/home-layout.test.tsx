@@ -69,3 +69,8 @@ describe.each([[390, 844], [1280, 800]])("Home at %ix%i", (width) => {
     });
   });
 });
+
+it("the two columns give their sections the whole width: a phone gave a column at its start only what its words need, so a name beside an icon got one letter per line and the sections lay over each other", () => {
+  const all = JSON.stringify(JSON.parse(readFileSync("apps/system/start.utopia.json", "utf8")));
+  for (const id of ["colA", "colB"]) expect(all.match(new RegExp(`\\{"id":"${id}"[^}]*\\}`))?.[0], id).not.toContain('"align"');
+});

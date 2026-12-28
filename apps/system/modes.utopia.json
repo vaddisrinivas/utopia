@@ -69,7 +69,7 @@
         {"op": "add", "path": "/form/quiet", "value": {"@call": "if", "args": {"condition": {"@call": "eq", "args": {"a": {"@path": "/form/quiet"}, "b": "on"}}, "then": "", "else": "on"}}}
       ],
       "save": [
-        {"op": "native", "name": "sys.modes.save", "args": {"name": {"@path": "/form/name"}, "apps": {"@path": "/form/apps"}, "quiet": {"@path": "/form/quiet"}, "theme": {"@path": "/form/theme"}, "enter": {"@path": "/form/enter"}, "exit": {"@path": "/form/exit"}}}
+        {"op": "native", "name": "sys.modes.save", "args": {"id": {"@path": "/form/id"}, "name": {"@path": "/form/name"}, "apps": {"@path": "/form/apps"}, "quiet": {"@path": "/form/quiet"}, "theme": {"@path": "/form/theme"}, "enter": {"@path": "/form/enter"}, "exit": {"@path": "/form/exit"}}}
       ],
       "turnOn": [
         {"op": "native", "name": "sys.modes.trigger", "args": {"mode": {"@path": "/form/id"}, "when": {"@path": "/form/when"}, "is": {"@path": "/form/is"}}}

@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { sessionDoc, sessionInvite } from "../contracts/schemas";
 import { make, pack, read } from "@utopia/runtime/session/invite";
-import { docOf, logOf, presence } from "@utopia/runtime/session/session";
+import { docOf, logOf } from "@utopia/runtime/session/session";
 import { joinShare, newShare, shareText } from "@utopia/runtime/session/shared";
 import { keygen } from "@utopia/spec/sign";
 
@@ -45,18 +45,12 @@ describe("one invite", () => {
   });
 });
 describe("one session", () => {
-  it("is the roster, state and log of any kind, and never holds presence", () => {
-    const c = newShare("http://relay", "chess"), here = presence(30_000, () => t);
-    let t = 1000;
-    here.set("m1", { cursor: [1, 2] });
+  it("is the roster, state and log of any kind", () => {
+    const c = newShare("http://relay", "chess");
     const part = { members: { m1: { role: "owner" as const, key: c.owner } }, apps: { chess: {} }, data: { chess: { turn: "m1" } } };
     const doc = docOf(c, part, "play", logOf([{ id: "a", sid: "s", n: 1, by: "m1", type: "move", data: "e4" }]));
     expect(sessionDoc.safeParse(doc).success).toBe(true);
     expect(doc).toMatchObject({ kind: "play", transport: "turn", log: [{ seq: 0, by: "m1", kind: "move", data: "e4" }] });
-    expect(JSON.stringify(doc)).not.toContain("cursor");
-    expect(here.who()).toHaveLength(1);
-    t += 31_000;
-    expect(here.who()).toEqual([]); // gone with time, nothing kept
     expect(logOf([]).length).toBe(0);
   });
 });

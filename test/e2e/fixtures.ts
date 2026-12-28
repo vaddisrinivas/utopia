@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createServer, type RequestListener } from "node:http";
+import { keptFiles } from "../../scripts/lib/catalog";
 import { VIEWPORTS, type WebColumn } from "../journeys/journey";
 import { expect, test as base, type BrowserContext, type BrowserContextOptions, type Page } from "@playwright/test";
 
@@ -119,11 +120,11 @@ export const boardPage = () => {
 };
 
 export type Job = { id: string; route: string };
-/** Every app that ships: apps/*.utopia.json and apps/system/*, each with the route that opens it (the apps and crawl suites). */
-export const appJobs = (): Job[] => {
+/** Every kept app (ADR 0187; every file in apps/ when the run names its apps) and apps/system/*, each with the route that opens it (the apps and crawl suites). */
+export const appJobs = (named = false): Job[] => {
   const hold: { id: string }[] = existsSync("apps/hold.json") ? JSON.parse(readFileSync("apps/hold.json", "utf8")) : []; // held apps are not published or fetchable (same "id*" prefix match as scripts/publish.mts)
   const held = (id: string) => hold.some((h) => (h.id.endsWith("*") ? id.startsWith(h.id.slice(0, -1)) : id === h.id));
-  const user = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => ({ id: (JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia?.id as string) ?? f.replace(".utopia.json", ""), route: "" })).filter((j) => !held(j.id));
+  const user = (named ? readdirSync("apps").filter((f) => f.endsWith(".utopia.json")) : keptFiles()).map((f) => ({ id: (JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia?.id as string) ?? f.replace(".utopia.json", ""), route: "" })).filter((j) => !held(j.id));
   const system = readdirSync("apps/system").filter((f) => f.endsWith(".utopia.json")).map((f) => f.replace(".utopia.json", "")).map((id) => ({ id: `system/${id}`, route: id === "home" ? "/" : existsSync(`src/app/${id}.tsx`) ? `/${id}` : `/settings/${id}` }));
   return [...user.map((j) => ({ ...j, route: `/app/${j.id}` })), ...system];
 };

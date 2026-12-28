@@ -1,7 +1,6 @@
 // An Agents Studio agent run (WR6): the same job path the runner takes (queue.ts Exec, caller `job`), gated by the agent's own tools allow-list and
 // daily call budget, listed in the runner ledger (runs.ts) so the app reads real history. Needs-approval steps become an Inbox note, never a silent run.
 import type { Json } from "@utopia/a2ui/types";
-import type { Job } from "@utopia/sync/jobs";
 import type { Exec } from "./queue";
 import { makeLedger, type Ledger, type RunRecord } from "./runs";
 import { DAY, HOUR, passed, type Unit } from "@utopia/util/recur";
@@ -14,10 +13,6 @@ export type AgentDeps = {
   note?: (n: { app: string; title: string; body: string }) => void;
 };
 const EVERY: Record<string, Unit | "hour"> = { hourly: "hour", daily: "day", weekly: "week", monthly: "month" };
-
-/** Run transport: an Exec that sends each tool call to the runner as a job (sync/jobs.ts `send`) with a capability token for that tool (QTOK1), so the runner's queue accepts it. */
-export const sendExec = (send: (job: Job) => Promise<string>, tokenFor: (cap: string) => string): Exec =>
-  async (j) => ({ ok: true, text: `Sent to the runner (${await send({ cap: j.cap, args: j.args, token: tokenFor(j.cap) })})` });
 
 /** "notes.*" allows notes.add; "mail.read tasks.add" (spaces or commas) lists several; "*" allows all. */
 export const allows = (grants: string | undefined, cap: string) =>
@@ -35,7 +30,7 @@ export async function runAgent(a: Agent, args: Json = {}, d: AgentDeps = {}, too
   if (!a.on) return done(false, "Agent is off");
   if (!tool) return done(false, "No tool to run: put one exact tool in May do");
   if (!allows(a.grants, tool)) return done(false, `${tool} is not in this agent's tools`);
-  const today = ledger.list().filter((r) => r.source === "agent" && r.agent === a.name && at - r.at < DAY && r.text !== "Over its daily call budget").length;
+  const today = ledger.list().filter((r) => r.source === "agent" && r.agent === a.name && Math.abs(at - r.at) < DAY && r.text !== "Over its daily call budget").length;
   if (today >= (a.calls ?? 0)) return done(false, "Over its daily call budget");
   if (d.needsApproval?.(tool)) {
     d.note?.({ app: "agents-studio", title: `${a.name} needs your approval`, body: `Wants to run ${tool}` });

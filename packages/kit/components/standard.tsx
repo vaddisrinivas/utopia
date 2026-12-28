@@ -24,7 +24,7 @@ import { fitLabels, underPoint } from "./chartLabels";
 import { headed } from "./headed";
 import { monthLabels, niceTicks, shortDate } from "@utopia/core/chartScale";
 import { sinceWeekStart, weekStart } from "@utopia/util/week";
-import { answer, ASSETS, bridgedPage, EMBED_PAGE, type Bridged } from "@utopia/runtime/bridge";
+import { answer, ASSETS, bridgedPage, EMBED_PAGE, STAYS, type Bridged } from "@utopia/runtime/bridge";
 import { authorise } from "@utopia/runtime/perms";
 import type { Region } from "@utopia/native/regions";
 import { KitBridge, KitHosts, OnFill, Title, allowed, list, loadable, tone, } from "@utopia/core/kit";
@@ -54,6 +54,16 @@ const num = (x: unknown) => (typeof x === "string" ? parseNumber(x, { locale: lo
 /** 1250 → 1.3k, 2000000 → 2M: y labels stay short enough to never truncate. */
 const short = (l: string) => { const n = Number(l), a = Math.abs(n); return a >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : a >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(+n.toFixed(1)); };
 
+/** What one bar of a stack is made of. */
+const stackOf = (keys: unknown) => (r: Record<string, unknown>) => (Array.isArray(keys) ? keys : []).map((k) => num(r[String(k)]));
+/** The value axis: what each bar adds up to, on whole steps where only whole things are counted. */
+const scaleOf = (variant: string, stacks: number[][], data: { value: number }[]) => { const parts = variant === "stacked" ? stacks : data.map((d) => [d.value]); return niceTicks(Math.max(0, ...parts.map((p) => p.reduce((x, y) => x + y, 0))), parts.flat().every(Number.isInteger)); };
+/** Bars in a chart `w` wide, one `slot` each, with room for the half of the first name that reaches left of its bar. */
+const barsOf = (w: number, names: string[], scale: ReturnType<typeof niceTicks>) => {
+  const lead = Math.max(18, Math.min(60, (names[0]?.length ?? 0) * theme.size.xs * 0.3 - 8)), slot = (w - 62 - lead) / Math.max(1, names.length), barWidth = Math.min(28, slot * 0.6);
+  return { slot, adjustToWidth: false, initialSpacing: lead, barWidth, spacing: slot - barWidth, maxValue: scale.max, noOfSections: scale.sections, stepValue: scale.step };
+};
+
 /** Charts via react-native-gifted-charts. variant: line|area|bar|stacked|pie|donut|radar|pyramid. */
 const Plot: ComponentRenderer = ({ def, node }) => {
   const [w, setW] = useState(300), still = useReduceMotion();
@@ -65,10 +75,10 @@ const Plot: ComponentRenderer = ({ def, node }) => {
   const cur = def.currency === undefined ? "" : node.string(def.currency), ring = w > 520 ? 84 : 70;
   const { fmt, total: centre } = figures(data.map((d) => d.value), cur, locale());
   const axis = { xAxisTextNumberOfLines: 2,  xAxisLabelTextStyle: { color: c.muted, fontSize: theme.size.xs }, yAxisTextStyle: { color: c.muted, fontSize: theme.size.xs }, rulesColor: c.border, xAxisColor: c.border, yAxisColor: c.border, noOfSections: 4, yAxisLabelWidth: 36, formatYLabel: short, height: 160, isAnimated: !still && Platform.OS !== "ios" /* the library fades the names under a chart in, and on iPhone they stayed nearly invisible */, width: w - 44, adjustToWidth: true, initialSpacing: 18, endSpacing: 18 };
-  const slot = (w - 80) / Math.max(1, rows.length), bars = { adjustToWidth: false, barWidth: Math.min(28, slot * 0.6), spacing: slot - Math.min(28, slot * 0.6) };
-  const top = Math.max(0, ...data.map((d) => d.value)), scale = niceTicks(top), n = data.length;
+  const names = rows.map((r) => shortDate(String(r[lk] ?? ""), locale())), stack = stackOf(def.keys), n = data.length;
+  const scale = scaleOf(v, rows.map(stack), data), { slot, ...bars } = barsOf(w, names, scale);
   const spacing = n > 1 ? Math.max(8, (w - 44 - 36 - 60) / (n - 1)) : 40; // between a line chart's points
-  const xs = fitLabels(rows.map((r) => shortDate(String(r[lk] ?? ""), locale())), v === "bar" ? slot : spacing, theme.size.xs), keyed = v === "bar" && data.some((d) => d.value < 0); // bars below zero cover names on the axis: the key under the chart names them, by colour
+  const xs = fitLabels(names, v === "bar" ? slot : spacing, theme.size.xs), keyed = v === "bar" && data.some((d) => d.value < 0); // bars below zero cover names on the axis: the key under the chart names them, by colour
   const fitted = data.map((d, i) => ({ ...d, ...(keyed ? { label: "", frontColor: d.color } : xs[i]), ...(v === "bar" && xs[i].labelWidth && { labelTextStyle: [axis.xAxisLabelTextStyle, { textAlign: "center" as const, transform: [{ translateX: (bars.barWidth - xs[i].labelWidth!) / 2 }] }] }) })); // a label starts at its bar's left edge: centre it under the bar
   const lineAxis = { ...axis, maxValue: scale.max, noOfSections: scale.sections, stepValue: scale.step, initialSpacing: 26, endSpacing: 34, adjustToWidth: false, spacing, xAxisLabelTextStyle: { color: c.muted, fontSize: theme.size.xs, ...underPoint(xs.find((x) => x.labelWidth)?.labelWidth ?? 52, spacing) } }; // round ticks, the first and last label inside the box, the series across it
   const sides = rows.map((r) => ({ left: num(r[String(def.leftKey ?? "left")]), right: num(r[String(def.rightKey ?? "right")]), yAxisLabel: String(r[lk] ?? "") }));
@@ -93,11 +103,11 @@ const Plot: ComponentRenderer = ({ def, node }) => {
     ) : v === "radar" ? (
       <G.RadarChart data={data.map((d) => d.value)} labels={data.map((d) => d.label)} labelConfig={{ stroke: c.muted, fontSize: theme.size.xs }} polygonConfig={{ fill: c.accent, stroke: c.accent, opacity: 0.4 }} gridConfig={{ stroke: c.border, fill: "transparent" }} chartSize={220} />
     ) : v === "stacked" ? (
-      <G.BarChart {...axis} {...bars} stackData={rows.map((r) => ({ label: String(r[lk] ?? ""), stacks: (Array.isArray(def.keys) ? def.keys : []).map((k, i) => ({ value: num(r[String(k)]), color: PALETTE[i % PALETTE.length] })) }))} barBorderRadius={4} />
+      <G.BarChart {...axis} {...bars} stackData={rows.map((r) => ({ label: String(r[lk] ?? ""), stacks: stack(r).map((value, i) => ({ value, color: PALETTE[i % PALETTE.length] })) }))} barBorderRadius={4} />
     ) : v === "pyramid" ? (
       <G.PopulationPyramid data={sides} height={200} />
     ) : v === "bar" ? (
-      <G.BarChart {...axis} maxValue={scale.max} noOfSections={scale.sections} stepValue={scale.step} {...bars} data={fitted} barBorderRadius={4} frontColor={c.accent} />
+      <G.BarChart {...axis} {...bars} data={fitted} barBorderRadius={4} frontColor={c.accent} />
     ) : (
       // curveType 1 (quadratic) stays between its points; the cubic default dips under 0 after a fall and rises over the highest value
       <G.LineChart {...lineAxis} data={fitted} curved curveType={1} areaChart={v === "area"} color={c.accent} thickness={3} startFillColor={c.accent} endFillColor={c.bg} startOpacity={0.5} endOpacity={0} dataPointsColor={c.accent} hideRules={false} />
@@ -212,7 +222,7 @@ const PageWeb = ({ html, rt }: { html: string; rt: Bridged | null }) => {
 };
 const PageNative = ({ doc, rt }: { doc: string; rt: Bridged | null }) => {
   const ref = useRef<{ injectJavaScript(js: string): void }>(null);
-  return <WebView ref={ref as never} source={{ html: doc }} originWhitelist={["about:*", "data:*"]} onShouldStartLoadWithRequest={(r) => /^(about|data):/.test(r.url)}
+  return <WebView ref={ref as never} source={{ html: doc }} {...STAYS}
     onMessage={(e) => void answer(rt, e.nativeEvent.data).then((r) => r && ref.current?.injectJavaScript(`window.dispatchEvent(new MessageEvent("message",{data:${JSON.stringify(r)}}));true;`))} />;
 };
 const Embed: ComponentRenderer = ({ def, node }) => {
@@ -292,7 +302,7 @@ const Media: ComponentRenderer = ({ def, node }) => {
   return <View style={[{ borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.black }, node.style]} {...node.a11y}><Player url={url} height={h ?? (kind === "audio" ? 64 : 220)} bind={kind === "video" ? { node, def } : undefined} /></View>;
 };
 
-/** OpenStreetMap asks apps to identify themselves; phones send no browser UA of their own. */
+/** OpenStreetMap asks apps to identify themselves; phones send no browser UA of their own. A browser does, and with this header Safari asks the tile server first, which refuses. */
 const OSM = { "User-Agent": "Utopia/1.0 (A2UI app runtime)" };
 const T = 256, MAXLAT = 85.0511;
 const merc = (lat: number, lng: number) => [(lng + 180) / 360, (1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2] as const; // 0..1 world coordinates
@@ -338,7 +348,7 @@ const Map: ComponentRenderer = ({ def, node }) => {
     <Pressable onPress={open} onLayout={(e) => many && setW(Math.round(e.nativeEvent.layout.width) || 360)}
       style={[{ height: H, borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.raised }, node.style]} {...node.a11y} accessibilityLabel={many ? tw("Map with {length} pins", { length: pins.length }) : tw("Map at {lat}, {lng}", { lat, lng })}>
       <View style={{ position: "absolute", left: "50%", top: H / 2, width: cols * T, height: rws * T, marginLeft: -px, marginTop: -py, flexDirection: "row", flexWrap: "wrap" }}>
-        {(tiles || region) && Array.from({ length: cols * rws }, (_, i) => { const t = tile(i), uri = region ? urls[t] : t && `https://tile.openstreetmap.org/${t}.png`; return uri ? <Image key={i} source={{ uri, ...(!region && { headers: OSM }) }} style={{ width: T, height: T }} /> : <View key={i} style={{ width: T, height: T }} />; })}
+        {(tiles || region) && Array.from({ length: cols * rws }, (_, i) => { const t = tile(i), uri = region ? urls[t] : t && `https://tile.openstreetmap.org/${t}.png`; return uri ? <Image key={i} source={{ uri, ...(!region && Platform.OS !== "web" && { headers: OSM }) }} style={{ width: T, height: T }} /> : <View key={i} style={{ width: T, height: T }} />; })}
       </View>
       {many ? pins.map((p) => {
         const [mx, my] = merc(p.lat, p.lng);

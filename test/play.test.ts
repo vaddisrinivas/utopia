@@ -1,20 +1,14 @@
-// The play families (scripts/lib/play.ts): a story and a quest run end to end through the real runtime, offline, with every step kept.
-import { readFileSync } from "node:fs";
+// The play apps (specs/apps, apps/presets): a story and a quest run end to end through the real runtime, offline, with every step kept.
 import { describe, expect, it } from "vitest";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
-import { forgePlay, type PlaySpec } from "../scripts/lib/play";
 import { withPresets } from "@utopia/runtime/presets";
 import { compile, fullFiles, presetFiles } from "../scripts/lib/catalog";
 
 const catalog = withPresets(fullFiles().map((f) => f.pkg), presetFiles().map((p) => p.preset)).map(compile);
-const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v);
-// SPEC3 marks compiled apps with utopia["x-utopia-generated"]; the forge output has no mark.
-const withoutMark = (p: UtopiaPackage): unknown => { const { "x-utopia-generated": _m, ...u } = p.utopia as Record<string, unknown>, { tests: _t, ...rest } = p as unknown as Record<string, unknown>; return { ...rest, utopia: u }; /* tests are generated from the data schema (ADR 0109), not from the play spec */ };
 const load = (id: string) => catalog.find((p) => p.utopia.id === id)!;
-const top = readFileSync("specs/play-1.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as PlaySpec);
-const specs = top.flatMap(({ variants = [], ...b }) => [b, ...variants.map((v) => ({ ...b, ...v }))]) as PlaySpec[];
+const PLAY = ["story-branching", "story-mystery", "story-training", "quest-museum", "quest-neighbourhood", "party-caption-battle"];
 const ev = (name: string, context: Record<string, unknown> = {}) => ({ action: { name, surfaceId: "home", sourceComponentId: "x", timestamp: "", context } }) as never;
 const make = (id: string, saved?: Record<string, unknown>, natives: Record<string, unknown> = {}) => {
   const toasts: string[] = [], shared: { name: string; text: string }[] = [];
@@ -24,19 +18,20 @@ const make = (id: string, saved?: Record<string, unknown>, natives: Record<strin
 const begin = async (m: ReturnType<typeof make>, players = "Ann, Ben") => { m.rt.write("/draft/name", "Test"); m.rt.write("/draft/players", players); await m.rt.onAction(ev("start")); };
 
 describe("every play app", () => {
-  for (const s of specs) it(`${s.id}: valid, lint-clean, in step with its spec, with a session block`, () => {
-    const p = load(s.id);
+  it.each(PLAY)("%s: valid, lint-clean, with a session block", (id) => {
+    const p = load(id);
     expect(check(p)).toEqual([]);
     expect(lint(p)).toEqual([]);
-    expect(sorted(withoutMark(p))).toEqual(sorted(forgePlay(s))); // the `utopia` block's key order is the converter's, the content is the spec's
     expect(p.utopia.session?.phases.length).toBeGreaterThan(0);
   });
   it("story choices lead to scenes that exist, and a quest's needs name real clues", () => {
-    for (const s of specs) {
-      const ids = new Set([...(s.scenes ?? []), ...(s.clues ?? [])].map((x) => x.id));
-      for (const c of (s.scenes ?? []).flatMap((x) => x.choices ?? [])) expect(ids.has(c.to), `${s.id}: ${c.label} → ${c.to}`).toBe(true);
-      for (const c of s.clues ?? []) for (const n of (c.needs ?? "").split(",").filter(Boolean)) expect(ids.has(n), `${s.id}: ${c.id} needs ${n}`).toBe(true);
+    let seen = 0;
+    for (const id of PLAY) {
+      const { scenes = [], choices = [], clues = [] } = make(id).d() as Record<string, { id: string; [k: string]: string }[]>, ids = new Set([...scenes, ...clues].map((x) => x.id));
+      for (const c of choices) for (const to of [c.scene, c.to]) { seen++; expect(ids.has(to), `${id}: ${c.label} → ${to}`).toBe(true); }
+      for (const c of clues) for (const n of (c.needs ?? "").split(",").filter(Boolean)) { seen++; expect(ids.has(n), `${id}: ${c.id} needs ${n}`).toBe(true); }
     }
+    expect(seen).toBeGreaterThan(20);
   });
 });
 

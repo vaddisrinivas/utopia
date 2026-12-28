@@ -2816,6 +2816,9 @@
      "label": "Picked",
      "value": "/view/np"
     }
+   ],
+   "x-utopia-real": [
+    "prompts"
    ]
   }
  },

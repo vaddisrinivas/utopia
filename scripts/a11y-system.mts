@@ -1,4 +1,4 @@
-// Lane D6: axe contrast + tap-target sweep over every system screen (the design-shots list): tsx scripts/a11y-system.mts [url=http://localhost:8094] [--sizes=phone,desktop] [--modes=light,dark] [--look=glass|bento|spatial|classic]
+// Lane D6: axe contrast + tap-target sweep over every system screen (lib/system-screens.ts): tsx scripts/a11y-system.mts [url=http://localhost:8094] [--sizes=phone,desktop] [--modes=light,dark] [--look=glass|bento|spatial|classic]
 // Prints failures grouped by rule and by what they are (the pattern, not the page), so a fix is made once; exits 1 when any remain.
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";

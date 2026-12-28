@@ -5,7 +5,7 @@ import { log } from "@utopia/net/log";
 import { dropRules, heard, holds, onlineOn, relayDay, setHeld, shutApps, takeRules, wasErased } from "@utopia/net/manage";
 import { appsOf, heardHere, kept, limitsProblem, managedIn, unheard, type Rules } from "@utopia/net/rules";
 import { workspaces } from "@utopia/runtime/perms";
-import { answer, order as leaveOrder, ordered, report, type From, type Share, type Slice } from "@utopia/runtime/session/shared";
+import { answer, close, order as leaveOrder, ordered, report, type From, type Share, type Slice } from "@utopia/runtime/session/shared";
 import { fingerprint, keyOf, sign, verify } from "@utopia/spec/sign";
 import { utcDay } from "@utopia/util/date";
 import { shaHex } from "@utopia/util/hash";
@@ -60,7 +60,7 @@ function takeText(ws: string, c: Share, raw: string | undefined, o: Word | undef
   if (!r) return log("", "sync", "limits from a workspace's owner didn't pass the check");
   const id = toAsk(ws, r, o), known = JSON.stringify(h.ask?.rules) === JSON.stringify(r);
   if (id !== undefined) {
-    if (known) return;
+    if (known || (!id && h.passed?.includes(`limits/${r.n}`))) return; // asked already, or answered with no: these limits are not asked about again
     setHere(ws, { ...h, ask: { rules: r, id } });
     return library.note({ app: "utopia", key: `asked/${ws}/${r.n}`, title: w("{name} will manage this device", { name: r.by }), body: w("Settings › Devices says what is left to do.") }); // whoever waits on another page finds the question
   }
@@ -112,7 +112,7 @@ function takeGiven(ws: string, orders: unknown, me: string) {
   if (g && !g.place && a.given?.[ws]) { const { [ws]: _gone, ...given } = a.given; write(AT, { ...a, given }); }
   if (g?.place && isPlace(g.place) && JSON.stringify(a.given?.[ws]) !== JSON.stringify(g.place)) write(AT, { ...a, given: { ...a.given, [ws]: g.place } });
 }
-const letPass = (ws: string, o: Word) => { const h = here(ws), had = h.passed ?? []; if (h.id !== o.id && !had.includes(o.id)) setHere(ws, { ...h, passed: [...had, o.id].slice(-50) }); };
+const letPass = (ws: string, o: Pick<Word, "id">) => { const h = here(ws), had = h.passed ?? []; if (h.id !== o.id && !had.includes(o.id)) setHere(ws, { ...h, passed: [...had, o.id].slice(-50) }); };
 /** While managing is switched off the owner's word is only looked at, so that an order in it isn't carried out later without a new one. */
 async function overlook(id: string) {
   const ws = id.slice(3), c = library.shareOf(id);
@@ -131,6 +131,8 @@ async function obey(ws: string, o: Word) {
   const say = await (begun ? eraseHere : carryOut)(ws, o);
   setHere(ws, { ...here(ws), n: o.n, id: o.id, what: o.what, say });
 }
+/** A share the person made themself of an app that is the workspace's now ends for its people too, so they are told; device.ts `ownShare` only drops it here. */
+async function endOwn(ws: string) { for (const id of kept(ws) ? appsOf(ws) : []) { const s = library.shareOf(id); if (s?.role === "owner") await close({ ...s }).then(() => library.setShare(id, null)).catch((e) => log(id, "sync", (e as Error).message)); } }
 /** The owner's word for this device in one workspace: the limits, then the order. False when nothing could be read, or only a word older than the one known here: that one is being kept back. None at all is no such sign, a relay may have forgotten it or be set up anew. */
 async function hear(id: string): Promise<boolean> {
   const ws = id.slice(3), had = library.shareOf(id);
@@ -141,6 +143,7 @@ async function hear(id: string): Promise<boolean> {
     const o = wordFor(got.orders, ws, c.me);
     takeGiven(ws, got.orders, c.me);
     takeText(ws, c, got.rulesText, o);
+    await endOwn(ws);
     if (o?.what === "erase" && !isOn("erase")) letPass(ws, o);
     if (o) await obey(ws, o);
     lacks(ws, c, o);
@@ -197,7 +200,7 @@ export async function agree(yes: boolean) {
   const h = here(r.ws), asks = !!h.ask!.id, bad = yes ? takeRules(r, c.owner, c.me) : "";
   if (bad) throw new UserError(bad);
   setHere(r.ws, { ...h, ask: undefined, ...(asks && { id: h.ask!.id, say: { did: yes ? "yes" : "no" } as Told }) });
-  if (!asks) return;
+  if (!asks) return void (yes || letPass(r.ws, { id: `limits/${r.n}` }));
   closeUntil(r.ws, yes);
   await sayIt(r.ws, c);
   if (yes) return;
@@ -207,8 +210,8 @@ export async function agree(yes: boolean) {
 
 // ---- on the owner's device
 const NONE: Place = { n: 0, groups: [], devices: {}, invites: {} };
-/** What this device keeps for a workspace it owns; after a hand-over between one's own devices, what the other one left. */
-export const place = (ws: string): Place => ({ ...NONE, ...(all().mine?.[ws] ?? (noteAt(`manage/${ws}`)?.body as Place | undefined)) });
+/** What this device keeps for a workspace it owns, or what another of one's own devices wrote since it was the owner: the higher number is the newer list. */
+export const place = (ws: string): Place => { const here = all().mine?.[ws], note = noteAt(`manage/${ws}`)?.body as Place | undefined; return { ...NONE, ...(note && (!here || note.n > here.n) ? note : here) }; };
 function setPlace(ws: string, p: Place, tell = true) { const a = all(); write(AT, { ...a, mine: { ...a.mine, [ws]: p } }); if (tell) leaveNote(`manage/${ws}`, p as unknown as Record<string, unknown>); }
 const setDev = (ws: string, m: string, d: Partial<Dev>, tell = true) => { const p = place(ws); setPlace(ws, { ...p, devices: { ...p.devices, [m]: { ...p.devices[m]!, ...d } } }, tell); };
 export const wsName = (ws: string) => workspaces.get(ws)?.name ?? "";
@@ -377,6 +380,14 @@ async function admitAgreed(ws: string) {
     wrote(ws, "added", m);
   }
 }
+/** One that said it is erased has nothing of the workspace left: off the list of people too, as by Remove. */
+async function outErased(ws: string) {
+  for (const [m, d] of Object.entries(place(ws).devices)) {
+    if (d.gone || d.order?.what !== "erase" || d.order.told?.did !== "erased" || !library.sharedBase(indexId(ws)).members?.[m]) continue;
+    await library.removeMember(indexId(ws), [m]);
+    setDev(ws, m, { gone: true, in: undefined }); // without `in` it stays on the devices list, which says it is erased
+  }
+}
 /** A device whose person went on without a manager says so: the owner who is back signs its limits anew, twice a day at most, and with that word everything holds as before. */
 async function takeUp(ws: string) {
   for (const [m, d] of Object.entries(place(ws).devices)) {
@@ -402,6 +413,9 @@ async function dayPassed(met: Set<string>) {
   const said = await Promise.all(due.map(async (ws) => [ws, (await relayDay(shareOf(ws)?.relay ?? "")) ?? undefined] as const));
   if (due.length) onlineOn(Object.fromEntries(said.flatMap(([ws, day]) => (day === undefined ? [] : [[ws, day] as const]))));
 }
+/** A device that asked to join, or has the owner's question before it, looks again soon by itself: the page that waits has nothing else to wake it. */
+let again: ReturnType<typeof setTimeout> | undefined;
+const unanswered = (id: string) => { const c = library.shareOf(id); return !!c && c.role !== "owner" && !library.sharedBase(id).members?.[c.me]; };
 /** Around the regular sync's shares: a managed device hears its owner before anything is sent, and says how it is afterwards. */
 export async function withOwners(shares: () => Promise<void>) {
   const ids = Object.keys(library.shares()).filter(isIndex), quiet = (f: () => Promise<unknown>) => f().catch((e) => { log("", "sync", (e as Error).message); return false; });
@@ -412,11 +426,13 @@ export async function withOwners(shares: () => Promise<void>) {
   const was = heldHere();
   await shares();
   sayOut(was);
+  clearTimeout(again);
+  if (ids.some(unanswered)) again = setTimeout(() => library.syncSoon(), 20_000);
   if (met.some(Boolean)) await dayPassed(new Set(ids.filter((_, i) => met[i]).map((id) => id.slice(3))));
   for (const id of ids) await quiet(async () => {
     const ws = id.slice(3);
     if (library.shareOf(id)?.role !== "owner") return sayHow(id);
     await adopt(ws);
-    if (all().mine?.[ws]) { for (const [m, x] of Object.entries(library.sharedBase(id).members ?? {})) if (x.standIn) await passOn(ws, m); await takeBack(ws); catchUp(ws); await admitAgreed(ws); await keepHolds(ws); await takeUp(ws); await putBack(ws); }
+    if (all().mine?.[ws]) { for (const [m, x] of Object.entries(library.sharedBase(id).members ?? {})) if (x.standIn) await passOn(ws, m); await takeBack(ws); catchUp(ws); await admitAgreed(ws); await outErased(ws); await keepHolds(ws); await takeUp(ws); await putBack(ws); }
   });
 }

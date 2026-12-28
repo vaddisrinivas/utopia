@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { arSceneJson } from "@utopia/kit/components/arNative";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { arSceneJson } from "../src/parts/ar/screen";
+import { arSounds } from "@utopia/native/sceneExport";
 import type { SceneDoc } from "@utopia/scene";
 
 // An AR scene with a pin kept at the session origin, a sound and a ball (the fitness form-check / home finder shape).
@@ -22,6 +24,28 @@ describe("the scene string the native AR view gets", () => {
     expect(s.audio[0].anchor).toBe("world");
   });
   it("is still valid, empty JSON without one", () => expect(JSON.parse(arSceneJson())).toEqual({ audio: [], bodies: [] }));
+});
+
+describe("a sound from a web address", () => {
+  const web = arSceneJson(doc);
+  it("is handed to the native view as a file, which is all an iPhone plays", async () => {
+    const save = vi.fn(async (name: string) => `file:///cache/${name}`);
+    const s = JSON.parse(await arSounds(web, async () => new Response(new Uint8Array([1])), save));
+    expect(s.audio[0].uri).toMatch(/^file:\/\/\/cache\/ar-sound-.+\.mp3$/);
+    expect(s.bodies).toHaveLength(1);
+  });
+  it("that can't be kept (no room) doesn't either", async () => expect(await arSounds(web, async () => new Response(new Uint8Array([1])), async () => { throw new Error("ENOSPC"); })).toBe(web));
+  it("that can't be fetched doesn't stop the scene", async () => expect(await arSounds(web, async () => { throw new Error("offline"); }, vi.fn())).toBe(web));
+});
+
+describe("what the native AR sources do with a scene", () => {
+  const src = (f: string) => readFileSync(`modules/utopia-ar/${f}`, "utf8"), K = "android/src/main/java/expo/modules/utopiaar/";
+  it("an iPhone reads the scene's gravity", () => { expect(src("ios/ArScene.swift")).toContain("forKey: .gravity"); expect(src("ios/UtopiaArView.swift")).toContain("ArPhysics.gravity(self.spec.gravity, on: parent)"); });
+  it("Android lets a thing fall only once it is in the room, and no table above it is its floor", () => {
+    expect(src(`${K}UtopiaArView.kt`)).toContain("p.step(dt) { it in bodyNodes }");
+    expect(src(`${K}ArPhysics.kt`)).toMatch(/if \(it <= y\) floor = maxOf\(floor, it\)/);
+  });
+  it("Android asks again while the phone's AR support is still being looked up", () => expect(src(`${K}UtopiaArModule.kt`)).toContain("if (!found.isTransient) break"));
 });
 
 describe("AR physics gravity and kept poses (ADR 0086)", () => {

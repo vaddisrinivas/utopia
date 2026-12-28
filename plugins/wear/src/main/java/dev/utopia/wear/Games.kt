@@ -153,7 +153,7 @@ private fun Drift(a: Activity, again: () -> Unit) {
     var last = 0L
     var spawn = 0f
     while (!dead) withFrameNanos { n ->
-      val dt = if (last > 0) (n - last) / 1e9f else 0f
+      val dt = if (last > 0) minOf(0.1f, (n - last) / 1e9f) else 0f // a lowered wrist is a pause, not one long step
       last = n
       spawn -= dt
       if (spawn <= 0f) { blocks.add(floatArrayOf(0.2f + Random.nextFloat() * 0.6f, -0.1f)); spawn = maxOf(0.35f, 0.9f - score * 0.03f) }

@@ -31,3 +31,7 @@ See item 6. Also: Hermes itself (no isolation per plugin), JavaScriptCore (no li
 - Risk: medium. 4.7.2 is reviewer discretion; add a pre-submission note.
 - Fallback if the wrapper fails on a device class: the plugin shows "not supported here"; the lane does not hand-roll another runtime.
 - Core untouched; the module sits outside `src/renderer` and `src/a2ui`.
+
+## Update 2026-12-27
+
+The Worker of decision 4 is removed (`packages/runtime/wasm/worker.ts` and its web entry): every caller ran the engine in place, so no build ever started it. On the web the engine runs on the page's own thread under the same time and memory limits; the function table and its permission check are unchanged. Phones keep the native engine.

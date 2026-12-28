@@ -31,6 +31,8 @@ enum Site {
   final class Trust {
     struct Memory: Codable, Equatable {
       var pair: [String] = [], retired: [String] = [], seen: [String: Int] = [:], next: String?
+      /// Builds by their `at`: the last one that drew a screen and stayed up, the one that didn't, and how many launches of a new one ended without either.
+      var good: Int?, bad: Int?, tries = 0
       init() {}
       /// A field this memory was written without is empty, never a reason to forget the rest.
       init(from d: Decoder) throws {
@@ -39,6 +41,9 @@ enum Site {
         retired = try c.decodeIfPresent([String].self, forKey: .retired) ?? []
         seen = try c.decodeIfPresent([String: Int].self, forKey: .seen) ?? [:]
         next = try c.decodeIfPresent(String.self, forKey: .next)
+        good = try c.decodeIfPresent(Int.self, forKey: .good)
+        bad = try c.decodeIfPresent(Int.self, forKey: .bad)
+        tries = try c.decodeIfPresent(Int.self, forKey: .tries) ?? 0
       }
     }
     let keys: [String], built: Int, save: (Memory) -> Void
@@ -72,8 +77,21 @@ enum Site {
 
     /// The oldest `at` still taken from this key.
     func floor(_ key: String) -> Int { max(built, memory.seen[key] ?? 0) }
-    /// After a list's build is in place.
-    func took(_ key: String, _ at: Int) { memory.seen[key] = max(at, memory.seen[key] ?? 0) }
+    /// After a list's build is in place. The tries were those of the build before it.
+    func took(_ key: String, _ at: Int) { memory.seen[key] = max(at, memory.seen[key] ?? 0); memory.tries = 0 }
+
+    /// A build that hasn't proved itself starts: false when it already ended twice before it could, so it isn't tried again.
+    func tried(_ at: Int) -> Bool {
+      if at == memory.good { return true }
+      if memory.tries >= 2 { failed(at); return false }
+      memory.tries += 1
+      return true
+    }
+    /// It drew a screen and stayed up, or the person quit it once it had drawn one: only the first makes it the one to go back to.
+    func worked(_ at: Int) { memory.good = at; memory.tries = 0 }
+    func quit(drew: Bool) { if drew { memory.tries = 0 } }
+    /// It is never served again; a newer one is.
+    func failed(_ at: Int) { memory.bad = at; memory.tries = 0 }
   }
 
   static let hosted = Brand.hosted
@@ -124,31 +142,66 @@ enum Site {
   }
 
   /// A list this app may use: not older than what was taken or built in, made for this version or a later one, and no newer shell needed.
-  static func accept(_ data: Data, app: String, trust: Trust) throws -> (list: List, key: String) {
+  /// `last`: the build kept to go back to may be older than the newest taken, and only that one; a server can't offer it.
+  static func accept(_ data: Data, app: String, trust: Trust, last: Bool = false) throws -> (list: List, key: String) {
     let (list, key) = try trust.open(data)
-    guard list.at >= trust.floor(key), app.compare(list.version, options: .numeric) != .orderedDescending else { throw Failure.older }
+    guard list.at >= trust.floor(key) || (last && list.at == trust.memory.good && list.at >= trust.built), app.compare(list.version, options: .numeric) != .orderedDescending else { throw Failure.older }
     guard list.shell <= shell else { throw Failure.needsShell }
     return (list, key)
   }
 
   /// The folder holds a whole build made for this version of the app: stamp, the signed list, and every file it names, byte for byte.
-  static func complete(_ dir: URL, app: String, trust: Trust) -> Held? {
+  static func complete(_ dir: URL, app: String, trust: Trust, last: Bool = false) -> Held? {
     guard let data = try? Data(contentsOf: dir.appendingPathComponent(stampName)), let stamp = try? JSONDecoder.iso.decode(Stamp.self, from: data), stamp.app == app,
-          let signed = try? Data(contentsOf: dir.appendingPathComponent(listName)), let (list, key) = try? accept(signed, app: app, trust: trust),
+          let signed = try? Data(contentsOf: dir.appendingPathComponent(listName)), let (list, key) = try? accept(signed, app: app, trust: trust, last: last),
           list.files["index.html"] != nil, list.files.keys.allSatisfy({ read(dir.appendingPathComponent($0), in: dir, list) != nil }),
           let index = try? String(contentsOf: dir.appendingPathComponent("index.html"), encoding: .utf8), current(html: index, app: app) else { return nil }
     return Held(stamp: stamp, list: list, key: key)
   }
 
-  /// Launch housekeeping: a leftover temp download, or the build a session was still serving last time. A quit between `swap`'s two renames
-  /// left that build as the only one: it goes back instead.
-  static func tidy(_ parent: URL) {
+  /// The build to serve and its folder: the one held, unless it failed here; then the last good one, kept beside it. Neither: the app's own copy.
+  static func pick(_ cache: URL, app: String, trust: Trust) -> (held: Held, dir: URL)? {
+    if let h = complete(cache, app: app, trust: trust), h.list.at != trust.memory.bad { return (h, cache) }
+    let prev = cache.deletingLastPathComponent().appendingPathComponent("web.prev")
+    return complete(prev, app: app, trust: trust, last: true).map { ($0, prev) }
+  }
+
+  /// Asks once a second whether the page shows something: true after ten yeses in a row, false once `limit` is over, also when an answer never comes. nil: called off.
+  @MainActor static func proves(limit: Int = 60, second: UInt64 = 1_000_000_000, ask: @escaping (@escaping (Bool) -> Void) -> Void) async -> Bool? {
+    var up = 0, waits = false
+    for _ in 0..<limit {
+      try? await Task.sleep(nanoseconds: second)
+      if Task.isCancelled { return nil }
+      if up >= 10 { return true }
+      if waits { continue }
+      waits = true
+      ask { shows in waits = false; up = shows ? up + 1 : 0 }
+    }
+    return up >= 10
+  }
+
+  /// Which build a folder holds, by its signed list alone.
+  static func at(_ dir: URL, _ trust: Trust) -> Int? { (try? Data(contentsOf: dir.appendingPathComponent(listName))).flatMap { try? trust.open($0).list.at } }
+  /// web.prev is the last good build, and the one in the cache hasn't proved itself.
+  static func keepsPrev(_ parent: URL, _ trust: Trust) -> Bool {
+    guard let good = trust.memory.good else { return false }
+    return at(parent.appendingPathComponent("web.prev"), trust) == good && at(parent.appendingPathComponent("web"), trust) != good
+  }
+
+  /// Launch housekeeping: a leftover temp download, or the build a session was still serving last time (unless it is the one to go back to). A quit between `swap`'s two renames
+  /// left that build as the only one: it goes back instead. The one to go back to stays where it is: only there may it be older than the newest taken.
+  static func tidy(_ parent: URL, _ trust: Trust) {
     let fm = FileManager.default, web = parent.appendingPathComponent("web")
-    if !fm.fileExists(atPath: web.path) { try? fm.moveItem(at: parent.appendingPathComponent("web.prev"), to: web) }
-    for n in (try? fm.contentsOfDirectory(atPath: parent.path)) ?? [] where n.hasPrefix("tmp-") || n == "web.prev" { try? fm.removeItem(at: parent.appendingPathComponent(n)) }
+    if !fm.fileExists(atPath: web.path), !keepsPrev(parent, trust) { try? fm.moveItem(at: parent.appendingPathComponent("web.prev"), to: web) }
+    let keep = keepsPrev(parent, trust)
+    for n in (try? fm.contentsOfDirectory(atPath: parent.path)) ?? [] where n.hasPrefix("tmp-") || (n == "web.prev" && !keep) { try? fm.removeItem(at: parent.appendingPathComponent(n)) }
   }
 
   enum Failure: Error, Equatable { case unsigned, older, needsShell, tooLarge, changed(String), incomplete }
+
+  /// Where a listed file is fetched. The CDN in front of the site adds its own scripts to every *.html, which breaks the signed hash, so pages.yml serves each
+  /// listed page a second time under a name the CDN leaves alone (the phones' updates do the same, scripts/update.mts). The hash in it keeps an older copy out.
+  static func served(_ path: String, _ f: File) -> String { path.hasSuffix(".html") ? "\(path).\(f.sha256.prefix(12)).bin" : path }
 
   /// Stops as soon as more than `max` bytes arrive, whatever the server says the length is.
   static func get(_ url: URL, max: Int) async throws -> Data {
@@ -183,7 +236,7 @@ enum Site {
     do {
       try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
       for (n, want) in list.files.sorted(by: { $0.key < $1.key }) {
-        let d = try await fetch(n, max: want.size), to = tmp.appendingPathComponent(n)
+        let d = try await fetch(served(n, want), max: want.size), to = tmp.appendingPathComponent(n)
         guard matches(d, want) else { throw Failure.changed(n) }
         try fm.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
         try d.write(to: to)
@@ -195,12 +248,13 @@ enum Site {
     } catch { try? fm.removeItem(at: tmp); throw error }
   }
 
-  /// tmp → cache by rename. What was there moves to web.prev, which this run may still be serving from (main.swift); the next launch removes it.
-  static func swap(_ tmp: URL, cache: URL) throws {
-    let fm = FileManager.default, prev = cache.deletingLastPathComponent().appendingPathComponent("web.prev")
-    try? fm.removeItem(at: prev)
+  /// tmp → cache by rename. What was there moves to web.prev, which this run may still be serving from (main.swift); a launch after the new one proved
+  /// itself removes it. A last good build already there stays instead, and the unproven one goes.
+  static func swap(_ tmp: URL, cache: URL, trust: Trust) throws {
+    let fm = FileManager.default, parent = cache.deletingLastPathComponent(), prev = parent.appendingPathComponent("web.prev"), keeps = keepsPrev(parent, trust)
+    try? fm.removeItem(at: keeps ? cache : prev)
     if fm.fileExists(atPath: cache.path) { try fm.moveItem(at: cache, to: prev) }
-    do { try fm.moveItem(at: tmp, to: cache) } catch { if fm.fileExists(atPath: prev.path) { try? fm.moveItem(at: prev, to: cache) }; throw error }
+    do { try fm.moveItem(at: tmp, to: cache) } catch { if !keeps, fm.fileExists(atPath: prev.path) { try? fm.moveItem(at: prev, to: cache) }; throw error }
   }
 
   /// The first start after an install: no page is loaded, so nothing opens the person's data, until a signed build for this shell has been fetched
@@ -209,11 +263,11 @@ enum Site {
 
   /// One refresh: download, put in place, remember. true: a newer build is in place; false: what is here, or inside the app, is the newest.
   /// Throws when that couldn't be told (offline, unsigned, broken off): what was there stays.
-  @MainActor static func update(base: URL, cache: URL, app: String, trust: Trust, inside: String?, put: (URL, URL) throws -> Void = { try swap($0, cache: $1) }) async throws -> Bool {
+  @MainActor static func update(base: URL, cache: URL, app: String, trust: Trust, inside: String?, put: ((URL, URL) throws -> Void)? = nil) async throws -> Bool {
     let parent = cache.deletingLastPathComponent()
     try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
     guard let tmp = try await download(base: base, into: parent, app: app, trust: trust, have: complete(cache, app: app, trust: trust)?.list.at, inside: inside) else { return false }
-    do { try put(tmp, cache) } catch { try? FileManager.default.removeItem(at: tmp); throw error }
+    do { try put?(tmp, cache) ?? swap(tmp, cache: cache, trust: trust) } catch { try? FileManager.default.removeItem(at: tmp); throw error }
     guard let h = complete(cache, app: app, trust: trust) else { throw Failure.incomplete }
     trust.took(h.key, h.list.at)
     return true

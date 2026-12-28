@@ -6,6 +6,9 @@ describe("niceTicks", () => {
   it.each([[90, 100, 25, 4], [100, 100, 25, 4], [45, 50, 10, 5], [7, 8, 2, 4], [1234, 1250, 250, 5], [0.9, 1, 0.25, 4]])("%s: top %s, step %s, %s sections", (max, top, step, sections) => {
     expect(niceTicks(max)).toEqual({ max: top, step, sections });
   });
+  it.each([[1, 1, 1, 1], [2, 2, 1, 2], [3, 3, 1, 3], [4, 4, 1, 4], [5, 5, 1, 5], [10, 10, 2, 5], [45, 50, 10, 5]])("counts of whole things have whole numbers on the axis: %s", (max, top, step, sections) => {
+    expect(niceTicks(max, true)).toEqual({ max: top, step, sections });
+  });
   it("never leaves data above the top, and nothing or junk gives a unit scale", () => {
     for (const m of [3, 13, 67, 88, 999, 12345]) expect(niceTicks(m).max).toBeGreaterThanOrEqual(m);
     expect(niceTicks(0).max).toBe(1);

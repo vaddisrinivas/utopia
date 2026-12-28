@@ -7,7 +7,7 @@ import { isObj } from "@utopia/util/obj";
 export type VoiceAsk = { do: "open" | "run" | "add" | "ask" | "check" | "say"; app?: string; action?: string; text?: string; item?: string; args?: Record<string, string> };
 /** A Quick action: a command or app action the person picked (device/quick.ts). */
 export type Quick = { key: string; label: string; ask: VoiceAsk; phrase?: string };
-import type { Accepts, Shape, UtopiaPackage } from "./package";
+import type { UtopiaPackage } from "./package";
 import type { Contributes, Draw, Part } from "@utopia/spec/src/parts";
 export type { Contributes, Draw, Part };
 
@@ -93,14 +93,3 @@ export const shortcutsOf = (apps: UtopiaPackage[]): Quick[] => apps.flatMap((p) 
 /** Types added by contributors, never over a built-in one; the first app to name one keeps it. */
 export const typesOf = (apps: UtopiaPackage[]) => Object.fromEntries(apps.flatMap((p) => Object.entries(p.utopia.contributes?.types ?? {}).map(([id, d]) => [id, { id, ...d }] as const)).reverse());
 export const categoriesOf = (apps: UtopiaPackage[]) => [...new Set(apps.flatMap((p) => p.utopia.contributes?.categories ?? []))];
-
-
-/** What fills one slot ("appId.slotId"): items from contributing apps, cut to the fields the slot declares (the slot's owner must be a contributor too), capped at its `max`. Fillers keep their own order after the first app. */
-export const slotItems = (apps: UtopiaPackage[], slot: string): { app: string; item: Record<string, unknown> }[] => {
-  const [owner, id] = slot.split(".");
-  const def = apps.find((p) => p.utopia.id === owner)?.utopia.contributes?.slots?.[id];
-  if (!def) return [];
-  const keep = Object.keys(def.fields);
-  return apps.flatMap((p) => (p.utopia.contributes?.fills?.[slot] ?? []).map((it) => ({ app: p.utopia.id, item: Object.fromEntries(keep.filter((k) => k in it).map((k) => [k, it[k]])) })))
-    .slice(0, def.max ?? 20);
-};

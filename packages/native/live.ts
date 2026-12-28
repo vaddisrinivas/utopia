@@ -17,17 +17,25 @@ export function liveContent(a: Record<string, unknown>, prev?: Live): Live {
 /** The line under the title: the text, how far, and when it ends. */
 export const liveLine = (l: Live) => [l.body, l.progress === undefined ? "" : `${Math.round(l.progress * 100)}%`, l.until ? w("until {time}", { time: new Date(l.until).toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" }) }) : ""].filter(Boolean).join(" · ");
 
-type Shown = { update(l: Live): Promise<unknown>; end(): Promise<unknown> };
+type Shown = { act?: string; update(l: Live): Promise<unknown>; end(): Promise<unknown> };
+type Kept = Live & { act?: string }; // an iPhone's own id of it, to find it by after a restart (ADR 0183)
 const here = new Map<string, Shown>(), KEY = (app: string) => `utopia:live:${app}`; // what is on, by id: it outlives a restart of Utopia
 const CHANNEL = "utopia-live", tagOf = (app: string, id: string) => `${app}:${id}`;
 
-async function show(app: string, id: string, l: Live): Promise<Shown> {
+const worker = () => navigator.serviceWorker?.getRegistration().catch(() => undefined); // Android Chrome refuses `new Notification`
+/** Closes what the page's worker shows under this tag, also from before the page was loaded again. */
+const shut = async (tag: string) => (await (await worker())?.getNotifications({ tag }))?.forEach((x) => x.close());
+/** An iPhone's from before Utopia was restarted, by its id. */
+const running = async (act?: string) => (act && isIOS() ? (await import("./liveLayout")).liveFactory()?.getInstances().find((x) => x.getId() === act) : undefined);
+
+async function show(app: string, id: string, l: Live, was?: string): Promise<Shown> {
   const tag = tagOf(app, id), said = (n: Live, hidden = shownFor(app)) => (hidden ? { title: hidden, line: "" } : { title: n.title, line: liveLine(n), ...(n.progress !== undefined && { progress: n.progress }) });
   if (isIOS()) {
     const f = (await import("./liveLayout")).liveFactory();
     if (!f) throw new UserError("A live status isn't available in this Utopia build");
-    const act = f.start(said(l));
-    return { update: (n) => act.update(said(n)), end: () => act.end("immediate") };
+    const old = await running(was), act = old ?? f.start(said(l));
+    await old?.update(said(l));
+    return { act: act.getId(), update: (n) => act.update(said(n)), end: () => act.end("immediate") };
   }
   if (isAndroid()) {
     const N = await import("expo-notifications");
@@ -40,24 +48,29 @@ async function show(app: string, id: string, l: Live): Promise<Shown> {
   const Note = globalThis.Notification as typeof Notification | undefined;
   if (!Note) throw new UserError("This browser can't show a live status");
   if (Note.permission !== "granted" && (await Note.requestPermission()) !== "granted") throw new UserError("Notifications are turned off for this page in your browser");
-  let n = new Note(said(l).title, { body: said(l).line, tag, silent: true });
-  return { update: async (x) => void (n = new Note(said(x).title, { body: said(x).line, tag, silent: true })), end: async () => n.close() };
+  const reg = await worker();
+  let n: Notification | undefined;
+  const put = async (x: Live) => { const opts = { body: said(x).line, tag, silent: true }; if (reg) await reg.showNotification(said(x).title, opts); else n = new Note(said(x).title, opts); };
+  await put(l);
+  return { update: put, end: async () => (reg ? shut(tag) : n?.close()) };
 }
-/** Ends one, also one from before Utopia was restarted (an iPhone's is found by nothing then: the system ends it by itself). */
+/** Ends one, also one from before Utopia was restarted. */
 async function end(app: string, id: string): Promise<boolean> {
-  const all = kept<Record<string, Live>>(KEY(app), {}), was = id in all, s = here.get(tagOf(app, id));
+  const all = kept<Record<string, Kept>>(KEY(app), {}), was = id in all, act = all[id]?.act, s = here.get(tagOf(app, id));
   delete all[id];
   keep(KEY(app), Object.keys(all).length ? all : null);
   here.delete(tagOf(app, id));
   if (s) await s.end();
   else if (was && isAndroid()) await (await import("expo-notifications")).dismissNotificationAsync(tagOf(app, id));
+  else if (isIOS()) await (await running(act))?.end("immediate");
+  else if (was) await shut(tagOf(app, id));
   return was;
 }
 async function put(app: string, id: string, l: Live, fresh: boolean) {
-  const tag = tagOf(app, id), on = fresh ? undefined : here.get(tag);
+  const tag = tagOf(app, id), on = fresh ? undefined : here.get(tag), now = on ?? (await show(app, id, l, kept<Record<string, Kept>>(KEY(app), {})[id]?.act));
   if (on) await on.update(l);
-  else here.set(tag, await show(app, id, l));
-  keep(KEY(app), { ...kept(KEY(app), {}), [id]: l });
+  here.set(tag, now);
+  keep(KEY(app), { ...kept(KEY(app), {}), [id]: { ...l, ...(now.act && { act: now.act }) } });
 }
 const idOf = (c: Call) => String(c.a.id || "live");
 export const ops = {
@@ -71,6 +84,6 @@ export const ops = {
   },
   liveEnd: (c: Call) => end(c.app, idOf(c)),
 };
-/** What is on is said again, as it may be said now. An iPhone's from before Utopia was restarted is out of reach: the system ends it by itself. */
-export const again = async (app: string) => { for (const [id, l] of Object.entries(kept<Record<string, Live>>(KEY(app), {}))) if (isAndroid() || here.has(tagOf(app, id))) await put(app, id, l, false); };
+/** What is on is said again, as it may be said now. */
+export const again = async (app: string) => { for (const [id, { act, ...l }] of Object.entries(kept<Record<string, Kept>>(KEY(app), {}))) if (isAndroid() || here.has(tagOf(app, id)) || (await running(act))) await put(app, id, l, false); };
 export const forget = async (app: string) => { for (const id of Object.keys(kept(KEY(app), {}))) await end(app, id); };

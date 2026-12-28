@@ -1,7 +1,7 @@
 // What each game schema cannot say (games/<id>/schema.ts): every problem, from a game that shows it, and the words it is told in.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { boardGameProblems } from "../games/board/schema";
+import { boardGameProblems, classicProblems } from "../games/board/schema";
 import { buildKitProblems } from "../games/build/schema";
 import { stackGameProblems } from "../games/stack/schema";
 import { tapGameProblems } from "../games/tap/schema";
@@ -67,6 +67,14 @@ describe("board", () => {
     expect(hexGame({ turns: { each: { "2": 4 } } })).toEqual([full]);
     expect(hexGame({ turns: { each: 4 }, moves: [{ on: "empty", label: "a" }, { on: "own", label: "b" }] })).toEqual([]);
     expect(hexGame({ board: { shape: "square", width: 3, height: 3 }, turns: { each: 5 } })).toEqual([full]);
+  });
+  it("draughts and reversi need an even board", () => {
+    const sized = (file: string, size: number) => after(classicProblems, `board/games/${file}.board.json`, (g) => { g.rules.options = { ...g.rules.options, size }; });
+    for (const file of ["checkers", "reversi"]) {
+      expect(sized(file, 9), file).toEqual(["rules.options.size must be an even number"]);
+      expect(sized(file, 8), file).toEqual([]);
+    }
+    expect(sized("go-9", 9)).toEqual([]);
   });
   it("the pieces on the board, seat colours and levels", () => {
     expect(hexGame({ setup: [{ at: [1, 1], owner: 2, level: 3 }] })).toEqual(["setup: [1, 1] is off the board", "setup: owner 2 is above the largest player count", "setup: level above piece.maxLevel at [1, 1]"]);

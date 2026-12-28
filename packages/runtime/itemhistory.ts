@@ -1,10 +1,8 @@
 import type { A2uiFunction } from "@utopia/a2ui";
-import { isObj as isRow } from "@utopia/util/obj";
+import { asText as str, isObj as isRow, objRows as rows } from "@utopia/util/obj";
 
 // One item's history, read from the app's History (restore.ts keeps the last versions of each app and its data).
 type Row = Record<string, unknown>;
-const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter(isRow) : []);
-const str = (v: unknown) => (v == null ? "" : String(v));
 
 /** An item's earlier versions from History (`versions`: newest first {at, why, data}): the item now, then each earlier state that differs, with the fields that differ from the next newer one. The `item` of a version is a whole row, so restoring it is a `patch` with it. */
 export function itemHistory(versions: unknown, now: unknown, list: unknown, id: unknown): Row[] {
@@ -18,6 +16,7 @@ export function itemHistory(versions: unknown, now: unknown, list: unknown, id: 
     out.push({ at: new Date(Number(v.at)).toISOString(), why: str(v.why), item, changed: [...fields].filter((k) => JSON.stringify(item?.[k]) !== JSON.stringify(later.item?.[k])), ...(item ? {} : { deleted: true }) });
     later.item = item;
   }
+  while (out.at(-1)!.deleted) out.pop(); // older than the item itself: it wasn't deleted then, it wasn't there yet
   return out;
 }
 

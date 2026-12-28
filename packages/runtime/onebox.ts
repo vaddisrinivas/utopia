@@ -41,7 +41,9 @@ export function matchApps<T extends UtopiaPackage>(apps: T[], q: string, max = 8
 export function boxHits(q: string, o: { apps: UtopiaPackage[]; store: UtopiaPackage[]; data: DataHit[]; folders?: Folder[]; go?: Hit[]; ask: boolean; create: boolean }): Hit[] {
   if (!q.trim()) return [];
   const code = codeOf(q);
-  if (code) return [{ kind: "code", code }]; // a pasted code is only ever that
+  // two five-letter words joined by a dash are shaped like a short code: unless typed in capitals or as a link, they also stay a search
+  const f = findCode(q), words = code === "code" && !!f && !f.link && /[a-z]/.test(f.code);
+  if (code && !words) return [{ kind: "code", code }]; // a pasted code is only ever that
   const exact = (name: string) => tidy(name) === tidy(q), typos = ![...o.apps, ...o.store].some((a) => exact(a.name)); // a name typed in full needs no guesses
   const mine = matchApps(o.apps, q, 8, typos), got = matchApps(o.store, q, 4, typos).filter((p) => !o.apps.some((a) => a.utopia.id === p.utopia.id));
   const rows: Hit[] = [
@@ -50,7 +52,7 @@ export function boxHits(q: string, o: { apps: UtopiaPackage[]; store: UtopiaPack
   const named = (h: Hit) => Number((h.kind === "app" || h.kind === "get") && exact(h.app.name));
   const go = o.go ?? [], sorted = rows.sort((a, b) => named(b) - named(a)), later = (h: Hit) => go.length > 0 && h.kind === "get" && !named(h); // a setting beats an app not installed yet
   const hand: Hit[] = [...(o.ask ? [{ kind: "ask" } as Hit] : []), ...(o.create ? [{ kind: "create" } as Hit] : [])];
-  const found = [...sorted.filter((h) => !later(h)), ...(go.length ? [...go, ...sorted.filter(later)] : []), ...o.data.map((hit) => ({ kind: "data", hit }) as Hit)];
+  const found = [...sorted.filter((h) => !later(h)), ...(go.length ? [...go, ...sorted.filter(later)] : []), ...o.data.map((hit) => ({ kind: "data", hit }) as Hit), ...(code ? [{ kind: "code", code } as Hit] : [])];
   return q.trim().split(WORD).length >= 4 && !sorted.some(named) ? [...hand, ...found] : [...found, ...hand]; // a sentence is something to ask, not a name
 }
 

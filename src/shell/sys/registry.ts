@@ -40,12 +40,14 @@ import { help } from "./help";
 import "./agents";
 import { data } from "./data";
 import { diagnostics } from "./diagnostics";
+import { report } from "./report";
 import { sources } from "./sources";
 import { ai } from "./ai";
 import { connections } from "./connections";
 import "./library";
 import "./embed";
-import { backseat, car, game, games, live, play } from "./play";
+import { backseat, game, games, live, play } from "./play";
+import "../../parts/car"; // announces what only a car needs (ADR 0209)
 import { home } from "./home";
 import { start } from "./start";
 import { widgetnew } from "./widgetnew";
@@ -74,7 +76,7 @@ import { whatsnew } from "./whatsnew";
 const DEBUG = process.env.EXPO_PUBLIC_UTOPIA_DEBUG === "1";
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- a static import would bundle them everywhere
 const DEV = (): Record<string, Sys> => { const d: typeof import("./dev") = require("./dev"); return { design: d.design, eval: d.evalScreen, debug: d.debugScreen }; };
-export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, requests, removed, doctor, flows, find, features, import: imports, notion, appearance, accessibility, language, shortcuts, help, data, diagnostics, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car, play, sections, applist, appsettings, appframe, navbar, publish, share, open, oauth, notfound: onRegistry("notfound", lazyApp("notfound")), run, voice: voiceApp, docs, chat, create, intro, scan, banner, keepnote, you, modes: modesApp, quick: quickApp, bootstrap: bootstrapApp, workspaces, whatsnew, widgetnew, ...(DEBUG ? DEV() : {}) };
+export const SYSTEM: Record<string, Sys> = { lock, discover, inbox, history, conflicts, conflict, requests, removed, doctor, flows, find, features, import: imports, notion, appearance, accessibility, language, shortcuts, help, data, diagnostics, report, sources, ai, connections, home, start, consent, locked, solo, privacy, backup, storage, devices, sync, games, backseat, game, live, car: onRegistry("car", lazyApp("car")), play, sections, applist, appsettings, appframe, navbar, publish, share, open, oauth, notfound: onRegistry("notfound", lazyApp("notfound")), run, voice: voiceApp, docs, chat, create, intro, scan, banner, keepnote, you, modes: modesApp, quick: quickApp, bootstrap: bootstrapApp, workspaces, whatsnew, widgetnew, ...(DEBUG ? DEV() : {}) };
 
 /** True once the system app `id` has its package (PERF3: apps/system JSON loads when first opened; later opens are at once, so nothing flashes). A failed load throws to the nearest error boundary. */
 const ping = new Set<() => void>(); // a package arrived: every screen waiting for one reads again (a promise-driven setState was dropped on a route still opening)

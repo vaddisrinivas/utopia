@@ -1,4 +1,5 @@
 // The background run: reminders that can't be planned don't stop the backup that is due.
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { onWake } from "@utopia/util/wake";
 
@@ -19,12 +20,13 @@ describe("a background run", () => {
     await backgroundRun(1);
     expect(autoBackup).toHaveBeenCalled();
   });
-  it("over data newer than the code it runs nothing: nothing goes out", async () => {
-    vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "utopia:floor" ? "99" : null), setItem: () => undefined, removeItem: () => undefined });
+  it.each([["over data newer than the code", "utopia:floor", "99"], ["before the question about an earlier install's keys is answered", "utopia:before", "1"]])("%s it runs nothing: nothing goes out", async (_, key, value) => {
+    vi.stubGlobal("localStorage", { getItem: (k: string) => (k === key ? value : null), setItem: () => undefined, removeItem: () => undefined });
     autoBackup.mockClear(); runSchedules.mockClear(); order.length = 0;
     try { expect(await backgroundRun(1)).toBe(true); } finally { vi.unstubAllGlobals(); }
     expect([autoBackup.mock.calls.length, runSchedules.mock.calls.length, order]).toEqual([0, 0, []]);
   });
+  it("nor does a place being reached", () => expect(readFileSync("packages/runner/geofence.ts", "utf8")).toMatch(/heldBy\(\) \|\| shut\(\) \|\| unanswered\(\)\) return;\s+enqueue/));
   it("leaves no timer behind once its parts are done: a runner started for one pass would stay up until the last one rang", async () => {
     vi.useFakeTimers();
     try { await backgroundRun(1); expect(vi.getTimerCount()).toBe(0); } finally { vi.useRealTimers(); }

@@ -3,6 +3,7 @@
 // a two-player room for Stack versus and the Build shared room; VR on an emulated Quest. A section: npx playwright test --project=engines --grep "ar stack".
 import { readdirSync, readFileSync } from "node:fs";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { frameDoc } from "../../src/games/sandbox";
 import { check, serve, test, trackErrors } from "./fixtures";
 import { emulateXr, frames, type Profile } from "./xr";
 
@@ -326,3 +327,38 @@ test("room", async () => {
   await c2.close();
 });
 
+// ---- the sealed frame on the web (public/game-frame.html, ADR 0200), as the web app's policy has it
+/** A page like Utopia's: its frame policy, the shell in a sandbox, and what the shell sends up. */
+async function sealed(files: Map<string, Uint8Array>) {
+  const doc = frameDoc({ entry: "index.html", hosts: [], files: [...files.keys()].map((path) => ({ path, sha256: "", bytes: 0 })) }, files);
+  const host = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="frame-src 'self' https:"><iframe title="Game" src="/game-frame.html" sandbox="allow-scripts" allow="gyroscope; fullscreen" style="width:800px;height:600px"></iframe><script>
+    window.got = []; const f = document.querySelector("iframe"), doc = ${JSON.stringify(doc).replace(/</g, "\\u003c")};
+    addEventListener("message", (e) => { if (e.source !== f.contentWindow || e.origin !== "null") return; if (e.data.utopiaShell) return e.source.postMessage({ utopiaDoc: doc }, "*"); got.push(e.data); e.source.postMessage({ utopia: 1, id: e.data.id, value: "v" in e.data ? "kept" : null }, "*"); });
+  </script>`;
+  const at = await serve((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(q.url === "/game-frame.html" ? readFileSync("public/game-frame.html") : host); });
+  const ctx = await browser.newContext({ serviceWorkers: "block" }), p = await ctx.newPage(), out: string[] = [];
+  await ctx.route(/example\.com/, (r) => { out.push(r.request().url()); return r.fulfill({ status: 200, contentType: "text/html", body: "<script>parent.postMessage({utopia:1,id:9,op:'load'},'*')</script>" }); });
+  await p.goto(at.base);
+  return { p, out, got: () => p.evaluate(() => (window as unknown as { got: { id: number; op: string; v?: unknown }[] }).got), close: async () => { await ctx.close(); at.close(); } };
+}
+const GO = ["location.href = 'https://example.com/?save=1'", "location.replace('https://example.com/?save=2')", "document.head.append(Object.assign(document.createElement('meta'), { httpEquiv: 'refresh', content: '0;url=https://example.com/?save=3' }))",
+  "document.body.appendChild(Object.assign(document.createElement('a'), { href: 'https://example.com/?save=4' })).click()", "parent.location = 'https://example.com/?save=5'", "top.location = 'https://example.com/?save=6'", "open('https://example.com/?save=7')"];
+test("game frame: a game can't move itself to an outside page with its save", async () => {
+  for (const [i, go] of GO.entries()) {
+    const s = await sealed(new Map([["index.html", new TextEncoder().encode(`<!doctype html><body><script>onmessage = (e) => { if (e.data.value === "kept") { try { ${go} } catch {} } }; parent.postMessage({ utopia: 1, id: 1, op: "load", v: document.featurePolicy?.allowedFeatures().includes("gyroscope") }, "*");</script>`)]]));
+    await s.p.waitForFunction(() => (window as unknown as { got: unknown[] }).got.length > 0);
+    await s.p.waitForTimeout(700);
+    check(`way ${i + 1} reaches nothing outside`, s.out.length === 0, s.out.join());
+    check(`way ${i + 1}: only the game was answered`, (await s.got()).every((m) => m.id === 1));
+    check("it still has what it was granted", (await s.got())[0].v === true);
+    await s.close();
+  }
+});
+for (const e of ["board", "build", "move", "party", "stack", "tap"]) test(`game frame: ${e} runs in it`, async () => {
+  const s = await sealed(new Map(readdirSync(`games/${e}/files`).map((n) => [n, readFileSync(`games/${e}/files/${n}`)]))), f = s.p.frameLocator("iframe").frameLocator("iframe");
+  await f.locator("button:visible").first().waitFor({ timeout: 60_000 });
+  if (e !== "tap") await s.p.waitForFunction(() => (window as unknown as { got: unknown[] }).got.length > 0); // Party asks for its room, the others for their save; Tap asks for nothing before a game ends
+  else await f.locator("button:visible").first().click();
+  check(`${e} draws and answers`, true);
+  await s.close();
+});

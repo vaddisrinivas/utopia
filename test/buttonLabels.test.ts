@@ -1,6 +1,7 @@
 // A button whose words can come out empty is invisible but still pressable: it needs a `visible` rule.
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { keptFiles } from "../scripts/lib/catalog";
 
 type Obj = Record<string, unknown>;
 const canBeEmpty = (t: unknown): boolean => {
@@ -12,7 +13,7 @@ const canBeEmpty = (t: unknown): boolean => {
 describe("every app", () => {
   it("has no button with words that can be empty and no visible rule", () => {
     const bad: string[] = [];
-    for (const f of readdirSync("apps").filter((x) => x.endsWith(".utopia.json"))) {
+    for (const f of keptFiles()) {
       const walk = (o: unknown): void => {
         if (!o || typeof o !== "object") return;
         const list = (o as Obj).components as Obj[] | undefined;

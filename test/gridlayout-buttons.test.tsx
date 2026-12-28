@@ -45,3 +45,8 @@ it("edit-mode cell does not nest a button inside a button", async () => {
     expect(errs.filter((e) => /validateDOMNesting|cannot contain a nested|descendant of <button>/.test(e))).toEqual([]);
   } finally { console.error = orig; }
 });
+
+it("the cells are there in the first draw, before anything reports a size", () => {
+  const { container } = render(<AppView runtime={new AppRuntime(app, undefined, { toast: () => undefined, native: (async () => undefined) as never })} />);
+  expect(container.querySelector('[role="button"]')).not.toBeNull();
+});

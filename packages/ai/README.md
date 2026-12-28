@@ -6,23 +6,23 @@ Assistant layer: model providers, agent and intent handling, prompts, skills and
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/ai/<path>`, importer count):
 
-- `ai` (37)
-- `agent` (16)
-- `appEval` (15)
+- `ai` (45)
+- `agent` (19)
+- `appEval` (14)
+- `family` (12)
 - `prompt` (12)
-- `family` (10)
+- `forge` (10)
 - `brain` (9)
-- `forge` (8)
-- `layers` (8)
-- `here` (7)
+- `here` (9)
+- `layers` (9)
+- `aiedit` (8)
 - `inbox` (7)
-- `mcp` (7)
-- `specfirst` (6)
-- … 28 more
+- `mcp` (6)
+- … 26 more
 
 ## Dependencies
 
-- Imports: `a2ui`, `blocks`, `capabilities`, `net`, `runtime`, `search`, `spec`, `util`
+- Imports: `a2ui`, `blocks`, `capabilities`, `net`, `runtime`, `spec`, `util`
 - Imported by: `device`, `import`, `native`, `runner`, `sync`
 
 ## Injected / ported

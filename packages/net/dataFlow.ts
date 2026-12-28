@@ -11,6 +11,6 @@ export const DATA_FLOWS: Flow[] = [
   { id: "live", feature: "Live play", leaves: "Sealed game moves and controller input while you host or join a live game", to: "The relay the host chose", off: "Leave the game; nothing is sent outside one", code: "packages/sync/live.ts" },
   { id: "shared", feature: "Shared spaces", leaves: "Encrypted shared changes", to: "The relay of the space", off: "Settings → Sharing: leave the space", code: "packages/runtime/session/shared.ts" },
   { id: "sources", feature: "App sources and installs", leaves: "The request for a list or app file (no data of yours)", to: "The source or link you added", off: "Settings → Sources: remove it", code: "packages/device/device.ts" },
-  { id: "publish", feature: "Publishing", leaves: "The app file you publish, signed", to: "The place you publish to", off: "Don't publish", code: "packages/sync/publish.ts" },
+  { id: "publish", feature: "Publishing", leaves: "The rows of a list you publish, not encrypted: anyone with the link can read them", to: "Your relay", off: "Settings → Your data → Publish a list: turn its formats off", code: "packages/sync/publish.ts" },
   { id: "crash", feature: "Crash reports", leaves: "A crash report you choose to send", to: "The address in the report sheet", off: "Settings → Diagnostics: don't send", code: "packages/device/crash.ts" },
 ];

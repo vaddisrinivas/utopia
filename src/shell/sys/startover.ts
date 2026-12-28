@@ -4,6 +4,7 @@ import { asLink } from "@utopia/runtime/session/findcode";
 import { info, removeAfterAll } from "@utopia/sync/devicesync";
 import { googleHarm } from "@utopia/sync/google";
 import { BRAND } from "@utopia/util/brand";
+import { tell } from "@utopia/util/changes";
 import { UserError } from "@utopia/util/say";
 import { isOn, need } from "@utopia/util/switches";
 import { ls, readJson, writeJson } from "@utopia/util/store";
@@ -44,7 +45,9 @@ async function removal(anyway: boolean) {
   return [r.text, erase ? w("Once this device has the new code, it can't see whether the erase happened.") : ""].filter(Boolean).join(" ");
 }
 /** From where it stands as far as it goes without the person: the copy, the removal, the new code. */
-async function onward(keep: string[], anyway = false, without = false) {
+let busy = false; // it is going on by itself: the screen says so, and offers nothing to tap
+const onward: typeof steps = async (...a) => { busy = true; tell(); try { return await steps(...a); } finally { busy = false; } };
+async function steps(keep: string[], anyway = false, without = false) {
   const said: string[] = [];
   if (startingOver()?.step !== "code") said.push(leaves(startOver(keep)));
   said.push(await removal(anyway));
@@ -89,9 +92,9 @@ provide("over", "Starting over with a new sync code: the step it is at, the devi
   if (!o) return { on: [], lost: one(!canRemove() && hasSynced() && (cfg() || library.folderAt())) };
   const { step, first, missing, lacks } = o, early = step === "copy" || step === "code", lack = step === "code" && lacks.length > 0;
   return { lost: [], on: [{
-    title: w("Starting over with a new sync code"), since: w("Begun {when}. Not finished yet.", { when: ago(o.since) }), text: lack ? w("These files aren't on this device yet: {what}. A lost device may delete them where they are now. Connect this device and tap Go on to try again.", { what: lacks.map((x) => `${x.app} (${x.n})`).join(", ") }) : STEP[step](first),
+    title: w("Starting over with a new sync code"), since: w("Begun {when}. Not finished yet.", { when: ago(o.since) }), text: busy ? w("Working on it. This can take a minute or two.") : lack ? w("These files aren't on this device yet: {what}. A lost device may delete them where they are now. Connect this device and tap Go on to try again.", { what: lacks.map((x) => `${x.app} (${x.n})`).join(", ") }) : STEP[step](first),
     link: one(step === "devices", { url: link() }), missing: missing.map((d) => ({ id: d.id, text: w("{name} is still missing.", { name: d.name }), here: one(!canRemove(), { id: d.id }) })),
-    paper: one(step === "paper"), next: next(step), more: [...one(lack, { id: "without", text: w("Go on without them") }), ...one(stuck(step), { id: "anyway", text: w("Go on without the connection") }), ...one(overCopy(), { id: "old", text: w("See the copy from before") }), ...one(early, { id: "stop", text: w("Don't start over") })],
+    paper: one(step === "paper"), next: busy ? [] : next(step), more: busy ? [] : [...one(lack, { id: "without", text: w("Go on without them") }), ...one(stuck(step), { id: "anyway", text: w("Go on without the connection") }), ...one(overCopy(), { id: "old", text: w("See the copy from before") }), ...one(early, { id: "stop", text: w("Don't start over") })],
     else: early ? [] : elsewhere(), elseHead: one(!early && elsewhere().length),
   }] };
 });

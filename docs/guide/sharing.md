@@ -16,12 +16,12 @@ Sending someone an app file is different. That is covered in [Making apps](makin
 
 ## Share an app's data
 
-Everyone needs Utopia 2.8.8 or newer. If an invitation or a device is older, Utopia says which device to update. Until then it keeps its copy and what it hasn't sent.
+Everyone needs Utopia 2.8.10 or newer. If an invitation or a device is older, Utopia says which device to update. Until then it keeps its copy and what it hasn't sent.
 
 1. Open the app.
 2. Open its menu → **Settings**, and go to **People**.
 3. Leave the **Relay URL** blank (public relays), or enter your own.
-4. Optionally type **Your name**. The others see it next to your device code. It defaults to this device's name.
+4. Optionally type **Your name**. The others see it next to your device code. It starts as your name in Settings, You, or else the kind of device you use.
 5. Tap **Start sharing**.
 
 You are now the owner. **People** shows a **QR** code and a **Copy link** button. **Copy link** and the QR give an `https://<your domain>/open#utopia-invite:...` link: tap it and Utopia joins the share. The invite sits after the `#`, which browsers never send to a server. The old `utopia-invite:` text still works when pasted. You can paste a whole message: Utopia finds the first Utopia link or code in it (invite, share, sync pairing, live play), even with words, line breaks or a trailing full stop around it. If there is none, it says "I couldn't find a Utopia link in that text" and tells you to ask the sender to copy the link again (`packages/runtime/session/findcode.ts`). Only send it to people you want to share with.
@@ -40,11 +40,7 @@ Everything about who is in lives on that one section: invite with the QR or link
 
 ## Shares from before 2.8.8
 
-Your own shares made with an older Utopia are paused after the update. **Settings → Workspaces** shows one card with each share and who is in it.
-
-- **Move now** gives each share a new code. Everyone on its list comes along by themselves once they have 2.8.8, with what they had not sent yet.
-- **Later** leaves them paused. Nothing is lost and the card stays.
-- If a move is cut off, it goes on with the next sync, or tap **Go on moving**.
+A share nobody in it has used since 2.8.8 no longer syncs, and the app says so. Everyone keeps their copy. To go on, its owner stops sharing the app and shares it again with a new link; the others can leave.
 
 ## Inside the app
 

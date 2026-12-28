@@ -41,6 +41,7 @@ function load(g, seed = Math.floor(Math.random() * 2 ** 31)) {
     v3.renderer.setAnimationLoop(null);
     v3.dispose();
     v3.host.replaceChildren();
+    xr?.dispose();
     v3 = xr = null; // a new game, a new well
     requestAnimationFrame((n) => frame(n));
   }
@@ -163,7 +164,10 @@ function menu() {
 
 // ---- two players in a room: both boards get the same pieces; rubble crosses over through the room's state (one key per player)
 const mine = () => ({ name: me.name, sent: core.sent, over: core.over, score: core.score, rows: core.rows(), ...(room.host ? { host: true, seed: room.seed, start: true } : { ready: true }) });
+/** A guest's first write is refused until the host lets them in: say it again while the room has nothing of theirs. */
+const askAgain = (state) => { if (room && !room.host && !state[me.id]) br.put({ name: me.name, ready: true }); };
 function onRoom(state) {
+  askAgain(state);
   const other = Object.entries(state).find(([id, v]) => id !== me.id && v && typeof v === "object");
   if (!other) return;
   opp = other[1];

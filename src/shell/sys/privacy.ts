@@ -9,7 +9,7 @@ import { relockMin, setRelockMin } from "@utopia/sync/applock";
 import { FLOWS } from "@utopia/runtime/leaves";
 import { clearEgress, egressByDay } from "@utopia/net/fetch";
 import { managed, policyBroken } from "@utopia/net/egress";
-import { auditCsv, perms, usedThisWeek } from "@utopia/runtime/perms";
+import { auditCsv, nameOf, perms, usedThisWeek } from "@utopia/runtime/perms";
 import { permsAsked } from "@utopia/runtime/package";
 import { createMetrics } from "@utopia/device/metrics";
 import { exportBackup, makeBackup } from "@utopia/device/backup";
@@ -45,7 +45,7 @@ provide("privacy", "How soon locked apps lock again, what leaves the device, and
         const detail = [usedThisWeek(id), calls.length ? w("Called {accounts}", { accounts: p.accounts.join(", ") }) : "", share.on ? w(n === 1 ? "Shared with 1 person" : "Shared with {n} people", { n }) : ""].filter(Boolean).join(" · ");
         return {
           id, name, icon: a.utopia.icon ?? "", color: a.utopia.color ?? "", openA11y: w("{name} settings", { name }),
-          sub: [permsAsked(a.utopia).map((x) => w(x)).join(" · ") || w("No special access"), !library.granted(id) && w("Waiting for your OK")].filter(Boolean).join(" · "), // plain words: an app you have not opened yet waits for your OK
+          sub: [permsAsked(a.utopia).map(nameOf).join(" · ") || w("No special access"), !library.granted(id) && w("Waiting for your OK")].filter(Boolean).join(" · "), // plain words: an app you have not opened yet waits for your OK
           detail: one(detail, { text: detail }),
         };
       }),

@@ -84,7 +84,7 @@ describe("the templates use what N3 built", () => {
     await a.act("db_remind");
     const planned = a.sent.filter((s) => s.kind === "notify");
     expect(planned.length).toBeGreaterThan(0);
-    expect(planned.every((p) => typeof p.args.id === "string" || typeof p.args.cancel === "string")).toBe(true);
+    expect(planned.every((p) => [p.args.id ?? p.args.cancel].flat().every((x) => typeof x === "string"))).toBe(true);
     expect(a.rt.failures).toEqual([]);
   });
 
@@ -121,4 +121,30 @@ describe("the templates use what N3 built", () => {
     await a.act("db_press", { block: add.block, button: add.button });
     expect(dbs(a, id)[0].child_database.database.rows).toHaveLength(2);
   });
+});
+
+// Holds with one cancel per reminder and with one call that cancels them all (`id` a text or a list of ids).
+it.each(["notes", "notes-quick-pad"])("%s: locking a note takes its words out of the reminders already set, unlocking puts them back", async (id) => {
+  const app = compile(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))), set = new Map<string, Row>(); let n = 0;
+  await loadTypes(app);
+  const rt = new AppRuntime(app, undefined, { toast: () => undefined, native: async (k, a) => {
+    const r = a as Row; if (k === "unlock") return true; if (k !== "notify") return undefined;
+    if (r.cancel != null) return void [r.cancel].flat().forEach((x) => set.delete(String(x)));
+    const key = String(r.id || `r${++n}`); if (Date.parse(String(r.at)) <= Date.now()) return set.delete(key), "past"; // as reminders.ts: a time gone by ends the one it was to replace
+    set.set(key, r); return key;
+  } });
+  const act = (name: string, context: Row = {}) => rt.onAction({ action: { name, surfaceId: rt.current, sourceComponentId: "x", timestamp: "", context } } as never), said = () => JSON.stringify([...set.values()]);
+  const list = id === "notes" ? "pages" : "notes", day = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  if (id === "notes") {
+    const p = (name: string, type: string) => ({ id: name, name, type, [type]: {} }), db = { schema: { id: "d", properties: { Task: p("Task", "title"), Due: p("Due", "date") } }, rows: [{ object: "page", id: "row1", properties: { Task: { type: "title", title: [{ type: "text", text: { content: "Secret row" }, plain_text: "Secret row" }] }, Due: { type: "date", date: { start: day, end: null } } } }] };
+    await rt.run([{ set: "/pages", to: [{ id: "a", icon: "", title: "Secret note", body: "", tags: [], locked: false, children: [{ object: "block", id: "b", type: "child_database", child_database: { title: "Tasks", views: [], reminders: [{ property: "Due" }], database: db } }] }] }] as never, {});
+    await act("db_remind"); expect(said()).toContain("Secret row");
+  } else await rt.run([{ set: "/notes", to: [{ id: "a", title: "Secret note", body: "", locked: false }] }] as never, {});
+  await rt.run([{ set: "/ui/open", to: "a" }, { set: "/ui/when", to: `${day}T09:00` }, { call: "remind" }] as never, {}); expect(said()).toContain("Secret note");
+  const remind = (at: string) => rt.run([{ set: "/ui/when", to: at }, { call: "remind" }] as never, {}), own = () => [...set.values()].filter((r) => String(r.title).includes("Secret note")).map((r) => r.at);
+  await remind(`${day}T10:00`); expect(own(), "set again: moved, not a second one").toEqual([`${day}T10:00`]);
+  await remind("2020-01-01T09:00"); expect(own(), "a time gone by changes nothing").toEqual([`${day}T10:00`]);
+  await act("lock"); expect((rt.data as Record<string, Row[]>)[list][0].locked).toBe(true); expect(said()).not.toContain("Secret"); expect(set.size, "the note's own still rings, by the app's name").toBe(1);
+  await act("lock"); expect(said()).toContain("Secret note"); if (id === "notes") expect(said()).toContain("Secret row");
+  expect([set.size, rt.failures]).toEqual([id === "notes" ? 2 : 1, []]);
 });

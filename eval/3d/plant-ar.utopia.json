@@ -33,7 +33,8 @@
        "path": "/openapi/v2/text-to-3d",
        "body": {
         "prompt": "{prompt}",
-        "should_texture": true
+        "should_texture": true,
+        "texture_model": "meshy-7"
        }
       },
       "status": {

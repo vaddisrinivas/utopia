@@ -273,6 +273,29 @@ describe("the questions in the shop's app stay off the person's own devices", ()
     library.setShare("stock", { ...old, both: t } as never); await expect(door.follow("stock", true)).rejects.toThrow(/belongs to a workspace that someone else manages/);
     library.setShare("stock", { ...old, both: t, was: { ...t, owner: old.owner, code: "before" } } as never); await expect(door.follow("stock", false)).rejects.toThrow(/belongs to a workspace that someone else manages/); expect(library.shareOf("stock")!.code).toBe(old.code);
   });
+  it("an older share of one's own, on an app that is the workspace's now, ends on the relay too, so the people in it are told", async () => {
+    await managed(); const { newShare, space } = await import("@utopia/runtime/session/shared"); on("till"); const old = { ...newShare(relay, "stock"), name: "Till" };
+    library.setShare("stock", old as never); await sync("till", "till"); on("till"); expect(library.shareOf("stock")).toBeNull();
+    expect(((await (await fetch(`${relay}/s/${space(old.code).id}`)).json()) as { rev: number }).rev, "the close is there").toBeGreaterThan(0);
+  });
+  it("an erased device leaves the workspace's people once it said so", async () => {
+    const { w, m } = await managed(); expect(await order("shop", w, m, "erase")).toBe("given"); await sync("till", "shop", "till", "shop"); on("shop");
+    expect(library.sharedBase(indexId(w)).members![m]).toBeUndefined(); expect(desk()!.devices().find((d) => d.id === m), "the list still says so").toMatchObject({ gone: true, order: { did: "erased" } }); at("till", w); expect(library.get("stock")).toBeFalsy();
+  });
+  it("a device that waits for the owner's answer looks for it again by itself, and stops once it is in", async () => {
+    on("shop"); put("stock", "tea"); const w = ws.create("Shop"); await team.share(w, relay); const g = (await desk()!.saveGroup({ ws: w, id: "", name: "Counter", limits: { scope: "workspace" } })) as string, link = await desk()!.invite(w, g);
+    let looks = 0; library.syncSoon = (() => void looks++) as never; vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      on("till"); await library.join(link, "Till").catch(() => undefined); await sync("till"); await vi.advanceTimersByTimeAsync(25_000); expect(looks, "waiting").toBeGreaterThan(0);
+      await sync("shop"); on("shop"); await desk()!.letIn({ ws: w, id: desk()!.asking(w)[0]!.id }); await sync("till"); on("till"); await desk()!.agree(true); await both(); await both(); looks = 0; await vi.advanceTimersByTimeAsync(60_000); expect(looks, "in").toBe(0);
+    } finally { library.syncSoon = (() => undefined) as never; }
+  });
+  it("ownership back from another of one's own devices without a hand-over: the list it wrote since counts, not the older one kept here", async () => {
+    const { w, m } = await managed(), { place } = await import("@utopia/device/managedRounds"), { sign } = await import("@utopia/runtime/session/invite"), { keygen, } = await import("@utopia/spec/sign"), { canon } = await import("@utopia/util/json"); on("shop");
+    const k = keygen(), had = place(w), body = { ...had, n: had.n + 1, devices: { ...had.devices, [m]: { ...had.devices[m]!, name: "Renamed there" } } }, n = { by: k.key, at: Date.now(), body }, key = `manage/${w}`;
+    store.set("utopia:ownNotes", JSON.stringify({ [key]: { ...n, sig: sign(k.secret, `note:v1:${key}:${n.by}:${n.at}:${canon(body)}`) } }));
+    expect(desk()!.devices().find((d) => d.id === m)!.name).toBe("Renamed there");
+  });
   it("a day on which the relay shows a word older than the one known here is no day of silence; a day with the newest one, or with none at all, is", async () => {
     const { w, group } = await managed(), { kept } = await import("@utopia/net/rules"); whose = "till"; tape = "keep"; await sync("till", "till"); tape = ""; on("shop"); await desk()!.saveGroup({ ws: w, id: group, name: "Counter", limits: { scope: "workspace", hosts: [] } }); await sync("shop", "till", "till");
     const days = () => (on("till"), kept(w)!.days), was = days(), real = globalThis.fetch; let none = false;

@@ -1,8 +1,9 @@
 // @no-shell
 // The user's config document (ADR 0065): config.read / config.write through execute, migrations, debug flag fed by the legacy switches.
 import { beforeEach, expect, it } from "vitest";
+import { z } from "zod";
 import { execute } from "@utopia/runtime/capabilities";
-import { CONFIG_KEY, configSchema, getConfig, migrate, VERSION } from "@utopia/runtime/appsettingsConfig";
+import { CONFIG_KEY, ConfigDoc, getConfig, migrate, VERSION } from "@utopia/runtime/appsettingsConfig";
 import { debugOn } from "@utopia/runtime/explain";
 
 const mem: Record<string, string> = {};
@@ -29,7 +30,7 @@ it("migrates an old document", () => {
   expect(migrate({ lang: "te" })).toEqual({ lang: "te", debug: false, $version: VERSION });
   mem[CONFIG_KEY] = JSON.stringify({ lang: "te" });
   expect(getConfig().lang).toBe("te");
-  expect(configSchema()).toHaveProperty("properties.debug");
+  expect(z.toJSONSchema(ConfigDoc)).toHaveProperty("properties.debug");
 });
 it("debug follows the legacy switches and writes back to them", async () => {
   expect(debugOn()).toBe(false);

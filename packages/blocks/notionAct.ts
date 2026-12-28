@@ -4,7 +4,8 @@
 // A step is `{set: {Prop: value}, where?: filter}` (every row, or the ones matching), `{add: {Prop: value}}` (a new page), `{open: noteId}` or `{notify: {title, at: "20:00", repeat: "day"}}` (buttons only).
 // A value is a literal, `@today`, `@now`, or `=formula` in Notion's formula syntax over the row (`=prop("Streak") + 1`). Pure; never deletes.
 import type { Block, Page } from "./notion";
-import { localDay, pad2 } from "@utopia/util/date";
+import { localDay, pad2, utcDay } from "@utopia/util/date";
+import { step } from "@utopia/util/recur";
 import { compile } from "./notionCalc";
 import { newRow, setCell } from "./notionEdit";
 import { isDb, mapBlocks, walk, type DbBlock, type Rec } from "./notionTree";
@@ -88,7 +89,8 @@ export function runDaily(notes: readonly unknown[], now = Date.now()): unknown[]
       let db = b.child_database.database, ch = false;
       const autos = (b.child_database.automations as Auto[]).map((a) => {
         if (a.last === today) return a;
-        const n0 = a.last ? gap(a.last, today) : 0, every = a.every ?? "day", due = a.last ? (every === "day" ? n0 >= 1 : every === "week" ? n0 >= 7 : n0 >= 28) : false;
+        const n0 = a.last ? gap(a.last, today) : 0, every = a.every ?? "day", due = a.last ? (every === "day" ? n0 >= 1 : every === "week" ? n0 >= 7 : today >= utcDay(step(Date.parse(a.last), "month", 1))) : false;
+        if (n0 > 0 && !due) return a; // not its turn yet: the days since it last ran go on counting
         ch = true;
         if (due) for (let k = 0; k < (every === "day" ? Math.min(n0, 2) : 1); k++) db = apply(db, a.do, now).db;
         return { ...a, last: today };

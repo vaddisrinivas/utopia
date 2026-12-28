@@ -51,7 +51,7 @@ Web means a browser. The Mac app is a web view with a small native layer.
 | Text from a photo | Chrome with its text reader on | Yes (Apple Vision) | Yes (Apple Vision) | Yes (ML Kit) |
 | Print, PDF | Yes | Yes | Yes | Yes |
 | Share | Yes | Yes | Yes | Yes |
-| Background runs | While open | While open | System-timed | About every 15 min |
+| Background runs | While open | While open | While open or left open in the background | About every 15 min |
 | Keyboard shortcuts | Yes | Yes | No | No |
 | Folder sync | Chrome or Edge | Yes | Yes | Yes |
 | Google Drive sync | Yes | Not yet | Not yet | Not yet |

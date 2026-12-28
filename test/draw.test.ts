@@ -1,5 +1,5 @@
 // @no-shell
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bindSvg, cleanSvg, drawBlocked, hostOk, parseDraw, vegaSpec } from "@utopia/blocks/draw";
 import { vegaSvg } from "@utopia/blocks/vega";
 
@@ -13,6 +13,10 @@ describe("cleanSvg", () => {
     expect(out).toContain('href="data:image/png;base64,AAAA"');
     expect(out).toContain('href="#g"');
     expect(out).toContain("url(#g)");
+  });
+  it("finds them with no space before the name too", () => {
+    expect(cleanSvg(`<image x="0"href="https://evil.test/a.png"/><rect width='1'onclick="x()"/><image/src="https://evil.test/b"/>`)).not.toMatch(/evil|onclick/);
+    expect(cleanSvg(`<image x="0"href="https://a.test/1"href="https://evil.test/2"/><g onclick="a()"onload="b()"onbegin='c()'/>`)).not.toMatch(/test|on(click|load|begin)/); // one after the other, no space
   });
 });
 
@@ -31,6 +35,12 @@ describe("vegaSpec", () => {
     expect(vegaSpec({ data: { url: "https://x.test/d.json" } }, undefined, ["y.test"]).problem).toMatch(/isn't in this app's hosts/);
     expect(vegaSpec({ data: { url: "https://x.test/d.json" } }, undefined, ["x.test"]).spec).toBeTruthy();
     expect(vegaSpec(undefined, []).problem).toBe("no spec");
+  });
+  it("an address worked out in the spec is asked of the app's hosts as well", async () => {
+    const got = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("[]"));
+    await vegaSvg({ mark: "point", params: [{ name: "u", value: "https://x.test/d.json" }], data: { url: { signal: "u" }, format: { type: "json" } }, encoding: {} }, 90, 90).catch(() => "");
+    expect(got).not.toHaveBeenCalled();
+    got.mockRestore();
   });
   it("draws offline to SVG, expressions through the interpreter", async () => {
     const { spec } = vegaSpec({ mark: "bar", transform: [{ filter: "datum.b > 1" }], encoding: { x: { field: "a", type: "nominal" }, y: { field: "b", type: "quantitative" } } }, [{ a: "A", b: 1 }, { a: "B", b: 7 }]);
@@ -52,6 +62,8 @@ describe("parseDraw", () => {
   it("finds images from hosts the app didn't declare", () => {
     const cmds = parseDraw([{ t: "image", url: "https://a.test/x.png" }, { t: "group", draw: [{ t: "image", url: "https://b.test/y.png" }, { t: "image", url: "media:z" }, { t: "image", url: "local.png" }] }]);
     expect(drawBlocked(cmds, ["a.test"])).toEqual(["https://b.test/y.png"]);
+    const sly = ["//b.test/y.png", " https://b.test/y.png", "\\\\b.test/y.png", "ht\ntps://b.test/y.png"];
+    expect(drawBlocked(parseDraw(sly.map((url) => ({ t: "image", url }))), ["a.test"])).toEqual(sly);
     expect(hostOk("http://a.test/x", ["a.test"])).toBe(false);
   });
 });

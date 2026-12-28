@@ -66,6 +66,58 @@ describe("exportToNotion", () => {
     expect(rest.calls).toMatchSnapshot("only links and blocks left");
   });
 
+  it("a long page cut off half way goes on from there: no block twice", async () => {
+    const sent: string[] = []; let turn = 0, n = 0, last: O | undefined;
+    const api = { req: async (_m: string, path: string, body: O) => {
+      if (!path.endsWith("/children")) return { id: `n${++n}` };
+      if (++turn === 2) throw new Error("offline");
+      sent.push(...body.children.map((b: O) => b.paragraph.rich_text[0].text.content)); return { results: body.children.map(() => ({ id: `b${++n}` })) };
+    } };
+    const x = { databases: [], pages: [row("P", {}, { children: Array.from({ length: 150 }, (_, i) => para(String(i))) })] };
+    const go = () => exportToNotion(api as never, x as never, { parent: "top", ...(last && { state: last as never }), onState: (s) => void (last = structuredClone(s)) });
+    await expect(go()).rejects.toThrow("offline");
+    await go();
+    expect(sent).toEqual(Array.from({ length: 150 }, (_, i) => String(i)));
+  });
+  it("indented blocks cut off half way go on from there: no block twice", async () => {
+    const sent: string[] = []; let turn = 0, n = 0, last: O | undefined;
+    const api = { req: async (_m: string, path: string, body: O) => {
+      if (!path.endsWith("/children")) return { id: `n${++n}` };
+      if (++turn === 3) throw new Error("offline");
+      sent.push(...body.children.map((b: O) => `${path.split("/")[2]}>${b.paragraph.rich_text[0].text.content}`)); return { results: body.children.map((b: O) => ({ id: b.paragraph.rich_text[0].text.content })) };
+    } };
+    const x = { databases: [], pages: [row("P", {}, { children: [para("a", [para("a1")]), para("b", [para("b1", [para("b2")])])] })] };
+    const go = () => exportToNotion(api as never, x as never, { parent: "top", ...(last && { state: last as never }), onState: (s) => void (last = structuredClone(s)) });
+    await expect(go()).rejects.toThrow("offline");
+    await go();
+    expect(sent.map((s) => s.replace(/^n\d+/, "page"))).toEqual(["page>a", "page>b", "a>a1", "b>b1", "b1>b2"]);
+    expect(Object.keys(last!.ids).filter((k) => k.startsWith("sent:"))).toEqual([]);
+  });
+  it("a page changed between the cut and the retry is sent as it is now: each block under its own", async () => {
+    const sent: string[] = []; let cut = true, n = 0, last: O | undefined;
+    const text = (b: O) => b.paragraph.rich_text[0].text.content, ids = new Set<string>();
+    const api = { req: async (_m: string, path: string, body: O) => {
+      if (!path.endsWith("/children")) return { id: `n${++n}` };
+      const parent = path.split("/")[2]!;
+      if (cut && parent.startsWith("a#")) throw new Error("offline");
+      if (!parent.startsWith("n") && !ids.has(parent)) throw new Error(`no block ${parent}`);
+      return { results: body.children.map((b: O) => { const id = `${text(b)}#${++n}`; ids.add(id); sent.push(`${parent.replace(/#.*|(?<=^n)\d+/, "")}>${text(b)}`); return { id }; }) };
+    } };
+    const go = (...children: O[]) => exportToNotion(api as never, { databases: [], pages: [row("P", {}, { children })] } as never, { parent: "top", ...(last && { state: last as never }), onState: (s) => void (last = structuredClone(s)) });
+    await expect(go(para("a", [para("a1")]), para("b", [para("b1")]))).rejects.toThrow("offline");
+    cut = false; sent.length = 0;
+    await go(para("new"), para("a", [para("a1")]), para("b", [para("b1")]));
+    expect(sent).toEqual(["n>new", "n>a", "n>b", "a>a1", "b>b1"]);
+  });
+  it("what is indented inside a column is sent too", async () => {
+    const made: string[] = [], kids: Record<string, O[]> = {}; let n = 0;
+    const put = (parent: string, bs: O[]): O[] => (kids[parent] = [...(kids[parent] ?? []), ...bs.map((b) => { const id = `b${++n}`, p = b[b.type]; made.push(p.rich_text?.[0]?.text.content ?? b.type); if (p.children) put(id, p.children); return { id }; })]).slice(-bs.length);
+    const api = { req: async (method: string, path: string, body: O) => (method === "GET" ? { results: kids[path.split("/")[2]!] ?? [], has_more: false } : path.endsWith("/children") ? { results: put(path.split("/")[2]!, body.children) } : { id: `n${++n}` }) };
+    const col = (children: O[]) => ({ object: "block", type: "column", column: {}, children });
+    const page = row("P", {}, { children: [{ object: "block", type: "column_list", column_list: {}, children: [col([para("left")]), col([para("right", [para("indented", [para("deeper")])])])] }] });
+    await exportToNotion(api as never, { databases: [], pages: [page] } as never, { parent: "top" });
+    expect(made).toEqual(["column_list", "column", "left", "column", "right", "indented", "deeper"]);
+  });
   it("more than a hundred blocks go in turns, and a turn with nothing Notion takes is skipped", async () => {
     const { api, calls } = fake();
     const blocks = [...Array.from({ length: 101 }, (_, i) => para(String(i))), ...Array.from({ length: 100 }, () => ({ object: "block", id: "c", type: "child_database", child_database: {} }))];

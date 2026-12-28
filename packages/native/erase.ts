@@ -205,6 +205,7 @@ const PLACES: Place[] = [ // the keys first: stopped halfway, what is left can't
   { name: "search", erase: async () => void (await clearSearch()), left: () => 0 }, // unanswered: the screen says so and every start asks again
   native("voice and car", "UtopiaVoice"),
   native("modes", "UtopiaModes", isIOS), // Android keeps none
+  native("room maps", "UtopiaAr", () => !isWeb() && !!requireOptionalNativeModule<{ wipe?: unknown }>("UtopiaAr")?.wipe), // a phone app from before it had `wipe` can't
   native("watch", "UtopiaWatch"), // 1 until the watch has said it erased itself
   { name: "widgets", erase: async () => (await import("./widget")).emptyWidgets(), left: () => 0 }, // a widget keeps what it was last handed; there is nothing to read back
   { name: "files", erase: async () => { for (const n of await named_()) await caches.delete(n); for (const f of await files()) f.delete(); asked(); }, left: async () => (await named_()).length + (await files()).length + asked() },

@@ -192,3 +192,13 @@ it("the screen's file is valid and calls only what it declares", async () => {
   expect(called.filter((c) => !caps.includes(c))).toEqual([]);
   expect(caps.filter((c) => /^(managed|removal|over)\./.test(c) && !called.includes(c))).toEqual([]);
 });
+
+it("turning the phone mounts the screen anew: the open sheet and unsaved limits stay, a question under way does not", async () => {
+  await run("edit", { ws: "shop", id: "g1" }); await run("flip", { key: "deny:location" }); await run("open", { id: "tab", ws: "shop" }); await run("ask", { what: "erase" });
+  s.reset({}); s.reset(); // the new one is there before the old one goes
+  expect(now()).toMatchObject({ isDraft: true, isOpen: true });
+  expect(now().draft[0].switches.find((x: { key: string }) => x.key === "deny:location").on).toBe(false);
+  expect(now().open[0].ask).toEqual([]);
+  s.reset(); expect(now(), "the page is left").toMatchObject({ isDraft: false, isOpen: false });
+  await run("open", { id: "tab", ws: "shop" }); await run("close"); expect(now()).toMatchObject({ isDraft: false, isOpen: false });
+});

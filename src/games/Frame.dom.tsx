@@ -2,7 +2,8 @@
 // The sealed frame (docs/decisions/0026-sealed-web-games.md). On the web this is an ordinary component; on phones and the Mac's WebView it is an Expo DOM component, like the tool host
 // (packages/tools/host.dom.tsx). Either way the game is an <iframe sandbox="allow-scripts"> and its messages reach `call` (the bridge) only from that frame.
 // Delivery: a phone's WebView has no content policy of its own, so the page is a blob. The web app's policy (scripts only from this site) would be inherited by a blob, and block
-// the game, so on the web the frame is `shell`, an empty page of this site (public/game-frame.html) that asks for the game's page by postMessage until it has it (a one-shot send at load left it blank when load came early, twice or again), and replaces itself with it.
+// the game, so on the web the frame is `shell`, an empty page of this site (public/game-frame.html) that asks for the game's page by postMessage until it has it (a one-shot send at load left it blank when load came early, twice or again), and holds it in a frame of its own.
+// Where the game may go (ADR 0200): nowhere. A frame's moves are its parent's policy: the shell's on the web, and on a phone the one this page gives itself below.
 // Play together live (ADR 0032): the connections live here, beside the frame, so a game has no network and input goes straight to it. The host bar (code, QR, who asks, who is in) is this
 // page's own, outside the frame: a game can't draw over it or let anyone in.
 import type { DOMProps } from "expo/dom";
@@ -30,6 +31,9 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
     const r = (await call({ utopia: 1, id: 0, op: "join", kind, invite })) as Reply | null;
     if (r?.error) throw new Error(r.error);
   } }, 30), [ctl, call]);
+  useEffect(() => { // a phone: only a blob may load in this page's frame, so a game can't move itself, with its save, to an outside page
+    if (!shell) document.head.append(Object.assign(document.createElement("meta"), { httpEquiv: "Content-Security-Policy", content: "frame-src blob:" }));
+  }, [shell]);
   useEffect(() => () => ctl.end(), [ctl]); // leaving the game closes its room
   useEffect(() => { // a new page replaces the last one's blob (the last one stays until the frame goes: strict-mode effects must not revoke what is loading)
     if (old.current && old.current !== blob) URL.revokeObjectURL(old.current);

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { useEffect, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parsePackage } from "@utopia/runtime/package";
+import { setHardware } from "@utopia/runtime/descriptor";
 import { newShare } from "@utopia/runtime/session/shared";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => false), canDismiss: vi.fn(() => false), dismissAll: vi.fn() }));
@@ -34,9 +35,19 @@ const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 beforeEach(() => { disk.clear(); vi.clearAllMocks(); library.install(habits); library.grant("habits"); });
-afterEach(() => (cleanup(), showAll(), stopSolo()));
+afterEach(() => (cleanup(), showAll(), stopSolo(), setHardware({})));
 
 describe("the ⋯ menu", () => {
+  it("sits in the middle of the bar: its box is as high as its button, and the dots are in the middle of that", async () => {
+    render(<AppScreen />);
+    await settle();
+    const menu = screen.getByRole("button", { name: "App menu" });
+    let box: HTMLElement | null = menu;
+    expect(getComputedStyle(menu.firstElementChild!).justifyContent).toBe("center");
+    while (box && getComputedStyle(box).height !== "44px") box = box.parentElement; // it only has a set height there: the closed sheet's gap is not part of it
+    expect(box?.contains(menu)).toBe(true);
+  });
+
   it("parks the open app with a note and leaves it: it comes back parked", async () => {
     render(<><AppScreen /><Toasts /></>);
     await settle();
@@ -51,6 +62,7 @@ describe("the ⋯ menu", () => {
   });
 
   it("QR code shows the link; Icon sets an emoji and Reset takes it away", async () => {
+    setHardware({ name: "Asha's own phone" }); // people see the name from Settings, You, or the kind of device: never this one
     vi.spyOn(library, "syncShared").mockResolvedValue(false); // the open shared app polls its relay: none here
     const asked = vi.spyOn(library, "share").mockImplementation(async (id) => { const c = newShare("nostr", id); library.setShare(id, c); return c; }); // Habits is too big for a camera
     vi.spyOn(library, "shareSent").mockImplementation((id) => !!library.shareOf(id));
@@ -63,7 +75,7 @@ describe("the ⋯ menu", () => {
     expect(asked).not.toHaveBeenCalled();
     press("Start live share");
     await settle();
-    expect(asked).toHaveBeenCalledWith("habits", "", "");
+    expect(asked).toHaveBeenCalledWith("habits", "", "Web");
     expect(screen.queryByText(/Nothing has been sent yet/)).toBeNull();
     cleanup();
     asked.mockClear();
@@ -118,7 +130,21 @@ describe("the app Utopia is locked to", () => {
     press("Open Settings");
     await settle();
     expect(nav.push).toHaveBeenCalledWith("/settings");
+    press("Unlock"); // back in the app, whoever holds the phone now: the code typed before is gone
+    expect((screen.getByLabelText("Exit code") as HTMLInputElement).value).toBe("");
   });
+});
+
+it("the typed exit code is gone after every way that closes the menu", async () => {
+  const { AppRuntime } = await import("@utopia/runtime/runtime"), file = JSON.parse(readFileSync("apps/system/appframe.utopia.json", "utf8")) as { utopia: { actions: object } }, app = parsePackage(structuredClone(file), true);
+  const closing = Object.entries(file.utopia.actions).filter(([, ops]) => JSON.stringify(ops).includes('"path":"/menu/closed","value":true')).map(([name]) => name);
+  expect(closing).toEqual(expect.arrayContaining(["close", "nav", "share", "exitPin"]));
+  for (const name of closing) {
+    const rt = new AppRuntime(app, undefined, { sys: () => ({}), native: async () => "", toast: () => undefined } as never), pin = () => (rt.data as { menu: { pin: string } }).menu.pin;
+    rt.write("/menu/pin", "2468"); expect(pin()).toBe("2468");
+    await rt.onAction({ action: { name, context: {} } } as never);
+    expect([name, pin()]).toEqual([name, ""]);
+  }
 });
 
 describe("the notes and the screens for an app that can't open", () => {
@@ -143,6 +169,16 @@ describe("the notes and the screens for an app that can't open", () => {
     await settle();
     press("History");
     expect(nav.push).toHaveBeenCalledWith("/history?id=habits");
+  });
+
+  it("a damaged file reads as no app at all, and its page still says so and offers to send the problem", async () => {
+    const get = vi.spyOn(library, "get").mockReturnValue(null);
+    render(<SysApp id="appframe" params={{ id: "habits", part: "gate", gate: "gone" }} />);
+    await settle();
+    get.mockRestore();
+    expect(screen.getByText("This app's file is missing or damaged")).toBeTruthy();
+    press("Send this problem");
+    expect(nav.push).toHaveBeenCalledWith("/settings/report?from=app");
   });
 
   it("an id that isn't on this device is a not-found screen with a way home, not a blank page", async () => {

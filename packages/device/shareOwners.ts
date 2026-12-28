@@ -10,6 +10,7 @@ import { moment, UserError, w } from "@utopia/util/say";
 import { isOn, need } from "@utopia/util/switches";
 import { fingerprint, keyOf } from "@utopia/spec/sign";
 import { landShare, library, read, setAside, taking, whoAmI, write } from "./device";
+import { deviceName } from "@utopia/runtime/descriptor";
 import { deviceKey, dropNote, leaveNote, listed, myDevice, noteAt, notesOf, type Note } from "./ownNotes";
 import { info } from "@utopia/sync/devicesync";
 import { ls } from "@utopia/util/store";
@@ -35,7 +36,6 @@ type Heard = {
   /** somebody took this device's share over */ taken?: { by: string; name: string; at: number };
   /** the owner: when everyone was last told the list */ told?: number;
   /** offers up to this end stood while handing over was switched off: a yes to them moves nothing, also later */ passed?: number;
-  /** the owner needs a newer Utopia */ behind?: true;
   /** days with the relay reached and no word from the owner (`no`), and with nothing of the share there */ quiet?: { day: number; no: number; days: number; empty: number };
 };
 const KEY = (id: string) => `utopia:shareHeard:${id}`;
@@ -71,7 +71,7 @@ async function takeNow(id: string, out: string[] = []) {
   landed(id, now, sent);
   keep(id, { mine: undefined, claims: undefined, offer: undefined, handed: undefined, told: Date.now() });
   note(id, `took/${id}/${share.code}`, w("You own {name} now", { name: called(id) }), w("The others follow by themselves, or are asked first. What they had not sent comes along."));
-  leaveNote(`share/${id}`, { owner: share.owner, relay: share.relay, dev: myId(), device: whoAmI() });
+  leaveNote(`share/${id}`, { owner: share.owner, relay: share.relay, dev: myId(), device: deviceName() });
 }
 /** Along with someone who took it over; what is here goes too. */
 /** An app of a managing workspace goes to nobody's code but the workspace's; its own list (`ws-<id>`) may follow a new owner. */
@@ -155,7 +155,7 @@ function ask(id: string, t: Choice) {
 /** What was heard follows the list: heirs are remembered, and a claim or an offer goes with its stand-in. */
 function sortOut(id: string, c: Share, members: Members) {
   const h = heard(id), still = (m: string) => !!members[m]?.standIn;
-  keep(id, { behind: undefined, claims: h.claims && Object.fromEntries(Object.entries(h.claims).filter(([m]) => still(m))) });
+  keep(id, { claims: h.claims && Object.fromEntries(Object.entries(h.claims).filter(([m]) => still(m))) });
   if (c.role !== "owner") keep(id, { heirs: { ...h.heirs, ...heirsIn(members) } });
   if (h.offer && !still(h.offer.by)) keep(id, { offer: undefined });
 }
@@ -172,6 +172,13 @@ async function hearOne(id: string, c: Share, m: string, key: string) {
 }
 /** While it is switched off: an offer that stands, and this device's own claim, are not carried out later without a new one. */
 const letPass = (id: string, members: Members) => keep(id, { mine: undefined, passed: Math.max(heard(id).passed ?? 0, ...Object.values(members).map((x) => x.offer?.until ?? 0)) });
+/** An offer whose time is up is taken off the list, and the owner is told: a yes that comes only now is not carried out. */
+async function endOffer(id: string, members: Members) {
+  const over = Object.values(members).find((x) => x.offer && x.offer.until <= Date.now())?.offer;
+  if (!over) return;
+  await relist(id, (all) => mapped(all, without("offer")));
+  note(id, `offer/${id}/${over.until}`, w("That offer has ended"), w("Nothing changes: you stay the owner."));
+}
 const turns: Record<string, number> = {};
 const namedIn = (id: string, c: Share, members: Members) => ({ me: c.me, members, before: ((c.role !== "owner" || heard(id).gave) && heard(id).heirs) || {}, was: c.was, now: Date.now() });
 /** How many rounds it takes until everybody whose word counts was asked: each asks one. */
@@ -186,6 +193,7 @@ export async function hearOthers(id: string, part: Slice) {
   sortOut(id, c, members);
   if (!isOn("workspaceShareAndHandOver")) return letPass(id, members); // nobody's word about owning it is heard or said
   if (await goOnClaiming(id, c, members)) return;
+  if (c.role === "owner") await endOffer(id, members);
   const who = dueVoice({ ...namedIn(id, c, members), turn: (turns[id] = (turns[id] ?? -1) + 1) });
   if (who === "owner") return beforeSpoke(id, c, c.was!);
   if (who) await hearOne(id, c, who.m, who.key);
@@ -224,8 +232,6 @@ export async function stillGoing(id: string): Promise<boolean> {
   }
   return false;
 }
-/** A round failed because the owner's device has an older Utopia. */
-export const ownerBehind = (id: string) => keep(id, { behind: true });
 /** The owner: is it time to say the list again, so the members see that somebody is there? */
 export const tellAgain = (id: string) => Date.now() - (heard(id).told ?? 0) > WEEK;
 export const toldNow = (id: string) => keep(id, { told: Date.now() });
@@ -257,7 +263,7 @@ export async function ownDevices() {
   const heirs = isOn("workspaceShareAndHandOver");
   if (!deviceKey()) return; // no list, or this device isn't on it: nothing is certain
   for (const [id, c] of Object.entries(library.shares())) {
-    if (c.role === "owner") { if (c.v && !c.both) { if (heirs) leaveNote(`share/${id}`, { owner: c.owner, relay: c.relay, dev: myId(), device: whoAmI() }); await letHeirsIn(id, c).catch((e) => log(id, "sync", (e as Error).message)); } }
+    if (c.role === "owner") { if (!c.both) { if (heirs) leaveNote(`share/${id}`, { owner: c.owner, relay: c.relay, dev: myId(), device: deviceName() }); await letHeirsIn(id, c).catch((e) => log(id, "sync", (e as Error).message)); } }
     else if (heirs) await inherit(id, c).catch((e) => log(id, "sync", (e as Error).message));
   }
   if (heirs) askInAll();
@@ -333,7 +339,7 @@ export const leftHere = (id: string, c: Share) => { if (noteAt(heirKey(id))?.bod
 
 // ---- what the screens ask
 /** Why nothing arrives. */
-const stuckOf = (h: Heard) => (h.behind ? "update" : (h.quiet?.empty ?? 0) >= 3 ? "gone" : (h.quiet?.days ?? 0) >= 30 ? "silent" : undefined);
+const stuckOf = (h: Heard) => ((h.quiet?.empty ?? 0) >= 3 ? "gone" : (h.quiet?.days ?? 0) >= 30 ? "silent" : undefined);
 /** Who asks to take over, this device or another, and until when the owner may refuse. */
 function claimOf(h: Heard, me = ""): Standing["claim"] {
   if (h.mine) return { by: me, until: h.mine.at + REFUSE_FOR };

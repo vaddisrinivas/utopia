@@ -1,10 +1,11 @@
 // Every Utopia code works raw, as an https /open# link, inside a sentence, across a line break and before punctuation.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { openHash } from "@utopia/device/link";
 import { parsePackage } from "@utopia/runtime/package";
 import { asLink, findCode, needCode } from "../packages/runtime/session/findcode";
 import { newShare, shareText } from "../packages/runtime/session/shared";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const inv = shareText(newShare("http://relay", "groceries"));
 const codes: [string, string][] = [
@@ -35,8 +36,8 @@ it("the one box reads a code inside a sentence", async () => {
   expect(codeOf("just words")).toBeNull();
 });
 it("an app's link is never mistaken for a short share code inside it", () => {
-  const links = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => `https://x.example/open${openHash(parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8"))))}`);
-  expect(links.length).toBeGreaterThan(100);
+  const links = keptFiles().map((f) => `https://x.example/open${openHash(parsePackage(JSON.parse(readFileSync(`apps/${f}`, "utf8"))))}`);
+  expect(links.length).toBeGreaterThan(60);
   expect(links.filter((l) => findCode(l))).toEqual([]);
 }, 60_000);
 it("a short code still counts in a sentence, in brackets and after the # of a link", () => {

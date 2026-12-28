@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Members } from "@utopia/runtime/session/session";
-import { close, joinShare, newShare, rotate, shareText, slice, syncApp, syncShare, unsent, type Share, type Slice } from "@utopia/runtime/session/shared";
+import { close, handOver, joinShare, newShare, rotate, shareText, slice, syncApp, syncShare, unsent, type Share, type Slice } from "@utopia/runtime/session/shared";
 import { space } from "@utopia/runtime/session/sync";
 
 type Row = { id: string; t: string };
@@ -177,6 +177,24 @@ describe("an edit that arrives while the share moves", () => {
     const no = await syncApp(one.c, one.b, "n", o, slice(o, "n"));
     await step(ann); a = await syncApp(ann.c, ann.b, "n", a, slice(a, "n"));
     expect([texts(no, "n"), texts(a, "n")]).toEqual([["ANN", "Milk"], ["ANN", "Milk"]]);
+  });
+  it("the same when the workspace is handed over: what came into the app's old space after the reading comes along", async () => {
+    const { owner, base, ann, bob } = await all(), old = space(owner.code).id;
+    await syncApp(owner, base, "n", {}, lib("n", [{ id: "1", t: "Milk" }]));
+    let a = await syncApp(ann.c, ann.b, "n", {}, {}), b = await syncApp(bob.c, bob.b, "n", {}, {});
+    await between((u, m) => m === "PUT" && u.includes(old), async () => { a = await syncApp(ann.c, ann.b, "n", a, put(a, [{ id: "1", t: "ANN" }], "n")); }, () => handOver(owner, { ...slice(base, "g"), members: base.members, head: base.head }, bob.c.me, base, ["n"]));
+    await step(bob); b = await syncApp(bob.c, bob.b, "n", b, slice(b, "n"));
+    expect(texts(b, "n")).toEqual(["ANN"]);
+  });
+  it("in an app of a workspace, an old text written back over an edit nobody there had seen is asked about", async () => {
+    const { owner, base, ann, bob } = await all(), wait = () => new Promise((ok) => setTimeout(ok, 5));
+    await syncApp(owner, base, "n", {}, lib("n", [{ id: "1", t: "Milk" }]));
+    const a = await syncApp(ann.c, ann.b, "n", {}, {}), b = await syncApp(bob.c, bob.b, "n", {}, {});
+    await wait(); const typed = Date.now(); await wait();
+    const b2 = await syncApp(bob.c, bob.b, "n", b, put(b, [{ id: "1", t: "Tea" }], "n")); await wait();
+    await syncApp(bob.c, bob.b, "n", b2, put(b2, [{ id: "1", t: "Milk" }], "n"));
+    const now = await syncApp(ann.c, ann.b, "n", a, { ...put(a, [{ id: "1", t: "Oat" }], "n"), typed: () => typed });
+    expect(now.conflicts?.map((c) => [c.keep, c.other].sort())).toEqual([["Milk", "Oat"]]);
   });
 });
 

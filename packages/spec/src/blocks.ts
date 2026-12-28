@@ -28,6 +28,24 @@ export const BUILTIN_PACKS: Record<string, ComponentPack> = {
       ] },
     },
   },
+  counting: {
+    id: "counting", name: "Counting blocks", icon: "counter", description: "For a number that several devices count (docs/reference/components.md).",
+    blocks: {
+      // Each of `rows` whose number two devices left different (`counted` marks it `apart`): its `title`, and a button for `count` and one for `other` that run `run` with the row's id and the number chosen (`to`).
+      CountQuestion: { root: "r", props: ["rows", "title", "count", "run"], components: [
+        { id: "r", component: "Column", children: ["list"], visible: { "@call": "not", args: { value: { "@call": "isEmpty", args: { value: { "@path": { $prop: "rows" } } } } } } },
+        { id: "list", component: "List", children: { path: { $prop: "rows" }, componentId: "one" } },
+        { id: "one", component: "Column", children: ["t", "q", "row"] },
+        { id: "t", component: "Text", text: { "@call": "concat", args: { values: ["**", { $prop: "title" }, "**"] } } },
+        { id: "q", component: "Text", text: "Two of your devices had different numbers. Which is right?" },
+        { id: "row", component: "Row", children: ["a", "b"] },
+        ...([["a", { $prop: "count" }], ["b", { "@path": "other" }]] as const).flatMap(([id, to]) => [
+          { id, component: "Button", child: `${id}_t`, weight: 1, action: { event: { name: { $prop: "run" }, context: { id: { "@path": "id" }, to } } } },
+          { id: `${id}_t`, component: "Text", text: { "@call": "formatNumber", args: { value: to } } },
+        ]),
+      ] },
+    },
+  },
   sharing: {
     id: "sharing", name: "Sharing blocks", icon: "account-group-outline", description: "Kept so apps that name it still open. Who an app is shared with shows as faces under its title, and inviting is in its settings (ADR 0029).",
     blocks: {
@@ -110,7 +128,7 @@ const fill = (v: unknown, props: Record<string, unknown>, slots: Record<string, 
 function instantiate(instance: Record<string, unknown>, block: Block): Record<string, unknown>[] {
   const self = instance.id;
   if (typeof self !== "string") return [instance]; // a bad id: left for the processor to reject
-  const { id: _id, component: _c, slots: slotMap, weight, "@accessibility": a11y, ...props } = instance;
+  const { id: _id, component: _c, slots: slotMap, weight, visible, "@accessibility": a11y, ...props } = instance;
   const slots = isObj(slotMap) ? slotMap : {};
   const idMap = new Map(block.components.map((d) => [String(d.id), String(d.id) === block.root ? self : `${self}__${String(d.id)}`]));
   const remap = (r: unknown) => (typeof r === "string" && idMap.has(r) ? idMap.get(r)! : r);
@@ -121,8 +139,9 @@ function instantiate(instance: Record<string, unknown>, block: Block): Record<st
     if (Array.isArray(d.children)) d.children = d.children.map(remap);
     else if (isObj(d.children) && typeof d.children.componentId === "string") d.children = { ...d.children, componentId: remap(d.children.componentId) };
     if (Array.isArray(d.tabs)) d.tabs = d.tabs.map((t) => (isObj(t) && typeof t.child === "string" ? { ...t, child: remap(t.child) } : t));
-    if (d.id === self) { // the instance's own layout and accessibility ride on the block's root
+    if (d.id === self) { // the instance's own layout, visibility and accessibility ride on the block's root
       if (weight !== undefined && d.weight === undefined) d.weight = weight;
+      if (visible !== undefined) d.visible = d.visible === undefined ? visible : { "@call": "and", args: { values: [d.visible, visible] } }; // both must hold
       if (a11y !== undefined && d["@accessibility"] === undefined) d["@accessibility"] = a11y;
     }
     return d;

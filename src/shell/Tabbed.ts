@@ -1,1 +1,1 @@
-export { Tabbed } from "../shellui/frames";
+export { Tabbed, TvBar } from "../shellui/frames";

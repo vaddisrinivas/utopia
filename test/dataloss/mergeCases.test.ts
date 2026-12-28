@@ -145,16 +145,6 @@ it("one device's two edits, met late by one whose clock is three days behind, ar
   expect([b.lib.data.n.title, a.clashes(), b.clashes()]).toEqual(["two", [], []]);
 });
 
-it("the order of a list that 2.8.7 held back and sent on under no name doesn't become its content", () => {
-  const [a, b] = [new Dev(0, 4 * H), new Dev(1)];
-  a.lib = lib({ ...BASE.data.n, items: [BASE.data.n.items[0]] }); a.round();
-  const row = (relay as S).crdt[0][0].j[0]['["data","n","items"]'][0], key = Object.keys(row).find((k) => k.startsWith("\0"))!;
-  row[""] = J(row[key]);
-  a.lib = lib({ ...BASE.data.n, items: [] }); a.round();
-  clock += 9 * H; rest(b, a);
-  expect(b.lib.data.n.items).toEqual([]);
-});
-
 describe("an edit whose round got no answer is the same edit at the next round", () => {
   it("a join another device made of it meanwhile stays", () => {
     const [a, b] = [new Dev(0), new Dev(1)];
@@ -270,6 +260,13 @@ it("a device that has only seeded values has said nothing of its own", () => {
   b.lib = lib({ ...BASE.data.n, title: "two" }); b.round();
   rest(a, b);
   expect(a.clashes()).toEqual([["n/title", "one", "two"]]);
+});
+it.each([0, 1])("a text from the last sync and another one from before a device's first sync: asked about, neither just wins; a third device gets both (%s first)", (first) => {
+  const [a, b, c] = [new Dev(0), new Dev(1), new Dev(2)];
+  a.lib = a.base = lib({ ...BASE.data.n, title: "newer" }); b.base = c.base = c.lib = {} as S; b.lib = lib({ ...BASE.data.n, title: "older" });
+  for (const d of first ? [b, a] : [a, b]) d.round();
+  rest(a, b, c);
+  for (const d of [a, b, c]) { expect(d.clashes().map(([p, x, y]) => [p, ...[x, y].map(String).sort()])).toEqual([["n/title", "newer", "older"]]); expect(["newer", "older"]).toContain(d.lib.data.n.title); }
 });
 it("a row typed in the clear while a lock came in still rides along after the next start", () => {
   const [a, b] = [new Dev(0), new Dev(1)], seal = { $sealed: "x", $k: "k" };

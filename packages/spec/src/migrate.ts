@@ -1,7 +1,6 @@
 // Versioned app data (ADR 0066, 0065): each app's saved data carries `$version`; when the app's shape changes, the declared migration steps run
 // on load and on sync receive. Pure JSON in, pure JSON out; no imports from src/. Never loses data: the old copy stays under BACKUP until
 // the next successful sync (confirmSynced), a failed migration returns the data untouched with a plain-words reason, and every step is idempotent.
-import type { Doc, Migration } from "../../../spec/v3/storage";
 import { isObj } from "@utopia/util/obj";
 import { clone } from "@utopia/util/json";
 import { UserError } from "@utopia/util/say";
@@ -26,7 +25,6 @@ export type MigrationFn = (data: J, args: unknown) => J;
 const FNS = new Map<string, MigrationFn>();
 /** The runtime registers its named functions here. A function must be pure and idempotent, and must not drop values (it receives a copy). */
 export const registerMigrationFn = (name: string, fn: MigrationFn) => void FNS.set(name, fn);
-const migrationFns = () => [...FNS.keys()];
 
 const parse = (p: string): string[] => {
   if (typeof p !== "string" || (p !== "" && !p.startsWith("/"))) throw new Error(`"${p}" is not a path`);
@@ -45,13 +43,15 @@ const get = (root: unknown, p: string[]): unknown => p.reduce<unknown>((o, k) =>
 const blocked = (p: string[]): never => { throw new UserError("\"/{path}\" would replace something that is already there", { path: p.join("/") }); };
 /** `p` is somewhere inside `root`. */
 const inside = (p: string[], root: string[]) => p.length > root.length && root.every((k, i) => k === p[i]);
+const outside = (p: string[]) => p.some((k) => k === "__proto__" || k === "constructor" || k === "prototype"); // would reach what every object in Utopia shares
 const set = (root: J, p: string[], v: unknown) => {
   let o: any = root;
-  p.slice(0, -1).forEach((k, i) => {
+  p.forEach((k, i) => { // an item of the data may well be called "constructor"; the one every object has is never walked into
+    if (k === "__proto__" || (i < p.length - 1 && outside([k]) && !Object.hasOwn(o, k))) throw new Error(`"/${p.join("/")}" is not a path into the data`); // error-ok: a mistake in the app file, for its maker
+    if (i === p.length - 1) return void (o[k] = v);
     if (!isObj(o[k]) && !Array.isArray(o[k])) { if (o[k] !== undefined && o[k] !== null) blocked(p); o[k] = /^\d+$/.test(p[i + 1]) ? [] : {}; }
     o = o[k];
   });
-  o[p[p.length - 1]] = v;
 };
 const del = (root: J, p: string[]) => { const o: any = get(root, p.slice(0, -1)); if (Array.isArray(o)) o.splice(+p[p.length - 1], 1); else if (isObj(o)) delete o[p[p.length - 1]]; };
 /** The target path for a source match: `*` in `to` takes what the same `*` matched in `from`. */
@@ -69,7 +69,7 @@ export type Moved = { from: string[]; to: string[][]; by?: string };
 export function fieldMoves(pkg: unknown): { version: number; list: Moved[] } {
   const u = isObj(pkg) && isObj(pkg.utopia) ? pkg.utopia : {}, version = Number.isInteger(u.dataVersion) ? (u.dataVersion as number) : 0;
   const steps = Object.entries(isObj(u.migrations) ? u.migrations : {}).filter(([n, s]) => /^[1-9]\d*$/.test(n) && +n <= version && isStepList(s)).sort(([a], [b]) => +a - +b).flatMap(([, s]) => s as Step[]);
-  const used = steps.length ? mentioned([(pkg as J).messages, { ...u, migrations: undefined }]) : new Set<string>(), path = (x: unknown) => (typeof x === "string" && x.startsWith("/") ? parse(x) : undefined);
+  const used = steps.length ? mentioned([(pkg as J).messages, { ...u, migrations: undefined }]) : new Set<string>(), path = (x: unknown) => (typeof x === "string" && x.startsWith("/") && !outside(parse(x)) ? parse(x) : undefined);
   return { version, list: steps.flatMap((s): Moved[] => {
     if (s.do !== "rename" && s.do !== "move" && s.do !== "split") return [];
     const from = path(s.from), to = (s.do === "split" ? (Array.isArray(s.to) ? s.to : []) : [s.to]).map(path), stars = (l: string[]) => l.filter((k) => k === "*").length;
@@ -155,11 +155,3 @@ export function confirmSynced(data: J): J {
 }
 /** The data as it was before the migrations that haven't synced yet (undo, or a person asking for it back). */
 export const backupOf = (data: J): J | undefined => (isObj(data[BACKUP_KEY]) && isObj((data[BACKUP_KEY] as J).data) ? ((data[BACKUP_KEY] as J).data as J) : undefined);
-
-/** The same steps as ADR 0066 adapter migrations: one per version, applied to each document (paths are inside the document). */
-export function adapterMigrations(steps: Steps, name = "declared"): Migration[] {
-  return Object.keys(steps).map(Number).filter((n) => n > 1 || n === 1).sort((a, b) => a - b).map((n) => ({
-    from: n - 1, to: n, name: `${name}-${n}`,
-    up: (doc: Doc) => steps[String(n)].reduce((d, s) => applyStep(d as J, s), doc as J) as Doc, // pure and idempotent; never drops (rename keeps a clash, split keeps filled targets)
-  }));
-}

@@ -203,6 +203,7 @@ for (const how of ["keep", "other"] as const) for (const order of both) it(`a lo
     expect((await rows(d)).sort()).toEqual(["Read", "Run"]);
     const open = live!.library.conflicts().filter((x) => x.app === "habits" && !x.done), named = (v: unknown) => (v as { habits: Row[] }).habits.map((r) => r.name).sort();
     expect(open.map((x) => [named(x.keep), named(x.other)])).toEqual([[["Read", "Run"], ["New", "Read1", "Run"]]]);
+    expect(open[0]!.path).toContain("Entries deleted before the update may be back in it.");
     await rows(d); // unlocked once more: told once all the same
     expect(live!.library.inbox().filter((n) => n.app === "habits").map((n) => n.body)).toEqual(["Both versions are kept. Open Conflicts to choose."]);
   }
@@ -454,6 +455,57 @@ it("an app removed while something typed in it waits, then deleted for good: a f
     expect(library.allConflicts().filter((c) => c.app === "habits" && !c.done)).toEqual([]);
   }
 }, 60_000);
+for (const [what, first, then] of [["back 400 days", 0, -400], ["back 200 days", 0, -200], ["ahead 400 days, then right again", 400, 0]] as const) for (const order of both) for (const locks of [[1, 0], [0, 1], [1]]) it(`a clock set ${what}: an entry added after that and before the lock is there or asked, locked by ${locks.join(" and ")}, synced ${order.join("")}`, async () => {
+  const D = (await setup()).slice(0, 2), now = Date.now(), at = (days: number) => vi.setSystemTime(now + days * 864e5);
+  vi.useFakeTimers({ toFake: ["Date"], now });
+  at(first); await change(D[1]!, theirs.edits); await sync(D[1]!); at(0); await sync(D[0]!);
+  at(then); await change(D[1]!, (l) => [...l, { id: "n", name: "New" }]);
+  for (const i of locks) { at(i ? then : 0); await turn(D[i]!, true); }
+  for (let n = 0; n < 3; n++) for (const i of order) { at(i ? then : 0); await sync(D[i]!); await rows(D[i]!); }
+  for (const i of [0, 1]) { at(i ? then : 0); expect(JSON.stringify([await rows(D[i]!), live!.library.conflicts().filter((c) => c.app === "habits" && !c.done)])).toContain("New"); }
+}, 60_000);
+it("an app removed while something typed in it waits, and installed anew: the new copy has none of it, and it is there, never readable before, once the removed one is put back", async () => {
+  const D = (await setup()).slice(0, 2), app = () => live!.parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))), readable = () => [...D[1].store].filter(([, v]) => v.includes("Secret swim")).map(([k]) => k);
+  await turn(D[0], true);
+  await sync(D[0]);
+  await change(D[1], (l) => [...l, { id: "n", name: "Secret swim" }]);
+  await sync(D[1]);
+  const { library } = await boot(D[1]);
+  library.remove("habits"); await tick(); await sync(D[1]);
+  expect(readable()).toEqual([]);
+  await boot(D[1]);
+  library.install(app());
+  library.save("habits", { habits: [{ id: "f", name: "Fresh" }] }); await tick();
+  await rounds(D, both[1]);
+  expect(await rows(D[1])).toEqual(["Fresh"]);
+  expect([readable(), library.allConflicts().filter((c) => c.app === "habits" && !c.done)]).toEqual([[], []]);
+  library.remove("habits"); await tick(); await sync(D[1]);
+  await boot(D[1]);
+  library.untrash(library.trash().find((t) => t.id === "habits" && t.lock)!.at); await tick();
+  expect((await rows(D[1])).sort()).toEqual([...start.map((r) => r.name), "Secret swim"].sort());
+  await rounds(D, both[1]);
+  for (const d of D) expect(await rows(d)).toContain("Secret swim");
+}, 60_000);
+it("installed anew over a removed copy that things wait for: with no room nothing is installed, what comes later joins what is kept already, and the person is told", async () => {
+  const D = await setup(), app = () => live!.parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))), file = "utopia:pkg:habits";
+  await turn(D[0]!, true); await sync(D[0]!);
+  await change(D[1]!, (l) => [...l, { id: "n", name: "Swim" }]); await sync(D[1]!);
+  const { library } = await boot(D[1]!), set = localStorage.setItem, waits = () => library.trash().find((t) => t.id === "habits" && t.lock)?.waits, full = (key: string) => { localStorage.setItem = (k, v) => { if (k === key) throw new Error("full"); set(k, v); }; };
+  library.remove("habits"); await tick();
+  full("utopia:trash"); try { expect(() => library.install(app())).toThrow("nothing was changed"); } finally { localStorage.setItem = set; }
+  expect([D[1]!.store.has(file), library.ids().includes("habits"), waits()]).toEqual([false, false, undefined]);
+  full(file); try { expect(() => library.install(app())).toThrow(); } finally { localStorage.setItem = set; }
+  expect([library.ids().includes("habits"), !!waits()]).toEqual([false, true]);
+  await change(D[2]!, (l) => [...l, { id: "m", name: "Climb" }]); await sync(D[2]!); await sync(D[1]!);
+  await boot(D[1]!); library.install(app()); await tick();
+  expect(library.inbox().filter((n) => n.app === "habits" && n.body?.includes("still waiting for its lock")).length).toBeGreaterThan(0);
+  library.save("habits", { habits: [{ id: "f", name: "Fresh" }] }); await tick();
+  expect(await rows(D[1]!)).toEqual(["Fresh"]);
+  library.remove("habits"); await tick();
+  library.untrash(library.trash().find((t) => t.id === "habits" && t.lock)!.at); await tick();
+  const back = await rows(D[1]!); expect(back).toEqual(expect.arrayContaining(["Run", "Read", "Swim"]));
+  await rounds(D, [1, 0, 2]); for (const d of D) expect(await rows(d)).toEqual(expect.arrayContaining(["Run", "Read", "Swim", "Climb"]));
+}, 60_000);
 it("two sealed versions that wait in an app that isn't locked any more are no question, and never an answer", async () => {
   const [d] = await setup() as [Dev], { library } = await boot(d), at = Date.now(), v = (x: string) => ({ $sealed: x, $k: "ab" });
   library.keepBoth([{ app: "habits", path: "habits", row: '["data"]', cell: "habits", at, by: "a", keepAt: at + 1, keepBy: "b", keep: v("x"), other: v("y") }] as never);
@@ -461,6 +513,18 @@ it("two sealed versions that wait in an app that isn't locked any more are no qu
   expect([c!.other, library.conflicts().filter((x) => x.app === "habits")]).toEqual([v("y"), []]);
   for (const how of ["keep", "other"] as const) expect(() => library.settle(c!.id!, how)).toThrow("That conflict is gone");
   expect([d.store.get("utopia:data:habits"), library.allConflicts().filter((x) => x.app === "habits" && !x.done).length]).toEqual([was, 1]);
+}, 60_000);
+for (const [what, f, says] of [["adds", theirs.adds, /New/], ["edits", theirs.edits, /Read1/]] as const) for (const order of [[2, 0, 1], [0, 2, 1], [1, 0, 2]]) it(`one ${what} under the lock and is away; another edits later, a third has that and turns the lock off: what the first did is there or asked, synced ${order.join("")}`, async () => {
+  const D = await setup();
+  await turn(D[0]!, true);
+  await rounds(D, [0, 1, 2], 2);
+  await change(D[2]!, f);
+  await change(D[1]!, (l) => l.map((r) => (r.id === "a" ? { ...r, name: "Run1" } : r)));
+  await sync(D[1]!); await sync(D[0]!);
+  await turn(D[0]!, false);
+  await sync(D[2]!); // the later version stands there and the earlier one waits; the lock is off by the next round
+  await rounds(D, order);
+  for (const d of D) { const got = JSON.stringify([await rows(d), live!.library.conflicts().filter((c) => c.app === "habits" && !c.done)]); expect(got).toMatch(says); expect(got).toMatch(/Run1/); }
 }, 60_000);
 it("an app removed while something typed in it waits for its lock: put back, it has that", async () => {
   const D = (await setup()).slice(0, 2);

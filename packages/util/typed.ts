@@ -27,15 +27,27 @@ export function typedFrom<B extends Block>(was: B[], now: B[]): Typed {
   while (z < was.length - a && z < now.length - a && str(was[was.length - 1 - z]) === str(now[now.length - 1 - z])) z++;
   return { after: now[a - 1]?.id ?? "", was: was.slice(a, was.length - z), now: now.slice(a, now.length - z) };
 }
-/** `blocks` with what was typed in place, or null when there is nothing to do. Changed meanwhile by another device: both are kept, the typed text under the other. */
+/** Block by block: each side's change stays. */
+function merged<B extends Block>(blocks: B[], t: Typed, have: Set<string>): B[] | null {
+  const now = t.now as B[], of = (l: Block[], id: string) => l.find((b) => b.id === id), same = (x?: Block, y?: Block) => !!x && !!y && str(x) === str(y);
+  const out = blocks.filter((b) => of(now, b.id) || !same(b, of(t.was, b.id))); // taken away here and left alone there
+  let i = t.after ? (out.findIndex((b) => b.id === t.after) + 1 || out.length) - 1 : -1; // the neighbour above
+  for (const b of now) {
+    const at = out.findIndex((x) => x.id === b.id), was = of(t.was, b.id);
+    if (at >= 0) i = at;
+    if (same(b, was) || have.has(str(b))) continue; // not typed in, or there already
+    if (at >= 0 && same(out[at], was)) out[at] = b;
+    else out.splice(++i, 0, at < 0 ? b : { ...b, id: newUuid() });
+  }
+  return str(out) === str(blocks) ? null : out;
+}
+/** `blocks` with what was typed in place, or null when there is nothing to do. A block changed meanwhile by another device too: both are kept, the typed text under the other. */
 export function withTyped<B extends Block>(blocks: B[], t: Typed): B[] | null {
   const now = t.now as B[], have = new Set(blocks.map(str));
   if (now.every((b) => have.has(str(b))) && t.was.every((b) => now.some((n) => n.id === b.id) || !have.has(str(b)))) return null;
   const at = t.was.length ? blocks.findIndex((b) => b.id === t.was[0]!.id) : t.after ? blocks.findIndex((b) => b.id === t.after) + 1 : 0;
   if (at >= 0 && (at > 0 || !t.after || t.was.length) && t.was.every((b, i) => str(blocks[at + i]) === str(b)) && (t.was.length || now.every((b) => !blocks.some((x) => x.id === b.id)))) return [...blocks.slice(0, at), ...now, ...blocks.slice(at + t.was.length)];
-  const out = [...blocks];
-  for (const b of now) if (!have.has(str(b))) { const i = out.findIndex((x) => x.id === b.id); out.splice(i < 0 ? out.length : i + 1, 0, i < 0 ? b : { ...b, id: newUuid() }); }
-  return out.length > blocks.length ? out : null;
+  return merged(blocks, t, have);
 }
 /** What is left to put into the page `doc`. */
 export const typedFor = (doc: string): Typed | null => { const k = readJson<{ app: string; doc: string; typed: Typed } | null>(KEY, null); return k && k.app === app && k.doc === doc ? k.typed : null; };

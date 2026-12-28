@@ -32,7 +32,7 @@ vi.mock("expo-notifications", () => ({ cancelAllScheduledNotificationsAsync: asy
 vi.mock("expo-task-manager", () => ({ defineTask: () => undefined, unregisterAllTasksAsync: async () => undefined, getRegisteredTasksAsync: async () => (kc.refuses === "background work" ? [{}] : []) }));
 // the app's own native modules: each erases what it keeps and says how much is left
 vi.mock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), isRunningInExpoGo: () => false, reloadAppAsync: async () => undefined, requireNativeView: () => () => null,
-  requireOptionalNativeModule: (n: string) => (/^Utopia(Voice|Modes|Watch)$/.test(n) ? { wipe: () => kc.left[n] ?? 0, addListener: () => ({ remove: () => undefined }) } : null) }));
+  requireOptionalNativeModule: (n: string) => (n === "UtopiaAr" && kc.left.UtopiaAr === undefined ? { support: async () => "ready" } : /^Utopia(Voice|Modes|Watch|Ar)$/.test(n) ? { wipe: () => kc.left[n] ?? 0, addListener: () => ({ remove: () => undefined }) } : null) }));
 vi.mock("expo-sqlite", async () => {
   const { DatabaseSync } = await import("node:sqlite");
   return { openDatabaseSync: () => { const d = new DatabaseSync(kc.db); return { execSync: (q: string) => d.exec(q), getFirstSync: (q: string) => d.prepare(q).get() ?? null, closeSync: () => d.close() }; } };
@@ -198,10 +198,10 @@ it("an Android build that can't register for push has nothing to sign off: erase
   expect(await eraseAll({ by: "Asha", at: 1 })).toEqual([]);
 });
 
-it.each(["push messages", "background work", "voice and car", "modes", "watch", "reminders"])("when only %s refuses, that is the one thing named", async (what) => {
+it.each(["push messages", "background work", "voice and car", "modes", "room maps", "watch", "reminders"])("when only %s refuses, that is the one thing named", async (what) => {
   Platform.OS = "ios"; add("diary");
   const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-  const module = ({ "voice and car": "UtopiaVoice", modes: "UtopiaModes", watch: "UtopiaWatch" } as Record<string, string>)[what];
+  const module = ({ "voice and car": "UtopiaVoice", modes: "UtopiaModes", "room maps": "UtopiaAr", watch: "UtopiaWatch" } as Record<string, string>)[what];
   kc.left = { UtopiaVoice: 0, UtopiaModes: 0, UtopiaWatch: 0 };
   kc.refuses = what;
   if (module) kc.left[module] = 1;

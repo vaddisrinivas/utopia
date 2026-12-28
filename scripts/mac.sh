@@ -64,7 +64,7 @@ rm -rf "$CHECK"
 [ "${1:-}" = check ] && exit 0
 
 [ "${SKIP_WEB:-}" = 1 ] || [ -n "${WEB:-}" ] || { npm run -s build:editor && npx expo export -p web; }
-rm -rf "$OUT" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+rm -rf "$APP" "$OUT/Utopia.iconset" "$OUT/stage" "$OUT/$NAME.dmg" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "${WEB:-dist}" "$APP/Contents/Resources/web"
 cp desktop/mac/shim.js "$APP/Contents/Resources/"
 # the web build's own id (pwa.mjs), shown in the app menu beside the version

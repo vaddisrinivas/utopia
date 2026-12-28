@@ -5,6 +5,7 @@ import AVFoundation
 import Cocoa
 import CryptoKit
 import CoreLocation
+import EventKit
 import UserNotifications
 import WebKit
 
@@ -67,6 +68,13 @@ final class FakeManager: CLLocationManager {
 
   let url = FileManager.default.temporaryDirectory.appendingPathComponent("check-rec-\(UUID().uuidString).m4a")
   try? Data([1]).write(to: url)
+  let heard = Play.file("audio/mp4;codecs=mp4a"), mp3 = Play.file("audio/mpeg")
+  expect(["mp4", "m4a"].contains(heard.pathExtension) && mp3.pathExtension == "mp3", "a sound's file is named by what it is (\(heard.pathExtension), \(mp3.pathExtension))")
+  try? Data([1]).write(to: heard)
+  Play.held = heard
+  Play.stop()
+  expect(!FileManager.default.fileExists(atPath: heard.path) && Play.held == nil, "a voice note's file goes when it stops")
+  expect(answer { try await Play.run(["data": Data([1, 2]).base64EncodedString(), "mime": "audio/webm;codecs=opus"], Ctx()) }.1 == "This Mac can't play that sound" && Play.held == nil, "a sound it can't open is refused, so the page plays it")
   Record.rec = try? AVAudioRecorder(url: url, settings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100, AVNumberOfChannelsKey: 1])
   Play.player = AVPlayer()
   _ = answer { try await Awake.run([:], Ctx()) }
@@ -326,6 +334,36 @@ enum Check {
     _ = js("window.print(); await new Promise((r) => setTimeout(r, 50)); return ''")
     expect(printed == 1, "window.print() goes to the print op")
     bridge.ops["print"] = realPrint
+    // Quitting: a page that saves as it is left, and whose save takes a moment.
+    _ = js("document.addEventListener('visibilitychange', () => navigator.locks.request('utopia:storage', () => new Promise((r) => setTimeout(() => (window.saved = document.visibilityState, r()), 500))), { once: true }); return ''")
+    var left = 0
+    Bridge.settle(web, limit: 5) { left += 1 }
+    spin { left > 0 }
+    expect(js("return window.saved ? 'saved' : 'lost'") == "saved", "quitting waits for what was typed to be saved")
+    _ = js("navigator.locks.request('utopia:commit', () => new Promise(() => {})); return ''")
+    let asked = Date()
+    Bridge.settle(web, limit: 1) { left += 1 }
+    spin { left > 1 }
+    _ = js("await new Promise((r) => setTimeout(r, 300)); return ''")
+    expect(left == 2 && Date().timeIntervalSince(asked) < 2, "a page that never answers is not waited for longer, and it quits once")
+    // An update whose page hangs gives way in the same window (main.swift, goBack): with its process still busy a plain load would never come through.
+    let room = NSWindow(contentRect: web.frame, styleMask: [.titled], backing: .buffered, defer: true) // never shown
+    room.isReleasedWhenClosed = false
+    var hung: WKWebView? = WKWebView(frame: web.frame, configuration: config)
+    hung!.navigationDelegate = nav; hung!.pageZoom = 1.5; room.contentView = hung
+    nav.done = false; hung!.load(URLRequest(url: URL(string: "utopia-app://app/")!)); spin { nav.done }
+    hung!.callAsyncJavaScript("localStorage.setItem('typed', 'kept'); await navigator.locks.request('utopia:hang', () => { for (;;) {} })", arguments: [:], in: nil, in: .page) { _ in }
+    let held = Date() + 1; spin { Date() > held }
+    var next: WKWebView?
+    nav.done = false
+    Bridge.replace(hung!, limit: 0.5) { next = $0; $0.load(URLRequest(url: URL(string: "utopia-app://app/")!)) }
+    hung = nil
+    spin { nav.done }
+    expect(nav.done && room.contentView === next && next?.pageZoom == 1.5, "a page that hangs gives way to another in the same window")
+    var after: String?
+    next?.callAsyncJavaScript("await navigator.locks.request('utopia:hang', () => {}); return localStorage.getItem('typed')", arguments: [:], in: nil, in: .page) { after = (try? $0.get()) as? String ?? "error: \($0)" }
+    spin { after != nil }
+    expect(after == "kept", "and what it had saved, and its locks, are the next page's (\(after ?? "no answer"))")
     let seen = (center.asked, center.added.count, center.removed.count)
     let frames = js("while (got.length < 2) await new Promise((r) => setTimeout(r, 20)); return got.sort().join(' | ')")
     expect(frames == "other-app://x/frame refused: Only Utopia's own pages can use the Mac app | utopia-app://app/frame refused: Only Utopia's own pages can use the Mac app", "iframes, same origin or not, are refused: \(frames)")
@@ -361,6 +399,12 @@ enum Check {
     expect((try? RepeatRule.parse(["freq": "weekly", "days": [8.0]] as [String: Any])) == nil, "a weekday outside 1-7 is refused")
     let repeatMonthly = try? RepeatRule.parse(["freq": "monthly", "until": 1_700_000_000_000.0] as [String: Any])
     expect(repeatMonthly?.text == "FREQ=MONTHLY;UNTIL=1700000000", "until is written in seconds")
+
+    let secondTuesday = EKRecurrenceRule(recurrenceWith: .monthly, interval: 1, daysOfTheWeek: [EKRecurrenceDayOfWeek(.tuesday, weekNumber: 2)], daysOfTheMonth: nil, monthsOfTheYear: nil, weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil, end: nil)
+    expect(RepeatRule(secondTuesday).text == "FREQ=MONTHLY;BYDAY=2TU", "the second Tuesday isn't every Tuesday")
+    let dates = EKRecurrenceRule(recurrenceWith: .yearly, interval: 1, daysOfTheWeek: nil, daysOfTheMonth: [1, 15], monthsOfTheYear: [3], weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil, end: nil)
+    expect(RepeatRule(dates).text.hasPrefix("FREQ=YEARLY") && RepeatRule(dates).text.contains("BYMONTH=3"), "months are kept (\(RepeatRule(dates).text))")
+    expect(Events.once([("a", true), ("a", true), ("b", false), ("b", false)], max: 500) == [0, 2, 3] && Events.once([("a", true), ("a", true)], max: 50) == [0, 1], "an import counts a repeating event once")
 
     print("bridge check: \(passed) passed, \(failed) failed")
     exit(failed == 0 ? 0 : 1)
@@ -405,6 +449,10 @@ enum Check {
     p.standardOutput = FileHandle.nullDevice; if !signs { p.standardError = FileHandle.nullDevice }
     try? p.run(); p.waitUntilExit()
     expect((p.terminationStatus == 0) == signs, signs ? "site-sign.mts signs the build" : "site-sign.mts refuses to sign this")
+    // as it is online: the page as signed under its second name (pages.yml), and the CDN's own script in the *.html
+    let signed = (try? Data(contentsOf: site.appendingPathComponent("index.html"))) ?? Data()
+    try? fm.moveItem(at: site.appendingPathComponent("index.html"), to: site.appendingPathComponent("index.html.\(hex(Data(SHA256.hash(data: signed))).prefix(12)).bin"))
+    put("index.html", page + "<script src=\"/cdn-cgi/x.js\"></script>", in: site)
   }
 
   func spareList(_ next: String?, at: Int) -> Data {
@@ -462,7 +510,7 @@ enum Check {
   expect(take(new) == nil && held(new) == "g1" && !gated(), "trying again succeeds and opens the gate")
   // A quit between swap's two renames leaves only web.prev.
   try? fm.moveItem(at: cache, to: root.appendingPathComponent("web.prev"))
-  Site.tidy(root)
+  Site.tidy(root, new)
   expect(held(new) == "g1", "the last good build is put back, not removed")
   wipe()
 
@@ -581,6 +629,60 @@ enum Check {
   expect(take(same, inside: "q1") == nil && held(same) == nil && same.memory.seen[keys[0]] == t0 + 1200, "the build inside the app is not downloaded, but its time is remembered")
   publish("q0", at: 1150)
   expect(take(same) == .older, "so an older list of another build is refused after it")
+
+  // A new build that fails here gives way to the last good one, kept beside it.
+  wipe()
+  let back = trust(), last = root.appendingPathComponent("web.prev")
+  func serves(_ t: Site.Trust) -> String? { Site.pick(cache, app: "1.0", trust: t)?.held.list.build }
+  publish("w1", at: 2000)
+  expect(take(back) == nil && back.tried(t0 + 2000) && serves(back) == "w1", "(a build that works)")
+  back.worked(t0 + 2000)
+  publish("w2", at: 2100)
+  expect(take(back) == nil && serves(back) == "w2", "(the next one)")
+  Site.tidy(root, back)
+  expect(fm.fileExists(atPath: last.path), "the last good build stays until the new one has proved itself")
+  expect(back.tried(t0 + 2100) && back.tried(t0 + 2100) && !back.tried(t0 + 2100) && serves(back) == "w1", "after two launches that ended before it could, the last good one is served")
+  back.quit(drew: true)
+  expect(serves(back) == "w1" && take(back) == nil && serves(back) == "w1", "for good: the same list again changes nothing")
+  publish("w3", at: 2200)
+  expect(take(back) == nil && serves(back) == "w3" && Site.at(last, back) == t0 + 2000, "a newer one is tried, and the last good one is still there")
+  back.failed(t0 + 2200)
+  expect(serves(back) == "w1", "it fails too: the same last good one")
+  publish("w1", at: 2000)
+  expect(take(back) == .older, "a server still can't offer it")
+  put(entry, "zz;", in: last)
+  expect(serves(back) == nil, "changed on disk it is not served either: the app's own copy is")
+  put(entry, "w1;", in: last)
+  publish("w4", at: 2300)
+  expect(take(back) == nil && back.tried(t0 + 2300), "(the cure)")
+  back.worked(t0 + 2300)
+  Site.tidy(root, back)
+  expect(serves(back) == "w4" && !fm.fileExists(atPath: last.path), "a build that works ends that: nothing older is kept")
+  publish("w5", at: 2400)
+  expect(take(back) == nil && back.tried(t0 + 2400) && back.tried(t0 + 2400), "(one that ended two launches)")
+  publish("w6", at: 2500)
+  expect(take(back) == nil && back.tried(t0 + 2500) && back.memory.bad != t0 + 2500 && serves(back) == "w6", "a newer build that never ran doesn't inherit the tries of the one before it")
+  expect(back.tried(t0 + 2500), "(its second)")
+  back.quit(drew: false)
+  expect(!back.tried(t0 + 2500) && serves(back) == "w4", "quit before it drew anything: that launch counts, so a blank build gives way")
+  try? fm.removeItem(at: cache)
+  Site.tidy(root, back)
+  expect(serves(back) == "w4", "stopped between the delete and the rename: the last good build is still served")
+  expect((try? Site.swap(root.appendingPathComponent("tmp-gone"), cache: cache, trust: back)) == nil && serves(back) == "w4", "and after a swap that failed")
+
+  // Whether a page draws and stays, by answers that may never come.
+  func proves(_ ask: @escaping (@escaping (Bool) -> Void) -> Void) -> Bool? {
+    var out: Bool?, done = false
+    Task { @MainActor in out = await Site.proves(limit: 30, second: 1_000_000, ask: ask); done = true }
+    let end = Date().addingTimeInterval(10)
+    spin { done || Date() >= end }
+    return out
+  }
+  var asked = 0
+  expect(proves { asked += 1; $0(asked > 3) } == true && asked == 13, "ten answers in a row that something is drawn: it works")
+  asked = 0
+  expect(proves { _ in asked += 1 } == false && asked == 1, "a page that hangs uses up its time all the same, and isn't asked twice")
+  expect(proves { $0(false) } == false, "a blank one too")
 
   // A time the signer won't write.
   publish("z", at: 0, off: t0 + 400 * 86_400_000, signs: false)

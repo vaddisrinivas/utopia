@@ -1,5 +1,5 @@
 {
-  "$comment": "Who this build is. A fork changes this file only (npm run fork:init asks and writes it); docs/guide/fork.md.",
+  "$comment": "Who this build is. A fork changes this file only: docs/guide/fork.md.",
   "name": "Utopia",
   "slug": "utopia-next",
   "id": "dev.utopia.app",
@@ -7,7 +7,11 @@
   "scheme": "utopia",
   "domain": "apps.thetechcruise.com",
   "repo": "vaddisrinivas/utopia",
+  "$mirrors": "Asked for the tools and the catalog when the domain above doesn't answer. GitHub serves the same site here once the domain is taken off it; signatures are checked wherever a file comes from.",
+  "mirrors": ["https://vaddisrinivas.github.io/utopia"],
   "sources": [],
+  "$bundle": "What a first run puts on Home: three apps that are useful with nothing in them yet. The other apps that ship stay in Discover, and stay for whoever has them.",
+  "bundle": { "starters": ["notes", "my-day", "habits"] },
   "google": { "web": "", "ios": "", "android": "" },
   "pushProjectId": "",
   "$updates": "The owner's public keys: updates-root.crt signs the phones' yearly certificate; siteKeys = [web, offline spare] sign the Mac's list (a change needs a new Mac install). ADR 0174.",

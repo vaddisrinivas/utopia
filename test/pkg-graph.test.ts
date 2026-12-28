@@ -1,4 +1,5 @@
 import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -59,6 +60,13 @@ describe("pkg-graph", () => {
     for (const [p, n] of Object.entries(now.srcImports)) {
       expect(n, `${p} imports src/**`).toBeLessThanOrEqual(base.srcImports[p] ?? 0);
     }
+  });
+
+  it("the car is a part of its own (src/parts/car, ADR 0209): who names it, and who reads what a car says of the screen", () => {
+    const root = join(__dirname, ".."), files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "packages/**/*.ts", "packages/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"], { cwd: root, encoding: "utf8" }).split("\n").filter((f) => f && existsSync(join(root, f)));
+    const naming = (what: RegExp) => files.filter((f) => [...readFileSync(join(root, f), "utf8").matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].some((m) => what.test(m[1]))).sort();
+    expect(naming(/(^|\/)parts\/car(\/|$)/)).toEqual(["src/shell/sys/modes.ts", "src/shell/sys/registry.ts", "src/shell/voice.ts"]);
+    expect(naming(/(@utopia\/native|^\.)\/car$/)).toEqual(["packages/kit/components/Collection.tsx", "src/app/_layout.tsx", "src/parts/car/index.ts", "src/shell/bootstrap.ts"]); // packages/native/car.ts: what the car says of this screen
   });
 
   it("ratchet (ADR 0110): core files import nothing above them, per target, may only fall", () => {

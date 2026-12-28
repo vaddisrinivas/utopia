@@ -1,6 +1,5 @@
-# A synthetic check of what the app fetches at run time: the signed tool pack's index and a few files on the live site, the signed apps catalog, and,
-# when the repository variable RELAY_URL is set, the sync relay's /health. Every 6 hours. A failure opens one issue (label "synthetic"); a later pass comments
-# and closes it. Checks only reachability and the index's shape: signature checks are the app's own (packages/runtime/toolload.ts).
+# A check by hand of what the app fetches at run time on the live site (scripts/live-check.sh). A failure opens one issue (label "synthetic"); a later pass comments
+# and closes it. The nightly run (nightly-quality.yml) does the same check and only fails: it never writes to GitHub.
 name: Synthetic check
 on:
   workflow_dispatch: # manual only: scripts/mirror.sh runs the checks before every push, and a release only builds
@@ -19,20 +18,7 @@ jobs:
         id: probe
         env: { RELAY_URL: "${{ vars.RELAY_URL }}" }
         run: |
-          set +e; fail=0; : > report.md
-          DOMAIN=$(jq -r .domain brand.json); OWNER=${GITHUB_REPOSITORY%%/*}; REPO=${GITHUB_REPOSITORY#*/}
-          SITE=$([ -n "$DOMAIN" ] && echo "https://$DOMAIN" || echo "https://${OWNER,,}.github.io/$REPO")
-          bad() { echo "- $1" >> report.md; fail=1; }
-          curl -fsS --max-time 30 "$SITE/toolpack/index.json" -o index.json || bad "$SITE/toolpack/index.json is unreachable"
-          if [ -s index.json ]; then
-            jq -e '.families and .signature' index.json >/dev/null || bad "the tool pack index has no families or no signature"
-            for f in $(jq -r '[.families[].file] | .[0:3] | .[]' index.json); do
-              curl -fsSI --max-time 30 "$SITE/toolpack/$f" >/dev/null || bad "the tool pack file $f is unreachable"
-            done
-          fi
-          curl -fsSI --max-time 30 "$SITE/" >/dev/null || bad "$SITE/ is unreachable"
-          curl -fsS --max-time 30 "$SITE/catalog/index.json" -o /dev/null || bad "the apps catalog $SITE/catalog/index.json is unreachable"
-          if [ -n "$RELAY_URL" ]; then curl -fsS --max-time 20 "${RELAY_URL%/}/health" | jq -e .ok >/dev/null || bad "the relay's /health did not answer ok"; fi
+          fail=0; bash scripts/live-check.sh > report.md || fail=1
           echo "fail=$fail" >> "$GITHUB_OUTPUT"
       - name: Open, or close, the issue
         env: { GH_TOKEN: "${{ github.token }}", FAILED: "${{ steps.probe.outputs.fail }}" }

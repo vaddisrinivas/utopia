@@ -4,6 +4,7 @@ import type { deviceDescriptor } from "../../contracts/schemas";
 import { PERMISSIONS } from "@utopia/spec/src/format";
 import { isWeb, osName } from "@utopia/util/platform";
 import { isTV, isTVOS } from "@utopia/util/tv";
+import { myName } from "@utopia/util/profile";
 
 /** device.descriptor (ADR 0042, contracts/schemas.ts): what this device is, from facts the shell already knows. Battery level and online are presence, never here. */
 export type DeviceDescriptor = z.infer<typeof deviceDescriptor>;
@@ -12,6 +13,8 @@ type Hardware = { name?: string | null; model?: string | null; memory?: number |
 let hw: Hardware = {};
 export const setHardware = (h: Hardware) => void (hw = h);
 export const deviceName = () => hw.name || hw.model || (isWeb() ? "Web" : "A device");
+/** What other people see: the name given in Settings › You, else the kind of device; never the device's own name, which often holds a person's. */
+export const nameForOthers = () => myName() || hw.model || (isWeb() ? "Web" : "A device");
 
 /** The sensors a device may have: the permissions that read the world. A browser has one when its API is there; a phone or tablet app has them all. */
 const SENSE = new Set(["camera", "microphone", "location", "motion", "biometrics"]);

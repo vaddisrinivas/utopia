@@ -104,7 +104,7 @@ it("the file changes again before every write: the round ends without an error, 
   expect([kept(p, "a") || kept(p, "b"), p.busy("b")]).toEqual([true, false]);
   for (const id of ["a", "b"]) expect(p.names(id)).toContain("of b");
 });
-// Known limit: a folder has no way to say "write only if nobody changed it since", so what is saved between the round's last look at the file and its write, a moment later, is lost.
+// Known limit where a folder has no way to say "write only if nobody changed it since" (a WebDAV server with ETags has: ADR 0181, test/folder.test.ts): what is saved between the round's last look at the file and its write, a moment later, is lost.
 // quarantine: srinivas until 2027-03-31: known limit, a folder has no write-only-if-unchanged; passes only while the limit is there
 it.fails("the file changes between a round's last look and its write: the change is not written over", async () => {
   expect(await meanwhile("write", FILE)).toBe(true);

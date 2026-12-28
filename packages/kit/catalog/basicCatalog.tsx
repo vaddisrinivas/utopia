@@ -19,7 +19,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Empty, held } from "@utopia/core/ui";
-import { headed, headingLine } from "../components/headed";
+import { headed, headingLine, lineFor } from "../components/headed";
 import { makeChoicePicker } from "@utopia/ui/choicePicker";
 import { Collection, type CollectionDef } from "@utopia/kit/components/Collection";
 import { BASIC_CATALOG_ID, type BasicComponentType } from "@utopia/a2ui";
@@ -31,6 +31,7 @@ import { cardColumns, columnsFor, stacked, useWindowClass } from "@utopia/core/l
 import RNSlider from "@react-native-community/slider";
 import { Image as XImage, type ImageContentFit } from "expo-image";
 import { glyph, OnFill, useLoadable } from "@utopia/core/kit";
+import { rtl } from "@utopia/ui/glyph";
 import { KIT } from "../components/standard";
 import { VirtualPage, type Page } from "@utopia/core/baseCatalog";
 import { Depth } from "@utopia/kit/components/Tilt";
@@ -95,21 +96,24 @@ function Label({ text }: { text: string }) {
 }
 
 /** Text cut to `lines`: a tap shows all of it (and again, cuts it), so a long name is never out of reach. Without `lines` it is plain Text. */
-function Clamped({ text, lines, style }: { text: string; lines?: number; style: StyleProp<RNTextStyle> }) {
+/** How far the phone's own text size may grow a text. A title is large as it is ("Toda/y"), and a line that is cut at its end says less the larger it gets ("H... S..." in the bottom bar). */
+const grows = (lines: number | undefined, size = 0) => (lines === 1 ? 1.4 : size > theme.font.body ? 1.6 : undefined);
+function Clamped({ text, lines, style }: { text: string; lines?: number; style: RNTextStyle }) {
   const [open, setOpen] = useState(false), pressable = useContext(InButton); // inside a Button the Text takes no press: the button gets it
   if (!lines && hasIcon(text)) return <Lead icons text={text} style={style} />; // a short line that starts with an emoji the icon set knows: the icon, not a platform's drawing
-  return <RNText numberOfLines={open ? undefined : lines} {...(lines && !pressable ? { onPress: () => setOpen(!open) } : {})} {...(web && { dir: "auto" })} style={style}>{spaced(text)}</RNText>;
+  return <RNText maxFontSizeMultiplier={grows(open ? undefined : lines, style.fontSize)} numberOfLines={open ? undefined : lines} {...(lines && !pressable ? { onPress: () => setOpen(!open) } : {})} {...(web && { dir: "auto" })} style={style}>{spaced(text)}</RNText>;
 }
 /** Plain text, or markdown (headings, **bold**, lists, links, bare URLs) when it looks like markdown. Inside Utopia's own apps
  * (PlainText) markdown is opt-in, `markdown: true`: they show other apps' names and imported cells, which must never become links. */
 const ONE_LINE = /^\s*(?:(#{1,3})\s+|\*\*)?(.*?)(?:\*\*)?\s*$/;
+const filled = (t: string) => (t.includes(" · ") ? t.split(" · ").filter((x) => !/^\s*(\*{4})?\s*$/.test(x)).join(" · ") : t); // a field nobody filled in leaves no empty "****" and no separator with nothing beside it; a "****" within a text ("Visa ****") is the person's
 const MDISH = /[*_#`[]|~~\S|https?:\/\/|^\s*([-+]|\d+\.)\s/m;
 export const PlainText = createContext(false);
 /** A Text's heading variants (A2UI h1 to h5): one section size and one title size, never a size an app chooses. */
 const HEADS = (v: string) => ({ h1: { fontSize: theme.font.h2, fontWeight: theme.look.type.weight.title }, h2: { fontSize: theme.font.h2, fontWeight: theme.look.type.weight.title, marginTop: theme.space(2) }, h3: { fontSize: theme.font.h3, fontWeight: theme.look.type.weight.title, marginTop: theme.space(2) }, h4: { fontWeight: theme.look.type.weight.title }, h5: { fontWeight: theme.look.type.weight.title } } as Record<string, RNTextStyle | undefined>)[v];
 const text = ({ def, node }: Parameters<ComponentRenderer>[0], plain: boolean, ink: ContextType<typeof Ink> = null) => {
   const tone = ({ bad: c.danger, good: c.good, warn: c.warn, muted: c.muted, accent: ink?.accent ?? c.accent, onFill: c.black } as Record<string, string>)[node.string(def.color)] ?? (ink ? (def.variant === "caption" ? ink.muted : ink.text) : undefined); // a tone, never a raw colour; on a bar with its own fill, the bar's ink
-  const head = HEADS(String(def.variant)), t = def.currency !== undefined ? money(node.string(def.text), node.string(def.currency), locale()) : node.string(def.text), base = { ...(def.variant === "caption" ? s.caption : body()), ...(head ?? null), ...(typeof head?.fontSize === "number" && { lineHeight: lh(Math.round(head.fontSize * 1.375)) }), ...(def.align === "center" && { textAlign: "center" as const }), ...(tone && { color: tone }) };
+  const head = HEADS(String(def.variant)), t = filled(def.currency !== undefined ? money(node.string(def.text), node.string(def.currency), locale()) : node.string(def.text)), base = { ...(def.variant === "caption" ? s.caption : body()), ...(head ?? null), ...(typeof head?.fontSize === "number" && { lineHeight: lineFor(head.fontSize) }), ...(def.align === "center" && { textAlign: "center" as const }), ...(tone && { color: tone }) };
   const markdown = def.markdown === true || (!plain && def.markdown !== false && MDISH.test(t));
   const marked = markdown && !t.includes("\n") ? ONE_LINE.exec(t) : null; // "**🏋️ Strength**", "## 📅 Plan": one bold or heading line led by an emoji the set knows: its icon, not a platform's drawing
   if (marked && !/[*_`[\n]/.test(marked[2]) && hasIcon(marked[2])) { const h = marked[1]?.length ?? 0; return <View style={node.style} {...node.a11y}><Lead icons text={marked[2]} style={[base, s.bold, h ? { fontSize: [theme.font.title, theme.font.h2, theme.font.h3][h - 1], lineHeight: headingLine(t) } : null]} /></View>; }
@@ -171,8 +175,9 @@ const headRow = (node: NodeApi, ids: unknown[], app: string): { primary?: Act; e
 /** Where a navigation button goes: the screen named in its action's context (`to`); empty for a button that does something else. */
 const navTo = (node: NodeApi, id: unknown): string => node.string((node.def(id)?.action as { event?: { context?: { to?: unknown } } } | undefined)?.event?.context?.to);
 
-/** A strip that scrolls sideways says so: its right edge fades into the page (web; a phone shows the cut itself). */
-const EdgeFade = () => isWeb() ? <View pointerEvents="none" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 28, backgroundImage: `linear-gradient(to right, transparent, ${c.bg})` } as object} /> : null;
+/** A strip that scrolls sideways says so: its far edge fades into the page (web; a phone shows the cut itself), and its content ends with as much room, so the last tab comes clear of it. */
+const FADE = 28, far = () => (rtl() ? "left" : "right");
+const EdgeFade = () => isWeb() ? <View pointerEvents="none" style={{ position: "absolute", [far()]: 0, top: 0, bottom: 0, width: FADE, backgroundImage: `linear-gradient(to ${far()}, transparent, ${c.bg})` } as object} /> : null;
 
 const def_empty = (node: NodeApi, id: unknown): boolean => emptyFigure(node.string(node.def(id)?.value));
 
@@ -234,14 +239,14 @@ const emptyList = (def: Props, node: NodeApi, rows: ReturnType<NodeApi["rows"]>)
 };
 /** A column of things you act on has its own component; undefined is a plain column. */
 function boundList(def: Props, node: NodeApi) {
-  if (def.item) return <Collection def={def as unknown as CollectionDef} node={node} />; // ADR 0040: one way to show things you own or act on
+  if (def.item && def.keys !== true) return <Collection def={def as unknown as CollectionDef} node={node} />; // ADR 0040: one way to show things you own or act on
   if (def.drag) return <Reorder def={def} node={node} />; // drag-reorder (renderer/reorder.tsx)
   if (def.select !== undefined || def.keys === true) return <Picked def={def} node={node} />;
 }
 /** The sections of the app a row of buttons names, for the route to draw (a bottom bar on a phone, a column when expanded); null when it is not that. */
 function sectionsOf(node: NodeApi, ids: unknown[], cls: ReturnType<typeof useWindowClass>, hoist: boolean) {
   if (!hoist || cls === "medium" || ids.length < 2 || ids.length > 9 || !ids.every((id) => navTo(node, id))) return null;
-  const places = ids.map((id) => ({ ...actOf(node, id), on: navTo(node, id) === node.surfaceId }) as Act);
+  const places = ids.map((id) => ({ ...actOf(node, id), to: navTo(node, id), on: navTo(node, id) === node.surfaceId }) as Act);
   return places.every((p) => p.label) ? places : null;
 }
 /** A row of buttons is a tab bar: one segmented control, scrolling on a phone, the screen you are on filled. */
@@ -250,7 +255,7 @@ function tabStrip(def: Props, node: NodeApi, ids: unknown[], cls: ReturnType<typ
   if (places) return <PublishTabs tabs={places} />;
   if (!ids.every((id) => node.def(id)?.variant === "borderless" && node.kind(node.def(id)?.child) !== "Glyph")) return wrapped(def, node); // buttons that are buttons (Open file, Paste link) or swatches wrap as they are: a bordered strip round bordered chips is a border in a border, and a scroller cuts the last one at the edge
   const bar = <NavRow.Provider value><View style={s.navBar}>{node.children(def.children)}</View></NavRow.Provider>;
-  return cls === "compact" ? <View style={[node.style, { flexGrow: 0 }]}><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} {...node.a11y}>{bar}</ScrollView><EdgeFade /></View> : <View style={[node.style, { alignItems: "flex-start" }]} {...node.a11y}>{bar}</View>;
+  return cls === "compact" ? <View style={[node.style, { flexGrow: 0 }]}><ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={isWeb() && { [far() === "left" ? "paddingLeft" : "paddingRight"]: FADE }} {...node.a11y}>{bar}</ScrollView><EdgeFade /></View> : <View style={[node.style, { alignItems: "flex-start" }]} {...node.a11y}>{bar}</View>;
 }
 /** A choice made of one button per option (Small, Default, Large): it wraps like chips, so the last is never cut at the edge. */
 const onePerOption = (node: NodeApi, ids: unknown[]) => ids.length === 1 && node.kind(ids[0]) === "Row" && (node.def(ids[0])?.children as unknown[] | undefined)?.every?.((k) => node.kind(k) === "Column");
@@ -278,7 +283,7 @@ function strip(def: Props, node: NodeApi, ids: unknown[], cls: ReturnType<typeof
 const LONG = 60, STEP = 20; // up to LONG rows render all at once, as everywhere else; past it, rows come and go STEP at a time
 const List: ComponentRenderer = ({ def, node }) => {
   const cls = useWindowClass(), hoist = useContext(Hoist), horizontal = def.direction === "horizontal", page = useContext(VirtualPage), rows = page && !horizontal ? node.rows(def.children) : null;
-  if (emptyList(def, node, rows)) return <View style={node.style} role="status" {...node.a11y}><Empty compact icon={node.string(def.emptyIcon) || undefined} note={node.string(def.empty)}>{node.string(def.scope) ? <RNText style={s.caption}>{node.string(def.scope)}</RNText> : null}</Empty></View>; // T023: an empty list says why, naming the filters in force (`scope`); one empty state everywhere (ui.tsx Empty): one muted line, the section's own small icon (`emptyIcon`) or none
+  if (emptyList(def, node, rows)) return <View style={node.style} role="status" {...node.a11y}><Empty compact icon={node.string(def.emptyIcon) || undefined} note={node.string(def.empty)} />{node.string(def.scope) ? <RNText style={s.caption}>{node.string(def.scope)}</RNText> : null}</View>; // T023: an empty list says why, naming the filters in force (`scope`); one empty state everywhere (ui.tsx Empty): one muted line, the section's own small icon (`emptyIcon`) or none
   // A row of buttons is a tab or nav row: on a narrow screen it wraps to a second line, so every tab shows (a row of cards still scrolls sideways)
   const ids: unknown[] = Array.isArray(def.children) ? def.children : [(def.children as { componentId?: unknown } | undefined)?.componentId];
   const other = horizontal ? strip(def, node, ids, cls, hoist) : boundList(def, node);
@@ -293,7 +298,7 @@ function Plain({ def, node, ids, rows, page }: { def: Props; node: NodeApi; ids:
   if (!horizontal && every(node, ids, "Text")) // lines of text are rows of one panel, each with its own line under it
     return <View style={[s.panel, node.style]} {...node.a11y}>{node.children(def.children).map((k, i) => <View key={i} style={[s.line, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>{k}</View>)}</View>;
   return (
-    <ScrollView horizontal={horizontal} showsHorizontalScrollIndicator={false} style={[node.style, horizontal && { flexGrow: 0 }]} contentContainerStyle={[horizontal ? s.row : s.column, align]} {...node.a11y}>
+    <ScrollView horizontal={horizontal} keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={[node.style, horizontal && { flexGrow: 0 }]} contentContainerStyle={[horizontal ? s.row : s.column, align]} {...node.a11y}>
       {deep ? node.children(def.children).map((k, i) => <Depth key={i}>{k}</Depth>) : node.children(def.children)}
     </ScrollView>
   );
@@ -304,7 +309,7 @@ function Plain({ def, node, ids, rows, page }: { def: Props; node: NodeApi; ids:
  * a plain click acts as it always did. `keys`: ArrowDown/ArrowUp move between the rows (from a text field too, which ArrowUp returns to), Enter takes the row.
  */
 function Picked({ def, node }: { def: Parameters<ComponentRenderer>[0]["def"]; node: NodeApi }) {
-  const box = useRef<HostInstance>(null), anchor = useRef(0), typing = useRef<HTMLElement | null>(null), kids = node.children(def.children);
+  const box = useRef<HostInstance>(null), anchor = useRef(0), typing = useRef<HTMLElement | null>(null), kids = def.item ? [] : node.children(def.children);
   const path = (def.children as { path?: string } | undefined)?.path, bound = def.select !== undefined, on = node.resolve(def.select);
   const chosen = Array.isArray(on) ? on.map(String) : [], ids = () => { const l = path ? node.resolve({ "@path": path }) : []; return Array.isArray(l) ? l.map((x) => String((x as { id?: unknown })?.id)) : []; };
   const set = (v: string[]) => node.write(def.select, v);
@@ -332,6 +337,7 @@ function Picked({ def, node }: { def: Parameters<ComponentRenderer>[0]["def"]; n
     return () => (document.removeEventListener("keydown", key), at.removeEventListener("click", click, true));
   });
   const all = bound ? ids() : [];
+  if (def.item) return <View ref={box} style={{ display: "contents" }}><Collection def={def as unknown as CollectionDef} node={node} /></View>;
   return (
     <View ref={box} style={node.style} {...node.a11y}>
       <View style={[s.column, { alignItems: "stretch" }]}>
@@ -511,7 +517,7 @@ const Button: ComponentRenderer = ({ def, node }) => {
   const nav = useContext(NavRow) && node.string(def.variant) === "borderless", listed = useContext(InColumn) && node.string(def.variant) === "borderless" && !nav;
   const to = nav ? node.string((def.action as { event?: { context?: { to?: unknown } } } | undefined)?.event?.context?.to) : "", here = nav && !!to && to === node.surfaceId; // this tab is the screen shown
   const variant = node.string(def.variant) || "default", composite = ["Row", "Column"].includes(node.kind(def.child) ?? "") && def.width === undefined; // may be bound, e.g. primary when chosen
-  const { accent, accentText } = useAccent(), cls = useWindowClass(), still = useReduceMotion(), cell = useContext(Cell), ink = useContext(Ink), fit = useFieldStyle();
+  const { accent, accentText } = useAccent(), cls = useWindowClass(), still = useReduceMotion(), cell = useContext(Cell), ink = useContext(Ink), fit = useFieldStyle(def);
   const small = def.size === "compact", outlined = variant === "outlined"; // ADR 0106: compact keeps WCAG 2.5.8's 24 pt floor and a 44 pt hit area; outlined is the accent line
   return (
     <Pressable
@@ -571,9 +577,11 @@ export const FIELD_PROPS: Record<string, Record<string, unknown>> = {
 /** A field whose label and placeholder say the same thing ("Search" over "Find tasks…", "Name" over "Name of the task") shows only the placeholder: the label stays its screen reader name. */
 const words = (x: string) => x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((v) => v.length > 2);
 const asks = (label: string, place: string) => !!label && !!place && words(label).some((v) => words(place).some((p) => p.startsWith(v.slice(0, 4)) || v.startsWith(p.slice(0, 4))));
-const SEARCH = () => new RegExp(`^(${["search", "find", "filter", tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")).filter(Boolean).join("|")})\\b`, "iu");
+const SEARCH = () => new RegExp(`^(${["search", "find", "filter", tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, "")).filter(Boolean).join("|")})(?![\\p{Script=Latin}\\d_])`, "iu"); // not \b: it knows only Latin letters
+/** A `url` field may be `multiline`: a link, or a whole file pasted in its place, with nothing corrected or made a capital. */
+const lines = (def: Props) => def.variant === "longText" || (def.variant === "url" && def.multiline === true);
 const TextField: ComponentRenderer = ({ def, node }) => {
-  const fit = useFieldStyle();
+  const fit = useFieldStyle(def), tall = lines(def);
   const variant = String(def.variant ?? "shortText"), labelText = node.string(def.label), place = node.string(def.placeholder);
   const search = variant === "shortText" && def.multiline !== true && (SEARCH().test(labelText.trim()) || SEARCH().test(place.trim())), quiet = search || asks(labelText, place); // a search box is a pill with its icon; no label over it
   const value = node.string(def.value);
@@ -610,7 +618,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         {...(web && { dir: "auto" })} // a Telugu or Arabic value in a Latin app (or the reverse) takes its own direction
         placeholder={node.string(def.placeholder)}
         placeholderTextColor={c.muted}
-        multiline={variant === "longText"}
+        multiline={tall}
         secureTextEntry={variant === "obscured"}
         selectTextOnFocus={def.selectOnFocus === true} // a tap selects all, so typing replaces it
         autoFocus={def.autoFocus === true}
@@ -622,13 +630,13 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         aria-required={isRequired(def) || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId(node) : undefined}
-        style={[s.input, { flex: 1, minWidth: 0 }, search && { borderRadius: theme.round.pill, paddingLeft: theme.space(10), backgroundColor: c.surface }, variant === "longText" && { minHeight: 96, textAlignVertical: "top" }]}
+        style={[s.input, { flex: 1, minWidth: 0 }, search && { borderRadius: theme.round.pill, paddingLeft: theme.space(10), backgroundColor: c.surface }, tall && { minHeight: 96, textAlignVertical: "top" }]}
         {...node.a11y}
       />
       {variant === "number" ? (
         <>
           {(["−", "+"] as const).map((sign) => (
-            <Pressable key={sign} role="button" aria-label={`${sign === "+" ? "Increase" : "Decrease"} ${node.string(def.label)}`} onPress={() => { const n = String(value ?? "").trim() ? parseNumber(value, { decimal: localeMark(locale()) }) : 0; if (n === null) return; setHeld(null); setTouched(true); const t = String(Math.round((n + (sign === "+" ? 1 : -1)) * 1000) / 1000); node.write(def.value, t); def.action && node.dispatch(def.action, undefined, { value: t }); }} style={s.step}>
+            <Pressable key={sign} role="button" aria-label={`${sign === "+" ? "Increase" : "Decrease"} ${node.string(def.label)}`} onPress={() => { const n = String(value ?? "").trim() ? parseNumber(value, { decimal: localeMark(locale()) }) : 0; if (n === null) return; setHeld(null); setTouched(true); const t = String(Math.round((n + (sign === "+" ? 1 : -1)) * 1000) / 1000).replace(".", localeMark(locale()) ?? "."); node.write(def.value, t); def.action && node.dispatch(def.action, undefined, { value: t }); }} style={s.step}>
               <RNText style={[body(), { fontSize: theme.size.xl }]}>{sign}</RNText>
             </Pressable>
           ))}
@@ -668,10 +676,10 @@ const CheckBox: ComponentRenderer = ({ def, node }) => {
 
 const ChoicePicker = makeChoicePicker(() => ({ s, c, web, tw, body, useAccent, Label, Errors, Lead } as never));
 
-/** A form field stops at the theme's input width on a wide screen (a stretched text box is hard to read across). */
-const useFieldStyle = () => { const wide = useWindowDimensions().width >= 1024, inForm = useContext(InForm); return wide && !inForm ? { maxWidth: theme.page.input } : null; }; // both hooks on every render: a window can grow past 1024
+/** A form field stops at the theme's input width on a wide screen (a stretched text box is hard to read across). One that shares a row takes its share: with a limit on it, the phone's layout gave every field of the row its smallest width. */
+const useFieldStyle = (def: Props) => { const wide = useWindowDimensions().width >= 1024, inForm = useContext(InForm), column = useContext(InColumn); return wide && !inForm && (column || typeof def.weight !== "number") ? { maxWidth: theme.page.input } : null; }; // both hooks on every render: a window can grow past 1024
 const Slider: ComponentRenderer = ({ def, node }) => {
-  const fit = useFieldStyle(), thick = node.string(def.size) === "large";
+  const fit = useFieldStyle(def), thick = node.string(def.size) === "large";
   const { accent, accentText } = useAccent(), min = typeof def.min === "number" ? def.min : 0;
   const max = typeof def.max === "number" ? def.max : 100;
   const value = Math.min(max, Math.max(min, node.number(def.value) ?? min));
@@ -716,7 +724,7 @@ const Slider: ComponentRenderer = ({ def, node }) => {
 const Picker = Platform.OS === "web" ? null : (require("@react-native-community/datetimepicker").default as React.ComponentType<Record<string, unknown>>);
 const hm = (d: Date) => d.toTimeString().slice(0, 5);
 const DateTimeInput: ComponentRenderer = ({ def, node }) => {
-  const fit = useFieldStyle();
+  const fit = useFieldStyle(def);
   const { accent, accentText } = useAccent(), date = def.enableDate !== false, time = def.enableTime === true;
   const type = date && time ? "datetime-local" : time ? "time" : "date";
   const v = node.string(def.value);

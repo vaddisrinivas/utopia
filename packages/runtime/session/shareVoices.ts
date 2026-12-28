@@ -84,7 +84,7 @@ export async function takeOver(c: Share, part: Slice, base: Slice, apps: string[
   const mine = part.members?.[c.me], old = Object.keys(part.members ?? {}).filter((k) => part.members![k].key === c.owner);
   if (!part.head || !(mine?.heir || mine?.standIn)) throw new UserError("The owner of this share didn't name this device to take it over");
   const members = plain(staying(part.members!, [...old, ...without])), code = nextCode(c, members), { v, old: held } = await readOld(at.c, at.part, apps);
-  const share: Share = { relay: c.relay, code, app: c.app, role: "owner", me: c.me, key: c.key, owner: keyOf(c.key), v: 2, ...(c.name && { name: c.name }) };
+  const share: Share = { relay: c.relay, code, app: c.app, role: "owner", me: c.me, key: c.key, owner: keyOf(c.key), ...(c.name && { name: c.name }) };
   const got = await writeAll(share, { ...lib(base), members, head: part.head }, { ...part, members }, v, held);
   await tell(share, { members: got.members!, head: got.head }).catch(untold);
   const word: Voice = { no: at.no ?? now, took: { code, at: now, list: { members: part.members!, head: part.head } } };
@@ -97,7 +97,7 @@ async function tellTook(c: Share, all: Members, members: Members, without: strin
 }
 /** Goes along with someone who took the share over, with everything that is here and what still came into the old place. `seen`: this device's last look at that. */
 export async function goWith(c: Share, t: Choice, base: Slice, mine: Slice, apps: string[], seen = Date.now()): Promise<{ share: Share; base: Slice }> {
-  const { both: _b, prev: _p, no: _n, ask: _a, ...rest } = c, share: Share = { ...rest, code: t.code, owner: t.key, v: 2, was: { owner: c.owner, code: c.code, n: Math.max(t.n, base.head?.n ?? 0), by: t.by, heirs: t.heirs } };
+  const { both: _b, prev: _p, no: _n, ask: _a, ...rest } = c, share: Share = { ...rest, code: t.code, owner: t.key, was: { owner: c.owner, code: c.code, n: Math.max(t.n, base.head?.n ?? 0), by: t.by, heirs: t.heirs } };
   if (!can(base.members?.[c.me]?.role ?? "viewer", "write")) return { share, base };
   return { share, base: await carry(c, share, base, base, mine, apps, Math.min(t.at, seen)) };
 }

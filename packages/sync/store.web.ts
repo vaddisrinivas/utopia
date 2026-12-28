@@ -32,6 +32,7 @@ export const pickFolder = async () => {
     if (!f) throw new UserError("No folder was chosen.");
     ls().setItem(MAC, f.name);
     ls().setItem("utopia:folderName", f.name);
+    setSecret("dav", ""); // `openFolder` would go on with the server
     return f.name;
   }
   const pick = (globalThis as unknown as { showDirectoryPicker?: (o: object) => Promise<Handle> }).showDirectoryPicker;
@@ -39,9 +40,12 @@ export const pickFolder = async () => {
   const h = await pick({ ...RW, id: "utopia" });
   await set("utopia:folder", h);
   ls().setItem("utopia:folderName", h.name);
+  setSecret("dav", "");
   return h.name;
 };
-export const forgetFolder = async () => (await del("utopia:folder"), await onDesktop("folderForget"), ls().removeItem(MAC), forgetDrive(), forgetDrime(), setSecret("dav", ""), ["folderName", "folderBase", "folderAt"].forEach((k) => ls().removeItem(`utopia:${k}`)));
+/** The picked folder steps aside for a server. */
+export const leaveFolder = async () => (await del("utopia:folder"), await onDesktop("folderForget"), ls().removeItem(MAC), ls().removeItem("utopia:folderName"));
+export const forgetFolder = async () => (await leaveFolder(), forgetDrive(), forgetDrime(), setSecret("dav", ""), ["folderBase", "folderAt"].forEach((k) => ls().removeItem(`utopia:${k}`)));
 
 /** `ask` re-requests access (needs a tap); background syncs skip quietly until then. */
 export async function openFolder(ask = false): Promise<Store | null> {

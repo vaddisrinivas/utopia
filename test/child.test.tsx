@@ -14,7 +14,7 @@ Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
 
 const { library, addToLauncher } = await import("@utopia/device/device");
 const solo = await import("@utopia/device/solo");
-const { androidShortcut, childLink, childManifest, childManifestUrl, childScope, childStart, children, childLive, isChild, macChild, openChild, setChild, soloApp, stopSolo, wantsSolo } = solo;
+const { androidShortcut, childLink, childManifest, childManifestUrl, childScope, childStart, children, isChild, setChild, stopSolo, wantsSolo } = solo;
 
 const load = (id: string) => parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8")));
 const habits = load("habits"), notes = load("notes");
@@ -46,12 +46,6 @@ describe("the per-device child list", () => {
     expect(disk.has("utopia:children")).toBe(false); // cleared, not left as "[]"
     off();
   });
-  it("childLive keeps only installed apps", () => {
-    setChild("habits", true);
-    setChild("gone", true);
-    expect(childLive(library.get)).toEqual(["gone", "habits"].filter((id) => library.get(id)));
-    expect(childLive(library.get)).toEqual(["habits"]);
-  });
   it("ignores a broken saved value", () => {
     disk.set("utopia:children", "{nope");
     expect(children()).toEqual([]);
@@ -77,11 +71,9 @@ describe("the per-app PWA manifest and launcher specs", () => {
     expect(childStart("https://x.test/u/", "a b")).toBe("https://x.test/u/app/a%20b/?solo=1");
     expect(childManifestUrl("https://x.test/u/", "a b")).toBe("https://x.test/u/app/a%20b/manifest.webmanifest");
   });
-  it("the Android shortcut and Mac app carry the app's name and a solo deep link", () => {
+  it("the Android shortcut carries the app's name and a solo deep link", () => {
     expect(childLink("habits")).toBe("utopia://app/habits?solo=1");
     expect(androidShortcut(s)).toEqual({ id: "habits", label: "Habits", url: "utopia://app/habits?solo=1" });
-    expect(macChild(s)).toEqual({ name: "Habits", bundleId: "dev.utopia.child.habits", url: "utopia://app/habits?solo=1" });
-    expect(macChild({ ...s, app: "My Cool App" }).bundleId).toBe("dev.utopia.child.my-cool-app");
   });
 });
 
@@ -89,13 +81,6 @@ describe("?solo=1 routing reuses the solo switch", () => {
   it("wantsSolo reads the query flag", () => {
     for (const v of ["1", "true", 1, true]) expect(wantsSolo(v)).toBe(true);
     for (const v of ["0", "", undefined, null, "no"]) expect(wantsSolo(v)).toBe(false);
-  });
-  it("openChild shows Utopia as the launched app, and is a no-op without one", () => {
-    expect(soloApp()).toBeNull();
-    openChild(library.get("habits"));
-    expect(soloApp()).toBe("habits");
-    openChild(null);
-    expect(soloApp()).toBe("habits"); // unchanged
   });
 });
 

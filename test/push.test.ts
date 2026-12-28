@@ -1,21 +1,38 @@
 // @no-shell
 // E2E push (ADR 0069): sealed end to end, expired subscriptions pruned, quiet hours, web-only works with no APNs/FCM.
 import { bytesToHex } from "@noble/ciphers/utils.js";
+import { generateKeyPairSync } from "node:crypto";
 import { x25519 } from "@noble/curves/ed25519.js";
-import { deliver, openPush, quietNow, resolve, sealPush, type Device, type Transport } from "@utopia/net/push";
+import { apnsTransport, deliver, quietNow, resolve, type Device, type Transport } from "@utopia/net/push";
+import { openBox, sealTo } from "@utopia/net/hookbox";
 
 const priv = bytesToHex(x25519.utils.randomSecretKey()), id = bytesToHex(x25519.getPublicKey(Uint8Array.from(Buffer.from(priv, "hex"))));
 const web = (e: string) => ({ kind: "web" as const, endpoint: e, keys: { p256dh: "p", auth: "a" } });
 
 describe("push", () => {
   it("the relay side sees only ciphertext; the device opens it", async () => {
-    const seen: string[] = [], box = sealPush(id, "Dinner at 7");
+    const seen: string[] = [], box = sealTo(id, "Dinner at 7");
     const t: Transport = async (_s, b) => (seen.push(b), "ok");
     const r = await deliver({ subs: [web("https://a")] }, box, { web: t });
     expect(r.sent).toBe(1);
     expect(seen[0]).not.toContain("Dinner");
-    expect(openPush(priv, seen[0])).toBe("Dinner at 7");
-    expect(() => openPush(bytesToHex(x25519.utils.randomSecretKey()), seen[0])).toThrow();
+    expect(openBox(priv, seen[0])).toBe("Dinner at 7");
+    expect(() => openBox(bytesToHex(x25519.utils.randomSecretKey()), seen[0])).toThrow();
+  });
+  it("APNs: an address is dropped only when Apple's live and test server both refuse it; the other one gets it when it is the right one", async () => {
+    const key = generateKeyPairSync("ec", { namedCurve: "prime256v1", privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } }).privateKey; // made up here
+    const LIVE = "api.push.apple.com", TEST = "api.sandbox.push.apple.com", bad = [400, "BadDeviceToken"] as const;
+    const say = async (by: Record<string, readonly [number, string]>, host?: string) => {
+      const asked: string[] = [], http = async (u: string) => { const h = new URL(u).host, [status, reason] = by[h]; asked.push(h); return status === 200 ? new Response(null, { status }) : Response.json({ reason }, { status }); };
+      return [await apnsTransport({ keyId: "K", teamId: "T", key, topic: "t", host } as never, () => key, http as never)({ kind: "apns", token: "ab" }, "x"), asked.length];
+    };
+    expect(await say({ [LIVE]: bad, [TEST]: bad })).toEqual(["gone", 2]);
+    expect(await say({ [LIVE]: bad, [TEST]: [200, ""] })).toEqual(["ok", 2]);
+    expect(await say({ [LIVE]: [200, ""], [TEST]: bad }, TEST)).toEqual(["ok", 2]);
+    for (const [status, reason] of [[503, "ServiceUnavailable"], [403, "InvalidProviderToken"], [410, "Unregistered"]] as const) expect(await say({ [LIVE]: bad, [TEST]: [status, reason] })).toEqual(["fail", 2]);
+    expect(await say({ [LIVE]: [400, "BadTopic"] })).toEqual(["fail", 1]);
+    expect(await say({ [LIVE]: [410, "Unregistered"] })).toEqual(["gone", 1]);
+    expect(await say({ "apns.example": bad }, "apns.example")).toEqual(["fail", 1]); // a server of your own: nothing to compare with
   });
   it("prunes expired subscriptions, keeps transient failures", async () => {
     const dev: Device = { subs: [web("https://gone"), web("https://flaky"), web("https://ok")] };
@@ -58,7 +75,7 @@ describe("relay /push", () => {
       expect((await call("PUT", id, { lock, subs: [], quiet: { from: 22, to: 7 } })).status).toBe(200);
       expect((await call("PUT", id, { lock: "e".repeat(64), subs: [] })).status).toBe(409);
       expect((await call("POST", id, { box: "plain text" })).status).toBe(400);
-      const r = await call("POST", id, { box: sealPush(id, "hi") });
+      const r = await call("POST", id, { box: sealTo(id, "hi") });
       expect(await r.json()).toMatchObject({ sent: 0 });
       expect(((await (await fetch(`${base}/vapid`)).json()) as { key: string }).key.length).toBeGreaterThan(40);
     } finally { await new Promise<void>((r) => relay.close(() => r())); }

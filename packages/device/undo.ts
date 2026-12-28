@@ -40,7 +40,11 @@ export function resetData(id: string) {
   notClosed([id]);
   const data = library.reset(id);
   tell();
-  return once(() => void (data && library.get(id) && library.place(id, library.ids().indexOf(id), data)));
+  return once(() => {
+    if (!data || !library.get(id)) return;
+    if (library.data(id)) library.keep(id, "Before a restore"); // what was added since the reset
+    library.place(id, library.ids().indexOf(id), data);
+  });
 }
 
 /** Removes several apps at once; one Undo puts them all back, each with its data, in its place (last removed first, so the order comes back). */

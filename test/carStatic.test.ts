@@ -67,6 +67,15 @@ describe("a connected car can't crash the app or be driven by strangers", () => 
   });
 });
 
+describe("CarPlay", () => {
+  const car = readFileSync("plugins/car/UtopiaCarPlay.swift", "utf8");
+  it("shows no information template: CarPlay ends an audio app that does", () => expect(car).not.toContain("CPInformationTemplate"));
+  it("shows a new glance in the lists on screen", () => {
+    expect(readFileSync("modules/utopia-voice/ios/UtopiaVoiceModule.swift", "utf8")).toMatch(/Function\("setGlance"\)[\s\S]{0,300}UtopiaGlanceChanged/);
+    expect(car).toMatch(/UtopiaGlanceChanged[\s\S]*today\?\.updateSections/);
+  });
+});
+
 describe("CarPlay is off until switched on", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   it("offers the switch only in a build with Apple's entitlement, and draws nothing while off", () => {

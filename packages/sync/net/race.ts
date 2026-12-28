@@ -31,7 +31,7 @@ export const race: Race = async (routes, attempt, opts = {}) => {
   }
 };
 
-/** Drop-in for `climb` (routes.ts): same `run` map, but all set-up routes start together; first that reports a round wins, others are not waited on. */
+/** `run[route]` gives undefined when the route isn't set up here, else whether a round happened. All set-up routes start together; the first that reports a round wins, the others are not waited on. */
 import { has } from "@utopia/net/build";
 import type { Route as Name } from "../routes";
 export async function climbRace(order: Name[], run: Partial<Record<Name, () => Promise<boolean> | undefined>>, fail: (r: Name, e: unknown) => void = () => undefined): Promise<{ via?: Name; error?: unknown; tried: number }> {
@@ -39,7 +39,7 @@ export async function climbRace(order: Name[], run: Partial<Record<Name, () => P
   const started = live.map((n) => ({ n, p: run[n]!() })).filter((x) => x.p);
   if (!started.length) return { tried: 0 };
   const routes = started.map((x) => ({ kind: x.n, id: x.n }) as unknown as Route);
-  const errs = new Map<Name, unknown>(); // like `climb`: the first real throw in route order (not whichever failed fastest), never a route with nothing to reach
+  const errs = new Map<Name, unknown>(); // the first real throw in route order (not whichever failed fastest), never a route with nothing to reach
   try {
     const w = await race(routes, async (r) => { const s = started[routes.indexOf(r)]; try { if (await s.p) return s.n; } catch (e) { errs.set(s.n, e); fail(s.n, e); throw e; } throw new Error("nothing to reach"); });
     return { via: w.value, tried: started.length };

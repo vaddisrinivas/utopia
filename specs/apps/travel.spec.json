@@ -7159,6 +7159,9 @@
      "type": "switch",
      "path": "/settings/weather"
     }
+   ],
+   "x-utopia-real": [
+    "tpl"
    ]
   },
   "permissions": [

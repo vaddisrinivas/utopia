@@ -17,7 +17,7 @@ export { asks, asksAny } from "@utopia/runtime/package";
 import { links } from "@utopia/runtime/perms";
 import { workOf } from "@utopia/net/manage";
 import { mayOpen } from "@utopia/net/rules";
-import { isShut } from "@utopia/runtime/shut";
+import { mayShow, openRows } from "@utopia/runtime/shut";
 import { w } from "@utopia/util/say";
 import { real, startData } from "@utopia/runtime/demoData";
 
@@ -72,7 +72,9 @@ const on = (pattern: string, f: (m: Msg) => void) => {
 const emit = (m: Msg) => bus.emit(m.topic, m);
 
 /** Another app's, shut by its lock: it gives nothing until it is opened. Closed on this device by a manager or an order: not to a workflow or the shell either, and nothing goes in. An app's own reads and its last save go on. */
-const closed = (app: string, topic: string) => { const [o] = split(topic); return app !== o && !!library.get(o) && (app === USER ? !mayOpen(o) : isShut(o) || workOf(o, app)); };
+const closed = (app: string, topic: string) => { const [o] = split(topic); return app !== o && !!library.get(o) && (app === USER ? !mayOpen(o) : !mayShow(o, `app:${app}`)); };
+/** A list as this reader gets it: another app, without the entries the person locked one by one. */
+const given = (app: string, topic: string, v: unknown) => (app !== USER && app !== split(topic)[0] && Array.isArray(v) ? openRows(v, split(topic)[0]) : v);
 const enter = (app: string, topic: string) => { if (closed(app, topic)) throw new Denied(`${library.get(split(topic)[0])?.name} is closed on this device`); };
 const value = (topic: string): unknown => {
   const [o, k] = split(topic);
@@ -99,7 +101,7 @@ const deny = (app: string, verb: Verb, topic: string) => {
 export function open(app: string) {
   const me = {
     can: (verb: Verb, topic: string) => can(app, verb, topic),
-    read: (topic: string) => (deny(app, "read", topic), closed(app, topic) ? null : value(topic)),
+    read: (topic: string) => (deny(app, "read", topic), closed(app, topic) ? null : given(app, topic, value(topic))),
     write: (topic: string, v: unknown) => (deny(app, "write", topic), enter(app, topic), put(topic, v)),
     /** One item (by id) out of a list, or the whole list's items with no id. */
     remove: (topic: string, id?: string) => {
@@ -117,7 +119,7 @@ export function open(app: string) {
       deny(app, "publish", topic);
       emit({ topic, from: app, data: data ?? null });
     },
-    subscribe: (topic: string, f: (m: Msg) => void) => (deny(app, "subscribe", topic), on(topic, (m) => void (closed(app, m.topic) || f(m)))),
+    subscribe: (topic: string, f: (m: Msg) => void) => (deny(app, "subscribe", topic), on(topic, (m) => void (closed(app, m.topic) || f({ ...m, data: given(app, m.topic, m.data), ...("before" in m && { before: given(app, m.topic, m.before) }) })))),
     /** Another app's action (`writes: ["tasks.add"]`): the only way to change its data. Runs headless, with all its own gates. */
     call: async (topic: string, event: Record<string, unknown> = {}) => {
       deny(app, "call", topic);
@@ -129,7 +131,7 @@ export function open(app: string) {
       const out: Record<string, Record<string, unknown>> = {}, p = library.mayUse(app);
       for (const g of p ? asks(p.utopia).reads : []) {
         const [o, k] = split(g), keys = k === "*" ? (library.mayUse(o)?.utopia.shares ?? []) : [k];
-        for (const key of keys) if (o !== app && o !== "settings" && o !== "secret" && can(app, "read", `${o}.${key}`)) (out[o] ??= {})[key] = closed(app, g) ? null : value(`${o}.${key}`);
+        for (const key of keys) if (o !== app && o !== "settings" && o !== "secret" && can(app, "read", `${o}.${key}`)) (out[o] ??= {})[key] = closed(app, g) ? null : given(app, g, value(`${o}.${key}`));
       }
       return out as JsonObject;
     },

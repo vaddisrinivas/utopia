@@ -4,14 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
-const ran = vi.hoisted(() => [] as unknown[]);
 vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => ({ name: id, description: "", messages: [], utopia: { id } }), all: () => [], data: () => ({}) } }));
-vi.mock("@utopia/device/quick", () => ({ askOf: (a: string, t?: string, args?: object) => ({ a, t, args }), runQuick: async (q: { ask: unknown }) => (ran.push(q.ask), { ok: true, text: "done" }) }));
+vi.mock("@utopia/device/quick", () => ({ askOf: (a: string, t?: string, args?: object) => ({ a, t, args }) }));
 const S = await import("@utopia/device/widgetSpec");
 const W = await import("@utopia/device/widgets");
 
 const spec = (o: object = {}) => S.WidgetSpec.parse({ title: "Water", kind: "counter", reads: [{ app: "water", path: "/glasses" }], ...o });
-beforeEach(() => { store.clear(); ran.length = 0; });
+beforeEach(() => { store.clear(); });
 
 describe("widget spec", () => {
   it("is strict JSON Schema for the model, and fills defaults", () => {
@@ -65,23 +64,8 @@ describe("describe a widget", () => {
   });
 });
 
-describe("tap round trip", () => {
-  it("runs the app's action through the quick-action path, no launch, and a confirm button needs a second tap", async () => {
-    const w = S.compose(spec({ button: { label: "+1", app: "water", action: "add", args: { n: "1" }, confirm: true } }), "water");
-    const t = S.tapper();
-    expect(await t.tap(w, 0, 1000)).toEqual({ ok: true, text: "Tap again: +1", pending: true });
-    expect(ran).toHaveLength(0);
-    expect(await t.tap(w, 0, 2000)).toMatchObject({ ok: true, text: "done" });
-    expect(ran).toEqual([{ a: "water/add", t: undefined, args: { n: "1" } }]);
-    expect(await t.tap(w, 0, 99000)).toMatchObject({ pending: true }); // the confirm window ended
-  });
-  it("a plain button runs at once and tells listeners to redraw", async () => {
-    const w = S.compose(spec({ button: { label: "+1", app: "water", action: "add" } }), "water"), seen: number[] = [];
-    const t = S.tapper(); t.onDone(() => seen.push(1));
-    await t.tap(w, 0, 1);
-    expect(ran).toHaveLength(1);
-    expect(seen).toEqual([1]);
-  });
+it("a button keeps what it sends and that it asks for a second tap (the widget itself asks: native/widget.ios.tsx)", () => {
+  expect(S.compose(spec({ button: { label: "+1", app: "water", action: "add", args: { n: "1" }, confirm: true } }), "water").buttons).toEqual([{ label: "+1", app: "water", action: "add", args: { n: "1" }, confirm: true }]);
 });
 
 describe("share", () => {
@@ -109,12 +93,12 @@ describe("phone widget data", () => {
 
 describe("example previews", () => {
   it("a draft shows its sample data until something real can be read; saving drops the sample", () => {
+    expect(S.exampleFor("a water tracker please")?.id).toBe("water");
     const w = S.exampleDef("water")!;
     expect(W.dataFor(w, undefined)).toEqual({ water: { glasses: 5 } });
     W.grants.set(w.id, "water", true);
     const saved = W.custom.save(w);
     expect(saved.sample).toBeUndefined();
-    expect(S.exampleFor("a water tracker please")?.id).toBe("water");
     expect(S.exampleFor("zzz")).toBeUndefined();
     expect(S.gridTiles().map((t) => t.id)).toEqual(["water", "tasks", "trip", "reading", "caffeine", "focus"]);
     expect(S.gridTiles().every((t) => W.checkWidget(JSON.parse(t.json), { granted: () => true }).ok)).toBe(true); // every tile is a valid widget with its own sample data

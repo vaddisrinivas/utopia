@@ -73,3 +73,20 @@ describe("the sample command", () => {
     expect(rows("expenses").filter((r) => !r.$demo).map((r) => r.id)).toEqual(["mine"]);
   });
 });
+
+it("Clear that the device refuses is not told as removed", () => {
+  const set = localStorage.setItem, full = vi.spyOn(localStorage, "setItem").mockImplementation((k: string, v: string) => { if (k.startsWith("utopia:data:")) throw new Error("quota"); store.set(k, v); });
+  try { clearSamples(); } finally { full.mockRestore(); localStorage.setItem = set; }
+  expect(undos).toEqual([]);
+});
+
+it("Clear that the device refuses for one app only can still be undone for the others", () => {
+  library.install(load("habits"));
+  library.save("habits", withSample(load("habits"), undefined));
+  const before = rows("expenses").length, set = localStorage.setItem;
+  const full = vi.spyOn(localStorage, "setItem").mockImplementation((k: string, v: string) => { if (k === "utopia:data:habits") throw new Error("quota"); store.set(k, v); });
+  try { clearSamples(); } finally { full.mockRestore(); localStorage.setItem = set; }
+  expect(rows("expenses")).toHaveLength(0);
+  undos.at(-1)!();
+  expect(rows("expenses")).toHaveLength(before);
+});

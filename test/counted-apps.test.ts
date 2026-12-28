@@ -100,3 +100,14 @@ describe("streak-sober-days", () => {
     vi.setSystemTime(Date.parse("2026-12-26T09:00:00Z")); await tap(a); expect([days(a), a.rt.failures]).toEqual([11, []]);
   });
 });
+
+it("a focus round logged on two devices for the same task is two rounds", async () => {
+  const log = async (a: App) => { await a.set("/ui/task", "t"); await a.act("log"); }, start = { tasks: [{ id: "t", name: "Essay", tag: "Study", done: false, rounds: 4 }], sessions: [] };
+  for (const first of [0, 1] as const) expect(await apart(shipped("deep-focus"), start, [[0, log], [1, log]], (a, open: Clash[]) => [a.rows("view/counted")[0].rounds, a.rows("sessions").length, open.length], first)).toEqual(both([6, 2, 0]));
+});
+
+it.each(["live-hub", "live-hub-pro"])("%s: two people who like the same message are two likes, on top of what 2.8.7 counted", async (id) => {
+  const start = { rooms: [{ id: "g1", name: "Home" }], messages: [{ id: "m", room: "g1", from: "Ana", text: "Dinner?", kind: "text", up: 3 }], reactions: [] };
+  const like = (how: string) => (a: App) => a.act(how, { id: "m", n: 3 }), seen = (a: App, open: Clash[]) => { const m = a.rows("view/msgs")[0]; return [m.up, m.heart, open.length]; };
+  for (const first of [0, 1] as const) expect(await apart(shipped(id), start, [[0, like("react_up")], [1, like("react_up")], [1, like("react_heart")]], seen, first)).toEqual(both([5, 1, 0]));
+});

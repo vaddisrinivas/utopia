@@ -69,6 +69,59 @@ it("data: summarises workflows per app and opens its page; dry-runs a rule, and 
   expect((s.state().rules as unknown as { tried: string }[])[0].tried).not.toBe("");
 });
 
+it("data and app settings: an offline tool an app uses is never listed as an app", () => {
+  const p = habits();
+  library.install({ ...p, utopia: { ...p.utopia, id: "toolish", uses: ["data.filter", "habits/habits"] } });
+  library.grant("toolish");
+  const row = (open("flows").state().apps as unknown as { id: string; uses: { text: string }[] }[]).find((a) => a.id === "toolish")!;
+  expect(row.uses).toEqual([{ text: `Reads from ${p.name}` }]);
+  const page = JSON.stringify(open("appsettings", { id: "toolish" }).state().page);
+  expect(page).toContain("toolish can use data.filter".replace("toolish", p.name));
+  expect(page).not.toContain("undefined");
+});
+
+it("workspaces: a shared one offers no way to put apps in while that is switched off", async () => {
+  const ws = await import("@utopia/device/workspace"), id = ws.create("Team"), state = () => open("workspaces").state();
+  ws.open(id);
+  const adds = () => (state().apps as unknown as { id: string; add: unknown[] }[]).find((a) => a.id === "habits")!.add.length;
+  expect(adds()).toBe(1); // not shared: adding is the person's own business
+  library.setShare(`ws-${id}`, { role: "owner", me: "a", key: "k", owner: "o", relay: "r", name: "Team" } as never);
+  expect(adds()).toBe(0);
+  library.setShare(`ws-${id}`, null);
+  ws.open("personal");
+});
+
+it("notion: an export goes under the page ticked last, and a second tap while it runs adds nothing", async () => {
+  const under: string[] = [], reply = (j: object) => ({ status: 200, headers: { get: () => null }, json: async () => j });
+  const page = (id: string) => ({ object: "page", id, properties: { title: { type: "title", title: [{ plain_text: id }] } } });
+  vi.stubGlobal("fetch", async (url: string, init: { body?: string }) => {
+    const body = init.body ? JSON.parse(init.body) : {};
+    if (url.endsWith("/pages") && body.parent?.page_id?.startsWith("tick")) under.push(body.parent.page_id);
+    return reply(url.endsWith("/search") ? { results: [page("tick-old"), page("tick-new")], has_more: false } : { id: "made", results: [] });
+  });
+  library.install(parsePackage(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"))));
+  library.save("notes", { pages: [{ id: "p1", title: "One", children: [] }] });
+  const run = (op: string, a: object = {}) => SYSTEM.notion.ops![op](a as never, {}) as Promise<unknown>;
+  await run("token", { token: "t" });
+  await run("app", { id: "notes" });
+  await run("pick", { id: "tick-old" });
+  await run("pick", { id: "tick-new" });
+  await Promise.all([run("toNotion"), run("toNotion")]);
+  expect(under).toEqual(["tick-new"]);
+  await run("forget");
+  vi.unstubAllGlobals();
+});
+
+it("a refusal on Recently removed reads in the person's language", async () => {
+  const { setLang } = await import("../src/shell/strings"), { loadWords } = await import("../src/shell/strings/tables"), { UserError } = await import("@utopia/util/say");
+  await loadWords("es");
+  setLang("es");
+  const no = vi.spyOn(library, "untrash").mockImplementation(() => { throw new UserError("{name} is closed on this device", { name: "Habits" }); });
+  expect(await SYSTEM.removed.ops!.restore({ at: 1 }, {})).toEqual([{ msg: "Habits está cerrada en este dispositivo" }]);
+  no.mockRestore();
+  setLang(null);
+});
+
 it("ai: undo asks once more when the app was changed after the assistant's change (AI-3)", async () => {
   const { audit } = await import("@utopia/runtime/safety"), names = () => (library.data("habits")!.habits as { name: string }[]).map((r) => r.name);
   library.save("habits", { habits: [{ id: "a", name: "Before" }] });
@@ -87,7 +140,7 @@ it("find: a deleted item, or one of an app locked again, is not found (SHELL1-3)
   library.save("habits", { habits: [{ id: "a", name: "Morning running" }] });
   await SYSTEM.find.warm?.();
   expect(await found()).toBe(true); // misspelt: only the index finds it
-  const shut = vi.spyOn(applock, "isShut").mockReturnValue(true);
+  const shut = vi.spyOn(applock, "isPrivate").mockReturnValue(true);
   expect(await found()).toBe(false);
   shut.mockRestore();
   library.save("habits", { habits: [{ id: "b", name: "Read" }] });

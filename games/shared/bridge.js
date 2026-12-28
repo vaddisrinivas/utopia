@@ -1,5 +1,7 @@
 // The only way out of the sealed frame (ADR 0026): window.utopia, from src/games/utopia-game.js (the build inlines it). Saves, scores and rooms are the game's own.
 // Outside Utopia (a browser tab, the checks) the same calls run on a local stand-in: localStorage, and rooms shared between tabs of one browser through BroadcastChannel.
+import { slot } from "./slot.js";
+
 const sealed = window.parent !== window;
 const rid = () => Math.random().toString(36).slice(2, 8);
 const ls = (k, v) => {
@@ -56,11 +58,11 @@ export const me = { id: rid(), name: new URLSearchParams(location.search).get("a
 
 /** The game's bridge: save (one slot) and load, score and scores, and a room whose state is one key per player (`put` rewrites only mine). */
 export function bridge(name) {
-  const b = u(name);
-  let stop, last = {};
+  const b = u(name), saved = slot(b);
+  let stop, last = {}, own;
   return {
-    save: (d) => ok(b.save(d)),
-    load: () => ok(b.load()),
+    save: saved.save,
+    load: saved.load,
     score: (v) => ok(b.score(Math.round(v))),
     scores: () => b.scores().catch(() => []),
     /** Host a room: resolves to the invite to send. */
@@ -75,7 +77,8 @@ export function bridge(name) {
     },
     /** Write my part of the shared state (64 KB for everyone). The rest is kept as last seen; each player rewrites their own key, so nothing is lost. */
     // The stand-in sends only my key (`patch`): rewriting `last` whole put other players' keys back stale over their newer ones.
-    put: (value) => ok(b.room.patch ? b.room.patch(me.id, value) : b.room.set({ ...last, [me.id]: value })),
+    // Two puts close together may reach the room in either order: each writes the newest value (`own`), so the older one can't land last.
+    put: (value) => ((own = value), ok(b.room.patch ? b.room.patch(me.id, value) : b.room.get().then((r) => b.room.set({ ...(r?.state ?? last), [me.id]: own })))), // over what the room holds now
     leave: () => (stop?.(), (last = {}), ok(b.room.leave())),
   };
 }

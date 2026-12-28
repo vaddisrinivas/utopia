@@ -25,4 +25,8 @@ config.resolver.resolveRequest = (ctx, name, platform) => {
 config.resolver.assetExts.push("wasm");
 // The web build's shared chunk loads on the first dynamic import, not at start-up (scripts/async-require.js, scripts/pwa.mjs).
 config.transformer.asyncRequireModulePath = require("path").join(__dirname, "scripts/async-require.js");
+// The web build alone keeps Hindi, Arabic or Japanese as letters: as \uXXXX codes a word file is up to a fifth bigger to download. Every page says it is UTF-8 in its first 1024 bytes (scripts/pwa.mjs).
+// A phone's bundle, or one run for both, stays as it is.
+const asked = process.argv.flatMap((a, i, all) => (a === "-p" || a === "--platform" ? [all[i + 1]] : a.startsWith("--platform=") ? [a.slice(11)] : []));
+if (asked.length && asked.every((p) => p === "web")) config.transformer.minifierConfig = { ...config.transformer.minifierConfig, output: { ...config.transformer.minifierConfig?.output, ascii_only: false } };
 module.exports = config;

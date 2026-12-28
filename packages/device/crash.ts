@@ -98,8 +98,10 @@ export async function send(c: Crash, to = destination(), io: { open: (u: string)
 
 type Handler = (e: unknown, fatal?: boolean) => void;
 type RN = { ErrorUtils?: { getGlobalHandler: () => Handler; setGlobalHandler: (h: Handler) => void }; HermesInternal?: { enablePromiseRejectionTracker?: (o: { allRejections: boolean; onUnhandled: (id: number, e: unknown) => void }) => void } };
-let on = false;
-/** Once, at start: every uncaught error and unhandled rejection is recorded; what already handled them still runs. */
+let on = false, up = false;
+/** The first screen stands. */
+export const screenUp = () => void (up = true);
+/** Once, at start: every uncaught error and unhandled rejection is recorded; what already handled them still runs. A fatal one is handed on as that only until the first screen stands: there the phone goes back to the last good version, but later it would take every screen away and leave the app running empty, with what was being typed. */
 export function catchCrashes() {
   if (on) return;
   on = true;
@@ -110,6 +112,6 @@ export function catchCrashes() {
     return;
   }
   const prev = g.ErrorUtils?.getGlobalHandler();
-  g.ErrorUtils?.setGlobalHandler((e, fatal) => (record(e), prev?.(e, fatal)));
+  g.ErrorUtils?.setGlobalHandler((e, fatal) => (record(e), prev?.(e, fatal && !up)));
   g.HermesInternal?.enablePromiseRejectionTracker?.({ allRejections: true, onUnhandled: (_id, e) => (record(e), __DEV__ && console.warn("Unhandled promise rejection", e)) });
 }

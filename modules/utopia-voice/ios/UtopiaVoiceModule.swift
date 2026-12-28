@@ -26,7 +26,10 @@ public class UtopiaVoiceModule: Module {
       DispatchQueue.main.async { (NSClassFromString("UtopiaVoiceIndexed") as? NSObject.Type)?.perform(NSSelectorFromString("changed")) }
     }
     // The glance (packages/device/glance.ts) for CarPlay's screens (plugins/car/UtopiaCarPlay.swift), beside voice.json
-    Function("setGlance") { (json: String, _: String) in try Self.keep(json, in: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json")) }
+    Function("setGlance") { (json: String, _: String) in
+      try Self.keep(json, in: Self.file.deletingLastPathComponent().appendingPathComponent("glance.json"))
+      DispatchQueue.main.async { NotificationCenter.default.post(name: .init("UtopiaGlanceChanged"), object: nil) }
+    }
     // "Use in cars" for CarPlay, off until switched on. nil (no switch shown) in a build without Apple's CarPlay entitlement (plugins/car.js).
     Function("carsOn") { () -> Bool? in Bundle.main.object(forInfoDictionaryKey: "UtopiaCarPlayEntitled") as? Bool == true ? UserDefaults.standard.bool(forKey: "utopia.cars") : nil }
     Function("setCars") { (on: Bool) in

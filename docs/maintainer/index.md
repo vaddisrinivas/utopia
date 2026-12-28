@@ -11,6 +11,7 @@ Whoever merges changes, cuts releases, owns the signing keys and store accounts,
 | Task | Page |
 | --- | --- |
 | Cut a release, recover a failed one, mirror to public `main` | [Release process](release.md) |
+| Change something without a new installer; what runs out and when | [Without a release](without-a-release.md) |
 | Know what each CI workflow does and what blocks a merge | [CI workflows](ci.md) |
 | Run the device matrix before tagging | [Device matrix](devices.md) |
 | Keep dependencies current, licences clean | [Dependencies and licences](dependencies.md) |

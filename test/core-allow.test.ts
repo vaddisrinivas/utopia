@@ -1,6 +1,6 @@
 // ADR 0090: core access only through docs/decisions/core-allow.yaml; the src ceiling only goes down.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -81,7 +81,7 @@ describe("core-fitness ceilings", () => {
     expect(fitnessProblem("x", [FITNESS], "/r/.claude/worktrees/X1", raised(old, { a: { n: 1 }, b: 0 }))).toBeUndefined();
   });
 });
-describe("the seeded file and the always-run list", () => {
+describe("the seeded file", () => {
   it("parses, and every open entry is complete", () => {
     const a = parse(readFileSync(FILE, "utf8"));
     for (const e of a.entries.filter((x: any) => x.status === "open")) {
@@ -90,11 +90,6 @@ describe("the seeded file and the always-run list", () => {
       expect(String(e.principles ?? "").length, e.lane).toBeGreaterThan(0);
       expect(typeof e.maxNet, e.lane).toBe("number");
     }
-  });
-  it("every file in scripts/always-tests.txt exists", () => {
-    const l = readFileSync("scripts/always-tests.txt", "utf8").split("\n").filter((x) => x && !x.startsWith("#"));
-    expect(l.length).toBeGreaterThan(3);
-    for (const f of l) expect(existsSync(f), f).toBe(true);
   });
 });
 describe("core-allow.mts lane in a temp repo", () => {

@@ -143,7 +143,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   }),
   groupSum: f("any", ({ list: l, by, field: k }) => {
     const m = new Map<string, number>();
-    list(l).forEach((r) => m.set(String(field(r, by) ?? "—"), (m.get(String(field(r, by) ?? "—")) ?? 0) + num(field(r, k))));
+    list(l).forEach((r) => { const who = String(field(r, by) ?? "") || "—"; m.set(who, (m.get(who) ?? 0) + num(field(r, k))); });
     return [...m].map(([label, value]) => ({ label, value }));
   }),
   /** Days in a row with a row (its `date` field), up to today, or yesterday while today has none yet: streak(list: {"@path": "/runs"}, date: "date"). Several lists count together. */
@@ -175,7 +175,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   neq: f("boolean", ({ a, b }) => a !== b),
   gt: f("boolean", ({ a, b }) => num(a) > num(b)),
   lt: f("boolean", ({ a, b }) => num(a) < num(b)),
-  isEmpty: f("boolean", ({ value }) => missing(value) !== undefined || value === "" || (Array.isArray(value) && !value.length)),
+  isEmpty: f("boolean", ({ value }) => missing(value) !== undefined || (typeof value === "string" && !value.trim()) || (Array.isArray(value) && !value.length)),
   if: f("any", ({ condition, then, else: otherwise }) => (toBoolean(condition) ? then : otherwise ?? null)),
   join: f("string", ({ list: l, sep }) => (Array.isArray(l) ? l : []).map((v) => (v && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""))).join(sep == null ? ", " : String(sep))),
   concat: f("string", ({ values }) => list(values).map((v) => (v == null ? "" : String(v))).join("")),
@@ -207,6 +207,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   daysBetween: f("number", ({ from, to }) => Math.round((day(to).getTime() - day(from).getTime()) / 864e5)),
   /** Time from now as ISO, for timers: Countdown(to: addSeconds(seconds: 300)); Countdown(to: now) counts up like a stopwatch. */
   addSeconds: f("string", ({ date, seconds }) => new Date((date ? day(date).getTime() : Date.now()) + num(seconds) * 1000).toISOString()),
+  /** When a new entry happened: now, or just after the newest `at` in `lists` when another device's clock is ahead, so what is done after seeing an entry also sorts after it. */
+  nextAt: f("string", ({ lists }) => new Date(list(lists).flatMap(list).reduce((t, r) => Math.max(t, r?.at ? day(r.at).getTime() + 1 || 0 : 0), Date.now())).toISOString()),
   // games and draws
   random: f("number", ({ min, max }) => Math.floor(num(min) + Math.random() * (num(max ?? 1) - num(min) + 1))),
   shuffle: f("any", ({ list: l }) => list(l).map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v)),
@@ -282,7 +284,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
 /** The app's own functions (`utopia.functions`): each runs its body with the call's arguments at /$arg/<param>. Built-ins can't be shadowed; one calling another nests at most 8 deep. */
 export function appFunctions(defs: unknown, base: Readonly<Record<string, A2uiFunction>>): Record<string, A2uiFunction> {
   const out: Record<string, A2uiFunction> = {};
-  let depth = 0;
+  let depth = 0, runs = 0;
   for (const [name, d] of Object.entries(isRow(defs) ? defs : {})) {
     if (name in base || !isRow(d) || !("body" in d)) continue;
     const params = Array.isArray(d.params) ? d.params.map(String) : [];
@@ -290,6 +292,8 @@ export function appFunctions(defs: unknown, base: Readonly<Record<string, A2uiFu
       returnType: "any",
       run(args, ctx) {
         if (depth >= 8) throw new ExpressionError(`${name} calls functions nested too deep`);
+        if (!depth) runs = 0;
+        if (++runs > 100_000) throw new ExpressionError(`${name} calls functions too many times`); // 8 deep, each calling many, would never end
         depth++;
         try {
           return evaluate(d.body, { ...ctx, scope: ROOT_SCOPE, data: { ...(isRow(ctx.data) ? ctx.data : {}), $arg: Object.fromEntries(params.map((k) => [k, args[k] ?? null])) } });

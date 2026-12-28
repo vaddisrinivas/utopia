@@ -987,7 +987,10 @@
       "label": "Reveal"
      }
     ]
-   }
+   },
+   "x-utopia-real": [
+    "prompts"
+   ]
   },
   "permissions": [
    "share"

@@ -41,10 +41,10 @@ if (flag("--recovery-init")) {
   console.log(`recovery key ${fingerprint(keyOf(readFileSync(recovery, "utf8").trim()))} made; keep it off this laptop`);
 }
 if (flag("--rotate") || flag("--revoke")) { // the old key is kept beside it, renamed, never deleted
-  const old = keyOf(readFileSync(keyFile, "utf8").trim()), next = keygen();
+  const old = keyOf(readFileSync(keyFile, "utf8").trim()), next = keygen(), note = moveNote(readFileSync(recovery, "utf8").trim(), old, next.key, flag("--revoke"), at); // first: without the recovery key nothing is swapped
   renameSync(keyFile, `${keyFile}.old-${at}`);
   writeFileSync(keyFile, next.secret, { mode: 0o600 });
-  addNote(moveNote(readFileSync(recovery, "utf8").trim(), old, next.key, flag("--revoke"), at));
+  addNote(note);
   console.log(`moved ${fingerprint(old)} → ${fingerprint(next.key)}${flag("--revoke") ? " (old key revoked)" : ""}`);
 }
 const secret = readFileSync(keyFile, "utf8").trim();
@@ -57,7 +57,9 @@ try {
   for (const l of execSync(`git log --format=@%ct --name-only --relative -- ${kind}`, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }).split("\n"))
     if (l.startsWith("@")) at = +l.slice(1); else if (l && !changed.has(l)) changed.set(l, at);
 } catch { /* not a git checkout */ }
-const updated = (f: string) => changed.get(`${kind}/${f}`) ?? Math.floor(statSync(`${kind}/${f}`).mtimeMs / 1000);
+const fileAt = (f: string) => changed.get(`${kind}/${f}`) ?? Math.floor(statSync(`${kind}/${f}`).mtimeMs / 1000);
+/** A preset is new when its base app is, too: its file is made from both. */
+const updated = (f: string) => Math.max(fileAt(f), f.startsWith("presets/") ? fileAt(`${JSON.parse(readFileSync(`${kind}/${f}`, "utf8")).extends}.utopia.json`) : 0);
 /** Every app with the file it lives in: apps/<id>.utopia.json, or apps/presets/<id>.preset.json (expanded here, so the published file is the full app as ever). */
 const catalogFiles = () => {
   const full = fullFiles(kind), presets = presetFiles(`${kind}/presets`), all = withPresets(full.map((f) => f.pkg), presets.map((p) => p.preset));
@@ -75,10 +77,10 @@ mkdirSync(`${dir}/${kind}`, { recursive: true });
 const index: object[] = [];
 let key = "";
 for (const { pkg, f } of catalogFiles()) {
-  if (check(pkg).length) continue;
+  if (check(pkg).length) { console.warn(`${f}: not published: ${check(pkg)[0]}`); continue; }
   if (needsProblem(pkg).length) throw new Error(`${f}: ${needsProblem(pkg)[0]}`); // an older Utopia would answer with a wall of names
   pkg.utopia.rev = revOf(pkg);
-  const signed = sign(pkg, secret, notes);
+  const signed = sign(pkg, secret, notes, Math.max(updated(f), at) * 1000); // when it was signed (ADR 0194); the commit's time where this clock is behind
   key = signed.signature!.key;
   writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(signed));
   const { id, icon, color, category, rev, permissions } = compile(pkg).utopia; // the catalog publishes spec 2 files; the listing is the app card
@@ -88,9 +90,9 @@ for (const { pkg, f } of catalogFiles()) {
 if (kind === "apps" && existsSync("apps/retired")) {
   const full = fullFiles("apps"), gone = fullFiles("apps/retired"), presets = presetFiles("apps/retired/presets");
   for (const pkg of withPresets([...full, ...gone].map((f) => f.pkg), presets.map((p) => p.preset)).filter((p) => gone.some((g) => g.id === p.utopia.id) || presets.some((s) => s.id === p.utopia.id))) {
-    if (check(pkg).length) continue;
+    if (check(pkg).length) { console.warn(`retired ${pkg.utopia.id}: not published: ${check(pkg)[0]}`); continue; }
     pkg.utopia.rev = revOf(pkg);
-    writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(sign(pkg, secret, notes)));
+    writeFileSync(`${dir}/${kind}/${pkg.utopia.id}.utopia.json`, JSON.stringify(sign(pkg, secret, notes, at * 1000)));
   }
 }
 // Web games (ADR 0026): games/<id>/entry.json and its mirrored files, hashes verified (readGames throws on a mismatch). The entry is signed with the same key; its files are

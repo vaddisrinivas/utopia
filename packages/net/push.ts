@@ -2,7 +2,6 @@
 // ciphertext to Web Push (VAPID), APNs or FCM. Pure: transports are injected. APNs/FCM credentials are the owner's, named "$secret:NAME"
 // (the L53 pattern), optional: with none, only web subscriptions are served. A subscription the service reports gone is pruned.
 import { createPrivateKey, createSign, sign as edSign } from "node:crypto";
-import { openBox, sealTo } from "./hookbox";
 
 export type Sub = { kind: "web"; endpoint: string; keys: { p256dh: string; auth: string } } | { kind: "apns" | "fcm"; token: string };
 /** Quiet hours as local hours [from, to) (may wrap midnight) and the device's UTC offset in minutes. */
@@ -13,9 +12,6 @@ export type Verdict = "ok" | "gone" | "fail";
 export type Transport = (sub: Sub, box: string) => Promise<Verdict>;
 export type Result = { device: Device; sent: number; pruned: number; skipped?: "quiet" | "none"; unconfigured: number };
 
-/** Seal `text` for a device (its public id). The relay sees only this. */
-export const sealPush = (id: string, text: string) => sealTo(id, text);
-export const openPush = (priv: string, box: string) => openBox(priv, box);
 
 export const quietNow = (q: Quiet | undefined, now: number) => {
   if (!q || q.from === q.to) return false;
@@ -50,7 +46,7 @@ export const webTransport = (send: (sub: { endpoint: string; keys: { p256dh: str
   if (s.kind !== "web") return "fail";
   try { return status((await send(s, box)).statusCode, [404, 410]); } catch (e) { return status((e as { statusCode?: number }).statusCode ?? 0, [404, 410]); }
 };
-/** APNs (HTTP/2 via the injected fetch, e.g. undici with allowH2): a provider JWT (ES256) signed with the owner's .p8; 410 and BadDeviceToken are gone. */
+/** APNs (HTTP/2 via the injected fetch, e.g. undici with allowH2): a provider JWT (ES256) signed with the owner's .p8; 410 is gone, and so is what both Apple's live and test server call a BadDeviceToken. */
 export const apnsTransport = (c: NonNullable<Creds["apns"]>, secret: (n: string) => string | undefined, http: typeof fetch, now = () => Date.now()): Transport => {
   let jwt = { t: "", at: 0 };
   return async (s, box) => {
@@ -59,8 +55,13 @@ export const apnsTransport = (c: NonNullable<Creds["apns"]>, secret: (n: string)
       const h = b64u(JSON.stringify({ alg: "ES256", kid: resolve(c.keyId, secret) })), p = b64u(JSON.stringify({ iss: resolve(c.teamId, secret), iat: Math.floor(now() / 1000) }));
       jwt = { t: `${h}.${p}.${b64u(edSign("sha256", Buffer.from(`${h}.${p}`), { key: createPrivateKey(resolve(c.key, secret)), dsaEncoding: "ieee-p1363" }))}`, at: now() };
     }
-    const r = await http(`https://${c.host ?? "api.push.apple.com"}/3/device/${s.token}`, { method: "POST", headers: { authorization: `bearer ${jwt.t}`, "apns-topic": resolve(c.topic, secret), "apns-push-type": "alert" }, body: JSON.stringify({ aps: { alert: { title: "Utopia" }, "mutable-content": 1 }, box }) });
-    return status(r.status, [410]);
+    const live = "api.push.apple.com", test = "api.sandbox.push.apple.com", first = c.host ?? live;
+    const post = (host: string) => http(`https://${host}/3/device/${s.token}`, { method: "POST", headers: { authorization: `bearer ${jwt.t}`, "apns-topic": resolve(c.topic, secret), "apns-push-type": "alert" }, body: JSON.stringify({ aps: { alert: { title: "Utopia" }, "mutable-content": 1 }, box }) });
+    const bad = async (r: Response) => r.status === 400 && /"BadDeviceToken"/.test(await r.clone().text());
+    const r = await post(first);
+    if (!(await bad(r))) return status(r.status, [410]);
+    const other = first === live ? test : first === test ? live : "", r2 = other ? await post(other) : undefined; // a good address is refused the same way by the wrong server: only both refusing it means it is dead
+    return !r2 ? "fail" : (await bad(r2)) ? "gone" : status(r2.status, []);
   };
 };
 /** FCM HTTP v1: a service-account JWT (RS256) swapped for an access token; 404 UNREGISTERED is gone. */

@@ -73,8 +73,32 @@ function takeRepeat(line: string, holds: Holds, now: Date): Repeat & { stays: st
   return stays ? { ...found, s: line, rule: "", stays } : { ...found, stays };
 }
 
+/** Whether a region writes the day before the month; not known for plain "en". */
+const dayLeads = (locale: string) => (locale === "en" || locale.startsWith("en-u-") ? undefined : new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric" }).formatToParts(new Date()).find((p) => p.type !== "literal")?.type === "day");
+/** `day` of `month` in the year said, else the next one to come; nothing for a day that isn't there. */
+const dayOn = (day: number, month: number, y: string | undefined, now: Date) => {
+  const on = (year: number) => new Date(year, month - 1, day), d = on(y ? Number(y) + (y.length < 4 ? 2000 : 0) : now.getFullYear()), at = !y && ymd(d) < ymd(now) ? on(now.getFullYear() + 1) : d;
+  return at.getDate() === day && at.getMonth() === month - 1 ? { date: ymd(at) } : {};
+};
+/** A day in figures: "31.12.", "31.12.2027", "3/4/2027". With points the day is first; else a number over 12 says it, or the order of the person's own region. Without that (plain "en") it has no `date`: the words stay, nothing is guessed. */
+function figures(line: string, now: Date, locale: string): { at: number; text: string; date?: string } | undefined {
+  const m = /(?<=\s)(?:(\d\d?)\.(\d\d?)\.(\d{4}|\d\d)?|(\d\d?)\/(\d\d?)(?:\/(\d{4}|\d\d))?)(?=[\s,;])/.exec(line);
+  if (!m) return undefined;
+  const [a, b] = [Number(m[1] ?? m[4]), Number(m[2] ?? m[5])], y = m[3] ?? m[6], its = { at: m.index, text: m[0] };
+  const dayFirst = !!m[1] || a > 12 || a === b || (b > 12 ? false : dayLeads(locale));
+  if (dayFirst === undefined) return its;
+  return { ...its, ...(dayFirst ? dayOn(a, b, y, now) : dayOn(b, a, y, now)) };
+}
+
 /** The date and time, and the line without their words. */
-function takeWhen(s: string, dates: string, holds: Holds, now: Date, lang: string): { s: string; when: Row } {
+function takeWhen(line: string, words: string, holds: Holds, now: Date, locale: string): { s: string; when: Row } {
+  const day = holds("date") ? figures(words, now, locale) : undefined, blank = (x: string) => x.slice(0, day!.at) + " ".repeat(day!.text.length) + x.slice(day!.at + day!.text.length), lang = locale.split("-")[0].toLowerCase();
+  if (!day) return takeWords(line, words, holds, now, lang);
+  if (!day.date) return { s: line, when: {} };
+  const { s, when } = takeWords(blank(line), blank(words), holds, now, lang);
+  return { s, when: { ...when, date: day.date } };
+}
+function takeWords(s: string, dates: string, holds: Holds, now: Date, lang: string): { s: string; when: Row } {
   if (!holds("date")) return { s, when: {} }; // its words stay
   if (!chronoLib.loaded) { void chronoLib.start().catch(() => undefined); return { s, when: {} }; } // not here yet (a slow link): this line keeps its date words in the title, the next one has them parsed
   const chrono = chronoLib.use(), parser = (chrono as unknown as Record<string, typeof chrono>)[(LANGS as readonly string[]).includes(lang) ? lang : "en"] ?? chrono;
@@ -108,15 +132,17 @@ function takeAmount(line: string, holds: Holds, lang: string): { s: string; mone
 }
 
 /** What is left of the line once the parts are out. */
-const titleOf = (s: string, input: string) => (s === ` ${input} ` ? s : s.replace(/\s*[,;]\s*$/, "").replace(/\s+(?:on|at|by|from|due|for|until|every|next)\s*$/i, "")).replace(/\s+/g, " ").trim();
+const LINK = /\s(?:on|at|by|from|due|for|until|every|next)\s*$/i; // a word that led to a date or an amount; the line's own last word ("turn heating on #home") and "turn it on tomorrow" are the sentence's
+const titleOf = (s: string, input: string, said: string) => (s === ` ${input} ` || LINK.test(said) || /\s(?:turn|switch|put|keep|leave)\s.*\son\s+(?:today|tonight|tomorrow)\s*$/i.test(said) ? s : s.replace(/\s*[,;]\s*$/, "").replace(LINK, "")).replace(/\s+/g, " ").trim();
 
 /** What a line says, by part (`holds` names the parts that have a place; the words of the others stay in the title): title, date ("YYYY-MM-DD"), time ("HH:MM"), mins, tags, people, amount (a decimal string), currency, priority (1 is highest), rule (RRULE) and repeat. Parts the line lacks are left out. */
-export function parseQuick(input: string, now = new Date(), lang = "en", holds: Holds = () => true): Row {
+export function parseQuick(input: string, now = new Date(), locale = "en", holds: Holds = () => true): Row {
+  const lang = locale.split("-")[0].toLowerCase();
   const marks = takeMarks(` ${input} `, holds);
   const repeat = takeRepeat(marks.s, holds, now);
   // where a date is looked for: not in such a repeat, nor in a price ("$4.50 tomorrow" is not 4:50)
   const dates = [repeat.stays, CASH.exec(repeat.s)?.[0] ?? ""].reduce((d, w) => d.replace(w, () => " ".repeat(w.length)), repeat.s);
-  const timed = takeWhen(repeat.s, dates, holds, now, lang);
+  const timed = takeWhen(repeat.s, dates, holds, now, locale);
   const out: Row = { ...(marks.priority !== undefined && { priority: marks.priority }), ...timed.when };
   if (repeat.first && holds("date")) out.date = ymd(repeat.first); // the first of the listed weekdays, today included
   setRepeat(out, repeat.rule, now);
@@ -124,19 +150,19 @@ export function parseQuick(input: string, now = new Date(), lang = "en", holds: 
   Object.assign(out, amount.money);
   if (marks.tags.length) out.tags = marks.tags;
   if (marks.people.length) out.people = marks.people;
-  const title = titleOf(amount.s, input);
+  const title = titleOf(amount.s, input, marks.s);
   if (title) out.title = title;
   return out;
 }
 
 /** The line as the fields a list has: `fields` is its field names, or an object of them by type (then a part only goes where its kind fits, and a date to the first date field when none is named for it). Each part goes to the first field that can hold it; the words of a part with no field stay in the title, so nothing typed is lost. With no `fields` every part is returned. */
 export function parseText(text: unknown, fields?: unknown, now = new Date(), locale = "en"): Row {
-  const lang = locale.split("-")[0].toLowerCase(), line = String(text ?? "");
-  if (!fields || typeof fields !== "object") return parseQuick(line, now, lang);
+  const line = String(text ?? "");
+  if (!fields || typeof fields !== "object") return parseQuick(line, now, locale);
   const types = Array.isArray(fields) ? {} : (fields as Record<string, unknown>), names = Array.isArray(fields) ? fields.map(String) : Object.keys(types);
   const fits = (part: string, t: unknown) => t === "number" ? /^(amount|mins|priority)$/.test(part) : t === "date" ? part === "date" : !/^(choice|bool|id)$/.test(String(t));
   const slot = (part: string) => [part, ...(FILLS[part] ?? [])].map((k) => names.find((n) => n.toLowerCase() === k)).find((n) => n && fits(part, types[n])) ?? (part === "date" ? names.find((n) => types[n] === "date") : undefined);
-  const parts = parseQuick(line, now, lang, (part) => !!slot(part)), out: Row = {};
+  const parts = parseQuick(line, now, locale, (part) => !!slot(part)), out: Row = {};
   if (!parts.title && line.trim()) parts.title = line.trim();
   for (const [part, v] of Object.entries(parts)) { const at = slot(part), t = types[at ?? ""]; if (at) out[at] = t === "number" ? Number(v) : t === "text" && Array.isArray(v) ? v.join(", ") : v; }
   return out;

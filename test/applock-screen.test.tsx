@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { Platform } from "react-native";
 import { parsePackage } from "@utopia/runtime/package";
 
 for (const x of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(x, () => ({}));
@@ -39,6 +40,12 @@ describe("a locked app on the web", () => {
     expect(screen.queryByRole("button", { name: "Unlock" })).toBeNull();
     expect(library.data("habits")).toEqual({ $locked: true });
     expect(disk.get("utopia:data:habits")).not.toContain("Morning run");
+  });
+
+  it("on a phone without a screen lock: says to set one, not to go to a phone", async () => {
+    const os = Platform.OS;
+    try { Object.assign(Platform, { OS: "android" }); await show(); } finally { Object.assign(Platform, { OS: os }); }
+    expect(screen.getByText("This app is locked. Set a screen lock on this device to open it here.")).toBeTruthy();
   });
 
   it("with passkeys on: Unlock asks for the passkey and opens it", async () => {

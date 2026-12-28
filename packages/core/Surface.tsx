@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
+import { Component, createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
 import { Text } from "react-native";
 import {
   ROOT_SCOPE,
@@ -21,6 +21,7 @@ import {
   type ValidationResult,
 } from "@utopia/a2ui";
 import { theme } from "@utopia/theme/theme";
+import { w } from "./host";
 
 const MAX_DEPTH = 32;
 const SELF_ALIGN_SKIP = new Set(["Row", "Column", "List"]); // on a container `align` places its children; as alignSelf it also shrank the container to its content and centred it in its parent
@@ -100,6 +101,15 @@ export function A2uiSurface({ processor, surfaceId, catalogs, onAction, onError,
   );
 }
 
+/** One part that can't draw what the data holds says so in its own place: the rest of the screen, and what can put it right, stay. It is tried again at the next change. */
+class Part extends Component<{ at: SurfaceState; failed: (e: Error) => void; children: ReactElement }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e: Error) { this.props.failed(e); }
+  componentDidUpdate(was: { at: SurfaceState }) { if (this.state.bad && was.at !== this.props.at) this.setState({ bad: false }); }
+  render() { return this.state.bad ? <Text style={{ color: theme.color.muted, fontSize: theme.size.sm }}>{w("This widget can't be shown")}</Text> : this.props.children; }
+}
+
 type NodeInput = { id: string; scope: Scope; ancestors: readonly string[]; parentType: string };
 
 function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | null {
@@ -145,7 +155,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     children(list) {
       if (Array.isArray(list)) return list.map((c, i) => renderChild(c, scope, typeof c === "string" ? c : i));
       const t = node.rows(list);
-      return t ? Array.from({ length: Math.min(t.length, MAX_TEMPLATE_ITEMS) }, (_, i) => t.row(i)) : [];
+      return t ? [...Array.from({ length: Math.min(t.length, MAX_TEMPLATE_ITEMS) }, (_, i) => t.row(i)), t.length > MAX_TEMPLATE_ITEMS && <Text key="more" style={{ color: theme.color.muted, fontSize: theme.size.sm }}>{`${MAX_TEMPLATE_ITEMS} / ${t.length.toLocaleString(evalCtx.locale)}`}</Text>].filter(Boolean) : [];
     },
     rows(list) {
       if (!list || typeof list !== "object" || Array.isArray(list)) return null;
@@ -154,7 +164,8 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
       const base = resolvePath(path, scope.base);
       const items = base ? getAt(surface.data, base) : undefined;
       if (!base || !Array.isArray(items)) return { length: 0, row: () => null };
-      return { length: items.length, row: (index) => renderChild(componentId, { base: [...base, String(index)], index, parent: scope }, `${componentId}:${index}`) };
+      const ids = items.map((r: unknown) => (r as { id?: unknown } | null)?.id), own = ids.every((v) => typeof v === "string" || typeof v === "number") && new Set(ids.map(String)).size === ids.length; // a row is known by its id: one taken away never leaves what was open or half typed in it to the next row
+      return { length: items.length, row: (index) => renderChild(componentId, { base: [...base, String(index)], index, parent: scope }, `${componentId}:${own ? ids[index] : index}`) };
     },
     write(binding, value) {
       if (!binding || typeof binding !== "object" || typeof (binding as Record<string, unknown>)["@path"] !== "string") return;
@@ -171,7 +182,7 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
           }
           return;
         }
-        const result = resolveAction(action, { surface, componentId: id }, inRow(row));
+        const now = processor.getSurface(surface.id) ?? surface, result = resolveAction(action, { surface: now, componentId: id }, { ...inRow(row), data: now.data }); // as it is now: a control may have written just before
         if (result.kind === "event") ctx.onAction?.(extra ? { ...result.message, action: { ...result.message.action, context: { ...result.message.action.context, ...extra } } } : result.message, surface); // `extra`: values the component itself worked out (a drop's target)
       } catch (cause) {
         ctx.onError?.({ code: "EXPRESSION_ERROR", message: (cause as Error).message, surfaceId: surface.id, path: `/components/${id}/action` });
@@ -189,7 +200,8 @@ function Node({ id, scope, ancestors, parentType }: NodeInput): ReactElement | n
     },
     a11y: accessibilityProps(def["@accessibility"], resolve),
   };
-  return <Renderer def={def} node={node} />;
+  const drawn = <Renderer def={def} node={node} />;
+  return parentType === "Surface" ? drawn : <Part at={surface} failed={(e) => ctx.onError?.({ code: "EXPRESSION_ERROR", message: `${def.component}: ${e.message}`, surfaceId: surface.id, path: `/components/${id}` })}>{drawn}</Part>; // a whole screen that fails has the app's own error page
 }
 
 const ROLES = ["tablist", "tab", "navigation", "option", "menu", "status", "alert"];

@@ -1104,6 +1104,15 @@
       },
       "returns": "string"
     },
+    "nextAt": {
+      "args": {
+        "type": "object",
+        "properties": {
+          "lists": {}
+        }
+      },
+      "returns": "string"
+    },
     "nextDate": {
       "args": {
         "type": "object",

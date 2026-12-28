@@ -1,6 +1,6 @@
 // Push, the seam for N7 (device push via Expo push tokens). The device's flows call native("notify" | "speak", …) when a rule
 // fires; headless there is no screen, so the runner turns those into a push instead. `expoPush` POSTs to Expo's push service for
-// every device token the synced store holds; `logSender` is the default until a token exists, so a runner with no phone paired
+// every device token the synced store holds; until a token exists it only logs, so a runner with no phone paired
 // yet loses nothing. Phones only: Expo push reaches iOS/Android. The web uses its own in-app/local notifications (reminders.ts);
 // a Mac/Windows runner can send push to the owner's phones but cannot be pushed to itself.
 import { netFetch } from "@utopia/net/fetch";
@@ -29,16 +29,18 @@ export const pushNative = (push: PushSender) => async (kind: string, args: unkno
   return undefined; // not available off-device
 };
 
-/** The fallback sender: logs each push and keeps the last ones, so a runner with no device token yet still shows what would go out. */
-export function logSender(log: (line: string) => void = (l) => console.log(l)): PushSender & { sent: PushMessage[] } {
-  const sent: PushMessage[] = [];
-  return {
-    sent,
-    send: async (msg) => {
-      sent.push(msg);
-      log(`[push] no device registered — ${msg.title}${msg.body ? ` — ${msg.body}` : ""}`);
-    },
-  };
+type Op = { run?: (c: { kind: string; args: unknown; a: Record<string, unknown>; app: string }) => unknown };
+/** Sends the notify and speak ops of a process with no screen to the phone, beside what each already does (its inbox line). A reminder for later, repeated, tied to a row or cancelled is no push now. `hide`: a locked app's name, said in place of its text. */
+export function pushOps(ops: Map<string, Op>, push: PushSender, hide: (app: string) => string | undefined) {
+  const send = pushNative(push);
+  for (const kind of ["notify", "speak"]) {
+    const own = ops.get(kind)?.run;
+    ops.set(kind, { ...ops.get(kind), run: async (c) => {
+      const later = kind === "notify" && (["at", "repeat", "cancel", "follows"].some((k) => c.a[k] != null) || Number(c.a.inSeconds) > 60), name = hide(c.app);
+      if (!later) await (name ? send("notify", { title: name, body: "Locked: open the app to see it" }) : send(kind, c.args));
+      return own?.(c);
+    } });
+  }
 }
 
 /** Expo's push service. One request carries up to 100 messages (https://docs.expo.dev/push-notifications/sending-notifications/). */
@@ -55,7 +57,7 @@ export type ExpoPushOpts = {
 
 /**
  * The real N7 sender: POSTs each push to Expo's push service for every registered device token (iOS/Android). While no token
- * exists it logs exactly like logSender, so "keep logSender as the default until a token exists" holds in one object. One bad
+ * exists it only logs each push. One bad
  * token never fails the rest: a network/HTTP failure is logged and the batch skipped; Expo's per-message errors are logged, and
  * a DeviceNotRegistered token is handed to `forget`. The runner holds only these tokens, never any app data or key.
  */

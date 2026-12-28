@@ -10,7 +10,7 @@ import type { GameDef } from "@utopia/blocks/gameDef";
 import { PROMPTS, structural } from "@utopia/ai/appEval";
 import { generate, type AI } from "@utopia/ai/ai";
 import { callConnector, connectorProblems } from "@utopia/runtime/connector";
-import { blocksFor, guideFor } from "@utopia/ai/guide";
+import { blocksFor, guideFor, modelGuide } from "@utopia/ai/guide";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
 import { SYSTEM } from "@utopia/ai/prompt";
@@ -30,6 +30,11 @@ const model = (...replies: unknown[]) => {
   const ai: AI = { name: "recorded", reply: async (messages) => (seen.push(messages.at(-1)!.content), JSON.stringify(replies[Math.min(seen.length - 1, replies.length - 1)])) };
   return { ai, seen };
 };
+
+it("a guide is the whole section, not its heading", () => {
+  expect(guideFor("make a space shooter game").length).toBeGreaterThan(1500);
+  expect(modelGuide()).toContain("onDelete");
+});
 
 describe("eval fixtures: every prompt has its expected app", () => {
   it("covers the kinds of app asked for", () => {
@@ -178,7 +183,7 @@ describe("text-to-3D: words → model → download → the app's file → a Scen
     expect(w.calls.map((c) => `${c.method} ${new URL(c.url).host}${new URL(c.url).pathname}`)).toEqual([
       "POST api.meshy.ai/openapi/v2/text-to-3d", "GET api.meshy.ai/openapi/v2/tasks/task-1", "GET api.meshy.ai/openapi/v2/tasks/task-1", "GET api.meshy.ai/openapi/v2/tasks/task-1", "GET assets.meshy.ai/m/task-1.glb",
     ]);
-    expect(JSON.parse(w.calls[0].body!)).toMatchObject({ prompt: "a small potted plant" });
+    expect(JSON.parse(w.calls[0].body!)).toEqual({ prompt: "a small potted plant", should_texture: true, texture_model: expect.stringMatching(/^meshy-/) }); // with a texture and no texture_model Meshy answers 400; `mode` ends in March 2027 (its docs, read 27 December 2026)
     expect(w.calls.filter((c) => c.auth).every((c) => new URL(c.url).host === "api.meshy.ai")).toBe(true);
     expect(w.calls.at(-1)!.auth).toBeNull(); // the download carries no key
   });

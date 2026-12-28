@@ -77,10 +77,14 @@ struct AppChoice: AppEntity {
 }
 
 @available(iOS 17.0, watchOS 10.0, *)
-private func glanceApps() -> [[String: Any]] {
+private func glanceApps() -> [[String: Any]] { glanceList("apps") }
+@available(iOS 17.0, watchOS 10.0, *)
+private func glanceItems() -> [[String: Any]] { glanceList("items") }
+@available(iOS 17.0, watchOS 10.0, *)
+private func glanceList(_ key: String) -> [[String: Any]] {
   guard let id = Bundle.main.bundleIdentifier, let end = id.range(of: ".watchkitapp"), let j = UserDefaults(suiteName: "group.\(id[..<end.lowerBound])")?.string(forKey: "glance"),
         let g = (try? JSONSerialization.jsonObject(with: Data(j.utf8))) as? [String: Any] else { return [] }
-  return g["apps"] as? [[String: Any]] ?? []
+  return g[key] as? [[String: Any]] ?? []
 }
 @available(iOS 17.0, watchOS 10.0, *)
 private func choices() -> [AppChoice] { glanceApps().compactMap { a in (a["id"] as? String).map { AppChoice(id: $0, name: a["name"] as? String ?? $0) } } }
@@ -116,8 +120,8 @@ struct AppProvider: AppIntentTimelineProvider {
     let apps = glanceApps(), a = apps.first { $0["id"] as? String == id } ?? apps.first
     let view = a?["view"] as? [[String: Any]] ?? []
     let stat = view.first { $0["t"] as? String == "stat" }, items = view.first { $0["t"] as? String == "list" }?["items"] as? [String] ?? []
-    let score: Float = items.isEmpty ? 5 : 60
-    return AppEntry(date: Date(), name: a?["name"] as? String ?? "Utopia", icon: a?["icon"] as? String ?? "", number: stat?["value"] as? String ?? (items.isEmpty ? "–" : "\(items.count)"),
+    let score: Float = items.isEmpty ? 5 : 60, open = max(items.count, glanceItems().filter { $0["app"] as? String == a?["id"] as? String }.count) // the list holds only the first three
+    return AppEntry(date: Date(), name: a?["name"] as? String ?? "Utopia", icon: a?["icon"] as? String ?? "", number: stat?["value"] as? String ?? (items.isEmpty ? "–" : "\(open)"),
                     label: stat?["label"] as? String ?? (items.isEmpty ? "nothing open" : "open"), open: items, relevance: TimelineEntryRelevance(score: score, duration: 3600))
   }
   func placeholder(in c: Context) -> AppEntry { AppEntry(date: Date(), name: "Utopia", icon: "", number: "3", label: "today", open: ["Buy milk"], relevance: nil) }

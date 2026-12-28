@@ -4,7 +4,6 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadModules } from "@utopia/runtime/modules";
 import { pick, resolveImports, satisfies, type Lib } from "@utopia/spec/src/modules";
 
 const lib = (id: string, version: string, extra: Partial<Lib> = {}): Lib => ({ id, version, modules: { ui: { components: ["Card"], exports: ["Card"] } }, ...extra });
@@ -24,7 +23,6 @@ describe("imports", () => {
     const r = resolveImports({ id: "app", imports: [{ from: "shared.ui", version: "^1.0.0", as: "ui" }] }, libs);
     expect(r.problems).toEqual([]);
     expect(r.modules["ui.ui"].version).toBe("1.3.0");
-    expect(loadModules({ id: "app", imports: [{ from: "shared.ui", version: "^1.0.0" }], modules: { mine: {} } }, libs).names()).toEqual(["mine", "shared.ui.ui"]);
   });
   it("refuses unknown library, version mismatch, bad range, unknown module", () => {
     const p = (imports: object[]) => resolveImports({ imports: imports as never }, libs).problems.join("|");
@@ -32,7 +30,6 @@ describe("imports", () => {
     expect(p([{ from: "shared.ui", version: "^2.0.0" }])).toMatch(/no version in \^2\.0\.0 \(have 1\.1\.0, 1\.3\.0\)/);
     expect(p([{ from: "shared.ui", version: "wat" }])).toMatch(/not a valid version range/);
     expect(p([{ from: "shared.ui", version: "^1.0.0", only: ["zzz"] }])).toMatch(/no module zzz/);
-    expect(() => loadModules({ imports: [{ from: "nope", version: "1" }] }, libs)).toThrow(/unknown library/);
   });
   it("finds cycles, through the app and between libraries", () => {
     const a = lib("a", "1.0.0", { imports: [{ from: "b", version: "^1.0.0" }] }), b = lib("b", "1.0.0", { imports: [{ from: "a", version: "^1.0.0" }] });
@@ -50,6 +47,11 @@ describe("utopia-check", () => {
     return spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", join(dir, name)], { encoding: "utf8" });
   };
   writeFileSync(join(dir, "shared.lib.json"), JSON.stringify(lib("shared.ui", "1.2.0")));
+  it("--format --write leaves a spec 3 file whole", () => {
+    run("w.utopia.json", { modules: { m: { components: ["X"], exports: ["X"] } } });
+    const file = join(dir, "w.utopia.json"), was = readFileSync(file, "utf8"), r = spawnSync("npx", ["tsx", "packages/tools/bin/utopia-check.mts", "--format", "--write", file], { encoding: "utf8" });
+    expect(readFileSync(file, "utf8")).toBe(was); expect(r.status).toBe(1); expect(r.stdout).toMatch(/spec 2 files only/);
+  });
   it("spec 3 with good imports passes; bad ones fail", () => {
     expect(run("a.utopia.json", { imports: [{ from: "shared.ui", version: "^1.0.0" }] }).stdout).toMatch(/: ok/);
     const bad = run("b.utopia.json", { imports: [{ from: "shared.ui", version: "^2.0.0" }, { from: "ghost", version: "^1.0.0" }] });

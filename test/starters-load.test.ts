@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { loadStarters, startersNow, STARTER_IDS } from "@utopia/runtime/startersLoad";
 
 // PERF2: the starter apps are a separate chunk, read after the layout starts.
@@ -20,4 +20,14 @@ describe("shell lists are data", () => {
     expect(STARTER_IDS.length).toBeGreaterThan(0);
     expect((await import("../src/shell/sys/mcp-presets.json")).default.every((p: { name: string; base: string }) => p.name && p.base)).toBe(true);
   });
+});
+
+it("a load that failed (offline) is tried again", async () => {
+  vi.resetModules();
+  await import("@utopia/device/device");
+  vi.doMock("@utopia/runtime/starters", () => { throw new Error("offline"); });
+  const { loadStarters: load } = await import("@utopia/runtime/startersLoad");
+  await expect(load()).rejects.toThrow();
+  vi.doUnmock("@utopia/runtime/starters");
+  expect((await load()).length).toBe(STARTER_IDS.length);
 });

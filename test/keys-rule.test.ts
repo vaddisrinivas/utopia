@@ -330,20 +330,6 @@ describe("from 2.8.7", () => {
     expect(await sync(tablet, r)).toBe("on");
     expect(key(tablet)).toBe(key(mac));
   });
-  it("M6 a removal 2.8.7 made, and one made after the update, reach it one after the other", async () => {
-    const { r, mac, phone, tablet } = await from287(), old = key(tablet);
-    await v287.revoke(mac as never, r.io, id(phone));
-    await sync(mac, r);
-    later(90 * DAY);
-    expect(await sync(tablet, r)).toBe("held");
-    expect(tablet.s!.ask).toMatchObject([{ gone: [{ name: "Phone" }], me: false }]);
-    expect(key(tablet)).toBe(old);
-    answer(tablet, tablet.s!.ask![0]!.by, true, tablet.s!.ask![0]!.outs);
-    expect(await sync(tablet, r)).toBe("on");
-    expect(await sync(mac, r)).toBe("on");
-    expect(key(tablet)).toBe(key(mac));
-    expect(names(tablet)).toEqual(["Mac", "Tablet"]);
-  });
   it("N2 one the list doesn't know any more is told to join again, keeps its data's keys, and can", async () => {
     const { r, mac, phone, tablet } = await from287(), helper = dev("Late");
     await v287.round(helper as never, CODE, r.io, "Late");

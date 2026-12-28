@@ -18,6 +18,7 @@ Spec 3 adds seven top-level fields to an app; the JSON stays the contract.
 5. **uses.** `utopia.uses`: tool ids (L23) the app calls; the checker verifies ids exist and versions match; tools install on demand and free when unused.
 6. **demo.** A track: ordered steps, each `{ component, action, sample, caption }` referencing component ids and sample data, with a `still` static fallback per step used under reduced motion (and for store shots).
 7. **TypeScript SDK.** `packages/sdk` compiles typed TS to this JSON. Compiled output is the artifact; hand-written JSON stays valid. No code runs at open time outside the sandbox.
+   - Taken out of the core in 2.8.10: nothing in the repo used it. It is on the `tools` branch in `sdk/`, whole and with its tests; `sdk/README.md` there says how to bring it back.
 
 **Migration.** `spec` bumps to 3. A converter (`packages/spec`, like `v1to2.ts`) maps spec 2 to 3 (adds no fields; flows become `logic` machines when asked). Every shipped app has a golden pair (before, after); the converter must be idempotent and lossless, checked in CI.
 

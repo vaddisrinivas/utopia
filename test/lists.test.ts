@@ -62,11 +62,11 @@ describe("list shapes", () => {
     expect(lint(make({ bills: items }, ["bills"]))).toEqual(['lists: must look like {"<list key>": {"<field>": "<type>"}}']);
   });
 
-  it("forge declares the spec's fields, plus the photo it adds", () => {
+  it("forge declares the spec's fields, plus the photo and the reminder it adds", () => {
     const pkg = forge({ id: "coin-pocket", name: "Coin Pocket", icon: "🪙", color: "#2e9e6b", desc: "Spending.", item: "expense", items: "expenses", kind: "log",
       fields: [{ key: "name", label: "Expense", type: "text" }, { key: "date", label: "Date", type: "date" }, { key: "amount", label: "Amount", type: "number" }, { key: "cat", label: "Category", type: "choice", options: ["Food", "Fun"] }, { key: "note", label: "Note", type: "longtext" }],
       seed: [{ name: "Lunch", date: "2026-12-01", amount: 14, cat: "Food", note: "" }] }) as unknown as UtopiaPackage;
-    expect(pkg.utopia.lists).toEqual({ expenses: { name: "text", date: "date", amount: "number", cat: "choice", note: "longtext", photo: "image" } });
+    expect(pkg.utopia.lists).toEqual({ expenses: { remind: "bool", name: "text", date: "date", amount: "number", cat: "choice", note: "longtext", photo: "image" } });
     expect([check(pkg), lint(pkg)]).toEqual([[], []]);
   });
 
@@ -81,7 +81,6 @@ describe("list shapes", () => {
   it("every spec's starting items fit its own fields", () => {
     const bad = readdirSync("specs").filter((f) => f.endsWith(".jsonl")).flatMap((f) => readFileSync(`specs/${f}`, "utf8").split("\n").filter(Boolean).flatMap((line) => {
       const spec = JSON.parse(line);
-      if (spec.play) return []; // play specs are forged by scripts/lib/play.ts (test/play.test.ts)
       return lint(forge(spec, f.includes("clones-")) as unknown as UtopiaPackage).filter((w) => w.startsWith("lists ")).map((w) => `${spec.id}: ${w}`);
     }));
     expect(bad).toEqual([]);

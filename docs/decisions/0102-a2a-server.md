@@ -22,3 +22,7 @@ Option 2: `packages/ai/a2a.ts` (`agentCard`, `a2aHandle`), ~25 LOC. Consent, gra
 - Not done: streaming, push notifications, `tasks/get`, multi-turn tasks, HTTP wiring (serving `/.well-known/agent-card.json` and POST in `packages/runner/mcpHttp`): a follow-up once the owner wants it exposed.
 - Spec version string is 0.3.0 and unverified against the live spec: re-check before exposing.
 - Backward compatible: additive file.
+
+## Update 2026-12-27
+
+`packages/ai/a2a.ts` is removed: nothing ever served it, so no agent could reach it. The option stands; `git log -- packages/ai/a2a.ts` has the adapter if the owner wants it exposed.

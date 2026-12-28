@@ -64,6 +64,17 @@ describe("daily automations (habit streaks)", () => {
     expect(val(r[0], "Shown")).toBe(7);
     expect(JSON.stringify(r[0].properties.Shown)).toContain('"number":7');
   });
+  it("a weekly one runs on its 7th day and a monthly one on the same date, for someone who opens the app daily", () => {
+    let pages: unknown[] = [{ ...note, children: [habits({ automations: [{ id: "w", every: "week", do: [{ add: { Habit: "W" } }] }, { id: "m", every: "month", do: [{ add: { Habit: "M" } }] }] })] }];
+    const ran: string[] = [];
+    for (let i = 0; i <= 32; i++) {
+      const was = rowsOf((pages[0] as typeof note).children[0]).length;
+      pages = runDaily(pages, NOW + i * 864e5);
+      const rows = rowsOf((pages[0] as typeof note).children[0]).slice(was);
+      if (rows.length) ran.push(`${i}${rows.map((r) => (JSON.stringify(r).includes('"W"') ? "w" : "m")).join("")}`);
+    }
+    expect(ran).toEqual(["7w", "14w", "21w", "28w", "31m"]);
+  });
   it("days missed reset the streak", () => {
     const old = { ...note, children: [habits({ automations: [{ id: "day", every: "day", last: "2026-12-10", do: NEW_DAY }] })] };
     const r = rowsOf((runDaily([old], NOW) as typeof note[])[0].children[0]);
@@ -111,13 +122,45 @@ describe("reminders on date properties", () => {
   const b = dbBlock("t", "Tasks", { Task: P("Task", "title"), Due: P("Due", "date"), Done: P("Done", "checkbox") }, [row("a", { Task: t("Rent"), Due: d("2026-12-20"), Done: cb(false) }), row("b", { Task: t("Call"), Due: d("2026-12-22T16:45"), Done: cb(false) }), row("c", { Task: t("Paid"), Due: d("2026-12-20"), Done: cb(true) }), row("d", { Task: t("None"), Due: { type: "date", date: null }, Done: cb(false) })], { reminders: [{ property: "Due", at: "08:00" }] });
   it("one reminder per item at the date, a time on the date wins, done or cleared ones cancel", () => {
     const r = reminders([{ id: "n", title: "Tasks", children: [b] }], NOW);
-    expect(r.map((x) => [x.title, x.at, x.cancel])).toEqual([["Paid", "", true], ["Rent", "2026-12-20T08:00", false], ["Call", "2026-12-22T16:45", false]]);
+    expect(r.map((x) => [x.title, x.at, x.cancel])).toEqual([["", "", true], ["Rent", "2026-12-20T08:00", false], ["Call", "2026-12-22T16:45", false]]);
     expect(new Set(r.map((x) => x.id)).size).toBe(3);
+  });
+  it("a date that was cleared cancels, and items done early never crowd out what is coming", () => {
+    const db = dbBlock("t", "Tasks", { Task: P("Task", "title"), Due: P("Due", "date"), Done: P("Done", "checkbox") }, [
+      ...Array.from({ length: 9 }, (_, i) => row(`done${i}`, { Task: t("Paid"), Due: d("2026-12-20"), Done: cb(true) })),
+      { ...row("cleared", { Task: t("None"), Due: { type: "date", date: null }, Done: cb(false) }), last_edited_time: "2026-12-15T06:00:00.000Z" },
+      ...["18", "19", "20", "21", "22"].map((x) => row(x, { Task: t(x), Due: d(`2026-12-${x}`), Done: cb(false) }))], { reminders: [{ property: "Due" }] });
+    const r = reminders([{ id: "n", children: [db] }], NOW);
+    expect(r[0]).toMatchObject({ id: expect.arrayContaining(["t:cleared:Due", "t:done8:Due"]), cancel: true });
+    expect(r.slice(1).map((x) => x.title)).toEqual(["18", "19", "20", "21", "22"]);
   });
   it("a lead of days moves it earlier; demo notes never remind", () => {
     const l = dbBlock("t", "Tasks", { Task: P("Task", "title"), Due: P("Due", "date") }, [row("a", { Task: t("Rent"), Due: d("2026-12-20") })], { reminders: [{ property: "Due", lead: 2 }] });
     expect(reminders([{ id: "n", children: [l] }], NOW)[0].at).toBe("2026-12-18T09:00");
     expect(reminders([{ id: "n", demo: true, children: [l] }], NOW)[0].cancel).toBe(true);
+  });
+});
+
+describe("a locked note", () => {
+  it("its database rows are not shown by a reminder", () => {
+    const l = dbBlock("t", "Tasks", { Task: P("Task", "title"), Due: P("Due", "date") }, [row("a", { Task: t("Secret"), Due: d("2026-12-20") })], { reminders: [{ property: "Due" }] });
+    expect(reminders([{ id: "n", locked: true, children: [l] }], NOW).map((x) => x.cancel)).toEqual([true]);
+  });
+  it("however many rows it has, all their reminders are cancelled, in one call, and the other notes' still come", () => {
+    const rem = { reminders: [{ property: "Due" }] }, rows = (n: number) => Array.from({ length: n }, (_, i) => row(`r${i}`, { Task: t("Secret"), Due: d("2026-12-20") })), S = { Task: P("Task", "title"), Due: P("Due", "date") };
+    const r = reminders([{ id: "n", locked: true, children: [dbBlock("t", "Tasks", S, rows(20), rem)] }, { id: "m", children: [dbBlock("u", "Open", S, rows(9), rem)] }], NOW);
+    expect(r[0]).toMatchObject({ cancel: true, title: "", id: Array.from({ length: 20 }, (_, i) => `t:r${i}:Due`) });
+    expect(r.slice(1).map((x) => x.cancel)).toEqual(Array(8).fill(false));
+  });
+  it("a date property that was deleted takes its reminders with it", () => {
+    const l = dbBlock("t", "Tasks", { Task: P("Task", "title") }, [row("a", { Task: t("Rent") })], { reminders: [{ property: "Due" }] });
+    expect(reminders([{ id: "n", children: [l] }], NOW)).toMatchObject([{ id: ["t:a:Due"], cancel: true }]);
+  });
+  it("its synced blocks are not offered to other notes, nor pasted into them", () => {
+    const a = { id: "a", title: "A", locked: true, children: syncMake([make("paragraph", "Secret")], "none") }, own = syncMake(a.children, a.children[0].id), src = own[0].id, locked = { ...a, children: own };
+    expect(syncSources([locked])).toEqual([]);
+    expect(syncPaste([locked, { id: "b", children: [] }], "b", src)).toBeUndefined();
+    expect(syncPaste([locked], "a", src)).toHaveLength(2); // inside the note itself it still works
   });
 });
 

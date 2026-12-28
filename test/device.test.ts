@@ -565,22 +565,6 @@ describe("media files travel through the folder", () => {
     });
   });
 
-  it("conflicts: the list an older build kept on one device moves into the synced history, and another device lists it too", async () => {
-    disk.folder = memory();
-    const web = await device("web"), phone = await device("ios"), old = { app: "notes", path: "notes/title", other: "kept text", at: Date.now() - 5 * 864e5 };
-    await web(async ({ library }) => {
-      localStorage.setItem("utopia:conflicts", JSON.stringify([old]));
-      expect(library.conflicts()).toMatchObject([old]);
-      await library.syncFolder();
-      expect(localStorage.getItem("utopia:conflicts")).toBeNull();
-      expect(library.conflicts()).toMatchObject([old]);
-    });
-    await phone(async ({ library }) => {
-      await library.syncFolder();
-      expect(library.conflicts()).toMatchObject([old]);
-    });
-  });
-
   it("a device whose clock is days ahead: the inbox says so, once", async () => {
     disk.folder = memory();
     const web = await device("web"), phone = await device("ios"), pkg = parsePackage(JSON.parse(readFileSync("apps/audio-loop.utopia.json", "utf8"))), title = "Your devices' clocks disagree";

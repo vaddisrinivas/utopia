@@ -90,7 +90,23 @@ describe("link, token and OAuth import paths", () => {
   });
 });
 
+it("a relation with more links than a query gives is read to the end", async () => {
+  const link = (n: number) => ({ id: `t${n}` }), asked: string[] = [];
+  const api = { req: async (method: string, path: string) => {
+    asked.push(`${method} ${path}`);
+    if (path.startsWith("/databases/d/query")) return { results: [{ object: "page", id: "r", properties: { Tasks: { id: "rel", type: "relation", relation: [link(0)], has_more: true } } }], has_more: false };
+    if (path.startsWith("/pages/r/properties/rel")) return path.includes("start_cursor") ? { results: [{ relation: link(2) }], has_more: false } : { results: [{ relation: link(0) }, { relation: link(1) }], has_more: true, next_cursor: "n" };
+    return path.startsWith("/blocks") ? { results: [], has_more: false } : { object: "database", id: "d", properties: {} };
+  } } as never;
+  expect((await readDatabase(api, "d")).rows[0].properties.Tasks).toMatchObject({ relation: [link(0), link(1), link(2)] });
+});
+
 describe("export", () => {
+  it("a database app sends the rows as they are now, not as they were imported", () => {
+    const app = notionToApps(load("budget.json"))[0] as any, now = structuredClone(app.messages[0].createSurface.dataModel), db = Object.values(now.notion.databases)[0] as any;
+    db.rows = [...db.rows, { ...db.rows[0], id: "added-since" }];
+    expect(appsToNotionJson([app], () => now).databases[0].rows).toEqual(db.rows);
+  });
   it("Export Notion JSON: a Notion app returns its objects; any other app's lists become databases", () => {
     const x = load("budget.json");
     expect(bytes(appsToNotionJson(notionToApps(x) as never))).toBe(bytes(x));

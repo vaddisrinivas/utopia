@@ -19,6 +19,7 @@ const { applyYaml } = await import("@utopia/runner/automation");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { scope } = await import("../src/shell/capabilities");
 await import("../src/shell/sys/flows");
+await import("../src/shell/sys/inbox");
 
 type Row = Record<string, unknown>;
 const pkg = parsePackage(JSON.parse(readFileSync("apps/workflows.utopia.json", "utf8")));
@@ -155,4 +156,21 @@ it("a Workflows app already changed before this version: its running rules go on
   await tick();
   restart();
   expect(heldFlows().map((f) => f.id)).toEqual(["after"]);
+});
+
+it("how a send ended is read in the person's language, in the runs, the inbox and an AI error", async () => {
+  const { hook, LEFT, UNSURE } = await import("@utopia/util/say"), { howToFix } = await import("@utopia/util/failure"), was = hook.w;
+  const words = (l: string) => JSON.parse(readFileSync(`src/shell/strings/words/${l}.json`, "utf8")) as Record<string, string>, de = words("de");
+  for (const l of ["ar", "de", "es", "fr", "hi", "id", "ja", "kn", "mr", "pt", "ru", "ta", "te", "zh"]) for (const s of [LEFT, UNSURE]) expect([l, words(l)[s] ?? s]).not.toEqual([l, s]);
+  hook.w = (s) => de[s] ?? s;
+  try {
+    for (const s of [LEFT, UNSURE]) {
+      store.set("utopia:flowRuns", JSON.stringify([{ at: Date.now(), by: "event", flow: "Order", item: "", ok: false, text: `Shelf said 500: ${s}` }]));
+      library.note({ app: "workflows", title: "Order failed", body: `Shelf said 500: ${s}` });
+      const seen = JSON.stringify([(scope(["flows"], true).state().flows as unknown as { runs: unknown[] }).runs, scope(["inbox"], true).state().inbox]);
+      expect(seen.split(`Shelf said 500: ${de[s]}`)).toHaveLength(3); // once in the runs, once in the inbox
+      expect(seen).not.toContain(s);
+    }
+    expect(howToFix(new Error(`fetch failed: ${UNSURE}`), true)).toBe(`${de["No internet connection."]} (${de[UNSURE]})`); // not "try again, nothing was lost"
+  } finally { hook.w = was; }
 });

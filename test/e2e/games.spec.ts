@@ -6,7 +6,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { Browser, BrowserContext, Frame, Page } from "@playwright/test";
+import type { Browser, BrowserContext, ElementHandle, Frame, Page } from "@playwright/test";
 import { relay, test, url } from "./fixtures";
 
 test.describe.configure({ timeout: 600_000 });
@@ -81,11 +81,13 @@ const persisted = (p: Page, key: string, text: string) => until(p, `(async () =>
   }
   return false;
 })()`, 20000);
+/** The game itself: the shell's own frame (public/game-frame.html). */
+const inShell = async (h: ElementHandle) => (await (await (await h.contentFrame())!.waitForSelector("iframe", { timeout: 60000 })).contentFrame())!;
 /** The running game's frame, once the shim is in it. */
 async function frameOf(p: Page): Promise<Frame> {
   const h = await p.locator('iframe[title="Game"]').elementHandle({ timeout: 90000 }).catch(async (e) => { throw new Error(`no game frame (${line(e)}); frames on the page: ${await p.locator("iframe").count()}; at ${p.url().slice(0, 90)}; it shows: ${(await p.getByRole("button").allTextContents()).filter(Boolean).slice(-3).join(" | ")} ${((await body(p)).replace(/\s+/g, " ").match(/(Couldn't|doesn't|Nothing was added|isn't)[^.]*\./)?.[0] ?? "")}`); });
   must(h, "no game frame on the page");
-  const f = (await h!.contentFrame())!;
+  const f = await inShell(h!);
   await f.waitForFunction(() => !!(window as unknown as { utopia?: { save?: unknown } }).utopia?.save && document.readyState !== "loading");
   return f;
 }
@@ -164,7 +166,7 @@ step("render: every game in the catalog draws pixels, and a reloaded frame draws
     await openFromDiscover(u.page, g.name);
     await u.page.getByRole("button", { name: /^(Add and play|Play)$/ }).click();
     const h = await u.page.locator('iframe[title="Game"]').elementHandle();
-    const f = (await h!.contentFrame())!;
+    const f = await inShell(h!);
     await f.waitForFunction(() => document.readyState !== "loading" && document.body.children.length > 0, undefined, { timeout: 60000 });
     await drawn(u.page, g.name);
     if (g.name === "Board") { // the board's own canvas, not just the page behind it

@@ -38,3 +38,45 @@ describe("wear workout", () => {
     expect(kt("Workout")).not.toContain("override fun onDestroy");
   });
 });
+
+describe("an erase from the phone (Wear)", () => {
+  const erase = kt("Phone").slice(kt("Phone").indexOf("private fun erase("));
+  it("lets go of the engine and the workout before the files go, on the thread that writes them", () => {
+    expect(erase).toMatch(/Watch\.forget \{[^\n]*\n\s*Track\.drop\(ctx\)\n\s*ctx\.filesDir\.listFiles/);
+    expect(kt("Apps")).toMatch(/fun forget\(erase: \(\) -> Unit\) = onMain \{ h = 0L;[^\n]*openId = null; erase\(\); redraw/);
+  });
+  it("a reading that comes after a workout was dropped or saved writes nothing", () => {
+    expect(kt("Workout")).toContain("app?.takeIf { listening } ?: return");
+    for (const f of ["fun drop(", "fun save("]) expect(kt("Workout").slice(kt("Workout").lastIndexOf(f)).split("\n    }")[0]).toContain("hush(ctx)");
+  });
+});
+
+describe("the Wear app says and shows what is so", () => {
+  it("a workout's time ticks while it runs and stands still from End on", () => {
+    expect(kt("Workout")).toMatch(/LaunchedEffect\(phase\) \{ while \(phase == "running"\) \{ Track\.tick\(\)/);
+    expect(kt("Workout")).toMatch(/fun tick\(\) \{ if \(phase == "running" && !asking\) seconds =/);
+    expect(kt("Workout")).toContain('seconds = o.optLong("seconds")');
+  });
+  it("a workout Health Services no longer runs (an empty battery) ended where it was last written, and an erase ends one from before a restart", () => {
+    const w = kt("Workout");
+    expect(w).toMatch(/asking = true[\s\S]*getCurrentExerciseInfoAsync\(\)[\s\S]*OWNED_EXERCISE_IN_PROGRESS[\s\S]*if \(!runs && phase == "running"\) \{ hush\(ctx\); phase = "ended"; write\(ctx\)/);
+    expect(w).toMatch(/fun drop\(ctx: Context\) \{\n\s*restore\(ctx\)[^\n]*\n\s*if \(phase == "running"\)/);
+  });
+  it("an unpaired watch opens the app built in, not one sent long ago", () => expect(kt("Apps")).toContain("bundled == null || Mailbox.fed(ctx)"));
+  it("so does one whose phone says it holds another pairing, or none; nothing is deleted", () => {
+    expect(kt("Phone")).toContain('m.getString("paired")?.let { Mailbox.heard(this, it) }');
+    expect(kt("Mailbox")).toMatch(/fun fed\(ctx: Context\): Boolean = pairing\(ctx\)\?\.optString\("room"\)\?\.let \{ it == prefs\(ctx\)\.getString\("phone", it\) \} \?: false/);
+    expect(/fun heard\(.*/.exec(kt("Mailbox"))![0]).not.toMatch(/remove|delete|clear/);
+  });
+  it("a timer or alarm that ends buzzes for ten seconds whether or not it may show a notification, and is set again after an update", () => {
+    const done = kt("Ops").slice(kt("Ops").indexOf("class TimerDone"));
+    expect(done.match(/^ *Ops\.ring\(ctx\)$/gm)).toHaveLength(2);
+    expect(done.indexOf("Ops.hush(ctx)")).toBeLessThan(done.indexOf("nm.cancel(1)"));
+    expect(/<receiver android:name="\.Rearm"[^]*?<\/receiver>/.exec(manifest)![0]).toContain("android.intent.action.MY_PACKAGE_REPLACED");
+  });
+  it("keeps listening after End until the last readings came", () => expect(kt("Workout")).toMatch(/phase == "ended" && update\.exerciseStateInfo\.state\.isEnded\) hush/));
+  it("a new glance redraws each app's tile", () => { for (let i = 0; i < 6; i++) expect(kt("Phone")).toContain(`AppTile${i}::class.java`); });
+  it("asks held for the relay go back to the phone link when it ends", () => expect(kt("Mailbox")).toMatch(/remove\("pending"\)\.apply\(\)\n\s*Phone\.again\(ctx, left\)/));
+  it("runs the version of an app the phone sent before the one built in", () => expect(kt("Apps")).toContain('call(ctx, "open", sent ?: bundled ?: return'));
+  it("the tile's Speak works while Today is open", () => expect(kt("Today")).toMatch(/onNewIntent\(intent: Intent\)[^\n]*speak\(\)/));
+});

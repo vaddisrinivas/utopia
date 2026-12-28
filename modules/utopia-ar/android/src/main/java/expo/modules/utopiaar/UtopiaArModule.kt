@@ -18,14 +18,16 @@ class ArImage : Record {
   @Field val width: Float = 0.1f
 }
 
-/** The native AR view (packages/native/arNative.ts): `files` (a glb per anchor), `images` to track, `planes`, `gestures`; events `onTap` (a node's id) and `onStatus`. */
+/** The native AR view (src/parts/ar/view.ts): `files` (a glb per anchor), `images` to track, `planes`, `gestures`; events `onTap` (a node's id) and `onStatus`. */
 class UtopiaArModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("UtopiaAr")
     // "ready", "install" (ARCore can be installed from the Play Store; the view asks) or "no"
     AsyncFunction("support") {
       val context = appContext.reactContext ?: return@AsyncFunction "no"
-      when (ArCoreApk.getInstance().checkAvailability(context)) {
+      var found = ArCoreApk.getInstance().checkAvailability(context)
+      for (i in 0 until 15) { if (!found.isTransient) break; Thread.sleep(200); found = ArCoreApk.getInstance().checkAvailability(context) } // the first ask of a new install is still being looked up
+      when (found) {
         ArCoreApk.Availability.SUPPORTED_INSTALLED -> "ready"
         ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD, ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED -> "install"
         else -> "no"
@@ -46,6 +48,12 @@ class UtopiaArModule : Module() {
       val back = store.load(key, scope)
       store.remove(key, scope)
       if (back != null && back.reference == frame.reference && back.offset.contentEquals(frame.offset)) "ok" else "read back differs"
+    }
+    // Erasing (packages/native/erase.ts): every room's frame; how many are still there
+    AsyncFunction("wipe") {
+      val dir = java.io.File((appContext.reactContext ?: throw IllegalStateException("Utopia is not running")).filesDir, "utopia-ar")
+      dir.deleteRecursively()
+      if (dir.exists()) 1 else 0
     }
     AsyncFunction("saveWorld") { UtopiaArView.active?.get()?.saveWorld() ?: false }
     View(UtopiaArView::class) {

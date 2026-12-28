@@ -1,10 +1,11 @@
 // The `script` op runs only in the QuickJS sandbox (ADR 0114): pure data in, JSON out, nothing of the host, bounded, no state kept.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { runJs } from "@utopia/tools/chef-g-p-jsrun";
 import "./sandbox";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const run = async (script: string, args: unknown = {}) => {
   const toasts: string[] = [];
@@ -60,7 +61,7 @@ describe("shipped scripts", () => {
     if (o.op === "script") found.push({ app, body: o.body!, args: Object.keys(o.args ?? {}) });
     Object.values(v).forEach((x) => walk(app, x));
   };
-  for (const f of readdirSync("apps").filter((f) => f.endsWith(".utopia.json"))) walk(f, JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia?.actions);
+  for (const f of keptFiles()) walk(f, JSON.parse(readFileSync(`apps/${f}`, "utf8")).utopia?.actions);
 
   // The old interpreter is the reference (the tools pack still ships it as the person's own playground).
   it("give the same answers as the interpreter did", async () => {
@@ -125,4 +126,10 @@ describe("the code tool", () => {
     const app = { name: "A", utopia: { id: "a", uses: ["javascript-playground"] } } as never;
     expect(mayCall("a", "javascript-playground", app)).toMatch(/script step/);
   });
+});
+
+it("on a phone code is refused the first time too, before the native sandbox is loaded", async () => {
+  const { runProgram } = await import("@utopia/runtime/wasm/program");
+  vi.stubGlobal("navigator", { product: "ReactNative" });
+  try { expect(JSON.stringify(await runProgram("1 + 1", {}))).toContain("on phones yet"); } finally { vi.unstubAllGlobals(); }
 });

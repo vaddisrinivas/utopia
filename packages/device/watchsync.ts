@@ -13,6 +13,8 @@ type Obj = Record<string, Json>;
 export type Io = {
   /** The app's data on this phone (undefined: none, or a locked app: nothing here reads a sealed app). */
   data(app: string): Obj | undefined;
+  /** Whether the app is installed here; one with no data yet reads as undefined above, like one that is gone. */
+  has?(app: string): boolean;
   /** False: this device couldn't store it. */
   save(app: string, data: Obj): boolean | void;
   /** The phone's own small store (localStorage). */
@@ -31,16 +33,19 @@ const baseOf = (io: Io, app: string) => { const b = JSON.parse(io.get(baseKey(ap
 const readable = (io: Io, app: string) => { const d = io.data(app); return d?.$locked ? undefined : d; }; // a shut app reads as {$locked}: that is not its data
 
 /** An app's data from the watch (the text of its `sync` letter), joined into the phone's. Returns whether the watch should hear the phone's copy back (the phone has something it lacks). */
-export function fromWatch(io: Io, app: string, text: string, now = Date.now()): boolean {
+export const fromWatch = (io: Io, app: string, text: string, now = Date.now()): boolean => join(io, app, text, now) === true;
+/** The same; null when this phone couldn't store it. */
+function join(io: Io, app: string, text: string, now = Date.now()): boolean | null {
   const all = readable(io, app), mine = all && withoutDemo(all as never) as Obj; // sample rows stay on the phone (ADR 0077): neither sent nor taken back
   let theirs: Json;
   try { theirs = JSON.parse(text); } catch { return false; }
-  if (!all || !mine || !isObj(theirs) || late(io, app, theirs)) return false;
+  if (!all || !mine) return io.data(app) || io.has?.(app) ? null : false; // locked, or nothing in it yet: later; no longer on this phone: nothing to wait for
+  if (!isObj(theirs) || late(io, app, theirs)) return false;
   theirs = withoutDemo(theirs as never) as Obj;
   const base = baseOf(io, app), r = mergeData(known(io, app, theirs, base), mine, theirs as Obj, "mine");
   if (wipes(mine, r.data)) io.backup(app);
   const next: Obj = { ...Object.fromEntries(Object.entries(mine).filter(([k]) => k.startsWith("$"))), ...r.data };
-  if (JSON.stringify(next) !== JSON.stringify(mine) && io.save(app, restoreDemo(next as never, all as never) as Obj) === false) return false;
+  if (JSON.stringify(next) !== JSON.stringify(mine) && io.save(app, restoreDemo(next as never, all as never) as Obj) === false) return null;
   io.set(baseKey(app), JSON.stringify(r.base)); // agreed only once it is stored
   heard(io, app, theirs, base, r.base);
   const found = [...r.clashes, ...fromIts(io, app, (theirs as Obj).$conflicts, r.clashes)].filter((c) => !SCREEN.includes(c.path[0]!)); // the screen's own state is nobody's edit
@@ -77,9 +82,9 @@ export function fromParts(io: Io, q: ReturnType<typeof outbox>, raw: string): { 
   let id = "";
   try { id = String(JSON.parse(raw).id); } catch { return null; }
   if (io.data(id)?.$locked) return null; // not taken and not acknowledged: the watch sends it again
-  const t = takeData(io, raw, JSON.parse(io.get(baseKey(id)) || "null"));
-  if (!t) return null;
-  return { ack: t.ack, reply: t.theirs ? fromWatch(io, t.app, t.theirs) : false };
+  let reply: boolean | null = false;
+  const t = takeData(io, raw, JSON.parse(io.get(baseKey(id)) || "null"), (theirs) => (reply = join(io, id, theirs)) !== null);
+  return t && { ack: t.ack, reply: !!reply };
 }
 
 /** The app files the watch has not got yet: `[id, rev, letters]`, for each app listed (its file as JSON) that fits a wrist (a few dozen letters). `sent` is what was delivered, by app. */

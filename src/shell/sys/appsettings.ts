@@ -2,13 +2,15 @@
 // this is what it reads (its options, permissions, background runs, data, about) and the few ops it runs. It never changes a shell setting.
 import { stayedBehind } from "@utopia/device/shipped";
 import { real } from "@utopia/runtime/demoData";
-import { Platform } from "react-native";
+import { isIOS } from "@utopia/util/platform";
 import type { JsonObject } from "@utopia/a2ui";
 import { byRecord } from "@utopia/sync/conflicts";
 import { runHeadless } from "@utopia/runner/headless";
 import { scheduleText, whileOpen } from "@utopia/runner/schedule";
 import { sendFile } from "@utopia/sync/files";
+import { kept } from "@utopia/device/mediaStore";
 import { toast } from "@utopia/core/ui";
+import { hasLocked, showData } from "@utopia/runtime/shut";
 import { shownFor } from "@utopia/native/deviceModule";
 import { isLocked, isShut, unlock } from "@utopia/sync/applock";
 import { osSearchAvailable, phoneFind } from "@utopia/sync/osSearch";
@@ -65,11 +67,11 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       switches: [
         ...one(ask.length, sw("grant", "", all ? w("Allowed to use everything it asks for") : w("Allow everything it asks for"), all, ask.map((l) => `• ${l}`).join("\n") + (granted ? "" : `\n${w("It asks when you open it.")}`))),
         ...switchable(permsAsked(u)).map((p) => sw("perm", p, w("{name} can use {p2}", { name, p2: nameOf(p) }), granted && !open_.includes(`permissions:${p}`) && !perms.isDenied(id, p), week[p] ? w("Used {n} times this week", { n: week[p] }) : "")),
-        ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, w("Reads {app} › {key}", { app: nm(library.get(src), src), key }), !open_.includes(`uses:${x}`) && !links.isOff(id, x), w("another app's data")); }),
+        ...(u.uses ?? []).map((x) => { const [src, key] = x.split("/"); return sw("read", x, key ? w("Reads {app} › {key}", { app: nm(library.get(src), src), key }) : w("{name} can use {p2}", { name, p2: x }), !open_.includes(`uses:${x}`) && !links.isOff(id, x), key ? w("another app's data") : ""); }), // no key: an offline tool, not an app
         ...open_.filter((x) => !hasSwitch(x)).map((x) => sw("open", x, asked(pkg, library.addedAsks(id, [x])).join(" · "), false)), // new with an update, off until switched on here or asked at its first use
         ...one(u.assistant ? 1 : 0, sw("notes", "", w("{name} can add its own AI notes and skills", { name }), assistantAccepted(id), w("Fenced as data; it cannot change permissions or skip a tap"))),
         sw("flows", "", w("Workflows can use {name}", { name }), library.flows(id), w("Rules in Workflows may read its new items and add items to it")),
-        ...one((Platform.OS === "ios" || osSearchAvailable()) && !shownFor(id) && !isGameApp(id), sw("find", "", w("Find {name}'s items in this device's search"), phoneFind().on.includes(id), w("Titles become visible in the system's search to anyone using the unlocked device, with one detail each. Turning this off takes them out."))),
+        ...one((isIOS() || osSearchAvailable()) && !shownFor(id) && !isGameApp(id), sw("find", "", w("Find {name}'s items in this device's search"), phoneFind().on.includes(id), w("Titles become visible in the system's search to anyone using the unlocked device, with one detail each. Turning this off takes them out."))),
         ...one(callable([pkg]).length, sw("links", "", w("Links can run {name}'s actions", { name }), linksOn(id), w("A link may run its actions without opening it"))),
         ...(["logs", "crashes", "traces"] as const).map((k) => sw("obs", k, w(OBS[k]), enabled(id).includes(k), w("Kept on this device only; one tap shares a stripped report"))),
         ...accounts.map((key) => sw("acct", key, w("{name} can use {key}", { name, key }), appsFor(key).includes(id), w("An outside account it called this week"))),
@@ -83,6 +85,7 @@ provide("appsettings", "The route's app (`?id`) as one settings page: its own op
       sync: `${stateLabel(st, id)}${st.state === "device" ? ` · ${w("Sync is a setting for your whole library: Settings → Sync")}` : ""}`,
       conflicts: one(open, { title: w("Conflicts ({n})", { n: open }), to: `/conflicts?app=${id}` }),
       report: one(enabled(id).length, {}),
+      zip: one(csvLists(pkg, library.data(id)).length),
       exports: csvLists(pkg, library.data(id)).map((l) => ({ list: l, label: `${w("Export a list as CSV")}: ${l}`, importLabel: `${w("Import CSV")}: ${l}` })),
       update: updateNote(id),
       publisher: by.text, verified: by.ok ? "verified-user" : "gpp-maybe",
@@ -129,17 +132,25 @@ ops("appsettings", {
   original: ["Show the route's app in its original language again", "", (_a, p) => (forget(idOf(p)), tell())],
   report: ["Share the route's app's report: its kept logs, crashes and traces, stripped of values", "", async (_a, p) => { const id = idOf(p); await sendFile(`${id}-report.txt`, report(id), "text/plain"); }],
 });
+/** Said when entries locked one by one stay here. */
+const heldBack = (id: string, all: JsonObject | undefined) => (hasLocked(id, all) ? [w("locked entries")] : []);
 /** One sentence naming what the exported list's file does not hold; nothing when it holds it all. */
-const notInFile = (pkg: UtopiaPackage, data: JsonObject | undefined, list: string) => {
+const notInFile = (pkg: UtopiaPackage, all: JsonObject | undefined, data: JsonObject | undefined, list: string) => {
   const l = exportLoss(pkg, data, list), title = (k: string) => k.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
-  const what = [...(l.pictures ? [w("pictures")] : []), ...(l.files ? [w("files")] : []), ...l.lists.map((k) => w("the list {name}", { name: title(k) })), ...l.fields.map((name) => w("the field {name}", { name }))];
+  const what = [...heldBack(pkg.utopia.id, { [list]: all?.[list] ?? null }), ...(l.pictures ? [w("pictures")] : []), ...(l.files ? [w("files")] : []), ...l.lists.map((k) => w("the list {name}", { name: title(k) })), ...l.fields.map((name) => w("the field {name}", { name }))];
   return what.length ? `. ${w("Not in this file: {what}.", { what: what.join(", ") })}` : "";
 };
 ops("library", {
+  exportZip: ["Export everything an app keeps as one ZIP: pages as Markdown, lists as CSV, with their pictures and files", "id:string", async (a) => {
+    const pkg = library.get(String(a.id))!, id = pkg.utopia.id;
+    const { bytes, left, held } = await unlockFirst(id, async () => { const all = real(pkg, library.data(id)), d = showData(id, "sent", all) ?? {}; return { ...(await (await import("./zipOut")).zipOut(pkg, d, (n) => kept.get(n))), held: heldBack(id, all) }; });
+    const pics = left.filter((n) => /\.(png|jpe?g|gif|webp|heic|avif)$/i.test(n)), what = [...held, ...(pics.length ? [w("pictures")] : []), ...(left.some((n) => n.includes(".") && !pics.includes(n)) ? [w("files")] : []), ...(left.includes("sketch") ? [w("drawings")] : [])];
+    if (await sendFile(`${id}.zip`, bytes, "application/zip")) toast(w("Exported {l}", { l: nm(pkg) }) + (what.length ? `. ${w("Not in this file: {what}.", { what: what.join(", ") })}` : ""));
+  }],
   export: ["Export one of an app's lists as a CSV file", "id:string list:string", async (a) => {
     const pkg = library.get(String(a.id))!, list = String(a.list);
     let left = "";
-    const text = await unlockFirst(pkg.utopia.id, () => { const d = real(pkg, library.data(pkg.utopia.id)); left = notInFile(pkg, d, list); return exportCsv(pkg, d, list); });
+    const text = await unlockFirst(pkg.utopia.id, () => { const all = real(pkg, library.data(pkg.utopia.id)), d = showData(pkg.utopia.id, "sent", all); left = notInFile(pkg, all, d, list); return exportCsv(pkg, d, list); });
     if (await sendFile(csvName(pkg, list), text, "text/csv")) toast(w("Exported {l}", { l: list }) + left);
   }],
 });

@@ -20,7 +20,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/practice days"
+        "@path": "/view/counted"
        },
        "search": {
         "@path": "/ui/q"
@@ -33,7 +33,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/practice days"
+      "@path": "/view/counted"
      }
     }
    },
@@ -44,7 +44,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/practice days"
+        "@path": "/view/counted"
        },
        "field": "mins"
       }
@@ -59,7 +59,7 @@
       "@call": "avg",
       "args": {
        "list": {
-        "@path": "/practice days"
+        "@path": "/view/counted"
        },
        "field": "mins"
       }
@@ -71,7 +71,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/practice days"
+      "@path": "/view/counted"
      },
      "where": {
       "done": true
@@ -82,7 +82,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/practice days"
+      "@path": "/view/counted"
      },
      "date": "day",
      "days": 14
@@ -92,7 +92,7 @@
     "@call": "count",
     "args": {
      "list": {
-      "@path": "/practice days"
+      "@path": "/view/counted"
      },
      "above": {
       "day": {
@@ -129,6 +129,46 @@
         "days": 7
        }
       }
+     }
+    }
+   },
+   "/view/s/streak": {
+    "@call": "streak",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "where": {
+        "done": true
+       }
+      }
+     },
+     "date": "day"
+    }
+   },
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/practice days"
+     },
+     "field": "mins",
+     "add": {
+      "@path": "/tally"
+     }
+    }
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
      }
     }
    }
@@ -178,11 +218,40 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "remind": {
+           "@path": "/draft/remind"
           }
          }
         }
        ],
        "else": [
+        {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/mins"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/mins"
+            }
+           }
+          }
+         ]
+        },
         {
          "patch": "/practice days",
          "id": {
@@ -192,9 +261,6 @@
           "day": {
            "@path": "/draft/day"
           },
-          "mins": {
-           "@path": "/draft/mins"
-          },
           "done": {
            "@path": "/draft/done"
           },
@@ -203,6 +269,9 @@
           },
           "code": {
            "@path": "/draft/code"
+          },
+          "remind": {
+           "@path": "/draft/remind"
           }
          }
         }
@@ -250,6 +319,13 @@
           "body": "Daily Practice Streak reminder",
           "at": {
            "@path": "/draft/day"
+          },
+          "follows": true,
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "scalebook-streak:🔥 ${/draft/day}"
+           }
           }
          }
         },
@@ -290,12 +366,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/practice days"
+        "@path": "/view/counted"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/mins"
      }
     },
     {
@@ -478,24 +560,131 @@
    ],
    "bump": [
     {
-     "patch": "/practice days",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "mins": {
-       "@call": "add",
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": 1
+     }
+    },
+    {
+     "native": "haptic"
+    }
+   ],
+   "count_add": [
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
        "args": {
-        "a": {
-         "@path": "/$event/v"
-        },
-        "b": 1
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": {
+       "@path": "/$event/n"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
        }
       }
      }
     },
     {
-     "native": "haptic"
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@path": "/ui/std/stored"
+      }
+     }
+    },
+    {
+     "patch": "/practice days",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
     }
    ]
   },
@@ -503,11 +692,25 @@
    "practice days": {
     "day": "date",
     "mins": "number",
-    "done": "bool"
+    "done": "bool",
+    "remind": "bool",
+    "counted": "text"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "once": "text",
+    "was": "number"
    }
   },
   "top": {
    "widget": [
+    {
+     "label": "Streak",
+     "value": "/view/s/streak"
+    },
     {
      "label": "Practice days",
      "value": "/view/s/count"
@@ -516,12 +719,17 @@
      "label": "Practised",
      "value": "/view/s/done",
      "of": "/view/s/count"
-    },
-    {
-     "label": "Total Minutes",
-     "value": "/view/s/total",
-     "unit": "min"
     }
+   ],
+   "x-utopia-reminds": {
+    "practice days": {
+     "on": "day",
+     "title": "day",
+     "done": "done"
+    }
+   },
+   "blocks": [
+    "counting"
    ]
   },
   "permissions": [
@@ -575,9 +783,12 @@
        "heard": "",
        "added": "",
        "found": {},
-       "day": ""
+       "day": "",
+       "was": 0,
+       "std": {}
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -585,6 +796,7 @@
        "component": "Column",
        "children": [
         "head",
+        "ap",
         "tip",
         "stats",
         "trend",
@@ -657,9 +869,9 @@
        "id": "stats",
        "component": "Row",
        "children": [
+        "st_streak",
         "st_count",
-        "st_done",
-        "st_total"
+        "st_done"
        ]
       },
       {
@@ -755,7 +967,7 @@
        "component": "Heatmap",
        "title": "Practice days by day",
        "data": {
-        "@path": "/practice days"
+        "@path": "/view/counted"
        },
        "dateKey": "day",
        "weeks": 12
@@ -928,7 +1140,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/practice days"
+            "@path": "/view/counted"
            }
           }
          },
@@ -951,6 +1163,26 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "st_streak",
+       "component": "Stat",
+       "label": "Streak",
+       "value": {
+        "@path": "/view/s/streak"
+       }
+      },
+      {
+       "id": "ap",
+       "component": "CountQuestion",
+       "rows": "/view/apart",
+       "title": {
+        "@path": "day"
+       },
+       "count": {
+        "@path": "mins"
+       },
+       "run": "count_is"
       }
      ]
     }
@@ -1375,7 +1607,8 @@
    "computed",
    "lists",
    "actions",
-   "widget"
+   "widget",
+   "x-utopia-reminds"
   ],
   "rootOrder": [
    "name",
@@ -1393,7 +1626,18 @@
       "day": "2026-01-01",
       "mins": 0,
       "done": false,
-      "remind": false
+      "remind": false,
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

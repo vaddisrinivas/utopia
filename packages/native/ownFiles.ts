@@ -5,7 +5,7 @@ import { raw } from "@utopia/device/device";
 import { doc } from "@utopia/device/mediaStore";
 import { fileOf, filesIn } from "@utopia/sync/folder";
 import { library } from "@utopia/util/libraryPort";
-import { isWeb } from "@utopia/util/platform";
+import { isIOS, isWeb } from "@utopia/util/platform";
 import { UserError } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
 
@@ -29,6 +29,12 @@ const under = (dir: string, uri: string) => {
   } catch { return ""; } // error-ok: not a readable address, so not in the folder
 };
 const inDocs = (uri: string) => under(doc("x").uri.slice(0, -1), uri);
+/** An iPhone moves Utopia's folder with an update: a file kept there under its name (a recording too big to sync) is found where the folder is now. */
+export const sinceMoved = (v: unknown): unknown => {
+  if (typeof v === "string") return isIOS() ? v.replace(/^file:.*\/Containers\/Data\/Application\/[^/]+\/Documents\/(file-[a-z0-9-]+-\d+\.[^/?#]*)$/, (_, n: string) => doc(n).uri) : v;
+  if (Array.isArray(v)) return v.map(sinceMoved);
+  return v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sinceMoved(x)])) : v;
+};
 const named = (name: string, app: string, rest: RegExp) => name.startsWith(app) && rest.test(name.slice(app.length));
 const BIG = /^\d+\.[^/]*$/; // after "file-<app>-"
 /** A shared-in file, a large file or tool output from before names carried the app, or another app's. */

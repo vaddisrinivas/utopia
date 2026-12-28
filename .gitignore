@@ -70,7 +70,6 @@ modules/*/android/build/
 !/packages/tools/register.ts
 !/packages/tools/uses.ts
 !/packages/tools/data.ts
-!/packages/tools/pins.ts
 !/packages/tools/host.tsx
 !/packages/tools/host.dom.tsx
 !/packages/tools/host.native.tsx
@@ -95,8 +94,10 @@ brand.json.custom-build-original
 # games: the sealed engine pages are build output (npm run games); games/demo/files/index.html is hand-written and stays tracked
 /games/*/index.html
 /games/board/files/index.html
+/games/board/files/utopia-game.js
 /games/build/files/index.html
 /games/move/files/index.html
+/games/party/files/index.html
 /games/stack/files/index.html
 /games/tap/files/index.html
 .tv-build/

@@ -10,7 +10,7 @@ import { repeatOf, type Repeat } from "@utopia/runtime/package";
 import { digestAt, digestOf, NOTICE_DAYS, overCap, urgencyOf, whyNot, type Urgency } from "@utopia/device/attention";
 import { log } from "@utopia/net/log";
 import { UserError, w } from "@utopia/util/say";
-import { isLocked } from "@utopia/runtime/shut";
+import { isLocked, mayShow } from "@utopia/runtime/shut";
 import { workOf } from "@utopia/net/manage";
 import { heardHere, heldBy, mayOpen, onRules, unasked } from "@utopia/net/rules";
 import { library } from "@utopia/util/libraryPort";
@@ -27,7 +27,7 @@ import { clockOf, DAY, momentOf, nextAfter, step, type Unit } from "@utopia/util
  * shown through the service worker. The Mac app (desktop/mac) holds them as a phone does, so they come with its window closed.
  * Whatever comes due lands in the inbox at its own time, on every platform.
  */
-export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; before?: number; v: string; image?: string; urgency?: Urgency; item?: { list: string; id: string }; wall?: Wall } & Buttons;
+export type Reminder = { app: string; id: string; title: string; body: string; start: number; at: number; repeat?: Repeat; before?: number; v: string; image?: string; urgency?: Urgency; item?: { list: string; id: string }; wall?: Wall; /** when the last one of a locked app or a managed workspace rang: kept a day for its words and its task, which the notification doesn't have, and no reminder any more */ rang?: number } & Buttons;
 /** A repeat's clock times (ADR 0133): no zone = wherever the device is; `in`: the zone the OS triggers were last set in. */
 type Wall = { start: string; next: string; zone?: string; in: string };
 /** A stored wall time that could not be converted here rides along untouched and is written back. */
@@ -36,6 +36,8 @@ type Stored = Reminder & { unread?: Wall };
 type Buttons = { run?: VoiceAsk; done?: string; log?: string };
 type Inbox = (n: Omit<Note, "at">, at: number) => void;
 type Slot = { id: string; at: number; trigger: Notifications.SchedulableNotificationTriggerInput; r: Reminder };
+/** What `settle` ended since the start: Undo brings an item back without its app's actions, so its reminder comes back with it. */
+const ended = new Map<string, Reminder>();
 const KEY = "utopia:reminders", SAID = "utopia:exactAlarmsSaid", CAP = 64;
 const web = () => Platform.OS === "web";
 /** A wall-clock reminder read in the zone the device is in now. One that cannot be converted keeps its stored instants, never costing the others. */
@@ -48,7 +50,7 @@ function inZone(r: Reminder): Stored {
   } catch { /* a zone this device does not know: read as stored, below */ }
   return { ...(rest as Reminder), unread: wall };
 }
-export const reminders = (): Reminder[] => {
+const stored = (): Stored[] => {
   try {
     const l = JSON.parse(ls().getItem(KEY) ?? "[]");
     return Array.isArray(l) ? l.map(inZone) : [];
@@ -56,7 +58,10 @@ export const reminders = (): Reminder[] => {
     return [];
   }
 };
-const save = (l: Reminder[]) => {
+export const reminders = (): Reminder[] => stored().filter((r) => !r.rang);
+const rung = () => stored().filter((r) => r.rang && r.rang > Date.now() - DAY);
+const save = (now: Reminder[], was: Reminder[] = rung()) => {
+  const l = [...now, ...was];
   try {
     if (l.length) ls().setItem(KEY, JSON.stringify(l.map(({ unread, ...r }: Stored) => (unread ? { ...r, wall: unread }
       : r.wall && Number.isFinite(new Date(r.at).getTime()) ? { ...r, wall: { ...r.wall, next: wallOf(r.at, r.wall.zone) } } : r))));
@@ -162,7 +167,7 @@ const phone: Holder = {
   ids: async () => (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
-    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: work(s.r) ? s.r.v : s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency } } } }),
+    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: work(s.r) || isLocked(s.r.app) ? s.r.v : s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency, ...(!work(s.r) && { item: s.r.item }) } } } }),
 };
 const shellHolder = (m: Desktop): Holder => ({
   allow: () => m.call("notify", { ask: true }),
@@ -203,7 +208,7 @@ export function plan(): Promise<void> {
 
 /** Everything due by now goes to the inbox at its own time (a repeat missed for long: its last 10); repeats move on, one-offs go. */
 export function due(now = Date.now()): Reminder[] {
-  const hit: Reminder[] = [];
+  const hit: Reminder[] = [], rang = rung();
   const keep = reminders().flatMap((r) => {
     if (!(r.at <= now)) return [r];
     const times: number[] = [];
@@ -212,9 +217,10 @@ export function due(now = Date.now()): Reminder[] {
     times.slice(-10).forEach((t) => inbox({ app: r.app, title: say.title, body: say.body, key: `${r.app}/${r.id}`, src: { kind: "reminder", id: r.id, due: t, ...(r.repeat && { repeat: Array.isArray(r.repeat) ? "weekdays" : r.repeat }) }, expires: t + NOTICE_DAYS * DAY, ...(r.urgency === "low" && { info: true }) }, t));
     hit.push(veiled(r));
     const next = after(r, now);
+    if (next === undefined && (isLocked(r.app) || work(r))) rang.push({ ...r, rang: now });
     return next === undefined ? [] : [{ ...r, at: next }];
   });
-  if (hit.length) save(keep);
+  if (hit.length || stored().some((r) => r.rang && r.rang <= now - DAY)) save(keep, rang); // also when only a kept word's day is over
   return hit;
 }
 
@@ -244,15 +250,18 @@ async function exact() {
   ]);
 }
 
-/** {"native": "notify"} for `app`: sets a reminder (the same `id` replaces it) or, with `cancel`, removes one. Returns the id, or "past". */
+/** {"native": "notify"} for `app`: sets a reminder (the same `id` replaces it) or, with `cancel`, removes one (or a list of ids). Returns the id, or "past". */
 export async function remind(a: Record<string, unknown>, app: string): Promise<string> {
   const now = Date.now(), list = reminders(), other = (id: string) => (r: Reminder) => r.app !== app || r.id !== id;
   if (a.cancel != null) {
-    save(list.filter(other(String(a.cancel))));
+    const gone = [a.cancel].flat().map(String);
+    gone.forEach((id) => ended.delete(`${app}/${id}`));
+    save(list.filter((r) => r.app !== app || !gone.includes(r.id)));
     await plan();
     return String(a.cancel);
   }
   const id = a.id != null && a.id !== "" ? String(a.id) : `r${now.toString(36)}${shortId(4)}`, repeat = repeatOf(a.repeat);
+  ended.delete(`${app}/${id}`);
   const zone = a.zone != null && a.zone !== "" ? String(a.zone) : undefined; // the app ties it to one zone (ADR 0133)
   if (zone) try { ahead(zone, now); } catch { throw new UserError("\"{zone}\" is not a time zone: use a name like \"Asia/Kolkata\"", { zone }); } // error-ok: ahead() throws only for a zone name the system does not know, which the sentence says
   const bare = zone && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?$/.test(String(a.at)) ? String(a.at) : undefined;
@@ -283,27 +292,34 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
 
 /** Removing an app ends its reminders. */
 export function forgetReminders(app: string) {
-  const list = reminders();
+  for (const [k, r] of ended) if (r.app === app) ended.delete(k);
+  const list = stored(), others = (l: Reminder[]) => l.filter((r) => r.app !== app);
   if (!list.some((r) => r.app === app)) return;
-  save(list.filter((r) => r.app !== app));
+  save(others(reminders()), others(rung()));
   void plan().catch(lost("reminders not set"));
 }
 onRemoved(forgetReminders);
 onWake(plan); // the background run tops the OS up
 
 /** An item's reminder is over when its row is gone or marked done (`done` true, or a `due`/`at` in the past is not enough: only the app's own word counts). */
-const over = (r: Reminder, data: Record<string, unknown>) => {
+const over = (r: Pick<Reminder, "app" | "id" | "item">, data: Record<string, unknown>, pages: () => string) => {
+  const ids = r.app === "notes" ? r.id.split(":") : []; // a database row's in Notes is `block:row:property` (notionLink.ts)
+  if (ids.length > 2) return Array.isArray(data.pages) && !pages().includes(ids[1]!);
   if (!r.item) return false;
   const rows = data[r.item.list];
   if (!Array.isArray(rows)) return false;
   const row = rows.find((x) => x && typeof x === "object" && String((x as { id?: unknown }).id) === r.item!.id) as { done?: unknown } | undefined;
   return !row || row.done === true;
 };
-/** Saved data changed: reminders about an item that is now done or deleted go, and their notices with them (they would be stale news). Returns the ids ended. */
+/** Saved data changed: reminders about an item that is now done or deleted go, and their notices with them (they would be stale news); one whose item is there again comes back. Returns the ids ended. */
 export function settle(app: string, data: Record<string, unknown>, drop: (key: string) => void = () => undefined): string[] {
-  const list = reminders(), gone = list.filter((r) => r.app === app && over(r, data));
-  if (!gone.length) return [];
-  save(list.filter((r) => !gone.includes(r)));
+  let text: string | undefined;
+  const pages = () => (text ??= JSON.stringify(data.pages)), now = Date.now(); // written out once, however many rows have a reminder
+  const list = reminders(), gone = list.filter((r) => r.app === app && over(r, data, pages)), again: Reminder[] = [];
+  for (const [k, r] of ended) if (r.app === app && Array.isArray(data[r.item?.list ?? "pages"]) && !over(r, data, pages)) { ended.delete(k); const at = after(r, now); if (at !== undefined) again.push({ ...r, at }); }
+  if (!gone.length && !again.length) return [];
+  gone.forEach((r) => ended.set(`${app}/${r.id}`, r));
+  save([...list.filter((r) => !gone.includes(r)), ...again]);
   gone.forEach((r) => drop(`${app}/${r.id}`));
   void plan().catch(lost("reminders not set"));
   return gone.map((r) => r.id);
@@ -350,7 +366,7 @@ export async function category(r: Buttons): Promise<string> {
   return !r.run ? REMIND : (await import("@utopia/device/voice")).names(r.run).destructive ? SURE : RUN;
 }
 
-type Remind = Pick<Reminder, "app" | "id" | "title" | "body"> & Buttons;
+type Remind = Pick<Reminder, "app" | "id" | "title" | "body" | "item"> & Buttons;
 /** What a button asks for, as a voice request run as a tap here; null when there is nothing to run (Done on a plain reminder). */
 export function askFor(button: string, r: Remind, said = ""): VoiceAsk | null {
   if (button === "run") return r.run ?? null;
@@ -360,18 +376,37 @@ export function askFor(button: string, r: Remind, said = ""): VoiceAsk | null {
   return null;
 }
 
+/** Sets it again in 10 minutes; whether it stands. With its own words where they are still here: a locked app's notification says only that there is one. */
+/** The reminder itself, as Utopia keeps it: a workspace's and a locked app's is named by its `v` outside Utopia, since an app may put words in an id. */
+const kept = (r: Remind) => { const its = (x: Reminder) => x.app === r.app && (x.id === r.id || `${x.v}k` === r.id); return reminders().find(its) ?? rung().findLast(its); };
+async function snoozed(r: Remind): Promise<boolean> {
+  const was = kept(r), id = `${r.id}~snooze`;
+  const full = { ...r, ...(was && { title: was.title, body: was.body }), ...(was?.item && { item: was.item }) };
+  const data = library.data(r.app) ?? {};
+  if (over({ ...full, id: was?.id ?? r.id }, data, () => JSON.stringify(data.pages))) return true; // its task is done, or its row gone, meanwhile
+  return remind({ ...full, id, inSeconds: SNOOZE_MIN * 60 }, r.app).then(() => reminders().some((x) => x.app === r.app && x.id === id), () => false); // a full storage refuses it without an error
+}
+
+type To = { path?: string; app?: string } | null;
+/** The notification itself tapped: its `path`, else the app the reminder is of, at its entry (useApp finds it, once the app is unlocked). `date` makes the same entry's next one a new address. */
+function at(to: To, r: Remind | undefined, date: number, show: (path: string) => void) {
+  if (to?.path) return show(to.path);
+  if (!to?.app || !library.get(to.app)) return;
+  const was = r && kept(r), item = r?.item ?? was?.item;
+  show(`app/${to.app}?entry=${encodeURIComponent(`${date}:${item ? `${item.list}:${item.id}` : (was?.id ?? r?.id ?? "").replace(/(~snooze)+$/, "")}`)}`);
+}
+
 /**
  * A button pressed: Snooze sets it again in 10 minutes (when that fails it is shown again at once); the rest run their request (voice.ts) as a tap here. A screen in the answer (a
  * confirm screen) opens through `show`; a failure is said in a new notification, since Utopia may be in the background. Phones only.
  */
 async function act(res: Notifications.NotificationResponse, show: (path: string) => void, said: (d: VoiceDone) => void) {
   const c = res.notification.request.content, r = (c.data as { remind?: Remind } | null)?.remind, b = res.actionIdentifier;
-  if (b === Notifications.DEFAULT_ACTION_IDENTIFIER) return void ((c.data as { path?: string } | null)?.path && show((c.data as { path: string }).path));
+  if (b === Notifications.DEFAULT_ACTION_IDENTIFIER) return at(c.data as To, r, res.notification.date, show);
   void Notifications.dismissNotificationAsync(res.notification.request.identifier).catch(() => undefined);
   if (!r) return;
   if (b === "snooze") {
-    const id = `${r.id}~snooze`, set = await remind({ ...r, id, inSeconds: SNOOZE_MIN * 60 }, r.app).then(() => reminders().some((x) => x.app === r.app && x.id === id), () => false); // a full storage refuses it without an error
-    if (set) return;
+    if (await snoozed(r)) return;
     inbox({ app: r.app, title: r.title, body: r.body, key: `${r.app}/${r.id}`, expires: Date.now() + NOTICE_DAYS * DAY }, Date.now()); // not set: the reminder itself comes back now, never nothing
     return void Notifications.scheduleNotificationAsync({ content: { title: r.title, body: r.body, categoryIdentifier: await category(r), data: c.data ?? {} }, trigger: null }).catch(lost("notification not shown"));
   }
@@ -384,7 +419,7 @@ async function act(res: Notifications.NotificationResponse, show: (path: string)
   if (!d.ok) tell(d.text, undefined, ask.app);
 }
 /** Says something now, as a notification; a tap opens `path`. */
-export const tell = (body: string, path?: string, app = "") => void Notifications.scheduleNotificationAsync({ content: { title: BRAND.name, body: workOf(app) ? w("Open it to see") : body, data: path != null ? { path } : {} }, trigger: null }).catch(lost("notification not shown"));
+export const tell = (body: string, path?: string, app = "") => void Notifications.scheduleNotificationAsync({ content: { title: BRAND.name, body: library.get(app) && !mayShow(app, "kept") ? w("Open it to see") : body, data: path != null ? { path } : {} }, trigger: null }).catch(lost("notification not shown"));
 
 /** Start-up: answers notification buttons (and the one pressed while Utopia was closed). Off-phone it does nothing. */
 export function startButtons(show: (path: string) => void, said: (d: VoiceDone) => void) {

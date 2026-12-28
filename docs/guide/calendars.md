@@ -75,7 +75,7 @@ How a sync decides: the newer change wins. An event changed here since the last 
 
 Limits:
 
-- Google: the primary calendar only, up to 12,500 events in the window; with more, the sync stops and changes nothing. A single date you moved in a repeating event stays on this device; Google's own moved dates come in.
+- Google: the primary calendar only, up to 12,500 events in the window; with more, the sync stops and changes nothing. A single date you moved in a repeating event stays on this device; Google's own moved dates come in. A date moved in both places shows Google's day.
 - CalDAV: changes to events made in other apps go back only where the server names each event's file after its id (Radicale and Baïkal do); otherwise that send fails and the sync stops there with the server's reason, and one you delete here comes back. A server that doesn't hand out a whole calendar at its address can't be read.
 - Phone calendar: **Bring in phone calendar** reads 30 days back to a year ahead, at most 500 events; a repeating event counts once. With more than that, the later ones are not read, and nothing on those days is removed.
 - Phone calendar: a change made here isn't written back by itself; use **Phone calendar** in the event.

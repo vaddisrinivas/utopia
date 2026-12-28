@@ -136,7 +136,7 @@ exports[`the watch's tree > draws pictures, progress, stats, dividers and says w
     },
     {
       "t": "fallback",
-      "text": "Plot: open on your phone",
+      "text": "Chart: open on your phone",
     },
     {
       "t": "fallback",

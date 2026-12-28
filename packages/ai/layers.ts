@@ -40,17 +40,19 @@ export const ownLayer = (id: string): Layer => clean((library.get(id)?.utopia as
 export function setOwnLayer(id: string, next: Layer) {
   const a = library.get(id);
   if (!a) throw new Error("No such app");
-  const l = clean(next), u = { ...a.utopia } as Record<string, unknown>;
+  const l = clean({ ...next, prompt: fits(next.prompt, CAP.prompt) }), u = { ...a.utopia } as Record<string, unknown>;
   if (hasLayer(l)) u.assistant = { ...(l.prompt ? { prompt: l.prompt } : {}), ...(l.skills?.length ? { skills: l.skills } : {}) }; else delete u.assistant;
   library.install({ ...a, utopia: u } as typeof a);
 }
 
+/** Text too long to keep is refused, not cut: a throw keeps what was typed. */
+export const fits = (t = "", n: number) => { if (t.length > n) throw new UserError("That is over {n} characters: shorten it first", { n }); return t; };
 /** `list` with `k` added, or replacing the one of its name. A throw keeps the form's typed text: `clean` would drop a ninth or a badly named one unsaid. */
 export function addSkill(list: Skill[] = [], k: Skill): Skill[] {
   const rest = list.filter((x) => x.name !== k.name);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(k.name)) throw new UserError("A skill name is lower-case words joined by dashes.");
   if (rest.length >= CAP.skills) throw new UserError("You can keep {n} skills: remove one first", { n: CAP.skills });
-  return [...rest, k];
+  return [...rest, { ...k, description: fits(k.description, CAP.description), body: fits(k.body, CAP.body) }];
 }
 
 /** `system` plus the person's notes and the app's notes; the app's, being from outside, are fenced as data. Nothing set: `system` itself. */

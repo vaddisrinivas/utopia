@@ -142,3 +142,19 @@ describe("with notifications off", () => {
     expect(n.alert.mock.calls[0]?.[2]?.map((b: { text: string }) => b.text)).toEqual(["Not now", "Open settings"]);
   });
 });
+
+it("an app made from a filled form (forge): one reminder per entry, moved by an edit, gone with the tick, the done mark or the entry", async () => {
+  const { forge } = await import("@utopia/ai/forge"), { v1to2 } = await import("@utopia/spec/src/v1to2"), field = (key: string, type: string, label: string) => ({ key, type, label });
+  const app = parsePackage(v1to2(forge({ id: "bills", name: "Bills", desc: "d", icon: "x", color: "#123456", item: "bill", items: "bills", fields: [field("title", "text", "Title"), field("due", "date", "Due"), field("paid", "bool", "Paid")], seed: [] } as never) as never));
+  m.library.install(app); m.library.grant("bills");
+  const rows = () => ((m.library.data("bills") as { bills?: Row[] } | null)?.bills ?? []), when = () => m.reminders().map((r) => `${r.title} ${new Date(r.at).toISOString().slice(0, 10)}`);
+  const open = () => new AppRuntime(app, structuredClone(m.library.data("bills") ?? initialData(app)), { save: (d) => void m.library.save("bills", d), native: async (kind, args) => (kind === "notify" && !(args as { follows?: boolean }).follows ? m.remind(args as Record<string, unknown>, "bills") : undefined) }, true), run = async (ops: unknown[]) => { await open().run(ops as never, {}); await m.followed(); };
+  const toggle = async (v: boolean) => { const rt = open(); await rt.onAction({ action: { name: "toggle", surfaceId: rt.current, sourceComponentId: "x", timestamp: "", context: { id: rows()[0].id, v } } } as never); await m.followed(); };
+  const save = (d: object) => run([...Object.entries(d).map(([k, v]) => ({ set: `/draft/${k}`, to: v })), { call: "save" }]), edit = (d: object) => run([{ set: "/ui/editing", to: rows()[0].id }, { set: "/draft", to: { ...rows()[0], ...d } }, { call: "save" }]);
+  await save({ title: "Rent", due: later(5), remind: true }); expect(when()).toEqual([`Bills: Rent ${later(5)}`]);
+  await edit({}); expect(when(), "saved again").toEqual([`Bills: Rent ${later(5)}`]);
+  await edit({ title: "Flat", due: later(9) }); expect(when(), "another name and day").toEqual([`Bills: Flat ${later(9)}`]);
+  await toggle(false); expect(when(), "paid").toEqual([]);
+  await toggle(true); expect(when(), "not paid after all").toEqual([`Bills: Flat ${later(9)}`]);
+  await run([{ set: "/ui/editing", to: rows()[0].id }, { call: "remove" }]); expect([rows(), when()]).toEqual([[], []]);
+});

@@ -2,8 +2,7 @@ import * as Clipboard from "expo-clipboard";
 import { toast } from "@utopia/core/ui";
 import { diagnose, type Diagnosis, type Seen } from "@utopia/device/doctor";
 import { ops, provide, system } from "../capabilities";
-import { said } from "../strings/localize";
-import { w } from "../strings/localize";
+import { said, w } from "../strings/localize";
 import { lazyApp } from "./kit";
 const app = lazyApp("doctor");
 let seen: Seen | null = null; // the last refused open/add/join on this device, kept in memory only

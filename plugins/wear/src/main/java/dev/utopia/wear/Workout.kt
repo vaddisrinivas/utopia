@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.DeltaDataType
 import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseLapSummary
+import androidx.health.services.client.data.ExerciseTrackedStatus
 import androidx.health.services.client.data.ExerciseType
 import androidx.health.services.client.data.ExerciseUpdate
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
@@ -61,6 +63,7 @@ class Workout : ComponentActivity() {
     Track.restore(this) // one that was running when this screen (or the app) was closed
     Ambient.attach(this)
     setContent {
+      androidx.compose.runtime.LaunchedEffect(phase) { while (phase == "running") { Track.tick(); kotlinx.coroutines.delay(1000) } }
       Ambient.Frame {
         RotaryColumn(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
           when (phase) {
@@ -85,7 +88,7 @@ class Workout : ComponentActivity() {
     }
   }
 
-  private fun elapsed(): String { val s = Track.seconds(); return "%d:%02d".format(s / 60, s % 60) }
+  private fun elapsed(): String { val s = Track.seconds; return "%d:%02d".format(s / 60, s % 60) }
 
   private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
@@ -136,7 +139,11 @@ class Track : Service() {
     private var app: Context? = null
     private var listening = false
 
-    fun seconds() = (System.currentTimeMillis() - started) / 1000
+    /** How long it has run; from End on, how long it was. */
+    var seconds by mutableLongStateOf(0L)
+      private set
+    private var asking = false // whether the workout on disk still runs
+    fun tick() { if (phase == "running" && !asking) seconds = (System.currentTimeMillis() - started) / 1000 }
     private fun dir(ctx: Context) = File(ctx.filesDir, "workouts").apply { mkdirs() }
     private fun route(ctx: Context) = File(dir(ctx), "current.route")
     private fun meta(ctx: Context) = File(dir(ctx), "current.json")
@@ -144,7 +151,7 @@ class Track : Service() {
 
     private val callback = object : ExerciseUpdateCallback {
       override fun onExerciseUpdateReceived(update: ExerciseUpdate) {
-        val ctx = app ?: return
+        val ctx = app?.takeIf { listening } ?: return
         val m = update.latestMetrics
         m.getData(DataType.HEART_RATE_BPM).lastOrNull()?.let { bpm = it.value.toInt() }
         m.getData(DataType.DISTANCE_TOTAL)?.let { meters = it.total }
@@ -152,6 +159,7 @@ class Track : Service() {
         val points = m.getData(DataType.LOCATION).joinToString("") { "<trkpt lat=\"${it.value.latitude}\" lon=\"${it.value.longitude}\"><ele>${it.value.altitude}</ele></trkpt>" }
         if (points.isNotEmpty()) route(ctx).appendText(points)
         write(ctx)
+        if (phase == "ended" && update.exerciseStateInfo.state.isEnded) hush(ctx) // the last readings came with it
       }
       override fun onLapSummaryReceived(lapSummary: ExerciseLapSummary) {}
       override fun onRegistered() {}
@@ -159,7 +167,9 @@ class Track : Service() {
       override fun onAvailabilityChanged(dataType: androidx.health.services.client.data.DataType<*, *>, availability: Availability) {}
     }
 
-    private fun write(ctx: Context) = meta(ctx).writeText(JSONObject().put("phase", phase).put("start", started).put("seconds", seconds()).put("meters", meters).put("kcal", kcal).toString())
+    private fun write(ctx: Context) { tick(); meta(ctx).writeText(JSONObject().put("phase", phase).put("start", started).put("seconds", seconds).put("meters", meters).put("kcal", kcal).toString()) }
+
+    private fun hush(ctx: Context) { if (!listening) return; listening = false; client(ctx).clearUpdateCallbackAsync(callback) }
 
     private fun listen(ctx: Context) {
       app = ctx.applicationContext
@@ -167,7 +177,7 @@ class Track : Service() {
     }
 
     private fun begin(ctx: Context, type: ExerciseType, location: Boolean) {
-      route(ctx).delete(); bpm = 0; meters = 0.0; kcal = 0.0; started = System.currentTimeMillis()
+      route(ctx).delete(); bpm = 0; meters = 0.0; kcal = 0.0; seconds = 0; started = System.currentTimeMillis()
       val heart = ctx.checkSelfPermission(Ops.HEART) == PackageManager.PERMISSION_GRANTED
       val active = ctx.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
       val data = buildSet<DeltaDataType<*, *>> { if (heart) add(DataType.HEART_RATE_BPM); if (location) add(DataType.LOCATION) }
@@ -181,18 +191,36 @@ class Track : Service() {
       }, ctx.mainExecutor)
     }
 
-    /** What was on disk: after the app was killed, the totals come back and Health Services is heard again. */
+    /** What was on disk: after the app was killed, the totals come back and Health Services is heard again. One it no longer runs (the battery was empty) ended where it was last written. */
     fun restore(ctx: Context) {
       app = ctx.applicationContext
       if (phase != "idle") return
       val o = runCatching { JSONObject(meta(ctx).readText()) }.getOrNull() ?: return
-      phase = o.optString("phase", "idle"); started = o.optLong("start"); meters = o.optDouble("meters", 0.0); kcal = o.optDouble("kcal", 0.0)
-      if (phase == "running") listen(ctx)
+      phase = o.optString("phase", "idle"); started = o.optLong("start"); seconds = o.optLong("seconds"); meters = o.optDouble("meters", 0.0); kcal = o.optDouble("kcal", 0.0)
+      if (phase != "running") return
+      asking = true
+      listen(ctx)
+      val now = client(ctx).getCurrentExerciseInfoAsync()
+      now.addListener({
+        asking = false
+        val runs = runCatching { now.get().exerciseTrackedStatus == ExerciseTrackedStatus.OWNED_EXERCISE_IN_PROGRESS }.getOrDefault(true) // no answer: as it was
+        if (!runs && phase == "running") { hush(ctx); phase = "ended"; write(ctx); ctx.stopService(Intent(ctx, Track::class.java)) }
+      }, ctx.mainExecutor)
     }
 
     fun end(ctx: Context) {
-      client(ctx).endExerciseAsync(); client(ctx).clearUpdateCallbackAsync(callback); listening = false
+      tick()
       phase = "ended"; write(ctx)
+      client(ctx).endExerciseAsync()
+      ctx.stopService(Intent(ctx, Track::class.java))
+    }
+
+    /** Erasing: a running workout ends and nothing more is written. */
+    fun drop(ctx: Context) {
+      restore(ctx) // one from before the app was started again
+      if (phase == "running") client(ctx).endExerciseAsync()
+      hush(ctx)
+      phase = "idle"
       ctx.stopService(Intent(ctx, Track::class.java))
     }
 
@@ -204,6 +232,7 @@ class Track : Service() {
         File(dir(ctx), "$started.json").writeText(meta(ctx).readText())
         Phone.say(ctx, "Workout saved")
       }
+      hush(ctx)
       route(ctx).delete(); meta(ctx).delete()
       phase = if (keep) "saved" else "idle"
     }

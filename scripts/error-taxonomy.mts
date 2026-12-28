@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
 export type Site = { file: string; line: number; kind: "raw" | "masked" | "collapsed" };
-export const ROOTS = ["packages", "src/shell"];
+export const ROOTS = ["packages", "src/shell", "src/parts"];
 export const FIX = "use UserError(template, values) from packages/util/say.ts (or add `// error-ok: <reason>` for an internal error)";
 const SENTENCE = /(["'`])(?=[^"'`]*[A-Za-z]+ [A-Za-z])/; // a quoted string with at least two words
 

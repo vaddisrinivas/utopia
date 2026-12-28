@@ -59,6 +59,6 @@ export const summary = (pkg: UtopiaPackage, more?: More | null): string[] => {
 };
 /** Who made the copy on this device, in one line: signed by a publisher, shipped with Utopia, or not reviewed. */
 export const publisher = (pkg: UtopiaPackage) => {
-  const id = pkg.utopia.id, signer = library.signer(id), shipped = sameAsOneOf(startersNow(), pkg);
+  const id = pkg.utopia.id, signer = library.signer(id), shipped = sameAsOneOf(startersNow(), library.get(id) ?? pkg); // the copy as it is kept: `pkg` may be it in the person's language
   return { ok: !!signer || shipped, text: signer ? w("Signed by publisher {p1}", { p1: fingerprint(signer) }) : shipped ? w("Comes with Utopia.") : w("Not signed: only open apps you trust.") };
 };

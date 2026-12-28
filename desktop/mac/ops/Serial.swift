@@ -24,7 +24,7 @@ final class Port: @unchecked Sendable {
       if n > 0 { lock.lock(); buffer.append(contentsOf: chunk[0..<n]); lock.unlock() }
       else if n == 0 || (errno != EAGAIN && errno != EINTR) { source.cancel() } // unplugged: it stays readable for ever, so stop listening
     }
-    source.setCancelHandler { close(fd) }
+    source.setCancelHandler { [self] in writing.lock(); defer { writing.unlock() }; close(fd) } // not under a write: the number may be another file's next
     source.resume()
   }
   func take() -> Data { lock.lock(); defer { lock.unlock() }; let d = buffer; buffer = Data(); return d }
@@ -33,6 +33,7 @@ final class Port: @unchecked Sendable {
     writing.lock(); defer { writing.unlock() }
     var left = d[...], deadline = Date().addingTimeInterval(5)
     while !left.isEmpty {
+      if source.isCancelled { throw Refused(why: "Couldn't write to the port") }
       let n = left.withUnsafeBytes { write(fd, $0.baseAddress, left.count) }
       if n < 0 && errno == EAGAIN && !source.isCancelled && Date() < deadline { usleep(2000); continue }
       guard n > 0 else { throw Refused(why: "Couldn't write to the port") }

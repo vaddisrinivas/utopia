@@ -10,11 +10,11 @@ vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-n
 vi.mock("expo-notifications", () => ({ setNotificationHandler: vi.fn() }));
 vi.mock("expo-constants", () => ({ default: { expoConfig: { extra: {} } } }));
 // expo-* device.ts imports but these tests don't exercise
-const audio = vi.hoisted(() => ({ players: [] as { playing: boolean; removed: boolean; finish(): void }[], mode: {} as Record<string, unknown>, recorders: [] as { stopped: boolean; going: boolean }[], fail: false }));
+const audio = vi.hoisted(() => ({ played: [] as unknown[], players: [] as { playing: boolean; removed: boolean; finish(): void }[], mode: {} as Record<string, unknown>, recorders: [] as { stopped: boolean; going: boolean }[], fail: false }));
 vi.mock("expo-audio", () => ({
   RecordingPresets: {}, requestRecordingPermissionsAsync: async () => ({ granted: true }), setAudioModeAsync: async (m: object) => void Object.assign(audio.mode, m),
   AudioModule: { AudioRecorder: class { stopped = false; going = false; uri = "file:///cache/new.m4a"; constructor() { audio.recorders.push(this); } async prepareToRecordAsync() { if (audio.fail) throw new Error("mic busy"); } record() { this.going = true; } async stop() { this.going = false; this.stopped = true; } } },
-  createAudioPlayer: () => {
+  createAudioPlayer: (src: unknown) => { audio.played.push(src);
     let on: (s: object) => void = () => {};
     const p = { playing: false, removed: false, loop: false, play: () => void (p.playing = true), pause: () => void (p.playing = false), remove: () => void ((p.removed = true), (p.playing = false)), seekTo: async () => {}, replace() {}, setActiveForLockScreen() {}, addListener: (_: string, f: typeof on) => ((on = f), { remove() {} }), finish: () => on({ didJustFinish: true }) };
     audio.players.push(p);
@@ -32,7 +32,7 @@ vi.mock("expo-document-picker", () => ({}));
 const fs = vi.hoisted(() => new Map<string, string>());
 vi.mock("expo-file-system", () => ({ Paths: { document: "file:///docs", cache: "file:///cache" }, File: class {
   uri: string; constructor(...p: string[]) { this.uri = p.join("/"); }
-  get exists() { return fs.has(this.uri); } get size() { return 9; }
+  get exists() { return fs.has(this.uri); } get size() { return fs.get(this.uri)?.length ?? 0; }
   async digest() { return "fedcba9876543210".repeat(4); } async copy(d: { uri: string }) { fs.set(d.uri, fs.get(this.uri)!); } delete() { fs.delete(this.uri); }
 } }));
 vi.mock("expo-haptics", () => ({}));
@@ -47,6 +47,8 @@ const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
 
 const { library, native, raw } = await import("@utopia/device/device");
+const { sinceMoved } = await import("@utopia/native/ownFiles");
+const { subscribe: onToast } = await import("@utopia/util/toast");
 const { filesIn } = await import("@utopia/sync/folder");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { tapes } = await import("@utopia/runtime/recording");
@@ -69,6 +71,17 @@ const named = () => filesIn(raw(ID)).has(OLD.split("/").pop()!);
 const draft = () => (library.data(ID) as Any).draft?.audio;
 
 it("while it records, the kept data still names the old one; the word is only on screen", () => { expect([draft(), named(), (rt as Any).data.draft.audio]).toEqual([OLD, true, "recording"]); });
+it("a recording too long for the other devices stays on this phone, never lost", async () => {
+  const said: string[] = [], off = onToast((t) => void (t && said.push(t.msg)));
+  await native("record", { stop: true }, ID); fs.set("file:///cache/new.m4a", "x".repeat(26 * 2 ** 20));
+  await native("record", { keep: false }, ID); const uri = await native("record", { keep: false }, ID) as string;
+  expect(uri).toMatch(/^file:\/\/\/docs\/file-warranty-vault-/); expect(fs.has(uri)).toBe(true);
+  expect(said).toEqual(["This device only"]); off();
+  const old = uri.replace("file:///docs", "file:///var/mobile/Containers/Data/Application/0A1B/Documents"); // stored before an update of Utopia moved its folder
+  expect([sinceMoved({ uri: old, n: 1 }), sinceMoved([old]), sinceMoved(old.replace("file-w", "x-w"))]).toEqual([{ uri, n: 1 }, [uri], old.replace("file-w", "x-w")]);
+  audio.played.length = 0; await native("play", { uri: old }, ID); expect(audio.played).toEqual([uri]);
+  await expect(native("play", { uri: old }, "other-app"), "still no other app's").rejects.toThrow("isn't this app's");
+});
 it("Save without stop ends the recording and keeps the new sound", async () => {
   await tap(rt, "save");
   expect([row().audio, fs.has(NEW), audio.recorders.at(-1)!.stopped]).toEqual([NEW, true, true]);

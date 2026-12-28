@@ -1,4 +1,4 @@
-import { catalogApps } from "../scripts/lib/catalog";
+import { keptApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { KEYS, LEVEL, lint, type UtopiaPackage } from "@utopia/runtime/package";
 import { checkV1 as check } from "./support/v1";
@@ -54,7 +54,7 @@ describe("minimum Utopia level", () => {
 describe("apps/ accessibility counts", () => {
   it("counts are consistent across the catalog (the numbers: npx vitest run test/a11y.test.ts, A11Y line)", () => {
     const hit = { button: 0, image: 0 }, total = { button: 0, image: 0 };
-    for (const app of catalogApps()) {
+    for (const app of keptApps()) {
       const w = a11y(app);
       const b = w.filter((x) => x.startsWith("icon button")).length, i = w.length - b;
       hit.button += b > 0 ? 1 : 0; hit.image += i > 0 ? 1 : 0; total.button += b; total.image += i;

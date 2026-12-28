@@ -1,6 +1,6 @@
-// Core access is granted only by docs/decisions/core-allow.yaml (ADR 0090). Plain functions + a small CLI, used by lane.sh, size-code.mts, the commit-msg hook and merge-lane.sh.
+// Core access is granted only by docs/decisions/core-allow.yaml (ADR 0090). Plain functions + a small CLI, used by freeze.mts, size-code.mts and commit-msg.mts; `lane` and `ratchet` are run by hand.
 //   npx tsx scripts/core-allow.mts lane <ID> [tree]   exit 1 + reason unless the lane's core changes are covered by an open entry and net <= maxNet (tree: the lane worktree, default cwd)
-//   npx tsx scripts/core-allow.mts ratchet            lower budget.src to the current src total when core shrank (writes the file; the merge commits it)
+//   npx tsx scripts/core-allow.mts ratchet            lower budget.src to the current src total when core shrank (writes the file; the owner commits it)
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import YAML from "yaml";

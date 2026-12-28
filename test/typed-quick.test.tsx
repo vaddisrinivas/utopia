@@ -55,6 +55,16 @@ const unheard = async (rebuild: () => Promise<void>) => {
 it("letters typed, not yet heard, then the libraries arrive: the text is in the field and stored", () => unheard(libraries));
 // quarantine: srinivas until 2027-03-31: known gap, a newer version needs a new page and letters on their way go with the old one. Turns red when cured: make it a plain `it` then.
 it.fails("letters typed, not yet heard, then a newer version lands: the text is in the field and stored", () => unheard(newer));
+it("the field is left just as a newer version lands, its last letters not yet heard: the text is in the field and stored", async () => {
+  await open();
+  const node = field();
+  await act(async () => { node.focus(); node.blur(); });
+  await newer();
+  await wait(300);
+  await heard(node, "Own cured 5");
+  await wait(300);
+  expect([field().value, stored()]).toEqual(["Own cured 5", "Own cured 5"]);
+});
 it.each(["before", "during", "after"])("Add tapped %s the libraries come in: one entry, none twice", async (when) => {
   await open();
   await heard(field(), "Own cured 3");
@@ -73,4 +83,27 @@ it("Add tapped and the screen left at once: one entry, or the text kept", async 
   await libraries();
   await wait(1800);
   expect(entries("Own cured 4") === 1 || (entries("Own cured 4") === 0 && stored() === "Own cured 4")).toBe(true);
+});
+it("a newer version lands while nobody types: the page stays scrolled where it was", async () => {
+  await open();
+  const scroller = () => { let n: HTMLElement | null = field(); while (n && !/auto|scroll/.test(getComputedStyle(n).overflowY)) n = n.parentElement; return n!; };
+  const was = scroller(), old = field();
+  was.scrollTop = 420;
+  await newer();
+  await wait(1800);
+  expect(field(), "the screen was rebuilt").not.toBe(old);
+  expect(scroller()).toBe(was);
+  expect(scroller().scrollTop).toBe(420);
+});
+it("somebody still waiting to be let in presses Add: the screen says why, and their words stay", async () => {
+  const { current } = await import("@utopia/util/toast"), share = { relay: "https://r.example", code: "", app: "notes", owner: "ann", role: "viewer", me: "ben", key: "01".repeat(32) };
+  const spy = vi.spyOn(library, "shareOf").mockImplementation((id) => (id === "notes" ? share : null) as never);
+  try {
+    await open();
+    await heard(field(), "Let me in");
+    await act(async () => void fireEvent.click(addButton()));
+    await wait(100);
+    expect(current()?.msg ?? "").toContain("Waiting for the owner to let you in");
+    expect([entries("Let me in"), field().value]).toEqual([0, "Let me in"]);
+  } finally { spy.mockRestore(); }
 });

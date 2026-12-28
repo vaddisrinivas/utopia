@@ -13,20 +13,21 @@ export function useRowWindow(source: RowSource | undefined, page = PAGE, keep = 
   const [version, tick] = useState(0), pages = useRef(new Map<number, Row[]>()), asked = useRef(new Set<number>()), [count, setCount] = useState(0);
   useEffect(() => {
     let live = true;
-    pages.current.clear(); asked.current.clear();
-    void source?.count().then((n) => live && (setCount(n), tick((t) => t + 1)));
+    pages.current = new Map(); asked.current = new Set(); // new ones: a page still on its way for the last source lands in the old
+    void source?.count().then((n) => live && (setCount(n), tick((t) => t + 1)), () => live && setCount(0));
     return () => { live = false; };
   }, [source]);
   const row = useCallback((i: number): Row | undefined => {
     const p = Math.floor(i / page), hit = pages.current.get(p);
     if (hit) { pages.current.delete(p); pages.current.set(p, hit); return hit[i - p * page]; } // most recent last
     if (source && !asked.current.has(p)) {
-      asked.current.add(p);
+      const mine = pages.current, wait = asked.current;
+      wait.add(p);
       void source.slice(p * page, (p + 1) * page).then((rows) => {
-        pages.current.set(p, rows); asked.current.delete(p);
-        while (pages.current.size > keep) pages.current.delete(pages.current.keys().next().value!);
+        mine.set(p, rows); wait.delete(p);
+        while (mine.size > keep) mine.delete(mine.keys().next().value!);
         tick((t) => t + 1);
-      });
+      }, () => wait.delete(p)); // asked again when the row is next drawn
     }
     return undefined;
   }, [source, page, keep]);

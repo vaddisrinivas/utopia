@@ -24,6 +24,6 @@ provide("appearance", "Rows of choices for mode, accent swatches, density, font 
 });
 ops("appearance", {
   install: ["Install a theme pack pasted as JSON; a bad pack's problems are toasted", "json?:string", (a) => command("set_theme_pack", { value: installThemePack(String(a.json ?? "")) })],
-  remove: ["Remove an installed theme pack", "v:string", (a) => { removeThemePack(String(a.v)); return command("set_theme_pack", { value: "none" }); }],
+  remove: ["Remove an installed theme pack", "v:string", async (a) => { const id = String(a.v), r = now("pack") === id ? await command("set_theme_pack", { value: "none" }) : undefined; removeThemePack(id); return r; }], // only the pack in use is switched off (and reloads): before removing clears its key
 });
 export const appearance = system("appearance", app);

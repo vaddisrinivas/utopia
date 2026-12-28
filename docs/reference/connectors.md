@@ -17,7 +17,7 @@ Beyond `path`, `method`, `query`, `body`, `type` and `pick`, an op may have:
 - `map`: the picked answer, each item of a list, reshaped with an A2UI value read against it: `{"id": {"@path": "uid"}, "title": {"@call": "formatString", "args": {"value": "${name}!"}}}`.
 - `form`: a multipart form (`{"kind": "{kind}", "file": "{data}"}`); an argument of bytes becomes a file part named by the `name` and `mime` arguments. A `body` that is only `"{data}"` with bytes sends the file itself.
 - `as`: `"bytes"`: the answer comes back as bytes, up to 25 MB.
-- `stream`: `"sse"` or `"ws"`: a live stream, opened with `streamConnector`; each message is picked and mapped like an answer.
+- `stream`: `"sse"` or `"ws"`: a live stream. Accepted, but nothing in Utopia opens one yet: a call on it says so.
 - `method`: also `PROPFIND`, for WebDAV.
 
 On the connector: `sign` (`{"type": "hmac", "header": "X-Signature", "alg": "sha256", "over": "body" | "url", "encoding": "hex" | "base64", "prefix": "sha256="}` or `{"type": "sigv4", "region": "…", "service": "s3"}`; the account's token is the signing key, and for AWS its user is the access key id; set `auth` to `{"type": "basic"}` so Settings asks for them) and `retry` (`{"max": 3, "base": 500}`). A connector with `list`, `get`, `put` and `delete` ops is also a storage: [Storage](../guide/storage.md#any-storage-s3-your-own-server).

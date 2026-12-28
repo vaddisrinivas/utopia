@@ -8,13 +8,13 @@ import { fresh } from "./dataloss/env";
 import { parsePackage } from "@utopia/runtime/package";
 
 const app = vi.hoisted(() => ({ change: [] as ((s: string) => void)[], blur: [] as (() => void)[] }));
-vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn() }, usePathname: () => "/", useFocusEffect: (f: () => void | (() => void)) => useEffect(() => { const off = f() as () => void; app.blur.push(off); return () => { app.blur = app.blur.filter((x) => x !== off); off(); }; }, [f]), useNavigation: () => ({ isFocused: () => true, addListener: () => () => undefined }) }));
+vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), back: vi.fn() }, usePathname: () => "/", useIsFocused: () => true, useFocusEffect: (f: () => void | (() => void)) => useEffect(() => { const off = f() as () => void; app.blur.push(off); return () => { app.blur = app.blur.filter((x) => x !== off); off(); }; }, [f]), useNavigation: () => ({ isFocused: () => true, addListener: () => () => undefined }) }));
 vi.doMock("react-native", async (orig) => ({ ...(await orig<object>()), Platform: { OS: "web" }, Alert: {}, Share: {}, Linking: {}, AppState: { addEventListener: (_: string, f: (s: string) => void) => (app.change.push(f), { remove: () => void (app.change = app.change.filter((x) => x !== f)) }) } }));
 const sent = vi.fn(async () => true);
 vi.doMock("@utopia/sync/files", async (orig) => ({ ...(await orig<object>()), sendFile: sent }));
 const { library } = await import("@utopia/device/device");
 const { rowsOf } = await import("@utopia/device/home");
-const { useCover } = await import("@utopia/device/useCover");
+const { useCover } = await import("@utopia/native/useCover");
 const { voiceIndex } = await import("@utopia/device/voice");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { isShut, setOwnOpen } = await import("@utopia/runtime/shut");

@@ -1,18 +1,22 @@
 // The one box in real browsers (Chromium and WebKit; WebKit is not run on macOS: its Playwright build prompts for a keychain item, CI runs it on Linux).
-// At 375 (phone) and 1440 (desktop): typing finds installed apps by name and by purpose and Enter opens the first; an app that isn't installed shows under Get, installs, then opens;
+// At 375 (phone) and 1440 (desktop): typing finds installed apps by name and by purpose and Enter opens the first; an app that isn't installed shows under More apps, installs, then opens;
 // text inside apps is found; Ask and Create rows appear; ⌘K / Ctrl+K opens the box; pasting an app link opens it and pasting a sync pairing pairs; Esc goes back.
 import type { BrowserContext, Page } from "@playwright/test";
 import { allowIfAsked, body, check, confirmSync, relay, step, test, textHas, url } from "./fixtures";
 
 const VIEWPORTS = [{ name: "phone 375", width: 375, height: 812 }, { name: "desktop 1440", width: 1440, height: 900 }];
-const HEADS = ["Recent", "Apps", "Get", "In your apps", "Suggestions"];
+const HEADS = ["Recent", "Apps", "More apps", "In your apps", "Suggestions"];
 const BOX = 'input[aria-label="Search your apps"]'; // the newest one: a screen under it can still hold its own
 const box = (p: Page) => p.locator(BOX).last();
 const focused = (p: Page) => p.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Search your apps");
 
 /** ⌘K on a Mac, Ctrl+K elsewhere: what the browser itself says it is. */
 const chord = (p: Page) => p.evaluate(() => `${/mac|iphone|ipad/i.test((navigator as unknown as { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform) ? "Meta" : "Control"}+k`);
-const openBox = async (p: Page) => { await p.keyboard.press(await chord(p)); await p.waitForURL(/\/find/); await box(p).waitFor(); };
+/** One press, once the app is drawn: "networkidle" can come before the app listens to keys, and a press before that is lost. The wait has an end, so a lost press fails here and says so, not after the whole test's time. */
+const openBox = async (p: Page) => {
+  await p.getByRole("button", { name: /^(Search, ask or make|Search)$/ }).last().waitFor({ timeout: 20_000 });
+  await p.keyboard.press(await chord(p)); await p.waitForURL(/\/find/, { timeout: 20_000 }); await box(p).waitFor();
+};
 /** The box on a screen of its own (no screens under it whose rows would be read too): /find is what ⌘K opens. */
 const openFresh = async (p: Page) => { await p.goto(`${url}/find`, { waitUntil: "networkidle" }); await box(p).waitFor(); };
 /** Waits until the browser itself holds the saved list: a page's own read can see a write that a navigation right after it still loses (Chromium hands a page's localStorage writes to its storage process asynchronously), so a second page of the same origin, which reads from that process, must see the habit before the test leaves. */
@@ -24,9 +28,11 @@ const heldByBrowser = async (ctx: BrowserContext, name: string) => {
   } finally { await q.close(); }
 };
 const type = async (p: Page, q: string) => box(p).fill(q);
-/** The box's rows by group, read from the page text: { Apps: ["Habits", ...], Get: [...] }; lines under a heading until the next one. */
+/** Types and waits until the list answers this line: the box searches a moment after the last letter, and until then it shows the rows of the line before. */
+const search = async (p: Page, q: string) => { await type(p, q); await step(`the list answers "${q}"`, () => p.getByText(`Ask Utopia: “${q}”`, { exact: true }).last().waitFor({ timeout: 15_000 })); };
+/** The box's rows by group, read from the page text: { Apps: ["Habits", ...], "More apps": [...] }; lines under a heading until the next one. */
 const groups = async (p: Page) => {
-  // a heading is outside every button; a row (a button) has its own "Open" / "Get", so "Get" the heading and "Get" the button tell apart
+  // a heading is outside every button; a row (a button) has its own words, so a heading and a row with the same text tell apart
   const lines = await p.evaluate(() => [...document.querySelectorAll("div")].filter((e) => !e.children.length && e.textContent?.trim()).map((e) => [e.textContent!.trim(), !e.closest("[role=button]")] as [string, boolean]));
   const out: Record<string, string[]> = {};
   let at = "";
@@ -56,13 +62,13 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
     const a = await make("a"), p = a.page;
     await step(at("⌘K / Ctrl+K opens the box with the cursor in it"), async () => { await openBox(p); check(at("⌘K / Ctrl+K opens the box with the cursor in it"), await focused(p)); });
 
-    await type(p, "habit");
+    await search(p, "habit");
     const byName = await rows(p, "Apps");
     check(at("an installed app is found by name, first"), names(byName)[0] === "Habits", JSON.stringify(byName.slice(0, 4)));
-    check(at("a catalog app that isn't installed shows under Get"), names(await rows(p, "Get")).includes("Habit Streaks"));
-    await type(p, "streaks");
+    check(at("a catalog app that isn't installed shows under More apps"), names(await rows(p, "More apps")).includes("Habit Streaks"));
+    await search(p, "streaks");
     check(at("an installed app is found by what it is for (its description)"), names(await rows(p, "Apps")).includes("Habits"));
-    await type(p, "habit");
+    await search(p, "habit");
     await rows(p, "Apps");
     await p.keyboard.press("Enter");
     await step(at("Enter opens the first app"), async () => { await p.waitForURL(/\/app\/habits/); await allowIfAsked(p); await p.getByRole("button", { name: "New habit" }).waitFor(); check(at("Enter opens the first app"), true); });
@@ -74,13 +80,13 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
       await p.getByRole("button", { name: "Add habit" }).click();
       await p.waitForFunction(() => ((JSON.parse(localStorage.getItem("utopia:data:habits") ?? "{}") as { habits?: { name?: string }[] }).habits ?? []).some((h) => h.name === "Zyxwv stretch")); // the saved list, not the draft: the draft already holds the text before Add is handled
       await heldByBrowser(a.ctx, "Zyxwv stretch");
-      await openFresh(p); await type(p, "Zyxwv");
+      await openFresh(p); await search(p, "Zyxwv");
       const g = await rows(p, "In your apps");
       check(at("text inside an app is found"), g.some((l) => l.includes("Zyxwv stretch")) && g.includes("Habits"), JSON.stringify(g));
     });
 
     // Ask and Create rows
-    await type(p, "plan my week");
+    await search(p, "plan my week");
     const g = await groups(p), all = Object.values(g).flat().join("\n");
     check(at("an Ask row appears with the text"), /Ask Utopia: “plan my week”/.test(all), all.slice(-200));
     check(at("a Create row appears with the text"), /Create an app: “plan my week”/.test(all), all.slice(-200));
@@ -97,9 +103,9 @@ for (const vp of VIEWPORTS) test(`the one box at ${vp.name}`, async ({ person })
     check(at("⌘K box: Esc leaves it"), await p.waitForURL((u) => !/\/find/.test(u.pathname), { timeout: 5000 }).then(() => true, () => false), p.url());
 
     // Get: a catalog app installs, then opens
-    await openFresh(p); await type(p, "Reward Chart");
-    const get = await rows(p, "Get");
-    check(at("a not-installed app shows under Get"), names(get).includes("Reward Chart"), JSON.stringify(get));
+    await openFresh(p); await search(p, "Reward Chart");
+    const get = await rows(p, "More apps");
+    check(at("a not-installed app shows under More apps"), names(get).includes("Reward Chart"), JSON.stringify(get));
     await p.getByText("Reward Chart", { exact: true }).first().click();
     await step(at("Get installs the app, then opens it"), async () => {
       await p.waitForURL(/\/app\/reward-chart/, { timeout: 20000 });

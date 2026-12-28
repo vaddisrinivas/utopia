@@ -3,10 +3,10 @@
 // the quick-action path (quick.ts runQuick: same ops, same data store, no app launch). No model runs when a widget refreshes.
 import { z } from "zod";
 import examples from "./widgetExamples.json";
-import { WIDGET_SIZES, type WidgetButton, type WidgetDef } from "@utopia/spec/src/format";
+import { WIDGET_SIZES, type WidgetDef } from "@utopia/spec/src/format";
 import type { AI } from "@utopia/ai/ai";
-import { addQuick, askOf, quick, runQuick } from "./quick";
-import { checkWidget, shareIn } from "./widgets";
+import { addQuick, askOf, quick } from "./quick";
+import { checkWidget, freeId, shareIn } from "./widgets";
 
 export const KINDS = ["counter", "tasks", "countdown", "ring", "chart"] as const;
 const Read = z.object({ app: z.string(), path: z.string().regex(/^\//), label: z.string().optional() }).strict();
@@ -46,7 +46,7 @@ export function compose(s: WidgetSpec, _own?: string): WidgetDef {
   const ids = body.filter((c) => /^(s\d|l|dd|pl|cl|g|gr|p)$/.test(c.id)).map((c) => c.id);
   const btn = s.button ? [{ id: "b0", component: "Button", child: "b0t", action: { event: { name: "btn0" } } }, { id: "b0t", component: "Text", text: s.button.label }] : [];
   const w: WidgetDef = {
-    id: id(s.title), title: s.title, sizes: s.sizes, refresh: "change", sources: s.reads.reduce<WidgetDef["sources"]>((a, r) => { const x = a!.find((y) => y.app === r.app); x ? x.paths.push(r.path) : a!.push({ app: r.app, paths: [r.path] }); return a; }, []),
+    id: freeId(id(s.title)), title: s.title, sizes: s.sizes, refresh: "change", sources: s.reads.reduce<WidgetDef["sources"]>((a, r) => { const x = a!.find((y) => y.app === r.app); x ? x.paths.push(r.path) : a!.push({ app: r.app, paths: [r.path] }); return a; }, []),
     components: [{ id: "root", component: "Column", align: "start", children: [...ids, ...(btn.length ? ["b0"] : [])] }, ...body, ...btn], // the title is the widget's own header, not a part
   };
   if (s.button) { const { label, app, action, args, confirm } = s.button; w.buttons = [{ label, app, action, ...(args && { args }), ...(confirm && { confirm }) }]; w.actions = ["btn0"]; }
@@ -69,27 +69,6 @@ export async function fromSentence(ai: AI, sentence: string, own: string, apps: 
     } catch (e) { problem = e instanceof z.ZodError ? `${e.issues[0].path.join(".") || "spec"}: ${e.issues[0].message}` : "not valid JSON"; }
   }
   return { ok: false, text: `The assistant's widget wasn't valid (${problem}): try again or build it by hand.` };
-}
-
-// --- the tap: a button runs its app's action; `confirm` needs a second tap within CONFIRM_MS, like Claude's "Tap again" but the wording is ours ---
-export const CONFIRM_MS = 5000;
-export type TapResult = { ok: boolean; text: string; pending?: true };
-export function tapper() {
-  const armed = new Map<string, number>(), done = new Set<() => void>();
-  return {
-    /** Fired after a button ran, so the phone widget, Home tile and watch tile redraw from the changed data. */
-    onDone: (f: () => void) => (done.add(f), () => void done.delete(f)),
-    async tap(w: WidgetDef, i: number, now = Date.now()): Promise<TapResult> {
-      const b: WidgetButton | undefined = w.buttons?.[i];
-      if (!b) return { ok: false, text: "No such button." };
-      const k = `${w.id}:${i}`;
-      if (b.confirm && !((armed.get(k) ?? 0) + CONFIRM_MS > now && armed.has(k))) return (armed.set(k, now), { ok: true, text: `Tap again: ${b.label}`, pending: true });
-      armed.delete(k);
-      const r = await runQuick({ key: k, label: b.label, ask: askOf(`${b.app}/${b.action}`, undefined, b.args) });
-      done.forEach((f) => f());
-      return { ok: r.ok, text: r.text };
-    },
-  };
 }
 
 /** A saved widget's buttons join the Quick actions widget (actionWidget.ts): tap, the app's op, the data store, a redraw. Once per label. */

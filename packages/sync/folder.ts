@@ -1,6 +1,7 @@
 import type { HomeFolder } from "@utopia/util/homeFolder";
 import { UserError } from "@utopia/util/say";
 import { shaHex } from "@utopia/util/hash";
+import { canon, parseJson } from "@utopia/util/json";
 import { only, type FieldName } from "@utopia/util/snapshot";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
 // The folder can be anything that syncs: Google Drive, OneDrive, Dropbox or iCloud (via the system picker), a folder
@@ -14,6 +15,7 @@ import type { UtopiaPackage } from "@utopia/runtime/package";
 import type { MergeableStore } from "tinybase";
 import * as crdt from "@utopia/runtime/session/crdt";
 import type { HomeStore } from "./sealed";
+import { type Keys, openRows, type Rows, sealRows } from "./clashseal";
 import { netFetch } from "@utopia/net/fetch";
 const fetch = netFetch("folder");
 
@@ -110,18 +112,24 @@ async function untouched(s: HomeStore, n: string, read: string | undefined, prev
 /**
  * Reads the folder. A file that isn't whole, or isn't the one the index holds a hash for, is an upload on its way: the round throws, so a half-synced folder never looks
  * like deletions or passes off old data as new. After a wait (hold.ts `waited`) it counts as `half` instead: its device may never come back, and nobody may be locked
- * out of their own data. Indexes without hashes load as before.
+ * out of their own data.
  */
 async function load(s: HomeStore, base: unknown, wrote: Sums): Promise<Seen | null> {
   const names = await s.list(), last = (base ?? {}) as Partial<Snapshot>;
   if (!names.includes(INDEX) && (names.includes(CRDT) || !ids(names, APP).length)) return null; // the merge's file has it all; without either, apps are what a first round left
   const half = new Set<string>(), { v: index, t } = await readIndex(s, names, half), r: Reading = { sums: index?.sums, got: {}, ended: new Set(), half, waits: [], wrote };
   if (s.ended?.(INDEX) && !proven(s, index)) r.ended.add(INDEX); // a readable index one of your devices wrote proves itself
+  if (tooOld(index) && !r.ended.has(INDEX)) throw new crdt.Past();
   const all = async (ext: string, old: Record<string, unknown> = {}) => Object.fromEntries((await Promise.all(ids(names, ext).map(async (id) => [id, await readOne(s, r, id + ext, old[id])] as const))).filter(([, v]) => v !== undefined));
   const apps = await all(APP, last.apps), data = await all(DATA, last.data);
+  if (index) for (const n of alone(apps, data, r)) half.add(n);
   if (r.waits.length) throw r.waits[0]; // after all were looked at: they wait together
   return { ...r, index: t, snap: { ...headOf(index, names), apps, data } as Snapshot, vouch: index?.vouch };
 }
+/** An index from before 2.8.8: a later one always names the merge's file. */
+const tooOld = (index: Index) => !!index && !index.sums?.[CRDT];
+/** Data files with no app that no whole round names: each can be the only copy, so the person is asked (hold.ts). */
+const alone = (apps: object, data: object, { half, sums, got }: Reading) => Object.keys(data).filter((id) => !(id in apps) && !half.has(id + APP) && sums?.[id + APP] === undefined && sums?.[id + DATA] !== got[id + DATA]).map((id) => id + DATA);
 const headOf = (index: Index, names: string[]) => (index ? { ...only(index, "file"), order: index.order ?? [], grants: index.grants ?? {} } : { order: ids(names, APP), grants: {} });
 type Reading = Pick<Seen, "sums" | "got" | "ended" | "half"> & { waits: Error[]; /** what this round itself wrote before another device's index came */ wrote: Sums };
 /** One app or data file: its value, and in `r` what to make of it. Undefined: not there whole. */
@@ -138,7 +146,7 @@ async function readOne(s: HomeStore, r: Reading, n: string, old: unknown) {
 }
 /** This round's own write, landed after another device's index: over what that one wrote. */
 const late = (sums: Sums | undefined, wrote: Sums, n: string, got: string) => !!sums && got === wrote[n] && got !== sums[n];
-/** A file other than the index says: an upload on its way, unless an older Utopia wrote the file (no final newline: it doesn't keep hashes) or the index still holds what this device saw last time (the file changed after: by hand, or a round cut short before the index). */
+/** A file other than the index says: an upload on its way, unless somebody else's program wrote the file (no final newline) or the index still holds what this device saw last time (the file changed after: by hand, or a round cut short before the index). */
 const onItsWay = (t: string, got: string, want: string | undefined, old: unknown) => !!want && got !== want && t.endsWith("\n") && (old === undefined || hash(JSON.stringify(old)) !== want);
 const proven = (s: HomeStore, index: Index) => !!index?.vouch && index.vouch === s.vouch?.(proof(index));
 /** What an index's proof covers: all of it but the proof. A sealed file needs none; a readable one can't be told from a removed device's without. */
@@ -152,9 +160,9 @@ const proof = (index: object) => JSON.stringify({ ...index, vouch: undefined });
 async function save(s: HomeStore, next: Snapshot, prev: Seen | null, wire: unknown, was: unknown, wrote: Sums, own: boolean) {
   const mine = new Map<string, string>(), { noteWrote } = await import("./hold");
   const put = async (n: string, v: unknown, old: unknown, had?: string) => {
-    const json = JSON.stringify(v);
-    if (json === JSON.stringify(old) && !s.stale?.(n)) return had ?? hash(json); // `stale`: written again under today's key, and without an old end
-    const t = JSON.stringify(v, null, 1) + "\n"; // the newline tells a file from one an older Utopia wrote
+    const json = JSON.stringify(v), was = JSON.stringify(old);
+    if (sameFile(n, v, json, old, was) && !s.stale?.(n)) return had ?? hash(was); // `stale`: written again under today's key, and without an old end
+    const t = JSON.stringify(v, null, 1) + "\n"; // the newline tells a file from one written by hand
     await unmoved(s, prev?.index, n === INDEX ? mine : undefined);
     await untouched(s, n, had ?? wrote[n], prev);
     if (own && n !== CRDT && n !== INDEX) noteWrote(prev?.index, n, hash(json));
@@ -167,15 +175,17 @@ async function save(s: HomeStore, next: Snapshot, prev: Seen | null, wire: unkno
   for (const [id, p] of Object.entries(next.apps)) sums[id + APP] = await put(id + APP, p, prev?.snap.apps[id], prev?.got[id + APP]);
   for (const [id, d] of Object.entries(next.data)) sums[id + DATA] = await put(id + DATA, d, prev?.snap.data[id], prev?.got[id + DATA]);
   if (prev) await clear(s, next, prev, sums);
-  const head = (s: Snapshot, sums?: Sums): object => ({ app: "Utopia", ...only(s, "file"), apps: undefined, data: undefined, sums }); // those two are files of their own
+  const head = (s: Snapshot, sums?: Sums): object => parseJson(canon({ app: "Utopia", ...only(s, "file"), apps: undefined, data: undefined, sums })); // those two are files of their own. `canon`: same bytes on every device, also of what each has in an order of its own (the locks), which the proof is about
   sums[CRDT] = await put(CRDT, wire, was, prev?.got[CRDT]);
-  const index = head(next, Object.fromEntries(Object.entries(sums).sort(([x], [y]) => (x < y ? -1 : 1)))); // sorted: same bytes on every device
+  const index = head(next, sums);
   await put(INDEX, { ...index, vouch: s.vouch?.(proof(index)) }, prev && !vague(prev) && { ...head(prev.snap, prev.sums), vouch: prev.vouch });
 }
+/** Each device has the merge's content in an order of its own: by the text alone they would write it over in turns. */
+const sameFile = (n: string, v: unknown, json: string, old: unknown, was?: string) => json === was || (n === CRDT && json.length === was?.length && canon(v) === canon(old));
 /** The files of apps that are gone, and those kept on this device instead (hold.ts): out there they would be asked about on every other one. */
 async function clear(s: HomeStore, next: Snapshot, prev: Seen, sums: Sums) {
   const out = async (n: string) => { await untouched(s, n, prev.got[n], prev, true); await s.remove(n); };
-  for (const id of Object.keys(prev.snap.apps)) if (!next.apps[id]) { await unmoved(s, prev.index); await Promise.all([out(id + APP), out(id + DATA)]); }
+  for (const [ext, k] of KINDS) for (const id of Object.keys(prev.snap[k])) if (!(id in next.apps)) { await unmoved(s, prev.index); await out(id + ext); }
   for (const n of [...prev.ended, ...prev.half]) if (n !== INDEX && n !== CRDT && !(n in sums)) { await unmoved(s, prev.index); await out(n); }
 }
 /** The index isn't there, or nobody vouches for it: what it doesn't name is no deletion. */
@@ -183,29 +193,37 @@ const vague = (x: Seen) => x.ended.has(INDEX) || x.half.has(INDEX);
 /** The index names exactly this content; undefined: it knows no content. */
 const names = (x: Seen, content: unknown) => (x.sums?.[CRDT] === undefined ? undefined : x.sums[CRDT] === hash(JSON.stringify(content)));
 
-const CRDT = "utopia.crdt.json"; // the merge's truth: the CRDT content (crdt.ts). The files above are its readable copy, and how an older Utopia's folder is first read.
+const CRDT = "utopia.crdt.json"; // the merge's truth: the CRDT content (crdt.ts). The files above are its readable copy.
 /**
- * One round on `store` (this device's edits are in): the folder's content is merged in (a folder an older Utopia wrote is filled in from its files, never
- * overwriting), then the folder gets the result: the readable files, only those that changed, and the content. A locked app's file holds only its sealed data.
+ * One round on `store` (this device's edits are in): the folder's content is merged in (one from before 2.8.8 isn't: `Past`), then the folder gets the result: the readable files, only those that changed, and the content. A locked app's file holds only its sealed data.
+ * A locked app's questions lie in the content sealed under the app's key (ADR 0206): `keys` has those of the library as it is given, the folder's or this device's.
  * Returns the apps a round that never finished left in doubt.
  */
-export async function syncFolder(s: HomeStore, store: MergeableStore, base: unknown) {
+export async function syncFolder(s: HomeStore, store: MergeableStore, base: unknown, keys: KeysOf = () => ({ seal: () => undefined, open: () => undefined })) {
   const wrote: Sums = {}, from = { files: false };
-  for (let i = 0; ; i++) try { return await once(s, store, base, wrote, from); } catch (e) { if (!(e instanceof Moved) || i > 2) throw e; } // from the start, on what that device left
+  for (let i = 0; ; i++) try { return await once(s, store, base, wrote, from, keys); } catch (e) { if (!(e instanceof Moved) || i > 2) throw e; } // from the start, on what that device left
 }
 /** `from.files`: something in `store` came out of a readable file, in this try or one before. */
-async function once(s: HomeStore, store: MergeableStore, base: unknown, wrote: Sums, from: { files: boolean }) {
-  const theirs = await load(s, base, wrote), found = await readContent(s, theirs, wrote), content = await setAside(s, store, theirs, found, base);
+async function once(s: HomeStore, store: MergeableStore, base: unknown, wrote: Sums, from: { files: boolean }, keys: KeysOf) {
+  const theirs = await load(s, base, wrote), found = await readContent(s, theirs, wrote), its = openContent(found, keys(theirs?.snap)), content = await setAside(s, store, theirs, found, its.content, base);
   crdt.late(content);
   crdt.take(store, content || theirs?.snap || {});
   from.files ||= partly(theirs, content);
-  if (theirs && content && names(theirs, content) !== false) from.files = (await edits(store, theirs, seenIn(content, base))) || from.files; // the index doesn't know this content (an older Utopia wrote the files after it) or vouches for exactly it: what the files differ by (that Utopia, a hand edit) is taken in, as an edit now
+  if (theirs && content && names(theirs, found) !== false) from.files = (await edits(store, theirs, seenIn(content, base))) || from.files; // the index vouches for exactly this content: what the files differ by (a hand edit) is taken in, as an edit now
   else if (theirs && !found && lost(theirs)) await fromFiles(store, theirs, base);
-  const wire = crdt.wire(store);
-  await save(s, said(wire), theirs, wire, content, wrote, !from.files); // the readable files say what the content does, also where this device still waits with a value from a clock ahead: anything else would read as an edit by hand
+  const wire = crdt.wire(store), next = said(wire);
+  await save(s, next, theirs, ...closed(wire, keys(next), found, its, !!content), wrote, !from.files); // the readable files say what the content does, also where this device still waits with a value from a clock ahead: anything else would read as an edit by hand
   s.settled?.();
   return unsure(theirs?.half);
 }
+type KeysOf = (library?: Partial<Snapshot>) => Keys;
+/** The content as the engine takes it. What isn't the merge's own (anyone with the login can write there) stays as it is: it is looked at next. */
+function openContent(found: unknown, keys: Keys): Omit<ReturnType<typeof openRows>, "content"> & { content: unknown } {
+  const c = (found as { crdt?: unknown } | undefined)?.crdt;
+  try { const { content, ...x } = openRows(c, keys); return { ...x, content: content === c ? found : { ...(found as object), crdt: content } }; } catch { return { content: found, shut: {}, had: {} }; }
+}
+/** The content as it is written, and as it was found. `went`: that one went in. */
+const closed = (wire: ReturnType<typeof crdt.wire>, keys: Keys, found: unknown, { shut, had }: { shut: Rows; had: Rows }, went: boolean) => [{ ...wire, crdt: sealRows(wire.crdt, keys, went ? shut : {}, had) }, went ? found : undefined] as const;
 /** The folder is not one whole round: there is no merge's file, or files are still on their way. */
 const partly = (x: Seen | null, content: unknown) => !!x && (!content || unsure(x.half).length > 0 || x.ended.size > 0);
 const lost = (x: Seen) => x.half.has(CRDT) || x.half.has(INDEX);
@@ -226,8 +244,8 @@ async function readContent(s: HomeStore, theirs: Seen | null, wrote: Sums): Prom
   return undefined;
 }
 /** Takes out of the round what must not go in as it is, and keeps it (hold.ts): what nobody vouches for, and what a round that never finished left where the merge's file says otherwise. Returns the content to go on with. */
-async function setAside(s: HomeStore, store: MergeableStore, theirs: Seen | null, content: unknown, base: unknown) {
-  const bad = isPlanted(s, theirs, content), was = () => seenIn(content, base), go = bad ? undefined : content;
+async function setAside(s: HomeStore, store: MergeableStore, theirs: Seen | null, found: unknown, content: unknown, base: unknown) {
+  const bad = isPlanted(s, theirs, found), was = () => seenIn(content, base), go = bad ? undefined : content;
   if (bad || theirs?.ended.size) await holdEnded(store, theirs, bad ? content : undefined, was());
   if (go && theirs?.half.size) await holdHalf(store, theirs, was(), base); // without the merge's file these are the newest there is: they go in (fromFiles)
   if (theirs?.ended.has(INDEX)) theirs.snap = { order: [], grants: {}, apps: theirs.snap.apps, data: theirs.snap.data };
@@ -253,10 +271,11 @@ const sameAs = (theirs: Seen, n: string, base: unknown) => KINDS.some(([ext, k])
 /** What the folder's files say where `held` was written for them, as an edit made now; what this device's own broken-off round left there is none. Returns whether there was any. */
 async function edits(store: MergeableStore, theirs: Seen, held: Files) {
   const { snap, sums, got } = theirs, now: Files = { ...(vague(theirs) ? held : snap), apps: { ...snap.apps }, data: { ...snap.data } };
-  const coming = (n: string, id: string) => theirs.ended.has(n) || theirs.half.has(n) || (!(n in got) && (vague(theirs) || (sums ? n in sums : snap.order.includes(id)))); // in the index (an old one has no hashes, only the order) and not in the folder: on its way, not deleted
-  for (const [ext, k] of KINDS) for (const [id, v] of Object.entries(held[k] ?? {})) if (!(id in now[k]!) && coming(id + ext, id)) now[k]![id] = v;
+  const coming = (n: string) => theirs.ended.has(n) || theirs.half.has(n) || (!(n in got) && (vague(theirs) || !!sums && n in sums)); // in the index and not in the folder: on its way, not deleted
+  for (const [ext, k] of KINDS) for (const [id, v] of Object.entries(held[k] ?? {})) if (!(id in now[k]!) && coming(id + ext)) now[k]![id] = v;
   const { files } = (await import("./hold")).wroteOver(theirs.index);
   for (const [ext, k] of KINDS) for (const id of Object.keys(now[k]!)) if (files[id + ext] && files[id + ext] === got[id + ext]) { if (held[k] && id in held[k]) now[k]![id] = held[k][id]; else delete now[k]![id]; }
+  if (!lost(theirs)) now.data = Object.fromEntries(Object.entries(now.data!).filter(([id]) => id in now.apps! || coming(id + APP))); // left behind by a removed app (up to 2.8.9 its entries stayed there): the merge's file has all of it, and nobody typed it
   return crdt.edit(store, held, only(now as Snapshot, "file"), undefined, true).times.length > 0;
 }
 /** The merge's file is lost: the readable files are what there is. A device that knew the folder takes what changed since as edits; what a new one has otherwise already stays as it is, and the folder's is held. */
@@ -266,11 +285,12 @@ async function fromFiles(store: MergeableStore, theirs: Seen, base: unknown) {
 }
 type Files = Partial<Omit<Snapshot, "apps" | "data">> & { apps?: Record<string, unknown>; data?: Record<string, unknown> };
 const KINDS = [[APP, "apps"], [DATA, "data"]] as const;
-/** The library as `content` has it. */
+/** The library as `content` has it. What it still knows of a removed app's entries is no file: read back, it would be an edit by hand. */
 function said(content: unknown): Snapshot {
   const all = crdt.load();
   crdt.take(all, content, undefined, { mirror: true, own: true }); // `own`: nothing waits for a clock
-  return crdt.snapshot(all) as Snapshot;
+  const v = { apps: {}, data: {}, ...(crdt.snapshot(all) as object) } as Snapshot; // the last app put back and removed again leaves neither
+  return { ...v, data: Object.fromEntries(Object.entries(v.data).filter(([id]) => id in v.apps)) };
 }
 /** What the files said when `content` was written; the last round's (`base`) when that can't be told. */
 function seenIn(content: unknown, base: unknown): Files {
@@ -313,17 +333,35 @@ export async function putFiles(s: HomeStore, names: Set<string>, get: (n: string
 
 /** Your own files in the folder (photos, videos, music, docs) for apps that ask (perm files). Apps' media files, plain or sealed, are their data: not listed. */
 export async function folderFiles(s: Store) {
-  const names = (await s.list()).filter((n) => !n.endsWith(".json") && !n.startsWith(".") && !fileOf(`media:${n}`) && !/^u-[0-9a-f]{32}\.bin$/.test(n)); // sealed media (blobs.ts) too
+  const names = (await s.list()).filter((n) => !/\.json(\.[0-9a-f]{8}\.unfinished)?$/.test(n) && !n.startsWith(".") && !fileOf(`media:${n}`) && !/^u-[0-9a-f]{32}\.bin$/.test(n)); // sealed media (blobs.ts) too
   return Promise.all(names.slice(0, 300).map(async (name) => ({ id: name, name, url: await s.url(name) })));
 }
 
-/** A WebDAV folder: rclone (`rclone serve webdav remote:Utopia --addr :8080`), Nextcloud, Koofr, pCloud and others. */
+/**
+ * A WebDAV folder: rclone (`rclone serve webdav remote:Utopia --addr :8080`), Nextcloud, Koofr, pCloud and others. A text is written only over the one last read (ADR 0181), by its ETag. A server that says no
+ * although the file is as it was (a proxy that alters the ETag, or it knows no If-Match) can't tell: then it is written as on one without ETags.
+ */
 export const davStore = (base: string, user = "", pass = ""): Store => {
   const root = base.replace(/\/?$/, "/"), auth: Record<string, string> = user ? { authorization: basicAuth(user, pass) } : {};
   const req = async (n: string, init: RequestInit = {}) => fetch(root + encodeURIComponent(n), { ...init, headers: { ...auth, ...(init.headers as object) } });
-  const put = async (n: string, body: BodyInit, type: string) => {
-    const r = await req(n, { method: "PUT", body, headers: { "content-type": type } });
-    if (!r.ok) throw new UserError("The folder said {status}", { status: r.status });
+  const last = new Map<string, { t: string; tag: string }>();
+  const put = async (n: string, body: BodyInit, type: string, over?: { t: string; tag: string }): Promise<void> => {
+    const go = req(n, { method: "PUT", body, headers: { "content-type": type, ...(over && { "if-match": over.tag }) } }), r = await (over ? go.catch(() => null) : go);
+    if (over && !r?.ok) { // 412, no answer, or a server that can't do this (501): the file says what became of it
+      const now = await read(n);
+      last.delete(n);
+      if (now === body) return;
+      if (now !== over.t) throw new Busy("{n} is being changed", { n });
+      return put(n, body, type);
+    }
+    if (!r!.ok) throw new UserError("The folder said {status}", { status: r!.status });
+  };
+  const read = async (n: string) => {
+    const r = await req(n), tag = r.headers.get("etag");
+    if (r.ok) { const t = await r.text(); if (tag?.startsWith('"')) last.set(n, { t, tag }); else last.delete(n); return t; }
+    if (r.status !== 404) throw new UserError("The folder said {status}", { status: r.status }); // only "not there" is no file
+    last.delete(n);
+    return null;
   };
   return {
     name: new URL(root).host,
@@ -332,13 +370,8 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
       if (!r.ok) throw new UserError("The folder said {status}", { status: r.status });
       return [...(await r.text()).matchAll(/<(?:\w+:)?href>([^<]+)<\//gi)].map((m) => decodeURIComponent(m[1].replace(/\/$/, "").split("/").pop() ?? "")).filter((n) => n && !root.endsWith(`/${n}/`));
     },
-    read: async (n) => {
-      const r = await req(n);
-      if (r.ok) return r.text();
-      if (r.status !== 404) throw new UserError("The folder said {status}", { status: r.status }); // only "not there" is no file
-      return null;
-    },
-    write: (n, t) => put(n, t, "application/json"),
+    read,
+    write: (n, t) => { const over = last.get(n); last.delete(n); return put(n, t, "application/json", over); },
     readBytes: async (n) => {
       const r = await req(n);
       return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;

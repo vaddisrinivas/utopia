@@ -101,7 +101,7 @@ describe("targets: worked out from the blocks, set by the app", () => {
   });
 });
 
-// Discover browses the curated thirty (ADR 0027), so the three fixtures take curated ids.
+// Discover puts the kept apps in front (ADR 0187), so the three fixtures take kept ids.
 describe("Discover shows where an app works", () => {
   const entry = (id: string, targets?: object) => ({ name: id, description: `About ${id}`, utopia: { v: 1, id, category: "Fun", score: 50, ...(targets ? { targets } : {}) }, url: `apps/${id}.utopia.json` }) as unknown as Listing;
   const INDEX = [entry("notes"), entry("my-day", { devices: ["phone", "tablet"] }), entry("habits", { input: ["gamepad"], bestOn: ["desktop", "web"] })];

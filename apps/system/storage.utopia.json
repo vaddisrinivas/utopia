@@ -22,6 +22,8 @@
       "storage.newCode",
       "storage.relaySync",
       "storage.pair",
+      "storage.pairOn",
+      "storage.pairEnd",
       "storage.nearby",
       "storage.pairNearby",
       "storage.addDevice",
@@ -104,6 +106,15 @@
         {"op": "add", "path": "/typed", "value": ""}
       ],
       "pair": [{"op": "native", "name": "sys.storage.pair", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/pairText"}],
+      "pairStart": [
+        {"op": "native", "name": "sys.storage.pair", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/pairText"},
+        {"op": "add", "path": "/pairing", "value": true},
+        {"op": "if", "when": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/storage/starting"}}}}}, "then": [
+          {"op": "add", "path": "/rstate", "value": "Syncing…"},
+          {"op": "native", "name": "sys.storage.pairOn", "args": {"relay": {"@path": "/relay"}, "code": {"@path": "/code"}}, "into": "/rstate"}
+        ]}
+      ],
+      "pairEnd": [{"op": "add", "path": "/pairing", "value": false}, {"op": "native", "name": "sys.storage.pairEnd", "args": {"text": {"@path": "/rstate"}}, "into": "/rstate"}],
       "scan": [{"op": "native", "name": "sys.storage.scan"}],
       "join": [
         {"op": "native", "name": "sys.storage.join", "args": {"link": {"@path": "/link"}}, "into": "/joined"},
@@ -185,6 +196,7 @@
           "rstate": "Not set up",
           "gstate": "",
           "pairText": "",
+          "pairing": false,
           "one": [{}],
           "deviceMode": [{"id": "device", "title": "This device only", "sub": "Nothing is copied anywhere else."}],
           "relayMode": [{"id": "relay", "title": "All your devices", "sub": "End-to-end encrypted. No account needed."}],
@@ -263,13 +275,15 @@
           {"id": "jbtn", "component": "Button", "variant": "primary", "child": "syncNowText", "action": {"event": {"name": "joinSync"}}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/jcode"}}}}}, "message": "Type the sync code"}]},
           {"id": "jstate", "component": "Text", "variant": "caption", "text": {"@path": "/rstate"}},
           {"id": "relayBox", "component": "Card", "child": "relayCol"},
-          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "codeRow", "syncRow", "kKeyL", "warn", "radios", "unpaired", "addClosed", "addOpen", "addAsk", "relayMore", "relayRest"]},
+          {"id": "relayCol", "component": "Column", "children": ["relayIntro", "startL", "codeRow", "syncRow", "kKeyL", "warn", "radios", "unpaired", "addClosed", "addOpen", "addAsk", "relayMore", "relayRest"]},
           {
             "id": "relayIntro",
             "component": "Text",
             "text": "Tap Pair here, then scan it on your other device, or type the same code. Write the code down: if you lose every device, it gets everything back. With device keys on it doesn't: then you need a recovery key, from Settings › Devices.",
             "variant": "caption"
           },
+          {"id": "startL", "component": "Column", "children": {"componentId": "startSay", "path": "/$sys/storage/starting"}},
+          {"id": "startSay", "component": "Text", "text": "Pair turns sync on, end-to-end encrypted. Close the code before a device has joined, and sync goes off again."},
           {"id": "codeRow", "component": "Row", "align": "center", "children": ["code", "newBtn"]},
           {
             "id": "code",
@@ -284,11 +298,11 @@
           {"id": "newBtn", "component": "Button", "child": "newBtnText", "action": {"event": {"name": "newCode"}}},
           {"id": "newBtnText", "component": "Text", "text": "New"},
           {"id": "syncRow", "component": "Row", "align": "center", "children": ["syncNow", "pairs", "scans", "rstate"]},
-          {"id": "syncNow", "component": "Button", "child": "syncNowText", "action": {"event": {"name": "relaySync"}}, "variant": "primary"},
+          {"id": "syncNow", "component": "Button", "child": "syncNowText", "action": {"event": {"name": "relaySync"}}, "variant": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/storage/starting"}}}, "then": "primary", "else": "borderless"}}},
           {"id": "syncNowText", "component": "Text", "text": "Sync now"},
           {"id": "pairs", "component": "Row", "children": {"componentId": "pairModal", "path": "/canPair"}},
-          {"id": "pairModal", "component": "Modal", "trigger": "pairBtn", "content": "pairBox"},
-          {"id": "pairBtn", "component": "Button", "child": "pairBtnText", "action": {"event": {"name": "pair"}}, "variant": "borderless"},
+          {"id": "pairModal", "component": "Modal", "trigger": "pairBtn", "content": "pairBox", "open": {"@path": "/pairing"}, "onClose": {"event": {"name": "pairEnd"}}},
+          {"id": "pairBtn", "component": "Button", "child": "pairBtnText", "action": {"event": {"name": "pairStart"}}, "variant": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/storage/starting"}}}, "then": "borderless", "else": "primary"}}},
           {"id": "pairBtnText", "component": "Text", "text": "Pair"},
           {"id": "pairBox", "component": "Column", "children": ["pairTitle", "pairWarn", "pairQR"], "align": "center"},
           {"id": "pairWarn", "component": "Text", "text": {"@path": "/$sys/storage/pairWarn"}},
@@ -644,7 +658,7 @@
             "value": {"@path": "/dav"},
             "@accessibility": {"label": "WebDAV address"}
           },
-          {"id": "davBtn", "component": "Button", "child": "davBtnText", "action": {"event": {"name": "dav"}}},
+          {"id": "davBtn", "component": "Button", "child": "davBtnText", "action": {"event": {"name": "dav"}}, "@checks": [{"condition": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/dav"}}}}}, "message": "Paste link"}]},
           {"id": "davBtnText", "component": "Text", "text": "Use WebDAV"},
           {
             "id": "connRow",

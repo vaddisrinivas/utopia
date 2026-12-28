@@ -9,6 +9,9 @@ class LetterBox(private val file: File) {
   /** One that came after JS read the box stays. */
   fun forget(n: Int) {
     val rest = held().drop(n)
-    if (rest.isEmpty()) file.delete() else file.writeText(rest.joinToString("\n", postfix = "\n"))
+    if (rest.isEmpty()) { file.delete(); return }
+    val tmp = File(file.path + ".tmp") // written aside and renamed: ended in between, no letter is lost
+    tmp.writeText(rest.joinToString("\n", postfix = "\n"))
+    if (!tmp.renameTo(file)) throw java.io.IOException("watch-inbox.jsonl was not replaced")
   }
 }

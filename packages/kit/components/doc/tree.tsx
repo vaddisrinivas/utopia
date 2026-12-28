@@ -8,12 +8,14 @@ import { w as tw } from "@utopia/core/host";
 
 const c = theme.paper;
 type Row = Record<string, unknown> & { id: string; title?: string; icon?: string; tags?: string[]; folder?: string; pinned?: boolean; parent?: string; trashed?: boolean; archived?: boolean };
+type Only = { kind: "tag" | "folder"; v: string } | null;
+const tagged = (r: Row, by: Only) => !!by && (by.kind === "tag" ? (r.tags ?? []).includes(by.v) : r.folder === by.v);
 type Leaf = { row: Row; at: number; kids: Leaf[] };
 /** `Tree`: Favourites (starred rows), then the rows, sub-rows nested under their parent (`parent` is a row's id, "" for a top row). A caret folds a page; "+" adds a page inside it.
  * `list` the notes (a data path), `selected` the open note's id, `onOpen` and `onAdd` actions (their context reads the row: `{"@path": "id"}`). Trashed and archived notes are not shown. */
 export const Tree: ComponentRenderer = ({ def, node }) => {
   const list = String(def.list ?? ""), all = (node.resolve({ "@path": list }) as Row[] | undefined) ?? [], sel = node.string(def.selected);
-  const [shut, setShut] = useState<ReadonlySet<string>>(new Set()), [view, setView] = useState<{ kind: "tag" | "folder"; v: string } | null>(null);
+  const [shut, setShut] = useState<ReadonlySet<string>>(new Set()), [view, setView] = useState<Only>(null);
   const live = all.map((row, at) => ({ row, at })).filter((x) => !x.row.trashed && !x.row.archived);
   const byParent = new Map<string, Leaf[]>(), ids = new Set(live.map((x) => x.row.id));
   for (const x of live) { const p = x.row.parent && ids.has(String(x.row.parent)) && x.row.parent !== x.row.id ? String(x.row.parent) : ""; byParent.set(p, [...(byParent.get(p) ?? []), { ...x, kids: [] }]); }
@@ -37,7 +39,7 @@ export const Tree: ComponentRenderer = ({ def, node }) => {
     );
   };
   const count = (of: (r: Row) => string[]) => { const m = new Map<string, number>(); for (const x of live) for (const v of of(x.row)) m.set(v, (m.get(v) ?? 0) + 1); return [...m].sort((a, b) => a[0].localeCompare(b[0])); };
-  const tags = count((r) => r.tags ?? []), folders = count((r) => (r.folder ? [r.folder] : [])), hits = view ? live.filter((x) => (view.kind === "tag" ? (x.row.tags ?? []).includes(view.v) : x.row.folder === view.v)) : null;
+  const tags = count((r) => r.tags ?? []), folders = count((r) => (r.folder ? [r.folder] : [])), found = live.filter((x) => tagged(x.row, view)), hits = found.length ? found : null; // its last page lost the tag: no filter, as its button is gone too
   const saved = (kind: "tag" | "folder", rows: [string, number][]) => rows.length ? <>{head(kind === "tag" ? tw("Tags") : tw("Folders"))}{rows.map(([v, n]) => {
     const on = view?.kind === kind && view.v === v;
     return <Pressable key={`${kind}/${v}`} role="button" aria-pressed={on} aria-label={`${kind === "tag" ? tw("Tag") : tw("Folder")}: ${v}`} onPress={() => setView(on ? null : { kind, v })} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), minHeight: theme.minTarget, paddingHorizontal: theme.space(2), borderRadius: theme.round.sm, backgroundColor: on ? c.accentSoft : "transparent" }}>

@@ -7,7 +7,7 @@ type Win = {
   addEventListener(type: "popstate", f: () => void): void;
   removeEventListener(type: "popstate", f: () => void): void;
 };
-type Screens = { stack: string[]; data: JsonObject; processor: { subscribe(f: () => void): unknown }; run(ops: ({ go: string } | { back: true })[], event: Record<string, never>): Promise<unknown> };
+type Screens = { pkg?: { utopia: { id: string } }; stack: string[]; data: JsonObject; processor: { subscribe(f: () => void): unknown }; run(ops: ({ go: string } | { back: true })[], event: Record<string, never>): Promise<unknown> };
 
 /** The router rewrites an entry's state while the page stays where it is (on a reload too): the depth goes with it. */
 export function keepDepth(win: { history: { readonly state: unknown; replaceState(state: unknown, unused: string, url?: string | URL | null): void }; location: { href: string; pathname: string } }) {
@@ -37,7 +37,7 @@ export function followScreens(win: Win, rt: Screens, focused: () => boolean) {
     if (!focused()) return;
     const at = depth(), now = rt.stack.length - 1;
     if (at < now) void rt.run(Array.from({ length: now - at }, () => ({ back: true as const })), {});
-    else if (at > now && lockedOpen(rt.data)) sync(); // Forward to a locked note: not without its Unlock
+    else if (at > now && lockedOpen(rt.data, rt.pkg?.utopia.id ?? "")) sync(); // Forward to a locked note: not without its Unlock
     else if (at > now && seen[at]) void rt.run(seen.slice(now + 1, at + 1).map((go) => ({ go })), {});
   };
   win.addEventListener("popstate", popped);

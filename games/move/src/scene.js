@@ -108,7 +108,7 @@ export function createScene(host, R, run) {
 
   const wp = new THREE.Vector3();
   return {
-    renderer, scene, camera, world, floor, grid, host, layout, setRun, pick, fromScreen, ringFlash, burst: (id) => { const m = lanes.find((x) => x.l.id === id)?.m; m && burst(m.getWorldPosition(new THREE.Vector3()).sub(world.position), R.colors[laneAt(id).hand]); },
+    renderer, scene, camera, world, floor, grid, host, layout, setRun, pick, fromScreen, ringFlash, burst: (id) => { const m = lanes.find((x) => x.l.id === id)?.m; m && burst(world.worldToLocal(m.getWorldPosition(new THREE.Vector3())), R.colors[laneAt(id).hand]); },
     /** AR: no stage, no sky (your room shows through) and targets arrive over 4 m instead of 16. */
     ar(on) { floor.visible = grid.visible = !on; scene.background = on ? null : fog; scene.fog = on ? null : new THREE.Fog(fog, 6, DIST + 2); speed = speedOf(on ? 4 : DIST); },
     update(r, dt) {

@@ -6,7 +6,7 @@ set -euo pipefail
 top=$(git rev-parse --show-toplevel); cd "$top"
 changed=$(git diff --name-only ORIG_HEAD HEAD 2>/dev/null || true)
 run() { if [[ -n ${HOOK_DRYRUN:-} ]]; then echo "would run: $*"; else echo "post-merge: $*" >&2; "$@" >&2 || echo "post-merge: failed: $*" >&2; fi; }
-# source pattern -> command (the generated outputs themselves are in scripts/lane.sh GEN)
+# source pattern -> command
 echo "$changed" | grep -qE '^(docs/(guide|contributor|decisions)/|docs/roadmap\.json|scripts/docs\.mts|docs/threat)' && run npm run -s docs
 echo "$changed" | grep -qE '^(contracts/schemas\.ts|spec/v3/)' && run npm run -s contracts:update
 echo "$changed" | grep -qE '^(apps/|packages/(spec|capabilities|forge)/|scripts/(language|docs-ref|skills|publish)\.mts)' && run npm run -s catalog

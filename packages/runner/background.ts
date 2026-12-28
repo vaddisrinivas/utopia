@@ -1,6 +1,6 @@
 import { woke } from "@utopia/util/wake";
 import { heldBy } from "@utopia/net/rules";
-import { shut } from "@utopia/util/floor";
+import { shut, unanswered } from "@utopia/util/floor";
 import { Platform } from "react-native";
 import { checkToEnd, runSchedules } from "./flows";
 import { log } from "@utopia/net/log";
@@ -8,8 +8,8 @@ import { openStorage } from "@utopia/sync/storage";
 
 /**
  * Runs while Utopia is closed, phones only: apps' schedules, workflows' time (and other outside) rules and an automatic backup that is due, when the system wakes Utopia.
- * Asks for every 15 minutes: Android runs it at least that far apart; iOS when it chooses, never after Utopia is swiped away. Web, Mac and
- * Windows catch up on open (schedule.ts). Imported at the top of the root layout, so the task is defined before the system calls it.
+ * Asks for every 15 minutes: Android runs it at least that far apart; iOS when it chooses, only while Utopia is left open in the background. Web, Mac and
+ * Windows catch up on open (schedule.ts). Imported at the top of the root layout, which the entry (index.js) loads with or without a screen, so the task is defined before the system calls it.
  */
 export const TASK = "utopia-background";
 type Native = {
@@ -27,7 +27,7 @@ function atMost(seconds: number, p: Promise<unknown>) {
 export async function backgroundRun(now = Date.now()) {
   try {
     await openStorage();
-    if (heldBy() || shut()) return true; // a held device, code older than its data or a first start still waiting runs nothing and reminds of nothing
+    if (heldBy() || shut() || unanswered()) return true; // a held device, code older than its data, a first start still waiting or one still asking about earlier keys runs nothing and reminds of nothing
     const going = new Map<string, Promise<unknown>>();
     let ok = true;
     /** One part: a failure is noted; past its seconds the next one starts and this one goes on beside it, so a call that never returns holds up nothing. */

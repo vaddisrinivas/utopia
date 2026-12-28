@@ -17,10 +17,10 @@ beforeEach(() => void vi.spyOn(Element.prototype, "getBoundingClientRect").mockI
 }));
 afterEach(() => (cleanup(), vi.restoreAllMocks()));
 
-const show = (drag: unknown = true, shown = "/tasks") => {
+const show = (drag: unknown = true, shown = "/tasks", rows: object[] = TASKS) => {
   const pkg = parsePackage({
     name: "T", description: "t", utopia: { v: 1, id: "t" },
-    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { tasks: TASKS, view: [TASKS[2], TASKS[0]] }, components: [
+    messages: [{ version: "1.0", createSurface: { surfaceId: "home", catalogId: CATALOG_ID, dataModel: { tasks: rows, view: [TASKS[2], TASKS[0]] }, components: [
       { id: "root", component: "Column", children: ["l"] },
       { id: "l", component: "List", drag, children: { componentId: "t", path: shown } },
       { id: "t", component: "Text", text: { "@path": "title" } },
@@ -56,6 +56,12 @@ describe("List drag", () => {
     cleanup();
     show(false);
     expect(screen.queryByRole("button", { name: /^Reorder / })).toBeNull();
+  });
+  it("the line that says how many rows there are is no row: nothing to move", () => {
+    show(true, "/tasks", Array.from({ length: 501 }, (_, i) => ({ id: String(i), title: `Row ${i}` })));
+    expect(screen.getByText("500 / 501")).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(500);
+    expect(screen.queryByRole("button", { name: "Reorder Row 500" })).toBeNull();
   });
   it("the keyboard moves a row: arrows on its handle, Alt+arrows anywhere on the row; the handle follows", async () => {
     const rt = show();

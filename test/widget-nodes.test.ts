@@ -1,6 +1,6 @@
 // A widget drawn by the OS and the watch (ADR 0060): its nodes come from the widget's own JSON and only the data it may read.
 import { describe, expect, it, vi } from "vitest";
-const mem = vi.hoisted(() => ({ data: { money: { balance: 120, bills: [{ title: "Rent" }, { title: "Phone" }], rides: [{ km: 3 }, { km: 5 }] } } as Record<string, Record<string, unknown>> }));
+const mem = vi.hoisted(() => ({ data: { money: { balance: 120, bills: [{ title: "Rent" }, { title: "Phone" }], rides: [{ km: 3 }, { km: 5 }] }, water: {} } as Record<string, Record<string, unknown>> }));
 vi.mock("@utopia/device/device", () => ({ library: { get: (id: string) => (mem.data[id] ? { name: id, description: "", messages: [], utopia: { id } } : undefined), all: () => [], data: (id: string) => mem.data[id], pinned: () => [], syncSoon: () => undefined } }));
 vi.mock("@utopia/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
 const store = new Map<string, string>();
@@ -36,5 +36,7 @@ describe("the phone snapshot carries WID1 fields", () => {
     P.page.set([{ id: "y", type: "widget", app: "yours", widget: "cups", size: "m" }]);
     expect(N.widgetsSnapshot().widgets[0]).toMatchObject({ look: { tint: "wallpaper" }, aiLeft: 3, buttons: [] }); // +1 is not in Quick actions yet, so no key to tap
     expect(N.widgetsSnapshot(8, (l) => (l === "+1" ? "k1" : undefined)).widgets[0].buttons).toEqual([{ label: "+1", k: "k1" }]);
+    delete mem.data.water; // the app is gone: the person's own words about it stay in Utopia, the button has its action's name (ADR 0188)
+    expect(N.widgetsSnapshot(8, (l) => (l === "+1" ? "k1" : undefined)).widgets[0].buttons).toEqual([{ label: "add", k: "k1" }]);
   });
 });

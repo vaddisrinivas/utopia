@@ -62,6 +62,14 @@ describe("first visit straight to a starter's page", () => {
     const again = result.current.runtime;
     await act(async () => rerender({ screen: "home" }));
     expect(result.current.runtime).not.toBe(again); // another address: starts over too
+    // A sync stores the same data with its keys in another order. Taken again it was saved again, which asked for the next sync: a round every 3 s.
+    const rt = result.current.runtime!, take = vi.spyOn(rt, "take"), stored = "utopia:data:business-card";
+    library.save("business-card", { ...library.data("business-card"), me: { name: "Ana", title: "Vet" }, cards: [] } as never);
+    await settle(); take.mockClear();
+    const turned = (v: unknown): unknown => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, turned(x)])) : v), before = disk.get(stored)!;
+    disk.set(stored, JSON.stringify(turned(JSON.parse(before)))); expect(disk.get(stored)).not.toBe(before);
+    await act(async () => tell()); await settle();
+    expect(take).not.toHaveBeenCalled();
     const views = new Map<number, unknown>();
     for (const { gen, runtime } of seen) if (runtime) expect(views.get(gen) ?? runtime).toBe((views.set(gen, runtime), runtime));
   });

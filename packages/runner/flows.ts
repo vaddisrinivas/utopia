@@ -3,7 +3,7 @@ import jsonLogic from "json-logic-js";
 import { isDemo } from "@utopia/runtime/demoData";
 import { ROOT_SCOPE, evaluate, toBoolean, type Json, type JsonObject } from "@utopia/a2ui";
 import { inbound, open, startChannel, USER, type Msg } from "@utopia/sync/channel";
-import { accountOf, builtIn, parseTarget, runAs, watchOnce, workflowTargets } from "@utopia/runtime/connectors";
+import { accountOf, builtIn, parseTarget, runAs, watchOnce, webhookHost, workflowTargets } from "@utopia/runtime/connectors";
 import { undo } from "./undo";
 import { library } from "@utopia/util/libraryPort";
 import { native, net, onNet, onPower, power } from "@utopia/device/device";
@@ -15,19 +15,19 @@ import { newId } from "@utopia/util/id";
 import { log } from "@utopia/net/log";
 import { workOf } from "@utopia/net/manage";
 import { mayOpen } from "@utopia/net/rules";
+import { isLocked, mayShow, openRows } from "@utopia/runtime/shut";
 import { cast, changed, fill, stamp } from "@utopia/util/rules";
-import { acceptsOf, initialData, needsScreen, scheduleOf, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
-import { actionName, runDue, startSchedules } from "./schedule";
-import { applyYaml, flowsYaml, fromAutomation, isAutomation } from "./automation";
+import { acceptsOf, asks, initialData, needsScreen, scheduleOf, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
+import { actionName, runDue, schedulesDone, startSchedules } from "./schedule";
+import { applyYaml, asRun, flowsYaml, isAutomation } from "./automation";
 import { drainHooks, hookAddress, hooksCut, hooksDone } from "./webhooks";
 import { makeLedger } from "./runs";
-import { runDeviceJobs } from "@utopia/runtime/jobs/device";
-import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, revoke, standing } from "@utopia/net/guard";
-import { firstRun, explain, finish, labelOf, newTrace, retry, type Trace } from "./trace";
+import { MAX_HOOK, Meter, adopt, allow, approve, fingerprint, held, irreversible, needsOf, revoke, setExpand, standing } from "@utopia/net/guard";
+import { firstRun, explain, finish, labelOf, newTrace, retry, transient, type Trace } from "./trace";
 import { UNSURE, netFetch } from "@utopia/net/fetch";
 import { PUBLISHER } from "@utopia/runtime/toolload";
 import { follows, sameAsOneOf } from "@utopia/spec/sign";
-import { UserError, w } from "@utopia/util/say";
+import { LEFT, UserError, w } from "@utopia/util/say";
 import { readJson, writeJson } from "@utopia/util/store";
 import { OS_WHENS } from "@utopia/device/osModes";
 import { tryParse } from "@utopia/util/json";
@@ -64,7 +64,7 @@ export type Flow = {
   id: string; name?: string; when?: string; on?: string; field?: string; is?: string; every?: string; at?: string; days?: string[]; below?: number | ""; above?: number | ""; charging?: boolean | ""; lat?: number; lng?: number; radius?: number;
   then?: string; run?: string; set?: Record<string, string>; item?: Record<string, string>; text?: string; enabled?: boolean; use?: string; args?: Record<string, string>;
   topic?: string; if?: JsonObject | boolean; steps?: Step[]; device?: string;
-  mode?: "single" | "restart" | "queued" | "parallel"; max?: number; tid?: string; every_minutes?: number; value_template?: JsonObject | boolean; poll?: { use?: string; args?: Record<string, string>; url?: string; every?: string };
+  mode?: "single" | "restart" | "queued" | "parallel"; max?: number; tid?: string; /** set for each run, never saved: the ids of the entries that started it */ ids?: unknown[]; every_minutes?: number; value_template?: JsonObject | boolean; poll?: { use?: string; args?: Record<string, string>; url?: string; every?: string };
   // as written in the automation format (automation.ts)
   alias?: string; trigger?: Json; triggers?: Json; condition?: Json; conditions?: Json; action?: Json; actions?: Json; variables?: JsonObject; initial_state?: boolean;
   from?: string; // where it came from when not made here ("catalog", a link, a synced device): it starts off until the person reviews it
@@ -83,17 +83,23 @@ export const deviceId = () => {
   return id;
 };
 const all = () => ((library.data("workflows")?.flows ?? []) as Flow[]).filter((f) => f && typeof f === "object");
+setExpand((f) => { try { return asRun(f as never) as never; } catch { return []; } }); // a broken one runs nothing: cantRun says why
+/** The apps whose lists or events start it: an event rule goes by `topic`, whatever its `on` says. */
+const startsOn = (f: Flow) => [f.on, f.topic].flatMap((t) => (t ? [t.split(/[/.]/)[0]] : []));
+/** An app and those it reads or hears: what it holds may be theirs. */
+const withHeard = (id: string) => { const { reads, subscribes } = asks(library.get(id)?.utopia ?? {}); return [id, ...[...reads, ...subscribes].map((t) => t.split(".")[0])]; };
+/** The apps this rule starts from, reads or changes. */
+const appsIn = (f: Flow) => [...needsOf([f as never]).apps, ...startsOn(f)];
 /** An app this rule reads or changes that belongs to a workspace somebody else manages here: no rule of the person's runs on it. */
-const workIn = (f: Flow) => [...needs(f as never).apps, (norm(f).on ?? "").split("/")[0]].find((a) => workOf(a));
+const workIn = (f: Flow) => appsIn(f).find((a) => workOf(a));
 /** The rules on, for this device, each with its source list as `on` ("tasks.tasks" → "tasks/tasks"). */
 const rules = () => all().filter((f) => f.enabled !== false && f.initial_state !== false && (!f.device || f.device === deviceId()) && !held(f as never)).flatMap((f) => { const all = expand(f).map(norm); return all.some(workIn) ? [] : all; }); // one waiting for review (from outside, or changed since approved) doesn't run
 /** The workflows waiting for the person to review them: from outside, or changed since they approved. */
 export const heldFlows = () => all().filter((f) => held(f as never));
 /** A rule as the engine runs it: an automation becomes one rule per trigger (a broken one is logged and skipped). */
 const expand = (f: Flow): Flow[] => {
-  if (!isAutomation(f)) return [f];
   try {
-    return fromAutomation(f);
+    return asRun(f);
   } catch (e) {
     log("workflows", "workflow", `${f.alias || f.name || f.id}: ${(e as Error).message}`);
     return [];
@@ -101,8 +107,12 @@ const expand = (f: Flow): Flow[] => {
 };
 /** Why a workflow never runs and what to do, for the person ("" when it can): a part of it isn't supported here. */
 export const cantRun = (f: Flow): string => {
-  try { const app = (isAutomation(f) ? fromAutomation(f) : [f]).map(workIn).find(Boolean); return app ? w("{name} belongs to a workspace that someone else manages on this device.", { name: library.get(app)?.name ?? app }) : ""; } catch (e) { return w("It never runs: {why}", { why: e instanceof UserError ? w(e.template, e.values) : (e as Error).message }); }
+  try { const app = asRun(f).map(workIn).find(Boolean); return app ? w("{name} belongs to a workspace that someone else manages on this device.", { name: library.get(app)?.name ?? app }) : ""; } catch (e) { return w("It never runs: {why}", { why: e instanceof UserError ? w(e.template, e.values) : (e as Error).message }); }
 };
+/** The locked apps a rule reads or starts from while it also sends to outside services (`to`). Not a webhook: it gets nothing of a locked app, open or not (sendOut). */
+const lockedOut = (f: Flow) => { const { apps, runs } = needsOf([f as never]), to = runs.flatMap((r) => parseTarget(r)?.[0] ?? []).filter((k) => !webhookHost(k)); return { to, apps: to.length ? [...new Set([...apps, ...startsOn(f)].flatMap(withHeard))].filter((a) => a && isLocked(a)) : [] }; };
+/** Said on the rule's own screen (ADR 0188): such a rule goes on, but only while the app is open. */
+export const sendsLocked = (f: Flow): string => expand(f).map(lockedOut).filter((x) => x.apps.length).slice(0, 1).map(({ to, apps }) => w("Sends content of a locked app ({name}) to {place}, whenever that app is open.", { name: apps.map((a) => library.get(a)?.name ?? a).join(", "), place: [...new Set(to)].join(", ") })).join("");
 const norm = (f: Flow): Flow => (f.on || !f.topic || kind(f) === "event" ? f : { ...f, on: f.topic.replace(".", "/") });
 jsonLogic.rm_operation("log"); // it would print a rule's data to the console
 /** An object with one key that isn't @path/@call is JsonLogic; anything else is an app expression. */
@@ -122,19 +132,24 @@ export const flowRuns = (): Run[] => {
     return [];
   }
 };
+const cut = (s: string, n = 500) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+/** A run as it is kept: the start of each text, and without its steps when those are very many. A hundred of them must fit beside the person's data. */
+const slim = (r: Run): Run => { const s = JSON.stringify(r, (_, v) => (typeof v === "string" ? cut(v) : v)), it = JSON.parse(s) as Run; return s.length > 9000 ? { ...it, trace: undefined } : it; };
+/** What was sent or added, in a few words of each field; a test shows it whole. */
+const brief = (o: object, whole: boolean) => Object.values(o).filter(Boolean).map((v) => (whole ? v : cut(String(v), 80))).join(" · ");
 /** Adds a run to the list in Your data: a rule's, or an app's schedule (`app` names it in the device log). */
 const logRun = (r: Omit<Run, "at">, app = "workflows") => {
   if (!r.ok) log(app, "workflow", "run failed"); // successful runs are listed in Your data; the log keeps room for failures
   const at = Date.now();
-  globalThis.localStorage.setItem("utopia:flowRuns", JSON.stringify([{ at, ...r }, ...flowRuns()].slice(0, 100)));
-  if (r.by === "webhook") makeLedger(globalThis.localStorage).add({ at, ok: r.ok, source: "webhook", flow: r.flow, ...(!r.ok && { error: r.text }) }); // the run ledger lists webhook-fired runs beside the passes (K15)
+  globalThis.localStorage.setItem("utopia:flowRuns", JSON.stringify([slim({ at, ...r }), ...flowRuns()].slice(0, 100)));
+  if (r.by === "webhook") makeLedger(globalThis.localStorage).add({ at, ok: r.ok, source: "webhook", flow: r.flow, ...(!r.ok && { error: cut(r.text) }) }); // the run ledger lists webhook-fired runs beside the passes (K15)
 };
 const record = (f: Flow, item: Row, ok: boolean, text: string, tr?: Trace) => logRun({ by: kind(f), flow: f.name || f.id, item: String(item.title ?? item.name ?? item.text ?? item.id ?? ""), ok, text, ...(tr && { trace: finish(tr, f.steps?.length ?? 0) }) });
 // a failure is recorded and sent to the inbox, never swallowed
 const fail = (f: Flow, item: Row, e: unknown, tr?: Trace) => {
   const text = e instanceof Error ? e.message : String(e);
   record(f, item, false, text, tr);
-  library.note({ app: "workflows", title: `${f.name || "Workflow"} failed`, body: text, src: { kind: "workflow" } });
+  library.note({ app: "workflows", title: `${f.name || "Workflow"} failed`, body: cut(text), src: { kind: "workflow" } });
 };
 
 const legacy = (f: Flow) => !!(f.then || f.run || (f.set && Object.keys(f.set).length) || !f.steps?.length);
@@ -142,7 +157,8 @@ const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 /** What a condition can look at: the item, what it was before, each step's output, the trigger's id, and the time (`now.time` "08:30", `now.date`, `now.weekday` "mon"). */
 const facts = (f: Flow, item: Row, outs: unknown[] = [], before?: Row, now = Date.now()) => ({ item, before, steps: context(item, outs).steps, trigger: { id: f.tid }, now: { ...stamp(now), weekday: WEEK[new Date(now).getDay()] } });
 /** A rule fires once for one item, if its `if` holds: recorded, and a failure sent to the inbox. Its `steps` run after, in order. */
-function fire(f: Flow, item: Row, before?: Row): void | Promise<void> { // a promise: the run has steps still going
+function fire(f0: Flow, item: Row, before?: Row): void | Promise<void> { // a promise: the run has steps still going
+  const f = { ...f0, ids: idsIn(item) };
   const tr = newTrace();
   try {
     const seen = facts(f, item, [], before), hold = holds(f.if, seen);
@@ -156,8 +172,9 @@ function fire(f: Flow, item: Row, before?: Row): void | Promise<void> { // a pro
   hops.set(tr, h);
   return atHop(h, () => {
   try {
-    const said = legacy(f) ? act(f, item, false, (e) => fail(f, item, e, tr)) : "";
-    if (!f.steps?.length) record(f, item, true, said, tr);
+    let done: number | undefined; // its entry's time: a run whose action or reminder is refused after it was written isn't listed as done
+    const said = legacy(f) ? act(f, item, false, (e) => { globalThis.localStorage.setItem("utopia:flowRuns", JSON.stringify(flowRuns().filter((r) => !(r.ok && r.at === done && r.flow === (f.name || f.id))))); fail(f, item, e, tr); }) : "";
+    if (!f.steps?.length) record(f, item, true, said, tr), (done = flowRuns()[0]?.at);
     else return start(f, item, said, tr);
   } catch (e) {
     fail(f, item, e, tr);
@@ -182,7 +199,7 @@ const baseId = (f: Flow) => f.id.split("#")[0];
 /** What a run changed, write by write ([app, before, after]): a run that fails halfway takes back those changes, so nothing is left half done. */
 type Wrote = [string, unknown, unknown];
 const journals = new WeakMap<Trace, Wrote[]>();
-const snapshot = (f: Flow) => [...new Set([...needs(f as never).apps, (f.on ?? "").split("/")[0]])].filter((a) => library.get(a)).map((a) => [a, library.data(a) ?? initialData(library.get(a)!)] as const);
+const snapshot = (f: Flow) => [...new Set([...needsOf([f as never]).apps, (f.on ?? "").split("/")[0]])].filter((a) => library.get(a)).map((a) => [a, library.data(a) ?? initialData(library.get(a)!)] as const);
 /** Runs a step's own write and notes what it changed. Taken right before and after, so an edit made while the run waits is never counted as the run's. */
 function noting<T>(f: Flow, wrote: ((...w: Wrote) => void) | undefined, go: () => T): T {
   const was = snapshot(f), done = () => was.forEach(([a, b]) => wrote?.(a, b, library.data(a) ?? b));
@@ -195,7 +212,7 @@ function noting<T>(f: Flow, wrote: ((...w: Wrote) => void) | undefined, go: () =
 }
 /** Takes back what the run changed after a failure (not after a step that can't be undone); edits made since stay. What it replaced is kept under Workflows undo. */
 function rollBack(f: Flow, wrote: Wrote[]): string {
-  if (needs(f as never).irreversible.length) return "";
+  if (needsOf([f as never]).irreversible.length) return "";
   const back = new Map<string, unknown>();
   for (const [a, before, after] of [...wrote].reverse()) back.set(a, undo(back.has(a) ? back.get(a) : library.data(a), before, after));
   const undone = [...back].filter(([a, d]) => JSON.stringify(library.data(a) ?? null) !== JSON.stringify(d ?? null));
@@ -224,8 +241,11 @@ function start(f: Flow, item: Row, said: string, tr: Trace): void | Promise<void
   return p.then((r) => record(f, item, true, [said, ...r].filter(Boolean).join(" · "), tr), (e) => (e instanceof Stop ? record(f, item, true, `Stopped${e.message ? `: ${e.message}` : ""}`, tr) : fail(f, item, e, tr)));
 }
 
+/** A list that is one: something with a `length` would run here and show in no review. */
+const sure = (l: unknown) => { if (!Array.isArray(l)) throw new UserError("Steps should be a list."); };
 /** The steps from `from` on: each one's output is {steps.N} for the ones after it. A `delay` keeps the rest for later (drained each check). A rule that `alive` says was restarted stops. */
 async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from = 0, alive = () => true, tr: Trace = newTrace(), lead = true): Promise<string[]> {
+  sure(list);
   const said: string[] = [];
   for (let i = from; i < list.length && alive(); i++) {
     const s = list[i] ?? {}, ctx = context(item, outs);
@@ -233,7 +253,7 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
     if (lead) tr.top = i + 1;
     if (s.delay) {
       const ms = span(s.delay);
-      writeLater([...later(), { flow: f.id, at: Date.now() + ms, item, outs, next: i + 1, rule: mark(f), hop: hops.get(tr) }]);
+      wait({ flow: f.id, at: Date.now() + ms, item, outs, next: i + 1, rule: mark(f), hop: hops.get(tr), ids: f.ids });
       said.push(`Waiting ${s.delay}`);
       return said;
     }
@@ -267,13 +287,20 @@ async function runSteps(f: Flow, list: Step[], item: Row, outs: unknown[], from 
       const text = await retry(() => atHop(hops.get(tr) ?? 1, () => step(f, s, ctx, out))); // a network that blinks gets two more tries (1 s, 4 s)
       tr.steps.push({ n: tr.steps.length + 1, label, status: "done", text });
       said.push(text);
-    } catch (e) {
-      tr.steps.push({ n: tr.steps.length + 1, label, status: "failed", text: e instanceof Error ? e.message : String(e) });
+    } catch (x) {
+      const e = told(x, !!out.sent);
+      tr.steps.push({ n: tr.steps.length + 1, label, status: "failed", text: e.message });
       throw e;
     }
     outs.push(out.v ?? null);
   }
   return said;
+}
+/** A step's failure as its run shows it: a send (an answer has a `status`) that failed and is left at that says so. */
+function told(x: unknown, sent: boolean): Error {
+  const e = (x instanceof Error ? x : new Error(String(x))) as Error & { status?: number };
+  if ((sent || e.status) && !transient(e) && !e.message.includes(UNSURE)) e.message += `: ${LEFT}`;
+  return e;
 }
 /** `repeat`: `count` times, or `for_each` item of a list (given, or the dotted name of one: "steps.1.items"), `while` its condition holds or `until` it does; 100 at most. {repeat.index} and {repeat.item} say where it is. */
 async function loop(f: Flow, r: NonNullable<Step["repeat"]>, item: Row, outs: unknown[], alive: () => boolean, tr: Trace) {
@@ -299,11 +326,16 @@ const span = (d: string) => {
   if (!(n > 0)) throw new Error(`"${d}" isn't a delay: say 30s, 10m, 2h or 1d.`);
   return n;
 };
-type Later = { flow: string; at: number; item: Row; outs: unknown[]; next: number; rule?: string; hop?: number }; // `rule`: the steps it was waiting in (absent: saved before this was noted)
+type Later = { flow: string; at: number; item: Row; outs: unknown[]; next: number; rule?: string; hop?: number; ids?: unknown[] }; // `rule`: the steps it was waiting in (absent: saved before this was noted)
 const mark = (f: Flow) => djb2add(JSON.stringify(f.steps));
-const LATER = "utopia:flowLater";
+const LATER = "utopia:flowLater", WAITING = 1_000_000; // characters: what waits holds whole items and answers, and shares the storage with the person's data
 const later = (): Later[] => { try { return JSON.parse(globalThis.localStorage.getItem(LATER) ?? "[]") as Later[]; } catch { return []; } };
 const writeLater = (l: Later[]) => (l.length ? globalThis.localStorage.setItem(LATER, JSON.stringify(l)) : globalThis.localStorage.removeItem(LATER));
+const wait = (l: Later) => {
+  const all = [...later(), l];
+  if (JSON.stringify(all).length > WAITING) throw new UserError("Too much is waiting in delayed workflows: try again when some of them have run.");
+  writeLater(all);
+};
 /** Delayed steps that came due: the rest of their rule, once each (a rule since removed or edited away drops them). */
 function drainLater(now: number) {
   const due = later().filter((l) => l.at <= now);
@@ -312,7 +344,7 @@ function drainLater(now: number) {
   for (const l of due) {
     const f = rules().find((r) => r.id === l.flow);
     if (f?.steps && l.rule && l.rule !== mark(f)) record(f, l.item, true, "Skipped: the rule was changed while this was waiting");
-    else if (f?.steps) { const tr = newTrace(); hops.set(tr, l.hop ?? 1); void track(runSteps(f, f.steps, l.item, l.outs, l.next, undefined, tr).then((s) => record(f, l.item, true, s.join(" · "), tr), (e) => fail(f, l.item, e, tr))); }
+    else if (f?.steps) { const tr = newTrace(); hops.set(tr, l.hop ?? 1); void track(runSteps({ ...f, ids: l.ids ?? idsIn(l.item) }, f.steps, l.item, l.outs, l.next, undefined, tr).then((s) => record(f, l.item, true, s.join(" · "), tr), (e) => fail(f, l.item, e, tr))); }
   }
 }
 
@@ -334,7 +366,7 @@ async function step(f: Flow, s: Step, item: Row, out: Out): Promise<string> {
   if (s.run) {
     const what = runnable(s.run), [app, action] = s.run.split("/");
     const r = await runCap({ cap: `${app}.${action}`, args: s.args ? Object.fromEntries(Object.entries(s.args).map(([k, v]) => [k, fill(v, item)])) : item, caller: { kind: "flow", id: f.id, hops: n, wrote: out.wrote }, standing: own });
-    if (!r.ok) throw new Error(r.text);
+    if (!r.ok) throw Object.assign(new Error(r.text), r.partial && { status: 200 }); // `partial`: it made a call, so it is not tried again by itself, not even when that call was refused before it left (`status`: as an answer)
     out.v = { ok: true, text: r.text };
     return `Ran ${what}`;
   }
@@ -342,7 +374,7 @@ async function step(f: Flow, s: Step, item: Row, out: Out): Promise<string> {
 }
 /** A step that adds to a list, notifies, speaks, calls a connector (`then`) or changes the item (`set`), as a rule's own fields do. */
 const plain = (f: Flow, s: Step, item: Row, dry: boolean, out: Out = {}) => {
-  const g: Flow = { ...f, name: s.title ? fill(s.title, item) : f.name, then: s.then, set: s.set, item: s.item, text: s.text, run: undefined };
+  const g: Flow = { ...f, name: s.title ? outThere(f, fill(s.title, item)) : f.name, then: s.then, set: s.set, item: s.item, text: s.text, run: undefined };
   return s.set && Object.keys(s.set).length ? setStep(g, item, dry, out) : thenStep(g, item, dry, undefined, out);
 };
 
@@ -357,7 +389,7 @@ export function onTopic(m: Msg) {
   if (hop > 3 || !(o === "command" || o === "webhook" || library.flows(o))) return;
   const on = m.topic.replace(".", "/"), key = on.slice(o.length + 1), pkg = library.get(o);
   for (const f of rules()) {
-    if (kind(f) === "event") { if (f.topic === m.topic || (f.topic?.endsWith(".*") && m.topic.startsWith(f.topic.slice(0, -1)))) fireAll(f, [[rowOf(m.data)]]); continue; }
+    if (kind(f) === "event") { if (f.topic === m.topic || (f.topic?.endsWith(".*") && m.topic.startsWith(f.topic.slice(0, -1)))) fireAll(f, openRows([m.data], o).map((d) => [rowOf(Array.isArray(d) ? openRows(d, o) : d)])); continue; }
     if (!ON.includes(kind(f)) || f.on !== on || !Array.isArray(m.data)) continue;
     const was = (m.before ?? (pkg ? initialData(pkg)[key] : undefined) ?? []) as Row[]; // never saved yet: its sample items aren't "new"
     const old = new Map((Array.isArray(was) ? was : []).map((i) => [i?.id, i]));
@@ -365,7 +397,7 @@ export function onTopic(m: Msg) {
     const hit = kind(f) === "removed" ? [...old.values()].filter((i) => i && typeof i === "object" && !ids.has(i.id))
       : kind(f) === "changed" ? now.filter((i) => old.has(i.id) && changed(f, old.get(i.id)!, i))
       : now.filter((i) => !old.has(i.id));
-    fireAll(f, hit.filter((i) => !isDemo(i)).map((item) => [item, kind(f) === "changed" ? old.get(item.id) : undefined]));
+    fireAll(f, openRows(hit, o).filter((i) => !isDemo(i)).map((item) => [item, kind(f) === "changed" ? old.get(item.id) : undefined]));
   }
 }
 /** A save as the channel publishes it, one message per list (tests and callers without the channel running). */
@@ -479,7 +511,7 @@ addWhen("connector", {
 // webhook: what was posted to this device's address since the last check (the relay keeps it until its runs are recorded), each once
 addWhen("webhook", {
   events: true,
-  read: async () => { const posted = await drainHooks(); if (posted && hooksCut(posted)) logRun({ by: "webhook", flow: "Webhook", item: `${hooksCut(posted)}`, ok: false, text: `Stopped before it finished: ${UNSURE}` }); posted?.forEach(hookToChannel); if (posted?.length) await runDeviceJobs(posted.map((p) => ({ kind: "webhook" as const, text: JSON.stringify(p) }))); return posted; }, // durable jobs hear it too (ADR 0065)
+  read: async () => { const posted = await drainHooks(); if (posted && hooksCut(posted)) logRun({ by: "webhook", flow: "Webhook", item: `${hooksCut(posted)}`, ok: false, text: `Stopped before it finished: ${UNSURE}` }); posted?.forEach(hookToChannel); return posted; },
   test: (f, posted: unknown[]) => ({ note: 0, fire: posted.map(rowOf).filter((r) => !f.field || (f.is ? str(r[f.field]) === f.is : r[f.field] != null)) }),
 });
 /** A posted JSON that names a `topic` also goes on the channel, but only an event topic of an app switched on for workflows (channel.ts inbound). */
@@ -490,7 +522,7 @@ const hookToChannel = (posted: unknown) => {
 // place: the geofence task (geofence.ts) leaves each arrive/leave crossing in a queue; a rule fires for its own region, that way, when that is a change
 addWhen("place", {
   events: true,
-  read: async () => { const c = drainCrossings(); if (c.length) await runDeviceJobs(c.map((x) => ({ kind: "location" as const, ...x }))); return c; }, // durable jobs hear each crossing too (ADR 0065)
+  read: () => drainCrossings(),
   test: (f, crossings: { id: string; type: string }[], was) => placeFire(f, crossings, was),
 });
 
@@ -538,9 +570,8 @@ addWhen("template", {
 
 /** Dry run: what the rule would do for the newest item in its source list (or right now, when it isn't about a list), without doing it. */
 export function testFlow(rule: Flow): { ok: boolean; text: string } {
-  if (!isAutomation(rule)) return testOne(rule);
   try {
-    const got = fromAutomation(rule).map(testOne);
+    const got = asRun(rule).map(testOne);
     return { ok: got.every((g) => g.ok), text: got.map((g) => g.text).join(" | ") };
   } catch (e) {
     return { ok: false, text: e instanceof Error ? e.message : String(e) };
@@ -553,7 +584,7 @@ const testOne = (rule: Flow): { ok: boolean; text: string } => {
   const list = ON.includes(kind(f));
   if (!list && kind(f) !== "event" && !whens[kind(f)]) return { ok: false, text: `This Utopia doesn't know when "${kind(f)}".` };
   const [app, key] = (f.on ?? "").split("/"), pkg = library.get(app);
-  const rows = itemsOf(pkg, app, key).filter((i) => i && typeof i === "object"), at = (i: Row) => (typeof i.at === "string" ? i.at : "");
+  const rows = openRows(itemsOf(pkg, app, key), app).filter((i) => i && typeof i === "object"), at = (i: Row) => (typeof i.at === "string" ? i.at : "");
   const item = !list ? stamp(Date.now()) : rows.reduce<Row | undefined>((best, i) => (!best || at(i) > at(best) ? i : best), undefined) ?? rows[rows.length - 1]; // newest by its `at`; apps add at either end
   if (!item) return { ok: false, text: `No items in ${f.on || "the source list"} to try it on.` };
   try {
@@ -619,26 +650,48 @@ function runStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => voi
   return `Ran ${what}`;
 }
 
+/** What a webhook answered, as the next steps read it ({steps.N.field}); kept with a waiting run, so no bigger than a post coming in may be. */
+const answer = (v: unknown, host: string): Row => {
+  if ((JSON.stringify(v) ?? "").length > MAX_HOOK) throw new UserError("{host} took it, but its answer is over {n} KB, so the steps after it didn't run.", { host, n: MAX_HOOK / 1024 });
+  return v == null ? { ok: true } : rowOf(v);
+};
+/** The ids of the entries an item is or holds (an event's list comes as text), read before a variable can take their names. */
+const idsIn = (item: Row) => [item.id, ...[tryParse(String(item.text ?? ""), null)].flat().map((r) => (r as Row | null)?.id)].filter((x) => x != null);
+/** The entry (or, from an event, one in its list) was locked by the person since the rule started. */
+const lockedSince = (f: Flow) => [f.on, f.topic].some((t) => {
+  const [app, key] = (t ?? "").split(/[/.]/), d = library.data(app) ?? {};
+  return (key === "*" ? Object.values(d) : [d[key]]).flatMap((l) => (Array.isArray(l) ? (l as Row[]) : [])).some((r) => !!r && !!f.ids?.includes(r.id) && !openRows([r], app).length);
+});
+/** An outside service: `item` names the op's arguments ({text} when it has none). */
+function sendOut(f: Flow, item: Row, [key, op]: [string, string], said: string, title: string, dry: boolean, onError: ((e: unknown) => void) | undefined, out: Out): string {
+  const args = Object.fromEntries(Object.entries(f.item ?? { text: said }).map(([k, v]) => [k, fill(v, item)]));
+  const hook = webhookHost(key), shut = hook && appsIn(f).flatMap(withHeard).find(isLocked);
+  if (lockedSince(f)) throw new UserError("This entry was locked meanwhile, so it isn't sent.");
+  if (shut) throw new UserError("{name} is locked, so nothing from this workflow is sent to {place}.", { name: library.get(shut)?.name ?? shut, place: hook }); // open or not: what a step read there could be in it
+  const what = `${hook || key} › ${op}: ${brief(args, dry)}`;
+  if (dry) return `Would send to ${what}`;
+  const sent = accountOf(key, (a) => library.mayUse(a)?.utopia.connectors).then((u) => runAs("workflows", u, op, args)).then((v) => { if (hook) out.v = answer(v, hook); library.note({ app: "workflows", title, body: `Sent to ${what}`, info: true, src: { kind: "workflow" } }); });
+  if (onError) void track(sent.catch(onError));
+  else out.sent = sent; // a step ends when it was sent: refused, the run failed
+  return `Sending to ${what}`;
+}
+/** What a notification or the voice says: with an app in it that may not be shown out there, one it starts from or one it runs, that app's name. */
+const outThere = (f: Flow, text: string) => { const shut = [...startsOn(f), ...needsOf([f as never]).apps].map((a) => library.get(a)).find((p) => p && !mayShow(p.utopia.id, "kept")); return shut?.name ?? text; };
+const onlyOpen = (f: Flow) => { const to = parseTarget(f.then ?? "")?.[0], shut = to && !webhookHost(to) && lockedOut(f).apps.find((a) => !mayShow(a, "sent")); if (shut) throw new UserError("{name} is locked: open it first, then this can be sent.", { name: library.get(shut)?.name ?? shut }); };
 function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => void, out: Out = {}): string {
   const [srcApp, srcKey] = (f.on ?? "").split("/"), from = acceptsOf(library.get(srcApp), srcKey) ?? {};
+  onlyOpen(f);
   const said = from.text ? `{${from.text}}` : "{text}{name}{title}"; // the item's text: the field its list declares, else a guess
-  const title = f.name || "Workflow", text = fill(f.text || said, item);
+  const title = f.name || "Workflow", words = fill(f.text || said, item);
   if (f.then === "notify" || f.then === "speak") {
+    const text = outThere(f, words);
     if (dry) return `Would ${f.then}: ${text}`;
-    if (f.then === "speak") library.note({ app: "workflows", title, body: text, info: true, src: { kind: "workflow" } }); // a reminder reaches the inbox itself when it comes due
+    if (f.then === "speak") library.note({ app: "workflows", title, body: cut(text), info: true, src: { kind: "workflow" } }); // a reminder reaches the inbox itself when it comes due
     void track(native(f.then, f.then === "notify" ? { title, body: text, inSeconds: 1 } : text, "workflows").catch(onError ?? ((e) => fail(f, item, e)))); // a step doesn't wait for it (it may ask first, or never answer): a failure is a run of its own
     return `${f.then === "notify" ? "Notified" : "Spoke"}: ${text}`;
   }
   const call = parseTarget(f.then ?? "");
-  if (call) { // an outside service: `item` names the op's arguments ({text} when it has none)
-    const [key, op] = call, args = Object.fromEntries(Object.entries(f.item ?? { text: said }).map(([k, v]) => [k, fill(v, item)]));
-    const what = `${key} › ${op}: ${Object.values(args).filter(Boolean).join(" · ")}`;
-    if (dry) return `Would send to ${what}`;
-    const sent = accountOf(key, (a) => library.mayUse(a)?.utopia.connectors).then((u) => runAs("workflows", u, op, args)).then(() => library.note({ app: "workflows", title, body: `Sent to ${what}`, info: true, src: { kind: "workflow" } }));
-    if (onError) void track(sent.catch(onError));
-    else out.sent = sent; // a step ends when it was sent: refused, the run failed
-    return `Sending to ${what}`;
-  }
+  if (call) return sendOut(f, item, call, said, title, dry, onError, out);
   const [app, list] = (f.then ?? "").split("/"), pkg = library.get(app);
   if (!pkg || !list) throw new Error(`The rule has no target list (${f.then || "empty"}).`);
   letIn(app, pkg.name);
@@ -648,7 +701,7 @@ function thenStep(f: Flow, item: Row, dry: boolean, onError?: (e: unknown) => vo
   // shaped like the list's own items, as a shared item is (home's drop): yes/no fields start false (so "to do" views show it), numbers are numbers
   const like = ((d[list] ?? []) as Row[]).find((i) => i && typeof i === "object") ?? {};
   for (const [k, v] of Object.entries(like)) if (k !== "id") row[k] = !(k in row) ? (typeof v === "boolean" ? false : typeof v === "number" ? 0 : "") : cast(String(row[k]), v);
-  const what = `${pkg.name}: ${Object.values(row).filter(Boolean).join(" · ")}`;
+  const what = `${pkg.name}: ${brief(row, dry)}`;
   if (dry) return `Would add to ${what}`;
   const added = { id: newId(), ...row };
   put(app, (now) => ({ [list]: [...((now[list] ?? []) as Row[]), added] }) as never, pkg);
@@ -670,7 +723,7 @@ export { hookAddress };
 
 /** The actions a rule may `run`: opted-in apps' actions that need no screen, by name. */
 export const actionTargets = () => library.all().filter((p) => library.flows(p.utopia.id) && p.utopia.id !== "workflows").flatMap((p) =>
-  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => !needsScreen(ops)).map(([a]) => ({ label: `${p.name} › ${actionName(a)}`, value: `${p.utopia.id}/${a}` })));
+  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => !needsScreen(ops, p.utopia.actions)).map(([a]) => ({ label: `${p.name} › ${actionName(a)}`, value: `${p.utopia.id}/${a}` })));
 
 /** Rules worth suggesting from what's installed (opted in or not): each list that takes text into each other app's list that takes it, not already a rule. */
 export const recipes = (): Flow[] => {
@@ -711,8 +764,8 @@ export function addFlow(f: Flow) {
   return f.name || "Workflow";
 }
 
-/** Apps' schedules that are due, listed as when open: for a run while Utopia is closed (background.ts), which then does checkToEnd. */
-export const runSchedules = (now = Date.now()) => runDue(now, logRun);
+/** Apps' schedules that are due, listed as when open: for a run while Utopia is closed (background.ts), which then does checkToEnd. Waits also for those the start of Utopia began just before. */
+export const runSchedules = async (now = Date.now()) => { const n = await runDue(now, logRun); await schedulesDone(); return n; };
 
 /** YAML (or JSON) the Workflows app was given, or the rule its form made: a list replaces the rules, one rule is added; what's wrong with it goes in `yamlErr`, which the app shows. */
 export function takeYaml(text: unknown, trusted = true) {

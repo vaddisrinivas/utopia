@@ -34,7 +34,7 @@ function clash() {
   library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
   library.grant("habits");
   library.save("habits", { note: "Buy milk" });
-  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() }); // a first round: the base
+  library.nearTake({ v: 5, crdt: crdt.load().getMergeableContent() }); // a first round: the base
   const other = crdt.seed(BASE);
   library.save("habits", { note: "Buy milk and eggs" });
   crdt.identify("device-other", "iPad");
@@ -191,7 +191,7 @@ function clash2() {
   library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
   library.grant("habits");
   library.save("habits", { note: "Buy milk", extra: "a" });
-  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
+  library.nearTake({ v: 5, crdt: crdt.load().getMergeableContent() });
   const base = { data: { habits: { note: "Buy milk", extra: "a" } } }, other = crdt.seed(base);
   library.save("habits", { note: "Buy milk and eggs", extra: "mine" });
   crdt.identify("device-other", "iPad");
@@ -229,7 +229,7 @@ function torn() {
   library.grant("habits");
   const rows = [{ id: "r1", name: "Pay rent", done: false }], base = { data: { habits: { habits: rows } } };
   library.save("habits", { habits: rows });
-  library.nearTake({ v: 4, crdt: crdt.load().getMergeableContent() });
+  library.nearTake({ v: 5, crdt: crdt.load().getMergeableContent() });
   const other = crdt.seed(base);
   library.save("habits", { habits: [] });
   crdt.identify("device-other", "iPad");
@@ -271,6 +271,53 @@ it.each(["gone", "whole"])("an entry deleted here that got a new field elsewhere
   expect(list(s)).toEqual([full]);
 });
 
+it("the same two versions asked about more than once, either way round, are one question with one answer, and one Undo", () => {
+  clash();
+  const at = Date.now() - 5000, row = '["data","habits"]', q = (n: number, other: string, keep: string) => ({ app: "habits", path: "habits/note", row, cell: "note", other, keep, at: at + n, keepAt: at + n + 1, by: "a", keepBy: "b", ids: `${n}a|${n}b` });
+  const [first] = library.conflicts(), [A, B] = [first.other, first.keep] as string[];
+  library.keepBoth([q(1, A, B), q(2, B, A), q(3, "Tea", B)] as never);
+  const list = () => library.conflicts().filter((c) => !c.done), row1 = open("conflicts").state().open as { sub: string }[];
+  expect(list()).toHaveLength(4);
+  expect(row1.map((r) => r.sub)).toEqual(["2 fields differ: note, note"]); // the other text (Tea) is a question of its own
+  library.settle(first.id!, "other");
+  expect(library.data("habits")).toMatchObject({ note: A });
+  expect(list().map((c) => c.other)).toEqual(["Tea"]);
+  library.settle(first.id!, "undo");
+  expect(library.data("habits")).toMatchObject({ note: B });
+  expect(list()).toHaveLength(4);
+});
+it("a pair of versions kept twice, once each way round, is one entry on the Conflicts screen", () => {
+  clash();
+  const at = Date.now() - 5000, [{ keep, other }] = library.conflicts(), sees = () => (open("conflicts").state().open as { title: string; sub: string }[]).map((r) => [r.title, r.sub]), once = sees();
+  library.keepBoth([{ app: "habits", path: "habits/note", row: '["data","habits"]', cell: "note", other: keep, keep: other, at, keepAt: at + 1, by: "a", keepBy: "b", ids: "1a|2b" }] as never);
+  expect(library.conflicts()).toHaveLength(2);
+  expect([once.length, sees().map(([title]) => title)]).toEqual([1, once.map(([title]) => title)]);
+  expect(sees()[0]![1]).not.toMatch(/fields differ/);
+});
+it("a deleted entry asked about twice, once each way round, is settled by one answer; one that differs in a field stays", () => {
+  for (const pick of ["keep", "other"] as const) for (const same of [true, false]) {
+    const s = crdt.seed({ data: { n: { items: [{ id: "x", t: "Run" }] } } }), now = Date.now(), row = '["data","n","items",["x"]]';
+    const both = (n: number, gone: boolean, name: string) => ["id", "t"].map((cell) => Object.defineProperty({ app: "n", path: `n/items/x/${cell}`, row, cell, [gone ? "keep" : "other"]: cell === "id" ? "x" : name, [gone ? "gone" : "keepGone"]: true, at: now - 100 + n, keepAt: now - 99 + n, by: "a", keepBy: "b", ids: `${n}a|${n}b` }, "g", { value: '["data","n","items",["x"]]' }));
+    crdt.record(s, [...both(1, true, "Run"), ...both(5, false, same ? "Run" : "Walk")] as never, now);
+    const c = crdt.open(s).find((x) => x.gone && x.cell === "t")!;
+    crdt.resolve(s, c.id!, pick, undefined, now);
+    expect((crdt.snapshot(s) as { data: { n: { items: unknown[] } } }).data.n.items).toEqual(pick === "keep" ? [{ id: "x", t: "Run" }] : []);
+    expect(crdt.open(s)).toHaveLength(same ? 0 : 2);
+  }
+});
+it("answered on one device before the other device's question about the same two versions came: that one is closed too, and a later edit is asked about", () => {
+  const now = Date.now(), row = '["data","n"]', q = (n: number, other: string, keep: string) => ({ app: "n", path: "n/t", row, cell: "t", other, keep, at: now + n, keepAt: now + n + 1, by: "a", keepBy: "b", ids: `${n}a|${n}b` });
+  const phone = crdt.seed({ data: { n: { t: "B" } } }), tablet = crdt.load(phone.getMergeableContent());
+  crdt.record(phone, [q(1, "A", "B")] as never, now);
+  crdt.record(tablet, [q(3, "B", "A"), q(60_000, "A", "B")] as never, now);
+  crdt.resolve(phone, crdt.open(phone)[0].id!, "other", undefined, now + 1000);
+  crdt.take(phone, { crdt: tablet.getMergeableContent() });
+  crdt.record(phone, [], now + 2000);
+  expect(crdt.open(phone).map((c) => c.at)).toEqual([now + 60_000]);
+  expect(crdt.conflicts(phone).filter((c) => c.done).map((c) => c.done!.pick).sort()).toEqual(["keep", "other"]); // each says that A stands
+  crdt.unresolve(phone, crdt.conflicts(phone).find((c) => c.done)!.id!, now + 3000);
+  expect(crdt.open(phone)).toHaveLength(3);
+});
 it("the questions read from a store's text are those of the store itself, answered, emptied and nameless ones too", () => {
   const s = crdt.load(), now = Date.now(), one = (i: number, more: object = {}) => ({ app: i % 2 ? "habits" : "notes", path: `habits/note${i}`, row: '["data","habits"]', cell: `note${i}`, other: `a${i}`, keep: `b${i}`, at: now - i, keepAt: now, by: "ann", keepBy: "ben", ids: `${i}`, ...more });
   crdt.edit(s, { data: { habits: { note: "x" } } }, { data: { habits: { note: "y", list: [{ id: "a", n: 1 }] } } });
@@ -314,4 +361,26 @@ it("the Conflicts screens name a task by its title, not its id", () => {
     expect(shown).toContain("Water the plants");
     expect(shown.replace(/"id":"[^"]*",?/g, "")).not.toContain("t83e53ddd3d7a273f");
   }
+});
+
+it("typed here and never sent to a shared app: the versions are yours and what the others have, not two times 'Another device'", () => {
+  clash();
+  const of = (list: object[]) => ({ data: { habits: { habits: list } } }), found = crdt.offered(of([{ id: "a", name: "Mine" }, { id: "b", name: "Mine too" }]), of([{ id: "a", name: "Theirs" }, { id: "b", name: "As it was" }]));
+  found.find((c) => c.other === "Mine")!.keepBy = "else"; library.keepBoth(found);
+  const names = (other: string) => { const { id } = library.conflicts().find((c) => c.other === other)!, s = open("conflict", { id: id! }).state() as unknown as { keepWho: string; otherWho: string; pick: { keepLabel: string }[] }; return [s.keepWho, s.otherWho, s.pick[0]!.keepLabel]; };
+  expect(names("Mine")).toEqual(["Somebody else", "You", "Keep this one: Somebody else"]);
+  expect(names("Mine too")).toEqual(["In use now", "You", "Keep this one: In use now"]);
+  expect(JSON.stringify(open("conflicts").state().open)).not.toContain("Another device");
+});
+
+it("a number is shown and combined as the app shows it, not as it is stored: with what was moved since, and a count without its running number", () => {
+  localStorage.clear();
+  for (const id of ["envelope-budget", "savings-jars"]) library.install(parsePackage(JSON.parse(require("node:fs").readFileSync(`apps/${id}.utopia.json`, "utf8"))));
+  library.save("envelope-budget", { accounts: [{ id: "a", name: "Bank", kind: "Bank", balance: 95 }], transfers: [{ id: "m", amount: 35, up: ["a"], down: [] }, { id: "n", amount: 5, up: [], down: ["a"] }] });
+  const now = Date.now(), q = (app: string, list: string, cell: string, other: unknown, keep: unknown) => ({ app, path: `${app}/${list}/a/${cell}`, row: JSON.stringify(["data", app, list, ["a"]]), cell, other, keep, at: now - 9, keepAt: now, by: "x", keepBy: "y", ids: `${other}` });
+  library.keepBoth([q("envelope-budget", "accounts", "balance", 170, 95)]); library.keepBoth([q("savings-jars", "jars", "counted", "300 (3)", "200")]);
+  const [n, t] = ["envelope-budget", "savings-jars"].map((app) => library.conflicts().find((c) => c.app === app)!);
+  expect([n, t].map((c) => compare(c!).fields.map((f) => [f.keep, f.other]))).toEqual([[["125", "200"]], [["200", "300"]]]); // moved: 35 in, 5 out
+  expect([draft(n!), value(n!, "150"), draft(t!)]).toEqual(["125", 120, "200\n300"]);
+  library.settle(n!.id!, "merge", value(n!, "150")); expect((library.data("envelope-budget")!.accounts as { balance: number }[])[0]!.balance).toBe(120);
 });

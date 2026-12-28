@@ -30,3 +30,7 @@
 
 - The `embed` and `models` families are built and signed on the `tools` branch; until they are published, everything falls back to words and the runner reports that models aren't available.
 - A phone runner is a later hardware bridge behind this interface.
+
+## Update 2026-12-27
+
+`packages/ai/modelrunner.ts` is removed: no app, op or screen ever called it. The `embed` tool and its fallback are unchanged.

@@ -5,7 +5,7 @@ import { amountText } from "@utopia/util/decimal";
 import { cap } from "@utopia/util/text";
 import { z } from "zod";
 import type { J } from "./family";
-import { check, type UtopiaPackage } from "@utopia/runtime/package";
+import type { UtopiaPackage } from "@utopia/runtime/package";
 import vocab from "@utopia/spec/vocabulary.json";
 
 const S = z.string(), Key = S.describe("camelCase key");
@@ -111,7 +111,7 @@ export function compileIntent(i: Intent): UtopiaPackage {
     const rowActions: J[] = [{ label: "Delete", action: { event: { name: `del_${k}`, context: { id: P("id") } } } }];
     if (st) {
       const froms = [...new Set(st.moves.map((x) => x.from))], step = (from: string) => ({ patch: `/${k}`, id: P("/$event/id"), with: { [st.field]: st.moves.find((x) => x.from === from)!.to } });
-      actions[`next_${k}`] = froms.map((from, n) => ({ if: call("eq", { a: P("/$event/state"), b: from }), then: [step(from)], else: n === froms.length - 1 ? [step(froms[0])] : [] })); // the last else: a row in an unknown state tries the first move (the moves table refuses what is not allowed)
+      actions[`next_${k}`] = froms.reduceRight<J[]>((other, from) => [{ if: call("eq", { a: P("/$event/state"), b: from }), then: [step(from)], else: other }], [step(froms[0])]); // one chain, so one step per press; the last else: a row in an unknown state tries the first move (the moves table refuses what is not allowed)
       rowActions.unshift({ label: "Next ›", action: { event: { name: `next_${k}`, context: { id: P("id"), state: P(st.field) } } } });
     }
     const meta = [...e.fields.filter((f) => f.key !== title && f.type !== "longtext").slice(0, 3).map((f) => `\${${f.key}}`), ...(st ? [`\${${st.field}}`] : [])].join(" · ");
@@ -146,8 +146,6 @@ export function compileIntent(i: Intent): UtopiaPackage {
   return pkg;
 }
 
-/** compile + check: the problems check() finds, so a test or the repair loop sees them. */
-export const checkIntent = (i: Intent): string[] => { try { return check(compileIntent(i), false, true); } catch (e) { return [(e as Error).message]; } };
 
 /** A card or turn game: one Game component whose `game` is the preset (the engine does the rest), plus the score and the best kept in app data. */
 function compileGame(i: Intent): UtopiaPackage {

@@ -38,4 +38,18 @@ describe("the restore screen", () => {
     expect(moments.map((m) => m.label)).toEqual([...new Set(moments.map((m) => m.label))]);
     expect(moments.filter((m) => m.at >= first && m.at < first + 3000)).toMatchObject([{ at: first }]);
   });
+  it("lists what an app holds by its words: no row ids, no inner names of the app", () => {
+    library.install(app);
+    library.save("tiny", { items: [{ id: "1ae596b75de23a2b", bird: "Robin", count: 2 }, { id: "2be596b75de23a2b", habit: "9ce596b75de23a2b" }], draft: { a: 1 }, ui: { q: "x" }, adraft: { b: 1 } } as never);
+    library.keep("tiny", "Test");
+    const at = library.history("tiny")[0]!.at;
+    library.save("tiny", { items: [], draft: { a: 2 }, ui: { q: "" }, adraft: { b: 2 } } as never);
+    const see = () => SYSTEM.backup.state!({}) as { plan: unknown[]; file: { apps: { label: string }[] }[] };
+    expect(see().plan).toHaveLength(1);
+    SYSTEM.backup.ops!.moment!({ at }, {});
+    expect(see().file[0]!.apps[0]!.label).toBe("Tiny: 2 brought back, 0 taken away, 3 changed: Robin");
+    expect(see().plan).toEqual([]); // the choice is the whole page: after picking a file it lay below the screen's edge
+    SYSTEM.backup.ops!.drop!({}, {});
+    expect(see().plan).toHaveLength(1);
+  });
 });

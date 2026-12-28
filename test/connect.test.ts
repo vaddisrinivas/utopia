@@ -1,10 +1,10 @@
 // @no-shell
 // "Any web service and any storage" as configuration: request signing, files, pages, retries, mapping, streams, connector-backed storage, the sync ladder.
 import { describe, expect, it } from "vitest";
-import { callConnector, connectorProblems, sign, streamConnector, type Connector } from "@utopia/runtime/connector";
+import { callConnector, connectorProblems, sign, type Connector } from "@utopia/runtime/connector";
 import { connectorStore, openDav } from "@utopia/sync/folder";
 import { fetchBlob, putBlobs, blobKey } from "@utopia/sync/blobs";
-import { climb, routeList } from "@utopia/sync/routes";
+import { routeList } from "@utopia/sync/routes";
 
 type Call = { url: string; method: string; headers: Record<string, string>; body?: unknown };
 /** A fake network: each answer from `serve`, every request kept. */
@@ -120,13 +120,6 @@ describe("pages and mapping", () => {
 });
 
 describe("live streams", () => {
-  it("SSE: each event is parsed, picked and mapped", async () => {
-    const enc = new TextEncoder(), body = new ReadableStream({ start(k) { k.enqueue(enc.encode('data: {"t":"a"}\n\ndata: {"t"')); k.enqueue(enc.encode(':"b"}\n\n: ping\n\n')); k.close(); } });
-    const c = svc({ live: { path: "/s", stream: "sse", pick: "t" } });
-    const got: unknown[] = [];
-    await streamConnector(c, "live", {}, cred, (m) => got.push(m), undefined, net(() => new Response(body)).f);
-    expect(got).toEqual(["a", "b"]);
-  });
   it("a plain call on a stream op says so", async () => {
     await expect(callConnector(svc({ live: { path: "/s", stream: "sse" } }), "live", {}, cred, net(() => Response.json({})).f)).rejects.toThrow("live stream");
   });
@@ -189,29 +182,5 @@ describe("the sync ladder", () => {
     expect(routeList(["nostr", "nearby"])).toEqual(["nostr", "nearby"]);
     expect(routeList("bogus")).toEqual(["nearby", "peers", "relay", "folder"]); // no public relays by default
     expect(routeList(null)).toHaveLength(4);
-  });
-  it("climb: skips what isn't set up, moves on past a failure or a miss, stops at the first that works", async () => {
-    const seen: string[] = [], fails: string[] = [];
-    const run = {
-      nearby: () => { seen.push("nearby"); return Promise.resolve(false); }, // nobody near
-      peers: () => undefined, // not set up
-      relay: () => { seen.push("relay"); return Promise.reject(new Error("down")); },
-      nostr: () => { seen.push("nostr"); return Promise.resolve(true); },
-      folder: () => { seen.push("folder"); return Promise.resolve(true); },
-    };
-    expect(await climb(routeList("nearby, peers, relay, nostr, folder"), run, (r) => fails.push(r))).toEqual({ via: "nostr", tried: 3 });
-    expect(seen).toEqual(["nearby", "relay", "nostr"]);
-    expect(fails).toEqual(["relay"]);
-  });
-  it("climb: every route failing gives the first error; none set up gives neither", async () => {
-    const r = await climb(["relay", "folder"], { relay: () => Promise.reject(new Error("a")), folder: () => Promise.reject(new Error("b")) });
-    expect((r.error as Error).message).toBe("a");
-    expect(await climb(["relay"], {})).toEqual({ error: undefined, tried: 0 });
-  });
-  it("the order is data: a different list, a different route first", async () => {
-    const seen: string[] = [];
-    const run = { nearby: () => (seen.push("nearby"), Promise.resolve(true)), folder: () => (seen.push("folder"), Promise.resolve(true)) };
-    await climb(routeList("folder, nearby"), run);
-    expect(seen).toEqual(["folder"]);
   });
 });

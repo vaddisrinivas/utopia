@@ -29,3 +29,15 @@ export function formsOf(pkg: unknown): string[] {
 export const partsOf = (pkg: unknown): string[] => formsOf(pkg).filter((p) => !p.startsWith("/ui/")).map((p) => p.slice(1));
 /** The parts of its data that are one device's screen: nobody else gets them, and someone who only reads a share may still fill them. */
 export const screenOf = (pkg: unknown) => new Set([...DEVICE_STATE, ...partsOf(pkg)]);
+/** The days (0: today) an app itself puts into the field `path` of a form when it opens it. */
+export function daysPut(pkg: UtopiaPackage, path: string): number[] {
+  const out: number[] = [], call = (v: unknown, name: string) => isObj(v) && v["@call"] === name;
+  const day = (to: unknown): void => {
+    const args = isObj(to) && isObj(to.args) ? to.args : {};
+    if (call(to, "today")) out.push(0);
+    else if (call(to, "addDays") && call(args.date, "today") && typeof args.days === "number") out.push(args.days);
+    else if (call(to, "if")) [args.then, args.else].forEach(day);
+  };
+  each(pkg.utopia.actions, (o) => { if (o.set === path) day(o.to); else if (isObj(o.to) && typeof o.set === "string" && path.startsWith(`${o.set}/`)) day(o.to[path.slice(o.set.length + 1)]); });
+  return out;
+}

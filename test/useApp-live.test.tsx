@@ -92,7 +92,7 @@ it("a removed app leaves its screen and stores nothing more; Undo brings it back
   await act(async () => { undo = removeApp("notes"); });
   await settle();
   expect(app.current).toMatchObject({ runtime: null, gate: "removed" });
-  rt.write("/probe", "after"); // an action that was still going
+  expect(() => rt.write("/probe", "after")).toThrow(/no longer on this device/); // an action that was still going is told so
   await settle();
   expect([disk.get("utopia:data:notes"), library.get("notes")]).toEqual([undefined, null]);
   await act(async () => undo());
@@ -117,4 +117,8 @@ it("Start over on an app picked up where it was left: its first screen, no note,
   await act(async () => { endResume("notes"); tell(); });
   expect([app.current.runtime!.stack, app.current.pick]).toEqual([[first], {}]);
   expect(library.data("notes")).toMatchObject({ probe: "mine" });
+});
+it("a rule about what the app may read (a workplace begins to manage an app here) reaches the open screen at once", async () => {
+  const { rulesChanged } = await import("@utopia/net/rules"), app = await open("notes"), relink = vi.spyOn(app.current.runtime!, "relink");
+  await act(async () => rulesChanged()); expect(relink).toHaveBeenCalledTimes(1);
 });

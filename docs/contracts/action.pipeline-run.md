@@ -6,8 +6,8 @@
 | --- | --- |
 | id | `action.pipeline-run` |
 | version | **1.0.0** |
-| owner | `packages/runner/pipeline.ts` |
-| carried by | pipeline history in the runner; resume, cancel and idempotent sends read it |
+| owner | `contracts/schemas.ts` |
+| carried by | the result of a job.envelope (ADR 0046); no build writes one yet |
 | schema | [1.0.0](action.pipeline-run/1.0.0.schema.json) · [latest](action.pipeline-run/latest.schema.json) · `https://apps.thetechcruise.com/contracts/action.pipeline-run/1.0.0.schema.json` |
 | goldens | `contracts/goldens/action.pipeline-run/` |
 

@@ -115,6 +115,13 @@ describe("a tag session on a phone (fake manager)", () => {
     expect(fake.writeNdefMessage).not.toHaveBeenCalled();
     expect(fake.cancelTechnologyRequest).toHaveBeenCalledTimes(1);
   });
+  it("reads a text, a link, and any other record as the plain text it is", async () => {
+    const bytes = (s: string) => [...s].map((c) => c.charCodeAt(0)), read = async (type: string, payload: string) => {
+      driver.nfc = () => ({ default: { ...fake, requestTechnology: async () => undefined, getTag: async () => ({ id: "t1", ndefMessage: [{ type: bytes(type), payload: bytes(payload) }] }) }, NfcTech: { Ndef: "Ndef" }, Ndef: { text: { decodePayload: () => "text" }, uri: { decodePayload: () => "uri" } } }) as never;
+      return (await native("nfc", {}, "tags") as { text: string }).text;
+    };
+    expect([await read("T", "\u0002enhi"), await read("U", "x"), await read("text/vcard", "BEGIN:VCARD")]).toEqual(["text", "uri", "BEGIN:VCARD"]);
+  });
   it("is cancelled by cancel, and by letting go of what the app holds", async () => {
     for (const stop of [() => native("nfc", { cancel: true }, "tags"), () => release("tags")]) {
       const w = write();

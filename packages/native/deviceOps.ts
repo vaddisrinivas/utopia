@@ -3,6 +3,7 @@ import { onRemoved } from "@utopia/util/removed";
 import { log } from "@utopia/net/log";
 import { defineNative, type Call } from "./registry";
 
+defineNative("arStart", { permission: "ar" }); // it runs in the AR part (ADR 0208)
 const run = async (c: Call) => (await import("./deviceRun")).run(c);
 for (const [permission, kinds] of [
   ["notify", "liveStart liveUpdate liveEnd alarmSet alarmCancel"], ["location", "trackStart trackRoute trackStop"], ["health", "healthWrite"],

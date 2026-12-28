@@ -13,18 +13,18 @@ import { Replay } from "../src/shellui/Replay";
 import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
 import { demoState, endDemo, startDemo } from "../src/shell/demo";
 import type { DemoTrack } from "../src/shell/demoTrack";
-import { catalogApps } from "../scripts/lib/catalog";
+import { keptApps } from "../scripts/lib/catalog";
 
 
 afterEach(() => { cleanup(); localStorage.clear(); });
-const apps = new Map(catalogApps(["apps"]).map((p) => [p.utopia.id, p]));
+const apps = new Map(keptApps().map((p) => [p.utopia.id, p]));
 const ids = readdirSync("catalog/variants").flatMap((d) => readdirSync(`catalog/variants/${d}`).map((f) => f.replace(/\.json$/, ""))).filter((id) => apps.has(id));
 const track = (id: string) => JSON.parse(readFileSync(`apps/demos/${id}.demo.json`, "utf8")) as DemoTrack;
 const valid = new Ajv2020({ strict: false }).compile(JSON.parse(readFileSync("spec/v3/demo.schema.json", "utf8")));
 
 describe("generated demo tracks", () => {
   it("every family app that exists has a track, and there are more than the hand-made 12", () => {
-    expect(ids.length).toBeGreaterThan(60);
+    expect(ids.length).toBeGreaterThan(15);
     expect(ids.filter((id) => !existsSync(`apps/demos/${id}.demo.json`))).toEqual([]);
     expect(readdirSync("apps/demos").length).toBeGreaterThan(80);
   });

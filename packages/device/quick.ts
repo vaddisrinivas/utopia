@@ -7,7 +7,8 @@ import { link } from "@utopia/util/brand";
 import type { Command } from "../../src/shell/commands";
 import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
 import { usable } from "@utopia/runtime/ran";
-import { workOf } from "@utopia/net/manage";
+import { mayShow } from "@utopia/runtime/shut";
+import { heldBy } from "@utopia/net/rules";
 import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
 import { ls } from "@utopia/util/store";
@@ -32,8 +33,8 @@ export const quick = (): Quick[] => {
 /** The person's quick actions, then the shortcuts installed, allowed apps add (`utopia.contributes.shortcuts`; they leave with the app). */
 const plainly = (ask: VoiceAsk) => { const n = names(ask); return [n.action, n.app].filter(Boolean).join(" · "); };
 const all = (): Quick[] => [...quick(), ...shortcutsOf(contributors(library.all(), usable))];
-/** As the system is told of them: one for a managed workspace's app by the action's and the app's name, since the person's own label can name an entry. */
-export const withApps = (): Quick[] => all().map((q) => (workOf(q.ask.app ?? "") ? { ...q, label: plainly(q.ask) } : q));
+/** As the system is told of them: one for an app that may not be shown there by the action's and the app's name, since the person's own label can name an entry. A device locked as lost tells of none. */
+export const withApps = (): Quick[] => (heldBy() ? [] : all()).map((q) => (mayShow(q.ask.app ?? "", "kept") ? q : { ...q, label: plainly(q.ask) }));
 const save = (l: Quick[]) => (ls().setItem(KEY, JSON.stringify(l)), hear.forEach((f) => f()));
 export const onQuick = (f: () => void) => (hear.add(f), () => void hear.delete(f));
 

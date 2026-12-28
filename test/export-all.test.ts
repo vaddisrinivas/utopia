@@ -2,14 +2,14 @@
 // H090: every catalog app can hand its data back in an open format. Each list exports as CSV that its own importer reads back whole;
 // the app's data as a whole is plain JSON (the backup's own shape); apps with date fields also yield ICS.
 import { readFileSync } from "node:fs";
-import { appFiles } from "../scripts/lib/catalog";
+import { keptFiles } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { columns, csvLists, exportCsv, parseImport } from "@utopia/import/csvApp";
 import { initialData, parsePackage } from "@utopia/runtime/package";
 import { parseCsv } from "@utopia/blocks/csvText";
 import { writeIcs } from "@utopia/blocks/calendar";
 
-const apps = appFiles().map((f) => [f, parsePackage(JSON.parse(readFileSync(f, "utf8")))] as const);
+const apps = keptFiles("apps/").map((f) => [f, parsePackage(JSON.parse(readFileSync(f, "utf8")))] as const);
 
 describe("guaranteed open-format export (H090)", () => {
   it("every app with a list exports it as CSV whose header is its fields and that imports back", () => {

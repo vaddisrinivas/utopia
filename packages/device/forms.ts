@@ -1,9 +1,11 @@
-import { keepScreens } from "@utopia/runtime/session/crdt";
-import { formsOf, partsOf } from "@utopia/runtime/session/forms";
+import type { MergeableStore } from "tinybase";
+import { conflicts, keepScreens, snapshot } from "@utopia/runtime/session/crdt";
+import { daysPut, formsOf, partsOf } from "@utopia/runtime/session/forms";
 import { initialData } from "@utopia/runtime/package";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { isSealed } from "@utopia/sync/applock";
 import type { JsonObject } from "@utopia/a2ui";
+import { localDay } from "@utopia/util/date";
 import { isObj } from "@utopia/util/obj";
 import { library } from "@utopia/util/libraryPort";
 import { readJson, writeJson } from "@utopia/util/store";
@@ -19,11 +21,22 @@ const empty = (v: unknown): boolean => v == null || v === "" || v === false || (
 export const filled = (v: unknown, start: unknown): boolean => !empty(v) && JSON.stringify(v) !== JSON.stringify(start) && (!isObj(v) || Object.entries(v).some(([k, x]) => filled(x, isObj(start) ? start[k] : undefined)));
 const open = (id: string, d: JsonObject | undefined) => { const pkg = library.get(id), start = pkg ? initialData(pkg) : {}; return forms(id).some((p) => filled(at(d, p), at(start, p))); };
 
+const inForm = (app: string, p: string) => forms(app).some((f) => p === f || p.startsWith(`${f}/`));
 const untouched = (v: unknown, start: unknown) => v === undefined || JSON.stringify(v) === JSON.stringify(start) || (empty(v) && empty(start)); // a default somebody cleared is their edit
-/** Whether what a question would lose is a form nobody filled in: that is nothing two people changed. */
-export function nobodyTyped(c: Pick<Conflict, "app" | "path" | "other">): boolean {
+/** Whether what a question would lose is a form nobody filled in, or the date the app put there itself that day: that is nothing two people changed. */
+export function nobodyTyped(c: Pick<Conflict, "app" | "path" | "other" | "at">): boolean {
   const p = c.path.slice(c.app.length), pkg = library.get(c.app);
-  return !!pkg && !isSealed(c.other) && forms(c.app).some((f) => p === f || p.startsWith(`${f}/`)) && untouched(c.other, at(initialData(pkg), p));
+  return !!pkg && !isSealed(c.other) && inForm(c.app, p) && (untouched(c.other, at(initialData(pkg), p)) || (c.at > 864e5 && daysPut(pkg, p).some((n) => c.other === localDay(c.at + n * 864e5))));
+}
+
+const put = (d: unknown, [k = "", ...rest]: string[], v: unknown): JsonObject => ({ ...(d as JsonObject), [k]: rest.length ? put((d as JsonObject)[k], rest, v) : v } as JsonObject);
+/** Before a question (`id`) about `app` is answered here in the store `s`. The returned step, after it: a form is this device's own and stays as it is, so its field is given the answer, unless something else was typed there since. */
+export function answering(app: string | undefined, id: string, s: MergeableStore): () => void {
+  const data = () => (snapshot(s) as { data?: Record<string, JsonObject> }).data?.[app ?? ""], was = data();
+  return () => {
+    const c = conflicts(s).find((x) => x.id === id), d = c && library.data(c.app), p = c?.path.slice(c.app.length) ?? "", [here, before, to] = [d, was, data()].map((x) => at(x, p));
+    if (d && here !== undefined && to !== undefined && inForm(c.app, p) && [c.keep, c.other, before].some((x) => JSON.stringify(x) === JSON.stringify(here))) library.save(c.app, put(d, p.slice(1).split("/"), to));
+  };
 }
 
 const TYPED = "utopia:typed";

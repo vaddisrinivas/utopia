@@ -1,4 +1,5 @@
 // What the Android widgets draw (WIDGETS): a number keeps its label, and an empty widget still answers a tap by opening Utopia.
+import { readFileSync } from "node:fs";
 import { isValidElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -30,6 +31,12 @@ describe("Android widgets drawing", () => {
     const els = drawn("Utopia", { widgets: [{ key: "a", title: "My Day", buttons: [], nodes: [{ t: "stat", label: "Done today", value: "0" }] }] });
     expect(els.map((e) => e.props.children)).toContain("Done today");
   });
+  it("a ring is as full as it is, and a list row is a line, not a box that does nothing", () => {
+    const els = drawn("Utopia", { widgets: [{ key: "a", title: "My Day", buttons: [], nodes: [{ t: "ring", pct: 0.8 }, { t: "list", items: ["Milk"] }] }] });
+    expect(els.find((e) => e.type === "P")!.props).toMatchObject({ progress: 0.8 });
+    expect(els.map((e) => e.props.children)).toContain("• Milk"); expect(els.some((e) => e.type === "Checkbox")).toBe(false);
+  });
+  it("an iPhone's Home widgets are drawn again after a save with no app pinned too", () => expect(readFileSync("packages/native/widget.ios.tsx", "utf8")).toContain("library.onSave(soon)"));
   it.each([["UtopiaPinned", { apps: [] }], ["Utopia", { widgets: [] }], ["UtopiaActions", { items: [] }]])("an empty %s opens Utopia on a tap", (name, p) => {
     startWidget();
     h.openURL.mockClear();

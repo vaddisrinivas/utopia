@@ -51,3 +51,7 @@
 - **Libraries.** SwiftUI and WidgetKit through `@bacons/apple-targets` (`targets/watch`, and `targets/watch-widget` for the complication, sharing the glance in the App Group `group.<app id>`); Compose for Wear, Tiles, Complications and Health Services on Wear OS. No new JS dependency.
 - **Watch-native ops.** Haptics for every answer, dictation (TextFieldLink; RecognizerIntent), timers with notification actions, and heart rate (HKWorkoutSession; MeasureClient) behind its permission. Each runs on the watch; none sends anything to the phone outside a live session.
 - **Standalone.** The watch keeps the last glance. Asks made with the phone away are queued (`transferUserInfo` on Apple Watch, a file flushed when the glance next arrives on Wear OS) and run later.
+
+## Update 2026-12-27
+
+The phone side of live input (`watchTo`, `decodeWatch`, `watchLayout`, `watchSession`) is removed: live play never called it, so no session was ever announced and no reading was ever forwarded. The glance and the asks are unchanged. The watch apps still understand `session` and `layout`.

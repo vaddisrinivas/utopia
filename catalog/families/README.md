@@ -121,9 +121,9 @@ Capture parts (photo, place, sketch, voice) are opt-in per variant via `with`; `
 ### Apps say what will not work (FAM2)
 `scripts/spec-build.mts` writes `utopia.targets.notOn` (`{device: reason}`) for every `unsupported` pair of the app's family in `devices.json`. Discover shows "Not available on watch and car". `car` is a device value. `targets.devices` stays derived from the blocks.
 
-## Converting a hand-written app (CONV2)
+## What an app has beyond its family
 
-`npx tsx scripts/family-similarity.mts --emit DIR --min 0.5` writes a family spec per app; `npx tsx scripts/conv-gate.mts DIR [--install]` keeps only specs that build, keep every behaviour of the original (extras may only add) and pass the device lints. `extras()` carries actions, computed paths and ui/draft defaults that differ from the family's, so the app's own wins. The `glance` part (widget, home card, voice shortcut, share-in) asks for nothing; the dictate button and the microphone permission are the separate `voiceadd` part, so an app without the microphone still gets watch/car glances (CONV3, `test/glance-split.test.ts` proves permissions are unchanged for every app). `scripts/conv-regen.mts` is the Haiku batch regeneration (checks in code, 2 retries, output to a scratch dir).
+A spec's `extras` hold the actions, computed paths and ui/draft defaults that differ from the family's; the app's own win (`withExtras` in `scripts/lib/decompile.ts`). The `glance` part (widget, home card, voice shortcut, share-in) asks for nothing; the dictate button and the microphone permission are the separate `voiceadd` part, so an app without the microphone still gets watch/car glances (CONV3, `test/glance-split.test.ts` proves permissions are unchanged for every app).
 
 The shortlist word index (`packages/ai/family.words.gen.ts`, `scripts/family-gen.mts`) is built from `catalog/variants` and every `specs/apps/*.spec.json` variant. A converted field keeps its `unit` (widget stats show it).
 

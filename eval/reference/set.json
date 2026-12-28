@@ -3,19 +3,19 @@
  "seed": 28,
  "items": [
   {
-   "id": "grid-duel",
-   "example": "lucky-climb",
-   "prompt": "Make this app: Three-in-a-row for two: pass-and-play rounds, running score, confetti for the winner."
+   "id": "care-circle",
+   "example": "trip-split",
+   "prompt": "Make this app: One shared list for a person you look after: check-ins, medication doses and who covers which day."
   },
   {
-   "id": "pta-agenda",
-   "example": "action-items",
-   "prompt": "Make this app: Agenda items for school parent meetings."
+   "id": "house-meeting",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Agenda and decisions for housemate meetings."
   },
   {
-   "id": "preg-hospital-bag",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Pack the hospital bag before the big day."
+   "id": "pixelpile-achievements",
+   "example": "tabletop-score-sheet",
+   "prompt": "Make this app: Track achievements and completion percentage."
   },
   {
    "id": "hearth-birthday-party",
@@ -24,7 +24,7 @@
   },
   {
    "id": "world-haptics",
-   "example": "reelnote-episodes-left",
+   "example": "tip-and-split",
    "prompt": "Make this app: Haptic patterns you can feel."
   },
   {
@@ -33,9 +33,9 @@
    "prompt": "Make this app: Shopping list for nourishing food."
   },
   {
-   "id": "free-throws",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Count made free throws per session."
+   "id": "doc-watchlist",
+   "example": "action-items",
+   "prompt": "Make this app: Documentaries worth your evening."
   },
   {
    "id": "draw-gallery",
@@ -44,7 +44,7 @@
   },
   {
    "id": "solar-system",
-   "example": "reelnote-episodes-left",
+   "example": "trip-split",
    "prompt": "Make this app: The planets as spheres you can orbit."
   },
   {
@@ -53,44 +53,9 @@
    "prompt": "Make this app: First-week checklist for new hires or clients."
   },
   {
-   "id": "care-circle",
-   "example": "trip-split",
-   "prompt": "Make this app: One shared list for a person you look after: check-ins, medication doses and who covers which day."
-  },
-  {
-   "id": "house-sitting",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Notes for whoever minds your house while away."
-  },
-  {
-   "id": "lineup-planner",
+   "id": "shelfmark-yearly-goal",
    "example": "squadsheet-stats",
-   "prompt": "Make this app: Plan who plays where each game."
-  },
-  {
-   "id": "world-placements",
-   "example": "onboarding-list",
-   "prompt": "Make this app: Objects you placed in real rooms."
-  },
-  {
-   "id": "doodlespark-challenge",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Count days in a drawing challenge."
-  },
-  {
-   "id": "lamp-viewer",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Look around a small 3D scene of your desk things."
-  },
-  {
-   "id": "action-items",
-   "example": "onboarding-list",
-   "prompt": "Make this app: Who owes what after meetings, with deadlines."
-  },
-  {
-   "id": "field-service",
-   "example": "client-jobs",
-   "prompt": "Make this app: Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced."
+   "prompt": "Make this app: Count books finished toward a yearly reading goal."
   },
   {
    "id": "clubpage-questions",
@@ -99,18 +64,28 @@
   },
   {
    "id": "comet-dash",
-   "example": "reelnote-episodes-left",
+   "example": "trip-split",
    "prompt": "Make this app: Catch the stars before the timer ends."
   },
   {
-   "id": "world-toys",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Physics toys: bounce, stack, fling."
+   "id": "world-placements",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Objects you placed in real rooms."
   },
   {
-   "id": "kidchef-recipes",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Simple recipes kids can cook with help."
+   "id": "recallcards-exam-bank",
+   "example": "action-items",
+   "prompt": "Make this app: Store practice questions and your self-score."
+  },
+  {
+   "id": "lamp-viewer",
+   "example": "tip-and-split",
+   "prompt": "Make this app: Look around a small 3D scene of your desk things."
+  },
+  {
+   "id": "action-items",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Who owes what after meetings, with deadlines."
   },
   {
    "id": "agents-studio",
@@ -118,39 +93,44 @@
    "prompt": "Make this app: Define your own agents: goal, what each may touch, how often it runs."
   },
   {
-   "id": "music-theory",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Music theory concepts to understand."
+   "id": "house-sitting",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Notes for whoever minds your house while away."
   },
   {
-   "id": "memory-match",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Flip cards and find the pairs in as few moves as you can."
-  },
-  {
-   "id": "golf-range",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Log range sessions and swing thoughts."
-  },
-  {
-   "id": "shelfmark-yearly-goal",
-   "example": "lingolane-streak",
-   "prompt": "Make this app: Count books finished toward a yearly reading goal."
-  },
-  {
-   "id": "yoga-pose-library",
+   "id": "lineup-planner",
    "example": "squadsheet-stats",
-   "prompt": "Make this app: Collect favorite poses with hold times and notes."
+   "prompt": "Make this app: Plan who plays where each game."
+  },
+  {
+   "id": "world-toys",
+   "example": "trip-split",
+   "prompt": "Make this app: Physics toys: bounce, stack, fling."
+  },
+  {
+   "id": "reelnote-episodes-left",
+   "example": "tabletop-score-sheet",
+   "prompt": "Make this app: Count episodes left in each series."
+  },
+  {
+   "id": "fitness-ai",
+   "example": "fitness-simple",
+   "prompt": "Make this app: Say what you lifted in your own words; it writes the sets. Ask about your progress."
+  },
+  {
+   "id": "science-experiments",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Safe science experiments to try."
   },
   {
    "id": "sheet-music",
-   "example": "reelnote-episodes-left",
+   "example": "onboarding-list",
    "prompt": "Make this app: Scores in your library and where to find them."
   },
   {
-   "id": "nature-walks",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Time in green space for calm."
+   "id": "baby-feeds",
+   "example": "action-items",
+   "prompt": "Make this app: Count feeds through the day and night."
   },
   {
    "id": "workspace-pro",
@@ -158,39 +138,59 @@
    "prompt": "Make this app: Tabs for the board, the calendar, people and money, with charts and calendar files."
   },
   {
-   "id": "science-experiments",
-   "example": "lingolane-streak",
-   "prompt": "Make this app: Safe science experiments to try."
+   "id": "music-theory",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Music theory concepts to understand."
   },
   {
-   "id": "pixelpile-achievements",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Track achievements and completion percentage."
+   "id": "memory-match",
+   "example": "trip-split",
+   "prompt": "Make this app: Flip cards and find the pairs in as few moves as you can."
   },
   {
-   "id": "baby-feed-log",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Log feeds with type and amount."
+   "id": "ukulele-songs",
+   "example": "action-items",
+   "prompt": "Make this app: Ukulele songs and chord ease."
   },
   {
-   "id": "fitness-glance",
-   "example": "fitness-shared",
-   "prompt": "Make this app: Today's volume and streak at a glance, on the home screen and the watch; one tap adds a set."
+   "id": "feature-votes",
+   "example": "automations-ai",
+   "prompt": "Make this app: Vote on what Utopia builds next. Votes are your data: they sync between your devices and feed the public roadmap page."
   },
   {
-   "id": "house-meeting",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Agenda and decisions for housemate meetings."
+   "id": "pta-agenda",
+   "example": "action-items",
+   "prompt": "Make this app: Agenda items for school parent meetings."
   },
   {
-   "id": "recallcards-exam-bank",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Store practice questions and your self-score."
+   "id": "preg-hospital-bag",
+   "example": "action-items",
+   "prompt": "Make this app: Pack the hospital bag before the big day."
   },
   {
-   "id": "home-stock",
-   "example": "lingolane-streak",
-   "prompt": "Make this app: Know what's in the house: scan barcodes (Open Food Facts), photos, rooms, use-by reminders, and used-up things land on a shopping list."
+   "id": "past-papers",
+   "example": "action-items",
+   "prompt": "Make this app: Practice papers attempted and scores."
+  },
+  {
+   "id": "food-shared",
+   "example": "food-ai",
+   "prompt": "Make this app: A household's saved meals and diary: invite people, anyone can log a shared meal."
+  },
+  {
+   "id": "yoga-pose-library",
+   "example": "squadsheet-stats",
+   "prompt": "Make this app: Collect favorite poses with hold times and notes."
+  },
+  {
+   "id": "quizzard-streak",
+   "example": "group-plan",
+   "prompt": "Make this app: Log daily trivia results and streak."
+  },
+  {
+   "id": "quiz-streak",
+   "example": "tap-sprint",
+   "prompt": "Make this app: Trivia rounds of ten: keep the streak alive, beat your best, confetti for records."
   },
   {
    "id": "yoga-sequence-builder",
@@ -198,24 +198,9 @@
    "prompt": "Make this app: Compose yoga sequences from poses."
   },
   {
-   "id": "homestretch-tests",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Upcoming tests and how prepared you feel."
-  },
-  {
-   "id": "kid-bank",
-   "example": "lucky-climb",
-   "prompt": "Make this app: A family bank for kids: balances, saving goals with a ring, allowance day for everyone, interest that teaches patience, chore points from Chore Quest, confetti at the goal."
-  },
-  {
-   "id": "grammar-notes",
-   "example": "lingolane-streak",
-   "prompt": "Make this app: Grammar rules with example sentences."
-  },
-  {
-   "id": "run-couch-plan",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Follow a nine-week walk-run plan to your first 5K."
+   "id": "baby-feed-log",
+   "example": "action-items",
+   "prompt": "Make this app: Log feeds with type and amount."
   },
   {
    "id": "ar-sports-ai",
@@ -228,24 +213,24 @@
    "prompt": "Make this app: Ideas and savings from cutting home energy use."
   },
   {
-   "id": "podcast-shows",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Shows you follow and how much you like them."
+   "id": "song-wishlist",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Songs you want to learn to play or sing."
   },
   {
-   "id": "fitness-pro",
-   "example": "squadsheet-stats",
-   "prompt": "Make this app: Every set with RPE and warm-ups, a rest timer, PRs and volume charts, workout templates."
+   "id": "showcase",
+   "example": "automations-shared",
+   "prompt": "Make this app: Every Utopia kit element in one launch-week dashboard."
   },
   {
    "id": "gradebook-rubrics",
-   "example": "lingolane-streak",
+   "example": "trip-split",
    "prompt": "Make this app: Quick rubric feedback for essays and projects."
   },
   {
-   "id": "feeder-watch",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Count birds that visit your feeder."
+   "id": "board-scores",
+   "example": "group-plan",
+   "prompt": "Make this app: Record winners and scores from games."
   },
   {
    "id": "automations-shared",
@@ -253,9 +238,14 @@
    "prompt": "Make this app: A shared rule book: invite the household, anyone can run a rule, everyone sees the log."
   },
   {
-   "id": "photo-spots",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Great places to take pictures with best time."
+   "id": "grammar-notes",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Grammar rules with example sentences."
+  },
+  {
+   "id": "groove-spins",
+   "example": "action-items",
+   "prompt": "Make this app: Log which records you played and when."
   },
   {
    "id": "squadsheet-stats",
@@ -263,44 +253,54 @@
    "prompt": "Make this app: Goals and assists for each player."
   },
   {
-   "id": "warmup-routines",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Pre-workout warm-ups by sport."
+   "id": "trail-wishlist",
+   "example": "squadsheet-stats",
+   "prompt": "Make this app: Hikes you want to do someday."
   },
   {
-   "id": "fitness-ai",
-   "example": "fitness-simple",
-   "prompt": "Make this app: Say what you lifted in your own words; it writes the sets. Ask about your progress."
+   "id": "field-service",
+   "example": "client-jobs",
+   "prompt": "Make this app: Jobs for a small repair or install crew: customers, visits by technician and slot, a job that moves new → scheduled → on site → done → invoiced."
   },
   {
-   "id": "kettlebell-flow",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Kettlebell sessions and loads."
+   "id": "step-streak-badges",
+   "example": "squadsheet-stats",
+   "prompt": "Make this app: Earn badges for walking streak milestones."
   },
   {
-   "id": "food-ai",
-   "example": "food-shared",
-   "prompt": "Make this app: Say or snap what you ate; it logs the calories and macros. Ask what to eat next."
+   "id": "fitness-glance",
+   "example": "fitness-shared",
+   "prompt": "Make this app: Today's volume and streak at a glance, on the home screen and the watch; one tap adds a set."
   },
   {
-   "id": "boxing-rounds",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Log rounds on bag and pads."
+   "id": "doodlespark-prompts",
+   "example": "onboarding-list",
+   "prompt": "Make this app: Random-feeling drawing prompts to try next."
+  },
+  {
+   "id": "fitness-simple",
+   "example": "fitness-ai",
+   "prompt": "Make this app: Log a set and see your week: one screen, big buttons."
+  },
+  {
+   "id": "field-trips",
+   "example": "action-items",
+   "prompt": "Make this app: Plan school field trips and permission slips."
+  },
+  {
+   "id": "home-stock",
+   "example": "lucky-climb",
+   "prompt": "Make this app: Know what's in the house: scan barcodes (Open Food Facts), photos, rooms, use-by reminders, and used-up things land on a shopping list."
+  },
+  {
+   "id": "mobility-drills",
+   "example": "squadsheet-stats",
+   "prompt": "Make this app: Daily mobility work for stiff joints."
   },
   {
    "id": "lingolane-streak",
    "example": "squadsheet-stats",
    "prompt": "Make this app: Keep a daily lesson streak going."
-  },
-  {
-   "id": "trail-wishlist",
-   "example": "reelnote-episodes-left",
-   "prompt": "Make this app: Hikes you want to do someday."
-  },
-  {
-   "id": "food-shared",
-   "example": "food-ai",
-   "prompt": "Make this app: A household's saved meals and diary: invite people, anyone can log a shared meal."
   }
  ]
 }

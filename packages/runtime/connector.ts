@@ -10,7 +10,7 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import { ROOT_SCOPE, evaluate } from "@utopia/a2ui/expressions";
 import { basicFunctions } from "@utopia/a2ui/functions";
 import { b64, basicAuth } from "@utopia/util/bytes";
-import { UNSURE, netFetch, unsent } from "@utopia/net/fetch";
+import { UNSURE, netFetch, notTaken, unsent, unsure as maybe, writing } from "@utopia/net/fetch";
 import type { Auth, Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
 import { isObj } from "@utopia/util/obj";
 import { UserError } from "@utopia/util/say";
@@ -206,20 +206,19 @@ export function sign(c: Connector, cred: Cred, method: string, url: URL, headers
 }
 
 const RETRY = new Set([429, 500, 502, 503, 504]), IDEMPOTENT = /^(GET|HEAD|PUT|DELETE|PROPFIND)$/;
-/** The service says it did not take the request: sending it again is safe whatever it does. */
-const notTaken = (r: Response) => r.status === 429 || (r.status === 503 && r.headers.has("retry-after"));
 /** How long to wait before trying again: the service's Retry-After (seconds, or a date), else base doubling each time; never over 30 s. */
 const delay = (r: Response, n: number, base: number) => {
   const h = r.headers.get("retry-after"), t = h ? (/^\d+(\.\d+)?$/.test(h) ? Number(h) * 1000 : Date.parse(h) - Date.now()) : NaN;
   return Math.min(30_000, Math.max(0, Number.isFinite(t) ? t : base * 2 ** n));
 };
 /** The answer's bytes, given up as soon as they pass the cap, not once it is all in memory; null where the runtime has no body stream. */
-async function capped(r: Response, name: string, broke: string): Promise<Uint8Array | null> {
+async function capped(r: Response, name: string, broke: string, wait: (on: boolean) => void): Promise<Uint8Array | null> {
   const rd = r.body?.getReader?.();
-  if (!rd) return null;
+  if (!rd) return wait(false), null; // no telling a slow answer from a stopped one there
   const parts: Uint8Array[] = [];
   let n = 0;
   for (;;) {
+    wait(true);
     const got = await rd.read().catch((): never => { throw new Error(broke); });
     if (got.done) break;
     if ((n += got.value.length) > ANSWER_BYTES) {
@@ -235,24 +234,27 @@ async function capped(r: Response, name: string, broke: string): Promise<Uint8Ar
 
 /**
  * The one network step for both transports: a direct request, or the same request in an envelope to your relay's `/fwd`
- * (which sends it on to `base`'s origin only). Fails after 15 s; the answer is read as text and refused past 1 MB (bytes: 25 MB).
+ * (which sends it on to `base`'s origin only). Fails after 15 s of silence (an MCP server's tool may work a while: 60 s); the answer is read as text and refused past 1 MB (bytes: 25 MB).
  * A 429 or 5xx is tried again when the connector says `retry`. A send that is not idempotent (nor `ro`) only when it certainly wasn't taken; after that its error says it may have been done (UNSURE).
  */
 async function send(c: Connector, url: string, base: string, method: string, headers: Record<string, string>, sent: Body | undefined, f: typeof fetch, via?: string, bin = false, ro = false): Promise<{ r: Response; text: string; bytes?: Uint8Array }> {
-  const safe = ro || IDEMPOTENT.test(method), unsure = (msg: string) => (safe ? msg : `${msg}: ${UNSURE}`);
+  const safe = ro || IDEMPOTENT.test(method), unsure = (msg: string) => (safe ? msg : maybe(msg));
   if (via && (bin || (sent !== undefined && typeof sent !== "string"))) throw new Error("Files can't go through your relay: send them from here");
   const tries = c.retry ? (c.retry.max ?? 3) : 0;
   for (let n = 0; ; n++) {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15_000);
+    const stop = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wait = (on: boolean) => { clearTimeout(timer); if (on) timer = setTimeout(() => stop.abort(), c.transport === "mcp" ? 60_000 : 15_000); };
+    wait(true);
     let r: Response;
     try {
       r = await f(via ? `${trimSlash(via)}/fwd` : url, via ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, base, method, headers, body: sent }), signal: stop.signal } : { method, headers, body: sent as BodyInit, signal: stop.signal });
     } catch (e) {
       const why = stop.signal.aborted ? `${c.name} didn't answer` : via ? `Couldn't reach your relay: ${(e as Error).message}` : c.browser === false && typeof document !== "undefined" ? `${c.name} doesn't answer browsers: use Utopia on your phone, or send it through your relay (Settings → Connections)` : `Couldn't reach ${c.name}: ${(e as Error).message}`;
+      wait(false);
       throw unsent(e) ? Object.assign(new Error(why), { unsent: true }) : new Error(unsure(why));
-    } finally {
-      clearTimeout(timer);
     }
+    try {
     if (via && r.headers.get("x-relay-error")) throw new Error(((m) => (r.status >= 500 ? unsure(m) : m))(`Your relay refused it: ${r.headers.get("x-relay-error")}`));
     if (n < tries && (safe ? RETRY.has(r.status) : notTaken(r))) {
       await new Promise((ok) => setTimeout(ok, delay(r, n, c.retry?.base ?? 500)));
@@ -260,17 +262,18 @@ async function send(c: Connector, url: string, base: string, method: string, hea
     }
     try {
       if (bin) {
-        const broke = `${c.name}'s answer broke off`, bytes = (await capped(r, c.name, broke)) ?? new Uint8Array(await r.arrayBuffer().catch((): never => { throw new Error(broke); }));
+        const broke = `${c.name}'s answer broke off`, bytes = (await capped(r, c.name, broke, wait)) ?? new Uint8Array(await r.arrayBuffer().catch((): never => { throw new Error(broke); }));
         if (bytes.length > ANSWER_BYTES) throw new Error(tooBig(c.name, bytes.length));
         return { r, text: r.ok ? "" : new TextDecoder().decode(bytes.slice(0, 2000)), bytes };
       }
-      const broke = via ? "Your relay cut the answer off: too big or too slow" : `${c.name}'s answer broke off`, got = await capped(r, c.name, broke);
+      const broke = via ? "Your relay cut the answer off: too big or too slow" : `${c.name}'s answer broke off`, got = await capped(r, c.name, broke, wait);
       const text = got ? new TextDecoder().decode(got) : await r.text().catch(() => Promise.reject(new Error(broke)));
       if (text.length > ANSWER_BYTES) throw new Error(tooBig(c.name, text.length));
       return { r, text };
     } catch (e) {
       throw r.ok || r.status >= 500 ? new Error(unsure((e as Error).message)) : e;
     }
+    } finally { wait(false); }
   }
 }
 
@@ -342,11 +345,11 @@ export async function callConnector(c: Connector, op: string, args: Record<strin
   const { o, base, url: first, method, headers, body, inBase } = prepare(c, op, args, cred);
   if (o.stream) throw new Error(`${c.name} ${o.name ?? op} is a live stream: open it as one`);
   const max = Math.min(o.page?.max ?? 5, 50), out: unknown[] = [];
-  let url = first;
+  let url = first; const go = writing(f, method, o.ro);
   for (let n = 1; ; n++) {
     const h = { ...headers };
     sign(c, cred, method, url, h, body);
-    const { r, text, bytes } = await send(c, url.href, base, method, h, body, f, via, o.as === "bytes", o.ro);
+    const { r, text, bytes } = await send(c, url.href, base, method, h, body, go, via, o.as === "bytes", o.ro);
     const v = parse(text), may = !o.ro && !IDEMPOTENT.test(method), unsure = may ? `: ${UNSURE}` : "";
     if (method === "DELETE" && (r.status === 404 || r.status === 410)) return null; // already gone, which is what was asked for
     if (!r.ok) throw Object.assign(new Error(`${c.name} said ${r.status}${((m) => (m ? `: ${m}` : ""))(reason(v))}${r.status >= 500 && !notTaken(r) ? unsure : ""}`), { status: r.status });
@@ -365,49 +368,6 @@ export async function callConnector(c: Connector, op: string, args: Record<strin
       url = new URL(String(nx), first);
       if (!inBase(url)) return out; // never follow a link off the connector's base
     } else url.searchParams.set(p.param ?? "page", String(nx));
-  }
-}
-
-/**
- * A live op (`stream: "sse"` or `"ws"`): each message, parsed, picked and mapped like an answer, goes to `on` until the stream ends
- * or `signal` aborts. Resolves then; rejects when it can't open. Not through the relay.
- */
-export async function streamConnector(c: Connector, op: string, args: Record<string, unknown>, cred: Cred, on: (m: unknown) => void, signal?: AbortSignal, f: typeof fetch = (...a) => fetch(...a)): Promise<void> {
-  const { o, method, headers, body, url } = prepare(c, op, args, cred);
-  if (!o.stream) throw new Error(`${c.name} ${o.name ?? op} isn't a live stream`);
-  const emit = (t: string) => on(shape(parse(t), o));
-  if (o.stream === "ws") {
-    const ws = new WebSocket(url.href.replace(/^http/, "ws"));
-    await new Promise<void>((ok, no) => {
-      let open = false;
-      signal?.addEventListener("abort", () => ws.close());
-      ws.onopen = () => (open = true);
-      ws.onmessage = (e) => emit(String(e.data));
-      ws.onerror = () => !open && no(new Error(`Couldn't reach ${c.name}`));
-      ws.onclose = () => ok();
-    });
-    return;
-  }
-  headers.accept = "text/event-stream";
-  sign(c, cred, method, url, headers, body);
-  const r = await f(url.href, { method, headers, body: body as BodyInit, signal }).catch((e) => Promise.reject(new Error(`Couldn't reach ${c.name}: ${(e as Error).message}`)));
-  if (!r.ok || !r.body) throw Object.assign(new Error(`${c.name} said ${r.status}${((m) => (m ? `: ${m}` : ""))(reason(parse(await r.text().catch(() => ""))))}`), { status: r.status });
-  const rd = r.body.getReader(), dec = new TextDecoder();
-  let buf = "";
-  try {
-    for (;;) {
-      const { done, value } = await rd.read();
-      if (done) break;
-      buf += dec.decode(value, { stream: true });
-      const evs = buf.split(/\r?\n\r?\n/);
-      buf = evs.pop() ?? "";
-      for (const e of evs) {
-        const d = e.split(/\r?\n/).filter((l) => l.startsWith("data:")).map((l) => l.slice(5).replace(/^ /, "")).join("\n");
-        if (d) emit(d);
-      }
-    }
-  } catch (e) {
-    if (!signal?.aborted) throw e;
   }
 }
 
@@ -446,12 +406,13 @@ const mcpWire = (c: Connector, cred: Cred, st: Conn["st"]): typeof fetch => asyn
   if (init?.method !== "POST") return new Response(null, { status: 405 }); // no standalone stream, no DELETE: a message is one request
   const headers: Record<string, string> = { ...Object.fromEntries(new Headers(init.headers)), ...c.headers };
   if (st.stateless) delete headers["mcp-session-id"];
-  authorize(c, cred, headers);
+  const to = new URL(String(url));
+  authorize(c, cred, headers, to);
   const body = String(init.body), msgOut = JSON.parse(body) as { id?: unknown; method?: string; params?: { name?: string } }, call = "id" in msgOut;
   // only a tool call changes anything, and one marked read-only doesn't
   const ro = msgOut.method !== "tools/call" || Object.entries(c.ops).some(([k, o]) => o.ro && (o.tool ?? o.name ?? k) === msgOut.params?.name);
   let got: Awaited<ReturnType<typeof send>>;
-  try { got = await send(c, String(url), String(url), "POST", headers, body, st.f, st.via, false, ro); } catch (e) { if (!call) return new Response(null, { status: 202 }); st.down = true; throw e; } // a refused notification (initialized) is no matter
+  try { got = await send(c, to.href, String(url), "POST", headers, body, writing(st.f, "POST", ro), st.via, false, ro); } catch (e) { if (!call) return new Response(null, { status: 202 }); st.down = true; throw e; } // a refused notification (initialized) is no matter
   const { r, text } = got, msg = mcpParse(text);
   const unsure = !ro && (r.ok ? !isObj(msg) : r.status >= 500 && !notTaken(r)) ? `: ${UNSURE}` : "";
   if (call && !r.ok || (call && !isObj(msg))) throw Object.assign(new Error(`${c.name} said ${isObj(msg) && isObj(msg.error) ? (typeof msg.error.message === "string" ? msg.error.message : "an MCP error") : r.status}${unsure}`), { status: r.status, www: r.headers.get("www-authenticate") ?? undefined });
@@ -483,7 +444,7 @@ async function mcpRpc(c: Connector, endpoint: string, method: string, params: un
     conn.st.f = f;
     conn.st.via = via;
     try { return await conn.client.request({ method, params } as never, ResultSchema); } catch (e) {
-      throw e instanceof McpError ? new Error(`${c.name} said ${e.message.replace(/^MCP error -?\d+: /, "")}`) : e;
+      throw e instanceof McpError ? Object.assign(new Error(`${c.name} said ${e.message.replace(/^MCP error -?\d+: /, "")}`), { status: 200 }) : e; // `status`: it answered
     }
   };
   const conn = await open();
@@ -506,7 +467,7 @@ export async function callMcp(c: Connector, op: string, args: Record<string, unk
   if (!o) throw new Error(`${c.name} has no ${op}`);
   const base = mcpBase(c, cred), name = o.tool ?? o.name ?? op, toolArgs = o.body !== undefined ? fill(o.body, args) : args;
   const result = await mcpRpc(c, base, "tools/call", { name, arguments: toolArgs ?? {} }, cred, f, via);
-  if (isObj(result) && result.isError) throw new Error(`${c.name}: ${mcpText(result) || "that tool failed"}`);
+  if (isObj(result) && result.isError) throw Object.assign(new Error(`${c.name}: ${mcpText(result) || "that tool failed"}`), { status: 200 });
   return o.pick ? pick(result, o.pick) : mcpValue(result);
 }
 export type McpTool = { name: string; title?: string; description?: string; inputSchema?: unknown; annotations?: { readOnlyHint?: boolean } };
@@ -564,7 +525,7 @@ const again = (c: Connector) => new Error(`Reconnect ${c.name} in Settings → C
 const renew = (c: Connector, cred: Cred, f: typeof fetch) => {
   const k = cred.refresh;
   if (!k) return Promise.reject(again(c));
-  const p = renewing.get(k) ?? tokens(c, cred.user ?? "", { grant_type: "refresh_token", refresh_token: k }, f, cred).catch((e) => Promise.reject(e.status ? again(c) : e)).finally(() => renewing.delete(k));
+  const p = renewing.get(k) ?? tokens(c, cred.user ?? "", { grant_type: "refresh_token", refresh_token: k }, f, cred).catch((e) => Promise.reject([400, 401, 403].includes(e.status) ? again(c) : e)).finally(() => renewing.delete(k));
   renewing.set(k, p);
   return p;
 };

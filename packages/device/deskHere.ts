@@ -20,7 +20,7 @@ const places = () => (isOn("managed") ? others() : []).filter((r) => shareOf(r.i
 
 setDesk({
   places,
-  devices: () => [...own(), ...places().flatMap(({ ws }) => Object.entries(place(ws).devices).filter(([, d]) => !(d.gone && d.order?.told?.did === "erased") && !askedAnew(ws, d)).map(([id, d]) => theirs(ws, id, d)))],
+  devices: () => [...own(), ...places().flatMap(({ ws }) => Object.entries(place(ws).devices).filter(([, d]) => !(d.gone && d.in && d.order?.told?.did === "erased") && !askedAnew(ws, d)).map(([id, d]) => theirs(ws, id, d)))],
   groups: (ws) => place(ws).groups,
   saveGroup, invite: inviteTo, asking, letIn: (d) => letIn(d.ws, d.id),
   rename: (d, name) => renameTo(d.ws, d.id, name),

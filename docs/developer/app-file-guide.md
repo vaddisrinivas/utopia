@@ -51,7 +51,7 @@ Back to the [developer guide](index.md). Moved from the README; the generated [a
 }
 ```
 
-Start the file with `"$schema": "https://<your site>/contracts/app.file/v2.schema.json"` (every app in `apps/` does; `npm run fork:init` keeps it on your site) and any editor that follows JSON Schema, VS Code included, completes keys, shows each key's description and flags a wrong value as you type. Utopia ignores the line when the app runs.
+Start the file with `"$schema": "https://<your site>/contracts/app.file/v2.schema.json"` (every app in `apps/` does; a fork's `fork-init` script keeps it on your site) and any editor that follows JSON Schema, VS Code included, completes keys, shows each key's description and flags a wrong value as you type. Utopia ignores the line when the app runs.
 
 Save it as `water.utopia.json` and open it in Utopia. That's the whole app. Data lives in the app's data model and stays on the device. Actions are a small fixed set of operations: `set`, `add`, `remove`, `patch`, `toggle`, `inc`, `reset`, `go`, `back`, `if`, `each`, `toast`, `ask` and `native`. Expressions call a fixed list of pure functions, such as `count`, `sum`, `filter`, `daily`, `formatDate` and `formatCurrency`. Dates are local time: `nextDate(date, every, from?)` steps a date by `day`, `week`, `month`, `year`, `"2 weeks"` or a weekday list (31 Jan + 1 month is the end of Feb), `startOf(date, "week"|"month"|"year")` (weeks start Monday), `weekday(date)`, and `formatDate(value, "short"|"long"|"time")` as well as patterns.
 

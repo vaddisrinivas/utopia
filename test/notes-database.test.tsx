@@ -43,6 +43,19 @@ const kinds = (b: Block[]) => b.map((x) => x.type);
 const full = () => { const b = db() as unknown as { id: string; child_database: { widget?: object; database: { rows: unknown[] } } }; b.child_database.widget = { pending: true }; b.child_database.database.rows = [{ object: "page", id: "r1", properties: { Name: { id: "title", type: "title", title: [{ type: "text", text: { content: "Pay | rent" }, plain_text: "Pay | rent" }] }, Status: { id: "status", type: "select", select: { name: "Todo" } }, Date: { id: "date", type: "date", date: { start: "2026-12-23" } } } }]; return b as unknown as Block; };
 
 describe("a database in a note", () => {
+  it("a property renamed: the note's view and its reminders use the new name", async () => {
+    const d = db() as unknown as { child_database: { views: object[]; reminders?: object[]; database: { schema: { properties: Record<string, object> } } } };
+    d.child_database.database.schema.properties.Due = { id: "due", name: "Due", type: "date", date: {} };
+    d.child_database.reminders = [{ property: "Due" }]; Object.assign(d.child_database.views[0], { sorts: [{ property: "Due", direction: "ascending" }] });
+    const note = await open([d as unknown as Block]);
+    await click("Properties");
+    const box = screen.getAllByLabelText("Property name").find((e) => (e as HTMLInputElement).value === "Due")!;
+    act(() => void fireEvent.change(box, { target: { value: "Deadline" } })); act(() => void fireEvent.blur(box)); await wait();
+    const now = (note().children[0] as unknown as typeof d).child_database;
+    expect(Object.keys(now.database.schema.properties)).toContain("Deadline");
+    expect([now.reminders, now.views[0]]).toEqual([[{ property: "Deadline" }], expect.objectContaining({ sorts: [{ property: "Deadline", direction: "ascending" }] })]);
+    expect("buttons" in now).toBe(false);
+  });
   it("from the / menu: it stands between two editors, each with its own text, and neither is told to show the whole", async () => {
     const note = await open([above, below]);
     expect(pages[0].told.find((m) => m.t === "init")?.more?.map((m) => m.title)).toEqual(["Callout", "Database", "Drawing"]);

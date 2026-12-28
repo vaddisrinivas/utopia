@@ -14,14 +14,14 @@ vi.doMock("@utopia/net/secrets", () => ({ secret: (n: string) => secrets.get(n) 
 let folderStore: Store | null = null;
 vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folderStore }));
 const ls = new Map<string, string>();
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { key: (i: number) => [...ls.keys()][i] ?? null, get length() { return ls.size; }, getItem: (k: string) => ls.get(k) ?? null, setItem: (k: string, v: string) => void ls.set(k, v), removeItem: (k: string) => void ls.delete(k), clear: () => ls.clear() } });
 const { library } = await import("@utopia/device/device");
 const { makeBackup, backupText } = await import("@utopia/device/backup");
 const { backupNow, backupTo, readBackup, listBackups, setPlan, plan } = await import("@utopia/device/backups");
 const { davStore, putFiles, readFile, fileName, sum } = await import("@utopia/sync/folder");
 const { drimeStore } = await import("@utopia/drime/store");
 const { driveStore } = await import("@utopia/runtime/session/drive");
-const { convert, homeStore, setReadable, sealedStore, storeKey } = await import("@utopia/sync/sealed");
+const { convert, homeStore, leftShut, setReadable, sealedStore, storeKey } = await import("@utopia/sync/sealed");
 
 const SECRET = "Secret plan: tell nobody";
 /** Where the raw (what the service really holds) bytes can be looked at: each backend's files as text. */
@@ -119,6 +119,22 @@ describe.each(BACKENDS)("$name", ({ make }) => {
     expect((await raw()).filter((t) => t.includes(SECRET)).length).toBe(1); // only holiday.jpg
   });
 
+  it("readable files: a locked app's media and what a broken-off round left of it are sealed, readable again once the lock is off, and no other file is touched", async () => {
+    const { store, raw } = make(), bytes = new TextEncoder().encode(`${SECRET} photo bytes`), own = fileName("habits", sum(bytes), "png"), other = fileName("habits-two", sum(bytes), "png"), cut = "utopia.crdt.json.0a1b2c3d.unfinished", old = "habits.data.json.0a1b2c3d.unfinished";
+    setReadable(true);
+    const put = async () => { const s = (await homeStore(store, code()))!; await putFiles(s, new Set([own, other]), async () => ({ bytes, mime: "image/png" })); return s; }, open = async () => (await raw()).filter((t) => t.includes(SECRET)).length;
+    let s = await put(); for (const n of [cut, old]) await s.write(n, SECRET);
+    expect(await open()).toBe(4); // as 2.8.9 left them
+    ls.set("utopia:locks", JSON.stringify({ habits: {} }));
+    s = await put();
+    expect([await open(), await readFile(s, own), await readFile(s, other), await s.read(cut), await s.read(old)]).toEqual([1, bytes, bytes, SECRET, SECRET]);
+    await s.write(cut, `${SECRET} again`); await store.remove(own); s = await put();
+    expect([await open(), await readFile(s, own)]).toEqual([1, bytes]);
+    ls.delete("utopia:locks");
+    s = await put();
+    expect([await open(), await readFile(s, own)]).toEqual([4, bytes]);
+  });
+
   it("a different sync code can't open sealed files", async () => {
     const { store } = make(), s = (await homeStore(store, code()))!;
     await s.write("utopia.json", "{}");
@@ -127,15 +143,23 @@ describe.each(BACKENDS)("$name", ({ make }) => {
 });
 
 describe("backups", () => {
-  it("a sealed backup in the v2 key opens, and one sealed under the old v1 key still does", async () => {
-    const { backupText: text, parseBackup } = await import("@utopia/device/backup");
+  it("a sealed backup opens; one an older version sealed (no `k`) says so, and stays where it is as it was (ADR 0199)", async () => {
+    const { backupText: text, needsKey, parseBackup, preview, renewSeal } = await import("@utopia/device/backup"), { readBackup } = await import("@utopia/device/backups");
     const { seal, space } = await import("@utopia/runtime/session/sync");
     const { sha256 } = await import("@noble/hashes/sha2.js");
     const f = JSON.parse(text(true));
     expect(f.k).toBe(2);
     expect(parseBackup(JSON.stringify(f)).apps.habits).toBeTruthy();
     const v1 = sha256(new Uint8Array([...space(code()).key, 4])), b = makeBackup();
-    expect(parseBackup(JSON.stringify({ utopia: "backup", v: 1, at: b.at, sealed: seal(v1, b) })).apps.habits).toBeTruthy(); // a file made before v2
+    const old = JSON.stringify({ utopia: "backup", v: 1, at: b.at, sealed: seal(v1, b) }), name = "utopia-backup-2026-11-01.json", { store } = memory(), s = (await homeStore(store, code()))!;
+    expect(() => parseBackup(old)).toThrow("made by an older Utopia");
+    expect(needsKey()).toBe(false); // no recovery key is asked for: none would open it
+    expect(renewSeal(old)).toBe(old); // moving a storage to the current key takes it along unread
+    await s.write(name, old);
+    await expect(readBackup(s, name)).rejects.toThrow("made by an older Utopia");
+    await backupTo(s, text(true), 1);
+    expect(await s.read(name)).toBe(old); // later backups, and the trimming to the last one, leave it
+    expect(preview(parseBackup(text())).apps).toBeGreaterThan(0); // one that isn't sealed opens as before
   });
 
   it("verifies a backup by reading it back and opening it; a store that returns something else fails and keeps the old backups", async () => {
@@ -175,5 +199,24 @@ describe("convert", () => {
     const flaky: Store = { ...store, read: async (n) => ((await store.read(n)) ?? "").replace(/^utopia-sealed-1:.*/, "garbage") };
     await expect(convert(flaky, storeKey(code()), false)).rejects.toThrow(/Couldn't move/);
     expect(await store.read("utopia.json")).toBe("{\"a\":1}\n");
+  });
+  it("a backup sealed under an earlier code stays as it is, and the rest is made readable", async () => {
+    const { store } = memory(), mine = storeKey(code()), old = "utopia-backup-2026-01-01.json";
+    await sealedStore(store, storeKey("another-code-here")).write(old, "{}"); const was = await store.read(old);
+    await sealedStore(store, mine).write("utopia.json", "{\"a\":1}\n");
+    expect(await convert(store, mine, true)).toBe(1);
+    expect([await store.read(old), await store.read("utopia.json")]).toEqual([was, "{\"a\":1}\n"]);
+  });
+  it("Settings names a file no key opens only while it is there and still doesn't open", async () => {
+    const { store } = memory(), later = { ...store, name: "later" }, [gone, opens, shut] = ["01", "02", "03"].map((d) => `utopia-backup-2026-01-${d}.json`);
+    await sealedStore(store, storeKey(code())).write(opens, "{}"); await sealedStore(store, storeKey("another-code-here")).write(shut, "{}");
+    for (const k of ["utopia:reseal:later", "utopia:reseal:later:mode"]) localStorage.setItem(k, JSON.stringify({ k: "kept", bad: [gone, opens, shut] }));
+    localStorage.setItem("utopia:storeMode:later", "sealed");
+    expect(leftShut()).toEqual([gone, opens, shut]);
+    await homeStore(later, code());
+    expect(leftShut()).toEqual([shut]);
+    expect(JSON.parse(localStorage.getItem("utopia:reseal:later")!).k).toBe("kept");
+    await store.remove(shut); await homeStore(later, code());
+    expect(leftShut()).toEqual([]);
   });
 });

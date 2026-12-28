@@ -42,5 +42,17 @@
     { "icon": "link-variant", "title": "Links that say what happened", "text": "A damaged app link says it holds no valid app, and Copy link says copied only when it was." },
     { "icon": "content-save-outline", "title": "Web games keep your save", "text": "A save that is refused is kept and tried again." },
     { "icon": "puzzle-outline", "title": "Update steps that can't run", "text": "If a change to an app in Create has an update step that can't run, Utopia says so." }
+  ],
+  "2.8.10": [
+    { "icon": "devices", "title": "Update all your devices", "text": "Devices sync with each other only when each has this version. One that isn't updated can't sync until it is; what is on it stays there." },
+    { "icon": "backup-restore", "title": "Your entries are safer", "text": "Two open tabs or two devices no longer overwrite each other's entries. If both changed the same thing, you choose." },
+    { "icon": "plus-box-outline", "title": "A +1 tapped on two devices counts both times", "text": "In Habits and in the other apps that count, no tap gets lost between two devices." },
+    { "icon": "paperclip", "title": "Backups with photos and files", "text": "Photos, recordings and other files of a backup can be saved beside it, and come back with it." },
+    { "icon": "shield-check-outline", "title": "Locked means locked", "text": "Older copies, conflicts, widgets and the watch hold nothing readable of a locked app." },
+    { "icon": "swap-horizontal", "title": "Bring your notes, take them with you", "text": "Settings, Import reads a ZIP of Markdown and CSV, such as a Notion export, and an app's Data section writes one. Contacts, Evernote, Anki, TickTick, Things, GPX, TCX and FIT files keep their labels, pictures, answers and routes." },
+    { "icon": "account-group-outline", "title": "Sharing keeps its word", "text": "Somebody you removed stays removed, and a text put back over a newer one is kept or asked about, not lost." },
+    { "icon": "stethoscope", "title": "Report a problem", "text": "Settings, Report a problem writes the report. You read it, and you send it yourself." },
+    { "icon": "cellphone-lock", "title": "Check your devices once", "text": "Open Settings, Devices and see that every device you removed is gone from the list. If one is still there, remove it again." },
+    { "icon": "heart-pulse", "title": "Check your health entries once", "text": "If you had Utopia before 2.8.8: entries marked \"From Health steps\" in Blood Pressure, Mood Check-in, Protein Tracker, Sleep Hygiene or Weight Trend can be step counts. Delete the ones that don't belong." }
   ]
 }

@@ -56,6 +56,18 @@ async function three() {
   await go(a, b, c, b, c);
   return { a, b, c, ben: ids[0], cara: ids[1] };
 }
+it("a member without a name is a device in the person's language, also in the question before removing it", async () => {
+  const { hook } = await import("@utopia/util/say"), was = hook.w;
+  const { a, ben } = await three();
+  on(a);
+  const base = library.sharedBase("notes"), of = vi.spyOn(library, "sharedBase").mockReturnValue({ ...base, members: { ...base.members, [ben]: { ...base.members![ben]!, name: "" } } } as never);
+  hook.w = (s, v) => was(s.replace("Device {code}", "Gerät {code}"), v);
+  try {
+    const row = (peopleState({ id: "notes" }).shared[0] as unknown as { members: { m: string; title: string; manage: { title: string }[] }[] }).members.find((x) => x.m === ben)!;
+    expect(row.title).toMatch(/^Gerät /);
+    expect(row.manage[0]!.title).toMatch(/^Remove Gerät /);
+  } finally { hook.w = was; of.mockRestore(); }
+});
 /** Asha's tablet and phone know each other; the tablet has the phone's apps through their own sync. */
 async function withTablet() {
   const f = await three(), t = `tablet${n}`, [kp, kt] = [keygen(), keygen()], both = [kp.key, kt.key];
@@ -96,6 +108,15 @@ describe("handing over", () => {
     await door.offer("notes", f.cara); await go(f.c); on(f.a); await door.offer("notes", null);
     on(f.c); await door.answer("notes", true).catch(() => undefined); await go(f.a);
     expect(share().role).toBe("owner");
+  });
+  it("a yes the owner's device sees only after the offer ran out: it says so, and the offer is gone on both sides", async () => {
+    const f = await three(), waits = () => (peopleState({ id: "notes" }).shared[0] as { wait: unknown[] }).wait;
+    on(f.a); await door.offer("notes", f.ben); await go(f.b); await door.answer("notes", true); expect(waits()).toHaveLength(1);
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(Date.now() + 8 * 864e5);
+    on(f.b); expect(waits()).toEqual([]); // nobody becomes the owner any more
+    await go(f.a, f.a); expect(share().role).toBe("owner");
+    expect(library.sharedBase("notes").members![f.ben].offer).toBeUndefined(); expect(told()).toMatch(/That offer has ended/); expect(told()).not.toMatch(/doesn't want to own/);
+    await go(f.b); expect(library.sharedBase("notes").members![f.ben].offer).toBeUndefined();
   });
 });
 

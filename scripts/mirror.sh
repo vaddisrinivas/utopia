@@ -62,7 +62,7 @@ run "workflow lint" actionlint
 run "dependency audit" sh -c 'npm audit --audit-level=high && npm audit signatures'
 # the tools (their own branch), laid over this checkout at one commit: the tests run against it, and the snapshot names it for the release
 git fetch -q origin tools; TOOLS=$(git rev-parse FETCH_HEAD)
-. scripts/gate-steps.sh  # the steps `scripts/lane.sh verify` shares
+. scripts/gate-steps.sh
 needs "install from the lock file" "tools $TOOLS" gate_tools_overlay "$TOOLS"
 needs "tools $TOOLS" "every test" npx vitest run
 needs "tools $TOOLS" "web build" gate_web_build

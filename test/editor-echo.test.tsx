@@ -28,7 +28,7 @@ const open = (start: string) => {
   act(() => say({ t: "ready" }));
   told.length = 0;
   const burst = (...all: string[]) => act(() => all.forEach((s) => say({ t: "change", blocks: text(s) }))); // faster than the app saves
-  return { heard, burst, close: view.unmount, type: (s: string) => (burst(s), act(() => void vi.runAllTimers())), late: (i: number) => view.rerender(ui(structuredClone(heard[i]!))), draw: (s: string) => view.rerender(ui(text(s))), draws: (b: Block[]) => view.rerender(ui(b)), sets: () => told.filter((m) => m.t === "set").map((m) => m.blocks) };
+  return { heard, view, ui, burst, close: view.unmount, type: (s: string) => (burst(s), act(() => void vi.runAllTimers())), late: (i: number) => view.rerender(ui(structuredClone(heard[i]!))), draw: (s: string) => view.rerender(ui(text(s))), draws: (b: Block[]) => view.rerender(ui(b)), sets: () => told.filter((m) => m.t === "set").map((m) => m.blocks) };
 };
 
 it("a late draw of what was typed is not sent back over newer text", () => {
@@ -93,12 +93,17 @@ it("letters that arrive after the app went out of sight are saved as they come",
   expect(e.heard.at(-1)).toEqual(text("bod"));
   state.mockRestore();
 });
-it("another device writes while typed text waits: page and saved text stay the same", () => {
+it("another device writes the same block while typed text waits: both are kept", () => {
   const e = open("");
   e.burst("b", "bo", "body");
   e.draw("from another device");
-  expect(e.heard.at(-1)).toEqual(text("body"));
-  expect(e.sets()).toEqual([]);
+  expect(e.heard.at(-1)).toEqual([text("from another device")[0], { ...text("body")[0], id: expect.not.stringMatching(/^1$/) }]);
+});
+it("the same block and others at once: nothing the other device wrote is lost", () => {
+  const e = open(""), more = { ...text("a new line")[0]!, id: "9" };
+  e.burst("b", "bo", "body");
+  e.view.rerender(e.ui([text("theirs")[0]!, more])); act(() => void vi.runAllTimers());
+  expect(e.heard.at(-1)!.map((b) => (b as { paragraph: { rich_text: { plain_text: string }[] } }).paragraph.rich_text[0]!.plain_text)).toEqual(["theirs", "body", "a new line"]);
 });
 it("another device writes in another block while typed text waits: both are saved and shown", () => {
   const two = (a: string, b: string) => [...text(a), { ...text(b)[0]!, id: "2" }] as Block[], heard: Block[][] = [];

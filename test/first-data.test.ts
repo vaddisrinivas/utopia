@@ -1,15 +1,17 @@
 // What a person sees before adding anything of their own: today's date on a new entry, nobody else's name on their card.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { KEPT } from "../scripts/lib/catalog";
 
 type J = Record<string, any>;
 const apps: [string, J][] = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => [f.replace(".utopia.json", ""), JSON.parse(readFileSync(`apps/${f}`, "utf8"))]);
 const models = (p: J): J[] => (p.messages ?? []).flatMap((m: J) => (m.createSurface?.dataModel ? [m.createSurface.dataModel] : []));
+const kept = apps.filter(([id]) => KEPT.has(id)); // the check for personal data reads every app
 const app = (id: string) => apps.find(([a]) => a === id)![1];
 
 describe("first run", () => {
   it("no new-entry form starts on a fixed date", () => {
-    const bad = apps.flatMap(([id, p]) => models(p).flatMap((d) => ["draft", "pay"].flatMap((k) => Object.entries(d[k] ?? {}).filter(([, v]) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)).map(([f, v]) => `${id} ${k}.${f}=${v}`))));
+    const bad = kept.flatMap(([id, p]) => models(p).flatMap((d) => ["draft", "pay"].flatMap((k) => Object.entries(d[k] ?? {}).filter(([, v]) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)).map(([f, v]) => `${id} ${k}.${f}=${v}`))));
     expect(bad).toEqual([]);
   });
   it("no app starts with a made-up person as the person's own details", () => {
@@ -50,7 +52,7 @@ describe("lines that do not mislead", () => {
 describe("for a screen reader", () => {
   const symbols = (v: unknown): boolean => (typeof v === "string" ? !!v.trim() && !/[\p{L}\p{N}]/u.test(v) : !!v && (v as J)["@call"] === "if" && symbols((v as J).args.then));
   it("no button is named only by a symbol", () => {
-    const bad = apps.flatMap(([id, p]) => (p.messages ?? []).flatMap((m: J) => { const cs: J[] = m.createSurface?.components ?? []; return cs.filter((c) => c.component === "Button" && !c["@accessibility"]?.label && symbols(cs.find((x) => x.id === c.child)?.text)).map((c) => `${id}/${c.id}`); }));
+    const bad = kept.flatMap(([id, p]) => (p.messages ?? []).flatMap((m: J) => { const cs: J[] = m.createSurface?.components ?? []; return cs.filter((c) => c.component === "Button" && !c["@accessibility"]?.label && symbols(cs.find((x) => x.id === c.child)?.text)).map((c) => `${id}/${c.id}`); }));
     expect(bad).toEqual([]);
   });
 });
@@ -58,7 +60,7 @@ describe("for a screen reader", () => {
 describe("dates and nouns as a person writes them", () => {
   it("no row prints a stored date", () => {
     const raw = (v: J): boolean => v?.["@call"] === "formatString" ? /(?<!\([^()]*\w: )\$\{(date|due)\}/.test(v.args.value) : v?.["@call"] === "concat" && (v.args.values as J[]).some((x) => ["date", "due"].includes(x?.["@path"]));
-    expect(apps.flatMap(([id]) => parts(id).filter((c) => c.component === "Text" && raw(c.text)).map((c) => `${id}/${c.id}`))).toEqual([]);
+    expect(kept.flatMap(([id]) => parts(id).filter((c) => c.component === "Text" && raw(c.text)).map((c) => `${id}/${c.id}`))).toEqual([]);
   });
   it("player stats adds a game", () => {
     expect(part("player-stats", "add_t").text).toBe("+ Game");

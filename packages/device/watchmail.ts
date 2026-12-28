@@ -8,7 +8,6 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, hexToBytes, randomBytes } from "@noble/hashes/utils.js";
 import { newKey, openWithKey, sealToKey } from "@utopia/sync/devicekeys";
 import { roomOf } from "@utopia/sync/live";
-import { decodeAsk, type WatchAsk } from "./watch";
 
 /** What the phone keeps for one paired watch: the watch's public key, the phone's own key for this pairing, and the ask key. */
 export type Paired = { id: string; pub: string; secret: string; phone: string; mac: string; relay: string };
@@ -33,7 +32,5 @@ export function openFromWatch(p: Paired, blob: string): string | null {
     return typeof ask === "string" && m === mac(p.mac, ask) ? ask : null;
   } catch { return null; }
 }
-/** What the watch asked, if it sent an ask. */
-export const fromWatch = (p: Paired, blob: string): WatchAsk | null => { const t = openFromWatch(p, blob); return t === null ? null : decodeAsk(t); };
 /** Phone side of a watch's pairing request: `{ v: 1, t: "pair", pub }`. */
 export const decodePair = (raw: string): string | null => { try { const m = JSON.parse(raw) as { v?: number; t?: string; pub?: unknown }; return m.v === 1 && m.t === "pair" && typeof m.pub === "string" ? m.pub : null; } catch { return null; } };

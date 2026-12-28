@@ -65,13 +65,14 @@ This is separate from the kiosk. In the app list's long-press menu, choose **Loc
 - It opens with your device's own check: Face ID, Touch ID or the phone passcode.
 - It locks again after Utopia has been in the background for a while. Change this under **Settings → Privacy → Locked apps lock again after**. The default is 5 minutes.
 - Other apps, workflows, search and the AI can't read a locked app's data.
+- Home, its widgets and search never show what is in it, also while it is unlocked: only its name.
 - Your other devices get the key through your sync code.
 - **There is no recovery.** If every device that holds the key is lost, the data is gone for good.
 - **Turn off lock** (in the same menu) stores the data in the clear again.
 
-On the web you can lock an app only if Touch ID or Windows Hello is on, or you use the Mac app. A locked app opens on a phone or Mac. A browser without that says "This app is locked. Open it on your phone or Mac."
+On the web you can lock an app only if Touch ID or Windows Hello is on, or you use the Mac app. A locked app opens on a phone or Mac. A browser without that says "This app is locked. Open it on your phone or Mac." A phone or tablet without a screen lock says "This app is locked. Set a screen lock on this device to open it here."
 
-Some apps also have a lock of their own (**Ask for Face ID or fingerprint** in the app's settings, or its Lock button): it hides what is in the app, on its screens, in search, widgets, voice, notifications and from the assistant, until you unlock it, and shuts again when you leave the app or Utopia goes to the background (what you were typing is still there once you unlock). Turning it on takes the check once, so a browser that can't check can't turn it on, and shows an app you locked elsewhere as locked: open that one on your phone or Mac. The lock doesn't encrypt anything, so readable sync files, backups, the copies this device sets aside (Settings → Backup), and the apps and workflows you allowed still carry the data (**Lock this app** protects those too).
+Some apps also have a lock of their own (**Ask for Face ID or fingerprint** in the app's settings, or its Lock button): it hides what is in the app, on its screens, in voice and from the assistant, until you unlock it (on Home, in search, widgets and notifications it stays hidden even then), and shuts again when you leave the app or Utopia goes to the background (what you were typing is still there once you unlock). Turning it on takes the check once, so a browser that can't check can't turn it on, and shows an app you locked elsewhere as locked: open that one on your phone or Mac. The lock doesn't encrypt anything, so readable sync files, backups, the copies this device sets aside (Settings → Backup), and the apps and workflows you allowed still carry the data (**Lock this app** protects those too).
 
 ## Where it works
 

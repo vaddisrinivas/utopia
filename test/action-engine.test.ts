@@ -7,8 +7,7 @@ import { z } from "zod";
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(({ Platform: { OS: "web" } })) }));
 vi.mock("@utopia/runner/headless", () => ({ allowed: () => true, onRan: () => () => undefined, told: () => undefined, runHeadless: async (_a: string, action: string) => (action === "bad" ? ({ nope: 1 } as never) : { ok: true, text: "Done" }) }));
 vi.mock("@utopia/runtime/registry", () => ({ findAction: (app: string, action: string) => (app === "tasks" && action !== "ghost" ? {} : undefined), validate: (_a: string, _b: string, i: object) => ({ ...i, shaped: true }) }));
-const { run, offer, descriptorOf } = await import("@utopia/runtime/capabilities");
-const { capabilityDescriptor } = await import("../contracts/schemas");
+const { run, offer } = await import("@utopia/runtime/capabilities");
 const by = (kind: "app" | "flow" | "ai" | "mcp" | "link", id = "x") => ({ kind, id });
 
 describe("run", () => {
@@ -31,10 +30,5 @@ describe("run", () => {
   });
   it("what comes back is checked", async () => {
     expect((await run({ cap: "tasks.bad", caller: by("flow") })).text).toMatch(/isn't a result/);
-  });
-  it("describes an app's action as a capability descriptor", () => {
-    const d = descriptorOf({ app: "tasks", appName: "Tasks", action: "clear_done", name: "Clear done", args: [{ name: "n", type: "number" }] });
-    expect(capabilityDescriptor.safeParse(d).success).toBe(true);
-    expect(d.annotations.destructiveHint).toBe(true);
   });
 });

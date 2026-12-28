@@ -104,13 +104,14 @@ export function notionToApps(x: NotionExport): UtopiaApp[] {
 }
 
 type Ext = { kind: string; page?: Page; ids?: Record<string, string>; hasChildren?: boolean };
-export function appsToNotion(apps: UtopiaApp[]): NotionExport {
+/** `data`: what the person has now, for a database app; without it, what the package came with. */
+export function appsToNotion(apps: UtopiaApp[], data: (app: UtopiaApp) => Record<string, unknown> | undefined = () => undefined): NotionExport {
   const out: NotionExport = { databases: [], pages: [] };
   for (const app of apps) {
     const n = app.utopia.notion;
     if (n.apiVersion !== NOTION_API_VERSION) throw new Error(`appsToNotion: Notion API version ${n.apiVersion} is not ${NOTION_API_VERSION}`);
     if (n.kind === "database") {
-      const dbs = (app.messages[0] as { createSurface: { dataModel: { notion: { databases: Record<string, { schema: Database; rows: Page[] }> } } } }).createSurface.dataModel.notion.databases;
+      const dbs = (data(app)?.notion as { databases?: Record<string, { schema: Database; rows: Page[] }> } | undefined)?.databases ?? (app.messages[0] as { createSurface: { dataModel: { notion: { databases: Record<string, { schema: Database; rows: Page[] }> } } } }).createSurface.dataModel.notion.databases;
       for (const c of Object.values(dbs)) out.databases.push({ database: structuredClone(c.schema), rows: structuredClone(c.rows), ...(n.views ? { views: structuredClone(n.views) } : {}) });
       continue;
     }

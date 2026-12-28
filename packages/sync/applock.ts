@@ -1,5 +1,5 @@
 import { gcm } from "@noble/ciphers/aes.js";
-import { tryParse, parseJson } from "@utopia/util/json";
+import { canon, tryParse, parseJson } from "@utopia/util/json";
 import { shaHex } from "@utopia/util/hash";
 import { bytesToHex, bytesToUtf8, hexToBytes, randomBytes, utf8ToBytes } from "@noble/ciphers/utils.js";
 import * as LocalAuth from "expo-local-authentication";
@@ -7,14 +7,14 @@ import { AppState, Platform } from "react-native";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { lockKeys } from "./devicesync";
-import { filesIn } from "./folder";
+import { filesIn, type Snapshot } from "./folder";
 import { desktop } from "./desktop";
 import { log } from "@utopia/net/log";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { mayOpen } from "@utopia/net/rules";
 import { setShutCheck } from "@utopia/runtime/shut";
 import { space } from "@utopia/runtime/session/sync";
-import { type Conflict, devId, onMyScreen, overlay, versionOf } from "@utopia/runtime/session/crdt";
+import { type Conflict, devId, known, load, onMyScreen, onKeyless, overlay, versionOf } from "@utopia/runtime/session/crdt";
 import { FORM } from "@utopia/util/keys";
 import { bare, merged, noted, screenOnly, timeOf, type Version } from "@utopia/runtime/session/sealedmerge";
 import { readText } from "@utopia/runtime/session/counted";
@@ -188,15 +188,15 @@ export function wouldLockOut(id: string, data: unknown, locked: Record<string, u
   if (id in locks() || stored(id) || ["", "{}"].includes(raw(id)) || (!l && !isSealed(data))) return false;
   return !opensWith(id, data, locked);
 }
-/** A key on this device, or one the record that came (with its ring of older keys) gives to it, opens this. */
-function opensWith(id: string, data: unknown, locked: Record<string, unknown> | undefined): boolean {
-  const got = new Map(keys(id));
+/** A key on this device, or one the record that came (with its ring of older keys) gives to it, opens this. `got`: the keys to begin with, and those of the record are put to them; none asks about the record alone. */
+export function opensWith(id: string, data: unknown, locked: Record<string, unknown> | undefined, got = new Map(keys(id))): boolean {
   for (const [r, e] of Object.entries(locked ?? {})) {
     const k = r === id || r.startsWith(`${id}#`) ? unwrap(id, e) : null;
     if (k) got.set(kid(k), k);
   }
   return isSealed(data) ? got.has(data.$k) : !!got.size;
 }
+onKeyless((id, data, locked) => !opensWith(id, data, locked));
 /** An app that isn't here, or is empty, and would come in locked with no key on this device to open it. */
 export const comesShut = (id: string, data: unknown, locked: Record<string, unknown> | undefined) =>
   !(id in locks()) && ["", "{}"].includes(raw(id)) && (isSealed(data) || !!locked?.[id]) && !opensWith(id, data, locked);
@@ -260,8 +260,8 @@ export function landed(id: string, came: unknown): unknown {
 export const sealVersion = (id: string, v: Version): Sealed => sealWith(id, current(id)!, { $times: 1, ...v } satisfies Timed);
 /** `v` sealed, with the times `was` had it with and now for what differs. */
 export const sealNow = (id: string, was: Version, v: unknown): Sealed => sealVersion(id, noted(id, was, v, { at: Date.now(), writer: writer(id), device: devId() }));
-/** A sealed version of an open app, with its times; undefined while its key isn't here. */
-export const openVersion = (id: string, v: Sealed): Version | undefined => { const k = keyFor(id, v.$k); try { return k && openWhole(id, k, v); } catch { return undefined; } };
+/** A sealed version of an app that is open, or not locked any more, with its times; undefined while its key isn't here. */
+export const openVersion = (id: string, v: Sealed): Version | undefined => { const k = keyFor(id, v.$k) ?? (isLocked(id) ? undefined : keys(id).get(v.$k)); try { return k && openWhole(id, k, v); } catch { return undefined; } };
 /** Sealed data (History, a restore) opened with the key in use; throws while the app is shut. */
 export const unseal = (id: string, v: unknown, name = id) => {
   if (!isSealed(v)) return v;
@@ -271,6 +271,8 @@ export const unseal = (id: string, v: unknown, name = id) => {
   return openWith(id, k, v);
 };
 
+/** The key a record is to name. One that names none, beside sealed data, gets the key that sealed it or none: another one of this device's nobody else has. */
+const named = (id: string, l: Lock) => { const d = l.w ? null : stored(id); return d ? keys(id).get(d.$k) : current(id); };
 /** The locks a snapshot carries, installed apps only, each with its ring. A wrap made under an older sync code is made again when the key is here. */
 export function snapLocks(ids: string[]): Record<string, Lock> | undefined {
   const all = { ...locks() };
@@ -278,7 +280,7 @@ export function snapLocks(ids: string[]): Record<string, Lock> | undefined {
   let redone = false;
   const anew: [string, Uint8Array][] = [];
   for (const id of Object.keys(all).filter((r) => !ringed(r))) {
-    const s = syncKey(), k = s && all[id].s !== kid(s, 2) ? current(id) : null;
+    const s = syncKey(), k = s && all[id].s !== kid(s, 2) ? named(id, all[id]) : null;
     if (s && k) {
       const n = s === lockKeys(code()).now ? nextKey(id, k, s) : k; // a removed device knows the old one: from the next save on the new one seals
       if (ring(all, id, new Map([[kid(k), k], [kid(n), n]]))) redone = true;
@@ -318,7 +320,7 @@ export function takeLocks(got: Record<string, unknown> | undefined, data: (id: s
     const k = web() ? null : unwrap(id, next[id]), has = held(id);
     if (k && (!has || kid(has) !== kid(k))) hold(id, k);
   }
-  for (const id of Object.keys(mine)) if (!ringed(id) && !next[id]) forgetLock(id);
+  for (const id of Object.keys(mine)) if (!ringed(id) && !next[id]) { forgetLock(id); queueMicrotask(() => door.join(id)); } // once the round is stored: what waited for the unlock is put into the app
   put(next);
   tell();
 }
@@ -433,18 +435,23 @@ export const copyKv = {
     ls()?.setItem(k, app && v ? JSON.stringify(isLocked(app) ? sealWith(app, openKey(app), JSON.parse(v)) : JSON.parse(v)) : v);
   },
 };
-/** The keys of one pass over the conflict rows, each looked up once. A phone has them while the app is shut, as for any background merge; the web where the sync code opens the wrap. */
-export function clashKeys(): Keys {
-  const now = new Map<string, Uint8Array | null>(), all = new Map<string, Map<string, Uint8Array>>();
+/** The keys of one pass over the conflict rows, each looked up once. A phone has them while the app is shut, as for any background merge; the web where the sync code opens the wrap. `came`: the library as a round has it, whose locks may not be on here yet; once one is, what opens here is what this device can seal again. */
+export function clashKeys(came: Partial<Pick<Snapshot, "locks" | "data">> = {}): Keys {
+  const now = new Map<string, Uint8Array | null | undefined>(), all = new Map<string, Map<string, Uint8Array>>(), { locks: l = {}, data = {} } = came;
+  const mine = (id: string) => { let got = all.get(id); if (!got) { all.set(id, got = new Map([...keys(id), ...(open.get(id) ?? [])])); opensWith(id, undefined, isLocked(id) ? {} : l, got); } return got; };
+  const sealer = (id: string) => {
+    const v = data[id] as unknown;
+    if (isLocked(id) || id in l || isSealed(v)) return unwrap(id, l[id]) ?? current(id) ?? (isSealed(v) ? mine(id).get(v.$k) : undefined) ?? null;
+    return raw(id) || v ? undefined : [...mine(id)].sort(([x], [y]) => (x < y ? -1 : 1)).pop()?.[1] ?? (hadLock(id) || Object.keys(l).some((r) => r.startsWith(`${id}#`)) ? null : undefined); // removed: what waits for its lock stays sealed, under a key of its ring, the same one on every device
+  };
   return {
     seal: (id, text) => {
-      if (!now.has(id)) now.set(id, isLocked(id) ? current(id) : null);
+      if (!now.has(id)) now.set(id, sealer(id));
       const k = now.get(id);
-      return k ? sealWith(id, k, text) : undefined;
+      return k ? sealWith(id, k, text) : k;
     },
     open: (id, v) => {
-      if (!all.has(id)) all.set(id, new Map([...keys(id), ...(open.get(id) ?? [])]));
-      const k = all.get(id)!.get((v as Sealed).$k);
+      const k = mine(id).get((v as Sealed).$k);
       try { return k && String(openWith(id, k, v as Sealed)); } catch { return undefined; } // damaged: set aside like one without a key, never dropped
     },
   };
@@ -456,12 +463,20 @@ export function sealClashes() {
     if (next !== c) ls().setItem(k, JSON.stringify(next));
   }
 }
+const ownRow = (id: string, r: string) => { const p = tryParse<unknown[]>(r, []); return p[0] === "data" && p[1] === id; };
+/** What each cell of a sealed app was before an edit (device.ts) goes. */
+function unsentOut(id: string) {
+  const sent = tryParse<any>(ls().getItem("utopia:unsent"), null), cells = Array.isArray(sent?.cells) ? sent.cells.filter((c: any) => !ownRow(id, c?.[0]) && !(c?.[0] === '["data"]' && c[1] === id)) : null;
+  if (cells && cells.length !== sent.cells.length) ls().setItem("utopia:unsent", JSON.stringify({ ...sent, cells }));
+}
 /** Seals an open locked app's data and History that are still plain: the app was killed while its lock was being turned on. A full storage doesn't keep the person out, the next unlock tries again. */
 function finishLock(id: string, k: Uint8Array) {
   const json = (key: string) => tryParse<any>(ls().getItem(key), null), v = isLocked(id) && json(`utopia:data:${id}`), hist = isLocked(id) && json(`utopia:history:${id}`);
-  const plain = (d: unknown) => !!d && !isSealed(d), last = () => { const d = json("utopia:syncBase")?.data?.[id]; return plain(d) ? d : v; };
+  const plain = (d: unknown) => !!d && !isSealed(d);
+  /** As last synced, with its times where the store has just that. */
+  const last = () => { const d = json("utopia:syncBase")?.data?.[id], c = plain(d) && openRows(json("utopia:crdt"), clashKeys()).content, has = c && known(load(c), id); return has && canon(has.data) === canon(d) ? has : bare(plain(d) ? d : v); };
   try {
-    if (plain(v)) door.put(id, sealNow(id, bare(last()), v), []); // what changed here since the last sync has a time: without one it would lose to what it replaced
+    if (plain(v)) { door.put(id, sealNow(id, last(), v), []); unsentOut(id); } // what changed here since the last sync has a time: without one it would lose to what it replaced
     if (Array.isArray(hist) && hist.some((h) => plain(h.data))) ls().setItem(`utopia:history:${id}`, JSON.stringify(hist.map((h) => (plain(h.data) ? { ...h, data: sealWith(id, k, h.data) } : h))));
   } catch (e) { log("", "sync", `${id} isn't sealed yet: ${String(e)}`); }
 }
@@ -493,9 +508,8 @@ export function sealCopies(id: string) {
   if (watch && !isSealed(watch)) s.setItem(`utopia:watchBase:${id}`, JSON.stringify(sealWith(id, k, watch)));
   if (share?.data?.[id] && !isSealed(share.data[id])) s.setItem(`utopia:shareBase:${id}`, JSON.stringify({ ...share, data: { ...share.data, [id]: sealWith(id, k, share.data[id]) } }));
   s.removeItem(`utopia:shareOut:${id}`); // readable; a locked app isn't shared, so nothing is on its way
-  const own = (r: string) => { const p = tryParse<unknown[]>(r, []); return p[0] === "data" && p[1] === id; };
-  const sent = json("utopia:unsent"), cells = Array.isArray(sent?.cells) ? sent.cells.filter((c: any) => !own(c?.[0]) && !(c?.[0] === '["data"]' && c[1] === id)) : null; // device.ts: what each cell was before an edit
-  if (cells && cells.length !== sent.cells.length) s.setItem("utopia:unsent", JSON.stringify({ ...sent, cells }));
+  unsentOut(id);
+  const own = (r: string) => ownRow(id, r);
   const tables = old?.[0]?.[0], rows = tables?.j?.[0];
   if (!rows) return;
   for (const r of Object.keys(rows)) if (own(r)) delete rows[r];

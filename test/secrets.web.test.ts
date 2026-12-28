@@ -384,6 +384,17 @@ describe("two tabs of one site", () => {
     await settle();
     await vi.waitFor(() => { for (const s of [a, b]) expect(Object.keys(JSON.parse(s.secret("share"))).sort()).toEqual(["x", "y", "z"]); });
   });
+  it("both opened at once on a new site: one key, so what either saves opens at the next start", async () => {
+    const [a, b] = [await launch(), await launch()];
+    await Promise.all([a.openSecrets(), b.openSecrets()]);
+    a.setSecret("key", "one");
+    b.setSecret("dav", "two");
+    await settle();
+    await vi.waitFor(() => expect([idb.m.has("v:key"), idb.m.has("v:dav")]).toEqual([true, true]));
+    const c = await launch();
+    expect(await c.openSecrets()).toBe(false);
+    expect([c.secret("key"), c.secret("dav")]).toEqual(["one", "two"]);
+  });
   it("a single key: the last one saved, in both", async () => {
     const [a, b] = await two();
     a.setSecret("key", "one");

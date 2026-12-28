@@ -48,6 +48,19 @@ describe("formulas (Notion syntax)", () => {
     expect(f('prop("Due") < now()', pg)).toBe(false);
     expect(f('month(prop("Due")) + year(prop("Due"))', pg)).toBe(2038);
   });
+  it("a day and an hour are the person's own, not UTC's", () => {
+    const zone = process.env.TZ; process.env.TZ = "Asia/Kolkata"; // Node reads it again on assignment
+    try {
+      const at = (s: string) => compile(s)({ page: pg, schema: {}, now: Date.parse("2026-12-19T20:00:00Z") }); // 01:30 on the 20th there
+      expect(at("today()")).toEqual({ d: "2026-12-20" });
+      expect(at('formatDate(now(), "D HH:mm")')).toBe("20 01:30");
+      expect([at("date(now())"), at("hour(now())"), at("date(prop(\"Due\"))")]).toEqual([20, 1, 20]);
+    } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+  });
+  it("a number inside text, and the date of nothing", () => {
+    expect(["1,200", "12 USD", "3 people", "-4.5", "none"].map((s) => f(`toNumber("${s}")`, pg))).toEqual([1200, 12, 3, -4.5, 0]);
+    expect(f('formatDate(prop("Missing"))', pg)).toBe("");
+  });
   it("sum over a list and a rollup", () => {
     expect(f("sum(1, 2, 3)", pg)).toBe(6);
     expect(f('sum(prop("R"))', row("b", { R: { type: "rollup", rollup: { type: "array", function: "show_original", array: [n(1), n(4)] } } }))).toBe(5);
@@ -125,6 +138,7 @@ describe("Notion import and export keep formulas and rollups", () => {
 });
 
 import { live } from "@utopia/blocks/notionLive";
+import { addProperty, renameProperty } from "@utopia/blocks/notionEdit";
 import { make } from "@utopia/blocks/editor";
 import type { Block } from "@utopia/blocks/notion";
 
@@ -141,5 +155,13 @@ describe("a note's databases stay live in the app", () => {
     const edited = [{ ...(a.data.pages as never[])[0] as object, children: [dbBlock("b1", lines(5))] }, (a.data.pages as never[])[1]];
     const b = live({ pages: edited }, a.pages, NOW);
     expect(total(b.data as never)).toBe(50);
+  });
+  it("a rollup follows its property in the other database to a new name, also when another one takes the old name", () => {
+    const pages = [{ id: "n1", children: [dbBlock("b1", lines(2))] }, { id: "n2", children: [dbBlock("b2", orders)] }], a = live({ pages }, undefined, NOW), [first, second] = a.data.pages as { children: { child_database: { database: Db } }[] }[];
+    const was = first.children[0].child_database.database, r = renameProperty(was.schema, was.rows, "Total", "Price"), next = (d: { properties: Db["schema"]["properties"]; rows: Db["rows"] }) => ({ ...was, schema: { ...was.schema, properties: d.properties }, rows: d.rows });
+    const b = live({ pages: [{ ...first, children: [dbBlock("b1", next(r))] }, second] }, a.pages, NOW);
+    expect(total(b.data as never)).toBe(20);
+    const c = live({ pages: [{ ...first, children: [dbBlock("b1", next(addProperty(r, r.rows, "Total", "number")))] }, (b.data.pages as never[])[1]] }, b.pages, NOW);
+    expect(total(c.data as never)).toBe(20);
   });
 });

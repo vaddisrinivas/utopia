@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { Dimensions, Linking, Platform } from "react-native";
 import { waLink } from "@utopia/blocks/india";
 import { toast } from "@utopia/core/ui";
+import { hasLocked, showData } from "@utopia/runtime/shut";
 import { inbox } from "@utopia/ai/inbox";
 import { pinnedGames } from "../../games/hub";
 import { undoEdit } from "@utopia/ai/aiedit";
@@ -108,8 +109,8 @@ ops("library", {
   whatsapp: ["Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent", "id:string", (a) => void Linking.openURL(waLink("", `${nm(find(a.id))}\n${linkFor(find(a.id))}`))],
   shareFile: ["Share an app as a file", "id:string", (a) => sharePackage(find(a.id))],
   qr: ["An app's link, for a QR code: with `data`, with its data in it, or nothing when that is too large; `live`, once the person said yes: starts a live share and gives its link", "id:string data?:boolean live?:boolean", async (a) => {
-    const id = String(a.id), app = find(id), url = linkFor(app, a.data ? real(app, await unlockFirst(id, () => library.data(id))) : undefined);
-    if (url.length <= QR_MAX) return url;
+    const id = String(a.id), app = find(id), url = linkFor(app, a.data ? await unlockFirst(id, () => showData(id, "sent", real(app, library.data(id)))) : undefined);
+    if (url.length <= QR_MAX) { if (a.data && hasLocked(id, library.data(id))) toast(w("Not in this link: locked entries.")); return url; }
     if (a.data) return a.live ? shareLinkOf(id) : "";
     const own = rev({ ...app, utopia: { ...app.utopia, rev: undefined } }); // from what is in it, not what it claims
     if ((await (await import("@utopia/runtime/bundled")).catalog()).some((p) => p.utopia.id === id && rev(p) === own)) return `${webBase()}/app/${id}`;

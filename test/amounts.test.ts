@@ -6,7 +6,7 @@ import { decimalMark, localeMark, parseNumber } from "@utopia/util/decimal";
 import { coerce as cell, total } from "@utopia/blocks/grid";
 import { parseAmount, parseBankCsv, parseStatement } from "@utopia/blocks/bank";
 import { coerce } from "@utopia/runtime/package";
-import { parseYnab } from "@utopia/import/ynab";
+import { readRows } from "@utopia/import/rows";
 import { money } from "../packages/kit/components/money";
 
 const bank: [string, string | undefined, number | null][] = [
@@ -42,7 +42,7 @@ describe("written amounts", () => {
     expect([run(), run(true)]).toEqual([[], [{ line: 2, text: "12/01/2026, A, twelve" }]]);
   });
   it("YNAB keeps the text it could not read", () => {
-    const rows = parseYnab('Date,Payee,Outflow,Inflow\n2026-01-02,A,"Rs. 500",\n2026-01-03,B,twelve,\n2026-01-04,C,,"(45.00)"\n2026-01-05,D,0.1,0.3\n');
+    const rows = readRows("ynab", 'Date,Payee,Outflow,Inflow\n2026-01-02,A,"Rs. 500",\n2026-01-03,B,twelve,\n2026-01-04,C,,"(45.00)"\n2026-01-05,D,0.1,0.3\n');
     expect(rows.map((r) => r.amount)).toEqual([-500, "twelve", -45, 0.2]);
   });
   it("a number field takes a written amount and leaves the rest as typed", () => {

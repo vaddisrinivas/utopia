@@ -23,14 +23,16 @@ export type Deny = { tools?: string[]; families?: string[]; catalog?: string[] }
 type Index = { at: number; families: Record<string, Family>; minApp?: string; deny?: Deny; signature?: Signature; cosigs?: Signature[] };
 export type Loaded = { ids: string[]; run(id: string, form: Record<string, unknown>, io: FileIO): Promise<Shown> };
 
-/** Where the tool files are: this site on the web, else the hosted web app (the custom domain, or <owner>.github.io/<repo>). */
+/** The hosted web app: the custom domain, or <owner>.github.io/<repo>. */
+const site = brand.domain ? `https://${brand.domain}` : `https://${brand.repo.split("/")[0]}.github.io/${brand.repo.split("/")[1]}`;
+/** Where the tool files are: this site on the web, else the hosted web app. */
 let base = process.env.EXPO_PUBLIC_TOOLS_BASE ?? (typeof document !== "undefined" && document.querySelector('meta[name="utopia-build"]') // the web build marks its page
   ? `${location.origin}${process.env.EXPO_BASE_URL ?? ""}`
-  : brand.domain ? `https://${brand.domain}` : `https://${brand.repo.split("/")[0]}.github.io/${brand.repo.split("/")[1]}`);
+  : site);
 /** Tests and the dev server point this elsewhere. */
 export const setToolBase = (b: string) => void (base = b.replace(/\/$/, ""));
 /** Where to try, in order: the home site, then the mirrors. The signed index and sha256 make every origin equal. */
-const bases = () => [base, ...extraMirrors()];
+export const bases = () => [base, ...extraMirrors()];
 
 /** The key this build's publisher signs with ("" in a build without one). */
 export const PUBLISHER: string = cat.key;
@@ -74,21 +76,39 @@ export const denied = (kind: keyof Deny, id: string) => !!current?.deny?.[kind]?
 /** Catalog app ids the signed index disables (empty when the index can't be had: the kill switch never blocks an offline first run). */
 export const catalogDenied = (): Promise<Set<string>> => (toolApps().length ? toolIndex() : Promise.reject()).then((i) => new Set(i.deny?.catalog), () => new Set<string>());
 
-/** The signed index of families. Throws unless it verifies against the key(s) this app shipped with: `need` distinct pinned publishers (a second signer) must have signed it. */
-export async function toolIndex(fresh = false): Promise<Index> {
-  // a 200 web page (a Wi-Fi sign-in, a proxy's own) is not the index: the next origin or the kept copy stands
-  const whole = async (r: Response) => { if (!(await r.json().catch(() => null))?.families) throw new Error("not the tool list"); };
-  const idx = (await (await get("/toolpack/index.json", fresh, whole)).json()) as Index;
+/** Throws unless enough of the publishers this app shipped with signed the index. */
+function trust(idx: Index): void {
   if (verify(idx) === false) throw new Error("The tools weren't signed by this app's publisher, so they were not loaded");
   learn(idx.signature?.keys);
   const pinned = [cat.key, ...((cat as { keys?: string[] }).keys ?? [])].filter(Boolean), need = (cat as { need?: number }).need ?? 1;
   const roots = new Set(signers(idx).filter((k) => !stolen(k)).flatMap((k) => pinned.filter((p) => follows(p, k))));
   if (roots.size < need) throw new Error("The tools weren't signed by this app's publisher, so they were not loaded");
+}
+
+/** The Windows and Linux app brings its own tools and no updater (ADR 0054): what was withdrawn since is on the site's list. Offline or slow: the last one seen. */
+async function withdrawn(own: Index): Promise<Deny | undefined> {
+  const url = `${site}/toolpack/index.json`, last = (await (await kept(url))?.json().catch(() => undefined)) as Index | undefined;
+  const newer = fetchFirst([site, ...extraMirrors()], "/toolpack/index.json", async (r) => {
+    const idx = (await r.json()) as Index;
+    trust(idx);
+    if (!(idx.at >= (last?.at ?? 0))) throw new Error("older_list");
+  }, true).then(async ({ res }) => { await kept(url, res); return (await res.json()) as Index; }).catch(() => last);
+  const now = await Promise.race([newer, new Promise<Index | undefined>((ok) => setTimeout(() => ok(last), 5000))]);
+  return now && now.at >= own.at ? now.deny : own.deny;
+}
+
+/** The signed index of families. Throws unless it verifies against the key(s) this app shipped with: `need` distinct pinned publishers (a second signer) must have signed it. */
+export async function toolIndex(fresh = false): Promise<Index> {
+  // a 200 web page (a Wi-Fi sign-in, a proxy's own) is not the index: the next origin or the kept copy stands
+  const whole = async (r: Response) => { if (!(await r.json().catch(() => null))?.families) throw new Error("not the tool list"); };
+  const idx = (await (await get("/toolpack/index.json", fresh, whole)).json()) as Index;
+  trust(idx);
   if (idx.minApp && older(app.expo.version, idx.minApp)) throw new Error(`These tools need Utopia ${idx.minApp} or newer. Update the app to use them.`);
   // No going back: an older index, even one validly signed, could bring back tools a later release fixed
   const seen = Number(globalThis.localStorage?.getItem("utopia:toolpack-at") ?? 0);
   if (!(idx.at >= seen)) throw new Error("These tools are older than ones this device already has, so they were not loaded");
   globalThis.localStorage?.setItem("utopia:toolpack-at", String(idx.at));
+  if ("utopiaDesktop" in globalThis) idx.deny = await withdrawn(idx);
   return (current = idx);
 }
 

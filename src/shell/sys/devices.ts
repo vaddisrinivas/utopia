@@ -1,13 +1,14 @@
 import { defaultRelay } from "@utopia/device/bundle";
-import { library, whoAmI } from "@utopia/device/device";
+import { library } from "@utopia/device/device";
 import { log } from "@utopia/net/log";
 import { desk } from "@utopia/device/deviceDesk";
 import "./managed";
 import { askAbout, makeKey, mayI } from "./removal";
 import { canBe, harm } from "./startover";
-import { bringOver, canRemove, hasSynced, startingOver } from "@utopia/device/startOver";
+import { bringOver, canRemove, hasSynced, mayMoveLocks, startingOver, takeRecovered } from "@utopia/device/startOver";
 import { mayTakeCode } from "@utopia/device/notTheirs";
-import { answerMatch, approveDevice, asks, doubt, loseAll, devices as descriptors, info, recoverWith, recovered, rooms, turnOn, joining, what } from "@utopia/sync/devicesync";
+import { answerMatch, approveDevice, askList, asks, doubt, loseAll, devices as descriptors, info, recoverWith, recovered, rooms, turnOn, joining, what } from "@utopia/sync/devicesync";
+import { deviceName } from "@utopia/runtime/descriptor";
 import { heldOps, heldView } from "@utopia/sync/hold";
 import { readable } from "@utopia/sync/sealed";
 import { isOn } from "@utopia/util/switches";
@@ -21,6 +22,8 @@ const cfg = () => library.syncConfig(), s = (v: unknown) => String(v ?? "").trim
 const line = (name: string, check: string) => w("{name} wants to join · code {check}", { name, check });
 
 const held = heldOps(library);
+/** While keys are off here: whether another device turned them on, asked now. A sync asks only every ten minutes, and until then this page said they were off. */
+const ask = async () => { const c = cfg(); if (c && info(c).status === "off" && !startingOver()) await askList(c, deviceName()).catch(() => undefined); };
 
 /** Settings › Devices (devicekeys.ts): each device its own key. Approve a new one, remove a lost one, make a recovery key, or recover on a new device. */
 provide("devices", "This library's device keys: status (a list of 0 or 1 per state) and each device with when it was last seen", () => {
@@ -41,10 +44,10 @@ provide("devices", "This library's device keys: status (a list of 0 or 1 per sta
     stale: one(on && i.stale),
     list: i.devices.map((x) => ({ ...x, name: names.get(x.id)! })).map((d) => ({ id: d.id, what: what(ds[d.id]), name: d.name, removable: one(!d.me, { id: d.id, name: d.name }), more: one(!d.me && desk(), { id: d.id, name: d.name }), line: `${d.name}${d.me ? ` · ${w("This device")}` : ""}${d.match ? ` · ${w("number {number}", { number: d.match })}` : ""} · ${d.fresh && !d.me ? w("added just now") : d.seen ? w("last seen {when}", { when: new Date(d.seen).toLocaleString(locale()) }) : w("not seen yet")}` })),
   };
-});
+}, { warm: ask });
 ops("devices", {
   enable: ["Turn device keys on for this library", "", safe(async () => {
-    await turnOn(cfg(), whoAmI(), () => library.sync()); return `${w("✓ Device keys are on. Open Settings › Devices on your other devices to approve them.")} ${loseAll(cfg())}`;
+    await turnOn(cfg(), deviceName(), () => library.sync()); return `${w("✓ Device keys are on. Open Settings › Devices on your other devices to approve them.")} ${loseAll(cfg())}`;
   }), "string"],
   remove: ["Ask before removing one of your devices; shows whom it let in. Removes nothing yet", "id:string", askAbout, "string"],
   recovery: ["Make a recovery key, after this device's own check; it counts once it is typed back", "key?:string", makeKey, "string"],
@@ -57,9 +60,10 @@ ops("devices", {
   recover: ["Recover on a new device with a recovery key", "relay?:string key:string anyway?:boolean", safe(async (a) => {
     const relay = s(a.relay) || cfg()?.relay || defaultRelay() || "nostr";
     mayTakeCode(""); // asked before the recovery puts this device on that list
-    library.setSync({ relay, code: await recoverWith(relay, s(a.key), whoAmI(), a.anyway === true) });
+    if (!(await mayMoveLocks())) return "";
+    takeRecovered({ relay, code: await recoverWith(relay, s(a.key), deviceName(), a.anyway === true) });
     await library.sync();
     return recovered();
   }), "string"],
 });
-export const devices = system("devices", app, () => ({ relay: cfg()?.relay ?? (defaultRelay() || "nostr") }));
+export const devices = system("devices", app, () => ({ relay: [cfg()?.relay ?? defaultRelay()].filter((r) => r !== "nostr").join("") }));

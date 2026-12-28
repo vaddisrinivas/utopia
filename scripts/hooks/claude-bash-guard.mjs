@@ -7,7 +7,7 @@ const input = JSON.parse(readFileSync(0, "utf8") || "{}");
 const cwd = input.cwd ?? "", cmd = input.tool_input?.command ?? "";
 if (!/[/\\]\.claude[/\\]worktrees[/\\]/.test(cwd + "/")) process.exit(0);
 
-const CHECK = "scripts/lane.sh check <ID>";
+const CHECK = "npm run check:pr";
 const hasFile = (toks) => toks.some((t) => !t.startsWith("-") && /[/.]/.test(t));
 const rules = (seg) => {
   const t = seg.trim().split(/\s+/);

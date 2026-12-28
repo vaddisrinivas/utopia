@@ -1,6 +1,6 @@
 // @no-shell
 import { readFileSync } from "node:fs";
-import { catalogApps, compile } from "../scripts/lib/catalog";
+import { compile, keptApps } from "../scripts/lib/catalog";
 import { describe, expect, it } from "vitest";
 import { lint, type UtopiaPackage } from "@utopia/runtime/package";
 
@@ -23,7 +23,7 @@ describe("apps keep to the platform's look", () => {
     expect(chrome(app({ color: "#ff0000" }))).toHaveLength(1);
   });
   it("holds for every catalog app", () => {
-    const bad = catalogApps().flatMap((p) => chrome(p).map((m) => `${p.utopia.id}: ${m}`));
+    const bad = keptApps().flatMap((p) => chrome(p).map((m) => `${p.utopia.id}: ${m}`));
     expect(bad).toEqual([]);
   }, 60000);
 });

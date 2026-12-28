@@ -147,6 +147,12 @@
       "privileged": true
     },
     {
+      "name": "first",
+      "description": "What Home offers a new person until it is done or closed: bring data in, pick apps, connect a device",
+      "mount": "/$sys/first",
+      "privileged": true
+    },
+    {
       "name": "flows",
       "description": "What each app shares and reads, your workflow rules with their dry runs, apps' schedules and the last runs",
       "mount": "/$sys/flows",
@@ -333,6 +339,12 @@
       "privileged": true
     },
     {
+      "name": "report",
+      "description": "Whether this device has a share sheet",
+      "mount": "/$sys/report",
+      "privileged": true
+    },
+    {
       "name": "requests",
       "description": "Requests people made on what you shared: those open (with Accept and Decline) and those decided",
       "mount": "/$sys/requests",
@@ -376,7 +388,7 @@
     },
     {
       "name": "storage",
-      "description": "Where your data lives: what is in use, the folder, Google Drive or Drime, nearby pairing, your Google account and its sync code; /storage?only=relay is just the pair step",
+      "description": "Where your data lives: what is in use, the folder, Google Drive or Drime, nearby pairing, your Google account and its sync code; /storage?only=relay is just the pair step; `starting`: sync is off, so Pair turns it on here too, until the code is closed with no device joined",
       "mount": "/$sys/storage",
       "privileged": true
     },
@@ -1290,6 +1302,18 @@
       }
     },
     {
+      "name": "backup.check",
+      "description": "Check a backup file, or the file of photos and recordings beside one, without taking anything in",
+      "native": "sys.backup.check",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "backup.connect",
       "description": "Sign in to the chosen cloud account; returns an empty string so the typed client id clears",
       "native": "sys.backup.connect",
@@ -1345,6 +1369,18 @@
         "required": [
           "v"
         ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "backup.files",
+      "description": "Save the photos, recordings and other files the backup leaves out, in a file of their own",
+      "native": "sys.backup.files",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     },
@@ -1619,7 +1655,8 @@
         "properties": {},
         "required": [],
         "additionalProperties": false
-      }
+      },
+      "result": "string"
     },
     {
       "name": "chat.make",
@@ -2142,6 +2179,19 @@
       "result": "string"
     },
     {
+      "name": "connections.signing",
+      "description": "Copy the token a service signs its posts to this device's webhook address with",
+      "native": "sys.connections.signing",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "consent.allow",
       "description": "Allow everything the app asked for, and open it",
       "native": "sys.consent.allow",
@@ -2417,7 +2467,8 @@
           "text"
         ],
         "additionalProperties": false
-      }
+      },
+      "result": "string"
     },
     {
       "name": "devices.answer",
@@ -3071,6 +3122,18 @@
       }
     },
     {
+      "name": "first.close",
+      "description": "Close the line for a new person for good",
+      "native": "sys.first.close",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "flows.approve",
       "description": "Approve a held workflow",
       "native": "sys.flows.approve",
@@ -3316,6 +3379,18 @@
         "additionalProperties": false
       },
       "result": "array"
+    },
+    {
+      "name": "import.any",
+      "description": "Pick a file from another app: what it is, is read from the file; one that can't be told waits for its source",
+      "native": "sys.import.any",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
     },
     {
       "name": "import.app",
@@ -3659,6 +3734,24 @@
         "required": [
           "id",
           "list"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "library.exportZip",
+      "description": "Export everything an app keeps as one ZIP: pages as Markdown, lists as CSV, with their pictures and files",
+      "native": "sys.library.exportZip",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -4575,6 +4668,9 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -5788,6 +5884,28 @@
       }
     },
     {
+      "name": "publish.again",
+      "description": "Send a published list's rows as they are now; its links stay the same",
+      "native": "sys.publish.again",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "publish.copy",
       "description": "Copy a published list's link",
       "native": "sys.publish.copy",
@@ -6259,6 +6377,69 @@
         "additionalProperties": false
       },
       "result": "array"
+    },
+    {
+      "name": "report.copy",
+      "description": "Copy the report's text",
+      "native": "sys.report.copy",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "report.page",
+      "description": "Open the project's public issue page with the report's text filled in; the person submits it there",
+      "native": "sys.report.page",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "report.share",
+      "description": "Hand the report's text to the system's share sheet",
+      "native": "sys.report.share",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      }
     },
     {
       "name": "requests.accept",
@@ -6811,6 +6992,23 @@
       "result": "string"
     },
     {
+      "name": "storage.pairEnd",
+      "description": "The pairing code was closed: sync goes off again if pairOn turned it on and no device joined; returns the status line",
+      "native": "sys.storage.pairEnd",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": "string"
+    },
+    {
       "name": "storage.pairNearby",
       "description": "Wait for one of your devices to pair; returns {code, text}",
       "native": "sys.storage.pairNearby",
@@ -6826,6 +7024,29 @@
         "additionalProperties": false
       },
       "result": "object"
+    },
+    {
+      "name": "storage.pairOn",
+      "description": "Turn sync on for the pair step, until pairEnd; returns a status line",
+      "native": "sys.storage.pairOn",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "relay": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "relay",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "result": "string"
     },
     {
       "name": "storage.passkey",
@@ -7315,30 +7536,6 @@
         "additionalProperties": false
       },
       "result": "object"
-    },
-    {
-      "name": "workspace.moveLater",
-      "description": "Leave those shares paused for now",
-      "native": "sys.workspace.moveLater",
-      "privileged": true,
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "workspace.moveNow",
-      "description": "Move the shares an older Utopia made to new codes: their people come along, old links end",
-      "native": "sys.workspace.moveNow",
-      "privileged": true,
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "required": [],
-        "additionalProperties": false
-      }
     },
     {
       "name": "workspace.new",

@@ -8,6 +8,7 @@ const copied: string[] = [];
 vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => void copied.push(s) }));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
+vi.doMock("idb-keyval", async (real) => ({ ...(await real<object>()), del: async () => undefined }));
 const said: string[] = [];
 vi.doMock("@utopia/core/ui", () => ({ toast: (m: string) => said.push(m) }));
 let shared = "shared"; // what the share sheet answers
@@ -95,6 +96,16 @@ describe("a ninth skill", () => {
   });
 });
 
+it("notes for the assistant that are too long are refused, so their end isn't lost: your own, an app's, and a skill's guide", async () => {
+  const { ai } = await import("../src/shell/sys/ai"), { appsettings } = await import("../src/shell/sys/appsettings"), { ownLayer, userLayer } = await import("@utopia/ai/layers");
+  library.install(load("habits"));
+  const long = "x".repeat(4001), skill = (body: string) => ({ name: "one", description: "d", body }), at = { id: "habits" };
+  for (const go of [(t: string) => ai.run!("ai.notes", { prompt: t } as never), (t: string) => ai.run!("ai.skillAdd", skill(t) as never), (t: string) => appsettings.run!("appsettings.notes", { prompt: t }, at), (t: string) => appsettings.run!("appsettings.skillAdd", skill(t), at)]) {
+    await go("kept"); await expect((async () => go(long))()).rejects.toThrow(/4000 characters/); await go(long.slice(1));
+  }
+  for (const l of [userLayer(), ownLayer("habits")]) expect([l.prompt?.length, l.skills?.find((k) => k.name === "one")?.body.length]).toEqual([4000, 4000]);
+});
+
 describe("the WebDAV field", () => {
   const login = { url: "https://nas.example/dav/", user: "ann", pass: "p#w?1" };
   const saved = async () => (await import("@utopia/net/secrets")).secret("dav");
@@ -109,6 +120,13 @@ describe("the WebDAV field", () => {
     expect(field).toBe(login.url);
     await dav(field);
     expect(JSON.parse(await saved())).toEqual(login);
+  });
+  it("a server set up after a folder: the folder's name goes, so the screen names what is in use", async () => {
+    await set({});
+    localStorage.setItem("utopia:folderName", "Holiday");
+    await dav(login.url);
+    expect(localStorage.getItem("utopia:folderName")).toBeNull();
+    expect(JSON.stringify((await import("../src/shell/sys/storage")).storage.mount!({}))).not.toContain("Holiday");
   });
   it("SHELL1-6: an address that does not parse, or an empty field over a connector, erases nothing", async () => {
     await set(login);

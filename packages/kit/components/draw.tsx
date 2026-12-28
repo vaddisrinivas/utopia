@@ -42,9 +42,9 @@ const VegaChart: ComponentRenderer = ({ def, node }) => {
   useEffect(() => {
     if (!v.spec) return;
     let gone = false;
-    vegaSvg(v.spec, w, h).then((xml) => !gone && setOut({ key, xml }), (e: Error) => !gone && setOut({ key, problem: e.message }));
+    vegaSvg(v.spec, w, h, hosts).then((xml) => !gone && setOut({ key, xml }), (e: Error) => !gone && setOut({ key, problem: e.message }));
     return () => { gone = true; };
-  }, [key, v, w, h]);
+  }, [key, v, w, h, hosts]);
   const problem = v.problem ?? (out.key === key ? out.problem : undefined), xml = out.key === key ? out.xml : undefined;
   return (
     <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setFit(e.nativeEvent.layout.width)} style={[{ alignItems: "center", minHeight: h }, node.style]} {...node.a11y}>

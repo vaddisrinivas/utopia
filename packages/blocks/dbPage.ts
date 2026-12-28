@@ -61,9 +61,9 @@ export function dbComponents(): J[] {
     { id: "db_props", component: "Column", visible: eq(P("/ui/panel"), "props"), children: ["db_plist", "db_padd"] },
     { id: "db_plist", component: "Column", children: tpl("db_prow", "/d/props") },
     { id: "db_prow", component: "Row", align: "center", children: ["db_pname", "db_ptype", "db_pdel"] },
-    { id: "db_pname", component: "TextField", label: w("Property name"), value: P("name"), weight: 1, action: run(set("/database", table("rename", { from: P("name"), to: P("/$value") }))) },
+    { id: "db_pname", component: "TextField", label: w("Property name"), value: P("name"), weight: 1, action: run(...["views", "buttons", "automations", "reminders", "stats"].map((k) => set(`/${k}`, C("dbViews", { views: P(`/${k}`), db: P("/database"), op: "rename", from: P("name"), to: P("/$value") }))), set("/database", table("rename", { from: P("name"), to: P("/$value") }))) },
     text("db_ptype", P("type"), { variant: "caption" }),
-    ...button("db_pdel", P("delLabel"), run(set("/database", table("remove", { name: P("name") }))), { shown: "✕", visible: P("canDelete") }),
+    ...button("db_pdel", P("delLabel"), run(set("/views", views("drop", { from: P("name") })), set("/database", table("remove", { name: P("name") }))), { shown: "✕", visible: P("canDelete") }),
     { id: "db_padd", component: "Row", children: tpl("db_padd_one", "/d/addable") },
     ...button("db_padd_one", P("label"), run(set("/database", table("add", { type: P("type") }))), { shown: P("plus") }),
     // ---- the views ----
@@ -76,7 +76,7 @@ export function dbComponents(): J[] {
     { id: "db_pick_body", component: "Column", "@accessibility": { label: P("/ui/pickProp") }, children: ["db_opts", "db_newopt", "db_clear", "db_pdone"] },
     { id: "db_opts", component: "Column", children: tpl("db_opt", "/d/opts") },
     ...button("db_opt", P("name"), run(set("/database", table("pick", { raw: P("name") })), set("/ui/pickRow", when(P("multi"), P("/ui/pickRow"), ""))), { "@accessibility": { role: "option", label: P("name"), selected: P("on") } }),
-    { id: "db_newopt", component: "TextField", label: w("New option"), placeholder: w("Create an option"), value: P("/ui/newOpt"), onSubmit: run(set("/database", table("pick", { raw: P("/ui/newOpt") })), set("/ui/newOpt", ""), set("/ui/pickRow", when(P("/d/pick/multi"), P("/ui/pickRow"), ""))) },
+    { id: "db_newopt", component: "TextField", label: w("New option"), placeholder: w("Create an option"), value: P("/ui/newOpt"), onSubmit: run(set("/database", table("pick", { type: "new", raw: P("/ui/newOpt") })), set("/ui/newOpt", ""), set("/ui/pickRow", when(P("/d/pick/multi"), P("/ui/pickRow"), ""))) },
     ...button("db_clear", w("Clear"), run(set("/database", table("pick", { raw: "" })), set("/ui/pickRow", "")), { visible: C("neq", { a: P("/d/pick/multi"), b: true }) }),
     ...button("db_pdone", w("Done"), run(set("/ui/pickRow", ""))),
     // ---- side peek ----
@@ -112,11 +112,14 @@ export function dbDerive({ db, views, ui }: { db?: Db; views?: D.View[]; ui?: J 
 }
 
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
-/** The views after one edit: `add` (type, newId), `remove`, `patch` (the active view's fields). */
-export function dbViews({ views, db, op, id, type, newId: nid, patch }: { views?: D.View[]; db?: Db; op: string; id?: string; type?: D.ViewType; newId?: string; patch?: Partial<D.View> }): D.View[] {
+const propsOf = (db?: Db) => db?.schema?.properties ?? {};
+/** The views after one edit: `add` (type, newId), `remove`, `patch` (the active view's fields); `rename` (property `from`, `to`; also for the buttons, automations and reminders) and `drop` (property `from`), asked before the database changes. */
+export function dbViews({ views, db, op, id, type, newId: nid, patch, from = "", to = "" }: { views?: D.View[]; db?: Db; op: string; id?: string; type?: D.ViewType; newId?: string; patch?: Partial<D.View>; from?: string; to?: string }): D.View[] {
+  if (op === "rename") return D.renameRefs(views, propsOf(db), String(from), String(to)) as D.View[];
   const vs = views?.length ? views : [DEFAULT];
-  if (op === "add") return [...vs, { ...D.newView(type ?? "table", db?.schema?.properties ?? {}, vs.map((v) => v.name)), id: nid || newId() }];
+  if (op === "add") return [...vs, { ...D.newView(type ?? "table", propsOf(db), vs.map((v) => v.name)), id: nid || newId() }];
   if (op === "remove") return vs.length > 1 ? vs.filter((v) => v.id !== id) : vs;
+  if (op === "drop") return D.dropRefs(vs, propsOf(db), String(from));
   return vs.map((v) => (v.id === id ? { ...v, ...patch } : v));
 }
 /** The filter after one edit: `add` (prop), `remove`, `cycle` (next condition on that row), `value` (i, value). Undefined when no condition is left. */
@@ -131,6 +134,8 @@ export function dbFilter({ db, filter, op, i, prop, value }: { db?: Db; filter?:
 }
 /** The sorts after a click on a column: ascending, descending, off. */
 export const dbSorts = ({ sorts, property }: { sorts?: D.Sort[]; property?: string }) => D.cycleSort(sorts, String(property));
+/** The option picked; none for Enter in the empty New option field. */
+const optionOf = (raw: unknown, type?: string) => { const t = String(raw ?? ""); return type === "new" && !t.trim() ? undefined : t; };
 /** The database after one edit: `row` (a new row, `id`, in the active view's first group), `add`/`rename`/`remove` a property, `pick` (the open picker's cell to `raw`; a new name makes the option). */
 export function dbTable({ db, views, ui, op, id, type, from, to, name, raw }: { db?: Db; views?: D.View[]; ui?: J; op: string; id?: string; type?: string; from?: string; to?: string; name?: string; raw?: unknown }): Db {
   const base = db ?? { schema: { properties: {} }, rows: [] } as unknown as Db, props = base.schema.properties, rows = base.rows as Page[];
@@ -143,9 +148,9 @@ export function dbTable({ db, views, ui, op, id, type, from, to, name, raw }: { 
   if (op === "add") return put(D.addProperty({ properties: props }, rows, w("Property"), type as never));
   if (op === "rename") return put(D.renameProperty({ properties: props }, rows, String(from), String(to)));
   if (op === "remove") return put(D.removeProperty({ properties: props }, rows, String(name)));
-  const at = rows.findIndex((r) => r.id === ui?.pickRow), s = props[String(ui?.pickProp)];
-  if (at < 0 || !s) return base;
-  const cur = propText(rows[at].properties[s.name]).split(", ").filter(Boolean), multi = s.type === "multi_select", pick = String(raw ?? "");
+  const at = rows.findIndex((r) => r.id === ui?.pickRow), s = props[String(ui?.pickProp)], pick = optionOf(raw, type);
+  if (at < 0 || !s || pick === undefined) return base;
+  const cur = propText(rows[at].properties[s.name]).split(", ").filter(Boolean), multi = s.type === "multi_select";
   const value = multi ? (cur.includes(pick) ? cur.filter((x) => x !== pick) : [...cur, pick]) : pick, next = D.withOption(s, pick);
   return { ...base, schema: { ...base.schema, properties: { ...props, [s.name]: next } }, rows: rows.map((r, i) => (i === at ? D.setCell(r, next, value) : r)) } as Db;
 }

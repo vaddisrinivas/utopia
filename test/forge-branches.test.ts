@@ -140,7 +140,7 @@ describe("forge", () => {
     expect([p.utopia.permissions, p.utopia.accepts, get(p, "in_due", 1)!.quick]).toEqual([["share", "notify", "calendar"], { rows: { text: "title", date: "due" } }, true]);
     expect([kids(p, "root", 1), kids(p, "root", 2)]).toEqual([["title", "in_title", "in_due", "f_remind", "save", "cancel"], ["title", "in_title", "in_due", "f_remind", "f_cal", "save", "del", "cancel"]]);
     expect([get(p, "f_remind", 1)!.label, p.messages[0].createSurface.dataModel.draft.remind]).toEqual(["Remind me on the due", false]);
-    expect(p.utopia.actions.save[0].else[1].then[0]).toEqual({ native: "notify", args: { title: fmt("Zz: ${/draft/title}"), body: "Zz reminder", at: P("/draft/due") } });
+    expect(p.utopia.actions.save[0].else[1].then[0]).toEqual({ native: "notify", args: { title: fmt("Zz: ${/draft/title}"), body: "Zz reminder", at: P("/draft/due"), follows: true } });
     expect([p.utopia.actions.new[2], p.utopia.actions.calendar[0].native]).toEqual([{ set: "/draft/due", to: C("today", {}) }, "addEvent"]);
     const k = build({ fields: [TITLE, f("due", "date")] }, true);
     expect(get(k, "cal")).toEqual({ id: "cal", component: "Calendar", data: P("/rows"), dateKey: "due", value: P("/ui/day") });

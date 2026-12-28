@@ -1,19 +1,16 @@
 # @utopia/forge
 
-Pure transforms behind generated apps: the collection pattern, play specs (story, quest).
+Empty: the TypeScript SDK that was here is on the tools branch (ADR 0067).
 
 ## Public surface
 
 Modules other packages, `src/`, scripts or tests import (`@utopia/forge/<path>`, importer count):
 
-- `sdk/src` (2, tests only)
-- `sdk/src/validate` (2, tests only)
-- `sdk/examples/tiny` (1, tests only)
-- `sdk/src/decompile` (1, tests only)
+- none imported from outside
 
 ## Dependencies
 
-- Imports: `runtime`, `spec`
+- Imports: none
 - Imported by: none
 
 ## Injected / ported

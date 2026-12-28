@@ -1,9 +1,10 @@
 // Small things the crawl of every screen found (CRAWL-ANALYSIS L6, L9, L11, L12; L7 is in sys-backup-crash.test.tsx): each stays fixed, in every app.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { keptFiles } from "../scripts/lib/catalog";
 
 type Comp = Record<string, unknown> & { id: string; component: string };
-const surfaces = ["apps", "apps/system"].flatMap((dir) => readdirSync(dir).filter((f) => f.endsWith(".utopia.json")).flatMap((f) => (JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as { messages: { createSurface?: { surfaceId: string; components: Comp[] } }[] }).messages.flatMap((m) => (m.createSurface ? [{ at: `${dir}/${f}#${m.createSurface.surfaceId}`, comps: m.createSurface.components }] : []))));
+const surfaces = ["apps", "apps/system"].flatMap((dir) => (dir === "apps" ? keptFiles() : readdirSync(dir).filter((f) => f.endsWith(".utopia.json"))).flatMap((f) => (JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as { messages: { createSurface?: { surfaceId: string; components: Comp[] } }[] }).messages.flatMap((m) => (m.createSurface ? [{ at: `${dir}/${f}#${m.createSurface.surfaceId}`, comps: m.createSurface.components }] : []))));
 
 it("L6: the note on a wrong game code keeps the page's margin", () => {
   const { comps } = surfaces.find((s) => s.at === "apps/system/play.utopia.json#home")!, root = comps.find((c) => c.id === "root")!;

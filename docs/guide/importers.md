@@ -13,8 +13,8 @@ Everything happens on your device. Utopia reads the file you pick and nothing is
 
 1. Export your data from the other app (see the list below).
 2. Open **Settings → Import**.
-3. Tap where the data came from.
-4. Pick the file.
+3. Tap **Pick a file** and choose it. Utopia reads from the file which app it is from. If it can't tell, tap the app in the list; you don't pick the file again.
+4. Or tap the app it is from first, then pick the file.
 5. Choose the app that receives it. Search by name if you have many.
 6. If the app has more than one list, choose the list. With only one, it is picked for you.
 7. Check the preview. It shows which fields matched, which were skipped, and the first four rows.
@@ -68,7 +68,7 @@ Money and Envelope budget import statements from your bank's website: CSV, OFX, 
 
 1. Open the app and tap **🏦 Import**.
 2. Tap **📄 Pick a file**.
-3. For a CSV, pick your bank's layout, or leave **Guess from the columns**. If the preview looks wrong, pick the **Date**, **Payee** and **Amount** columns (or **Money out** and **Money in** when the bank uses two columns). Tick **Spending shows as positive in this file** for banks that write charges as positive numbers. Pick how dates look if the guess is wrong.
+3. For a CSV, pick your bank's layout, or leave **Guess from the columns**. For American Express, pick its layout before you import: its file writes charges as positive numbers, and the guess never turns signs. If the preview looks wrong, pick the **Date**, **Payee** and **Amount** columns (or **Money out** and **Money in** when the bank uses two columns). Tick **Spending shows as positive in this file** for banks that write charges as positive numbers. Pick how dates look if the guess is wrong.
 4. Pick the account the lines belong to.
 5. Check the preview. Each line shows its category and **New** or **Already here**.
 6. To reuse these columns next time, type a name under **Save these columns as a bank**. Saved banks are listed at the top; tap one to use it.
@@ -78,6 +78,7 @@ What happens to each line:
 
 - Money out becomes spending; money in becomes income; transfers (lines that say transfer, card payment or autopay) go to the transfers list, not your budget.
 - A line already in the app is skipped: the same bank id, or the same amount within 3 days of one you typed by hand. Importing an overlapping file again is safe.
+- CSV and QIF files have no bank ids, so two real payments of the same amount within 3 days can count as one when they come in separate files. Look at the lines marked **Already here** before you import, and add a missing one by hand.
 - The category is a rule's, else the one you last used for that payee. Changing a category on an entry adds a rule for its payee, so the next import gets it right. **🏷️ Rules** lists them; a rule can also rename a payee.
 - A QIF line split across categories becomes one entry per category.
 - Imported lines are marked cleared.

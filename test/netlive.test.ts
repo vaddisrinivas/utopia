@@ -1,4 +1,6 @@
 // What a network fault may and may not do: a share's read with a bad status, a lost AI reply, a cut-off job, the words a failure gets, a web page where the tool index should be.
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { client, ask } from "@utopia/ai/ai";
 import { UNSURE } from "@utopia/net/fetch";
@@ -8,6 +10,14 @@ import { setToolBase, toolIndex } from "@utopia/runtime/toolload";
 import { plain } from "@utopia/sync/syncStatus";
 import { howToFix } from "@utopia/util/failure";
 
+it.each(["Failed to fetch", "Network request failed", "Load failed"])("an AI request on a device that says it is offline didn't run; where it can't say, both are told: %s", async (msg) => {
+  let n = 0;
+  vi.stubGlobal("localStorage", { getItem: () => null }); vi.stubGlobal("fetch", async () => { n++; throw new TypeError(msg); });
+  const said = async (onLine?: boolean) => { vi.stubGlobal("navigator", { onLine }); return ask(client("sk-x")!, "hi").then(() => "", (e: Error) => howToFix(e, true)); };
+  expect(await said(false)).toMatch(/^Can't connect\..*Nothing was lost\.$/);
+  expect(await said()).toBe(`No internet connection. (${UNSURE})`);
+  expect(n).toBe(2); // each asked once
+});
 afterEach(() => vi.unstubAllGlobals());
 
 it("NET-15: a share whose relay refuses the read is not taken for an empty one", async () => {
@@ -36,6 +46,22 @@ describe("NETWAIT-aiRetry: an AI request is sent again only when it surely did n
   it("asked to wait, or refused before it left: three times", async () => {
     for (const a of [status(429), status(529), async () => { throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } }); }]) expect((await tries(a)).n).toBe(3);
   }, 30_000);
+  it("one that arrived is not paid for twice: passed on (302, 307) to an address that refuses, or its answer lost", async () => {
+    const listen = async (s: Server) => { await new Promise<void>((ok) => s.listen(0, "127.0.0.1", ok)); return `http://127.0.0.1:${(s.address() as AddressInfo).port}`; };
+    const shut = createServer(), down = await listen(shut); await new Promise((ok) => shut.close(ok));
+    let how = "", n = 0;
+    const s = createServer((q, r) => { n++; q.resume().on("end", () => { if (how === "cut") q.socket.destroy(); else if (how === "half") { r.writeHead(200, { "content-type": "application/json", "content-length": "99" }); r.write('{"choices":'); setTimeout(() => q.socket.destroy(), 20); } else r.writeHead(Number(how), { location: `${down}/v1` }).end(); }); }), base = await listen(s);
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", (u: string, i?: RequestInit) => real(u.startsWith("https:") ? `${base}/v1` : u, i)); vi.stubGlobal("localStorage", { getItem: () => null });
+    try {
+      for (how of ["302", "307", "cut", "half"]) {
+        n = 0;
+        const said = await ask(client("sk-x")!, "hi").then(() => "", (e: Error) => e.message);
+        expect.soft(n, how).toBe(1);
+        expect.soft(said.split(UNSURE), how).toHaveLength(2); // said, and once
+      }
+    } finally { s.close(); }
+  }, 60_000);
 });
 
 const queue = (exec: () => Promise<{ ok: boolean; text: string }>) => {

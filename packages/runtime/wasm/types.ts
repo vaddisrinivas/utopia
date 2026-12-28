@@ -1,4 +1,4 @@
-// The one sandbox interface (ADR 0071). Web, Node and tests run quickjs-emscripten (in a Worker on web);
+// The one sandbox interface (ADR 0071). Web, Node and tests run quickjs-emscripten;
 // iOS and Android run a quickjs-ng JSI module (modules/utopia-sandbox) behind this same shape.
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
@@ -20,8 +20,6 @@ export interface SandboxOptions {
   /** The table: name -> function. Inside the sandbox they are `host.<name>(...)`, each returns a Promise. */
   hostFunctions: Record<string, HostEntry>;
   limits?: SandboxLimits;
-  /** "worker" needs a browser Worker; "inline" runs on this thread; "native" uses the JSI module; default picks by platform. */
-  backend?: "inline" | "worker" | "native";
 }
 
 export interface Sandbox {
@@ -50,7 +48,7 @@ export function grantedNames(o: Pick<SandboxOptions, "permissions" | "hostFuncti
   return Object.keys(o.hostFunctions).filter((n) => { const p = entryOf(o.hostFunctions[n]).permission; return !p || o.permissions.includes(p); });
 }
 
-/** Host side of every host call, on every backend: the permission check lives here, so a compromised realm cannot skip it. */
+/** Host side of every host call, on every engine: the permission check lives here, so a compromised realm cannot skip it. */
 export function makeDispatcher(o: Pick<SandboxOptions, "permissions" | "hostFunctions">): (name: string, args: Json[]) => Promise<Json> {
   const granted = new Set(grantedNames(o));
   return async (name, args) => {

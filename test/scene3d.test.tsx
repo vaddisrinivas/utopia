@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AppView } from "@utopia/core/AppView";
@@ -15,6 +16,7 @@ const app = (components: object[], hosts: string[] = []) => ({
 const scene = (c: object) => ({ component: "Scene3D", ...c });
 
 describe("Scene3D contract", () => {
+  it("holds still from its first frame when motion is reduced", () => expect(readFileSync("packages/native/scene3dEngine.ts", "utf8")).toMatch(/mine\.still = calm\.current;\s+mine\.set\(/));
   it("is in the catalog", () => expect((KIT_COMPONENTS as readonly string[]).includes("Scene3D")).toBe(true));
   it("fills defaults and clamps", () => {
     const s = parseScene({ nodes: [{ id: "a", kind: "box", size: [1, 2, 3], position: [1e9, 0, 0], scale: 2 }], camera: { fov: 500 }, autoRotate: true }, tokens);

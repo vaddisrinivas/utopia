@@ -1,7 +1,7 @@
 import { library } from "@utopia/device/device";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
-import { w } from "../strings/localize";
+import { said, w } from "../strings/localize";
 import { lazyApp } from "./kit";
 const app = lazyApp("removed");
 
@@ -11,7 +11,7 @@ provide("removed", "Apps removed in the last 30 days, each with when it went and
 }));
 ops("removed", {
   restore: ["Bring a removed app back by when it was removed; a failure comes back as a banner list", "at:number", (a) => {
-    try { library.untrash(Number(a.at)); } catch (e) { return [{ msg: (e as Error).message }]; }
+    try { library.untrash(Number(a.at)); } catch (e) { return [{ msg: said(e, false) }]; }
     return [];
   }, "array"],
   empty: ["Delete every removed app for good", "", () => library.emptyTrash()],

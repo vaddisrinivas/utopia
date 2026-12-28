@@ -1,5 +1,5 @@
 import { withLayers } from "./layers";
-import { isShut } from "@utopia/runtime/shut";
+import { mayShow, setAiCheck } from "@utopia/runtime/shut";
 import { workOf } from "@utopia/net/manage";
 import { library } from "@utopia/util/libraryPort";
 import { utcDay } from "@utopia/util/date";
@@ -14,7 +14,7 @@ import { autofix } from "./autofix";
 import type { Spec } from "./specfirst";
 import { feedback } from "./feedback";
 import { extractJson, repairPrompt, userPrompt } from "./extract";
-import { UNSURE, netFetch, unsent } from "@utopia/net/fetch";
+import { UNSURE, cutOff, netFetch, unsent, unsure, writing } from "@utopia/net/fetch";
 import { webllmReply, webllmStatus } from "./webllm";
 const fetch = netFetch("ai", { kind: "ai" });
 
@@ -34,12 +34,12 @@ export type AI = { name: string; small?: boolean; reply: (messages: Msg[], effor
 /** One request. It is sent again (three times in all) only when it surely did not run: never left, or turned away as too many (429, 529). Else the error says it may have run, and may have cost. */
 async function post(url: string, headers: Record<string, string>, body: object, tries = 3): Promise<Record<string, any>> {
   if (tries === 3 && !aiUsed()) throw new Error("This build's AI requests for today are used up");
-  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }).catch((e) => {
-    if (!unsent(e)) throw (e as Error).name === "AbortError" ? e : new Error(`${(e as Error).message}: ${UNSURE}`);
+  const off = cutOff(url), res = await writing(fetch, "POST")(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) }).catch((e) => {
+    if (!unsent(e)) throw off || (e as Error).name === "AbortError" ? e : new Error(unsure((e as Error).message));
     if (tries > 1) return null;
     throw e;
   });
-  const json = res ? await res.json().catch(() => ({})) : {};
+  const json = res ? await res.json().catch((e) => { if (res.ok && !(e instanceof SyntaxError)) throw new Error(unsure((e as Error).message)); return {}; }) : {};
   const broke = /credit|quota|billing|prepay/i.test(JSON.stringify(json)); // out of money: waiting won't help
   if ((!res || res.status === 429 || res.status === 529) && !broke && tries > 1) return new Promise((r) => setTimeout(r, 2000)).then(() => post(url, headers, body, tries - 1));
   if (!res) throw new Error("Network error");
@@ -55,7 +55,8 @@ const compat = (base: string, key: string, model: string, name: string): AI => (
     const json = await post(`${base.replace(/\/$/, "")}/chat/completions`, key ? { authorization: `Bearer ${key}` } : {}, {
       model, reasoning_effort: effort, ...(temperature !== undefined ? { temperature } : {}), ...(schema ? { response_format: { type: "json_schema", json_schema: { name: "app", strict: true, schema } } } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...messages],
     });
-    const choice = json.choices[0];
+    const choice = json.choices?.[0];
+    if (!choice) throw json.error?.message ? new Error(json.error.message) : new UserError("The AI server sent no answer");
     if (choice.finish_reason === "length") throw new Error("Reply was cut off");
     if (choice.message.refusal) throw new Error("The model declined this request");
     return choice.message.content as string;
@@ -93,10 +94,12 @@ const builtIn = () => (globalThis as { LanguageModel?: BuiltIn }).LanguageModel;
 /** The OS's own model through modules/utopia-voice: Apple Foundation Models (iOS, iPadOS, macOS 26+) or Gemini Nano (Android's AICore). */
 type Native = { aiStatus?(): Promise<string>; aiReply?(system: string, messages: string, schema: string): Promise<string> };
 const native = () => (globalThis as { expo?: { modules?: { UtopiaVoice?: Native } } }).expo?.modules?.UtopiaVoice;
+/** What the browser says of its own model; one that can't run is none. */
+const browsers = async () => { const a = await builtIn()?.availability().catch(() => ""); return a === "unavailable" ? "" : a ?? ""; };
 /** "available", "downloadable" (fetched on first use) or "" when this device has no model of its own. */
 export const onDevice = async () => {
   const n = native();
-  return (n?.aiStatus ? await n.aiStatus().catch(() => "") : await builtIn()?.availability().catch(() => "")) || webllmStatus(); // the browser's own model, else WebLLM
+  return (n?.aiStatus ? await n.aiStatus().catch(() => "") : await browsers()) || webllmStatus(); // the browser's own model, else WebLLM
 };
 const device: AI = {
   name: "On this device",
@@ -104,9 +107,9 @@ const device: AI = {
   reply: async (messages, _effort, system, schema) => {
     const n = native();
     if (n?.aiReply) return n.aiReply(system ?? "", JSON.stringify(messages), schema ? JSON.stringify(schema) : "");
-    const lm = builtIn();
-    if (!lm && webllmStatus()) return webllmReply(messages, system, schema);
-    if (!lm || !(await onDevice()).match(/available|download/)) throw new Error("This device has no built-in AI");
+    const lm = builtIn(), ready = await browsers();
+    if (!ready && webllmStatus()) return webllmReply(messages, system, schema);
+    if (!lm || !ready) throw new Error("This device has no built-in AI");
     // The built-in model has a small input quota and says so with a QuotaExceededError ("The input is too large"): ask again with the system text and the request shortened (ends kept), up to 3 times.
     const fit = (t: string, k: number) => (k === 1 || t.length < 400 ? t : `${t.slice(0, Math.floor(t.length / k / 3))}\n…\n${t.slice(-Math.floor((t.length / k) * 2 / 3))}`);
     for (let k = 1; ; k *= 2) {
@@ -141,8 +144,9 @@ export const aiClosed = (app?: string) => { const url = library.aiUrl(), key = l
 let far = 0;
 /** An answer that leaves for the person's watch: while it is made, the assistant has nothing of a managed workspace's apps. */
 export const withoutWork = async <T,>(f: () => Promise<T>): Promise<T> => { far++; try { return await f(); } finally { far--; } };
+setAiCheck((id) => aiClosed(id) || (far > 0 && workOf(id)));
 /** What the assistant may not read: a shut app, or one closed to AI. */
-export const shutToAi = (id: string) => isShut(id) || aiClosed(id) || (far > 0 && workOf(id));
+export const shutToAi = (id: string) => !mayShow(id, "ai");
 export const defaultModel = (key: string, url = "") => (url ? "" : !key ? MODEL : known(key)[3]);
 
 /** The model talking instead of building (prompt.ts, "Before you build"): it says something, asks up to 2 questions, offers 2 designs, or says a list or reminder is enough (`notAFit`). */
@@ -168,6 +172,8 @@ function talkOf(pkg: unknown): Talk | null {
 export type GenerateOptions = { fixes?: string[]; /** true: the intent path first (GEN3: the model writes entities, relations, rules, states, schedules; code builds the app) */ intent?: boolean; /** verified apps the intent path may start from (nearest by words; config B) */ catalog?: UtopiaPackage[]; /** false: skip the spec-first path and write the whole file */ specFirst?: boolean; /** spec candidates generated in parallel, the best kept (default 1) */ bestOf?: number; probe?: (pkg: UtopiaPackage) => Promise<string[]>; /** the spec the base app was built from: a change request then edits the spec (a small validated patch) and recompiles, so the app's data paths stay */ spec?: Spec; /** the spec the new app was built from, for the next change request */ onSpec?: (s: Spec) => void; /** shown the spec before anything is built (one-tap edits); null = stop and use the whole-file path */ confirm?: (s: Spec) => Promise<Spec | null> };
 /** An AI request that cannot run without a key or server of the owner's: the screen offers "Add a key" (Settings > AI) beside the message. */
 export class NeedsKey extends Error {}
+/** The person said no on the confirm screen: nothing is built, and nothing went wrong. */
+export class Cancelled extends Error {}
 export async function generate(ai: AI, description: string, base?: UtopiaPackage, onStatus?: (s: string) => void, o: GenerateOptions = {}): Promise<UtopiaPackage> {
   if (ai.small) {
     if (base) throw new NeedsKey("Changing an app needs your own AI key or server. Add one, then try again.");
@@ -206,6 +212,7 @@ async function fromSpec({ ai, description, base, onStatus, o }: Ask) {
   if (guideFor(description)) return;
   onStatus?.("Imagining…");
   const r = await specFirst(ai, description, undefined, { n: o.bestOf, probe: o.probe, confirm: o.confirm }).catch((e) => { stopIfUnpaid(e); return { error: (e as Error).message }; });
+  if ("cancelled" in r) throw new Cancelled("Cancelled");
   if (!("pkg" in r)) return;
   o.fixes?.push(...r.fixes);
   if (r.spec) o.onSpec?.(r.spec);
@@ -259,8 +266,9 @@ async function wholeFile(ask: Ask): Promise<UtopiaPackage> {
   let problems: string[] = [], ok: UtopiaPackage | undefined;
   for (let attempt = 0; attempt < 3; attempt++) {
     onStatus?.(attempt ? `Fixing ${attempt}…` : base ? "Remixing…" : "Imagining…");
-    const text = await ai.reply(messages, "medium", withLayers((await import("./prompt")).SYSTEM, base?.utopia.id));
-    const reply = await readApp(text, ask);
+    const text = await ai.reply(messages, "medium", withLayers((await import("./prompt")).SYSTEM, base?.utopia.id)).catch((e) => { if (ok) return null; throw e; });
+    const reply = text !== null ? await readApp(text, ask).catch((e) => { if (ok) return null; throw e; }) : null;
+    if (!reply || text === null) return ok!; // the repair round failed or only talked back: the valid file stands
     let played: string[] = [];
     problems = reply.problems;
     if (!problems.length) { // valid: lint warnings get one repair round, and this file stands if that round fails

@@ -18,6 +18,20 @@ describe("quick add", () => {
     expect(parseQuick("call @mum tomorrow", now)).toEqual({ title: "call", date: "2026-12-15", people: ["mum"] });
     expect(parseQuick("standup at 9am to 9:30am", now)).toMatchObject({ title: "standup", time: "09:00", mins: 30 });
   });
+  it("a day in figures: points are day first, a slash follows the person's region, and nothing is guessed without one", () => {
+    const day = (line: string, locale?: string) => { const { title, date, time } = parseQuick(line, now, locale); return [title, date, time]; };
+    expect(day("Dentist 31.12. 9:30")).toEqual(["Dentist", "2026-12-31", "09:30"]);
+    expect(day("Dentist 3.4.2027", "de-DE")).toEqual(["Dentist", "2027-04-03", undefined]);
+    expect(day("Dentist on 1.2.")).toEqual(["Dentist", "2027-02-01", undefined]); // gone this year: the next one
+    expect(day("Dentist 3/4/2027 9:30", "en-US")).toEqual(["Dentist", "2027-03-04", "09:30"]);
+    for (const l of ["en-GB", "en-IN", "fr", "es-MX"]) expect(day("Dentist 3/4/2027", l), l).toEqual(["Dentist", "2027-04-03", undefined]);
+    expect(day("Dentist 25/12/27", "en-US")).toEqual(["Dentist", "2027-12-25", undefined]);
+    expect(day("Dentist 3/4/2027 at 5pm", "en")).toEqual(["Dentist 3/4/2027 at 5pm", undefined, undefined]);
+    expect(day("Dentist 12/25/2027", "en")).toEqual(["Dentist", "2027-12-25", undefined]);
+    expect(day("Read 45/99", "en-GB")).toEqual(["Read 45/99", undefined, undefined]);
+    expect((U.parseText as unknown as { run(a: object, c: object): object }).run({ text: "Dentist 3/4/2027", fields: ["title", "due"] }, { locale: "en-GB" })).toEqual({ title: "Dentist", due: "2027-04-03" });
+    expect(parseQuick("coffee 31.12", now)).toEqual({ title: "coffee", amount: "31.12" });
+  });
   it("reads amounts with a symbol, a code or cents, and leaves times alone", () => {
     expect(parseQuick("coffee 4.50", now)).toEqual({ title: "coffee", amount: "4.50" });
     expect(parseQuick("lunch $1,200.50 yesterday", now)).toMatchObject({ title: "lunch", amount: "1200.50", currency: "USD", date: "2026-12-13" });
@@ -52,6 +66,12 @@ describe("quick add", () => {
     expect(parseText("Milk $4.50 tomorrow", { name: "text", price: "number", expires: "date" }, now)).toEqual({ name: "Milk", price: 4.5, expires: "2026-12-15" });
     expect(parseText("Vitamin D 7pm @Ann !1", { name: "text", time: "choice", who: "choice", priority: "choice" }, now)).toEqual({ name: "Vitamin D 7pm @Ann !1" });
     expect(parseText("Call @Ann @Bo", { name: "text", who: "text" }, now)).toEqual({ name: "Call", who: "Ann, Bo" });
+  });
+  it("keeps a small word that ends the sentence itself; one that led to a part goes with it", () => {
+    expect(parseQuick("turn heating on #home", now)).toEqual({ title: "turn heating on", tags: ["home"] });
+    expect(parseQuick("turn the heating on tomorrow", now)).toMatchObject({ title: "turn the heating on", date: "2026-12-15" });
+    expect(parseQuick("Dentist on tomorrow", now)).toMatchObject({ title: "Dentist", date: "2026-12-15" });
+    expect(parseQuick("lunch at 1pm", now)).toMatchObject({ title: "lunch", time: "13:00" });
   });
   it("reads other languages with the device's locale and works as a formula", () => {
     expect(parseText("Abendessen morgen 19 Uhr", ["title", "date", "time"], now, "de-DE")).toEqual({ title: "Abendessen", date: "2026-12-15", time: "19:00" });

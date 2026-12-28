@@ -40,6 +40,8 @@ const added = (saved: boolean | void, app: string) => {
   if (saved === false) throw new UserError("Nothing was added: this device couldn't save {app}", { app });
 };
 
+const untold = (told: boolean) => (told ? {} : { note: "The owner wasn't told: they may still see this bot as a member" });
+
 /** Runs one command; resolves to what to print. Refused: a request this bot may not make (exit 2). Other errors: it failed (exit 1). */
 export async function run(lib: Lib, argv: string[]): Promise<unknown> {
   const [cmd, ...rest] = argv, flag = (n: string) => { const i = rest.indexOf(`--${n}`); return i >= 0 ? rest.splice(i, 2)[1] : undefined; };
@@ -84,14 +86,13 @@ export async function run(lib: Lib, argv: string[]): Promise<unknown> {
       if (it.id == null) it.id = bytesToHex(randomBytes(6));
       if (list.some((x) => x && typeof x === "object" && (x as JsonObject).id === it.id)) throw new Refused(`${app}/${key} already has an item with id ${String(it.id)}`);
       added(lib.save(app, { ...data, [key]: [...list, it] }), app);
-      const sent = await lib.syncShared(app).then(() => true, () => false);
+      const sent = await lib.syncShared(app).catch(() => false);
       return { added: it.id, app, key, synced: sent, ...(sent ? {} : { note: "Saved here; it goes out on the next sync" }) };
     }
     case "leave": {
       const app = need(rest[0], "leave needs an app id");
       shared(lib, app);
-      await lib.syncShared(app, true);
-      return { left: app };
+      return { left: app, ...untold(await lib.syncShared(app, true)) };
     }
     default:
       throw new Refused(USAGE);

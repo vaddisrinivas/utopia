@@ -6,6 +6,7 @@
 // A room is one shared document; every device merges what it reads with what it holds (mergeRooms), so two writes at once never lose a move.
 // Outside Utopia (the file opened on its own) we run standalone: save in localStorage, rooms in memory, shared across tabs of one browser through BroadcastChannel.
 // `?lag=ms` simulates a slow relay; `?as=Name` names this player.
+import { slot } from "../../shared/slot.js";
 import { mergeRooms } from "./room.js";
 
 /** Utopia's bridge, only when this page really is inside Utopia's frame (the shim is there but its calls reject elsewhere). */
@@ -36,10 +37,11 @@ export function adopt(saved) {
   }
 }
 
+const saved = slot({ load: async () => host().load(), save: (data) => host().save(data) }, ["solo"]);
 const LS = "beacon-isles.save";
 export const save = async (data) => {
   const u = host();
-  if (u) return u.save(data);
+  if (u) return saved.save(data);
   try {
     localStorage.setItem(LS, JSON.stringify(data));
   } catch {
@@ -48,7 +50,7 @@ export const save = async (data) => {
 };
 export const load = async () => {
   const u = host();
-  if (u) return (await u.load()) ?? null;
+  if (u) return saved.load();
   try {
     return JSON.parse(localStorage.getItem(LS) || "null");
   } catch {
@@ -145,7 +147,7 @@ export async function openRoom(ref, init, me = identity()) {
         clearTimeout(timer);
         stop();
       },
-      leave: () => u.room.leave().catch(() => undefined),
+      leave: () => (handle.close(), u.room.leave().catch(() => undefined)), // stop first: the next room must not get this one's document
     };
   } else {
     let bc;

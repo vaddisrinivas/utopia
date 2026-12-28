@@ -62,7 +62,7 @@ export function setupAR(b3d, host) {
       say(tilt ? "Tilt: drag to tip the board any way, twist two fingers to roll. Tap Tilt again to finish." : "Tap a piece, then a square. Pinch to resize, drag up or down to raise.");
     }
     if (a === "level") rot.setFromAxisAngle(UP, Math.atan2(new THREE.Vector3(0, 0, 1).applyQuaternion(rot).x, new THREE.Vector3(0, 0, 1).applyQuaternion(rot).z));
-    if (a === "move") { placing = true; world.visible = false; say("Point at a table or the floor, then tap."); }
+    if (a === "move" && hitSource) { placing = true; world.visible = false; say("Point at a table or the floor, then tap."); }
     if (a === "exit") session?.end();
     applyPose();
   }));
@@ -214,6 +214,7 @@ export function setupAR(b3d, host) {
       hitSource = null;
       session = null;
       mode = null;
+      gaze.visible = false; // no session: the frame hook that hides it no longer runs
       out.active = null;
       placing = false;
       reticle.visible = false;

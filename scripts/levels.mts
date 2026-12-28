@@ -1,5 +1,5 @@
 // docs/reference/levels.md from the code (ADR 0078): one table per level (what each node is, what it takes) and one YAML example each, expanded for real
-// here, so an example that stops working fails this script. Merge-time generator (scripts/lane.sh runs it before docs-ref).
+// here, so an example that stops working fails this script. Run it before docs-ref.
 //   npx tsx scripts/levels.mts           write docs/reference/levels.md
 //   npx tsx scripts/levels.mts --check   exit 1 when it is out of date
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

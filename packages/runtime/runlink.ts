@@ -15,7 +15,7 @@ export type Callable = { app: string; appName: string; action: string; name: str
 
 /** Every callable action of the given apps (default: all installed), by app then action. */
 export const callable = (pkgs: UtopiaPackage[] = library.all()): Callable[] => pkgs.flatMap((p) =>
-  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => Array.isArray(ops) && !needsScreen(ops)).map(([action, ops]) => {
+  Object.entries(p.utopia.actions ?? {}).filter(([, ops]) => Array.isArray(ops) && !needsScreen(ops, p.utopia.actions)).map(([action, ops]) => {
     const json = JSON.stringify(ops), each = /"each"\s*:/.test(json); // inside an `each`, $event/item and $event/index are the loop's own
     const args = [...new Set([...json.matchAll(/\$event\/(\w+)/g)].map((m) => m[1]))].filter((a) => !(each && (a === "item" || a === "index")));
     return { app: p.utopia.id, appName: p.name, action, name: actionName(action), args };

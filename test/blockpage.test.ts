@@ -77,11 +77,7 @@ describe("catalog", () => {
     vi.doMock("@utopia/device/home", () => ({ widget: () => null, onHome: () => () => undefined }));
     const M = await import("@utopia/device/page"), W = await import("@utopia/device/widgets");
     expect(M.widgetCatalog).toHaveLength(10);
-    for (const c of M.widgetCatalog) expect(M.verifyCatalog(c), c.widget.id).toMatchObject({ ok: true });
-    const c = M.widgetCatalog[0];
-    expect(() => M.installCatalog(c, [])).toThrow(/allow/); // nothing read without a yes
-    expect(M.installCatalog(c, c.needs).id).toBe(c.widget.id);
-    expect(W.custom.list().map((w) => w.id)).toEqual([c.widget.id]);
+    for (const c of M.widgetCatalog) expect(W.checkWidget(c.widget, { granted: () => true }), c.widget.id).toMatchObject({ ok: true });
     expect(M.templates.map((t) => t.id)).toEqual(["focus", "family", "fitness", "minimal", "classic"]);
     M.page.set([{ id: "a", type: "divider" }]);
     M.page.set([{ id: "b", type: "divider" }]);

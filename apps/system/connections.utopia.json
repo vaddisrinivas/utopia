@@ -16,6 +16,7 @@
       "connections.preset",
       "connections.save",
       "connections.reload",
+      "connections.signing",
       "connections.remove",
       "connections.allow",
       "connections.relay",
@@ -57,6 +58,7 @@
         },
         {"op": "toast", "message": {"@path": "/said"}}
       ],
+      "sign": [{"op": "native", "name": "sys.connections.signing", "into": "/said"}, {"op": "toast", "message": {"@path": "/said"}}],
       "reload": [
         {"op": "native", "name": "sys.connections.reload", "args": {"key": {"@path": "/$event/key"}}, "into": "/said"},
         {"op": "toast", "message": {"@path": "/said"}}
@@ -250,7 +252,7 @@
           {"id": "cancelText", "component": "Text", "text": {"@path": "/$sys/t/common.cancel"}},
           {"id": "edit", "component": "Column", "children": {"componentId": "serverForm", "path": "edit"}},
           {"id": "yours", "component": "Column", "children": {"componentId": "yoursRow", "path": "yours"}},
-          {"id": "yoursRow", "component": "Row", "children": ["reloads", "editBtn", "removeBtn"]},
+          {"id": "yoursRow", "component": "Row", "children": ["reloads", "signs", "editBtn", "removeBtn"]},
           {"id": "reloads", "component": "Row", "children": {"componentId": "reloadBtn", "path": "reload"}},
           {
             "id": "reloadBtn",
@@ -260,6 +262,9 @@
             "variant": "borderless"
           },
           {"id": "reloadText", "component": "Text", "text": "Reload tools"},
+          {"id": "signs", "component": "Row", "children": {"componentId": "signBtn", "path": "sign"}},
+          {"id": "signBtn", "component": "Button", "child": "signText", "action": {"event": {"name": "sign"}}, "variant": "borderless"},
+          {"id": "signText", "component": "Text", "text": "Copy token"},
           {
             "id": "editBtn",
             "component": "Button",

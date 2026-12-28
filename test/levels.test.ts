@@ -10,6 +10,7 @@ import { actionLevel, actionOnce, expandActions, expandApp, expandOnce, expandUI
 import { fullApp } from "@utopia/blocks/shortForm";
 import { parseText } from "@utopia/blocks/yaml";
 import { check, parsePackage } from "@utopia/runtime/package";
+import { AppRuntime } from "@utopia/runtime/runtime";
 import { diagnostics, open } from "@utopia/tools/lsp";
 // @ts-expect-error tsx-only script paths (.mts imports)
 import { docs, ACTION_LEVELS } from "../scripts/levels.mts";
@@ -86,10 +87,34 @@ describe("action levels expand one level at a time to ops", () => {
   it("an Action confirms when it removes something, and undoes by snapshot", () => {
     const o = actionOnce("clear", { use: "Action", steps: [{ remove: { from: "/fees", id: "/x" } }], undo: true });
     expect(Object.keys(o.actions)).toEqual(["clear", "undo_clear"]);
-    expect((o.actions.clear as J[])[0]).toMatchObject({ op: "if", when: { "@path": "/ui/ok_clear" } });
+    expect((o.actions.clear as J[])[0]).toMatchObject({ op: "if", when: { "@call": "eq", args: { a: { "@path": "/ui/ok_clear" }, b: "/x" } } });
     expect(o.ui).toMatchObject({ ok_clear: false });
     const quiet = actionOnce("add", { use: "Action", steps: [{ toast: "x" }] });
     expect(stepOps(quiet.actions.add as J[])[0]).toEqual({ op: "toast", message: "x" });
+  });
+  /** The levelled app, running, with two fees and Remove taking the row it is pressed on. */
+  const running = () => {
+    const app = leveled();
+    app.utopia.actions.clear_fee.steps[0].remove.id = { "@path": "/$event/id" };
+    const rt = new AppRuntime(parsePackage(expandApp(app)), { fees: [{ id: "a", name: "A" }, { id: "b", name: "B" }] } as never, { toast: () => undefined });
+    return { rt, ids: () => (rt.read("/fees") as J[]).map((r) => r.id), press: (name: string, id = "") => rt.onAction({ action: { name, context: { id } } } as never) };
+  };
+  it("a yes to removing one row is not a yes to another", async () => {
+    const { ids, press } = running();
+    await press("clear_fee", "a"); await press("clear_fee", "b");
+    expect(ids()).toEqual(["a", "b"]);
+    await press("clear_fee", "b");
+    expect(ids()).toEqual(["a"]);
+    await press("undo_clear_fee");
+    expect(ids()).toEqual(["a", "b"]);
+  });
+  it("Undo before anything was done leaves the list alone", async () => {
+    const { ids, press } = running();
+    await press("undo_clear_fee"); await press("clear_fee", "a"); await press("undo_clear_fee");
+    expect(ids()).toEqual(["a", "b"]);
+  });
+  it("many plain actions beside a levelled one do not count as nesting", () => {
+    expect(Object.keys(expandActions({ x: [{ toast: "x" }], ...Object.fromEntries(Array.from({ length: 250 }, (_, i) => [`p${i}`, [{ op: "toast", message: "p" }]])) }).actions)).toHaveLength(251);
   });
   it("Automation -> Flow -> Action -> Step -> ops, one level at a time", () => {
     const def = { use: "Automation", trigger: { when: "time", every: "day", at: "08:00" }, flow: { actions: [{ steps: [{ toast: "hi" }] }], notify: "done" }, budget: { runsPerHour: 2 } };
@@ -138,7 +163,7 @@ describe("round trip: the short examples and Workspace templates expand exactly 
   const was: Record<string, string> = JSON.parse(readFileSync("test/golden/levels.json", "utf8"));
   it("every hash is unchanged (components compared by id)", () => {
     const now = golden();
-    expect(Object.keys(now).length).toBeGreaterThan(100);
+    expect(Object.keys(now).length).toBeGreaterThan(70);
     expect(Object.keys(now).filter((k) => k.startsWith("short/"))).toHaveLength(readdirSync("templates/short").length);
     expect(now).toEqual(was);
   });

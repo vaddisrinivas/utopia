@@ -13,17 +13,17 @@ vi.doMock("expo-notifications", () => ({ setNotificationHandler: () => {}, Sched
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
 const { library } = await import("@utopia/device/device");
-const { comingUp, find, linked, linkProblems, lists, widget } = await import("@utopia/device/home");
+const { comingUp, find, homeCards, linked, linkProblems, lists, rowsOf, widget } = await import("@utopia/device/home");
 const { open, startChannel } = await import("@utopia/sync/channel");
 const { restoreInto } = await import("@utopia/device/useResume");
-const { saveResume } = await import("@utopia/device/resume");
+const { parked, saveResume } = await import("@utopia/device/resume");
 const { dataFor, findWidget, widgetPackage } = await import("@utopia/device/widgets");
 const { setOptionAsked, unlockFirst } = await import("@utopia/device/ownLock");
 const { dataOf, mcp, shown } = await import("@utopia/ai/agent");
 const { hereText } = await import("@utopia/ai/here");
 const { buildIndex, indexApp } = await import("@utopia/runtime/search");
 const { setOption } = await import("@utopia/runtime/appsettings");
-const { isLocked, isShut, setOwnOpen } = await import("@utopia/runtime/shut");
+const { isLocked, isShut, setOwnOpen, setShutCheck } = await import("@utopia/runtime/shut");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { optionsOf, ownData, parsePackage } = await import("@utopia/runtime/package");
 const { reminders, startReminders, veiled } = await import("@utopia/native/reminders");
@@ -48,6 +48,32 @@ it("a shut app is in no search, Coming up, widget, assistant answer or index", (
   expect(JSON.stringify(dataFor({ id: "w", title: "w", sizes: ["s"], components: [], sources: [] } as never, app))).not.toContain("Secret");
   expect(JSON.stringify(mcp.tools())).not.toContain(`${ID}.`);
   expect(hereText({ path: `/app/${ID}`, app: ID, draft: { [title]: "Secret course" } })).not.toContain("Secret");
+});
+
+it("opened, its words are still not on Home, in its widgets or in search, nor once it is shut again or after a restart", async () => {
+  saveResume(ID, ["home", "edit"], "Secret note"); expect(parked()).toMatchObject([{ app: ID }]);
+  const page = () => JSON.stringify([lists(app), rowsOf(ID, list), comingUp([app]), find("secret", [app]).hits, widget(app), homeCards([{ ...app, utopia: { ...app.utopia, contributes: { home: { lines: [{ label: "Next", value: `/${list}/0/${title}` }] } } } } as never]), parked(),
+    dataFor({ id: "w", title: "w", sizes: ["s"], components: [], sources: [] } as never, app), dataFor({ id: "w", title: "w", sizes: ["s"], components: [], sources: [{ app: ID, paths: [`/${list}`] }] } as never, app)]);
+  setOwnOpen(ID, true); expect(isShut(ID)).toBe(false); expect(page()).not.toContain("Secret"); expect(page()).toContain("Open it to see");
+  setOwnOpen(ID, false); expect(page()).not.toContain("Secret");
+  setOwnOpen(ID, true); setShutCheck(() => false, (id) => id === ID); // Utopia's own lock, open
+  library.save(ID, { ...library.data(ID), settings: { lock: false } } as never); expect(page()).not.toContain("Secret");
+  setShutCheck(() => true, (id) => id === ID); expect(page()).not.toContain("Secret");
+  const lock = await import("@utopia/sync/applock"); setShutCheck(lock.sealedShut, lock.isLocked); expect(page()).toContain("Secret");
+});
+
+it("open, its words are in no widget or card of another app it shares a list with, which has them on its own screen; without the lock they are back at once", () => {
+  const giver = { ...app, utopia: { ...app.utopia, shares: [list] } } as UtopiaPackage, line = { label: "Next", value: `/$apps/${ID}/${list}/0/${title}` };
+  library.install(giver); library.grant(ID);
+  for (const asks of [{ uses: [`${ID}/${list}`] }, { reads: [`${ID}.${list}`] }]) {
+    const reader = { name: "Reader", utopia: { v: 2, id: "reader", ...asks, widget: [line], contributes: { home: { lines: [line] } } }, messages: [] } as unknown as UtopiaPackage;
+    library.install(reader); library.grant("reader"); library.save("reader", { own: [] } as never);
+    const page = () => JSON.stringify([widget(reader), homeCards([reader])]), lock = (on: boolean) => library.save(ID, { ...library.data(ID), settings: { lock: on } } as never);
+    setOwnOpen(ID, true);
+    lock(false); expect(page().match(/Secret/g)).toHaveLength(2);
+    lock(true); expect(isShut(ID)).toBe(false); expect(page()).not.toContain("Secret"); expect(JSON.stringify(linked(reader))).toContain("Secret");
+    lock(false); expect(page().match(/Secret/g)).toHaveLength(2);
+  }
 });
 
 it("with the lock off, all of that is there as before", () => {
@@ -110,7 +136,8 @@ it("shut, it gives its shared lists to no other app, which hears that it is lock
 it("a reminder set before the lock went on tells nothing", () => {
   const r = { app: ID, id: "r", title: "Secret course", body: "due", image: "file:x", start: 0, at: 1, v: "v" };
   expect(JSON.stringify(veiled(r as never))).not.toMatch(/Secret|due|file:x/);
-  localStorage.setItem("utopia:reminders", JSON.stringify([{ ...r, at: Date.now() - 1000, start: Date.now() - 1000 }]));
+  const at = Date.now() - 1000; // read once: with a start after `at`, by even a millisecond, it rings for both
+  localStorage.setItem("utopia:reminders", JSON.stringify([{ ...r, at, start: at }]));
   const notes: unknown[] = []; startReminders((n) => void notes.push(n))();
   expect(notes).toHaveLength(1); expect(JSON.stringify(notes)).not.toContain("Secret"); expect(reminders()).toEqual([]);
 });

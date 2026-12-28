@@ -1,9 +1,5 @@
 // Which pictures, charts, maps and boards each app shows, and what data is behind them (PROOF-N1).
 //   tsx scripts/visuals.mts --write    raise test/visuals.floor.json
-//   tsx scripts/visuals.mts [<ref>]   compare apps/ and catalog/ with <ref> (default: the apps before the move to specs); --list writes every difference as JSON lines
-// A difference is one of: replaced (same data on the same screen, another component), moved (same data on another screen),
-// control (a Slider whose value is still typed in), lost, gone (the app itself was removed).
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 /** As much of an app file as this script reads. */
@@ -12,7 +8,6 @@ type Surface = { surfaceId: string; components?: Comp[] };
 type App = { messages?: { createSurface?: Surface; updateComponents?: Surface }[]; utopia?: { computed?: Computed; data?: { computed?: Computed } } };
 type Computed = Record<string, unknown>;
 type Obj = Record<string, unknown>;
-export const BASE = "71cab3790~1";
 /** Components a person looks at (and Slider, whose loss is judged apart). */
 export const VISUAL = new Set("ARScene Avatar Board Calendar Carousel Chart Countdown Embed Game Gauge Gradient Heatmap Image Map Media Plot Plot3D Progress QR Ring Rive Scene3D Sketch Skia Svg TimeGrid Tree VegaChart Video Waveform Lottie AudioPlayer Slider".split(" "));
 const DATA = ["data", "value", "url", "src", "items", "events", "points", "markers", "nodes", "columns", "name", "text", "date", "to", "children", "dateKey", "field"];
@@ -67,44 +62,8 @@ export function visuals(app: unknown): Seen[] {
 const key = (s: Seen) => s.data === "fixed" ? `${s.type}:fixed` : s.data;
 /** The forms a sum may take once its field is marked as not adding up (spec `sum: false`): rows counted per group, or per day. */
 const counted = (k: string) => [k, k.replace(/:([^:+]+):([^:+]+)/g, "::$1"), k.replace(/:([^:+]+):[^:+]+/g, ":$1:")];
-export function classify(before: Seen[], after: Seen[], app: unknown) {
-  const bound = new Set<string>(); JSON.stringify((app as App).messages ?? app, (k, v) => ((k === "value" && typeof v?.["@path"] === "string" && bound.add(v["@path"].replace(/^\//, ""))), v));
-  const left = [...after];
-  const take = (f: (a: Seen) => boolean) => { const i = left.findIndex(f); return i < 0 ? undefined : left.splice(i, 1)[0]; };
-  const rest = before.filter((b) => !take((a) => a.screen === b.screen && a.type === b.type && a.data === b.data));
-  return rest.map((b) => {
-    const same = (a: Seen) => a.type !== "Slider" && counted(key(b)).includes(key(a));
-    const here = after.find((a) => a.screen === b.screen && same(a)), there = after.find(same);
-    const kind = here ? "replaced" : there ? "moved" : b.type === "Slider" && bound.has(b.data) ? "control" : "lost";
-    return { ...b, kind, by: here?.type ?? (there && `${there.type} on ${there.screen}`) };
-  });
-}
-
-const git = (args: string[], input?: string) => execFileSync("git", args, { input, maxBuffer: 1e9 });
-/** Every JSON file under `dirs` at `ref`, read in one git call. */
-export function at(ref: string, dirs: string[]): Map<string, unknown> {
-  const files = git(["ls-tree", "-r", "--name-only", ref, ...dirs]).toString().split("\n").filter((f) => f.endsWith(".json"));
-  const out = git(["cat-file", "--batch"], files.map((f) => `${ref}:${f}`).join("\n") + "\n"), all = new Map<string, unknown>();
-  let i = 0;
-  for (const f of files) { const n = out.indexOf(10, i), len = +out.subarray(i, n).toString().split(" ")[2]!; all.set(f, JSON.parse(out.subarray(n + 1, n + 1 + len).toString())); i = n + 2 + len; }
-  return all;
-}
 export const read = <T = unknown,>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T;
 export const appIds = () => readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => f.slice(0, -".utopia.json".length)).sort();
-
-export function compare(ref: string) {
-  const old = at(ref, ["apps", "catalog"]);
-  const rows: (ReturnType<typeof classify>[number] & { file: string })[] = [], gone: string[] = [], bare: string[] = [];
-  for (const [file, was] of old) {
-    if (!/^apps\/[^/]+\.utopia\.json$|^catalog\//.test(file)) continue;
-    const before = visuals(was);
-    if (!existsSync(file)) { if (before.length) gone.push(file); continue; }
-    const now = read(file), after = visuals(now);
-    if (file.startsWith("apps/") && before.some((b) => b.type !== "Slider") && !after.some((a) => a.type !== "Slider")) bare.push(file.slice(5, -12));
-    rows.push(...classify(before, after, now).map((r) => ({ file, ...r })));
-  }
-  return { rows, gone, bare };
-}
 
 /** The floor the test holds (test/visuals.test.ts): the data each app shows today. A reason in the exceptions file lets one app drop. */
 export const FLOOR = "test/visuals.floor.json", EXCEPT = "test/visuals.except.json";
@@ -129,16 +88,3 @@ function write() {
 }
 
 if (process.argv[1]?.endsWith("visuals.mts") && process.argv.includes("--write")) write();
-else if (process.argv[1]?.endsWith("visuals.mts")) {
-  const { rows, gone, bare } = compare(process.argv.slice(2).find((a) => !a.startsWith("--")) ?? BASE);
-  if (process.argv.includes("--list")) console.log(rows.map((r) => JSON.stringify(r)).join("\n"));
-  else {
-    for (const where of ["apps/", "catalog/"]) {
-      const of = rows.filter((r) => r.file.startsWith(where));
-      console.log(where, ["replaced", "moved", "lost", "control"].map((k) => `${k} ${of.filter((r) => r.kind === k).length} (${new Set(of.filter((r) => r.kind === k).map((r) => r.file)).size} files)`).join(", "));
-      const by = new Map<string, number>(); for (const r of of) if (r.kind !== "control") by.set(`${r.kind} ${r.type}${r.by ? ` -> ${r.by.split(" ")[0]}` : ""}`, (by.get(`${r.kind} ${r.type}${r.by ? ` -> ${r.by.split(" ")[0]}` : ""}`) ?? 0) + 1);
-      console.log([...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => `  ${k}: ${n}`).join("\n"));
-    }
-    console.log(`apps with no visual left: ${bare.length}\n${bare.join(" ")}\nfiles removed: ${gone.join(" ")}`);
-  }
-}

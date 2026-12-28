@@ -1,7 +1,6 @@
 // ADR 0071: the sandbox runs plugin code with only injected host functions; escapes fail safely.
 import { describe, expect, it } from "vitest";
 import { createSandbox, SandboxError, type HostEntry } from "@utopia/runtime/wasm";
-import { connect, serve, type Endpoint } from "@utopia/runtime/wasm/worker";
 import { grantedNames } from "@utopia/runtime/wasm/types";
 
 const calls: unknown[][] = [];
@@ -12,7 +11,7 @@ const table: Record<string, HostEntry> = {
   slow: () => new Promise((r) => setTimeout(() => r("done"), 20)),
   boom: () => { throw new Error("host failed"); },
 };
-const make = (permissions: string[] = [], limits = {}) => createSandbox({ permissions, hostFunctions: table, limits, backend: "inline" });
+const make = (permissions: string[] = [], limits = {}) => createSandbox({ permissions, hostFunctions: table, limits });
 const kind = (p: Promise<unknown>) => p.then(() => "ok", (e: SandboxError) => e.kind);
 
 describe("sandbox", () => {
@@ -100,7 +99,7 @@ describe("sandbox", () => {
   });
 
   it("a hung host call hits the wall-clock limit and the sandbox is disposed", async () => {
-    const sb = await createSandbox({ permissions: [], hostFunctions: { hang: () => new Promise(() => {}) }, limits: { wallMs: 100 }, backend: "inline" });
+    const sb = await createSandbox({ permissions: [], hostFunctions: { hang: () => new Promise(() => {}) }, limits: { wallMs: 100 } });
     expect(await kind(sb.eval("host.hang()"))).toBe("timeout");
     expect(await kind(sb.eval("1"))).toBe("disposed");
   });
@@ -116,23 +115,5 @@ describe("sandbox", () => {
     await a.eval("globalThis.leak = 42");
     expect(await b.eval("typeof leak")).toBe("undefined");
     a.dispose(); b.dispose();
-  });
-});
-
-describe("worker protocol", () => {
-  it("runs the same checks over a message channel (host permission checks stay on the main side)", async () => {
-    const ch = new MessageChannel();
-    const wrap = (p: MessagePort): Endpoint => { const ep: Endpoint = { postMessage: (m) => p.postMessage(m), onmessage: null }; p.onmessage = (e) => ep.onmessage?.({ data: e.data }); return ep; };
-    const w = wrap(ch.port1); const m = wrap(ch.port2);
-    serve(w);
-    const o = { permissions: [], hostFunctions: table, limits: { timeoutMs: 100 } };
-    const sb = await connect(m, o, grantedNames(o));
-    expect(await sb.eval("host.add(4, 5)")).toBe(9);
-    expect(await sb.eval("typeof host.readContacts")).toBe("undefined");
-    expect(await kind(sb.eval("while(true){}"))).toBe("timeout");
-    expect(await kind(sb.eval("1"))).toBe("ok");
-    sb.dispose();
-    expect(await kind(sb.eval("1"))).toBe("disposed");
-    ch.port1.close(); ch.port2.close();
   });
 });

@@ -17,6 +17,13 @@ describe("synced blocks and buttons", () => {
   });
 });
 
+it("a code block and a caption with no plain_text keep their words", () => {
+  const bare = [{ type: "text", text: { content: "print(1)" } }], o: Origin = new Map();
+  const doc = [{ object: "block", id: "c", type: "code", code: { language: "python", rich_text: bare } }, { object: "block", id: "i", type: "image", image: { type: "external", external: { url: "https://x.test/a.png" }, caption: bare } }] as unknown as Block[];
+  const bn = JSON.stringify(toBN(doc, o));
+  expect(bn.split("print(1)")).toHaveLength(3);
+});
+
 describe("cross-database rollup", () => {
   const P = (name: string, type: string, body: object = {}): PropertySchema => ({ id: name, name, type, [type]: body }) as never;
   const num = (x: number) => ({ type: "number", number: x }) as never;

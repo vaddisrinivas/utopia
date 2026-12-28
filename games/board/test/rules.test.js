@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseMove, LEVELS } from "../src/ai.js";
 import { applyMove, compile, hash32, isLegal, isOver, legalMoves, light, newGame as newGameRs, preview, rate, replay as replayRs, seatToMove, totalTurns, winners } from "../src/rules.js";
-import { addMove, join, mergeRooms, newRoom as newRoomG, pending, roomBytes, ROOM_BYTES_LIMIT, start, stateOf } from "../src/room.js";
+import { addMove, join, leave, mergeRooms, newRoom as newRoomG, pending, roomBytes, ROOM_BYTES_LIMIT, start, stateOf } from "../src/room.js";
 import beacon from "../games/beacon-isles.board.json";
 
 const rs = compile(beacon);
@@ -241,6 +241,15 @@ describe("room", () => {
     const m = mergeRooms(l1, l2);
     expect(m.players.map((p) => p.id)).toEqual(["a", "c", "b"]);
     expect(mergeRooms(l1, started().id === "R3" ? started() : { ...started(), id: "R3" }).status).toBe("play");
+  });
+  it("who leaves the lobby stays out, whichever copy is older, and can come back", () => {
+    const both = join(newRoom("R3", A, 1, 1), B, 5), gone = leave(both, B.id, 9), ids = (r) => r.players.map((p) => p.id);
+    for (const m of [mergeRooms(both, gone), mergeRooms(gone, both)]) expect(ids(m)).toEqual(["a"]);
+    expect(JSON.stringify(mergeRooms(both, gone))).toBe(JSON.stringify(mergeRooms(gone, both)));
+    expect(ids(mergeRooms(join(gone, C, 7), both))).toEqual(["a", "c"]);
+    const again = join(gone, B, 9);
+    for (const m of [mergeRooms(again, both), mergeRooms(gone, again)]) expect(ids(m)).toEqual(["a", "b"]);
+    expect(leave(start(both), B.id, 9)).toEqual(start(both)); // a game under way keeps its seats
   });
   it("invalid moves are cut by replay", () => {
     const r = started();

@@ -15,7 +15,7 @@ test("first run: the welcome shows, no sample data anywhere, and What's new is h
     await page.getByRole("button", { name: /Start fresh|Start/ }).first().waitFor({ timeout: 20000 });
     await page.screenshot({ path: join(shots, "1-first-run.png") });
   });
-  check("a new person is not told what's new", (await page.getByText("What's new in Utopia 2.8.9").count()) === 0);
+  check("a new person is not told what's new", (await page.getByText("What's new in Utopia 2.8.10").count()) === 0);
 });
 
 // A new install opens empty (4bc82e725); examples come when asked for, tagged (packages/runtime/demoData.ts); Home's one "Clear" removes them and the app is empty again, with its demo offered.

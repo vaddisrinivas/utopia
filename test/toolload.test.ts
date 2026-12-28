@@ -108,6 +108,27 @@ describe("kill switch, minimum version, second signer, mirrors, preload", () => 
     put(idxOf(good.secret, { deny: { families: ["fam1"] } }, 2));
     await expect((await load()).loadFamily("fam1")).rejects.toThrow(/switched off/);
   });
+  it("the Windows and Linux app, whose tools came with it, asks the site what was withdrawn since", async () => {
+    vi.stubGlobal("utopiaDesktop", {});
+    const own = pack(good.secret, code, hex(code), 5), site = (secret: string, at: number, deny?: object) => JSON.stringify(sign({ name: "t", at, families: {}, ...(deny ? { deny } : {}) }, secret));
+    let hosted: string | undefined;
+    vi.stubGlobal("fetch", async (u: string) => {
+      const at = new URL(u), f = at.host === "site.test" ? own[at.pathname as keyof typeof own] : hosted;
+      if (f === undefined) throw new TypeError("offline");
+      return new Response(f);
+    });
+    const { toolIndex, denied, runRemote } = await load();
+    const off = async (now?: string) => { hosted = now; await toolIndex(); return denied("tools", "x.hello"); };
+    expect(await off()).toBe(false); // offline: the app's own
+    expect(await off(site(other.secret, 9, { tools: ["x.hello"] }))).toBe(false); // not the publisher's
+    expect(await off(site(good.secret, 4, { tools: ["x.hello"] }))).toBe(false); // older than the app's own
+    expect(await off(site(good.secret, 9, { tools: ["x.hello"] }))).toBe(true);
+    expect(await off(site(good.secret, 8))).toBe(true); // an older list doesn't bring it back
+    expect(await off()).toBe(true); // nor does going offline
+    await expect(runRemote("x.hello", {}, io)).rejects.toThrow(/switched off/);
+    expect(await off(site(good.secret, 10))).toBe(false); // the publisher's newer list does
+    expect(await runRemote("x.hello", { name: "b" }, io)).toMatchObject({ text: "hello b" }); // the app's own tool still runs
+  });
   it("a deny list cannot be added by anyone but the publisher", async () => {
     put({ ...idxOf(good.secret), deny: { tools: ["x.hello"] } }); // changed after signing
     await expect((await load()).runRemote("x.hello", {}, io)).rejects.toThrow(/publisher/);

@@ -7,11 +7,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // these features may ship switched off
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-manipulator", "expo-image-picker", "expo-location", "expo-notifications", "expo-sharing", "expo-speech", "expo-web-browser", "expo-local-authentication"]) vi.doMock(m, () => ({}));
-const it_ = vi.hoisted(() => ({ ok: true, has: true, deeds: null as null | (() => Promise<unknown>), old: "", node: "", hello: false }));
+const it_ = vi.hoisted(() => ({ ok: true, has: true, deeds: null as null | (() => Promise<unknown>), old: "", node: "", hello: false, mac: null as null | { ok: boolean; asked: number } }));
 const disks = new Map<string, Map<string, string>>();
 let store = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, String(v)), removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } } });
 vi.doMock("@utopia/sync/applock", async (orig) => ({ ...(await orig<object>()), canCheck: async () => it_.has, check: async () => it_.ok }));
+vi.doMock("@utopia/sync/desktop", async (orig) => { const o = await orig<typeof import("@utopia/sync/desktop")>(); return { ...o, desktop: async () => { const m = it_.mac; return m ? { has: (op: string) => op === "unlock", call: async () => (m.asked++, m.ok) } : o.desktop(); } }; }); // the unlock the app locks themselves ask for
 vi.doMock("@utopia/sync/webPasskey", async (orig) => ({ ...(await orig<object>()), webPasskeySupported: async () => it_.hello }));
 vi.doMock("@utopia/net/secrets", async (orig) => ({ ...(await orig<object>()), secret: (n: string) => store.get(`secret:${n}`) ?? "", setSecret: (n: string, v: string) => void (v ? store.set(`secret:${n}`, v) : store.delete(`secret:${n}`)) }));
 vi.doMock("@utopia/sync/devicesync", async (orig) => { const o = await orig<typeof import("@utopia/sync/devicesync")>(); return { ...o, devices: (c: never) => (it_.node ? { [it_.node]: { surfaces: ["headless"] } } : o.devices(c)), oldRecovery: (c: never) => it_.old || o.oldRecovery(c) }; });
@@ -55,7 +56,7 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 afterEach(async () => { await settled(); vi.useRealTimers(); });
-beforeEach(() => { disks.clear(); undone.length = 0; Object.assign(it_, { ok: true, has: true, old: "", node: "", hello: false, deeds: async () => ({ deeds: [], sure: true }) }); s.run("removal.no"); });
+beforeEach(() => { disks.clear(); undone.length = 0; Object.assign(it_, { ok: true, has: true, old: "", node: "", hello: false, mac: null, deeds: async () => ({ deeds: [], sure: true }) }); s.run("removal.no"); });
 /** The first one turned device keys on; `by` let the last one in. */
 async function family(...names: string[]) {
   const code = `removal-test-code-${++n}`, [first, ...rest] = names as [string, ...string[]], ids: Record<string, string> = {};
@@ -69,6 +70,17 @@ async function family(...names: string[]) {
   for (const d of names) { await turn(d); ids[d] = info(cfg()).me; }
   return ids;
 }
+it("They match is about the number on the screen: one that came in behind it is not confirmed", async () => {
+  const code = `removal-test-code-${++n}`, { secret, setSecret } = await import("@utopia/net/secrets");
+  await turn("Mac"); library.setSync({ relay, code }); await turnOn(cfg(), "Mac", () => library.syncRelay());
+  await turn("Phone"); library.setSync({ relay, code }); await go("Phone"); await turn("Mac"); await go("Mac"); await approveDevice(cfg(), (await asks(cfg()))[0]!.id);
+  await go("Phone"); await turn("Phone");
+  const seen = joining(cfg()).compare[0]!.number, st = JSON.parse(secret("devices"));
+  setSecret("devices", JSON.stringify({ ...st, pend: { ...st.pend, key: "ab".repeat(32) } })); // what somebody else with the sync code put in its place
+  await expect(answerMatch(cfg(), "yes", async () => undefined)).rejects.toThrow(/number changed/);
+  expect(info(cfg()).status).toBe("waiting");
+  expect(joining(cfg()).compare[0]!.number).not.toBe(seen); // the screen shows the new one, to be compared
+});
 const list = (d: string) => { on(d); return info(cfg()).devices.map((x) => x.name).sort(); };
 
 it("no check, no removal; with it the device is off the list at once, also while the look back hangs or fails", async () => {
@@ -100,6 +112,14 @@ it("removed while the look at an earlier one still runs: what is shown is the la
   it_.deeds = async () => (asked++ ? { deeds: [{ id: "later", what: "share", name: "Later", seen: Date.now(), undone: false, undo: "yes" }], sure: true } : new Promise((ok) => (first = ok)));
   await run("ask", { id: f.Tablet }); await run("go"); await vi.waitFor(() => expect(asked).toBe(1), 5000); await turn("Mac"); await run("ask", { id: f.Phone }); await run("go"); await settled();
   first({ deeds: [], sure: true }); await vi.waitFor(() => expect(now().review[0].deeds).toMatchObject([{ id: "later" }]), 5000);
+});
+it("a device taken off its own person's list says on its Home that its sync has stopped, and in Settings why; so does one that is asked about a removal", async () => {
+  await import("../src/shell/sys/library"); await import("../src/shell/sys/sync"); const home = () => scope(["syncStatus", "sync"], true).state() as { syncStatus: Record<string, unknown>; sync: Record<string, unknown> };
+  const f = await family("Mac", "Phone", "Tablet"), says = (why: RegExp) => expect(home()).toMatchObject({ syncStatus: { label: expect.stringMatching(/^Sync has stopped/), warn: [{}] }, sync: { headline: "Sync has stopped", about: expect.stringMatching(why) } });
+  await turn("Mac"); await run("ask", { id: f.Tablet }); await run("go");
+  await go("Phone"); await turn("Phone"); says(/one of your devices removed another/);
+  await run("yes", { id: now().questions[0].id }); await go("Phone"); await turn("Phone"); expect(home().syncStatus.label).not.toMatch(/stopped/);
+  await go("Tablet"); await turn("Tablet"); expect(info(cfg()).status).toBe("revoked"); says(/^This device was removed from your devices/);
 });
 it("a removal made elsewhere names who made it; no keeps everything, yes follows; both take this device's own check", async () => {
   const f = await family("Mac", "Phone", "Tablet"); await turn("Mac"); await run("ask", { id: f.Phone }); s.run("removal.tick", { id: f.Tablet }); await run("go");
@@ -233,6 +253,19 @@ it("locked by the only other device, and that one is lost: the recovery key on a
   await go("Phone"); await turn("Phone"); expect(heldBy()).toBeNull();
 });
 
+it.each(["had its own code", "synced before, sync is off now"])("the recovery key on a browser with a locked app (%s): its own check first, refused it changes nothing; then the lock opens there and on the others", async (was) => {
+  await family("Mac"); await turn("Mac"); const theirs = cfg().code, key = await only("recovery"); expect(await only("confirm", { text: key })).toMatch(/counts now/);
+  const { isLocked, relock, unlock } = await import("@utopia/sync/applock"), { parsePackage } = await import("@utopia/runtime/package"), mine = { habits: [{ id: "a", name: "Morning run" }] }, own = `my own code river ${n}`;
+  await turn("New"); it_.mac = { ok: true, asked: 0 }; library.setSync({ relay: was.startsWith("synced") ? relay : "", code: own }); library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")))); library.grant("habits"); library.save("habits", mine);
+  if (was.startsWith("synced")) await go("New");
+  await library.setLock("habits", true); relock(); if (was.startsWith("synced")) { await go("New"); library.setSync(null); }
+  const kept = () => [library.vaultCode(), store.get("utopia:data:habits"), store.get("utopia:locks")], before = kept();
+  Object.assign(it_.mac, { ok: false, asked: 0 }); await s.run("devices.recover", { relay, key }); expect(it_.mac.asked).toBe(1); expect(kept()).toEqual(before);
+  it_.mac.ok = true; expect(await s.run("devices.recover", { relay, key })).not.toMatch(/^✗/); expect(library.vaultCode()).toBe(theirs);
+  expect(isLocked("habits")).toBe(true); expect(await unlock("habits", "Habits")).toBe(true); expect(library.data("habits")).toMatchObject(mine);
+  relock(); await go("New"); await go("Mac"); await turn("Mac"); relock(); expect(isLocked("habits")).toBe(true); expect(await unlock("habits", "Habits")).toBe(true); expect(library.data("habits")).toMatchObject(mine);
+});
+
 it.each(["", "nobody"])("an empty or unknown device (%j) is refused everywhere, in words, and changes nothing: no new key, no order, never \"Removed\"", async (id) => {
   const f = await family("Mac", "Phone"); await turn("Mac"); const { keep, removeDevice } = await import("@utopia/sync/devicesync"), { giveOrder } = await import("@utopia/device/orderRounds"), GONE = /isn't on the list any more/;
   const { startOver, letOver } = await import("@utopia/device/startOver"), was = JSON.stringify(keep.get()), orders = store.get("utopia:orders");
@@ -246,7 +279,7 @@ it.each(["", "nobody"])("an empty or unknown device (%j) is refused everywhere, 
 });
 
 // The buttons themselves, tapped on the screen as a person does: what a button is wired to counts, not only what the call behind it does.
-const { act, cleanup, fireEvent, render } = await import("@testing-library/react");
+const { act, cleanup, fireEvent, render, within } = await import("@testing-library/react");
 const { createElement } = await import("react");
 const { AppView } = await import("@utopia/core/AppView");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
@@ -257,12 +290,22 @@ function screen() {
   wired();
   const busy = new Set<Promise<unknown>>(); // what a tap started: a loaded machine can take any time over it
   const app = parsePackage(page, true), rt: InstanceType<typeof AppRuntime> = new AppRuntime(app, undefined, { sys: () => s.state() as never, native: async (k: string, a?: object) => { const p = Promise.resolve(s.run(k.slice(4), (a ?? {}) as never)); busy.add(p); try { return (await p) as never; } finally { busy.delete(p); queueMicrotask(() => rt.relink()); } } }), seen = render(createElement(AppView, { runtime: rt }));
-  return { has: (name: string) => !!seen.queryByRole("button", { name }), tap: (name: string) => act(async () => { seen.getByRole("button", { name }).click(); do await new Promise((r) => setTimeout(r, 50)); while (busy.size && (await Promise.allSettled([...busy]))); }), type: (name: string, text: string) => act(async () => { fireEvent.change(seen.getAllByRole("textbox", { name }).at(-1)!, { target: { value: text } }); }) };
+  return { again: () => act(async () => rt.relink()), has: (name: string) => !!seen.queryByRole("button", { name }), tap: (name: string) => act(async () => { seen.getByRole("button", { name }).click(); do await new Promise((r) => setTimeout(r, 50)); while (busy.size && (await Promise.allSettled([...busy]))); }), type: (name: string, text: string) => act(async () => { fireEvent.change(seen.getAllByRole("textbox", { name }).at(-1)!, { target: { value: text } }); }) };
 }
 afterEach(cleanup);
 it("tapped: Remove and More know which device they stand beside", async () => {
   await family("Mac", "Phone"); await turn("Mac"); await screen().tap("Remove Phone"); expect(now().ask[0].q).toBe("Remove Phone?"); s.run("removal.no"); cleanup();
   await screen().tap("More about Phone"); expect((s.state().managed as { open: object[] }).open[0]).toMatchObject({ name: "Phone" }); s.run("managed.close");
+});
+it("the removal question opens without the line of what was done before it, also while that is still being sent", async () => {
+  await family("Mac"); const code = cfg().code, real = globalThis.fetch; await turn("Phone"); library.setSync({ relay, code }); await go("Phone"); await turn("Mac"); await go("Mac");
+  const p = screen(); await p.tap("Check for new devices"); let open = () => undefined as void; const gate = new Promise<void>((ok) => { open = ok; });
+  globalThis.fetch = (async (...a: Parameters<typeof fetch>) => { if (info(cfg()).devices.length > 1) await gate; return real(...a); }) as never;
+  const click = (name: string) => act(async () => { within(document.body).getByRole("button", { name }).click(); await new Promise((r) => setTimeout(r, 300)); });
+  await click("Approve"); await p.again(); await click("Remove Phone"); expect(document.body.textContent).toContain("Remove Phone?");
+  open(); globalThis.fetch = real; await act(async () => { await new Promise((r) => setTimeout(r, 1000)); });
+  const last = (document.querySelector("[aria-modal=true]") ?? within(document.body).getByText("Remove Phone?").parentElement!.parentElement!).textContent!; expect(last).toContain("Could somebody else have had it open?"); expect(last).not.toMatch(/Approved|Working on it/);
+  s.run("removal.no"); await p.again(); expect(document.body.textContent).toContain("Approved. That device now shows a number"); // it stands on the page it belongs to
 });
 it("tapped: a new device answers that a removal is right", async () => {
   const f = await family("Mac", "Phone", "Tablet"); await turn("Mac"); await run("ask", { id: f.Phone }); await run("go");
@@ -309,4 +352,29 @@ it("tapped without an unlock: Sync now with a new code in Storage asks for the r
   const seen = render(createElement(AppView, { runtime: rt })), tap = (name: string) => act(async () => { seen.getByRole("button", { name }).click(); await new Promise((r) => setTimeout(r, 200)); }), type = (name: string, value: string) => act(async () => { fireEvent.change(seen.getByLabelText(name), { target: { value } }); });
   await tap("More"); await type("Relay URL", relay); await tap("New"); await tap("Sync now"); expect(seen.baseElement.textContent).toContain("Type your recovery key"); expect(cfg().code).toBe(old);
   await type("Recovery key", key); await tap("Sync now"); await vi.waitFor(() => expect(cfg().code).not.toBe(old), 5000);
+});
+it("a device whose keys are off finds out when its Devices page opens that another one turned them on, not up to ten minutes later", async () => {
+  const code = `removal-test-code-${++n}`;
+  await turn("Mac"); library.setSync({ relay, code }); await library.sync();
+  await turn("Phone"); library.setSync({ relay, code }); await library.sync(); // asked: they were off
+  await turn("Mac"); await turnOn(cfg(), "Mac", () => library.syncRelay());
+  await turn("Phone");
+  const page = () => s.state().devices as { off: unknown[]; waiting: unknown[] };
+  expect(page().off).toHaveLength(1);
+  await s.warm();
+  expect(page()).toMatchObject({ off: [], waiting: [{}] });
+});
+it("while it starts over by itself the page says that it is working and offers nothing to tap", async () => {
+  const ids = await family("Mac", "Phone");
+  await turn("Mac"); await run("ask", { id: ids.Phone }).catch(() => undefined);
+  await s.run("devices.remove", { id: ids.Phone }); s.run("removal.had", { answer: "yes" });
+  const seen: { text: string; next: unknown[]; more: unknown[] }[] = [], look = () => { const o = (s.state().over as { on: typeof seen }).on[0]; if (o) seen.push(o); };
+  const { listen } = await import("@utopia/util/changes"), off = listen(look), end = library.onChange(look);
+  const said = String(await s.run("over.begin", {}));
+  off(); end();
+  expect(said).not.toMatch(/^✗/);
+  expect(seen.length).toBeGreaterThan(0);
+  for (const o of seen) expect(o).toMatchObject({ text: expect.stringMatching(/^Working on it/), next: [], more: [] });
+  look();
+  expect(seen.at(-1)!.text).not.toMatch(/^Working/);
 });

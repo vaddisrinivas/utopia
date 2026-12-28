@@ -16,6 +16,6 @@ provide("language", "Languages to choose from, digits (Indian languages only: a 
 }));
 ops("language", {
   install: ["Install a language pack pasted as JSON; a bad pack's problems are toasted", "json?:string", (a) => command("set_language", { value: installPack(String(a.json ?? "")) })],
-  remove: ["Remove an installed language pack", "v:string", (a) => { removePack(String(a.v)); return command("set_language", { value: "device" }); }],
+  remove: ["Remove an installed language pack", "v:string", (a) => { const code = String(a.v), used = chosen() === code; removePack(code); return used ? command("set_language", { value: "device" }) : undefined; }],
 });
 export const language = system("language", app);

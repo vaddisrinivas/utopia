@@ -159,3 +159,15 @@ describe("capabilities", () => {
     expect(json.providers.map((p) => p.name)).toContain("workspaces");
   });
 });
+
+describe("the Delete confirm", () => {
+  it("belongs to the workspace it was opened on", () => {
+    const a = run("workspace.new", { name: "A" }) as string, b = run("workspace.new", { name: "B" }) as string;
+    const team = () => (SYSTEM.workspaces.state!() as unknown as { team: { mine: { asking: unknown[] }[] }[] }).team[0]!.mine[0]!.asking;
+    run("workspace.switch", { id: a });
+    run("workspace.ask", { on: true });
+    expect(team()).toHaveLength(1);
+    run("workspace.switch", { id: b });
+    expect(team()).toHaveLength(0);
+  });
+});

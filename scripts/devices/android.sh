@@ -64,7 +64,8 @@ zone() { s settings put global auto_time_zone 0; s cmd alarm set-timezone "$1"; 
 clock() { s settings put global auto_time "$([ "$1" = fixed ] && echo 0 || echo 1)"; s cmd alarm set-time "$([ "$1" = fixed ] && echo 1772973000000 || echo $(($(date +%s) * 1000)))"; }
 
 if run parity; then
-  for z in ${O_PHONE:+here} ${O_PHONE:-$ZONES}; do
+  zs=$ZONES; [ -z "$O_PHONE" ] || zs=here # a real phone keeps its own time zone
+  for z in $zs; do
     [ $z = here ] || zone "$z" || { check false "$z: set the emulator's time zone"; continue; }
     [ -n "$O_PHONE" ] || s am force-stop "$APP"; m "parity-${z//\//-}" parity.yaml
   done

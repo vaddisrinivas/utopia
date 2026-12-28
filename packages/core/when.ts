@@ -1,6 +1,6 @@
 import { cap } from "@utopia/util/text";
 // Dates as the person reads them: "Tomorrow, 3:00 PM", "Mon, Dec 14", never "2026-12-14 15:00".
-const ISO = /\b(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?(?![\d-])/g;
+const ISO = /\b(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2})?)?(?![\d-])|\b\w{1,20}:\/\/\S+|\b[a-z][\w./-]{0,60}[-./]\d{4}-\d{2}-\d{2}/gi; // or an address, a file's name, a number like INV-2026-12-14: `when` gives those back as they are
 /** A leading date (and time) then " · " then what it is for: an agenda line. */
 export const AGENDA = /^\s*(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)\s*·\s*([^]+)$/;
 

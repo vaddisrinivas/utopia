@@ -5,7 +5,8 @@ import { router, Stack, useLocalSearchParams, useNavigation, usePathname } from 
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
 import { lang, localize, nm, w } from "@utopia/core/host";
-import { closeIntro, closed, introDue, opened } from "../shell/introState";
+import { closeIntro, closed, introDue, markIntro, opened } from "../shell/introState";
+import { isTV } from "@utopia/util/tv";
 import { listen } from "@utopia/util/changes";
 import { Above } from "./Above";
 import { useRail, useTabs } from "./bars";
@@ -17,7 +18,7 @@ import { onLocks, sealedShut } from "@utopia/sync/applock";
 import { AppView } from "@utopia/core/AppView";
 import { theme } from "@utopia/theme/theme";
 import { Btn, Sheet, page, toast } from "@utopia/core/ui";
-import type { Cover } from "@utopia/device/useCover";
+import type { Cover } from "@utopia/native/useCover";
 import { Covered, PlainText } from "@utopia/kit/catalog/basicCatalog";
 
 const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (`/history?id=…`), per running app
@@ -26,14 +27,15 @@ const PARAMS = new WeakMap<object, Params>(); // a whole screen's route params (
 export const SysApp = (p: { id: string; params?: Params; refresh?: number }) => {
   if (!useLoaded(p.id)) return null; // the package is fetched when first opened
   const run = <Running {...p} />;
-  // The app menu in a header (appframe with no `part`) sits in a row: an app view's flexGrow would take the title's room there, so this box keeps it to its buttons.
-  return p.id === "appframe" && !p.params?.part ? <View style={{ flexGrow: 0, flexShrink: 0 }}>{run}</View> : run;
+  // The app menu in a header (appframe with no `part`) sits in a row: an app view's flexGrow would take the title's room there, so this box keeps it to its buttons, and to their height: the closed sheet under them took a gap, which pushed the dots up in the bar.
+  return p.id === "appframe" && !p.params?.part ? <View style={{ flexGrow: 0, flexShrink: 0, height: theme.minTarget }}>{run}</View> : run;
 };
 function Running({ id, params, refresh }: { id: string; params?: Params; refresh?: number }) {
   const sys = SYSTEM[id], key = JSON.stringify(params ?? {}), lg = lang();
   const { runtime, self } = useMemo(() => {
-    sys.reset?.(params); // a fresh visit: nothing of the last one (a picked file, an open confirm) comes back
+    sys.reset?.(params ?? {}); // a fresh visit: nothing of the last one (a picked file, an open confirm) comes back
     const self = {}; // its key in PARAMS
+    PARAMS.set(self, params ?? {}); // known before the first drawing, or the bottom bar starts as the sidebar
     const rt: AppRuntime = new AppRuntime(localize(parsePackage(sys.app, true)), undefined, {
       toast,
       sys: () => (sys.mount ? sys.mount(PARAMS.get(self)) : { ...common(), [id]: (sys.state?.(PARAMS.get(self)) ?? {}) as never }), // a system app on the capability registry reads only what it declares
@@ -112,7 +114,7 @@ export function Intro({ path, ready, locked }: { path: string; ready: boolean; l
     return () => void (opened.delete(show), closed.delete(hide));
   }, []);
   return (
-    <Sheet open={open} onClose={closeIntro}>
+    <Sheet open={open} onClose={() => { if (isTV()) markIntro(); closeIntro(); }}>{/* a remote's Back is meant; a tap beside the sheet may not be */}
       <View style={{ width: "100%", maxWidth: 420, maxHeight: "100%", backgroundColor: theme.color.bg, borderRadius: theme.round.lg, borderWidth: 1, borderColor: theme.color.border, padding: theme.space(6) }}>
         {open ? <SysApp id="intro" /> : null}
       </View>

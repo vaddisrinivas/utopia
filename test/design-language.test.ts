@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { appFiles } from "../scripts/lib/catalog";
+import { keptFiles } from "../scripts/lib/catalog";
 import { EMOJI_GLYPHS } from "@utopia/ui/emojiGlyphs";
 import { canonical, GLYPH_ALIASES } from "@utopia/ui/glyphNames";
 import tokens from "@utopia/spec/v2/theme.tokens.json";
@@ -56,8 +56,8 @@ const problems = (file: string): string[] => {
 };
 
 describe("apps follow the design language", () => {
-  const list = [...appFiles(), ...readdirSync("apps/system").filter((f) => f.endsWith(".utopia.json")).map((f) => `apps/system/${f}`)];
-  it("has apps to check", () => expect(list.length).toBeGreaterThan(900)); // 131 near-duplicates retired (owner, RT)
+  const list = [...keptFiles("apps/"), ...readdirSync("apps/system").filter((f) => f.endsWith(".utopia.json")).map((f) => `apps/system/${f}`)];
+  it("has apps to check", () => expect(list.length).toBeGreaterThan(100));
   it("every app and system app names an icon of the set and carries no colour, size or emoji mark of its own", () => {
     const all = list.flatMap(problems);
     expect(all.length, all.slice(0, 40).join("\n")).toBe(0);

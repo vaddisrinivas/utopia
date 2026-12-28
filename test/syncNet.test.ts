@@ -33,4 +33,20 @@ describe("climbRace", () => {
     expect(r).toMatchObject({ via: "nostr", tried: 2 });
     expect((await climbRace(["relay"], { relay: async () => false })).via).toBeUndefined();
   });
+  it("skips what isn't set up, and goes on past a failure or a miss", async () => {
+    const fails: string[] = [];
+    const run = {
+      nearby: async () => false, // nobody near
+      peers: () => undefined, // not set up
+      relay: () => Promise.reject(new Error("down")),
+      nostr: async () => true,
+    };
+    expect(await climbRace(["nearby", "peers", "relay", "nostr", "folder"], run, (r) => fails.push(r))).toEqual({ via: "nostr", tried: 3 });
+    expect(fails).toEqual(["relay"]);
+  });
+  it("every route failing gives the first error in the person's order; none set up gives neither", async () => {
+    const r = await climbRace(["relay", "folder"], { relay: async () => { await new Promise((x) => setTimeout(x, 20)); throw new Error("a"); }, folder: () => Promise.reject(new Error("b")) });
+    expect((r.error as Error).message).toBe("a");
+    expect(await climbRace(["relay"], {})).toEqual({ tried: 0 });
+  });
 });

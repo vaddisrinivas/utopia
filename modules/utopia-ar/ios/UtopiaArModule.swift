@@ -12,7 +12,7 @@ struct ArImage: Record {
   @Field var width: Double = 0.1
 }
 
-/// The native AR view (packages/native/arNative.ts): `files` (a USDZ per anchor: "plane", "world" or "image:<id>"), `images` to track, `planes`, `gestures`, `scene` (sounds, physics, persist); events `onTap` (a node's id) and `onStatus`.
+/// The native AR view (src/parts/ar/view.ts): `files` (a USDZ per anchor: "plane", "world" or "image:<id>"), `images` to track, `planes`, `gestures`, `scene` (sounds, physics, persist); events `onTap` (a node's id) and `onStatus`.
 public class UtopiaArModule: Module {
   public func definition() -> ModuleDefinition {
     Name("UtopiaAr")
@@ -34,6 +34,8 @@ public class UtopiaArModule: Module {
       defer { ArWorldStore.remove(key: key, scope: scope) }
       return ArWorldStore.loadData(key: key, scope: scope) == bytes ? "ok" : "read back differs"
     }
+    // Erasing (packages/native/erase.ts)
+    AsyncFunction("wipe") { () -> Int in ArWorldStore.wipe() }
     AsyncFunction("saveWorld") { (promise: Promise) in
       DispatchQueue.main.async {
         guard let view = UtopiaArView.active else { return promise.resolve(false) }

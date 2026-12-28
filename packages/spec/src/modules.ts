@@ -4,7 +4,7 @@ import semver from "semver";
 export type Module = { components?: string[]; logic?: string[]; shapes?: Record<string, object>; exports?: string[] };
 export type Import = { from: string; version: string; as?: string; only?: string[] };
 export type Lib = { id: string; version: string; modules?: Record<string, Module>; imports?: Import[] };
-export type Resolved = { from: string; version: string; name: string; module: string; def: Module };
+type Resolved = { from: string; version: string; name: string; module: string; def: Module };
 
 /** Does `version` satisfy the range? Undefined: the version or the range is not valid. */
 export const satisfies = (version: string, range: string): boolean | undefined => (semver.valid(version) && semver.validRange(range) ? semver.satisfies(version, range) : undefined);

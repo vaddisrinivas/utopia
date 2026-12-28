@@ -455,8 +455,8 @@ export async function createEngine(target: Target, onProblem: (message: string) 
 export type Scene3DProps = { scene: Scene; still: boolean; onEngine: (e: Engine | null) => void; onProblem: (message: string) => void };
 /** Mounts an engine on what `target()` gives once it exists, shows `scene` on it, and reports it (or why it can't start) to the parent. */
 export function useEngine({ scene, still, onEngine, onProblem }: Scene3DProps, target: () => Promise<Target | undefined>) {
-  const engine = useRef<Engine | null>(null), latest = useRef(scene);
-  useEffect(() => { latest.current = scene; }); // kept current after each render, before the effects below read it
+  const engine = useRef<Engine | null>(null), latest = useRef(scene), calm = useRef(still);
+  useEffect(() => { latest.current = scene; calm.current = still; }); // kept current after each render, before the effects below read it
   useEffect(() => {
     let gone = false, mine: Engine | undefined;
     target().then(async (t) => {
@@ -464,6 +464,7 @@ export function useEngine({ scene, still, onEngine, onProblem }: Scene3DProps, t
       mine = await createEngine(t, onProblem, (latest.current.vr || latest.current.viewInRoom) && !!(globalThis.navigator as unknown as { xr?: unknown } | undefined)?.xr);
       if (gone) return mine.dispose();
       engine.current = mine;
+      mine.still = calm.current;
       mine.set(latest.current);
       onEngine(mine);
     }).catch((e: Error) => { console.warn("Scene3D:", e); if (!gone) onProblem(e.message.startsWith("3D") ? e.message : `3D couldn't start: ${e.message}`); });

@@ -16,7 +16,7 @@ test("wide: the sidebar, accessibility, one app only", async ({ person }) => {
   // 1. Wide: the sidebar lists apps and opens one
   await wide.goto(url, { waitUntil: "networkidle" });
   // wait for each entry: the network can be idle while the app is still starting, and the starter apps arrive after the shell
-  await Promise.all(["Home", "Habits", "Food", "Discover", "Settings"].map((n) => expect.soft(wide.getByLabel(n, { exact: true }).first(), `wide: sidebar has ${n}`).toBeAttached()));
+  await Promise.all(["Home", "My Day", "Habits", "Notes", "Discover", "Settings"].map((n) => expect.soft(wide.getByLabel(n, { exact: true }).first(), `wide: sidebar has ${n}`).toBeAttached()));
   await wide.getByLabel("Habits", { exact: true }).first().click(); // the sidebar comes first (the home grid has Habits too)
   await wide.waitForURL(/\/app\/habits/);
   await allow(wide);
@@ -129,7 +129,7 @@ test("wide: a fresh profile's sidebar lists the starter apps without a reload", 
   const p = (await person({ viewport: { width: 1440, height: 900 } })).page;
   await p.goto(`${url}/settings`, { waitUntil: "networkidle" });
   await p.getByLabel("Habits", { exact: true }).first().waitFor({ timeout: 8000 }).catch(() => {});
-  check("wide fresh: sidebar lists Habits and Food", (await Promise.all(["Habits", "Food"].map((n) => labelled(p, n)))).every(Boolean));
+  check("wide fresh: sidebar lists the three starters: My Day, Habits and Notes", (await Promise.all(["My Day", "Habits", "Notes"].map((n) => labelled(p, n)))).every(Boolean));
 });
 
 test("home journey: search and Add on top, find an app by typing its name, open it", async ({ person }) => {

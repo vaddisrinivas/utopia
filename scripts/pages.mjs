@@ -20,7 +20,7 @@ const page = (path, title, description) => {
     ...(site ? [["og:url", `${site}/${path}`]] : []), ["twitter:card", "summary"], ["twitter:title", title], ["twitter:description", description],
   ].map(([k, v]) => `<meta ${k.startsWith("og:") ? "property" : "name"}="${k}" content="${esc(v)}"/>`).join("");
   const head = shell.replace(/<title>[\s\S]*?<\/title>/, "").replace(/<meta (?:name|property)="(?:description|og:[^"]*|twitter:[^"]*)"[^>]*>/g, "");
-  return head.replace("</head>", `<title>${esc(title)}</title>${tags}</head>`);
+  return head.replace("</head>", () => `<title>${esc(title)}</title>${tags}</head>`); // a function: "$&" in a name stays text
 };
 
 const write = (path, title, description) => {

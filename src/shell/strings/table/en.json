@@ -196,7 +196,7 @@
 "launch.askQ": "Ask Utopia: “{q}”",
 "launch.askSub": "Do it, change it or find out, across your apps",
 "launch.apps": "Apps",
-"launch.getGroup": "Get",
+"launch.getGroup": "More apps",
 "launch.inApps": "In your apps",
 "launch.suggest": "Suggestions",
 "launch.createQ": "Create an app: “{q}”",
@@ -242,6 +242,11 @@
 "backup.workspace": {"one": "{n} app from your workspace", "other": "{n} apps from your workspace"},
 "backup.notIn": "Not in this backup: {what}.",
 "backup.keepFiles": "To keep files, sync with a folder or a cloud (Settings → Storage): they lie there, and a device with your sync code gets them back.",
+"backup.saveFiles": "Save these files too",
+"backup.filesSaved": {"one": "{n} file saved", "other": "{n} files saved"},
+"backup.filesLeft": "Not in the file: {what}. Too large (at most {mb} MB together), not on this device, or in an app whose lock a backup can't open.",
+"backup.filesBack": {"one": "{n} file brought back", "other": "{n} files brought back"},
+"backup.filesBad": {"one": "{n} file was changed or can't be opened here", "other": "{n} files were changed or can't be opened here"},
 "backup.keepWorkspace": "Workspace apps come back when you join the workspace again.",
 "": ""
 }

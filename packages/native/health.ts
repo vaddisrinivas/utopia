@@ -73,7 +73,7 @@ export async function healthConnect(HC: HC, type: HealthType, days: ReturnType<t
       const names = Object.fromEntries(Object.entries(HC.ExerciseType).map(([k, v]) => [v, k]));
       return (records as HealthConnect.RecordResult<"ExerciseSession">[]).map((r) => workout(new Date(r.startTime), new Date(r.endTime), names[r.exerciseType] ?? "other"));
     }
-    const awake: number[] = [HC.SleepStageType.AWAKE, HC.SleepStageType.OUT_OF_BED];
+    const awake: number[] = [HC.SleepStageType.AWAKE, HC.SleepStageType.OUT_OF_BED, 7]; // 7: awake in bed, which the library has no name for
     return sleepByDay((records as HealthConnect.RecordResult<"SleepSession">[]).flatMap((r) => (r.stages?.length ? r.stages.filter((s) => !awake.includes(s.stage)) : [r]).map((s) => ({ start: new Date(s.startTime), end: new Date(s.endTime) }))), days);
   }
   const out = await Promise.all(days.map(async (d) => {

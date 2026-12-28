@@ -5,6 +5,7 @@ import type { Event } from "nostr-tools";
 import { fakeRelays } from "./fakeNostr";
 import { newCode, seal, space } from "@utopia/runtime/session/sync";
 import { syncOnce } from "./folderRound";
+import * as crdt from "@utopia/runtime/session/crdt";
 import { nostrIo, type Pool } from "@utopia/sync/nostr";
 import { myGoogleClient, parseGoogleClient, setGoogleClient } from "@utopia/runtime/session/drive";
 import { secret, setSecret } from "@utopia/net/secrets";
@@ -88,8 +89,8 @@ describe("nostr mailbox", () => {
     device("A");
     expect(await nostrIo("nostr:wss://r0.test", s, pool, 0).get()).toEqual({ rev: 1, blob: "bb", fork: true });
     const list = (...ids: number[]) => ({ data: { notes: { items: ids.map((id) => ({ id })) } } });
-    const theirs = list(2); // B's write, without A's item 1
-    const io = { get: async () => ({ rev: 1, blob: seal(s.key, theirs, s.id, 1), fork: true }), put: async () => true };
+    const b = crdt.load(); crdt.edit(b, {}, list(2)); const theirs = crdt.wire(b); // B's write, without A's item 1
+    const io = { get: async () => ({ rev: 1, blob: seal(s.key, theirs, s.id, 1, true), fork: true }), put: async () => true };
     expect(await syncOnce(io, "", list(1), list(1), s)).toMatchObject({ data: { notes: { items: expect.arrayContaining([{ id: 1 }, { id: 2 }]) } } });
   });
 

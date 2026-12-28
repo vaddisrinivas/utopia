@@ -19,7 +19,7 @@ WCAG 2.2 level AA, the goal. This statement does not claim conformance until the
 
 - [ ] Screen reader pass on iPhone (VoiceOver) and Android (TalkBack), and on the web (one screen reader).
 - [ ] Keyboard-only pass on the web: focus visible, no traps.
-- [ ] Contrast of every text colour in the default and high-contrast themes (`scripts/contrast.mts`).
+- [ ] Contrast of every text colour in the default and high-contrast themes (`test/style.test.ts`).
 - [ ] Text scale at "largest" on each screen of the shell.
 
 ## Known gaps

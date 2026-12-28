@@ -247,6 +247,9 @@ describe("OAuth sign-in (PKCE, no secret)", () => {
     expect(cred("linear")).toMatchObject({ token: "again", refresh: "rt1" }); // no new refresh token: the old one stays
     answer = (c) => (c.url.endsWith("/oauth/token") ? Response.json({ access_token: "still-bad" }) : new Response("", { status: 401 }));
     await expect(runAs("todo", me, "me", {}, capture)).rejects.toThrow("Reconnect Linear in Settings → Connections");
+    answer = () => new Response("", { status: 503 }); // the sign-in server is down for a moment: signing in again wouldn't help
+    setCred("linear", { oauth: true, user: "app-1", token: "t", refresh: "rt1", until: Date.now() - 1 });
+    await expect(runAs("todo", me, "me", {}, capture)).rejects.not.toThrow("Reconnect");
     answer = () => Response.json({ error: "invalid_grant" }, { status: 400 });
     setCred("linear", { oauth: true, user: "app-1", token: "t", refresh: "gone", until: Date.now() - 1 });
     await expect(runAs("todo", me, "me", {}, capture)).rejects.toThrow("Reconnect Linear in Settings → Connections");

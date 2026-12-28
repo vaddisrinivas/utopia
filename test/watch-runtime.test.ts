@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parsePackage } from "@utopia/runtime/package";
+import { initialData, parsePackage } from "@utopia/runtime/package";
 import { appLetters } from "@utopia/runtime/watchSync";
 
 /** ADR 0074: the watch runs an app on its own. The bundle that quickjs-ng runs on the watch is loaded here in a bare context holding only the host the watch gives it. */
@@ -14,7 +14,9 @@ const pkg = (id: string) => JSON.stringify(parsePackage(JSON.parse(readFileSync(
 type Tree = { t: string; kids?: Tree[]; rows?: { node: Tree; acts: { label: string; ev: number }[] }[]; label?: string; ev?: number; text?: string };
 const find = (n: Tree, f: (n: Tree) => boolean): Tree[] => [...(f(n) ? [n] : []), ...(n.kids ?? []).flatMap((k) => find(k, f)), ...(n.rows ?? []).flatMap((r) => find(r.node, f))];
 
-function boot(store: Record<string, string> = {}) {
+/** What the apps' files bring, as if saved here before: rows to work on. */
+const filled = () => Object.fromEntries(carried().map((id) => [`data:${id}`, JSON.stringify(initialData(JSON.parse(pkg(id))))]));
+function boot(store: Record<string, string> = filled()) {
   const ctx = vm.createContext({ host: { get: (k: string) => store[k] ?? null, set: (k: string, v: string) => void (store[k] = v), now: () => Date.now(), random: Math.random, fetch: () => undefined }, console, queueMicrotask }); // quickjs-ng has queueMicrotask; a bare vm context does not
   vm.runInContext(readFileSync(out, "utf8"), ctx);
   return { w: (ctx as { utopiaWatch: Record<string, (...a: unknown[]) => unknown> }).utopiaWatch, store };
@@ -49,6 +51,14 @@ describe("the watch runtime bundle", () => {
     const t = screen(w).tree;
     expect(find(t, (n) => n.t === "list").length).toBe(2); // the habits and, under its tab, the days
     expect(find(t, (n) => n.label === "⬜️").length).toBeGreaterThan(0);
+  });
+  it("starts empty the first time: the examples of an app's file are nobody's habits or tasks", () => {
+    const { w } = boot({});
+    w.open(pkg("habits"));
+    expect(JSON.parse(w.data() as string).habits).toEqual([]);
+    expect(JSON.stringify(screen(w).tree)).not.toContain("Drink water");
+    w.merge(JSON.stringify({ habits: [{ id: "p1", name: "Stretch" }] })); // the phone's own come in as before
+    expect(JSON.parse(w.data() as string).habits).toEqual([{ id: "p1", name: "Stretch" }]);
   });
   it("shows no empty box in any app a watch carries", () => {
     const ids = carried();

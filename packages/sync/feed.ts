@@ -26,7 +26,7 @@ const str = (v: unknown) => (v == null ? "" : typeof v === "string" ? v : typeof
 const titleOf = (p: Published, it: Record<string, unknown>) => str(it[titleField(p)]) || `#${str(it.id) || "?"}`;
 const bodyOf = (p: Published, it: Record<string, unknown>) => { const f = bodyField(p); return f ? str(it[f]) : ""; };
 
-const xml = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
+const xml = (s: string) => s.replace(/[^\t\n\r -\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]!));
 const htmlEsc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]!));
 /** RFC 5545 text: backslash-escape \ ; , and newlines, then fold lines over 75 octets. */
 const ics = (s: string) => s.replace(/[\\;,]/g, (c) => "\\" + c).replace(/\r?\n/g, "\\n");
@@ -40,7 +40,7 @@ const icsWhen = (v: unknown, end = false) => {
   d.setUTCDate(d.getUTCDate() + (end ? 1 : 0));
   return `;VALUE=DATE:${d.toISOString().slice(0, 10).replace(/-/g, "")}`;
 };
-const icsDate = (v: unknown) => { const d = new Date(v as string | number); return isNaN(+d) ? "" : d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
+const icsDate = (v: unknown) => { if (typeof v === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(v)) return `${v.slice(0, 16)}:${v.slice(17, 19) || "00"}`.replace(/[-:]/g, ""); /* no zone: a wall time, not the relay's */ const d = new Date(v as string | number); return isNaN(+d) ? "" : d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
 
 /** Each format's media type and whether it's served now (a page/feed turned off, or ICS on a non-event list, is not). */
 export const served = (p: Published, f: Format) => !!p.formats[f] && (f !== "ics" || p.type === "event");

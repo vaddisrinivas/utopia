@@ -1,26 +1,10 @@
 // @no-shell
-// R27B: the local load, DR and monitoring scripts (ADR 0104). Hermetic: temp dirs, no network.
+// R27B: the DR and monitoring scripts (ADR 0104). Hermetic: temp dirs, no network.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { load, percentile } from "../scripts/load";
-
-describe("load", () => {
-  it("percentile is nearest-rank and survives an empty list", () => {
-    expect(percentile([], 95)).toBe(0);
-    expect(percentile([5, 1, 3, 2, 4], 50)).toBe(3);
-    expect(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95)).toBe(10);
-  });
-  it("counts ok and failed (a throw is a failure) and never exceeds the concurrency", async () => {
-    let inflight = 0, peak = 0, i = 0;
-    const r = await load(async () => { peak = Math.max(peak, ++inflight); await new Promise((d) => setTimeout(d, 2)); inflight--; if (++i % 4 === 0) throw new Error("boom"); return true; }, 20, 3);
-    expect(r.ok + r.failed).toBe(20);
-    expect(r.failed).toBe(5);
-    expect(peak).toBeLessThanOrEqual(3);
-  });
-});
 
 describe("dr-drill.sh", () => {
   const run = (dir: string) => spawnSync("bash", [join(__dirname, "../scripts/dr-drill.sh"), dir], { encoding: "utf8" });

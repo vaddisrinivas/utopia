@@ -47,6 +47,7 @@ const COMPONENTS: Record<string, ComponentType<SectionProps>> = {
   help: system("help"),
   whatsnew: system("whatsnew"),
   diagnostics: system("diagnostics"),
+  report: system("report"),
 };
 
 /**
@@ -58,7 +59,7 @@ export const SECTIONS: SectionEntry[] = SECTION_META.map((m) => {
   const Component = COMPONENTS[m.id];
   if (!Component) throw new Error(`settings: no component for section "${m.id}"`);
   const none = () => m.id === "shortcuts" && !shortcuts().length;
-  return { ...m, Component: (p: SectionProps) => (none() ? elsewhere(m.id) : caught(Component, p)) };
+  return { ...m, Component: (p: SectionProps) => (none() ? elsewhere(m.id) : caught(Component, p, m.id)) };
 });
 
 /** The sections to list now: the system ones the shell profile shows (utopia/bundle.ts), then one row per installed, allowed app that adds a screen (`contributes.settings`). */

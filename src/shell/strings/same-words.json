@@ -14,5 +14,15 @@
  "Photo": {"in": ["fr"], "why": "the same word there"},
  "(in": {"in": ["de"], "why": "the same word there"},
  "Plan": {"in": ["de", "es", "fr"], "why": "the same word there"},
- "Client": {"in": ["fr"], "why": "the same word there"}
+ "Client": {"in": ["fr"], "why": "the same word there"},
+ "Notion": {"why": "the name of the product everywhere"},
+ "NFC": {"why": "the name of the technology everywhere"},
+ "Bluetooth": {"why": "the name of the technology everywhere"},
+ "WebDAV": {"why": "the name of the protocol everywhere"},
+ "AI": {"in": ["hi", "id", "ja", "kn", "mr", "ta", "te", "zh"], "why": "the same letters there"},
+ "Design": {"in": ["de", "fr", "pt"], "why": "the same word there"},
+ "Backup": {"in": ["de", "pt"], "why": "the same word there"},
+ "Apps": {"in": ["de", "es", "fr", "pt"], "why": "the same word there"},
+ "Modes": {"in": ["fr"], "why": "the same word there"},
+ "Folder": {"in": ["id"], "why": "the same word there"}
 }

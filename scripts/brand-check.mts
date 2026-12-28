@@ -1,6 +1,6 @@
 // npm run brand:check — nothing in the code names the app's identity except brand.json (docs/guide/fork.md).
 // Looks through code and config for brand.json's id, Mac id, domain, repo and "<scheme>://" (outside comments) and fails on any.
-// A fork runs it after fork:init (and CI on every push) to catch a place that would still ship as someone else's app.
+// A fork runs it after changing brand.json (and CI on every push) to catch a place that would still ship as someone else's app.
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { appIds, missingApps, type BundleApps } from "./bundle-apps.mts";

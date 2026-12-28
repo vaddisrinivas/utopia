@@ -37,4 +37,13 @@ describe("boundaries", () => {
     });
     expect(over).toEqual([]);
   });
+
+  it("an optional part is named by nothing but the shell, and one in the list loads when it is used (ADR 0208)", () => {
+    const code = files(["packages/**/*.ts", "packages/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"]), to = (f: string, i: string) => (i.startsWith(".") ? normalize(join(dirname(f), i)) : i.replace(/^@utopia\//, "packages/")), home = (p: string) => /^src\/parts\/[^/]+(?=\/)/.exec(p)?.[0];
+    const crossed = code.flatMap((f) => imports(f).map((i) => [f, to(f, i)])).filter(([f, t]) => /^src\/parts(\/|$)/.test(t) && !(home(f) && home(f) === home(t))).map(([f, t]) => `${f} -> ${t}`);
+    expect(crossed.filter((x) => !/^src\/(shell\/|parts\/index\.ts )/.test(x))).toEqual([]); // the packages, a route and another part: never
+    expect(crossed).toContain("src/shell/host.ts -> src/parts"); // without it no part is there
+    const list = readFileSync("src/parts/index.ts", "utf8");
+    expect([...list.matchAll(/^(?:import|export)\s[^;"']*?["'](\.[^"']*)["']/gm)].map((m) => m[1])).toEqual([]); // a part named at the top would load, and could fail, at start
+  });
 });

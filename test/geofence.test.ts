@@ -1,12 +1,24 @@
 // @no-shell
 // Place triggers' region list (geofence.ts): which regions get watched as place rules are added or removed, and the iOS 20-place cap.
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Flow } from "@utopia/runner/flows";
 
-// A mutable Platform: flip OS to test the iOS cap against the other platforms. Native modules stay absent, so syncPlaces is inert here.
+// A mutable Platform: flip OS to test the iOS cap against the other platforms. The phone's modules are stand-ins (phone).
 const rn = vi.hoisted(() => ({ Platform: { OS: "ios" as string } }));
 vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-native")>()), AccessibilityInfo: { isReduceTransparencyEnabled: async () => false, addEventListener: () => ({ remove() {} }) }, ...(rn) }));
 
+/** The phone's modules, for syncPlaces: which permission it has, and whether it already watches. */
+const phone = vi.hoisted(() => {
+  const at = { while: true, always: true, on: false }, ok = (k: "while" | "always") => async () => ({ granted: at[k] });
+  const mods: Record<string, unknown> = {
+    "expo-task-manager": { defineTask: () => {} },
+    "expo-location": { GeofencingEventType: { Enter: 1 }, startGeofencingAsync: async () => void (at.on = true), stopGeofencingAsync: async () => void (at.on = false), hasStartedGeofencingAsync: async () => at.on, getLastKnownPositionAsync: async () => null, requestForegroundPermissionsAsync: ok("while"), requestBackgroundPermissionsAsync: ok("always") },
+  };
+  const loader = process.getBuiltinModule("node:module") as unknown as { _load: (m: string, ...rest: unknown[]) => unknown }, load = loader._load; // geofence.ts loads them with require(), which vi.mock doesn't see
+  loader._load = function (this: unknown, m, ...rest) { return mods[m] ?? load.call(this, m, ...rest); };
+  return at;
+});
 const { placeRegions, syncPlaces, drainCrossings } = await import("@utopia/runner/geofence");
 
 const place = (id: string, extra: Partial<Flow> = {}): Flow => ({ id, when: "place", lat: 40, lng: -74, radius: 200, on: "arrive", ...extra });
@@ -52,9 +64,33 @@ describe("placeRegions", () => {
 });
 
 describe("syncPlaces and the crossings queue", () => {
-  it("does nothing where geofencing isn't available (web, Mac, Windows), and drains an empty queue", async () => {
+  it("with no place rule watches nothing, and drains an empty queue", async () => {
     rn.Platform.OS = "web";
-    await expect(syncPlaces([place("a")])).resolves.toBeUndefined(); // no native modules: inert, no throw
+    await expect(syncPlaces([])).resolves.toBeUndefined(); expect(phone.on).toBe(false);
     expect(drainCrossings()).toEqual([]);
+  });
+
+  it("an iPhone says once, with the first place, that a rule can be missed when Utopia is closed; Android doesn't", async () => {
+    const said: string[] = [], note = (t: string, b: string) => void said.push(`${t}: ${b}`);
+    Object.assign(phone, { always: true, on: false });
+    await syncPlaces([place("a")], note); await syncPlaces([place("a"), place("b")], note);
+    expect(said).toEqual([expect.stringMatching(/can be missed here: .*only while Utopia is open or left open in the background.*late or not at all.*Reminders/)]);
+    said.length = 0; await syncPlaces([], note); rn.Platform.OS = "android"; await syncPlaces([place("a")], note);
+    expect([said, phone.on]).toEqual([[], true]);
+  });
+
+  it("with While Using the App nothing is watched, and an iPhone is told so and what to set", async () => {
+    const said: string[] = [], note = (t: string, b: string) => void said.push(b);
+    await syncPlaces([], note); phone.always = false; await syncPlaces([place("a")], note);
+    expect([said, phone.on]).toEqual([[expect.stringMatching(/^Set Location for Utopia to Always.*While Using the App, no place rule runs/)], false]);
+    rn.Platform.OS = "android"; await syncPlaces([place("a")], note); expect(said[1]).toMatch(/while Utopia is closed/);
+  });
+
+  it("the words are there in every language, and no iPhone text promises a run while Utopia is closed", () => {
+    const read = (f: string) => readFileSync(f, "utf8"), lines = [...read("packages/runner/geofence.ts").matchAll(/note\?\.\(w\(("[^"]+")\), w\((?:isIOS\(\) \? )?("[^"]+")/g)].flatMap((m) => [JSON.parse(m[1]), JSON.parse(m[2])]) as string[];
+    expect(lines).toHaveLength(4);
+    for (const l of ["ar", "de", "es", "fr", "hi", "id", "ja", "kn", "mr", "pt", "ru", "ta", "te", "zh"]) { const has = JSON.parse(read(`src/shell/strings/words/${l}.json`)); for (const x of lines) expect(has[x] && has[x] !== x, `${l}: ${x}`).toBe(true); }
+    expect(JSON.stringify(JSON.parse(read("app.json"))).match(/"locationAlways[^"]*":"(.*?)"/)![1]).not.toMatch(/closed/);
+    expect(read("apps/system/features.utopia.json")).toContain(`"noteIos": ${JSON.stringify(lines[3])}`);
   });
 });

@@ -22,3 +22,5 @@ export function settle(scores, picks, counts = count(picks)) {
 }
 /** Highest first, ties by name. */
 export const standings = (scores, names) => Object.keys(names).map((id) => ({ id, name: names[id], pts: scores[id] ?? 0 })).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+/** Everyone with the most points: a tie has more than one winner. */
+export const winners = (rows) => rows.filter((r) => r.pts === rows[0].pts);

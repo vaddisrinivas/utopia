@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const seen: { doc?: unknown }[] = [];
 vi.mock("@utopia/kit/components/scene3dBar", () => ({ DrawScene: () => null, Scene3DBar: (p: { doc?: unknown }) => { seen.push(p); return null; } }));
-import { arSceneJson } from "@utopia/kit/components/arNative";
+import { arSceneJson } from "../src/parts/ar/screen";
 import { DRAW } from "@utopia/kit/components/draw";
 import type { NodeApi } from "@utopia/core/Surface";
 

@@ -31,12 +31,13 @@ if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && [ -
   iconutil -c icns "$SET" -o "$APP/Contents/Resources/icon.icns" && rm -rf "$(dirname "$SET")"
 fi
 
+XNAME=$(printf '%s' "$NAME" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>$NAME</string>
-  <key>CFBundleDisplayName</key><string>$NAME</string>
+  <key>CFBundleName</key><string>$XNAME</string>
+  <key>CFBundleDisplayName</key><string>$XNAME</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE</string>
   <key>CFBundleExecutable</key><string>run</string>
   <key>CFBundleIconFile</key><string>icon</string>

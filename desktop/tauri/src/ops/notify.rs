@@ -59,7 +59,8 @@ fn hold(app: AppHandle, id: String, title: String, body: String, t: Value) -> Re
     let (key, repeats) = (id.clone(), t.get("type").and_then(Value::as_str) != Some("date"));
     let job = tauri::async_runtime::spawn(async move {
         while let Ok(Some(at)) = next(&t, Local::now()) {
-            tokio::time::sleep((at - Local::now()).to_std().unwrap_or_default()).await;
+            // a minute at a time: a sleeping computer may stop the timer's clock, not the time of day
+            while let Some(left) = (at - Local::now()).to_std().ok().filter(|d| !d.is_zero()) { tokio::time::sleep(left.min(std::time::Duration::from_secs(60))).await; }
             let _ = app.notification().builder().title(&title).body(&body).show();
             if !repeats { break; }
             tokio::time::sleep(std::time::Duration::from_secs(1)).await;

@@ -62,6 +62,22 @@ describe("events", () => {
   });
 });
 
+describe("what an op hands the system", () => {
+  it("email: an address from a row adds no recipient and no text of its own", async () => {
+    const { Linking } = await import("react-native"), open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
+    await native("email", { to: "a@example.com,b@example.org", subject: "Hi" }, "t"); await native("email", { to: "a@example.com?bcc=c@example.net&body=x" }, "t");
+    expect(open.mock.calls.map((c) => c[0])).toEqual(["mailto:a@example.com,b@example.org?subject=Hi", "mailto:a@example.com%3Fbcc%3Dc@example.net%26body%3Dx?"]);
+    open.mockRestore();
+  });
+  it("loop: one app's stop leaves another's playing", async () => {
+    let why: unknown; const going = native("loop", { for: 60 }, "a").then((r) => (why = r));
+    await new Promise((r) => setTimeout(r, 20)); await native("loop", { stop: true }, "b"); await new Promise((r) => setTimeout(r, 20));
+    expect(why).toBeUndefined();
+    await native("loop", { stop: true }, "a"); await going;
+    expect(why).toMatchObject({ why: "stopped" });
+  });
+});
+
 describe("native op contract", () => {
   it("every op: result or error, with no args and with a full set", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5); // random and clock-based ids (reminders) stay the same run to run

@@ -4,8 +4,7 @@ import { disk, fresh } from "./dataloss/env";
 import { CATALOG_ID } from "@utopia/runtime/package";
 import { setNostrIo } from "@utopia/runtime/session/nostrPort";
 import { joinShare, shareText, slice, syncShare, type Slice } from "@utopia/runtime/session/shared";
-import * as crdt from "@utopia/runtime/session/crdt";
-import { space, space2, syncCrdt, Unreadable, type Io } from "@utopia/runtime/session/sync";
+import { space, Unreadable, type Io } from "@utopia/runtime/session/sync";
 import { big } from "@utopia/util/keys";
 import { parseV1 } from "./support/v1";
 
@@ -93,15 +92,4 @@ describe("a shared copy that doesn't open", () => {
     try { await expect(library.syncShared("todo")).rejects.toThrow("no room"); } finally { globalThis.localStorage.setItem = set; }
     expect(boxes.get(at)!.blob).toBe("ab".repeat(60));
   });
-});
-it("the space from before the key upgrade can't be put together: the space in use still syncs, and the old one is asked for again", async () => {
-  const s = space2("abcd-efgh-ijkl"), old: Io = io(s.old!), store = crdt.seed({ data: { n: { t: "x" } } });
-  let asked = 0;
-  boxes.set(s.old!.id, { rev: 3, blob: "00" });
-  for (const stuck of [false, true, true]) {
-    broken.set(s.old!.id, stuck);
-    const round = syncCrdt(io(s), s, store, undefined, undefined, { ...old, get: () => (asked++, old.get()) });
-    if (stuck) await round; else await expect(round).rejects.toThrow("hasn't reached every relay");
-  }
-  expect([boxes.get(s.id)?.rev, asked]).toEqual([1, 3]);
 });

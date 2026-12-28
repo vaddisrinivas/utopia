@@ -32,7 +32,7 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "where": {
         "day": {
@@ -49,7 +49,7 @@
     "@call": "filter",
     "args": {
      "list": {
-      "@path": "/sets"
+      "@path": "/view/counted"
      },
      "above": {
       "day": {
@@ -65,7 +65,7 @@
       "@call": "sort",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "by": "at",
        "desc": true
@@ -81,7 +81,7 @@
       "@call": "sort",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "by": "at",
        "desc": true
@@ -179,7 +179,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "field": "reps"
       }
@@ -194,7 +194,7 @@
       "@call": "isEmpty",
       "args": {
        "value": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        }
       }
      },
@@ -212,7 +212,7 @@
       "@call": "max",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "field": "day"
       }
@@ -391,6 +391,29 @@
      },
      "n": 7
     }
+   },
+   "/view/counted": {
+    "@call": "counted",
+    "args": {
+     "list": {
+      "@path": "/sets"
+     },
+     "field": "reps",
+     "add": {
+      "@path": "/tally"
+     }
+    }
+   },
+   "/view/apart": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/counted"
+     },
+     "where": {
+      "apart": true
+     }
+    }
    }
   },
   "actions": {
@@ -510,14 +533,37 @@
        ],
        "else": [
         {
+         "if": {
+          "@call": "neq",
+          "args": {
+           "a": {
+            "@path": "/draft/reps"
+           },
+           "b": {
+            "@path": "/ui/was"
+           }
+          }
+         },
+         "then": [
+          {
+           "call": "count_is",
+           "args": {
+            "id": {
+             "@path": "/ui/editing"
+            },
+            "to": {
+             "@path": "/draft/reps"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/sets",
          "id": {
           "@path": "/ui/editing"
          },
          "with": {
-          "reps": {
-           "@path": "/draft/reps"
-          },
           "note": {
            "@call": "if",
            "args": {
@@ -641,21 +687,13 @@
    ],
    "bump_set": [
     {
-     "patch": "/sets",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "reps": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/$event/reps"
-        },
-        "b": {
-         "@path": "/$event/by"
-        }
-       }
+     "call": "count_add",
+     "args": {
+      "id": {
+       "@path": "/$event/id"
+      },
+      "n": {
+       "@path": "/$event/by"
       }
      }
     },
@@ -687,12 +725,18 @@
       "@call": "find",
       "args": {
        "list": {
-        "@path": "/sets"
+        "@path": "/view/counted"
        },
        "id": {
         "@path": "/$event/id"
        }
       }
+     }
+    },
+    {
+     "set": "/ui/was",
+     "to": {
+      "@path": "/draft/reps"
      }
     },
     {
@@ -731,13 +775,137 @@
     {
      "back": true
     }
+   ],
+   "count_add": [
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": {
+       "@path": "/$event/n"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/view/counted"
+            },
+            "where": {
+             "id": {
+              "@path": "/$event/id"
+             }
+            }
+           }
+          },
+          "field": "stored"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "count_is": [
+    {
+     "set": "/ui/std",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/view/counted"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "add": "/tally",
+     "item": {
+      "at": {
+       "@call": "nextAt",
+       "args": {
+        "lists": [
+         {
+          "@path": "/tally"
+         }
+        ]
+       }
+      },
+      "item": {
+       "@path": "/$event/id"
+      },
+      "amount": 0,
+      "to": {
+       "@path": "/$event/to"
+      },
+      "date": {
+       "@call": "today",
+       "args": {}
+      },
+      "was": {
+       "@path": "/ui/std/stored"
+      }
+     }
+    },
+    {
+     "patch": "/sets",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "counted": {
+       "@call": "recount",
+       "args": {
+        "was": {
+         "@path": "/ui/std/counted"
+        },
+        "to": {
+         "@path": "/$event/to"
+        }
+       }
+      }
+     }
+    }
    ]
   },
   "lists": {
    "sets": {
     "reps": "number",
     "note": "text",
-    "day": "date"
+    "day": "date",
+    "counted": "text"
+   },
+   "tally": {
+    "item": "text",
+    "amount": "number",
+    "to": "number",
+    "date": "date",
+    "once": "text",
+    "was": "number"
    }
   },
   "top": {
@@ -752,6 +920,9 @@
      "default": 60,
      "hint": "This goal powers the Today progress, remaining reps, and next-set recommendation."
     }
+   ],
+   "blocks": [
+    "counting"
    ]
   },
   "surfaces": [
@@ -811,12 +982,15 @@
        "day": ""
       },
       "ui": {
-       "editing": ""
+       "editing": "",
+       "was": 0,
+       "std": {}
       },
       "settings": {
        "dailyGoal": 60
       },
-      "view": {}
+      "view": {},
+      "tally": []
      },
      "components": [
       {
@@ -824,6 +998,7 @@
        "component": "Column",
        "children": [
         "head",
+        "ap",
         "hero",
         "quick_label",
         "quick_actions",
@@ -1338,6 +1513,18 @@
          "value": "${reps} reps"
         }
        }
+      },
+      {
+       "id": "ap",
+       "component": "CountQuestion",
+       "rows": "/view/apart",
+       "title": {
+        "@path": "reps"
+       },
+       "count": {
+        "@path": "reps"
+       },
+       "run": "count_is"
       }
      ]
     }
@@ -1735,7 +1922,18 @@
      {
       "reps": 0,
       "note": "x",
-      "day": "2026-01-01"
+      "day": "2026-01-01",
+      "counted": "x"
+     }
+    ],
+    "tally": [
+     {
+      "item": "x",
+      "amount": 0,
+      "to": 0,
+      "date": "2026-01-01",
+      "once": "x",
+      "was": 0
      }
     ]
    }

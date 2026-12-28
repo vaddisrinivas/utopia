@@ -72,6 +72,10 @@ describe("what was set aside", () => {
     set("utopia:backupSlot", backupText());
     expect(asideList().map((e) => e.title)).toEqual([expect.stringMatching(/^Habits: unreadable data, .*20/), expect.stringMatching(/^Automatic backup kept on this device, .*\d/)]);
   });
+  it("doesn't read a second copy's checksum (12345e23) as a time", () => {
+    set("utopia:bad:backup:habits#12345e23", JSON.stringify({ pkg: habits(), data: rows("x") }));
+    expect(asideList().map((e) => e.title)).toEqual([expect.not.stringContaining("Invalid Date")]);
+  });
   it("a locked app is neither shown, saved nor brought back without its unlock", () => {
     set("utopia:backupSlot", backupText());
     set("utopia:flowUndo", JSON.stringify([{ at: 5, flow: "Tidy", app: "habits", data: rows("secret") }]));

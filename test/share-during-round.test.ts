@@ -51,9 +51,17 @@ const add = (d: Dev, text: string, id = "notes") => put(d, [...rows(d, id), { id
 const texts = (d: Dev, id = "notes") => (as(d, ({ library }) => !!library.get(id)) ? rows(d, id).map((r) => r.text).sort() : "gone");
 const asks = (d: Dev) => as(d, ({ library }) => library.conflicts().filter((c) => !c.done).map((c) => `${c.path}: ${JSON.stringify(c.other)} / ${JSON.stringify(c.keep)}`));
 
+/** Whose id sorts later. What Asha typed before she shared it is on Ben's phone under her id and under the phone's own: the later one stands. */
+const LATER = ["the phone's", "Asha's"] as const;
+type Later = (typeof LATER)[number];
+const idsFor = async (later: Later): Promise<[asha: string, phone: string]> => {
+  const { identify, devId } = await import("@utopia/runtime/session/crdt"), client = (id: string) => (identify(id, ""), devId()), [low, high] = ["one-device", "another-device"].sort((x, y) => (client(x) < client(y) ? -1 : 1));
+  return later === "Asha's" ? [high, low] : [low, high];
+};
+
 for (const road of ["relay", "folder"] as const) describe(`the own sync goes by ${road}`, () => {
-  const world = async () => {
-    const shared = road === "folder" ? new Map<string, string>() : undefined, a = await born("asha"), b = await born("phone", shared), l = await born("laptop", shared), code = `during-${road}-${++n}-abcd-efgh-ijkl`;
+  const world = async (later?: Later) => {
+    const ids = later && await idsFor(later), disk = (i: 0 | 1) => new Map(ids && [["utopia:deviceId", ids[i]]]), shared = road === "folder" ? new Map<string, string>() : undefined, a = await born("asha", undefined, disk(0)), b = await born("phone", shared, disk(1)), l = await born("laptop", shared), code = `during-${road}-${++n}-abcd-efgh-ijkl`;
     for (const d of [b, l]) as(d, ({ library }) => library.setSync({ relay: road === "relay" ? relay : "", code }));
     put(a, [{ id: "1", text: "of Asha" }]);
     for (const d of [a, b, l]) expect(asks(d), "control: nothing is asked at the start").toEqual([]);
@@ -106,8 +114,8 @@ for (const road of ["relay", "folder"] as const) describe(`the own sync goes by 
     it(`his merged into hers, ${when}`, async () => {
       const f = await world(); put(f.b, [{ id: "b", text: "his" }]); await settle(f, [], 2); const text = await single(f); await at(f, () => join(f.b, text, "merge")); await letIn(f, f.b); await settle(f, ["notes"]); well(f, ["his", "of Asha"]);
     });
-    it(`an entry changed by Ben and changed back while hers lands, ${when}`, async () => {
-      const f = await world(), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.a, "later"); await shares(f.a, "notes");
+    it.each(LATER)(`an entry changed by Ben and changed back while hers lands, ${when}; %s id sorts later`, async (later) => {
+      const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.a, "later"); await shares(f.a, "notes");
       await at(f, async () => { say(f.b, "something else"); await pause(); await shares(f.b, "notes"); await pause(); say(f.b, "of Asha"); });
       await settle(f, ["notes"]); well(f, ["later", "of Asha"]); expect.soft(texts(f.a), "Asha").toEqual(["later", "of Asha"]);
     });
@@ -115,13 +123,13 @@ for (const road of ["relay", "folder"] as const) describe(`the own sync goes by 
       const f = await world(), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.a, "later"); await shares(f.a, "notes");
       await at(f, async () => { add(f.b, "typed"); await shares(f.b, "notes"); await pause(); put(f.b, rows(f.b).filter((r) => r.id !== "typed")); await pause(); }); await settle(f, ["notes"]); well(f, ["later", "of Asha"]); expect.soft(texts(f.a), "Asha").toEqual(["later", "of Asha"]);
     });
-    it(`both change one entry and Ben changes his back while hers lands, ${when}: hers is shown or asked about, the same everywhere`, async () => {
-      const f = await world(), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); say(f.a, "hers"); await pause(); await shares(f.a, "notes");
+    it.each(LATER)(`both change one entry and Ben changes his back while hers lands, ${when}: hers is shown or asked about, the same everywhere; %s id sorts later`, async (later) => {
+      const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); say(f.a, "hers"); await pause(); await shares(f.a, "notes");
       await at(f, async () => { say(f.b, "his"); await pause(); await shares(f.b, "notes"); await pause(); say(f.b, "of Asha"); await pause(); }); await settle(f, ["notes"]);
       for (const d of [f.b, f.l]) { expect.soft(JSON.stringify([texts(d), asks(d)]), d.name).toContain("hers"); expect.soft(texts(d), `${d.name}, as at Asha's`).toEqual(texts(f.a)); }
     });
-    it(`two shares land, each with an entry changed and changed back, ${when}`, async () => {
-      const f = await world(); put(f.a, [{ id: "1", text: "of Asha" }], "tasks"); for (const id of ["notes", "tasks"]) { await join(f.b, await single(f, id)); await letIn(f, f.b, id); } await settle(f, ["notes", "tasks"]); for (const id of ["notes", "tasks"]) add(f.a, "later", id); await shares(f.a, "notes", "tasks");
+    it.each(LATER)(`two shares land, each with an entry changed and changed back, ${when}; %s id sorts later`, async (later) => {
+      const f = await world(later); put(f.a, [{ id: "1", text: "of Asha" }], "tasks"); for (const id of ["notes", "tasks"]) { await join(f.b, await single(f, id)); await letIn(f, f.b, id); } await settle(f, ["notes", "tasks"]); for (const id of ["notes", "tasks"]) add(f.a, "later", id); await shares(f.a, "notes", "tasks");
       await at(f, async () => { for (const id of ["notes", "tasks"]) { say(f.b, "one", id); await pause(); await shares(f.b, id); await pause(); say(f.b, "two", id); await pause(); await shares(f.b, id); await pause(); } for (const id of ["notes", "tasks"]) say(f.b, "of Asha", id); await pause(); });
       await settle(f, ["notes", "tasks"]); well(f, ["later", "of Asha"]); for (const id of ["notes", "tasks"]) for (const d of [f.a, f.b, f.l]) expect.soft(texts(d, id), `${d.name}, ${id}`).toEqual(["later", "of Asha"]);
     });
@@ -133,10 +141,27 @@ for (const road of ["relay", "folder"] as const) describe(`the own sync goes by 
       const f = await world(), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.b, "his"); await at(f, async () => { await as(f.a, ({ library }) => library.leave("notes")); await shares(f.b, "notes"); }); await settle(f, ["notes"]); well(f, ["his", "of Asha"]);
     });
   }
-  it.each([["and changed back", ["of Asha"], true], ["and left so", ["something else"], false]] as const)("closed in the middle of an own round, an entry changed %s after hers landed: what the person saw last stands", async (_, last, back) => {
-    const f = await world(), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.a, "later"); await shares(f.a, "notes");
+  it.each(LATER.flatMap((later) => [["and changed back", later, ["of Asha"], true], ["and left so", later, ["something else"], false]] as const))("closed in the middle of an own round, an entry changed %s after hers landed: what the person saw last stands; %s id sorts later", async (_, later, last, back) => {
+    const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); add(f.a, "later"); await shares(f.a, "notes");
     await closedIn(f, async () => { say(f.b, "something else"); await pause(); await shares(f.b, "notes"); await pause(); if (back) say(f.b, "of Asha"); await pause(); }); expect(texts(f.b), "control: as it was left").toEqual(["later", ...last]);
     await settle(f, ["notes"]); well(f, ["later", ...last]); expect.soft(texts(f.a), "Asha").toEqual(["later", ...last]);
+  });
+  it.each(LATER)("Ben changes what Asha had typed before she shared it: no question between that and his own, also after a restart; %s id sorts later", async (later) => {
+    const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]);
+    say(f.b, "something else"); await pause(); await own(f.b); await own(f.l); await settle(f, ["notes"]); well(f, ["something else"]);
+    f.b = await revived(f.b); f.l = await revived(f.l); await settle(f, ["notes"]); well(f, ["something else"]); expect.soft(texts(f.a), "Asha").toEqual(["something else"]);
+  });
+  it.each(LATER)("the same when his devices had synced before he joined; %s id sorts later", async (later) => {
+    const f = await world(later); put(f.b, [{ id: "z", text: "z" }], "other"); await settle(f, [], 2); const text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]);
+    say(f.b, "something else"); await pause(); await settle(f, ["notes"]); f.b = await revived(f.b); f.l = await revived(f.l); await settle(f, ["notes"]); well(f, ["something else"]);
+  });
+  it.each(LATER)("what Asha changes later in what she typed before sharing reaches both his devices, and nobody is asked; %s id sorts later", async (later) => {
+    const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); say(f.a, "hers"); await pause(); await shares(f.a, "notes"); await settle(f, ["notes"]); well(f, ["hers"]);
+  });
+  it.each(LATER.flatMap((later) => [[later, "nothing"], [later, "the entry"]] as const))("%s id sorts later; he leaves, Asha changes the entry, he changes %s in his copy, and joins again: no text is gone", async (later, changed) => {
+    const f = await world(later), text = await single(f); await join(f.b, text); await letIn(f, f.b); await settle(f, ["notes"]); await as(f.b, ({ library }) => library.leave("notes")); await own(f.b); await own(f.l);
+    say(f.a, "hers"); await shares(f.a, "notes"); if (changed === "the entry") say(f.b, "his"); await pause(); await join(f.b, text, "merge"); await letIn(f, f.b); await settle(f, ["notes"]);
+    for (const d of [f.b, f.l]) for (const w of changed === "the entry" ? ["hers", "his"] : ["hers"]) expect.soft(JSON.stringify([texts(d), asks(d)]), d.name).toContain(w);
   });
   it("closed in the middle of an own round that a share's app came in: the app is there after it, on both devices", async () => {
     const f = await world(); put(f.b, mine); await settle(f, [], 2); const text = await single(f); await closedIn(f, () => join(f.b, text, "aside")); await letIn(f, f.b); await settle(f, ["notes"]); well(f, ["of Asha"], ["his one", "his two"]);

@@ -46,6 +46,16 @@ describe("widgets", () => {
       expect(W.checkWidget(w, { granted: (a) => W.grants.has("m", a) }), layout).toEqual({ ok: true, widget: w });
     }
   });
+  it("a new widget never takes the place of another: same title, a title without Latin letters, or a shared one with the same id", () => {
+    const make = (title: string) => W.build({ title, sources: [], layout: "stat" });
+    const a = W.custom.save(make("Cash")), b = W.custom.save(make("Cash")), c = W.custom.save(make("पैसा")), d = W.custom.save(make("पानी"));
+    const e = W.shareIn(W.shareOut(a));
+    if (e.ok) W.custom.save(e.widget);
+    expect(new Set(W.custom.list().map((x) => x.id)).size).toBe(5);
+    expect([a, b, c, d].map((x) => W.custom.history(x.id))).toEqual([[], [], [], []]);
+    W.custom.remove(a.id);
+    expect(make("Cash").id).not.toBe(a.id); // it would inherit what the removed one may read
+  });
   it("custom widgets are documents: a new save keeps the old copy, removal can be undone", () => {
     const w = W.build({ title: "Own", sources: [], layout: "stat" });
     W.custom.save(w);
@@ -56,14 +66,6 @@ describe("widgets", () => {
     expect(W.custom.list()).toEqual([]);
     expect(W.custom.history("own")).toHaveLength(2);
     expect(() => W.custom.save({ id: "x" })).toThrow(/title/);
-  });
-  it("the assistant's reply is checked before it is shown", () => {
-    const w = W.build({ title: "Cash", sources: [{ app: "money", paths: ["/balance"] }], layout: "stat" });
-    const reply = "Here you go:\n```json\n" + JSON.stringify(w) + "\n```";
-    expect(W.fromAssistant(reply, () => true).ok).toBe(true);
-    expect(W.fromAssistant(reply, () => false)).toMatchObject({ ok: false, text: expect.stringContaining("allowed") });
-    expect(W.fromAssistant("sorry, I can't", () => true)).toMatchObject({ ok: false, text: expect.stringContaining("JSON") });
-    expect(W.assistantBrief([{ app: "money", paths: ["/balance"] }])).toContain("money (/balance)");
   });
   it("only shareable widgets show inside another app; Home shows any", () => {
     const w = { id: "a", title: "a", sizes: ["s"], components: [] } as never;

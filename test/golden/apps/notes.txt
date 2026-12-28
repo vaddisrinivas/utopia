@@ -455,53 +455,53 @@ add_found args={} toast=[": added to Want to read"]
   /view/books = [{"at":"2026-03-14T15:09:26.000Z","finished":"","id":"…#915fe6961d
   /view/qbook = [{"value":"0000000000000002"},{"label":"Piranesi","val…#91e9d2c46a
   /view/s/books = 6
-  headless ok "Sample: added to Want to read" #70da27a597
+  headless ok "Sample: added to Want to read" #c0b759001d
 add_image button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["haptic",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#32dc4cd26a
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#32dc4cd26a
 add_recurring_rows args={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 archive button={} toast=["Back from the archive"] native=[["haptic",null]]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 book_cancel button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 book_edit button={} →book_edit
   /bd = ∅
-  headless ok "Done" #bc7bfa793e
+  headless ok "Done" #ecd5bfdc05
 book_new button={} →book_edit
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 book_open button={"id":"b4"} →book
   /ui/book = "b4"
   /view/b = {"author":"Robin Wall Kimmerer","cover":"","finished":…#c5137a618c
   /view/bmax = 408
   /view/bnotes = [{"at":"2026-11-23T17:05:00Z","book":"Braiding Sweetgr…#1fb7da9311
   /view/book_has_pages = true
-  headless ok "Done" #d3aee63435
+  headless ok "Done" #7661b33ca5
 book_remove button={} toast=["Book removed. Its quotes are kept"]
-  headless ok "Book removed. Its quotes are kept" #73c4592dd3
+  headless ok "Book removed. Its quotes are kept" #394a257c4a
 book_save button={} toast=["Add the book's title"]
-  headless ok "Add the book's title" #73c4592dd3
+  headless ok "Add the book's title" #394a257c4a
 book_share button={} native=[["share","📚  by : /5\n\n"]]
 check_add args={} toast=["Type an item first"]
-  headless ok "Type an item first" #73c4592dd3
+  headless ok "Type an item first" #394a257c4a
 check_clear args={} toast=["Cleared the ticked items"]
   /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
   /view/checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#662b25414a
   /view/s/ck_done = 0
   /view/s/ck_max = 5
   /view/s/ck_total = 5
-  headless ok "Cleared the ticked items" #73c4592dd3
+  headless ok "Cleared the ticked items" #394a257c4a
 check_del args={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 check_toggle args={} native=[["haptic",null]]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 copy_md button={} toast=["Copied as Markdown"] native=[["clipboard","#  \n\n"]]
 cover_photo button={} native=[["pickImage",{"camera":true}]]
   /bd/cover = "data:image/jpeg;base64,/9j/AAAA"
 db_press args={}
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 db_remind button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 duplicate button={} toast=["Made a copy"]
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#df8fd6d69c
   /view/found = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","cr…#eda4ba8a7a
@@ -509,28 +509,28 @@ duplicate button={} toast=["Made a copy"]
   /view/rest = [{"archived":false,"at":"2026-12-12T07:50:00","body":"…#a0e70da7e9
   /view/s/count = 14
   /view/s/week = 1
-  headless ok "Made a copy" #66393cdbad
+  headless ok "Made a copy" #2c79b4a7f8
 empty_trash button={} toast=["Trash emptied"]
   /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#ac15117f36
   /ui/tid = "p14"
   /view/s/trash = 0
   /view/trash = []
   /view/trashq = []
-  headless ok "Trash emptied" #73c4592dd3
+  headless ok "Trash emptied" #394a257c4a
 export_all button={} toast=["Locked notes were left out"] native=[["share","# 👋 Welcome to Notes\n\nNotes is for everything you want to keep.\n\n## Try these\n- [x] Tap a note to read it, **Edit** to change …#8972f21364
   /ui/md = "# 👋 Welcome to Notes\n\nNotes is for everything you w…#93dd9dcad7
 find button={} toast=["Type a title or an author"]
-  headless ok "Type a title or an author" #73c4592dd3
+  headless ok "Type a title or an author" #394a257c4a
 find_go button={} →find
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 go_books button={"to":"books"} →books
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 go_notes button={"to":"home"} →home
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 go_trash button={"to":"trash"} →trash
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 image_del args={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 import_old button={} toast=["Brought your old notes in. The old apps are untouched"]
   /books = [{"author":"Susanna Clarke","cover":"","finished":"202…#0e4c204bb1
   /checks = [{"done":false,"id":"c1","page":"p2","text":"Oat milk"…#cc2c835446
@@ -557,16 +557,16 @@ import_old button={} toast=["Brought your old notes in. The old apps are untouch
   /view/s/quotes = 9
   /view/s/reading = 4
   /view/s/yearBooks = 4
-  headless ok "Brought your old notes in. The old apps are untouched" #d5c3e88262
+  headless ok "Brought your old notes in. The old apps are untouched" #fcc975f902
 import_skip button={}
   /imported/done = true
   /view/offer = []
-  headless ok "Done" #d5c3e88262
+  headless ok "Done" #fcc975f902
 link_tick args={}
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 lock button={} toast=["Unlocked"] native=[["unlock",{"reason":"Lock or unlock this note"}]]
 more button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 new button={} →page
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","bo…#d304731c16
   /ui/open = "000000000000001f"
@@ -580,7 +580,7 @@ new button={} →page
   /view/s/ck_total = 0
   /view/s/count = 14
   /view/s/week = 1
-  headless ok "Done" #5f5fd1ce4a
+  headless ok "Done" #ca780fa67e
 new_sub args={} →page
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","bo…#35d85dc81e
   /ui/open = "0000000000000022"
@@ -594,11 +594,11 @@ new_sub args={} →page
   /view/s/ck_total = 0
   /view/s/count = 14
   /view/s/week = 1
-  headless ok "Done" #ad65cb6b64
+  headless ok "Done" #61cb9445e9
 noop_open_att button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 noop_open_lnk button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 open event={"body":"Sample","id":"Sample","locked":"Sample"} →page
   /ui/body = "Sample"
   /ui/open = "Sample"
@@ -618,9 +618,9 @@ open_link button={}
   /view/s/ck_total = 0
 pdf button={} native=[["pdf",{"title":" "}]]
 pin button={} toast=["Unpinned"] native=[["haptic",null]]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 pin_row args={} native=[["haptic",null]]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 print button={} native=[["print","#  \n\n"]]
 purge button={"id":"p14"} toast=["Deleted for good"]
   /pages = [{"archived":false,"at":"2026-12-12T08:00:00","body":"…#ac15117f36
@@ -628,13 +628,13 @@ purge button={"id":"p14"} toast=["Deleted for good"]
   /view/s/trash = 0
   /view/trash = []
   /view/trashq = []
-  headless ok "Deleted for good" #28efc94942
+  headless ok "Deleted for good" #01e32a2a40
 quick button={} toast=["Type a note first"]
-  headless ok "Type a note first" #73c4592dd3
+  headless ok "Type a note first" #394a257c4a
 quote_cancel button={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 quote_del_open button={} toast=["Quote deleted"]
-  headless ok "Quote deleted" #73c4592dd3
+  headless ok "Quote deleted" #394a257c4a
 quote_edit button={"id":"s1"} →quote
   /qd/at = "2026-12-05T09:12:00Z"
   /qd/book = "Dune"
@@ -646,20 +646,20 @@ quote_edit button={"id":"s1"} →quote
   /qd/pick = ∅
   /qd/tags = ["Calm"]
   /ui/qedit = "s1"
-  headless ok "Done" #5b641a9b86
+  headless ok "Done" #48edf771a4
 quote_fav button={"fav":true,"id":"s1"} native=[["haptic",null]]
   /quotes/0/fav = false
   /view/quotes/0/fav = false
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 quote_for button={} →quote
   /qd/book = ∅
   /qd/bookId = ""
   /qd/page = ∅
-  headless ok "Done" #e74263793b
+  headless ok "Done" #2d8ed6d62b
 quote_new button={} →quote
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 quote_save button={} toast=["Which book is it from?"]
-  headless ok "Which book is it from?" #73c4592dd3
+  headless ok "Which book is it from?" #394a257c4a
 quote_share button={"book":"Dune","note":"Fear is the mind-killer. I want to reme…#bed2b1f3ed native=[["share","“Fear is the mind-killer. I want to remember this as a prompt to pause before reacting.”\n— Dune, p. 8"]]
 quote_shuffle button={}
   /ui/rev/at = "2026-12-05T09:12:00Z"
@@ -670,9 +670,9 @@ quote_shuffle button={}
   /ui/rev/note = "Fear is the mind-killer. I want to remember this as a…#fa6c181bc8
   /ui/rev/page = 8
   /ui/rev/tags = ["Calm"]
-  headless ok "Done" #8e8c0ad5d8
+  headless ok "Done" #502490c8b2
 rate button={"r":1} native=[["haptic",null]]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 record button={} toast=["Voice note added"] native=[["record",null]]
   /images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c208319d11
   /view/images = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#c208319d11
@@ -680,13 +680,13 @@ recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #73c4592dd3
+  headless ok "Pick a day and time first" #394a257c4a
 reset_books button={"to":"books"}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 reset_notes button={"to":"home"}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 reset_trash button={"to":"trash"}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 restore button={"id":"p14"} toast=["Restored"]
   /pages/14/deleted = ""
   /pages/14/trashed = false
@@ -697,7 +697,9 @@ restore button={"id":"p14"} toast=["Restored"]
   /view/s/trash = 0
   /view/trash = []
   /view/trashq = []
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
+ring args={}
+  headless ok "Done" #394a257c4a
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
   /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
   /bd/pages = ∅
@@ -705,29 +707,29 @@ scan_isbn button={} toast=["No match for that code: type the title"] native=[["s
   /ui/code = "https://utopia.dev"
 scan_text button={} toast=["No text found in that photo"] native=[["pickImage",{"camera":true}],["ocr",{"uri":"data:image/jpeg;base64,/9j/AAAA"}]]
 set_page button={} toast=["On page 0"]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 share button={} native=[["share"," \n\n"]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 speak button={} native=[["speak",". "]]
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 summarize button={}
   /ui/ai = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
 sync_paste args={} toast=["That block is gone"]
-  headless ok "That block is gone" #73c4592dd3
+  headless ok "That block is gone" #394a257c4a
 tag_del button={"id":"t1"} toast=["Tag removed from the list. Notes keep their tag"]
   /tagset = [{"id":"t0","key":"","name":"All"},{"id":"t2","key":"P…#adff96b88e
   /view/tagopts = [{"label":"All","value":""},{"label":"Personal","value…#53a971823f
   /view/tagpick = [{"label":"Personal","value":"Personal"},{"label":"Ide…#a0b3995221
   /view/tagrows = [{"id":"t2","key":"Personal","name":"Personal"},{"id":…#807018f7d5
-  headless ok "Tag removed from the list. Notes keep their tag" #73c4592dd3
+  headless ok "Tag removed from the list. Notes keep their tag" #394a257c4a
 tag_new button={} toast=["Type a tag first"]
-  headless ok "Type a tag first" #73c4592dd3
+  headless ok "Type a tag first" #394a257c4a
 tags button={} →tags
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 templates button={} →templates
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 tpl button={"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-03-14","icon":"✅"…#d645042a54 →page
   /pages = [{"archived":false,"at":"2026-03-14T15:09:26.000Z","bo…#a31b670ed4
   /ui/open = "000000000000002b"
@@ -745,23 +747,23 @@ tpl button={"body":"- [ ] \n- [ ] \n- [ ] ","day":"2026-03-14","icon":"✅"…#d
   headless refused "formatDate: Invalid time value"
 tpl_del button={"id":"tp1"}
   /templates = [{"body":"## Attendees\n- \n\n## Agenda\n- \n\n## Deci…#1b1580e6e2
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 tpl_save button={} toast=["Saved as a template"]
   /templates = [{"body":"- [ ] \n- [ ] \n- [ ] ","desc":"A checklist …#75f6c877b4
-  headless ok "Saved as a template" #2b9d4b75fe
+  headless ok "Saved as a template" #36f79a0c7c
 trash button={} toast=["Moved to Trash"]
-  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #73c4592dd3
+  headless refused "Notes: Only part of it was done, and that part is saved. Don't run it again" #394a257c4a
 view_del args={}
-  headless ok "Done" #73c4592dd3
+  headless ok "Done" #394a257c4a
 view_save args={} toast=["Pick a folder or tag, or search, then save the view"]
-  headless ok "Pick a folder or tag, or search, then save the view" #73c4592dd3
+  headless ok "Pick a folder or tag, or search, then save the view" #394a257c4a
 view_use args={}
   /ui/folder/0 = ∅
   /ui/q = ∅
   /ui/tag/0 = ∅
-  headless ok "Done" #bba3695678
+  headless ok "Done" #b11a5e9fa1
 
-## expressions ×228
+## expressions ×230
 {"@call":"add","args":{"a":{"@call":"add",…#973ad13750 → 16
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
 {"@call":"and","args":{"values":[{"@call":…#32ba5ed8f9 → true
@@ -921,6 +923,7 @@ view_use args={}
 {"@call":"if","args":{"condition":{"@path"…#34249029ae → "🗄 Archive"
 {"@call":"if","args":{"condition":{"@path"…#5cba43b264 → "Unlocked"
 {"@call":"if","args":{"condition":{"@path"…#c447ada884 → "🔒 Lock"
+{"@call":"if","args":{"condition":{"@path"…#0d0796cc6c → " "
 {"@call":"if","args":{"condition":{"@path"…#4efce6fff5 → "Unpinned"
 {"@call":"if","args":{"condition":{"@path"…#3576fca131 → "pin-outline"
 {"@call":"if","args":{"condition":{"@path"…#b83326b9fe → "📌 Pin"
@@ -964,6 +967,7 @@ view_use args={}
 {"@call":"not","args":{"value":{"@call":"i…#92076ad6e3 → false
 {"@call":"not","args":{"value":{"@call":"i…#2d6af94fd8 → false
 {"@call":"not","args":{"value":{"@call":"i…#6f49bf6408 → false
+{"@call":"not","args":{"value":{"@call":"i…#52687f04bc → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
 {"@call":"not","args":{"value":{"@path":"/$event/fav"}}} → true
 {"@call":"not","args":{"value":{"@path":"/$event/pinned"}}} → true

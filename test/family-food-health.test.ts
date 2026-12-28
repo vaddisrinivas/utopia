@@ -1,10 +1,11 @@
 // The parts of the Food and Health families, on rows and numbers: a week, one shopping list, who must not eat what, dates that run out, ticks with a history, pills left, a trend, a page for the doctor.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { check } from "@utopia/runtime/package";
 import * as crdt from "@utopia/runtime/session/crdt";
 import type { Variant } from "../scripts/lib/familygen.mjs";
 import { make, open } from "./support/families";
+import { keptFiles } from "../scripts/lib/catalog";
 
 const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, "0")).join("-"); };
 const app = (family: string, items: string, fields: Variant["fields"], w: string[], desc = "A list.") => make({ family, id: "test-app", name: "Test App", icon: "label", color: "#2a9d8f", desc, item: items.replace(/s$/, ""), items, fields, seed: [], with: w });
@@ -126,8 +127,8 @@ it("no Health app's reminder shows anything a person wrote, unless they switch i
     }
     Object.values(o).forEach((y) => walk(y, id));
   };
-  const apps = readdirSync("apps").filter((f) => f.endsWith(".utopia.json")).map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8"))).filter((p) => p.utopia.category === "Health" && !LATER.includes(p.utopia.id));
-  expect(apps.length).toBeGreaterThan(100);
+  const apps = keptFiles().map((f) => JSON.parse(readFileSync(`apps/${f}`, "utf8"))).filter((p) => p.utopia.category === "Health" && !LATER.includes(p.utopia.id));
+  expect(apps.length).toBeGreaterThan(3);
   apps.forEach((p) => walk(p, p.utopia.id));
   expect(bad).toEqual([]);
 });

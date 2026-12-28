@@ -31,7 +31,7 @@ export async function runProgram(code: string, api: Record<string, unknown>, lim
   const log = (line: unknown) => { if (logged < OUTPUT_CHARS) { output.push(String(line).slice(0, OUTPUT_CHARS - logged)); logged += String(line).length + 1; } };
   const fns: Record<string, unknown> = { ...api, __log: log };
   try {
-    if (nativeBinding()) throw new UserError("running code isn't available on phones yet");
+    if (nativeBinding() || globalThis.navigator?.product === "ReactNative") throw new UserError("running code isn't available on phones yet");
     const sb = await createEngine(Object.keys(fns), (name, args) => {
       if (name !== "__log" && pending.size >= CALLS_AT_ONCE) { flooded = true; return Promise.reject(new Error("too many calls at once")); }
       const p = (async () => ((await (fns[name] as (...a: Json[]) => unknown)(...args)) ?? null) as Json)(); // called at once, so calls happen in the order written

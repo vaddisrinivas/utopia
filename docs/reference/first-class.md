@@ -15,17 +15,17 @@ Check: `npx tsx scripts/first-class.mts --check`. `test/first-class.test.ts` fai
 
 | Platform | native | web | fallback | missing | n/a |
 | --- | --- | --- | --- | --- | --- |
-| android | 245 | 0 | 0 | 3 | 3 |
-| ios | 242 | 0 | 0 | 2 | 7 |
-| ipados | 235 | 0 | 0 | 2 | 14 |
-| web | 0 | 230 | 0 | 9 | 12 |
-| mac | 58 | 160 | 0 | 13 | 20 |
-| windows | 23 | 191 | 0 | 15 | 22 |
-| linux | 24 | 190 | 0 | 13 | 24 |
-| tv | 106 | 2 | 88 | 1 | 54 |
-| watch | 18 | 1 | 1 | 127 | 104 |
-| car | 2 | 0 | 5 | 194 | 50 |
-| headset | 43 | 156 | 0 | 6 | 46 |
+| android | 247 | 0 | 0 | 3 | 3 |
+| ios | 244 | 0 | 0 | 2 | 7 |
+| ipados | 237 | 0 | 0 | 2 | 14 |
+| web | 0 | 232 | 0 | 9 | 12 |
+| mac | 58 | 162 | 0 | 13 | 20 |
+| windows | 23 | 193 | 0 | 15 | 22 |
+| linux | 24 | 192 | 0 | 13 | 24 |
+| tv | 106 | 2 | 90 | 1 | 54 |
+| watch | 18 | 1 | 1 | 129 | 104 |
+| car | 2 | 0 | 5 | 196 | 50 |
+| headset | 43 | 158 | 0 | 6 | 46 |
 
 ## Gaps by bridge (fewest bridges that fill the most cells, least code first on a tie)
 
@@ -33,7 +33,7 @@ A gap is a cell below native where the platform has a native API for the feature
 
 | # | Bridge | Cells | Effort (1 least) | Libraries and licences |
 | --- | --- | --- | --- | --- |
-| 1 | Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow) | 58 | 4 | tauri (Apache-2.0/MIT); plugins notification, dialog, fs, clipboard-manager, global-shortcut, deep-link, autostart, os (Apache-2.0/MIT); btleplug / tauri-plugin-blec (MIT/Apache-2.0); tauri-plugin-serialplugin (MIT); tts (MIT); windows-rs (MIT/Apache-2.0) for Hello, geolocation, share |
+| 1 | Tauri 2 desktop shell for Windows and Linux | 58 | 4 | tauri (Apache-2.0/MIT); plugins notification, dialog, fs, clipboard-manager, global-shortcut, deep-link, autostart, os (Apache-2.0/MIT); btleplug / tauri-plugin-blec (MIT/Apache-2.0); tauri-plugin-serialplugin (MIT); tts (MIT); windows-rs (MIT/Apache-2.0) for Hello, geolocation, share |
 | 2 | Companion watch apps: SwiftUI (watchOS) and Compose (Wear OS) | 28 | 3 | @bacons/apple-targets (MIT); androidx.wear.compose, androidx.health:health-services-client (Apache-2.0) |
 | 3 | react-native-tvos for a native Apple TV build | 18 | 4 | react-native-tvos, @react-native-tvos/config-tv (MIT) |
 | 4 | Thin own Expo modules over system SDKs (modules/utopia-*) | 7 | 3 | expo-modules-core (MIT); system SDKs |
@@ -41,7 +41,7 @@ A gap is a cell below native where the platform has a native API for the feature
 | 6 | Browser standard APIs (no library) | 1 | 1 | Web platform: Web Share, Web NFC, Web Bluetooth, Web Serial, Wake Lock, Badging, Contact Picker |
 | 7 | expo-widgets (installed): widget families, Live Activities, lock-screen and watch widgets | 1 | 2 | expo-widgets, @expo/ui (MIT) |
 
-### 1. Tauri 2 desktop shell for Windows and Linux (the Mac web view could follow)
+### 1. Tauri 2 desktop shell for Windows and Linux
 
 one shell, one bridge file per op as desktop/mac/ops does. Fills: `op share` (windows, linux); `op play` (windows, linux); `op pickImage` (windows, linux); `op scan` (windows, linux); `op location` (windows, linux); `op heading` (windows, linux); `op dictate` (windows); `op record` (windows); `op pickContact` (windows, linux); `op addEvent` (windows, linux); `op unlock` (windows, linux); `op pickFile` (windows, linux); `op shareFile` (windows, linux); `op pdf` (windows, linux); `op events` (windows, linux); `op address` (windows, linux); `op badge` (windows); `op savePhoto` (windows, linux); `op pickVideo` (windows, linux); `op folder` (windows, linux); `op thumbnail` (windows, linux); `op ocr` (windows); `capability backup` (windows, linux); `capability import` (windows, linux); `capability lock` (windows, linux); `capability locked` (windows, linux); `capability scan` (windows, linux); `capability share` (windows, linux); `capability storage` (windows, linux); `surface widgets` (windows); `surface share-target` (windows); `surface nearby` (windows, linux).
 
@@ -271,6 +271,7 @@ already a dependency; add the missing families and a Live Activity. Fills: `surf
 | `features` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `feed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `find` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `first` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `flows` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `folders` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
 | `game` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
@@ -305,6 +306,7 @@ already a dependency; add the missing families and a Live Activity. Fills: `surf
 | `quick` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `removal` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `removed` | shell | N | N | N | W | W | W | W | F | · | **M** | W |
+| `report` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `requests` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `run` | shell | N | N | N | W | W | W | W | F | **M** | **M** | W |
 | `scan` | camera | N | N | N | W | N | W | W | · | · | · | · |

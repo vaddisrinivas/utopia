@@ -18,6 +18,8 @@ fn shut(p: Open) {
     *p.stop.lock().unwrap() = true;
 }
 
+pub fn let_go() { if let Some(p) = PORT.lock().ok().and_then(|mut p| p.take()) { shut(p) } }
+
 pub async fn run(op: &str, a: Value) -> R {
     let mut port = PORT.lock().map_err(|e| e.to_string())?;
     match op {
@@ -38,8 +40,10 @@ pub async fn run(op: &str, a: Value) -> R {
             std::thread::spawn(move || {
                 let mut chunk = [0u8; 4096];
                 while !*s.lock().unwrap() {
-                    if let Ok(n) = reader.read(&mut chunk) {
-                        b.lock().unwrap().extend_from_slice(&chunk[..n]);
+                    match reader.read(&mut chunk) {
+                        Ok(n) => b.lock().unwrap().extend_from_slice(&chunk[..n]),
+                        Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::Interrupted) => {}
+                        Err(_) => break, // unplugged: every read fails at once from here on
                     }
                 }
             });

@@ -43,6 +43,14 @@ object Ops {
     return true
   }
 
+  /** Ten seconds of buzzing: the system plays an alarm's from the background, but no other. */
+  fun ring(ctx: Context) {
+    val beat = LongArray(20) { if (it % 2 == 0) 400L else 600L }
+    ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator?.vibrate(VibrationEffect.createWaveform(beat, -1), android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build())
+  }
+
+  fun hush(ctx: Context) { ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator?.cancel() }
+
   private fun saved(ctx: Context) = ctx.getSharedPreferences("alarms", Context.MODE_PRIVATE)
 
   /** Hands the system one timer or alarm, kept on disk so Rearm can set it again. Exact when allowed; else it may ring a few minutes late. */
@@ -70,15 +78,20 @@ object Ops {
 
   /** A timer: when it ends the notification below tells the wrist. */
   fun timer(ctx: Context, minutes: Int) {
+    val before = placed(ctx, "timer")
     val exact = arm(ctx, "timer", System.currentTimeMillis() + minutes * 60_000L, minutes)
-    Phone.say(ctx, if (exact) "Timer: $minutes min" else "Timer: $minutes min. It may ring a few minutes late")
+    Phone.say(ctx, (if (exact) "Timer: $minutes min" else "Timer: $minutes min. It may ring a few minutes late") + before)
     haptic(ctx, true)
   }
+
+  /** There is one timer and one alarm: a second says it takes the first's place. */
+  private fun placed(ctx: Context, kind: String) = if (saved(ctx).getLong(kind, 0) > System.currentTimeMillis()) ", in place of the one before" else ""
 
   /** An alarm clock at the next hh:mm (today if it is still ahead, else tomorrow); it shows in the system's alarm indicator and offers Snooze and Stop. */
   fun alarm(ctx: Context, hour: Int, minute: Int) {
     val at = nextAt(hour, minute, System.currentTimeMillis())
-    if (arm(ctx, "alarm", at)) Phone.say(ctx, "Alarm %02d:%02d".format(hour, minute))
+    val before = placed(ctx, "alarm")
+    if (arm(ctx, "alarm", at)) Phone.say(ctx, "Alarm %02d:%02d".format(hour, minute) + before)
     else {
       Phone.say(ctx, "Alarm %02d:%02d may ring late. Allow alarms for Utopia".format(hour, minute))
       runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -101,14 +114,15 @@ object Ops {
 class TimerDone : BroadcastReceiver() {
   override fun onReceive(ctx: Context, i: Intent) {
     val nm = ctx.getSystemService(NotificationManager::class.java)
+    if (listOf("done", "again", "stop", "snooze").any { i.hasExtra(it) }) Ops.hush(ctx) // a button pressed: it has been noticed
     if (i.getBooleanExtra("done", false)) return nm.cancel(1)
     if (i.hasExtra("alarm")) { // an alarm went off: its notification offers Snooze (9 more minutes) and Stop
       nm.createNotificationChannel(NotificationChannel("utopia.alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH))
       fun act(label: String, extra: String) = Notification.Action.Builder(null, label, PendingIntent.getBroadcast(ctx, extra.hashCode(), Intent(ctx, TimerDone::class.java).putExtra(extra, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build()
       Ops.fired(ctx, "alarm")
-      if (Ops.mayNotify(ctx))
-        nm.notify(2, Notification.Builder(ctx, "utopia.alarm").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Alarm").setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).addAction(act("Snooze 9 min", "snooze")).addAction(act("Stop", "stop")).build())
-      return Ops.haptic(ctx, true)
+      Ops.ring(ctx)
+      if (Ops.mayNotify(ctx)) nm.notify(2, Notification.Builder(ctx, "utopia.alarm").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Alarm").setCategory(Notification.CATEGORY_ALARM).setAutoCancel(true).addAction(act("Snooze 9 min", "snooze")).addAction(act("Stop", "stop")).build())
+      return
     }
     if (i.getBooleanExtra("stop", false)) return nm.cancel(2)
     if (i.getBooleanExtra("snooze", false)) { nm.cancel(2); val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MINUTE, 9) }; return Ops.alarm(ctx, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) }
@@ -118,8 +132,8 @@ class TimerDone : BroadcastReceiver() {
     }
     if (i.getBooleanExtra("again", false)) { nm.cancel(1); return Ops.timer(ctx, 1) }
     Ops.fired(ctx, "timer")
+    Ops.ring(ctx)
     Ops.notify(ctx, "Timer", "${i.getIntExtra("min", 0)} min is up")
-    Ops.haptic(ctx, true)
   }
 }
 

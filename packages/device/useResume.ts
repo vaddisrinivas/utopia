@@ -10,7 +10,7 @@ import type { AppRuntime } from "@utopia/runtime/runtime";
 /** Puts a freshly built runtime back on the screens it was left on (resume.ts); returns what it used, for the "picked up where you left off" line. */
 export function restoreInto(id: string, rt: AppRuntime): Resume | null {
   const r = resumeOf(id), stack = restorable(r, surfaces(rt.pkg));
-  if (stack.length < 2 || lockedOpen(rt.data)) return null;
+  if (stack.length < 2 || lockedOpen(rt.data, id)) return null;
   rt.resume(stack);
   return r;
 }

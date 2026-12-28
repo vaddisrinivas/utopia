@@ -122,3 +122,5 @@ describe("what Enter takes", () => {
     expect(all("add oat milk to my shopping list").slice(0, 2)).toEqual(["ask", "create"]);
   });
 });
+
+it("the heading over apps you don't have reads as a heading, not as a stray Get button", () => expect(en["launch.getGroup"]).not.toBe(en["launch.get"]));

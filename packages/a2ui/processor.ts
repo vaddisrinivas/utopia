@@ -149,9 +149,19 @@ export class MessageProcessor {
     const segments = parsePointer(pointer);
     if (!surface || !segments || segments.length === 0) return false;
     if (Object.is(getAt(surface.data, segments), value)) return true;
-    this.put({ ...surface, data: setAt(surface.data, segments, value), revision: surface.revision + 1 });
+    let data: JsonObject;
+    try { data = setAt(surface.data, segments, value); } catch { return false; } // the data holds a list where a field was meant to be
+    this.put({ ...surface, data, revision: surface.revision + 1 });
     this.emit();
     return true;
+  }
+
+  /** The app's own data, whole. Never refused: a screen left on older data would be saved over what the app holds. Nothing in it is evaluated, so a key is only a name. */
+  setAll(surfaceId: string, data: JsonObject) {
+    const surface = this.surfaces.get(surfaceId);
+    if (!surface) return;
+    this.put({ ...surface, data, revision: surface.revision + 1 });
+    this.emit();
   }
 
   private emit() {

@@ -2,12 +2,14 @@
 // allowed to read (grants), written to the App Group / Glance snapshot; no app code ever runs in the widget process.
 import type { JsonObject } from "@utopia/a2ui";
 import { nodesOf, type Node } from "./nodes";
-import { workOf } from "@utopia/net/manage";
+import { heldBy } from "@utopia/net/rules";
+import { mayShow, outside } from "@utopia/runtime/shut";
 import { link } from "@utopia/util/brand";
 import { w } from "@utopia/util/say";
 import { page } from "./page";
 import { library } from "./device";
 import { onlySamples } from "./home";
+import { callable } from "@utopia/runtime/runlink";
 import { aiUse } from "./aiBudget";
 import { custom, dataFor, findWidget, type WidgetDef } from "./widgets";
 
@@ -21,13 +23,19 @@ const defOf = (app: string, id: string): { def: WidgetDef; own?: ReturnType<type
   const p = library.get(app), d = p && findWidget(p, id);
   return p && d ? { def: d, own: p } : null;
 };
-/** The widgets placed on the OS home / lock screens: the person's choice in Home (the page's widget blocks, in order), at most `max`. A multi-source widget carries only the data its grants allow; one that shows a managed workspace's app carries none. */
+/** What the system is told. A widget that reads or runs an app that may not be shown there: the person's own words in it (title, labels) can name an entry, so it gets names. */
+function said(app: string, x: NonNullable<ReturnType<typeof defOf>>) {
+  const theirs = [app, ...[...(x.def.sources ?? []), ...(x.def.buttons ?? [])].map((s) => s.app)].find((a) => a !== "yours" && !mayShow(a, "kept"));
+  return { theirs, title: theirs && !x.own ? library.get(theirs)?.name ?? "" : x.def.title, label: (k: { app: string; action: string; label: string }) => (theirs ? callable(library.all().filter((p) => p.utopia.id === k.app)).find((c) => c.action === k.action)?.name ?? k.action : k.label) };
+}
+/** The widgets placed on the OS home / lock screens: the person's choice in Home (the page's widget blocks, in order), at most `max`. A multi-source widget carries only the data its grants allow; one that shows an app that may not be shown there carries none. */
 export function widgetsSnapshot(max = 8, keyOf: (label: string) => string | undefined = () => undefined): WidgetsSnapshot {
-  const widgets = page.get().flatMap((b) => {
+  const widgets = outside("kept", () => (heldBy() ? [] : page.get()).flatMap((b) => {
     if (b.type !== "widget") return [];
     const x = defOf(b.app, b.widget);
-    return x ? [{ key: b.id, title: x.def.title, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: [b.app, ...(x.def.sources ?? []).map((s) => s.app)].some((a) => workOf(a)) ? [{ t: "text" as const, text: w("Open it to see") }] : x.own && onlySamples(x.own) ? [] : nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)), buttons: (x.def.buttons ?? []).flatMap((b) => { const k = keyOf(b.label); return k ? [{ label: b.label, k, ...(b.confirm && { confirm: true }) }] : []; }), ...(x.def.look && { look: x.def.look }), ...(x.def.ai && { aiLeft: aiUse.left(x.def.id, x.def.ai.perDay) }) }] : [];
-  }).slice(0, max);
+    const { theirs, title, label } = x ? said(b.app, x) : {};
+    return x ? [{ key: b.id, title: title!, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: theirs ? [{ t: "text" as const, text: w("Open it to see") }] : x.own && onlySamples(x.own) ? [] : nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)), buttons: (x.def.buttons ?? []).flatMap((b) => { const k = keyOf(b.label); return k ? [{ label: label!(b), k, ...(b.confirm && { confirm: true }) }] : []; }), ...(x.def.look && { look: x.def.look }), ...(x.def.ai && { aiLeft: aiUse.left(x.def.id, x.def.ai.perDay) }) }] : [];
+  }).slice(0, max));
   return { v: 1, at: Date.now(), widgets };
 }
 

@@ -37,7 +37,7 @@ export const unique = (n: string, self = ""): string => {
 /** Make a workspace (named, owned by this device's person) and open it. Returns its id. */
 export function create(name: string): string {
   const n = unique(name.trim());
-  if (!n) throw new Error("Give the workspace a name");
+  if (!n) throw new UserError("Give the workspace a name");
   const id = newId();
   workspaces.set({ id, owner: ls().getItem("utopia:deviceId") ?? "me", groups: {}, people: {}, devices: {}, name: n, apps: [] });
   open(id);
@@ -46,7 +46,7 @@ export function create(name: string): string {
 export function rename(id: string, name: string) {
   const ws = workspaces.get(id), n = unique(name.trim(), id);
   if (!ws) throw new Error("Personal keeps its name");
-  if (!n) throw new Error("Give the workspace a name");
+  if (!n) throw new UserError("Give the workspace a name");
   workspaces.set({ ...ws, name: n });
 }
 /** Whether somebody else manages this device for the workspace, also while its person goes on without them. */

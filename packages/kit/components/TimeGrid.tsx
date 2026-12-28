@@ -22,7 +22,7 @@ type Drag = { key: string; mode: "move" | "size"; dx: number; dy: number };
 type Ctx = { which: (title: string, date: string) => string; node: NodeApi; def: Row; H: number; snap: number; colW: number; drop: (r: Row, i: number, date: string, start: number, mins: number) => void };
 
 /** One block: tap, long-press-then-drag to move, drag its foot to resize. */
-function Block({ ctx, r, index, date, start, end, mins, col, cols, top, room, color, drag, setDrag }: { ctx: Ctx; r: Row; index: number; date: string; start: number; end: number; mins: number; col: number; cols: number; top: number; room: [number, number]; color: string; drag: Drag | null; setDrag: (d: Drag | null) => void }) {
+function Block({ ctx, r, index, date, start, from, end, mins, col, cols, top, room, color, drag, setDrag }: { ctx: Ctx; r: Row; index: number; date: string; start: number; from: number; end: number; mins: number; col: number; cols: number; top: number; room: [number, number]; color: string; drag: Drag | null; setDrag: (d: Drag | null) => void }) {
   const { node, def, H, snap, colW } = ctx, key = String(r.key ?? r.id ?? index), armed = useRef(web), at = useRef({ x: 0, y: 0 }); // armed: by a long press on a phone
   const step = (px: number, per: number) => Math.round(px / per);
   const finish = (mode: Drag["mode"], dx: number, dy: number) => {
@@ -31,7 +31,7 @@ function Block({ ctx, r, index, date, start, end, mins, col, cols, top, room, co
     armed.current = web;
     if (!dm && !dd) return;
     if (mode === "move") ctx.drop(r, index, addDays(date, dd), Math.max(0, Math.min(24 * 60 - snap, start + dm)), mins);
-    else ctx.drop(r, index, date, start, Math.max(snap, end - start + dm));
+    else ctx.drop(r, index, date, start, Math.max(snap, mins + dm));
   };
   // distances from where the finger (or mouse) first went down, not from when the drag was claimed, the same on every platform
   const off = (e: GestureResponderEvent) => ({ dx: e.nativeEvent.pageX - at.current.x, dy: e.nativeEvent.pageY - at.current.y });
@@ -46,7 +46,7 @@ function Block({ ctx, r, index, date, start, end, mins, col, cols, top, room, co
     onResponderTerminate: () => (setDrag(null), (armed.current = web)),
   });
   /* eslint-enable react-hooks/refs */
-  const mine = drag?.key === key ? drag : null, h = Math.max(18, ((end - start) / 60) * H);
+  const mine = drag?.key === key ? drag : null, h = Math.max(18, ((end - from) / 60) * H);
   const more = Math.max(0, theme.minTarget - h), after = Math.min(more, room[1]), before = Math.min(more - after, room[0]); // a short block takes a finger in the free time around it
   const title = node.string(r[String(def.titleKey ?? "title")]), day = ctx.which(title, date), time = `${hhmm(start)}–${hhmm(end)}`;
   const nudge = (dm: number, dd: number) => ctx.drop(r, index, addDays(date, dd), Math.max(0, Math.min(24 * 60 - snap, start + dm)), mins); // a move keeps the whole length, also the part the grid cuts off
@@ -142,12 +142,12 @@ const Hours: ComponentRenderer = ({ def, node }) => {
             </Pressable>
             <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: 1, backgroundColor: c.border }} />
             {layoutDay(indexed.filter(({ r }) => String(r[dk]).slice(0, 10) === d).map(({ r, i }) => ({ ...r, __i: i })), tk, mk).map((b, _, all) => {
-              const px = (x: typeof b): [number, number] => { const y = ((Math.max(x.start, h0 * 60) - h0 * 60) / 60) * H; return [y, y + Math.max(18, ((x.end - x.start) / 60) * H)]; };
+              const px = (x: typeof b): [number, number] => { const y = ((Math.max(x.start, h0 * 60) - h0 * 60) / 60) * H; return [y, y + Math.max(18, ((x.end - Math.max(x.start, h0 * 60)) / 60) * H)]; };
               const [top, foot] = px(b), near = all.filter((x) => x !== b).map(px), over = Math.max(0, ...near.map((x) => x[1]).filter((y) => y <= top)), under = Math.min((h1 - h0) * H, ...near.map((x) => x[0]).filter((y) => y >= foot));
               const room: [number, number] = [Math.max(0, top - over) * (over ? 0.5 : 1), Math.max(0, under - foot) * (under < (h1 - h0) * H ? 0.5 : 1)];
               if (b.end <= h0 * 60 || b.start >= h1 * 60) return null;
               const r = b.item, i = Number(r.__i);
-              return <Block key={String(r.key ?? r.id ?? i)} ctx={ctx} r={rows[i]} index={i} date={d} start={b.start} end={Math.min(b.end, h1 * 60)} mins={Math.max(15, Number(r[mk]) || 60)} col={b.col} cols={b.cols} top={top} room={room} color={hue(r[ck])} drag={drag} setDrag={setDrag} />;
+              return <Block key={String(r.key ?? r.id ?? i)} ctx={ctx} r={rows[i]} index={i} date={d} start={b.start} from={Math.max(b.start, h0 * 60)} end={Math.min(b.end, h1 * 60)} mins={Math.max(15, Number(r[mk]) || 60)} col={b.col} cols={b.cols} top={top} room={room} color={hue(r[ck])} drag={drag} setDrag={setDrag} />;
             })}
             {d === today && nowMin >= h0 * 60 && nowMin < h1 * 60 ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: ((nowMin - h0 * 60) / 60) * H, height: 2, backgroundColor: c.danger }} /> : null}
           </View>

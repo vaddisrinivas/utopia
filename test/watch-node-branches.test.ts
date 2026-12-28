@@ -1,6 +1,10 @@
 // The tree the watch draws for every component it knows, and for those it doesn't.
 import { describe, expect, it, vi } from "vitest";
+import { readdirSync } from "node:fs";
 import { CATALOG_ID } from "@utopia/runtime/package";
+import words from "@utopia/runtime/watchWords.json";
+
+const LANGS = readdirSync("src/shell/strings/words").map((f) => f.replace(".json", "")).filter((l) => l.length === 2);
 
 const store: Record<string, string> = {};
 vi.stubGlobal("host", { get: (k: string) => store[k] ?? null, set: (k: string, v: string) => void (store[k] = v), now: () => 0, random: () => 0, fetch: () => undefined });
@@ -46,6 +50,17 @@ describe("the watch's tree", () => {
     const list = { id: "root", component: "List", children: { path: "/rows" }, item: { title: "name", sub: "at", meta: ["at", { field: "n" }, "none"] }, primary: { label: P("do"), action: tap("x") }, actions: [{ label: "More", action: tap("more") }] };
     expect((await draw([list], { rows: [{ name: "Ann", at: "noon", n: 2, do: "Done" }] })).rows).toEqual([{ node: { t: "col", kids: [{ t: "text", text: "Ann", style: "plain" }, { t: "text", text: "noon · 2", style: "caption" }] }, acts: [{ label: "Done", ev: expect.any(Number) }] }]);
     expect((await draw([{ ...list, primary: undefined, actions: [{ label: "Delete", danger: true, action: tap("del") }] }], { rows: [{ name: "Ann" }] })).rows[0].acts).toEqual([]);
+  });
+  it("says in the watch's language what a part is that only the phone draws, never by its name in the code", async () => {
+    const said = async (component: string) => (await draw([{ id: "root", component }])).text, langs = Object.keys(words.lang), all = Object.keys(words.lang.ar);
+    expect([await said("ChoicePicker"), await said("Plot"), await said("QR")]).toEqual(["Choice: open on your phone", "Chart: open on your phone", "Open this on your phone"]);
+    try {
+      store.lang = "de-AT"; expect(await said("ChoicePicker")).toBe("Auswahl: auf dem Handy öffnen");
+      store.lang = "xx"; expect(await said("ChoicePicker")).toBe("Choice: open on your phone");
+    } finally { delete store.lang; }
+    expect(langs.sort()).toEqual(LANGS.filter((l) => l !== "en").sort());
+    for (const l of langs) expect([l, Object.keys((words.lang as O)[l])]).toEqual([l, all]);
+    expect(Object.values(words.what).filter((x) => !all.includes(x))).toEqual([]);
   });
   it("reads an icon button by its spoken label, not the icon's name", async () => {
     expect(await draw([{ id: "root", component: "Button", child: "i", action: tap("x"), "@accessibility": { label: "Share tasks" } }, { id: "i", component: "Icon", name: "share-variant-outline" }])).toMatchObject({ t: "button", label: "Share tasks", icon: "share-variant-outline" });

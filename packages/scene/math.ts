@@ -4,23 +4,12 @@ export type Quat = [number, number, number, number]; // x, y, z, w
 export type Pose = { position: Vec3; rotation: Quat; scale: Vec3 };
 export const ID_QUAT: Quat = [0, 0, 0, 1];
 export const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-export const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const qmul = (a: Quat, b: Quat): Quat => [
   a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
   a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
 ];
 export const qinv = (q: Quat): Quat => [-q[0], -q[1], -q[2], q[3]]; // unit quaternions
 export const rotate = (q: Quat, v: Vec3): Vec3 => { const p = qmul(qmul(q, [v[0], v[1], v[2], 0]), qinv(q)); return [p[0], p[1], p[2]]; };
-export const quatYaw = (yaw: number): Quat => [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)];
-/** Euler degrees (x, y, z order as three.js XYZ) of a quaternion. */
-export function toEulerDeg(q: Quat): Vec3 {
-  const [x, y, z, w] = q, d = 180 / Math.PI;
-  const sy = Math.max(-1, Math.min(1, 2 * (w * y + x * z)));
-  const ey = Math.asin(sy);
-  const ex = Math.atan2(2 * (w * x - y * z), 1 - 2 * (x * x + y * y));
-  const ez = Math.atan2(2 * (w * z - x * y), 1 - 2 * (y * y + z * z));
-  return [ex * d, ey * d, ez * d].map((n) => Math.round(n * 1e6) / 1e6) as Vec3;
-}
 /** child expressed in the parent's space -> in the parent's parent's space. */
 export function compose(parent: Pose, child: Pose): Pose {
   const p = rotate(parent.rotation, [child.position[0] * parent.scale[0], child.position[1] * parent.scale[1], child.position[2] * parent.scale[2]]);

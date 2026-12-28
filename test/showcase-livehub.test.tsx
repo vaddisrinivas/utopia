@@ -47,7 +47,7 @@ describe("chat", () => {
     expect(t.data().ui.draft).toBe("");
     await t.call("react_up", { id: sent.id, n: 0 });
     await t.call("react_up", { id: sent.id, n: 1 });
-    expect(t.data().messages.find((m) => m.id === sent.id)!.up).toBe(2);
+    expect((t.data() as unknown as { view: { msgs: { id: string; up: number }[] } }).view.msgs.find((m) => m.id === sent.id)!.up, "each tap is an entry; the list shows them added up").toBe(2);
     expect(t.rt.failures).toEqual([]);
   });
   it("an empty draft sends nothing, and a voice note is kept when the recording stops", async () => {

@@ -84,7 +84,7 @@ function setTheme() {
 }
 function setView(v, quiet) {
   const d3 = v === "3d";
-  if (d3 && !v3) return void ensure3d().then((ok) => ok && setView("3d", quiet));
+  if (d3 && !v3) return ensure3d().then((ok) => ok && setView("3d", quiet));
   c2.hidden = d3;
   c3.hidden = !d3;
   if (!quiet) {
@@ -168,8 +168,8 @@ function hub() {
     "hubscreen",
   );
   screen.querySelectorAll(".gcard").forEach((b) => (b.onclick = () => open(games[+b.dataset.g].id)));
-  $("hub-view").onclick = () => {
-    setView(app.d3 ? "2d" : "3d");
+  $("hub-view").onclick = async () => {
+    await setView(app.d3 ? "2d" : "3d");
     hub();
   };
   $("hub-sound").onclick = () => {
@@ -204,13 +204,15 @@ function open(id, again = false) {
 }
 function over() {
   const S = app.S;
+  S.carded = true;
   app.screen = "over";
+  const current = () => app.S === S && app.screen === "over"; // Play again or All games may come before the scores do
   finish(app.game.id, S.score).then(async (isBest) => {
     app.newBest = isBest;
     app.bests = await loadBests();
     sub();
     const top = await topScores();
-    card(over.html(top));
+    if (current()) card(over.html(top));
   });
   card(over.html([]));
 }
@@ -218,7 +220,7 @@ over.html = (top) => {
   const S = app.S, g = app.game;
   const won = app.beat && S.score > app.beat;
   return `<div class="card over"><div class="kick">${won ? "Challenge beaten" : app.newBest ? "New best" : "Game over"}</div><div class="big">${S.score}</div><div class="small">Best ${best()} · longest streak ${S.maxCombo}${app.beat ? ` · to beat ${app.beat}` : ""}</div>
-    ${top.length ? `<ol class="top">${top.slice(0, 5).map((t) => `<li class="${t.me ? "me" : ""}"><span>${esc(t.name)}</span><b>${t.value}</b></li>`).join("")}</ol>` : ""}
+    ${top.length ? `<ol class="top">${top.slice(0, 5).map((t) => `<li class="${t.me ? "me" : ""}"><span>${esc(t.name)}</span><b>${esc(t.value)}</b></li>`).join("")}</ol>` : ""}
     <div class="row"><button class="primary" id="again">Play again</button><button id="challenge">Challenge a friend</button>${app.solo ? "" : '<button id="home">All games</button>'}</div>
     <p class="note">${esc(g.name)} · ${g.input.kind === "tap" ? "tap" : g.input.kind === "hold" ? "hold" : "tap a lane"}</p></div>`;
 };
@@ -256,6 +258,7 @@ function help() {
 function pause() {
   if (app.screen !== "play" || !app.S.started || app.S.over) return;
   app.paused = true;
+  release(app.S); // the finger or key may be let go while paused
   app.screen = "pause";
   show(`<div class="card"><h2>Paused</h2><div class="row"><button class="primary" id="go">Resume</button><button id="rules">How to play</button>${app.solo ? "" : '<button id="home">All games</button>'}</div></div>`, "overlay");
   $("go").onclick = resume;
@@ -264,8 +267,9 @@ function pause() {
 }
 function resume() {
   app.paused = false;
-  app.screen = app.S.over ? "over" : "play";
+  app.screen = "play"; // a run that ended meanwhile gets its card from the loop, once
   show("");
+  if (app.S.carded) (app.screen = "over"), card(over.html([])); // it had it already: show it again
 }
 
 // ---------- input
@@ -294,7 +298,7 @@ stage.addEventListener("pointerdown", (e) => {
   if (!S) return;
   let lane = 0;
   if (app.game.input.kind === "lanes") {
-    const r = stage.getBoundingClientRect(), x = app.d3 && v3 ? v3.pickX(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)) : v2.pickX(e.clientX - r.left);
+    const r = stage.getBoundingClientRect(), x = v3 && !c3.hidden ? v3.pickX(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)) : v2.pickX(e.clientX - r.left);
     lane = nearestLane(x);
   }
   down(lane);
@@ -364,6 +368,7 @@ $("btn-ql").onclick = async () => {
   document.body.append(a);
   a.click();
   a.remove();
+  setView(app.d3 ? "3d" : "2d", true);
 };
 
 // ---------- the loop
@@ -410,7 +415,7 @@ function draw() {
   hud();
   const frame = view(S);
   frame.items.push(...fx.items());
-  if (app.d3 && v3 && !c3.hidden) v3.draw(frame, frame.items, app.th, fx.shake);
+  if (v3 && !c3.hidden) v3.draw(frame, frame.items, app.th, fx.shake);
   else if (!c2.hidden) v2.draw(frame, app.th, fx.shake);
 }
 let last = 0, raf = 0;

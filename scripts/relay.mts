@@ -61,7 +61,7 @@ const stored = (d: string) => { try { return readdirSync(d).filter((f) => f.ends
 /** Writes a file atomically (a temp file, then a rename: a crash leaves the old file whole), after the quota check. */
 // Running totals, counted once from disk on the first write after start and kept by put/drop, so a write never lists the whole store.
 let usage: { bytes: number; spaces: number } | undefined;
-const counted = () => (usage ??= { bytes: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).reduce((t, f) => t + sizeOf(f), 0), spaces: [dir, `${dir}/hooks`, `${dir}/pub`].flatMap(stored).length });
+const counted = () => { if (!usage) { const all = [dir, `${dir}/hooks`, `${dir}/pub`, `${dir}/push`].flatMap(stored); usage = { bytes: all.reduce((t, f) => t + sizeOf(f), 0), spaces: all.length }; } return usage; };
 function put(path: string, data: string) {
   const was = sizeOf(path), n = Buffer.byteLength(data), u = counted(), fresh = !existsSync(path);
   if (fresh && u.spaces >= MAX_SPACES) throw new Refuse("this relay has reached its limit of stored spaces, hooks and pages", 507);
@@ -211,6 +211,11 @@ function pushSenders() {
 const publicUrl = (u: string) => { try { return !fwdRefusal(u, new URL(u).origin, []); } catch { return false; } };
 const publicAgent = new HttpsAgent({ lookup: publicOnly as never });
 const goodSub = (s: unknown) => { const x = s as Record<string, unknown>; return x?.kind === "web" ? typeof x.endpoint === "string" && publicUrl(x.endpoint) && typeof (x.keys as Record<string, unknown>)?.p256dh === "string" && typeof (x.keys as Record<string, unknown>)?.auth === "string" : (x?.kind === "apns" || x?.kind === "fcm") && typeof x.token === "string" && x.token.length < 512; };
+/** Takes the dead addresses out of the record as it is now: the device may have registered again while this was sent. */
+function dropGone(id: string, had: PushRec, alive: unknown[]) {
+  const same = (l: unknown[]) => new Set(l.map((s) => JSON.stringify(s))), left = same(alive), was = same(had.dev.subs), now = read<PushRec>(pushFile(id), "push") ?? had;
+  put(pushFile(id), JSON.stringify({ ...now, dev: { ...now.dev, subs: now.dev.subs.filter((s) => left.has(JSON.stringify(s)) || !was.has(JSON.stringify(s))) } }));
+}
 async function pushRoute(c: Context, id: string) {
   const req = c.req.raw;
   let b: { lock?: unknown; subs?: unknown; quiet?: unknown; box?: unknown; urgent?: unknown };
@@ -228,7 +233,7 @@ async function pushRoute(c: Context, id: string) {
   if (!had) return reply(c, 404, { error: "no such device" });
   if (typeof b.box !== "string" || !/^[0-9a-f]{120,}$/.test(b.box) || b.box.length > 8192) return reply(c, 400, { error: "box" });
   const r = await deliver(had.dev, b.box, pushSenders(), { urgent: b.urgent === true });
-  if (r.pruned) put(pushFile(id), JSON.stringify({ lock: had.lock, dev: r.device }));
+  if (r.pruned) dropGone(id, had, r.device.subs);
   return reply(c, 200, { sent: r.sent, pruned: r.pruned, ...(r.skipped && { skipped: r.skipped }) });
 }
 // --- end push ---
@@ -371,10 +376,15 @@ app.get("/signal/:room{[0-9a-f]{32}}/:box{(h|[0-9a-f]{16})}", async (c) => {
 // goes through the agent gate, and secrets are scrubbed from the answer. The relay offers no capabilities of its own: a job's `code` runs in the sandbox and may fetchWith a secret. ---
 const jobsFile = () => process.env.RELAY_JOBS, jobsState = () => join(dir, "jobs-state.json");
 const readJobs = (): AgentJob[] => { try { const j = JSON.parse(readFileSync(jobsFile()!, "utf8")); return Array.isArray(j) ? j : []; } catch { return []; } };
+/** A small map in one file, read again at each use: a webhook and a timed pass at once never write back each other's older copy. */
+const fileMap = (path: string, what: string) => {
+  const all = () => read<Record<string, string>>(path, what) ?? {};
+  all(); // a damaged one stops here, before anything runs
+  return { get: (k: string) => all()[k] ?? null, set: (k: string, v: string | undefined) => put(path, JSON.stringify({ ...all(), [k]: v })) };
+};
 const jobDeps = (): Deps => {
-  const m = read<Record<string, string>>(jobsState(), "job state") ?? {};
   return {
-    store: { get: (k) => m[k] ?? null, set: (k, v) => { m[k] = v; put(jobsState(), JSON.stringify(m)); } },
+    store: fileMap(jobsState(), "job state"),
     exec: async (cap) => ({ ok: false, text: `this relay runs no capability (${cap}) of its own` }),
     secrets: (n) => process.env[`RELAY_SECRET_${n}`], log: (l) => say("info", "job", { line: l }), gate: agentGate,
   };
@@ -386,9 +396,8 @@ type AgentJob = Job & { agent?: { name: string; grants: string[]; callsPerDay?: 
 const RELAY_WS = "relay";
 const stateShim = () => {
   if (typeof window !== "undefined") return;
-  const f = join(dir, "agent-state.json"), m = read<Record<string, string>>(f, "agent state") ?? {};
-  const save = () => put(f, JSON.stringify(m));
-  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v; save(); }, removeItem: (k: string) => { delete m[k]; save(); } } });
+  const m = fileMap(join(dir, "agent-state.json"), "agent state");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: m.get, setItem: m.set, removeItem: (k: string) => m.set(k, undefined) } });
 };
 const webExec = async (cap: string, args: unknown, d: Deps) => {
   const a = (args ?? {}) as { url?: string; secret?: string; body?: unknown };

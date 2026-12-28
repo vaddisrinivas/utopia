@@ -1,7 +1,7 @@
 # workspace — Workspace
 
 ## data
-start #6a1a3e0db7 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object $me:object view:object
+start #174d155b92 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object ui:object $me:object view:object
 computed /view/ws/open = 3
 computed /view/ws/byStage = [{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
 computed /view/ws/byCat = [{"label":"Events","value":645},{"label":"Tools","value":90}]
@@ -14,7 +14,7 @@ computed /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C�
 computed /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
 reload same; reopen same
 without /tasks: filled
-migrate 0→1: /$golden = 46; /$version = 1
+migrate 0→1: /$golden = 49; /$version = 1
 newer data kept: 2
 
 ## screen home
@@ -55,7 +55,7 @@ newer data kept: 2
     Column#ta
       TextField#ta_t label="New task" variant="shortText" value=""
       TextField#ta_o label="Owner" variant="shortText" value=""
-      TextField#ta_d label="Due (YYYY-MM-DD)" variant="shortText" value=""
+      DateTimeInput#ta_d label="Due" enableDate=true value=""
       Button#ta_b action=ws_task_add{} variant="primary"
         Text#ta_b_t text="Add"
     Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
@@ -84,7 +84,7 @@ newer data kept: 2
     TimeGrid#cg days="3" data=[{"date":"2026-12-16","id":"e1","mins":30,"notes":"Dai…#984aeba56f dateKey="date" timeKey="time" startHour=7 endHour=21 @accessibility={"label":"Calendar"}
     Column#ca
       TextField#ca_t label="Title" variant="shortText" value=""
-      TextField#ca_d label="Date (YYYY-MM-DD)" variant="shortText" value=""
+      DateTimeInput#ca_d label="Date" enableDate=true value=""
       TextField#ca_h label="Time" variant="shortText" value="09:00"
       Button#ca_b action=ws_event_add{} variant="primary"
         Text#ca_b_t text="Add"
@@ -206,10 +206,8 @@ ws_dictate button={} native=[["dictate",null]]
   /ws/heard = "two lattes and a croissant"
 ws_drop button={} native=[["dropFile",{}]]
   headless ok "Done" #6a6ce65afc
-ws_event_add button={} toast=["Event added"]
-  /events = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#295905449b
-  /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#233b701123
-  headless ok "Event added" #0509e26048
+ws_event_add button={} toast=["Add a title"]
+  headless ok "Add a title" #6a6ce65afc
 ws_event_del button={"id":"e1"}
   /events = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
   /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#ab26a73b4a
@@ -226,10 +224,8 @@ ws_ics_in button={} toast=["No file picked"] native=[["pickFile",{"text":true}]]
   /ws/picked/uri = "file:///docs/a.pdf"
 ws_ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"workspace.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSC…#c67084b315
 ws_mail button={} native=[["email",{"body":"","subject":"Workspace summary"}]]
-ws_money_add button={} toast=["Entry added"]
-  /ledger = [{"amount":0,"at":"2026-03-14T15:09:26.000Z","cat":"",…#1a4d720c4f
-  /view/ws/byCat = [{"label":"","value":0},{"label":"Events","value":645}…#3ce6be6810
-  headless ok "Entry added" #c5e11878fb
+ws_money_add button={} toast=["Enter an amount"]
+  headless ok "Enter an amount" #6a6ce65afc
 ws_money_del button={"id":"m1"}
   /ledger = [{"amount":600,"cat":"Events","date":"2026-12-05","id"…#d95259d9a6
   /view/ws/in = 0
@@ -248,7 +244,7 @@ ws_person_del button={"id":"c1"}
   headless ok "There was nothing to remove" #6a6ce65afc
 ws_person_mail button={"id":"c1"} native=[["email",{"subject":"Hello"}]]
 ws_person_pick button={} native=[["pickContact",null]]
-  /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#597cc05fc5
+  /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#98730dffeb
   /view/ws/people = 4
   /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nTEL:+15550…#b2e72c168e
   /ws/contact/email = "ada@example.com"
@@ -256,14 +252,8 @@ ws_person_pick button={} native=[["pickContact",null]]
   /ws/contact/phone = "+15550100"
 ws_person_show button={"id":"c1"}
   headless ok "Done" #a524a88daa
-ws_task_add button={} toast=["Task added"]
-  /tasks = [{"at":"2026-03-14T15:09:26.000Z","due":"","id":"00000…#b686fdabd5
-  /view/ws/byStage/0/label = "Todo"
-  /view/ws/byStage/0/value = 3
-  /view/ws/byStage/1/label = "Doing"
-  /view/ws/byStage/1/value = 1
-  /view/ws/open = 4
-  headless ok "Task added" #e8844604b0
+ws_task_add button={} toast=["Add a title"]
+  headless ok "Add a title" #6a6ce65afc
 ws_task_count button={} toast=["Points counted"] native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
   headless ok "Points counted" #6a6ce65afc
 ws_task_del button={"id":"k1"}
@@ -284,7 +274,7 @@ ws_toggle_edit button={}
   /ws/edit = true
   headless ok "Done" #0bb6094914
 
-## expressions ×35
+## expressions ×38
 {"@call":"concat","args":{"values":[{"@pat…#db0d37c2eb → "T"
 {"@call":"concat","args":{"values":[{"@pat…#cb4fda6964 → " "
 {"@call":"eq","args":{"a":{"@path":"/$even…#f69b13fc93 → false
@@ -297,8 +287,8 @@ ws_toggle_edit button={}
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"people"}} → false
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"share"}} → false
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"tasks"}} → false
+{"@call":"first","args":{"value":{"@path":"/ui/span"}}} → "3"
 {"@call":"first","args":{"value":{"@path":"/ws/m/kind"}}} → "Expense"
-{"@call":"first","args":{"value":{"@path":"/ws/span"}}} → "3"
 {"@call":"formatString","args":{"value":"${amount}"}} → ""
 {"@call":"formatString","args":{"value":"B…#49d7c72c9b → "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
 {"@call":"formatString","args":{"value":"O…#db127f9cfd → "Open tasks: 3\nNet money: 1665\n\n"
@@ -311,8 +301,11 @@ ws_toggle_edit button={}
 {"@call":"if","args":{"condition":{"@call"…#70815d0c1c → "3 open"
 {"@call":"importIcs","args":{"date":"date"…#52e14c4d90 → {"events":[{"date":"2026-12-16","id":"e1","min…#84a8b6222c
 {"@call":"isEmpty","args":{"value":{"@path…#6880be9fe9 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ws/e/title"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#2594e41e5b → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ws/t/title"}}} → true
 {"@call":"length","args":{"value":{"@path":"/people"}}} → 3
+{"@call":"not","args":{"value":{"@call":"g…#a2421faf3b → true
 {"@call":"sub","args":{"a":{"@call":"lengt…#143c339549 → 3
 {"@call":"sub","args":{"a":{"@path":"/view…#4dc67e6dfc → 1665
 {"@call":"sum","args":{"field":"amount","l…#9aa30bb351 → 735

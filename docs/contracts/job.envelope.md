@@ -6,7 +6,7 @@
 | --- | --- |
 | id | `job.envelope` |
 | version | **1.0.0** |
-| owner | `packages/runner/pipeline.ts` |
+| owner | `packages/sync/jobs.ts` |
 | carried by | a pipeline run sent to another of the person's devices through the relay, sealed to its key |
 | schema | [1.0.0](job.envelope/1.0.0.schema.json) · [latest](job.envelope/latest.schema.json) · `https://apps.thetechcruise.com/contracts/job.envelope/1.0.0.schema.json` |
 | goldens | `contracts/goldens/job.envelope/` |

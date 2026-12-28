@@ -97,7 +97,8 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
 
   /// Saves the room (ARWorldMap) under the scene's persist key; `done(false)` when there is no key or the session hasn't mapped enough yet.
   func saveWorld(_ done: @escaping (Bool) -> Void) {
-    guard let p = spec.persist else { return done(false) }
+    // tracking is only normal once a saved room is recognised, so its good map is never replaced by a strange one. How much is mapped doesn't matter: a small room stays "limited"
+    guard let p = spec.persist, let frame = arView.session.currentFrame, case .normal = frame.camera.trackingState, frame.worldMappingStatus != .notAvailable else { return done(false) }
     arView.session.getCurrentWorldMap { map, _ in
       guard let map = map else { return done(false) }
       done((try? ArWorldStore.save(map, key: p.key, scope: p.scope)) != nil)
@@ -124,6 +125,7 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
       holder.components.set(IdsComponent(ids: ids))
       parent.addChild(holder)
       if !self.spec.bodies.isEmpty {
+        ArPhysics.gravity(self.spec.gravity, on: parent)
         let set = ArPhysics.apply(self.spec.bodies, ids: ids, to: holder)
         if set.contains(where: { id in self.spec.bodies.first { $0.id == id }?.body == "dynamic" }) { parent.addChild(ArPhysics.floor()) } // something falls: it lands on the anchor's level
       }
@@ -136,7 +138,7 @@ class UtopiaArView: ExpoView, ARSessionDelegate {
   /// Tap: a node of what is placed reports its id; a surface places (or moves) the "plane" file there.
   @objc private func tapped(_ g: UITapGestureRecognizer) {
     let point = g.location(in: arView)
-    if let hit = arView.entity(at: point), let id = nodeId(hit) { return onTap(["id": id]) }
+    if let id = arView.hitTest(point, query: .all, mask: .all).lazy.compactMap({ self.nodeId($0.entity) }).first { return onTap(["id": id]) } // the whole model's box is hit before its parts
     guard files.contains(where: { $0.anchor == "plane" }) else { return }
     let result = arView.raycast(from: point, allowing: .existingPlaneGeometry, alignment: alignment).first ?? arView.raycast(from: point, allowing: .estimatedPlane, alignment: alignment).first
     guard let hit = result else { return status("scanning", nil) }

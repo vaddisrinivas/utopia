@@ -77,6 +77,7 @@ export const Reorder: ComponentRenderer = ({ def, node }) => {
     <View ref={(r) => void refs.current.set("root", r as unknown as Measurable)} {...pan} style={[{ position: "relative", gap: theme.space(2) }, node.style]} {...node.a11y}>
       <View role="list" style={{ gap: theme.space(3) }}>
         {kids.map((k, i) => {
+          if (path && (k as { key?: unknown } | null)?.key === "more") return k; // "500 / 1,234" under a long list (core/Surface.tsx): no row, so nothing to move
           const name = nameOf(shown[i]), mine = drag?.i === i;
           return (
             <View key={i} ref={(r) => void refs.current.set(i, r as unknown as Measurable)} role="listitem" {...(WEB && collection && host && shown[i] && typeof shown[i] === "object" ? dragProps({ app: host, collection, row: shown[i] as Record<string, unknown>, remove }) : {})} onKeyDown={keyed(i, true)} style={{ flexDirection: "row", alignItems: "center", gap: theme.space(2), opacity: mine ? 0.6 : 1, zIndex: mine ? 2 : 0, transform: mine ? [{ translateY: drag.y - drag.y0 }] : undefined }}>

@@ -30,3 +30,7 @@ An interface lets each device and data size use the right backend without app ch
 
 - L09 owns `packages/sync/storage/`; L10 owns remote/mixed and relations in the same folder (after L09); L11 owns `packages/search/` (new); L07 owns the app-data migration hook in `packages/spec/`.
 - Existing `storage.ts` stays as the TinyBase/localStorage backend behind the adapter; no key rename.
+
+## Update 2026-12-27
+
+The index is one, in memory, built when Find opens (`src/shell/sys/find.ts`). Shards, saved shards, the worker port and the pluggable embedder are removed: nothing ever turned them on, and nothing was ever saved by them.

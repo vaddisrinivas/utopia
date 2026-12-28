@@ -26,3 +26,7 @@ Option 2.
 - The slice does not resolve an anchor on a device (QR, image, ARKit/ARCore cloud anchor) and has no viewer: both are device-gated and owner-verified. Until then it is unproven on glasses or phones.
 - No payload rate limit here: the live room's own `bucket` and `MSG_MAX` apply.
 - Backward compatible: additive file; nothing in core is touched.
+
+## Update 2026-12-27
+
+`packages/scene/shared.ts` (the shared-anchor maths) is removed: no screen used it. The payload shape above still stands for whoever builds it.

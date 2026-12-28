@@ -34,7 +34,7 @@ object Phone {
   fun keep(ctx: Context, json: String) {
     if (newer(runCatching { JSONObject(json) }.getOrDefault(JSONObject()).optLong("at"), glance(ctx).optLong("at"), System.currentTimeMillis())) file(ctx).writeText(json)
     flush(ctx)
-    TileService.getUpdater(ctx).requestUpdate(TodayTile::class.java)
+    for (c in listOf(TodayTile::class.java, AppTile0::class.java, AppTile1::class.java, AppTile2::class.java, AppTile3::class.java, AppTile4::class.java, AppTile5::class.java)) TileService.getUpdater(ctx).requestUpdate(c)
     for (c in listOf(TodayCount::class.java, WaterComplication::class.java, TasksComplication::class.java)) ComplicationDataSourceUpdateRequester.create(ctx, ComponentName(ctx, c)).requestUpdateAll()
     Handler(Looper.getMainLooper()).post { shown?.invoke() }
   }
@@ -68,6 +68,9 @@ object Phone {
     }.addOnFailureListener { away() }
   }
 
+  /** Asks the relay didn't get answered, taken back when it ends: the phone link sends them. */
+  fun again(ctx: Context, asks: List<String>) { if (asks.isNotEmpty()) synchronized(this) { queue(ctx).appendText(asks.joinToString("\n", postfix = "\n")) }; flush(ctx) }
+
   /** Drops the ask the phone has answered. */
   fun answered(ctx: Context, id: String) = synchronized(this) {
     val left = unanswered(queue(ctx).takeIf { it.exists() }?.readLines().orEmpty(), id) { JSONObject(it).optString("id") }
@@ -94,14 +97,17 @@ class FromPhone : WearableListenerService() {
     events.forEach { e ->
       val m = DataMapItem.fromDataItem(e.dataItem).dataMap
       if (e.dataItem.uri.path == Pad.CTL && m.containsKey("erase")) erase(this)
-      else if (e.dataItem.uri.path == Pad.CTL) { Pad.take(m, this); m.getString("mailbox")?.let { Mailbox.keep(this, it) }; m.keySet().filter { it.startsWith("sync:") }.forEach { k -> m.getString(k)?.let { Mailbox.joined(this, it) } } } // a live game's session and layout (Controller.kt), and the relay mailbox the phone paired
+      else if (e.dataItem.uri.path == Pad.CTL) { Pad.take(m, this); m.getString("mailbox")?.let { Mailbox.keep(this, it) }; m.getString("paired")?.let { Mailbox.heard(this, it) }; m.keySet().filter { it.startsWith("sync:") }.forEach { k -> m.getString(k)?.let { Mailbox.joined(this, it) } } } // a live game's session and layout (Controller.kt), and the relay mailbox the phone paired
       else m.getString("json")?.let { Phone.keep(this, it) }
     }
   }
   /** The phone is being erased (ADR 0172): everything kept here goes, then it is told so. */
   private fun erase(ctx: Context) {
-    ctx.filesDir.listFiles()?.forEach { it.deleteRecursively() }
-    listOf("alarms", "mailbox", "games").forEach { ctx.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
+    Watch.forget { // on the main thread, where taps and a workout's readings come in: none of them can write between
+      Track.drop(ctx)
+      ctx.filesDir.listFiles()?.forEach { it.deleteRecursively() }
+      listOf("alarms", "mailbox", "games").forEach { ctx.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
+    }
     Phone.keep(ctx, "{}") // the tile and complications redraw with nothing
     File(ctx.filesDir, "glance.json").delete()
     if (ctx.filesDir.list().isNullOrEmpty()) Wearable.getNodeClient(ctx).connectedNodes.addOnSuccessListener { nodes ->

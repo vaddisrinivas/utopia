@@ -108,10 +108,10 @@ test('MIRROR_PLAIN_SUBJECTS hides the named subjects from the message, and a sha
 test('the freeze check is waived on 2.8.x for exactly the 26 accepted commits, the other protected checks never', () => {
   const root = join(__dirname, '..'), dir = mkdtempSync(join(tmpdir(), 'mirror-freeze-')), step = 'freeze after v2.7.0 (ADR 0075)';
   const ids = /^FREEZE_288="(.*)"$/m.exec(readFileSync(join(root, 'scripts', 'mirror-flags.sh'), 'utf8'))![1].split(' ');
-  const waived = (list: string[], waive = `${step}=x`, version = '2.8.8') => {
+  const waived = (list: string[], waive = `${step}=x`, version = '2.8.8', name = step) => {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ version }));
     writeFileSync(join(dir, 'log'), `::error::frozen since v2.7.0:\n${list.map((c) => `  ${c} fix: a change: src/app/_layout.tsx`).join('\n')}\n`);
-    return spawnSync('bash', ['-c', `. "${join(root, 'scripts', 'mirror-flags.sh')}"; waive_parse || exit 2; waive_for "$NAME" log`], { cwd: dir, env: { ...process.env, MIRROR_WAIVE: waive, NAME: step } }).status;
+    return spawnSync('bash', ['-c', `. "${join(root, 'scripts', 'mirror-flags.sh')}"; waive_parse || exit 2; waive_for "$NAME" log`], { cwd: dir, env: { ...process.env, MIRROR_WAIVE: waive, NAME: name } }).status;
   };
   try {
     expect(new Set(ids).size).toBe(26);
@@ -124,5 +124,8 @@ test('the freeze check is waived on 2.8.x for exactly the 26 accepted commits, t
     expect(waived([...ids, 'aaaaaaaaa'], `${step}=x`, '2.8.9')).toBe(1);
     expect(waived([...ids, 'aaaaaaaaa'], 'after v2.7.0=x')).toBe(1); // a part of the name gets no further
     for (const p of ['freeze', 'core guard (ADR 0059)', 'gitleaks', 'email scan', 'brand']) expect(waived(ids, `${p}=x`), p).toBe(2);
+    expect(waived(ids, 'ADR 0059=x', '2.8.9', 'core guard (ADR 0059)')).toBe(1); // another word of a protected step's name does not open it
+    expect(waived(ids, 'ADR 0075=x', '2.8.9')).toBe(1); // the freeze check only by its whole name
+    expect(waived(ids, 'every=x', '2.8.9', 'every test')).toBe(0); // the rest as before
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1,7 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { toast } from "@utopia/core/ui";
 import { changes } from "@utopia/runtime/about";
-import { DEVICE, generate, NeedsKey, onDevice, Talk } from "@utopia/ai/ai";
+import { DEVICE, generate, Cancelled, NeedsKey, onDevice, Talk } from "@utopia/ai/ai";
 import { markStep, noSetupPath, type NoSetupPath } from "@utopia/ai/deviceModel";
 import type { Spec } from "@utopia/ai/specedit";
 
@@ -48,23 +48,26 @@ const install = (made: UtopiaPackage, pasted: boolean) => {
   if (s.was) library.keep(s.was.utopia.id, WHY); // the working version is kept before anything replaces it, even when its rev didn't move
   take({ pkg, why: s.was ? WHY : undefined }, "replace", "push"); // an id you already have asks first; Cancel comes back to the draft
 };
+const failed = (e: unknown) => {
+  if (e instanceof Talk) s.talk = e;
+  else if (!(e instanceof Cancelled)) { s.error = (e as Error).message; s.key = e instanceof NeedsKey; }
+};
 const send = async (msg: string) => {
   const ai = library.ai(), m = msg.trim();
-  if (!ai || !m || s.status || s.pend) return;
+  if (!ai || !m || s.status || s.pend) return m; // not taken: the words go back to the box
   const n = s.n, here = () => s.n === n;
   const asked = s.talk ? `${s.said.join("\n")}\n${[s.talk.say, ...s.talk.ask].join(" ")}\nAnswer: ${m}` : m; // an answer carries the question it answers
-  s = { ...s, error: "", key: false, talk: null, said: [...s.said, m] };
+  s = { ...s, blank: true, error: "", key: false, talk: null, said: [...s.said, m] };
   try { let spec = s.spec;
     const next = await generate(ai, asked, s.draft, (status) => { if (here()) { s.status = status; tell(); } }, { intent: true, spec: s.draft ? s.spec : undefined, probe: (await import("@utopia/ai/selfcheck")).probeNotes, onSpec: (sp) => (spec = sp), confirm: async (sp: Spec) => { SE = await import("@utopia/ai/specedit"); return !here() ? null : new Promise<Spec | null>((done) => { s.status = ""; s.pend = { spec: sp, asked, done }; tell(); }); } }); // confirm: the build waits for the confirm screen's buttons
     if (library.aiUrl() === DEVICE) markStep("draft");
     if (here()) s = { ...s, diff: s.draft ? changes(s.draft, next) : [], draft: next, spec: next === s.draft ? s.spec : spec };
   } catch (e) {
-    if (!here()) return;
-    if (e instanceof Talk) s.talk = e;
-    else (s.error = (e as Error).message, s.key = e instanceof NeedsKey);
+    if (here()) failed(e);
   } finally {
     if (here()) { s.status = ""; s.pend = undefined; }
   }
+  return "";
 };
 
 type Groups = ReturnType<typeof byFamily<Listing>>;
@@ -139,7 +142,7 @@ ops("create", {
   chatbot: ["Use any chatbot (no key), or go back to your key", "on:boolean", (a) => void (s.chat = !!a.on, s.blank ||= !!a.on)],
   confirmEdit: ["On the confirm screen: change the spec (remove a field, add a suggested one, rename, other family)", "kind:string arg:string", (a) => void (s.pend && (s.pend = { ...s.pend, spec: SE!.editSpec(s.pend.spec, String(a.kind ?? ""), String(a.arg ?? "")) }))],
   confirmDone: ["On the confirm screen: build from the spec (ok) or drop it, leaving the box as if unsent", "ok:boolean", (a) => { const p = s.pend; s.pend = undefined; if (!a.ok) s.said = s.said.slice(0, -1); p?.done(a.ok ? p.spec : null); }],
-  send: ["Say what the app should do, or answer a question; the draft builds or changes", "text:string", (a) => (ls().removeItem(TYPED), send(String(a.text ?? "")))],
+  send: ["Say what the app should do, or answer a question; the draft builds or changes", "text:string", (a) => (ls().removeItem(TYPED), send(String(a.text ?? ""))), "string"],
   install: ["Install the draft (or the pasted chatbot's app); an id you already have asks first", "", () => { const pasted = s.chat || !library.ai(), pkg = pasted ? s.got?.pkg : s.draft; if (pkg) install(pkg, pasted); }],
   prompt: ["Copy the prompt to paste into any chatbot", "idea:string", (a) => copy(promptText(String(a.idea ?? ""), s.draft), "Prompt copied. Paste it into a chatbot.")],
   check: ["Check the chatbot's pasted reply", "reply:string", (a) => void (s.got = parseReply(String(a.reply ?? "")))],

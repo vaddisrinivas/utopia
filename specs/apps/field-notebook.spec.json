@@ -1275,6 +1275,9 @@
    ],
    "save_asset": [
     {
+     "call": "next_free"
+    },
+    {
      "set": "/ui/cand",
      "to": {
       "name": {
@@ -3122,6 +3125,182 @@
     {
      "native": "invite"
     }
+   ],
+   "next_free": [
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/assets"
+         },
+         "where": {
+          "code": {
+           "@call": "formatString",
+           "args": {
+            "value": "FN-A${/settings/nextAsset}"
+           }
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/topNumber",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "take",
+            "args": {
+             "list": {
+              "@call": "sort",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/assets"
+                 },
+                 "above": {
+                  "code": "FN-A"
+                 },
+                 "below": {
+                  "code": "FN-A:"
+                 }
+                }
+               },
+               "by": "code",
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             },
+             "n": 1
+            }
+           },
+           "field": "code"
+          }
+         }
+        }
+       }
+      },
+      {
+       "each": [
+        1099511627776,
+        549755813888,
+        274877906944,
+        137438953472,
+        68719476736,
+        34359738368,
+        17179869184,
+        8589934592,
+        4294967296,
+        2147483648,
+        1073741824,
+        536870912,
+        268435456,
+        134217728,
+        67108864,
+        33554432,
+        16777216,
+        8388608,
+        4194304,
+        2097152,
+        1048576,
+        524288,
+        262144,
+        131072,
+        65536,
+        32768,
+        16384,
+        8192,
+        4096,
+        2048,
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+       ],
+       "do": [
+        {
+         "if": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "sort",
+              "args": {
+               "list": [
+                {
+                 "@path": "/ui/topNumber"
+                },
+                {
+                 "@call": "concat",
+                 "args": {
+                  "values": [
+                   "FN-A",
+                   {
+                    "@call": "add",
+                    "args": {
+                     "a": {
+                      "@path": "/settings/nextAsset"
+                     },
+                     "b": {
+                      "@path": "/$event/item"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ],
+               "desc": true,
+               "numeric": true,
+               "locale": "en"
+              }
+             }
+            }
+           },
+           "b": {
+            "@path": "/ui/topNumber"
+           }
+          }
+         },
+         "then": [
+          {
+           "inc": "/settings/nextAsset",
+           "by": {
+            "@path": "/$event/item"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "inc": "/settings/nextAsset"
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -3375,6 +3554,11 @@
      "type": "text",
      "path": "/settings/org"
     }
+   ],
+   "x-utopia-real": [
+    "menu",
+    "templates",
+    "questions"
    ]
   },
   "permissions": [
@@ -3802,7 +3986,7 @@
        }
       ],
       "fill": [],
-      "nav": [
+      "menu": [
        {
         "id": "home",
         "label": "Home",
@@ -3997,7 +4181,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button7",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -4247,7 +4431,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button12",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -4434,7 +4618,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button11",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -4786,7 +4970,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button16",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -5186,7 +5370,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button10",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -5391,7 +5575,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button11",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -5654,7 +5838,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button4",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -5852,7 +6036,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button13",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -6107,7 +6291,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button8",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -6378,7 +6562,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button8",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -6601,7 +6785,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button8",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -6760,7 +6944,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button2",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"
@@ -6925,7 +7109,7 @@
        "direction": "horizontal",
        "children": {
         "componentId": "button3",
-        "path": "/nav"
+        "path": "/menu"
        },
        "@accessibility": {
         "label": "Field Notebook sections"

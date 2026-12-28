@@ -164,9 +164,10 @@ export const forgetDrive = () => ((quiet = false), delete memo.folder, globalThi
 
 /** Settings' Connect (a tap, so Google's window may open). Drive becomes the folder; its first round has no base, so nothing reads as deleted. */
 export async function connectDrive(clientId: string) {
-  forgetDrive(); // maybe another Google account: find its own folder
+  const was = now;
   now = null;
-  await token(clientId, "");
+  await token(clientId, "").catch((e) => { now = was; throw e; }); // the window was closed: Drive stays as it was
+  forgetDrive(); // maybe another Google account: find its own folder
   const ls = globalThis.localStorage;
   ls.setItem("utopia:drive", clientId);
   ls.setItem("utopia:folderName", "Google Drive");

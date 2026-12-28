@@ -28,29 +28,6 @@ describe("check:pr", () => {
   it("docs are docs", () => expect(plan(["docs/a.md", "README.md"])[0][0]).toBe("docs-only"));
 });
 
-it("staging keeps the files that exist when one path in the list does not", () => {
-  put("a/x", "1"); commit("base"); put("a/x", "2"); put("a/new", "n");
-  expect(sh(`. ${HERE}/scripts/gate-steps.sh; git_add_present . a gen/missing.ts`).status).toBe(0);
-  expect(git("diff", "--cached", "--name-only")).toBe("a/new\na/x");
-});
-
-it("merge-lane does not restart the count of merges at every call", () => {
-  copy("scripts/merge-lane.sh"); put("scripts/lane.sh", "#!/bin/sh\nexit 1\n", true); put(".bin/npx", "#!/bin/sh\necho NOT MERGED\n", true); commit("base");
-  put(".home/.cache/utopia-batch/count", "7\n");
-  sh("bash scripts/merge-lane.sh X1 title");
-  expect(readFileSync(join(d, ".home/.cache/utopia-batch/count"), "utf8")).toBe("7\n");
-});
-
-it("the tools are laid over a lane for one command, which then sees a removed kit export, and are taken away again", () => {
-  put("packages/tools/kit.ts", "export const tool = 1;\n"); commit("base");
-  git("checkout", "-qb", "tools"); put("packages/tools/a.ts", 'import { tool } from "./kit";\n'); put("test/tools.test.ts", "\n"); commit("tools"); git("checkout", "-q", "master");
-  const needs = `. ${HERE}/scripts/gate-steps.sh; gate_with_tools tools sh -c 'n=$(sed -n "s/.*{ \\(.*\\) }.*/\\1/p" packages/tools/a.ts); grep -q "export const $n " packages/tools/kit.ts'`;
-  expect(sh(needs).status).toBe(0);
-  put("packages/tools/kit.ts", "export const other = 1;\n");
-  expect(sh(needs).status).toBe(1);
-  expect(["packages/tools/a.ts", "packages/tools/catalog.json", "test"].filter((f) => existsSync(join(d, f)))).toEqual([]);
-});
-
 describe("the snapshot push", () => {
   const remote = () => { put("a", "1"); commit("base"); execFileSync("git", ["init", "-q", "--bare", join(d, ".home/r.git")], { env }); git("remote", "add", "origin", join(d, ".home/r.git")); return git("rev-parse", "HEAD"); };
   const push = (c: string) => sh(`set -euo pipefail; . ${HERE}/scripts/mirror-flags.sh; push_snapshot ${c}`);
