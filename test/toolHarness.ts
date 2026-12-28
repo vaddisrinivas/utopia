@@ -31,14 +31,16 @@ for (const t of list)
       const app = toolApp(t); // the runtime's internal spec-1 shape, built in memory: the internal v1 flag below (public parsing refuses spec 1)
       expect(check(app, false, true)).toEqual([]);
       const input = await t.tests[0][0];
-      const form: Record<string, unknown> = {}; // what the form would hold: files are picked (a uri), choices are [choice]
-      for (const f of t.in) {
-        const v = input[f.name];
-        if (isBytes(v)) (mem.set(`mem:in-${f.name}`, v.data), (form[f.name] = { uri: `mem:in-${f.name}`, name: v.name }));
-        else if (Array.isArray(v) && v.every(isBytes)) form[f.name] = v.map((b, i) => (mem.set(`mem:in-${f.name}-${i}`, b.data), { uri: `mem:in-${f.name}-${i}`, name: b.name }));
-        else if (v !== undefined) form[f.name] = f.kind === "choice" ? [v] : v;
+      const comps = (app.messages[0] as unknown as { createSurface: { components: { id: string; value?: { "@path": string } }[] } }).createSurface.components;
+      const typed: Record<string, Record<string, unknown>> = { in: {} }; // what the form would hold, each value where the app's own field keeps it (a password isn't with the rest)
+      for (const [n, f] of t.in.entries()) {
+        const v = input[f.name], [, root, name] = f.kind === "file" || f.kind === "files" ? ["", "in", f.name] : comps.find((c) => c.id === `f${n}`)!.value!["@path"].split("/"); // files are picked (a uri), choices are [choice]
+        const form = (typed[root] ??= {});
+        if (isBytes(v)) (mem.set(`mem:in-${f.name}`, v.data), (form[name] = { uri: `mem:in-${f.name}`, name: v.name }));
+        else if (Array.isArray(v) && v.every(isBytes)) form[name] = v.map((b, i) => (mem.set(`mem:in-${f.name}-${i}`, b.data), { uri: `mem:in-${f.name}-${i}`, name: b.name }));
+        else if (v !== undefined) form[name] = f.kind === "choice" ? [v] : v;
       }
-      const rt = new AppRuntime(parsePackage(app, false, true), { in: form } as never, { native: async (k, a) => (k === "tool" ? runTool(t, (a as { input: Record<string, unknown> }).input, io) : undefined) });
+      const rt = new AppRuntime(parsePackage(app, false, true), typed as never, { native: async (k, a) => (k === "tool" ? runTool(t, (a as { input: Record<string, unknown> }).input, io) : undefined) });
       await rt.onAction({ version: "1.0", action: { name: "run", surfaceId: "home", sourceComponentId: "go", timestamp: "", context: {} } } as never);
       expect(rt.failures).toEqual([]);
       const out = rt.data.out as { text: string };
