@@ -201,8 +201,8 @@ describe("Food: key flows", () => {
     await rt.call("open_recipe", { id: "r5" }); // lemon herb salmon: 560 kcal a serving, serves 2
     await rt.call("recipe_log");
     expect(rows(rt, "/log").filter((l) => l.date === today).map((l) => l.name).slice(-2)).toEqual(["Banana", "Lemon herb salmon"]);
-    expect(rt.read("/view/eatenToday")).toBe(had + 105 + 560 * 2);
-    expect(rt.read("/view/leftToday")).toBe(2000 - had - 105 - 1120); // settings.kcal
+    expect(rt.read("/view/eatenToday")).toBe(had + 105 + 560); // the button says "Log a serving": one, not the whole pot
+    expect(rt.read("/view/leftToday")).toBe(2000 - had - 105 - 560); // settings.kcal
     expect(rt.read("/view/eaten")).toBe(rt.read("/view/eatenToday")); // the diary shows today
     await rt.call("lo_prev");
     expect(rt.read("/view/ldLabel")).toBe("Yesterday");

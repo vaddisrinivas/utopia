@@ -1428,7 +1428,11 @@
     },
     "readFile": {
       "args": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "format": {},
+          "text": {}
+        }
       },
       "returns": "any"
     },

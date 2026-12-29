@@ -14,9 +14,11 @@ const framed = () => Platform.OS === "web" && (globalThis.top !== globalThis.sel
 const NONE = "This link doesn't name an app and an action.";
 let l: RunLink | null = null, no = NONE;
 const go = async () => {
-  const link = l!; // the screen may be left (and `l` emptied) while the action runs
+  const link = l;
+  if (!link) return; // a second tap: it is running
+  l = null;
   if (no === "ask") agree(link.app, link.action);
-  const r = await runFromLink(link, framed());
+  const r = await runFromLink(link, framed()).catch((e: unknown) => { l ??= link; throw e; }); // it can be tried again, unless another link came
   toast(r.ok ? `${library.get(link.app)?.name} › ${actionName(link.action)}: ${r.text}` : r.text);
   router.replace("/");
 };

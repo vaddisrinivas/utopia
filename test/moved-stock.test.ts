@@ -65,3 +65,10 @@ it("a paper graded on two devices is two fewer to grade; one recipe shopped on t
   const shop: Do = (a) => a.act("shop_recipe", { id: "r", servings: 2 });
   for (const x of await apart(shipped("food"), { [DATA_VERSION]: 2, recipes: [{ id: "r", name: "Risotto", servings: 2, ingredients: [{ name: "Rice", qty: 200, unit: "g", aisle: "Other" }] }], shopping: [{ id: "a", name: "Rice", qty: 100, unit: "g", aisle: "Other", recipe: "", done: false }] }, [[0, shop], [1, shop]], (a) => a.rows("view/moved_shopping")[0].qty, 0)) expect(x).toBe(500);
 });
+
+it("grocery-run as 2.8.10 brought it counts up on this code: the same word is one line, a longer one is another", async () => {
+  const app = parsePackage(JSON.parse(execFileSync("git", ["show", "77d04bfa2:apps/grocery-run.utopia.json"], { encoding: "utf8", maxBuffer: 1e8 })), true), a = open(app, { items: [{ ...item, qty: 2 }] });
+  const add = async (name: string, qty: number) => { await a.set("/draft/name", name); await a.set("/draft/qty", qty); await a.act("quick"); };
+  await add("Rice", 3); await add("Rice cakes", 1);
+  expect(Object.fromEntries(a.rows("view/moved_items").map((r) => [r.name, r.qty]))).toEqual({ Rice: 5, "Rice cakes": 1 });
+});

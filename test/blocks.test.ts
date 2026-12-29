@@ -62,3 +62,7 @@ describe("workflow blocks", () => {
     expect((parseText(flowsYaml(flows)) as { ui: unknown }[])[0]!.ui).toEqual(a.ui);
   });
 });
+it("a list trigger that names no event stays one for changes", () => {
+  const a = { alias: "x", mode: "single", triggers: [{ trigger: "state", entity_id: "a/l" }], actions: [{ action: "notify", data: { message: "m" } }] };
+  expect(round(a).triggers).toEqual([{ trigger: "state", entity_id: "a/l", event: "changed" }]);
+});

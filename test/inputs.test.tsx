@@ -119,3 +119,17 @@ describe("DateTimeInput on Android", () => {
     expect(when(processor)).toBe("2031-05-17");
   });
 });
+
+it("DateTimeInput shows a bare day as that day here, and Tomorrow is the next day also when the clocks change", async () => {
+  const was = process.env.TZ, dt = (extra: object) => [{ id: "root", component: "DateTimeInput", label: "When", value: { "@path": "/when" }, enableDate: true, ...extra }];
+  process.env.TZ = "America/New_York";
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T04:30:00Z") }); // 00:30 on a day of 25 hours
+  try {
+    await mount(dt({ enableTime: true }), { when: "2026-12-28" });
+    expect(screen.queryByText(/Dec 28/)).not.toBeNull();
+    cleanup();
+    const p = await mount(dt({ quick: true }), { when: "" });
+    await act(async () => void fireEvent.click(screen.getByText("Tomorrow")));
+    expect(p.getSurface("s")!.data.when).toBe("2026-11-02");
+  } finally { vi.useRealTimers(); if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});

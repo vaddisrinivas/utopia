@@ -129,7 +129,8 @@ describe("3: what the old screens did", () => {
   });
   it("History: the pin's refusal stays on screen as a banner", async () => {
     const rt = run("history", { id: "nope" });
-    await fire(rt, "restore", { at: 1, app: true });
+    await fire(rt, "restore", { at: 1 });
+    await fire(rt, "confirm"); // it asks first
     expect(ids(rt.data.error)).toMatch(/msg/);
     expect(ids(SYSTEM.history.app)).toContain('"componentId":"banner","path":"/error"');
   });

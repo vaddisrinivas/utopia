@@ -5,6 +5,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Frame from "../src/games/Frame.dom";
 
+let show: (ui: unknown) => void; // what the host's bar shows
+vi.mock("../src/games/liveHost", async (orig) => { const real = await orig<typeof import("../src/games/liveHost")>(); return { ...real, liveFor: (o: Parameters<typeof real.liveFor>[0]) => ((show = o.ui as never), real.liveFor(o)) }; });
+
 const open = async (call = vi.fn(async () => ({ utopia: 1, id: 1, value: "ok" })), allow = "", shell?: string) => {
   URL.createObjectURL = vi.fn(() => "blob:null/frame");
   URL.revokeObjectURL = vi.fn();
@@ -104,4 +107,16 @@ describe("the game's iframe", () => {
     expect(down.mock.calls).toEqual([[{ utopia: 1, id: 1, value: 7 }, "*"]]);
     vi.useRealTimers();
   });
+});
+
+it("Copy link says whether the link was copied", async () => {
+  await open();
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  await act(async () => show({ code: "ABCD", link: "https://a.example/j", players: [], asks: [] }));
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Copy link" })));
+  expect(writeText).toHaveBeenCalledWith("https://a.example/j");
+  writeText.mockRejectedValueOnce(new Error("no"));
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Copied" })));
+  expect(screen.getByRole("button", { name: "Couldn't copy that" })).toBeTruthy();
 });

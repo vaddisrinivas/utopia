@@ -13,13 +13,13 @@ const titleOf = (p: Page) => plainOf(((Object.values(p.properties).find((v) => v
 const kindOf = (t: string): ViewType => (VIEW_TYPES.find((v) => v === t.replace(/View$/, "").toLowerCase()) ?? "table");
 const viewOf = (v: ViewSpec, i: number): View => ({ id: `v${i + 1}`, name: v.name, type: kindOf(v.type), ...((v.props ?? {}) as object) });
 const stamp = () => new Date().toISOString();
-const base = (id: string, title: string, icon: string, children: Block[]): Row => ({ id, icon, title, body: blocksToMd(children), children, tags: [], pinned: false, locked: false, photo: "", remind: "", updated: stamp(), created: stamp(), folder: "", color: "", sketch: "", archived: false, trashed: false, parent: "" });
+const base = (id: string, title: string, icon: string, children: Block[], from?: Page): Row => ({ id, icon, title, body: blocksToMd(children), children, tags: [], pinned: false, locked: false, photo: "", remind: "", updated: from?.last_edited_time || stamp(), created: from?.created_time || stamp(), folder: "", color: "", sketch: "", archived: false, trashed: false, parent: "" });
 
 /** The notes a Notion export makes: one per page, one per database. `taken` ids are not reused. */
 export function notionToNotes(x: NotionExport, taken: ReadonlySet<string> = new Set()): Row[] {
   const fresh = (id: string) => (taken.has(id) ? newId() : id);
   return [
-    ...x.pages.map((p) => base(fresh(p.id), titleOf(p), p.icon?.type === "emoji" ? p.icon.emoji : "", structuredClone(p.children ?? []))),
+    ...x.pages.map((p) => base(fresh(p.id), titleOf(p), p.icon?.type === "emoji" ? p.icon.emoji : "", structuredClone(p.children ?? []), p)),
     ...x.databases.map(({ database, rows, views }) => {
       const b = { ...make("child_database"), child_database: { title: plainOf(database.title), views: (views ?? [{ name: "Table", type: "TableView" as const }]).map(viewOf), database: { schema: structuredClone(database), rows: structuredClone(rows) } } } as unknown as Block;
       return base(fresh(database.id), plainOf(database.title) || "Untitled", database.icon?.type === "emoji" ? database.icon.emoji : "🗄️", [b]);

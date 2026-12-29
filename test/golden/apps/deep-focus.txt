@@ -1,7 +1,7 @@
 # deep-focus — Deep Focus
 
 ## data
-start #9857659b19 sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object tally:[0] $me:object
+start #5417b2e3cf sessions:[15] tasks:[4] cfg:object draft:object ui:object view:object tally:[0] $me:object
 computed /view/today = 0
 computed /view/week = 0
 computed /view/otherToday = 0
@@ -19,6 +19,7 @@ computed /view/cfgTag = "Writing"
 computed /view/curName = "No task"
 computed /view/curTag = "Writing"
 computed /view/tag = "Writing"
+computed /view/label0 = "Ready when you are"
 computed /view/label = "Ready when you are"
 computed /view/on = "Pick a task below, or just start a block."
 computed /view/tasks = [{"done":false,"id":"t1","name":"Draft chapter 3","rou…#36a5aec068
@@ -27,6 +28,7 @@ computed /view/histMins = 575
 computed /view/histHead = "All sessions · 575 min"
 computed /view/counted = [{"done":false,"id":"t1","name":"Draft chapter 3","rou…#36a5aec068
 computed /view/apart = []
+computed /view/len = 25
 reload same; reopen same
 without /sessions: filled
 migrate 0→1: /$golden = 42; /$version = 1
@@ -44,14 +46,17 @@ newer data kept: 2
           Text#h1 text="## Deep Focus"
           Text#h2 text="Ready when you are"
           Text#h3 text="⏳ 9.6 h total · 15 sessions"
-    Countdown#cd label="No timer running" to="" action=timeup{}
+    Countdown#cd label="No timer running" to="" action=timeup{} visible=false
     Progress#round label="Round 2 of 4 · long break of 15 min after round 4" value=2 max=4
+    TextField#note label="Intention for this block" variant="shortText" value="" placeholder="Finish chapter 3 draft" visible=true
     Row#btns align="center" justify="spaceBetween"
-      Button#b_go action=start{} variant="primary"
+      Button#b_go action=start{} variant="primary" visible=true
         Text#b_go_t text="▶ Focus"
-      Button#b_stop action=stop{}
-        Text#b_stop_t text="Stop"
-      Button#b_fin action=finish{}
+      Button#b_pause action=pause{} variant="primary" visible=false
+        Text#b_pause_t text="Pause"
+      Button#b_stop action=stop{} visible=false
+        Text#b_stop_t text="Stop, don't log"
+      Button#b_fin action=finish{} visible=false
         Text#b_fin_t text="Finish & log"
     Confetti#party when=0
     Row#btns2 align="center" justify="spaceBetween"
@@ -59,16 +64,15 @@ newer data kept: 2
         Text#b_log_t text="Log manually"
       Button#b_share action=share{} variant="borderless"
         Text#b_share_t text="Share"
-    Text#pair text="Pomo Rounds added 0 min today and 0 min this week." variant="caption"
+    Text#pair text="Pomo Rounds added 0 min today and 0 min this week." variant="caption" visible=true
     Row#stats align="stretch"
       Stat#st_today label="Today (all apps)" value=0 caption="min"
       Stat#st_week label="7 days (all apps)" value=0 caption="min"
       Stat#st_open label="Open tasks" value=3
-    TextField#note label="Intention for this block" variant="shortText" value="" placeholder="Finish chapter 3 draft"
     Text#tasks_h text="### Tasks"
     Text#on text="Pick a task below, or just start a block." variant="caption"
     Row#task_add align="center"
-      TextField#tname label="New task" variant="shortText" value="" placeholder="e.g. Outline talk" weight=1
+      TextField#tname label="New task" variant="shortText" value="" placeholder="e.g. Outline talk" weight=1 onSubmit={"event":{"name":"taskAdd"}}
       Button#tadd action=taskAdd{} variant="primary"
         Text#tadd_t text="Add"
     List#task_list item={"view":"task_row"}
@@ -169,6 +173,11 @@ log button={} toast=["Logged by hand"]
   /view/total = 10
   /view/week = 25
   headless ok "Logged by hand" #b7afc8ad41
+pause button={} native=[["awake",null],["notify",{"at":"2026-03-14T15:09:26.000Z","body":"25 min of Writing. Take 5.","id":"block","title":"🎯 Focus block done"}]]
+  /ui/end = "2026-03-14T15:09:26.000Z"
+  /ui/mode = "focus"
+  /view/label = "Focus · Writing"
+  /view/label0 = "Focus · Writing"
 pick button={"id":"t1"}
   /ui/task = "t1"
   /view/curName = "Draft chapter 3"
@@ -187,9 +196,12 @@ sessionDel button={"id":"f14"} toast=["Session removed"]
 share button={} native=[["share","🎯 0 focused minutes today, 9.6 h in 15 sessions."]]
 start button={} toast=["25 minutes. Phone down."] native=[["awake",null],["haptic",null],["notify",{"at":"2026-03-14T15:34:26.000Z","body":"25 min of Writing. Take 5.","id":"block","title":"🎯 Focus block done"}]]
   /ui/end = "2026-03-14T15:34:26.000Z"
+  /ui/len = 25
   /ui/mode = "focus"
   /view/label = "Focus · Writing"
+  /view/label0 = "Focus · Writing"
 stop button={} toast=["Stopped — not logged"] native=[["notify",{"cancel":"block"}],["notify",{"cancel":"rest"}],["awake",false]]
+  /ui/wasMode = "idle"
 taskAdd button={} toast=["Name the task first"]
   headless ok "Name the task first" #1b33b8e5e7
 taskDel button={"id":"t1"}
@@ -221,20 +233,26 @@ taskDone button={"done":false,"id":"t1"} native=[["haptic",null]]
   headless refused "Deep Focus: What it was to change isn't there, so nothing changed"
 timeup button={}
 
-## expressions ×58
+## expressions ×76
+{"@call":"add","args":{"a":{"@path":"/cfg/mins"},"b":0}} → 25
 {"@call":"add","args":{"a":{"@path":"/view…#f6346cd160 → 0
 {"@call":"add","args":{"a":{"@path":"/view…#f12e68265e → 0
 {"@call":"addSeconds","args":{"seconds":{"…#f2410a5103 → "2026-03-14T15:14:26.000Z"
 {"@call":"addSeconds","args":{"seconds":{"…#f8d2167e36 → "2026-03-14T15:24:26.000Z"
 {"@call":"addSeconds","args":{"seconds":{"…#0c517cb42f → "2026-03-14T15:34:26.000Z"
+{"@call":"addSeconds","args":{"seconds":{"…#fdb47afb4a → "2026-03-14T15:09:26.000Z"
+{"@call":"and","args":{"values":[{"@call":…#17a5ae71a5 → false
+{"@call":"and","args":{"values":[{"@call":…#c9381062eb → false
 {"@call":"concat","args":{"values":["**",{…#f850fa424e → "**** ·  · "
 {"@call":"concat","args":{"values":[{"@pat…#b1db704d27 → " min"
 {"@call":"concat","args":{"values":[{"@pat…#7d95a1d265 → " ·  rounds"
 {"@call":"count","args":{"list":{"@path":"…#086d16cf5e → 3
 {"@call":"counted","args":{"add":{"@path":…#4ac35a35e6 → [{"done":false,"id":"t1","name":"Draft chapter…#36a5aec068
 {"@call":"daily","args":{"date":"date","da…#674ac9fdae → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
+{"@call":"dateDiff","args":{"from":{"@call…#93ceb11815 → ! dateDiff: both must be the same kind (instant); got "2026-03-14T15:09:26.000Z" a
 {"@call":"eq","args":{"a":{"@path":"/ui/mode"},"b":"break"}} → false
 {"@call":"eq","args":{"a":{"@path":"/ui/mode"},"b":"focus"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ui/mode"},"b":"idle"}} → true
 {"@call":"eq","args":{"a":{"@path":"/ui/ta…#618b9897b5 → false
 {"@call":"filter","args":{"list":{"@path":…#010894e10c → []
 {"@call":"filter","args":{"list":{"@path":…#3a518f3b6a → [{"done":false,"id":"t1","name":"Draft chapter…#36a5aec068
@@ -250,15 +268,21 @@ timeup button={}
 {"@call":"groupSum","args":{"by":"tag","fi…#b4be59700a → [{"label":"Code","value":200},{"label":"Study"…#0e86a59388
 {"@call":"groupSum","args":{"by":"task","f…#b1f949fd21 → [{"label":"Refactor timer","value":175},{"labe…#e9356f4718
 {"@call":"gt","args":{"a":{"@path":"/ui/ro…#4e13c14391 → false
+{"@call":"if","args":{"condition":{"@call"…#fcf5cdc6bb → "Stop, don't log"
 {"@call":"if","args":{"condition":{"@call"…#466535b550 → "Ready when you are"
 {"@call":"if","args":{"condition":{"@call"…#4d6a8af748 → "No timer running"
+{"@call":"if","args":{"condition":{"@call"…#0c2ca10355 → "Pause"
+{"@call":"if","args":{"condition":{"@call"…#b420479c8e → "Ready when you are"
 {"@call":"if","args":{"condition":{"@call"…#444bcf0c28 → "Pick a task below, or just start a block."
 {"@call":"if","args":{"condition":{"@call"…#fbf3248a87 → null
+{"@call":"if","args":{"condition":{"@call"…#1eaa1bf849 → "Stopped — not logged"
+{"@call":"if","args":{"condition":{"@call"…#7e64ee8052 → 25
 {"@call":"if","args":{"condition":{"@call"…#81b17af6c6 → "Writing"
 {"@call":"if","args":{"condition":{"@call"…#7ffd064735 → "Pomo Rounds added 0 min today and 0 min this week."
 {"@call":"if","args":{"condition":{"@call"…#f20b74068c → ""
 {"@call":"if","args":{"condition":{"@call"…#b5ef788656 → ""
 {"@call":"if","args":{"condition":{"@call"…#31b1f677e1 → "All sessions · 575 min"
+{"@call":"if","args":{"condition":{"@call"…#4176452de0 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#3775eec52e → "No task"
 {"@call":"if","args":{"condition":{"@call"…#d0e1d18bcf → "Writing"
 {"@call":"if","args":{"condition":{"@call"…#7aa1c0344b → ""
@@ -267,10 +291,16 @@ timeup button={}
 {"@call":"if","args":{"condition":{"@path"…#351812dc24 → "****"
 {"@call":"isEmpty","args":{"value":{"@path…#473b1180a7 → true
 {"@call":"length","args":{"value":{"@path":"/sessions"}}} → 15
+{"@call":"lt","args":{"a":{"@call":"sub","…#d218e84010 → false
+{"@call":"neq","args":{"a":{"@path":"/ui/m…#a03ace369a → true
+{"@call":"neq","args":{"a":{"@path":"/ui/mode"},"b":"idle"}} → false
 {"@call":"nextAt","args":{"lists":[{"@path":"/tally"}]}} → "2026-03-14T15:09:26.000Z"
+{"@call":"not","args":{"value":{"@call":"i…#4c4e76726a → true
 {"@call":"not","args":{"value":{"@call":"i…#05cb27c43b → false
 {"@call":"not","args":{"value":{"@path":"/$event/done"}}} → true
+{"@call":"or","args":{"values":[{"@call":"…#cc0cf26173 → false
 {"@call":"recount","args":{"to":{"@path":"…#7d861bc98c → "0"
+{"@call":"round","args":{"digits":0,"value…#9c223c04ab → 25
 {"@call":"round","args":{"digits":1,"value…#74db039b34 → 9.6
 {"@call":"sort","args":{"by":"date","desc"…#86e9135aac → [{"date":"2026-12-07","id":"f14","mins":50,"no…#76a3e770f6
 {"@call":"sort","args":{"by":"done","desc"…#334187a700 → [{"done":false,"id":"t1","name":"Draft chapter…#36a5aec068

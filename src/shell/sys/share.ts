@@ -30,7 +30,7 @@ ops("share", {
     if (!t) return;
     const s = shared(p);
     if (!drop(t, String(a.key), s)) throw new Error(w("It wasn't saved in {name}: this device couldn't store it", { name: t.name })); // stays on screen
-    library.note({ app: t.utopia.id, title: w("Saved to {name}", { name: t.name }), body: s.name || s.text || s.url || w("a file") });
+    library.note({ app: t.utopia.id, title: w("Saved to {name}", { name: t.name }), body: s.name || s.text || s.url || w("a file"), src: { kind: "system" } });
     router.replace({ pathname: "/app/[id]", params: { id: t.utopia.id } });
   }],
 });

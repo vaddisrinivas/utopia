@@ -211,6 +211,59 @@
      ],
      "else": [
       {
+       "set": "/ui/was",
+       "to": {
+        "tag": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/things"
+              },
+              "where": {
+               "id": {
+                "@path": "/draft/id"
+               }
+              }
+             }
+            },
+            "field": "tag"
+           }
+          }
+         }
+        },
+        "lost": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/things"
+              },
+              "where": {
+               "id": {
+                "@path": "/draft/id"
+               }
+              }
+             }
+            },
+            "field": "lost"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
        "remove": "/things",
        "id": {
         "@path": "/draft/id"
@@ -242,13 +295,38 @@
         "z": {
          "@path": "/draft/z"
         },
-        "tag": "",
+        "tag": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/was/tag"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/was/tag"
+          }
+         }
+        },
         "seen": {
          "@call": "today",
          "args": {}
         },
         "note": {
          "@path": "/draft/note"
+        },
+        "lost": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/was/lost"
+          },
+          "b": true
+         }
         }
        }
       },
@@ -478,7 +556,8 @@
         "seen": {
          "@call": "today",
          "args": {}
-        }
+        },
+        "lost": false
        }
       },
       {
@@ -559,7 +638,8 @@
         "seen": {
          "@call": "today",
          "args": {}
-        }
+        },
+        "lost": false
        }
       },
       {
@@ -700,7 +780,8 @@
           "seen": {
            "@call": "today",
            "args": {}
-          }
+          },
+          "lost": false
          }
         },
         {
@@ -786,7 +867,8 @@
     "z": "number",
     "tag": "choice",
     "seen": "date",
-    "note": "longtext"
+    "note": "longtext",
+    "lost": "bool"
    }
   },
   "top": {
@@ -1009,9 +1091,32 @@
        "id": "fl_r_m",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${room} · seen ${seen}"
+         "values": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "lost"
+              },
+              "b": true
+             }
+            },
+            "then": "Lost · ",
+            "else": ""
+           }
+          },
+          {
+           "@call": "formatString",
+           "args": {
+            "value": "${room} · seen ${formatDate(value: ${seen}, format: 'MMM d')}"
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -1327,9 +1432,28 @@
        "id": "tg_s",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "Selected: ${/view/sel/name}"
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/sel/id"
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Selected: ${/view/sel/name}"
+          }
+         },
+         "else": "Tap an item under Find first, then come back to give it a tag."
         }
        },
        "weight": 1
@@ -1350,7 +1474,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@path": "/sel"
+            "@path": "/view/sel/id"
            }
           }
          }
@@ -1416,6 +1540,19 @@
         "event": {
          "name": "tag_qr"
         }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/sel/id"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -1430,6 +1567,19 @@
        "action": {
         "event": {
          "name": "nfc_write"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/sel/id"
+           }
+          }
+         }
         }
        }
       },
@@ -3435,7 +3585,8 @@
       "z": 0,
       "tag": "x",
       "seen": "2026-01-01",
-      "note": "x"
+      "note": "x",
+      "lost": false
      }
     ]
    }

@@ -93,7 +93,7 @@ export function rowsOf(db: Db, filter?: Cond, sorts?: { property?: string; direc
   let pages = db.rows.map((p, i) => [p, i] as const).filter(([p]) => passes(p, filter));
   for (const s of [...(sorts ?? [])].reverse()) {
     const dir = s.direction === "descending" ? -1 : 1, key = (p: Page) => (s.property ? typed(p.properties[s.property]) : s.timestamp === "created_time" ? p.created_time : p.last_edited_time) ?? "";
-    pages = [...pages].sort(([a], [b]) => { const x = key(a), y = key(b); return x === y ? 0 : (x as string) < (y as string) ? -dir : dir; });
+    pages = [...pages].sort(([a], [b]) => { const x = key(a), y = key(b); if (x === "" || y === "") return x === y ? 0 : x === "" ? 1 : -1; /* empty ones last, either way */ return dir * (typeof x === "string" && typeof y === "string" ? x.localeCompare(y) : x === y ? 0 : (x as number) < (y as number) ? -1 : 1); });
   }
   return pages.map(([p, i]) => flat(p, i));
 }

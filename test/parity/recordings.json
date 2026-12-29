@@ -51,7 +51,7 @@
       "save",
       ["bump_set",{"id":"s1","reps":18,"by":5}],
       ["undo_latest",{"id":"s2"}]
-    ], "hash": {"America/New_York":"b214a752a5490113","Asia/Kolkata":"b214a752a5490113","Pacific/Auckland":"2cc380e1e5ce8898"} },
+    ], "hash": {"America/New_York":"76ded5a2427952d6","Asia/Kolkata":"b214a752a5490113","Pacific/Auckland":"2cc380e1e5ce8898"} },
     { "app": "recycling-log", "steps": [
       "new",
       {"/draft/note":"Glass jars","/draft/material":["Glass"],"/draft/kg":3.75},
@@ -60,7 +60,7 @@
       "detail_edit",
       {"/draft/kg":2.65},
       "save"
-    ], "hash": {"America/New_York":"c71a064b710239d8","Asia/Kolkata":"c71a064b710239d8","Pacific/Auckland":"60b35674259115bd"} },
+    ], "hash": {"America/New_York":"3ca83a9d8535f833","Asia/Kolkata":"c71a064b710239d8","Pacific/Auckland":"60b35674259115bd"} },
     { "app": "book-notes", "steps": [
       "new",
       {"/draft/book":"Middlemarch","/draft/note":"Small acts of kindness outlast grand plans.","/draft/page":112},
@@ -75,7 +75,7 @@
       ["edit",{"id":"g1"}],
       {"/draft/score":95},
       "save"
-    ], "hash": {"America/New_York":"9443309dab0e902a","Asia/Kolkata":"9443309dab0e902a","Pacific/Auckland":"97e7de52e5df436a"} },
+    ], "hash": {"America/New_York":"44f84c2dc959dc59","Asia/Kolkata":"9443309dab0e902a","Pacific/Auckland":"97e7de52e5df436a"} },
     { "app": "player-stats", "steps": [
       "new",
       {"/draft/player":"Maya Johnson","/draft/opponent":"Lakeside","/draft/pts":24,"/draft/min":32,"/draft/reb":7},
@@ -89,7 +89,7 @@
       ["edit",{"id":"p1","player":"Dan Kim","team":"Packers","week":"14","gameDate":"2026-12-07","status":"pending"}],
       {"/draft/statusChoice":["won"]},
       "save"
-    ], "hash": {"America/New_York":"a9bf3930bebfab17","Asia/Kolkata":"a9bf3930bebfab17","Pacific/Auckland":"bf5dbe3e32fbeac4"} },
+    ], "hash": {"America/New_York":"eac9a2357f09f221","Asia/Kolkata":"eac9a2357f09f221","Pacific/Auckland":"610d74f256dbb25f"} },
     { "app": "tip-and-split", "steps": [
       ["preset",{"t":20}],
       {"/bill":123.45,"/people":4},
@@ -111,7 +111,7 @@
       "addItem",
       ["removeCost",{"id":"x0"}],
       "share"
-    ], "hash": {"America/New_York":"183a23835d1a8ad8","Asia/Kolkata":"2151a07891085d4a","Pacific/Auckland":"cbf967390c8ae0b2"} },
+    ], "hash": {"America/New_York":"2151a07891085d4a","Asia/Kolkata":"2151a07891085d4a","Pacific/Auckland":"cbf967390c8ae0b2"} },
     { "app": "kid-bank", "steps": [
       {"/draft/amount":7.5,"/draft/note":"Chores"},
       ["money",{"dir":1}],
@@ -119,7 +119,7 @@
       "interest",
       "remind",
       "share"
-    ], "hash": {"America/New_York":"59af2d8fbc2f570d","Asia/Kolkata":"59af2d8fbc2f570d","Pacific/Auckland":"cae6987c49c7de44"} },
+    ], "hash": {"America/New_York":"193b435360ec4870","Asia/Kolkata":"193b435360ec4870","Pacific/Auckland":"9ac7a55260453131"} },
     { "app": "tap-sprint", "steps": [
       "sprint",
       "tap",
@@ -143,7 +143,7 @@
       {"/draft/note":"Draft chapter"},
       "log",
       "share"
-    ], "hash": {"America/New_York":"e5ccc829750a8007","Asia/Kolkata":"e5ccc829750a8007","Pacific/Auckland":"5b6fbdff477c045f"} },
+    ], "hash": {"America/New_York":"4c21dc5e46743173","Asia/Kolkata":"4c21dc5e46743173","Pacific/Auckland":"335f37b9c927708d"} },
     { "app": "cold-outreach", "steps": [
       ["quick_add",{"channel":"Email"}],
       "new",
@@ -166,7 +166,7 @@
       "add_habit",
       ["check",{"id":"h1","done":true,"streak":4}],
       "share"
-    ], "hash": {"America/New_York":"35494e9a9280062f","Asia/Kolkata":"35494e9a9280062f","Pacific/Auckland":"274941e998a7cb37"} },
+    ], "hash": {"America/New_York":"c7f61543256c561e","Asia/Kolkata":"c7f61543256c561e","Pacific/Auckland":"da17610963974a0e"} },
     { "app": "allowance-bank", "steps": [
       "new",
       {"/draft/what":"Car wash","/draft/amt":8.25,"/draft/date":"2026-03-12","/draft/remind":true},

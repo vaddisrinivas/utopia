@@ -26,7 +26,7 @@ Open the scanner from **Discover → Scan**, or the **Scan** button on the **Com
 Point it at a Utopia code. It handles:
 
 - **An app, or an app with data:** opens the install screen, which shows what the app asks for before it's added. See [Getting started](getting-started.md).
-- **A sync pairing:** adds this device to your sync (the same code goes to **Settings → Storage**). Start it with **Scan to pair**.
+- **A sync pairing:** adds this device to your sync (the same code goes to **Settings → Storage**).
 - **A shared app to join:** joins a live shared space. See [Sharing](sharing.md).
 - **A web link:** opens it in your browser.
 - **Anything else:** shows the text on screen, up to 400 characters.

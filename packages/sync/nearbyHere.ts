@@ -10,6 +10,7 @@ import { Alert, AppState, PermissionsAndroid, Platform } from "react-native";
 import { tell } from "@utopia/util/changes";
 import { library } from "@utopia/util/libraryPort";
 import { t as word, UserError } from "@utopia/util/say";
+import { since } from "@utopia/util/time";
 import { desktop } from "./desktop";
 import { acceptPair, HUMAN, isMine, lanIo, lines, offerPair, serve, splitAddr, tagOf, WINDOW, type Ask, type Chan } from "./nearby";
 
@@ -174,7 +175,7 @@ export async function startNearby(): Promise<boolean> {
   };
   const { chan, connect, dial, addrOf, off, open: openCount } = wire(r, (e) => {
     if (!current()) return void (e.kind === "conn" && r.close(e.conn!));
-    if (e.kind === "error") return void (Date.now() - errorAt > 60_000 && ((errorAt = Date.now()), again())); // the system stopped a radio
+    if (e.kind === "error") return void (since(errorAt, Date.now()) > 60_000 && ((errorAt = Date.now()), again())); // the system stopped a radio
     if (e.kind === "lost") return void (waiting.delete(e.id!), seen.delete(e.id!), last.delete(e.id!)); // back again is a new meeting
     if (e.kind === "conn") {
       if (moved()) return void r.close(e.conn!);
@@ -192,10 +193,10 @@ export async function startNearby(): Promise<boolean> {
     }
     if (!isMine(s.key, e.tag, undefined, e.via === "ble")) return;
     seen.set(e.id, { at: Date.now(), addr: e.addr, via: e.via });
-    if (Date.now() - (last.get(e.id) ?? 0) < 60_000) return;
+    if (since(last.get(e.id) ?? 0, Date.now()) < 60_000) return;
     last.set(e.id, Date.now());
     if (e.via === "ble") { // Bluetooth alone: a nudge to sync through the relay, at most once a minute
-      if (Date.now() - relayAt < 60_000) return;
+      if (since(relayAt, Date.now()) < 60_000) return;
       relayAt = Date.now();
       void library.sync().catch(() => undefined);
     } else if (tag > e.tag!) void connect(e.id).then((ch) => meet(ch, e.addr)).catch(() => undefined);
@@ -203,7 +204,7 @@ export async function startNearby(): Promise<boolean> {
   library.setDials({
     near: async () => { // sync now with each of your devices heard in the last two minutes on this network
       let ok = false;
-      for (const [id, p] of seen) if (p.via === "lan" && Date.now() - p.at < 120_000) ok = (await meet(await connect(id).catch(() => null), p.addr).catch(() => false)) || ok;
+      for (const [id, p] of seen) if (p.via === "lan" && since(p.at, Date.now()) < 120_000) ok = (await meet(await connect(id).catch(() => null), p.addr).catch(() => false)) || ok;
       return ok;
     },
     peers: async (addrs) => { // a device's last known address (LAN or Tailscale): the radio dials host:port, or says no

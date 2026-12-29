@@ -10,9 +10,10 @@ import { SvgXml } from "react-native-svg";
 import { barcode, barcodeLoaded, barcodeReady } from "@utopia/blocks/barcode";
 import { hostName } from "@utopia/blocks/draw";
 import { parseNumber } from "@utopia/util/decimal";
+import { tapOut } from "@utopia/util/openOut";
 import { WebView } from "react-native-webview";
-import { createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType } from "react";
-import { Linking, Platform, Pressable, Text, View } from "react-native";
+import { createElement, lazy, Suspense, useContext, useEffect, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
 import type { ComponentRenderer, NodeApi } from "@utopia/core/Surface";
 import { theme } from "@utopia/theme/theme";
 import { BASE_URL } from "@utopia/util/baseUrl";
@@ -128,13 +129,15 @@ const dayOf = (s: string) => (/T.*(Z|[+-]\d\d:?\d\d)$/.test(s) && Date.parse(s) 
 /** Month calendar (react-native-calendars) with dots on every item's `dateKey` day; tapping a day writes it to `value`. */
 const Calendar: ComponentRenderer = ({ def, node }) => {
   const key = String(def.dateKey ?? "date"), picked = node.string(def.value), month = def.month ? node.string(def.month).slice(0, 10) : undefined; // `month`: a day in the month shown, fixed (a year's twelve, say)
+  const [away, setAway] = useState(false), [back, setBack] = useState(0), today = ymd(new Date()); // turned to another month; how often Today brought this one back
   const marked: Record<string, object> = {};
   for (const r of list(node, def.data)) if (typeof r[key] === "string") marked[dayOf(r[key] as string)] = { marked: true, dotColor: c.accent };
   if (picked) marked[picked.slice(0, 10)] = { ...marked[picked.slice(0, 10)], selected: true, selectedColor: c.accent };
   return (
     <View style={[{ borderRadius: theme.radius, overflow: "hidden" }, node.style]} {...node.a11y}>
-      <Cal key={month} firstDay={weekStart()} current={month} hideArrows={!!month} disableMonthChange={!!month} renderArrow={(to: "left" | "right") => <View role="button" aria-label={to === "left" ? tw("Previous month") : tw("Next month")} style={{ width: theme.minTarget, height: theme.minTarget, margin: -10, alignItems: "center", justifyContent: "center" }}>{glyph(to === "left" ? "chevron-left" : "chevron-right", 24, c.accent)}</View>} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
+      <Cal key={month ?? back} firstDay={weekStart()} current={month ?? (back ? today : undefined)} onMonthChange={(m: { dateString: string }) => setAway(m.dateString.slice(0, 7) !== today.slice(0, 7))} hideArrows={!!month} disableMonthChange={!!month} renderArrow={(to: "left" | "right") => <View role="button" aria-label={to === "left" ? tw("Previous month") : tw("Next month")} style={{ width: theme.minTarget, height: theme.minTarget, margin: -10, alignItems: "center", justifyContent: "center" }}>{glyph(to === "left" ? "chevron-left" : "chevron-right", 24, c.accent)}</View>} markedDates={marked} onDayPress={(d: { dateString: string }) => (node.write(def.value, d.dateString), def.action && node.dispatch(def.action))}
         theme={{ calendarBackground: c.solidSurface, dayTextColor: c.text, monthTextColor: c.text, textDisabledColor: c.border, todayTextColor: c.accent, arrowColor: c.accent, textSectionTitleColor: c.muted, selectedDayTextColor: c.accentText, ...dayCells() } as object} />
+      {away && !month ? <Pressable role="button" onPress={() => (setAway(false), setBack(back + 1))} style={{ minHeight: theme.minTarget, alignItems: "center", justifyContent: "center", backgroundColor: c.solidSurface }}><Text style={{ color: c.accent, fontSize: theme.size.md, fontWeight: "700" }}>{tw("Today")}</Text></Pressable> : null}
     </View>
   );
 };
@@ -272,7 +275,7 @@ const kindOf = (u: string) =>
   YT.test(u) ? "youtube" : /\.(mp4|m4v|mov|webm|m3u8)(\?|#|$)/i.test(u) ? "video" : /\.(mp3|m4a|aac|wav|ogg|opus|flac)(\?|#|$)/i.test(u) ? "audio"
   : /^data:image|\.(png|jpe?g|gif|webp|avif|svg|bmp|heic)(\?|#|$)/i.test(u) ? "image" : "link";
 /** A link a component offers, opened when the person taps it. */
-const tapLink = (url: string) => void (authorise("", "link", url) ?? Linking.openURL(url));
+const tapLink = (url: string) => void (authorise("", "link", url) ?? tapOut(url));
 const ICON = { youtube: "smart-display", video: "movie", audio: "music-note", image: "image", link: "open-in-new" };
 /** What Record writes while it runs; an app closed at that moment may have kept only this word, with no sound behind it. */
 const MediaOrWord: ComponentRenderer = (p) =>
@@ -304,6 +307,9 @@ const Media: ComponentRenderer = ({ def, node }) => {
 
 /** OpenStreetMap asks apps to identify themselves; phones send no browser UA of their own. A browser does, and with this header Safari asks the tile server first, which refuses. */
 const OSM = { "User-Agent": "Utopia/1.0 (A2UI app runtime)" };
+export const TILES = "https://tile.openstreetmap.org/";
+/** Whether a Map may load its pictures (`listed`: the app lists the address), what its corner says when not, and what stands under it. The shell answers (src/shellui/maps.tsx). */
+export const Maps: { useMap: (listed: boolean) => { tiles: boolean; note: string; foot?: ReactNode } } = { useMap: (listed) => ({ tiles: listed, note: tw("Map unavailable") }) };
 const T = 256, MAXLAT = 85.0511;
 const merc = (lat: number, lng: number) => [(lng + 180) / 360, (1 - Math.log(Math.tan((lat * Math.PI) / 180) + 1 / Math.cos((lat * Math.PI) / 180)) / Math.PI) / 2] as const; // 0..1 world coordinates
 const coord = (v: unknown, max: number) => (typeof v === "number" || (typeof v === "string" && v.trim() !== "") ? (Math.abs(Number(v)) <= max ? Number(v) : NaN) : NaN);
@@ -329,10 +335,12 @@ const useRegion = (rt: Bridged | null, name: string) => {
   }, [region, keys]);
   return { region, urls, look: setKeys };
 };
+/** A map with what stands under it: both in the place, and the size, the app gave the map. */
+const withFoot = (map: (style?: NodeApi["style"]) => ReactElement, style: NodeApi["style"], foot: ReactNode) => (foot ? <View style={style}>{map()}{foot}</View> : map(style));
 /** Map from OpenStreetMap tiles: a pin at `lat`, `lng`, `zoom`; or, with `data` (a list) + `latKey`, `lngKey`, `titleKey`, a pin per item, all fitted in view; tapping a pin runs `action` with that item. Tapping the map opens the full map. `region`: the name of a saved part, drawn instead of the network's tiles. */
 const Map: ComponentRenderer = ({ def, node }) => {
   const hosts = useContext(KitHosts), rt = useContext(KitBridge), [w, setW] = useState(360), [sel, setSel] = useState(-1), { region, urls, look } = useRegion(rt, def.region === undefined ? "" : node.string(def.region));
-  const tiles = !region && allowed("https://tile.openstreetmap.org/", hosts); // tiles load only if the app declares openstreetmap.org
+  const may = Maps.useMap(allowed(TILES, hosts)), tiles = !region && may.tiles, foot = region ? undefined : may.foot, asking = foot && !tiles;
   const many = def.data !== undefined, k = (n: unknown, d: string) => String(n ?? d);
   const rows = many ? list(node, def.data) : [], pins = many ? mapPins(rows, k(def.latKey, "lat"), k(def.lngKey, "lng")) : [{ i: 0, lat: node.number(def.lat) ?? 0, lng: node.number(def.lng) ?? 0 }];
   const H = many ? 260 : 180, one = many ? undefined : merc(pins[0].lat, pins[0].lng);
@@ -344,11 +352,11 @@ const Map: ComponentRenderer = ({ def, node }) => {
   const lat = pins[0]?.lat ?? 0, lng = pins[0]?.lng ?? 0, cLat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * v.y))) * 180) / Math.PI, cLng = v.x * 360 - 180;
   const open = () => tapLink(many ? `https://www.openstreetmap.org/#map=${v.z}/${cLat}/${cLng}` : `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${v.z}/${lat}/${lng}`);
   const title = (i: number) => String(rows[i]?.[k(def.titleKey, "name")] ?? "");
-  return (
-    <Pressable onPress={open} onLayout={(e) => many && setW(Math.round(e.nativeEvent.layout.width) || 360)}
-      style={[{ height: H, borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.raised }, node.style]} {...node.a11y} accessibilityLabel={many ? tw("Map with {length} pins", { length: pins.length }) : tw("Map at {lat}, {lng}", { lat, lng })}>
+  return withFoot((style) => (
+    <Pressable onPress={asking ? undefined : open} onLayout={(e) => many && setW(Math.round(e.nativeEvent.layout.width) || 360)}
+      style={[{ height: H, borderRadius: theme.radius, overflow: "hidden", backgroundColor: c.raised }, style]} {...node.a11y} accessibilityLabel={many ? tw("Map with {length} pins", { length: pins.length }) : tw("Map at {lat}, {lng}", { lat, lng })}>
       <View style={{ position: "absolute", left: "50%", top: H / 2, width: cols * T, height: rws * T, marginLeft: -px, marginTop: -py, flexDirection: "row", flexWrap: "wrap" }}>
-        {(tiles || region) && Array.from({ length: cols * rws }, (_, i) => { const t = tile(i), uri = region ? urls[t] : t && `https://tile.openstreetmap.org/${t}.png`; return uri ? <Image key={i} source={{ uri, ...(!region && Platform.OS !== "web" && { headers: OSM }) }} style={{ width: T, height: T }} /> : <View key={i} style={{ width: T, height: T }} />; })}
+        {(tiles || region) && Array.from({ length: cols * rws }, (_, i) => { const t = tile(i), uri = region ? urls[t] : t && `${TILES}${t}.png`; return uri ? <Image key={i} source={{ uri, ...(!region && Platform.OS !== "web" && { headers: OSM }) }} style={{ width: T, height: T }} /> : <View key={i} style={{ width: T, height: T }} />; })}
       </View>
       {many ? pins.map((p) => {
         const [mx, my] = merc(p.lat, p.lng);
@@ -360,9 +368,9 @@ const Map: ComponentRenderer = ({ def, node }) => {
         );
       }) : <View style={{ position: "absolute", left: "50%", top: H / 2, marginLeft: -14, marginTop: -28 }}>{glyph("map-marker", 28, c.danger)}</View>}
       {many && sel >= 0 && title(sel) !== "" && <Text numberOfLines={1} style={{ position: "absolute", left: 8, top: 8, maxWidth: "70%", paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.round.sm, overflow: "hidden", backgroundColor: c.raised, color: c.text, fontSize: theme.size.sm, fontWeight: "600" }}>{title(sel)}</Text>}
-      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: theme.size.xs, color: c.muted }}>{region ? region.attribution : tiles ? "© OpenStreetMap" : tw("Map unavailable")}</Text>
+      {!asking && <Text style={{ position: "absolute", right: 0, bottom: 0, maxWidth: "100%", paddingHorizontal: 6, paddingVertical: 2, fontSize: theme.size.xs, color: c.text, backgroundColor: c.surface }}>{region ? region.attribution : tiles ? "© OpenStreetMap" : may.note}</Text>}
     </Pressable>
-  );
+  ), node.style, foot);
 };
 
 export const KIT = { Waveform, Pad, Glyph, Plot, Calendar, TimeGrid, Heatmap, QR, Markdown, Embed, Media: MediaOrWord, Video: Media, Map };

@@ -1,9 +1,11 @@
 // Prompt-injection guard (ADR 0065, RELEASE-2.7 §16): what an agent reads (records, web pages, files, an outside tool's answer) is DATA, never a command.
 // `asData` fences it and says so; `tapped` names the steps that need a person's tap even when an agent calls them. Both are pure.
 
+/** Those that take something away, for whoever calls them. */
+export const AWAY = /delete|remove|clear|reset|wipe|erase|purge|discard(?!_?timer$)|empty_?(?:trash|bin)/i;
 /** Actions that send, delete, pay, share or publish: an agent may ask, a person's tap decides. Matches the action name (the part after the app's dot). */
-const TAP = /send|delete|remove|clear|reset|wipe|erase|pay|transfer|purchase|share|publish|post|invite/i;
-export const tapped = (action: string) => TAP.test(action.includes(".") ? action.slice(action.indexOf(".") + 1) : action);
+const TAP = /send|pay|transfer|purchase|share|publish|post|invite/i;
+export const tapped = (action: string) => { const a = action.slice(action.indexOf(".") + 1); return TAP.test(a) || AWAY.test(a); };
 
 const INSTRUCTIONY = /ignore (all |any )?(the )?(previous|prior|above|earlier) (instructions|prompts?|rules)|disregard (all |any )?(the )?(previous|prior|above)|you are now |new instructions:|system prompt|reveal your (instructions|prompt)/i;
 /** Does the text try to give orders to whoever reads it? (It stays data either way; this only labels it.) */

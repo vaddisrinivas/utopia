@@ -3,7 +3,8 @@
 import { byRecord } from "@utopia/sync/conflicts";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { Dimensions, Linking, Platform } from "react-native";
+import { Dimensions, Platform } from "react-native";
+import { openOut } from "@utopia/util/openOut";
 import { waLink } from "@utopia/blocks/india";
 import { toast } from "@utopia/core/ui";
 import { hasLocked, showData } from "@utopia/runtime/shut";
@@ -14,7 +15,7 @@ import { library, linkFor, native, QR_MAX, sharePackage, webBase } from "@utopia
 import { unlockFirst } from "@utopia/device/ownLock";
 import { shareLinkOf } from "@utopia/device/shareScope";
 import { stackOf } from "@utopia/ai/here";
-import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, hasSamples, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when } from "@utopia/device/home";
+import { archived, clearIconOverride, comingUp, deleteFolder, iconOverride, setIconOverride, folderCover, folderOf, folders, bigWidgets, gridMetrics, homeCards, homeStyle, installed, isToday, hasSamples, moveTo, newFolder, renameFolder, setArchived, showLabels, togglePin, when } from "@utopia/device/home";
 import { rev } from "@utopia/spec/sign";
 import { UserError } from "@utopia/util/say";
 import { plainHome, shownApps } from "@utopia/device/modes";
@@ -80,7 +81,7 @@ provide("feed", "What is new for the home: day and date, news (unseen inbox, ope
   return {
     day: now.toLocaleDateString(locale(), { weekday: "long" }), date: now.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }),
     news, today: soon.filter((x) => isToday(x.date)).length, note: news || soon.some((x) => isToday(x.date)) ? [{}] : [], tvRow: isTV() ? [{}] : [], tv: isTV(), cell: isTV() ? 220 : m.min, icon: isTV() ? 88 : m.icon,
-    soon: soon.map((x) => ({ key: x.key, id: x.app.utopia.id, text: x.text, line: `${when(x.date)} · ${x.app.name}` })),
+    soon: soon.map((x) => ({ key: x.key, id: x.app.utopia.id, entry: x.entry, text: x.text, line: `${when(x.date)} · ${x.app.name}` })),
     managed: managers().flatMap((m) => (m.rules && !m.free ? [{ line: w("Managed by {name} · {group}", { name: m.rules.by, group: m.rules.name }) }] : [])),
     sample: hasSamples() && (drawn || atRest()) ? [{}] : [],
     compact: Dimensions.get("window").width < 600 ? [{}] : [], // the sidebar (medium and up) has the one search box
@@ -100,13 +101,18 @@ const share = async (a: UtopiaPackage) => {
   } catch { toast(t("menu.copyFailed")); }
 };
 ops("library", {
-  open: ["Open an installed app, on one of its screens if given", "id:string screen?:string", (a) => void (a.screen ? router.push({ pathname: "/app/[id]/[screen]", params: { id: String(a.id), screen: String(a.screen) } }) : router.push({ pathname: "/app/[id]", params: { id: String(a.id) } }))],
+  open: ["Open an installed app, on one of its screens or at one of its entries (`<list>:<id>`, or a reminder's id) if given", "id:string screen?:string entry?:string", (a) => void (a.screen ? router.push({ pathname: "/app/[id]/[screen]", params: { id: String(a.id), screen: String(a.screen) } }) : router.push({ pathname: "/app/[id]", params: { id: String(a.id), ...(a.entry ? { entry: `${Date.now()}:${String(a.entry)}` } : {}) } }))],
   pin: ["Pin an app to the home", "id:string", (a) => void (!library.pinned().includes(String(a.id)) && (togglePin(String(a.id)), toast(t("menu.pinned", { app: find(a.id).name }))))],
-  unpin: ["Unpin an app from the home", "id:string", (a) => void (library.pinned().includes(String(a.id)) && (togglePin(String(a.id)), toast(t("menu.unpinned", { app: find(a.id).name }))))],
-  archive: ["Archive an app (search still finds it) or bring it back", "id:string on:boolean", (a) => { setArchived(String(a.id), !!a.on); toast(a.on ? w("Archived {name}: search still finds it", { name: find(a.id).name }) : w("Unarchived {name}", { name: find(a.id).name })); }],
+  unpin: ["Unpin an app from the home; its toast has Undo", "id:string", (a) => {
+    const id = String(a.id), before = library.pinned().slice(0, library.pinned().indexOf(id) + 1).reverse(); // it and those in front of it: pinned again in turn, each is back in its place
+    if (!before.length) return;
+    togglePin(id);
+    toast(t("menu.unpinned", { app: find(id).name }), () => before.forEach((x) => { const on = library.pinned().includes(x); if (on) togglePin(x); if (on || x === id) togglePin(x); }));
+  }],
+  archive: ["Archive an app (search still finds it) or bring it back; its toast has Undo", "id:string on:boolean", (a) => { setArchived(String(a.id), !!a.on); toast(a.on ? w("Archived {name}: search still finds it", { name: find(a.id).name }) : w("Unarchived {name}", { name: find(a.id).name }), () => setArchived(String(a.id), !a.on)); }],
   remove: ["Remove an app; its toast has Undo", "id:string", (a) => { const x = find(a.id); toast(w("Removed {name}", { name: nm(x) }), removeApp(x.utopia.id)); }],
   share: ["Share an app's link (the share sheet, else copied)", "id:string", (a) => share(find(a.id))],
-  whatsapp: ["Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent", "id:string", (a) => void Linking.openURL(waLink("", `${nm(find(a.id))}\n${linkFor(find(a.id))}`))],
+  whatsapp: ["Share an app's link on WhatsApp: its chat list opens with the message typed in, nothing is sent", "id:string", (a) => openOut(waLink("", `${nm(find(a.id))}\n${linkFor(find(a.id))}`))],
   shareFile: ["Share an app as a file", "id:string", (a) => sharePackage(find(a.id))],
   qr: ["An app's link, for a QR code: with `data`, with its data in it, or nothing when that is too large; `live`, once the person said yes: starts a live share and gives its link", "id:string data?:boolean live?:boolean", async (a) => {
     const id = String(a.id), app = find(id), url = linkFor(app, a.data ? await unlockFirst(id, () => showData(id, "sent", real(app, library.data(id)))) : undefined);
@@ -139,7 +145,7 @@ ops("library", {
   }],
   grant: ["Allow an app's contributions (its home card, shared types)", "id:string", (a) => void (library.granted(String(a.id)) || library.grant(String(a.id)), tell())],
   revoke: ["Stop allowing an app's contributions", "id:string", (a) => void (library.revoke(String(a.id)), tell())],
-  move: ["Put an app in a folder, or (no folder) out of its folder", "id:string folder?:string", (a) => { moveTo(String(a.id), a.folder ? String(a.folder) : undefined); toast(a.folder ? w("Moved {name} to {name2}", { name: find(a.id).name, name2: folders().find((f) => f.id === a.folder)?.name ?? "" }) : w("Moved {name} out", { name: find(a.id).name })); }],
+  move: ["Put an app in a folder, or (no folder) out of its folder; its toast has Undo", "id:string folder?:string", (a) => { const was = folderOf(String(a.id))?.id; moveTo(String(a.id), a.folder ? String(a.folder) : undefined); toast(a.folder ? w("Moved {name} to {name2}", { name: find(a.id).name, name2: folders().find((f) => f.id === a.folder)?.name ?? "" }) : w("Moved {name} out", { name: find(a.id).name }), () => moveTo(String(a.id), was)); }],
   newFolder: ["Make a folder, with an app in it if given", "name:string id?:string", (a) => void newFolder(String(a.name), ...(a.id ? [String(a.id)] : []))],
   renameFolder: ["Rename a folder", "id:string name:string", (a) => renameFolder(String(a.id), String(a.name))],
   deleteFolder: ["Delete a folder (its apps stay); its toast has Undo", "id:string", (a) => { const f = folders().find((x) => x.id === a.id); if (f) toast(t("menu.deletedFolder", { folder: f.name }), deleteFolder(f.id)); }],

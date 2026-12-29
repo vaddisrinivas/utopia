@@ -1,0 +1,130 @@
+[
+  {
+    "id": "green-screen",
+    "name": "Green screen",
+    "accent": "#003310",
+    "light": {"bg": "#e3f2dc", "surface": "#f3faef", "raised": "#cfe8c6", "border": "#4f8a55", "text": "#06300f", "muted": "#2f5c38", "accent": "#0a6b2a", "accentText": "#f3faef", "danger": "#c20a1d", "good": "#066b27", "warn": "#4e2b04", "scrim": "rgba(2,17,5,0.55)", "series": ["#0a6b2a", "#8a5a00", "#1b5e8a", "#a8324a", "#4b7a12", "#6a3fa0", "#00706a", "#7a4a20"]},
+    "dark": {"bg": "#010802", "surface": "#04140a", "raised": "#0a2413", "border": "#1f8a45", "text": "#8dffab", "muted": "#4fcf78", "accent": "#3dff7a", "accentText": "#001a08", "danger": "#f75f6e", "good": "#0ced57", "warn": "#f38c16", "scrim": "rgba(0,4,1,0.78)", "series": ["#3dff7a", "#ffb000", "#4fd8ff", "#ff7a90", "#b6ff3d", "#c79bff", "#2ee6c0", "#ffd36b"]},
+    "round": {"sm": 0, "md": 0, "lg": 0},
+    "density": "compact",
+    "font": {"family": "monospace"},
+    "motion": {"fast": 60, "base": 90, "slow": 140},
+    "look": {"ambient": {"dark": {"layers": [{"x": 50, "y": 0, "rx": 75, "ry": 60, "stop": 75, "color": "#06301a"}, {"x": 50, "y": 110, "rx": 90, "ry": 45, "stop": 80, "color": "#032010"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 1, "color": "#4f8a55", "inset": 0}], "2": [{"x": 4, "y": 4, "blur": 0, "spread": 0, "color": "#4f8a55", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 14, "spread": 0, "color": "#0f6a34", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 28, "spread": 2, "color": "#1f8a45", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0, "glow": 1}, "type": {"weight": {"title": 700, "num": 500}, "tracking": {"label": 0.1}, "label": {"upper": 1}}}
+  },
+  {
+    "id": "two-ink-print",
+    "name": "Two-ink print",
+    "accent": "#f58ab2",
+    "light": {"bg": "#f5efdf", "surface": "#fdf9ee", "raised": "#ffd9df", "border": "#3344b0", "text": "#1c2880", "muted": "#4450a0", "accent": "#c11154", "accentText": "#fff8ec", "danger": "#b82346", "good": "#146b5a", "warn": "#5e5212", "scrim": "rgba(10,14,45,0.55)", "series": ["#cc1259", "#1c2880", "#007a6c", "#b85a00", "#7b2fa8", "#0b74a8", "#5a7000", "#8a3a3a"]},
+    "dark": {"bg": "#141b5c", "surface": "#1c2572", "raised": "#29348c", "border": "#ff7fa6", "text": "#fff3e0", "muted": "#d5cbea", "accent": "#ff9dbb", "accentText": "#141b5c", "danger": "#eb98ac", "good": "#26c55b", "warn": "#e4d172", "scrim": "rgba(10,14,46,0.78)", "series": ["#ff9dbb", "#7fe8d0", "#ffd76b", "#a9c4ff", "#ffb27d", "#d9a9ff", "#c4f08a", "#8ee4ff"]},
+    "round": {"sm": 2, "md": 2, "lg": 3},
+    "look": {"ambient": {"light": {"layers": [{"x": 100, "y": 0, "rx": 45, "ry": 40, "stop": 100, "color": "#ffe3e2"}, {"x": 0, "y": 100, "rx": 55, "ry": 40, "stop": 100, "color": "#e6e8f4"}]}, "dark": {"layers": [{"x": 100, "y": 0, "rx": 55, "ry": 45, "stop": 100, "color": "#43246e"}, {"x": 0, "y": 100, "rx": 60, "ry": 45, "stop": 100, "color": "#0f3d70"}]}}, "elevation": {"light": {"1": [{"x": 5, "y": 4, "blur": 0, "spread": 0, "color": "#ff7fa6", "inset": 0}], "2": [{"x": 7, "y": 6, "blur": 0, "spread": 0, "color": "#ff7fa6", "inset": 0}]}, "dark": {"1": [{"x": 5, "y": 4, "blur": 0, "spread": 0, "color": "#e0246e", "inset": 0}], "2": [{"x": 7, "y": 6, "blur": 0, "spread": 0, "color": "#e0246e", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.12, "hard": 3}, "type": {"weight": {"title": 800, "head": 900, "num": 900, "label": 700}}}
+  },
+  {
+    "id": "loud-newspaper",
+    "name": "Loud newspaper",
+    "accent": "#330400",
+    "light": {"bg": "#ece9e1", "surface": "#ffffff", "raised": "#dcd8cc", "border": "#000000", "text": "#000000", "muted": "#3a3833", "accent": "#b80000", "accentText": "#ffffff", "danger": "#ab212f", "good": "#125e5c", "warn": "#452b0d", "scrim": "rgba(0,0,0,0.55)", "series": ["#b80000", "#000000", "#1d4e89", "#7a5c00", "#2e6b3a", "#6a2c70", "#5c5c5c", "#a34a00"]},
+    "dark": {"bg": "#000000", "surface": "#0f0f0f", "raised": "#242424", "border": "#ffffff", "text": "#ffffff", "muted": "#c9c5bb", "accent": "#ff6a5c", "accentText": "#000000", "danger": "#e26582", "good": "#31d869", "warn": "#b89f23", "scrim": "rgba(0,0,0,0.78)", "series": ["#ff6a5c", "#ffffff", "#7db4ff", "#ffd24a", "#7fd48f", "#dc9be6", "#a8a8a8", "#ff9f5a"]},
+    "round": {"sm": 0, "md": 0, "lg": 0},
+    "density": "compact",
+    "font": {"family": "serif"},
+    "motion": {"fast": 0, "base": 80, "slow": 120},
+    "look": {"elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#000000", "inset": 0}, {"x": 8, "y": 8, "blur": 0, "spread": 0, "color": "#b80000", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#000000", "inset": 0}, {"x": 12, "y": 12, "blur": 0, "spread": 0, "color": "#b80000", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#ffffff", "inset": 0}, {"x": 8, "y": 8, "blur": 0, "spread": 0, "color": "#d40000", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#ffffff", "inset": 0}, {"x": 12, "y": 12, "blur": 0, "spread": 0, "color": "#d40000", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0}, "type": {"weight": {"strong": 800, "title": 900, "head": 900, "num": 900, "label": 700}, "tracking": {"head": -0.04, "num": -0.05, "label": 0.12}, "label": {"upper": 1}}}
+  },
+  {
+    "id": "neon-sunset",
+    "name": "Neon sunset",
+    "accent": "#992b00",
+    "light": {"bg": "#ffd9c2", "surface": "#fff0e4", "raised": "#ffc3c9", "border": "#a8488a", "text": "#3b0b4f", "muted": "#6b2f72", "accent": "#9b0e64", "accentText": "#fff0e4", "danger": "#921c28", "good": "#10514f", "warn": "#38230b", "scrim": "rgba(21,4,28,0.55)", "series": ["#a80f6c", "#b34700", "#5b2bb0", "#006b7a", "#8a5a00", "#c2185b", "#2f4fb8", "#5f6b00"]},
+    "dark": {"bg": "#17082f", "surface": "#26104c", "raised": "#3a1a6b", "border": "#d96fd0", "text": "#ffeaff", "muted": "#d9b6f0", "accent": "#ffa37f", "accentText": "#1f0838", "danger": "#eea5b6", "good": "#31d869", "warn": "#eee2a5", "scrim": "rgba(12,4,24,0.78)", "series": ["#ff8a5c", "#ff6ec7", "#5ce1ff", "#ffd84d", "#b98cff", "#7dffcf", "#ff7a8a", "#8fa8ff"]},
+    "round": {"sm": 12, "md": 18, "lg": 28},
+    "motion": {"fast": 160, "base": 320, "slow": 620},
+    "look": {"ambient": {"light": {"layers": [{"x": 50, "y": 105, "rx": 75, "ry": 55, "stop": 100, "color": "#ffb27a"}, {"x": 50, "y": -5, "rx": 100, "ry": 55, "stop": 100, "color": "#f7c0dc"}]}, "dark": {"layers": [{"x": 50, "y": 108, "rx": 60, "ry": 42, "stop": 90, "color": "#8a2f3c"}, {"x": 50, "y": 100, "rx": 110, "ry": 75, "stop": 100, "color": "#5c1560"}, {"x": 85, "y": 0, "rx": 60, "ry": 45, "stop": 100, "color": "#1a1f63"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 10, "blur": 24, "spread": -8, "color": "#c2588a", "inset": 0}], "2": [{"x": 0, "y": 16, "blur": 40, "spread": -8, "color": "#a8488a", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 18, "spread": -2, "color": "#a02a94", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 36, "spread": 0, "color": "#d255c8", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.34, "glow": 1}, "type": {"weight": {"title": 800, "head": 800, "num": 800}, "tracking": {"head": -0.03, "num": -0.03}}}
+  },
+  {
+    "id": "deep-trench",
+    "name": "Deep trench",
+    "accent": "#003340",
+    "light": {"bg": "#c9ecec", "surface": "#e9f9f7", "raised": "#aadfe2", "border": "#2b7a8a", "text": "#012a3a", "muted": "#1d5262", "accent": "#00566b", "accentText": "#e9f9f7", "danger": "#9f1e2b", "good": "#125e4f", "warn": "#452b0d", "scrim": "rgba(0,15,20,0.55)", "series": ["#00566b", "#a63d2f", "#37608f", "#6a5000", "#5b3f99", "#0b6b4a", "#8f2f68", "#3f6b12"]},
+    "dark": {"bg": "#000c18", "surface": "#021b2c", "raised": "#063047", "border": "#1d9aac", "text": "#d6fbff", "muted": "#86c9d6", "accent": "#27f2d8", "accentText": "#001a20", "danger": "#eb98ac", "good": "#28d261", "warn": "#ebde98", "scrim": "rgba(0,6,12,0.78)", "series": ["#27f2d8", "#ff8f70", "#6fb7ff", "#f5e663", "#b69bff", "#74f0a0", "#ff8fc4", "#c8f26b"]},
+    "round": {"sm": 16, "md": 22, "lg": 34},
+    "motion": {"fast": 220, "base": 420, "slow": 820},
+    "look": {"ambient": {"light": {"layers": [{"x": 30, "y": -5, "rx": 80, "ry": 60, "stop": 100, "color": "#e6faf4"}, {"x": 90, "y": 105, "rx": 70, "ry": 55, "stop": 100, "color": "#a0d4e6"}]}, "dark": {"layers": [{"x": 50, "y": -10, "rx": 90, "ry": 60, "stop": 100, "color": "#04405a"}, {"x": 12, "y": 82, "rx": 26, "ry": 20, "stop": 100, "color": "#0a4a46"}, {"x": 88, "y": 64, "rx": 22, "ry": 18, "stop": 100, "color": "#3a2560"}, {"x": 60, "y": 104, "rx": 34, "ry": 20, "stop": 100, "color": "#0b3a58"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 12, "blur": 28, "spread": -12, "color": "#2b7a8a", "inset": 0}], "2": [{"x": 0, "y": 18, "blur": 40, "spread": -10, "color": "#2b7a8a", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 22, "spread": -6, "color": "#1b8fa0", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 40, "spread": -4, "color": "#27c8c0", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.5, "glow": 1}, "type": {"weight": {"title": 600, "head": 300, "num": 300}}}
+  },
+  {
+    "id": "painted-truck",
+    "name": "Painted truck",
+    "accent": "#ffeeb2",
+    "light": {"bg": "#ffc929", "surface": "#fff2c2", "raised": "#ffb35c", "border": "#8a1020", "text": "#4a0610", "muted": "#6b2410", "accent": "#8c0052", "accentText": "#fff2c2", "danger": "#960816", "good": "#0f5236", "warn": "#302303", "scrim": "rgba(26,2,6,0.55)", "series": ["#8c0052", "#005f56", "#a02000", "#1b3f9a", "#3d5a00", "#6a1b8a", "#00557a", "#7a3a00"]},
+    "dark": {"bg": "#003a3a", "surface": "#064a48", "raised": "#0c5e58", "border": "#ffb81f", "text": "#fff4cc", "muted": "#f0d9a0", "accent": "#ffd02e", "accentText": "#3a0510", "danger": "#fbbbb6", "good": "#0ced57", "warn": "#faeda8", "scrim": "rgba(0,29,29,0.78)", "series": ["#ffd02e", "#ff9ac6", "#ffb27a", "#9ff0c0", "#a8d8ff", "#ffe89a", "#e0b8ff", "#c8f060"]},
+    "round": {"sm": 6, "md": 14, "lg": 26},
+    "font": {"family": "serif"},
+    "depth": true,
+    "look": {"ambient": {"light": {"layers": [{"x": 0, "y": 0, "rx": 45, "ry": 35, "stop": 100, "color": "#ffa94d"}, {"x": 100, "y": 0, "rx": 45, "ry": 35, "stop": 100, "color": "#ffb0a0"}, {"x": 50, "y": 110, "rx": 80, "ry": 40, "stop": 100, "color": "#ffe070"}]}, "dark": {"layers": [{"x": 0, "y": 0, "rx": 50, "ry": 40, "stop": 100, "color": "#6a1038"}, {"x": 100, "y": 0, "rx": 50, "ry": 40, "stop": 100, "color": "#5a3a00"}, {"x": 50, "y": 110, "rx": 80, "ry": 45, "stop": 100, "color": "#00505c"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 1, "color": "#fff2c2", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 2.5, "color": "#c01830", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#006b5f", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#fff2c2", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#c01830", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 1, "color": "#e6007a", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 2.5, "color": "#ffb81f", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#00a08c", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#e6007a", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#ffb81f", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.5, "ring": 0.6, "hard": 2}, "type": {"weight": {"strong": 700, "title": 800, "head": 800, "num": 800}}}
+  },
+  {
+    "id": "squiggle-party",
+    "name": "Squiggle party",
+    "accent": "#b8faec",
+    "light": {"bg": "#a9ecdf", "surface": "#ffffff", "raised": "#ffe45c", "border": "#111111", "text": "#111111", "muted": "#3c3560", "accent": "#a70f4b", "accentText": "#ffffff", "danger": "#9f1e2b", "good": "#125e4f", "warn": "#452b0d", "scrim": "rgba(6,6,6,0.55)", "series": ["#b0104f", "#1f4fd0", "#006d5b", "#9a4a00", "#6b2fb5", "#111111", "#8a6200", "#00688a"]},
+    "dark": {"bg": "#15131f", "surface": "#2a1f55", "raised": "#46307f", "border": "#ffe45c", "text": "#ffffff", "muted": "#d8cff5", "accent": "#7df5dd", "accentText": "#15131f", "danger": "#eea5b6", "good": "#28d261", "warn": "#ebde98", "scrim": "rgba(10,10,16,0.78)", "series": ["#7df5dd", "#ff8fb5", "#ffe45c", "#8fb0ff", "#ffab70", "#d6a5ff", "#a8f07a", "#ffffff"]},
+    "round": {"sm": 0, "md": 26, "lg": 4},
+    "motion": {"fast": 110, "base": 260, "slow": 480, "spring": {"damping": 9, "stiffness": 220, "mass": 1}},
+    "look": {"ambient": {"light": {"layers": [{"x": 0, "y": 0, "rx": 40, "ry": 30, "stop": 60, "color": "#ffe45c"}, {"x": 100, "y": 30, "rx": 34, "ry": 26, "stop": 60, "color": "#ffc2d4"}, {"x": 15, "y": 100, "rx": 45, "ry": 30, "stop": 60, "color": "#c4c8ff"}]}, "dark": {"layers": [{"x": 0, "y": 0, "rx": 40, "ry": 30, "stop": 60, "color": "#4a2468"}, {"x": 100, "y": 35, "rx": 36, "ry": 28, "stop": 60, "color": "#0c4a50"}, {"x": 20, "y": 100, "rx": 45, "ry": 30, "stop": 60, "color": "#5a2a1c"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#111111", "inset": 0}, {"x": 6, "y": 6, "blur": 0, "spread": 0, "color": "#ff7a9c", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#111111", "inset": 0}, {"x": 12, "y": 12, "blur": 0, "spread": 0, "color": "#1f4fd0", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#ffe45c", "inset": 0}, {"x": 6, "y": 6, "blur": 0, "spread": 0, "color": "#ff4d7f", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#ffe45c", "inset": 0}, {"x": 12, "y": 12, "blur": 0, "spread": 0, "color": "#22b8a4", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.3, "layer": 0.5, "hard": 3}, "type": {"weight": {"title": 900, "head": 900, "num": 900, "label": 700}, "tracking": {"head": -0.03}}}
+  },
+  {
+    "id": "drafting-table",
+    "name": "Drafting table",
+    "accent": "#ffeca6",
+    "light": {"bg": "#e6effa", "surface": "#f8fbff", "raised": "#d3e2f5", "border": "#2f66ad", "text": "#0a2f66", "muted": "#2f5488", "accent": "#0f4fa8", "accentText": "#ffffff", "danger": "#b82346", "good": "#146b5a", "warn": "#5e5212", "scrim": "rgba(4,16,36,0.55)", "series": ["#0f4fa8", "#b0421a", "#0b6b66", "#7a5600", "#6a3ba8", "#a02050", "#3f6a10", "#4a5a78"]},
+    "dark": {"bg": "#0a3570", "surface": "#0f3f80", "raised": "#184c92", "border": "#bcd8fa", "text": "#ffffff", "muted": "#cfe2fb", "accent": "#ffe27a", "accentText": "#0a2a5a", "danger": "#f0b2c0", "good": "#3eda72", "warn": "#eee2a5", "scrim": "rgba(5,26,56,0.78)", "series": ["#ffe27a", "#ffffff", "#8fe0ff", "#ffb59a", "#a8f0c0", "#dcc0ff", "#ffd0e0", "#c8e080"]},
+    "round": {"sm": 0, "md": 0, "lg": 2},
+    "density": "compact",
+    "font": {"family": "monospace"},
+    "look": {"ambient": {"light": {"layers": [{"x": 50, "y": 40, "rx": 90, "ry": 80, "stop": 100, "color": "#f4f8ff"}]}, "dark": {"layers": [{"x": 50, "y": 35, "rx": 90, "ry": 80, "stop": 100, "color": "#12468c"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#e6effa", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#2f66ad", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#e6effa", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#2f66ad", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#0a3570", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#bcd8fa", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#0a3570", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#bcd8fa", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0, "ring": 0.8}, "type": {"weight": {"title": 500, "head": 400, "num": 400, "label": 500}, "tracking": {"label": 0.14}, "label": {"upper": 1}}}
+  },
+  {
+    "id": "candy-counter",
+    "name": "Candy counter",
+    "accent": "#ef50be",
+    "light": {"bg": "#ffd6ec", "surface": "#fff5fb", "raised": "#d5f5ec", "border": "#b04a90", "text": "#4a0f45", "muted": "#75386c", "accent": "#ac107c", "accentText": "#ffffff", "danger": "#ab212f", "good": "#125e5c", "warn": "#452b0d", "scrim": "rgba(26,5,24,0.55)", "series": ["#b0107f", "#00705c", "#5a48c8", "#b04500", "#0a6a9a", "#8a5a00", "#a02848", "#4f7000"]},
+    "dark": {"bg": "#2b0a3d", "surface": "#3d1257", "raised": "#541c74", "border": "#ff8fd0", "text": "#fff0fb", "muted": "#ecc4f2", "accent": "#ffa3dc", "accentText": "#2b0a3d", "danger": "#eea5b6", "good": "#28d261", "warn": "#ebde98", "scrim": "rgba(22,5,30,0.78)", "series": ["#ffa3dc", "#9df5d8", "#ffe08a", "#a8c8ff", "#ffb89a", "#d8b0ff", "#c8f59a", "#8fe8ff"]},
+    "round": {"sm": 20, "md": 28, "lg": 40},
+    "motion": {"fast": 140, "base": 340, "slow": 640, "spring": {"damping": 8, "stiffness": 180, "mass": 1}},
+    "look": {"ambient": {"light": {"layers": [{"x": 10, "y": 0, "rx": 55, "ry": 45, "stop": 100, "color": "#ffeeb8"}, {"x": 95, "y": 15, "rx": 50, "ry": 45, "stop": 100, "color": "#c8f2e6"}, {"x": 40, "y": 108, "rx": 70, "ry": 50, "stop": 100, "color": "#dccbff"}]}, "dark": {"layers": [{"x": 10, "y": 0, "rx": 55, "ry": 45, "stop": 100, "color": "#5c1452"}, {"x": 95, "y": 20, "rx": 50, "ry": 45, "stop": 100, "color": "#124a5c"}, {"x": 40, "y": 108, "rx": 70, "ry": 50, "stop": 100, "color": "#4a1c7a"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 10, "blur": 22, "spread": -8, "color": "#e07ab8", "inset": 0}], "2": [{"x": 0, "y": 18, "blur": 40, "spread": -8, "color": "#d060a8", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 8, "blur": 24, "spread": -6, "color": "#b03a90", "inset": 0}], "2": [{"x": 0, "y": 14, "blur": 40, "spread": -6, "color": "#c04aa0", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.5, "glow": 1}, "type": {"weight": {"strong": 700, "title": 800, "head": 800, "num": 800, "label": 600}}}
+  },
+  {
+    "id": "grey-page",
+    "name": "Grey page",
+    "accent": "#464539",
+    "light": {"bg": "#e4e3de", "surface": "#efeeea", "raised": "#d4d3cd", "border": "#6a6a66", "text": "#1c1c1b", "muted": "#454542", "accent": "#2a2a29", "accentText": "#efeeea", "danger": "#94384e", "good": "#123024", "warn": "#463f1b", "scrim": "rgba(10,10,9,0.55)", "series": ["#2a2a29", "#8e678e", "#455f45", "#0d0d11", "#533c53", "#767656", "#5a5a7c", "#334733"]},
+    "dark": {"bg": "#232322", "surface": "#2c2c2a", "raised": "#393937", "border": "#a3a39c", "text": "#e6e5df", "muted": "#bdbcb5", "accent": "#dddcd5", "accentText": "#232322", "danger": "#dda6b3", "good": "#4ebc72", "warn": "#d9cf9b", "scrim": "rgba(18,18,17,0.78)", "series": ["#dddcd5", "#678e67", "#b2a0ba", "#8383a5", "#acc3ac", "#a1a17d", "#d0bed0", "#9c8377"]},
+    "round": {"sm": 3, "md": 4, "lg": 6},
+    "font": {"family": "serif"},
+    "motion": {"fast": 0, "base": 0, "slow": 0},
+    "look": {"icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.08, "ring": -0.25}, "type": {"weight": {"strong": 600, "title": 600, "head": 400, "num": 400, "label": 400}}}
+  },
+  {
+    "id": "wedding-silk",
+    "name": "Wedding silk",
+    "accent": "#6e5005",
+    "light": {"bg": "#f7e8cc", "surface": "#fff8e8", "raised": "#f2d49a", "border": "#94681a", "text": "#4a0522", "muted": "#6b3040", "accent": "#8a0a3c", "accentText": "#fff3d0", "danger": "#ab212f", "good": "#125e5c", "warn": "#452b0d", "scrim": "rgba(26,2,12,0.55)", "series": ["#8a0a3c", "#7a5600", "#00605a", "#a83a00", "#4a2f8a", "#2f5f1a", "#a01878", "#1a4f8a"]},
+    "dark": {"bg": "#3a0420", "surface": "#4d082c", "raised": "#650f3b", "border": "#d9a62e", "text": "#fff0d0", "muted": "#ecc9a8", "accent": "#f7c64a", "accentText": "#3a0420", "danger": "#e98ba1", "good": "#31d869", "warn": "#b89f23", "scrim": "rgba(29,2,16,0.78)", "series": ["#f7c64a", "#7fe0c8", "#ff9f8a", "#c8b0ff", "#ffcf9a", "#a8e08a", "#ff9fd0", "#9fd0ff"]},
+    "round": {"sm": 4, "md": 10, "lg": 22},
+    "font": {"family": "serif"},
+    "motion": {"fast": 180, "base": 360, "slow": 700},
+    "look": {"ambient": {"light": {"layers": [{"x": 20, "y": 0, "rx": 70, "ry": 50, "stop": 100, "color": "#fff6de"}, {"x": 85, "y": 100, "rx": 65, "ry": 50, "stop": 100, "color": "#f6d3b4"}]}, "dark": {"layers": [{"x": 20, "y": 0, "rx": 70, "ry": 50, "stop": 100, "color": "#6a0a34"}, {"x": 85, "y": 100, "rx": 65, "ry": 50, "stop": 100, "color": "#5c2408"}, {"x": 100, "y": 0, "rx": 40, "ry": 40, "stop": 100, "color": "#4a0a48"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#fff8e8", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#c08a24", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#fff8e8", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#c08a24", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#3a0420", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 4, "color": "#d9a62e", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 3, "color": "#3a0420", "inset": 0}, {"x": 0, "y": 0, "blur": 0, "spread": 6, "color": "#d9a62e", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.5, "ring": 0.5}, "type": {"weight": {"title": 700, "head": 500, "num": 500}, "tracking": {"label": 0.08}}}
+  },
+  {
+    "id": "night-market",
+    "name": "Night market",
+    "accent": "#8c0085",
+    "light": {"bg": "#d9dce6", "surface": "#f2f3f8", "raised": "#c5f0ee", "border": "#7a2bb8", "text": "#14102a", "muted": "#403a62", "accent": "#a3009a", "accentText": "#ffffff", "danger": "#b3091a", "good": "#006120", "warn": "#4e2b04", "scrim": "rgba(7,6,15,0.55)", "series": ["#a3009a", "#006a78", "#a83c00", "#3a3fd0", "#3f6a00", "#c0103f", "#7a5600", "#6a2bb8"]},
+    "dark": {"bg": "#050508", "surface": "#0f0c1c", "raised": "#1f1638", "border": "#00b8c8", "text": "#f4f7ff", "muted": "#b0b4dc", "accent": "#ff69e2", "accentText": "#16001a", "danger": "#ff7e75", "good": "#0aff5c", "warn": "#dbb700", "scrim": "rgba(2,2,4,0.78)", "series": ["#ff5fe0", "#00f0ff", "#d4ff2e", "#ff9a3d", "#a48bff", "#ff5f7a", "#3dffa0", "#ffe83d"]},
+    "round": {"sm": 8, "md": 12, "lg": 16},
+    "depth": true,
+    "motion": {"fast": 90, "base": 180, "slow": 320},
+    "look": {"ambient": {"light": {"layers": [{"x": 0, "y": 10, "rx": 45, "ry": 45, "stop": 100, "color": "#f0c8ea"}, {"x": 100, "y": 30, "rx": 45, "ry": 45, "stop": 100, "color": "#bfeaf0"}, {"x": 50, "y": 108, "rx": 60, "ry": 35, "stop": 100, "color": "#e8f0c0"}]}, "dark": {"layers": [{"x": 0, "y": 12, "rx": 42, "ry": 45, "stop": 100, "color": "#5a0a50"}, {"x": 100, "y": 30, "rx": 42, "ry": 45, "stop": 100, "color": "#003e54"}, {"x": 50, "y": 110, "rx": 65, "ry": 38, "stop": 100, "color": "#2c3a00"}, {"x": 70, "y": 0, "rx": 30, "ry": 25, "stop": 100, "color": "#38106a"}]}}, "elevation": {"light": {"1": [{"x": 0, "y": 0, "blur": 16, "spread": -2, "color": "#c050c0", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 32, "spread": 0, "color": "#00a0b0", "inset": 0}]}, "dark": {"1": [{"x": 0, "y": 0, "blur": 0, "spread": 1, "color": "#00b8c8", "inset": 0}, {"x": 0, "y": 0, "blur": 22, "spread": 0, "color": "#c81ea6", "inset": 0}], "2": [{"x": 0, "y": 0, "blur": 0, "spread": 2, "color": "#ff2fd0", "inset": 0}, {"x": 0, "y": 0, "blur": 40, "spread": 2, "color": "#00b8c8", "inset": 0}]}}, "icon": {"gradient": 0, "lift": 0, "gloss": 0, "radius": 0.24, "glow": 1}, "type": {"weight": {"strong": 700, "title": 900, "head": 900, "num": 900, "label": 700}, "tracking": {"label": 0.1}, "label": {"upper": 1}}}
+  }
+]

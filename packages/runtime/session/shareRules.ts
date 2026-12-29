@@ -1,6 +1,7 @@
 // What a shared app's round decides (ADR 0167): who may read on, which notice wins, who loses what. Only calculates: time, lists and keys come in as values;
 // shared.ts reads, signs and sends.
 import { canon } from "@utopia/util/json";
+import { since } from "@utopia/util/time";
 import { can, left, type Members } from "./session";
 import type { Asks, Head, Open, Share } from "./shared";
 
@@ -70,4 +71,4 @@ export function stillOpen(open: Open[], who: { id: string; key: string }, orders
 /** How long to wait before asking for an answer again: nothing in the order's first hour, then a twentieth of its age, at most a day. */
 const askAgainIn = (age: number) => (age < 36e5 ? 0 : Math.min(864e5, age / 20));
 /** The one order whose answer to look for in this round, if any: of those that are due, the one not looked at for longest. */
-export const dueOrder = (open: Open[], now: number): Open | undefined => open.filter((x) => x.asked === undefined || now - x.asked >= askAgainIn(x.asked - x.since)).sort((a, b) => (a.asked ?? 0) - (b.asked ?? 0))[0];
+export const dueOrder = (open: Open[], now: number): Open | undefined => open.filter((x) => x.asked === undefined || since(x.asked, now) >= askAgainIn(x.asked - x.since)).sort((a, b) => (a.asked ?? 0) - (b.asked ?? 0))[0];

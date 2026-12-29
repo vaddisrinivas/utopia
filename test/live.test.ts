@@ -133,6 +133,10 @@ describe("the wire format", () => {
     expect(Array.from({ length: 25 }, take).filter(Boolean)).toHaveLength(20);
     t = 1000;
     expect(Array.from({ length: 25 }, take).filter(Boolean)).toHaveLength(10);
+    t = -9e6; // the clock was set back in the middle of a game
+    take();
+    t += 1000;
+    expect(Array.from({ length: 25 }, take).filter(Boolean)).toHaveLength(10);
   });
 });
 

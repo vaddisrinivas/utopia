@@ -23,7 +23,7 @@ import type { Signed } from "@utopia/spec/sign";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { INDIC, lang, languages, redraw, rtl, setCalendar, setDigits, setLang } from "./strings";
 
-import { moment } from "@utopia/util/say";
+import { inWords, moment } from "@utopia/util/say";
 import { locale } from "./strings";
 import { w as tw } from "./strings/localize";
 
@@ -39,7 +39,7 @@ export type Command = {
 };
 
 const BRAND_NAME = BRAND.name;
-const go = async (path: string) => ((await import("expo-router")).router.push(path as never), `Opened ${path}`);
+const go = async (path: string) => ((await import("expo-router")).router.push(path.replace(/^[\s/\\]*/, "/") as never), `Opened ${path}`); // a screen of Utopia, never a web address
 const s = (v: unknown) => String(v ?? "").trim();
 /** An installed app by id or name; throws a sentence the caller can say. */
 export function appOf(said: unknown): UtopiaPackage {
@@ -81,7 +81,7 @@ const getIt = async (l: Listing, done: string) => {
 export const COMMANDS: Command[] = [
   // --- getting around ---
   { id: "open", title: "Open a screen", about: "Show a screen: /app/<id>, /settings/<section>, /discover, /inbox, /data, /create, /find, /history, /publish, /scan, /chat or / (home).",
-    params: { path: { type: "string", about: "the screen's path" } }, run: (p) => go(s(p.path).replace(/^\/?/, "/")) },
+    params: { path: { type: "string", about: "the screen's path" } }, run: (p) => go(s(p.path)) },
   { id: "open_app", title: "Open an app", about: "Open one of your installed apps.", params: app, run: (p) => go(`/app/${appOf(p.app).utopia.id}`) },
   { id: "open_settings", title: "Open settings", about: "Open Settings, or one section of it (storage, backup, connections, import, ai, apps, sources, home, solo, features, shortcuts, privacy, lock, appearance, accessibility, language, help, diagnostics, report).",
     params: { section: { type: "string", about: "a section id", optional: true } }, run: (p) => go(p.section ? `/settings/${s(p.section)}` : "/settings") },
@@ -314,7 +314,8 @@ export const COMMANDS: Command[] = [
   { id: "set_density", title: "Density", about: "Roomier or more compact screens.", params: choice("the density", DENSITIES), run: (p) => (pref(DENSITY_KEY, s(p.value), "Appearance changed"), `Density: ${s(p.value)}`) },
   { id: "set_look", title: "Look", about: "The look of Utopia and every app: classic, glass (Calm glass), bento or spatial (Spatial cards).", params: choice("the look", LOOKS), run: (p) => (pref(LOOK_KEY, s(p.value), "Appearance changed"), `Look: ${s(p.value)}`) },
   { id: "set_theme_pack", title: "Theme pack", about: "An installed theme pack (colours, corners, font); none goes back to the built-in look.", params: { value: { type: "string", about: "an installed pack's id, or none" } },
-    run: (p) => { const v = s(p.value); if (v !== "none" && !(v in themePacks())) return tw("No theme pack {v}", { v }); pref(THEME_PACK_KEY, v === "none" ? null : v, "Appearance changed"); return tw("Theme pack: {v}", { v }); } },
+    run: async (p) => { const v = s(p.value); if (v !== "none" && !(v in themePacks())) { const own = (await import("../../catalog/themes.json")).default.find((x) => x.id === v); if (!own) return tw("No theme pack {v}", { v }); (await import("@utopia/theme/packs")).installThemePack(JSON.stringify(own)); } // one Utopia brings is put in when first chosen
+      pref(THEME_PACK_KEY, v === "none" ? null : v, "Appearance changed"); return tw("Theme pack: {v}", { v }); } },
   { id: "set_font", title: "Font", about: "The base font.", params: choice("the font", Object.keys(FONTS)), run: (p) => (pref(FONT_KEY, s(p.value), "Appearance changed"), `Font: ${s(p.value)}`) },
   { id: "set_text_size", title: "Text size", about: "Make text smaller or larger.", params: choice("the size", TEXT_SCALES), run: (p) => (pref(TEXT_SCALE_KEY, s(p.value), "Accessibility changed"), `Text size: ${s(p.value)}`) },
   { id: "high_contrast", title: "High contrast", about: "Stronger colours and borders.", params: on, run: (p) => (pref(HIGH_CONTRAST_KEY, p.on ? "on" : "off", "Accessibility changed"), `High contrast ${p.on ? "on" : "off"}`) },
@@ -383,7 +384,7 @@ export async function command(id: string, p: Record<string, unknown> = {}): Prom
     if (d.type === "boolean" && typeof p[k] === "string") p = { ...p, [k]: /^(true|on|yes|1)$/i.test(p[k] as string) };
     if (d.enum && !d.enum.includes(String(p[k]))) return { ok: false, text: `${c.title}: ${String(p[k])} isn't one of ${d.enum.join(", ")}` };
   }
-  const out = await Promise.resolve().then(() => c.run(p)).then((text) => ({ ok: true, text }), (e: Error) => ({ ok: false, text: e.message }));
+  const out = await Promise.resolve().then(() => c.run(p)).then((text) => ({ ok: true, text }), (e) => ({ ok: false, text: inWords(e) }));
   ran(id, out.ok); // the data channel hears that it ran (command.<id>), never its params
   return out;
 }

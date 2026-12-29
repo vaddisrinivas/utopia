@@ -7,21 +7,22 @@ const key = (v: unknown, d: string) => (typeof v === "string" && v ? v : d);
 
 /** Rows in outline order with `depth`, `hasChildren` and `collapsed`: children follow their parent (field `parent`), a row whose parent is missing is a root, a cycle is cut. Rows under a collapsed row (its id in `collapsed`, or `collapsed: true` on it) are left out. */
 export function tree(list: unknown, parent?: unknown, collapsed?: unknown): Row[] {
-  const all = rows(list), pk = key(parent, "parent"), ids = new Set(all.map((r) => str(r.id))), kids = new Map<string, Row[]>(), shut = new Set((Array.isArray(collapsed) ? collapsed : []).map(str)), seen = new Set<string>(), out: Row[] = [];
-  for (const r of all) { const p = str(r[pk]), at = p && p !== str(r.id) && ids.has(p) ? p : ""; kids.set(at, [...(kids.get(at) ?? []), r]); }
-  const hide = (at: string) => { for (const r of kids.get(at) ?? []) if (!seen.has(str(r.id))) { seen.add(str(r.id)); hide(str(r.id)); } }; // what is under a closed row is seen, not shown
-  const walk = (at: string, depth: number) => {
+  const all = rows(list), pk = key(parent, "parent"), ids = new Set(all.map((r) => str(r.id))), kids = new Map<unknown, Row[]>(), shut = new Set((Array.isArray(collapsed) ? collapsed : []).map(str)), seen = new Set<unknown>(), out: Row[] = [];
+  for (const r of all) { const p = str(r[pk]), at = p && p !== str(r.id) && ids.has(p) ? p : ""; const its = kids.get(at); if (its) its.push(r); else kids.set(at, [r]); }
+  const idOf = (r: Row): unknown => str(r.id) || r; // a row with no id stands for itself
+  const hide = (at: unknown) => { for (const r of kids.get(at) ?? []) if (!seen.has(idOf(r))) { seen.add(idOf(r)); hide(idOf(r)); } }; // what is under a closed row is seen, not shown
+  const walk = (at: unknown, depth: number) => {
     for (const r of kids.get(at) ?? []) {
-      const id = str(r.id);
+      const id = idOf(r);
       if (seen.has(id)) continue;
       seen.add(id);
-      const n = kids.get(id)?.length ?? 0, closed = n > 0 && (shut.has(id) || r.collapsed === true);
+      const n = kids.get(id)?.length ?? 0, closed = n > 0 && (shut.has(str(r.id)) || r.collapsed === true);
       out.push({ ...r, depth, parent: at || null, hasChildren: n > 0, collapsed: closed });
       if (!closed) walk(id, depth + 1); else hide(id);
     }
   };
   walk("", 0);
-  for (const r of all) if (!seen.has(str(r.id))) { seen.add(str(r.id)); out.push({ ...r, depth: 0, parent: null, hasChildren: false, collapsed: false }); walk(str(r.id), 1); } // only a cycle is left
+  for (const r of all) if (!seen.has(idOf(r))) { seen.add(idOf(r)); out.push({ ...r, depth: 0, parent: null, hasChildren: false, collapsed: false }); walk(idOf(r), 1); } // only a cycle is left
   return out;
 }
 

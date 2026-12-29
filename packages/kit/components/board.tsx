@@ -2,6 +2,7 @@
 // too. Columns can be added, renamed, reordered, limited (WIP) and removed when `columns` is bound to data. Data rules live in utopia/board.ts.
 import { useRef, useState } from "react";
 import { ymd } from "@utopia/util/date";
+import { holdsText } from "@utopia/util/text";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { addColumn, columnsFor, columnsOf, lay, moveCard, nudge, over, removeColumn, renameColumn, setWip, shiftColumn, type BoardRule, type Card, type Column, type Scope } from "@utopia/blocks/board";
 import type { ComponentRenderer } from "@utopia/core/Surface";
@@ -36,7 +37,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
   const where = Object.entries((node.resolve(def.where) ?? {}) as Record<string, unknown>).map(([f, v]) => [f, first(v)] as const).filter(([, v]) => v !== "");
   const all = (node.resolve(def.data) ?? []) as Card[], cards = Array.isArray(all) ? all : [];
   const allCols = columnsOf(node.resolve(def.columns)), cols = columnsFor(allCols, s.board), editable = bound(def.columns) && def.editColumns !== false;
-  const q = node.string(def.search).trim().toLowerCase(), titleKey = word(def.titleKey, "title"), who = word(def.assignee, "owner"), dueKey = word(def.due, "due");
+  const q = node.string(def.search).trim(), titleKey = word(def.titleKey, "title"), who = word(def.assignee, "owner"), dueKey = word(def.due, "due");
   const labels = (Array.isArray(def.labels) ? def.labels : []).map(String), rules = (Array.isArray(def.rules) ? def.rules : []) as BoardRule[];
   const checks = def.checks ? ((node.resolve(def.checks) ?? []) as Record<string, unknown>[]) : [], checkKey = word(def.checkKey, "card");
   const laid = lay(cards, cols, s), last = cols[cols.length - 1]?.name, now = today();
@@ -75,7 +76,7 @@ export const Board: ComponentRenderer = ({ def, node }) => {
     const i = cols.findIndex((col) => laid.get(col.name)?.includes(k)), to = cols[i + by];
     if (to) put(moveCard(cards, k.id, to.name, s, undefined, rules));
   };
-  const inScope = (k: Card) => where.every(([f, v]) => first(k[f]) === v), found = (k: Card) => !q || JSON.stringify(Object.values(k)).toLowerCase().includes(q);
+  const inScope = (k: Card) => where.every(([f, v]) => first(k[f]) === v), found = (k: Card) => !q || holdsText(Object.values(k), q);
 
   const cardView = (k: Card, col: Column) => {
     const id = String(k.id), mine = checks.filter((x) => String(x[checkKey]) === id), done = mine.filter((x) => x.done === true).length;

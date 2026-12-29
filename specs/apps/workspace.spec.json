@@ -144,6 +144,127 @@
     "args": {
      "value": "BEGIN:VCARD\nVERSION:3.0\nFN:${/ws/contact/name}\nTEL:${/ws/contact/phone}\nEMAIL:${/ws/contact/email}\nEND:VCARD"
     }
+   },
+   "/view/ws/tasks": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "exclude",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "where": {
+        "stage": "Done"
+       }
+      }
+     },
+     "by": "due"
+    }
+   },
+   "/view/ws/done": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/tasks"
+     },
+     "where": {
+      "stage": "Done"
+     }
+    }
+   },
+   "/view/ws/points": {
+    "@call": "groupSum",
+    "args": {
+     "list": {
+      "@path": "/view/ws/tasks"
+     },
+     "by": "owner",
+     "field": "points"
+    }
+   },
+   "/view/ws/next": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/events"
+       },
+       "by": "time"
+      }
+     },
+     "by": "date"
+    }
+   },
+   "/view/ws/past": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/ws/next"
+       },
+       "below": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     },
+     "by": "date",
+     "desc": true
+    }
+   },
+   "/view/ws/ahead": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/view/ws/next"
+     },
+     "above": {
+      "date": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": -1
+       }
+      }
+     }
+    }
+   },
+   "/view/ws/persons": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/people"
+       },
+       "search": {
+        "@path": "/ui/q"
+       }
+      }
+     },
+     "by": "name"
+    }
+   },
+   "/view/ws/ledger": {
+    "@call": "sort",
+    "args": {
+     "list": {
+      "@path": "/ledger"
+     },
+     "by": "date",
+     "desc": true
+    }
    }
   },
   "actions": {
@@ -246,29 +367,75 @@
      ],
      "else": [
       {
-       "add": "/tasks",
-       "top": true,
-       "item": {
-        "title": {
-         "@path": "/ws/t/title"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/task"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/tasks",
+         "top": true,
+         "item": {
+          "title": {
+           "@path": "/ws/t/title"
+          },
+          "stage": "Todo",
+          "owner": {
+           "@path": "/ws/t/owner"
+          },
+          "due": {
+           "@path": "/ws/t/due"
+          },
+          "priority": "Medium",
+          "points": 1
+         }
         },
-        "stage": "Todo",
-        "owner": {
-         "@path": "/ws/t/owner"
+        {
+         "toast": "Task added"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/tasks",
+         "id": {
+          "@path": "/ui/task"
+         },
+         "with": {
+          "title": {
+           "@path": "/ws/t/title"
+          },
+          "owner": {
+           "@path": "/ws/t/owner"
+          },
+          "due": {
+           "@path": "/ws/t/due"
+          }
+         }
         },
-        "due": {
-         "@path": "/ws/t/due"
+        {
+         "set": "/ws/t/owner",
+         "to": ""
         },
-        "priority": "Medium",
-        "points": 1
-       }
+        {
+         "set": "/ws/t/due",
+         "to": ""
+        },
+        {
+         "toast": "Task saved"
+        }
+       ]
       },
       {
        "set": "/ws/t/title",
        "to": ""
       },
       {
-       "toast": "Task added"
+       "set": "/ui/task",
+       "to": ""
       }
      ]
     }
@@ -297,16 +464,101 @@
    ],
    "ws_task_edit": [
     {
-     "toast": "Drag the card to change its column"
-    }
-   ],
-   "ws_task_up": [
+     "set": "/ui/row",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/tasks"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
     {
-     "move": "/tasks",
-     "id": {
-      "@path": "/$event/id"
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/row/id"
+         }
+        }
+       }
+      }
      },
-     "by": -1
+     "then": [
+      {
+       "set": "/ui/task",
+       "to": {
+        "@path": "/ui/row/id"
+       }
+      },
+      {
+       "set": "/ws/t/title",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/row/title"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@path": "/ui/row/title"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ws/t/owner",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/row/owner"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@path": "/ui/row/owner"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ws/t/due",
+       "to": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/row/due"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@path": "/ui/row/due"
+         }
+        }
+       }
+      }
+     ]
     }
    ],
    "ws_task_count": [
@@ -326,7 +578,8 @@
      "into": "/ws/tmp"
     },
     {
-     "toast": "Points counted"
+     "set": "/ui/pts",
+     "to": true
     }
    ],
    "ws_event_add": [
@@ -353,7 +606,24 @@
          "@path": "/ws/e/title"
         },
         "date": {
-         "@path": "/ws/e/date"
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ws/e/date"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/ws/e/date"
+          }
+         }
         },
         "time": {
          "@path": "/ws/e/time"
@@ -367,6 +637,10 @@
       },
       {
        "set": "/ws/e/title",
+       "to": ""
+      },
+      {
+       "set": "/ws/e/place",
        "to": ""
       },
       {
@@ -391,7 +665,21 @@
          },
          "T",
          {
-          "@path": "/$event/time"
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/time"
+             }
+            }
+           },
+           "then": "09:00",
+           "else": {
+            "@path": "/$event/time"
+           }
+          }
          }
         ]
        }
@@ -422,7 +710,7 @@
     {
      "native": "navigate",
      "args": {
-      "place": {
+      "to": {
        "@path": "/$event/place"
       }
      }
@@ -563,7 +851,7 @@
     {
      "native": "call",
      "args": {
-      "number": {
+      "phone": {
        "@path": "/$event/phone"
       }
      }
@@ -615,7 +903,44 @@
        "top": true,
        "item": {
         "name": {
-         "@path": "/ws/m/name"
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ws/m/name"
+            }
+           }
+          },
+          "then": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ws/m/cat"
+              }
+             }
+            },
+            "then": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ws/m/kind"
+              }
+             }
+            },
+            "else": {
+             "@path": "/ws/m/cat"
+            }
+           }
+          },
+          "else": {
+           "@path": "/ws/m/name"
+          }
+         }
         },
         "amount": {
          "@path": "/ws/m/amount"
@@ -640,6 +965,10 @@
       {
        "set": "/ws/m/name",
        "to": ""
+      },
+      {
+       "set": "/ws/m/amount",
+       "to": 0
       },
       {
        "toast": "Entry added"
@@ -670,7 +999,8 @@
      "into": "/ws/tmp"
     },
     {
-     "toast": "Totals worked out"
+     "set": "/ui/stats",
+     "to": true
     }
    ],
    "ws_copy": [
@@ -709,7 +1039,7 @@
      "native": "email",
      "args": {
       "subject": "Workspace summary",
-      "body": {
+      "text": {
        "@path": "/ws/doc"
       }
      }
@@ -760,6 +1090,258 @@
    "ws_toggle_edit": [
     {
      "toggle": "/ws/edit"
+    }
+   ],
+   "ws_task_stop": [
+    {
+     "set": "/ws/t/title",
+     "to": ""
+    },
+    {
+     "set": "/ui/task",
+     "to": ""
+    },
+    {
+     "set": "/ws/t/owner",
+     "to": ""
+    },
+    {
+     "set": "/ws/t/due",
+     "to": ""
+    }
+   ],
+   "ws_task_open": [
+    {
+     "patch": "/tasks",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "stage": "Todo"
+     }
+    }
+   ],
+   "ws_person_save": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/p/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Add a name"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/p/id"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/people",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/ui/p/name"
+          },
+          "phone": {
+           "@path": "/ui/p/phone"
+          },
+          "email": {
+           "@path": "/ui/p/email"
+          },
+          "company": {
+           "@path": "/ui/p/company"
+          },
+          "notes": ""
+         }
+        },
+        {
+         "toast": "Person added"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/people",
+         "id": {
+          "@path": "/ui/p/id"
+         },
+         "with": {
+          "name": {
+           "@path": "/ui/p/name"
+          },
+          "phone": {
+           "@path": "/ui/p/phone"
+          },
+          "email": {
+           "@path": "/ui/p/email"
+          },
+          "company": {
+           "@path": "/ui/p/company"
+          }
+         }
+        },
+        {
+         "toast": "Saved"
+        }
+       ]
+      },
+      {
+       "set": "/ui/p",
+       "to": {
+        "id": "",
+        "name": "",
+        "phone": "",
+        "email": "",
+        "company": ""
+       }
+      }
+     ]
+    }
+   ],
+   "ws_person_stop": [
+    {
+     "set": "/ui/p",
+     "to": {
+      "id": "",
+      "name": "",
+      "phone": "",
+      "email": "",
+      "company": ""
+     }
+    }
+   ],
+   "ws_person_edit": [
+    {
+     "set": "/ui/row",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/people"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/row/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/p",
+       "to": {
+        "id": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/row/id"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/row/id"
+          }
+         }
+        },
+        "name": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/row/name"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/row/name"
+          }
+         }
+        },
+        "phone": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/row/phone"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/row/phone"
+          }
+         }
+        },
+        "email": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/row/email"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/row/email"
+          }
+         }
+        },
+        "company": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/row/company"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/ui/row/company"
+          }
+         }
+        }
+       }
+      }
+     ]
     }
    ]
   },
@@ -1441,7 +2023,21 @@
       "ui": {
        "span": [
         "3"
-       ]
+       ],
+       "task": "",
+       "points": [
+        "1"
+       ],
+       "pts": false,
+       "stats": false,
+       "p": {
+        "id": "",
+        "name": "",
+        "phone": "",
+        "email": "",
+        "company": ""
+       },
+       "q": ""
       }
      }
     }
@@ -1460,8 +2056,10 @@
         "ta",
         "tb",
         "tr",
+        "td",
         "tc",
-        "tn"
+        "tn",
+        "tp"
        ]
       },
       {
@@ -1516,7 +2114,12 @@
        "due": "due",
        "open": {
         "event": {
-         "name": "ws_task_edit"
+         "name": "ws_task_edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
         }
        },
        "@accessibility": {
@@ -1530,7 +2133,8 @@
         "ta_t",
         "ta_o",
         "ta_d",
-        "ta_b"
+        "ta_b",
+        "ta_c"
        ]
       },
       {
@@ -1563,7 +2167,50 @@
       {
        "id": "ta_b_t",
        "component": "Text",
-       "text": "Add"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/task"
+           }
+          }
+         },
+         "then": "Add",
+         "else": "Save"
+        }
+       }
+      },
+      {
+       "id": "ta_c",
+       "component": "Button",
+       "child": "ta_c_t",
+       "action": {
+        "event": {
+         "name": "ws_task_stop"
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/task"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ta_c_t",
+       "component": "Text",
+       "text": "Cancel"
       },
       {
        "id": "ta_b",
@@ -1580,30 +2227,176 @@
        "id": "tr",
        "component": "List",
        "children": {
-        "path": "/tasks"
+        "path": "/view/ws/tasks"
        },
        "item": {
         "view": "tr_r"
        }
       },
       {
+       "id": "td",
+       "component": "Disclosure",
+       "title": "Done",
+       "child": "td_l",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/ws/done"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "td_l",
+       "component": "List",
+       "children": {
+        "path": "/view/ws/done"
+       },
+       "item": {
+        "title": "title",
+        "sub": "owner"
+       },
+       "tap": false,
+       "actions": [
+        {
+         "label": "Open again",
+         "action": {
+          "event": {
+           "name": "ws_task_open",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Remove",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "ws_task_del",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
        "id": "tr_r",
        "component": "Row",
        "children": [
-        "tr_n",
+        "tr_nc",
         "tr_d",
-        "tr_u",
+        "tr_e",
         "tr_x"
        ],
        "align": "center"
+      },
+      {
+       "id": "tr_nc",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "tr_n",
+        "tr_nm"
+       ]
+      },
+      {
+       "id": "tr_nm",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@path": "owner"
+               }
+              },
+              {
+               "v": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "due"
+                   }
+                  }
+                 },
+                 "then": "",
+                 "else": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "due"
+                   },
+                   "format": "EEE, MMM d"
+                  }
+                 }
+                }
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
+        }
+       }
+      },
+      {
+       "id": "tr_e",
+       "component": "Button",
+       "child": "tr_e_t",
+       "action": {
+        "event": {
+         "name": "ws_task_edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "tr_e_t",
+       "component": "Text",
+       "text": "Edit"
       },
       {
        "id": "tr_n",
        "component": "Text",
        "text": {
         "@path": "title"
-       },
-       "weight": 1
+       }
       },
       {
        "id": "tr_d_t",
@@ -1617,27 +2410,6 @@
        "action": {
         "event": {
          "name": "ws_task_done",
-         "context": {
-          "id": {
-           "@path": "id"
-          }
-         }
-        }
-       },
-       "variant": "borderless"
-      },
-      {
-       "id": "tr_u_t",
-       "component": "Text",
-       "text": "Up"
-      },
-      {
-       "id": "tr_u",
-       "component": "Button",
-       "child": "tr_u_t",
-       "action": {
-        "event": {
-         "name": "ws_task_up",
          "context": {
           "id": {
            "@path": "id"
@@ -1690,6 +2462,17 @@
          "name": "ws_task_count"
         }
        }
+      },
+      {
+       "id": "tp",
+       "component": "Chart",
+       "title": "Points of open tasks, by owner",
+       "data": {
+        "@path": "/view/ws/points"
+       },
+       "visible": {
+        "@path": "/ui/pts"
+       }
       }
      ]
     }
@@ -1709,6 +2492,7 @@
         "cg",
         "ca",
         "cl",
+        "cpast",
         "cp",
         "cf",
         "cx"
@@ -1801,6 +2585,7 @@
         "ca_t",
         "ca_d",
         "ca_h",
+        "ca_p",
         "ca_b"
        ]
       },
@@ -1832,6 +2617,15 @@
        }
       },
       {
+       "id": "ca_p",
+       "component": "TextField",
+       "label": "Place",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ws/e/place"
+       }
+      },
+      {
        "id": "ca_b_t",
        "component": "Text",
        "text": "Add"
@@ -1851,17 +2645,67 @@
        "id": "cl",
        "component": "List",
        "children": {
-        "path": "/events"
+        "path": "/view/ws/ahead"
        },
        "item": {
         "view": "cl_r"
        }
       },
       {
+       "id": "cpast",
+       "component": "Disclosure",
+       "title": "Past, or without a day",
+       "child": "cpast_l",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/ws/past"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "cpast_l",
+       "component": "List",
+       "children": {
+        "path": "/view/ws/past"
+       },
+       "item": {
+        "title": "title",
+        "meta": [
+         "date",
+         "place"
+        ]
+       },
+       "tap": false,
+       "actions": [
+        {
+         "label": "Remove",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "ws_event_del",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
        "id": "cl_r",
        "component": "Row",
        "children": [
-        "cl_n",
+        "cl_nc",
         "cl_p",
         "cl_g",
         "cl_x"
@@ -1869,12 +2713,82 @@
        "align": "center"
       },
       {
+       "id": "cl_nc",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "cl_n",
+        "cl_nm"
+       ]
+      },
+      {
+       "id": "cl_nm",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "date"
+                   }
+                  }
+                 },
+                 "then": "",
+                 "else": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "date"
+                   },
+                   "format": "EEE, MMM d"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "v": {
+                "@path": "time"
+               }
+              },
+              {
+               "v": {
+                "@path": "place"
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
+        }
+       }
+      },
+      {
        "id": "cl_n",
        "component": "Text",
        "text": {
         "@path": "title"
-       },
-       "weight": 1
+       }
       },
       {
        "id": "cl_p_t",
@@ -1891,11 +2805,39 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "title": {
+           "@path": "title"
+          },
+          "date": {
+           "@path": "date"
+          },
+          "time": {
+           "@path": "time"
+          },
+          "mins": {
+           "@path": "mins"
+          },
+          "place": {
+           "@path": "place"
           }
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "date"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cl_g_t",
@@ -1912,11 +2854,27 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "place": {
+           "@path": "place"
           }
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "place"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cl_x_t",
@@ -1998,7 +2956,20 @@
        "id": "cf",
        "component": "Text",
        "text": "On the phone calendar",
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ws/found"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "cx",
@@ -2031,10 +3002,12 @@
        "component": "Column",
        "children": [
         "head",
+        "psq",
         "pl",
-        "pb",
         "pq",
-        "pqt"
+        "pqt",
+        "pf",
+        "pb"
        ]
       },
       {
@@ -2075,17 +3048,148 @@
        "id": "pl",
        "component": "List",
        "children": {
-        "path": "/people"
+        "path": "/view/ws/persons"
        },
        "item": {
         "view": "pl_r"
        }
       },
       {
+       "id": "psq",
+       "component": "TextField",
+       "label": "Search",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/q"
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/people"
+           }
+          }
+         },
+         "b": 5
+        }
+       }
+      },
+      {
+       "id": "pf",
+       "component": "Column",
+       "children": [
+        "pf_name",
+        "pf_phone",
+        "pf_email",
+        "pf_company",
+        "pf_b",
+        "pf_c"
+       ]
+      },
+      {
+       "id": "pf_name",
+       "component": "TextField",
+       "label": "Name",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/p/name"
+       }
+      },
+      {
+       "id": "pf_phone",
+       "component": "TextField",
+       "label": "Phone",
+       "variant": "phone",
+       "value": {
+        "@path": "/ui/p/phone"
+       }
+      },
+      {
+       "id": "pf_email",
+       "component": "TextField",
+       "label": "Email",
+       "variant": "email",
+       "value": {
+        "@path": "/ui/p/email"
+       }
+      },
+      {
+       "id": "pf_company",
+       "component": "TextField",
+       "label": "Company",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/p/company"
+       }
+      },
+      {
+       "id": "pf_b",
+       "component": "Button",
+       "child": "pf_b_t",
+       "action": {
+        "event": {
+         "name": "ws_person_save"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "pf_b_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/p/id"
+           }
+          }
+         },
+         "then": "Add",
+         "else": "Save"
+        }
+       }
+      },
+      {
+       "id": "pf_c",
+       "component": "Button",
+       "child": "pf_c_t",
+       "action": {
+        "event": {
+         "name": "ws_person_stop"
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/p/id"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "pf_c_t",
+       "component": "Text",
+       "text": "Cancel"
+      },
+      {
        "id": "pl_r",
        "component": "Column",
        "children": [
         "pl_n",
+        "pl_o",
         "pl_k"
        ]
       },
@@ -2097,15 +3201,79 @@
        }
       },
       {
+       "id": "pl_o",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@path": "company"
+               }
+              },
+              {
+               "v": {
+                "@path": "phone"
+               }
+              },
+              {
+               "v": {
+                "@path": "email"
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
+        }
+       }
+      },
+      {
        "id": "pl_k",
        "component": "Row",
        "children": [
         "pl_s",
         "pl_c",
         "pl_m",
+        "pl_e",
         "pl_x"
        ],
        "align": "center"
+      },
+      {
+       "id": "pl_e",
+       "component": "Button",
+       "child": "pl_e_t",
+       "action": {
+        "event": {
+         "name": "ws_person_edit",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "variant": "borderless"
+      },
+      {
+       "id": "pl_e_t",
+       "component": "Text",
+       "text": "Edit"
       },
       {
        "id": "pl_s_t",
@@ -2122,6 +3290,15 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "phone": {
+           "@path": "phone"
+          },
+          "email": {
+           "@path": "email"
           }
          }
         }
@@ -2143,11 +3320,27 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "phone": {
+           "@path": "phone"
           }
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "phone"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "pl_m_t",
@@ -2164,11 +3357,27 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "email": {
+           "@path": "email"
           }
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "email"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "pl_x_t",
@@ -2204,8 +3413,7 @@
         "event": {
          "name": "ws_person_pick"
         }
-       },
-       "variant": "primary"
+       }
       },
       {
        "id": "pq",
@@ -2213,13 +3421,44 @@
        "value": {
         "@path": "/view/ws/vcard"
        },
-       "size": 160
+       "size": 160,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ws/contact/name"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "pqt",
        "component": "Text",
-       "text": "Show a card and scan it to add the person",
-       "variant": "caption"
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/ws/contact/name}: scan this with a phone camera to keep the contact"
+        }
+       },
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ws/contact/name"
+           }
+          }
+         }
+        }
+       }
       }
      ]
     }
@@ -2239,7 +3478,8 @@
         "mc",
         "ma",
         "ml",
-        "ms"
+        "ms",
+        "mst"
        ]
       },
       {
@@ -2327,6 +3567,8 @@
        "children": [
         "ma_n",
         "ma_a",
+        "ma_k",
+        "ma_c",
         "ma_b"
        ]
       },
@@ -2349,6 +3591,39 @@
        }
       },
       {
+       "id": "ma_k",
+       "component": "ChoicePicker",
+       "label": "Kind",
+       "displayStyle": "chips",
+       "variant": "mutuallyExclusive",
+       "value": {
+        "@path": "/ws/m/kind"
+       },
+       "options": [
+        {
+         "label": "Expense",
+         "value": "Expense"
+        },
+        {
+         "label": "Income",
+         "value": "Income"
+        }
+       ]
+      },
+      {
+       "id": "ma_c",
+       "component": "TextField",
+       "label": "Category",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ws/m/cat"
+       },
+       "suggest": {
+        "@path": "/ledger"
+       },
+       "suggestKey": "cat"
+      },
+      {
        "id": "ma_b_t",
        "component": "Text",
        "text": "Add"
@@ -2368,7 +3643,7 @@
        "id": "ml",
        "component": "List",
        "children": {
-        "path": "/ledger"
+        "path": "/view/ws/ledger"
        },
        "item": {
         "view": "ml_r"
@@ -2378,27 +3653,118 @@
        "id": "ml_r",
        "component": "Row",
        "children": [
-        "ml_n",
+        "ml_nc",
         "ml_a",
         "ml_x"
        ],
        "align": "center"
       },
       {
+       "id": "ml_nc",
+       "component": "Column",
+       "weight": 1,
+       "children": [
+        "ml_n",
+        "ml_nm"
+       ]
+      },
+      {
+       "id": "ml_nm",
+       "component": "Text",
+       "variant": "caption",
+       "text": {
+        "@call": "join",
+        "args": {
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "date"
+                   }
+                  }
+                 },
+                 "then": "",
+                 "else": {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "date"
+                   },
+                   "format": "EEE, MMM d"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "v": {
+                "@path": "cat"
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
+        }
+       }
+      },
+      {
        "id": "ml_n",
        "component": "Text",
        "text": {
         "@path": "name"
-       },
-       "weight": 1
+       }
       },
       {
        "id": "ml_a",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${amount}"
+         "values": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "kind"
+              },
+              "b": "Income"
+             }
+            },
+            "then": "+",
+            "else": "−"
+           }
+          },
+          {
+           "@call": "formatNumber",
+           "args": {
+            "value": {
+             "@path": "amount"
+            },
+            "decimals": 2
+           }
+          }
+         ]
         }
        }
       },
@@ -2435,6 +3801,90 @@
        "action": {
         "event": {
          "name": "ws_money_script"
+        }
+       }
+      },
+      {
+       "id": "mst",
+       "component": "Text",
+       "visible": {
+        "@path": "/ui/stats"
+       },
+       "text": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "length",
+           "args": {
+            "value": {
+             "@path": "/ledger"
+            }
+           }
+          },
+          " entries · in ",
+          {
+           "@call": "formatNumber",
+           "args": {
+            "value": {
+             "@path": "/view/ws/in"
+            },
+            "decimals": 2
+           }
+          },
+          " · out ",
+          {
+           "@call": "formatNumber",
+           "args": {
+            "value": {
+             "@path": "/view/ws/out"
+            },
+            "decimals": 2
+           }
+          },
+          " · this month out ",
+          {
+           "@call": "formatNumber",
+           "args": {
+            "value": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/ledger"
+                },
+                "where": {
+                 "kind": "Expense"
+                },
+                "above": {
+                 "date": {
+                  "@call": "addDays",
+                  "args": {
+                   "date": {
+                    "@call": "startOf",
+                    "args": {
+                     "date": {
+                      "@call": "today",
+                      "args": {}
+                     },
+                     "unit": "month"
+                    }
+                   },
+                   "days": -1
+                  }
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            },
+            "decimals": 2
+           }
+          }
+         ]
         }
        }
       }

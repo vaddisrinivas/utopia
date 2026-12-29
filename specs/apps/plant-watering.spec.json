@@ -127,25 +127,31 @@
     }
    },
    "/view/feed": {
-    "@call": "filter",
+    "@call": "sort",
     "args": {
+     "by": "nextFed",
      "list": {
-      "@path": "/plants"
-     },
-     "below": {
-      "nextFed": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 3
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/plants"
+       },
+       "below": {
+        "nextFed": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 8
+         }
+        }
+       },
+       "above": {
+        "nextFed": ""
        }
       }
-     },
-     "above": {
-      "nextFed": ""
      }
     }
    },
@@ -313,6 +319,118 @@
    "/view/now": {
     "@call": "today",
     "args": {}
+   },
+   "/view/roomsUsed": {
+    "@call": "options",
+    "args": {
+     "list": {
+      "@call": "groupCount",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/plants"
+         },
+         "above": {
+          "room": ""
+         }
+        }
+       },
+       "field": "room"
+      }
+     },
+     "label": "label"
+    }
+   },
+   "/view/roomOpts": {
+    "@call": "upsert",
+    "args": {
+     "list": {
+      "@call": "upsert",
+      "args": {
+       "list": {
+        "@call": "upsert",
+        "args": {
+         "list": {
+          "@call": "upsert",
+          "args": {
+           "list": {
+            "@call": "upsert",
+            "args": {
+             "list": {
+              "@call": "upsert",
+              "args": {
+               "list": {
+                "@call": "options",
+                "args": {
+                 "list": {
+                  "@call": "groupCount",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/plants"
+                     },
+                     "above": {
+                      "room": ""
+                     }
+                    }
+                   },
+                   "field": "room"
+                  }
+                 },
+                 "label": "label"
+                }
+               },
+               "by": "value",
+               "item": {
+                "id": "Living room",
+                "label": "Living room",
+                "value": "Living room"
+               }
+              }
+             },
+             "by": "value",
+             "item": {
+              "id": "Kitchen",
+              "label": "Kitchen",
+              "value": "Kitchen"
+             }
+            }
+           },
+           "by": "value",
+           "item": {
+            "id": "Bedroom",
+            "label": "Bedroom",
+            "value": "Bedroom"
+           }
+          }
+         },
+         "by": "value",
+         "item": {
+          "id": "Bathroom",
+          "label": "Bathroom",
+          "value": "Bathroom"
+         }
+        }
+       },
+       "by": "value",
+       "item": {
+        "id": "Office",
+        "label": "Office",
+        "value": "Office"
+       }
+      }
+     },
+     "by": "value",
+     "item": {
+      "id": "Balcony",
+      "label": "Balcony",
+      "value": "Balcony"
+     }
+    }
    }
   },
   "actions": {
@@ -372,50 +490,81 @@
        ],
        "else": [
         {
-         "set": "/draft/nextWatered",
+         "set": "/ui/p",
          "to": {
-          "@call": "addDays",
+          "@call": "find",
           "args": {
-           "date": {
-            "@path": "/draft/lastWatered"
+           "list": {
+            "@path": "/plants"
            },
-           "days": {
-            "@call": "round",
-            "args": {
-             "value": {
-              "@call": "mul",
-              "args": {
-               "a": {
-                "@path": "/draft/intervalDays"
-               },
-               "b": {
-                "@call": "if",
-                "args": {
-                 "condition": {
-                  "@call": "eq",
-                  "args": {
-                   "a": {
-                    "@call": "first",
-                    "args": {
-                     "value": {
-                      "@path": "/settings/season"
-                     }
-                    }
-                   },
-                   "b": "resting"
-                  }
-                 },
-                 "then": 1.5,
-                 "else": 1
-                }
-               }
-              }
-             },
-             "digits": 0
-            }
+           "id": {
+            "@path": "/ui/editing"
            }
           }
          }
+        },
+        {
+         "if": {
+          "@call": "or",
+          "args": {
+           "values": [
+            {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/ui/p/nextWatered"
+              }
+             }
+            },
+            {
+             "@call": "neq",
+             "args": {
+              "a": {
+               "@path": "/ui/p/lastWatered"
+              },
+              "b": {
+               "@path": "/draft/lastWatered"
+              }
+             }
+            },
+            {
+             "@call": "neq",
+             "args": {
+              "a": {
+               "@path": "/ui/p/intervalDays"
+              },
+              "b": {
+               "@path": "/draft/intervalDays"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": [
+          {
+           "set": "/draft/nextWatered",
+           "to": {
+            "@call": "after",
+            "args": {
+             "from": {
+              "@path": "/draft/lastWatered"
+             },
+             "every": {
+              "@path": "/draft/intervalDays"
+             }
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "set": "/draft/nextWatered",
+           "to": {
+            "@path": "/ui/p/nextWatered"
+           }
+          }
+         ]
         }
        ]
       },
@@ -459,45 +608,13 @@
         {
          "set": "/draft/nextFed",
          "to": {
-          "@call": "addDays",
+          "@call": "after",
           "args": {
-           "date": {
+           "from": {
             "@path": "/draft/lastFed"
            },
-           "days": {
-            "@call": "round",
-            "args": {
-             "value": {
-              "@call": "mul",
-              "args": {
-               "a": {
-                "@path": "/draft/feedEvery"
-               },
-               "b": {
-                "@call": "if",
-                "args": {
-                 "condition": {
-                  "@call": "eq",
-                  "args": {
-                   "a": {
-                    "@call": "first",
-                    "args": {
-                     "value": {
-                      "@path": "/settings/season"
-                     }
-                    }
-                   },
-                   "b": "resting"
-                  }
-                 },
-                 "then": 1.5,
-                 "else": 1
-                }
-               }
-              }
-             },
-             "digits": 0
-            }
+           "every": {
+            "@path": "/draft/feedEvery"
            }
           }
          }
@@ -540,10 +657,26 @@
            "@path": "/draft/name"
           },
           "room": {
-           "@call": "first",
+           "@call": "if",
            "args": {
-            "value": {
-             "@path": "/draft/room"
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/place"
+              }
+             }
+            },
+            "then": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/room"
+              }
+             }
+            },
+            "else": {
+             "@path": "/draft/place"
             }
            }
           },
@@ -588,10 +721,26 @@
            "@path": "/draft/name"
           },
           "room": {
-           "@call": "first",
+           "@call": "if",
            "args": {
-            "value": {
-             "@path": "/draft/room"
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/place"
+              }
+             }
+            },
+            "then": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/room"
+              }
+             }
+            },
+            "else": {
+             "@path": "/draft/place"
             }
            }
           },
@@ -669,7 +818,7 @@
           "body": {
            "@call": "formatString",
            "args": {
-            "value": "${first(value: ${/draft/room})}: due today."
+            "value": "${if(condition: ${isEmpty(value: ${/draft/place})}, then: ${first(value: ${/draft/room})}, else: ${/draft/place})}: due today."
            }
           },
           "at": {
@@ -802,6 +951,10 @@
      ]
     },
     {
+     "set": "/draft/place",
+     "to": ""
+    },
+    {
      "set": "/ui/tips",
      "to": ""
     },
@@ -885,164 +1038,349 @@
    ],
    "water": [
     {
-     "patch": "/plants",
-     "id": {
-      "@path": "/$event/id"
-     },
-     "with": {
-      "lastWatered": {
-       "@call": "today",
-       "args": {}
-      },
-      "nextWatered": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": {
-         "@call": "round",
-         "args": {
-          "value": {
-           "@call": "mul",
-           "args": {
-            "a": {
-             "@path": "/$event/every"
-            },
-            "b": {
-             "@call": "if",
-             "args": {
-              "condition": {
-               "@call": "eq",
-               "args": {
-                "a": {
-                 "@call": "first",
-                 "args": {
-                  "value": {
-                   "@path": "/settings/season"
-                  }
-                 }
-                },
-                "b": "resting"
-               }
-              },
-              "then": 1.5,
-              "else": 1
-             }
-            }
-           }
-          },
-          "digits": 0
-         }
-        }
+     "set": "/ui/p",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/plants"
+       },
+       "id": {
+        "@path": "/$event/id"
        }
       }
-     }
-    },
-    {
-     "add": "/log",
-     "top": true,
-     "item": {
-      "plant": {
-       "@path": "/$event/id"
-      },
-      "name": {
-       "@path": "/$event/name"
-      },
-      "kind": "Water",
-      "date": {
-       "@call": "today",
-       "args": {}
-      },
-      "note": "",
-      "photo": ""
      }
     },
     {
      "if": {
-      "@path": "/$event/remind"
-     },
-     "then": [
-      {
-       "native": "notify",
-       "args": {
-        "id": {
-         "@call": "formatString",
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
          "args": {
-          "value": "water-${/$event/id}"
-         }
-        },
-        "title": {
-         "@call": "formatString",
-         "args": {
-          "value": "💧 Water ${/$event/name}"
-         }
-        },
-        "body": {
-         "@call": "formatString",
-         "args": {
-          "value": "${/$event/room}: due today."
-         }
-        },
-        "at": {
-         "@call": "addDays",
-         "args": {
-          "date": {
+          "a": {
+           "@path": "/ui/p/lastWatered"
+          },
+          "b": {
            "@call": "today",
            "args": {}
-          },
-          "days": {
-           "@call": "round",
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
            "args": {
             "value": {
-             "@call": "mul",
+             "@path": "/ui/p/wasNext"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "find",
              "args": {
-              "a": {
-               "@path": "/$event/every"
+              "list": {
+               "@path": "/log"
               },
-              "b": {
-               "@call": "if",
+              "id": {
+               "@call": "concat",
                "args": {
-                "condition": {
-                 "@call": "eq",
-                 "args": {
-                  "a": {
-                   "@call": "first",
-                   "args": {
-                    "value": {
-                     "@path": "/settings/season"
-                    }
-                   }
-                  },
-                  "b": "resting"
+                "values": [
+                 "tap-",
+                 {
+                  "@path": "/$event/id"
+                 },
+                 "-",
+                 {
+                  "@call": "today",
+                  "args": {}
                  }
-                },
-                "then": 1.5,
-                "else": 1
+                ]
                }
               }
              }
-            },
-            "digits": 0
+            }
            }
           }
          }
         }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/plants",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "lastWatered": {
+         "@path": "/ui/p/wasWatered"
+        },
+        "nextWatered": {
+         "@path": "/ui/p/wasNext"
+        },
+        "wasNext": ""
+       }
+      },
+      {
+       "remove": "/log",
+       "id": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "tap-",
+          {
+           "@path": "/$event/id"
+          },
+          "-",
+          {
+           "@call": "today",
+           "args": {}
+          }
+         ]
+        }
+       }
+      },
+      {
+       "if": {
+        "@path": "/ui/p/remind"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "water-",
+             {
+              "@path": "/ui/p/id"
+             }
+            ]
+           }
+          },
+          "title": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "💧 Water ",
+             {
+              "@path": "/ui/p/name"
+             }
+            ]
+           }
+          },
+          "body": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@path": "/ui/p/room"
+             },
+             ": due today."
+            ]
+           }
+          },
+          "at": {
+           "@path": "/ui/p/wasNext"
+          },
+          "follows": true
+         }
+        }
+       ]
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/ui/p/name}: watering taken back"
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "patch": "/plants",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "lastWatered": {
+         "@call": "today",
+         "args": {}
+        },
+        "nextWatered": {
+         "@call": "after",
+         "args": {
+          "from": {
+           "@call": "today",
+           "args": {}
+          },
+          "every": {
+           "@path": "/$event/every"
+          }
+         }
+        },
+        "wasWatered": {
+         "@path": "/ui/p/lastWatered"
+        },
+        "wasNext": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/p/nextWatered"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@path": "/ui/p/nextWatered"
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/log"
+           },
+           "id": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "tap-",
+              {
+               "@path": "/$event/id"
+              },
+              "-",
+              {
+               "@call": "today",
+               "args": {}
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/log",
+         "top": true,
+         "item": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "tap-",
+             {
+              "@path": "/$event/id"
+             },
+             "-",
+             {
+              "@call": "today",
+              "args": {}
+             }
+            ]
+           }
+          },
+          "plant": {
+           "@path": "/$event/id"
+          },
+          "name": {
+           "@path": "/$event/name"
+          },
+          "kind": "Water",
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "note": "",
+          "photo": ""
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@path": "/$event/remind"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "formatString",
+           "args": {
+            "value": "water-${/$event/id}"
+           }
+          },
+          "title": {
+           "@call": "formatString",
+           "args": {
+            "value": "💧 Water ${/$event/name}"
+           }
+          },
+          "body": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/room}: due today."
+           }
+          },
+          "at": {
+           "@call": "after",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "every": {
+             "@path": "/$event/every"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "💧 Watered ${/$event/name}. Tap again to take it back."
+        }
        }
       }
      ]
-    },
-    {
-     "native": "haptic"
-    },
-    {
-     "toast": {
-      "@call": "formatString",
-      "args": {
-       "value": "💧 Watered ${/$event/name}"
-      }
-     }
     }
    ],
    "feed": [
@@ -1068,46 +1406,14 @@
          "args": {}
         },
         "nextFed": {
-         "@call": "addDays",
+         "@call": "after",
          "args": {
-          "date": {
+          "from": {
            "@call": "today",
            "args": {}
           },
-          "days": {
-           "@call": "round",
-           "args": {
-            "value": {
-             "@call": "mul",
-             "args": {
-              "a": {
-               "@path": "/$event/feedEvery"
-              },
-              "b": {
-               "@call": "if",
-               "args": {
-                "condition": {
-                 "@call": "eq",
-                 "args": {
-                  "a": {
-                   "@call": "first",
-                   "args": {
-                    "value": {
-                     "@path": "/settings/season"
-                    }
-                   }
-                  },
-                  "b": "resting"
-                 }
-                },
-                "then": 1.5,
-                "else": 1
-               }
-              }
-             }
-            },
-            "digits": 0
-           }
+          "every": {
+           "@path": "/$event/feedEvery"
           }
          }
         }
@@ -1154,46 +1460,14 @@
           },
           "body": "Time for fertiliser.",
           "at": {
-           "@call": "addDays",
+           "@call": "after",
            "args": {
-            "date": {
+            "from": {
              "@call": "today",
              "args": {}
             },
-            "days": {
-             "@call": "round",
-             "args": {
-              "value": {
-               "@call": "mul",
-               "args": {
-                "a": {
-                 "@path": "/$event/feedEvery"
-                },
-                "b": {
-                 "@call": "if",
-                 "args": {
-                  "condition": {
-                   "@call": "eq",
-                   "args": {
-                    "a": {
-                     "@call": "first",
-                     "args": {
-                      "value": {
-                       "@path": "/settings/season"
-                      }
-                     }
-                    },
-                    "b": "resting"
-                   }
-                  },
-                  "then": 1.5,
-                  "else": 1
-                 }
-                }
-               }
-              },
-              "digits": 0
-             }
+            "every": {
+             "@path": "/$event/feedEvery"
             }
            }
           }
@@ -1310,6 +1584,248 @@
      }
     },
     {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/entry/kind"
+            }
+           }
+          },
+          "b": "Water"
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/intervalDays"
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/lastWatered",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      {
+       "patch": "/plants",
+       "id": {
+        "@path": "/ui/editing"
+       },
+       "with": {
+        "lastWatered": {
+         "@call": "today",
+         "args": {}
+        },
+        "nextWatered": {
+         "@call": "after",
+         "args": {
+          "from": {
+           "@call": "today",
+           "args": {}
+          },
+          "every": {
+           "@path": "/draft/intervalDays"
+          }
+         }
+        },
+        "wasNext": ""
+       }
+      },
+      {
+       "if": {
+        "@path": "/draft/remind"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "water-",
+             {
+              "@path": "/ui/editing"
+             }
+            ]
+           }
+          },
+          "title": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "💧 Water ",
+             {
+              "@path": "/draft/name"
+             }
+            ]
+           }
+          },
+          "body": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/draft/room"
+               }
+              }
+             },
+             ": due today."
+            ]
+           }
+          },
+          "at": {
+           "@call": "after",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "every": {
+             "@path": "/draft/intervalDays"
+            }
+           }
+          },
+          "follows": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/entry/kind"
+            }
+           }
+          },
+          "b": "Feed"
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/feedEvery"
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/lastFed",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      {
+       "patch": "/plants",
+       "id": {
+        "@path": "/ui/editing"
+       },
+       "with": {
+        "lastFed": {
+         "@call": "today",
+         "args": {}
+        },
+        "nextFed": {
+         "@call": "after",
+         "args": {
+          "from": {
+           "@call": "today",
+           "args": {}
+          },
+          "every": {
+           "@path": "/draft/feedEvery"
+          }
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "@path": "/draft/remind"
+       },
+       "then": [
+        {
+         "native": "notify",
+         "args": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "feed-",
+             {
+              "@path": "/ui/editing"
+             }
+            ]
+           }
+          },
+          "title": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "🌱 Feed ",
+             {
+              "@path": "/draft/name"
+             }
+            ]
+           }
+          },
+          "body": "Time for fertiliser.",
+          "at": {
+           "@call": "after",
+           "args": {
+            "from": {
+             "@call": "today",
+             "args": {}
+            },
+            "every": {
+             "@path": "/draft/feedEvery"
+            }
+           }
+          },
+          "follows": true
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
      "set": "/ui/entry",
      "to": {
       "kind": [
@@ -1423,6 +1939,91 @@
      "set": "/ui/room",
      "to": []
     }
+   ],
+   "later": [
+    {
+     "patch": "/plants",
+     "id": {
+      "@path": "/$event/id"
+     },
+     "with": {
+      "nextWatered": {
+       "@call": "addDays",
+       "args": {
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "days": 2
+       }
+      },
+      "wasNext": ""
+     }
+    },
+    {
+     "if": {
+      "@path": "/$event/remind"
+     },
+     "then": [
+      {
+       "native": "notify",
+       "args": {
+        "id": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "water-",
+           {
+            "@path": "/$event/id"
+           }
+          ]
+         }
+        },
+        "title": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           "💧 Water ",
+           {
+            "@path": "/$event/name"
+           }
+          ]
+         }
+        },
+        "body": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           {
+            "@path": "/$event/room"
+           },
+           ": due today."
+          ]
+         }
+        },
+        "at": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 2
+         }
+        },
+        "follows": true
+       }
+      }
+     ]
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/$event/name}: again in 2 days"
+      }
+     }
+    }
    ]
   },
   "lists": {
@@ -1437,7 +2038,9 @@
     "nextFed": "date",
     "remind": "bool",
     "photo": "image",
-    "notes": "longtext"
+    "notes": "longtext",
+    "wasWatered": "date",
+    "wasNext": "date"
    },
    "log": {
     "plant": "text",
@@ -1492,6 +2095,57 @@
     "plants": {
      "text": "name",
      "file": "photo"
+    }
+   },
+   "functions": {
+    "after": {
+     "params": [
+      "from",
+      "every"
+     ],
+     "body": {
+      "@call": "addDays",
+      "args": {
+       "date": {
+        "@path": "/$arg/from"
+       },
+       "days": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "mul",
+          "args": {
+           "a": {
+            "@path": "/$arg/every"
+           },
+           "b": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/settings/season"
+                 }
+                }
+               },
+               "b": "resting"
+              }
+             },
+             "then": 1.5,
+             "else": 1
+            }
+           }
+          }
+         },
+         "digits": 0
+        }
+       }
+      }
+     }
     }
    }
   },
@@ -1633,7 +2287,8 @@
        "nextFed": "",
        "remind": true,
        "photo": "",
-       "notes": ""
+       "notes": "",
+       "place": ""
       },
       "settings": {
        "season": [
@@ -1754,7 +2409,20 @@
        "text": {
         "@path": "/view/wx"
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/plants"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "stats",
@@ -1763,7 +2431,20 @@
         "st_count",
         "st_due",
         "st_week"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/plants"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "st_count",
@@ -1805,6 +2486,19 @@
        },
        "max": {
         "@path": "/view/s/count"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/plants"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -1848,6 +2542,19 @@
         "args": {
          "value": "### Overdue (${/view/s/overdue})"
         }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/overdue"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -1890,6 +2597,35 @@
        },
        "actions": [
         {
+         "label": "⏳",
+         "action": {
+          "event": {
+           "name": "later",
+           "context": {
+            "id": {
+             "@path": "id"
+            },
+            "name": {
+             "@path": "name"
+            },
+            "room": {
+             "@path": "room"
+            },
+            "every": {
+             "@path": "intervalDays"
+            },
+            "feedEvery": {
+             "@path": "feedEvery"
+            },
+            "remind": {
+             "@path": "remind"
+            }
+           }
+          }
+         },
+         "a11y": "Still moist: again in 2 days"
+        },
+        {
          "label": "🌱",
          "action": {
           "event": {
@@ -1924,7 +2660,20 @@
       {
        "id": "h_today",
        "component": "Text",
-       "text": "### Today"
+       "text": "### Today",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/today"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "today",
@@ -1966,6 +2715,35 @@
        },
        "actions": [
         {
+         "label": "⏳",
+         "action": {
+          "event": {
+           "name": "later",
+           "context": {
+            "id": {
+             "@path": "id"
+            },
+            "name": {
+             "@path": "name"
+            },
+            "room": {
+             "@path": "room"
+            },
+            "every": {
+             "@path": "intervalDays"
+            },
+            "feedEvery": {
+             "@path": "feedEvery"
+            },
+            "remind": {
+             "@path": "remind"
+            }
+           }
+          }
+         },
+         "a11y": "Still moist: again in 2 days"
+        },
+        {
          "label": "🌱",
          "action": {
           "event": {
@@ -2000,31 +2778,204 @@
       {
        "id": "h_feed",
        "component": "Text",
-       "text": "### Feed this week"
+       "text": "### Feed this week",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/feed"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "feedl",
        "component": "List",
        "children": {
-        "componentId": "frow",
         "path": "/view/feed"
+       },
+       "item": {
+        "view": "frow"
+       },
+       "tap": false,
+       "primary": {
+        "label": "🌱",
+        "action": {
+         "event": {
+          "name": "feed",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "name": {
+            "@path": "name"
+           },
+           "room": {
+            "@path": "room"
+           },
+           "every": {
+            "@path": "intervalDays"
+           },
+           "feedEvery": {
+            "@path": "feedEvery"
+           },
+           "remind": {
+            "@path": "remind"
+           }
+          }
+         }
+        },
+        "a11y": "Fed today"
        }
       },
       {
        "id": "frow",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "🌱 ${name} · ${nextFed}"
+         "values": [
+          "**",
+          {
+           "@path": "name"
+          },
+          "** · ",
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "nextFed"
+              }
+             }
+            },
+            "then": "no date yet",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@call": "daysBetween",
+                 "args": {
+                  "from": {
+                   "@path": "/view/now"
+                  },
+                  "to": {
+                   "@path": "nextFed"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@call": "sub",
+                  "args": {
+                   "a": 0,
+                   "b": {
+                    "@call": "daysBetween",
+                    "args": {
+                     "from": {
+                      "@path": "/view/now"
+                     },
+                     "to": {
+                      "@path": "nextFed"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 " d late"
+                ]
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "nextFed"
+                  },
+                  "b": {
+                   "@path": "/view/now"
+                  }
+                 }
+                },
+                "then": "today",
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "nextFed"
+                    },
+                    "b": {
+                     "@call": "addDays",
+                     "args": {
+                      "date": {
+                       "@path": "/view/now"
+                      },
+                      "days": 1
+                     }
+                    }
+                   }
+                  },
+                  "then": "tomorrow",
+                  "else": {
+                   "@call": "formatDate",
+                   "args": {
+                    "value": {
+                     "@path": "nextFed"
+                    },
+                    "format": "EEE, MMM d"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
         }
-       },
-       "variant": "caption"
+       }
       },
       {
        "id": "h_next",
        "component": "Text",
-       "text": "### Coming up"
+       "text": "### Coming up",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/upcoming"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "next",
@@ -2149,32 +3100,23 @@
        "value": {
         "@path": "/ui/room"
        },
-       "options": [
-        {
-         "label": "Living room",
-         "value": "Living room"
-        },
-        {
-         "label": "Kitchen",
-         "value": "Kitchen"
-        },
-        {
-         "label": "Bedroom",
-         "value": "Bedroom"
-        },
-        {
-         "label": "Bathroom",
-         "value": "Bathroom"
-        },
-        {
-         "label": "Office",
-         "value": "Office"
-        },
-        {
-         "label": "Balcony",
-         "value": "Balcony"
+       "options": {
+        "@path": "/view/roomsUsed"
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/view/roomsUsed"
+           }
+          }
+         },
+         "b": 1
         }
-       ]
+       }
       },
       {
        "id": "filter_row",
@@ -2429,9 +3371,128 @@
        "id": "r_meta",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${room} · every ${intervalDays} d · ${if(condition: ${lt(a: ${daysBetween(from: ${/view/now}, to: ${nextWatered})}, b: 0)}, then: 'overdue since ', else: 'next ')}${nextWatered}"
+         "values": [
+          {
+           "@path": "room"
+          },
+          " · every ",
+          {
+           "@path": "intervalDays"
+          },
+          " d · ",
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "nextWatered"
+              }
+             }
+            },
+            "then": "no date yet",
+            "else": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@call": "daysBetween",
+                 "args": {
+                  "from": {
+                   "@path": "/view/now"
+                  },
+                  "to": {
+                   "@path": "nextWatered"
+                  }
+                 }
+                },
+                "b": 0
+               }
+              },
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@call": "sub",
+                  "args": {
+                   "a": 0,
+                   "b": {
+                    "@call": "daysBetween",
+                    "args": {
+                     "from": {
+                      "@path": "/view/now"
+                     },
+                     "to": {
+                      "@path": "nextWatered"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 " d late"
+                ]
+               }
+              },
+              "else": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "eq",
+                 "args": {
+                  "a": {
+                   "@path": "nextWatered"
+                  },
+                  "b": {
+                   "@path": "/view/now"
+                  }
+                 }
+                },
+                "then": "today",
+                "else": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "eq",
+                   "args": {
+                    "a": {
+                     "@path": "nextWatered"
+                    },
+                    "b": {
+                     "@call": "addDays",
+                     "args": {
+                      "date": {
+                       "@path": "/view/now"
+                      },
+                      "days": 1
+                     }
+                    }
+                   }
+                  },
+                  "then": "tomorrow",
+                  "else": {
+                   "@call": "formatDate",
+                   "args": {
+                    "value": {
+                     "@path": "nextWatered"
+                    },
+                    "format": "EEE, MMM d"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -2476,6 +3537,7 @@
         "title",
         "in_name",
         "in_room",
+        "in_place",
         "in_intervalDays",
         "in_lastWatered",
         "in_feedEvery",
@@ -2525,33 +3587,19 @@
        "value": {
         "@path": "/draft/room"
        },
-       "options": [
-        {
-         "label": "Living room",
-         "value": "Living room"
-        },
-        {
-         "label": "Kitchen",
-         "value": "Kitchen"
-        },
-        {
-         "label": "Bedroom",
-         "value": "Bedroom"
-        },
-        {
-         "label": "Bathroom",
-         "value": "Bathroom"
-        },
-        {
-         "label": "Office",
-         "value": "Office"
-        },
-        {
-         "label": "Balcony",
-         "value": "Balcony"
-        }
-       ],
+       "options": {
+        "@path": "/view/roomOpts"
+       },
        "label": "Room"
+      },
+      {
+       "id": "in_place",
+       "component": "TextField",
+       "label": "Another room",
+       "value": {
+        "@path": "/draft/place"
+       },
+       "placeholder": "e.g. Hallway"
       },
       {
        "id": "in_intervalDays",
@@ -2705,6 +3753,7 @@
         "title",
         "in_name",
         "in_room",
+        "in_place",
         "in_intervalDays",
         "in_lastWatered",
         "in_feedEvery",
@@ -2759,33 +3808,19 @@
        "value": {
         "@path": "/draft/room"
        },
-       "options": [
-        {
-         "label": "Living room",
-         "value": "Living room"
-        },
-        {
-         "label": "Kitchen",
-         "value": "Kitchen"
-        },
-        {
-         "label": "Bedroom",
-         "value": "Bedroom"
-        },
-        {
-         "label": "Bathroom",
-         "value": "Bathroom"
-        },
-        {
-         "label": "Office",
-         "value": "Office"
-        },
-        {
-         "label": "Balcony",
-         "value": "Balcony"
-        }
-       ],
+       "options": {
+        "@path": "/view/roomOpts"
+       },
        "label": "Room"
+      },
+      {
+       "id": "in_place",
+       "component": "TextField",
+       "label": "Another room",
+       "value": {
+        "@path": "/draft/place"
+       },
+       "placeholder": "e.g. Hallway"
       },
       {
        "id": "in_intervalDays",
@@ -3160,7 +4195,9 @@
       "nextFed": "2026-01-01",
       "remind": false,
       "photo": "x",
-      "notes": "x"
+      "notes": "x",
+      "wasWatered": "2026-01-01",
+      "wasNext": "2026-01-01"
      }
     ],
     "log": [

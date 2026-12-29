@@ -26,3 +26,9 @@ describe("media.trim / media.render", () => {
     expect(await mediaRender({ src: "a", to: "mp4" }, { render: async (a) => `${a.src}.mp4` })).toEqual({ uri: "a.mp4" });
   });
 });
+it("a WAV with a longer header chunk is a valid file once trimmed", () => {
+  const b = new Uint8Array(12 + 8 + 18 + 8 + 8000), v = new DataView(b.buffer), w = (o: number, t: string) => b.set(new TextEncoder().encode(t), o);
+  w(0, "RIFF"); v.setUint32(4, b.length - 8, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 18, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(38, "data"); v.setUint32(42, 8000, true);
+  const o = trimWav(b, 0, 0.5);
+  expect([new DataView(o.buffer).getUint32(16, true), trimWav(o, 0, 0.25).length]).toEqual([16, 44 + 2000]);
+});

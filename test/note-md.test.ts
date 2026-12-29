@@ -54,3 +54,13 @@ describe("markdown <-> blocks", () => {
     expect(bodyOf({ body: "old" })).toBe("old");
   });
 });
+describe("Markdown people and other apps write", () => {
+  const back = (t: string) => blocksToMd(mdToBlocks(t)), runs = (t: string) => (mdToBlocks(t)[0] as any).paragraph.rich_text.map((r: any) => r.href ?? r.plain_text);
+  it("a bar inside a table cell stays in the cell", () => expect(back("| a | b |\n|---|---|\n| x \\| y | z |")).toBe("| a | b |\n|---|---|\n| x \\| y | z |"));
+  it("a code block whose first line says more than the language ends where it ends", () => expect(mdToBlocks("```js title=\"x\"\na\n```\nafter").map((b) => b.type)).toEqual(["code", "paragraph"]));
+  it("stars with spaces around are not slanted words, a bracket in an address is part of it", () => {
+    expect(runs("2 * 3 * 4 and *so*")).toEqual(["2 * 3 * 4 and ", "so"]);
+    expect(runs("[x](https://en.wikipedia.org/wiki/Foo_(bar)) y")).toEqual(["https://en.wikipedia.org/wiki/Foo_(bar)", " y"]);
+    expect(runs("([x](https://a.b/c))")).toEqual(["(", "https://a.b/c", ")"]);
+  });
+});

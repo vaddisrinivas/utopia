@@ -279,7 +279,7 @@
           {
             "id": "relayIntro",
             "component": "Text",
-            "text": "Tap Pair here, then scan it on your other device, or type the same code. Write the code down: if you lose every device, it gets everything back. With device keys on it doesn't: then you need a recovery key, from Settings › Devices.",
+            "text": "Tap Pair here. Then open Utopia on your other device, tap I have another device (or Search, then Scan) and scan the code. Write the sync code down, in case you lose every device.",
             "variant": "caption"
           },
           {"id": "startL", "component": "Column", "children": {"componentId": "startSay", "path": "/$sys/storage/starting"}},

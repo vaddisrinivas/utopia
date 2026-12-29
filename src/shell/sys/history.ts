@@ -16,7 +16,7 @@ provide("history", "The route's app: its name and the versions kept before somet
     name: id ? nm(pkg, id) : w("an app"),
     kept: (mayOpen(id) ? library.history(id) : []).map((k) => {
       const other = !!pkg && rev(k.pkg) !== rev(pkg), lists = counts(k.data).map(([l, n]) => `${l}: ${n}`).join(" · ");
-      return { at: k.at, why: w(k.why), sub: `${moment(k.at)} · ${k.data ? lists || "data" : "no data"}${other ? ` · ${nm(k.pkg)} as it was then` : ""}`, other: other ? [{ at: k.at }] : [] };
+      return { at: k.at, why: w(k.why), sub: `${moment(k.at)} · ${k.data ? lists || w("with its data") : w("without its data")}${other ? ` · ${w("{name} as it was then", { name: nm(k.pkg) })}` : ""}`, other: other ? [{ at: k.at }] : [] };
     }),
   };
 });

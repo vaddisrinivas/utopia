@@ -1,6 +1,6 @@
 // @no-shell
 import { describe, expect, it } from "vitest";
-import { cap, escHtml, fold, foldStrict, slug } from "@utopia/util/text";
+import { cap, escHtml, fold, foldStrict, holdsText, slug } from "@utopia/util/text";
 import { utopiaFunctions } from "@utopia/runtime/functions";
 
 const call = (n: string, a: Record<string, unknown>) => utopiaFunctions[n].run(a as never, undefined as never);
@@ -10,6 +10,13 @@ describe("util/text", () => {
     expect(fold("Café Ünï")).toBe("cafe uni");
     expect(fold("किताब")).toBe("किताब");
     expect(fold("நன்றி")).toBe("நன்றி");
+  });
+  it("a search in quotes finds a whole field or tag, and also text that has the quotes; without them it finds a part", () => {
+    const found = (q: string, ...v: unknown[]) => v.map((x) => holdsText([x], q));
+    expect(found('"milk"', "Milk", "Oat milk", 'the "Milk" bar', ["Dairy", "Milk"], ["Oat milk"])).toEqual([true, false, true, true, false]);
+    expect(found("milk", "Milk", "Oat milk", ["Oat milk"])).toEqual([true, true, true]);
+    expect(found('"5" pipe"', '5" pipe', '15" pipe')).toEqual([true, false]);
+    expect([...found('"creme"', "Crème"), ...found("creme", "Crème"), ...found('"', "Milk", '5"')]).toEqual([false, true, false, true]);
   });
   it("foldStrict strips every combining mark (Indic vowel signs too)", () => {
     expect(foldStrict("Café")).toBe("cafe");

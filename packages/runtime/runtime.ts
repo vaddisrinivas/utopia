@@ -3,7 +3,7 @@ import { saveUnsaved } from "@utopia/util/typed";
 import { MessageProcessor, ROOT_SCOPE, evaluate, formatString, getAt, parsePointer, setAt, toBoolean, toDisplayString, type A2uiError, type A2uiFunction, type ActionMessage, type EvalContext, type JsonObject } from "@utopia/a2ui";
 import { carry, inputsOf, type Computed } from "./inputs";
 import { loadTypes, typesPending } from "./typefns";
-import { myName } from "@utopia/util/profile"; import { UserError, speechTag, w } from "@utopia/util/say";
+import { myName } from "@utopia/util/profile"; import { UserError, inWords, speechTag, w } from "@utopia/util/say";
 import { screenOf } from "./session/forms";
 import { onlyRead } from "@utopia/util/libraryPort";
 import { limit } from "@utopia/net/build";
@@ -69,7 +69,7 @@ type Verb = (op: Op, event: Record<string, unknown>, act: Act) => void | Promise
 /** Time one stretch of steps may run without waiting on the device or AI (ms): a runaway loop of slow ops stops with a message instead of freezing the app. */
 const MAX_RUN_MS = 4000;
 /** A switched-off thing that stopped an action before it changed anything is no half. */
-const stopped = (name: string, reason: string, untouched: boolean) => (untouched && name === "Refused" ? reason : `Stopped halfway: ${reason}`);
+const stopped = (name: string, reason: string, untouched: boolean, sys: boolean) => (untouched && (name === "Refused" || sys) ? reason : w("Stopped halfway: {why}", { why: reason }));
 /** Waiting on the device or AI lets the person type meanwhile: from here a failure keeps what happened rather than roll back over them. */
 const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promise.resolve(p).finally(() => void (act.since = undefined))); // time spent waiting isn't the app's: the clock restarts after it
 
@@ -81,6 +81,7 @@ const waitOn = <T>(act: Act, p: T | Promise<T>) => ((act.awaited = true), Promis
 export type Result = { status: "ok" | "partial" | "rejected" | "cancelled"; errors: string[]; gone?: true }; // `gone`: only a removal of a row already gone, so the goal is reached
 
 const midway = new Set<AppRuntime>(), waiting = new Set<() => void>(); // open screens in the middle of an action, and who waits for one to end
+export const acting = () => midway.size > 0;
 /** Once no open screen of the app is in the middle of an action: what is saved before that, its end would count as never seen. One that hangs is waited for `ms` at most. */
 export async function screenEnds(id: string, ms = 10_000) {
   for (const till = Date.now() + ms; Date.now() < till && [...midway].some((r) => r.pkg.utopia.id === id);) {
@@ -142,7 +143,7 @@ export class AppRuntime {
   /** Saves a field just typed in; the person hears why when it can't be. */
   private keepTyped() {
     let no: unknown;
-    try { no = this.persist(); } catch (e) { no = (e as Error).message; }
+    try { no = this.persist(); } catch (e) { no = inWords(e); }
     if (typeof no === "string") this.host.toast?.(no);
   }
 
@@ -411,7 +412,7 @@ export class AppRuntime {
   /** Stores what the action made, and only then says what the app says of it: "Saved" is never told of what the device refused. */
   private settle(act: Act, result: Result, data: JsonObject, stack: string[]): Result {
     let no: unknown;
-    try { no = this.persist(); } catch (e) { no = (e as Error).message; }
+    try { no = this.persist(); } catch (e) { no = inWords(e); }
     if (no !== false && typeof no !== "string") return this.tell(act), result;
     this.undo(act, data, stack, no || undefined); // false: the banner has said it
     return { status: act.awaited ? "partial" : "rejected", errors: [this.note(no || "Not saved: this device refused it")] };
@@ -434,9 +435,9 @@ export class AppRuntime {
       result = { status: (e as Error).name === "AbortError" ? "cancelled" : act.awaited ? "partial" : "rejected", errors: [this.note(reason)] };
       if (!act.awaited || this.only) {
         this.host.timed?.(by, Date.now() - t0);
-        return this.undo(act, data, stack, reason), result;
+        return this.undo(act, data, stack, inWords(e)), result;
       }
-      act.said!.push(stopped((e as Error).name, reason, this.facts(this.data) === this.facts(data)));
+      act.said!.push(stopped((e as Error).name, inWords(e), this.facts(this.data) === this.facts(data), this.pkg.utopia.id.startsWith("sys-")));
     } finally {
       this.acting--;
       this.asking.delete(act.key!);
@@ -760,7 +761,7 @@ export class AppRuntime {
     if (kind === "notify" || op.into) this.asking.add(act.key!);
     if (kind === "notify") { // a reminder that can't be set doesn't stop the save it came with, and one that is slow (the phone may be asking first) doesn't hold it back
       const slow = setTimeout(() => { if (!this.only) try { this.persist(); } catch { /* the save at the end says why */ } }, 500);
-      done = Promise.resolve(done).finally(() => clearTimeout(slow)).catch((e: Error) => { if (e.name === "AbortError") throw e; act.refused = e.message; return undefined; });
+      done = Promise.resolve(done).finally(() => clearTimeout(slow)).catch((e: Error) => { if (e.name === "AbortError") throw e; act.refused = inWords(e); return undefined; });
     }
     return waitOn(act, done).then((result) => {
       if (!op.into) return;

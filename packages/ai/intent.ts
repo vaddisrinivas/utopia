@@ -99,14 +99,13 @@ export function compileIntent(i: Intent): UtopiaPackage {
         const { component, ...props } = (vocab.components as Record<string, J>)[f.type];
         return { id: `${k}_in_${f.key}`, component, label: f.unit ? `${f.label} (${f.unit})` : f.label, ...props, value: P(`/draft/${k}/${f.key}`), ...(f.type === "choice" ? { options: f.options.map((o) => ({ label: o, value: o })) } : {}) };
       }),
-      ...rels.map((r) => ({ id: `${k}_in_${r.field}`, component: "ChoicePicker", displayStyle: "chips", label: cap(ents.get(r.to)!.item), value: P(`/draft/${k}/${r.field}`), options: P(`/${r.to}`) })),
+      ...rels.map((r) => ({ id: `${k}_in_${r.field}`, component: "ChoicePicker", displayStyle: "chips", label: cap(ents.get(r.to)!.item), value: P(`/draft/${k}/${r.field}`), options: call("options", { list: P(`/${r.to}`), label: rowName(r.to), value: "id" }) })),
     ];
     const item: J = {};
     for (const f of e.fields) item[f.key] = f.type === "choice" ? call("first", { value: P(`/draft/${k}/${f.key}`) }) : P(`/draft/${k}/${f.key}`);
-    for (const r of rels) item[r.field] = P(`/draft/${k}/${r.field}`);
+    for (const r of rels) item[r.field] = call("first", { value: P(`/draft/${k}/${r.field}`) }); // a picker writes a list
     if (st) item[st.field] = P(`/draft/${k}/${st.field}`);
-    actions[`add_${k}`] = [{ if: call("isValid", { of: k, value: P(`/draft/${k}`) }), then: [{ add: `/${k}`, item: P(`/draft/${k}`), submit: true }, { reset: `/draft/${k}` }, { toast: `${cap(e.item)} added` }], else: [{ toast: "Fix the marked fields first" }] }];
-    if (e.fields.some((f) => f.type === "choice")) actions[`add_${k}`][0].then[0].item = item;
+    actions[`add_${k}`] = [{ if: call("isValid", { of: k, value: P(`/draft/${k}`) }), then: [{ add: `/${k}`, item, submit: true }, { reset: `/draft/${k}` }, { toast: `${cap(e.item)} added` }], else: [{ toast: "Fix the marked fields first" }] }];
     actions[`del_${k}`] = [{ remove: `/${k}`, id: P("/$event/id") }];
     const rowActions: J[] = [{ label: "Delete", action: { event: { name: `del_${k}`, context: { id: P("id") } } } }];
     if (st) {

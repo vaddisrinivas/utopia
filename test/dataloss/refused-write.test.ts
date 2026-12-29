@@ -57,6 +57,83 @@ describe("a change from another device that could not be stored", () => {
   }, 30_000);
 });
 
+describe("the sync store itself is refused, and the small files after it are not", () => {
+  /** Two devices at rest with "Run"; `b` in use. */
+  async function pair() {
+    files.clear();
+    const a: Dev = { store: new Map() }, b: Dev = { store: new Map() };
+    cur = a; await restart();
+    install();
+    live.library.save("habits", habits("Run"));
+    for (const d of [a, b, a]) await sync(d);
+    return { a, b };
+  }
+  it("what was typed while the round was away is kept, and sent by the next one", async () => {
+    const { a, b } = await pair(), write = folder.write;
+    b.refuses = (k) => k === "utopia:crdt";
+    cur = b;
+    live.library.save("habits", habits("Run", "Before"));
+    folder.write = async (n, t) => { await write(n, t); if (cur === b && !names().includes("During")) live.library.save("habits", habits(...names(), "During")); };
+    try { await sync(b); } finally { folder.write = write; }
+    b.refuses = undefined;
+    for (const d of [b, a, b]) await sync(d);
+    expect(names().sort()).toEqual(["Before", "During", "Run"]);
+    cur = a;
+    expect(names().sort()).toEqual(["Before", "During", "Run"]);
+  }, 30_000);
+  it("a question that can't be noted leaves what was typed offline an edit", async () => {
+    const { a, b } = await pair();
+    cur = b;
+    live.library.save("habits", habits("Run", "Offline"));
+    b.refuses = (k) => k === "utopia:crdt";
+    try { live.library.keepBoth([{ app: "habits", path: "habits/x", other: "y", at: Date.now() }]); } catch { /* said */ }
+    b.refuses = undefined;
+    for (const d of [b, a, b]) await sync(d);
+    expect(names().sort()).toEqual(["Offline", "Run"]);
+  }, 30_000);
+});
+
+describe("the times of edits can't be stored, the data can", () => {
+  it("the save counts: nobody is told that nothing was saved, and types it twice", async () => {
+    const d: Dev = { store: new Map() };
+    cur = d; await restart();
+    install();
+    d.refuses = (k) => k === "utopia:wat";
+    expect(live.library.save("habits", habits("Run"))).not.toBe(false);
+    expect(names()).toEqual(["Run"]);
+  }, 30_000);
+});
+
+describe("an app that takes over an older one, with no room for the older one's copy", () => {
+  const next = { ...source, name: "Next", utopia: { ...source.utopia, id: "next", replaces: ["habits"] } };
+  delete next.signature;
+  it("changes nothing, and takes what was typed since when there is room again", async () => {
+    const d: Dev = { store: new Map() };
+    cur = d; await restart();
+    install();
+    live.library.save("habits", habits("Run"));
+    d.refuses = (k) => k === "utopia:trash";
+    expect(() => live.library.install(live.parsePackage(next), undefined, true)).toThrow(/No room/);
+    expect(live.library.ids()).toEqual(["habits"]);
+    d.refuses = undefined;
+    live.library.save("habits", habits("Run", "Since"));
+    live.library.install(live.parsePackage(next), undefined, true);
+    expect(live.library.ids()).toEqual(["next"]);
+    expect((live.library.data("next") as { habits: { name: string }[] }).habits.map((h) => h.name)).toEqual(["Run", "Since"]);
+  }, 30_000);
+  it("isn't let go while the new one can't be listed", async () => {
+    const d: Dev = { store: new Map() };
+    cur = d; await restart();
+    install();
+    live.library.save("habits", habits("Run"));
+    d.refuses = (k) => k === "utopia:apps";
+    expect(() => live.library.install(live.parsePackage(next), undefined, true)).toThrow();
+    d.refuses = undefined;
+    expect(live.library.ids()).toEqual(["habits"]);
+    expect(names()).toEqual(["Run"]);
+  }, 30_000);
+});
+
 describe("restoring one app onto a store that refuses the write", () => {
   it("throws, so no screen says it is restored, and keeps what was there", async () => {
     const d: Dev = { store: new Map() };
@@ -68,6 +145,37 @@ describe("restoring one app onto a store that refuses the write", () => {
     d.refuses = (k) => k === "utopia:data:habits";
     expect(() => live.backup.restoreApp(file, "habits")).toThrow(/Nothing was saved/);
     expect(names()).toEqual(["Now"]);
+  }, 30_000);
+});
+
+describe("several apps at once, one of them refused", () => {
+  const twin = { ...source, name: "Twin", utopia: { ...source.utopia, id: "twin" } };
+  delete twin.signature;
+  const twins = () => (live.library.data("twin") as { habits: { name: string }[] } | undefined)?.habits?.map((h) => h.name);
+  async function two() {
+    const d: Dev = { store: new Map() };
+    cur = d; await restart();
+    install();
+    live.library.install(live.parsePackage(twin));
+    live.library.save("habits", habits("Then"));
+    live.library.save("twin", habits("Then"));
+    return d;
+  }
+  it("going back to a time still takes the other one back, and says which didn't go", async () => {
+    const d = await two(), { restoreAll } = await import("@utopia/device/restore");
+    const file = live.backup.parseBackup(live.backup.backupText());
+    live.library.save("habits", habits("Now"));
+    live.library.save("twin", habits("Now"));
+    const first = Object.keys(file.apps)[0]!;
+    d.refuses = (k) => k === `utopia:data:${first}`;
+    expect(() => restoreAll(file)).toThrow(/Nothing was saved/);
+    expect([names(), twins()].flat().sort()).toEqual(["Now", "Then"]);
+  }, 30_000);
+  it("a reset of both that stops at the second puts the first back, as there is no Undo to offer", async () => {
+    const d = await two(), { resetMany } = await import("@utopia/device/undo");
+    d.refuses = (k) => k === "utopia:history:twin";
+    expect(() => resetMany(["habits", "twin"])).toThrow();
+    expect([names(), twins()]).toEqual([["Then"], ["Then"]]);
   }, 30_000);
 });
 

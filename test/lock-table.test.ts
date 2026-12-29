@@ -153,6 +153,17 @@ for (const what of ["edits", "deletes", "adds"]) for (const order of both) it(`t
   await rounds(D, order); for (const d of D) await rows(d); await rounds(D, order);
   for (const d of D) expect([(await rows(d)).sort(), live!.library.conflicts().filter((x) => x.app === "habits" && !x.done)]).toEqual([after.map((r) => r.name).sort(), []]);
 }, 60_000);
+for (const order of both) it(`the same entry edited on both while the round is out that brings the lock, and no room for the question at the unlock: the next one asks it, synced ${order.join("")}`, async () => {
+  const D = (await setup()).slice(0, 2), name = (n: string) => (l: Row[]) => l.map((r) => (r.id === "b" ? { ...r, name: n } : r));
+  await turn(D[0]!, true); await change(D[0]!, name("Read0")); await sync(D[0]!);
+  const { library } = await boot(D[1]!), set = localStorage.setItem;
+  meanwhile = () => void library.save("habits", { habits: name("Read1")(start) });
+  await sync(D[1]!);
+  localStorage.setItem = (k, v) => { if (k === "utopia:crdt") throw new Error("full"); set(k, v); };
+  try { await rows(D[1]!); await tick(); } finally { localStorage.setItem = set; }
+  await rows(D[1]!); await rounds(D, order);
+  for (const d of D) { await rows(d); expect(live!.library.conflicts().filter((x) => x.app === "habits" && !x.done).map((x) => [x.other, x.keep].sort())).toEqual([["Read0", "Read1"]]); }
+}, 60_000);
 /** What each device shows, and what it asks, the two sides of each question in order. */
 const state = async (D: Dev[]) => {
   const out = [];
@@ -505,6 +516,20 @@ it("installed anew over a removed copy that things wait for: with no room nothin
   library.untrash(library.trash().find((t) => t.id === "habits" && t.lock)!.at); await tick();
   const back = await rows(D[1]!); expect(back).toEqual(expect.arrayContaining(["Run", "Read", "Swim"]));
   await rounds(D, [1, 0, 2]); for (const d of D) expect(await rows(d)).toEqual(expect.arrayContaining(["Run", "Read", "Swim", "Climb"]));
+}, 60_000);
+for (const key of ["utopia:crdt", "utopia:locks"]) it(`put back with no room for ${key}: it stays in Recently removed with what waits for its lock, and the next try brings all of it`, async () => {
+  const D = (await setup()).slice(0, 2);
+  await turn(D[0]!, true); await sync(D[0]!);
+  await change(D[1]!, (l) => [...l, { id: "n", name: "Swim" }]); await sync(D[1]!);
+  const { library } = await boot(D[1]!), set = localStorage.setItem, kept = () => library.trash().find((t) => t.id === "habits" && t.lock)!;
+  library.remove("habits"); await tick();
+  library.install(live!.parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")))); await tick(); // what waited is in the entry now, and nowhere else
+  library.remove("habits"); await tick();
+  localStorage.setItem = (k, v) => { if (k === key) throw new Error("full"); set(k, v); };
+  try { expect(() => library.untrash(kept().at)).toThrow(); } finally { localStorage.setItem = set; }
+  expect([library.ids().includes("habits"), library.get("habits"), !!kept().waits]).toEqual([false, null, true]);
+  library.untrash(kept().at); await tick();
+  expect((await rows(D[1]!)).sort()).toEqual(["Read", "Run", "Swim"]);
 }, 60_000);
 it("two sealed versions that wait in an app that isn't locked any more are no question, and never an answer", async () => {
   const [d] = await setup() as [Dev], { library } = await boot(d), at = Date.now(), v = (x: string) => ({ $sealed: x, $k: "ab" });

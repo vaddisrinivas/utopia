@@ -34,7 +34,7 @@ import { glyph, OnFill, useLoadable } from "@utopia/core/kit";
 import { rtl } from "@utopia/ui/glyph";
 import { KIT } from "../components/standard";
 import { VirtualPage, type Page } from "@utopia/core/baseCatalog";
-import { Depth } from "@utopia/kit/components/Tilt";
+import { Depth } from "@utopia/kit/components/Tilt"; // on the web what moves it loads with the first deep card (Tilt.web.tsx)
 import { money } from "../components/money";
 import { AGENDA, prettyDates, when } from "@utopia/core/when";
 import { useSuggest } from "@utopia/core/suggest";
@@ -425,7 +425,7 @@ const Card: ComponentRenderer = ({ def, node }) => {
       {Platform.OS === "android" ? null : glyph("chevron-right", 20, c.muted)}
     </Pressable>
   ) : <Panel variant="card" style={[{ padding: theme.space(4) }, node.style]} {...node.a11y}>{node.child(def.child)}</Panel>;
-  return (node.resolve(def.depth) ?? theme.depth) === true ? <Depth>{card}</Depth> : card;
+  return (node.resolve(def.depth) ?? theme.depth) === true ? <Depth style={node.style}>{card}</Depth> : card;
 };
 
 const Divider: ComponentRenderer = ({ def, node }) => (
@@ -580,6 +580,18 @@ const asks = (label: string, place: string) => !!label && !!place && words(label
 const SEARCH = () => new RegExp(`^(${["search", "find", "filter", tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, "")).filter(Boolean).join("|")})(?![\\p{Script=Latin}\\d_])`, "iu"); // not \b: it knows only Latin letters
 /** A `url` field may be `multiline`: a link, or a whole file pasted in its place, with nothing corrected or made a capital. */
 const lines = (def: Props) => def.variant === "longText" || (def.variant === "url" && def.multiline === true);
+/** What a phone's keyboard writes on its Enter key. */
+const enterKey = (search: boolean, tall: boolean, def: Parameters<ComponentRenderer>[0]["def"]) => (search ? "search" : !tall && (def.onSubmit || def.quickAdd) ? "done" : undefined);
+/** A search box's glass, and while it holds text the × that empties it, runs its search again and leaves you in it. */
+function SearchMarks({ def, node, value, empty }: { def: Parameters<ComponentRenderer>[0]["def"]; node: NodeApi; value: string; empty: () => void }) {
+  const clear = () => { empty(); node.write(def.value, ""); if (def.action) node.dispatch(def.action, undefined, { value: "" }); };
+  return (
+    <>
+      <View pointerEvents="none" style={{ position: "absolute", left: theme.space(3.5), top: 0, bottom: 0, justifyContent: "center", zIndex: 1 }}>{glyph("magnify", 18, c.muted)}</View>
+      {value ? <Pressable role="button" aria-label={tw("Clear")} onPress={clear} style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: theme.minTarget, alignItems: "center", justifyContent: "center" }}>{glyph("close", 18, c.muted)}</Pressable> : null}
+    </>
+  );
+}
 const TextField: ComponentRenderer = ({ def, node }) => {
   const fit = useFieldStyle(def), tall = lines(def);
   const variant = String(def.variant ?? "shortText"), labelText = node.string(def.label), place = node.string(def.placeholder);
@@ -607,7 +619,6 @@ const TextField: ComponentRenderer = ({ def, node }) => {
     <View style={[s.field, !search && fit, node.style, variant === "number" && s.number]}>
       {quiet ? null : <Label text={labelText} />}
       <View style={[s.row, { alignItems: "stretch" }]}>
-      {search ? <View pointerEvents="none" style={{ position: "absolute", left: theme.space(3.5), top: 0, bottom: 0, justifyContent: "center", zIndex: 1 }}>{glyph("magnify", 18, c.muted)}</View> : null}
       <TextInput
         ref={box as never}
         value={shown}
@@ -622,6 +633,7 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         secureTextEntry={variant === "obscured"}
         selectTextOnFocus={def.selectOnFocus === true} // a tap selects all, so typing replaces it
         autoFocus={def.autoFocus === true}
+        enterKeyHint={enterKey(search, tall, def)}
         onSubmitEditing={def.onSubmit || def.quickAdd ? () => (def.quickAdd && node.write(def.quickAdd, quickAdd(value, node.resolve(def.quickFields), new Date(), locale())), def.onSubmit && node.dispatch(def.onSubmit)) : undefined} // Enter writes the line as fields to `quickAdd` (limited to `quickFields`), then runs `onSubmit`
         keyboardType={variant === "number" ? "decimal-pad" : "default"}
         {...(Object.hasOwn(FIELD_PROPS, variant) ? FIELD_PROPS[variant] : {})}
@@ -630,9 +642,10 @@ const TextField: ComponentRenderer = ({ def, node }) => {
         aria-required={isRequired(def) || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId(node) : undefined}
-        style={[s.input, { flex: 1, minWidth: 0 }, search && { borderRadius: theme.round.pill, paddingLeft: theme.space(10), backgroundColor: c.surface }, tall && { minHeight: 96, textAlignVertical: "top" }]}
+        style={[s.input, { flex: 1, minWidth: 0 }, search && { borderRadius: theme.round.pill, paddingLeft: theme.space(10), paddingRight: theme.minTarget, backgroundColor: c.surface }, tall && { minHeight: 96, textAlignVertical: "top" }]}
         {...node.a11y}
       />
+      {search ? <SearchMarks def={def} node={node} value={value} empty={() => { gate.cancel(); (box.current as { focus?: () => void } | null)?.focus?.(); }} /> : null}
       {variant === "number" ? (
         <>
           {(["−", "+"] as const).map((sign) => (
@@ -730,7 +743,7 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
   const v = node.string(def.value);
   const [open, setOpen] = useState(false);
   const [half, setHalf] = useState<Date | null>(null); // Android date-and-time: the picked date, waiting for its time
-  const d = !v ? null : new Date(time && !date ? `2000-01-01T${v}` : date && !time ? `${v}T12:00` : v);
+  const d = !v ? null : new Date(time && !date ? `2000-01-01T${v}` : v.length === 10 ? `${v}T${time ? "00" : "12"}:00` : v);
   const ok = d && !isNaN(+d);
   const put = (x: Date) => node.write(def.value, type === "date" ? ymd(x) : type === "time" ? hm(x) : `${ymd(x)}T${hm(x)}`);
   const pretty = !ok ? tw("Pick…") : [date && d.toLocaleDateString(locale(), { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }), time && d.toLocaleTimeString(locale(), { hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ");
@@ -762,7 +775,7 @@ const DateTimeInput: ComponentRenderer = ({ def, node }) => {
       {quick.length ? (
         <View style={[s.row, s.wrap]}>
           {quick.map(([name, days]) => {
-            const t = new Date(Date.now() + days * 864e5);
+            const t = new Date(); t.setDate(t.getDate() + days); // by the calendar: the day the clocks change has 23 or 25 hours
             const on = v.startsWith(ymd(t));
             return (
               <Pressable key={name} role="button" onPress={() => (put(ok && time ? new Date(`${ymd(t)}T${hm(d)}`) : t), setOpen(false))} style={[s.chip, on && { backgroundColor: accent, borderColor: accent }]}>

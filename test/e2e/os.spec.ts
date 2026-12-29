@@ -65,6 +65,7 @@ test("the OS across two devices", async ({ person, request }) => {
   await phone.getByText("⬜️").first().click();
   await phone.waitForTimeout(300);
   check("phone syncs", (await sync(phone)).includes("✓ Synced"));
+  await laptop.clock.install({ time: new Date("2026-12-07T09:30:00") }); await laptop.clock.resume(); // the phone's day: on a later one every habit is still to do
   check("laptop syncs with the same code", (await sync(laptop)).includes("✓ Synced"));
   await laptop.goto(url, { waitUntil: "networkidle" });
   check("laptop has the app installed on the phone", await laptop.getByText("Reading List").first().waitFor({ timeout: 15000 }).then(() => true, () => false)); // the home lists it once the synced library loads

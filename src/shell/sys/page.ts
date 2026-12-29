@@ -1,7 +1,7 @@
 // Home's page of blocks (ADR 0060) as a capability: what apps/system/start.utopia.json draws on its GridLayout (ADR 0079) and the ops behind its Edit mode buttons.
 // The page itself is packages/device/page.ts; every change is a function from a page to a page (packages/blocks/page.ts), so each has Undo for the editing session.
 import { router } from "expo-router";
-import { Linking } from "react-native";
+import { openOut } from "@utopia/util/openOut";
 import { SPAN, did, fresh, insert, move, redo, remove, resize, undo, type Block, type Hist, type Page, type Size } from "@utopia/blocks/page";
 import { library } from "@utopia/device/device";
 import { nothingYet, rowsOf } from "@utopia/device/home";
@@ -105,5 +105,5 @@ ops("page", {
   item: ["Change a checklist item: its words, tick it (`done`) or flip its tick (`flip`)", "id:string item:string text?:string done?:boolean flip?:boolean", (a) => change(patch(page.get(), String(a.id), (b) => b.type !== "checklist" ? b : { ...b, items: b.items.map((i): Items[number] => (i.id === a.item ? { ...i, ...(a.text !== undefined ? { text: String(a.text) } : {}), ...(a.done !== undefined ? { done: !!a.done } : {}), ...(a.flip ? { done: !i.done } : {}) } : i)) }), a.text === undefined ? "" : String(a.item))],
   addItem: ["Add an empty item to a checklist", "id:string", (a) => change(patch(page.get(), String(a.id), (b) => (b.type === "checklist" ? { ...b, items: [...b.items, { id: newId(), text: "" }] } : b)))],
   addLink: ["Add a link to a links block", "id:string", (a) => change(patch(page.get(), String(a.id), (b) => (b.type === "links" ? { ...b, items: [...b.items, { id: newId(), label: w("Link"), to: "/" }] } : b)))],
-  open: ["Open a link of Home's page: a route of Utopia, or a web address", "to:string", (a) => void (String(a.to).startsWith("/") ? router.push(String(a.to) as never) : Linking.openURL(String(a.to)))],
+  open: ["Open a link of Home's page: a route of Utopia, or a web address", "to:string", (a) => (String(a.to).startsWith("/") ? router.push(String(a.to) as never) : openOut(String(a.to)))],
 });

@@ -105,3 +105,20 @@ describe("interchange formats", () => {
     for (const f of Object.values(FORMATS).filter((x) => !x.binary)) expect(SOURCES.some((s) => s.id === f.id), f.id).toBe(true);
   });
 });
+describe("nothing a file says is lost", () => {
+  it("a recipe's time with years and months in it, as many sites write it", () => {
+    const m = (totalTime: string) => readFile("recipe", JSON.stringify({ "@type": "Recipe", name: "x", totalTime }))[0].minutes;
+    expect([m("P0Y0M0DT0H35M0.000S"), m("PT1H5M"), m("P1DT2H"), m("P20M")]).toEqual([35, 65, 1560, 20]);
+  });
+  it("Markdown keeps a row's notes beside its text, or as the text when that is empty", () => {
+    expect(readFile("markdown", writeFile("markdown", [{ title: "a", text: "", notes: "keep" }]) as string)[0]).toMatchObject({ text: "keep" });
+    expect(readFile("markdown", writeFile("markdown", [{ title: "a", text: "one", notes: "two" }]) as string)[0]).toMatchObject({ text: "one", notes: "two" });
+  });
+  it("a tag of two words in a YAML list is one tag", () => expect(readFile("markdown", "---\ntags: [To Read, b]\n---\nx")[0].labels).toEqual(["To Read", "b"]));
+  it("Anki text parted by a colon or by the sign itself", () => { for (const [name, by] of [["Colon", ":"], [";", ";"]]) expect(readFile("anki", `#separator:${name}\na${by}b`)[0]).toMatchObject({ front: "a", back: "b" }); });
+});
+describe("lists and dates in formulas", () => {
+  const run = (n: string, a: object) => U[n].run(a as never, {} as never);
+  it("the largest and smallest of a very long list", () => { const list = Array.from({ length: 200_000 }, (_, n) => ({ n })); expect([run("max", { list, field: "n" }), run("min", { list, field: "n" })]).toEqual([199_999, 0]); });
+  it("search finds quotes, and words without their accents", () => { const list = [{ t: 'the "big" café' }]; expect(['"big"', "cafe", "CAFÉ", "tea"].map((search) => run("count", { list, search }))).toEqual([1, 1, 1, 0]); });
+});

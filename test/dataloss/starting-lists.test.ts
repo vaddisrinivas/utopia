@@ -7,6 +7,7 @@ import { initialData, parsePackage } from "@utopia/runtime/package";
 import * as crdt from "@utopia/runtime/session/crdt";
 
 const { library } = await import("@utopia/device/device");
+const { unfinished } = await import("@utopia/sync/applock");
 library.syncSoon = (() => undefined) as never;
 type Row = Record<string, unknown>;
 const app = (id: string) => { const p = parsePackage(JSON.parse(readFileSync(`apps/${id}.utopia.json`, "utf8"))); (p.utopia as unknown as Row)["x-utopia-real"] = [LIST[id]]; p.utopia.sample = (p.utopia.sample ?? []).filter((x) => x !== LIST[id]); return p; };
@@ -60,4 +61,30 @@ it.each([["my-day", "tasks", { id: "mine", title: "Pay rent", list: "Work" }, "p
   const d = library.data(id) as Record<string, Row[]>;
   expect(d[list]).toMatchObject([row]);
   expect(d[of].map((r) => r[key])).toContain(want);
+});
+const cutLock = () => {
+  library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.save("habits", { habits: [{ id: "a", name: "Secret" }] } as never);
+  localStorage.setItem("utopia:locks", JSON.stringify({ habits: { id: "gone", at: Date.now(), wrap: "x", salt: "x" } }));
+  expect(unfinished("habits")).toBe(true);
+};
+// An app whose lock was cut off makes the first round keep its store before any answer: the next tries are still first rounds.
+it.each([[1], [2], [3]])("beside an app whose lock was cut off, asked %i times before the first answer: no starting rows go out, and what nobody has stays", (times) => {
+  cutLock();
+  for (let i = 1; i < times; i++) library.nearWire(); // no answer came
+  const s = crdt.load(); crdt.take(s, library.nearWire());
+  expect.soft((crdt.snapshot(s) as { data: Record<string, Row> }).data["grocery-run"]?.staples).toBeUndefined();
+  const mine = [{ ...start("grocery-run")[0], name: "Oat milk" }, { ...start("grocery-run")[0], id: "own1", name: "Mine" }];
+  library.nearTake(others({ "grocery-run": { ...startData(app("grocery-run")), staples: mine } }));
+  expect.soft(here("grocery-run")).toEqual(mine);
+  expect(here("my-day")).toEqual(start("my-day"));
+  expect(localStorage.getItem("utopia:data:habits")).toContain("Secret"); // read past the lock: its own text is still on this device
+});
+it("beside such an app, a starting row taken away, sent without an answer and put back is still here", () => {
+  cutLock();
+  const as = (projects: Row[]) => library.save("my-day", { ...startData(app("my-day")), projects: projects as never });
+  as(start("my-day").slice(1)); library.nearWire();
+  as(start("my-day")); library.nearWire();
+  library.nearTake(others({}));
+  expect(here("my-day").map((r) => r.id).sort()).toEqual(start("my-day").map((r) => r.id).sort());
 });

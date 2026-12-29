@@ -68,13 +68,15 @@ describe("chat", () => {
     expect(t.data().messages.find((m) => m.id === id)).toMatchObject({ kind: "deleted", text: "Message unsent", media: "" });
     expect(t.rt.failures).toEqual([]);
   });
-  it("edit replaces the text of a sent message with the draft", async () => {
+  it("edit brings a sent message into the box, and send replaces its text", async () => {
     const t = make("live-hub");
     t.rt.write("/ui/draft", "Tpyo");
     await t.call("send");
     const id = t.data().messages.find((m) => m.text === "Tpyo")!.id;
+    await t.call("edit_msg", { id, text: "Tpyo" });
+    expect(t.data().ui.draft).toBe("Tpyo");
     t.rt.write("/ui/draft", "Typo");
-    await t.call("edit_msg", { id });
+    await t.call("send");
     expect(t.data().messages.find((m) => m.id === id)!.text).toBe("Typo");
     expect(t.data().ui.draft).toBe("");
   });

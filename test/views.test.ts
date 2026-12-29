@@ -33,3 +33,4 @@ describe("saved views", () => {
     expect(ids(U.view.run({ list: tasks, view: { where: { "==": [{ var: "id" }, "3"] } } }, {} as never) as never)).toEqual(["3"]);
   });
 });
+it("a view's search finds quotes, and words without their accents", () => { for (const [search, n] of [["cafe", 1], ['"big"', 1], ["tea", 0]] as const) expect(view([{ id: "1", t: 'the "big" café' }], { search })).toHaveLength(n); });

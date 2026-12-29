@@ -11,7 +11,15 @@ import { ls } from "@utopia/util/store";
 
 /** Ops whose arguments are words or rows, never opened as a file. `tool` asks for each file as it reads it, `dropFile` before it deletes. */
 const WORDS = new Set(["tool", "dropFile", "publish", "connector", "clipboard", "share", "speak"]);
-const LOCAL = /^\s*(?:file|content|media):|^\s*\/(?:private\/)?(?:var\/mobile|data\/(?:user|data|media)|storage\/(?:emulated|self))\//i;
+const LOCAL = /^\s*(?:file|content|media):|^\s*\/(?:private\/)?(?:var\/mobile|data\/(?:user|data|media)|storage\/(?:emulated|self)|proc|sdcard|mnt)\//i;
+/** Whether it names a file of this device: a path is read as the device reads it, so no other way to write it ("//", "/./", "/../", "%2F") makes it something else. */
+const local = (uri: string) => {
+  if (LOCAL.test(uri) || !/^\s*[\\/]/.test(uri)) return LOCAL.test(uri);
+  let p = uri;
+  try { p = decodeURIComponent(uri); } catch { /* read as it stands */ }
+  p = p.replace(/\\/g, "/").replace(/\/(?:\.?\/)+/g, "/");
+  return LOCAL.test(p) || /\/\.\.(?:\/|$)/.test(p);
+};
 const handed = new Map<string, Set<string>>();
 /** Notes that Utopia gave this file to the app; returns it. */
 export const hand = (app: string, uri: string) => (handed.set(app, (handed.get(app) ?? new Set()).add(uri)), uri);
@@ -41,7 +49,7 @@ const BIG = /^\d+\.[^/]*$/; // after "file-<app>-"
 const LOOSE = /^(?:file-(?:[a-z0-9-]+-)?\d+\.|[0-9a-z]{8}-)[^/]*$/;
 
 export async function owns(app: string, uri: string): Promise<boolean> {
-  if (!app || app === "utopia" || !LOCAL.test(uri) || handed.get(app)?.has(uri)) return true; // "" and "utopia": the shell itself
+  if (!app || app === "utopia" || !local(uri) || handed.get(app)?.has(uri)) return true; // "" and "utopia": the shell itself
   const n = fileOf(uri);
   if (n ? named(n, `f-${app}-`, /^[0-9a-f]{16}\./) : isWeb() || /^media:/.test(uri)) return true; // a page can't open a file by its address; an old web sound goes by a random id
   const at = n ? "" : inDocs(uri), folder = ls()?.getItem("utopia:folder");

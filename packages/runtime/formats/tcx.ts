@@ -20,7 +20,7 @@ function fromBlock(kind: "Activity" | "Course", a: Node): ImportRow {
   const coordinates = placed.map((p) => [Number(obj(p.Position).LongitudeDegrees), Number(obj(p.Position).LatitudeDegrees), ...(p.AltitudeMeters != null ? [Number(p.AltitudeMeters)] : [])]);
   const hrs = points.map((p) => num(p.HeartRateBpm)).filter((h): h is number => h != null);
   const avg = seconds && laps.some((l) => num(l.AverageHeartRateBpm) != null) ? laps.reduce((s, l) => s + (num(l.AverageHeartRateBpm) ?? 0) * (num(l.TotalTimeSeconds) ?? 0), 0) / laps.reduce((s, l) => s + (num(l.AverageHeartRateBpm) != null ? num(l.TotalTimeSeconds) ?? 0 : 0), 0) : hrs.length ? hrs.reduce((s, h) => s + h, 0) / hrs.length : undefined;
-  const max = Math.max(0, ...laps.map((l) => num(l.MaximumHeartRateBpm) ?? 0), ...hrs);
+  const max = [...laps.map((l) => num(l.MaximumHeartRateBpm) ?? 0), ...hrs].reduce((a, b) => Math.max(a, b), 0);
   const id = str(a.Id), start = id || str(laps[0]?.["@_StartTime"]) || str(points[0]?.Time);
   const sport = str(a["@_Sport"]).trim(), name = str(a.Name) || sport || kind;
   const row: ImportRow = { externalId: id || `${kind}-${start}`, kind: kind === "Course" ? "course" : "track", title: name, date: start || undefined, type: sport.toLowerCase() || undefined };

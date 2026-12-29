@@ -1,5 +1,4 @@
-import * as Clipboard from "expo-clipboard";
-import { toast } from "@utopia/core/ui";
+import { copyText } from "@utopia/native/copyText";
 import { diagnose, type Diagnosis, type Seen } from "@utopia/device/doctor";
 import { ops, provide, system } from "../capabilities";
 import { said, w } from "../strings/localize";
@@ -23,8 +22,7 @@ ops("doctor", {
     if (!d || !seen) return;
     const text = a.id === "copy" ? (seen.text ?? "") : a.id === "retry-direct" ? d.link : undefined;
     if (text === undefined) return;
-    await Clipboard.setStringAsync(text);
-    toast(w("Copied"));
+    await copyText(text, w("Copied"));
   }],
   clear: ["Forget the last refused open", "", () => void (seen = null)],
 });

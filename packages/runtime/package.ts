@@ -35,17 +35,19 @@ export const IMPLIED = new Set<string>(["paste"]);
 const pastes = (u: Partial<UtopiaMeta>) => JSON.stringify(u.actions ?? {}).includes('"native":"paste"');
 /** What a person is asked to allow: the permissions the file names, and the ones its ops imply. */
 export const permsAsked = (u: Partial<UtopiaMeta>): string[] => [...new Set<string>([...(u.permissions ?? []), ...(pastes(u) ? ["paste"] : [])])];
-/** The host's gate for every native call: declared permission, and for fetch an https URL on a declared host. Null = allowed. */
-export function gate(meta: UtopiaMeta, kind: string, args: unknown): string | null {
-  const need = NATIVE[kind as keyof typeof NATIVE];
-  if (need === undefined) return `Unknown native ${kind}`;
-  if (need && !(meta.permissions ?? []).includes(need)) return `needs a permission: ${need}`;
-  if (kind === "connector") {
-    const id = String(isObj(args) ? args.use : "").split(".")[0];
-    return connectorIds(meta).includes(id) ? null : `can't use connector ${id || "(none)"}: not in its connectors`;
-  }
-  const refused = capGate(meta, kind, args); // a building block's own checks on its natives (packages/capabilities)
-  if (refused) return refused;
+/** Natives that open a file by its address: a web address there is a request like fetch's, so it needs a declared host too. */
+const OPENS = new Set(["play", "loop", "ocr", "thumbnail", "savePhoto", "docOpen", "packInstall", "mapRegionAdd", "visionAsk", "transcribe", "shareFile"]);
+const onHost = (u: URL, hosts: readonly string[] = []) => u.protocol === "https:" && hosts.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
+/** The first web address in `v` (its words left out) that is on no declared host. */
+const strange = (v: unknown, hosts?: readonly string[]): string | undefined => {
+  if (v && typeof v === "object") { for (const [k, x] of Object.entries(v)) { const bad = ["title", "name", "text", "ask"].includes(k) ? undefined : strange(x, hosts); if (bad) return bad; } return; }
+  const s = typeof v === "string" && !["data:", "blob:", "file:", "media:"].some((x) => v.trimStart().toLowerCase().startsWith(x)) ? v.replace(/[\t\n\r]/g, "").replace(/^[^!-\uffff]+/, "").replace(/\\/g, "/") : "", web = /^https?:/i.test(s) ? s : s.startsWith("//") ? `https:${s}` : ""; // as a browser reads it
+  if (!web) return;
+  try { const u = new URL(web); return onHost(u, hosts) ? undefined : u.hostname; } catch { return s.slice(0, 60); } // error-ok: not readable, so on no host
+};
+/** For a native that loads a web address: why it can't, or null. */
+function reach(meta: UtopiaMeta, kind: string, args: unknown): string | null {
+  if (OPENS.has(kind)) { const host = strange(args, meta.hosts); return host ? `can't reach ${host}: not in its hosts` : null; }
   if (kind !== "fetch") return null;
   let url: URL;
   try {
@@ -53,8 +55,19 @@ export function gate(meta: UtopiaMeta, kind: string, args: unknown): string | nu
   } catch {
     return "fetch needs a full https:// URL";
   }
-  const host = url.hostname;
-  return url.protocol === "https:" && (meta.hosts ?? []).some((h) => host === h || host.endsWith(`.${h}`)) ? null : `can't reach ${host}: not in its hosts`;
+  return onHost(url, meta.hosts) ? null : `can't reach ${url.hostname}: not in its hosts`;
+}
+/** The host's gate for every native call: declared permission, and for a web address it loads an https URL on a declared host. Null = allowed. */
+export function gate(meta: UtopiaMeta, kind: string, args: unknown): string | null {
+  const need = NATIVE[kind as keyof typeof NATIVE];
+  if (need === undefined) return `Unknown native ${kind}`;
+  if (need && !(meta.permissions ?? []).includes(need)) return `needs a permission: ${need}`;
+  if (IMPLIED.has(kind) && !permsAsked(meta).includes(kind)) return `needs a permission: ${kind}`; // called from a page: the person was never asked
+  if (kind === "connector") {
+    const id = String(isObj(args) ? args.use : "").split(".")[0];
+    return connectorIds(meta).includes(id) ? null : `can't use connector ${id || "(none)"}: not in its connectors`;
+  }
+  return capGate(meta, kind, args) /* a building block's own checks on its natives (packages/capabilities) */ || reach(meta, kind, args);
 }
 
 export const utopiaCatalogSpec: CatalogSpec = {

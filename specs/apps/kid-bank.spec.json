@@ -12,13 +12,42 @@
  "extras": {
   "computed": {
    "/view/kid": {
-    "@call": "find",
+    "@call": "if",
     "args": {
-     "list": {
-      "@path": "/kids"
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/kids"
+         },
+         "id": {
+          "@path": "/ui/kid"
+         }
+        }
+       }
+      }
      },
-     "id": {
-      "@path": "/ui/kid"
+     "then": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/kids"
+       }
+      }
+     },
+     "else": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/kids"
+       },
+       "id": {
+        "@path": "/ui/kid"
+       }
+      }
      }
     }
    },
@@ -379,131 +408,434 @@
    ],
    "allowance": [
     {
+     "set": "/ui/paid",
+     "to": 0
+    },
+    {
      "each": {
       "@path": "/kids"
      },
      "do": [
       {
-       "add": "/tx",
-       "item": {
-        "kid": {
-         "@path": "/$event/item/name"
-        },
-        "kidId": {
-         "@path": "/$event/item/id"
-        },
-        "amount": {
-         "@path": "/cfg/allowance"
-        },
-        "note": "Allowance",
-        "date": {
-         "@call": "today",
-         "args": {}
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@call": "linked",
+            "args": {
+             "list": {
+              "@path": "/tx"
+             },
+             "field": "kid",
+             "id": {
+              "@path": "/$event/item/id"
+             },
+             "name": {
+              "@path": "/$event/item/name"
+             }
+            }
+           },
+           "search": "Allowance",
+           "only": [
+            "note"
+           ],
+           "where": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          }
+         }
         }
-       }
+       },
+       "then": [
+        {
+         "add": "/tx",
+         "item": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "allowance-",
+             {
+              "@path": "/$event/item/id"
+             },
+             "-",
+             {
+              "@call": "today",
+              "args": {}
+             }
+            ]
+           }
+          },
+          "kid": {
+           "@path": "/$event/item/name"
+          },
+          "kidId": {
+           "@path": "/$event/item/id"
+          },
+          "amount": {
+           "@path": "/cfg/allowance"
+          },
+          "note": "Allowance",
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        {
+         "inc": "/ui/paid"
+        }
+       ]
       }
      ]
     },
     {
-     "native": "haptic"
-    },
-    {
-     "toast": {
-      "@call": "formatString",
+     "if": {
+      "@call": "gt",
       "args": {
-       "value": "Paid ${/cfg/allowance} to everyone"
+       "a": {
+        "@path": "/ui/paid"
+       },
+       "b": 0
       }
-     }
+     },
+     "then": [
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/paid"
+           },
+           "b": {
+            "@call": "length",
+            "args": {
+             "value": {
+              "@path": "/kids"
+             }
+            }
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Paid ${/cfg/allowance} to everyone"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "Paid ${/cfg/allowance} to those still waiting"
+          }
+         }
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "toast": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         },
+         "then": "Add a kid first",
+         "else": "The allowance was paid today already"
+        }
+       }
+      }
+     ]
     }
    ],
    "interest": [
     {
+     "set": "/ui/paid",
+     "to": 0
+    },
+    {
      "each": {
       "@path": "/kids"
      },
      "do": [
       {
-       "add": "/tx",
-       "item": {
-        "kid": {
-         "@path": "/$event/item/name"
-        },
-        "kidId": {
-         "@path": "/$event/item/id"
-        },
-        "amount": {
-         "@call": "round",
-         "args": {
-          "value": {
-           "@call": "div",
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "gt",
            "args": {
             "a": {
-             "@call": "mul",
+             "@call": "sum",
              "args": {
-              "a": {
-               "@call": "sum",
+              "list": {
+               "@call": "linked",
                "args": {
                 "list": {
-                 "@call": "linked",
-                 "args": {
-                  "list": {
-                   "@path": "/tx"
-                  },
-                  "field": "kid",
-                  "id": {
-                   "@path": "/$event/item/id"
-                  },
-                  "name": {
-                   "@path": "/$event/item/name"
-                  }
-                 }
+                 "@path": "/tx"
                 },
-                "field": "amount"
+                "field": "kid",
+                "id": {
+                 "@path": "/$event/item/id"
+                },
+                "name": {
+                 "@path": "/$event/item/name"
+                }
                }
               },
-              "b": {
-               "@path": "/cfg/rate"
-              }
+              "field": "amount"
              }
             },
-            "b": 100
+            "b": 0
            }
           },
-          "digits": 2
-         }
-        },
-        "note": {
-         "@call": "formatString",
-         "args": {
-          "value": "Interest ${/cfg/rate}%"
-         }
-        },
-        "date": {
-         "@call": "today",
-         "args": {}
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@call": "linked",
+               "args": {
+                "list": {
+                 "@path": "/tx"
+                },
+                "field": "kid",
+                "id": {
+                 "@path": "/$event/item/id"
+                },
+                "name": {
+                 "@path": "/$event/item/name"
+                }
+               }
+              },
+              "search": "Interest",
+              "only": [
+               "note"
+              ],
+              "where": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
         }
-       }
+       },
+       "then": [
+        {
+         "add": "/tx",
+         "item": {
+          "id": {
+           "@call": "concat",
+           "args": {
+            "values": [
+             "interest-",
+             {
+              "@path": "/$event/item/id"
+             },
+             "-",
+             {
+              "@call": "today",
+              "args": {}
+             }
+            ]
+           }
+          },
+          "kid": {
+           "@path": "/$event/item/name"
+          },
+          "kidId": {
+           "@path": "/$event/item/id"
+          },
+          "amount": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@call": "div",
+             "args": {
+              "a": {
+               "@call": "mul",
+               "args": {
+                "a": {
+                 "@call": "sum",
+                 "args": {
+                  "list": {
+                   "@call": "linked",
+                   "args": {
+                    "list": {
+                     "@path": "/tx"
+                    },
+                    "field": "kid",
+                    "id": {
+                     "@path": "/$event/item/id"
+                    },
+                    "name": {
+                     "@path": "/$event/item/name"
+                    }
+                   }
+                  },
+                  "field": "amount"
+                 }
+                },
+                "b": {
+                 "@path": "/cfg/rate"
+                }
+               }
+              },
+              "b": 100
+             }
+            },
+            "digits": 2
+           }
+          },
+          "note": {
+           "@call": "formatString",
+           "args": {
+            "value": "Interest ${/cfg/rate}%"
+           }
+          },
+          "date": {
+           "@call": "today",
+           "args": {}
+          }
+         }
+        },
+        {
+         "inc": "/ui/paid"
+        }
+       ]
       }
      ]
     },
     {
-     "toast": "Interest paid — money grows when you leave it!"
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/ui/paid"
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "toast": "Interest paid — money grows when you leave it!"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/tx"
+           },
+           "search": "Interest",
+           "only": [
+            "note"
+           ],
+           "where": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Nothing saved yet, so no interest"
+        }
+       ],
+       "else": [
+        {
+         "toast": "Interest was paid today already"
+        }
+       ]
+      }
+     ]
     }
    ],
    "goal": [
     {
      "patch": "/kids",
      "id": {
-      "@path": "/ui/kid"
+      "@path": "/view/kid/id"
      },
      "with": {
       "goal": {
-       "@path": "/draft/goal"
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/goal"
+          },
+          "b": 0
+         }
+        },
+        "then": {
+         "@path": "/draft/goal"
+        },
+        "else": {
+         "@path": "/view/kid/goal"
+        }
+       }
       },
       "goalName": {
-       "@path": "/draft/goalName"
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/goalName"
+          }
+         }
+        },
+        "then": {
+         "@path": "/view/kid/goalName"
+        },
+        "else": {
+         "@path": "/draft/goalName"
+        }
+       }
       }
      }
+    },
+    {
+     "reset": "/draft"
     },
     {
      "toast": "New goal set"
@@ -552,8 +884,26 @@
        ],
        "else": [
         {
+         "set": "/ui/kid",
+         "to": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "k",
+            {
+             "@call": "newId",
+             "args": {}
+            }
+           ]
+          }
+         }
+        },
+        {
          "add": "/kids",
          "item": {
+          "id": {
+           "@path": "/ui/kid"
+          },
           "name": {
            "@path": "/draft/kid"
           },
@@ -571,20 +921,53 @@
    ],
    "remind": [
     {
-     "native": "notify",
-     "args": {
-      "title": "Kid Bank",
-      "body": "It's allowance day 💰",
-      "at": {
-       "@call": "addSeconds",
+     "if": {
+      "@path": "/cfg/weekly"
+     },
+     "then": [
+      {
+       "native": "notify",
        "args": {
-        "seconds": 604800
+        "cancel": "allowance"
+       }
+      },
+      {
+       "set": "/cfg/weekly",
+       "to": false
+      },
+      {
+       "toast": "Reminder off"
+      }
+     ],
+     "else": [
+      {
+       "native": "notify",
+       "args": {
+        "id": "allowance",
+        "title": "Kid Bank",
+        "body": "It's allowance day 💰",
+        "at": {
+         "@call": "addSeconds",
+         "args": {
+          "seconds": 604800
+         }
+        },
+        "repeat": "week"
+       }
+      },
+      {
+       "set": "/cfg/weekly",
+       "to": true
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Every ${formatDate(value: ${today()}, format: 'EEEE')} at this time"
+        }
        }
       }
-     }
-    },
-    {
-     "toast": "Reminder in a week"
+     ]
     }
    ],
    "share": [
@@ -615,6 +998,22 @@
         }
        }
       }
+     }
+    }
+   ],
+   "tx_del": [
+    {
+     "remove": "/tx",
+     "id": {
+      "@path": "/$event/id"
+     }
+    }
+   ],
+   "kid_del": [
+    {
+     "remove": "/kids",
+     "id": {
+      "@path": "/$event/id"
      }
     }
    ]
@@ -793,7 +1192,8 @@
       ],
       "cfg": {
        "allowance": 5,
-       "rate": 2
+       "rate": 2,
+       "weekly": false
       },
       "draft": {
        "amount": 0,
@@ -804,7 +1204,8 @@
       },
       "ui": {
        "kid": "k0",
-       "party": 0
+       "party": 0,
+       "paid": 0
       },
       "view": {}
      },
@@ -813,6 +1214,7 @@
        "id": "root",
        "component": "Column",
        "children": [
+        "first",
         "kids",
         "hero",
         "move",
@@ -826,6 +1228,64 @@
         "acts",
         "split"
        ]
+      },
+      {
+       "id": "first",
+       "component": "Column",
+       "children": [
+        "fi_t",
+        "fi_c",
+        "fi_n",
+        "fi_b"
+       ],
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/kids"
+         }
+        }
+       }
+      },
+      {
+       "id": "fi_t",
+       "component": "Text",
+       "text": "## Kid Bank"
+      },
+      {
+       "id": "fi_c",
+       "component": "Text",
+       "text": "Who gets the first account?"
+      },
+      {
+       "id": "fi_n",
+       "component": "TextField",
+       "label": "Name",
+       "value": {
+        "@path": "/draft/kid"
+       },
+       "placeholder": "Sam",
+       "onSubmit": {
+        "event": {
+         "name": "addKid"
+        }
+       }
+      },
+      {
+       "id": "fi_b",
+       "component": "Button",
+       "child": "fi_b_t",
+       "action": {
+        "event": {
+         "name": "addKid"
+        }
+       },
+       "variant": "primary"
+      },
+      {
+       "id": "fi_b_t",
+       "component": "Text",
+       "text": "Open the account"
       },
       {
        "id": "kids",
@@ -953,7 +1413,20 @@
         "#22c55e",
         "#0ea5e9"
        ],
-       "child": "hero_row"
+       "child": "hero_row",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hero_row",
@@ -1073,7 +1546,20 @@
        "children": [
         "f_amt",
         "f_note"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "f_amt",
@@ -1103,7 +1589,20 @@
         "b_in",
         "b_out"
        ],
-       "justify": "spaceBetween"
+       "justify": "spaceBetween",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_in",
@@ -1152,7 +1651,20 @@
       {
        "id": "goal_card",
        "component": "Card",
-       "child": "goal_col"
+       "child": "goal_col",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "goal_col",
@@ -1218,7 +1730,20 @@
       {
        "id": "hist_h",
        "component": "Text",
-       "text": "### History"
+       "text": "### History",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hist",
@@ -1228,6 +1753,41 @@
        },
        "item": {
         "view": "h"
+       },
+       "actions": [
+        {
+         "label": "Remove",
+         "action": {
+          "event": {
+           "name": "tx_del",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "a11y": {
+          "@call": "formatString",
+          "args": {
+           "value": "Remove ${note}"
+          }
+         }
+        }
+       ],
+       "tap": false,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
        }
       },
       {
@@ -1248,7 +1808,20 @@
          "else": ""
         }
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "h",
@@ -1366,7 +1939,20 @@
         "@path": "/view/flow"
        },
        "labelKey": "label",
-       "valueKey": "value"
+       "valueKey": "value",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "acts",
@@ -1378,7 +1964,21 @@
         "b_share",
         "b_set"
        ],
-       "justify": "spaceBetween"
+       "justify": "spaceBetween",
+       "wrap": true,
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_all",
@@ -1426,7 +2026,16 @@
       {
        "id": "b_rem_t",
        "component": "Text",
-       "text": "Weekly reminder"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/cfg/weekly"
+         },
+         "then": "Stop the reminder",
+         "else": "Remind me weekly"
+        }
+       }
       },
       {
        "id": "b_share",
@@ -1461,7 +2070,7 @@
       {
        "id": "b_set_t",
        "component": "Text",
-       "text": "Settings"
+       "text": "Kids"
       },
       {
        "id": "split",
@@ -1472,7 +2081,20 @@
         "@path": "/view/split"
        },
        "labelKey": "label",
-       "valueKey": "value"
+       "valueKey": "value",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/kids"
+           }
+          }
+         }
+        }
+       }
       }
      ]
     }
@@ -1489,6 +2111,7 @@
        "component": "Column",
        "children": [
         "t",
+        "klist",
         "f_kid",
         "b_kid",
         "done"
@@ -1500,6 +2123,49 @@
        "text": "## Kids"
       },
       {
+       "id": "klist",
+       "component": "List",
+       "children": {
+        "path": "/kids"
+       },
+       "item": {
+        "view": "k_row"
+       },
+       "tap": false,
+       "actions": [
+        {
+         "label": "Remove",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "kid_del",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         },
+         "a11y": {
+          "@call": "formatString",
+          "args": {
+           "value": "Remove ${name}"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "k_row",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${name}** · saving for ${goalName}"
+        }
+       }
+      },
+      {
        "id": "f_kid",
        "component": "TextField",
        "label": "Add a kid",
@@ -1507,7 +2173,12 @@
        "value": {
         "@path": "/draft/kid"
        },
-       "placeholder": "Sam"
+       "placeholder": "Sam",
+       "onSubmit": {
+        "event": {
+         "name": "addKid"
+        }
+       }
       },
       {
        "id": "b_kid",

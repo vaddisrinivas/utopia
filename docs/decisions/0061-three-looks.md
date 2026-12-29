@@ -2,6 +2,7 @@
 
 - Status: Accepted (owner, 2026-12-14: "this is wild and crazy, now we are talking, go build it that is just pure awesome!")
 - Date: 2026-12-14
+- Amended by: [ADR 0212](0212-a-theme-pack-may-dress-the-look.md) (a theme pack may bring page gradients, shadows, the icon tile and type)
 
 ## Context
 

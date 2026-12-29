@@ -1,7 +1,7 @@
 // Spreadsheet → a proposed app (U077). Pure: a CSV's header and rows become a forge Spec (fields with inferred types, the rows as starting data),
 // which forge lays out as a working app. The Spec is the proposal the author edits (rename a field, change a type, drop a column) and forges again.
 import { forge, type Field, type Spec } from "@utopia/ai/forge";
-import { parseCsv } from "@utopia/blocks/csvText";
+import { readTable } from "@utopia/runtime/formats/csv";
 import { newId } from "@utopia/util/id";
 
 type Cell = string;
@@ -24,7 +24,7 @@ const value = (f: Field, c: Cell): unknown => (c === "" ? undefined : f.type ===
 
 /** A forge Spec for a CSV: one list, a field per named column, every row as starting data (up to `max`). Throws when there is nothing to propose. */
 export function proposeSpec(csv: string, name: string, max = 200): Spec {
-  const [head, ...rows] = parseCsv(csv);
+  const [head, ...rows] = readTable(csv);
   if (!head?.some((h) => h.trim()) || !rows.length) throw new Error("A spreadsheet needs a header row and at least one row");
   const used = new Set(["id", "at"]);
   const cols = head.map((h, i) => ({ i, label: h.trim() })).filter((c) => c.label).map((c) => { let key = slug(c.label, `column${c.i + 1}`); while (used.has(key)) key += "2"; used.add(key); return { ...c, key }; });
@@ -40,7 +40,7 @@ export function proposeApp(csv: string, name: string) {
   const notes = [
     ...spec.fields.filter((f) => f.type === "choice").map((f) => `${f.label}: a few repeated words, so a choice of ${f.options!.join(", ")}`),
     ...spec.fields.filter((f) => f.type === "text" && /zip|postal|phone|account|\b(id|code|sku|ref)\b/i.test(f.label)).map((f) => `${f.label}: kept as text so leading zeros stay`),
-    ...(parseCsv(csv).length - 1 > spec.seed.length ? [`only the first ${spec.seed.length} rows are kept as starting data`] : []),
+    ...(readTable(csv).length - 1 > spec.seed.length ? [`only the first ${spec.seed.length} rows are kept as starting data`] : []),
   ];
   return { spec, notes, app: forge(spec) };
 }

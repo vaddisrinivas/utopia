@@ -1,7 +1,7 @@
 // @no-shell
 import { describe, expect, it } from "vitest";
 import { BLOB, BLOB_MAX, blobKey, blobName, fetchBlob, openBytes, putBlobs, sealBytes } from "@utopia/sync/blobs";
-import { folderFiles, sum, type Store } from "@utopia/sync/folder";
+import { folderFiles, putFiles, readFile, sum, type Store } from "@utopia/sync/folder";
 import { space } from "@utopia/runtime/session/sync";
 
 const memory = () => {
@@ -37,6 +37,23 @@ describe("media files sealed for every device of a space", () => {
     expect(s.writes).toHaveLength(1);
     expect(await fetchBlob(s, key, n)).toEqual(photo);
     expect(await fetchBlob(s, other, n)).toBeNull(); // another space
+  });
+
+  it("a file whose sending was cut short goes up again, also after a restart, and is then left alone", async () => {
+    const kept = new Map<string, string>(), was = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) } });
+    try {
+      const s = memory(), write = s.writeBytes, plain = async (x: string) => (x === n ? { bytes: photo, mime: "image/jpeg" } : null);
+      s.writeBytes = async (at, b, mime) => { await write(at, b.slice(0, 9), mime); throw new Error("the network went"); };
+      expect([await putBlobs(s, key, [n], plain), await putFiles(s, new Set([n]), plain)]).toEqual([{ stuck: [n], big: [] }, [n]]);
+      s.writeBytes = write;
+      expect([await putBlobs(s, key, [n], plain), await putFiles(s, new Set([n]), plain)]).toEqual([{ stuck: [], big: [] }, []]);
+      expect([await fetchBlob(s, key, n), await readFile(s, n)]).toEqual([photo, photo]);
+      const sent = s.writes.length;
+      await putBlobs(s, key, [n], plain);
+      await putFiles(s, new Set([n]), plain);
+      expect(s.writes).toHaveLength(sent);
+    } finally { if (was) Object.defineProperty(globalThis, "localStorage", was); else delete (globalThis as { localStorage?: unknown }).localStorage; }
   });
 
   it("a file this device lacks is left to the one that has it; a failed upload is retried; too big stays home", async () => {

@@ -162,6 +162,31 @@
   "actions": {
    "open_room": [
     {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/edit"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/draft",
+       "to": ""
+      }
+     ]
+    },
+    {
+     "set": "/ui/edit",
+     "to": ""
+    },
+    {
      "set": "/ui/room",
      "to": {
       "@path": "/$event/id"
@@ -258,25 +283,54 @@
      },
      "then": [
       {
-       "add": "/messages",
-       "item": {
-        "room": {
-         "@path": "/ui/room"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/edit"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/messages",
+         "item": {
+          "room": {
+           "@path": "/ui/room"
+          },
+          "from": {
+           "@path": "/ui/me"
+          },
+          "text": {
+           "@path": "/ui/draft"
+          },
+          "replyTo": {
+           "@path": "/ui/reply"
+          },
+          "kind": "text",
+          "media": "",
+          "up": 0,
+          "heart": 0
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/messages",
+         "id": {
+          "@path": "/ui/edit"
+         },
+         "with": {
+          "text": {
+           "@path": "/ui/draft"
+          }
+         }
         },
-        "from": {
-         "@path": "/ui/me"
-        },
-        "text": {
-         "@path": "/ui/draft"
-        },
-        "replyTo": {
-         "@path": "/ui/reply"
-        },
-        "kind": "text",
-        "media": "",
-        "up": 0,
-        "heart": 0
-       }
+        {
+         "set": "/ui/edit",
+         "to": ""
+        }
+       ]
       },
       {
        "set": "/ui/draft",
@@ -291,15 +345,6 @@
       },
       {
        "native": "haptic"
-      },
-      {
-       "native": "notify",
-       "args": {
-        "title": "Message sent",
-        "body": {
-         "@path": "/ui/draft"
-        }
-       }
       }
      ]
     }
@@ -314,36 +359,16 @@
    ],
    "edit_msg": [
     {
-     "if": {
-      "@call": "not",
-      "args": {
-       "value": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/draft"
-         }
-        }
-       }
-      }
-     },
-     "then": [
-      {
-       "patch": "/messages",
-       "id": {
-        "@path": "/$event/id"
-       },
-       "with": {
-        "text": {
-         "@path": "/ui/draft"
-        }
-       }
-      },
-      {
-       "set": "/ui/draft",
-       "to": ""
-      }
-     ]
+     "set": "/ui/edit",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/ui/draft",
+     "to": {
+      "@path": "/$event/text"
+     }
     }
    ],
    "unsend": [
@@ -359,6 +384,29 @@
       "up": 0,
       "heart": 0
      }
+    },
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/$event/id"
+       },
+       "b": {
+        "@path": "/ui/edit"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/edit",
+       "to": ""
+      },
+      {
+       "set": "/ui/draft",
+       "to": ""
+      }
+     ]
     }
    ],
    "react_up": [
@@ -1427,7 +1475,7 @@
      "native": "mediaSearch",
      "args": {
       "query": {
-       "@path": "/ui/draft"
+       "@path": "/ui/pq"
       },
       "items": {
        "@path": "/queue"
@@ -1435,6 +1483,35 @@
       "limit": 3
      },
      "into": "/ui/found"
+    },
+    {
+     "set": "/ui/hits",
+     "to": []
+    },
+    {
+     "each": {
+      "@path": "/ui/found"
+     },
+     "do": [
+      {
+       "add": "/ui/hits",
+       "item": {
+        "@call": "find",
+        "args": {
+         "list": {
+          "@path": "/queue"
+         },
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "set": "/ui/asked",
+     "to": true
     }
    ],
    "party_dim": [
@@ -1640,6 +1717,80 @@
       "heart": 0
      }
     }
+   ],
+   "room_add": [
+    {
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/room_new"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the group"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/room",
+       "to": {
+        "@call": "uid",
+        "args": {}
+       }
+      },
+      {
+       "add": "/rooms",
+       "item": {
+        "id": {
+         "@path": "/ui/room"
+        },
+        "name": {
+         "@path": "/ui/room_new"
+        },
+        "kind": "group",
+        "unread": 0
+       }
+      },
+      {
+       "set": "/ui/room_new",
+       "to": ""
+      },
+      {
+       "go": "chat"
+      }
+     ]
+    }
+   ],
+   "msg_later": [
+    {
+     "native": "notify",
+     "args": {
+      "title": {
+       "@path": "/$event/from"
+      },
+      "body": {
+       "@path": "/$event/text"
+      },
+      "inSeconds": 3600,
+      "id": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         "msg-",
+         {
+          "@path": "/$event/id"
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "toast": "You get it again in an hour"
+    }
    ]
   },
   "lists": {
@@ -1779,7 +1930,9 @@
        "component": "Column",
        "children": [
         "ch_l",
-        "ch_n"
+        "ch_n",
+        "ch_f",
+        "ch_a_b"
        ]
       },
       {
@@ -1833,6 +1986,49 @@
        "id": "ch_n_t",
        "component": "Text",
        "text": "Open the family chat"
+      },
+      {
+       "id": "ch_f",
+       "component": "TextField",
+       "label": "Start a group",
+       "placeholder": "e.g. Book club",
+       "variant": "shortText",
+       "value": {
+        "@path": "/ui/room_new"
+       },
+       "onSubmit": {
+        "event": {
+         "name": "room_add"
+        }
+       }
+      },
+      {
+       "id": "ch_a_b",
+       "component": "Button",
+       "child": "ch_a_b_t",
+       "action": {
+        "event": {
+         "name": "room_add"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/room_new"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "ch_a_b_t",
+       "component": "Text",
+       "text": "New group"
       },
       {
        "id": "ch_n",
@@ -1963,7 +2159,8 @@
         "w_q",
         "w_qs",
         "w_f",
-        "w_m"
+        "w_m",
+        "w_none"
        ]
       },
       {
@@ -2106,7 +2303,15 @@
        "imageKey": "image",
        "action": {
         "event": {
-         "name": "party_load"
+         "name": "party_load",
+         "context": {
+          "url": {
+           "@path": "url"
+          },
+          "name": {
+           "@path": "name"
+          }
+         }
         }
        }
       },
@@ -2116,7 +2321,7 @@
        "label": "Find in the queue",
        "variant": "shortText",
        "value": {
-        "@path": "/ui/draft"
+        "@path": "/ui/pq"
        },
        "action": {
         "event": {
@@ -2126,25 +2331,53 @@
       },
       {
        "id": "w_m",
-       "component": "Text",
-       "text": {
-        "@call": "formatString",
-        "args": {
-         "value": "${/ui/found}"
-        }
+       "component": "List",
+       "children": {
+        "path": "/ui/hits"
        },
-       "variant": "caption",
-       "visible": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/ui/found"
+       "item": {
+        "title": "name",
+        "sub": "caption"
+       },
+       "tap": false,
+       "primary": {
+        "label": "Play this",
+        "action": {
+         "event": {
+          "name": "party_load",
+          "context": {
+           "url": {
+            "@path": "url"
+           },
+           "name": {
+            "@path": "name"
            }
           }
          }
+        }
+       }
+      },
+      {
+       "id": "w_none",
+       "component": "Text",
+       "variant": "caption",
+       "text": "Nothing in the queue matches.",
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@path": "/ui/asked"
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/hits"
+            }
+           }
+          }
+         ]
         }
        }
       },
@@ -2590,7 +2823,12 @@
        "sent": 0,
        "call": "c1",
        "invite": "utopia-live:hub-demo",
-       "status": "online"
+       "status": "online",
+       "pq": "",
+       "asked": false,
+       "edit": "",
+       "room_new": "",
+       "hits": []
       },
       "reactions": []
      }
@@ -2930,6 +3168,7 @@
         "m_up",
         "m_hr",
         "m_rp",
+        "m_rem",
         "m_pl",
         "m_sh",
         "m_un",
@@ -3048,6 +3287,59 @@
        "text": "Share"
       },
       {
+       "id": "m_rem",
+       "component": "Button",
+       "child": "m_rem_t",
+       "action": {
+        "event": {
+         "name": "msg_later",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "from": {
+           "@path": "from"
+          },
+          "text": {
+           "@path": "text"
+          }
+         }
+        }
+       },
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "kind"
+            },
+            "b": "text"
+           }
+          },
+          {
+           "@call": "neq",
+           "args": {
+            "a": {
+             "@path": "from"
+            },
+            "b": {
+             "@path": "/ui/me"
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "id": "m_rem_t",
+       "component": "Text",
+       "text": "Remind me"
+      },
+      {
        "id": "m_sh",
        "component": "Button",
        "child": "m_sh_t",
@@ -3060,12 +3352,25 @@
           }
          }
         }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "media"
+           }
+          }
+         }
+        }
        }
       },
       {
        "id": "m_ed_t",
        "component": "Text",
-       "text": "Edit to draft"
+       "text": "Edit"
       },
       {
        "id": "m_ed",
@@ -3077,6 +3382,9 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "text": {
+           "@path": "text"
           }
          }
         }
@@ -3353,15 +3661,28 @@
         "k_cam",
         "k_end"
        ],
-       "align": "center"
+       "align": "center",
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/view/call/state"
+         },
+         "b": "ended"
+        }
+       }
       },
       {
        "id": "k_mute_t",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "Mic ${/ui/mute}"
+         "condition": {
+          "@path": "/ui/mute"
+         },
+         "then": "Unmute",
+         "else": "Mute"
         }
        }
       },
@@ -3379,9 +3700,13 @@
        "id": "k_cam_t",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "Camera ${/ui/cam}"
+         "condition": {
+          "@path": "/ui/cam"
+         },
+         "then": "Camera off",
+         "else": "Camera on"
         }
        }
       },
@@ -3425,7 +3750,16 @@
          "name": "call_answer"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/view/call/state"
+         },
+         "b": "ringing"
+        }
+       }
       },
       {
        "id": "alt",

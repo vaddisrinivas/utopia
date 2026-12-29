@@ -66,14 +66,14 @@
           {"id": "typeCode", "component": "Button", "child": "typeCodeText", "action": {"event": {"name": "join"}}},
           {"id": "typeCodeText", "component": "Text", "text": {"@path": "/$sys/t/intro.code"}},
           {"id": "lost", "component": "Column", "children": {"componentId": "lostCol", "path": "/isLost"}},
-          {"id": "lostCol", "component": "Column", "children": ["lostTitle", "lostBody", "google", "backup", "code", "back"]},
+          {"id": "lostCol", "component": "Column", "children": ["lostTitle", "lostBody", "code", "backup", "google", "back"]},
           {"id": "lostTitle", "component": "Text", "variant": "h2", "text": {"@path": "/$sys/t/intro.lostTitle"}},
           {"id": "lostBody", "component": "Text", "variant": "caption", "text": {"@path": "/$sys/t/intro.lostBody"}},
-          {"id": "google", "component": "Button", "variant": "primary", "child": "googleText", "action": {"event": {"name": "storage"}}},
+          {"id": "google", "component": "Button", "child": "googleText", "action": {"event": {"name": "storage"}}},
           {"id": "googleText", "component": "Text", "text": {"@path": "/$sys/t/intro.google"}},
           {"id": "backup", "component": "Button", "child": "backupText", "action": {"event": {"name": "backup"}}},
           {"id": "backupText", "component": "Text", "text": {"@path": "/$sys/t/intro.backup"}},
-          {"id": "code", "component": "Button", "child": "codeText", "action": {"event": {"name": "pair"}}},
+          {"id": "code", "component": "Button", "variant": "primary", "child": "codeText", "action": {"event": {"name": "join"}}},
           {"id": "codeText", "component": "Text", "text": {"@path": "/$sys/t/intro.code"}}
         ]
       }

@@ -3,10 +3,10 @@ import { isIOS } from "@utopia/util/platform";
 import { toast } from "@utopia/core/ui";
 import { BRAND } from "@utopia/util/brand";
 import { changesTo, moments, pointAt, restoreAll } from "@utopia/device/restore";
-import { comesShutText, makeBackup, needsKey, notIn, openWithKey, preview, restoreApp, restoreBackup, shutText, type Backup } from "@utopia/device/backup";
+import { comesShutText, makeBackup, needsKey, notIn, openWithKey, restoreApp, restoreBackup, shutText, type Backup } from "@utopia/device/backup";
 import { accountName, accountOn, clientOf, connectAccount, forgetAccount, isAccount, listBackups, openTarget, plan, readBackup, setPlan, TARGETS, targetName, type Account, type Target } from "@utopia/device/backups";
 import { asideList, asideText, bringBack } from "@utopia/device/aside";
-import { backupProof, checkPicked, zipSaved } from "../backupCheck";
+import { backupProof, checkPicked, summaryText, zipSaved } from "../backupCheck";
 import { kinds, pickEither, saveFiles } from "../backupFiles";
 import { markIntro } from "../introState";
 import { command } from "../commands";
@@ -81,7 +81,7 @@ provide("backup", "The backup plan (where, how often, sealed), the backups found
     found: (found ?? []).map((n) => ({ name: n, title: dateOf(n), label: w("Restore the backup from {p1}", { p1: dateOf(n) }) })),
     nothing: one(found && !found.length, {}), aside: asideList().map((a) => ({ ...a, open: w("Open {what}", { what: a.title }), bring: one(a.back, { key: a.key, label: w("Bring back {what}", { what: a.title }) }) })),
     moments: [...new Map(moments().map((at) => [when(at), at]))].slice(0, 8).map(([time, at]) => ({ at, label: t("backup.moment", { when: time }) })), // one per shown minute: its oldest, from before all its changes
-    file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + named(file!, c) })), summary: t("backup.summary", preview(file)) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}), gone: one(gone, { text: gone }) }] : [],
+    file: file ? [{ apps: changesTo(file).map((c) => ({ id: c.id, label: t("backup.change", { name: c.name, added: c.added.length, removed: c.removed.length, changed: c.changed.length }) + named(file!, c) })), summary: summaryText(file) + (file.at ? t("backup.from", { date: new Date(file.at).toLocaleDateString(locale()) }) : ""), sure: one(sure, {}), unsure: one(!sure, {}), gone: one(gone, { text: gone }) }] : [],
   };
 }, { reset: () => void ((file = null), (sure = false), (found = null)) });
 ops("backup", {
@@ -107,7 +107,8 @@ ops("backup", {
   check: ["Check a backup file, or the file of photos and recordings beside one, without taking anything in", "", async () => { const how = await checkPicked().catch(first); if (how) toast(how); }],
   key: ["Open the backup that no key here opened with the recovery key; returns an empty string so the typed key clears", "key:string", async (a) => ((file = (await openWithKey(String(a.key)).catch(first)) ?? file), ""), "string"],
   restore: ["Bring the picked backup back by merging it in or replacing what is here", "how:string", (a) => {
-    try { restoreBackup(file!, a.how === "replace" ? "replace" : "merge"); } catch (e) { first(e); }
+    if (!file) return; // a second tap: the first one brought it back
+    try { restoreBackup(file, a.how === "replace" ? "replace" : "merge"); } catch (e) { first(e); }
     toast(a.how === "replace" ? t("backup.replaced") : t("backup.merged"));
     markIntro(); // back in: the welcome has nothing left to ask
     file = null;
@@ -116,7 +117,8 @@ ops("backup", {
   }],
   moment: ["Pick a time to go back to (from History)", "at:number", (a) => void ((sure = false), (file = pointAt(Number(a.at))))],
   putback: ["Put every app back as it was in the picked backup or time; History keeps what it replaces", "", () => {
-    const n = restoreAll(file!);
+    if (!file) return;
+    const n = restoreAll(file);
     file = null;
     toast(t("backup.backed", { n }));
     tell();

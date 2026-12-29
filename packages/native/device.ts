@@ -1,5 +1,5 @@
 import { log } from "@utopia/net/log";
-import { UserError, nm, speechTag, w } from "@utopia/util/say";
+import { UserError, nm, notAllowed, speechTag, w } from "@utopia/util/say";
 import { toast } from "@utopia/util/toast";
 import { icsLeftOut, parseRule } from "@utopia/blocks/calendar";
 import { AudioModule, RecordingPresets, createAudioPlayer, requestRecordingPermissionsAsync, setAudioModeAsync, type AudioRecorder } from "expo-audio";
@@ -33,6 +33,8 @@ import { canCheck, isLocked } from "@utopia/sync/applock";
 import { hasLocked, openRows } from "@utopia/runtime/shut";
 import { setHardware } from "@utopia/runtime/descriptor";
 import { hold } from "@utopia/util/held";
+import { openOut } from "@utopia/util/openOut";
+import { copyText } from "./copyText";
 import { webHeading, webMotion } from "./webSensors";
 import { until } from "./until";
 import { parsePackage, type UtopiaPackage } from "@utopia/runtime/package";
@@ -122,7 +124,7 @@ if (!isWeb()) Notifications.setNotificationHandler({ handleNotification: async (
 import { timeout } from "@utopia/util/time";
 /** A native choice sheet; resolves the picked index, or -1 on cancel. */
 const choose = (title: string, options: string[]) =>
-  new Promise<number>((done) => Alert.alert(title, undefined, [...options.map((text, i) => ({ text, onPress: () => done(i) })), { text: "Cancel", style: "cancel" as const, onPress: () => done(-1) }], { cancelable: true, onDismiss: () => done(-1) }));
+  new Promise<number>((done) => Alert.alert(w(title), undefined, [...options.map((o, i) => ({ text: w(o), onPress: () => done(i) })), { text: w("Cancel"), style: "cancel" as const, onPress: () => done(-1) }], { cancelable: true, onDismiss: () => done(-1) }));
 const MAX = 25 * 2 ** 20;
 /**
  * Keeps a temp file (picked or recorded). `media` (keep:false) gives "media:<name>" on every platform and refuses files
@@ -233,7 +235,7 @@ export const loopEndsAt = (a: Record<string, unknown>, now = new Date()) => {
 /** The web's camera sheet (packages/kit/ScanSheet.tsx) answers `scan` here while it's mounted. */
 export const webScan: { open?: (types: BarcodeType[]) => Promise<string | undefined> } = {};
 const need = async (ok: Promise<{ granted: boolean }>, what: string) => {
-  if (!(await ok).granted) throw new UserError("{what} is turned off for Utopia in Settings", { what });
+  if (!(await ok).granted) throw notAllowed(what);
 };
 export { codeIn } from "@utopia/util/text";
 const q = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
@@ -375,17 +377,17 @@ defineNative("haptic", { run: async ({ web, a }: Call) => {
   return void Haptics.impactAsync(Haptics.ImpactFeedbackStyle[kind === "light" ? "Light" : kind === "medium" ? "Medium" : "Heavy"]);
 } });
 defineNative("share", { run: async ({ text, web }: Call) => {
-  if (web) return navigator.share ? navigator.share({ text }).catch((e: Error) => { if (e.name !== "AbortError") throw e; }) : Clipboard.setStringAsync(text).then(() => undefined);
+  if (web) return navigator.share ? navigator.share({ text }).catch((e: Error) => { if (e.name !== "AbortError") throw e; }) : copyText(text);
   return void (await Share.share({ message: text }));
 } });
 defineNative("clipboard", { run: async ({ text }: Call) => {
-  return void (await Clipboard.setStringAsync(text));
+  return copyText(text);
 } });
 defineNative("speak", { run: async ({ text, a }: Call) => {
   return void Speech.speak(text, { language: typeof a.lang === "string" ? a.lang : speechTag(), rate: typeof a.rate === "number" ? a.rate : undefined, pitch: typeof a.pitch === "number" ? a.pitch : undefined });
 } });
 defineNative("openUrl", { run: async ({ args, a }: Call) => {
-  return void Linking.openURL(String(typeof args === "string" ? args : a.url));
+  return openOut(String(typeof args === "string" ? args : a.url));
 } });
 defineNative("pickImage", { run: async ({ a, web, app }: Call) => {
 {
@@ -394,14 +396,14 @@ defineNative("pickImage", { run: async ({ a, web, app }: Call) => {
   // camera:true → let the person choose camera or library; camera:false → library only
   const pick = web || !a.camera ? 1 : await choose("Add a photo", ["Take photo", "Choose from library"]);
   if (pick < 0) return undefined;
-  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
+  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "camera");
   const r = pick === 0 ? await ImagePicker.launchCameraAsync({ quality: 0.6 }) : await ImagePicker.launchImageLibraryAsync({ quality: 0.6 });
   return r.canceled ? undefined : keepPhoto(r.assets[0].uri, app);
 }
 } });
 defineNative("location", { run: async () => {
 {
-  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new UserError("Location is turned off for Utopia in Settings");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw notAllowed("location");
   const pos = await timeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 15000, "No GPS fix").catch(() => Location.getLastKnownPositionAsync());
   if (!pos) throw new UserError("Couldn't find where you are. Try again outside or with Wi-Fi on.");
   return { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5) };
@@ -420,7 +422,7 @@ defineNative("heading", { run: async ({ web }: Call) => {
 defineNative("dictate", { run: async ({ a, app }: Call) => {
 {
   if (!STT.isRecognitionAvailable()) throw new UserError("Speech recognition isn't available on this device");
-  await need(STT.requestPermissionsAsync(), "Speech recognition");
+  await need(STT.requestPermissionsAsync(), "speech recognition");
   let heard = "";
   return until(app, "dictate", "microphone", 60_000, () => heard, (done, fail) => {
     const subs = [
@@ -458,7 +460,7 @@ const tapRecord = async ({ a, web, app }: Call) => {
     await recorder.end();
     return r.uri ? keepTape(r.uri, web ? "" : "m4a", app, a.keep === false) : undefined; // the web's recording type gives its extension
   }
-  await need(requestRecordingPermissionsAsync(), "Microphone");
+  await need(requestRecordingPermissionsAsync(), "microphone");
   let gone = false;
   const me: Recording = (recorder = { app, end: async () => {
     drop();
@@ -616,7 +618,7 @@ defineNative("unlock", { run: async ({ a, web }: Call) => {
 defineNative("scan", { run: async ({ web, app }: Call) => {
 {
   const codes: BarcodeType[] = ["qr", "ean13", "ean8", "upc_a", "upc_e", "code128", "code39", "pdf417", "datamatrix"];
-  await need(Camera.requestCameraPermissionsAsync(), "Camera");
+  await need(Camera.requestCameraPermissionsAsync(), "camera");
   if (web) {
     if (!webScan.open) throw new UserError("Scanning needs the app's screen open");
     return webScan.open(codes);
@@ -639,13 +641,13 @@ defineNative("battery", { run: async ({ web }: Call) => {
 }
 } });
 defineNative("call", { run: async ({ args, a }: Call) => {
-  return void Linking.openURL(`tel:${String(typeof args === "string" ? args : a.phone).replace(/[^\d+]/g, "")}`);
+  return openOut(`tel:${String(typeof args === "string" ? args : a.phone).replace(/[^\d+]/g, "")}`);
 } });
 defineNative("sms", { run: async ({ a }: Call) => {
-  return void Linking.openURL(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${isIOS() ? "&" : "?"}${q({ body: a.text })}`);
+  return openOut(`sms:${String(a.phone ?? "").replace(/[^\d+]/g, "")}${isIOS() ? "&" : "?"}${q({ body: a.text })}`);
 } });
 defineNative("email", { run: async ({ a }: Call) => {
-  return void Linking.openURL(`mailto:${encodeURIComponent(String(a.to ?? "")).replace(/%40/g, "@").replace(/%2C/g, ",")}?${q({ subject: a.subject, body: a.text })}`);
+  return openOut(`mailto:${encodeURIComponent(String(a.to ?? "")).replace(/%40/g, "@").replace(/%2C/g, ",")}?${q({ subject: a.subject, body: a.text })}`);
 } });
 const MAX_TEXT = 1_000_000; // of a reply or a picked text file: an app holds it whole
 defineNative("fetch", { run: async ({ args, a, app }: Call) => {
@@ -711,7 +713,9 @@ for (const k of ["print", "pdf"]) defineNative(k, { run: async ({ kind, args, a,
 {
   // text or markdown (or html) → the system print sheet, or a PDF to share; the web prints, where "Save as PDF" is one tap
   const src = String(a.html ?? a.text ?? args ?? ""), title = a.title ? `<h1>${String(a.title)}</h1>` : "";
-  const html = `<html><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : (await import("react-native-markdown-display")).MarkdownIt({ linkify: true }).render(src)}</body></html>`;
+  // the app's own words and pictures, and pictures from its hosts: a page made to be printed loads and runs nothing else
+  const from = (library.mayUse(app)?.utopia.hosts ?? []).filter((h) => /^[\w.-]+$/.test(h)).map((h) => `https://${h} https://*.${h}`).join(" ");
+  const html = `<html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: file: ${from}; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'"></head><body style="font: 15px -apple-system, Roboto, sans-serif; padding: 24px">${title}${/^\s*</.test(src) ? src : (await import("react-native-markdown-display")).MarkdownIt({ linkify: true }).render(src)}</body></html>`.replace(/<meta\b(?! http-equiv="Content-Security-Policy")/gi, "<x-meta");
   if (kind === "pdf" && web) { // the Mac app writes the PDF where the person chooses (null: they didn't)
     const saved = await onDesktop<string | null>("pdf", { html, title: a.title });
     if (saved !== undefined) return saved ?? undefined;
@@ -785,7 +789,7 @@ defineNative("pressure", { run: async ({ web, app }: Call) => {
 defineNative("address", { run: async ({ a, web }: Call) => {
 {
   if (web) throw new UserError("Street addresses need the Utopia phone app");
-  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw new UserError("Location is turned off for Utopia in Settings");
+  if ((await Location.requestForegroundPermissionsAsync()).status !== "granted") throw notAllowed("location");
   const at = a.lat != null ? { latitude: Number(a.lat), longitude: Number(a.lng) } : (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })).coords;
   const [p] = await Location.reverseGeocodeAsync(at);
   return p && { name: p.name ?? "", street: [p.streetNumber, p.street].filter(Boolean).join(" "), city: p.city ?? "", region: p.region ?? "", country: p.country ?? "", postal: p.postalCode ?? "", text: [p.name, p.city, p.country].filter(Boolean).join(", ") };
@@ -794,7 +798,7 @@ defineNative("address", { run: async ({ a, web }: Call) => {
 defineNative("navigate", { run: async ({ args, a }: Call) => {
 {
   const to = encodeURIComponent(a.lat != null ? `${a.lat},${a.lng}` : String(a.to ?? args));
-  return void Linking.openURL(isIOS() ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
+  return openOut(isIOS() ? `https://maps.apple.com/?daddr=${to}` : `https://www.google.com/maps/dir/?api=1&destination=${to}`);
 }
 } });
 defineNative("badge", { run: async ({ args, a, web }: Call) => {
@@ -812,7 +816,7 @@ defineNative("savePhoto", { run: async ({ args, a, web }: Call) => {
     const saved = await onDesktop<string>("savePhoto", { data: b64(await (await fetch(uri)).arrayBuffer()) }); // Photos, through the Mac app
     return saved ?? void Object.assign(document.createElement("a"), { href: uri, download: "photo.jpg" }).click();
   }
-  if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw new UserError("Saving to Photos is turned off for Utopia in Settings");
+  if (!(await MediaLibrary.requestPermissionsAsync(true)).granted) throw notAllowed("photos");
   await MediaLibrary.saveToLibraryAsync(uri);
   return "saved";
 }
@@ -823,7 +827,7 @@ defineNative("pickVideo", { run: async ({ a, web, app }: Call) => {
   if (m !== undefined) return m ? keep(m, "mp4", app) : undefined;
   const pick = web || !a.camera ? 1 : await choose("Add a video", ["Record video", "Choose from library"]);
   if (pick < 0) return undefined;
-  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "Camera");
+  if (pick === 0) await need(ImagePicker.requestCameraPermissionsAsync(), "camera");
   const opts = { mediaTypes: ["videos" as const], videoMaxDuration: Number(a.seconds) || 60 };
   const r = pick === 0 ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
   return r.canceled ? undefined : keep(r.assets[0].uri, "mp4", app);

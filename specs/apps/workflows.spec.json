@@ -2053,7 +2053,15 @@
          "else": ""
         }
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/noList"
+         }
+        }
+       }
       },
       {
        "id": "when",
@@ -2061,6 +2069,14 @@
        "children": {
         "componentId": "w_chip",
         "path": "/$apps/$targets"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/noList"
+         }
+        }
        }
       },
       {
@@ -2124,7 +2140,15 @@
          "else": "accent"
         }
        },
-       "icon": "import"
+       "icon": "import",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/noList"
+         }
+        }
+       }
       },
       {
        "id": "then_h",
@@ -2244,15 +2268,10 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/draft/then"
-           }
-          }
+          "@path": "/view/hasStep"
          },
-         "then": "muted",
-         "else": "good"
+         "then": "good",
+         "else": "muted"
         }
        },
        "icon": "export"
@@ -2260,13 +2279,83 @@
       {
        "id": "map_h",
        "component": "Text",
-       "text": "### 3 · What to write"
+       "text": "### 3 · What to write",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@path": "/view/fields"
+          },
+          {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/draft/then"
+               },
+               "b": "notify"
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/draft/then"
+               },
+               "b": "speak"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "map_sub",
        "component": "Text",
-       "text": "Use {field} from the item, like {title} or {amount}. Adding to a list and changing the item fill fields; notify / read aloud use the message.",
-       "variant": "caption"
+       "text": "Use {field} from the item, like {title} or {amount}.",
+       "variant": "caption",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@path": "/view/fields"
+          },
+          {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/draft/then"
+               },
+               "b": "notify"
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/draft/then"
+               },
+               "b": "speak"
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "m1",
@@ -2274,7 +2363,10 @@
        "children": [
         "m1k",
         "m1v"
-       ]
+       ],
+       "visible": {
+        "@path": "/view/fields"
+       }
       },
       {
        "id": "m1k",
@@ -2304,7 +2396,10 @@
        "children": [
         "m2k",
         "m2v"
-       ]
+       ],
+       "visible": {
+        "@path": "/view/fields"
+       }
       },
       {
        "id": "m2k",
@@ -2331,12 +2426,37 @@
       {
        "id": "say",
        "component": "TextField",
-       "label": "Message (notify / read aloud)",
+       "label": "Message",
        "variant": "shortText",
        "value": {
         "@path": "/draft/text"
        },
-       "placeholder": "Spent {amount} on {cat}"
+       "placeholder": "Spent {amount} on {cat}",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/then"
+            },
+            "b": "notify"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/then"
+            },
+            "b": "speak"
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "summary_card",
@@ -2463,8 +2583,48 @@
       {
        "id": "changed_sub",
        "component": "Text",
-       "text": "For changes: only this field, and only when it becomes this. For a webhook: only posts whose field is this (both optional).",
-       "variant": "caption"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/draft/when/0"
+           },
+           "b": "webhook"
+          }
+         },
+         "then": "Only posts whose field is this (optional).",
+         "else": "Only this field, and only when it becomes this (optional)."
+        }
+       },
+       "variant": "caption",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "changed"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "webhook"
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "changed_row",
@@ -2472,7 +2632,32 @@
        "children": [
         "c_field",
         "c_is"
-       ]
+       ],
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "changed"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "webhook"
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "c_field",
@@ -2499,8 +2684,17 @@
       {
        "id": "time_sub",
        "component": "Text",
-       "text": "For a time: no list needed. Runs while Utopia is open, once when you come back.",
-       "variant": "caption"
+       "text": "Runs while Utopia is open, once when you come back.",
+       "variant": "caption",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "time"
+        }
+       }
       },
       {
        "id": "time_row",
@@ -2508,7 +2702,16 @@
        "children": [
         "t_every",
         "t_at"
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "time"
+        }
+       }
       },
       {
        "id": "t_every",
@@ -2557,6 +2760,14 @@
        "action": {
         "event": {
          "name": "pickSet"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/view/noList"
+         }
         }
        }
       },
@@ -2616,8 +2827,33 @@
       {
        "id": "power_sub",
        "component": "Text",
-       "text": "For the battery or the network: no list needed. Fires once when it happens, not again until it has changed back.",
-       "variant": "caption"
+       "text": "Fires once when it happens, not again until it has changed back.",
+       "variant": "caption",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "battery"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/draft/when/0"
+            },
+            "b": "network"
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "power_row",
@@ -2625,7 +2861,16 @@
        "children": [
         "p_kind",
         "p_pct"
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "battery"
+        }
+       }
       },
       {
        "id": "p_kind",
@@ -2689,13 +2934,31 @@
         "@path": "/draft/net"
        },
        "variant": "mutuallyExclusive",
-       "displayStyle": "chips"
+       "displayStyle": "chips",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "network"
+        }
+       }
       },
       {
        "id": "watch_sub",
        "component": "Text",
-       "text": "For a connected service: pick what to watch. Checked every few minutes while Utopia is open; fires once for each new item, never for what was already there.",
-       "variant": "caption"
+       "text": "Pick what to watch. Checked every few minutes while Utopia is open; fires once for each new item, never for what was already there.",
+       "variant": "caption",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "connector"
+        }
+       }
       },
       {
        "id": "watch_none",
@@ -2715,7 +2978,16 @@
          "else": ""
         }
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "connector"
+        }
+       }
       },
       {
        "id": "watch",
@@ -2723,6 +2995,15 @@
        "children": {
         "componentId": "wa_chip",
         "path": "/$apps/$watches"
+       },
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "connector"
+        }
        }
       },
       {
@@ -2786,7 +3067,16 @@
          "else": "accent"
         }
        },
-       "icon": "eye-outline"
+       "icon": "eye-outline",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "connector"
+        }
+       }
       },
       {
        "id": "watch_row",
@@ -2794,7 +3084,16 @@
        "children": [
         "wa_k",
         "wa_v"
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "connector"
+        }
+       }
       },
       {
        "id": "wa_k",
@@ -2821,8 +3120,17 @@
       {
        "id": "hook_sub",
        "component": "Text",
-       "text": "For a webhook: n8n, Zapier, GitHub or a script posts JSON to this address on your relay. The relay sees it as it arrives, seals it so only this device can open it, and keeps it 3 days at most.",
-       "variant": "caption"
+       "text": "n8n, Zapier, GitHub or a script posts JSON to this address on your relay. The relay sees it as it arrives, seals it so only this device can open it, and keeps it 3 days at most.",
+       "variant": "caption",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "webhook"
+        }
+       }
       },
       {
        "id": "hook_addr",
@@ -2852,6 +3160,15 @@
           }
          }
         }
+       },
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "webhook"
+        }
        }
       },
       {
@@ -2863,7 +3180,16 @@
          "name": "copyHook"
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/draft/when/0"
+         },
+         "b": "webhook"
+        }
+       }
       },
       {
        "id": "hook_copy_t",

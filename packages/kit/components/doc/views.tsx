@@ -180,7 +180,7 @@ const BoardView: ComponentRenderer = ({ def, node }) => {
   const put = (list: unknown) => { // a card moved: its select or status changes in the Notion page
     for (const card of list as Flat[]) {
       const was = rows.find((r) => r.id === card.id);
-      if (was && was[by] !== card[by]) node.write({ "@path": `${p}/rows/${was._i}/properties/${by}` }, { type, [type]: card[by] ? { name: card[by] } : null });
+      if (was && was[by] !== card[by]) node.write({ "@path": `${p}/rows/${was._i}/properties/${by.replace(/~/g, "~0").replace(/\//g, "~1")}` }, { type, [type]: card[by] ? { name: card[by] } : null });
     }
   };
   const inner = { ...def, data: SENT, columns: cols, field: by, titleKey: "title", editColumns: false };

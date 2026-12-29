@@ -7605,6 +7605,9 @@
          "event": {
           "name": "plan_recipe",
           "context": {
+           "id": {
+            "@path": "id"
+           },
            "name": {
             "@path": "name"
            },

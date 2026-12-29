@@ -121,11 +121,11 @@ function setRepeat(out: Row, rule: string, now: Date): void {
 }
 
 /** An amount: $4.50, 4.50 EUR, or a bare number with cents. */
-function takeAmount(line: string, holds: Holds, lang: string): { s: string; money: Row } {
+function takeAmount(line: string, holds: Holds, locale: string): { s: string; money: Row } {
   if (!holds("amount")) return { s: line, money: {} };
   const [s, m] = take(line, new RegExp(`${CASH.source}|(?<=\\s)(\\d+\\.\\d{1,2})(?=\\s)`, "i"));
   if (!m) return { s, money: {} };
-  const amount = numberText(m[2] ?? m[3] ?? m[5], { decimal: localeMark(lang) });
+  const amount = numberText(m[2] ?? m[3] ?? m[5], { decimal: localeMark(locale) });
   if (!amount) return { s: `${s.slice(0, m.index)} ${m[0]} ${s.slice(m.index)}`, money: {} }; // not a number: the words stay in the title
   if (m[4] && !holds("currency")) return { s: `${s} ${m[4]}`, money: { amount } };
   return { s, money: { amount, ...(m[1] || m[4] ? { currency: m[1] ? SYMBOL[m[1]] : m[4].toUpperCase() } : {}) } };
@@ -137,7 +137,6 @@ const titleOf = (s: string, input: string, said: string) => (s === ` ${input} ` 
 
 /** What a line says, by part (`holds` names the parts that have a place; the words of the others stay in the title): title, date ("YYYY-MM-DD"), time ("HH:MM"), mins, tags, people, amount (a decimal string), currency, priority (1 is highest), rule (RRULE) and repeat. Parts the line lacks are left out. */
 export function parseQuick(input: string, now = new Date(), locale = "en", holds: Holds = () => true): Row {
-  const lang = locale.split("-")[0].toLowerCase();
   const marks = takeMarks(` ${input} `, holds);
   const repeat = takeRepeat(marks.s, holds, now);
   // where a date is looked for: not in such a repeat, nor in a price ("$4.50 tomorrow" is not 4:50)
@@ -146,7 +145,7 @@ export function parseQuick(input: string, now = new Date(), locale = "en", holds
   const out: Row = { ...(marks.priority !== undefined && { priority: marks.priority }), ...timed.when };
   if (repeat.first && holds("date")) out.date = ymd(repeat.first); // the first of the listed weekdays, today included
   setRepeat(out, repeat.rule, now);
-  const amount = takeAmount(timed.s, holds, lang);
+  const amount = takeAmount(timed.s, holds, locale);
   Object.assign(out, amount.money);
   if (marks.tags.length) out.tags = marks.tags;
   if (marks.people.length) out.people = marks.people;

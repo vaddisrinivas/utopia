@@ -22,7 +22,7 @@ export function reach(pkg: UtopiaPackage): string[] {
       const c = typeof id === "string" && !done.has(id) ? by.get(id) : undefined; if (!c || c.visible === false) return; done.add(c.id);
       if (!PLAIN.has(c.component)) out.add(c.component);
       objects(c, (o) => { if (o.event) objects([o.event], (e) => run(e.name)); if (o.componentId) visit(o.componentId); });
-      [c.children, c.child, c.trigger, c.content, (c.tabs ?? []).map((t: J) => t.child)].flat().forEach(visit);
+      [c.children, c.child, c.item?.view, c.trigger, c.content, (c.tabs ?? []).map((t: J) => t.child)].flat().forEach(visit);
     };
     visit("root");
   }

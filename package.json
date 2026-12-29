@@ -1,6 +1,6 @@
 {
   "name": "utopia-next",
-  "version": "2.8.10",
+  "version": "2.8.11",
   "license": "PolyForm-Noncommercial-1.0.0",
   "main": "index.js",
   "workspaces": [

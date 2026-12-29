@@ -22,4 +22,11 @@ describe("an arrival animation", () => {
     unmount();
     vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   });
+  // The first Search after a start went empty for good as the results came: React had laid the page out visible, the fade hid it natively, and "visible" at the end was no change to React.
+  it("is laid out first as the fade begins, so that its end is a change React sends to the phone", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const first = (how?: "scale") => { const seen: unknown[] = []; renderHook(() => seen.push((useIn(undefined, how) as { opacity: { __getValue(): number } }).opacity.__getValue())).unmount(); return seen[0]; };
+    expect([first(), first("scale")]).toEqual([0, 0]);
+    vi.unstubAllGlobals();
+  });
 });

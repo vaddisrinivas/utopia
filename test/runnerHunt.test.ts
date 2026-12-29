@@ -1,6 +1,9 @@
 // @no-shell
 // A job that takes the runner down every time, a clock that was once ahead, and rules that changed on the way through YAML.
 import { beforeEach, describe, expect, it } from "vitest";
+// @ts-expect-error json-logic-js ships no types
+import jsonLogic from "json-logic-js";
+import { changed } from "@utopia/util/rules";
 import { makeQueue } from "@utopia/runner/queue";
 import { applyYaml, cond, flowsYaml, fromAutomation } from "@utopia/runner/automation";
 
@@ -33,4 +36,10 @@ describe("automations", () => {
     expect(cond({ condition: "time", after: "8:00", before: "17:00" })).toEqual({ and: [{ ">=": [{ var: "now.time" }, "08:00"] }, { "<": [{ var: "now.time" }, "17:00"] }] });
   });
 });
-
+it("a row whose fields only come in another order did not change", () => {
+  expect([changed({}, { id: 1, a: 1 }, { a: 1, id: 1 }), changed({ field: "x" }, { x: { a: 1, b: 2 } }, { x: { b: 2, a: 1 } }), changed({ field: "x" }, { x: 1 }, { x: 2 })]).toEqual([false, false, true]);
+});
+it("a number condition is not met by an empty field", () => {
+  const met = (item: object) => jsonLogic.apply(cond({ condition: "numeric_state", attribute: "stock", below: 5 }) as never, { item });
+  expect([met({ stock: 3 }), met({ stock: 0 }), met({ stock: 7 }), met({ stock: "" }), met({ stock: null }), met({})]).toEqual([true, true, false, false, false, false]);
+});

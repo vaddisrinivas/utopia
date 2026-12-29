@@ -1,5 +1,6 @@
 // What one op does to the data and what run() answers today, every branch of AppRuntime's apply.
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { hook, notAllowed } from "@utopia/util/say";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { CATALOG_ID, LIMITS, type UtopiaPackage } from "@utopia/runtime/package";
 import { registerTools } from "@utopia/runtime/toolhost";
@@ -191,6 +192,14 @@ describe("go, back, each, if, toast", () => {
     toast.mockClear();
     const [res] = await run([{ native: "notify" }, { toast: "Reminder set" }], {}, {}, { toast, native: async () => { throw new Error("no permission"); } });
     expect([res, toast.mock.calls]).toEqual([{ status: "partial", errors: ["no permission"] }, [["no permission"]]]);
+  });
+  it("a permission the device refused is said in the person's language, and not as something stopped halfway", async () => {
+    const toast = vi.fn(), { w } = hook;
+    hook.w = (t, v = {}) => w(({ "Allow this for Utopia in your device or browser settings: {what}.": "Erlaube Utopia: {what}.", camera: "Kamera" } as Record<string, string>)[t] ?? t, v);
+    try {
+      await run([{ native: "scan", into: "/n" }], {}, {}, { toast, native: async () => { throw notAllowed("camera"); } });
+      expect(toast.mock.calls).toEqual([["Erlaube Utopia: Kamera."]]);
+    } finally { hook.w = w; }
   });
 });
 

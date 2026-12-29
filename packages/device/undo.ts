@@ -47,17 +47,16 @@ export function resetData(id: string) {
   });
 }
 
-/** Removes several apps at once; one Undo puts them all back, each with its data, in its place (last removed first, so the order comes back). */
+/** `f` for each of `ids`, as one Undo (last first, so the order comes back). One that is refused puts back those before it, as there is no Undo to offer. */
+function each(ids: string[], f: (id: string) => () => void) {
+  const undos: (() => void)[] = [], back = () => [...undos].reverse().forEach((u) => u());
+  try { for (const id of ids) undos.push(f(id)); } catch (e) { back(); throw e; }
+  return once(back);
+}
+/** Removes several apps at once; one Undo puts them all back, each with its data, in its place. */
 export function removeMany(ids: string[]) {
   notClosed(ids);
-  const undos: (() => void)[] = [];
-  try {
-    for (const id of ids) undos.push(removeApp(id));
-  } catch (e) { // one couldn't be kept: put back the ones already removed, as there is no Undo to offer
-    [...undos].reverse().forEach((u) => u());
-    throw e;
-  }
-  return once(() => [...undos].reverse().forEach((u) => u()));
+  return each(ids, removeApp);
 }
 
 /** Empties several apps' data (each kept in History first); one Undo puts it all back. */
@@ -65,6 +64,5 @@ export function resetMany(ids: string[]) {
   notClosed(ids);
   const shut = ids.find(isShut);
   if (shut) throw new UserError("{name} is locked: unlock it first", { name: library.get(shut)?.name ?? shut }); // before anything is reset
-  const undos = ids.map(resetData);
-  return once(() => [...undos].reverse().forEach((u) => u()));
+  return each(ids, resetData);
 }

@@ -45,6 +45,7 @@ import { onScreen } from "@utopia/util/held";
 import { canon } from "@utopia/util/json";
 import { caret, typedIn } from "@utopia/util/typed";
 import { isLocked } from "@utopia/runtime/shut";
+import { mapsMayAsk } from "../shellui/maps";
 import { lang } from "./strings";
 import { localize, nm, said } from "./strings/localize";
 import { isWeb } from "@utopia/util/platform";
@@ -182,7 +183,7 @@ export function useApp(id: string, soloQ?: string, screen?: string, entry?: stri
     } else if (to) Object.assign(last, { going: rt }), void rt.run(to.ops as never, to.event).catch(() => undefined).then(() => last.going === rt && Object.assign(last, { going: undefined })); // a name the app doesn't have leaves it on its first screen
     else back.set(rt, restoreInto(id, rt)); // back on the screens it was left on
     Object.assign(last, { rt, key, words: JSON.stringify(localize(pkg)), may: library.narrow(pkg) });
-    nth.set(rt, ++made);
+    nth.set(rt, ++made); mapsMayAsk(rt, id);
     return rt;
     // gen: rebuild after reset
   }, [pkg, allowed, gen, shut, screen, entry]); // eslint-disable-line react-hooks/exhaustive-deps

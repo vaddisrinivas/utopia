@@ -6,7 +6,7 @@ import { b64, unb64 } from "@utopia/util/bytes";
 import { desktopBle, desktop } from "@utopia/sync/desktop";
 import { hold } from "@utopia/util/held";
 import { defineNative, type Call } from "./registry";
-import { UserError } from "@utopia/util/say";
+import { UserError, notAllowed } from "@utopia/util/say";
 import { log } from "@utopia/net/log";
 
 type Found = { id: string; name: string | null; rssi?: number | null };
@@ -89,11 +89,11 @@ async function phone() {
   const { PermissionsAndroid: P, Platform } = await import("react-native");
   if (Platform.OS === "android") { // 12+ asks to find and connect; older versions call it a location permission
     const want = Number(Platform.Version) >= 31 ? [P.PERMISSIONS.BLUETOOTH_SCAN, P.PERMISSIONS.BLUETOOTH_CONNECT] : [P.PERMISSIONS.ACCESS_FINE_LOCATION];
-    if (!Object.values(await P.requestMultiple(want)).every((r) => r === "granted")) throw new Error("Bluetooth is turned off for Utopia in Settings");
+    if (!Object.values(await P.requestMultiple(want)).every((r) => r === "granted")) throw notAllowed("Bluetooth");
   }
   let state = await manager.state();
   for (let i = 0; i < 30 && (state === "Unknown" || state === "Resetting"); i++) state = (await new Promise((r) => setTimeout(r, 100)), await manager.state()); // iPhone says Unknown for a moment after the first use
-  if (state === "Unauthorized") throw new UserError("Bluetooth is turned off for Utopia in Settings");
+  if (state === "Unauthorized") throw notAllowed("Bluetooth");
   if (state !== "PoweredOn") throw new UserError("Turn Bluetooth on, then try again");
   return manager;
 }

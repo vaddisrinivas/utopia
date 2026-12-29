@@ -174,3 +174,19 @@ it("how a send ended is read in the person's language, in the runs, the inbox an
     expect(howToFix(new Error(`fetch failed: ${UNSURE}`), true)).toBe(`${de["No internet connection."]} (${de[UNSURE]})`); // not "try again, nothing was lost"
   } finally { hook.w = was; }
 });
+
+it("one approved before its step counted as one that can't be undone offers Approve again, and only that gives the standing approval", async () => {
+  const { approve, fingerprint, standing, withheld } = await import("@utopia/net/guard");
+  const its = scope(["flows", "flows.approve"], true), shown = (id: string) => (its.state().flows as unknown as { rules: Row[] }).rules.find((r) => r.id === id);
+  type(small("mine"));
+  const old = { ...mails("old"), steps: [{ then: "notes/bulkDelete" }] };
+  library.change("workflows", (d) => ({ flows: [...(d.flows as Row[]), old] as never }));
+  approve(flows()[1] as never); // the approval an earlier version kept: none that is standing
+  expect([fingerprint(flows()[1] as never) !== "", heldFlows(), withheld(flows()[1] as never), standing(flows()[1] as never)]).toEqual([true, [], true, false]);
+  restart();
+  expect(standing(flows()[1] as never)).toBe(false); // an update never gives it by itself
+  expect(shown("old")).toMatchObject({ review: [{ id: "old" }], allowed: [] });
+  its.run("flows.approve", { id: "old" });
+  expect(standing(flows()[1] as never)).toBe(true);
+  expect(shown("old")).toMatchObject({ review: [], allowed: [{ id: "old" }] });
+});

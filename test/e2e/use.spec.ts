@@ -46,18 +46,18 @@ test("Habits: add with Enter, tick, delete", async ({ person }) => {
   await open(page, "habits");
   await shot(page, "habits-empty");
   await page.getByRole("button", { name: "New habit" }).click();
-  await field(page, "Habit").fill("Read 10 pages");
+  await field(page, "Habit").fill("Read 12 pages"); // not one of the suggestions ("+ Read 10 pages"), which stay when it is deleted
   await shot(page, "habits-add");
   await page.getByRole("button", { name: "Add habit" }).click();
-  await expect(page.getByText("Read 10 pages").first()).toBeVisible();
+  await expect(page.getByText("Read 12 pages").first()).toBeVisible();
   await shot(page, "habits-filled");
   await page.reload({ waitUntil: "networkidle" }); await allowIfAsked(page, 8000);
-  check("the habit survives a reload", (await page.getByText("Read 10 pages").count()) > 0);
+  check("the habit survives a reload", (await page.getByText("Read 12 pages").count()) > 0);
   const deletes = page.getByRole("button", { name: "Delete habit" }), rows = await deletes.count(); // the sample habits are listed too: delete this one's own row
-  await page.locator("div").filter({ has: page.getByText("Read 10 pages") }).filter({ has: deletes }).last().getByRole("button", { name: "Delete habit" }).click();
+  await page.locator("div").filter({ has: page.getByText("Read 12 pages") }).filter({ has: deletes }).last().getByRole("button", { name: "Delete habit" }).click();
   const sure = page.getByRole("button", { name: /^(Delete|Yes|Remove|OK)$/ }); // a confirmation, not another row's "Delete habit"
   if (await sure.count()) await sure.first().click();
-  await expect(page.getByText("Read 10 pages")).toHaveCount(0);
+  await expect(page.getByText("Read 12 pages")).toHaveCount(0);
   await expect(deletes).toHaveCount(rows - 1); // and only that one
 });
 

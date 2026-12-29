@@ -3530,7 +3530,7 @@
     },
     {
       "name": "inbox.clear",
-      "description": "Clear the inbox",
+      "description": "Clear the inbox; its toast has Undo",
       "native": "sys.inbox.clear",
       "privileged": true,
       "inputSchema": {
@@ -3648,7 +3648,7 @@
     },
     {
       "name": "library.archive",
-      "description": "Archive an app (search still finds it) or bring it back",
+      "description": "Archive an app (search still finds it) or bring it back; its toast has Undo",
       "native": "sys.library.archive",
       "privileged": true,
       "inputSchema": {
@@ -3828,7 +3828,7 @@
     },
     {
       "name": "library.move",
-      "description": "Put an app in a folder, or (no folder) out of its folder",
+      "description": "Put an app in a folder, or (no folder) out of its folder; its toast has Undo",
       "native": "sys.library.move",
       "privileged": true,
       "inputSchema": {
@@ -3870,7 +3870,7 @@
     },
     {
       "name": "library.open",
-      "description": "Open an installed app, on one of its screens if given",
+      "description": "Open an installed app, on one of its screens or at one of its entries (`<list>:<id>`, or a reminder's id) if given",
       "native": "sys.library.open",
       "privileged": true,
       "inputSchema": {
@@ -3880,6 +3880,9 @@
             "type": "string"
           },
           "screen": {
+            "type": "string"
+          },
+          "entry": {
             "type": "string"
           }
         },
@@ -4103,7 +4106,7 @@
     },
     {
       "name": "library.unpin",
-      "description": "Unpin an app from the home",
+      "description": "Unpin an app from the home; its toast has Undo",
       "native": "sys.library.unpin",
       "privileged": true,
       "inputSchema": {
@@ -6019,7 +6022,7 @@
     },
     {
       "name": "quick.remove",
-      "description": "Remove a quick action",
+      "description": "Remove a quick action; its toast has Undo",
       "native": "sys.quick.remove",
       "privileged": true,
       "inputSchema": {

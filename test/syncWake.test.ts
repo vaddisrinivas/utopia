@@ -22,6 +22,11 @@ describe("syncWake", () => {
     expect(await wake(1e6 + 5_000)).toBe(true);
     expect(state.rounds).toBe(2);
   });
+  it("a clock set back doesn't stop the wake-ups until it has caught up", async () => {
+    expect(await wake(9e8)).toBe(true);
+    expect(await wake(1e6)).toBe(true);
+    expect(await wake(1e6 + 4_000)).toBe(false);
+  });
   it("a folder alone counts as sync being on", async () => {
     state.config = null; state.folder = 1;
     expect(await wake(1e6)).toBe(true);

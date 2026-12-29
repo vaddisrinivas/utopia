@@ -3,6 +3,7 @@ import { UserError } from "@utopia/util/say";
 import { shaHex } from "@utopia/util/hash";
 import { canon, parseJson } from "@utopia/util/json";
 import { only, type FieldName } from "@utopia/util/snapshot";
+import { readList, writeJson } from "@utopia/util/store";
 // Your library as a folder: every app and its data is a plain JSON file, merged both ways with whatever the folder holds.
 // The folder can be anything that syncs: Google Drive, OneDrive, Dropbox or iCloud (via the system picker), a folder
 // rclone/Syncthing keeps in sync, or a WebDAV address (`rclone serve webdav gdrive:Utopia`, Nextcloud, Koofr…).
@@ -316,6 +317,16 @@ export const readFile = async (s: Store, n: string) => {
   const b = await s.readBytes(n);
   return b && n.includes(`-${sum(b)}.`) ? b : null;
 };
+const BEGUN = "utopia:mediaBegun";
+/** `s` for sending media: a file whose sending was cut short (the app ended, the network went) can be there in part, under its name. Until it went up whole it counts as not there, or no device would ever send it again. */
+export function untilWhole(s: Store): Store {
+  const begun = () => readList<string>(BEGUN);
+  return { ...s, list: async () => { const l = await s.list(), part = new Set(begun()); return l.filter((n) => !part.has(n)); }, writeBytes: async (n, b, mime) => {
+    writeJson(BEGUN, [...new Set([...begun(), n])]);
+    await s.writeBytes(n, b, mime);
+    writeJson(BEGUN, begun().filter((x) => x !== n));
+  } };
+}
 /**
  * Uploads the named media files this device holds and the folder lacks; before the data naming them, so no device finds
  * a name without its file. One that won't go up is tried again next round rather than holding back the data. Returns those.
@@ -323,6 +334,7 @@ export const readFile = async (s: Store, n: string) => {
 export async function putFiles(s: HomeStore, names: Set<string>, get: (n: string) => Promise<{ bytes: Uint8Array; mime: string } | null>) {
   await s.renew?.(); // before the round, not in it: it has a time limit, and what it sweeps must not come back
   if (!names.size) return [];
+  s = untilWhole(s);
   const there = new Set(await s.list()), stuck: string[] = [];
   for (const n of names) {
     const f = there.has(n) ? null : await get(n).catch(() => null);
@@ -337,6 +349,8 @@ export async function folderFiles(s: Store) {
   return Promise.all(names.slice(0, 300).map(async (name) => ({ id: name, name, url: await s.url(name) })));
 }
 
+/** A listed name; one that isn't encoded as it should be stays as it is. */
+const safe = (x: string) => { try { return decodeURIComponent(x); } catch { return x; } };
 /**
  * A WebDAV folder: rclone (`rclone serve webdav remote:Utopia --addr :8080`), Nextcloud, Koofr, pCloud and others. A text is written only over the one last read (ADR 0181), by its ETag. A server that says no
  * although the file is as it was (a proxy that alters the ETag, or it knows no If-Match) can't tell: then it is written as on one without ETags.
@@ -368,12 +382,13 @@ export const davStore = (base: string, user = "", pass = ""): Store => {
     list: async () => {
       const r = await fetch(root, { method: "PROPFIND", headers: { ...auth, depth: "1" } });
       if (!r.ok) throw new UserError("The folder said {status}", { status: r.status });
-      return [...(await r.text()).matchAll(/<(?:\w+:)?href>([^<]+)<\//gi)].map((m) => decodeURIComponent(m[1].replace(/\/$/, "").split("/").pop() ?? "")).filter((n) => n && !root.endsWith(`/${n}/`));
+      return [...(await r.text()).matchAll(/<(?:\w+:)?href>([^<]+)<\//gi)].map((m) => safe(m[1].replace(/\/$/, "").split("/").pop() ?? "")).filter((n) => n && !root.endsWith(`/${n}/`));
     },
     read,
     write: (n, t) => { const over = last.get(n); last.delete(n); return put(n, t, "application/json", over); },
     readBytes: async (n) => {
       const r = await req(n);
+      if (!r.ok && r.status !== 404) throw new UserError("The folder said {status}", { status: r.status }); // as for a text
       return r.ok ? new Uint8Array(await r.arrayBuffer()) : null;
     },
     writeBytes: (n, b, mime) => put(n, b as Uint8Array<ArrayBuffer>, mime),
@@ -396,7 +411,7 @@ export const connectorStore = (c: Connector, cred: Cred, f?: typeof fetch): Stor
   return {
     name: c.name,
     list: async () => {
-      const r = await call("list"), safe = (x: string) => { try { return decodeURIComponent(x); } catch { return x; } };
+      const r = await call("list");
       const names = typeof r === "string" ? [...r.matchAll(/<(?:\w+:)?(?:Key|href)>([^<]+)</gi)].map((m) => m[1]).filter((x) => !x.endsWith("/")).map((x) => safe(x.split("/").pop() ?? "")) : Array.isArray(r) ? r.map((x) => (typeof x === "string" ? x : String((x as { name?: unknown } | null)?.name ?? ""))) : [];
       return names.filter(Boolean);
     },

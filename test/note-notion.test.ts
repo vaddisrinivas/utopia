@@ -44,3 +44,7 @@ describe("Notion in Notes", () => {
     expect(notesToNotion(notionToNotes(x).map((n) => ({ ...n, locked: true })))).toEqual({ pages: [], databases: [] });
   });
 });
+it("a page keeps the day it was made and last changed", () => {
+  const page = { object: "page", id: "p", created_time: "2020-01-01T00:00:00.000Z", last_edited_time: "2021-01-01T00:00:00.000Z", properties: {} } as unknown as Page;
+  expect(notionToNotes({ databases: [], pages: [page] })[0]).toMatchObject({ created: page.created_time, updated: page.last_edited_time });
+});

@@ -12609,6 +12609,122 @@
        ],
        "else": [
         {
+         "set": "/ui/run/was",
+         "to": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/runs"
+           },
+           "id": {
+            "@path": "/ui/run/editing"
+           }
+          }
+         }
+        },
+        {
+         "set": "/ui/run/twin",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "or",
+            "args": {
+             "values": [
+              {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/run/was/name"
+                }
+               }
+              },
+              {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/run/was/date"
+                }
+               }
+              },
+              {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/run/was/mins"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/sessions"
+               },
+               "where": {
+                "kind": "Run",
+                "name": {
+                 "@path": "/ui/run/was/name"
+                },
+                "date": {
+                 "@path": "/ui/run/was/date"
+                },
+                "mins": {
+                 "@path": "/ui/run/was/mins"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/run/twin"
+             }
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "patch": "/sessions",
+           "id": {
+            "@path": "/ui/run/twin/id"
+           },
+           "with": {
+            "name": {
+             "@path": "/run_draft/name"
+            },
+            "date": {
+             "@path": "/run_draft/date"
+            },
+            "mins": {
+             "@path": "/run_draft/mins"
+            },
+            "score": {
+             "@path": "/run_draft/km"
+            }
+           }
+          }
+         ]
+        },
+        {
          "patch": "/runs",
          "id": {
           "@path": "/ui/run/editing"
@@ -12732,6 +12848,108 @@
     }
    ],
    "run_remove": [
+    {
+     "set": "/ui/run/was",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/runs"
+       },
+       "id": {
+        "@path": "/ui/run/editing"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/run/twin",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/run/was/name"
+            }
+           }
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/run/was/date"
+            }
+           }
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/run/was/mins"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": "",
+       "else": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/sessions"
+           },
+           "where": {
+            "kind": "Run",
+            "name": {
+             "@path": "/ui/run/was/name"
+            },
+            "date": {
+             "@path": "/ui/run/was/date"
+            },
+            "mins": {
+             "@path": "/ui/run/was/mins"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/run/twin"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "remove": "/sessions",
+       "id": {
+        "@path": "/ui/run/twin/id"
+       }
+      }
+     ]
+    },
     {
      "remove": "/runs",
      "id": {
@@ -14920,37 +15138,179 @@
    ],
    "sx_tpl_save": [
     {
-     "add": "/routines",
-     "top": false,
-     "item": {
-      "name": {
-       "@path": "/sx/tpl/name"
-      },
-      "program": "Mine",
-      "order": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@call": "count",
-         "args": {
-          "list": {
-           "@path": "/routines"
-          }
-         }
+     "set": "/ui/tplx",
+     "to": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/lifts"
+       },
+       "where": {
+        "date": {
+         "@call": "today",
+         "args": {}
         },
-        "b": 1
+        "warm": false
        }
-      },
-      "tag": "#mine",
-      "note": "Saved from today's workout"
+      }
      }
     },
     {
-     "set": "/sx/tpl/name",
-     "to": ""
-    },
-    {
-     "toast": "Template saved"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/sx/tpl/name"
+       }
+      }
+     },
+     "then": [
+      {
+       "toast": "Name the template"
+      }
+     ],
+     "else": [
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/tplx"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Log a set first: a template keeps today's exercises"
+        }
+       ],
+       "else": [
+        {
+         "set": "/ui/tpltag",
+         "to": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "#t",
+            {
+             "@call": "newId",
+             "args": {}
+            }
+           ]
+          }
+         }
+        },
+        {
+         "each": {
+          "@call": "groupCount",
+          "args": {
+           "list": {
+            "@path": "/ui/tplx"
+           },
+           "field": "name"
+          }
+         },
+         "do": [
+          {
+           "set": "/ui/tpl1",
+           "to": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/exercises"
+               },
+               "where": {
+                "name": {
+                 "@path": "/$event/item/label"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          {
+           "if": {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/ui/tpl1"
+               }
+              }
+             }
+            }
+           },
+           "then": [
+            {
+             "patch": "/exercises",
+             "id": {
+              "@path": "/ui/tpl1/id"
+             },
+             "with": {
+              "tags": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@path": "/ui/tpl1/tags"
+                 },
+                 " ",
+                 {
+                  "@path": "/ui/tpltag"
+                 }
+                ]
+               }
+              }
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "add": "/routines",
+         "top": false,
+         "item": {
+          "name": {
+           "@path": "/sx/tpl/name"
+          },
+          "program": "Mine",
+          "order": {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/routines"
+              }
+             }
+            },
+            "b": 1
+           }
+          },
+          "tag": {
+           "@path": "/ui/tpltag"
+          },
+          "note": "Saved from today's workout"
+         }
+        },
+        {
+         "set": "/sx/tpl/name",
+         "to": ""
+        },
+        {
+         "toast": "Template saved"
+        }
+       ]
+      }
+     ]
     }
    ],
    "sx_tpl_drop": [
@@ -14973,35 +15333,67 @@
    ],
    "sx_post": [
     {
-     "patch": "/rank",
-     "id": "r1",
-     "with": {
-      "pts": {
-       "@call": "round",
-       "args": {
-        "value": {
-         "@call": "div",
-         "args": {
-          "a": {
-           "@call": "sum",
-           "args": {
-            "list": {
-             "@path": "/lifts"
-            },
-            "field": "vol"
-           }
-          },
-          "b": 10
+     "set": "/ui/mine",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/rank"
+         },
+         "where": {
+          "me": true
          }
-        },
-        "digits": 0
+        }
        }
-      },
-      "week": {
-       "@call": "today",
-       "args": {}
       }
      }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/mine"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "patch": "/rank",
+       "id": {
+        "@path": "/ui/mine/id"
+       },
+       "with": {
+        "pts": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "div",
+           "args": {
+            "a": {
+             "@path": "/view/s/vol"
+            },
+            "b": 10
+           }
+          },
+          "digits": 0
+         }
+        },
+        "week": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     ]
     },
     {
      "native": "publish",
@@ -15091,27 +15483,82 @@
    ],
    "sx_hw_add": [
     {
-     "add": "/sessions",
-     "top": true,
-     "item": {
-      "name": {
-       "@path": "/$event/kind"
-      },
-      "date": {
-       "@path": "/$event/date"
-      },
-      "mins": {
-       "@path": "/$event/mins"
-      },
-      "kind": "Health",
-      "rounds": 0,
-      "rpe": 0,
-      "score": 0,
-      "note": "From Health"
+     "set": "/ui/hwd",
+     "to": {
+      "@call": "formatDate",
+      "args": {
+       "value": {
+        "@path": "/$event/date"
+       },
+       "format": "yyyy-MM-dd"
+      }
      }
     },
     {
-     "toast": "Added from Health"
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/sessions"
+         },
+         "where": {
+          "kind": "Health",
+          "name": {
+           "@path": "/$event/kind"
+          },
+          "date": {
+           "@path": "/ui/hwd"
+          },
+          "mins": {
+           "@path": "/$event/mins"
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": [
+      {
+       "toast": "Already added"
+      }
+     ],
+     "else": [
+      {
+       "add": "/sessions",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/$event/kind"
+        },
+        "date": {
+         "@path": "/ui/hwd"
+        },
+        "mins": {
+         "@path": "/$event/mins"
+        },
+        "kind": "Health",
+        "rounds": 0,
+        "rpe": 0,
+        "score": 0,
+        "note": "From Health"
+       }
+      },
+      {
+       "call": "f_touch",
+       "args": {
+        "date": {
+         "@path": "/ui/hwd"
+        }
+       }
+      },
+      {
+       "toast": "Added from Health"
+      }
+     ]
     }
    ],
    "sx_watch": [
@@ -15121,29 +15568,159 @@
    ],
    "sx_w_set": [
     {
-     "add": "/lifts",
-     "top": true,
-     "item": {
-      "name": {
-       "@path": "/ui/routine"
-      },
-      "date": {
-       "@call": "today",
-       "args": {}
-      },
-      "kg": 60,
-      "reps": 5,
-      "sets": 1,
-      "muscle": "",
-      "rpe": 7,
-      "e1rm": 70,
-      "vol": 300,
-      "warm": false
+     "set": "/ui/wset",
+     "to": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/lifts"
+         },
+         "where": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "warm": false
+         }
+        }
+       }
+      }
      }
     },
     {
-     "call": "rest_start",
-     "args": {}
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/wset"
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/wset",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/view/wk"
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/wset"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/ui/wset/kg"
+            },
+            "b": 0
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Log the first set in the workout; this repeats it"
+      }
+     ],
+     "else": [
+      {
+       "add": "/lifts",
+       "top": true,
+       "item": {
+        "name": {
+         "@path": "/ui/wset/name"
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        },
+        "kg": {
+         "@path": "/ui/wset/kg"
+        },
+        "reps": {
+         "@path": "/ui/wset/reps"
+        },
+        "sets": 1,
+        "muscle": {
+         "@path": "/ui/wset/muscle"
+        },
+        "rpe": {
+         "@path": "/ui/rpe"
+        },
+        "e1rm": {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "mul",
+           "args": {
+            "a": {
+             "@path": "/ui/wset/kg"
+            },
+            "b": {
+             "@call": "add",
+             "args": {
+              "a": 1,
+              "b": {
+               "@call": "div",
+               "args": {
+                "a": {
+                 "@path": "/ui/wset/reps"
+                },
+                "b": 30
+               }
+              }
+             }
+            }
+           }
+          },
+          "digits": 1
+         }
+        },
+        "vol": {
+         "@call": "mul",
+         "args": {
+          "a": {
+           "@path": "/ui/wset/kg"
+          },
+          "b": {
+           "@path": "/ui/wset/reps"
+          }
+         }
+        },
+        "warm": false
+       }
+      },
+      {
+       "call": "rest_start",
+       "args": {}
+      }
+     ]
     }
    ],
    "sx_w_back": [
@@ -20553,7 +21130,9 @@
         "round": 0,
         "end": "",
         "question": "What should I focus on next week?",
-        "ai": ""
+        "ai": "",
+        "was": {},
+        "twin": {}
        },
        "hub": {
         "ai": "",
@@ -20584,7 +21163,13 @@
         "rpe": 3,
         "sty": "",
         "lev": ""
-       }
+       },
+       "wset": {},
+       "hwd": "",
+       "mine": {},
+       "tplx": [],
+       "tpl1": {},
+       "tpltag": ""
       },
       "draft": {
        "name": "",
@@ -22323,9 +22908,24 @@
        "id": "sx_hwm",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${mins} min"
+         "values": [
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "start"
+            },
+            "format": "EEE, MMM d"
+           }
+          },
+          " · ",
+          {
+           "@path": "minutes"
+          },
+          " min"
+         ]
         }
        },
        "variant": "caption"
@@ -34370,9 +34970,33 @@
        "id": "tl_m",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "${program} · ${tag}"
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "note"
+           }
+          }
+         },
+         "then": {
+          "@path": "program"
+         },
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@path": "program"
+            },
+            " · ",
+            {
+             "@path": "note"
+            }
+           ]
+          }
+         }
         }
        },
        "variant": "caption"

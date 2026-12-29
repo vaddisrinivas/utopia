@@ -22,7 +22,7 @@ import { actionName, runDue, schedulesDone, startSchedules } from "./schedule";
 import { applyYaml, asRun, flowsYaml, isAutomation } from "./automation";
 import { drainHooks, hookAddress, hooksCut, hooksDone } from "./webhooks";
 import { makeLedger } from "./runs";
-import { MAX_HOOK, Meter, adopt, allow, approve, fingerprint, held, irreversible, needsOf, revoke, setExpand, standing } from "@utopia/net/guard";
+import { MAX_HOOK, Meter, adopt, allow, approve, fingerprint, held, irreversible, needsOf, revoke, setExpand, standing, withheld } from "@utopia/net/guard";
 import { firstRun, explain, finish, labelOf, newTrace, retry, transient, type Trace } from "./trace";
 import { UNSURE, netFetch } from "@utopia/net/fetch";
 import { PUBLISHER } from "@utopia/runtime/toolload";
@@ -751,8 +751,10 @@ export async function draftFlow(ai: { reply: (m: { role: "user"; content: string
 const mine = (flows: Flow[]) => { adopt(all() as never); flows.forEach((f) => approve(f as never, true)); };
 /** Watches the place rules' regions (geofence.ts); background location is asked for when the first is saved. */
 const places = () => void syncPlaces(rules(), (title, body) => library.note({ app: "workflows", title, body }));
+/** Does it wait for the person: all of it, or its steps that can't be undone? */
+export const waits = (f: Flow) => held(f as never) || withheld(f as never);
 /** The person's answer to a workflow that waits, and taking it back. */
-export const approveFlow = (id: string) => { mine(heldFlows().filter((f) => String(f.id) === id).slice(0, 1)); places(); };
+export const approveFlow = (id: string) => { mine(all().filter((f) => String(f.id) === id && waits(f)).slice(0, 1)); places(); };
 export const revokeFlow = (id: string) => { revoke(id); places(); };
 /** Saves a rule (a confirmed draft, or a recipe) into the Workflows app, on this device unless it names one. */
 export function addFlow(f: Flow) {
@@ -790,7 +792,7 @@ async function isOwn(): Promise<boolean> {
 const TOLD = "utopia:flowTold";
 /** Said once for each workflow that is on but doesn't run: it waits for the person's Approve, or can't run here at all. */
 function tellStopped() {
-  const told = readJson<string[]>(TOLD, []), stopped = all().filter((f) => f.enabled !== false && !told.includes(f.id)).map((f) => ({ f, why: cantRun(f) || (held(f as never) ? w("It doesn't run until you approve it: open Your data & workflows in Settings and tap Approve.") : "") })).filter((x) => x.why);
+  const told = readJson<string[]>(TOLD, []), stopped = all().filter((f) => f.enabled !== false && !told.includes(f.id)).map((f) => ({ f, why: cantRun(f) || (waits(f) ? w("It doesn't run until you approve it: open Your data & workflows in Settings and tap Approve.") : "") })).filter((x) => x.why);
   if (!stopped.length) return;
   stopped.forEach(({ f, why }) => library.note({ app: "workflows", title: w("{name} isn't running", { name: f.name || f.alias || f.id }), body: why, src: { kind: "workflow" } }));
   writeJson(TOLD, [...told, ...stopped.map((x) => x.f.id)].slice(-200));

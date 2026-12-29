@@ -139,6 +139,18 @@ describe("web lookups only reach declared hosts", () => {
     expect(gate(meta, "fetch", "not a url")).toMatch(/full https/);
     expect(gate({ ...meta, permissions: [] }, "fetch", { url: "https://openlibrary.org/x" })).toMatch(/web/);
   });
+  it("a web address given to an op that opens files needs a declared host too", () => {
+    const meta = { v: 1 as const, id: "x", permissions: ["files" as const, "camera" as const, "web" as const, "share" as const], hosts: ["openlibrary.org"] };
+    for (const kind of ["play", "ocr", "thumbnail", "savePhoto", "docOpen", "packInstall", "visionAsk"])
+      for (const url of ["https://other.example/a", "http://openlibrary.org/a", "HTTPS://other.example/a", "//other.example/a", "/\\other.example/a", " https://other.example/a"]) {
+        expect(gate(meta, kind, { uri: url }), `${kind} ${url}`).toMatch(/can't reach/);
+        expect(gate(meta, kind, url), kind).toMatch(/can't reach/);
+      }
+    expect(gate(meta, "loop", { queue: [{ uri: "media:a" }, { uri: "https://other.example/a.mp3" }] })).toMatch(/can't reach other.example/);
+    expect(gate(meta, "mapRegionAdd", { tiles: "https://other.example/{z}/{x}/{y}.png" })).toMatch(/can't reach/);
+    for (const uri of ["https://covers.openlibrary.org/a.mp3", "media:a", "file:///x/a.wav", "data:audio/wav;base64,//8=", "blob:https://other.example/1", "f-x-0123456789abcdef.png"]) expect(gate(meta, "play", { uri, title: "https://other.example" }), uri).toBeNull();
+    expect(gate(meta, "shareFile", { name: "a.txt", text: "https://other.example/a" })).toBeNull();
+  });
 });
 
 // --- the real bridge, web branch (jsdom) and phone branch (mocked platform) ---
@@ -205,6 +217,23 @@ describe("native bridge", () => {
   });
   const load = () => import("@utopia/device/device").then((d) => d.native);
 
+  it("a link nothing here can open, and a copy the browser refuses, are said, never passed over", async () => {
+    os.OS = "ios";
+    const native = await load();
+    for (const [kind, args] of [["call", "+1555"], ["sms", { phone: "+1555" }], ["email", { to: "a@b.example" }], ["openUrl", "https://a.example"]] as const) {
+      open.mockRejectedValueOnce(new Error("Unable to open URL"));
+      await expect(native(kind, args)).rejects.toThrow("Nothing on this device can open that");
+    }
+    const { tapOut } = await import("@utopia/util/openOut"), { current } = await import("@utopia/util/toast"), { hook } = await import("@utopia/util/say"), was = hook.w;
+    hook.w = (s, v) => `de:${was(s, v)}`;
+    try {
+      open.mockRejectedValueOnce(new Error("Unable to open URL"));
+      tapOut("https://a.example");
+      await vi.waitFor(() => expect(current()?.msg).toBe("de:Nothing on this device can open that"));
+    } finally { hook.w = was; }
+    m.clip.mockResolvedValueOnce(false);
+    await expect(native("clipboard", "hi")).rejects.toThrow("Couldn't copy that");
+  });
   it("links carry an app and its data, compressed, and old links still open", async () => {
     os.OS = "ios";
     const { linkFor, fromLink } = await import("@utopia/device/device");

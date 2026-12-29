@@ -171,7 +171,7 @@ export const isToday = (d: string) => d === day(0);
 
 /** The runtime's mark of when a row was added (runtime.ts append: a full instant, not in the future): not a date the person set. */
 const isStamp = (v: unknown) => typeof v === "string" && /T.*\.\d{3}Z$/.test(v) && Date.parse(v) <= Date.now();
-type Soon = { app: UtopiaPackage; date: string; text: string; key: string };
+type Soon = { app: UtopiaPackage; date: string; text: string; key: string; entry: string };
 const soon = new Map<string, { at: unknown[]; v: Soon[] }>();
 const first6 = (out: Soon[]) => out.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
 const isId = (v: string) => /^(?=.*\d)[\da-z]{8,}(-[\da-f]{4}){0,3}(-[\da-f]{12})?$/.test(v);
@@ -186,13 +186,13 @@ export function comingUp(apps: UtopiaPackage[]) {
   const from = day(0), to = day(7);
   return first6(apps.flatMap((app) => per(soon, app, [from], () => {
     const out: Soon[] = [], mine = lists(app), all = () => mine.flatMap(([, rows]) => rows);
-    for (const [, items] of mine)
+    for (const [list, items] of mine)
       for (const item of items) {
         if (!item || typeof item !== "object" || item.done === true || item.kind === "done" || isDemo(item)) continue; // `kind`: a tick in a log is over as well
         const vals = Object.entries(item).filter(([f, v]) => f !== "id" && !(f === "at" && isStamp(v))).map(([, v]) => v);
         const date = vals.find((v): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) && v.slice(0, 10) >= from && v.slice(0, 10) <= to);
         const text = date && called(item, all);
-        if (date && text) out.push({ app, date: date.slice(0, 10), text, key: `${app.utopia.id}/${String(item.id)}/${date}` });
+        if (date && text) out.push({ app, date: date.slice(0, 10), text, key: `${app.utopia.id}/${String(item.id)}/${date}`, entry: `${list}:${String(item.id)}` });
       }
     return first6(out); // an app's 7th soonest can't be among the 6 soonest of all
   })));

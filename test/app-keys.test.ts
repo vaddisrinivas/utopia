@@ -173,7 +173,7 @@ it("every key with something behind its name is in one of the two tables, and so
   expect(Object.keys(DEVICE_KEYS).filter((k) => k in APP_KEYS)).toEqual([]);
 });
 it("what goes with this device's keys when they are erased, and nothing else", () => {
-  const gone = ["heldChanges", "heldWait", "heldWrote", "recoveryNote:drive", "reseal:drive", "storeMode:drive", "storeWatch:drive", "startOver", "startOverCopy", "startOverOwn"], stay = ["overSort", "heldChangesX", "storePlain", "data:reseal", "crdt", "locks"];
+  const gone = ["heldChanges", "heldWait", "heldWrote", "recoveryNote:drive", "reseal:drive", "storeMode:drive", "storeWatch:drive", "startOver", "startOverCopy", "startOverOwn", "oldCopy"], stay = ["overSort", "heldChangesX", "storePlain", "data:reseal", "crdt", "locks"];
   for (const k of [...gone, ...stay]) localStorage.setItem(`utopia:${k}`, "1");
   eraseKeys();
   expect([...gone, ...stay].filter((k) => localStorage.getItem(`utopia:${k}`))).toEqual(stay);

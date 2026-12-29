@@ -20,6 +20,16 @@ export type Colors = { bg: string; surface: string; border: string; text: string
 const DARK: Colors = { bg: "#0b0f17", surface: "#141a26", border: "#2a3445", text: "#e8edf5", muted: "#8b97ab", accent: "#7c9cff", accentText: "#0b0f17", danger: "#ff6b81" };
 type Props = { doc: string; allow: string; shell?: string; call: (m: unknown) => Promise<unknown>; relay?: string; name?: string; stun?: string; colors?: Colors; dom?: DOMProps };
 
+/** Copies the invite, and says for a moment whether it did. */
+function CopyLink({ link, style }: { link: string; style: CSSProperties }) {
+  const [said, setSaid] = useState("");
+  const copy = async () => {
+    setSaid(await navigator.clipboard.writeText(link).then(() => w("Copied"), () => w("Couldn't copy that")));
+    setTimeout(() => setSaid(""), 2600);
+  };
+  return <button style={style} aria-live="polite" onClick={() => void copy()}>{said || w("Copy link")}</button>;
+}
+
 export default function Frame({ doc, allow, shell, call, relay = "", name = "", stun = "", colors = DARK }: Props) {
   const ref = useRef<HTMLIFrameElement>(null), old = useRef("");
   const [ui, setUi] = useState<LiveUi | null>(null), [pick, setPick] = useState<{ code: string; show: boolean }>(), [qr, setQr] = useState(""), [join, setJoin] = useState<{ host: string; say(yes: boolean): void }>(), [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
@@ -86,7 +96,7 @@ export default function Frame({ doc, allow, shell, call, relay = "", name = "", 
             <div role="img" aria-label={w("QR code to join this game")} style={{ width: 200, height: 200, margin: "0 auto", background: "#fff", borderRadius: 8, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: qr }} />
             <div style={{ font: `700 22px ui-monospace, monospace`, letterSpacing: 1, margin: "8px 0 2px" }} aria-label={w("Code")}>{ui.code}</div>
             <div style={{ color: c.muted }}>{w("Scan with Utopia, or paste the link or code in its box on your phone.")}</div>
-            <button style={{ ...btn(), marginTop: 8 }} onClick={() => void navigator.clipboard?.writeText(ui.link)}>{w("Copy link")}</button>
+            <CopyLink link={ui.link} style={{ ...btn(), marginTop: 8 }} />
           </div>
         )}
       </div>

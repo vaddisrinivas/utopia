@@ -18,6 +18,7 @@ describe("paste needs a permission", () => {
     expect(asksAny(plain)).toBe(false);
   });
   it("keeps running for apps that never declared it", () => expect(gate(paster, "paste", undefined)).toBeNull());
+  it("is refused to an app whose file doesn't show it, so nobody was asked", () => expect(gate(plain, "paste", undefined)).toBe("needs a permission: paste"));
   it("can be switched off in Settings", () => {
     expect(switchable(permsAsked(paster))).toEqual(["paste"]);
     perms.allow("p", "paste", false);

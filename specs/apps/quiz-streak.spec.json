@@ -735,9 +735,43 @@
        "id": "h_s",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "Question ${/ui/asked}/10 · score ${/ui/score}"
+         "values": [
+          "Question ",
+          {
+           "@call": "add",
+           "args": {
+            "a": {
+             "@path": "/ui/asked"
+            },
+            "b": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/picked"
+                }
+               }
+              },
+              "then": 1,
+              "else": 0
+             }
+            }
+           }
+          },
+          " of 10 · ",
+          {
+           "@path": "/ui/score"
+          },
+          " right · ",
+          {
+           "@path": "/ui/streak"
+          },
+          " in a row"
+         ]
         }
        }
       },
@@ -747,7 +781,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "Best ${/view/top_stats}"
+         "value": "Best ${/view/top_stats} in a row"
         }
        },
        "tone": "warn",

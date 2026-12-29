@@ -26,6 +26,9 @@
        "@call": "today",
        "args": {}
       }
+     },
+     "above": {
+      "due": ""
      }
     }
    },
@@ -981,15 +984,38 @@
        }
       },
       {
-       "@call": "lt",
+       "@call": "gt",
        "args": {
         "a": {
-         "@path": "/doc/due"
+         "@call": "daysBetween",
+         "args": {
+          "from": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/doc/due"
+              }
+             }
+            },
+            "then": {
+             "@call": "today",
+             "args": {}
+            },
+            "else": {
+             "@path": "/doc/due"
+            }
+           }
+          },
+          "to": {
+           "@call": "today",
+           "args": {}
+          }
+         }
         },
-        "b": {
-         "@call": "today",
-         "args": {}
-        }
+        "b": 0
        }
       }
      ]
@@ -1019,22 +1045,41 @@
     "@path": "/$apps/$share/count"
    },
    "/view/dc/unbilledN": {
-    "@call": "count",
+    "@call": "if",
     "args": {
-     "list": {
-      "@path": "/entries"
-     },
-     "where": {
-      "project": {
-       "@call": "first",
-       "args": {
-        "value": {
-         "@path": "/ui/dcProject"
+     "condition": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/dcProject"
+         }
         }
        }
-      },
-      "billable": true,
-      "invoiced": false
+      }
+     },
+     "then": 0,
+     "else": {
+      "@call": "count",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "where": {
+        "project": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/ui/dcProject"
+          }
+         }
+        },
+        "billable": true,
+        "invoiced": false
+       }
+      }
      }
     }
    }
@@ -1113,6 +1158,29 @@
        "@path": "/draft/client/notes"
       }
      }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing/client"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/cand/id",
+       "to": {
+        "@path": "/ui/editing/client"
+       }
+      }
+     ]
     },
     {
      "if": {
@@ -1957,7 +2025,35 @@
       "billable": {
        "@path": "/draft/entry/billable"
       },
-      "invoiced": false,
+      "invoiced": {
+       "@call": "and",
+       "args": {
+        "values": [
+         {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/editing/entry"
+             }
+            }
+           }
+          }
+         },
+         {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/draft/entry/invoiced"
+           },
+           "b": true
+          }
+         }
+        ]
+       }
+      },
       "note": {
        "@path": "/draft/entry/note"
       }
@@ -2978,6 +3074,82 @@
    ],
    "del_line": [
     {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/entries"
+           },
+           "id": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/lines"
+                 },
+                 "where": {
+                  "id": {
+                   "@path": "/$event/id"
+                  }
+                 }
+                }
+               },
+               "field": "entry"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "patch": "/entries",
+       "id": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/lines"
+             },
+             "where": {
+              "id": {
+               "@path": "/$event/id"
+              }
+             }
+            }
+           },
+           "field": "entry"
+          }
+         }
+        }
+       },
+       "with": {
+        "invoiced": false
+       }
+      }
+     ]
+    },
+    {
      "remove": "/lines",
      "id": {
       "@path": "/$event/id"
@@ -2989,115 +3161,137 @@
    ],
    "add_time_lines": [
     {
-     "each": {
-      "@call": "filter",
+     "if": {
+      "@call": "isEmpty",
       "args": {
-       "list": {
-        "@path": "/entries"
-       },
-       "where": {
-        "project": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/dcProject"
-          }
+       "value": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/dcProject"
          }
-        },
-        "billable": true,
-        "invoiced": false
+        }
        }
       }
      },
-     "do": [
+     "then": [
       {
-       "add": "/lines",
-       "item": {
-        "doc": {
-         "@path": "/ui/doc"
-        },
-        "what": {
-         "@call": "formatString",
-         "args": {
-          "value": "${/$event/item/task} (${/$event/item/date})"
-         }
-        },
-        "qty": {
-         "@path": "/$event/item/hours"
-        },
-        "price": {
-         "@path": "/ui/dcRate"
-        },
-        "total": {
-         "@call": "round",
-         "args": {
-          "value": {
-           "@call": "mul",
-           "args": {
-            "a": {
-             "@path": "/$event/item/hours"
-            },
-            "b": {
-             "@path": "/ui/dcRate"
+       "toast": "Choose a project first"
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/dcRate",
+       "to": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/projects"
+             },
+             "where": {
+              "id": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/ui/dcProject"
+                }
+               }
+              }
+             }
             }
-           }
-          },
-          "digits": 2
+           },
+           "field": "rate"
+          }
          }
         }
        }
       },
       {
-       "patch": "/entries",
-       "id": {
-        "@path": "/$event/item/id"
-       },
-       "with": {
-        "invoiced": true
-       }
-      }
-     ]
-    },
-    {
-     "call": "recalc"
-    },
-    {
-     "toast": "Unbilled time added"
-    }
-   ],
-   "set_dc_project": [
-    {
-     "set": "/ui/dcProject",
-     "to": {
-      "@path": "/$event/id"
-     }
-    },
-    {
-     "set": "/ui/dcRate",
-     "to": {
-      "@call": "first",
-      "args": {
-       "value": {
-        "@call": "pluck",
+       "each": {
+        "@call": "filter",
         "args": {
          "list": {
-          "@call": "filter",
-          "args": {
-           "list": {
-            "@path": "/projects"
-           },
-           "where": {
-            "id": {
-             "@path": "/$event/id"
+          "@path": "/entries"
+         },
+         "where": {
+          "project": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/dcProject"
             }
            }
-          }
-         },
-         "field": "rate"
+          },
+          "billable": true,
+          "invoiced": false
+         }
         }
-       }
+       },
+       "do": [
+        {
+         "add": "/lines",
+         "item": {
+          "doc": {
+           "@path": "/ui/doc"
+          },
+          "what": {
+           "@call": "formatString",
+           "args": {
+            "value": "${/$event/item/task} (${/$event/item/date})"
+           }
+          },
+          "qty": {
+           "@path": "/$event/item/hours"
+          },
+          "price": {
+           "@path": "/ui/dcRate"
+          },
+          "total": {
+           "@call": "round",
+           "args": {
+            "value": {
+             "@call": "mul",
+             "args": {
+              "a": {
+               "@path": "/$event/item/hours"
+              },
+              "b": {
+               "@path": "/ui/dcRate"
+              }
+             }
+            },
+            "digits": 2
+           }
+          },
+          "entry": {
+           "@path": "/$event/item/id"
+          }
+         }
+        },
+        {
+         "patch": "/entries",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "invoiced": true
+         }
+        }
+       ]
+      },
+      {
+       "call": "recalc"
+      },
+      {
+       "toast": "Unbilled time added"
       }
-     }
+     ]
     }
    ],
    "doc_save": [
@@ -3262,6 +3456,55 @@
      }
     },
     {
+     "each": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/dc/lines"
+       },
+       "above": {
+        "entry": ""
+       }
+      }
+     },
+     "do": [
+      {
+       "if": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "find",
+            "args": {
+             "list": {
+              "@path": "/entries"
+             },
+             "id": {
+              "@path": "/$event/item/entry"
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": [
+        {
+         "patch": "/entries",
+         "id": {
+          "@path": "/$event/item/entry"
+         },
+         "with": {
+          "invoiced": false
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
      "toast": "Voided: it stays in the list"
     }
    ],
@@ -3322,7 +3565,33 @@
         },
         "total": {
          "@path": "/$event/item/total"
+        },
+        "entry": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/$event/item/entry"
+            }
+           }
+          },
+          "then": "",
+          "else": {
+           "@path": "/$event/item/entry"
+          }
+         }
         }
+       }
+      },
+      {
+       "patch": "/lines",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "entry": ""
        }
       }
      ]
@@ -3473,38 +3742,7 @@
    ],
    "pdf": [
     {
-     "set": "/ui/md",
-     "to": {
-      "@call": "formatString",
-      "args": {
-       "value": "# ${/doc/kind} ${/doc/num}\n**${/settings/biz}** for **${/doc/cname}**\nIssued ${/doc/issued}, due ${/doc/due}\n\n"
-      }
-     }
-    },
-    {
-     "each": {
-      "@path": "/view/dc/lines"
-     },
-     "do": [
-      {
-       "set": "/ui/md",
-       "to": {
-        "@call": "formatString",
-        "args": {
-         "value": "${/ui/md}- ${/$event/item/what}: ${/$event/item/qty} x ${/$event/item/price} = ${/$event/item/total}\n"
-        }
-       }
-      }
-     ]
-    },
-    {
-     "set": "/ui/md",
-     "to": {
-      "@call": "formatString",
-      "args": {
-       "value": "${/ui/md}\nSubtotal ${/view/dc/sub}\nTax (${/doc/taxRate}%) ${/view/dc/tax}\n**Total ${formatCurrency(value: ${/view/dc/total}, currency: ${/doc/currency})}**\nPaid ${/view/dc/paid}, balance ${/view/dc/balance}\n\n${/doc/note}\n"
-      }
-     }
+     "call": "pdf_text"
     },
     {
      "native": "pdf",
@@ -3546,7 +3784,32 @@
      "to": {
       "@call": "formatString",
       "args": {
-       "value": "# ${/doc/kind} ${/doc/num}\n${/doc/cname}, total ${/view/dc/total} ${/doc/currency}\n"
+       "value": "# ${/doc/kind} ${/doc/num}\n**${/settings/biz}** for **${/doc/cname}**\nIssued ${/doc/issued}, due ${/doc/due}\n\n"
+      }
+     }
+    },
+    {
+     "each": {
+      "@path": "/view/dc/lines"
+     },
+     "do": [
+      {
+       "set": "/ui/md",
+       "to": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/ui/md}- ${/$event/item/what}: ${/$event/item/qty} x ${/$event/item/price} = ${/$event/item/total}\n"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "set": "/ui/md",
+     "to": {
+      "@call": "formatString",
+      "args": {
+       "value": "${/ui/md}\nSubtotal ${/view/dc/sub}\nTax (${/doc/taxRate}%) ${/view/dc/tax}\n**Total ${formatCurrency(value: ${/view/dc/total}, currency: ${/doc/currency})}**\nPaid ${/view/dc/paid}, balance ${/view/dc/balance}\n\n${/doc/note}\n"
       }
      }
     }
@@ -3556,7 +3819,28 @@
      "native": "email",
      "args": {
       "to": {
-       "@path": "/ui/mail"
+       "@call": "first",
+       "args": {
+        "value": {
+         "@call": "pluck",
+         "args": {
+          "list": {
+           "@call": "filter",
+           "args": {
+            "list": {
+             "@path": "/clients"
+            },
+            "where": {
+             "id": {
+              "@path": "/doc/client"
+             }
+            }
+           }
+          },
+          "field": "email"
+         }
+        }
+       }
       },
       "subject": {
        "@call": "formatString",
@@ -3567,7 +3851,7 @@
       "text": {
        "@call": "formatString",
        "args": {
-        "value": "Hello, ${/doc/kind} ${/doc/num} for ${/view/dc/total} ${/doc/currency} is due ${/doc/due}."
+        "value": "Hello,\n\n${/doc/kind} ${/doc/num} for ${formatCurrency(value: ${/view/dc/total}, currency: ${/doc/currency})} is due ${formatDate(value: ${/doc/due}, format: 'MMM d, yyyy')}.\n\n${/settings/biz}"
        }
       }
      }
@@ -3590,6 +3874,9 @@
          "@call": "today",
          "args": {}
         }
+       },
+       "above": {
+        "due": ""
        }
       }
      },
@@ -4207,6 +4494,73 @@
       }
      ]
     }
+   ],
+   "del_pay": [
+    {
+     "remove": "/payments",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "call": "recalc"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/doc/status"
+          },
+          "b": "Paid"
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/view/dc/balance"
+          },
+          "b": 0.009
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/docs",
+       "id": {
+        "@path": "/ui/doc"
+       },
+       "with": {
+        "status": "Sent"
+       },
+       "submit": true
+      }
+     ]
+    },
+    {
+     "set": "/doc",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/docs"
+       },
+       "id": {
+        "@path": "/ui/doc"
+       }
+      }
+     }
+    },
+    {
+     "toast": "Payment removed"
+    }
    ]
   },
   "lists": {
@@ -4292,7 +4646,8 @@
     "what": "text",
     "qty": "number",
     "price": "number",
-    "total": "number"
+    "total": "number",
+    "entry": "text"
    },
    "payments": {
     "doc": "id",
@@ -4617,6 +4972,9 @@
        },
        "Declined": {
         "Draft": []
+       },
+       "Paid": {
+        "Sent": []
        }
       }
      }
@@ -9319,15 +9677,38 @@
              }
             },
             {
-             "@call": "lt",
+             "@call": "gt",
              "args": {
               "a": {
-               "@path": "due"
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "due"
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "else": {
+                   "@path": "due"
+                  }
+                 }
+                },
+                "to": {
+                 "@call": "today",
+                 "args": {}
+                }
+               }
               },
-              "b": {
-               "@call": "today",
-               "args": {}
-              }
+              "b": 0
              }
             },
             {
@@ -9365,15 +9746,38 @@
              }
             },
             {
-             "@call": "lt",
+             "@call": "gt",
              "args": {
               "a": {
-               "@path": "due"
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@call": "if",
+                 "args": {
+                  "condition": {
+                   "@call": "isEmpty",
+                   "args": {
+                    "value": {
+                     "@path": "due"
+                    }
+                   }
+                  },
+                  "then": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "else": {
+                   "@path": "due"
+                  }
+                 }
+                },
+                "to": {
+                 "@call": "today",
+                 "args": {}
+                }
+               }
               },
-              "b": {
-               "@call": "today",
-               "args": {}
-              }
+              "b": 0
              }
             },
             {
@@ -10052,38 +10456,12 @@
        }
       },
       {
-       "id": "text24",
-       "component": "Text",
-       "text": "Use this project's rate"
-      },
-      {
-       "id": "button25",
-       "component": "Button",
-       "child": "text24",
-       "variant": "borderless",
-       "action": {
-        "event": {
-         "name": "set_dc_project",
-         "context": {
-          "id": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/dcProject"
-            }
-           }
-          }
-         }
-        }
-       }
-      },
-      {
        "id": "text26",
        "component": "Text",
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "Add ${count} unbilled entries"
+         "value": "Add ${/view/dc/unbilledN} unbilled entries"
         }
        }
       },
@@ -10095,6 +10473,15 @@
        "action": {
         "event": {
          "name": "add_time_lines"
+        }
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/dc/unbilledN"
+         },
+         "b": 0
         }
        }
       },
@@ -10239,7 +10626,23 @@
        },
        "item": {
         "view": "column40"
-       }
+       },
+       "actions": [
+        {
+         "label": "Remove payment",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "del_pay",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
       },
       {
        "id": "text43",
@@ -10737,9 +11140,28 @@
        "id": "text80",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "${/view/dc/unbilledN} unbilled entries for this project"
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/dcProject"
+             }
+            }
+           }
+          }
+         },
+         "then": "Choose a project to see its unbilled time",
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "${/view/dc/unbilledN} unbilled entries for this project"
+          }
+         }
         }
        },
        "variant": "caption"
@@ -10750,7 +11172,6 @@
        "children": [
         "text79",
         "choicepicker23",
-        "button25",
         "text80",
         "button27"
        ]
@@ -12262,7 +12683,8 @@
       "what": "x",
       "qty": 0,
       "price": 0,
-      "total": 0
+      "total": 0,
+      "entry": "x"
      }
     ],
     "payments": [

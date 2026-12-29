@@ -219,15 +219,23 @@
     }
    },
    "/view/s/daysLeft": {
-    "@call": "daysBetween",
+    "@call": "max",
     "args": {
-     "from": {
-      "@call": "today",
-      "args": {}
-     },
-     "to": {
-      "@path": "/cycle/ends"
-     }
+     "list": [
+      0,
+      {
+       "@call": "daysBetween",
+       "args": {
+        "from": {
+         "@call": "today",
+         "args": {}
+        },
+        "to": {
+         "@path": "/cycle/ends"
+        }
+       }
+      }
+     ]
     }
    },
    "/view/soon": {
@@ -367,6 +375,24 @@
      "where": {
       "done": true
      }
+    }
+   },
+   "/view/s/ended": {
+    "@call": "lt",
+    "args": {
+     "a": {
+      "@call": "daysBetween",
+      "args": {
+       "from": {
+        "@call": "today",
+        "args": {}
+       },
+       "to": {
+        "@path": "/cycle/ends"
+       }
+      }
+     },
+     "b": 0
     }
    }
   },
@@ -1103,13 +1129,33 @@
     {
      "set": "/cycle/ends",
      "to": {
-      "@call": "addDays",
+      "@call": "if",
       "args": {
-       "date": {
-        "@path": "/cycle/ends"
+       "condition": {
+        "@path": "/view/s/ended"
        },
-       "days": {
-        "@path": "/cycle/length"
+       "then": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": {
+          "@path": "/cycle/length"
+         }
+        }
+       },
+       "else": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@path": "/cycle/ends"
+         },
+         "days": {
+          "@path": "/cycle/length"
+         }
+        }
        }
       }
      }
@@ -1124,9 +1170,47 @@
        "value": "Sprint ${/cycle/n} started · ${/ui/carried} unfinished carried over"
       }
      }
+    },
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/columns/1/value"
+       },
+       "b": "Doing"
+      }
+     },
+     "then": [
+      {
+       "set": "/columns/1/wip",
+       "to": {
+        "@path": "/cycle/wip"
+       }
+      }
+     ]
     }
    ],
    "cycle_done": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/columns/1/value"
+       },
+       "b": "Doing"
+      }
+     },
+     "then": [
+      {
+       "set": "/columns/1/wip",
+       "to": {
+        "@path": "/cycle/wip"
+       }
+      }
+     ]
+    },
     {
      "back": true
     },
@@ -2695,7 +2779,24 @@
       {
        "id": "about",
        "component": "Text",
-       "text": "A sprint is a fixed stretch of days. Starting the next one carries every unfinished card over.",
+       "text": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "/view/s/ended"
+            },
+            "then": "This sprint is over. ",
+            "else": ""
+           }
+          },
+          "Starting the next one carries every unfinished card over."
+         ]
+        }
+       },
        "variant": "caption"
       },
       {

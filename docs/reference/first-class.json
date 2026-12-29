@@ -4534,19 +4534,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "mac": {
      "cell": "native",
@@ -4554,15 +4554,15 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard)"
     },
     "tvos": {
      "cell": "fallback",
@@ -4586,7 +4586,7 @@
     },
     "headset": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-clipboard, react-native) (the headset's own browser: Web Share)"
+     "ev": "packages/native/device.ts (react-native, expo-clipboard) (the headset's own browser: Web Share)"
     }
    }
   },
@@ -5113,11 +5113,11 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "n/a",
@@ -5125,7 +5125,7 @@
     },
     "web": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "n/a",
@@ -5183,11 +5183,11 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "n/a",
@@ -5195,7 +5195,7 @@
     },
     "web": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "n/a",
@@ -5253,15 +5253,15 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "web": {
      "cell": "web",
@@ -5269,23 +5269,23 @@
     },
     "mac": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "windows": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "linux": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "wearos": {
      "cell": "n/a",
@@ -5328,19 +5328,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "mac": {
      "cell": "native",
@@ -5348,11 +5348,11 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "tvAndroid": {
      "cell": "n/a",
@@ -5705,15 +5705,15 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "web": {
      "cell": "web",
@@ -5721,23 +5721,23 @@
     },
     "mac": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "windows": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "linux": {
      "cell": "missing",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "wearos": {
      "cell": "n/a",
@@ -7078,39 +7078,39 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "mac": {
      "cell": "web",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvAndroid": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "tvos": {
      "cell": "native",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     },
     "wearos": {
      "cell": "missing",
@@ -7130,7 +7130,7 @@
     },
     "headset": {
      "cell": "web",
-     "ev": "packages/native/device.ts (react-native)"
+     "ev": "packages/native/device.ts"
     }
    }
   },
@@ -7676,19 +7676,19 @@
    "fine": {
     "android": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "ios": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "ipados": {
      "cell": "native",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "web": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "mac": {
      "cell": "native",
@@ -7696,11 +7696,11 @@
     },
     "windows": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "linux": {
      "cell": "web",
-     "ev": "packages/native/device.ts (expo-camera, expo-image-picker)"
+     "ev": "packages/native/device.ts (expo-image-picker)"
     },
     "tvAndroid": {
      "cell": "n/a",

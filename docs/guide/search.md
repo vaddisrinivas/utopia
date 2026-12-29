@@ -16,6 +16,8 @@ Search looks inside every app you've allowed and finds items by what's in them: 
 2. Type. Results appear as you type, grouped under each app's name with a count.
 3. Tap a result to open that app at that item.
 
+The home screen's search box finds items too. Before you type, it offers the last three searches that led you somewhere. They are kept only until you close Utopia, and never stored or synced.
+
 How results are ranked: a match at the start of an item's title comes first, then a match anywhere in the title, then a match in the item's other text. Capitals and accents don't matter, so "cafe" finds "Café".
 
 Each result shows the item's title and a few of its details, like "Amount: 12 · Category: food".

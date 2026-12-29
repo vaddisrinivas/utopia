@@ -8,8 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-contacts/legacy", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-keep-awake", "expo-location", "expo-media-library", "expo-notifications", "expo-print", "expo-sharing", "expo-sensors", "expo-speech", "expo-text-extractor"]) vi.doMock(m, () => ({}));
 vi.doMock("expo-local-authentication", () => ({ getEnrolledLevelAsync: async () => 2, authenticateAsync: async () => ({ success: true }) }));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
+let refused = false; // the browser says no to a copy
 const copied: string[] = [], opened: string[] = [], router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false };
-vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => void copied.push(s) }));
+vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => (refused ? false : void copied.push(s)) }));
 vi.doMock("expo-router", () => ({ router, usePathname: () => "/settings/report", useLocalSearchParams: () => ({}), useNavigation: () => ({ canGoBack: () => true }), Stack: { Screen: () => null } }));
 vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const how: string[] = []; // what the browser was told about the window it opens
@@ -153,6 +154,14 @@ describe("the person chooses, on the page", () => {
     expect(opened[0].length).toBeLessThan(200);
     expect(new URL(opened[0]).searchParams.has("body")).toBe(false);
     expect(copied[0]).toContain(words);
+  });
+  it("a long text the browser won't copy still opens the public page, and isn't said to be copied", async () => {
+    const { current } = await import("@utopia/util/toast"), p = await page();
+    await p.write("word ".repeat(1500).trim());
+    refused = true;
+    try { await p.tap("Open the public page"); } finally { refused = false; }
+    expect(opened).toHaveLength(1);
+    expect([copied, current()?.msg]).toEqual([[], "Couldn't copy that"]);
   });
   it("offers the share sheet only where there is one", async () => {
     expect((await page()).on.queryByText("Share with your mail or messages")).toBeNull();

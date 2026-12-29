@@ -55,7 +55,7 @@ describe("one rule for the app-maker and the spec build", () => {
     const variant = { family: "inventory", id: "t", name: "T", icon: "star", color: "#000000", desc: "d", item: "thing", items: "things", with: ["photo"], face: "name",
       fields: [{ key: "name", label: "Name", type: "text" }, { key: "kind", label: "Kind", type: "choice", options: ["A", "B"] }], seed: [{ name: "Ada", kind: "A" }] };
     const made = compose(variant as never);
-    expect(made.messages).toEqual(makeApp({ spec: "1", variant: variant as never }).messages);
+    expect(made.messages).toEqual(makeApp({ spec: "1", variant: variant as never }, true).messages); // whole: the build then takes away what nothing shows (test/shown-parts.test.ts)
     const json = JSON.stringify(made.messages);
     for (const part of ['"image":"photo"', '"avatar":"name"', '"ChoicePicker"', '"@path":"/view/chart"']) expect(json).toContain(part);
   });

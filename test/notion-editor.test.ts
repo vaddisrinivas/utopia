@@ -66,3 +66,19 @@ describe("database edits", () => {
     expect(v.groupBy).toBe("Status"); expect(v.name).toBe("Board 2");
   });
 });
+it("an option with a comma in its name stays one option when another is picked", () => {
+  const T = { id: "t", name: "T", type: "multi_select", multi_select: { options: [{ name: "Berlin, DE" }, { name: "b" }] } };
+  const db = { schema: { properties: { T } }, rows: [{ id: "r", properties: { T: { type: "multi_select", multi_select: [{ name: "Berlin, DE" }] } } }] } as never;
+  const next = dbTable({ db, ui: { pickRow: "r", pickProp: "T" }, op: "pick", raw: "b" } as never);
+  expect((next.rows[0].properties.T as any).multi_select.map((o: any) => o.name)).toEqual(["Berlin, DE", "b"]);
+});
+it("only a word of its own parts two dates", () => {
+  const D1 = { id: "d", name: "D", type: "date", date: {} } as never, of = (t: string) => { const d = (D.valueFor(D1, t) as any).date; return [d.start, d.end]; };
+  expect([of("2026-01-05 to 2026-01-09"), of("2026-01-05→2026-01-09"), of("5 October 2026")]).toEqual([["2026-01-05", "2026-01-09"], ["2026-01-05", "2026-01-09"], ["5 October 2026", null]]);
+});
+it("sorts names as a person reads them and numbers with the empty ones last", () => {
+  const db = { schema: { properties: {} }, rows: [["zebra", 5], ["Äpfel", null], ["apple", -1], ["Banana", 0]].map(([t, n], i) => ({ id: String(i), properties: { T: { type: "title", title: [{ plain_text: t }] }, N: { type: "number", number: n } } })) } as never;
+  const by = (property: string, direction: string) => rowsOf(db, undefined, [{ property, direction }]);
+  expect(by("T", "ascending").map((r) => r.title)).toEqual(["Äpfel", "apple", "Banana", "zebra"]);
+  expect([by("N", "ascending"), by("N", "descending")].map((l) => l.map((r) => r.N))).toEqual([[-1, 0, 5, null], [5, 0, -1, null]]);
+});

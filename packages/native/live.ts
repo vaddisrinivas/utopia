@@ -1,6 +1,6 @@
 // A status for something under way, always in view (natives liveStart, liveUpdate, liveEnd): a timer, a delivery, a workout. iPhone: a Live Activity on the lock screen and in the Dynamic Island
 // (expo-widgets, drawn by liveLayout.ios.tsx). Android: one quiet notification that stays. Web: a notification while the page is open.
-import { locale, UserError, w } from "@utopia/util/say";
+import { locale, notAllowed, UserError, w } from "@utopia/util/say";
 import { isAndroid, isIOS } from "@utopia/util/platform";
 import type { Call } from "./registry";
 import { keep, kept, shownFor } from "./deviceModule";
@@ -39,7 +39,7 @@ async function show(app: string, id: string, l: Live, was?: string): Promise<Sho
   }
   if (isAndroid()) {
     const N = await import("expo-notifications");
-    if (!(await N.requestPermissionsAsync()).granted) throw new UserError("Notifications are turned off for Utopia in Settings");
+    if (!(await N.requestPermissionsAsync()).granted) throw notAllowed("notifications");
     await N.setNotificationChannelAsync(CHANNEL, { name: w("Live status"), importance: N.AndroidImportance.LOW });
     const put = (n: Live) => N.scheduleNotificationAsync({ identifier: tag, content: { title: said(n).title, body: said(n).line, sticky: true, autoDismiss: false, data: { app } }, trigger: { channelId: CHANNEL } });
     await put(l);

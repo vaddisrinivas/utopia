@@ -35,7 +35,7 @@ export const bucket = (rate: number, now = () => Date.now()) => {
   let tokens = rate * 2, last = now();
   return () => {
     const t = now();
-    tokens = Math.min(rate * 2, tokens + ((t - last) / 1000) * rate);
+    tokens = Math.min(rate * 2, tokens + (Math.max(0, t - last) / 1000) * rate);
     last = t;
     return tokens >= 1 && ((tokens -= 1), true);
   };

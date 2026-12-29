@@ -40,7 +40,7 @@ export function cond(c: any): unknown {
     if (k === "state") return Array.isArray(c.state) ? { in: [x, c.state] } : { "==": [x, c.state] };
     const parts = [c.above != null && { ">": [x, c.above] }, c.below != null && { "<": [x, c.below] }].filter(Boolean);
     if (!parts.length) throw new Error("A numeric_state condition needs `above` or `below`.");
-    return { and: parts };
+    return { and: [{ "!=": [{ cat: x }, ""] }, ...parts] }; // an empty field is no number, not 0
   }
   if (k === "time") {
     const t = v("now.time"), a = c.after && clockOf(c.after), b = c.before && clockOf(c.before);

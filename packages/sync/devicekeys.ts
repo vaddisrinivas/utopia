@@ -191,9 +191,12 @@ export function joinAgain(keep: Keep) {
 export async function enable(keep: Keep, code: string, io: Rooms, name: string, now = Date.now()): Promise<State> {
   const st = fresh(code, name), K = randomBytes(32), s = room(code, "keys2"), [{ rev }, on] = await Promise.all([read(io(s), s), present(io, code)]);
   if (on) throw new Error("Device keys are already on for this code: approve this device from one that has them");
-  if (!(await io(s).put(rev, seal(s.key, { v: 2 }, s.id, rev + 1)))) throw new Error("Another device changed the device list: try again");
-  const next = here({ ...st, key: hex(K), saw: { [st.id]: now }, book: { ...EMPTY, first: [first(K, cardOf(st), now)] } }, now);
-  keep.set(apply(next));
+  const next = here({ ...st, key: hex(K), saw: { [st.id]: now }, book: { ...EMPTY, first: [first(K, cardOf(st), now)] } }, now), had = keep.get();
+  keep.set(next); // before the relay hears of it: with the key lost here, nobody could ever let a device in
+  const blob = seal(s.key, { v: 2 }, s.id, rev + 1), back = (e: unknown) => { keep.set(had); throw e; };
+  const sent = await io(s).put(rev, blob).catch(async (e) => (await io(s).get().then((g) => g.blob === blob, () => true)) || back(e)); // no answer: the relay may have it all the same, and where that can't be seen the key stays
+  if (!sent) back(new Error("Another device changed the device list: try again"));
+  apply(next);
   const kept = canon(keep.get());
   keeps(keep, kept, await write(next, io, now));
   return keep.get()!;
@@ -463,17 +466,20 @@ export const roots = (raw: State | null): string[] => { const st = current(raw);
  */
 export async function retire(old: Io, from: Space, now: Io, to: Space): Promise<boolean> {
   try {
+    const g = await old.get(); // before it is read: what a device puts there meanwhile makes the write below fail
+    if (g.blob?.startsWith(SPENT) && g.blob.length === SPENT.length + 32) return true; // done before, and the answer was lost
     const [theirs, mine] = [await content(old, from), await content(now, to)];
     if (!theirs) return true;
     if (!mine) return false;
     const alone = crdt.load(), both = crdt.load();
-    const [w, v] = [crdt.wire(mine), crdt.wire(theirs)];
+    const w = crdt.wire(mine), v = { ...w, crdt: crdt.withHeld(theirs) }; // the old copy as it lies there: `wire` would put this month and this device's name in it, later than the new space has them
     for (const [into, c] of [[alone, w], [both, w], [both, v]] as const) crdt.take(into, c, undefined, { mirror: true });
+    for (const s of [alone, both]) crdt.compact(s); // old marks of deletes that only the old copy still has are no content
     if (!crdt.equal(alone, both)) return false;
-    const g = await old.get();
-    return old.put(g.rev, "75743400" + hex(randomBytes(16))); // "ut4\0" + noise: an old build opens it as "update this device"
+    return await old.put(g.rev, SPENT + hex(randomBytes(16)));
   } catch { return false; }
 }
+const SPENT = "75743400"; // "ut4\0", then noise: an old build opens it as "update this device"
 /** Everything a space holds (snapshot and deltas on a log relay, else its one blob) as a store; null when empty. */
 async function content(io: Io, s: Space) {
   const st = crdt.load();

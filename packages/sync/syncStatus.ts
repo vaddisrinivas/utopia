@@ -1,4 +1,5 @@
 import { flatten, Past } from "@utopia/runtime/session/crdt";
+import { since } from "@utopia/util/time";
 
 /**
  * What state your data is in, for the indicator on an app and on Home and for Settings › Sync. Four states, one per app and one overall:
@@ -52,9 +53,9 @@ export function stateOf(f: Facts): { state: SyncState; why?: Why } {
   const now = f.now ?? Date.now();
   if (f.conflicts > 0) return { state: "conflicted" };
   if (!f.on) return { state: "device" };
-  const failing = f.diag.err && f.diag.err.at >= (f.diag.ok ?? 0);
-  if (failing && f.diag.err!.why !== "closed") return { state: "waiting", why: f.diag.err!.why };
-  if (f.diag.held && now - f.diag.held < HELD) return { state: "waiting", why: "held" };
+  const { err, ok = 0 } = f.diag, failing = err && (err.at >= ok || ok > now); // a round that worked "later than now": the clock was set back since
+  if (failing && err.why !== "closed") return { state: "waiting", why: err.why };
+  if (f.diag.held && since(f.diag.held, now) < HELD) return { state: "waiting", why: "held" };
   return { state: f.pending > 0 || !f.diag.ok ? "device" : "uploaded" };
 }
 

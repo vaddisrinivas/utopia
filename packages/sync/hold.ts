@@ -2,7 +2,7 @@
 // library, until a person takes or drops them. Sync goes on meanwhile, nothing expires, and what one of your own devices sends again under today's key leaves by itself.
 import { getHlcFunctions, type MergeableStore } from "tinybase";
 import * as crdt from "@utopia/runtime/session/crdt";
-import { clashKeys, isLocked, isShut } from "./applock";
+import { clashKeys, isLocked, isSealed, isShut, opensWith } from "./applock";
 import { boxOf } from "./clashseal";
 import { shaHex } from "@utopia/util/hash";
 import { parseJson, tryParse } from "@utopia/util/json";
@@ -19,7 +19,7 @@ type Group = { name: string; at: number; cells: Record<string, Cell>; /** from a
 /** There while a device starts from the place of a new sync code (startOver.ts): what it typed itself, until that is done. */
 export const MIDWAY = "utopia:startOverOwn";
 type Held = { groups: Group[]; dropped: string[] };
-const AT = "utopia:heldChanges", [, , , decode] = getHlcFunctions();
+const DATA = '["data"]', AT = "utopia:heldChanges", [, , , decode] = getHlcFunctions();
 const tables = (c: Json): Tables => (c as [[Tables]] | undefined)?.[0]?.[0] ?? {};
 const kept = () => readJson<Held>(AT, { groups: [], dropped: [] });
 /** The app a cell is about, "" for none. */
@@ -45,7 +45,7 @@ function* each(c: Json): Generator<[key: string, cell: Cell, who: string]> {
     yield [JSON.stringify([t, r, k]), [v, stamp], decode(stamp)[2]];
   }
 }
-/** Nothing new here: the same value, an old seed beside a value or an empty one, or made no later than the last thing this device has from its author (`came`: not that one, as its author starts from the new place and never sends it again; nor, for `typed`, a seed that is somebody's text). */
+/** Nothing new here: the same value, an old seed beside a value or an empty one, or made no later than the last thing this device has from its author (`came`: not that one, as its author starts from the new place and never sends it again; nor, for `typed`, a seed that is somebody's text, or all of a locked app). */
 function known(mine: Tables, key: string, [v, stamp]: Cell, came = false, typed?: ReturnType<typeof crdt.typedIn>) {
   const [t, r, k] = parseJson(key) as [string, string, string], was = mine[t]?.[0][r]?.[0][k], [ms, , who] = decode(stamp);
   const seed = () => v === "{}" || (!!was && !(was[0] != null && typed?.(r, k, v)));
@@ -58,7 +58,7 @@ const groupOf = (h: Held, name: string, half: boolean, came: string | undefined)
  * (`was` → `now`, as snapshots). Throws when it can't be kept, so that the round ends before anything there is written over.
  */
 export function keepBack(store: MergeableStore, content: Json, was: Json = {}, now: Json = was, how: "" | "half" | "came" = "") {
-  const all = store.getMergeableContent(), mine = tables(all), text = crdt.typedIn(all, content as crdt.Content | undefined), typed = (came: boolean) => (came ? text : undefined), h = read(), before = JSON.stringify(h), files = crdt.load();
+  const all = store.getMergeableContent(), mine = tables(all), text = crdt.typedIn(all, content as crdt.Content | undefined), typed = (came: boolean): typeof text => (came ? text : (r, k, v) => r === DATA && text(r, k, v)), h = read(), before = JSON.stringify(h), files = crdt.load();
   crdt.edit(files, was, now);
   const names = tables(content).d?.[0] ?? {}, theirs = [...each(content)].map(([key, cell, who]) => [key, cell, clean(names[who]?.[0]?.n?.[0]), who] as const);
   const said = new Set(theirs.map(([key, [v]]) => key + v)); // a readable file repeats what the content says
@@ -99,10 +99,13 @@ const find = (id: string) => {
   return g;
 };
 /** Where each change goes and what it says; `value` null for a deletion, undefined for one that is locked. */
-export const lookInside = (id: string): { path: string[]; value: string | null | undefined }[] => Object.entries(find(id).cells).map(([key, [v]]) => {
-  const [t, r, k] = parseJson(key) as [string, string, string], app = appOf(key, find(id).cells), x = (v && boxOf(v)) || isShut(app) ? { $sealed: 1 } : v === null ? null : t === "k" ? v : (parseJson(v) as Json);
-  return { path: t === "k" ? [] : [...(parseJson(r) as Json[]).slice(1).flat().map(String), k.replace("\0o", "")].filter(Boolean), value: x === null || typeof x === "string" ? x : (x as { $sealed?: Json }).$sealed ? undefined : JSON.stringify(x) };
-});
+export const lookInside = (id: string): { path: string[]; value: string | null | undefined }[] => {
+  const { cells } = find(id); // once: each look reads, opens and hashes all that is held
+  return Object.entries(cells).map(([key, [v]]) => {
+    const [t, r, k] = parseJson(key) as [string, string, string], app = appOf(key, cells), x = (v && boxOf(v)) || isShut(app) ? { $sealed: 1 } : v === null ? null : t === "k" ? v : (parseJson(v) as Json);
+    return { path: t === "k" ? [] : [...(parseJson(r) as Json[]).slice(1).flat().map(String), k.replace("\0o", "")].filter(Boolean), value: x === null || typeof x === "string" ? x : (x as { $sealed?: Json }).$sealed ? undefined : JSON.stringify(x) };
+  });
+};
 const forget = (id: string, drop: boolean) => {
   const g = find(id), h = read();
   save({ groups: h.groups.filter((x) => idOf(x) !== id), dropped: drop ? [...h.dropped, ...Object.entries(g.cells).map(([key, [v]]) => jsonHash([key, v]))] : h.dropped });
@@ -111,7 +114,8 @@ const forget = (id: string, drop: boolean) => {
 export function takeHeld(id: string, into: (theirs: Json) => void) {
   if ([SORT, MIDWAY].every((k) => ls().getItem(k))) throw new UserError("This device has a new sync code and hasn't started from the new place yet. Your changes stay here. Tap Sync now"); // taken now, what the stopped try had put away would count as removed
   const out: Tables = {}, its = Object.entries(find(id).cells);
-  if (its.some(([, [v]]) => boxOf(v))) throw new UserError("This app is locked, and this device doesn't have its key. Don't remove the app: your entries may still be on this device."); // as they lie they would go in as the texts themselves: the group waits for the key
+  const row = (r: string) => Object.fromEntries(its.flatMap(([key, [v]]) => { const [t, at, k] = parseJson(key) as [string, string, string]; return t === "j" && at === r && v !== null ? [[k, parseJson(v)]] : []; })), locks = row('["locks"]');
+  if (its.some(([, [v]]) => boxOf(v)) || Object.entries(row(DATA)).some(([app, v]) => isSealed(v) && !opensWith(app, v, locks))) throw new UserError("This app is locked, and this device doesn't have its key. Don't remove the app: your entries may still be on this device."); // as they lie they would go in as the texts themselves: the group waits for the key
   for (const [key, cell] of its) { const [t, r, k] = parseJson(key) as [string, string, string]; ((out[t] ??= [{}])[0][r] ??= [{}])[0][k] = cell; }
   into({ crdt: [[out], [{}], 1] });
   forget(id, false);
@@ -125,6 +129,10 @@ export function heldView() {
   const all = heldGroups(), about = [all.some((g) => g.came !== undefined) && w("Your other devices don't have these changes. They were on this one before it took the new sync code, and it can't tell whether you made them or the lost device did. Take what is yours."), all.some((g) => !g.half && g.came === undefined) && w("Your storage has changes sealed with a key that ended when you removed a device, or not sealed at all. The removed device may have written them, or one of yours that hasn't caught up. The name is only what the file claims. Sync goes on, and these wait here until you choose."), all.some((g) => g.half) && w("An upload from one of your devices stopped before it was finished. What was complete is in your library. What the folder has beyond that waits here until you choose.")];
   return groups.length ? [{ about: about.filter(Boolean).join("\n\n"), groups }] : [];
 }
+/** The apps held changes are about; `shut`: only those whose lock is on, or that wait sealed. */
+export const heldApps = (shut?: boolean) => [...new Set(heldGroups().flatMap(({ id }) => { const { cells } = find(id); return Object.entries(cells).flatMap(([key, [v]]) => { const app = appOf(key, cells); return app && (!shut || isLocked(app) || isSealed(tryParse<Json>(v ?? "", null))) ? [app] : []; }); }))];
+/** For a page a person looks at before Devices: what waits there, and where. "" when nothing does. */
+export const heldText = () => heldView().map((x) => `${x.about}\n\n${w("Settings › Devices says what is left to do.")}`).join("");
 /** Look inside, take, drop, for the screen. */
 export const heldOps = (lib: { get(id: string): { name: string } | null; nearTake(x: Json): void; syncSoon(): void }) => {
   let sure = ""; // the group a first tap on Drop named

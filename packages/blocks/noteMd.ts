@@ -13,7 +13,7 @@ const NO: Annotations = { bold: false, italic: false, strikethrough: false, unde
 export type Titles = ReadonlyMap<string, string>;
 export function inline(text: string, titles?: Titles): RichText {
   const out: RichText = [];
-  const re = /\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|`([^`\n]+)`|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https?:[^)\s]+)\)|\[\[([^\]\n|]+)\]\]/g;
+  const re = /\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|`([^`\n]+)`|\*(?!\s)([^*\n]+)(?<!\s)\*|\[([^\]\n]+)\]\((https?:(?:[^()\s]|\([^()\s]*\))+)\)|\[\[([^\]\n|]+)\]\]/g;
   let at = 0, m: RegExpExecArray | null;
   const plain = (s: string) => { if (s) out.push(run(s)); };
   while ((m = re.exec(text))) {
@@ -39,7 +39,7 @@ export function outline(rt: RichText | undefined): string {
 }
 
 const rich = (b: Block, text: string, titles?: Titles): Block => { const r = inline(text, titles); return r.length ? ({ ...b, [b.type]: { ...(b as unknown as Record<string, object>)[b.type], rich_text: r } } as Block) : b; };
-const cells = (line: string) => line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+const cells = (line: string) => line.trim().replace(/^\||(?<!\\)\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 
 /** Markdown text as a Notion block tree. Blank lines only separate; an empty text is no blocks. */
 export function mdToBlocks(md: string, titles?: Titles): Block[] {
@@ -56,7 +56,7 @@ export function mdToBlocks(md: string, titles?: Titles): Block[] {
     const line = lines[i];
     if (!line.trim()) { stack.length = 0; continue; }
     let m: RegExpExecArray | null;
-    if ((m = /^\s*```([\w+#-]*)\s*$/.exec(line))) {
+    if ((m = /^\s*```([\w+#-]*)(?:\s[^`]*)?$/.exec(line))) {
       const body: string[] = [];
       while (++i < lines.length && !/^\s*```\s*$/.test(lines[i])) body.push(lines[i]);
       add(make("code", body.join("\n"), m[1] ? { language: m[1] } : {}));
@@ -80,8 +80,10 @@ export function mdToBlocks(md: string, titles?: Titles): Block[] {
 
 /** Rows as a Markdown table, the first one its head. */
 const grid = (rows: string[][]) => { const line = (r: string[]) => `| ${r.join(" | ")} |`; return rows.length ? [line(rows[0]), `|${rows[0].map(() => "---").join("|")}|`, ...rows.slice(1).map(line)].join("\n") : ""; };
-const tableMd = (b: Block) => grid((b.children ?? []).map((r) => ((r as unknown as { table_row: { cells: RichText[] } }).table_row.cells ?? []).map((c) => outline(c))));
-const dbMd = (b: Block) => { if (!isDb(b)) return ""; const { title, database: db } = b.child_database, cols = Object.keys(db.schema.properties), cell = (x: string) => x.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " "); return (title ? `**${title}**\n\n` : "") + grid([cols, ...db.rows.map((r) => cols.map((k) => propText(r.properties[k])))].map((r) => r.map(cell))); };
+/** Text as it stands in a table: a bar in it is no end of the cell. */
+const cell = (x: string) => x.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+const tableMd = (b: Block) => grid((b.children ?? []).map((r) => ((r as unknown as { table_row: { cells: RichText[] } }).table_row.cells ?? []).map((c) => cell(outline(c)))));
+const dbMd = (b: Block) => { if (!isDb(b)) return ""; const { title, database: db } = b.child_database, cols = Object.keys(db.schema.properties); return (title ? `**${title}**\n\n` : "") + grid([cols, ...db.rows.map((r) => cols.map((k) => propText(r.properties[k])))].map((r) => r.map(cell))); };
 const marker = (b: Block, n: number): string => {
   const t = outline((b as unknown as Record<string, { rich_text?: RichText }>)[b.type]?.rich_text);
   switch (b.type) {

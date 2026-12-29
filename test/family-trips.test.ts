@@ -160,10 +160,13 @@ it("a field visit: the signature keeps its day through a later edit, and a copy 
 it("a meeting's action items: added inside it, open ones from every meeting together, the first due on top", async () => {
   const a = open(shipped("meeting-notes"), { meetings: [{ id: "m", title: "Sync", date: day(0), type: "Team", notes: "" }] });
   await a.act("edit", { id: "m" });
-  for (const [name, due] of [["Later", day(9)], ["First", day(1)]]) { await a.set("/ui/ai", { name, who: "Ana", due }); await a.act("ai_add"); }
+  for (const [name, due] of [["Later", day(9)], ["First", day(1)]]) { await a.set("/ui/todo", { name, who: "Ana", due }); await a.act("ai_add"); }
   expect(a.rows("view/aiopen").map((r) => [r.name, r.parent])).toEqual([["First", "m"], ["Later", "m"]]);
   await a.act("ai_tick", { id: a.rows("view/aiopen")[0].id, v: false });
   expect(a.rows("view/aiopen").map((r) => r.name)).toEqual(["Later"]);
+  await a.set("/ui/ai", "An answer"); expect(a.at("/ui/todo/name")).toBe(""); // the AI's answer has a place of its own
+  await a.set("/draft/notes", "Ship it"); await a.act("ai_send");
+  expect(String(a.native.at(-1)![1]).split("\n").map((l) => l.replace(/ · .*/, ""))).toEqual(["Sync", "", "Ship it", "", "Action items", "• Later", "✓ First"]);
   clean(a);
 });
 

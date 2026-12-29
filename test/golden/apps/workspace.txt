@@ -1,7 +1,7 @@
 # workspace — Workspace
 
 ## data
-start #174d155b92 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object ui:object $me:object view:object
+start #f51034fd17 tasks:[4] events:[3] people:[3] ledger:[4] columns:[3] ws:object ui:object $me:object view:object
 computed /view/ws/open = 3
 computed /view/ws/byStage = [{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
 computed /view/ws/byCat = [{"label":"Events","value":645},{"label":"Tools","value":90}]
@@ -12,6 +12,14 @@ computed /view/ws/notes = [{"archived":false,"at":"2026-12-12T08:00:00","body":"
 computed /view/ws/people = 3
 computed /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#060e0c33f7
 computed /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
+computed /view/ws/tasks = [{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#ea53d90260
+computed /view/ws/done = [{"due":"2026-12-10","id":"k3","owner":"Mei","points":…#97299a281f
+computed /view/ws/points = [{"label":"Ana","value":4},{"label":"Raj","value":2}]
+computed /view/ws/next = [{"date":"2026-12-16","id":"e1","mins":30,"notes":"Dai…#984aeba56f
+computed /view/ws/past = []
+computed /view/ws/ahead = [{"date":"2026-12-16","id":"e1","mins":30,"notes":"Dai…#984aeba56f
+computed /view/ws/persons = [{"company":"Studio Nine","email":"ana@example.com","i…#888d9192c0
+computed /view/ws/ledger = [{"amount":45,"cat":"Events","date":"2026-12-09","id":…#51c673728f
 reload same; reopen same
 without /tasks: filled
 migrate 0→1: /$golden = 49; /$version = 1
@@ -58,21 +66,32 @@ newer data kept: 2
       DateTimeInput#ta_d label="Due" enableDate=true value=""
       Button#ta_b action=ws_task_add{} variant="primary"
         Text#ta_b_t text="Add"
-    Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
+      Button#ta_c action=ws_task_stop{} variant="borderless" visible=false
+        Text#ta_c_t text="Cancel"
+    Board#tb data=[{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#d635fda298 columns=[{"label":"Todo","name":"Todo","value":"Todo"},{"label…#7456f6c682 field="stage" titleKey="title" labels=["priority"] assignee="owner" due="due" open={"event":{"context":{},"name":"ws_task_edit"}} @accessibility={"label":"Task board: drag a card to another column"}
     List#tr item={"view":"tr_r"}
-      rows /tasks ×4
+      rows /view/ws/tasks ×3
         Row#tr_r align="center"
-          Text#tr_n text="Plan the launch" weight=1
+          Column#tr_nc weight=1
+            Text#tr_n text="Plan the launch"
+            Text#tr_nm variant="caption" text="Ana · Fri, Dec 18"
           Button#tr_d action=ws_task_done{"id":"k1"} variant="borderless"
             Text#tr_d_t text="Done"
-          Button#tr_u action=ws_task_up{"id":"k1"} variant="borderless"
-            Text#tr_u_t text="Up"
+          Button#tr_e action=ws_task_edit{"id":"k1"} variant="borderless"
+            Text#tr_e_t text="Edit"
           Button#tr_x action=ws_task_del{"id":"k1"} variant="borderless"
             Text#tr_x_t text="Remove"
-        … 3 more rows #987073b988
+        … 2 more rows #ac3ab9ca2d
+    Disclosure#td title="Done" visible=true
+      List#td_l item={"sub":"owner","title":"title"} tap=false
+        rows /view/ws/done ×1
+          item title=["Book the venue"] sub=["Mei"]
+        action "Open again" action=ws_task_open{"id":"k3"}
+        action "Remove" action=ws_task_del{"id":"k3"}
     Chart#tc title="Tasks by stage" data=[{"label":"Doing","value":1},{"label":"Todo","value":2…#f7cfb61854
     Button#tn action=ws_task_count{}
       Text#tn_t text="Count points by owner"
+    Chart#tp title="Points of open tasks, by owner" data=[{"label":"Ana","value":4},{"label":"Raj","value":2}] visible=false
 
 ## screen ws_cal
   Column#root
@@ -86,19 +105,25 @@ newer data kept: 2
       TextField#ca_t label="Title" variant="shortText" value=""
       DateTimeInput#ca_d label="Date" enableDate=true value=""
       TextField#ca_h label="Time" variant="shortText" value="09:00"
+      TextField#ca_p label="Place" variant="shortText" value=""
       Button#ca_b action=ws_event_add{} variant="primary"
         Text#ca_b_t text="Add"
     List#cl item={"view":"cl_r"}
-      rows /events ×3
+      rows /view/ws/ahead ×3
         Row#cl_r align="center"
-          Text#cl_n text="Team stand-up" weight=1
-          Button#cl_p action=ws_event_phone{"id":"e1"} variant="borderless"
+          Column#cl_nc weight=1
+            Text#cl_n text="Team stand-up"
+            Text#cl_nm variant="caption" text="Wed, Dec 16 · 09:30 · Room 2"
+          Button#cl_p action=ws_event_phone{"date":"2026-12-16","id":"e1","mins":30,"plac…#3b2ed84ad3 variant="borderless" visible=true
             Text#cl_p_t text="To my calendar"
-          Button#cl_g action=ws_event_dir{"id":"e1"} variant="borderless"
+          Button#cl_g action=ws_event_dir{"id":"e1","place":"Room 2"} variant="borderless" visible=true
             Text#cl_g_t text="Directions"
           Button#cl_x action=ws_event_del{"id":"e1"} variant="borderless"
             Text#cl_x_t text="Remove"
-        … 2 more rows #e3976505c4
+        … 2 more rows #76d83f4e7d
+    Disclosure#cpast title="Past, or without a day" visible=false
+      List#cpast_l item={"meta":["date","place"],"title":"title"} tap=false
+        rows /view/ws/past ×0
     Row#cp align="center"
       Button#cp_r action=ws_event_read{}
         Text#cp_r_t text="Read phone calendar"
@@ -106,7 +131,7 @@ newer data kept: 2
         Text#cp_o_t text="Share .ics"
       Button#cp_i action=ws_ics_in{}
         Text#cp_i_t text="Read .ics file"
-    Text#cf text="On the phone calendar" variant="caption"
+    Text#cf text="On the phone calendar" variant="caption" visible=false
     List#cx item={"view":"cx_r"}
       rows /ws/found ×0
 
@@ -116,24 +141,37 @@ newer data kept: 2
       Button#b_back action=back{} variant="borderless" @accessibility={"label":"Back"}
         Icon#b_back_i name="arrow-left"
       Text#title text="# People" weight=1
+    TextField#psq label="Search" variant="shortText" value="" visible=false
     List#pl item={"view":"pl_r"}
-      rows /people ×3
+      rows /view/ws/persons ×3
         Column#pl_r
           Text#pl_n text="Ana Torres"
+          Text#pl_o variant="caption" text="Studio Nine · +1 555 0101 · ana@example.com"
           Row#pl_k align="center"
-            Button#pl_s action=ws_person_show{"id":"c1"} variant="borderless"
+            Button#pl_s action=ws_person_show{"email":"ana@example.com","id":"c1","name":"A…#f2054c57a8 variant="borderless"
               Text#pl_s_t text="Card"
-            Button#pl_c action=ws_person_call{"id":"c1"} variant="borderless"
+            Button#pl_c action=ws_person_call{"id":"c1","phone":"+1 555 0101"} variant="borderless" visible=true
               Text#pl_c_t text="Call"
-            Button#pl_m action=ws_person_mail{"id":"c1"} variant="borderless"
+            Button#pl_m action=ws_person_mail{"email":"ana@example.com","id":"c1"} variant="borderless" visible=true
               Text#pl_m_t text="Email"
+            Button#pl_e action=ws_person_edit{"id":"c1"} variant="borderless"
+              Text#pl_e_t text="Edit"
             Button#pl_x action=ws_person_del{"id":"c1"} variant="borderless"
               Text#pl_x_t text="Remove"
-        … 2 more rows #b77d8cde6c
-    Button#pb action=ws_person_pick{} variant="primary"
+        … 2 more rows #50a112df56
+    QR#pq value="BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD" size=160 visible=false
+    Text#pqt text=": scan this with a phone camera to keep the contact" variant="caption" visible=false
+    Column#pf
+      TextField#pf_name label="Name" variant="shortText" value=""
+      TextField#pf_phone label="Phone" variant="phone" value=""
+      TextField#pf_email label="Email" variant="email" value=""
+      TextField#pf_company label="Company" variant="shortText" value=""
+      Button#pf_b action=ws_person_save{} variant="primary"
+        Text#pf_b_t text="Add"
+      Button#pf_c action=ws_person_stop{} variant="borderless" visible=false
+        Text#pf_c_t text="Cancel"
+    Button#pb action=ws_person_pick{}
       Text#pb_t text="Add from my contacts"
-    QR#pq value="BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD" size=160
-    Text#pqt text="Show a card and scan it to add the person" variant="caption"
 
 ## screen ws_money
   Column#root
@@ -149,18 +187,23 @@ newer data kept: 2
     Column#ma
       TextField#ma_n label="What" variant="shortText" value=""
       TextField#ma_a label="Amount" variant="number" value=0
+      ChoicePicker#ma_k label="Kind" displayStyle="chips" variant="mutuallyExclusive" value=["Expense"] options=[{"label":"Expense","value":"Expense"},{"label":"Incom…#b54e821d77
+      TextField#ma_c label="Category" variant="shortText" value="" suggest=[{"amount":2400,"cat":"Work","date":"2026-12-01","id":…#06cd6289d3 suggestKey="cat"
       Button#ma_b action=ws_money_add{} variant="primary"
         Text#ma_b_t text="Add"
     List#ml item={"view":"ml_r"}
-      rows /ledger ×4
+      rows /view/ws/ledger ×4
         Row#ml_r align="center"
-          Text#ml_n text="Client retainer" weight=1
-          Text#ml_a text="2400"
-          Button#ml_x action=ws_money_del{"id":"m1"} variant="borderless"
+          Column#ml_nc weight=1
+            Text#ml_n text="Printing"
+            Text#ml_nm variant="caption" text="Wed, Dec 9 · Events"
+          Text#ml_a text="−45.00"
+          Button#ml_x action=ws_money_del{"id":"m4"} variant="borderless"
             Text#ml_x_t text="Remove"
-        … 3 more rows #f5bb2518e3
+        … 3 more rows #a70b04bd5c
     Button#ms action=ws_money_script{}
       Text#ms_t text="Work out totals"
+    Text#mst visible=false text="4 entries · in 2,400.00 · out 735.00 · this month out 735.00"
 
 ## screen ws_share
   Column#root
@@ -205,77 +248,121 @@ ws_dictate button={} native=[["dictate",null]]
   /ws/doc = " two lattes and a croissant"
   /ws/heard = "two lattes and a croissant"
 ws_drop button={} native=[["dropFile",{}]]
-  headless ok "Done" #6a6ce65afc
+  headless ok "Done" #5e7406c78b
 ws_event_add button={} toast=["Add a title"]
-  headless ok "Add a title" #6a6ce65afc
+  headless ok "Add a title" #5e7406c78b
 ws_event_del button={"id":"e1"}
   /events = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
+  /view/ws/ahead = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
   /view/ws/ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//C…#ab26a73b4a
-  headless ok "There was nothing to remove" #6a6ce65afc
-ws_event_dir button={"id":"e1"} native=[["navigate",{}]]
-ws_event_phone button={"id":"e1"} native=[["addEvent",{"at":"T"}]]
+  /view/ws/next = [{"date":"2026-12-17","id":"e2","mins":60,"notes":"Bri…#bef1b37dd7
+  headless ok "There was nothing to remove" #5e7406c78b
+ws_event_dir button={"id":"e1","place":"Room 2"} native=[["navigate",{"to":"Room 2"}]]
+ws_event_phone button={"date":"2026-12-16","id":"e1","mins":30,"place":"Room 2","tim…#3b2ed84ad3 native=[["addEvent",{"at":"2026-12-16T09:30","minutes":30,"place":"Room 2","title":"Team stand-up"}]]
 ws_event_read button={} toast=["Phone calendar read"] native=[["events",{"back":0,"days":14}]]
-  headless ok "Phone calendar read" #6a6ce65afc
+  headless ok "Phone calendar read" #5e7406c78b
 ws_files button={} native=[["folder",{"path":""}]]
-  headless ok "Done" #6a6ce65afc
+  headless ok "Done" #5e7406c78b
 ws_ics_in button={} toast=["No file picked"] native=[["pickFile",{"text":true}]]
   /ws/picked/name = "a.pdf"
   /ws/picked/size = 1200
   /ws/picked/uri = "file:///docs/a.pdf"
 ws_ics_out button={} native=[["shareFile",{"mime":"text/calendar","name":"workspace.ics","text":"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Utopia//Calendar//EN\r\nCALSC…#c67084b315
-ws_mail button={} native=[["email",{"body":"","subject":"Workspace summary"}]]
+ws_mail button={} native=[["email",{"subject":"Workspace summary","text":""}]]
 ws_money_add button={} toast=["Enter an amount"]
-  headless ok "Enter an amount" #6a6ce65afc
-ws_money_del button={"id":"m1"}
-  /ledger = [{"amount":600,"cat":"Events","date":"2026-12-05","id"…#d95259d9a6
-  /view/ws/in = 0
-  /view/ws/net = -735
-  headless ok "There was nothing to remove" #6a6ce65afc
-ws_money_script button={} toast=["Totals worked out"] native=[["tool",{"id":"data.stats","input":{"field":"amount","rows":[{"amount":2400,"cat":"Work","date":"2026-12-01","id":"m1","kind":"Income","name"…#4499e0fbd9
-  headless ok "Totals worked out" #6a6ce65afc
+  headless ok "Enter an amount" #5e7406c78b
+ws_money_del button={"id":"m4"}
+  /ledger = [{"amount":2400,"cat":"Work","date":"2026-12-01","id":…#7405d835ef
+  /view/ws/byCat/0/value = 600
+  /view/ws/ledger = [{"amount":90,"cat":"Tools","date":"2026-12-06","id":"…#e6fe67568a
+  /view/ws/net = 1710
+  /view/ws/out = 690
+  headless ok "There was nothing to remove" #5e7406c78b
+ws_money_script button={} native=[["tool",{"id":"data.stats","input":{"field":"amount","rows":[{"amount":2400,"cat":"Work","date":"2026-12-01","id":"m1","kind":"Income","name"…#4499e0fbd9
+  /ui/stats = true
+  headless ok "Done" #57a4c8d8b3
 ws_open button={"to":"ws_tasks"} →ws_tasks
-  headless ok "Done" #6a6ce65afc
+  headless ok "Done" #5e7406c78b
 ws_paste button={} native=[["paste",null]]
 ws_pdf button={} native=[["pdf",{"text":"Open tasks: 3\nNet money: 1665\n\n","title":"Workspace summary"}]]
-ws_person_call button={"id":"c1"} native=[["call",{}]]
+ws_person_call button={"id":"c1","phone":"+1 555 0101"} native=[["call",{"phone":"+1 555 0101"}]]
 ws_person_del button={"id":"c1"}
   /people = [{"company":"Studio Nine","email":"raj@example.com","i…#765493d66c
   /view/ws/people = 2
-  headless ok "There was nothing to remove" #6a6ce65afc
-ws_person_mail button={"id":"c1"} native=[["email",{"subject":"Hello"}]]
+  /view/ws/persons = [{"company":"Harbour Grill","email":"mei@example.com",…#f93c25a33c
+  headless ok "There was nothing to remove" #5e7406c78b
+ws_person_edit button={"id":"c1"}
+  /ui/p/company = "Studio Nine"
+  /ui/p/email = "ana@example.com"
+  /ui/p/id = "c1"
+  /ui/p/name = "Ana Torres"
+  /ui/p/phone = "+1 555 0101"
+  /ui/row = {"company":"Studio Nine","email":"ana@example.com","id…#a53612eb9b
+  headless ok "Done" #5e7406c78b
+ws_person_mail button={"email":"ana@example.com","id":"c1"} native=[["email",{"subject":"Hello","to":"ana@example.com"}]]
 ws_person_pick button={} native=[["pickContact",null]]
   /people = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#98730dffeb
   /view/ws/people = 4
+  /view/ws/persons = [{"at":"2026-03-14T15:09:26.000Z","company":"","email"…#edaebbc744
   /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ada Lovelace\nTEL:+15550…#b2e72c168e
   /ws/contact/email = "ada@example.com"
   /ws/contact/name = "Ada Lovelace"
   /ws/contact/phone = "+15550100"
-ws_person_show button={"id":"c1"}
-  headless ok "Done" #a524a88daa
+ws_person_save button={} toast=["Add a name"]
+  headless ok "Add a name" #5e7406c78b
+ws_person_show button={"email":"ana@example.com","id":"c1","name":"Ana Torres","phone":"+1 555 0101"}
+  /view/ws/vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Ana Torres\nTEL:+1 555 0…#a177784049
+  /ws/contact/email = "ana@example.com"
+  /ws/contact/name = "Ana Torres"
+  /ws/contact/phone = "+1 555 0101"
+  headless ok "Done" #1aa2fc534c
+ws_person_stop button={}
+  headless ok "Done" #5e7406c78b
 ws_task_add button={} toast=["Add a title"]
-  headless ok "Add a title" #6a6ce65afc
-ws_task_count button={} toast=["Points counted"] native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
-  headless ok "Points counted" #6a6ce65afc
+  headless ok "Add a title" #5e7406c78b
+ws_task_count button={} native=[["tool",{"id":"data.group","input":{"by":"owner","field":"points","op":"sum","rows":[{"due":"2026-12-18","id":"k1","owner":"Ana","points":3,"…#b1613e875a
+  /ui/pts = true
+  headless ok "Done" #0f0cb22ad3
 ws_task_del button={"id":"k1"}
   /tasks = [{"due":"2026-12-20","id":"k2","owner":"Raj","points":…#d239815d8f
   /view/ws/byStage = [{"label":"Todo","value":2},{"label":"Done","value":1}]
   /view/ws/open = 2
-  headless ok "There was nothing to remove" #6a6ce65afc
+  /view/ws/points/0/value = 1
+  /view/ws/tasks = [{"due":"2026-12-19","id":"k4","owner":"Ana","points":…#c97f468c5b
+  headless ok "There was nothing to remove" #5e7406c78b
 ws_task_done button={"id":"k1"} toast=["Done"]
   /tasks/0/stage = "Done"
   /view/ws/byStage = [{"label":"Done","value":2},{"label":"Todo","value":2}]
+  /view/ws/done = [{"due":"2026-12-18","id":"k1","owner":"Ana","points":…#10efa6044a
   /view/ws/open = 2
+  /view/ws/points/0/value = 1
+  /view/ws/tasks = [{"due":"2026-12-19","id":"k4","owner":"Ana","points":…#c97f468c5b
   headless refused "Workspace: What it was to change isn't there, so nothing changed"
-ws_task_edit args={} toast=["Drag the card to change its column"]
-  headless ok "Drag the card to change its column" #6a6ce65afc
-ws_task_up button={"id":"k1"}
+ws_task_edit button={"id":"k1"}
+  /ui/row = {"due":"2026-12-18","id":"k1","owner":"Ana","points":3…#b809ed68dd
+  /ui/task = "k1"
+  /ws/t/due = "2026-12-18"
+  /ws/t/owner = "Ana"
+  /ws/t/title = "Plan the launch"
+  headless ok "Done" #5e7406c78b
+ws_task_open button={"id":"k3"}
+  /tasks/2/stage = "Todo"
+  /view/ws/byStage = [{"label":"Doing","value":1},{"label":"Todo","value":3}]
+  /view/ws/done = []
+  /view/ws/open = 4
+  /view/ws/points = [{"label":"Mei","value":1},{"label":"Ana","value":4},{…#855ed6298e
+  /view/ws/tasks = [{"due":"2026-12-10","id":"k3","owner":"Mei","points":…#61478a7091
   headless refused "Workspace: What it was to change isn't there, so nothing changed"
+ws_task_stop button={}
+  headless ok "Done" #5e7406c78b
 ws_toggle_edit button={}
   /ws/edit = true
-  headless ok "Done" #0bb6094914
+  headless ok "Done" #a7c91ba249
 
-## expressions ×38
-{"@call":"concat","args":{"values":[{"@pat…#db0d37c2eb → "T"
+## expressions ×81
+{"@call":"concat","args":{"values":[{"@cal…#10d6b54aa9 → "−NaN"
+{"@call":"concat","args":{"values":[{"@cal…#9a4a003ab2 → "4 entries · in 2,400.00 · out 735.00 · this month out 735.00"
+{"@call":"concat","args":{"values":[{"@pat…#70a7d3212b → "T09:00"
 {"@call":"concat","args":{"values":[{"@pat…#cb4fda6964 → " "
 {"@call":"eq","args":{"a":{"@path":"/$even…#f69b13fc93 → false
 {"@call":"eq","args":{"a":{"@path":"/$even…#83c7baa374 → false
@@ -287,25 +374,66 @@ ws_toggle_edit button={}
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"people"}} → false
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"share"}} → false
 {"@call":"eq","args":{"a":{"@path":"k"},"b":"tasks"}} → false
+{"@call":"filter","args":{"above":{"date":…#d44cca9796 → [{"date":"2026-12-16","id":"e1","mins":30,"not…#984aeba56f
+{"@call":"filter","args":{"list":{"@path":…#dde67e462b → [{"due":"2026-12-10","id":"k3","owner":"Mei","…#97299a281f
+{"@call":"find","args":{"id":{"@path":"/$e…#72adf9e0fe → null
+{"@call":"find","args":{"id":{"@path":"/$e…#7dcf2b70ec → null
 {"@call":"first","args":{"value":{"@path":"/ui/span"}}} → "3"
 {"@call":"first","args":{"value":{"@path":"/ws/m/kind"}}} → "Expense"
-{"@call":"formatString","args":{"value":"${amount}"}} → ""
+{"@call":"formatString","args":{"value":"$…#e848bbcc1b → ": scan this with a phone camera to keep the contact"
 {"@call":"formatString","args":{"value":"B…#49d7c72c9b → "BEGIN:VCARD\nVERSION:3.0\nFN:\nTEL:\nEMAIL:\nEND:VCARD"
 {"@call":"formatString","args":{"value":"O…#db127f9cfd → "Open tasks: 3\nNet money: 1665\n\n"
 {"@call":"groupCount","args":{"field":"sta…#6e9bd6057f → [{"label":"Doing","value":1},{"label":"Todo","…#f7cfb61854
 {"@call":"groupSum","args":{"by":"cat","fi…#f7a38d366e → [{"label":"Events","value":645},{"label":"Tools","value":90}]
+{"@call":"groupSum","args":{"by":"owner","…#2a6b2dee8c → [{"label":"Ana","value":4},{"label":"Raj","value":2}]
+{"@call":"gt","args":{"a":{"@call":"length…#73a3b94317 → false
 {"@call":"gt","args":{"a":{"@path":"/view/ws/open"},"b":0}} → true
 {"@call":"if","args":{"condition":{"@call"…#be28101deb → "3 events"
 {"@call":"if","args":{"condition":{"@call"…#fcc5cdb92a → "4 entries"
 {"@call":"if","args":{"condition":{"@call"…#42b8b06c9c → "3 people"
 {"@call":"if","args":{"condition":{"@call"…#70815d0c1c → "3 open"
+{"@call":"if","args":{"condition":{"@call"…#719e7d9a29 → "Add"
+{"@call":"if","args":{"condition":{"@call"…#925a596199 → ""
+{"@call":"if","args":{"condition":{"@call"…#b665170ded → ""
+{"@call":"if","args":{"condition":{"@call"…#9dcd3e5fbf → ""
+{"@call":"if","args":{"condition":{"@call"…#0ecdc1fe0f → ""
+{"@call":"if","args":{"condition":{"@call"…#83b260f090 → ""
+{"@call":"if","args":{"condition":{"@call"…#f28d6c3a38 → ""
+{"@call":"if","args":{"condition":{"@call"…#485b10682b → ""
+{"@call":"if","args":{"condition":{"@call"…#5976fd3cdc → ""
+{"@call":"if","args":{"condition":{"@call"…#d7d863f6f4 → "Add"
+{"@call":"if","args":{"condition":{"@call"…#a4da8e47ba → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#1d994a9291 → "Expense"
 {"@call":"importIcs","args":{"date":"date"…#52e14c4d90 → {"events":[{"date":"2026-12-16","id":"e1","min…#84a8b6222c
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/p/id"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/p/name"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/task"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#6880be9fe9 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ws/e/title"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#2594e41e5b → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ws/t/title"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#d87ed1e8d6 → ""
+{"@call":"join","args":{"list":{"@call":"p…#eeb7d9191a → ""
+{"@call":"join","args":{"list":{"@call":"p…#18f7d98d89 → ""
+{"@call":"join","args":{"list":{"@call":"p…#4d853723b7 → ""
 {"@call":"length","args":{"value":{"@path":"/people"}}} → 3
 {"@call":"not","args":{"value":{"@call":"g…#a2421faf3b → true
+{"@call":"not","args":{"value":{"@call":"i…#f420715967 → false
+{"@call":"not","args":{"value":{"@call":"i…#56752f6781 → false
+{"@call":"not","args":{"value":{"@call":"i…#05cb27c43b → false
+{"@call":"not","args":{"value":{"@call":"i…#3a7505aad2 → true
+{"@call":"not","args":{"value":{"@call":"i…#eb2124e7fa → false
+{"@call":"not","args":{"value":{"@call":"i…#75b0e8cafd → false
+{"@call":"not","args":{"value":{"@call":"i…#546690092e → false
+{"@call":"not","args":{"value":{"@call":"i…#59a93b0cc8 → false
+{"@call":"not","args":{"value":{"@call":"i…#0ff8f9fa03 → false
+{"@call":"not","args":{"value":{"@call":"i…#2bd697b4e6 → false
+{"@call":"not","args":{"value":{"@call":"i…#c876163d80 → false
+{"@call":"sort","args":{"by":"date","desc"…#34911336c7 → []
+{"@call":"sort","args":{"by":"date","desc"…#7f3f726064 → [{"amount":45,"cat":"Events","date":"2026-12-0…#51c673728f
+{"@call":"sort","args":{"by":"date","list"…#9e788de3e3 → [{"date":"2026-12-16","id":"e1","mins":30,"not…#984aeba56f
+{"@call":"sort","args":{"by":"due","list":…#67cc673222 → [{"due":"2026-12-18","id":"k1","owner":"Ana","…#ea53d90260
+{"@call":"sort","args":{"by":"name","list"…#d9fc8dd318 → [{"company":"Studio Nine","email":"ana@example…#888d9192c0
 {"@call":"sub","args":{"a":{"@call":"lengt…#143c339549 → 3
 {"@call":"sub","args":{"a":{"@path":"/view…#4dc67e6dfc → 1665
 {"@call":"sum","args":{"field":"amount","l…#9aa30bb351 → 735

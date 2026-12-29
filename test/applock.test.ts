@@ -23,6 +23,7 @@ vi.doMock("@utopia/sync/store", () => ({ openFolder: async () => folder }));
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => cur.store.get(k) ?? null, setItem: (k: string, v: string) => void cur.store.set(k, String(v)), removeItem: (k: string) => void cur.store.delete(k), clear: () => cur.store.clear() } });
 globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
 
+vi.doMock("expo-router", () => ({ router: { push: () => undefined, replace: () => undefined } }));
 const { library, native } = await import("@utopia/device/device");
 const { comeOver } = await import("@utopia/device/startOver");
 const { sealedStore, storeKey } = await import("@utopia/sync/sealed");
@@ -73,6 +74,23 @@ describe("a locked app's data", () => {
     expect(JSON.stringify(library.snapshot())).not.toMatch(/Morning run|Stretch/);
     expect(await unlock("habits", "Habits")).toBe(true);
     expect((library.data("habits")!.habits as { name: string }[]).map((h) => h.name)).toEqual(["Morning run", "Read", "Stretch"]);
+  });
+
+  it("what it left in the inbox before it was locked shows only that it is closed", async () => {
+    await import("../src/shell/sys/inbox"); await import("../src/shell/sys/share");
+    const { scope } = await import("../src/shell/capabilities"), { addRequest } = await import("../src/shell/sys/requests"), { ask } = await import("@utopia/sync/requests");
+    const box = scope(["inbox"], true), see = async () => (await box.warm(), JSON.stringify(box.state()));
+    addRequest(ask({ id: "q", app: "habits", record: "a", from: "Sam", at: 1, base: { name: "x" }, change: { name: "Asked words" } }));
+    await scope(["share.save"], true).run("share.save", { app: "habits", key: "habits" }, { text: "Shared words" });
+    library.note({ app: "habits", title: "Reminder words", body: "Rang words", src: { kind: "reminder" } });
+    library.note({ app: "habits", title: "Two devices changed Habits", body: "Both versions are kept." });
+    cur.store.set("utopia:reminders", JSON.stringify([{ app: "habits", id: "r", title: "Later words", body: "", start: Date.now() + 9e6, at: Date.now() + 9e6, v: "1" }]));
+    const words = [/Asked words/, /Shared words/, /Reminder words/, /Later words/];
+    for (const x of words) expect(await see(), "control").toMatch(x);
+    await library.setLock("habits", true);
+    relock();
+    for (const x of words) expect.soft(await see()).not.toMatch(x);
+    expect(await see()).toContain("Two devices changed Habits");
   });
 
   const during = (f: () => void) => (m.during = () => { m.during = () => undefined; f(); }), names = () => (library.data("habits")!.habits as { name: string }[]).map((h) => h.name);
@@ -284,6 +302,18 @@ describe("while locked, nothing else reads it", () => {
 });
 
 describe("relock", () => {
+  it("a full storage doesn't keep the person out, and the app still counts as open for the next relock", async () => {
+    await library.setLock("habits", true);
+    relock();
+    A.store.set("utopia:watchBase:habits", JSON.stringify(mine)); // a copy from before the lock, to be sealed at this unlock
+    const set = localStorage.setItem;
+    localStorage.setItem = () => { throw new Error("full"); };
+    try { expect(await unlock("habits")).toBe(true); } finally { localStorage.setItem = set; }
+    expect(library.data("habits")).toEqual(mine);
+    relock();
+    expect(await unlock("habits")).toBe(true);
+    expect(A.store.get("utopia:watchBase:habits")).not.toContain("Morning run"); // the next one sealed it
+  });
   it("locks again after 5 minutes in the background (a setting), and on coming back after that", async () => {
     vi.useFakeTimers();
     await library.setLock("habits", true);
@@ -301,6 +331,11 @@ describe("relock", () => {
     await unlock("habits", "Habits");
     go("background");
     vi.setSystemTime(Date.now() + 6 * 6e4); // the phone slept: no timer ran
+    go("active");
+    expect(isShut("habits")).toBe(true);
+    await unlock("habits", "Habits");
+    go("background");
+    vi.setSystemTime(Date.now() - 864e5); // and its clock was set back meanwhile: nothing says how long it was, so it locks
     go("active");
     expect(isShut("habits")).toBe(true);
     setRelockMin(1);

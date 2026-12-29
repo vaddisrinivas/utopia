@@ -5,6 +5,7 @@ import { LANG_KEY } from "../strings";
 import { command } from "../commands";
 import "./nav";
 import { ops } from "../capabilities";
+import { UserError } from "@utopia/util/say";
 import { choose, pills } from "./kit";
 import { accept, ask, decline, Request } from "@utopia/sync/requests";
 
@@ -22,12 +23,16 @@ export const now = (what: string) => {
 export const pick = (what: string, keys: readonly string[], label: (k: string) => string) => pills(what, keys, now(what), label);
 export const lang = () => globalThis.localStorage.getItem(LANG_KEY) ?? "device";
 
+/** A command whose failure is said: an action that throws is toasted. */
+const run = async (id: string, p: Record<string, unknown>) => { const r = await command(id, p); if (!r.ok) throw new UserError(r.text); return r; };
+
 ops("settings", {
   set: ["Change a look, accessibility or language pref (mode accent density font pack look scale contrast motion speed style target eink lang digits); it saves and reloads Utopia", "what:string v:string", (a) => {
     const what = String(a.what), v = String(a.v);
-    if (what === "digits") return command("set_digits", { on: v === "native" });
-    if (what === "calendar") return command("set_calendar", { value: v });
-    if (what === "lang") return v !== lang() && command("set_language", { value: v });
+    if (what === "digits") return run("set_digits", { on: v === "native" });
+    if (what === "calendar") return run("set_calendar", { value: v });
+    if (what === "lang") return v !== lang() && run("set_language", { value: v });
+    if (what === "pack") return v !== now(what) && run("set_theme_pack", { value: v });
     if (!PREFS[what]) throw new Error(`No setting ${what}`);
     return choose(PREFS[what][0], v, now(what), look.has(what) ? "Appearance changed" : "Accessibility changed");
   }],

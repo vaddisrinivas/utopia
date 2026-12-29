@@ -103,21 +103,37 @@
       "@call": "filter",
       "args": {
        "list": {
-        "@path": "/view/main"
-       },
-       "search": {
-        "@path": "/ui/q"
-       },
-       "where": {
-        "quality": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/f"
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/view/main"
+         },
+         "search": {
+          "@path": "/ui/q"
+         },
+         "where": {
+          "quality": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/f"
+            }
+           }
           }
          }
         }
-       }
+       },
+       "search": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/ft"
+         }
+        }
+       },
+       "only": [
+        "tags"
+       ]
       }
      },
      "by": "date",
@@ -2405,6 +2421,30 @@
      "b": 0.25
     }
    },
+   "/view/d/slept": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@path": "/draft/nap"
+        },
+        {
+         "@path": "/draft/own"
+        }
+       ]
+      }
+     },
+     "then": {
+      "@path": "/draft/hours"
+     },
+     "else": {
+      "@path": "/view/d/hours"
+     }
+    }
+   },
    "/view/d/bedm": {
     "@call": "if",
     "args": {
@@ -2704,7 +2744,7 @@
               "@call": "gt",
               "args": {
                "a": {
-                "@path": "/draft/hours"
+                "@path": "/view/d/slept"
                },
                "b": {
                 "@path": "/cfg/goal"
@@ -2716,7 +2756,7 @@
               "@call": "div",
               "args": {
                "a": {
-                "@path": "/draft/hours"
+                "@path": "/view/d/slept"
                },
                "b": {
                 "@path": "/cfg/goal"
@@ -3030,6 +3070,35 @@
      }
     },
     {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/last/bed"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/bed",
+       "to": {
+        "@path": "/view/last/bed"
+       }
+      },
+      {
+       "set": "/draft/wake",
+       "to": {
+        "@path": "/view/last/wake"
+       }
+      }
+     ]
+    },
+    {
      "go": "add"
     }
    ],
@@ -3049,18 +3118,51 @@
      }
     },
     {
-     "set": "/draft/hours",
-     "to": {
-      "@path": "/$event/hours"
-     }
-    },
-    {
      "set": "/draft/quality",
      "to": [
       {
        "@path": "/$event/quality"
       }
      ]
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/last/bed"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/bed",
+       "to": {
+        "@path": "/view/last/bed"
+       }
+      },
+      {
+       "set": "/draft/wake",
+       "to": {
+        "@path": "/view/last/wake"
+       }
+      }
+     ]
+    },
+    {
+     "set": "/draft/own",
+     "to": true
+    },
+    {
+     "set": "/draft/hours",
+     "to": {
+      "@path": "/$event/hours"
+     }
     },
     {
      "go": "add"
@@ -3099,7 +3201,7 @@
       "@call": "lt",
       "args": {
        "a": {
-        "@path": "/draft/hours"
+        "@path": "/view/d/slept"
        },
        "b": 0.1
       }
@@ -3112,246 +3214,297 @@
      "else": [
       {
        "if": {
-        "@call": "isEmpty",
+        "@call": "and",
         "args": {
-         "value": {
-          "@path": "/ui/editing"
-         }
+         "values": [
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/editing"
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/draft/nap"
+            }
+           }
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/main"
+              },
+              "where": {
+               "date": {
+                "@path": "/draft/date"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         ]
         }
        },
        "then": [
         {
-         "add": "/nights",
-         "top": true,
-         "item": {
-          "night": {
-           "@path": "/view/d/title"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "hours": {
-           "@path": "/draft/hours"
-          },
-          "quality": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/quality"
-            }
-           }
-          },
-          "rating": {
-           "@path": "/view/d/rating"
-          },
-          "score": {
-           "@path": "/view/d/score"
-          },
-          "bed": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": "",
-            "else": {
-             "@path": "/draft/bed"
-            }
-           }
-          },
-          "wake": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": "",
-            "else": {
-             "@path": "/draft/wake"
-            }
-           }
-          },
-          "bedm": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": 0,
-            "else": {
-             "@path": "/view/d/bedm"
-            }
-           }
-          },
-          "wakem": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": 0,
-            "else": {
-             "@path": "/view/d/wakem"
-            }
-           }
-          },
-          "caffeine": {
-           "@path": "/draft/caffeine"
-          },
-          "alcohol": {
-           "@path": "/draft/alcohol"
-          },
-          "screen": {
-           "@path": "/draft/screen"
-          },
-          "exercise": {
-           "@path": "/draft/exercise"
-          },
-          "stress": {
-           "@path": "/draft/stress"
-          },
-          "tags": {
-           "@path": "/view/d/tags"
-          },
-          "nap": {
-           "@path": "/draft/nap"
-          },
-          "note": {
-           "@path": "/draft/note"
-          }
-         }
+         "toast": "That night is logged already. Change the date, or open it in the list."
         }
        ],
        "else": [
         {
-         "patch": "/nights",
-         "id": {
-          "@path": "/ui/editing"
+         "if": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
          },
-         "with": {
-          "night": {
-           "@path": "/view/d/title"
-          },
-          "date": {
-           "@path": "/draft/date"
-          },
-          "hours": {
-           "@path": "/draft/hours"
-          },
-          "quality": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/draft/quality"
-            }
-           }
-          },
-          "rating": {
-           "@path": "/view/d/rating"
-          },
-          "score": {
-           "@path": "/view/d/score"
-          },
-          "bed": {
-           "@call": "if",
-           "args": {
-            "condition": {
+         "then": [
+          {
+           "add": "/nights",
+           "top": true,
+           "item": {
+            "night": {
+             "@path": "/view/d/title"
+            },
+            "date": {
+             "@path": "/draft/date"
+            },
+            "hours": {
+             "@path": "/view/d/slept"
+            },
+            "quality": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/quality"
+              }
+             }
+            },
+            "rating": {
+             "@path": "/view/d/rating"
+            },
+            "score": {
+             "@path": "/view/d/score"
+            },
+            "bed": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": "",
+              "else": {
+               "@path": "/draft/bed"
+              }
+             }
+            },
+            "wake": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": "",
+              "else": {
+               "@path": "/draft/wake"
+              }
+             }
+            },
+            "bedm": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": 0,
+              "else": {
+               "@path": "/view/d/bedm"
+              }
+             }
+            },
+            "wakem": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": 0,
+              "else": {
+               "@path": "/view/d/wakem"
+              }
+             }
+            },
+            "caffeine": {
+             "@path": "/draft/caffeine"
+            },
+            "alcohol": {
+             "@path": "/draft/alcohol"
+            },
+            "screen": {
+             "@path": "/draft/screen"
+            },
+            "exercise": {
+             "@path": "/draft/exercise"
+            },
+            "stress": {
+             "@path": "/draft/stress"
+            },
+            "tags": {
+             "@path": "/view/d/tags"
+            },
+            "nap": {
              "@path": "/draft/nap"
             },
-            "then": "",
-            "else": {
-             "@path": "/draft/bed"
+            "note": {
+             "@path": "/draft/note"
             }
            }
-          },
-          "wake": {
-           "@call": "if",
-           "args": {
-            "condition": {
+          }
+         ],
+         "else": [
+          {
+           "patch": "/nights",
+           "id": {
+            "@path": "/ui/editing"
+           },
+           "with": {
+            "night": {
+             "@path": "/view/d/title"
+            },
+            "date": {
+             "@path": "/draft/date"
+            },
+            "hours": {
+             "@path": "/view/d/slept"
+            },
+            "quality": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/draft/quality"
+              }
+             }
+            },
+            "rating": {
+             "@path": "/view/d/rating"
+            },
+            "score": {
+             "@path": "/view/d/score"
+            },
+            "bed": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": "",
+              "else": {
+               "@path": "/draft/bed"
+              }
+             }
+            },
+            "wake": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": "",
+              "else": {
+               "@path": "/draft/wake"
+              }
+             }
+            },
+            "bedm": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": 0,
+              "else": {
+               "@path": "/view/d/bedm"
+              }
+             }
+            },
+            "wakem": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/draft/nap"
+              },
+              "then": 0,
+              "else": {
+               "@path": "/view/d/wakem"
+              }
+             }
+            },
+            "caffeine": {
+             "@path": "/draft/caffeine"
+            },
+            "alcohol": {
+             "@path": "/draft/alcohol"
+            },
+            "screen": {
+             "@path": "/draft/screen"
+            },
+            "exercise": {
+             "@path": "/draft/exercise"
+            },
+            "stress": {
+             "@path": "/draft/stress"
+            },
+            "tags": {
+             "@path": "/view/d/tags"
+            },
+            "nap": {
              "@path": "/draft/nap"
             },
-            "then": "",
-            "else": {
-             "@path": "/draft/wake"
+            "note": {
+             "@path": "/draft/note"
             }
            }
-          },
-          "bedm": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": 0,
-            "else": {
-             "@path": "/view/d/bedm"
-            }
-           }
-          },
-          "wakem": {
-           "@call": "if",
-           "args": {
-            "condition": {
-             "@path": "/draft/nap"
-            },
-            "then": 0,
-            "else": {
-             "@path": "/view/d/wakem"
-            }
-           }
-          },
-          "caffeine": {
-           "@path": "/draft/caffeine"
-          },
-          "alcohol": {
-           "@path": "/draft/alcohol"
-          },
-          "screen": {
-           "@path": "/draft/screen"
-          },
-          "exercise": {
-           "@path": "/draft/exercise"
-          },
-          "stress": {
-           "@path": "/draft/stress"
-          },
-          "tags": {
-           "@path": "/view/d/tags"
-          },
-          "nap": {
-           "@path": "/draft/nap"
-          },
-          "note": {
-           "@path": "/draft/note"
+          }
+         ]
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "reset": "/draft"
+        },
+        {
+         "set": "/ui/editing",
+         "to": ""
+        },
+        {
+         "back": true
+        },
+        {
+         "toast": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "/draft/nap"
+           },
+           "then": "Nap saved",
+           "else": "Night saved"
           }
          }
         }
        ]
-      },
-      {
-       "native": "haptic"
-      },
-      {
-       "reset": "/draft"
-      },
-      {
-       "set": "/ui/editing",
-       "to": ""
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@path": "/draft/nap"
-         },
-         "then": "Nap saved",
-         "else": "Night saved"
-        }
-       }
       }
      ]
     }
@@ -3386,15 +3539,21 @@
      ]
     },
     {
-     "go": "add"
-    }
-   ],
-   "use_clock": [
-    {
-     "set": "/draft/hours",
+     "set": "/draft/own",
      "to": {
-      "@path": "/view/d/hours"
+      "@call": "neq",
+      "args": {
+       "a": {
+        "@path": "/draft/hours"
+       },
+       "b": {
+        "@path": "/view/d/hours"
+       }
+      }
      }
+    },
+    {
+     "go": "add"
     }
    ],
    "remove": [
@@ -4566,7 +4725,8 @@
        "exercise": false,
        "stress": false,
        "nap": false,
-       "note": ""
+       "note": "",
+       "own": false
       },
       "ui": {
        "q": "",
@@ -4599,7 +4759,10 @@
         "20"
        ],
        "nap_end": "",
-       "nap_mins": 0
+       "nap_mins": 0,
+       "ft": [
+        ""
+       ]
       },
       "view": {}
      },
@@ -4718,7 +4881,20 @@
         "#6366f1",
         "#8b5cf6"
        ],
-       "child": "hero_row"
+       "child": "hero_row",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "st_last",
@@ -4751,7 +4927,20 @@
         "st_last",
         "st_score",
         "st_debt"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "status",
@@ -4777,6 +4966,19 @@
          },
          "then": "mdi:alert",
          "else": "mdi:check-circle"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
         }
        }
       },
@@ -4938,7 +5140,20 @@
       {
        "id": "trend_card",
        "component": "Card",
-       "child": "trend"
+       "child": "trend",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "strend",
@@ -4952,7 +5167,20 @@
       {
        "id": "strend_card",
        "component": "Card",
-       "child": "strend"
+       "child": "strend",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "heat",
@@ -4967,12 +5195,38 @@
       {
        "id": "heat_card",
        "component": "Card",
-       "child": "heat"
+       "child": "heat",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "list_h",
        "component": "Text",
-       "text": "### Nights"
+       "text": "### Nights",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "filters",
@@ -5003,17 +5257,92 @@
          "label": "Poor",
          "value": "Poor"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "tagf",
+       "component": "ChoicePicker",
+       "displayStyle": "menu",
+       "label": "With",
+       "variant": "mutuallyExclusive",
+       "value": {
+        "@path": "/ui/ft"
+       },
+       "options": [
+        {
+         "label": "Anything",
+         "value": ""
+        },
+        {
+         "label": "☕ Caffeine late",
+         "value": "☕"
+        },
+        {
+         "label": "🍷 Alcohol",
+         "value": "🍷"
+        },
+        {
+         "label": "📱 Late screen",
+         "value": "📱"
+        },
+        {
+         "label": "🏃 Exercise",
+         "value": "🏃"
+        },
+        {
+         "label": "😰 Stress",
+         "value": "😰"
+        }
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "search",
        "component": "TextField",
-       "label": "Search notes and tags",
+       "label": "Search titles and notes",
        "variant": "shortText",
        "value": {
         "@path": "/ui/q"
        },
-       "placeholder": "e.g. caffeine, deadline"
+       "placeholder": "e.g. deadline",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/main"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "list",
@@ -5278,6 +5607,7 @@
         "heat_card",
         "list_h",
         "filters",
+        "tagf",
         "search",
         "list",
         "b_more",
@@ -5352,6 +5682,14 @@
        "enableTime": true,
        "value": {
         "@path": "/draft/bed"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/draft/nap"
+         }
+        }
        }
       },
       {
@@ -5362,6 +5700,30 @@
        "enableTime": true,
        "value": {
         "@path": "/draft/wake"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/draft/nap"
+         }
+        }
+       }
+      },
+      {
+       "id": "f_own",
+       "component": "CheckBox",
+       "label": "I slept less or more than that",
+       "value": {
+        "@path": "/draft/own"
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/draft/nap"
+         }
+        }
        }
       },
       {
@@ -5378,20 +5740,18 @@
        "steps": 56,
        "value": {
         "@path": "/draft/hours"
-       }
-      },
-      {
-       "id": "b_clock_t",
-       "component": "Text",
-       "text": "⏱ Use bed to wake time"
-      },
-      {
-       "id": "b_clock",
-       "component": "Button",
-       "child": "b_clock_t",
-       "action": {
-        "event": {
-         "name": "use_clock"
+       },
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@path": "/draft/own"
+          },
+          {
+           "@path": "/draft/nap"
+          }
+         ]
         }
        }
       },
@@ -5401,10 +5761,18 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "Bed to wake works out to **${/view/d/hours} h**. Score for this entry: **${/view/d/score}**."
+         "value": "**${/view/d/slept} h** of sleep · score **${/view/d/score}**"
         }
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@path": "/draft/nap"
+         }
+        }
+       }
       },
       {
        "id": "f_q",
@@ -5589,9 +5957,9 @@
         "f_date",
         "f_bed",
         "f_wake",
-        "f_hours",
-        "b_clock",
         "clock_hint",
+        "f_own",
+        "f_hours",
         "f_q",
         "tags_h",
         "f_caffeine",

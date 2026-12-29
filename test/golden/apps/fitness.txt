@@ -1,7 +1,7 @@
 # fitness — Fitness
 
 ## data
-start #9975cb8737 lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] yoga_draft:object steps_view:object yoga_view:object hub:object rank:[4] forms:[2] sx:object records:[2] $version:number $me:object
+start #8dc0cddbdd lifts:[147] exercises:[24] routines:[9] programs:[4] body:[8] circuits:[8] moves:[19] hiit_lifts:[30] hiit_programs:[3] plan:[17] runs:[28] sessions:[43] ui:object draft:object xdraft:object bdraft:object view:object hiit_draft:object cdraft:object hiit_xdraft:object hiit_view:object run_draft:object run_stats:object run_view:object settings:object prog:object stats:object qdraft:object days:[29] flows:[5] poses:[16] hr:[7] yoga_draft:object steps_view:object yoga_view:object hub:object rank:[4] forms:[2] sx:object records:[2] $version:number $me:object
 computed /view/top_stats = 6
 computed /view/top_run_stats = 6
 computed /view/exn = "Back squat"
@@ -1432,12 +1432,12 @@ newer data kept: 2
         Row#tl_r align="center"
           Column#tl_c weight=1
             Text#tl_n text="Push"
-            Text#tl_m text="Push Pull Legs · #push" variant="caption"
+            Text#tl_m text="Push Pull Legs · Chest, shoulders, triceps" variant="caption"
           Button#tl_go action=start_routine{"name":"Push","order":1,"tag":"#push"} variant="primary"
             Text#tl_go_t text="Start"
           Button#tl_x action=sx_tpl_drop{"id":"r1"} variant="borderless" @accessibility={"label":"Remove template"}
             Icon#tl_x_i name="delete"
-        … 8 more rows #d8e42f8644
+        … 8 more rows #c3b83b0321
     TextField#tn label="Name for a new template" variant="shortText" value=""
     Button#ts action=sx_tpl_save{}
       Text#ts_t text="Save as template"
@@ -2134,7 +2134,9 @@ run_quick button={"km":5,"mins":32,"type":"Easy"} →run_add
   /run_view/pace_draft_s = 24
   headless ok "Done" #68f0d5f977
 run_remove button={} toast=["Run deleted"]
-  headless ok "Run deleted" #2bbe216d30
+  /ui/run/twin = ""
+  /ui/run/was = ∅
+  headless ok "Run deleted" #61eb3c9555
 run_save button={} toast=["🏅 New best pace for 5K or more!","Run saved"] native=[["publish",{"data":{"date":"","streak":0},"event":"workout"}],["haptic",null]]
   /run_view/badges/0/got = true
   /run_view/bytype = [{"label":"Easy","value":5}]
@@ -2255,14 +2257,35 @@ sx_formcheck button={} →formcheck
   headless ok "Done" #2bbe216d30
 sx_health button={} toast=["No Health workouts on this device"] native=[["health",{"days":14,"type":"workouts"}]]
   headless ok "No Health workouts on this device" #2bbe216d30
-sx_hw_add args={} toast=["Added from Health"]
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","id":"00000000000000…#abddc36748
-  headless ok "Added from Health" #0d5da6a4b6
+sx_hw_add args={} toast=["Added from Health"] native=[["publish",{"data":{"date":"","streak":0},"event":"workout"}]]
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"","id":"0000…#a552438bde
+  headless ok "Added from Health" #d3d4ff0d2c
 sx_invite button={} native=[["invite",null]]
-sx_post button={} toast=["Posted to the challenge"] native=[["publish",{"data":{"pts":6542},"event":"challenge"}]]
+sx_post button={} toast=["Posted to the challenge"] native=[["publish",{"data":{"pts":0},"event":"challenge"}]]
+  /rank/0/pts = 0
   /rank/0/week = "2026-03-14"
-  /view/sxrank/0/week = "2026-03-14"
-  headless refused "Fitness: Only part of it was done, and that part is saved. Don't run it again" #2bbe216d30
+  /ui/mine/id = "r1"
+  /ui/mine/me = true
+  /ui/mine/name = "You"
+  /ui/mine/pts = 6542
+  /ui/mine/week = "2026-12-15"
+  /view/sxme = 0
+  /view/sxrank/0/id = "r2"
+  /view/sxrank/0/me = false
+  /view/sxrank/0/name = "Maya"
+  /view/sxrank/0/pts = 2210
+  /view/sxrank/1/id = "r3"
+  /view/sxrank/1/name = "Dev"
+  /view/sxrank/1/pts = 1840
+  /view/sxrank/2/id = "r4"
+  /view/sxrank/2/name = "Ines"
+  /view/sxrank/2/pts = 1330
+  /view/sxrank/3/id = "r1"
+  /view/sxrank/3/me = true
+  /view/sxrank/3/name = "You"
+  /view/sxrank/3/pts = 0
+  /view/sxrank/3/week = "2026-03-14"
+  headless ok "Posted to the challenge" #c70a321daf
 sx_progress button={} →progress native=[["tool",{"id":"data.group","input":{"by":"date","field":"vol","op":"sum","rows":[{"date":"2026-11-23","e1rm":43.8,"id":"l1","kg":37.5,"muscle…#69acf17d98
   headless ok "Done" #2bbe216d30
 sx_refresh args={} native=[["tool",{"id":"data.group","input":{"by":"date","field":"vol","op":"sum","rows":[{"date":"2026-11-23","e1rm":43.8,"id":"l1","kg":37.5,"muscle…#69acf17d98
@@ -2280,27 +2303,29 @@ sx_tpl_drop button={"id":"r1"}
   /view/routines = [{"id":"r2","name":"Pull","note":"Back and biceps","or…#6211792c3e
   /view/sxtpl = [{"id":"r4","name":"Full body A","note":"Squat, bench,…#9aa52ee1eb
   headless ok "Done" #2bbe216d30
-sx_tpl_save button={} toast=["Template saved"]
-  /routines = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#bccaa259a4
-  /view/sxtpl = [{"id":"r1","name":"Push","note":"Chest, shoulders, tr…#4c2b651210
-  headless ok "Template saved" #7c777cc645
+sx_tpl_save button={} toast=["Name the template"]
+  headless ok "Name the template" #2bbe216d30
 sx_w_back button={}
   headless ok "Done" #2bbe216d30
-sx_w_set button={} native=[["notify",{"at":"2026-03-14T15:10:56.000Z","body":"Next set","id":"rest","title":"Rest over"}],["awake",null],["haptic",null]]
-  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#56b9b1483d
-  /ui/end = "2026-03-14T15:10:56.000Z"
-  /view/brief = "Workouts this week: 0. Volume this week: 300 kg. Lift…#508f30a6b3
-  /view/musc = [{"label":"—","value":300}]
-  /view/s/today = 1
-  /view/s/vol = 300
-  /view/sxtoday = 300
-  /view/trend/13/value = 300
-  /view/week = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#48ade6cd20
-  /view/work = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0abf3ce507
+sx_w_set button={} toast=["Log the first set in the workout; this repeats it"]
+  /ui/wset/custom = false
+  /ui/wset/e1rm = 0
+  /ui/wset/id = "x2"
+  /ui/wset/inc = 2.5
+  /ui/wset/kg = 0
+  /ui/wset/muscle = "Chest"
+  /ui/wset/name = "Bench press"
+  /ui/wset/pr = 0
+  /ui/wset/prdate = ""
+  /ui/wset/reps = 5
+  /ui/wset/sets = 5
+  /ui/wset/ss = ""
+  /ui/wset/sso = 0
+  /ui/wset/tags = "#push #fa #upper"
 sx_watch button={} →watch
   headless ok "Done" #2bbe216d30
 warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]]
-  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#db89d8cf53
+  /lifts = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#25cb2fb6fe
   /ui/cur/custom = false
   /ui/cur/e1rm = 0
   /ui/cur/id = "x2"
@@ -2315,7 +2340,7 @@ warm_up button={"id":"x2"} toast=["Warm-up ramp logged"] native=[["haptic",null]
   /ui/cur/ss = ""
   /ui/cur/sso = 0
   /ui/cur/tags = "#push #fa #upper"
-  headless ok "Warm-up ramp logged" #d1c9eee305
+  headless ok "Warm-up ramp logged" #4975f9d404
 yoga_cancel button={}
   headless ok "Done" #2bbe216d30
 yoga_edit button={"id":"f2","level":"Beginner","style":"Gentle"} →yoga_add
@@ -2340,13 +2365,13 @@ yoga_finish button={} toast=["Flow logged"] native=[["publish",{"data":{"date":"
   /hub/bykind = [{"label":"Yoga","value":0}]
   /hub/n = 1
   /hub/streak = 1
-  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ad68e95258
+  /hub/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0e43e52d37
   /hub/yoga = 1
-  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0171b44876
+  /sessions = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#db94f4f610
   /stats/last = "2026-03-14"
   /stats/streak = 1
-  /yoga_view/sess = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#91b4048a22
-  /yoga_view/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ad68e95258
+  /yoga_view/sess = [{"date":"2026-12-11","id":"ys1","kind":"Yoga","mins":…#d531281476
+  /yoga_view/wk = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#0e43e52d37
 yoga_new button={} →yoga_add
   headless ok "Done" #2bbe216d30
 yoga_next button={} native=[["notify",{"cancel":"yoga"}],["speak","Flow complete. Well done."],["haptic",null]]
@@ -2382,7 +2407,7 @@ yoga_start button={"id":"f2"} →yoga_run native=[["notify",{"at":"2026-03-14T15
   /yoga_view/pose = "Seated twist"
 yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel":"yoga"}],["awake",false]]
 
-## expressions ×649
+## expressions ×670
 {"@call":"add","args":{"a":{"@call":"add",…#f187047dbc → 0
 {"@call":"add","args":{"a":{"@call":"add",…#267556f835 → 0
 {"@call":"add","args":{"a":{"@call":"count…#bb1ce235c4 → 0
@@ -2422,6 +2447,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"concat","args":{"values":["# ",{…#45fc8980e4 → "# 0 min"
 {"@call":"concat","args":{"values":["### E…#0a4a949413 → "### Each side: 20 kg"
 {"@call":"concat","args":{"values":["### E…#e429589f4e → "### Each side: 40 kg"
+{"@call":"concat","args":{"values":["#t",{…#954b6bc8de → "#t000000000000002c"
 {"@call":"concat","args":{"values":["**","⚡ HIIT","**"]}} → "**⚡ HIIT**"
 {"@call":"concat","args":{"values":["**","🏃 Running","**"]}} → "**🏃 Running**"
 {"@call":"concat","args":{"values":["**","…#f32af70e84 → "**🏋️ Strength**"
@@ -2450,6 +2476,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"concat","args":{"values":["🏃 ",{…#375ff9d797 → "🏃  · :  km in  min #PaceLog"
 {"@call":"concat","args":{"values":[{"@cal…#d1fd4782b6 → "0 /  sets today"
 {"@call":"concat","args":{"values":[{"@cal…#8dedd9e971 → " ·  min · "
+{"@call":"concat","args":{"values":[{"@cal…#d5d4fd07a8 → " ·  min"
 {"@call":"concat","args":{"values":[{"@cal…#096b01b88c → " ·  min"
 {"@call":"concat","args":{"values":[{"@cal…#d46cd76f3f → " ·  kg ×  · RPE  (RIR 10) · 1RM "
 {"@call":"concat","args":{"values":[{"@cal…#38866e9134 → " ·  kg ×  ×  · RPE  (RIR 10) · 1RM "
@@ -2457,6 +2484,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"concat","args":{"values":[{"@cal…#659cda7515 → " min · "
 {"@call":"concat","args":{"values":[{"@cal…#7935ff9284 → "40 × 5 · 60 × 3 · 80 × 2 · 90 × 1 kg"
 {"@call":"concat","args":{"values":[{"@pat…#80f3ec91c3 → " started"
+{"@call":"concat","args":{"values":[{"@pat…#f9962cee2f → " "
 {"@call":"concat","args":{"values":[{"@pat…#684fdffef8 → " · Felt easy: next +5 s work"
 {"@call":"count","args":{"above":{"date":{…#bb9d76a604 → 0
 {"@call":"count","args":{"above":{"date":{…#1f732bf573 → 0
@@ -2513,6 +2541,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"filter","args":{"above":{"steps"…#5dcde5f613 → [{"date":"2026-11-15","id":"d2","steps":8400},…#55ec87b19f
 {"@call":"filter","args":{"below":{"date":…#97b76f0e4e → []
 {"@call":"filter","args":{"list":{"@path":…#5243aec954 → []
+{"@call":"filter","args":{"list":{"@path":…#4b0ca37ec4 → []
 {"@call":"filter","args":{"list":{"@path":…#ca98ba4615 → [{"date":"2026-12-11","e1rm":119.6,"id":"l133"…#c5b6ea1f08
 {"@call":"filter","args":{"list":{"@path":…#877479607d → [{"date":"2026-11-23","e1rm":87.5,"id":"l3","k…#f33a4e931b
 {"@call":"filter","args":{"list":{"@path":…#991bab9f98 → []
@@ -2527,15 +2556,19 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"find","args":{"id":{"@path":"/$e…#3ab3f1627f → null
 {"@call":"find","args":{"id":{"@path":"/$e…#09b755ff15 → null
 {"@call":"find","args":{"id":{"@path":"/ui…#b3b7c14bdb → null
+{"@call":"find","args":{"id":{"@path":"/ui…#6a9cc1db99 → null
 {"@call":"first","args":{"value":{"@call":…#812f4e9044 → {"cool":120,"fav":false,"id":"c1","kind":"Taba…#106af906d1
 {"@call":"first","args":{"value":{"@call":…#e9cba5312a → null
 {"@call":"first","args":{"value":{"@call":…#7ce254c90a → {"date":"2026-11-14","id":"d1","steps":6200}
+{"@call":"first","args":{"value":{"@call":…#76f40d7fe5 → {"custom":false,"e1rm":0,"id":"x1","inc":2.5,"…#8bcbd5fc34
 {"@call":"first","args":{"value":{"@call":…#aab4b7a138 → {"custom":false,"e1rm":0,"id":"x1","inc":2.5,"…#8bcbd5fc34
 {"@call":"first","args":{"value":{"@call":…#40708cb549 → {"custom":false,"e1rm":0,"id":"x1","inc":2.5,"…#8bcbd5fc34
 {"@call":"first","args":{"value":{"@call":…#964d9447f5 → {"custom":false,"e1rm":0,"id":"x1","inc":2.5,"…#8bcbd5fc34
+{"@call":"first","args":{"value":{"@call":…#bfd3bf8d4c → null
 {"@call":"first","args":{"value":{"@call":…#037c79f2a8 → {"custom":false,"e1rm":0,"id":"m1","kg":0,"mus…#57904542b0
 {"@call":"first","args":{"value":{"@call":…#23eb766fa5 → {"custom":false,"e1rm":0,"id":"m1","kg":0,"mus…#57904542b0
 {"@call":"first","args":{"value":{"@call":…#af6b6d1391 → null
+{"@call":"first","args":{"value":{"@call":…#3bd8fde427 → {"id":"r1","me":true,"name":"You","pts":6542,"…#5b580b85b7
 {"@call":"first","args":{"value":{"@call":…#768a150c7e → null
 {"@call":"first","args":{"value":{"@call":…#ad0ebe89c6 → null
 {"@call":"first","args":{"value":{"@call":…#9e35c3a42b → null
@@ -2549,6 +2582,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"first","args":{"value":{"@path":"/sx/form/lift"}}} → "Back squat"
 {"@call":"first","args":{"value":{"@path":"/ui/ex"}}} → "Back squat"
 {"@call":"first","args":{"value":{"@path":"/ui/hiit/ex"}}} → "Kettlebell swing"
+{"@call":"first","args":{"value":{"@path":"/view/wk"}}} → {"custom":false,"e1rm":0,"id":"x2","inc":2.5,"…#7971829ffe
 {"@call":"first","args":{"value":{"@path":…#0f5beb5cd7 → "Beginner"
 {"@call":"first","args":{"value":{"@path":…#68c1e58fe9 → "Vinyasa"
 {"@call":"formatDate","args":{"format":"MM…#bd97513104 → "Mar 1"
@@ -2565,6 +2599,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatDate","args":{"format":"MM…#aafacf4974 → "March"
 {"@call":"formatDate","args":{"format":"yy…#68e7753623 → "2026-02-01"
 {"@call":"formatDate","args":{"format":"yy…#81eb782349 → "2026-01-01"
+{"@call":"formatDate","args":{"format":"yy…#7216b7be8d → ""
 {"@call":"formatString","args":{"value":"#…#b583332e97 → "# Kettlebell swing"
 {"@call":"formatString","args":{"value":"# ${/hub/stepsN}"}} → "# 0"
 {"@call":"formatString","args":{"value":"#…#03b76883fc → "# Ready"
@@ -2602,10 +2637,8 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatString","args":{"value":"$…#2f8ff05f75 → " ·  s work /  s rest ×  · warm-up  s · cool-down  s · ** min**"
 {"@call":"formatString","args":{"value":"$…#dd41ce9af9 → " · [{\"id\":\"d1\",\"date\":\"2026-11-14\",\"…#2109066f98
 {"@call":"formatString","args":{"value":"$…#a378cb266d → " · [{\"id\":\"d1\",\"date\":\"2026-11-14\",\"…#74cc38a543
-{"@call":"formatString","args":{"value":"${mins} min"}} → " min"
 {"@call":"formatString","args":{"value":"$…#40f580c166 → " · "
 {"@call":"formatString","args":{"value":"${note}"}} → ""
-{"@call":"formatString","args":{"value":"$…#c7008ef40e → " · "
 {"@call":"formatString","args":{"value":"${pts} pts"}} → " pts"
 {"@call":"formatString","args":{"value":"${score}/10"}} → "/10"
 {"@call":"formatString","args":{"value":"$…#716afbe0a7 → " ·  ·  poses ·  min · done [{\"id\":\"run1\",…#f7287a2f5e
@@ -2643,6 +2676,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"formatString","args":{"value":"👟…#d97ec0d1f7 → "👟 0 steps today (goal 8000) · 7-day average 0…#a53bd71875
 {"@call":"formatString","args":{"value":"💪…#8ed6c6bd7f → "💪 My week in Fitness: 0 workouts · 0 active m…#bf4eae2a86
 {"@call":"formatString","args":{"value":"🧘…#e951ddd2b8 → "🧘 0 min of yoga this week · 0-day streak"
+{"@call":"groupCount","args":{"field":"nam…#a25b3a9907 → []
 {"@call":"groupSum","args":{"by":"type","f…#e84b656c5b → []
 {"@call":"gt","args":{"a":{"@call":"count"…#aec5137a01 → false
 {"@call":"gt","args":{"a":{"@call":"count"…#66d88d97c0 → false
@@ -2650,6 +2684,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"gt","args":{"a":{"@call":"count"…#7520375ea4 → false
 {"@call":"gt","args":{"a":{"@call":"count"…#2cae7e8a5c → true
 {"@call":"gt","args":{"a":{"@call":"count"…#1f87f24eac → false
+{"@call":"gt","args":{"a":{"@call":"count"…#86687d1e92 → false
 {"@call":"gt","args":{"a":{"@call":"daysBe…#e3a399714f → false
 {"@call":"gt","args":{"a":{"@call":"daysBe…#42cdabadec → true
 {"@call":"gt","args":{"a":{"@path":"/$even…#dce78f028e → false
@@ -2799,6 +2834,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"if","args":{"condition":{"@call"…#d6bb5cb52b → ""
 {"@call":"if","args":{"condition":{"@call"…#82c7a2ffb8 → ""
 {"@call":"if","args":{"condition":{"@call"…#0ea6a6d9ef → ""
+{"@call":"if","args":{"condition":{"@call"…#efbe68b30b → ∅
 {"@call":"if","args":{"condition":{"@call"…#1cad166f10 → "accent"
 {"@call":"if","args":{"condition":{"@call"…#5210d16122 → ∅
 {"@call":"if","args":{"condition":{"@call"…#f2557dba23 → 1
@@ -2809,6 +2845,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"if","args":{"condition":{"@call"…#1b210c09ed → 1
 {"@call":"if","args":{"condition":{"@call"…#931903a551 → 0
 {"@call":"if","args":{"condition":{"@call"…#b30e43c582 → "No workout running"
+{"@call":"if","args":{"condition":{"@call"…#35dd21cfe8 → ""
 {"@call":"if","args":{"condition":{"@path"…#2066efd57d → "Locked"
 {"@call":"if","args":{"condition":{"@path"…#b5b8f006b1 → "muted"
 {"@call":"if","args":{"condition":{"@path"…#07fce2e8ed → "warn"
@@ -2821,6 +2858,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"isEmpty","args":{"value":{"@path…#f5df2768d9 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/sx/hw"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/sx/tmp"}}} → false
+{"@call":"isEmpty","args":{"value":{"@path…#1b958d009a → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/bedit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#a1cf3e249b → true
@@ -2828,6 +2866,8 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"isEmpty","args":{"value":{"@path…#9dbcbec84e → true
 {"@call":"isEmpty","args":{"value":{"@path…#c6ea36121c → true
 {"@call":"isEmpty","args":{"value":{"@path…#41fd46ef28 → false
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/tplx"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/wset"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/xedit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#4266a6a2c2 → true
 {"@call":"isEmpty","args":{"value":{"@path…#887673f9c5 → true
@@ -2855,6 +2895,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"mul","args":{"a":{"@call":"round…#cf46207bb6 → 0
 {"@call":"mul","args":{"a":{"@path":"/hiit…#124c5a7eb5 → 0
 {"@call":"mul","args":{"a":{"@path":"/ui/c…#18d6056823 → 0
+{"@call":"mul","args":{"a":{"@path":"/ui/w…#89f239150b → 0
 {"@call":"neq","args":{"a":{"@path":"/sx/t…#be2bf5fd08 → true
 {"@call":"not","args":{"value":{"@call":"a…#0247b6c9d8 → false
 {"@call":"not","args":{"value":{"@call":"g…#e29c61a530 → true
@@ -2868,6 +2909,9 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"not","args":{"value":{"@call":"i…#d4d62c1729 → false
 {"@call":"not","args":{"value":{"@call":"i…#9626eccb8a → false
 {"@call":"not","args":{"value":{"@call":"i…#9a42f07b40 → false
+{"@call":"not","args":{"value":{"@call":"i…#7ec7d9acf3 → true
+{"@call":"not","args":{"value":{"@call":"i…#a2b8020886 → true
+{"@call":"not","args":{"value":{"@call":"i…#26c5d06b88 → true
 {"@call":"not","args":{"value":{"@call":"i…#ae629d3f33 → false
 {"@call":"not","args":{"value":{"@call":"i…#9da3510bae → false
 {"@call":"not","args":{"value":{"@call":"i…#6c836006df → false
@@ -2878,12 +2922,13 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"not","args":{"value":{"@call":"l…#03c0e03dcb → true
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
 {"@call":"or","args":{"values":[{"@call":"…#734859e03e → true
+{"@call":"or","args":{"values":[{"@call":"…#98801d7b9a → true
 {"@call":"round","args":{"digits":0,"value…#2ae585f757 → 38
 {"@call":"round","args":{"digits":0,"value…#7023673969 → 8
 {"@call":"round","args":{"digits":0,"value…#b6ad6048ae → 0
 {"@call":"round","args":{"digits":0,"value…#594e0236f5 → 0
 {"@call":"round","args":{"digits":0,"value…#a745e3cb3e → 0
-{"@call":"round","args":{"digits":0,"value…#60870757a7 → 6542
+{"@call":"round","args":{"digits":0,"value…#74745d8d0a → 0
 {"@call":"round","args":{"digits":0,"value…#856e62e149 → 0
 {"@call":"round","args":{"digits":0,"value…#1c96297bb7 → 360
 {"@call":"round","args":{"digits":0,"value…#eb2e5b795b → 0
@@ -2939,6 +2984,7 @@ yoga_stop button={} toast=["Stopped. Nothing logged"] native=[["notify",{"cancel
 {"@call":"round","args":{"digits":1,"value…#642fcfcffa → 0
 {"@call":"round","args":{"digits":1,"value…#05c246a990 → 0
 {"@call":"round","args":{"digits":1,"value…#97f2db4995 → 0
+{"@call":"round","args":{"digits":1,"value…#322b05858c → 0
 {"@call":"round","args":{"digits":1,"value…#ab01acb80a → 0
 {"@call":"round","args":{"digits":1,"value…#09c0b0850f → 0
 {"@call":"round","args":{"digits":1,"value…#9d8d9e98f1 → 0

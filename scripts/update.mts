@@ -58,14 +58,19 @@ for (const platform of ["ios", "android"]) {
   const runtime: string = set[platform].runtimeVersion, names: string[] = [];
   // the hash is the name; a .js name is what a host compresses (the phone tells bytecode from text by its first bytes)
   // the CDN in front of the site rewrites every *.html it serves, so such a file is .bin there (the phone saves it as fileExtension says)
-  // a phone stores files by key and never downloads one it holds, so the key has to change with the code
-  const put = (path: string, id: string | undefined, ext: string, contentType: string) => {
+  // a phone saves a file as key + fileExtension and a page asks for its script by name, so the key is that name without its ending
+  // it never downloads a key it holds, so the key has to change with what is in the file: Expo's names are the MD5 of it
+  const held = new Map<string, string>();
+  const put = (path: string, ext: string, contentType: string, code = false) => {
     const data = readFileSync(join(work, path)), hash = createHash("sha256").update(data).digest("base64url"), name = `${hash}.${ext === "html" ? "bin" : ext}`;
     files.set(name, data); names.push(name);
-    return { hash, key: id ?? `bundle-${hash}`, contentType, fileExtension: `.${ext === "js" ? "bundle" : ext}`, url: `${url}/files/${name}` };
+    const key = code ? `bundle-${hash}` : basename(path, `.${ext}`);
+    if ((held.get(key) ?? name) !== name) stop(`${runtime}: two files would share one key: ${held.get(key)} and ${name}`);
+    held.set(key, name);
+    return { hash, key, contentType, fileExtension: code ? ".bundle" : `.${ext}`, url: `${url}/files/${name}` };
   };
-  const launchAsset = put(exported[platform].bundle, undefined, "js", "application/javascript");
-  const assets = exported[platform].assets.map((x: { path: string; ext: string }) => put(x.path, basename(x.path), x.ext, "application/octet-stream"));
+  const launchAsset = put(exported[platform].bundle, "js", "application/javascript", true);
+  const assets = exported[platform].assets.map((x: { path: string; ext: string }) => put(x.path, x.ext, "application/octet-stream"));
   // metadata stays empty: an unsigned filter could otherwise make room for an older update (ADR 0174)
   const body = Buffer.from(JSON.stringify({ id: randomUUID(), createdAt: new Date().toISOString(), runtimeVersion: runtime, launchAsset, assets, metadata: {}, extra: { expoClient: config } }));
   const part = (name: string, type: string, data: Buffer, headers = "") => Buffer.concat([Buffer.from(`--${BOUNDARY}\r\ncontent-disposition: form-data; name="${name}"\r\ncontent-type: ${type}\r\n${headers}\r\n`), data, Buffer.from("\r\n")]);
@@ -76,6 +81,12 @@ for (const platform of ["ios", "android"]) {
   ]));
   kept[runtime] = [names, ...(kept[runtime] ?? [])].slice(0, KEEP);
 }
+
+/** Every page and script a page or script names is in the update, under the name the phone saves it as. */
+const pages = (runtime: string, assets: { key: string; fileExtension: string; url: string }[]) => {
+  const saved = new Set(assets.map((f) => f.key + f.fileExtension));
+  for (const f of assets.filter((x) => /^\.(html|js)$/.test(x.fileExtension))) for (const [name] of readFileSync(join(out, "files", basename(f.url)), "utf8").matchAll(/\b[0-9a-f]{32}\.(?:html|js)\b(?!\.)/g)) if (!saved.has(name)) stop(`${runtime}: a page asks for ${name}, which no phone would have`);
+};
 
 // the written bytes, read back as a phone reads them
 const check = (runtime: string) => {
@@ -88,6 +99,7 @@ const check = (runtime: string) => {
   if (Object.keys(m.metadata).length) stop(`${runtime}: metadata must stay empty`);
   if (m.runtimeVersion !== runtime || tooOld(m.createdAt)) stop(`${runtime}: wrong shell number or a date older than the installer's`);
   for (const f of [m.launchAsset, ...m.assets]) if (createHash("sha256").update(readFileSync(join(out, "files", basename(f.url)))).digest("base64url") !== f.hash) stop(`${runtime}: ${basename(f.url)} is not the file signed`);
+  pages(runtime, m.assets);
 };
 
 const wanted = new Set(Object.values(kept).flat(2)), there = existsSync(join(out, "files")) ? readdirSync(join(out, "files")) : [];

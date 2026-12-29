@@ -12,7 +12,7 @@ import { CORE_CAPABILITIES, type Caller as V3Caller, type Result, type Run } fro
 import type { Adapter, Resolve } from "../../spec/v3/storage";
 import { readConfig, writeConfig } from "./appsettingsConfig";
 import { agentGate } from "./safety";
-import { tapped } from "./guard";
+import { AWAY, tapped } from "./guard";
 import { UserError } from "@utopia/util/say";
 
 // Plugin capabilities (L1, H063): a plugin (a tool pack, an extension) adds abilities only through typed, permission-checked interfaces: never generated
@@ -47,7 +47,7 @@ export type Done = Ran & { value?: unknown };
 export type RunOpts = { cap: string; args?: unknown; caller: Caller; approved?: boolean; standing?: boolean; declared?: boolean; held?: readonly string[]; meta?: UtopiaMeta; tool?: boolean; exec?: (args: unknown) => unknown; token?: string; roots?: readonly string[]; session?: string };
 
 /** An action whose name says it takes something away (delete, remove, clear…): every caller asks a person before it runs. */
-export const risky = (action: string) => /delete|remove|clear|reset|wipe|erase/i.test(action);
+export const risky = (action: string) => AWAY.test(action);
 
 const RAN = z.object({ ok: z.boolean(), text: z.string(), partial: z.boolean().optional() });
 

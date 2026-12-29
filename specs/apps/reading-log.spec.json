@@ -27,6 +27,11 @@
          "search": {
           "@path": "/ui/bq"
          },
+         "only": [
+          "title",
+          "author",
+          "review"
+         ],
          "where": {
           "shelf": {
            "@call": "first",
@@ -40,13 +45,44 @@
         }
        },
        "search": {
-        "@call": "first",
+        "@call": "if",
         "args": {
-         "value": {
-          "@path": "/ui/btag"
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/btag"
+             }
+            }
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "\"",
+            {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/btag"
+              }
+             }
+            },
+            "\""
+           ]
+          }
          }
         }
-       }
+       },
+       "only": [
+        "tags"
+       ]
       }
      }
     }
@@ -346,30 +382,23 @@
     }
    },
    "/view/s/streak": {
-    "@call": "if",
+    "@call": "streak",
     "args": {
-     "condition": {
-      "@call": "lt",
-      "args": {
-       "a": {
-        "@call": "daysBetween",
-        "args": {
-         "from": {
-          "@path": "/streak/last"
-         },
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       },
-       "b": 2
-      }
+     "list": {
+      "@path": "/sessions"
      },
-     "then": {
-      "@path": "/streak/n"
+     "date": "date"
+    }
+   },
+   "/view/logged": {
+    "@call": "find",
+    "args": {
+     "list": {
+      "@path": "/books"
      },
-     "else": 0
+     "id": {
+      "@path": "/ui/bid"
+     }
     }
    }
   },
@@ -625,8 +654,45 @@
        "with": {
         "shelf": "Read",
         "finished": {
-         "@call": "today",
-         "args": {}
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@path": "/view/b/shelf"
+               },
+               "b": "Read"
+              }
+             },
+             {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/view/b/finished"
+                 }
+                }
+               }
+              }
+             }
+            ]
+           }
+          },
+          "then": {
+           "@path": "/view/b/finished"
+          },
+          "else": {
+           "@call": "today",
+           "args": {}
+          }
+         }
         },
         "page": {
          "@path": "/view/b/pages"
@@ -678,15 +744,100 @@
    ],
    "set_page": [
     {
+     "set": "/ui/lb",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/books"
+       },
+       "id": {
+        "@path": "/ui/book"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/from",
+     "to": {
+      "@path": "/view/b/page"
+     }
+    },
+    {
      "patch": "/books",
      "id": {
       "@path": "/ui/book"
      },
      "with": {
       "page": {
-       "@path": "/ui/page"
+       "@call": "add",
+       "args": {
+        "a": {
+         "@path": "/ui/page"
+        },
+        "b": 0
+       }
+      },
+      "shelf": {
+       "@call": "if",
+       "args": {
+        "condition": {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/view/b/shelf"
+          },
+          "b": "Read"
+         }
+        },
+        "then": "Read",
+        "else": "Reading"
+       }
       }
      }
+    },
+    {
+     "if": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/ui/page"
+       },
+       "b": {
+        "@path": "/ui/from"
+       }
+      }
+     },
+     "then": [
+      {
+       "add": "/sessions",
+       "top": true,
+       "item": {
+        "book": {
+         "@path": "/view/b/title"
+        },
+        "bookId": {
+         "@path": "/ui/book"
+        },
+        "minutes": 0,
+        "pages": {
+         "@call": "sub",
+         "args": {
+          "a": {
+           "@path": "/ui/page"
+          },
+          "b": {
+           "@path": "/ui/from"
+          }
+         }
+        },
+        "date": {
+         "@call": "today",
+         "args": {}
+        }
+       }
+      }
+     ]
     },
     {
      "if": {
@@ -716,6 +867,15 @@
             }
            }
           }
+         }
+        },
+        {
+         "@call": "neq",
+         "args": {
+          "a": {
+           "@path": "/ui/lb/shelf"
+          },
+          "b": "Read"
          }
         }
        ]
@@ -753,58 +913,86 @@
    ],
    "scan_isbn": [
     {
+     "set": "/ui/code",
+     "to": ""
+    },
+    {
+     "set": "/ui/isbn",
+     "to": {}
+    },
+    {
      "native": "scan",
      "into": "/ui/code"
     },
     {
-     "native": "fetch",
-     "args": {
-      "url": {
-       "@call": "formatString",
-       "args": {
-        "value": "https://openlibrary.org/isbn/${/ui/code}.json"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/ui/code"
        }
       }
      },
-     "into": "/ui/isbn"
-    },
-    {
-     "set": "/bd/title",
-     "to": {
-      "@path": "/ui/isbn/title"
-     }
-    },
-    {
-     "set": "/bd/pages",
-     "to": {
-      "@path": "/ui/isbn/number_of_pages"
-     }
-    },
-    {
-     "set": "/bd/cover",
-     "to": {
-      "@call": "formatString",
-      "args": {
-       "value": "https://covers.openlibrary.org/b/isbn/${/ui/code}-M.jpg"
+     "then": [
+      {
+       "toast": "No code scanned"
       }
-     }
-    },
-    {
-     "toast": {
-      "@call": "if",
-      "args": {
-       "condition": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/bd/title"
+     ],
+     "else": [
+      {
+       "native": "fetch",
+       "args": {
+        "url": {
+         "@call": "formatString",
+         "args": {
+          "value": "https://openlibrary.org/isbn/${/ui/code}.json"
          }
         }
        },
-       "then": "No match for that code: type the title",
-       "else": "Found it"
+       "into": "/ui/isbn"
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/isbn/title"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "No match for that code: type the title"
+        }
+       ],
+       "else": [
+        {
+         "set": "/bd/title",
+         "to": {
+          "@path": "/ui/isbn/title"
+         }
+        },
+        {
+         "set": "/bd/pages",
+         "to": {
+          "@path": "/ui/isbn/number_of_pages"
+         }
+        },
+        {
+         "set": "/bd/cover",
+         "to": {
+          "@call": "formatString",
+          "args": {
+           "value": "https://covers.openlibrary.org/b/isbn/${/ui/code}-M.jpg"
+          }
+         }
+        },
+        {
+         "toast": "Found it"
+        }
+       ]
       }
-     }
+     ]
     }
    ],
    "cover_photo": [
@@ -849,36 +1037,88 @@
    ],
    "add_found": [
     {
-     "add": "/books",
-     "top": true,
-     "item": {
-      "title": {
-       "@path": "/$event/title"
-      },
-      "author": {
-       "@path": "/$event/author"
-      },
-      "shelf": "Want to read",
-      "pages": {
-       "@path": "/$event/pages"
-      },
-      "page": 0,
-      "rating": 0,
-      "tags": [],
-      "cover": {
-       "@path": "/$event/cover"
-      },
-      "review": "",
-      "finished": ""
-     }
-    },
-    {
-     "toast": {
-      "@call": "formatString",
+     "if": {
+      "@call": "isEmpty",
       "args": {
-       "value": "${/$event/title}: added to Want to read"
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": {
+            "@path": "/books"
+           },
+           "search": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              "\"",
+              {
+               "@path": "/$event/title"
+              },
+              "\""
+             ]
+            }
+           },
+           "only": [
+            "title"
+           ]
+          }
+         },
+         "where": {
+          "author": {
+           "@path": "/$event/author"
+          }
+         }
+        }
+       }
       }
-     }
+     },
+     "then": [
+      {
+       "add": "/books",
+       "top": true,
+       "item": {
+        "title": {
+         "@path": "/$event/title"
+        },
+        "author": {
+         "@path": "/$event/author"
+        },
+        "shelf": "Want to read",
+        "pages": {
+         "@path": "/$event/pages"
+        },
+        "page": 0,
+        "rating": 0,
+        "tags": [],
+        "cover": {
+         "@path": "/$event/cover"
+        },
+        "review": "",
+        "finished": ""
+       }
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/$event/title}: added to Want to read"
+        }
+       }
+      }
+     ],
+     "else": [
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "${/$event/title} is already on your shelves"
+        }
+       }
+      }
+     ]
     }
    ],
    "recs": [
@@ -1014,6 +1254,10 @@
      ],
      "else": [
       {
+       "set": "/ui/lb",
+       "to": {}
+      },
+      {
        "add": "/sessions",
        "top": true,
        "item": {
@@ -1080,116 +1324,129 @@
        },
        "then": [
         {
-         "patch": "/books",
-         "id": {
-          "@path": "/ui/bid"
-         },
-         "with": {
-          "page": {
-           "@call": "add",
-           "args": {
-            "a": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@call": "pluck",
-               "args": {
-                "list": {
-                 "@call": "filter",
-                 "args": {
-                  "list": {
-                   "@path": "/books"
-                  },
-                  "where": {
-                   "id": {
-                    "@path": "/ui/bid"
-                   }
-                  }
-                 }
-                },
-                "field": "page"
-               }
-              }
-             }
-            },
-            "b": {
-             "@path": "/draft/pages"
-            }
+         "set": "/ui/lb",
+         "to": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/books"
+           },
+           "id": {
+            "@path": "/ui/bid"
            }
           }
          }
-        }
-       ]
-      },
-      {
-       "if": {
-        "@call": "eq",
-        "args": {
-         "a": {
-          "@path": "/draft/date"
-         },
-         "b": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       },
-       "then": [
+        },
         {
-         "if": {
-          "@call": "eq",
+         "set": "/ui/to",
+         "to": {
+          "@call": "add",
           "args": {
            "a": {
-            "@path": "/streak/last"
+            "@path": "/ui/lb/page"
            },
            "b": {
-            "@call": "addDays",
-            "args": {
-             "date": {
-              "@call": "today",
-              "args": {}
-             },
-             "days": -1
-            }
+            "@path": "/draft/pages"
            }
+          }
+         }
+        },
+        {
+         "if": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/ui/lb/pages"
+              },
+              "b": 0
+             }
+            },
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "lt",
+               "args": {
+                "a": {
+                 "@path": "/ui/to"
+                },
+                "b": {
+                 "@path": "/ui/lb/pages"
+                }
+               }
+              }
+             }
+            }
+           ]
           }
          },
          "then": [
           {
-           "inc": "/streak/n",
-           "by": 1
+           "patch": "/books",
+           "id": {
+            "@path": "/ui/bid"
+           },
+           "with": {
+            "page": {
+             "@path": "/ui/lb/pages"
+            },
+            "shelf": "Read",
+            "finished": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/ui/lb/shelf"
+                },
+                "b": "Read"
+               }
+              },
+              "then": {
+               "@path": "/ui/lb/finished"
+              },
+              "else": {
+               "@path": "/draft/date"
+              }
+             }
+            }
+           }
           }
          ],
          "else": [
           {
-           "if": {
-            "@call": "eq",
-            "args": {
-             "a": {
-              "@path": "/streak/last"
-             },
-             "b": {
-              "@call": "today",
-              "args": {}
+           "patch": "/books",
+           "id": {
+            "@path": "/ui/bid"
+           },
+           "with": {
+            "page": {
+             "@path": "/ui/to"
+            },
+            "shelf": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "eq",
+               "args": {
+                "a": {
+                 "@path": "/ui/lb/shelf"
+                },
+                "b": "Read"
+               }
+              },
+              "then": "Read",
+              "else": "Reading"
              }
             }
-           },
-           "then": [],
-           "else": [
-            {
-             "set": "/streak/n",
-             "to": 1
-            }
-           ]
+           }
           }
          ]
-        },
-        {
-         "set": "/streak/last",
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
         }
        ]
       },
@@ -1204,21 +1461,76 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@call": "gt",
+          "@call": "and",
           "args": {
-           "a": {
-            "@path": "/view/s/streak"
+           "values": [
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/ui/bid"
+                }
+               }
+              }
+             }
+            },
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/view/logged/shelf"
+              },
+              "b": "Read"
+             }
+            },
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/view/logged/finished"
+              },
+              "b": {
+               "@path": "/draft/date"
+              }
+             }
+            },
+            {
+             "@call": "neq",
+             "args": {
+              "a": {
+               "@path": "/ui/lb/shelf"
+              },
+              "b": "Read"
+             }
+            }
+           ]
+          }
+         },
+         "then": "Finished! 🎉",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/view/s/streak"
+             },
+             "b": 1
+            }
            },
-           "b": 1
+           "then": {
+            "@call": "formatString",
+            "args": {
+             "value": "Logged · 🔥 ${/view/s/streak}-day streak"
+            }
+           },
+           "else": "Logged"
           }
-         },
-         "then": {
-          "@call": "formatString",
-          "args": {
-           "value": "Logged · 🔥 ${/view/s/streak}-day streak"
-          }
-         },
-         "else": "Logged"
+         }
         }
        }
       }
@@ -1226,6 +1538,103 @@
     }
    ],
    "log_del": [
+    {
+     "set": "/ui/ls",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/sessions"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/lb",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/books"
+       },
+       "id": {
+        "@path": "/ui/ls/bookId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/lb/id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "@call": "neq",
+         "args": {
+          "a": {
+           "@path": "/ui/lb/shelf"
+          },
+          "b": "Read"
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "patch": "/books",
+       "id": {
+        "@path": "/ui/lb/id"
+       },
+       "with": {
+        "page": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/ui/lb/page"
+            },
+            "b": {
+             "@path": "/ui/ls/pages"
+            }
+           }
+          },
+          "then": {
+           "@call": "sub",
+           "args": {
+            "a": {
+             "@path": "/ui/lb/page"
+            },
+            "b": {
+             "@path": "/ui/ls/pages"
+            }
+           }
+          },
+          "else": 0
+         }
+        }
+       }
+      }
+     ]
+    },
     {
      "remove": "/sessions",
      "id": {
@@ -1235,55 +1644,46 @@
    ],
    "remind": [
     {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/when"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Pick a day and time first"
-      }
-     ],
-     "else": [
-      {
-       "native": "notify",
+     "native": "notify",
+     "args": {
+      "id": "read",
+      "title": "📖 Time to read",
+      "body": {
+       "@call": "formatString",
        "args": {
-        "title": "📖 Time to read",
-        "body": {
-         "@call": "formatString",
-         "args": {
-          "value": "${/goal/minutes} minutes keeps the streak going"
-         }
-        },
-        "at": {
-         "@path": "/ui/when"
-        }
-       },
-       "into": "/ui/set"
-      },
-      {
-       "toast": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "eq",
-          "args": {
-           "a": {
-            "@path": "/ui/set"
-           },
-           "b": "past"
-          }
-         },
-         "then": "That time has passed",
-         "else": "🔔 Reminder set"
-        }
+        "value": "${/goal/minutes} minutes keeps the streak going"
        }
+      },
+      "at": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@call": "today",
+          "args": {}
+         },
+         "T",
+         {
+          "@path": "/remind/at"
+         }
+        ]
+       }
+      },
+      "repeat": "day"
+     },
+     "into": "/ui/set"
+    },
+    {
+     "set": "/remind/on",
+     "to": true
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "I'll remind you every day at ${/remind/at}"
       }
-     ]
+     }
     }
    ],
    "share_year": [
@@ -1295,6 +1695,48 @@
        "value": "📖 My reading this year: ${/view/s/yearBooks} books, ${/view/s/yearPages} pages, ${/view/s/yearMinutes} minutes."
       }
      }
+    }
+   ],
+   "unremind": [
+    {
+     "native": "notify",
+     "args": {
+      "cancel": "read"
+     }
+    },
+    {
+     "set": "/remind/on",
+     "to": false
+    },
+    {
+     "toast": "Reminder off"
+    }
+   ],
+   "log_row": [
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/book",
+     "to": {
+      "@path": "/$event/title"
+     }
+    },
+    {
+     "set": "/draft/bookId",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "log"
     }
    ]
   },
@@ -1592,7 +2034,11 @@
        "set": "",
        "bid": ""
       },
-      "view": {}
+      "view": {},
+      "remind": {
+       "on": false,
+       "at": "21:00"
+      }
      },
      "components": [
       {
@@ -1619,6 +2065,7 @@
        "children": [
         "head",
         "tip",
+        "now_box",
         "b_head",
         "b_shelves",
         "b_tags",
@@ -1710,12 +2157,25 @@
          "label": "Did not finish",
          "value": "Did not finish"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/books"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_tags",
        "component": "ChoicePicker",
-       "displayStyle": "chips",
+       "displayStyle": "menu",
        "variant": "mutuallyExclusive",
        "value": {
         "@path": "/ui/btag"
@@ -1757,7 +2217,21 @@
          "label": "Thoughtful",
          "value": "Thoughtful"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/books"
+           }
+          }
+         }
+        }
+       },
+       "label": "Genre and mood"
       },
       {
        "id": "b_search",
@@ -1766,7 +2240,20 @@
        "value": {
         "@path": "/ui/bq"
        },
-       "placeholder": "Title or author…"
+       "placeholder": "Title or author…",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/books"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_list",
@@ -1913,7 +2400,152 @@
        "id": "tip",
        "component": "Text",
        "text": "Shelve your books, log what you read, keep the streak.",
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/books"
+         }
+        }
+       }
+      },
+      {
+       "id": "now_box",
+       "component": "Column",
+       "children": [
+        "now_h",
+        "now"
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/reading"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "now_h",
+       "component": "Text",
+       "text": "## Reading now"
+      },
+      {
+       "id": "now",
+       "component": "List",
+       "children": {
+        "path": "/view/reading"
+       },
+       "item": {
+        "view": "now_row"
+       },
+       "tap": {
+        "event": {
+         "name": "book_open",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       },
+       "primary": {
+        "label": "Log",
+        "action": {
+         "event": {
+          "name": "log_row",
+          "context": {
+           "id": {
+            "@path": "id"
+           },
+           "title": {
+            "@path": "title"
+           }
+          }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "Log reading for ${title}"
+         }
+        }
+       }
+      },
+      {
+       "id": "now_row",
+       "component": "Column",
+       "children": [
+        "now_t",
+        "now_p"
+       ]
+      },
+      {
+       "id": "now_t",
+       "component": "Text",
+       "text": {
+        "@call": "formatString",
+        "args": {
+         "value": "**${title}**"
+        }
+       }
+      },
+      {
+       "id": "now_p",
+       "component": "Progress",
+       "value": {
+        "@path": "page"
+       },
+       "max": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "pages"
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@path": "pages"
+         },
+         "else": 1
+        }
+       },
+       "label": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "pages"
+           },
+           "b": 0
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Page ${page} of ${pages}"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "Page ${page}"
+          }
+         }
+        }
+       }
       },
       {
        "id": "t_log",
@@ -2030,9 +2662,64 @@
        "id": "ls_info",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "**${book}** · ${minutes} min · ${pages} pages\n${formatDate(value: ${date}, format: 'EEE, MMM d')}"
+         "values": [
+          {
+           "@call": "formatString",
+           "args": {
+            "value": "**${book}**"
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "minutes"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · ${minutes} min"
+             }
+            },
+            "else": ""
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "pages"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · ${pages} pages"
+             }
+            },
+            "else": ""
+           }
+          },
+          {
+           "@call": "formatString",
+           "args": {
+            "value": "\n${formatDate(value: ${date}, format: 'EEE, MMM d')}"
+           }
+          }
+         ]
         }
        },
        "weight": 1
@@ -2092,7 +2779,8 @@
        "children": [
         "rm_h",
         "rm_when",
-        "rm_btn"
+        "rm_btn",
+        "rm_off"
        ]
       },
       {
@@ -2103,13 +2791,11 @@
       {
        "id": "rm_when",
        "component": "DateTimeInput",
-       "label": "When",
-       "enableDate": true,
+       "label": "Every day at",
        "enableTime": true,
        "value": {
-        "@path": "/ui/when"
-       },
-       "quick": true
+        "@path": "/remind/at"
+       }
       },
       {
        "id": "rm_btn",
@@ -2124,7 +2810,35 @@
       {
        "id": "rm_btn_t",
        "component": "Text",
-       "text": "Remind me"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/remind/on"
+         },
+         "then": "Change the time",
+         "else": "Remind me"
+        }
+       }
+      },
+      {
+       "id": "rm_off",
+       "component": "Button",
+       "child": "rm_off_t",
+       "action": {
+        "event": {
+         "name": "unremind"
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@path": "/remind/on"
+       }
+      },
+      {
+       "id": "rm_off_t",
+       "component": "Text",
+       "text": "Turn off"
       },
       {
        "id": "t_ins",
@@ -2156,7 +2870,7 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "### 🗓 ${formatDate(value: ${/view/y0}, format: 'yyyy')} so far"
+         "value": "### 🗓 ${formatDate(value: ${today()}, format: 'yyyy')} so far"
         }
        }
       },
@@ -2418,7 +3132,11 @@
        "value": {
         "@path": "/draft/book"
        },
-       "placeholder": "Title"
+       "placeholder": "Title",
+       "suggest": {
+        "@path": "/books"
+       },
+       "suggestKey": "title"
       },
       {
        "id": "f_min",
@@ -2758,7 +3476,12 @@
         "@path": "/ui/page"
        },
        "variant": "number",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "set_page"
+        }
+       }
       },
       {
        "id": "pg_btn",
@@ -3048,9 +3771,61 @@
        "id": "vs_row",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${formatDate(value: ${date}, format: 'EEE, MMM d')} · ${minutes} min · ${pages} pages"
+         "values": [
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "date"
+            },
+            "format": "EEE, MMM d"
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "minutes"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · ${minutes} min"
+             }
+            },
+            "else": ""
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "pages"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · ${pages} pages"
+             }
+            },
+            "else": ""
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -3515,7 +4290,12 @@
         "@path": "/ui/fq"
        },
        "placeholder": "e.g. Ursula Le Guin",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "find"
+        }
+       }
       },
       {
        "id": "q_go",
@@ -3564,9 +4344,23 @@
             "@path": "number_of_pages_median"
            },
            "cover": {
-            "@call": "formatString",
+            "@call": "if",
             "args": {
-             "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
+             "condition": {
+              "@call": "isSet",
+              "args": {
+               "value": {
+                "@path": "cover_i"
+               }
+              }
+             },
+             "then": {
+              "@call": "formatString",
+              "args": {
+               "value": "https://covers.openlibrary.org/b/id/${cover_i}-M.jpg"
+              }
+             },
+             "else": ""
             }
            }
           }
@@ -3588,9 +4382,23 @@
        "component": "Image",
        "variant": "avatar",
        "url": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "https://covers.openlibrary.org/b/id/${cover_i}-S.jpg"
+         "condition": {
+          "@call": "isSet",
+          "args": {
+           "value": {
+            "@path": "cover_i"
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "https://covers.openlibrary.org/b/id/${cover_i}-S.jpg"
+          }
+         },
+         "else": ""
         }
        },
        "description": {

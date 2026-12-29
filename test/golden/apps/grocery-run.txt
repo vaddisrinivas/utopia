@@ -1,7 +1,7 @@
 # grocery-run — Grocery Run
 
 ## data
-start #4e90009e41 items:[10] staples:[47] meals:[7] draft:object sdraft:object mdraft:object ui:object view:object moves:[0] $me:object
+start #4db8475295 items:[10] staples:[47] meals:[7] draft:object sdraft:object mdraft:object ui:object view:object moves:[0] $me:object
 computed /view/moved_items = [{"aisle":"Produce","code":"","got":false,"id":"i1","n…#483c9b77c3
 computed /view/guess = ""
 computed /view/sugg = []
@@ -15,6 +15,8 @@ computed /view/s/done = 3
 computed /view/s/left = 7
 computed /view/s/aisles = 5
 computed /view/s/week = 0
+computed /view/shops = [{"id":"Market","label":"Market","value":"Market"},{"i…#6a4811a5e6
+computed /view/shopsAll = [{"id":"all","label":"All stores","value":""},{"id":"C…#2a820126a8
 reload same; reopen same
 without /items: filled
 migrate 0→1: /$golden = 57; /$version = 1
@@ -32,13 +34,6 @@ newer data kept: 2
     Tabs#tabs tabs=["List","Meals","Staples"]
       tab 0:
         Column#list_tab
-          Card#hero
-            Column#hero_col
-              Progress#prog value=3 max=10 label="3 of 10 in the trolley"
-              Row#stats align="center"
-                Stat#st_left label="To get" value=7
-                Stat#st_done label="In trolley" value=3
-                Stat#st_aisles label="Aisles left" value=5
           Card#add_card
             Column#add_col
               Row#add_row align="center"
@@ -55,9 +50,12 @@ newer data kept: 2
                   Text#b_add_t text="+ Add to list"
                 Button#b_more action=more{} variant="borderless"
                   Text#b_more_t text="Qty, note, photo…"
-          ChoicePicker#f_store displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All stores","value":""},{"label":"Market","…#50338a7dfe
-          ChoicePicker#f_aisle displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All aisles","value":""},{"label":"🥬 Produce…#e7317cb23b
-          Text#todo_h text="### To get · 7"
+          Card#hero visible=true
+            Column#hero_col
+              Progress#prog value=3 max=10 label="3 of 10 in the trolley"
+          ChoicePicker#f_store displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"id":"all","label":"All stores","value":""},{"id":"C…#2a820126a8 visible=true
+          ChoicePicker#f_aisle displayStyle="menu" variant="mutuallyExclusive" value=[""] options=[{"label":"All aisles","value":""},{"label":"🥬 Produce…#e7317cb23b label="Aisle" visible=true
+          Text#todo_h text="### To get · 7" visible=true
           List#todo item={"view":"r_body"} tap=false
             rows /view/todo ×7
               Row#r_body align="center"
@@ -71,7 +69,7 @@ newer data kept: 2
                   Icon#r_edit_i name="pencil-outline"
               … 6 more rows #9c5ab188f1
           Text#empty text="" variant="caption"
-          Row#got_h align="center"
+          Row#got_h align="center" visible=true
             Text#got_t text="### In trolley · 3" weight=1
             Button#b_clear action=clear{} variant="borderless"
               Text#b_clear_t text="Clear ticked"
@@ -87,8 +85,13 @@ newer data kept: 2
                 Button#r_edit variant="borderless" action=edit{"aisle":"Dairy","id":"i5","store":"Market"} @accessibility={"label":"Edit item"}
                   Icon#r_edit_i name="pencil-outline"
               … 2 more rows #2d5d991b3a
-          Card#aisle_card
-            Plot#aisle_plot variant="bar" title="Left to get, by aisle" data=[{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
+          Card#aisle_card visible=true
+            Column#aisle_col
+              Row#stats align="center"
+                Stat#st_left label="To get" value=7
+                Stat#st_done label="In trolley" value=3
+                Stat#st_aisles label="Aisles left" value=5
+              Plot#aisle_plot variant="bar" title="Left to get, by aisle" data=[{"label":"Produce","value":2},{"label":"Bakery","valu…#6442828562
       tab 1:
         Column#meals_tab
           Row#m_head align="center"
@@ -145,7 +148,8 @@ newer data kept: 2
     List#sugg direction="horizontal"
       rows /view/sugg ×0
     ChoicePicker#in_aisle displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"🥬 Produce","value":"Produce"},{"label":"🍞 B…#5d8c0db90c label="Aisle (leave empty for auto)"
-    ChoicePicker#in_store displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Market","value":"Market"},{"label":"Corner …#a10ca5800a label="Store"
+    ChoicePicker#in_store displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"id":"Market","label":"Market","value":"Market"},{"i…#6a4811a5e6 label="Store"
+    TextField#in_shop label="Another store" value="" placeholder="e.g. Bakery on Main Street"
     TextField#in_qty label="Quantity" variant="number" value=1
     TextField#in_note label="Note" variant="shortText" value="" placeholder="Brand, size, ripeness…"
     CheckBox#in_got label="Already in the trolley" value=false
@@ -200,12 +204,13 @@ edit button={"aisle":"Bakery","id":"i3","store":"Market"} →item
   /draft/name = "Sourdough"
   /draft/note = "Sliced"
   /draft/qty_start = 1
+  /draft/shop = ∅
   /draft/store = ["Market"]
   /ui/editing = "i3"
   /ui/was = 1
   /view/guess = "Bakery"
   /view/sugg = [{"aisle":"Bakery","id":"k13","name":"Sourdough"}]
-  headless ok "Done" #decd1b8eae
+  headless ok "Done" #b404df7d33
 ing_add button={} toast=["Type an ingredient first"]
   headless ok "Type an ingredient first" #d4c6146da7
 meal_cancel button={}
@@ -252,15 +257,15 @@ staple_del button={"id":"k14","name":"Bagels"} toast=["Removed Bagels from stapl
 staple_save button={} toast=["Name the staple first"]
   headless ok "Name the staple first" #d4c6146da7
 stock button={"aisle":"Bakery","name":"Bagels"} toast=["Added Bagels"] native=[["haptic",null]]
-  /items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#949c8e2b7d
+  /items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#504b9b1e21
   /view/byaisle/0/label = "Bakery"
   /view/byaisle/1/label = "Produce"
   /view/byaisle/1/value = 2
-  /view/moved_items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#a2edce9cf1
+  /view/moved_items = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#527666df81
   /view/s/count = 11
   /view/s/left = 8
-  /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#e52c29a482
-  headless ok "Added Sample" #c2bfe47fa1
+  /view/todo = [{"aisle":"Bakery","at":"2026-03-14T15:09:26.000Z","co…#8507909bcb
+  headless ok "Added Sample" #0bcf8845f2
 toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /items/2/got = true
   /view/byaisle = [{"label":"Produce","value":2},{"label":"Dairy","value…#881a1404a0
@@ -272,7 +277,7 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
   /view/todo = [{"aisle":"Dairy","code":"","got":false,"id":"i4","nam…#69d608298f
   headless refused "Grocery Run: What it was to change isn't there, so nothing changed"
 
-## expressions ×92
+## expressions ×98
 {"@call":"and","args":{"values":[{"@call":…#5955279c38 → false
 {"@call":"concat","args":{"values":["Added…#608a99725a → "Added "
 {"@call":"concat","args":{"values":["Added…#0d5103f41d → "Added  · "
@@ -290,17 +295,14 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"concat","args":{"values":[{"@pat…#25bbd2c41f → " is already on the list — qty bumped"
 {"@call":"concat","args":{"values":[{"@pat…#0a52c82252 → ""
 {"@call":"count","args":{"list":{"@path":"…#fbf6d349bf → 0
-{"@call":"count","args":{"list":{"@path":"…#9d705fb1a8 → 47
-{"@call":"count","args":{"list":{"@path":"…#868cf11e47 → 47
-{"@call":"count","args":{"list":{"@path":"…#96f9378845 → 7
 {"@call":"count","args":{"list":{"@path":"…#e689a24630 → 3
-{"@call":"eq","args":{"a":{"@call":"count"…#538193eb15 → false
+{"@call":"eq","args":{"a":{"@call":"length…#2392f60b24 → ! Unknown function named
 {"@call":"eq","args":{"a":{"@path":"/draft/got"},"b":true}} → false
 {"@call":"find","args":{"id":{"@path":"/$e…#7b08e3e450 → null
 {"@call":"find","args":{"id":{"@path":"/$e…#4abee5cfac → null
-{"@call":"first","args":{"value":{"@call":…#13983abf7d → "k01"
-{"@call":"first","args":{"value":{"@call":…#9f4c2c1364 → "k01"
-{"@call":"first","args":{"value":{"@call":…#631cae9ece → "i1"
+{"@call":"first","args":{"value":{"@call":…#50a3e44a76 → ! Unknown function named
+{"@call":"first","args":{"value":{"@call":…#e1ff702f84 → ! Unknown function named
+{"@call":"first","args":{"value":{"@call":…#3f11905bb6 → ! Unknown function named
 {"@call":"formatDate","args":{"format":"EE…#1cfbddf9b2 → ""
 {"@call":"formatString","args":{"value":"#…#c0c6300c79 → "### In trolley · 3"
 {"@call":"formatString","args":{"value":"#…#8c526a81f6 → "### To get · 7"
@@ -314,16 +316,17 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"formatString","args":{"value":"Use ${name}"}} → "Use "
 {"@call":"formatString","args":{"value":"h…#8fc13f329f → "https://world.openfoodfacts.org/api/v2/produc…#edbacc7bab
 {"@call":"groupCount","args":{"field":"ais…#fc71d521fb → [{"label":"Produce","value":2},{"label":"Baker…#6442828562
+{"@call":"gt","args":{"a":{"@path":"/view/s/count"},"b":0}} → true
+{"@call":"gt","args":{"a":{"@path":"/view/s/left"},"b":0}} → true
 {"@call":"if","args":{"condition":{"@call"…#6f7cb121fc → 1
 {"@call":"if","args":{"condition":{"@call"…#e3c357d5d5 → "****"
 {"@call":"if","args":{"condition":{"@call"…#20d4add30f → ""
-{"@call":"if","args":{"condition":{"@call"…#d1bd33b575 → "Market"
 {"@call":"if","args":{"condition":{"@call"…#19171f9c82 → "Other"
-{"@call":"if","args":{"condition":{"@call"…#69ea3a0a5a → "Market"
 {"@call":"if","args":{"condition":{"@call"…#9894ac9b95 → ""
 {"@call":"if","args":{"condition":{"@call"…#d9c38aeec6 → "Type an item — its aisle fills in for you."
-{"@call":"if","args":{"condition":{"@call"…#a6e56391c1 → ""
-{"@call":"if","args":{"condition":{"@call"…#09ac0d27a0 → []
+{"@call":"if","args":{"condition":{"@call"…#af21d37cbd → ! Unknown function named
+{"@call":"if","args":{"condition":{"@call"…#5e45aebebc → []
+{"@call":"if","args":{"condition":{"@call"…#b2ab42deb9 → ! Unknown function shop
 {"@call":"if","args":{"condition":{"@call"…#74e94d5daa → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#cba5d0903e → "No ingredients yet — add them one at a time."
 {"@call":"if","args":{"condition":{"@call"…#a9b04101d8 → "Nothing planned for these days — pick another…#6f83e12d16
@@ -335,7 +338,7 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"if","args":{"condition":{"@call"…#46fe511344 → "## New item"
 {"@call":"if","args":{"condition":{"@call"…#38ce0c2d9e → "## Plan a meal"
 {"@call":"if","args":{"condition":{"@call"…#9b630cf9f0 → ""
-{"@call":"if","args":{"condition":{"@call"…#48b61e809d → "Produce"
+{"@call":"if","args":{"condition":{"@call"…#c0cd27a2d7 → ! Unknown function named
 {"@call":"if","args":{"condition":{"@path"…#ceaaae079a → "Everything's already on the list"
 {"@call":"if","args":{"condition":{"@path"…#0b3d9be787 → "Everything's already on the list"
 {"@call":"if","args":{"condition":{"@path"…#99b338cab9 → 10
@@ -352,16 +355,24 @@ toggle button={"id":"i3","v":false} native=[["haptic",null]]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/medit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/view/got"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/view/week"}}} → true
+{"@call":"length","args":{"value":{"@call"…#ce6ce7dba7 → ! Unknown function named
 {"@call":"length","args":{"value":{"@call"…#8b6c55e85f → 5
+{"@call":"length","args":{"value":{"@call"…#d6f278a84b → ! Unknown function named
+{"@call":"length","args":{"value":{"@call"…#82fa381f1b → ! Unknown function named
 {"@call":"length","args":{"value":{"@call"…#0748d1655c → 0
 {"@call":"length","args":{"value":{"@path"…#a326f7ee20 → 10
 {"@call":"moved","args":{"field":"qty","le…#bc7a33467c → [{"aisle":"Produce","code":"","got":false,"id"…#483c9b77c3
-{"@call":"not","args":{"value":{"@call":"i…#4ed9c0d685 → true
+{"@call":"not","args":{"value":{"@call":"i…#a19caf49bc → ! Unknown function named
+{"@call":"not","args":{"value":{"@call":"i…#7527e6c709 → true
 {"@call":"not","args":{"value":{"@path":"/$event/v"}}} → true
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"shop","args":{"name":{"@path":"/$event/item"}}} → ! Unknown function shop
+{"@call":"shop","args":{"name":{"@path":"/$event/name"}}} → ! Unknown function shop
 {"@call":"sort","args":{"by":"aisle","desc…#e0775d8b5a → [{"aisle":"Dairy","code":"","got":true,"id":"i…#024fee4930
-{"@call":"sort","args":{"by":"aisle","desc…#b6caa84d5d → [{"aisle":"Bakery","id":"k14","name":"Bagels"}…#1468aa3ff6
+{"@call":"sort","args":{"by":"aisle","desc…#9a474f7315 → [{"aisle":"Bakery","id":"k14","name":"Bagels"}…#1468aa3ff6
 {"@call":"sort","args":{"by":"aisle","desc…#16b15495d2 → [{"aisle":"Bakery","code":"","got":false,"id":…#958f2ad354
+{"@call":"sort","args":{"by":"value","list…#d5a413e65e → [{"id":"all","label":"All stores","value":""},…#2a820126a8
 {"@call":"sub","args":{"a":{"@call":"lengt…#b9431920c4 → 7
 {"@call":"today","args":{}} → "2026-03-14"
 {"@call":"unmoved","args":{"field":"qty","…#55d5c649ea → 1
+{"@call":"upsert","args":{"by":"value","it…#8078a39c05 → [{"id":"Market","label":"Market","value":"Mark…#6a4811a5e6

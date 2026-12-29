@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 const copied: string[] = [];
-vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => void copied.push(s) }));
+let refused = false; // the browser says no to a copy: it answers false, it doesn't throw
+vi.doMock("expo-clipboard", () => ({ setStringAsync: async (s: string) => (refused ? false : void copied.push(s)) }));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn(), canDismiss: () => false } }));
 vi.doMock("idb-keyval", async (real) => ({ ...(await real<object>()), del: async () => undefined }));
@@ -14,6 +15,7 @@ vi.doMock("@utopia/core/ui", () => ({ toast: (m: string) => said.push(m) }));
 let shared = "shared"; // what the share sheet answers
 vi.doMock("@utopia/sync/browser", async (real) => ({ ...(await real<object>()), giveFile: async () => shared }));
 vi.doMock("@utopia/runtime/oauth", () => ({ signIn: vi.fn(), redirectUri: () => "" }));
+(await import("@utopia/util/toast")).subscribe((x) => x && said.push(x.msg)); // core/ui hands on this channel; packages below it speak here
 const { removed } = await import("../src/shell/sys/removed");
 const { library } = await import("@utopia/device/device");
 const { parsePackage } = await import("@utopia/runtime/package");
@@ -94,6 +96,66 @@ describe("a ninth skill", () => {
     expect(userLayer().skills![0].name).toBe("skill-1");
     expect(userLayer().skills).toHaveLength(8);
   });
+});
+
+describe("the assistant's limits", () => {
+  it("a limit that isn't a number is refused, never saved as no limit; one written as people write it counts", async () => {
+    const { ai } = await import("../src/shell/sys/ai"), { readConfig } = await import("@utopia/runtime/appsettingsConfig");
+    const save = async (calls: string, cost: string) => ai.run!("ai.agent", { calls, cost, unattended: "" });
+    await save("20", "$5");
+    expect(readConfig("agent")).toMatchObject({ callsPerDay: 20, monthlyCost: 5 });
+    for (const [calls, cost] of [["twenty", "5"], ["20", "five"], ["-1", "5"]] as const) await expect(save(calls, cost)).rejects.toThrow("Enter a number");
+    expect(readConfig("agent")).toMatchObject({ callsPerDay: 20, monthlyCost: 5 });
+    await save("", "");
+    expect(readConfig("agent.callsPerDay")).toBeUndefined();
+  });
+  it("an agent with a limit that isn't a number isn't made without one, and 0 is a limit", async () => {
+    const { workspaces: screen } = await import("../src/shell/sys/workspaces"), { agents, workspaces } = await import("@utopia/runtime/perms");
+    const add = async (calls: string) => screen.run!("agents.add", { workspace: "team", name: "Weekly", grants: "notes.*", calls });
+    workspaces.set({ id: "team", owner: "me", groups: {}, people: {}, devices: {}, name: "Team" });
+    await expect(add("20 calls?")).rejects.toThrow("Enter a number");
+    expect(agents.of("team")).toEqual([]);
+    await add("0"); await add("");
+    expect(agents.of("team").map((a) => a.budget?.callsPerDay).sort()).toEqual([0, undefined]);
+  });
+});
+
+it("a copy the browser refuses says so: an agent's token, shown once, is never said to be copied", async () => {
+  const { workspaces: screen } = await import("../src/shell/sys/workspaces"), { workspaces } = await import("@utopia/runtime/perms"), { current, toast } = await import("@utopia/util/toast");
+  workspaces.set({ id: "team", owner: "me", groups: {}, people: {}, devices: {}, name: "Team" });
+  await screen.run!("agents.add", { workspace: "team", name: "Weekly", grants: "notes.*", calls: "" });
+  toast(""); said.length = 0; refused = true;
+  try { await expect(screen.run!("agents.copy", {})).rejects.toThrow("Couldn't copy that"); } finally { refused = false; }
+  expect([current(), said]).toEqual([null, []]);
+  await screen.run!("agents.copy", {});
+  expect(current()?.msg).toBe("Token copied");
+});
+
+it("a second tap on Restore, after the first brought the backup back, does nothing", async () => {
+  const { backup } = await import("../src/shell/sys/backup");
+  said.length = 0;
+  for (const op of ["restore", "putback"]) await backup.run!(`backup.${op}`, { how: "merge" });
+  expect(said).toEqual([]);
+});
+
+it("why something failed is read in the person's language, not in English", async () => {
+  const { ai } = await import("../src/shell/sys/ai"), { setLang } = await import("../src/shell/strings"), { w } = await import("../src/shell/strings/localize"), { loadWords } = await import("../src/shell/strings/tables"), { hook } = await import("@utopia/util/say"), was = hook.w;
+  await loadWords("de"); setLang("de"); hook.w = w; // as app/_layout.tsx does at start
+  try {
+    const toasts: string[] = [], rt = new AppRuntime(parsePackage(ai.app, true), undefined, { sys: () => ai.state!() as never, toast: (m) => void toasts.push(m), native: async (kind, args) => ai.run!(kind.slice(4), args as Record<string, unknown>) });
+    rt.pkg.utopia.actions!.typed = [{ native: "sys.ai.agent", args: { calls: "zwanzig", cost: "", unattended: "" } }];
+    await rt.onAction({ action: { name: "typed", surfaceId: "home", sourceComponentId: "x", timestamp: "", context: {} } } as never);
+    expect(toasts).toEqual(["Gib eine Zahl ein"]);
+  } finally { setLang(null); hook.w = was; }
+});
+
+it("the one box finds a setting by its name in the person's language", async () => {
+  const { settingsHits } = await import("../src/shell/sys/sections"), { setLang } = await import("../src/shell/strings"), { loadWords } = await import("../src/shell/strings/tables");
+  await loadWords("de"); setLang("de");
+  try {
+    expect(settingsHits("Sprache").map((h) => h.label)).toContain("Sprache");
+    expect(settingsHits("language").map((h) => h.label)).toContain("Sprache"); // the English word still finds it
+  } finally { setLang(null); }
 });
 
 it("notes for the assistant that are too long are refused, so their end isn't lost: your own, an app's, and a skill's guide", async () => {

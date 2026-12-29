@@ -53,6 +53,41 @@ describe("My Day: the views", () => {
     const a = open({ habits: { habits: [{ id: "h1", name: "Stretch", done: false, streak: 3 }, { id: "h2", name: "Read", done: true, streak: 1 }] }, food: { shopping: [{ id: "s1", name: "Milk", done: false }], pantry: [{ id: "p1" }], meals: [] } });
     expect(a.v("view")).toMatchObject({ total: 2, done: 1, toBuy: 1, pantry: 1 });
   });
+
+  it("shows today's meals only, and the habits still owed today: not one ticked yesterday, on hold or for other days", () => {
+    const h = (id: string, more: Row) => ({ id, name: id, done: false, streak: 0, days: [], ...more });
+    const a = open({
+      habits: { habits: [h("owed", {}), h("ticked", { done: true, last: "2026-12-12" }), h("yesterday", { done: true, last: "2026-12-11" }), h("paused", { paused: true }), h("weekdays", { days: ["mon", "fri"] }), h("saturday", { days: ["sat"] })] },
+      food: { shopping: [], pantry: [], meals: [{ id: "a", date: "2026-12-12", slot: "Dinner", slotn: 3, name: "Tacos" }, { id: "b", date: "2026-12-12", slot: "Breakfast", slotn: 1, name: "Oats" }, { id: "c", date: "2026-12-11", slot: "Dinner", slotn: 3, name: "Curry" }] },
+    });
+    expect((a.v<Row[]>("view/left")).map((r) => r.id)).toEqual(["owed", "yesterday", "saturday"]);
+    expect(a.v("view")).toMatchObject({ total: 4, done: 1 });
+    expect((a.v<Row[]>("view/meals")).map((r) => r.name)).toEqual(["Oats", "Tacos"]);
+  });
+
+  it("a repeating task ticked by mistake goes back to the day it was on, with no second copy", async () => {
+    const a = open(), n = a.v<Row[]>("tasks").length;
+    await a.set("/tasks", [{ id: "r", title: "Bins", list: "Home", due: "2026-12-12", time: "", repeat: "week", remind: false, done: false, doneOn: "" }]);
+    await a.act("toggle", { id: "r" });
+    const [r, copy] = a.v<Row[]>("tasks");
+    expect([n > 0, r.due, copy.done]).toEqual([true, "2026-12-19", true]);
+    await a.act("toggle", { id: copy.id });
+    expect(a.v<Row[]>("tasks").map((t) => [t.id, t.due, t.done])).toEqual([["r", "2026-12-12", false]]);
+    expect(a.rt.failures).toEqual([]);
+  });
+
+  it("un-ticking puts the reminder back: on the old day of a repeating task, and of a plain one", async () => {
+    const a = open(), row = { list: "Home", time: "", remind: true, done: false, doneOn: "" };
+    await a.set("/tasks", [{ ...row, id: "r", title: "Bins", due: "2026-12-13", repeat: "week" }, { ...row, id: "p", title: "Rent", due: "2026-12-14", repeat: "" }]);
+    await a.act("toggle", { id: "r" }); await a.act("toggle", { id: a.v<Row[]>("tasks").find((t) => t.of === "r")!.id }); await a.act("toggle", { id: "p" }); await a.act("toggle", { id: "p" });
+    expect(a.calls.filter(([k]) => k === "notify").map(([, x]) => x)).toMatchObject([{ id: "task-r", at: "2026-12-20T09:00" }, { id: "task-r", at: "2026-12-13T09:00" }, { cancel: "task-p" }, { id: "task-p", at: "2026-12-14T09:00" }]);
+  });
+
+  it("renaming a list that is gone moves no task", async () => {
+    const a = open(), lists = () => a.v<Row[]>("tasks").map((t) => t.list), before = lists();
+    await a.act("proj_edit", { id: "gone" }); await a.set("/pdraft/name", "New name"); await a.act("proj_save");
+    expect(lists()).toEqual(before);
+  });
 });
 
 describe("My Day: quick add in plain words", () => {

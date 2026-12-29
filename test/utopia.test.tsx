@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import habitsFile from "../apps/habits.utopia.json";
 import { compile } from "../scripts/lib/catalog";
 const habits = compile(habitsFile);
@@ -121,6 +121,7 @@ describe("utopia package", () => {
 
 describe("runtime + renderer", () => {
   it("runs habits end to end: computed, patch, navigate, add, remove, share", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-07T10:00:00") }); // a Monday: one of the sample habits is for weekdays
     const shared: unknown[] = [];
     let saved: unknown;
     const rt = new AppRuntime(parsePackage(habits), undefined, { save: (d) => (saved = d), native: async (k, a) => void shared.push([k, a]) });
@@ -130,7 +131,7 @@ describe("runtime + renderer", () => {
 
     fireEvent.click(screen.getByText("⬜️"));
     await tick();
-    expect(rt.data.stats).toEqual({ done: 2, total: 2 });
+    expect(rt.data.stats).toEqual({ done: 2, total: 2, lastDay: "2026-12-07" }); // the first tick starts the day
     expect(screen.getByText("3") /* the 🔥 mark is drawn as an icon (baec2c0a) */).toBeTruthy();
 
     fireEvent.click(screen.getByText("New habit"));
@@ -148,11 +149,12 @@ describe("runtime + renderer", () => {
 
     fireEvent.click(screen.getAllByLabelText("delete")[0]);
     await tick();
-    expect(rt.data.stats).toEqual({ done: 1, total: 2 });
+    expect(rt.data.stats).toEqual({ done: 1, total: 2, lastDay: "2026-12-07" });
 
     fireEvent.click(screen.getByText("Share"));
     await tick();
     expect(shared).toEqual([["haptic", undefined], ["share", "I've done 1 of 2 habits today 🔥"]]);
+    vi.useRealTimers();
   });
 
   it("Add habit saves the list in the same turn as the action, with no timer between (the e2e 'text inside an app' loss was the browser's storage hand-off, not a late app write)", async () => {

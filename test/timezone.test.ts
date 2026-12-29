@@ -135,3 +135,12 @@ describe("across a daylight-saving change", () => {
     expect(loopEndsAt({ until: "08:00" }, new Date())).toBe(new Date("2026-11-01T08:00:00").getTime());
   });
 });
+it("daysBetween counts calendar days here, also from a moment to a bare day", () => {
+  const was = process.env.TZ; process.env.TZ = "America/New_York";
+  const days = (from: string, to: string) => call("daysBetween", { from, to });
+  try { expect([days("2026-12-29T01:00:00Z", "2026-12-30"), days("2026-12-28", "2026-12-29T03:00:00Z"), days("2026-12-28", "2026-12-28T23:00:00Z")]).toEqual([2, 0, 0]); } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});
+it("daysBetween gives whole days for a date written without its zeros, in every zone", () => {
+  const was = process.env.TZ;
+  try { for (const tz of [...ZONES, "Pacific/Auckland"]) { process.env.TZ = tz; expect([call("daysBetween", { from: "2026-1-5", to: "2026-01-05" }), call("daysBetween", { from: "2026-1-5", to: "2026-1-12" })], tz).toEqual([0, 7]); } } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+});

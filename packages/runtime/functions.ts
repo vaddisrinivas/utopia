@@ -14,7 +14,7 @@ import { setGameFns } from "@utopia/blocks/gameFns";
 import * as Cal from "@utopia/blocks/calendar";
 import { typeFunctions } from "./typefns";
 import { transliterate } from "@utopia/blocks/translit";
-import { slug, cap as capitalize } from "@utopia/util/text";
+import { slug, cap as capitalize, holdsText } from "@utopia/util/text";
 import { sessionFunctions } from "./session/session";
 import { interchangeFunctions } from "./interchange";
 import { quickAddFunctions } from "@utopia/util/quickadd";
@@ -39,7 +39,7 @@ const bound = (r: Row, o: unknown, below: boolean) =>
 const matches = (r: Row, where: unknown, search: unknown, below?: unknown, above?: unknown, only?: unknown) =>
   bound(r, below, true) && bound(r, above, false) &&
   (!where || typeof where !== "object" || Object.entries(where as Row).every(([k, v]) => v === undefined || v === "" || r[k] === v)) &&
-  (!search || JSON.stringify(Array.isArray(only) ? only.map((k) => r[String(k)]) : Object.values(r)).toLowerCase().includes(String(search).toLowerCase()));
+  (!search || holdsText(Array.isArray(only) ? only.map((k) => r[String(k)]) : Object.values(r), String(search)));
 const day = (v: unknown) => new Date(typeof v === "string" || typeof v === "number" ? v : Date.now());
 
 
@@ -52,6 +52,8 @@ const when = (v: unknown): Date | null => {
 };
 /** The day a stored date or timestamp falls on for this person: a timestamp ("…Z" or a number) by the local clock. */
 const localDate = (v: unknown) => { const s = String(v ?? ""), d = typeof v === "number" || s.length > 10 ? when(v) : null; return d ? ymd(d) : s.slice(0, 10); };
+/** Midnight UTC of the day a value falls on here; "2026-1-5" is that day too. */
+const dayAt = (v: unknown) => Date.parse(localDate(typeof v === "string" ? v.replace(/-(\d)(?=-|$)/g, "-0$1") : v ?? Date.now()));
 const out = (d: Date, asDate: boolean) => (asDate ? ymd(d) : d.toISOString());
 /** A date `k` units on, on the calendar: a daylight-saving day isn't 24h. */
 const plus = (d: Date, unit: Unit, k: number) => new Date(momentOf(step(clockOf(d.getTime()), unit, k)));
@@ -116,8 +118,8 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
   // The numbers only: an unset, unknown, n/a or blank value is skipped, not counted as 0 (so avg is over the answered rows, and min is never a missing 0).
   sum: f("number", ({ list: l, field: k }) => numbers(list(l), k).reduce((s, n) => s + n, 0)),
   avg: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? n.reduce((s, x) => s + x, 0) / n.length : 0; }),
-  min: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? Math.min(...n) : 0; }),
-  max: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? Math.max(...n) : 0; }),
+  min: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? n.reduce((a, b) => Math.min(a, b)) : 0; }),
+  max: f("number", ({ list: l, field: k }) => { const n = numbers(list(l), k); return n.length ? n.reduce((a, b) => Math.max(a, b)) : 0; }),
   /** How many rows answered `field`: 0, false and "" count; unset, unknown and n/a don't. */
   answered: f("number", ({ list: l, field: k }) => list(l).filter((r) => isSet(field(r, k))).length),
   /** Whether a value is an answer (0, false and "" are); unset, unknown and n/a are not. */
@@ -204,7 +206,7 @@ export const utopiaFunctions: Record<string, A2uiFunction> = {
     const d = a.value == null || a.value === "" ? null : when(a.value);
     return d ? d.toLocaleString(ctx?.locale, o) : "";
   }),
-  daysBetween: f("number", ({ from, to }) => Math.round((day(to).getTime() - day(from).getTime()) / 864e5)),
+  daysBetween: f("number", ({ from, to }) => Math.round((dayAt(to) - dayAt(from)) / 864e5)),
   /** Time from now as ISO, for timers: Countdown(to: addSeconds(seconds: 300)); Countdown(to: now) counts up like a stopwatch. */
   addSeconds: f("string", ({ date, seconds }) => new Date((date ? day(date).getTime() : Date.now()) + num(seconds) * 1000).toISOString()),
   /** When a new entry happened: now, or just after the newest `at` in `lists` when another device's clock is ahead, so what is done after seeing an entry also sorts after it. */

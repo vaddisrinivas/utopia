@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Asset } from "expo-asset";
-import { Linking } from "react-native";
+import { openOut } from "@utopia/util/openOut";
 import { ops, provide, system } from "../capabilities";
 import { docHref, resolveLink, searchDocs } from "@utopia/docs/links";
 import { w } from "../strings/localize";
@@ -34,8 +34,8 @@ ops("docs", {
   search: ["Set the words searched for in Help", "q:string", (a) => void (q = String(a.q ?? ""))],
   link: ["Follow a link in a Help page: another page opens here, a web link in the browser", "href:string", (a, p) => {
     const to = resolveLink(p?.page || "index", String(a.href));
-    if (to && "url" in to) void Linking.openURL(to.url);
-    else if (to) router.push(to.route as never);
+    if (to && "url" in to) return openOut(to.url);
+    if (to) router.push(to.route as never);
   }],
 });
 export const docs = system("docs", app);

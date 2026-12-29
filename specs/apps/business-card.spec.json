@@ -18,9 +18,36 @@
     }
    },
    "/view/signature": {
-    "@call": "formatString",
+    "@call": "lines",
     "args": {
-     "value": "${/me/name}\n${/me/title} · ${/me/company}\n${/me/phone} · ${/me/email}\n${/me/website}"
+     "a": {
+      "@path": "/me/name"
+     },
+     "b": {
+      "@call": "dots",
+      "args": {
+       "a": {
+        "@path": "/me/title"
+       },
+       "b": {
+        "@path": "/me/company"
+       }
+      }
+     },
+     "c": {
+      "@call": "dots",
+      "args": {
+       "a": {
+        "@path": "/me/phone"
+       },
+       "b": {
+        "@path": "/me/email"
+       }
+      }
+     },
+     "d": {
+      "@path": "/me/website"
+     }
     }
    },
    "/view/colors": {
@@ -245,9 +272,97 @@
     {
      "native": "share",
      "args": {
-      "@call": "formatString",
+      "@call": "lines",
       "args": {
-       "value": "${/me/name} — ${/me/title}, ${/me/company}\n📞 ${/me/phone}\n✉️ ${/me/email}\n🌐 ${/me/website}"
+       "a": {
+        "@path": "/me/name"
+       },
+       "b": {
+        "@call": "dots",
+        "args": {
+         "a": {
+          "@path": "/me/title"
+         },
+         "b": {
+          "@path": "/me/company"
+         }
+        }
+       },
+       "c": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/phone"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "📞 ",
+            {
+             "@path": "/me/phone"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "d": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/email"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "✉️ ",
+            {
+             "@path": "/me/email"
+            }
+           ]
+          }
+         }
+        }
+       },
+       "e": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/website"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "🌐 ",
+            {
+             "@path": "/me/website"
+            }
+           ]
+          }
+         }
+        }
+       }
       }
      }
     }
@@ -342,10 +457,235 @@
        "to": ""
       },
       {
-       "set": "/draft/raw",
+       "set": "/ui/read",
        "to": {
-        "@path": "/ui/scanned"
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "readFile",
+          "args": {
+           "format": "vcard",
+           "text": {
+            "@path": "/ui/scanned"
+           }
+          }
+         }
+        }
        }
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/read/title"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/draft/raw",
+         "to": {
+          "@path": "/ui/scanned"
+         }
+        },
+        {
+         "if": {
+          "@call": "regex",
+          "args": {
+           "value": {
+            "@path": "/ui/scanned"
+           },
+           "pattern": "^https?://"
+          }
+         },
+         "then": [
+          {
+           "set": "/draft/website",
+           "to": {
+            "@path": "/ui/scanned"
+           }
+          }
+         ]
+        }
+       ],
+       "else": [
+        {
+         "set": "/draft/name",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/title"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/title"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/title",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/role"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/role"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/company",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/org"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/org"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/phone",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/phone"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/phone"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/email",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/email"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/email"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/website",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/url"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/url"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "set": "/draft/note",
+         "to": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/ui/read/notes"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/read/notes"
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
       },
       {
        "set": "/draft/met",
@@ -663,6 +1003,10 @@
    ],
    "open": [
     {
+     "set": "/ui/note",
+     "to": ""
+    },
+    {
      "set": "/ui/open",
      "to": {
       "@path": "/$event/id"
@@ -689,9 +1033,20 @@
       },
       "subject": "Great to meet you",
       "text": {
-       "@call": "formatString",
+       "@call": "concat",
        "args": {
-        "value": "Hi ${/view/card/name},\n\nGreat meeting you! Here's my card:\n${/me/name} — ${/me/title}, ${/me/company}\n${/me/phone} · ${/me/email}\n"
+        "values": [
+         {
+          "@call": "formatString",
+          "args": {
+           "value": "Hi ${/view/card/name},\n\nGreat meeting you! Here's my card:\n"
+          }
+         },
+         {
+          "@path": "/view/signature"
+         },
+         "\n"
+        ]
        }
       }
      }
@@ -864,7 +1219,51 @@
            }
           },
           "else": {
-           "@path": "/view/card/follow"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "and",
+             "args": {
+              "values": [
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/view/card/follow"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "@call": "gt",
+                "args": {
+                 "a": {
+                  "@call": "daysBetween",
+                  "args": {
+                   "from": {
+                    "@call": "today",
+                    "args": {}
+                   },
+                   "to": {
+                    "@path": "/view/card/follow"
+                   }
+                  }
+                 },
+                 "b": 0
+                }
+               }
+              ]
+             }
+            },
+            "then": {
+             "@path": "/view/card/follow"
+            },
+            "else": ""
+           }
           }
          }
         }
@@ -976,7 +1375,109 @@
      "label": "Last 30 days",
      "value": "/view/s/month"
     }
-   ]
+   ],
+   "functions": {
+    "dots": {
+     "params": [
+      "a",
+      "b",
+      "c"
+     ],
+     "body": {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": [
+            {
+             "v": {
+              "@path": "/$arg/a"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/b"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/c"
+             }
+            }
+           ],
+           "above": {
+            "v": ""
+           }
+          }
+         },
+         "field": "v"
+        }
+       },
+       "sep": " · "
+      }
+     }
+    },
+    "lines": {
+     "params": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+     ],
+     "body": {
+      "@call": "join",
+      "args": {
+       "list": {
+        "@call": "pluck",
+        "args": {
+         "list": {
+          "@call": "filter",
+          "args": {
+           "list": [
+            {
+             "v": {
+              "@path": "/$arg/a"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/b"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/c"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/d"
+             }
+            },
+            {
+             "v": {
+              "@path": "/$arg/e"
+             }
+            }
+           ],
+           "above": {
+            "v": ""
+           }
+          }
+         },
+         "field": "v"
+        }
+       },
+       "sep": "\n"
+      }
+     }
+    }
+   }
   },
   "permissions": [
    "share",
@@ -1220,9 +1721,14 @@
        "id": "hero_role",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "dots",
         "args": {
-         "value": "**${/me/title}** · ${/me/company}"
+         "a": {
+          "@path": "/me/title"
+         },
+         "b": {
+          "@path": "/me/company"
+         }
         }
        }
       },
@@ -1250,7 +1756,20 @@
         "hc_phone_i",
         "hc_phone_t"
        ],
-       "align": "center"
+       "align": "center",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/phone"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hc_phone_t",
@@ -1266,7 +1785,20 @@
         "hc_mail_i",
         "hc_mail_t"
        ],
-       "align": "center"
+       "align": "center",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/email"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hc_mail_t",
@@ -1282,7 +1814,20 @@
         "hc_web_i",
         "hc_web_t"
        ],
-       "align": "center"
+       "align": "center",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/me/website"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "hc_web_t",
@@ -1560,9 +2105,34 @@
        "id": "r_meta",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "dots",
         "args": {
-         "value": "${title} · ${company} · met ${formatDate(value: ${met}, format: 'MMM d')}"
+         "a": {
+          "@path": "title"
+         },
+         "b": {
+          "@path": "company"
+         },
+         "c": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "met"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "formatString",
+            "args": {
+             "value": "met ${formatDate(value: ${met}, format: 'MMM d')}"
+            }
+           }
+          }
+         }
         }
        },
        "variant": "caption"
@@ -1759,9 +2329,23 @@
        "id": "d_name",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "dots",
         "args": {
-         "value": "**${name}** · ${company}"
+         "a": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "**",
+            {
+             "@path": "name"
+            },
+            "**"
+           ]
+          }
+         },
+         "b": {
+          "@path": "company"
+         }
         }
        }
       },
@@ -1769,9 +2353,28 @@
        "id": "d_when",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "Due ${formatDate(value: ${follow}, format: 'EEE MMM d')} · last talked ${formatDate(value: ${last}, format: 'MMM d')}"
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "last"
+           }
+          }
+         },
+         "then": {
+          "@call": "formatString",
+          "args": {
+           "value": "Due ${formatDate(value: ${follow}, format: 'EEE MMM d')}"
+          }
+         },
+         "else": {
+          "@call": "formatString",
+          "args": {
+           "value": "Due ${formatDate(value: ${follow}, format: 'EEE MMM d')} · last talked ${formatDate(value: ${last}, format: 'MMM d')}"
+          }
+         }
         }
        },
        "variant": "caption"
@@ -2480,9 +3083,14 @@
        "id": "role",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "dots",
         "args": {
-         "value": "${/view/card/title} · **${/view/card/company}**"
+         "a": {
+          "@path": "/view/card/title"
+         },
+         "b": {
+          "@path": "/view/card/company"
+         }
         }
        }
       },
@@ -2516,7 +3124,20 @@
          "name": "call"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/card/phone"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "b_call_t",
@@ -2530,6 +3151,19 @@
        "action": {
         "event": {
          "name": "email"
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/card/email"
+           }
+          }
+         }
         }
        }
       },
@@ -2598,9 +3232,17 @@
        "id": "contact",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "dots",
         "args": {
-         "value": "${/view/card/phone} · ${/view/card/email}"
+         "a": {
+          "@path": "/view/card/phone"
+         },
+         "b": {
+          "@path": "/view/card/email"
+         },
+         "c": {
+          "@path": "/view/card/website"
+         }
         }
        },
        "variant": "caption"
@@ -2700,9 +3342,29 @@
          },
          "then": "No follow-up set. Edit the card to pick a day.",
          "else": {
-          "@call": "formatString",
+          "@call": "if",
           "args": {
-           "value": "Next follow-up ${formatDate(value: ${/view/card/follow}, format: 'EEE MMM d')} · every ${/view/card/every} days (0 = just once)"
+           "condition": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "/view/card/every"
+             },
+             "b": 0
+            }
+           },
+           "then": {
+            "@call": "formatString",
+            "args": {
+             "value": "Next follow-up ${formatDate(value: ${/view/card/follow}, format: 'EEE MMM d')} · every ${/view/card/every} days"
+            }
+           },
+           "else": {
+            "@call": "formatString",
+            "args": {
+             "value": "Next follow-up ${formatDate(value: ${/view/card/follow}, format: 'EEE MMM d')}"
+            }
+           }
           }
          }
         }

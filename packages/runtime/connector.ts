@@ -489,17 +489,18 @@ export const mcpOps = (tools: McpTool[]): Record<string, Op> =>
  * for `redirect`. The OAuth to put in the connector's `auth.oauth`; signIn then runs the usual PKCE sign-in.
  */
 export async function mcpOAuth(base: string, www: string | undefined, redirect: string, f: typeof fetch = (...a) => fetch(...a)): Promise<OAuth> {
+  const safe = (u: unknown): u is string => { try { const x = new URL(String(u)); return x.protocol === "https:" || (x.protocol === "http:" && local(x)); } catch { return false; } }; // no sign-in goes over an open line
   const json = async (u: string, init?: RequestInit) => {
-    const r = await f(u, { ...init, headers: { accept: "application/json", ...init?.headers } });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !isObj(j)) throw new Error(`${new URL(u).host} has no sign-in for this server`);
+    const r = safe(u) ? await f(u, { ...init, headers: { accept: "application/json", ...init?.headers } }) : null;
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok || !isObj(j)) throw new Error(`${new URL(u).host} has no sign-in for this server`);
     return j;
   };
   const at = new URL(base), meta = /resource_metadata="([^"]+)"/.exec(www ?? "")?.[1] ?? `${at.origin}/.well-known/oauth-protected-resource`;
   const pr = await json(meta).catch(() => ({}) as Record<string, unknown>), issuer = trimSlash(String((Array.isArray(pr.authorization_servers) && pr.authorization_servers[0]) || at.origin));
   const iu = new URL(issuer), path = iu.pathname === "/" ? "" : iu.pathname;
   const as = await json(`${iu.origin}/.well-known/oauth-authorization-server${path}`).catch(() => json(`${iu.origin}/.well-known/openid-configuration${path}`));
-  if (typeof as.authorization_endpoint !== "string" || typeof as.token_endpoint !== "string" || typeof as.registration_endpoint !== "string") throw new Error(`${iu.host} doesn't let apps register: paste a token instead`);
+  if (!safe(as.authorization_endpoint) || !safe(as.token_endpoint) || !safe(as.registration_endpoint)) throw new Error(`${iu.host} doesn't let apps register: paste a token instead`);
   const reg = await json(as.registration_endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "Utopia", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" }) });
   if (typeof reg.client_id !== "string") throw new Error(`${iu.host} didn't register Utopia`);
   const scopes = Array.isArray(pr.scopes_supported) ? pr.scopes_supported.filter((s): s is string => typeof s === "string") : [];

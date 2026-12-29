@@ -1,6 +1,7 @@
 // @no-shell
 // Workflow safety: approval of what a workflow needs (changes re-ask), irreversible steps, budgets, signed and replay-proof webhooks.
 import { beforeEach, describe, expect, it } from "vitest";
+import { inbox } from "@utopia/ai/inbox";
 import { Meter, adopt, allow, approve, fingerprint, held, irreversible, needs, resetBudgets, reviewLines, revoke, signHook, standing, standings, verifyHook } from "@utopia/net/guard";
 
 const store = new Map<string, string>();
@@ -83,4 +84,11 @@ describe("webhooks", () => {
     expect(verifyHook(secret, text(signHook(secret, { b: 1 }, now - 600_000)), now)).toEqual({ ok: false, why: "too old" });
     expect(verifyHook(secret, "x".repeat(70_000), now)).toEqual({ ok: false, why: "too big" });
   });
+});
+
+it("a step still waiting stays in the inbox however many came after it", () => {
+  const first = inbox.hold("a", "mail.send", { n: 0 });
+  for (let n = 1; n <= 120; n++) inbox.reject(inbox.hold("a", "mail.send", { n }).id);
+  expect(inbox.waiting().map((h) => h.id)).toEqual([first.id]);
+  expect(inbox.all()).toHaveLength(101);
 });

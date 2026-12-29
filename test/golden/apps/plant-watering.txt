@@ -1,7 +1,7 @@
 # plant-watering — Plant Watering
 
 ## data
-start #c25567e5df plants:[5] log:[4] draft:object settings:object ui:object view:object $me:object
+start #44e7167606 plants:[5] log:[4] draft:object settings:object ui:object view:object $me:object
 computed /view/list = [{"feedEvery":30,"id":"p1","intervalDays":7,"lastFed":…#d51cb26852
 computed /view/overdue = []
 computed /view/today = []
@@ -18,6 +18,8 @@ computed /view/chart/rooms = [{"label":"Living room","value":1},{"label":"Bathro
 computed /view/chart/care = [{"label":"2/13","value":0},{"label":"2/14","value":0}…#420ffe59d3
 computed /view/wx = "Tap ☁️ for today's rain and heat near you."
 computed /view/now = "2026-03-14"
+computed /view/roomsUsed = [{"label":"Living room","value":"Living room"},{"label…#2551eeff48
+computed /view/roomOpts = [{"label":"Living room","value":"Living room"},{"label…#b537076afa
 reload same; reopen same
 without /plants: filled
 migrate 0→1: /$golden = 37; /$version = 1
@@ -34,41 +36,41 @@ newer data kept: 2
           Icon#share_i name="share"
         Button#add action=new{} variant="primary"
           Text#add_t text="+ Plant"
-    Text#wx text="Tap ☁️ for today's rain and heat near you." variant="caption"
-    Row#stats
+    Text#wx text="Tap ☁️ for today's rain and heat near you." variant="caption" visible=true
+    Row#stats visible=true
       Stat#st_count label="Plants" value=5
       Stat#st_due label="To water" value=0
       Stat#st_week label="Waterings (7 d)" value=0
-    Progress#progress value=5 max=5
+    Progress#progress value=5 max=5 visible=true
     Tabs#tabs tabs=["Schedule","All plants","History"]
       tab 0:
         Column#t_sched
-          Text#h_over text="### Overdue (0)"
+          Text#h_over text="### Overdue (0)" visible=false
           List#over item={"view":"r_body"} tap=false
             rows /view/overdue ×0
-          Text#h_today text="### Today"
+          Text#h_today text="### Today" visible=false
           List#today item={"view":"r_body"} tap=false
             rows /view/today ×0
-          Text#h_feed text="### Feed this week"
-          List#feedl
+          Text#h_feed text="### Feed this week" visible=false
+          List#feedl item={"view":"frow"} tap=false
             rows /view/feed ×0
-          Text#h_next text="### Coming up"
+          Text#h_next text="### Coming up" visible=true
           List#next item={"view":"r_body"} tap=false
             rows /view/upcoming ×5
               Row#r_body align="center"
                 Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
                 Column#r_info weight=1
                   Text#r_title text="**Monstera Deliciosa**"
-                  Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
+                  Text#r_meta text="Living room · every 7 d · Fri, Dec 4" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
                   Icon#r_edit_i name="pencil-outline"
-              … 4 more rows #e3348c9739
+              … 4 more rows #97e4f9f322
             primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
             action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#empty text="Nothing to water today. 🌿" variant="caption"
       tab 1:
         Column#t_all
-          ChoicePicker#rooms displayStyle="chips" value=[] options=[{"label":"Living room","value":"Living room"},{"label…#ec458d8b9c
+          ChoicePicker#rooms displayStyle="chips" value=[] options=[{"label":"Living room","value":"Living room"},{"label…#2551eeff48 visible=true
           Row#filter_row align="end"
             TextField#search label="Search" placeholder="Find a plant…" value="" weight=1
             Button#all_rooms action=all_rooms{} variant="borderless"
@@ -79,10 +81,10 @@ newer data kept: 2
                 Image#r_photo url="" description="Photo of Monstera Deliciosa" variant="avatar"
                 Column#r_info weight=1
                   Text#r_title text="**Monstera Deliciosa**"
-                  Text#r_meta text="Living room · every 7 d · next 2026-12-04" variant="caption"
+                  Text#r_meta text="Living room · every 7 d · Fri, Dec 4" variant="caption"
                 Button#r_edit variant="borderless" action=edit{"id":"p1"} @accessibility={"label":"Open plant"}
                   Icon#r_edit_i name="pencil-outline"
-              … 4 more rows #e3348c9739
+              … 4 more rows #97e4f9f322
             primary "💧" action=water{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
             action "🌱" action=feed{"every":7,"feedEvery":30,"id":"p1","name":"Mo…#8e56375a2d
           Text#lempty text="" variant="caption"
@@ -100,7 +102,8 @@ newer data kept: 2
   Column#root
     Text#title text="## New plant"
     TextField#in_name label="Plant" value="" variant="shortText" placeholder="e.g. Monstera" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a63864399
-    ChoicePicker#in_room displayStyle="chips" value=["Living room"] options=[{"label":"Living room","value":"Living room"},{"label…#ec458d8b9c label="Room"
+    ChoicePicker#in_room displayStyle="chips" value=["Living room"] options=[{"label":"Living room","value":"Living room"},{"label…#b537076afa label="Room"
+    TextField#in_place label="Another room" value="" placeholder="e.g. Hallway"
     TextField#in_intervalDays label="Water every (days)" value=7 variant="number"
     DateTimeInput#in_lastWatered label="Last watered" value="" enableDate=true
     TextField#in_feedEvery label="Feed every (days, 0 = never)" value=30 variant="number"
@@ -122,7 +125,8 @@ newer data kept: 2
   Column#root
     Text#title text="## Edit plant"
     TextField#in_name label="Plant" value="" variant="shortText" placeholder="e.g. Monstera" @checks=[{"condition":{"code":"REQUIRED","message":"This field…#5a63864399
-    ChoicePicker#in_room displayStyle="chips" value=["Living room"] options=[{"label":"Living room","value":"Living room"},{"label…#ec458d8b9c label="Room"
+    ChoicePicker#in_room displayStyle="chips" value=["Living room"] options=[{"label":"Living room","value":"Living room"},{"label…#b537076afa label="Room"
+    TextField#in_place label="Another room" value="" placeholder="e.g. Hallway"
     TextField#in_intervalDays label="Water every (days)" value=7 variant="number"
     DateTimeInput#in_lastWatered label="Last watered" value="" enableDate=true
     TextField#in_feedEvery label="Feed every (days, 0 = never)" value=30 variant="number"
@@ -163,9 +167,9 @@ newer data kept: 2
 
 ## actions
 all_rooms button={}
-  headless ok "Done" #5163de85a6
+  headless ok "Done" #cac39fad13
 cancel button={}
-  headless ok "Done" #5163de85a6
+  headless ok "Done" #cac39fad13
 edit button={"id":"p1"} →edit
   /draft/id = "p1"
   /draft/lastFed = "2026-11-15"
@@ -176,81 +180,111 @@ edit button={"id":"p1"} →edit
   /draft/notes = "Likes bright indirect light."
   /ui/editing = "p1"
   /view/plantLog = [{"date":"2026-11-27","id":"l4","kind":"Repot","name":…#5d9d3f413d
-  headless ok "Done" #17cae33bf3
+  headless ok "Done" #ef0790ff0c
 entry_photo button={} native=[["pickImage",{"camera":true}]]
   /ui/entry/photo = "data:image/jpeg;base64,/9j/AAAA"
 feed button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["🌱 Fed Monstera Deliciosa"] native=[["notify",{"at":"2026-04-13","body":"Time for fertiliser.","id":"feed-p1","title":"🌱 Feed Monstera Deliciosa"}],["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7b11ff1918
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3fde3c6cbe
   /plants/0/lastFed = "2026-03-14"
   /plants/0/nextFed = "2026-04-13"
   /view/chart/care/29/value = 1
   /view/list/0/lastFed = "2026-03-14"
   /view/list/0/nextFed = "2026-04-13"
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#7b11ff1918
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#3fde3c6cbe
   /view/upcoming/0/lastFed = "2026-03-14"
   /view/upcoming/0/nextFed = "2026-04-13"
-  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #881341b0db
-log_care button={} toast=["Added to the timeline"] native=[["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#725edde4a4
+  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #860e56d2a7
+later args={} toast=[": again in 2 days"]
+  headless refused "Plant Watering: What it was to change isn't there, so nothing changed"
+log_care button={} toast=["Added to the timeline"] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","follows":true,"id":"water-","title":"💧 Water "}],["haptic",null]]
+  /draft/lastWatered = "2026-03-14"
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#86e1c0d5f3
   /view/chart/care/29/value = 1
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#725edde4a4
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#86e1c0d5f3
   /view/s/week = 1
-  headless ok "Added to the timeline" #f312dff095
+  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #5af453b936
 new button={} →add
   /draft/lastWatered = "2026-03-14"
-  headless ok "Done" #5ed0ab17d5
+  headless ok "Done" #a8859efebe
 photo_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/photo = "data:image/jpeg;base64,/9j/AAAA"
 remove button={} toast=["Plant deleted"] native=[["notify",{"cancel":"water-"}],["notify",{"cancel":"feed-"}]]
-  headless ok "Plant deleted" #5163de85a6
+  headless ok "Plant deleted" #cac39fad13
 save button={} toast=["Name the plant"]
-  headless ok "Name the plant" #5163de85a6
+  headless ok "Name the plant" #cac39fad13
 share button={} native=[["share","🪴 Plant Watering: 5 plants, 0 to water today.\n• "]]
 tips button={} toast=["Name the plant first"]
-  headless ok "Name the plant first" #5163de85a6
-water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["💧 Watered Monstera Deliciosa"] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","id":"water-p1","title":"💧 Water Monstera Deliciosa"}],["haptic",null]]
-  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
+  headless ok "Name the plant first" #cac39fad13
+water button={"every":7,"feedEvery":30,"id":"p1","name":"Monstera Deliciosa…#8e56375a2d toast=["💧 Watered Monstera Deliciosa. Tap again to take it back."] native=[["notify",{"at":"2026-03-21","body":"Living room: due today.","id":"water-p1","title":"💧 Water Monstera Deliciosa"}],["haptic",null]]
+  /log = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c39f731c0a
   /plants/0/lastWatered = "2026-03-14"
   /plants/0/nextWatered = "2026-03-21"
+  /plants/0/wasNext = "2026-12-04"
+  /plants/0/wasWatered = "2026-11-27"
+  /ui/p = {"feedEvery":30,"id":"p1","intervalDays":7,"lastFed":"…#535fe920db
   /view/chart/care/29/value = 1
   /view/list/0/lastWatered = "2026-03-14"
   /view/list/0/nextWatered = "2026-03-21"
-  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#ca935423d2
+  /view/list/0/wasNext = "2026-12-04"
+  /view/list/0/wasWatered = "2026-11-27"
+  /view/plantLog = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#c39f731c0a
   /view/s/week = 1
   /view/upcoming/0/lastWatered = "2026-03-14"
   /view/upcoming/0/nextWatered = "2026-03-21"
-  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #174242cda0
+  /view/upcoming/0/wasNext = "2026-12-04"
+  /view/upcoming/0/wasWatered = "2026-11-27"
+  headless refused "Plant Watering: Only part of it was done, and that part is sa…#5cb9d93651 #1c1d6304ad
 weather button={} native=[["location",null],["fetch",{"url":"https://api.open-meteo.com/v1/forecast?latitude=47.6062&longitude=-122.3321&daily=precipitation_sum,temper…#6e4af709cf
   /ui/loc/lat = 47.6062
   /ui/loc/lng = -122.3321
-  headless ok "Done" #1031ecb23a
+  headless ok "Done" #99654537f0
 
-## expressions ×61
-{"@call":"addDays","args":{"date":{"@call"…#1f2f68e76c → "2026-03-14"
-{"@call":"addDays","args":{"date":{"@call"…#d73431f47b → "2026-03-14"
-{"@call":"addDays","args":{"date":{"@path"…#f438e31818 → ! Invalid time value
-{"@call":"addDays","args":{"date":{"@path"…#feb3ba2311 → ! Invalid time value
+## expressions ×93
+{"@call":"addDays","args":{"date":{"@call"…#6d670455b2 → "2026-03-16"
+{"@call":"after","args":{"every":{"@path":…#c8596395a8 → ! Unknown function after
+{"@call":"after","args":{"every":{"@path":…#344c44511e → ! Unknown function after
+{"@call":"after","args":{"every":{"@path":…#e7104b16a4 → ! Unknown function after
+{"@call":"after","args":{"every":{"@path":…#6ca4255798 → ! Unknown function after
+{"@call":"after","args":{"every":{"@path":…#a35233d6f5 → ! Unknown function after
+{"@call":"after","args":{"every":{"@path":…#9f3126ebdb → ! Unknown function after
+{"@call":"and","args":{"values":[{"@call":…#a943e357f9 → false
+{"@call":"and","args":{"values":[{"@call":…#3b09cc82e5 → true
+{"@call":"and","args":{"values":[{"@call":…#c53f5d855e → false
 {"@call":"and","args":{"values":[{"@path":…#e33fe70911 → false
 {"@call":"and","args":{"values":[{"@path":…#3de3d68a60 → false
-{"@call":"concat","args":{"values":["p",{"…#93c9d0d28e → "p000000000000000b"
+{"@call":"concat","args":{"values":["**",{…#a4c0f9ba93 → "**** · no date yet"
+{"@call":"concat","args":{"values":["feed-…#3578053d1a → "feed-"
+{"@call":"concat","args":{"values":["p",{"…#93c9d0d28e → "p0000000000000207"
+{"@call":"concat","args":{"values":["tap-"…#124b018935 → "tap--2026-03-14"
+{"@call":"concat","args":{"values":["water…#d7954dd956 → "water-"
+{"@call":"concat","args":{"values":["water…#b6c8eed06b → "water-"
+{"@call":"concat","args":{"values":["water…#b89639ed76 → "water-"
+{"@call":"concat","args":{"values":["🌱 Fee…#2604af63ab → "🌱 Feed "
+{"@call":"concat","args":{"values":["💧 Wat…#1fe105ce83 → "💧 Water "
+{"@call":"concat","args":{"values":["💧 Wat…#0cec99b8c2 → "💧 Water "
+{"@call":"concat","args":{"values":["💧 Wat…#239e4cb9a9 → "💧 Water "
+{"@call":"concat","args":{"values":[{"@cal…#e94dc4bced → "Living room: due today."
 {"@call":"concat","args":{"values":[{"@cal…#fbe8d7bb2f → "🪴 Plant Watering: 5 plants, 0 to water today.\n• "
+{"@call":"concat","args":{"values":[{"@pat…#d214c84b93 → ": due today."
+{"@call":"concat","args":{"values":[{"@pat…#e21535b468 → ": due today."
+{"@call":"concat","args":{"values":[{"@pat…#ea978b477a → " · every  d · no date yet"
 {"@call":"count","args":{"above":{"date":{…#0c1346e798 → 0
 {"@call":"daily","args":{"date":"date","da…#88e5700bae → [{"label":"2/13","value":0},{"label":"2/14","v…#420ffe59d3
-{"@call":"filter","args":{"above":{"nextFe…#30b3cbcbf1 → []
 {"@call":"filter","args":{"above":{"nextWa…#d89884bc91 → []
 {"@call":"filter","args":{"above":{"nextWa…#515691e8e6 → []
 {"@call":"filter","args":{"list":{"@path":…#8d2b842f9d → []
 {"@call":"filter","args":{"list":{"@path":…#c6c5ee5631 → [{"date":"2026-12-06","id":"l1","kind":"Water"…#09b238d31a
 {"@call":"filter","args":{"list":{"@path":…#6cdd3ad743 → []
 {"@call":"find","args":{"id":{"@path":"/$e…#5a3e2c51b5 → null
-{"@call":"first","args":{"value":{"@path":"/draft/room"}}} → "Living room"
+{"@call":"find","args":{"id":{"@path":"/ui…#dc3fedd389 → null
 {"@call":"first","args":{"value":{"@path":…#d59680894c → "Water"
 {"@call":"formatString","args":{"value":"#…#9c93403a55 → "### Overdue (0)"
+{"@call":"formatString","args":{"value":"$…#a0ab1c5339 → ": again in 2 days"
 {"@call":"formatString","args":{"value":"$…#ff7f41e9f0 → ": due today."
-{"@call":"formatString","args":{"value":"$…#e8d76d4605 → "Living room: due today."
+{"@call":"formatString","args":{"value":"$…#61a533fa60 → ": watering taken back"
 {"@call":"formatString","args":{"value":"$…#95f1fd53a6 → " ·  · "
+{"@call":"formatString","args":{"value":"$…#684618759e → "Living room: due today."
 {"@call":"formatString","args":{"value":"$…#2bc9f614c0 → " photo, "
-{"@call":"formatString","args":{"value":"$…#4e2586a433 → " · every  d · next "
 {"@call":"formatString","args":{"value":"*…#2c025f0ee3 → "**** · "
 {"@call":"formatString","args":{"value":"**${name}**"}} → "****"
 {"@call":"formatString","args":{"value":"C…#2d50748340 → "Care guide for a  kept indoors ([\"Living roo…#1b6a77fcd7
@@ -261,29 +295,41 @@ weather button={} native=[["location",null],["fetch",{"url":"https://api.open-me
 {"@call":"formatString","args":{"value":"h…#49bb22b289 → "https://api.open-meteo.com/v1/forecast?latitu…#0867b23e78
 {"@call":"formatString","args":{"value":"w…#3812acc4bb → "water-"
 {"@call":"formatString","args":{"value":"w…#6c46a34603 → "water-"
-{"@call":"formatString","args":{"value":"🌱…#f1e446bda0 → "🌱  · "
 {"@call":"formatString","args":{"value":"🌱…#4281e72184 → "🌱 Fed "
 {"@call":"formatString","args":{"value":"🌱…#7df2587905 → "🌱 Feed "
 {"@call":"formatString","args":{"value":"🌱…#7144fca330 → "🌱 Feed "
 {"@call":"formatString","args":{"value":"💧…#5dc427eb42 → "💧 Water "
 {"@call":"formatString","args":{"value":"💧…#58b4c3624c → "💧 Water "
-{"@call":"formatString","args":{"value":"💧…#fdf38a1cea → "💧 Watered "
+{"@call":"formatString","args":{"value":"💧…#c7686eda30 → "💧 Watered . Tap again to take it back."
 {"@call":"groupCount","args":{"field":"roo…#061ba3e2f2 → [{"label":"Living room","value":1},{"label":"B…#1dea454347
+{"@call":"gt","args":{"a":{"@call":"length…#aea36f4f58 → true
 {"@call":"gt","args":{"a":{"@path":"/$even…#720dcefd53 → false
+{"@call":"if","args":{"condition":{"@call"…#d7c7148956 → "Living room"
 {"@call":"if","args":{"condition":{"@call"…#6fca25ca4a → ""
 {"@call":"if","args":{"condition":{"@call"…#2fda84441d → "Nothing to water today. 🌿"
 {"@call":"if","args":{"condition":{"@call"…#5af777b48e → ""
+{"@call":"if","args":{"condition":{"@call"…#28631869e1 → "2026-03-14"
 {"@call":"if","args":{"condition":{"@call"…#caf465dc37 → "Tap ☁️ for today's rain and heat near you."
 {"@call":"if","args":{"condition":{"@call"…#dec17c5a50 → ""
+{"@call":"isEmpty","args":{"value":{"@call…#3c36b2597d → true
 {"@call":"isEmpty","args":{"value":{"@path…#aaad9c8d5a → true
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/plants"}}} → 5
 {"@call":"length","args":{"value":{"@path":"/view/due"}}} → 0
 {"@call":"length","args":{"value":{"@path"…#4547c0267f → 0
+{"@call":"not","args":{"value":{"@call":"i…#5386bb90ac → true
+{"@call":"not","args":{"value":{"@call":"i…#9560c1bceb → false
+{"@call":"not","args":{"value":{"@call":"i…#5f311d1976 → false
+{"@call":"not","args":{"value":{"@call":"i…#082b048337 → false
+{"@call":"not","args":{"value":{"@call":"i…#11e24df43a → true
+{"@call":"options","args":{"label":"label"…#483e251495 → [{"label":"Living room","value":"Living room"}…#2551eeff48
 {"@call":"or","args":{"values":[{"@call":"…#c12ee7b0b1 → true
+{"@call":"or","args":{"values":[{"@call":"…#f6fbe3ea05 → true
 {"@call":"required","args":{"value":{"@pat…#e411750650 → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
+{"@call":"sort","args":{"by":"nextFed","li…#f8cf23036b → []
 {"@call":"sort","args":{"by":"nextWatered"…#587cdf6e10 → [{"feedEvery":30,"id":"p1","intervalDays":7,"l…#d51cb26852
 {"@call":"sort","args":{"by":"nextWatered"…#022a1a95de → [{"feedEvery":30,"id":"p1","intervalDays":7,"l…#d51cb26852
 {"@call":"sub","args":{"a":{"@path":"/view…#b84e2fa017 → 5
 {"@call":"today","args":{}} → "2026-03-14"
+{"@call":"upsert","args":{"by":"value","it…#9687d018e3 → [{"label":"Living room","value":"Living room"}…#b537076afa

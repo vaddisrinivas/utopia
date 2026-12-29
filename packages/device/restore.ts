@@ -63,6 +63,7 @@ export function changesTo(b: Backup): Change[] {
 export function restoreAll(b: Backup): number {
   setAside(b);
   const ids = changesTo(b).map((c) => c.id);
-  ids.forEach((id) => restoreApp(b, id));
+  const no = ids.flatMap((id) => { try { restoreApp(b, id); return []; } catch (e) { return [e]; } }); // one that can't go back (no room, only read here) doesn't keep the others from it
+  if (no.length) throw no[0];
   return ids.length;
 }

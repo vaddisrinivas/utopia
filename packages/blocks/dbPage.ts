@@ -1,13 +1,15 @@
 // The database page as JSON (ADR 0079): view tabs, filter and property panels, option picker and side peek composed from the renderer's generic pieces
 // (Column, Row, Button, TextField, Modal, TableView and the other views, RecordView). The page runs in a Frame over a small model: /database, /views, /pages (the host's data),
 // /ui (what is open: transient) and /d (derived from those by `dbDerive`, below). Controls write with local ops `{local: [{set, to}]}`, the edits are the `dbViews` and `dbTable` functions.
-import type { Page, PropertySchema } from "./notion";
+import type { Page, PropertySchema, PropertyValue } from "./notion";
 import * as D from "./notionEdit";
 import { newId } from "@utopia/util/id";
 import { w } from "@utopia/util/say";
 import { propText, type Db } from "./notionView";
 
 type J = Record<string, any>;
+/** The options a cell has: one may have ", " in its name. */
+const namesOf = (v?: PropertyValue) => (v?.type === "multi_select" ? v.multi_select.map((o) => o.name) : [propText(v)].filter(Boolean));
 const P = (path: string) => ({ "@path": path }), C = (fn: string, args: J) => ({ "@call": fn, args });
 const eq = (a: unknown, b: unknown) => C("eq", { a, b }), when = (condition: unknown, then: unknown, otherwise: unknown) => C("if", { condition, then, else: otherwise });
 const set = (path: string, to: unknown) => ({ set: path, to }), run = (...ops: J[]) => ({ local: ops });
@@ -95,7 +97,7 @@ export function dbDerive({ db, views, ui }: { db?: Db; views?: D.View[]; ui?: J 
   const cur = list.find((v) => v.id === u.view) ?? list[0], name = (s: PropertySchema) => s.name;
   const conds = D.conditions(cur.filter).map((f, i) => { const d = D.describe(f), s = props[d.property], op = s ? D.opsFor(s.type).find((o) => o.id === d.op) : undefined; return { i, property: d.property, opLabel: op?.label ?? d.op, needs: op?.needs !== false, value: String(d.value ?? "") }; });
   const row = rows.find((r) => r.id === u.pickRow), ps = props[String(u.pickProp)], pick = row && ps ? { open: true, multi: ps.type === "multi_select" } : { open: false, multi: false };
-  const have = row && ps ? propText(row.properties[ps.name]).split(", ").filter(Boolean) : [], body = ps ? (ps as unknown as Record<string, { options?: { name: string }[] }>)[ps.type] : undefined;
+  const have = row && ps ? namesOf(row.properties[ps.name]) : [], body = ps ? (ps as unknown as Record<string, { options?: { name: string }[] }>)[ps.type] : undefined;
   return {
     cur: { ...cur, name: cur.name, grid: cur.type === "table" || cur.type === "list" },
     show: { grid: cur.type === "table" || cur.type === "list", board: cur.type === "board", gallery: cur.type === "gallery", calendar: cur.type === "calendar", timeline: cur.type === "timeline", chart: cur.type === "chart" },
@@ -150,7 +152,7 @@ export function dbTable({ db, views, ui, op, id, type, from, to, name, raw }: { 
   if (op === "remove") return put(D.removeProperty({ properties: props }, rows, String(name)));
   const at = rows.findIndex((r) => r.id === ui?.pickRow), s = props[String(ui?.pickProp)], pick = optionOf(raw, type);
   if (at < 0 || !s || pick === undefined) return base;
-  const cur = propText(rows[at].properties[s.name]).split(", ").filter(Boolean), multi = s.type === "multi_select";
+  const cur = namesOf(rows[at].properties[s.name]), multi = s.type === "multi_select";
   const value = multi ? (cur.includes(pick) ? cur.filter((x) => x !== pick) : [...cur, pick]) : pick, next = D.withOption(s, pick);
   return { ...base, schema: { ...base.schema, properties: { ...props, [s.name]: next } }, rows: rows.map((r, i) => (i === at ? D.setCell(r, next, value) : r)) } as Db;
 }

@@ -100,7 +100,7 @@ The sign-in is kept with your other secrets on this device only. It never travel
 
 Backup and Privacy say how many are left out. There are two ways to keep them:
 
-- Tap **Save these files too** in Backup. It saves a second file, `utopia-backup-files-2026-12-08.zip`, with up to 200 MB of them (50 MB on a phone), the smallest first, and says what stayed out. Files a locked app uses are sealed in it with your sync code; with **Encrypt with my sync code** on, all of them are. To bring them back, tap **Import** and pick that file, before or after the backup itself. Automatic backups hold no files.
+- Tap **Save these files too** in Backup. It saves a second file, `utopia-backup-files-2026-12-08.zip`, with up to 200 MB of them (50 MB on a phone), the smallest first, and says what stayed out. Files a locked app uses are sealed in it with your sync code; with **Encrypt with my sync code** on, all of them are. To bring them back, tap **Import a backup** and pick that file, before or after the backup itself. Automatic backups hold no files.
 - Sync with a folder or a cloud under **Settings → Storage**: they lie there, and a device with your sync code gets them back.
 
 Keep your sync code somewhere safe: a backup encrypted with it, and the data of locked apps, can't be opened without it. After a restore on a new device, add your keys and logins again. See [Lost all your devices](storage.md#lost-all-your-devices).
@@ -108,7 +108,7 @@ Keep your sync code somewhere safe: a backup encrypted with it, and the data of 
 ## Restore a backup
 
 1. Open **Settings → Backup**.
-2. Either tap **Show backups there** to list the backups in the chosen folder or account, newest first, and tap one; or tap **Import** and pick a file.
+2. Either tap **Show backups there** to list the backups in the chosen folder or account, newest first, and tap one; or tap **Import a backup** and pick a file.
 3. Check the summary: "N apps (M new here) · K list items".
 4. Make a backup of what you have now first; it is the surest way back. Then choose one:
    - **One app only:** under the summary, tap an app to bring back just that app, as it was when the backup was made. The version it replaces goes to its History, so you can undo it. This is how you go back to a point in time for one app: backups are dated, so pick the date first.
@@ -150,7 +150,7 @@ To use it:
 
 1. Open the app's menu → **Settings** → **Data** → **History**.
 2. Find the version by its reason and time ("Before an update", "Before an import"…).
-3. Tap **Restore data** to bring back the data. If the app file differed then, **Restore app and data** also restores the app.
+3. Tap **Restore data** to bring back the data. It asks first, because it replaces what is in the app now. If the app file differed then, **Restore app and data** also restores the app.
 
 A restore keeps what it replaces, so you can undo the undo. An app signed by a different publisher than the one you installed from can't be restored over the pinned one. See [Publisher keys](publisher-keys.md).
 

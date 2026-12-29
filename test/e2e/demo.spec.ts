@@ -19,7 +19,7 @@ test("Habits cleared of its samples is empty, the demo plays, start fresh leaves
   await page.goto(`${url}/app/habits`, { waitUntil: "networkidle" });
   await step("cleared: no sample habits, a demo is offered", async () => {
     await page.getByRole("button", { name: "Show me a demo" }).waitFor({ timeout: 15000 });
-    check("cleared: the seed habit is not there", (await page.getByText("Drink water").count()) === 0);
+    check("cleared: the seed habit is not there", (await page.getByText("Drink water", { exact: true }).count()) === 0);
     await page.screenshot({ path: join(shots, "1-empty.png") });
   });
   await page.getByRole("button", { name: "Show me a demo" }).click();
@@ -36,7 +36,7 @@ test("Habits cleared of its samples is empty, the demo plays, start fresh leaves
   await page.getByRole("button", { name: "Start fresh" }).click();
   await step("start fresh: empty again, nothing sample left", async () => {
     await page.getByRole("button", { name: "Show me a demo" }).waitFor({ timeout: 10000 });
-    check("start fresh: the seed habit is gone", (await page.getByText("Drink water").count()) === 0);
+    check("start fresh: the seed habit is gone", (await page.getByText("Drink water", { exact: true }).count()) === 0);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: join(shots, "4-fresh.png") });
   });

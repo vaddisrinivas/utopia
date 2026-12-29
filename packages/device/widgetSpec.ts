@@ -5,7 +5,7 @@ import { z } from "zod";
 import examples from "./widgetExamples.json";
 import { WIDGET_SIZES, type WidgetDef } from "@utopia/spec/src/format";
 import type { AI } from "@utopia/ai/ai";
-import { addQuick, askOf, quick } from "./quick";
+import { addQuick, askOf, quickFor } from "./quick";
 import { checkWidget, freeId, shareIn } from "./widgets";
 
 export const KINDS = ["counter", "tasks", "countdown", "ring", "chart"] as const;
@@ -71,8 +71,8 @@ export async function fromSentence(ai: AI, sentence: string, own: string, apps: 
   return { ok: false, text: `The assistant's widget wasn't valid (${problem}): try again or build it by hand.` };
 }
 
-/** A saved widget's buttons join the Quick actions widget (actionWidget.ts): tap, the app's op, the data store, a redraw. Once per label. */
-export const joinQuick = (w: WidgetDef) => { for (const b of w.buttons ?? []) if (!quick().some((q) => q.label === b.label)) addQuick(askOf(`${b.app}/${b.action}`, undefined, b.args), b.label); };
+/** A saved widget's buttons join the Quick actions widget (actionWidget.ts): tap, the app's op, the data store, a redraw. Once each. */
+export const joinQuick = (w: WidgetDef) => { for (const b of w.buttons ?? []) if (!quickFor(b)) addQuick(askOf(`${b.app}/${b.action}`, undefined, b.args), b.label); };
 
 // --- ready-made widgets: data (widgetExamples.json) the Describe box's chips and the grid use; each is a spec, so one with no model configured builds deterministically ---
 export type Example = { id: string; chip: string; tile: string; spec: unknown; sample: Record<string, unknown> };

@@ -50,7 +50,7 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
     error: cur.error ? [{ text: cur.error }] : step === "go" ? [{ text: w("Opening…") }] : [],
   };
 }, {
-  reset: (p) => { const h = p?.k ? heldFor(p.k) : undefined; cur = { warned: false, error: p?.k && !h ? "Nothing to open: share it again." : "", ...(h && ("pkg" in h ? { got: h } : { ask: h })) }; },
+  reset: (p) => { const h = p?.k ? heldFor(p.k) : undefined; cur = { warned: false, error: p?.k && !h ? w("Nothing to open: share it again.") : "", ...(h && ("pkg" in h ? { got: h } : { ask: h })) }; },
   warm: async () => {
     if (cur.ask) return;
     if (cur.got || cur.error) return void advance(); const mine = cur; // leaving (reset) makes a new `cur`: what is still being read is then dropped

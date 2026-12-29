@@ -54,7 +54,7 @@ export function valueFor(s: PropertySchema, raw: unknown): PropertyValue {
     case "select": return { type: "select", select: t ? { name: t } : null };
     case "status": return { type: "status", status: t ? { name: t } : null };
     case "multi_select": return { type: "multi_select", multi_select: Array.isArray(raw) ? (raw as string[]).map((name) => ({ name })) : t.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name })) };
-    case "date": { const [a, b] = t.split(/\s*(?:→|to|\.\.)\s*/); return { type: "date", date: a ? { start: a, end: b || null, time_zone: null } : null }; }
+    case "date": { const [a, b] = t.split(/\s*(?:→|\.\.)\s*|\s+to\s+/); return { type: "date", date: a ? { start: a, end: b || null, time_zone: null } : null }; }
     case "checkbox": return { type: "checkbox", checkbox: raw === true || t === "true" || t === "✓" };
     case "url": return { type: "url", url: t || null };
     case "email": return { type: "email", email: t || null };

@@ -1,7 +1,7 @@
 import { library } from "@utopia/device/device";
 import { describeApp } from "@utopia/ai/readable";
 import { inbox } from "@utopia/ai/inbox";
-import * as Clipboard from "expo-clipboard";
+import { copyText } from "@utopia/native/copyText";
 import { auditLog, usedToday } from "@utopia/runtime/safety";
 import { agents, workspaces } from "@utopia/runtime/perms";
 import { actions } from "@utopia/runtime/registry";
@@ -9,7 +9,7 @@ import { toast } from "@utopia/core/ui";
 import { ops } from "../capabilities";
 import { ago } from "../strings";
 import { nm, w } from "../strings/localize";
-import { one } from "./kit";
+import { limit, one } from "./kit";
 import { lists } from "@utopia/device/home";
 
 const DAY = 86_400_000, mine = (id: string) => (e: { who: string }) => e.who === `agent:${id}` || e.who === `job:agent:${id}`;
@@ -63,14 +63,14 @@ ops("agents", {
   approve: ["Say yes to a step waiting in the inbox: it runs once, a version of the app is kept first so you can undo it", "id:string", async (a) => { const t = (await (await import("@utopia/ai/agent")).mcp.approve(String(a.id)))?.text ?? "Nothing waiting with that id"; toast(t || w("Done")); return t; }],
   reject: ["Drop a step waiting in the inbox without running it", "id:string", (a) => { const ok = inbox.reject(String(a.id)); if (ok) toast(w("Rejected")); return ok; }],
   add: ["Make an agent in a workspace: name, what it may do (comma-separated, e.g. notes.*), calls a day; its token is shown once on the Workspaces screen", "workspace:string name:string grants:string calls?:string", (a) => {
-    const grants = String(a.grants ?? "").split(/[\s,]+/).filter(Boolean), calls = Number(a.calls);
-    const r = agents.add(String(a.workspace), { name: String(a.name ?? "").trim() || w("Agent"), grants, ...(calls > 0 && { budget: { callsPerDay: Math.floor(calls) } }) });
+    const grants = String(a.grants ?? "").split(/[\s,]+/).filter(Boolean), calls = limit(a.calls);
+    const r = agents.add(String(a.workspace), { name: String(a.name ?? "").trim() || w("Agent"), grants, ...(calls !== undefined && { budget: { callsPerDay: Math.floor(calls) } }) });
     fresh = { name: String(a.name ?? "").trim() || w("Agent"), token: r.token };
   }],
   grant: ["Let an agent do one more thing (a capability such as notes.add, notes.*, or !money.* to deny)", "id:string grant:string", (a) => { const ws = wsOf(String(a.id)), m = agents.of(ws ?? "").find((x) => x.id === a.id), g = String(a.grant ?? "").trim(); if (ws && m && g && !m.grants.includes(g)) agents.set(ws, m.id, { grants: [...m.grants, g] }); }],
   revoke: ["Take one thing away from an agent", "id:string grant:string", (a) => { const ws = wsOf(String(a.id)), m = agents.of(ws ?? "").find((x) => x.id === a.id); if (ws && m) agents.set(ws, m.id, { grants: m.grants.filter((g) => g !== a.grant) }); }],
   pause: ["Pause an agent (its token and schedules do nothing) or let it run again", "id:string on:boolean", (a) => { const ws = wsOf(String(a.id)); if (ws) agents.set(ws, String(a.id), { paused: a.on !== false }); }],
   remove: ["Remove an agent and its token", "id:string", (a) => { const ws = wsOf(String(a.id)); if (ws) agents.remove(ws, String(a.id)); }],
-  copy: ["Copy the token shown once after making an agent", "", async () => { if (fresh) { await Clipboard.setStringAsync(fresh.token); toast(w("Token copied")); } }],
+  copy: ["Copy the token shown once after making an agent", "", async () => { if (fresh) await copyText(fresh.token, w("Token copied")); }],
   dismiss: ["Hide the token shown once after making an agent", "", () => { fresh = null; }],
 });

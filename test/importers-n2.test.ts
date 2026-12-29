@@ -34,6 +34,13 @@ describe("SQLite reader", () => {
     expect(notes.map((n) => [n[0], n[1]])).toEqual([[1001, "guidAAA"], [1002, "guidBBB"]]);
     expect([...db.table("nothing")]).toEqual([]);
   });
+  it("a file whose pages point round is refused, not read without end", () => {
+    const b = new Uint8Array(512);
+    b.set(strToU8("SQLite format 3"));
+    b[16] = 2; // pages of 512 bytes
+    b[100] = 5; b[111] = 1; // the first page is its own child
+    expect(() => new SqliteFile(b).tables()).toThrow("Unsupported SQLite page");
+  });
 });
 
 describe("Anki .apkg", () => {

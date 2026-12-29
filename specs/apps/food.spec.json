@@ -669,7 +669,44 @@
          "field": "value"
         }
        },
-       "b": 7
+       "b": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/week"
+             },
+             "above": {
+              "value": 0
+             }
+            }
+           }
+          }
+         },
+         "then": 1,
+         "else": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/week"
+             },
+             "above": {
+              "value": 0
+             }
+            }
+           }
+          }
+         }
+        }
+       }
       }
      },
      "digits": 0
@@ -1114,6 +1151,9 @@
           "days": 4
          }
         }
+       },
+       "above": {
+        "expires": ""
        }
       }
      },
@@ -1296,6 +1336,53 @@
       "@path": "/view/grTodo"
      },
      "field": "name"
+    }
+   },
+   "/view/toShop": {
+    "@call": "exclude",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/view/weekMeals"
+       },
+       "above": {
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -1
+         }
+        },
+        "recipe": ""
+       }
+      }
+     },
+     "where": {
+      "shopped": true
+     }
+    }
+   },
+   "/view/overToday": {
+    "@call": "sub",
+    "args": {
+     "a": 0,
+     "b": {
+      "@path": "/view/leftToday"
+     }
+    }
+   },
+   "/view/overDay": {
+    "@call": "sub",
+    "args": {
+     "a": 0,
+     "b": {
+      "@path": "/view/left"
+     }
     }
    }
   },
@@ -1796,9 +1883,7 @@
           "a": {
            "@path": "/sel/kcal"
           },
-          "b": {
-           "@path": "/ui/serves"
-          }
+          "b": 1
          }
         },
         "digits": 0
@@ -1813,9 +1898,7 @@
           "a": {
            "@path": "/sel/protein"
           },
-          "b": {
-           "@path": "/ui/serves"
-          }
+          "b": 1
          }
         },
         "digits": 0
@@ -1830,9 +1913,7 @@
           "a": {
            "@path": "/sel/carbs"
           },
-          "b": {
-           "@path": "/ui/serves"
-          }
+          "b": 1
          }
         },
         "digits": 0
@@ -1847,9 +1928,7 @@
           "a": {
            "@path": "/sel/fat"
           },
-          "b": {
-           "@path": "/ui/serves"
-          }
+          "b": 1
          }
         },
         "digits": 0
@@ -1861,7 +1940,7 @@
      "toast": {
       "@call": "formatString",
       "args": {
-       "value": "Logged ${/ui/serves} serving(s) of ${/sel/name}"
+       "value": "Logged ${/sel/name}"
       }
      }
     }
@@ -3433,25 +3512,25 @@
    ],
    "plan_to_shop": [
     {
-     "each": {
-      "@path": "/view/weekMeals"
+     "if": {
+      "@call": "isEmpty",
+      "args": {
+       "value": {
+        "@path": "/view/toShop"
+       }
+      }
      },
-     "do": [
+     "then": [
       {
-       "if": {
-        "@call": "not",
-        "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/$event/item/recipe"
-           }
-          }
-         }
-        }
+       "toast": "Nothing new in the plan to add"
+      }
+     ],
+     "else": [
+      {
+       "each": {
+        "@path": "/view/toShop"
        },
-       "then": [
+       "do": [
         {
          "call": "shop_recipe",
          "args": {
@@ -3462,13 +3541,22 @@
            "@path": "/$event/item/servings"
           }
          }
+        },
+        {
+         "patch": "/meals",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "shopped": true
+         }
         }
        ]
+      },
+      {
+       "toast": "Shopping list built from this week's plan"
       }
      ]
-    },
-    {
-     "toast": "Shopping list built from this week's plan"
     }
    ],
    "log_meal": [
@@ -3532,16 +3620,132 @@
        "@path": "/$event/name"
       },
       "kcal": {
-       "@path": "/$event/kcal"
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/$event/kcal"
+          },
+          "b": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/$event/servings"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/$event/servings"
+            },
+            "else": 1
+           }
+          }
+         }
+        },
+        "digits": 0
+       }
       },
       "protein": {
-       "@path": "/$event/protein"
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/$event/protein"
+          },
+          "b": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/$event/servings"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/$event/servings"
+            },
+            "else": 1
+           }
+          }
+         }
+        },
+        "digits": 0
+       }
       },
       "carbs": {
-       "@path": "/$event/carbs"
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/$event/carbs"
+          },
+          "b": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/$event/servings"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/$event/servings"
+            },
+            "else": 1
+           }
+          }
+         }
+        },
+        "digits": 0
+       }
       },
       "fat": {
-       "@path": "/$event/fat"
+       "@call": "round",
+       "args": {
+        "value": {
+         "@call": "div",
+         "args": {
+          "a": {
+           "@path": "/$event/fat"
+          },
+          "b": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/$event/servings"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@path": "/$event/servings"
+            },
+            "else": 1
+           }
+          }
+         }
+        },
+        "digits": 0
+       }
       }
      }
     },
@@ -3597,10 +3801,17 @@
    ],
    "clear_bought": [
     {
-     "set": "/shopping",
-     "to": {
-      "@path": "/view/toBuy"
-     }
+     "each": {
+      "@path": "/view/bought"
+     },
+     "do": [
+      {
+       "remove": "/shopping",
+       "id": {
+        "@path": "/$event/item/id"
+       }
+      }
+     ]
     },
     {
      "toast": "Cleared what you bought"
@@ -3643,10 +3854,17 @@
      }
     },
     {
-     "set": "/shopping",
-     "to": {
-      "@path": "/view/toBuy"
-     }
+     "each": {
+      "@path": "/view/bought"
+     },
+     "do": [
+      {
+       "remove": "/shopping",
+       "id": {
+        "@path": "/$event/item/id"
+       }
+      }
+     ]
     }
    ],
    "share_list": [
@@ -7292,7 +7510,8 @@
     "carbs": "number",
     "fat": "number",
     "day": "text",
-    "meal": "text"
+    "meal": "text",
+    "shopped": "bool"
    },
    "shopping": {
     "name": "text",
@@ -8867,7 +9086,7 @@
          "then": {
           "@call": "formatString",
           "args": {
-           "value": "${/view/leftToday} kcal over"
+           "value": "${/view/overToday} kcal over"
           }
          },
          "else": {
@@ -9076,6 +9295,23 @@
             },
             "fat": {
              "@path": "fat"
+            },
+            "servings": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "recipe"
+                }
+               }
+              },
+              "then": 1,
+              "else": {
+               "@path": "servings"
+              }
+             }
             }
            }
           }
@@ -14235,7 +14471,7 @@
          "then": {
           "@call": "formatString",
           "args": {
-           "value": "${/view/left} kcal over"
+           "value": "${/view/overDay} kcal over"
           }
          },
          "else": {
@@ -19632,7 +19868,8 @@
       "carbs": 0,
       "fat": 0,
       "day": "x",
-      "meal": "x"
+      "meal": "x",
+      "shopped": false
      }
     ],
     "shopping": [

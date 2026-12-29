@@ -30,6 +30,8 @@ In **Settings → Home screen → Customize**:
 
 Changes show at once.
 
+**Edit Home**, at the end of the page, lets you move, resize and remove what is there, with **Add widget** and **Templates** for more.
+
 ## Pin apps and use the dock
 
 Long-press an app (on the Mac app or web, right-click) and choose **Pin**. Pinned apps sit in the dock and feed the widgets.
@@ -83,5 +85,5 @@ Your icon shows on the home grid, dock, folders, sidebar, search results, the ap
 
 ## Limits
 
-- Icon and home choices stay on this device. They are not in sync or backup yet.
-- OS widgets don't update live, and can't run actions.
+- Icon and home choices are not in sync yet. A backup holds the layout, not your own icons.
+- The **Pinned apps** widget doesn't update live.

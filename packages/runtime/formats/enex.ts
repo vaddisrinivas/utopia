@@ -19,7 +19,7 @@ for (const [name, char] of LATIN1) body.addEntity(name, char);
 const when = (v: unknown) => { const m = /^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z?$/.exec(str(v).trim()); return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z` : str(v).trim(); };
 
 type OrderedNode = Record<string, unknown>;
-type Ctx = { list: "" | "ul" | "ol"; n: number; pre: boolean };
+type Ctx = { list: "" | "ul" | "ol" | "todo"; n: number; pre: boolean };
 /** One element being written: what is around it, what it holds, and what has been written before it. */
 type El = { tag: string; attrs: Record<string, unknown>; kids: OrderedNode[]; ctx: Ctx; before: string; files: (hash: string) => string; inner: (c?: Ctx) => string };
 
@@ -29,13 +29,24 @@ function block({ tag, ctx, before, inner }: El): string {
   const mark = /^h[1-6]$/.test(tag) ? `${"#".repeat(Number(tag[1]))} ` : tag === "blockquote" ? "> " : "";
   return `${before && !before.endsWith("\n") ? "\n" : ""}${tag === "pre" ? `\`\`\`\n${t}\n\`\`\`` : mark + t}\n`;
 }
-const around = (mark: string) => ({ inner }: El) => `${mark}${inner().trim()}${mark}`;
+/** `mark` around the words, the spaces beside them outside: "**Hello** world". */
+const outside = (t: string, mark: (words: string) => string) => t.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, a: string, words: string, b: string) => `${a}${words && mark(words)}${b}`);
+const around = (mark: string) => ({ inner }: El) => outside(inner(), (t) => `${mark}${t}${mark}`);
 function link({ attrs, inner }: El): string {
-  const href = str(attrs["@_href"]), t = inner().trim();
-  return href ? `[${t || href}](${href})` : t;
+  const href = str(attrs["@_href"]), t = inner();
+  return !href ? t : t.trim() ? outside(t, (w) => `[${w}](${href})`) : `[${href}](${href})`;
 }
-const list = ({ tag, ctx, inner }: El) => inner({ ...ctx, list: tag as Ctx["list"], n: 0 });
-const item = ({ ctx, inner }: El) => { ctx.n++; return `${ctx.list === "ol" ? `${ctx.n}.` : "-"} ${inner().trim()}\n`; };
+const style = (attrs: El["attrs"], name: string) => new RegExp(`--en-${name}:\\s*true`).test(str(attrs["@_style"])); // Evernote 10 keeps a checklist's ticks in the style
+/** Later lines stand under the words of the first; Evernote puts a list in a list beside the item it belongs to. */
+const under = (t: string, list: Ctx["list"]) => t.replace(/\n(?=[^\n])/g, list === "ol" ? "\n   " : "\n  ");
+function list({ tag, attrs, ctx, before, inner }: El): string {
+  const t = inner({ ...ctx, list: style(attrs, "todo") ? "todo" : (tag as Ctx["list"]), n: 0 });
+  return ctx.list ? under(`\n${t}`, ctx.list).slice(1) : `${before && !before.endsWith("\n") ? "\n" : ""}${t}`;
+}
+function item({ attrs, ctx, inner }: El): string {
+  const mark = ctx.list === "ol" ? `${++ctx.n}.` : ctx.list === "todo" ? `- [${style(attrs, "checked") ? "x" : " "}]` : "-";
+  return `${mark} ${under(inner({ ...ctx, list: "", n: 0 }).trim(), ctx.list)}\n`;
+}
 const row = ({ kids, files, ctx }: El) => `| ${kids.map((k) => md([k], files, ctx).trim()).join(" | ")} |\n`;
 const cell = ({ inner }: El) => inner().replace(/\|/g, "\\|").replace(/\n/g, " ");
 const media = ({ attrs, files }: El) => { const name = files(str(attrs["@_hash"])); return `${str(attrs["@_type"]).startsWith("image/") ? "!" : ""}[${name}](${name})`; };

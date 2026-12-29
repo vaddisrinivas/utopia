@@ -4,6 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
+let camera = { granted: false, canAskAgain: true };
+vi.doMock("expo-camera", () => ({ Camera: { getCameraPermissionsAsync: async () => camera } }));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 vi.doMock("expo-crypto", () => ({}));
 const push = vi.fn();
@@ -57,7 +59,21 @@ describe("first-run intro", () => {
     await act(() => new Promise((r) => setTimeout(r, 0)));
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I lost my devices" })));
     act(() => void fireEvent.click(screen.getByRole("button", { name: "I have my sync code" })));
-    expect(screen.getByText("Bring your apps over")).toBeTruthy(); // the pair step, where the sync code is typed
+    expect(push).toHaveBeenLastCalledWith("/settings/storage?join=1"); // straight to the box for the code: the pair step asks for the other device, and there is none
+  });
+
+  it("Allow camera asks, and once it was refused for good opens the device's settings instead of doing nothing", async () => {
+    const { camera: bridge } = await import("../src/shell/sys/scan"), { Linking } = await import("react-native"), ask = vi.fn(), settings = vi.fn(async () => undefined);
+    Object.assign(Linking, { openSettings: settings });
+    Object.assign(bridge, { granted: false, ask });
+    render(<SysApp id="scan" />);
+    const allow = async () => { await act(async () => void fireEvent.click(await screen.findByRole("button", { name: "Allow camera" }))); };
+    await allow();
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledOnce());
+    camera = { granted: false, canAskAgain: false };
+    await allow();
+    await vi.waitFor(() => expect(settings).toHaveBeenCalledOnce());
+    expect(ask).toHaveBeenCalledOnce();
   });
 
   it("shows other ways in that register themselves (Sign in with Google)", async () => {

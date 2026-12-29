@@ -8,7 +8,8 @@ import { addSkill, CAP, fits, userLayer } from "@utopia/ai/layers";
 import { ops, provide, system } from "../capabilities";
 
 import { w } from "../strings/localize";
-import { lazyApp } from "./kit";
+import { locale } from "@utopia/util/say";
+import { lazyApp, limit } from "./kit";
 const app = lazyApp("ai");
 let sure = 0, said = "", builtIn = ""; // the undo point asked about once; the last save's test result; the browser's own model ("" where there's none)
 const s = (v: unknown) => String(v ?? ""), now = () => client(library.key().trim(), library.model().trim(), library.aiUrl().trim());
@@ -16,13 +17,13 @@ const s = (v: unknown) => String(v ?? ""), now = () => client(library.key().trim
 /** Settings › AI: a key, a server address (OpenRouter, LiteLLM, Ollama…), or the browser's built-in model. Tested on save. */
 provide("ai", "The AI in use: its status line, the model, the browser's own model, lean mode and whether the cloud always answers", () => {
   const url = library.aiUrl(), dev = url === DEVICE;
-  const log = auditLog().slice(0, 8).map((e) => ({ text: `${new Date(e.at).toLocaleString()} · ${e.cap} · ${e.ok ? "ok" : e.why ?? "refused"}` }));
+  const log = auditLog().slice(0, 8).map((e) => ({ text: `${new Date(e.at).toLocaleString(locale())} · ${e.cap} · ${e.ok ? w("allowed") : w(e.why ?? "refused")}` }));
   return { notes: (userLayer().skills ?? []).map((k) => ({ text: `${k.name}: ${k.description}`, name: k.name })), audit: log, canUndo: auditLog().some((e) => e.undo) ? [{}] : [], lean: library.lean(), own: dev ? [] : [{ model: defaultModel(library.key(), url) }], device: dev ? [{}] : [], builtIn: builtIn && !dev ? [{}] : [], status: said || library.ai()?.name || w("No AI yet: AI features are off"), cloud: cloudSet() ? [cloudAlways() ? { label: w("Always"), variant: "primary", sub: w("The assistant always uses your key or server.") } : { label: w("Auto"), variant: "borderless", sub: w("This device's own AI answers first; your key or server when it can't, or when you tap the cloud in the chat.") }] : [] };
 }, { reset: () => void (said = ""), warm: () => onDevice().then((b) => void (builtIn = b)) });
 ops("ai", {
   agent: ["Save the assistant's limits: calls a day, monthly cost, and what a job may run unattended (comma-separated)", "calls?:string cost?:string unattended?:string", (a) => {
-    const num = (v: unknown) => (s(v).trim() === "" ? undefined : Number(v)), list = s(a.unattended).split(",").map((x) => x.trim()).filter(Boolean);
-    writeConfig("agent", { callsPerDay: num(a.calls), monthlyCost: num(a.cost), unattended: list.length ? list : undefined });
+    const list = s(a.unattended).split(",").map((x) => x.trim()).filter(Boolean);
+    writeConfig("agent", { callsPerDay: limit(a.calls), monthlyCost: limit(a.cost), unattended: list.length ? list : undefined });
   }],
   notes: ["Save your own notes for the assistant (added after its built-in rules, up to 4000 characters)", "prompt?:string", (a) => void writeConfig("ai.prompt", fits(s(a.prompt), CAP.prompt))],
   skillAdd: ["Add one of your own skills for the assistant: a kebab-case name, a one-line description and the guide text", "name:string description?:string body:string", (a) => {
@@ -40,7 +41,7 @@ ops("ai", {
     library.setKey(s(a.key));
     library.setAiUrl(s(a.url));
     library.setModel(s(a.model));
-    said = !now() ? "AI is off" : s(a.url) === DEVICE && builtIn !== "available" ? "Downloading the browser's model…" : "Testing…";
+    said = !now() ? w("AI is off") : s(a.url) === DEVICE && builtIn !== "available" ? w("Downloading the browser's model…") : w("Testing…");
   }],
   test: ["Ask the AI in use for a one-word reply; the result is the status line", "", async () => {
     const it = now();

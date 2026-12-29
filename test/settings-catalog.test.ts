@@ -75,3 +75,9 @@ it("a term starts a whole word: 'loc' finds Lock, 'ock' does not", () => {
   expect(matches({ title: "Lock", keywords: "kiosk" }, "loc")).toBe(true);
   expect(matches({ title: "Lock", keywords: "kiosk" }, "ock")).toBe(false);
 });
+
+it("a search in Japanese, Chinese or Hindi finds a word where it stands, and only that word", () => {
+  const find = (title: string, q: string) => matches({ title, keywords: "" }, q);
+  expect([find("端末のバックアップ", "バック"), find("键盘快捷键", "快捷"), find("कीबोर्ड शॉर्टकट", "शॉर्ट")]).toEqual([true, true, true]);
+  expect(find("भारत षटकोण", "भाषा")).toBe(false); // vowel signs belong to the word: it was cut into भ and ष
+});

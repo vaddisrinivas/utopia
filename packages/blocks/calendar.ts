@@ -165,12 +165,14 @@ export function nextStart(e: Row, after = Date.now()): number | null {
   for (const o of occ) { const at = instant(o.date, o.time || "09:00"); if (at > after) return at; }
   return null;
 }
+/** A plain repeat as a reminder's word; "" on a day some months or years lack: a rule leaves those out, a reminder takes their last day. */
+const plainRepeat = (freq: Rule["freq"], date: string) => ((freq === "MONTHLY" && +date.slice(8) > 28) || (freq === "YEARLY" && date.slice(5) === "02-29") ? "" : ({ DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" } as const)[freq]);
 /** A reminder's own repeat (notify) when the rule is one it can carry: "day"/"week"/"month"/"year" or weekdays; else "". */
 export function notifyRepeat(e: Row): string | string[] {
   const r = ruleOf(e);
   if (!r || r.interval !== 1 || r.count || r.until || r.bymonthday || r.bymonth || r.bysetpos || (e.except as unknown[])?.length || (isObj(e.moved) && Object.keys(e.moved).length) || (e.tz && e.tz !== hereZone())) return "";
   if (r.byday?.length) return r.freq === "WEEKLY" && r.byday.every((b) => !b.n) ? r.byday.map((b) => WD[b.d].toLowerCase().replace(/^(..)$/, (x) => ({ su: "sun", mo: "mon", tu: "tue", we: "wed", th: "thu", fr: "fri", sa: "sat" })[x]!)) : "";
-  return ({ DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year" } as const)[r.freq];
+  return plainRepeat(r.freq, str(e.date));
 }
 /** Plain words for a rule: "Every 2 weeks on Mon, Wed, 10 times". */
 export function describeRule(e: Row): string {
@@ -312,12 +314,14 @@ export const icsSkipped = (text: unknown) => readable(str(text)).skipped;
 
 const plus = (days: unknown, day: string) => [...new Set([...((days as string[]) ?? []), day])];
 const calledOff = (x: Row) => !!x.cancelled || x.method === "CANCEL";
+/** A clock time in the zone of the event it belongs to. */
+const inZone = ({ date, time, tz }: When, of: Row) => (time && tz && of.time && tz !== of.tz ? wall(instant(date, time, tz), str(of.tz)) : { date, time });
 const due = new WeakMap<Row, When>(); // a changed showing's RECURRENCE-ID in full; `rid` is its day
 /** A series with one showing moved or called off, in the series' own zone. */
 function fold(m: Row, x: Row): Row {
-  const its = ({ date, time, tz }: When) => (time && tz && m.time && tz !== m.tz ? wall(instant(date, time, tz), str(m.tz)) : { date, time }), rid = its(due.get(x) ?? { date: str(x.rid), time: "", tz: "" }).date;
+  const rid = inZone(due.get(x) ?? { date: str(x.rid), time: "", tz: "" }, m).date;
   if (calledOff(x)) return { ...m, except: plus(m.except, rid) };
-  return { ...m, moved: { ...(isObj(m.moved) ? m.moved : {}), [rid]: { ...its(x as When), mins: x.mins, ...own(x, m) } } };
+  return { ...m, moved: { ...(isObj(m.moved) ? m.moved : {}), [rid]: { ...inZone(x as When, m), mins: x.mins, ...own(x, m) } } };
 }
 /** The events in .ics text. A moved or cancelled single showing (RECURRENCE-ID) folds into its series; `method` (REQUEST, REPLY, CANCEL) rides on each. `lone`: also a cancelled showing whose series is not in the text. */
 export function readIcs(text: unknown, tzHere = hereZone(), lone = false): Row[] {
@@ -345,7 +349,7 @@ export function readIcs(text: unknown, tzHere = hereZone(), lone = false): Row[]
       else if (end.time && ev.time) ev.mins = Math.max(0, Math.round((instant(end.date, end.time, end.tz) - instant(s, str(ev.time), str(ev.tz))) / 6e4));
       else if (d instanceof ICAL.Duration) ev.mins = Math.round(d.toSeconds() / 60);
       if (ev.rule) ev.rule = untilDay(str(ev.rule), ev as When);
-      for (const p of v.getAllProperties("exdate")) for (const x of p.getValues()) { const w = when(x, p.getParameter("tzid"), tzHere, utc); if (w.date) ev.except = [...((ev.except as string[]) ?? []), w.date]; }
+      for (const p of v.getAllProperties("exdate")) for (const x of p.getValues()) { const w = inZone(when(x, p.getParameter("tzid"), tzHere, utc), ev); if (w.date) ev.except = [...((ev.except as string[]) ?? []), w.date]; }
       const org = v.getFirstProperty("organizer");
       if (org) { ev.organizer = mailto(org.getFirstValue()); if (org.getParameter("cn")) ev.organizerName = str(org.getParameter("cn")); }
       for (const g of v.getAllProperties("attendee")) ev.guests = [...((ev.guests as Row[]) ?? []), { email: mailto(g.getFirstValue()), name: str(g.getParameter("cn")), status: PART[str(g.getParameter("partstat")).toUpperCase()] ?? "" }];
@@ -403,7 +407,7 @@ export function writeIcs(events: unknown, o: { method?: string; organizer?: stri
     time_("dtend", end.date, end.time);
     add("summary", str(over.title ?? e.title));
     const r = !rid && ruleOf(e);
-    if (r) add("rrule", ICAL.Recur.fromString(ruleText(r)));
+    if (r) add("rrule", ICAL.Recur.fromString(sentRule(r, time, tz)));
     if (!rid) for (const x of Array.isArray(e.except) ? e.except.filter((d) => !undated(d)) : []) time_("exdate", str(x), time);
     if (e.place) add("location", str(e.place));
     if (e.notes) add("description", str(e.notes));
@@ -443,7 +447,7 @@ export function fromGoogle(items: unknown, tzHere = hereZone()): Row[] {
   for (const g of all.filter((x) => !x.recurringEventId)) {
     const s = gWhen(g.start, tzHere), e = gWhen(g.end, tzHere);
     const rec = (Array.isArray(g.recurrence) ? g.recurrence : []).map(str), rule = rec.find((r) => r.startsWith("RRULE:"));
-    const except = rec.filter((r) => r.startsWith("EXDATE")).flatMap((r) => { const p = ICAL.Property.fromString(r); return p.getValues().map((x) => when(x, p.getParameter("tzid"), tzHere).date); });
+    const except = rec.filter((r) => r.startsWith("EXDATE")).flatMap((r) => { const p = ICAL.Property.fromString(r); return p.getValues().map((x) => inZone(when(x, p.getParameter("tzid"), tzHere), s).date); });
     const leads = (isObj(g.reminders) && Array.isArray(g.reminders.overrides) ? g.reminders.overrides : []).map((r) => String(num((r as Row).minutes) * 60));
     const ev: Row = {
       id: `g-${str(g.id)}`, gid: str(g.id), uid: str(g.iCalUID) || str(g.id), src: "google", title: str(g.summary), place: str(g.location), notes: str(g.description),
@@ -466,8 +470,8 @@ export function fromGoogle(items: unknown, tzHere = hereZone()): Row[] {
   }
   return out;
 }
-/** A rule as other calendars want it (RFC 5545): with a time, UNTIL is an instant in UTC; without, a date. */
-const sentRule = (r: Rule, time: string, tz: string) => (time && r.until ? ruleText({ ...r, until: new Date(instant(r.until, time, tz)).toISOString().replace(/:|\.\d+/g, "") }) : ruleText(r));
+/** A rule as other calendars want it (RFC 5545): with a time, UNTIL is an instant in UTC (the clock time itself for one in no zone); without, a date. */
+const sentRule = (r: Rule, time: string, tz: string) => (time && r.until ? ruleText({ ...r, until: tz ? new Date(instant(r.until, time, tz)).toISOString().replace(/:|\.\d+/g, "") : `${r.until}T${time.replace(":", "")}00` }) : ruleText(r));
 /** An event in Google's shape, for `events.import` (keyed by iCalUID, so sending it twice updates rather than duplicates). Moved single showings stay here. */
 export function toGoogle(e: Row, tzHere = hereZone()): Row {
   const date = str(e.date), time = str(e.time), tz = str(e.tz) || tzHere, end = endOf(date, time, num(e.mins, 60), str(e.end)), r = ruleOf(e);
@@ -558,7 +562,7 @@ export function addLink(e: Row): string {
   const d = (x: string, t: string) => (t ? `${x.replace(/-/g, "")}T${t.replace(":", "")}00` : x.replace(/-/g, ""));
   const q = new URLSearchParams({ action: "TEMPLATE", text: str(e.title), dates: `${d(date, time)}/${d(end.date, end.time)}`, ...(e.place ? { location: str(e.place) } : {}), ...(e.notes ? { details: str(e.notes) } : {}), ...(tz && time ? { ctz: tz } : {}) });
   const r = ruleOf(e);
-  if (r) q.set("recur", `RRULE:${ruleText(r)}`);
+  if (r) q.set("recur", `RRULE:${sentRule(r, time, tz || hereZone())}`);
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 

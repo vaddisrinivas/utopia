@@ -605,6 +605,20 @@
    ],
    "edit": [
     {
+     "set": "/ui/row",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/picks"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
      "set": "/ui/editing",
      "to": {
       "@path": "/$event/id"
@@ -614,35 +628,35 @@
      "set": "/draft/playerChoice",
      "to": [
       {
-       "@path": "/$event/player"
+       "@path": "/ui/row/player"
       }
      ]
     },
     {
      "set": "/draft/team",
      "to": {
-      "@path": "/$event/team"
+      "@path": "/ui/row/team"
      }
     },
     {
      "set": "/draft/weekChoice",
      "to": [
       {
-       "@path": "/$event/week"
+       "@path": "/ui/row/week"
       }
      ]
     },
     {
      "set": "/draft/gameDate",
      "to": {
-      "@path": "/$event/gameDate"
+      "@path": "/ui/row/gameDate"
      }
     },
     {
      "set": "/draft/statusChoice",
      "to": [
       {
-       "@path": "/$event/status"
+       "@path": "/ui/row/status"
       }
      ]
     },

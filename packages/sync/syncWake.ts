@@ -1,5 +1,6 @@
 import { AppState } from "react-native";
 import { library } from "@utopia/util/libraryPort";
+import { since } from "@utopia/util/time";
 
 /**
  * When a device takes in what others changed. Before this a device pulled only when Home came into focus, an app opened, or it had a change of its own, so a tab or
@@ -12,7 +13,7 @@ let busy = false, last = 0;
 
 /** One wake: syncs if sync is on and the last round wasn't just now. Quiet on failure (the state shows it: syncStatus.ts). Returns whether a round ran. */
 export async function wake(now = Date.now()): Promise<boolean> {
-  if (busy || now - last < GAP || !(library.syncConfig() || library.folderAt())) return false;
+  if (busy || since(last, now) < GAP || !(library.syncConfig() || library.folderAt())) return false;
   busy = true;
   last = now;
   try { await library.sync(); } catch { /* noted by sync() */ } finally { busy = false; }

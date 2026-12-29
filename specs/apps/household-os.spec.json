@@ -1994,6 +1994,29 @@
     },
     {
      "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing/member"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/cand/id",
+       "to": {
+        "@path": "/ui/editing/member"
+       }
+      }
+     ]
+    },
+    {
+     "if": {
       "@call": "isValid",
       "args": {
        "of": "members",
@@ -2599,6 +2622,29 @@
        }
       }
      }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing/room"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/cand/id",
+       "to": {
+        "@path": "/ui/editing/room"
+       }
+      }
+     ]
     },
     {
      "if": {

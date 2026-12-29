@@ -1,7 +1,7 @@
 # live-hub — Live Hub
 
 ## data
-start #00e9f1e444 people:[3] rooms:[3] messages:[6] calls:[1] party:[1] queue:[2] ui:object reactions:[0] $me:object view:object
+start #4911ed0e80 people:[3] rooms:[3] messages:[6] calls:[1] party:[1] queue:[2] ui:object reactions:[0] $me:object view:object
 computed /view/msgs = [{"at":"2026-12-15T09:05:00.000Z","from":"Ana","heart"…#0611985a4e
 computed /view/room = {"id":"g1","kind":"group","name":"Family","unread":2}
 computed /view/latest = {"at":"2026-12-15T09:30:00.000Z","from":"Ana","heart":…#a7c64cb6a8
@@ -29,6 +29,9 @@ newer data kept: 2
               … 2 more rows #961b7116df
           Button#ch_n action=open_room{"id":"g1"} variant="primary"
             Text#ch_n_t text="Open the family chat"
+          TextField#ch_f label="Start a group" placeholder="e.g. Book club" variant="shortText" value="" onSubmit={"event":{"name":"room_add"}}
+          Button#ch_a_b action=room_add{} visible=false
+            Text#ch_a_b_t text="New group"
       tab 1:
         Column#t_calls
           Text#cl_h text="Calls" variant="h3"
@@ -60,7 +63,9 @@ newer data kept: 2
           Text#w_q text="Up next" variant="caption"
           Carousel#w_qs data=[{"caption":"42 min","id":"q1","image":"","name":"Shor…#455d893453 titleKey="name" captionKey="caption" imageKey="image" action=party_load{}
           TextField#w_f label="Find in the queue" variant="shortText" value="" action=party_find{}
-          Text#w_m text="[]" variant="caption" visible=false
+          List#w_m item={"sub":"caption","title":"name"} tap=false
+            rows /ui/hits ×0
+          Text#w_none variant="caption" text="Nothing in the queue matches." visible=false
       tab 3:
         Column#t_car
           Text#cr_h text="Car mode" variant="h3"
@@ -132,15 +137,17 @@ newer data kept: 2
                 Text#m_hr_t text="❤ 0"
               Button#m_rp action=reply_to{"text":"Dinner at 7? I booked the corner table."}
                 Text#m_rp_t text="Reply"
+              Button#m_rem action=msg_later{"from":"Ana","id":"m1","text":"Dinner at 7? I…#c153871972 visible=true
+                Text#m_rem_t text="Remind me"
               Button#m_pl action=play_voice{"uri":""} visible=false
                 Text#m_pl_t text="Play"
-              Button#m_sh action=share_media{"uri":""}
+              Button#m_sh action=share_media{"uri":""} visible=false
                 Text#m_sh_t text="Share"
               Button#m_un action=unsend{"id":"m1"} visible=false
                 Text#m_un_t text="Unsend"
-              Button#m_ed action=edit_msg{"id":"m1"} visible=false
-                Text#m_ed_t text="Edit to draft"
-        … 3 more rows #70639a94e2
+              Button#m_ed action=edit_msg{"id":"m1","text":"Dinner at 7? I booked the corner table."} visible=false
+                Text#m_ed_t text="Edit"
+        … 3 more rows #e8963335ac
     Row#cmp align="center"
       TextField#c_f label="Message" variant="shortText" value="" weight=1 action=send{}
       Button#c_send action=send{} variant="primary"
@@ -165,14 +172,14 @@ newer data kept: 2
       Text#ttl text="# Call" weight=1
     Avatar#who name="Ana" size=96
     Text#st text="video call · ended" variant="h3"
-    Row#ctl align="center"
+    Row#ctl align="center" visible=false
       Button#k_mute action=toggle_mute{}
-        Text#k_mute_t text="Mic false"
+        Text#k_mute_t text="Mute"
       Button#k_cam action=toggle_cam{}
-        Text#k_cam_t text="Camera true"
+        Text#k_cam_t text="Camera off"
       Button#k_end action=call_end{} variant="primary"
         Text#k_end_t text="End call"
-    Button#ans action=call_answer{} variant="primary"
+    Button#ans action=call_answer{} variant="primary" visible=false
       Text#ans_t text="Answer"
     Row#alt align="center"
       Button#a_dial action=dial{}
@@ -233,8 +240,12 @@ dial button={} native=[["call","+15550100"]]
 dictate_draft button={} native=[["dictate",null]]
   /ui/draft = "two lattes and a croissant"
   /ui/heard = "two lattes and a croissant"
-edit_msg button={"id":"m1"}
-  headless ok "Done" #d95b14c1dc
+edit_msg button={"id":"m1","text":"Dinner at 7? I booked the corner table."}
+  /ui/draft = "Dinner at 7? I booked the corner table."
+  /ui/edit = "m1"
+  headless ok "Done" #7a9a120c74
+msg_later button={"from":"Ana","id":"m1","text":"Dinner at 7? I booked the corner table."} toast=["You get it again in an hour"] native=[["notify",{"body":"Dinner at 7? I booked the corner table.","id":"msg-m1","inSeconds":3600,"title":"Ana"}]]
+  headless ok "You get it again in an hour" #d95b14c1dc
 noop button={}
   headless ok "Done" #d95b14c1dc
 on_game_ended args={}
@@ -248,7 +259,8 @@ open_room button={"id":"g1"} →chat native=[["badge",1]]
   headless refused "Live Hub: Only part of it was done, and that part is saved. Don't run it again" #3bebac145d
 party_dim button={} native=[["brightness",20]]
 party_find button={} native=[["mediaSearch",{"items":[{"caption":"42 min","id":"q1","image":"","name":"Short films","url":"data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb…#0ba8a38a87
-  headless ok "Done" #d95b14c1dc
+  /ui/asked = true
+  headless ok "Done" #72ed918fa9
 party_load button={}
   /party/0/title = ∅
   /party/0/upd = "2026-03-14T15:09:26.000Z"
@@ -291,6 +303,8 @@ react_up button={"id":"m1","n":2}
   headless ok "Done" #5c0c2a670e
 reply_to button={"text":""}
   headless ok "Done" #e48b74ff5e
+room_add button={} toast=["Name the group"]
+  headless ok "Name the group" #d95b14c1dc
 send button={}
   /people = [{"battery":62,"device":"Pixel 9","id":"p1","name":"An…#de5a2d9425
   /ui/me = "Guest 75"
@@ -330,31 +344,34 @@ voice_toggle button={} native=[["record",null]]
   /ui/recording = true
   /view/online = 2
 
-## expressions ×51
+## expressions ×61
+{"@call":"and","args":{"values":[{"@call":…#ca2093a7c3 → false
 {"@call":"and","args":{"values":[{"@call":…#7b9e0bbbc0 → false
+{"@call":"and","args":{"values":[{"@path":…#0d5acc2ce3 → false
 {"@call":"concat","args":{"values":["Guest…#ba34cc9030 → "Guest 27"
+{"@call":"concat","args":{"values":["msg-"…#c98201bb4c → "msg-"
 {"@call":"concat","args":{"values":[{"@pat…#23afea8af0 → ""
 {"@call":"concat","args":{"values":[{"@pat…#904f7dee9a → "Ana is hosting · 0s · paused"
 {"@call":"concat","args":{"values":[{"@pat…#3b2d31d63b → " · "
 {"@call":"count","args":{"list":{"@path":"…#7ea422db1f → 1
+{"@call":"eq","args":{"a":{"@path":"/$even…#80d819f49a → false
+{"@call":"eq","args":{"a":{"@path":"/view/…#92c94591e8 → false
 {"@call":"eq","args":{"a":{"@path":"from"}…#8c78010388 → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"media"}} → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"video"}} → false
 {"@call":"eq","args":{"a":{"@path":"kind"},"b":"voice"}} → false
 {"@call":"filter","args":{"list":{"@call":…#3f3ca48c19 → [{"at":"2026-12-15T09:05:00.000Z","from":"Ana"…#0611985a4e
+{"@call":"find","args":{"id":{"@path":"/$e…#1b0eafb9ef → null
 {"@call":"first","args":{"value":{"@call":…#babc5634a3 → {"at":"2026-12-15T07:00:00.000Z","by":"Ana","i…#1bd559e389
 {"@call":"first","args":{"value":{"@call":…#ec8a45ebcb → {"id":"g1","kind":"group","name":"Family","unread":2}
 {"@call":"first","args":{"value":{"@call":…#bb9a1acebb → "+15550100"
 {"@call":"first","args":{"value":{"@call":…#4194b4570f → {"at":"2026-12-15T09:30:00.000Z","from":"Ana",…#a7c64cb6a8
 {"@call":"first","args":{"value":{"@path":"/party"}}} → {"by":"Ana","id":"w1","playing":false,"pos":0,…#bf6168211e
 {"@call":"formatString","args":{"value":"#…#3a8bc727ef → "# Family"
-{"@call":"formatString","args":{"value":"${/ui/found}"}} → "[]"
 {"@call":"formatString","args":{"value":"$…#8327c1a4b2 → "video call · ended"
 {"@call":"formatString","args":{"value":"${battery}%"}} → "%"
 {"@call":"formatString","args":{"value":"${unread}"}} → ""
-{"@call":"formatString","args":{"value":"C…#8259b59aed → "Camera true"
 {"@call":"formatString","args":{"value":"L…#db64f5ef08 → "Latest: Ana: Watch the game tonight together?"
-{"@call":"formatString","args":{"value":"Mic ${/ui/mute}"}} → "Mic false"
 {"@call":"formatString","args":{"value":"R…#d4f797c00a → "Replying to: "
 {"@call":"formatString","args":{"value":"↩ ${replyTo}"}} → "↩ "
 {"@call":"formatString","args":{"value":"❤ ${heart}"}} → "❤ "
@@ -364,17 +381,24 @@ voice_toggle button={} native=[["record",null]]
 {"@call":"if","args":{"condition":{"@call"…#a06fa43602 → 0
 {"@call":"if","args":{"condition":{"@call"…#c89c63c447 → 0
 {"@call":"if","args":{"condition":{"@call"…#c00ce05abe → "This device"
+{"@call":"if","args":{"condition":{"@path"…#f4356a885f → "Camera off"
+{"@call":"if","args":{"condition":{"@path"…#ffc1a3564b → "Mute"
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/edit"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/me"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#cabb93c690 → true
+{"@call":"neq","args":{"a":{"@path":"/view…#94df867034 → false
 {"@call":"not","args":{"value":{"@call":"i…#6338e7dde8 → false
 {"@call":"not","args":{"value":{"@call":"i…#7a5997f259 → false
 {"@call":"not","args":{"value":{"@call":"i…#e7073a8b6d → false
-{"@call":"not","args":{"value":{"@call":"i…#8150d4d347 → false
+{"@call":"not","args":{"value":{"@call":"i…#8cd681b9a2 → false
 {"@call":"not","args":{"value":{"@call":"i…#95019d099f → false
 {"@call":"not","args":{"value":{"@call":"i…#b735a2b986 → false
 {"@call":"not","args":{"value":{"@call":"i…#6ec90a3289 → false
 {"@call":"not","args":{"value":{"@call":"i…#736fb182a2 → false
 {"@call":"not","args":{"value":{"@call":"i…#1b0a5625fa → true
 {"@call":"not","args":{"value":{"@call":"i…#4681020923 → false
+{"@call":"not","args":{"value":{"@call":"i…#ac43b3b225 → false
+{"@call":"not","args":{"value":{"@call":"i…#7e9a83f987 → false
 {"@call":"not","args":{"value":{"@call":"i…#1798bf7244 → false
 {"@call":"not","args":{"value":{"@call":"i…#bd2e7a31cd → false
 {"@call":"not","args":{"value":{"@path":"/…#cd7ea805b2 → true

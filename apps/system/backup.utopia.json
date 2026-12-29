@@ -185,7 +185,7 @@
           {"id": "filesBtnText", "component": "Text", "text": {"@path": "/$sys/t/backup.saveFiles"}},
           {"id": "checkBtn", "component": "Button", "variant": "borderless", "child": "checkBtnText", "action": {"event": {"name": "check"}}},
           {"id": "checkBtnText", "component": "Text", "text": "Check a backup file"},
-          {"id": "buttons", "component": "Row", "align": "center", "children": ["saveBtn", "findBtns", "pickBtn"]},
+          {"id": "buttons", "component": "Row", "wrap": true, "align": "center", "children": ["saveBtn", "findBtns", "pickBtn"]},
           {
             "id": "saveBtn",
             "component": "Button",
@@ -213,7 +213,7 @@
             "action": {"event": {"name": "pick"}},
             "@accessibility": {"label": {"@path": "/$sys/t/backup.importA11y"}}
           },
-          {"id": "pickBtnText", "component": "Text", "text": {"@path": "/$sys/t/backup.import"}},
+          {"id": "pickBtnText", "component": "Text", "text": {"@path": "/$sys/t/backup.importA11y"}},
           {"id": "found", "component": "Column", "children": {"componentId": "backupRow", "path": "/$sys/backup/found"}},
           {
             "id": "backupRow",

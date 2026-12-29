@@ -11,6 +11,7 @@ import { utcDay } from "@utopia/util/date";
 import { shaHex } from "@utopia/util/hash";
 import { newId } from "@utopia/util/id";
 import { tryParse } from "@utopia/util/json";
+import { since } from "@utopia/util/time";
 import Constants from "expo-constants";
 import { UserError, w } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
@@ -185,7 +186,7 @@ async function sayHow(id: string) {
   const ws = id.slice(3), c = library.shareOf(id), h = here(ws), k = kept(ws);
   if (!c?.code || c.role === "owner" || k === undefined) return;
   const said = JSON.stringify({ ...myReport(Constants.expoConfig?.version ?? "", unsentOf(ws)), ...(k?.free && { free: true }) }), of = shaHex(said, 16);
-  if (Date.now() - (h.at ?? 0) < (h.said === of ? 6 * HOUR : HOUR / 4)) return;
+  if (since(h.at ?? 0, Date.now()) < (h.said === of ? 6 * HOUR : HOUR / 4)) return;
   await report(c, said);
   setHere(ws, { ...here(ws), at: Date.now(), said: of });
 }
@@ -391,7 +392,7 @@ async function outErased(ws: string) {
 /** A device whose person went on without a manager says so: the owner who is back signs its limits anew, twice a day at most, and with that word everything holds as before. */
 async function takeUp(ws: string) {
   for (const [m, d] of Object.entries(place(ws).devices)) {
-    if (!d.in || d.gone || !d.report?.free || Date.now() - (d.again ?? 0) < 12 * HOUR) continue;
+    if (!d.in || d.gone || !d.report?.free || since(d.again ?? 0, Date.now()) < 12 * HOUR) continue;
     await sendRules(ws, m);
     setDev(ws, m, { again: Date.now() }, false);
   }
@@ -400,7 +401,7 @@ async function takeUp(ws: string) {
 async function putBack(ws: string) {
   for (const [m, d] of Object.entries(place(ws).devices)) {
     const o = d.order;
-    if (!o || (o.what === "erase" && !isOn("erase")) || (o.told && o.told.did !== "left") || Date.now() - o.put < 12 * HOUR) continue;
+    if (!o || (o.what === "erase" && !isOn("erase")) || (o.told && o.told.did !== "left") || since(o.put, Date.now()) < 12 * HOUR) continue;
     const word: Word = { v: 1, id: o.id, ws, to: m, what: o.what, n: nextN(ws), at: o.at, by: myName(ws) };
     await into(ws, m, (had) => ({ ...had, orders: (had.orders ?? []).some((x) => (x as Word | null)?.id === o.id) ? had.orders : [word] }));
     setDev(ws, m, { order: { ...o, put: Date.now() } }, false);

@@ -2,7 +2,7 @@
 // The always-on runner (scripts/runner.mts + packages/runner/*): config, the headless store, the push seam for N7, and the loop driven
 // against a fake relay. No device/native code is loaded here; the loop is exercised with a fake runBackground and fake fetch.
 import { describe, expect, it, vi } from "vitest";
-import { mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULTS, loadConfig } from "@utopia/runner/config";
@@ -308,4 +308,9 @@ describe("the runner process", () => {
     expect(out).toContain("stopped after 1 pass(es), 0 failure(s)");
     expect(out).not.toContain("idling");
   }, 90000);
+});
+it("the runner's store, which holds sign-ins, is for its own user only", () => {
+  const p = join(mkdtempSync(join(tmpdir(), "u-")), "s.json");
+  fileStore(p).setItem("a", "b");
+  expect(statSync(p).mode & 0o777).toBe(0o600);
 });

@@ -12,14 +12,20 @@
  "extras": {
   "computed": {
    "/view/open": {
-    "@call": "filter",
+    "@call": "sort",
     "args": {
      "list": {
-      "@path": "/options"
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/options"
+       },
+       "where": {
+        "status": "open"
+       }
+      }
      },
-     "where": {
-      "status": "open"
-     }
+     "by": "date"
     }
    },
    "/view/chosen": {
@@ -37,12 +43,52 @@
       }
      }
     }
+   },
+   "/view/dropped": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/options"
+     },
+     "where": {
+      "status": "dropped"
+     }
+    }
+   },
+   "/view/going": {
+    "@call": "join",
+    "args": {
+     "list": {
+      "@call": "pluck",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/votes"
+         },
+         "where": {
+          "option": {
+           "@path": "/view/chosen/id"
+          }
+         }
+        }
+       },
+       "field": "who"
+      }
+     },
+     "sep": ", "
+    }
    }
   },
   "actions": {
    "newOption": [
     {
      "reset": "/draft/o"
+    },
+    {
+     "set": "/ui/edit",
+     "to": ""
     },
     {
      "go": "option"
@@ -61,11 +107,42 @@
      },
      "then": [
       {
-       "add": "/options",
-       "item": {
-        "@path": "/draft/o"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/edit"
+         }
+        }
        },
-       "submit": true
+       "then": [
+        {
+         "add": "/options",
+         "item": {
+          "@path": "/draft/o"
+         },
+         "submit": true
+        }
+       ],
+       "else": [
+        {
+         "patch": "/options",
+         "id": {
+          "@path": "/ui/edit"
+         },
+         "with": {
+          "title": {
+           "@path": "/draft/o/title"
+          },
+          "date": {
+           "@path": "/draft/o/date"
+          },
+          "place": {
+           "@path": "/draft/o/place"
+          }
+         }
+        }
+       ]
       },
       {
        "reset": "/draft/o"
@@ -74,7 +151,7 @@
        "back": true
       },
       {
-       "toast": "Option added"
+       "toast": "Option saved"
       }
      ],
      "else": [
@@ -214,6 +291,40 @@
      "with": {
       "status": "chosen"
      }
+    },
+    {
+     "each": {
+      "@call": "exclude",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@path": "/options"
+         },
+         "where": {
+          "status": "chosen"
+         }
+        }
+       },
+       "where": {
+        "id": {
+         "@path": "/$event/id"
+        }
+       }
+      }
+     },
+     "do": [
+      {
+       "patch": "/options",
+       "id": {
+        "@path": "/$event/item/id"
+       },
+       "with": {
+        "status": "open"
+       }
+      }
+     ]
     }
    ],
    "reopen": [
@@ -249,6 +360,39 @@
    "invite": [
     {
      "native": "invite"
+    }
+   ],
+   "edit": [
+    {
+     "set": "/draft/o",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/options"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "set": "/ui/edit",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "go": "option"
+    }
+   ],
+   "remove": [
+    {
+     "remove": "/options",
+     "id": {
+      "@path": "/$event/id"
+     }
     }
    ]
   },
@@ -327,8 +471,12 @@
         "sub",
         "who",
         "pick",
+        "again",
         "opts_h",
-        "opts"
+        "opts",
+        "none",
+        "drop_h",
+        "drops"
        ]
       },
       {
@@ -382,7 +530,7 @@
       {
        "id": "sub",
        "component": "Text",
-       "text": "Everyone adds options and says which they can make. Pick the one that wins.",
+       "text": "Add options, say which you can make, and choose the one that suits most. Invite the others with the button above.",
        "variant": "caption"
       },
       {
@@ -398,30 +546,137 @@
        "id": "pick",
        "component": "Text",
        "text": {
-        "@call": "if",
+        "@call": "concat",
         "args": {
-         "condition": {
-          "@call": "not",
-          "args": {
-           "value": {
-            "@call": "isEmpty",
-            "args": {
-             "value": {
-              "@path": "/view/chosen"
+         "values": [
+          "**Chosen:** ",
+          {
+           "@path": "/view/chosen/title"
+          },
+          " · ",
+          {
+           "@call": "concat",
+           "args": {
+            "values": [
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/view/chosen/date"
+                 }
+                }
+               },
+               "then": "no day yet",
+               "else": {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "/view/chosen/date"
+                 },
+                 "format": "EEE, MMM d"
+                }
+               }
+              }
+             },
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/view/chosen/place"
+                 }
+                }
+               },
+               "then": "",
+               "else": " · "
+              }
+             },
+             {
+              "@path": "/view/chosen/place"
+             }
+            ]
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/view/going"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "\nComing: ",
+               {
+                "@path": "/view/going"
+               }
+              ]
              }
             }
            }
           }
-         },
-         "then": {
-          "@call": "formatString",
+         ]
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
           "args": {
-           "value": "**Chosen:** ${/view/chosen/title} · ${/view/chosen/date} · ${/view/chosen/place}"
+           "value": {
+            "@path": "/view/chosen"
+           }
           }
-         },
-         "else": "Nothing chosen yet."
+         }
         }
        }
+      },
+      {
+       "id": "again",
+       "component": "Button",
+       "child": "again_t",
+       "action": {
+        "event": {
+         "name": "reopen",
+         "context": {
+          "id": {
+           "@path": "/view/chosen/id"
+          }
+         }
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/chosen"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "again_t",
+       "component": "Text",
+       "text": "Choose again"
       },
       {
        "id": "opts_h",
@@ -432,7 +687,7 @@
        "id": "opts",
        "component": "List",
        "children": {
-        "path": "/options"
+        "path": "/view/open"
        },
        "item": {
         "view": "o_body"
@@ -449,16 +704,63 @@
             }
            }
           }
+         },
+         "visible": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/votes"
+             },
+             "where": {
+              "option": {
+               "@path": "id"
+              },
+              "who": {
+               "@path": "/draft/who"
+              }
+             }
+            }
+           }
+          }
          }
         },
         {
-         "label": "I can't",
+         "label": "I can't after all",
          "action": {
           "event": {
            "name": "unvote",
            "context": {
             "id": {
              "@path": "id"
+            }
+           }
+          }
+         },
+         "visible": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/votes"
+               },
+               "where": {
+                "option": {
+                 "@path": "id"
+                },
+                "who": {
+                 "@path": "/draft/who"
+                }
+               }
+              }
+             }
             }
            }
           }
@@ -475,8 +777,96 @@
             }
            }
           }
+         },
+         "visible": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "date"
+             }
+            }
+           }
+          }
          }
         },
+        {
+         "label": "Edit",
+         "action": {
+          "event": {
+           "name": "edit",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Drop",
+         "action": {
+          "event": {
+           "name": "drop",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "id": "none",
+       "component": "Text",
+       "variant": "caption",
+       "text": "No open options. Tap + Option to add the first.",
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/open"
+         }
+        }
+       }
+      },
+      {
+       "id": "drop_h",
+       "component": "Text",
+       "text": "## Dropped",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/dropped"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "drops",
+       "component": "List",
+       "children": {
+        "path": "/view/dropped"
+       },
+       "item": {
+        "title": "title",
+        "meta": [
+         "status",
+         "date",
+         "place"
+        ]
+       },
+       "actions": [
         {
          "label": "Reopen",
          "action": {
@@ -491,10 +881,11 @@
          }
         },
         {
-         "label": "Drop",
+         "label": "Delete",
+         "danger": true,
          "action": {
           "event": {
-           "name": "drop",
+           "name": "remove",
            "context": {
             "id": {
              "@path": "id"
@@ -531,25 +922,141 @@
         "args": {
          "values": [
           {
-           "@call": "formatString",
+           "@call": "concat",
            "args": {
-            "value": "${status} · ${date} · ${place} · "
+            "values": [
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "date"
+                 }
+                }
+               },
+               "then": "no day yet",
+               "else": {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "date"
+                 },
+                 "format": "EEE, MMM d"
+                }
+               }
+              }
+             },
+             {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "place"
+                 }
+                }
+               },
+               "then": "",
+               "else": " · "
+              }
+             },
+             {
+              "@path": "place"
+             }
+            ]
            }
           },
+          "\n",
           {
-           "@call": "count",
+           "@call": "if",
            "args": {
-            "list": {
-             "@path": "/votes"
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/votes"
+                  },
+                  "where": {
+                   "option": {
+                    "@path": "id"
+                   }
+                  }
+                 }
+                },
+                "field": "who"
+               }
+              }
+             }
             },
-            "where": {
-             "option": {
-              "@path": "id"
+            "then": "Nobody can make it yet",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               {
+                "@call": "length",
+                "args": {
+                 "value": {
+                  "@call": "pluck",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/votes"
+                     },
+                     "where": {
+                      "option": {
+                       "@path": "id"
+                      }
+                     }
+                    }
+                   },
+                   "field": "who"
+                  }
+                 }
+                }
+               },
+               " can: ",
+               {
+                "@call": "join",
+                "args": {
+                 "list": {
+                  "@call": "pluck",
+                  "args": {
+                   "list": {
+                    "@call": "filter",
+                    "args": {
+                     "list": {
+                      "@path": "/votes"
+                     },
+                     "where": {
+                      "option": {
+                       "@path": "id"
+                      }
+                     }
+                    }
+                   },
+                   "field": "who"
+                  }
+                 },
+                 "sep": ", "
+                }
+               }
+              ]
              }
             }
            }
-          },
-          "  can make it"
+          }
          ]
         }
        },
@@ -582,7 +1089,10 @@
         "place": ""
        }
       },
-      "view": {}
+      "view": {},
+      "ui": {
+       "edit": ""
+      }
      }
     }
    },
@@ -607,7 +1117,21 @@
       {
        "id": "t",
        "component": "Text",
-       "text": "## New option"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/edit"
+           }
+          }
+         },
+         "then": "## New option",
+         "else": "## Edit option"
+        }
+       }
       },
       {
        "id": "title",

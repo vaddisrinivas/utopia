@@ -92,6 +92,22 @@
      "by": "every",
      "field": "calls"
     }
+   },
+   "/view/runs": {
+    "@call": "take",
+    "args": {
+     "list": {
+      "@call": "sort",
+      "args": {
+       "list": {
+        "@path": "/runs"
+       },
+       "by": "at",
+       "desc": true
+      }
+     },
+     "n": 30
+    }
    }
   },
   "actions": {
@@ -525,9 +541,9 @@
        "goal": "",
        "grants": "",
        "every": [
-        "Hourly"
+        "Daily"
        ],
-       "calls": 0,
+       "calls": 5,
        "on": false
       },
       "ui": {
@@ -619,7 +635,7 @@
       {
        "id": "tip",
        "component": "Text",
-       "text": "Pause an agent here; approvals land in the Inbox.",
+       "text": "A new agent starts off: tick it to let it run. Approvals land in the Inbox.",
        "variant": "caption"
       },
       {
@@ -762,8 +778,8 @@
           "condition": {
            "@path": "on"
           },
-          "then": "Done",
-          "else": "Not done"
+          "then": "On",
+          "else": "Off"
          }
         }
        }
@@ -805,9 +821,46 @@
        "id": "r_meta",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${grants} · ${every} · ${calls} calls"
+         "values": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@path": "on"
+            },
+            "then": "On",
+            "else": "Off"
+           }
+          },
+          " · ",
+          {
+           "@path": "every"
+          },
+          " · at most ",
+          {
+           "@path": "calls"
+          },
+          " a day · ",
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "grants"
+              }
+             }
+            },
+            "then": "no tool yet",
+            "else": {
+             "@path": "grants"
+            }
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -899,7 +952,7 @@
        "component": "List",
        "children": {
         "componentId": "run_row",
-        "path": "/runs"
+        "path": "/view/runs"
        },
        "visible": {
         "@call": "gt",
@@ -920,9 +973,27 @@
        "id": "run_row",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${agent} · ${text}"
+         "values": [
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "at"
+            },
+            "format": "EEE, MMM d, h:mm a"
+           }
+          },
+          " · ",
+          {
+           "@path": "agent"
+          },
+          " · ",
+          {
+           "@path": "text"
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -992,26 +1063,26 @@
         "event": {
          "name": "refresh"
         }
-       },
-       "visible": {
-        "@call": "gt",
+       }
+      },
+      {
+       "id": "refresh_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
         "args": {
-         "a": {
-          "@call": "length",
+         "condition": {
+          "@call": "isEmpty",
           "args": {
            "value": {
             "@path": "/runs"
            }
           }
          },
-         "b": 0
+         "then": "Show run history",
+         "else": "Refresh"
         }
        }
-      },
-      {
-       "id": "refresh_t",
-       "component": "Text",
-       "text": "Refresh history"
       }
      ]
     }
@@ -1130,10 +1201,10 @@
       {
        "id": "in_calls",
        "component": "Slider",
-       "label": "Calls a day (calls)",
-       "min": 0,
+       "label": "Runs a day, at most",
+       "min": 1,
        "max": 100,
-       "steps": 100,
+       "steps": 99,
        "value": {
         "@path": "/draft/calls"
        }
@@ -1296,10 +1367,10 @@
       {
        "id": "in_calls",
        "component": "Slider",
-       "label": "Calls a day (calls)",
-       "min": 0,
+       "label": "Runs a day, at most",
+       "min": 1,
        "max": 100,
-       "steps": 100,
+       "steps": 99,
        "value": {
         "@path": "/draft/calls"
        }

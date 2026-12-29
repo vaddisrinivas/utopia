@@ -52,6 +52,10 @@ mode, wallpaper?)` returns `{ accent, accentText }`:
 To add an accent: add one hex to `ACCENTS` and one label per language (`appearance.accent.<id>` in `strings/en.ts` +
 `es.ts`). `test/style.test.ts` proves every accent stays readable in both modes.
 
+## Themes Utopia brings
+
+`catalog/themes.json` is a list of theme packs (the same JSON a person can paste). The Appearance screen reads it when it opens; choosing one installs it like any other pack, on that device only, in a form older versions can read. To add one, add an entry with `light` and `dark` and run `npx vitest run test/themes.test.ts`: words need 4.5:1 on `bg`, `surface` and `raised`, `border` and `series` 3:1, and `danger`, `good` and `warn` must stay apart for colour-blind eyes. A pack may also have a `look` block with page gradients, shadows, the icon tile and type ([ADR 0212](../decisions/0212-a-theme-pack-may-dress-the-look.md)); the same test measures words and edges at the darkest and lightest point of the gradients. For `font.family` use `serif` or `monospace`: every device has them.
+
 ## Density & fonts
 
 - `densityStep(density)` is the spacing step (4 or 3); `theme.space` is `n => n * step`. Row height follows because rows

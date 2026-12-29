@@ -124,11 +124,11 @@ const markdown: Format = {
     if (m) { try { front = obj(yamlParse(m[1])); } catch { /* not YAML: left in the text */ } }
     const body = (m && Object.keys(front).length ? m[2] : doc).trim(), head = /^#[ \t]+(.+)/.exec(body); // only a first line is the title; code is not text to take tags from
     const { tags, tag, ...rest } = front;
-    return clean({ ...rest, title: front.title ?? head?.[1]?.trim(), text: head && !front.title ? body.replace(head[0], "").trim() : body, labels: [...words(tags), ...words(tag), ...[...body.replace(/```[\s\S]*?```|`[^`\n]*`/g, " ").matchAll(/(?:^|\s)#([\p{L}\d_/-]+)/gu)].map((x) => x[1])].filter((x, i, a) => a.indexOf(x) === i) });
+    return clean({ ...rest, title: front.title ?? head?.[1]?.trim(), text: head && !front.title ? body.replace(head[0], "").trim() : body, labels: [...(Array.isArray(tags) ? tags.map((x) => str(x).replace(/^#/, "")).filter(Boolean) : words(tags)), ...words(tag), ...[...body.replace(/```[\s\S]*?```|`[^`\n]*`/g, " ").matchAll(/(?:^|\s)#([\p{L}\d_/-]+)/gu)].map((x) => x[1])].filter((x, i, a) => a.indexOf(x) === i) });
   }),
   write: (rows) => rows.map((r) => {
-    const { id: _i, title, text: t, body, notes, labels, $raw: _r, ...rest } = r, front = clean({ title, tags: arr(labels), ...rest });
-    return `---\n${yamlStringify(front, { lineWidth: 0 })}---\n\n${str(t ?? body ?? notes)}\n`;
+    const { id: _i, title, text: t, body, notes, labels, $raw: _r, ...rest } = r, said = [t, body, notes].map(str).filter((x) => x.trim()), front = clean({ title, tags: arr(labels), ...rest, ...(str(notes).trim() && said[0] !== str(notes) && { notes }) });
+    return `---\n${yamlStringify(front, { lineWidth: 0 })}---\n\n${said[0] ?? ""}\n`;
   }).join("\n\f\n"),
 };
 
@@ -157,10 +157,10 @@ const linear: Format = {
 const anki: Format = {
   id: "anki", label: "Anki", ext: "txt", mime: "text/tab-separated-values",
   read: (d) => {
-    const lines = text(d).split(/\r?\n/), body = lines.findIndex((l) => !/^#(separator|html|tags|columns|notetype|deck|if matches|(tags|deck|notetype|guid) column):/i.test(l)), dir = lines.slice(0, body < 0 ? lines.length : body).join("\n"), sep = /#separator:(\w+)/.exec(dir)?.[1].toLowerCase() ?? "tab", html = /#html:true/i.test(dir);
+    const lines = text(d).split(/\r?\n/), body = lines.findIndex((l) => !/^#(separator|html|tags|columns|notetype|deck|if matches|(tags|deck|notetype|guid) column):/i.test(l)), dir = lines.slice(0, body < 0 ? lines.length : body).join("\n"), sep = /#separator:(\S+)/i.exec(dir)?.[1].toLowerCase() ?? "tab", html = /#html:true/i.test(dir);
     // Anki says in the header which columns are not the note's fields; front and back are the first two that are left
     const at = (k: string) => Number(new RegExp(`#${k} column:(\\d+)`).exec(dir)?.[1] ?? 0), tagCol = at("tags"), deckCol = at("deck"), guidCol = at("guid"), meta = [tagCol, deckCol, guidCol, at("notetype")];
-    return parseCsv(lines.slice(body < 0 ? lines.length : body).join("\n"), sep === "tab" ? "\t" : sep === "semicolon" ? ";" : sep === "comma" ? "," : sep === "space" ? " " : "|").filter((r) => r.some(Boolean)).map((r) => {
+    return parseCsv(lines.slice(body < 0 ? lines.length : body).join("\n"), ({ tab: "\t", semicolon: ";", comma: ",", space: " ", colon: ":", pipe: "|" } as Record<string, string>)[sep] ?? sep[0]).filter((r) => r.some(Boolean)).map((r) => {
       const [front, back] = r.filter((_, i) => !meta.includes(i + 1)).map((v) => (html ? ankiText(v) : v));
       return clean({ externalId: r[guidCol - 1], deck: r[deckCol - 1], front, back, labels: tagCol ? words(r[tagCol - 1]) : [] });
     });
@@ -181,7 +181,7 @@ const letterboxd: Format = {
 };
 
 // --- schema.org/Recipe as JSON-LD, bare or inside a web page's <script type="application/ld+json"> ---
-const mins = (v: unknown) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(str(v)); return m ? Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0; };
+const mins = (v: unknown) => { const m = /^P(?:\d+Y(?:\d+M)?|0+M(?=.*T))?(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?/.exec(str(v)); return m ? Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) : 0; };
 const steps = (v: unknown): string[] => arr(v).flatMap((s) => (typeof s === "string" ? s.split(/\n+/) : obj(s).itemListElement ? steps(obj(s).itemListElement) : [str(obj(s).text ?? obj(s).name)])).map((s) => s.trim()).filter(Boolean);
 const recipe: Format = {
   id: "recipe", label: "Recipe", ext: "json", mime: "application/ld+json",

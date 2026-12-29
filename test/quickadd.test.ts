@@ -79,3 +79,4 @@ describe("quick add", () => {
     expect(parseText("", ["title"], now)).toEqual({});
   });
 });
+it("reads an amount as the person's country writes it, not only their language", () => { for (const [locale, line] of [["es-MX", "rent $1,500"], ["es", "rent $1.500"], ["en", "rent $1,500"]]) expect(parseQuick(line, now, locale).amount).toBe("1500"); });

@@ -57,7 +57,7 @@
           {"id": "root", "component": "Column", "children": ["noKey", "start", "composer", "cloud", "thinking", "error", "saveTo", "rows", "spend"]},
           {"id": "noKey", "component": "Column", "align": "center", "children": {"componentId": "noKeyBox", "path": "/$sys/chat/noKey"}},
           {"id": "noKeyBox", "component": "Column", "align": "center", "children": ["noKeyText", "noKeyBtn"]},
-          {"id": "noKeyText", "component": "Text", "variant": "caption", "text": "Add an AI key or server to run your apps by chat."},
+          {"id": "noKeyText", "component": "Text", "variant": "caption", "text": {"@call": "if", "args": {"condition": {"@call": "isEmpty", "args": {"value": {"@path": "/$sys/chat/error"}}}, "then": "This needs an AI helper. Set one up in Settings › AI.", "else": ""}}},
           {"id": "noKeyBtn", "component": "Button", "variant": "primary", "child": "noKeyLabel", "action": {"event": {"name": "settings"}}},
           {"id": "noKeyLabel", "component": "Text", "text": "Open Settings"},
           {"id": "start", "component": "Column", "children": {"componentId": "startBox", "path": "/$sys/chat/start"}},

@@ -2,6 +2,7 @@
 // and /llms.txt for the web build. One source: the app's own JSON and the action registry. No values from the person's data ever appear here.
 import { initialData, shapeOf, type UtopiaPackage } from "@utopia/runtime/package";
 import type { Action } from "@utopia/runtime/registry";
+import { tapped } from "@utopia/runtime/guard";
 
 export type AppCard = {
   id: string; name: string; about: string;
@@ -9,7 +10,6 @@ export type AppCard = {
   actions: { action: string; name: string; args: { name: string; type: string }[]; risky: boolean }[];
   permissions: string[];
 };
-const RISKY = /send|delete|remove|clear|reset|wipe|erase|pay|transfer|purchase|share|publish|post|invite/i;
 
 /** What an app is, holds and can do: its lists (names and fields only), the actions an outside caller may run, and the permissions it asks for. */
 export function describeApp(p: UtopiaPackage, actions: Action[]): AppCard {
@@ -17,7 +17,7 @@ export function describeApp(p: UtopiaPackage, actions: Action[]): AppCard {
   return {
     id: p.utopia.id, name: p.name, about: p.description,
     lists: Object.entries(initialData(p)).filter(([, v]) => Array.isArray(v)).map(([name]) => ({ name, fields: Object.keys(shapeOf(p, name) ?? {}) })),
-    actions: actions.filter((a) => a.app === p.utopia.id).map((a) => ({ action: a.action, name: a.name, args: a.args, risky: RISKY.test(a.action) })),
+    actions: actions.filter((a) => a.app === p.utopia.id).map((a) => ({ action: a.action, name: a.name, args: a.args, risky: tapped(a.action) })),
     permissions: Array.isArray(perms) ? perms.map(String) : [],
   };
 }

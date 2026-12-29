@@ -1,5 +1,5 @@
 // Recording a route (natives trackStart, trackRoute, trackStop): the calls; the recording itself is packages/runner/track.ts.
-import { UserError, nm } from "@utopia/util/say";
+import { UserError, nm, notAllowed } from "@utopia/util/say";
 import { isLocked } from "@utopia/sync/applock";
 import { library } from "@utopia/util/libraryPort";
 import { hold } from "@utopia/util/held";
@@ -45,7 +45,7 @@ export const ops = {
     const on = trackOf(app)?.on; // a page that was loaded again goes on with its route
     if (on && (!web || watching.has(app))) return "recording";
     const L = web ? null : await import("expo-location");
-    if (L && !(await L.requestForegroundPermissionsAsync()).granted) throw new UserError("Location is turned off for Utopia in Settings");
+    if (L && !(await L.requestForegroundPermissionsAsync()).granted) throw notAllowed("location");
     if (L && isIOS() && !(await L.requestBackgroundPermissionsAsync()).granted) throw new UserError("Set Location to Always for Utopia in Settings, so the route goes on with the screen off");
     const ask = ["high", "balanced", "low"].includes(String(c.a.accuracy)) ? (c.a.accuracy as Accuracy) : "auto";
     if (!on) save(app, null);

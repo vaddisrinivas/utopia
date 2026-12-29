@@ -3,7 +3,7 @@
 // the menu, swipe left / right = the first / second action); "Select" in the menu shows checkboxes, and a bar at the bottom holds the bulk actions.
 // The whole row is the tap target (a chevron says so; Android shows a ripple): no per-row "Edit" or "Open" button. The rest of the actions are the menu (swipe, long-press, right-click, the ⋯ on a pointer screen).
 // Nothing scrolls sideways. Apps declare fields and actions; this decides the layout.
-import { useContext, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, Text, View, useWindowDimensions } from "react-native";
 import { isTV } from "@utopia/util/tv";
 import type { NodeApi } from "@utopia/core/Surface";
@@ -11,8 +11,9 @@ import { Btn, Icon, Menu, held, type MenuItem } from "@utopia/core/ui";
 import { glyph, useLoadable } from "@utopia/core/kit";
 import { Image as Picture } from "expo-image";
 import { GridAdd, gridcell, GridCell, GridRemove, GridTotals, useGridKeys, type Edit } from "./gridEdit";
+import { toast } from "@utopia/util/toast";
 import { theme } from "@utopia/theme/theme";
-import { useWindowClass } from "@utopia/core/layout"; import { Ink } from "@utopia/core/look";
+import { useWindowClass } from "@utopia/core/layout"; import { Ink, useAppName } from "@utopia/core/look";
 import { w } from "@utopia/core/host";
 import { readCar } from "@utopia/native/car";
 
@@ -36,6 +37,13 @@ const clickRow = (go?: () => void) => (go && Platform.OS === "web" ? ({ onClick:
 
 type Row = Record<string, unknown>;
 type By = { k: string; up: boolean } | null;
+const sorts = new Map<string, By>(); // how each view of a list was last sorted, until Utopia closes: leaving its screen does not lose it
+/** That order, taken up again only in an app and beside headings (`wide`): rows without them could not undo it. */
+function useSort(node: NodeApi, path: string, wide: boolean) {
+  const app = useAppName(), at = [app, node.surfaceId, node.componentId, path].join("/"), [by, set] = useState<By>((app && wide && sorts.get(at)) || null);
+  return [by, (v: By) => (sorts.set(at, v), set(v))] as const;
+}
+const clipboard = () => import("@utopia/native/copyText"); // not at start: fetched as a row's menu opens, so the tap on Copy need not wait (a browser copies only right after a tap)
 /** A lone action is the main one (tap on a phone, the button on a desktop); a destructive one is never the row's tap: it waits in the menu, which asks first. */
 function tapFirst(given: CollectionDef): CollectionDef {
   const main = given.primary ?? (given.actions?.length === 1 ? given.actions[0] : undefined), others = (given.actions ?? []).filter((a) => a !== main);
@@ -72,7 +80,8 @@ const isGrid = (wide: boolean, it: CollectionDef["item"], cols: { editable?: unk
 function useCollection(given: CollectionDef, node: NodeApi) {
   const def = tapFirst(given), it = def.item, path = (def.children as { path?: string } | undefined)?.path ?? "";
   const mode = useMode(), wide = mode === "desktop", page = useContext(Ink)?.bg ?? c.bg, loads = useLoadable(); // a row's picture: on this device, or from a host the app names
-  const [picking, setPicking] = useState(false), [menu, setMenu] = useState<number | null>(null), [by, setBy] = useState<By>(null);
+  const [picking, setPicking] = useState(false), [menu, setMenu] = useState<number | null>(null), [by, setBy] = useSort(node, path, wide);
+  useEffect(() => { if (menu !== null) clipboard().catch(() => undefined); }, [menu]);
   const rows = asArray(node.resolve({ "@path": path })) as Row[], picked = asArray(node.resolve(def.select)).map(String), canPick = def.select !== undefined;
   const ref = (i?: number) => (i === undefined ? undefined : { path: { "@path": path }, index: i }), label = (a?: Act, i?: number) => node.string(a?.label, ref(i)); // labels and conditions are read in the item's scope (Pin / Unpin)
   const shown = (a?: Act, i?: number): a is Act => !!a && (a.visible === undefined || node.bool(a.visible, ref(i))), prim = (i: number) => (shown(def.primary, i) ? def.primary : undefined), acts = (i: number) => (def.actions ?? []).filter((a) => shown(a, i));
@@ -80,10 +89,13 @@ function useCollection(given: CollectionDef, node: NodeApi) {
   const meta = columnsShown(it, rows), cols = meta.map((m) => (typeof m === "string" ? { field: m } : m)), grid = isGrid(wide, it, cols), gridKeys = useGridKeys(grid, rows.length, cols.length + 1);
   const stored = def.grid?.list ? (node.resolve({ "@path": def.grid.list }) as Row[] | undefined) : undefined, views = it.view ? node.children({ componentId: it.view, path }) : [];
   const run = (a: Act | undefined, i?: number) => a?.action && node.dispatch(a.action, ref(i)), pick = (k: string) => node.write(def.select, picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k]);
-  const items = (i: number): MenuItem[] => [
+  const own = (i: number): MenuItem[] => [
     ...acts(i).map((a) => ({ label: label(a, i), a11y: nm(a, i, label(a, i)), icon: a.icon, danger: a.danger, onPress: () => run(a, i), ask: a.danger ? { title: w("{action}?", { action: label(a, i) }), yes: label(a, i) } : undefined }) as MenuItem),
     ...(canPick ? [{ label: w("Select"), icon: "checkbox-marked-outline", onPress: () => (setPicking(true), pick(rowId(rows[i], i))) }] : []),
   ];
+  const words = (row: Row) => [text(row[it.title ?? "name"]), it.sub ? text(row[it.sub]) : "", metaLine(meta, row, node, it.sub)].filter(Boolean).join("\n"); // what the row shows, to paste elsewhere
+  const copy = (i: number): MenuItem => ({ label: w("Copy"), icon: "content-copy", onPress: () => void clipboard().then((m) => m.copyText(words(rows[i]), w("Copied"))).catch(() => toast(w("Couldn't copy that"))) });
+  const items = (i: number) => { const all = own(i); return all.length && rows[i] && !it.view && rows[i].locked !== true ? [...all, copy(i)] : all; }; // beside actions only: a list without any stays plain rows; a sync may take the row away under its open menu
   const showPick = canPick && (wide || picking || picked.length > 0), rm = grid && !!def.grid?.remove?.action;
   const end = endWidth(!!def.primary, rows.some((_, i) => items(i).length > 0), rm);
   const nmRow = (i: number, name: string) => sayingRow(nm(def.primary!, i, label(def.primary, i)), name, def.primary!.a11y !== undefined);
@@ -151,12 +163,12 @@ function Face({ list, row, i }: { list: CollectionState; row: Row; i: number }) 
   );
 }
 
-/** A heading you press to sort by its field; a field's own name is no heading, so an unlabelled column has none. */
+/** A heading you press to sort by its field: up, down, then the list's own order again; a field's own name is no heading, so an unlabelled column has none. */
 function Heading({ list: { node, by, setBy }, k, m, first }: { list: CollectionState; k: string; m?: Meta; first: boolean }) {
   const name = first ? w("Name") : typeof m === "object" && m.label !== undefined ? node.string(m.label) : "";
   if (!name) return <View aria-hidden style={{ flex: 1, minWidth: 80 }} />;
   return (
-    <Pressable role="columnheader" aria-sort={by?.k === k ? (by.up ? "ascending" : "descending") : "none"} onPress={() => setBy(by?.k === k ? { k, up: !by.up } : { k, up: true })} style={first ? { flex: 2, minWidth: 0 } : { flex: 1, minWidth: 80 }}>
+    <Pressable role="columnheader" aria-sort={by?.k === k ? (by.up ? "ascending" : "descending") : "none"} onPress={() => setBy(by?.k !== k ? { k, up: true } : by.up ? { k, up: false } : null)} style={first ? { flex: 2, minWidth: 0 } : { flex: 1, minWidth: 80 }}>
       <Text style={{ color: c.muted, fontFamily: f, fontSize: t.xs, fontWeight: "600" }}>{name}{by?.k === k ? (by.up ? " ↑" : " ↓") : ""}</Text>
     </Pressable>
   );

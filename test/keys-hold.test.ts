@@ -51,6 +51,15 @@ describe("what is held", () => {
     expect(lookInside(heldGroups()[0]!.id).map((x) => [x.path.join("/"), x.value]).sort()).toEqual([["notes/gone", null], ["notes/title", null]]);
   });
 
+  it("many changes are looked into in one read of what is held", () => {
+    const { mine, theirs } = pair({ title: "mine", ...Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`f${i}`, `v${i}`])) });
+    keepBack(mine, theirs);
+    const { id } = heldGroups()[0]!, get = vi.spyOn(localStorage, "getItem");
+    const lines = lookInside(id), reads = get.mock.calls.filter(([k]) => k === "utopia:heldChanges").length;
+    get.mockRestore();
+    expect([lines.length, reads]).toEqual([300, 1]);
+  });
+
   it("what came from under an earlier code stays until a person chooses, also when its author's next change arrives (starting over)", () => {
     const { mine, theirs } = pair({ title: "mine", late: "x" });
     keepBack(mine, theirs, undefined, undefined, "came");
@@ -62,6 +71,21 @@ describe("what is held", () => {
     keepBack(mine, undefined);
     expect(heldGroups()).toMatchObject([{ came: expect.any(String), n: 1 }]);
     expect(lookInside(heldGroups()[0]!.id)).toEqual([{ path: ["notes", "late"], value: "x" }]);
+  });
+
+  it("all of a locked app from before a first sync is held like an edit, and can't be taken while its key isn't here", () => {
+    as("me", "Mac");
+    const mine = crdt.load(); crdt.edit(mine, { order: [] }, snap({ $sealed: "aa", $k: "k1" }));
+    as("lost", "Lost phone");
+    const lost = crdt.load(); crdt.take(lost, snap({ $sealed: "bb", $k: "k2" })); const theirs = content(lost);
+    as("me", "Mac");
+    keepBack(mine, theirs);
+    expect(heldGroups()).toMatchObject([{ n: 1 }]);
+    let taken = 0;
+    expect(() => takeHeld(heldGroups()[0]!.id, () => void taken++)).toThrow(/doesn't have its key/);
+    expect([taken, heldGroups().length, notes(mine)]).toEqual([0, 1, { $sealed: "aa", $k: "k1" }]);
+    keepBack(mine, content(mine)); // its own piece is nothing new
+    expect(heldGroups()).toHaveLength(1);
   });
 
   it("dropped is dropped for good; the same file isn't asked about again, a new change is", () => {

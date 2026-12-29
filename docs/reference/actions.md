@@ -205,8 +205,12 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Business Card (`business-card`) | `log_del` | `id` |
 | Business Card (`business-card`) | `snooze` | `id` |
 | Habits (`habits`) | `add_habit` | — |
-| Habits (`habits`) | `check` | `do`, `done`, `id`, `goal`, `streak`, `name`, `note`, `skipped` |
+| Habits (`habits`) | `check` | `do`, `done`, `id`, `goal`, `name`, `note`, `skipped` |
 | Habits (`habits`) | `delete` | `id` |
+| Habits (`habits`) | `roll` | — |
+| Habits (`habits`) | `yesterday` | `undo`, `id`, `name` |
+| Habits (`habits`) | `open_edit` | — |
+| Habits (`habits`) | `suggest` | `name`, `goal`, `unit` |
 | Food (`food`) | `open_recipe` | `id` |
 | Food (`food`) | `open_meal` | `id` |
 | Food (`food`) | `serves_less` | — |
@@ -250,7 +254,7 @@ Natives that need the screen, so an action using one is not callable: `pickImage
 | Food (`food`) | `plan_clear_no` | — |
 | Food (`food`) | `plan_clear` | — |
 | Food (`food`) | `plan_to_shop` | — |
-| Food (`food`) | `log_meal` | `slot`, `name`, `kcal`, `protein`, `carbs`, `fat` |
+| Food (`food`) | `log_meal` | `slot`, `name`, `kcal`, `servings`, `protein`, `carbs`, `fat` |
 | Food (`food`) | `add_shop` | — |
 | Food (`food`) | `del_shop` | `id` |
 | Food (`food`) | `clear_bought` | — |

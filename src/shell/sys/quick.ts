@@ -8,6 +8,7 @@ import { SHELL, type VoiceAsk } from "@utopia/device/voice";
 import { toast } from "@utopia/core/ui";
 import { ops, provide, system } from "../capabilities";
 import { COMMANDS } from "../commands";
+import { tell } from "@utopia/util/changes";
 import { w } from "../strings/localize";
 import { one, lazyApp } from "./kit";
 const app = lazyApp("quick");
@@ -24,7 +25,7 @@ const pickable = (): Pickable[] => [
 const find = (id: string) => pickable().find((p) => p.id === id);
 
 provide("quick", "The quick actions (buttons), and everything a new one can do", () => ({
-  list: quick().map((x) => ({ key: x.key, label: x.label, sub: Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text || "", pin: one(!!pin, { key: x.key, pinLabel: `${x.label} on the home screen` }), copyLabel: `Copy ${x.label}'s link`, removeLabel: `Remove ${x.label}` })),
+  list: quick().map((x) => ({ key: x.key, label: x.label, sub: Object.entries(x.ask.args ?? {}).map(([k, v]) => `${k}: ${v}`).join(", ") || x.ask.text || "", pin: one(!!pin, { key: x.key, pinLabel: w("Put {name} on the home screen", { name: x.label }) }), copyLabel: w("Copy the link of {name}", { name: x.label }), removeLabel: w("Remove {name}", { name: x.label }) })),
   hint: isAndroid() ? w("Buttons for the Quick actions widget, the launcher's long-press and Samsung Routines. A change that takes something away still asks you first.") : w("Buttons for the Quick actions widget. A change that takes something away still asks you first."),
   pickable: pickable().map(({ id, title, sub, params }) => ({ id, title, sub, params })),
 }));
@@ -32,7 +33,7 @@ ops("quick", {
   run: ["Run a quick action", "key:string", async (a) => { const x = quick().find((q) => q.key === a.key); if (x) toast((await runQuick(x)).text); }],
   copy: ["Copy a quick action's link: it runs this on this device only", "key:string", async (a) => { const x = quick().find((q) => q.key === a.key); if (x) { toast((await Clipboard.setStringAsync(linkOf(x))) === false ? w("Couldn't copy the link") : w("Link copied: it runs this on this device only")); } }],
   pin: ["Put a quick action on the home screen", "key:string", (a) => { const x = quick().find((q) => q.key === a.key); if (x && pin) void pin(x.key, x.label, linkOf(x)); }],
-  remove: ["Remove a quick action", "key:string", (a) => removeQuick(String(a.key))],
+  remove: ["Remove a quick action; its toast has Undo", "key:string", (a) => { const undo = removeQuick(String(a.key)); toast(w("Removed"), () => (undo(), tell())); }],
   add: ["Add the picked command or action, with the values given", "id:string vals:any", (a) => {
     const chosen = find(String(a.id));
     if (!chosen) return;

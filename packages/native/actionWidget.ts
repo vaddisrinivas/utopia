@@ -8,13 +8,13 @@ import { log } from "@utopia/net/log";
 import { onRules } from "@utopia/net/rules";
 import { mayShow } from "@utopia/runtime/shut";
 import { w } from "@utopia/util/say";
-import { onQuick, quick, runTapped, withApps } from "@utopia/device/quick";
+import { onQuick, quickFor, runTapped, withApps } from "@utopia/device/quick";
 import { tell } from "./reminders";
 
 export type Tap = { k: string; at: number };
 export type ActionProps = { items: { key: string; label: string }[]; tapped: Tap[]; said: string };
 const SAME = 5000; // a tap is written, then told: on a slow phone some time apart
-export const NAME = "UtopiaActions"; export const quickKey = (label: string) => quick().find((q) => q.label === label)?.key; // the Quick actions key a saved widget button was added under (joinQuick), so a tap uses the one tap path
+export const NAME = "UtopiaActions"; export const quickKey = (_: string, b: Parameters<typeof quickFor>[0]) => quickFor(b)?.key; // the Quick actions key a saved widget button was added under (joinQuick), so a tap uses the one tap path
 
 /** `draw` writes props (plus the platform's look); `read` gets the taps the widget kept. Returns what stops it. */
 export function startActions(draw: (p: ActionProps) => void, read: () => Promise<Tap[]>, source = NAME) {
@@ -38,7 +38,7 @@ export function startActions(draw: (p: ActionProps) => void, read: () => Promise
       said = `${q.label}: ${mayShow(q.ask.app ?? "", "kept") ? d.text : w("Open it to see")}`.slice(0, 80);
       if (d.open == null) return;
       if (AppState.currentState === "active") router.push(`/${d.open}` as never); // a confirm screen, or a screen it opens
-      else tell(`${q.label}: tap to finish in Utopia`, d.open);
+      else tell(w("{name}: tap to finish in Utopia", { name: q.label }), d.open);
     }, source);
     if (ran) push();
   }).catch((e: unknown) => log("", "workflow", `widget tap not run: ${String(e)}`)));

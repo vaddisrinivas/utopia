@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Dimensions } from "react-native";
 import { library } from "@utopia/device/device";
 import { isShut } from "@utopia/sync/applock";
+import { heldApps, heldText } from "@utopia/sync/hold";
 import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, shown, value, type Field } from "@utopia/sync/conflicts";
 import type { Conflict } from "@utopia/runtime/session/crdt";
 import { ops, provide, system } from "../capabilities";
@@ -40,10 +41,11 @@ const others = (c: Conflict) => shown([c, ...open().filter((x) => recordOf(x) ==
 
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
 provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
-  const mine = (c: Conflict) => !p.app || c.app === p.app, list = open().filter(mine);
+  const mine = (c: Conflict) => !p.app || c.app === p.app, list = open().filter(mine), held = !p.app || heldApps().includes(p.app) ? heldText() : "";
   const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
   return {
-    empty: list.length ? [] : [{}],
+    empty: list.length || held ? [] : [{}],
+    waits: held ? [{ text: held }] : [],
     open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? pathOf(c).slice(1, -1) : pathOf(c).slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: makers(c)[0], b: makers(c)[1] }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
     anyDone: done.length ? [{}] : [],
     done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${pathOf(c).join("/")} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
@@ -59,11 +61,13 @@ ops("conflicts", {
 export const conflicts = system("conflicts", app);
 
 const marks = (f: Field) => { const [keep, other] = marked(f.keep, f.other, w("(nothing)")); return { label: f.label, keep, other }; };
+/** Back to the list, also when this page is the first (reloaded, or opened from a link): there is nothing behind it then. */
+const leave = () => (router.canGoBack() ? router.back() : router.replace("/conflicts"));
 /** After settling `c`: the next open field of the same record, else back to the list. */
 const next = (c: Conflict | undefined) => {
   const more = c && others(c)[0];
   if (more) router.replace({ pathname: "/conflict", params: { id: more.id! } });
-  else router.back();
+  else leave();
 };
 /** A deleted entry is one question: all of it is shown, and what can't come back whole isn't offered. */
 function asEntry<V extends { head: { text: string }[] }>(c: Conflict, wide: boolean, all: V) {
@@ -103,7 +107,7 @@ ops("conflict", {
     try {
       for (const x of open().filter((x) => c && recordOf(x) === recordOf(c))) if (find(x.id)) library.settle(x.id!, a.pick as "keep" | "other");
     } catch (e) { return banner(e); }
-    router.back();
+    leave();
     return [];
   }, "array"],
   combine: ["Settle it with the merged text, then go back", "text:string", (a, p = {}) => {

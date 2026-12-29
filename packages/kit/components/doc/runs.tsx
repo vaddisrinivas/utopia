@@ -1,5 +1,6 @@
 // Notion rich_text drawn as Text (ADR 0073): annotations, colour, links, mentions, equations. Shared by the blocks, the views and the editor.
-import { Linking, Text } from "react-native";
+import { Text } from "react-native";
+import { tapOut } from "@utopia/util/openOut";
 import { plain } from "@utopia/blocks/notionView";
 import type { RichText as Rt } from "@utopia/blocks/notion";
 import { Tex } from "./math";
@@ -21,7 +22,7 @@ export const Runs = ({ rt, base, onMention }: { rt: Rt | undefined; base?: objec
         ...(a?.code && { fontFamily: mono, backgroundColor: c.raised }), ...(r.type === "equation" && { fontFamily: mono }), ...(h.color && { color: h.color }), ...(h.bg && { backgroundColor: h.bg }), ...(url && { color: c.accent }) };
       if (r.type === "mention") { const id = (r.mention.page as { id?: string } | undefined)?.id; return <Text key={i} role="link" style={{ ...style, color: c.accent, textDecorationLine: "underline" }} onPress={id && onMention ? () => onMention(id) : undefined}>{text}</Text>; }
       if (r.type === "equation") return <Tex key={i} expression={text} />;
-      return url ? <Text key={i} role="link" style={style} onPress={() => void (authorise("", "link", url) ?? Linking.openURL(url))}>{text}</Text> : <Text key={i} style={style}>{text}</Text>;
+      return url ? <Text key={i} role="link" style={style} onPress={() => void (authorise("", "link", url) ?? tapOut(url))}>{text}</Text> : <Text key={i} style={style}>{text}</Text>;
     })}
   </Text>
 );

@@ -1,6 +1,7 @@
 import { strFromU8 } from "fflate";
 import { comesShutText, look, makeBackup, notIn, preview, rest, type Backup } from "@utopia/device/backup";
 import { conclude, passFull, plan, settle, stateOf, type Plan } from "@utopia/device/backups";
+import { isSealed } from "@utopia/sync/applock";
 import { BLOB_MAX, blobKey, openBytes } from "@utopia/sync/blobs";
 import { fileSpaces } from "@utopia/sync/devicesync";
 import { fileOf, filesIn } from "@utopia/sync/folder";
@@ -51,8 +52,10 @@ const lockText = ({ shut, half }: NonNullable<Plan["out"]>) => {
   const name = (id: string) => library.get(id)?.name ?? id, names = (l: string[]) => l.map(name).join(", ");
   return [shut.length && w("A backup can't open these locked apps: {names}. Set up a sync code, or turn their lock off, before you back up.", { names: names(shut) }), half.length && [t("backup.notIn", { what: names(half) }), ...half.map((id) => w("{name} is locked: unlock it first", { name: name(id) }))].join(" ")].filter(Boolean).join(" ");
 };
+/** How much a backup has. A locked app's entries can't be counted, so it is named: "0 list items" alone reads as if there was nothing in it. */
+export const summaryText = (b: Backup) => { const shut = Object.keys(b.apps).filter((id) => isSealed(b.data[id])); return `${t("backup.summary", preview(b))}${shut.length ? ` · ${w(shut.length === 1 ? "{n} locked app" : "{n} locked apps", { n: shut.length })}: ${shut.map((id) => b.apps[id]!.name).join(", ")}` : ""}`; };
 /** What is known of a backup that was opened and compared with nothing. */
-const openedText = (b: Backup) => [w("It opens. What is in it wasn't compared: {what}", { what: t("backup.summary", preview(b)) }), b.left?.length && w("This Utopia can't open: {names}", { names: b.left.map((l) => l.name).join(", ") }), comesShutText(b), b.unsealed?.length && lockText({ shut: [], half: b.unsealed }), what([...filesIn(b.data)]) && t("backup.notIn", { what: what([...filesIn(b.data)]) })].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
+const openedText = (b: Backup) => [w("It opens. What is in it wasn't compared: {what}", { what: summaryText(b) }), b.left?.length && w("This Utopia can't open: {names}", { names: b.left.map((l) => l.name).join(", ") }), comesShutText(b), b.unsealed?.length && lockText({ shut: [], half: b.unsealed }), what([...filesIn(b.data)]) && t("backup.notIn", { what: what([...filesIn(b.data)]) })].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
 
 /** Checks what the person picks and says how it is (a full device: that, and nothing is noted); "" when nothing was picked. Only the backup that waited for its check changes what is known of the last one. */
 export const checkPicked = () => picked().catch((e) => { passFull(e); throw e; });

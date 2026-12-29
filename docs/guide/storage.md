@@ -19,7 +19,7 @@ Nothing is copied anywhere else. This is the default.
 - Phones keep your data on the device until you delete the app.
 - A web browser may delete its storage when space runs low. Under **This device only**, Settings → Storage shows **Browser storage**: whether the browser promises to keep it, and how much room it uses.
 
-For a safety copy, use Settings → Backup: **Export everything** makes one file. Your keys, logins and sync code are never in it, and neither are [files an app keeps by name](data-backup.md#what-it-never-holds), such as a phone's photos, recordings and attachments. Don't delete an app or wipe a phone on the strength of that file alone while it says some are left out.
+For a safety copy, use Settings → Backup: **Back up now** makes one file. Your keys, logins and sync code are never in it, and neither are [files an app keeps by name](data-backup.md#what-it-never-holds), such as a phone's photos, recordings and attachments. Don't delete an app or wipe a phone on the strength of that file alone while it says some are left out.
 
 ## A folder
 
@@ -91,9 +91,9 @@ Your own server (a bearer token), or WebDAV (`"method": "PROPFIND"` with a `Dept
 
 ## All your devices
 
-Tap **All your devices**, then **Sync now**. Your apps, their data, your language and your look follow you to every device that has your sync code. Keys, connected accounts, MCP servers and AI settings stay on the device where you added them: add them on each device.
+Tap **All your devices**, then **Pair**. Your apps, their data, your language and your look follow you to every device that has your sync code. Keys, connected accounts, MCP servers and AI settings stay on the device where you added them: add them on each device.
 
-- Your code is made on the first start. To add a device, tap **Pair** on one and **Scan to pair** on the other, or type the same code.
+- Your code is made on the first start. To add a device, tap **Pair** on the one you have. On the new one, tap **I have another device** in the Welcome, or **Search**, then **Scan**, and scan the code. Or type the same code.
 - The relay is `nostr` by default: free public Nostr relays, nothing to set up. Or give your own under **More** (`scripts/relay.mts`). **More** also has the field to join someone's shared app by its link.
 - Edits made on two devices are merged. Both survive. A device joining keeps what only it had.
 - When two devices changed the same thing, the newer change wins and the other is kept: the inbox says so on the device that lost, and the list (a year, up to 200) syncs to all your devices.
@@ -249,7 +249,7 @@ Keys and logins (AI key, connected accounts, MCP servers, storage logins) never 
 Steps:
 
 - **Google account:** **From my Google account**, then **Sign in with Google**. Utopia sees your data there and asks for the code (or the passkey).
-- **Backup:** **From a backup file or folder**. If you have your code, type it first under **All your devices** (sync can stay off). Then **Import** or **Show backups there**.
+- **Backup:** **From a backup file or folder**. If you have your code, type it first under **All your devices** (sync can stay off). Then **Import a backup** or **Show backups there**.
 - **Code only:** **I have my sync code**. Type it and tap **Sync now**.
 
 Your sync code is the key to everything sealed. Settings → Storage shows it under **All your devices** and **Your Google account**. Write it down. With device keys on, the recovery key is what opens your data when every device is gone. Lose the code or that key, every device and the passkey, and nobody can open your synced data: not Google, not us.

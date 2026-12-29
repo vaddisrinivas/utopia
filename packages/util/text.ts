@@ -2,6 +2,11 @@
 
 /** Accent-fold + lowercase. NFD keeps Indic vowel signs (only U+0300-036F is stripped). */
 export const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+/** Is `q` in the text of a value (its fields and lists too), whatever the case and accents? In quotes ("Milk") it is also a whole field or list entry, as apps ask for it; there an accent counts. */
+export const holdsText = (v: unknown, q: string) => {
+  const text = JSON.stringify(v) ?? "", has = fold(text).includes(fold(JSON.stringify(q).slice(1, -1)));
+  return has || (/^".*"$/s.test(q) && text.toLowerCase().includes(JSON.stringify(q.slice(1, -1)).toLowerCase()));
+};
 /** Stricter fold: NFKD and every combining mark (\p{M}); strips Indic vowel signs too. Only blocks/suggest uses it. */
 export const foldStrict = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 /** kebab slug: "My App!" -> "my-app". `fallback` when empty, `max` cuts the length first. */

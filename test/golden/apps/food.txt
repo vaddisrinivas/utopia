@@ -1,7 +1,7 @@
 # food — Food
 
 ## data
-start #74fe38bd82 settings:object recipes:[8] meals:[14] shopping:[8] pantry:[7] log:[17] foods:[6] imported:boolean ui:object draft:object ai:object sel:object view:object stats:object saved:[3] fx:object moves:[0] $version:number $me:object
+start #4fe16e0748 settings:object recipes:[8] meals:[14] shopping:[8] pantry:[7] log:[17] foods:[6] imported:boolean ui:object draft:object ai:object sel:object view:object stats:object saved:[3] fx:object moves:[0] $version:number $me:object
 computed /view/moved_shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#1b4ee87792
 computed /view/moved_pantry = [{"expires":"2026-12-14","id":"p1","name":"Eggs","qty"…#006a6d045a
 computed /view/wk0 = "2026-03-09"
@@ -86,6 +86,9 @@ computed /view/oldN = 0
 computed /view/oldOffer = false
 computed /view/grTodo = [{"aisle":"Produce","code":"","got":false,"id":"i1","n…#7453f66221
 computed /view/grNames = ["Bananas","Spinach","Sourdough","Milk","Pasta","Spark…#e71445c7e2
+computed /view/toShop = []
+computed /view/overToday = -2000
+computed /view/overDay = -2000
 reload same; reopen same
 without /settings: filled
 migrate 0→1: none
@@ -904,7 +907,7 @@ bring_old button={} toast=["Brought your older recipes, plans and diary into Foo
   /imported = true
   headless ok "Brought your older recipes, plans and diary into Food" #1ce10a1a8f
 clear_bought button={} toast=["Cleared what you bought"]
-  /shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#9722036d85
+  /shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#8ccec72097
   /view/bought = []
   /view/moved_shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#9722036d85
   /view/nBought = 0
@@ -1031,7 +1034,7 @@ fx_log_form button={} toast=["Name the food first"]
   headless ok "Name the food first" #d2e8989a26
 fx_log_saved button={"carbs":44,"fat":7,"fiber":6,"kcal":340,"name":"Usual breakfa…#dd16bd8888 toast=["Logged"]
   /log = [{"carbs":3,"date":"2026-12-12","fat":24,"fiber":1,"id…#fa93a9dff2
-  /view/avg = 49
+  /view/avg = 340
   /view/car = 44
   /view/carToday = 44
   /view/eaten = 340
@@ -1042,10 +1045,12 @@ fx_log_saved button={"carbs":44,"fat":7,"fiber":6,"kcal":340,"name":"Usual break
   /view/left = 1660
   /view/leftToday = 1660
   /view/nEntries = 1
+  /view/overDay = -1660
+  /view/overToday = -1660
   /view/pro = 24
   /view/proToday = 24
   /view/week/6/value = 340
-  headless ok "Logged" #b5f6c614ae
+  headless ok "Logged" #680296fdfc
 fx_open button={} →fx_totals native=[["tool",{"id":"data.stats","input":{"field":"kcal","rows":[]}}],["tool",{"id":"data.stats","input":{"field":"protein","rows":[]}}],["tool",{"…#5fcbb1b7b6
   headless ok "Done" #d2e8989a26
 fx_photo button={} →fx_photo
@@ -1086,7 +1091,7 @@ lo_today button={}
   headless ok "Done" #d2e8989a26
 log_food button={"carbs":27,"fat":0,"kcal":105,"name":"Banana","protein":1} toast=["Logged Banana"] native=[["haptic",null]]
   /log = [{"carbs":3,"date":"2026-12-12","fat":24,"fiber":1,"id…#7d9d3bf0a5
-  /view/avg = 15
+  /view/avg = 105
   /view/car = 27
   /view/carToday = 27
   /view/eaten = 105
@@ -1095,15 +1100,17 @@ log_food button={"carbs":27,"fat":0,"kcal":105,"name":"Banana","protein":1} toas
   /view/left = 1895
   /view/leftToday = 1895
   /view/nEntries = 1
+  /view/overDay = -1895
+  /view/overToday = -1895
   /view/pro = 1
   /view/proToday = 1
   /view/week/6/value = 105
-  headless ok "Logged Sample" #fc9443b248
+  headless ok "Logged Sample" #e7fa993154
 log_meal args={} toast=["Logged "]
-  /log = [{"carbs":3,"date":"2026-12-12","fat":24,"fiber":1,"id…#e6c61a838c
-  /view/entries = [{"at":"2026-03-14T15:09:26.000Z","date":"2026-03-14",…#4b1821b38f
+  /log = [{"carbs":3,"date":"2026-12-12","fat":24,"fiber":1,"id…#269b4b3643
+  /view/entries = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#674ce96a91
   /view/nEntries = 1
-  headless ok "Logged Sample" #3af7be07f3
+  headless ok "Logged Sample" #1694078660
 log_more button={}
   /ui/logMore = true
   headless ok "Done" #b7ba708934
@@ -1197,6 +1204,7 @@ plan_fill button={} toast=["Filled the empty dinners"]
   /view/k6 = 960
   /view/nWeek = 7
   /view/ntoday = 1
+  /view/toShop = [{"at":"2026-03-14T15:09:26.000Z","carbs":124,"date":"…#be432163e0
   /view/today = [{"at":"2026-03-14T15:09:26.000Z","carbs":124,"date":"…#eca0c949d9
   /view/weekMeals = [{"at":"2026-03-14T15:09:26.000Z","carbs":136,"date":"…#36188b1c83
   headless ok "Filled the empty dinners" #ed87abd99d
@@ -1252,8 +1260,8 @@ plan_pick button={"id":"r8"}
   headless ok "Done" #1cf0c95824
 plan_save button={} toast=["Pick a recipe or type a meal"]
   headless ok "Pick a recipe or type a meal" #d2e8989a26
-plan_to_shop button={} toast=["Shopping list built from this week's plan"]
-  headless ok "Shopping list built from this week's plan" #d2e8989a26
+plan_to_shop button={} toast=["Nothing new in the plan to add"]
+  headless ok "Nothing new in the plan to add" #d2e8989a26
 print_recipe button={} native=[["print",{"text":"# \n\n min, serves 2\n\n"}]]
 psrv_less button={}
   headless ok "Done" #d2e8989a26
@@ -1263,11 +1271,11 @@ psrv_more button={}
 rate button={"n":1}
   /sel/rating = 1
   headless refused "Food: Only part of it was done, and that part is saved. Don't run it again" #9d957d77b0
-recipe_log button={} toast=["Logged 2 serving(s) of "]
+recipe_log button={} toast=["Logged "]
   /log = [{"carbs":3,"date":"2026-12-12","fat":24,"fiber":1,"id…#72d0ef4160
   /view/entries = [{"at":"2026-03-14T15:09:26.000Z","carbs":0,"date":"20…#aaea55eba4
   /view/nEntries = 1
-  headless ok "Logged 2 serving(s) of " #f6eccefefa
+  headless ok "Logged " #f6eccefefa
 recipe_photo button={} native=[["pickImage",{"camera":true}]]
   /draft/recipe/photo = "data:image/jpeg;base64,/9j/AAAA"
 recipe_to_plan button={} →plan_add
@@ -1298,7 +1306,7 @@ shop_recipe args={}
   headless ok "Done" #d6173a2279
 stock_bought button={} toast=["Put away 1 items"]
   /pantry = [{"expires":"2026-12-14","id":"p1","name":"Eggs","qty"…#32bb887ab3
-  /shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#9722036d85
+  /shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#8ccec72097
   /view/bought = []
   /view/moved_pantry = [{"expires":"2026-12-14","id":"p1","name":"Eggs","qty"…#20f84c9f0c
   /view/moved_shopping = [{"aisle":"Meat & fish","done":false,"id":"s1","name":…#9722036d85
@@ -1367,7 +1375,7 @@ wk_prev button={}
   /view/wk0 = "2026-03-02"
   headless ok "Done" #d5637dc537
 
-## expressions ×355
+## expressions ×364
 {"@call":"add","args":{"a":{"@call":"add",…#0909cb455a → 0
 {"@call":"add","args":{"a":{"@call":"lengt…#29550f8ba7 → 1
 {"@call":"add","args":{"a":{"@call":"lengt…#f623d0fdfb → 14
@@ -1429,6 +1437,7 @@ wk_prev button={}
 {"@call":"eq","args":{"a":{"@path":"/view/nSteps"},"b":0}} → true
 {"@call":"eq","args":{"a":{"@path":"/view/nWeek"},"b":0}} → true
 {"@call":"eq","args":{"a":{"@path":"/view/ntoday"},"b":0}} → true
+{"@call":"exclude","args":{"list":{"@call"…#1960b3b18e → []
 {"@call":"filter","args":{"above":{"date":…#c0c98742eb → []
 {"@call":"filter","args":{"above":{"date":…#479d335ee1 → []
 {"@call":"filter","args":{"above":{"mins":…#706d7e6425 → []
@@ -1522,7 +1531,7 @@ wk_prev button={}
 {"@call":"formatString","args":{"value":"Log ${name}"}} → "Log "
 {"@call":"formatString","args":{"value":"L…#5625ecbead → "Logged "
 {"@call":"formatString","args":{"value":"L…#19e005dcd5 → "Logged "
-{"@call":"formatString","args":{"value":"L…#d21be646fa → "Logged 2 serving(s) of "
+{"@call":"formatString","args":{"value":"L…#f52dfd3f92 → "Logged "
 {"@call":"formatString","args":{"value":"M…#c65b8c2ee9 → "My pantry: Eggs, Baby spinach, Greek yogurt, …#1549e6d65e
 {"@call":"formatString","args":{"value":"Open ${name}"}} → "Open "
 {"@call":"formatString","args":{"value":"O…#7829df27e9 → "Out of : added to shopping"
@@ -1587,7 +1596,8 @@ wk_prev button={}
 {"@call":"if","args":{"condition":{"@call"…#3c07bdab28 → "Food"
 {"@call":"if","args":{"condition":{"@call"…#c7c6461a59 → "metric"
 {"@call":"if","args":{"condition":{"@call"…#c74ea12930 → ∅
-{"@call":"if","args":{"condition":{"@call"…#ce2efbd193 → "2000 kcal left"
+{"@call":"if","args":{"condition":{"@call"…#d2b57fec5c → 1
+{"@call":"if","args":{"condition":{"@call"…#494af77e8d → "2000 kcal left"
 {"@call":"if","args":{"condition":{"@call"…#978b004162 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#1f53b4677e → "☆"
 {"@call":"if","args":{"condition":{"@call"…#c668eb86ea → "☆"
@@ -1596,7 +1606,7 @@ wk_prev button={}
 {"@call":"if","args":{"condition":{"@path"…#1986e3df7e → "☆ Favourite"
 {"@call":"if","args":{"condition":{"@path"…#e9c2a38523 → [{"carbs":3,"cooked":12,"emoji":"🍳","fat":24,"…#f617184244
 {"@call":"if","args":{"condition":{"@path"…#f12bbe9042 → "Next step"
-{"@call":"if","args":{"condition":{"@path"…#011eae8ce3 → "2000 kcal left"
+{"@call":"if","args":{"condition":{"@path"…#25bca32447 → "2000 kcal left"
 {"@call":"if","args":{"condition":{"@path"…#bc492c8d1d → "star-outline"
 {"@call":"isEmpty","args":{"value":{"@path…#fbc3d52915 → true
 {"@call":"isEmpty","args":{"value":{"@path…#5e1d024eb9 → true
@@ -1624,6 +1634,7 @@ wk_prev button={}
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/ptext"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/say"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path…#646b18e52c → true
+{"@call":"isEmpty","args":{"value":{"@path…#ea45b4e842 → true
 {"@call":"join","args":{"list":{"@path":"/…#00b3a08511 → ""
 {"@call":"join","args":{"list":{"@path":"t…#9594182a8a → ""
 {"@call":"length","args":{"value":{"@path":"/sel/steps"}}} → 0
@@ -1644,7 +1655,6 @@ wk_prev button={}
 {"@call":"not","args":{"value":{"@call":"e…#6dae004bba → true
 {"@call":"not","args":{"value":{"@call":"i…#8f57f21f4a → false
 {"@call":"not","args":{"value":{"@call":"i…#43764b3adf → false
-{"@call":"not","args":{"value":{"@call":"i…#da65ff8e6d → false
 {"@call":"not","args":{"value":{"@call":"i…#99258b75cd → false
 {"@call":"not","args":{"value":{"@call":"i…#19915a2091 → false
 {"@call":"not","args":{"value":{"@call":"i…#7002273d8a → false
@@ -1675,11 +1685,16 @@ wk_prev button={}
 {"@call":"round","args":{"digits":0,"value…#6c9f0e4a2c → 0
 {"@call":"round","args":{"digits":0,"value…#1b1ea9b3fd → 0
 {"@call":"round","args":{"digits":0,"value…#541cf44dd5 → 0
-{"@call":"round","args":{"digits":0,"value…#e283bfcacd → 0
-{"@call":"round","args":{"digits":0,"value…#2e633e925a → 0
-{"@call":"round","args":{"digits":0,"value…#9bf9479edc → 0
+{"@call":"round","args":{"digits":0,"value…#dde6bad752 → 0
+{"@call":"round","args":{"digits":0,"value…#4a93055505 → 0
+{"@call":"round","args":{"digits":0,"value…#0d854a85c4 → 0
+{"@call":"round","args":{"digits":0,"value…#440fde3220 → 0
+{"@call":"round","args":{"digits":0,"value…#486bf6a2cf → 0
+{"@call":"round","args":{"digits":0,"value…#81b21d5684 → 0
+{"@call":"round","args":{"digits":0,"value…#95ab3a4ca2 → 0
+{"@call":"round","args":{"digits":0,"value…#e6aa176195 → 0
 {"@call":"round","args":{"digits":0,"value…#8b7bed1fe8 → 0
-{"@call":"round","args":{"digits":0,"value…#98c5378400 → 0
+{"@call":"round","args":{"digits":0,"value…#6ed1bc2028 → 0
 {"@call":"round","args":{"digits":0,"value…#44b4bda5f8 → 0
 {"@call":"round","args":{"digits":0,"value…#dcebaf6d5a → 0
 {"@call":"round","args":{"digits":0,"value…#fa8e4748bc → 0
@@ -1692,7 +1707,7 @@ wk_prev button={}
 {"@call":"round","args":{"digits":1,"value…#356f2072dc → 0
 {"@call":"round","args":{"digits":2,"value…#9449dbc4ee → 0
 {"@call":"sort","args":{"by":"aisle","list…#ba603ba7c0 → [{"aisle":"Bakery","done":false,"id":"s6","nam…#1fffe101ad
-{"@call":"sort","args":{"by":"expires","li…#7b5872fcd2 → []
+{"@call":"sort","args":{"by":"expires","li…#feb35588c3 → []
 {"@call":"sort","args":{"by":"name","list"…#ddc87d4886 → [{"carbs":19,"cooked":2,"emoji":"🍪","fat":3,"f…#cfc91e911c
 {"@call":"sort","args":{"by":"name","list"…#6c91c964fc → [{"carbs":19,"cooked":2,"emoji":"🍪","fat":3,"f…#cfc91e911c
 {"@call":"sort","args":{"by":"name","list"…#a717aa8e19 → [{"expires":"2026-12-14","id":"p2","name":"Bab…#9a5ff7d309
@@ -1705,6 +1720,8 @@ wk_prev button={}
 {"@call":"sort","args":{"by":"slotn","list…#6462241f29 → []
 {"@call":"sort","args":{"by":"slotn","list…#4562f9654c → []
 {"@call":"sort","args":{"by":"slotn","list…#4afa36b53c → []
+{"@call":"sub","args":{"a":0,"b":{"@path":"/view/left"}}} → -2000
+{"@call":"sub","args":{"a":0,"b":{"@path":…#7a59808a98 → -2000
 {"@call":"sub","args":{"a":{"@path":"/sett…#81d6c99c46 → 2000
 {"@call":"sub","args":{"a":{"@path":"/sett…#52fd7715b6 → 2000
 {"@call":"sum","args":{"field":"carbs","li…#f4376c8cbf → 0

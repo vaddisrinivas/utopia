@@ -379,11 +379,10 @@ who button={} native=[["pickContact",null]]
   /draft/contact = {"email":"ada@example.com","name":"Ada Lovelace","phone":"+15550100"}
   /draft/task = "Ada Lovelace"
 
-## expressions ×76
+## expressions ×75
 {"@call":"and","args":{"values":[{"@call":…#be98a39f10 → false
 {"@call":"and","args":{"values":[{"@path":…#638ec70c42 → false
 {"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
-{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"concat","args":{"values":["# Bil…#d5f1f21a56 → ! moneyFormat: "" is not an amount
 {"@call":"concat","args":{"values":["# Cli…#b5f59b2e9a → "# Client Clock\n\n- Report\n- Call\n- Logo work"
 {"@call":"concat","args":{"values":["Clien…#7cb342de7e → "Client Clock\n• Report\n• Call\n• Logo work"

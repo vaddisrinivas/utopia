@@ -27,17 +27,54 @@
          },
          "search": {
           "@path": "/ui/q"
-         }
+         },
+         "only": [
+          "headline",
+          "body",
+          "tags",
+          "place"
+         ]
         }
        },
        "search": {
-        "@call": "first",
+        "@call": "if",
         "args": {
-         "value": {
-          "@path": "/ui/tag"
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/tag"
+             }
+            }
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            "\"",
+            {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/tag"
+              }
+             }
+            },
+            "\""
+           ]
+          }
          }
         }
-       }
+       },
+       "only": [
+        "tags"
+       ]
       }
      }
     }
@@ -67,34 +104,82 @@
     }
    },
    "/view/yearAgo": {
-    "@call": "filter",
+    "@call": "view",
     "args": {
      "list": {
       "@path": "/entries"
      },
-     "where": {
-      "date": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
+     "view": {
+      "where": {
+       "and": [
+        {
+         "==": [
+          {
+           "substr": [
+            {
+             "var": "date"
+            },
+            5,
+            5
+           ]
+          },
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@call": "today",
+             "args": {}
+            },
+            "format": "MM-dd"
+           }
+          }
+         ]
         },
-        "days": -365
-       }
-      }
+        {
+         "<": [
+          {
+           "var": "date"
+          },
+          {
+           "@call": "today",
+           "args": {}
+          }
+         ]
+        }
+       ]
+      },
+      "by": [
+       "-date"
+      ]
      }
     }
    },
    "/view/trend": {
-    "@call": "daily",
+    "@call": "sort",
     "args": {
+     "by": "date",
      "list": {
-      "@path": "/entries"
-     },
-     "date": "date",
-     "field": "mood",
-     "days": 14
+      "@call": "view",
+      "args": {
+       "list": {
+        "@path": "/entries"
+       },
+       "view": {
+        "where": {
+         ">": [
+          {
+           "var": "mood"
+          },
+          0
+         ]
+        },
+        "by": [
+         "-date"
+        ],
+        "limit": 14
+       }
+      }
+     }
     }
    },
    "/view/s/count": {
@@ -165,30 +250,12 @@
     }
    },
    "/view/s/streak": {
-    "@call": "if",
+    "@call": "streak",
     "args": {
-     "condition": {
-      "@call": "lt",
-      "args": {
-       "a": {
-        "@call": "daysBetween",
-        "args": {
-         "from": {
-          "@path": "/streak/last"
-         },
-         "to": {
-          "@call": "today",
-          "args": {}
-         }
-        }
-       },
-       "b": 2
-      }
+     "list": {
+      "@path": "/entries"
      },
-     "then": {
-      "@path": "/streak/n"
-     },
-     "else": 0
+     "date": "date"
     }
    },
    "/view/mj": {
@@ -205,18 +272,130 @@
       }
      }
     }
+   },
+   "/view/open": {
+    "@call": "view",
+    "args": {
+     "list": {
+      "@path": "/entries"
+     },
+     "view": {
+      "where": {
+       "!": [
+        {
+         "var": "locked"
+        }
+       ]
+      },
+      "by": [
+       "-date"
+      ],
+      "limit": 7
+     }
+    }
    }
   },
   "actions": {
    "new": [
     {
-     "reset": "/draft"
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        {
+         "@call": "or",
+         "args": {
+          "values": [
+           {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/draft/body"
+               }
+              }
+             }
+            }
+           },
+           {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/headline"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "neq",
+               "args": {
+                "a": {
+                 "@path": "/draft/headline"
+                },
+                "b": {
+                 "@path": "/ui/asked"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "toast": "Here's what you hadn't saved yet"
+      }
+     ],
+     "else": [
+      {
+       "reset": "/draft"
+      }
+     ]
     },
     {
      "set": "/draft/date",
      "to": {
-      "@call": "today",
-      "args": {}
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/draft/date"
+         }
+        }
+       },
+       "then": {
+        "@call": "today",
+        "args": {}
+       },
+       "else": {
+        "@path": "/draft/date"
+       }
+      }
      }
     },
     {
@@ -229,27 +408,105 @@
    ],
    "from_prompt": [
     {
-     "reset": "/draft"
-    },
-    {
-     "set": "/draft/date",
-     "to": {
-      "@call": "today",
-      "args": {}
-     }
-    },
-    {
-     "set": "/draft/body",
-     "to": {
-      "@call": "formatString",
+     "if": {
+      "@call": "and",
       "args": {
-       "value": "_${/ui/prompt}_\n\n"
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/ui/editing"
+          }
+         }
+        },
+        {
+         "@call": "or",
+         "args": {
+          "values": [
+           {
+            "@call": "not",
+            "args": {
+             "value": {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/draft/body"
+               }
+              }
+             }
+            }
+           },
+           {
+            "@call": "and",
+            "args": {
+             "values": [
+              {
+               "@call": "not",
+               "args": {
+                "value": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/draft/headline"
+                  }
+                 }
+                }
+               }
+              },
+              {
+               "@call": "neq",
+               "args": {
+                "a": {
+                 "@path": "/draft/headline"
+                },
+                "b": {
+                 "@path": "/ui/asked"
+                }
+               }
+              }
+             ]
+            }
+           }
+          ]
+         }
+        }
+       ]
       }
-     }
-    },
-    {
-     "set": "/ui/editing",
-     "to": ""
+     },
+     "then": [
+      {
+       "toast": "Here's what you hadn't saved yet"
+      }
+     ],
+     "else": [
+      {
+       "reset": "/draft"
+      },
+      {
+       "set": "/draft/date",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      {
+       "set": "/draft/headline",
+       "to": {
+        "@path": "/ui/prompt"
+       }
+      },
+      {
+       "set": "/ui/editing",
+       "to": ""
+      },
+      {
+       "set": "/ui/asked",
+       "to": {
+        "@path": "/ui/prompt"
+       }
+      }
+     ]
     },
     {
      "go": "edit"
@@ -369,16 +626,31 @@
    "save": [
     {
      "if": {
-      "@call": "isEmpty",
+      "@call": "and",
       "args": {
-       "value": {
-        "@path": "/draft/headline"
-       }
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/headline"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/body"
+          }
+         }
+        }
+       ]
       }
      },
      "then": [
       {
-       "toast": "Headline is required"
+       "toast": "Write a few words first"
       }
      ],
      "else": [
@@ -397,7 +669,29 @@
          "top": true,
          "item": {
           "headline": {
-           "@path": "/draft/headline"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/headline"
+              }
+             }
+            },
+            "then": {
+             "@call": "textCut",
+             "args": {
+              "value": {
+               "@path": "/draft/body"
+              },
+              "max": 48
+             }
+            },
+            "else": {
+             "@path": "/draft/headline"
+            }
+           }
           },
           "mood": {
            "@path": "/draft/mood"
@@ -422,78 +716,6 @@
           },
           "locked": false
          }
-        },
-        {
-         "if": {
-          "@call": "eq",
-          "args": {
-           "a": {
-            "@path": "/draft/date"
-           },
-           "b": {
-            "@call": "today",
-            "args": {}
-           }
-          }
-         },
-         "then": [
-          {
-           "if": {
-            "@call": "eq",
-            "args": {
-             "a": {
-              "@path": "/streak/last"
-             },
-             "b": {
-              "@call": "addDays",
-              "args": {
-               "date": {
-                "@call": "today",
-                "args": {}
-               },
-               "days": -1
-              }
-             }
-            }
-           },
-           "then": [
-            {
-             "inc": "/streak/n",
-             "by": 1
-            }
-           ],
-           "else": [
-            {
-             "if": {
-              "@call": "eq",
-              "args": {
-               "a": {
-                "@path": "/streak/last"
-               },
-               "b": {
-                "@call": "today",
-                "args": {}
-               }
-              }
-             },
-             "then": [],
-             "else": [
-              {
-               "set": "/streak/n",
-               "to": 1
-              }
-             ]
-            }
-           ]
-          },
-          {
-           "set": "/streak/last",
-           "to": {
-            "@call": "today",
-            "args": {}
-           }
-          }
-         ]
         }
        ],
        "else": [
@@ -504,7 +726,29 @@
          },
          "with": {
           "headline": {
-           "@path": "/draft/headline"
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/draft/headline"
+              }
+             }
+            },
+            "then": {
+             "@call": "textCut",
+             "args": {
+              "value": {
+               "@path": "/draft/body"
+              },
+              "max": 48
+             }
+            },
+            "else": {
+             "@path": "/draft/headline"
+            }
+           }
           },
           "mood": {
            "@path": "/draft/mood"
@@ -911,7 +1155,7 @@
      "ask": {
       "@call": "formatString",
       "args": {
-       "value": "Here are my recent journal entries (mood out of 10 in brackets): ${join(list: ${pluck(list: ${take(list: ${/view/list}, n: 7)}, field: 'headline')}, sep: '; ')}. Average mood ${/view/s/avg}. In three short lines: what stands out, one pattern, one gentle suggestion."
+       "value": "Here are my recent journal entries (mood out of 10 in brackets): ${join(list: ${pluck(list: ${/view/open}, field: 'headline')}, sep: '; ')}. Average mood ${/view/s/avg}. In three short lines: what stands out, one pattern, one gentle suggestion."
       }
      },
      "into": "/ui/ai"
@@ -919,55 +1163,56 @@
    ],
    "remind": [
     {
-     "if": {
-      "@call": "isEmpty",
-      "args": {
-       "value": {
-        "@path": "/ui/when"
-       }
-      }
-     },
-     "then": [
-      {
-       "toast": "Pick a day and time first"
-      }
-     ],
-     "else": [
-      {
-       "native": "notify",
+     "native": "notify",
+     "args": {
+      "id": "write",
+      "title": "🖋️ Time to write",
+      "body": "A few lines in your Daily Journal",
+      "at": {
+       "@call": "concat",
        "args": {
-        "title": "🖋️ Time to write",
-        "body": "A few lines in your Daily Journal",
-        "at": {
-         "@path": "/ui/when"
-        }
-       },
-       "into": "/ui/set"
-      },
-      {
-       "toast": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "eq",
-          "args": {
-           "a": {
-            "@path": "/ui/set"
-           },
-           "b": "past"
-          }
+        "values": [
+         {
+          "@call": "today",
+          "args": {}
          },
-         "then": "That time has passed",
-         "else": {
-          "@call": "formatString",
-          "args": {
-           "value": "🔔 I'll remind you ${formatDate(value: ${/ui/when}, format: 'EEE h:mm a')}"
-          }
+         "T",
+         {
+          "@path": "/write/at"
          }
-        }
+        ]
        }
+      },
+      "repeat": "day"
+     },
+     "into": "/ui/set"
+    },
+    {
+     "set": "/write/on",
+     "to": true
+    },
+    {
+     "toast": {
+      "@call": "formatString",
+      "args": {
+       "value": "I'll remind you every day at ${/write/at}"
       }
-     ]
+     }
+    }
+   ],
+   "unremind": [
+    {
+     "native": "notify",
+     "args": {
+      "cancel": "write"
+     }
+    },
+    {
+     "set": "/write/on",
+     "to": false
+    },
+    {
+     "toast": "Reminder off"
     }
    ]
   },
@@ -1187,9 +1432,14 @@
        "set": "",
        "ai": "",
        "loc": {},
-       "wx": {}
+       "wx": {},
+       "asked": ""
       },
-      "view": {}
+      "view": {},
+      "write": {
+       "on": false,
+       "at": "21:00"
+      }
      },
      "components": [
       {
@@ -1217,6 +1467,7 @@
         "head",
         "tip",
         "prompt_card",
+        "ago_card",
         "stats",
         "tags",
         "search",
@@ -1259,7 +1510,15 @@
        "id": "tip",
        "component": "Text",
        "text": "Three lines is plenty. Write from a prompt if you're stuck.",
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/entries"
+         }
+        }
+       }
       },
       {
        "id": "prompt_card",
@@ -1356,7 +1615,20 @@
         "st_streak",
         "st_week",
         "st_avg"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/entries"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "st_streak",
@@ -1422,7 +1694,20 @@
          "label": "Gratitude",
          "value": "Gratitude"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/entries"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "search",
@@ -1431,7 +1716,20 @@
        "value": {
         "@path": "/ui/q"
        },
-       "placeholder": "Find entries…"
+       "placeholder": "Find entries…",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/entries"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "list",
@@ -1514,7 +1812,7 @@
            }
           }
          },
-         "then": "No entries yet. Tap + Entry, or write from today's prompt.",
+         "then": "No entries yet. Answer the prompt above, or tap + Entry.",
          "else": {
           "@call": "if",
           "args": {
@@ -1654,7 +1952,6 @@
        "children": [
         "trend",
         "heat",
-        "ago_card",
         "mj_card",
         "ai_week",
         "remind_card"
@@ -1664,10 +1961,12 @@
        "id": "trend",
        "component": "Chart",
        "variant": "columns",
-       "title": "Mood · last 2 weeks",
+       "title": "Mood · last 14 entries",
        "data": {
         "@path": "/view/trend"
-       }
+       },
+       "labelKey": "date",
+       "valueKey": "mood"
       },
       {
        "id": "heat",
@@ -1682,21 +1981,33 @@
       {
        "id": "ago_card",
        "component": "Card",
-       "child": "ago_col"
+       "child": "ago_col",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/yearAgo"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "ago_col",
        "component": "Column",
        "children": [
         "ago_h",
-        "ago_list",
-        "ago_empty"
+        "ago_list"
        ]
       },
       {
        "id": "ago_h",
        "component": "Text",
-       "text": "### On this day last year"
+       "text": "### On this day"
       },
       {
        "id": "ago_list",
@@ -1705,7 +2016,7 @@
         "path": "/view/yearAgo"
        },
        "item": {
-        "view": "r_col"
+        "view": "ago_row"
        },
        "actions": [
         {
@@ -1728,24 +2039,14 @@
        ]
       },
       {
-       "id": "ago_empty",
+       "id": "ago_row",
        "component": "Text",
        "text": {
-        "@call": "if",
+        "@call": "formatString",
         "args": {
-         "condition": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/view/yearAgo"
-           }
-          }
-         },
-         "then": "Nothing from this day last year yet. Keep writing: it'll be here.",
-         "else": ""
+         "value": "**${headline}**${if(condition: ${locked}, then: ' 🔒', else: '')} · ${formatDate(value: ${date}, format: 'yyyy')}"
         }
-       },
-       "variant": "caption"
+       }
       },
       {
        "id": "mj_card",
@@ -1822,7 +2123,7 @@
            }
           }
          },
-         "then": "The AI reads your last seven entries and names one pattern.",
+         "then": "The AI reads the headlines of your last seven entries and names one pattern. Locked entries stay out.",
          "else": {
           "@path": "/ui/ai"
          }
@@ -1855,7 +2156,8 @@
        "children": [
         "rm_h",
         "rm_when",
-        "rm_btn"
+        "rm_btn",
+        "rm_off"
        ]
       },
       {
@@ -1866,13 +2168,11 @@
       {
        "id": "rm_when",
        "component": "DateTimeInput",
-       "label": "When",
-       "enableDate": true,
+       "label": "Every day at",
        "enableTime": true,
        "value": {
-        "@path": "/ui/when"
-       },
-       "quick": true
+        "@path": "/write/at"
+       }
       },
       {
        "id": "rm_btn",
@@ -1887,7 +2187,35 @@
       {
        "id": "rm_btn_t",
        "component": "Text",
-       "text": "Remind me"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/write/on"
+         },
+         "then": "Change the time",
+         "else": "Remind me"
+        }
+       }
+      },
+      {
+       "id": "rm_off",
+       "component": "Button",
+       "child": "rm_off_t",
+       "action": {
+        "event": {
+         "name": "unremind"
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@path": "/write/on"
+       }
+      },
+      {
+       "id": "rm_off_t",
+       "component": "Text",
+       "text": "Turn off"
       }
      ]
     }
@@ -2161,21 +2489,48 @@
        "id": "root",
        "component": "Column",
        "children": [
-        "t",
-        "fhead",
-        "fmood",
+        "top",
         "f_body",
         "f_dict",
-        "preview",
-        "f_date",
+        "fhead",
+        "fmood",
         "f_tags",
         "f_photo",
         "photo_row",
         "f_place",
         "place_btn",
-        "save",
+        "f_date",
+        "pv_more",
         "cancel"
        ]
+      },
+      {
+       "id": "top",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "t",
+        "save"
+       ]
+      },
+      {
+       "id": "pv_more",
+       "component": "Disclosure",
+       "title": "Preview",
+       "child": "preview",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/body"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "t",
@@ -2194,29 +2549,17 @@
          "then": "## New entry",
          "else": "## Edit entry"
         }
-       }
+       },
+       "weight": 1
       },
       {
        "id": "fhead",
        "component": "TextField",
-       "label": "Headline",
+       "label": "Headline (optional)",
        "value": {
         "@path": "/draft/headline"
        },
-       "placeholder": "e.g. Quiet Sunday",
-       "@checks": [
-        {
-         "condition": {
-          "@call": "required",
-          "args": {
-           "value": {
-            "@path": "/draft/headline"
-           }
-          }
-         },
-         "message": "Headline is required"
-        }
-       ]
+       "placeholder": "Left empty, the first words are used"
       },
       {
        "id": "fmood",
@@ -2232,7 +2575,7 @@
       {
        "id": "f_body",
        "component": "TextField",
-       "label": "Entry (markdown)",
+       "label": "What happened?",
        "value": {
         "@path": "/draft/body"
        },
@@ -2257,21 +2600,7 @@
       {
        "id": "preview",
        "component": "Card",
-       "child": "pv_col"
-      },
-      {
-       "id": "pv_col",
-       "component": "Column",
-       "children": [
-        "pv_h",
-        "pv"
-       ]
-      },
-      {
-       "id": "pv_h",
-       "component": "Text",
-       "text": "Preview",
-       "variant": "caption"
+       "child": "pv"
       },
       {
        "id": "pv",

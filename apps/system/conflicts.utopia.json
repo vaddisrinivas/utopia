@@ -20,7 +20,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"error": []},
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "open", "doneHead", "done"]},
+          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "waits", "open", "doneHead", "done"]},
           {
             "id": "intro",
             "component": "Text",
@@ -34,6 +34,8 @@
           {"id": "emptyBox", "component": "Column", "align": "center", "children": ["emptyIcon", "emptyText"]},
           {"id": "emptyIcon", "component": "Glyph", "name": "check-circle-outline", "size": 44, "color": "muted", "@accessibility": {"hidden": true}},
           {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing to settle."},
+          {"id": "waits", "component": "Column", "children": {"componentId": "waitsText", "path": "/$sys/conflicts/waits"}},
+          {"id": "waitsText", "component": "Text", "text": {"@path": "text"}},
           {
             "id": "open",
             "component": "List",

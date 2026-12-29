@@ -89,7 +89,7 @@ describe("theme pack overrides a size token", () => {
     const t = await import("@utopia/theme/theme");
     expect(t.theme.page.cell).toBe(128);
     expect(t.theme.page.form).toBe(800);
-    expect(t.themePackProblems({ id: "x", name: "x", space: { cell: 5 } }).join()).toMatch(/space/);
+    expect((await import("@utopia/theme/packs")).themePackProblems({ id: "x", name: "x", space: { cell: 5 } }).join()).toMatch(/space/);
     vi.unstubAllGlobals();
   });
 });

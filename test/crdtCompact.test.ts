@@ -250,7 +250,7 @@ describe("conflict history", () => {
     expect(crdt.snapshot(b)).toEqual({}); // never part of the library
   });
 
-  it("an open conflict is never dropped; a settled one is kept a year, up to 200", () => {
+  it("an open conflict is never dropped; a settled one is kept a year, past the newest 200 for 90 days", () => {
     const s = crdt.load();
     const found = crdt.record(s, Array.from({ length: 250 }, (_, i) => ({ ...at(i), at: T0 + i * DAY / 10 })), T0 + 20 * DAY);
     expect(found).toHaveLength(250);
@@ -258,7 +258,11 @@ describe("conflict history", () => {
     expect(crdt.conflicts(s)).toHaveLength(250); // years on, nobody settled them: all still here
     for (const c of crdt.conflicts(s)) crdt.resolve(s, c.id!, "keep", undefined, T0 + 800 * DAY - c.at / 1e6); // settled, newest first
     crdt.compact(s, T0 + 800 * DAY);
-    expect(crdt.conflicts(s)).toHaveLength(200); // the newest 200 settled
+    expect(crdt.conflicts(s)).toHaveLength(250); // settled just now: all of them, or they would be asked again and the texts not chosen be gone
+    crdt.compact(s, T0 + 889 * DAY);
+    expect(crdt.conflicts(s)).toHaveLength(250);
+    crdt.compact(s, T0 + 891 * DAY);
+    expect(crdt.conflicts(s)).toHaveLength(200); // after 90 days the newest 200 settled
     crdt.compact(s, T0 + 1300 * DAY);
     expect(crdt.conflicts(s)).toHaveLength(0); // a year after settling
   });

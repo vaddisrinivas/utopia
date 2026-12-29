@@ -14,7 +14,9 @@
     "icon": "clock-time-nine-outline",
     "actions": {
       "goTo": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/"}}],
-      "restore": [{"op": "native", "name": "sys.history.restore", "args": {"at": {"@path": "/$event/at"}, "app": {"@path": "/$event/app"}}, "into": "/error"}]
+      "restore": [{"op": "add", "path": "/at", "value": {"@path": "/$event/at"}}, {"op": "add", "path": "/sub", "value": {"@path": "/$event/sub"}}, {"op": "add", "path": "/ask", "value": true}],
+      "cancel": [{"op": "add", "path": "/ask", "value": false}],
+      "confirm": [{"op": "add", "path": "/ask", "value": false}, {"op": "native", "name": "sys.history.restore", "args": {"at": {"@path": "/at"}, "app": false}, "into": "/error"}]
     }
   },
   "messages": [
@@ -23,9 +25,9 @@
       "createSurface": {
         "surfaceId": "home",
         "catalogId": "https://utopia.dev/catalog/v1",
-        "dataModel": {"error": []},
+        "dataModel": {"error": [], "ask": false, "at": 0, "sub": ""},
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "kept"]},
+          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "kept", "ask"]},
           {"id": "error", "component": "Column", "children": {"componentId": "banner", "path": "/error"}},
           {"id": "banner", "component": "Card", "child": "bannerRow", "@accessibility": {"live": "assertive"}},
           {"id": "bannerRow", "component": "Row", "align": "center", "children": ["bannerIcon", "bannerText"]},
@@ -53,8 +55,17 @@
             "component": "List",
             "children": {"path": "/$sys/history/kept"},
             "item": {"title": "why", "sub": "sub"},
-            "primary": {"label": "Restore data", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}, "app": false}}}}
-          }
+            "primary": {"label": "Restore data", "action": {"event": {"name": "restore", "context": {"at": {"@path": "at"}, "sub": {"@path": "sub"}}}}}
+          },
+          {"id": "ask", "component": "Modal", "open": {"@path": "/ask"}, "onClose": {"event": {"name": "cancel"}}, "content": "askBody"},
+          {"id": "askBody", "component": "Column", "children": ["askText", "askSub", "askRow"]},
+          {"id": "askText", "component": "Text", "text": "This replaces what is in the app now. That is kept here first, so you can bring it back."},
+          {"id": "askSub", "component": "Text", "variant": "caption", "text": {"@path": "/sub"}},
+          {"id": "askRow", "component": "Row", "align": "center", "children": ["askYes", "askNo"]},
+          {"id": "askYes", "component": "Button", "variant": "danger", "child": "askYesText", "action": {"event": {"name": "confirm"}}},
+          {"id": "askYesText", "component": "Text", "text": "Restore data"},
+          {"id": "askNo", "component": "Button", "child": "askNoText", "action": {"event": {"name": "cancel"}}},
+          {"id": "askNoText", "component": "Text", "text": "Cancel"}
         ]
       }
     }

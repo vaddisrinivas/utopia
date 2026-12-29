@@ -46,6 +46,28 @@ describe("device keys", () => {
     expect(status(a.s)).toBe("on");
   });
 
+  it("a device that can't keep the new key doesn't tell the others that keys are on: nobody could let them in", async () => {
+    const r = relay(), a = keep(), { set } = a;
+    a.set = () => { throw new Error("no room"); };
+    await expect(enable(a, CODE, r.io, "Mac")).rejects.toThrow("no room");
+    a.set = set;
+    expect(await round(keep(), CODE, r.io, "Phone")).toBe("off");
+    await enable(a, CODE, r.io, "Mac");
+    expect(status(a.s)).toBe("on");
+  });
+
+  for (const [what, lands, reads] of [["took it", true, true], ["took it, and can't be read either", true, false], ["didn't take it", false, true]] as const) it(`no answer from the relay, which ${what}: the key stays unless it is certain that nobody was told`, async () => {
+    const r = relay(), a = keep();
+    let cut = false, puts = 0;
+    const io: Rooms = (s) => { const b = r.io(s); return {
+      get: async () => { if (cut && !reads) { cut = false; throw new Error("no connection"); } return b.get(); },
+      put: async (rev, blob) => { if (puts++) return b.put(rev, blob); cut = true; if (lands) await b.put(rev, blob); throw new Error("no answer"); },
+    }; };
+    if (lands) await enable(a, CODE, io, "Mac"); else await expect(enable(a, CODE, io, "Mac")).rejects.toThrow("no answer");
+    expect(status(a.s)).toBe(lands ? "on" : "off");
+    if (lands) await join(a, keep(), r); else expect(await round(keep(), CODE, r.io, "Phone")).toBe("off");
+  });
+
   it("keeps this device's existing data: the library moves into the new space on the next sync, a second device reads it", async () => {
     const r = relay(), content = relay(), a = keep(), b = keep(), box = (s: { id: string }) => content.io(s as never) as Io;
     const lib = { order: ["n"], apps: { n: { name: "Notes", utopia: { id: "n" } } }, grants: { n: true }, data: { n: { items: [{ id: 1, t: "kept" }], title: "T" } } };

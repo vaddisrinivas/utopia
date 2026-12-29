@@ -197,6 +197,7 @@ Most useful to [contributors](../contributor/index.md) and [maintainers](../main
 | [0207](0207-two-texts-that-never-met-are-a-question.md) | Two texts that never met are a question | Accepted | 2026-12-27 |
 | [0208](0208-optional-parts-live-outside-the-core.md) | Optional parts live outside the core | Accepted | 2026-12-27 |
 | [0209](0209-the-car-lives-outside-core.md) | The car lives outside core | Accepted | 2026-12-27 |
+| [0212](0212-a-theme-pack-may-dress-the-look.md) | A theme pack may bring its own page, shadows, icon tile and type | Accepted | 2026-12-28 |
 
 ## Writing a new one
 

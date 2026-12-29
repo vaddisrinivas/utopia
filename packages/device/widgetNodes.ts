@@ -29,12 +29,12 @@ function said(app: string, x: NonNullable<ReturnType<typeof defOf>>) {
   return { theirs, title: theirs && !x.own ? library.get(theirs)?.name ?? "" : x.def.title, label: (k: { app: string; action: string; label: string }) => (theirs ? callable(library.all().filter((p) => p.utopia.id === k.app)).find((c) => c.action === k.action)?.name ?? k.action : k.label) };
 }
 /** The widgets placed on the OS home / lock screens: the person's choice in Home (the page's widget blocks, in order), at most `max`. A multi-source widget carries only the data its grants allow; one that shows an app that may not be shown there carries none. */
-export function widgetsSnapshot(max = 8, keyOf: (label: string) => string | undefined = () => undefined): WidgetsSnapshot {
+export function widgetsSnapshot(max = 8, keyOf: (label: string, b: NonNullable<WidgetDef["buttons"]>[number]) => string | undefined = () => undefined): WidgetsSnapshot {
   const widgets = outside("kept", () => (heldBy() ? [] : page.get()).flatMap((b) => {
     if (b.type !== "widget") return [];
     const x = defOf(b.app, b.widget);
     const { theirs, title, label } = x ? said(b.app, x) : {};
-    return x ? [{ key: b.id, title: title!, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: theirs ? [{ t: "text" as const, text: w("Open it to see") }] : x.own && onlySamples(x.own) ? [] : nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)), buttons: (x.def.buttons ?? []).flatMap((b) => { const k = keyOf(b.label); return k ? [{ label: label!(b), k, ...(b.confirm && { confirm: true }) }] : []; }), ...(x.def.look && { look: x.def.look }), ...(x.def.ai && { aiLeft: aiUse.left(x.def.id, x.def.ai.perDay) }) }] : [];
+    return x ? [{ key: b.id, title: title!, url: x.own ? link(`app/${encodeURIComponent(b.app)}`) : link(), sizes: x.def.sizes, nodes: theirs ? [{ t: "text" as const, text: w("Open it to see") }] : x.own && onlySamples(x.own) ? [] : nodesOf(x.def, dataFor(x.def, x.own ?? undefined, x.def.id)), buttons: (x.def.buttons ?? []).flatMap((b) => { const k = keyOf(b.label, b); return k ? [{ label: label!(b), k, ...(b.confirm && { confirm: true }) }] : []; }), ...(x.def.look && { look: x.def.look }), ...(x.def.ai && { aiLeft: aiUse.left(x.def.id, x.def.ai.perDay) }) }] : [];
   }).slice(0, max));
   return { v: 1, at: Date.now(), widgets };
 }

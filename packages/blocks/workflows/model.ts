@@ -124,7 +124,7 @@ function into(group: string, o: any): any {
     if (kids.length) inputs[m[3]!] = { block: kids.reduceRight<any>((next, k) => (next ? { ...k, next: { block: next } } : k), undefined) };
   };
   fill(spec.tpl, o);
-  for (const k of Object.keys(spec.opts ?? {})) if (fields[k] === "" && spec.def?.[k]) fields[k] = spec.def[k]!; // a dropdown can't be empty
+  for (const k of Object.keys(spec.opts ?? {})) if (fields[k] === "" && spec.def?.[k]) fields[k] = spec.type === "t_state" ? "changed" : spec.def[k]!; // a dropdown can't be empty; a list trigger that names no event is one for changes
   return { type: spec.type, fields, inputs };
 }
 /** An automation (or a rule's older keys, as the app shows them) as a saved workspace: blocks only, the editor adds layout. */

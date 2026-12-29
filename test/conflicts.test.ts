@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech", "expo-crypto"]) vi.doMock(m, () => ({}));
 vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
-const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canDismiss: () => false };
+const router = { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: vi.fn(() => true), canDismiss: () => false };
 vi.doMock("expo-router", () => ({ router }));
 const asked: string[] = [];
 let answer = '{"merged":"Buy milk and eggs and bread"}';
@@ -66,6 +66,19 @@ it("the Conflicts screen lists it and opens the comparison; the badge counts it"
   expect(open("conflicts", { app: "nothing" }).state().empty).toHaveLength(1);
 });
 
+it("with nothing to settle, but a locked app's change waiting on Devices, the screen says where it waits and never that there is nothing", () => {
+  localStorage.clear();
+  localStorage.setItem("utopia:heldChanges", JSON.stringify({ groups: [{ name: "", at: 1e12, came: "I7Lrg", cells: { [JSON.stringify(["j", '["data"]', "habits"])]: ['{"$sealed":"aa","$k":"k1"}', "P9xlACh---3I7Lrg"] } }], dropped: [] }));
+  for (const p of [{}, { app: "habits" }] as Record<string, string>[]) {
+    const s = open("conflicts", p).state();
+    expect([s.empty, s.open]).toEqual([[], []]);
+    expect(s.waits).toEqual([{ text: expect.stringContaining("Settings › Devices") }]);
+    expect(JSON.stringify(s.waits)).not.toContain("$sealed");
+  }
+  expect(open("conflicts", { app: "nothing" }).state()).toMatchObject({ empty: [{}], waits: [] });
+  localStorage.clear();
+});
+
 it("the comparison shows the field with the words only one side has marked, and both devices and times", () => {
   clash();
   const c = library.conflicts()[0], s = open("conflict", { id: c.id! }), st = s.state() as unknown as Record<string, { label?: string; keep?: string; other?: string }[] | string>;
@@ -84,6 +97,16 @@ it.each([
 ])("no mark is shown as text, and nothing of the words is lost: %j and %j", (a, b) => {
   const text = (md: string) => new MarkdownIt({ breaks: true }).parse(md, {}).flatMap((t) => (t.children ?? []).map((c) => (c.type === "softbreak" || c.type === "hardbreak" ? "\n" : c.content))).join("");
   expect(marked(a, b).map(text)).toEqual([a, b]);
+});
+
+it("the comparison opened as the first page (reloaded) goes to the list after an answer, not nowhere", async () => {
+  for (const [act, context] of [["other", {}], ["keepAllMine", {}]] as const) {
+    clash(); router.canGoBack.mockReturnValueOnce(false);
+    await open("conflict", { id: library.conflicts()[0].id! }).act(act, context);
+    expect(router.replace, act).toHaveBeenCalledWith("/conflicts");
+    router.replace.mockClear();
+  }
+  expect(router.back).not.toHaveBeenCalled();
 });
 
 it("Keep that one puts the other version back, as a synced edit, and Undo takes it back", async () => {

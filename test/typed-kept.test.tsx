@@ -28,7 +28,7 @@ describe("typed words with no AI set up", () => {
     await settle();
     fireEvent.change(box(), { target: { value: "track my plants" } });
     await settle();
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Add a key" })));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Set up AI" })));
     const { router } = await import("expo-router");
     await settle();
     expect(router.push).toHaveBeenCalledWith("/settings/ai");

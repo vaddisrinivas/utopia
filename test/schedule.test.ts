@@ -190,6 +190,7 @@ describe("runs while Utopia is open", () => {
     expect(flowRuns().slice(0, 2).map((r) => [r.item, r.ok])).toEqual([["Halfway", false], ["Broken", false]]);
     expect(flowRuns()[1].text).toMatch(/add needs a list at \/done/);
     expect(library.inbox()).toEqual([expect.objectContaining({ app: "day", title: "Day schedule failed", body: "add needs a list at /done" })]); // both failed the same way: noted once
+    expect(library.inbox()[0].src).toEqual({ kind: "schedule" }); // the action's own words: the inbox hides a note with a source while its app is locked
     expect(await runDue(at(2026, 12, 8, 1))).toBe(1); // halfway again
     expect(flowRuns()[0]).toMatchObject({ item: "Halfway", ok: false });
     expect(library.inbox()).toHaveLength(1);

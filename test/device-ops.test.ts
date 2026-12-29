@@ -64,7 +64,7 @@ describe("a live status", () => {
   it("says so when notifications are off, and shows a locked app's name only", async () => {
     os.OS = "android";
     N.requestPermissionsAsync.mockResolvedValueOnce({ granted: false });
-    await expect(run("liveStart", { title: "Secret" })).rejects.toThrow("Notifications are turned off");
+    await expect(run("liveStart", { title: "Secret" })).rejects.toThrow("Allow this for Utopia in your device or browser settings: notifications.");
     lock.on = true;
     await run("liveStart", { title: "Secret", body: "words" });
     expect(JSON.stringify(N.scheduleNotificationAsync.mock.calls)).not.toMatch(/Secret|words/);
@@ -94,7 +94,7 @@ describe("alarms", async () => {
     expect(await run("alarmSet", { id: "wake", at, title: "Wake" }, "clock")).toEqual({ id: "wake", at, mode: "alarm" });
     expect(mod.alarmSet).toHaveBeenCalledWith("clock:wake", at, "Wake", []);
     N.requestPermissionsAsync.mockResolvedValueOnce({ granted: false });
-    await expect(run("alarmSet", { at })).rejects.toThrow("Notifications are turned off");
+    await expect(run("alarmSet", { at })).rejects.toThrow("Allow this for Utopia in your device or browser settings: notifications.");
     mod.alarms.mockReturnValueOnce("denied");
     await expect(run("alarmSet", { at })).rejects.toThrow("Alarms & reminders");
     expect(N.requestExactAlarmPermissionsAsync).toHaveBeenCalledOnce();

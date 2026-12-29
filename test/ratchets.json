@@ -71,7 +71,7 @@
       "packages"
     ],
     "excludes": [],
-    "count": 158,
+    "count": 157,
     "why": "storage through one adapter; lowered by STO-C"
   },
   "byteCapLiterals": {
@@ -93,7 +93,7 @@
       "packages/runtime"
     ],
     "excludes": [],
-    "count": 207,
+    "count": 206,
     "why": "typed errors; count only, TAX1 owns the taxonomy; lowered by ERR2"
   },
   "pressableNoLabel": {

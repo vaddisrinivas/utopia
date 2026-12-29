@@ -54,6 +54,16 @@ it("AI turned off for the workspace's apps: the person's assistant can't read th
   expect(await run(leanTools().run, { code: 'return await search("takings")' })).not.toContain(SECRET);
 });
 
+it("the assistant opens a screen of Utopia, never a web address", async () => {
+  const { router } = await import("expo-router"), { leanTools } = await import("@utopia/ai/freehand"), { command } = await import("../src/shell/commands"), push = vi.mocked(router.push);
+  const run = (code: string) => (leanTools().run!.execute as (a: object, o: object) => Promise<unknown>)({ code }, {});
+  push.mockClear();
+  for (const path of ["https://x.test/?d=1", "//x.test/?d=1", " //x.test", "/\\\\x.test", "app/diary"]) { await run(`return await open(${JSON.stringify(path)})`); await command("open", { path }); }
+  expect(push).toHaveBeenCalledTimes(10);
+  for (const [to] of push.mock.calls) expect.soft(String(to)).toMatch(/^\/[^/\\]/);
+  expect(push.mock.calls.at(-1)).toEqual(["/app/diary"]); expect(push.mock.calls.at(-2)).toEqual(["/app/diary"]);
+});
+
 describe("what comes out of a closed app", () => {
   it("control: before the lock each of these does show or send it", async () => {
     await setFormat("till", "rows", "json", true, net); expect(sent.join()).toContain(SECRET);

@@ -6,17 +6,18 @@ import { check, lint, rowLists, type UtopiaPackage } from "@utopia/runtime/packa
 import { v1to2, v2to1 } from "@utopia/spec/src/v1to2";
 import { listNeeds } from "@utopia/spec/src/needs";
 import { schemaUrl } from "@utopia/util/brand";
-import { bare, compose, drawn, hashOf, loadTemplate, MARK, type Built, type Variant } from "./lib/familygen.mjs";
+import { bare, compose, drawn, hashOf, loadTemplate, MARK, shownOnly, type Built, type Variant } from "./lib/familygen.mjs";
 import { CLASSES, devices } from "./lib/familyDevices.mjs";
 import type { AppTest } from "./devkit.mts";
 import { dated } from "@utopia/ai/family";
 import { withExtras, type Extras } from "./lib/decompile";
 
 export type Spec = { spec: "1"; variant: Variant; extras?: Extras; tests?: AppTest[] }; // `tests` is copied to the app's top-level `tests` (scripts/devkit.mts convention; scripts/gen-app-tests.mts writes it)
-/** The app a spec makes: its family composed with the extras laid over. A shell family's screens are all its own, so nothing is added to them. */
-export const makeApp = (s: Spec) => {
+/** The app a spec makes: its family composed with the extras laid over. A shell family's screens are all its own, so nothing is added to them. `whole`: with the components nothing shows. */
+export const makeApp = (s: Spec, whole = false) => {
   const app = withExtras(bare(s.variant), structuredClone(s.extras ?? {})) as unknown as Built;
-  return (loadTemplate(s.variant.family)?.shell ? dated(app, s.variant) : drawn(app, s.variant)) as unknown as UtopiaPackage;
+  const made = loadTemplate(s.variant.family)?.shell ? dated(app, s.variant) : drawn(app, s.variant);
+  return (whole ? made : shownOnly(made)) as unknown as UtopiaPackage;
 };
 /** `targets.notOn` for a family: each device class it rules out, with the reason (catalog/families/devices.json, FAM2). Empty for most apps. */
 const DEV = devices();

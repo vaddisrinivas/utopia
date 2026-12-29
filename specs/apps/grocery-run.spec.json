@@ -52,15 +52,13 @@
               "@call": "pluck",
               "args": {
                "list": {
-                "@call": "filter",
+                "@call": "named",
                 "args": {
                  "list": {
                   "@path": "/staples"
                  },
-                 "where": {
-                  "name": {
-                   "@path": "/draft/name"
-                  }
+                 "name": {
+                  "@path": "/draft/name"
                  }
                 }
                },
@@ -80,15 +78,13 @@
           "@call": "pluck",
           "args": {
            "list": {
-            "@call": "filter",
+            "@call": "named",
             "args": {
              "list": {
               "@path": "/staples"
              },
-             "where": {
-              "name": {
-               "@path": "/draft/name"
-              }
+             "name": {
+              "@path": "/draft/name"
              }
             }
            },
@@ -120,7 +116,10 @@
                    },
                    "search": {
                     "@path": "/draft/name"
-                   }
+                   },
+                   "only": [
+                    "name"
+                   ]
                   }
                  },
                  "field": "aisle"
@@ -146,7 +145,10 @@
                },
                "search": {
                 "@path": "/draft/name"
-               }
+               },
+               "only": [
+                "name"
+               ]
               }
              },
              "field": "aisle"
@@ -192,7 +194,10 @@
          },
          "search": {
           "@path": "/draft/name"
-         }
+         },
+         "only": [
+          "name"
+         ]
         }
        },
        "n": 5
@@ -298,7 +303,10 @@
          },
          "search": {
           "@path": "/ui/sq"
-         }
+         },
+         "only": [
+          "name"
+         ]
         }
        },
        "by": "name",
@@ -482,6 +490,113 @@
       }
      }
     }
+   },
+   "/view/shops": {
+    "@call": "upsert",
+    "args": {
+     "list": {
+      "@call": "upsert",
+      "args": {
+       "list": {
+        "@call": "options",
+        "args": {
+         "list": {
+          "@call": "groupCount",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/staples"
+             },
+             "above": {
+              "store": ""
+             }
+            }
+           },
+           "field": "store"
+          }
+         },
+         "label": "label"
+        }
+       },
+       "by": "value",
+       "item": {
+        "id": "Market",
+        "label": "Market",
+        "value": "Market"
+       }
+      }
+     },
+     "by": "value",
+     "item": {
+      "id": "Corner shop",
+      "label": "Corner shop",
+      "value": "Corner shop"
+     }
+    }
+   },
+   "/view/shopsAll": {
+    "@call": "sort",
+    "args": {
+     "by": "value",
+     "list": {
+      "@call": "upsert",
+      "args": {
+       "list": {
+        "@call": "upsert",
+        "args": {
+         "list": {
+          "@call": "upsert",
+          "args": {
+           "list": {
+            "@call": "options",
+            "args": {
+             "list": {
+              "@call": "groupCount",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@path": "/staples"
+                 },
+                 "above": {
+                  "store": ""
+                 }
+                }
+               },
+               "field": "store"
+              }
+             },
+             "label": "label"
+            }
+           },
+           "by": "value",
+           "item": {
+            "id": "Market",
+            "label": "Market",
+            "value": "Market"
+           }
+          }
+         },
+         "by": "value",
+         "item": {
+          "id": "Corner shop",
+          "label": "Corner shop",
+          "value": "Corner shop"
+         }
+        }
+       },
+       "by": "value",
+       "item": {
+        "id": "all",
+        "label": "All stores",
+        "value": ""
+       }
+      }
+     }
+    }
    }
   },
   "actions": {
@@ -542,12 +657,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@call": "first",
-            "args": {
-             "value": {
-              "@path": "/draft/store"
-             }
-            }
+            "@path": "/draft/shop"
            }
           }
          },
@@ -561,30 +671,32 @@
               "@call": "first",
               "args": {
                "value": {
-                "@path": "/ui/st"
+                "@path": "/draft/store"
                }
               }
              }
             }
            },
-           "then": "Market",
+           "then": {
+            "@call": "shop",
+            "args": {
+             "name": {
+              "@path": "/draft/name"
+             }
+            }
+           },
            "else": {
             "@call": "first",
             "args": {
              "value": {
-              "@path": "/ui/st"
+              "@path": "/draft/store"
              }
             }
            }
           }
          },
          "else": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/draft/store"
-           }
-          }
+          "@path": "/draft/shop"
          }
         }
        }
@@ -606,12 +718,17 @@
                 "@call": "filter",
                 "args": {
                  "list": {
-                  "@path": "/view/moved_items"
+                  "@call": "named",
+                  "args": {
+                   "list": {
+                    "@path": "/view/moved_items"
+                   },
+                   "name": {
+                    "@path": "/draft/name"
+                   }
+                  }
                  },
                  "where": {
-                  "name": {
-                   "@path": "/draft/name"
-                  },
                   "got": false
                  }
                 }
@@ -668,12 +785,17 @@
                 "@call": "filter",
                 "args": {
                  "list": {
-                  "@path": "/view/moved_items"
+                  "@call": "named",
+                  "args": {
+                   "list": {
+                    "@path": "/view/moved_items"
+                   },
+                   "name": {
+                    "@path": "/draft/name"
+                   }
+                  }
                  },
                  "where": {
-                  "name": {
-                   "@path": "/draft/name"
-                  },
                   "got": false
                  }
                 }
@@ -780,14 +902,17 @@
       },
       {
        "if": {
-        "@call": "count",
+        "@call": "length",
         "args": {
-         "list": {
-          "@path": "/staples"
-         },
-         "where": {
-          "name": {
-           "@path": "/draft/name"
+         "value": {
+          "@call": "named",
+          "args": {
+           "list": {
+            "@path": "/staples"
+           },
+           "name": {
+            "@path": "/draft/name"
+           }
           }
          }
         }
@@ -802,15 +927,13 @@
             "@call": "pluck",
             "args": {
              "list": {
-              "@call": "filter",
+              "@call": "named",
               "args": {
                "list": {
                 "@path": "/staples"
                },
-               "where": {
-                "name": {
-                 "@path": "/draft/name"
-                }
+               "name": {
+                "@path": "/draft/name"
                }
               }
              },
@@ -822,6 +945,9 @@
          "with": {
           "aisle": {
            "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
           }
          }
         }
@@ -835,6 +961,9 @@
           },
           "aisle": {
            "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
           }
          }
         }
@@ -1139,12 +1268,7 @@
           "@call": "isEmpty",
           "args": {
            "value": {
-            "@call": "first",
-            "args": {
-             "value": {
-              "@path": "/draft/store"
-             }
-            }
+            "@path": "/draft/shop"
            }
           }
          },
@@ -1158,30 +1282,32 @@
               "@call": "first",
               "args": {
                "value": {
-                "@path": "/ui/st"
+                "@path": "/draft/store"
                }
               }
              }
             }
            },
-           "then": "Market",
+           "then": {
+            "@call": "shop",
+            "args": {
+             "name": {
+              "@path": "/draft/name"
+             }
+            }
+           },
            "else": {
             "@call": "first",
             "args": {
              "value": {
-              "@path": "/ui/st"
+              "@path": "/draft/store"
              }
             }
            }
           }
          },
          "else": {
-          "@call": "first",
-          "args": {
-           "value": {
-            "@path": "/draft/store"
-           }
-          }
+          "@path": "/draft/shop"
          }
         }
        }
@@ -1339,14 +1465,17 @@
       },
       {
        "if": {
-        "@call": "count",
+        "@call": "length",
         "args": {
-         "list": {
-          "@path": "/staples"
-         },
-         "where": {
-          "name": {
-           "@path": "/draft/name"
+         "value": {
+          "@call": "named",
+          "args": {
+           "list": {
+            "@path": "/staples"
+           },
+           "name": {
+            "@path": "/draft/name"
+           }
           }
          }
         }
@@ -1361,15 +1490,13 @@
             "@call": "pluck",
             "args": {
              "list": {
-              "@call": "filter",
+              "@call": "named",
               "args": {
                "list": {
                 "@path": "/staples"
                },
-               "where": {
-                "name": {
-                 "@path": "/draft/name"
-                }
+               "name": {
+                "@path": "/draft/name"
                }
               }
              },
@@ -1381,6 +1508,9 @@
          "with": {
           "aisle": {
            "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
           }
          }
         }
@@ -1394,6 +1524,9 @@
           },
           "aisle": {
            "@path": "/ui/a"
+          },
+          "store": {
+           "@path": "/ui/s"
           }
          }
         }
@@ -1677,16 +1810,26 @@
    "stock": [
     {
      "if": {
-      "@call": "count",
+      "@call": "length",
       "args": {
-       "list": {
-        "@path": "/view/moved_items"
-       },
-       "where": {
-        "name": {
-         "@path": "/$event/name"
-        },
-        "got": false
+       "value": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@call": "named",
+          "args": {
+           "list": {
+            "@path": "/view/moved_items"
+           },
+           "name": {
+            "@path": "/$event/name"
+           }
+          }
+         },
+         "where": {
+          "got": false
+         }
+        }
        }
       }
      },
@@ -1718,29 +1861,10 @@
          "@path": "/$event/aisle"
         },
         "store": {
-         "@call": "if",
+         "@call": "shop",
          "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@call": "first",
-             "args": {
-              "value": {
-               "@path": "/ui/st"
-              }
-             }
-            }
-           }
-          },
-          "then": "Market",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/st"
-            }
-           }
+          "name": {
+           "@path": "/$event/name"
           }
          }
         },
@@ -1787,14 +1911,17 @@
      "else": [
       {
        "if": {
-        "@call": "count",
+        "@call": "length",
         "args": {
-         "list": {
-          "@path": "/staples"
-         },
-         "where": {
-          "name": {
-           "@path": "/sdraft/name"
+         "value": {
+          "@call": "named",
+          "args": {
+           "list": {
+            "@path": "/staples"
+           },
+           "name": {
+            "@path": "/sdraft/name"
+           }
           }
          }
         }
@@ -1809,15 +1936,13 @@
             "@call": "pluck",
             "args": {
              "list": {
-              "@call": "filter",
+              "@call": "named",
               "args": {
                "list": {
                 "@path": "/staples"
                },
-               "where": {
-                "name": {
-                 "@path": "/sdraft/name"
-                }
+               "name": {
+                "@path": "/sdraft/name"
                }
               }
              },
@@ -2294,14 +2419,25 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@call": "count",
+            "@call": "length",
             "args": {
-             "list": {
-              "@path": "/view/moved_items"
-             },
-             "where": {
-              "name": {
-               "@path": "/$event/item"
+             "value": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@call": "named",
+                "args": {
+                 "list": {
+                  "@path": "/view/moved_items"
+                 },
+                 "name": {
+                  "@path": "/$event/item"
+                 }
+                }
+               },
+               "where": {
+                "got": false
+               }
               }
              }
             }
@@ -2333,15 +2469,13 @@
                      "@call": "pluck",
                      "args": {
                       "list": {
-                       "@call": "filter",
+                       "@call": "named",
                        "args": {
                         "list": {
                          "@path": "/staples"
                         },
-                        "where": {
-                         "name": {
-                          "@path": "/$event/item"
-                         }
+                        "name": {
+                         "@path": "/$event/item"
                         }
                        }
                       },
@@ -2361,15 +2495,13 @@
                  "@call": "pluck",
                  "args": {
                   "list": {
-                   "@call": "filter",
+                   "@call": "named",
                    "args": {
                     "list": {
                      "@path": "/staples"
                     },
-                    "where": {
-                     "name": {
-                      "@path": "/$event/item"
-                     }
+                    "name": {
+                     "@path": "/$event/item"
                     }
                    }
                   },
@@ -2401,7 +2533,10 @@
                           },
                           "search": {
                            "@path": "/$event/item"
-                          }
+                          },
+                          "only": [
+                           "name"
+                          ]
                          }
                         },
                         "field": "aisle"
@@ -2427,7 +2562,10 @@
                       },
                       "search": {
                        "@path": "/$event/item"
-                      }
+                      },
+                      "only": [
+                       "name"
+                      ]
                      }
                     },
                     "field": "aisle"
@@ -2441,29 +2579,10 @@
              }
             },
             "store": {
-             "@call": "if",
+             "@call": "shop",
              "args": {
-              "condition": {
-               "@call": "isEmpty",
-               "args": {
-                "value": {
-                 "@call": "first",
-                 "args": {
-                  "value": {
-                   "@path": "/ui/st"
-                  }
-                 }
-                }
-               }
-              },
-              "then": "Market",
-              "else": {
-               "@call": "first",
-               "args": {
-                "value": {
-                 "@path": "/ui/st"
-                }
-               }
+              "name": {
+               "@path": "/$event/item"
               }
              }
             },
@@ -2554,14 +2673,25 @@
             "@call": "eq",
             "args": {
              "a": {
-              "@call": "count",
+              "@call": "length",
               "args": {
-               "list": {
-                "@path": "/view/moved_items"
-               },
-               "where": {
-                "name": {
-                 "@path": "/$event/item"
+               "value": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@call": "named",
+                  "args": {
+                   "list": {
+                    "@path": "/view/moved_items"
+                   },
+                   "name": {
+                    "@path": "/$event/item"
+                   }
+                  }
+                 },
+                 "where": {
+                  "got": false
+                 }
                 }
                }
               }
@@ -2593,15 +2723,13 @@
                        "@call": "pluck",
                        "args": {
                         "list": {
-                         "@call": "filter",
+                         "@call": "named",
                          "args": {
                           "list": {
                            "@path": "/staples"
                           },
-                          "where": {
-                           "name": {
-                            "@path": "/$event/item"
-                           }
+                          "name": {
+                           "@path": "/$event/item"
                           }
                          }
                         },
@@ -2621,15 +2749,13 @@
                    "@call": "pluck",
                    "args": {
                     "list": {
-                     "@call": "filter",
+                     "@call": "named",
                      "args": {
                       "list": {
                        "@path": "/staples"
                       },
-                      "where": {
-                       "name": {
-                        "@path": "/$event/item"
-                       }
+                      "name": {
+                       "@path": "/$event/item"
                       }
                      }
                     },
@@ -2661,7 +2787,10 @@
                             },
                             "search": {
                              "@path": "/$event/item"
-                            }
+                            },
+                            "only": [
+                             "name"
+                            ]
                            }
                           },
                           "field": "aisle"
@@ -2687,7 +2816,10 @@
                         },
                         "search": {
                          "@path": "/$event/item"
-                        }
+                        },
+                        "only": [
+                         "name"
+                        ]
                        }
                       },
                       "field": "aisle"
@@ -2701,29 +2833,10 @@
                }
               },
               "store": {
-               "@call": "if",
+               "@call": "shop",
                "args": {
-                "condition": {
-                 "@call": "isEmpty",
-                 "args": {
-                  "value": {
-                   "@call": "first",
-                   "args": {
-                    "value": {
-                     "@path": "/ui/st"
-                    }
-                   }
-                  }
-                 }
-                },
-                "then": "Market",
-                "else": {
-                 "@call": "first",
-                 "args": {
-                  "value": {
-                   "@path": "/ui/st"
-                  }
-                 }
+                "name": {
+                 "@path": "/$event/item"
                 }
                }
               },
@@ -2795,7 +2908,8 @@
    },
    "staples": {
     "name": "text",
-    "aisle": "text"
+    "aisle": "text",
+    "store": "text"
    },
    "meals": {
     "name": "text",
@@ -2838,7 +2952,145 @@
    },
    "x-utopia-real": [
     "staples"
-   ]
+   ],
+   "functions": {
+    "named": {
+     "params": [
+      "list",
+      "name"
+     ],
+     "body": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/$arg/list"
+       },
+       "only": [
+        "name"
+       ],
+       "search": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "\"",
+          {
+           "@path": "/$arg/name"
+          },
+          "\""
+         ]
+        }
+       }
+      }
+     }
+    },
+    "shop": {
+     "params": [
+      "name"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@path": "/ui/st"
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "then": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@path": "/ui/st"
+         }
+        }
+       },
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@call": "first",
+            "args": {
+             "value": {
+              "@call": "pluck",
+              "args": {
+               "list": {
+                "@call": "filter",
+                "args": {
+                 "list": {
+                  "@call": "named",
+                  "args": {
+                   "list": {
+                    "@path": "/staples"
+                   },
+                   "name": {
+                    "@path": "/$arg/name"
+                   }
+                  }
+                 },
+                 "above": {
+                  "store": ""
+                 }
+                }
+               },
+               "field": "store"
+              }
+             }
+            }
+           }
+          }
+         },
+         "then": "Market",
+         "else": {
+          "@call": "first",
+          "args": {
+           "value": {
+            "@call": "pluck",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@call": "named",
+                "args": {
+                 "list": {
+                  "@path": "/staples"
+                 },
+                 "name": {
+                  "@path": "/$arg/name"
+                 }
+                }
+               },
+               "above": {
+                "store": ""
+               }
+              }
+             },
+             "field": "store"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
   },
   "permissions": [
    "share",
@@ -3294,7 +3546,8 @@
        "note": "",
        "got": false,
        "photo": "",
-       "code": ""
+       "code": "",
+       "shop": ""
       },
       "sdraft": {
        "name": "",
@@ -3416,8 +3669,8 @@
        "id": "list_tab",
        "component": "Column",
        "children": [
-        "hero",
         "add_card",
+        "hero",
         "f_store",
         "f_aisle",
         "todo_h",
@@ -3431,14 +3684,22 @@
       {
        "id": "hero",
        "component": "Card",
-       "child": "hero_col"
+       "child": "hero_col",
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/count"
+         },
+         "b": 0
+        }
+       }
       },
       {
        "id": "hero_col",
        "component": "Column",
        "children": [
-        "prog",
-        "stats"
+        "prog"
        ]
       },
       {
@@ -3738,25 +3999,23 @@
        "value": {
         "@path": "/ui/st"
        },
-       "options": [
-        {
-         "label": "All stores",
-         "value": ""
-        },
-        {
-         "label": "Market",
-         "value": "Market"
-        },
-        {
-         "label": "Corner shop",
-         "value": "Corner shop"
+       "options": {
+        "@path": "/view/shopsAll"
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/count"
+         },
+         "b": 0
         }
-       ]
+       }
       },
       {
        "id": "f_aisle",
        "component": "ChoicePicker",
-       "displayStyle": "chips",
+       "displayStyle": "menu",
        "variant": "mutuallyExclusive",
        "value": {
         "@path": "/ui/f"
@@ -3802,7 +4061,17 @@
          "label": "🛍️ Other",
          "value": "Other"
         }
-       ]
+       ],
+       "label": "Aisle",
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/count"
+         },
+         "b": 0
+        }
+       }
       },
       {
        "id": "todo_h",
@@ -3811,6 +4080,15 @@
         "@call": "formatString",
         "args": {
          "value": "### To get · ${/view/s/left}"
+        }
+       },
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/left"
+         },
+         "b": 0
         }
        }
       },
@@ -3881,7 +4159,20 @@
        "children": [
         "got_t",
         "b_clear"
-       ]
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/got"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "got_t",
@@ -3924,7 +4215,24 @@
       {
        "id": "aisle_card",
        "component": "Card",
-       "child": "aisle_plot"
+       "child": "aisle_col",
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/view/s/left"
+         },
+         "b": 0
+        }
+       }
+      },
+      {
+       "id": "aisle_col",
+       "component": "Column",
+       "children": [
+        "stats",
+        "aisle_plot"
+       ]
       },
       {
        "id": "aisle_plot",
@@ -4759,6 +5067,7 @@
         "sugg",
         "in_aisle",
         "in_store",
+        "in_shop",
         "in_qty",
         "in_note",
         "in_got",
@@ -5075,17 +5384,19 @@
        "value": {
         "@path": "/draft/store"
        },
-       "options": [
-        {
-         "label": "Market",
-         "value": "Market"
-        },
-        {
-         "label": "Corner shop",
-         "value": "Corner shop"
-        }
-       ],
+       "options": {
+        "@path": "/view/shops"
+       },
        "label": "Store"
+      },
+      {
+       "id": "in_shop",
+       "component": "TextField",
+       "label": "Another store",
+       "value": {
+        "@path": "/draft/shop"
+       },
+       "placeholder": "e.g. Bakery on Main Street"
       },
       {
        "id": "in_qty",
@@ -5422,7 +5733,8 @@
     "staples": [
      {
       "name": "x",
-      "aisle": "x"
+      "aisle": "x",
+      "store": "x"
      }
     ],
     "meals": [

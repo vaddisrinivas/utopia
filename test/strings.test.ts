@@ -19,6 +19,14 @@ describe("shell strings", () => {
       expect(Object.keys(JSON.parse(text)).length, f).toBe(text.match(/^"/gm)!.length); // one line per entry
     }
   });
+  it("the steps for a second device name each button as it is labelled, in every language", () => {
+    const read = (f: string) => JSON.parse(readFileSync(`src/shell/strings/${f}.json`, "utf8")) as Record<string, string>;
+    for (const l of readdirSync("src/shell/strings/table").map((f) => f.slice(0, -5)).filter((x) => x !== "en")) {
+      const own = read(`table/${l}`), words = read(`words/${l}`), here = Object.entries(words).find(([k]) => k.startsWith("Tap Pair here."))![1];
+      for (const label of [own["settings.title"], own["cat.sync"], words.Storage, words["All your devices"], words.Pair]) expect(own["intro.pairBody"], l).toContain(label);
+      for (const label of [words.Pair, own["intro.pair"], own["launch.search"], own["launch.scan"]]) expect(here, l).toContain(label);
+    }
+  });
   it("is English with no choice and no device language we have", () => {
     device = [{ languageCode: "sw" }];
     expect(lang()).toBe("en");

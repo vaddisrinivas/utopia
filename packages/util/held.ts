@@ -14,6 +14,9 @@ export function hold(app: string, what: string, perm: string | null, free: () =>
   return () => void (held.get(k) === h && held.delete(k));
 }
 
+/** Whether any app holds something now: a restart would cut it off. */
+export const holding = () => held.size > 0;
+
 /** Lets go of everything `app` holds, or only what needs `perm`, or (`closing`) only what doesn't outlive its screen. */
 export function release(app: string, perm?: string, closing = false): void {
   for (const [k, h] of held) {

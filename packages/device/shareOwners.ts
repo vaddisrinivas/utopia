@@ -7,6 +7,7 @@ import { type Choice, Closed, handedOn, newShare, type Share, type Slice } from 
 import { carry, dueVoice, goWith, heirsIn, judge, listen, ownerSpoke, speak, takeOver, tookBy, voicesOf, type Voice } from "@utopia/runtime/session/shareVoices";
 import { isLocked } from "@utopia/sync/applock";
 import { moment, UserError, w } from "@utopia/util/say";
+import { since } from "@utopia/util/time";
 import { isOn, need } from "@utopia/util/switches";
 import { fingerprint, keyOf } from "@utopia/spec/sign";
 import { landShare, library, read, setAside, taking, whoAmI, write } from "./device";
@@ -233,7 +234,7 @@ export async function stillGoing(id: string): Promise<boolean> {
   return false;
 }
 /** The owner: is it time to say the list again, so the members see that somebody is there? */
-export const tellAgain = (id: string) => Date.now() - (heard(id).told ?? 0) > WEEK;
+export const tellAgain = (id: string) => since(heard(id).told ?? 0, Date.now()) > WEEK;
 export const toldNow = (id: string) => keep(id, { told: Date.now() });
 /** Keeps what was known when one's own device `dev` handed a share to somebody: should it turn out to be lost, this person can take it back. */
 const handedOver = (id: string, dev: NonNullable<Heard["dev"]>, had: { owner: string; code: string; list: Slice }, to: { by: string; key: string; name?: string; at?: number }) =>

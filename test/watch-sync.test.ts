@@ -109,6 +109,17 @@ describe("the phone's end", () => {
     expect(p.now()).toMatchObject({ habits: [{ id: "a", name: "Run" }, {}] });
     expect(p.found).toMatchObject([{ app: "habits", path: "habits/habits/a/name", other: "Walk", keep: "Run", gone: false, at: 7, row: '["data","habits","habits",["a"]]', cell: "name" }]); // at its cell, so either can be picked
   });
+  it("asks about a clash again when it couldn't be kept: the watch's words aren't lost", async () => {
+    const { fromWatch } = await import("@utopia/device/watchsync");
+    const p = phone({ habits: [row("a")] }), keep = p.io.keep, walk = JSON.stringify({ habits: [row("a", { name: "Walk" })] });
+    fromWatch(p.io, "habits", JSON.stringify({ habits: [row("a")] }), 1);
+    p.io.save("habits", { habits: [row("a", { name: "Run" })] });
+    p.io.keep = () => { throw new Error("full"); };
+    expect(() => fromWatch(p.io, "habits", walk, 2)).toThrow("full");
+    p.io.keep = keep;
+    fromWatch(p.io, "habits", walk, 3); // the letter comes again
+    expect(p.found).toMatchObject([{ path: "habits/habits/a/name", other: "Walk", keep: "Run" }]);
+  });
   it("keeps a copy before the watch empties a table, so it can be restored", async () => {
     const { fromWatch } = await import("@utopia/device/watchsync");
     const was = { habits: [row("a"), row("b")] }, p = phone(was);

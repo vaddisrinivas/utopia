@@ -49,7 +49,7 @@ Added on 28 Dec 2026: faults cured under the same words of the owner that this t
 | An app's tabs lose their icons in every language but English | `packages/core/chrome.tsx` | bug | a4a0383ec |
 | A screen that has not named itself yet shows its route's name in the top bar (also ADR 0178) | `src/app/_layout.tsx` | bug | 2430bcdfa |
 
-Tried and taken back: Utopia started again when the phone went light or dark (18eb2551b, taken back by f71879380), because a recording or a half-filled form could be lost.
+Tried and taken back: Utopia started again when the phone went light or dark (18eb2551b, taken back by f71879380), because a recording or a half-filled form could be lost. It follows now from outside the core (`src/shellui/useScheme.native.ts`): the next time Home is on screen, with nothing typed, running or held.
 
 A screen that fails is now caught by `src/shellui/Caught.tsx`, outside the core. What it says and offers can change without touching the core again.
 

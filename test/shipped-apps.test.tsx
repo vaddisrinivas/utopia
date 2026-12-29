@@ -40,16 +40,20 @@ async function open(copy: UtopiaPackage, before?: () => void) {
   return library.get("notes")!;
 }
 const moved = (p: UtopiaPackage) => p.description === file.description;
+/** The check loads its list with import(), which waits for vitest's main process: under a full run that took longer than the pause above. So what must come is waited for. */
+const comes = (what: () => boolean) => act(() => vi.waitFor(() => expect(what()).toBe(true), { timeout: 15_000, interval: 50 }));
 
 it("a shipped copy moves, with its data and its earlier yes", async () => {
-  expect(moved(await open(app(older)))).toBe(true);
+  await open(app(older));
+  await comes(() => moved(library.get("notes")!));
   expect(library.granted("notes")).toBe(true);
   expect(library.data("notes")).toMatchObject(data);
   expect(stayedBehind("notes")).toBe(false);
 });
 it.each([["a changed copy", () => ({ ...app(older), name: "Mine" })], ["a changed copy that claims the old rev", () => { const a = app(older); return { ...a, name: "Mine", utopia: { ...a.utopia, rev: rev(older) } }; }]])("%s stays, and is told of the newer one", async (_, copy) => {
   expect((await open(copy())).name).toBe("Mine");
-  expect(stayedBehind("notes")).toBe(true);
+  await comes(() => stayedBehind("notes"));
+  expect(library.get("notes")!.name).toBe("Mine"); // still, once the check is through
 });
 it("a signed copy from another publisher stays", async () => {
   expect(moved(await open(app(older), () => disk.set("utopia:signer:notes", "ab".repeat(32))))).toBe(false);

@@ -2,6 +2,7 @@
 // callers and by the assistant's tool loop. Limits live in the config doc under `agent` (config.write "agent.callsPerDay" etc.); nothing leaves the device.
 import { readConfig } from "./appsettingsConfig";
 import { spendOf } from "./spend";
+import { AWAY } from "./guard";
 import { hash32 } from "@utopia/util/hash";
 import { library } from "@utopia/util/libraryPort";
 import { tryParse } from "@utopia/util/json";
@@ -15,7 +16,6 @@ export type Entry = { at: number; who: string; cap: string; ok: boolean; why?: s
 const KEY = "utopia:agentlog", MAX = 200, DAY = 86_400_000;
 const rules = (): Rules => (readConfig("agent") as Rules | undefined) ?? {};
 const READS = /^(data\.(read|query|aggregate)|file\.read|config\.read)$|\.(read|get|list|search|find|query)$/;
-const RISKY = /delete|remove|clear|reset|wipe|erase/i;
 const glob = (p: string, cap: string) => p === "*" || p === cap || (p.endsWith("*") && cap.startsWith(p.slice(0, -1)));
 
 /** The audit trail, newest first (last 200, this device only). */
@@ -77,7 +77,7 @@ export function agentDeny(cap: string, unattended: boolean, now = Date.now(), ow
   const r = rules();
   if (own?.callsPerDay !== undefined && usedToday((who) => who === own.who, now) >= own.callsPerDay) return "This agent has reached its limit for today.";
   const mine = own ? granted.get(own.who) ?? [] : [];
-  if (unattended && !(READS.test(cap) || (r.unattended ?? []).some((p) => glob(p, cap)) || mine.some((p) => glob(p, cap))) || (unattended && RISKY.test(cap)))
+  if (unattended && !(READS.test(cap) || (r.unattended ?? []).some((p) => glob(p, cap)) || mine.some((p) => glob(p, cap))) || (unattended && AWAY.test(cap)))
     return `${cap} needs your OK: it can't run unattended. Allow it in Settings → agent → unattended, or run it yourself.`;
   if (usedToday(() => true, now) >= (r.callsPerDay ?? 500)) return "The assistant has reached today's limit. Raise agent.callsPerDay to continue.";
   return overSpent(now);

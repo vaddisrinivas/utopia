@@ -302,11 +302,10 @@ toggle button={"id":"s1","v":true} native=[["haptic",null]]
 unlock button={} native=[["unlock",null]]
   /$open = true
 
-## expressions ×46
+## expressions ×45
 {"@call":"and","args":{"values":[{"@call":…#e51488f38a → false
 {"@call":"and","args":{"values":[{"@call":…#4764c6c487 → false
 {"@call":"and","args":{"values":[{"@path":…#42fc519392 → false
-{"@call":"and","args":{"values":[{"@path":…#e2fe0017ef → false
 {"@call":"barcode","args":{"kind":"code128…#18cb11080e → ""
 {"@call":"concat","args":{"values":["# Coi…#4aebceeb7b → "# Coin Collection\n\n- Morgan dollar\n- Silve…#e879928e1a
 {"@call":"concat","args":{"values":["Coin …#5bc25985fd → "Coin Collection\n• Morgan dollar\n• Silver Ea…#5be72d6250

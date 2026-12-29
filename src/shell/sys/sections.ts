@@ -46,7 +46,7 @@ export const settingsGroups = () => {
   return byCategory(all()).map((g) => ({ id: g.id, icon: g.icon, title: t(g.title), sub: NOW[g.id](), to: `/settings/g/${g.id}`, items: g.items.map((e) => ({ id: e.id, icon: e.icon, title: word(e.title), sub: word(e.summary), to: e.href ?? `/settings/${e.id}`, keywords: e.keywords })) }));
 };
 /** What the one box lists for a typed line: the settings (any section, any group) and the Add / Find / Scan actions, each once, from the same table as the groups. */
-export const settingsHits = (line: string) => search([...all().map((e) => ({ ...e, to: e.href ?? `/settings/${e.id}` })), ...ACTIONS], line).slice(0, 5).map((x) => ({ kind: "go" as const, to: x.to, icon: x.icon, label: word(x.title) }));
+export const settingsHits = (line: string) => search([...all().map((e) => ({ ...e, to: e.href ?? `/settings/${e.id}` })), ...ACTIONS].map((x) => ({ ...x, label: word(x.title), title: `${x.title} ${word(x.title)}` })), line).slice(0, 5).map((x) => ({ kind: "go" as const, to: x.to, icon: x.icon, label: x.label }));
 provide("sections", "Settings in three levels: the groups (icon, heading, one line of state, where they open), the sections of the group named by ?group= and every section flat, narrowed to the typed line (whole words, accents and case ignored)", (p) => {
   const groups = settingsGroups();
   return { groups: p?.group ? [] : groups.map(({ items: _, ...g }) => g), items: groups.find((g) => g.id === p?.group)?.items ?? [], logo: p?.group === "about" && isWeb() ? [{ url: `/brand/logo-write${theme.mode === "dark" ? "-dark" : ""}.svg` }] : [], version: p?.group === "about" ? [{ v: NOW.about() }] : [], flat: search(groups.flatMap((g) => g.items), q) };

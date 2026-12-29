@@ -56,7 +56,7 @@ const inUse = () => {
   const at = (t: number) => (t ? w("last synced {p1}", { p1: moment(t) }) : w("not synced yet")), name = ls().getItem("utopia:folderName");
   if (library.syncConfig()?.relay === "google") return { mode: "google", text: w("Your Google account, {p1}", { p1: at(library.syncedAt()) }) };
   if (library.syncConfig()) return { mode: "relay", text: `${w("All your devices")}, ${at(library.syncedAt())}${library.syncedVia() ? ` (${w("by {via}", { via: library.syncedVia() })})` : ""}` };
-  if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? dav()!.connector?.name ?? "WebDAV" : "Folder"} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
+  if (dav() || name) return { mode: "folder", text: `${driveOn() || drimeOn() ? name : `${dav() ? dav()!.connector?.name ?? "WebDAV" : w("Folder")} ${name ?? ""}`.trim()}, ${at(library.folderAt())}` };
   return { mode: "device", text: w("This device only: sync is off, nothing has left it") };
 };
 

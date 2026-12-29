@@ -87,6 +87,7 @@ it("the question comes every round at first and at most once a day later", () =>
   expect(dueOrder([open[1]], at + 60_000)?.order).toBe("y");
   const old = [{ ...open[1], asked: at + 60 * day }];
   expect([dueOrder(old, at + 60 * day + 36e5), dueOrder(old, at + 61 * day)?.order]).toEqual([undefined, "y"]);
+  expect(dueOrder([{ ...open[1], asked: at + 60 * day }], at + 36e5)?.order, "asked under a clock that was ahead").toBe("y");
   expect(dueOrder([], at)).toBeUndefined();
 });
 it("a report is taken only from the person it names", async () => {

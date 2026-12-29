@@ -186,3 +186,13 @@ describe("nothing the file said is thrown away", () => {
   });
   it("a clean row has no sidecar", () => expect(toImport(habits, undefined, "habits", [{ name: "x", streak: 2 }]).items[0].$raw).toBeUndefined());
 });
+describe("tables from other places", () => {
+  it("reads a file whose cells are parted by ; or that starts with Excel's sep= line", () => {
+    const l = { ...habits, utopia: { ...habits.utopia } };
+    expect(parseImport(l, undefined, "habits", "name;streak\nBread;2,5").items[0]).toMatchObject({ name: "Bread", streak: 2.5 });
+    expect(proposeApp("a;b\n1;2", "x").spec.fields.map((f) => f.key)).toEqual(["a", "b"]);
+    expect(parseCsvRows("sep=;\na;b\n1;2")).toEqual([{ a: "1", b: "2" }]);
+  });
+  it("keeps both of two columns with one name", () => expect(parseCsvRows("a,a\n1,2")).toEqual([{ a: "1", "a 2": "2" }]));
+  it("a written-out entity in an Apple note stays as written, a numbered one is its letter", () => expect(parseAppleNotes("<div>T</div><div>a &amp;lt; b &#8217;</div>")[0].text).toBe("a &lt; b ’"));
+});

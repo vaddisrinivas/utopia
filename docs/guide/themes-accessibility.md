@@ -14,12 +14,12 @@ Make Utopia look and feel the way you want. Appearance changes colour, spacing a
 
 Open **Settings → Appearance** (under *You*).
 
-- **Match device, Light or Dark.** Match device follows your phone or computer each time Utopia opens.
+- **Match device, Light or Dark.** Match device follows your phone or computer each time Utopia opens. On a phone that changes while Utopia is open, it follows the next time you are on Home and nothing is running.
 - **Accent colour.** Pick Default, Blue, Violet, Teal, Green, Amber, Rose, Slate, or **Match wallpaper**. The accent colours buttons, selected items, links and icons. Every accent is adjusted to stay readable in light and dark. **Match wallpaper** takes the colour from your [home background](home.md) when it is a colour. With no colour background, it uses the default accent.
 - **Density.** **Comfortable** or **Compact**. Compact tightens spacing across the whole shell.
 - **Font.** **System**, **Serif** or **Mono**. These are fonts already on your device, so nothing is downloaded.
 
-- **Theme pack.** A pack is one JSON file with light and dark colours, an accent, corner sizes, density, a font and, if you like, `"depth": true` (Cards tip a little under the pointer or the phone's tilt; never with Reduce Motion). Paste it under **Theme pack** and tap **Install and use**; **None** goes back to the built-in look. Your own accent, density or font choice below still wins over a pack's. Utopia refuses a pack whose text is hard to read (under 4.5:1). Remove a pack with its **Remove** button.
+- **Theme pack.** Utopia brings twelve bold ones, each with a light and a dark side: Green screen, Two-ink print, Loud newspaper, Neon sunset, Deep trench, Painted truck, Squiggle party, Drafting table, Candy counter, Grey page, Wedding silk and Night market. Tap one to use it, **None** to go back. You can also add your own: a pack is one JSON file with light and dark colours, an accent, corner sizes, density, a font and, if you like, `"depth": true` (Cards tip a little under the pointer or the phone's tilt; never with Reduce Motion). Paste it under **Theme pack** and tap **Install and use**. Your own accent, density or font choice below still wins over a pack's. Utopia refuses a pack whose text is hard to read (under 4.5:1). Remove a pack with its **Remove** button.
 
 ```json
 { "id": "ocean", "name": "Ocean", "accent": "#0ea5a0",
@@ -29,7 +29,7 @@ Open **Settings → Appearance** (under *You*).
   "font": { "family": "Georgia" } }
 ```
 
-Colour names are the ones in the built-in palettes (`bg`, `surface`, `raised`, `border`, `text`, `muted`, `accent`, `accentText`, `danger`, `good`, `warn`, `scrim`, `series`). Anything you leave out stays as it is. A font is either a name already on the device, or `{ "family": "Fancy", "file": "https://example.org/fancy.ttf" }`: Utopia downloads the font file once and draws in the system font until it arrives. The built-in accents, fonts and densities are the same kind of data a pack can choose from.
+Colour names are the ones in the built-in palettes (`bg`, `surface`, `raised`, `border`, `text`, `muted`, `accent`, `accentText`, `danger`, `good`, `warn`, `scrim`, `series`). Anything you leave out stays as it is. A pack may also have a `look` with page gradients (`ambient`), card shadows (`elevation`), the shape of icon tiles (`icon`) and heavier or capital lettering (`type`), for example `"look": { "icon": { "radius": 0 }, "type": { "label": { "upper": 1 } } }`. A mode with page gradients needs its own `bg`, `surface`, `raised` and `text`. High contrast and e-ink leave that part out. A font is either a name already on the device, or `{ "family": "Fancy", "file": "https://example.org/fancy.ttf" }`: Utopia downloads the font file once and draws in the system font until it arrives. The built-in accents, fonts and densities are the same kind of data a pack can choose from.
 
 Changing any of these reloads Utopia, so the new look is there from the first screen with no flash.
 

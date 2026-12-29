@@ -38,6 +38,14 @@
   "actions": {
    "new_rule": [
     {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/ui/said",
+     "to": ""
+    },
+    {
      "set": "/ui/draft",
      "to": {
       "name": "",
@@ -70,39 +78,91 @@
      ],
      "else": [
       {
-       "add": "/rules",
-       "top": true,
-       "item": {
-        "name": {
-         "@path": "/ui/draft/name"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/rules",
+         "top": true,
+         "item": {
+          "name": {
+           "@path": "/ui/draft/name"
+          },
+          "when": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/draft/when"
+            }
+           }
+          },
+          "detail": {
+           "@path": "/ui/draft/detail"
+          },
+          "cond": {
+           "@path": "/ui/draft/cond"
+          },
+          "then": {
+           "@path": "/ui/draft/then"
+          },
+          "perms": "Asks you first: new rules wait for your OK",
+          "enabled": false,
+          "runs": 0
+         }
         },
-        "when": {
-         "@call": "first",
-         "args": {
-          "value": {
-           "@path": "/ui/draft/when"
+        {
+         "back": true
+        },
+        {
+         "toast": "Rule saved, off until you turn it on"
+        }
+       ],
+       "else": [
+        {
+         "patch": "/rules",
+         "id": {
+          "@path": "/ui/editing"
+         },
+         "with": {
+          "name": {
+           "@path": "/ui/draft/name"
+          },
+          "detail": {
+           "@path": "/ui/draft/detail"
+          },
+          "cond": {
+           "@path": "/ui/draft/cond"
+          },
+          "then": {
+           "@path": "/ui/draft/then"
+          },
+          "when": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/draft/when"
+            }
+           }
           }
          }
         },
-        "detail": {
-         "@path": "/ui/draft/detail"
+        {
+         "set": "/ui/editing",
+         "to": ""
         },
-        "cond": {
-         "@path": "/ui/draft/cond"
+        {
+         "back": true
         },
-        "then": {
-         "@path": "/ui/draft/then"
-        },
-        "perms": "Asks you first: new rules wait for your OK",
-        "enabled": false,
-        "runs": 0
-       }
-      },
-      {
-       "back": true
-      },
-      {
-       "toast": "Rule saved, off until you turn it on"
+        {
+         "toast": "Rule changed"
+        }
+       ]
       }
      ]
     }
@@ -216,6 +276,9 @@
        "args": {
         "value": "${/$event/name} ran"
        }
+      },
+      "body": {
+       "@path": "/$event/then"
       }
      }
     },
@@ -466,6 +529,74 @@
     {
      "go": "history"
     }
+   ],
+   "edit_rule": [
+    {
+     "set": "/ui/row",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/rules"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/row/id"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/editing",
+       "to": {
+        "@path": "/ui/row/id"
+       }
+      },
+      {
+       "set": "/ui/said",
+       "to": ""
+      },
+      {
+       "set": "/ui/draft",
+       "to": {
+        "name": {
+         "@path": "/ui/row/name"
+        },
+        "detail": {
+         "@path": "/ui/row/detail"
+        },
+        "cond": {
+         "@path": "/ui/row/cond"
+        },
+        "then": {
+         "@path": "/ui/row/then"
+        },
+        "when": [
+         {
+          "@path": "/ui/row/when"
+         }
+        ]
+       }
+      },
+      {
+       "go": "new"
+      }
+     ]
+    }
    ]
   },
   "lists": {
@@ -682,7 +813,16 @@
       {
        "id": "b_more_t",
        "component": "Text",
-       "text": "Details"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/ui/more"
+         },
+         "then": "Less",
+         "else": "Details"
+        }
+       }
       },
       {
        "id": "b_more",
@@ -720,6 +860,7 @@
        "children": [
         "rr_n",
         "rr_d",
+        "rr_t",
         "rr_p",
         "rr_b",
         "rr_b2"
@@ -759,6 +900,45 @@
         }
        },
        "variant": "caption"
+      },
+      {
+       "id": "rr_t",
+       "component": "Text",
+       "variant": "caption",
+       "visible": {
+        "@path": "/ui/more"
+       },
+       "text": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          "Then: ",
+          {
+           "@path": "then"
+          },
+          " · ran ",
+          {
+           "@path": "runs"
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "runs"
+              },
+              "b": 1
+             }
+            },
+            "then": " time",
+            "else": " times"
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "rr_p",
@@ -812,7 +992,8 @@
        "component": "Row",
        "children": [
         "rr_run",
-        "rr_dry"
+        "rr_dry",
+        "rr_ed"
        ],
        "align": "center"
       },
@@ -822,6 +1003,7 @@
        "children": [
         "rr_up",
         "rr_dn",
+        "rr_dup",
         "rr_rm"
        ],
        "align": "center"
@@ -888,12 +1070,35 @@
           }
          }
         }
+       },
+       "visible": {
+        "@path": "/ui/more"
        }
       },
       {
        "id": "rr_dry_t",
        "component": "Text",
        "text": "Dry run"
+      },
+      {
+       "id": "rr_ed",
+       "component": "Button",
+       "child": "rr_ed_t",
+       "action": {
+        "event": {
+         "name": "edit_rule",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rr_ed_t",
+       "component": "Text",
+       "text": "Edit"
       },
       {
        "id": "rr_dry",
@@ -1173,7 +1378,8 @@
        "plan": "",
        "said": "",
        "last": "",
-       "more": false
+       "more": false,
+       "editing": ""
       }
      }
     }
@@ -1275,9 +1481,23 @@
        "id": "hr_n",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${rule} · ${at}"
+         "values": [
+          {
+           "@path": "rule"
+          },
+          " · ",
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "at"
+            },
+            "format": "EEE, MMM d"
+           }
+          }
+         ]
         }
        }
       },
@@ -1353,7 +1573,21 @@
       {
        "id": "title",
        "component": "Text",
-       "text": "# New rule",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/ui/editing"
+           }
+          }
+         },
+         "then": "# New rule",
+         "else": "# Edit rule"
+        }
+       },
        "weight": 1
       },
       {

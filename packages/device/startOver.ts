@@ -10,13 +10,13 @@ import { homeStore } from "@utopia/sync/sealed";
 import { openFolder } from "@utopia/sync/store";
 import { blobHome, kept, named } from "./mediaStore";
 import { openRows } from "@utopia/sync/clashseal";
-import { keepBack, MIDWAY } from "@utopia/sync/hold";
+import { heldApps, heldText, keepBack, MIDWAY } from "@utopia/sync/hold";
 import { deviceName } from "@utopia/runtime/descriptor";
 import { load, take, type Unsent } from "@utopia/runtime/session/crdt";
 import { openDelta } from "@utopia/runtime/session/deltas";
 import { newCode, open, openFor, space2, type Io } from "@utopia/runtime/session/sync";
 import { canon, tryParse } from "@utopia/util/json";
-import { UserError } from "@utopia/util/say";
+import { UserError, w } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
 
 /**
@@ -184,7 +184,10 @@ export async function bringOver(): Promise<boolean> {
   const all = (library.nearWire() as { crdt: [[Cells]] }).crdt, typed = tryParse<{ cells?: Unsent[] }>(ls().getItem("utopia:unsent"), {}).cells ?? [];
   const had = tryParse<{ at: string; mine: Own } | null>(ls().getItem(OWN), null), mine: Own = had?.at === codeMark(c.code) ? had.mine : {}, over: Own = {}; // from a try the app was closed in: the library no longer has them, or not all
   const put = (to: Own, r: string, k: string, x: Unsent[2]) => { if (x) (to[r] ??= [{}])[0][k] = x; };
-  for (const [r, k, was, stamp] of typed) { const x = all[0][0].j?.[0][r]?.[0][k]; if (x?.[1] === stamp) { put(mine, r, k, x); put(over, r, k, was); } }
+  const own = all[0][0], at = (c: Cells, r: string, k: string) => c.j?.[0][r]?.[0][k], lies = theirs.getMergeableContent()[0][0] as unknown as Cells;
+  // A lock the others turned off, which is only wrapped anew here: nobody typed that. Sealed later than that, the app was locked again here, and its lock goes along (what is sealed isn't among `typed`, so its own stamp says it). Sealed later for another reason, or with nothing stored to tell by, the lock comes back too: the safe side.
+  const off = (r: string, k: string, was: Unsent[2]) => { const x = was?.[0] != null && r === '["locks"]' ? at(lies, r, k) : undefined, data = at(own, '["data"]', k.split("#")[0]!); return x?.[0] === null && data?.[0] != null && !(data[0].startsWith('{"$sealed"') && data[1] > x[1]); };
+  for (const [r, k, was, stamp] of typed) { if (off(r, k, was)) { delete own.j?.[0][r]?.[0][k]; continue; } const x = at(own, r, k); if (x?.[1] === stamp) { put(mine, r, k, x); put(over, r, k, was); } }
   ls().setItem(OWN, JSON.stringify({ at: codeMark(c.code), mine }));
   keepBack(theirs, all, undefined, undefined, "came"); // everything first, mine too: if the app stops here, nothing is gone
   ls().setItem("utopia:crdt", JSON.stringify(theirs.getMergeableContent()));
@@ -192,7 +195,12 @@ export async function bringOver(): Promise<boolean> {
   library.nearTake({ crdt: [[{ j: [mine] }], [{}], 1] }, false, [[{ j: [over] }], [{}], 1]); // over the very text that is there, it is an ordinary edit
   ls().removeItem(SORT);
   ls().removeItem(OWN); // last: until then a second try needs them
-  return library.sync();
+  return library.sync().finally(sayHeld);
+}
+/** A locked app shows only what the others have, and nothing in it says that more waits: the inbox does, with the app's name and no more. */
+function sayHeld() {
+  const names = heldApps(true).map((id) => library.get(id)?.name ?? id).join(", "), title = `${w("**Changes held back**").replaceAll("*", "")}: ${names}`;
+  if (names) { library.dropNotes("heldChanges"); library.note({ app: "utopia", key: "heldChanges", title, body: heldText() }); } // device.ts takes it away once nothing waits
 }
 /** Lets one of the kept devices in on the new list; `request` is its id in `asks(c)`. Returns the line with the number to compare. */
 export async function letOver(id: string, request: string): Promise<string> {

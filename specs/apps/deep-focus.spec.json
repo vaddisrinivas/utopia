@@ -388,7 +388,7 @@
      }
     }
    },
-   "/view/label": {
+   "/view/label0": {
     "@call": "if",
     "args": {
      "condition": {
@@ -430,6 +430,47 @@
        },
        "else": "Ready when you are"
       }
+     }
+    }
+   },
+   "/view/label": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/mode"
+       },
+       "b": "paused"
+      }
+     },
+     "then": {
+      "@call": "concat",
+      "args": {
+       "values": [
+        "Paused · ",
+        {
+         "@call": "round",
+         "args": {
+          "value": {
+           "@call": "div",
+           "args": {
+            "a": {
+             "@path": "/ui/left"
+            },
+            "b": 60
+           }
+          },
+          "digits": 0
+         }
+        },
+        " min left"
+       ]
+      }
+     },
+     "else": {
+      "@path": "/view/label0"
      }
     }
    },
@@ -567,6 +608,26 @@
       "apart": true
      }
     }
+   },
+   "/view/len": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@path": "/ui/len"
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@path": "/ui/len"
+     },
+     "else": {
+      "@path": "/cfg/mins"
+     }
+    }
    }
   },
   "actions": {
@@ -574,6 +635,18 @@
     {
      "set": "/ui/mode",
      "to": "focus"
+    },
+    {
+     "set": "/ui/len",
+     "to": {
+      "@call": "add",
+      "args": {
+       "a": {
+        "@path": "/cfg/mins"
+       },
+       "b": 0
+      }
+     }
     },
     {
      "set": "/ui/end",
@@ -640,11 +713,33 @@
        "top": true,
        "item": {
         "date": {
-         "@call": "today",
-         "args": {}
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/ui/end"
+            }
+           }
+          },
+          "then": {
+           "@call": "today",
+           "args": {}
+          },
+          "else": {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "/ui/end"
+            },
+            "format": "yyyy-MM-dd"
+           }
+          }
+         }
         },
         "mins": {
-         "@path": "/cfg/mins"
+         "@path": "/view/len"
         },
         "tag": {
          "@path": "/view/tag"
@@ -868,195 +963,304 @@
    "finish": [
     {
      "if": {
-      "@call": "eq",
+      "@call": "or",
       "args": {
-       "a": {
-        "@path": "/ui/mode"
-       },
-       "b": "focus"
+       "values": [
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/mode"
+          },
+          "b": "focus"
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/mode"
+          },
+          "b": "paused"
+         }
+        }
+       ]
       }
      },
      "then": [
       {
-       "add": "/sessions",
-       "top": true,
-       "item": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "mins": {
-         "@path": "/cfg/mins"
-        },
-        "tag": {
-         "@path": "/view/tag"
-        },
-        "task": {
-         "@path": "/view/curName"
-        },
-        "note": {
-         "@path": "/draft/note"
-        }
-       }
-      },
-      {
-       "reset": "/draft"
-      },
-      {
        "if": {
-        "@call": "not",
+        "@call": "eq",
         "args": {
-         "value": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/ui/task"
-           }
-          }
-         }
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "focus"
         }
        },
        "then": [
         {
-         "each": {
-          "@call": "filter",
+         "set": "/ui/left",
+         "to": {
+          "@call": "dateDiff",
           "args": {
-           "list": {
-            "@path": "/view/counted"
+           "from": {
+            "@call": "now",
+            "args": {}
            },
-           "where": {
-            "id": {
-             "@path": "/ui/task"
-            }
-           }
+           "to": {
+            "@path": "/ui/end"
+           },
+           "unit": "seconds"
           }
-         },
-         "do": [
-          {
-           "call": "count_add",
-           "args": {
-            "id": {
-             "@path": "/$event/item/id"
-            },
-            "n": 1
-           }
-          }
-         ]
+         }
         }
        ]
       },
       {
-       "inc": "/ui/party"
-      },
-      {
-       "inc": "/ui/round"
-      },
-      {
-       "native": "haptic"
+       "set": "/ui/ran",
+       "to": {
+        "@call": "round",
+        "args": {
+         "value": {
+          "@call": "div",
+          "args": {
+           "a": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/view/len"
+               },
+               "b": 60
+              }
+             },
+             "b": {
+              "@path": "/ui/left"
+             }
+            }
+           },
+           "b": 60
+          }
+         },
+         "digits": 0
+        }
+       }
       },
       {
        "if": {
-        "@call": "gt",
+        "@call": "lt",
         "args": {
          "a": {
-          "@path": "/ui/round"
-         },
-         "b": {
           "@call": "sub",
           "args": {
            "a": {
-            "@path": "/cfg/every"
+            "@call": "mul",
+            "args": {
+             "a": {
+              "@path": "/view/len"
+             },
+             "b": 60
+            }
            },
-           "b": 1
+           "b": {
+            "@path": "/ui/left"
+           }
           }
-         }
+         },
+         "b": 60
         }
        },
        "then": [
         {
-         "set": "/ui/long",
-         "to": true
-        },
-        {
-         "set": "/ui/end",
-         "to": {
-          "@call": "addSeconds",
-          "args": {
-           "seconds": {
-            "@call": "mul",
-            "args": {
-             "a": {
-              "@path": "/cfg/long"
-             },
-             "b": 60
-            }
-           }
-          }
-         }
-        },
-        {
-         "native": "speak",
-         "args": {
-          "@call": "formatString",
-          "args": {
-           "value": "Round ${/ui/round} done. Long break, ${/cfg/long} minutes."
-          }
-         }
+         "toast": "Less than a minute: nothing to log yet"
         }
        ],
        "else": [
         {
-         "set": "/ui/long",
-         "to": false
+         "add": "/sessions",
+         "top": true,
+         "item": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "mins": {
+           "@path": "/ui/ran"
+          },
+          "tag": {
+           "@path": "/view/tag"
+          },
+          "task": {
+           "@path": "/view/curName"
+          },
+          "note": {
+           "@path": "/draft/note"
+          }
+         }
         },
         {
-         "set": "/ui/end",
-         "to": {
-          "@call": "addSeconds",
+         "reset": "/draft"
+        },
+        {
+         "if": {
+          "@call": "not",
           "args": {
-           "seconds": {
-            "@call": "mul",
+           "value": {
+            "@call": "isEmpty",
             "args": {
-             "a": {
-              "@path": "/cfg/brk"
-             },
-             "b": 60
+             "value": {
+              "@path": "/ui/task"
+             }
             }
            }
           }
+         },
+         "then": [
+          {
+           "each": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/counted"
+             },
+             "where": {
+              "id": {
+               "@path": "/ui/task"
+              }
+             }
+            }
+           },
+           "do": [
+            {
+             "call": "count_add",
+             "args": {
+              "id": {
+               "@path": "/$event/item/id"
+              },
+              "n": 1
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "inc": "/ui/party"
+        },
+        {
+         "inc": "/ui/round"
+        },
+        {
+         "native": "haptic"
+        },
+        {
+         "if": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@path": "/ui/round"
+           },
+           "b": {
+            "@call": "sub",
+            "args": {
+             "a": {
+              "@path": "/cfg/every"
+             },
+             "b": 1
+            }
+           }
+          }
+         },
+         "then": [
+          {
+           "set": "/ui/long",
+           "to": true
+          },
+          {
+           "set": "/ui/end",
+           "to": {
+            "@call": "addSeconds",
+            "args": {
+             "seconds": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/cfg/long"
+               },
+               "b": 60
+              }
+             }
+            }
+           }
+          },
+          {
+           "native": "speak",
+           "args": {
+            "@call": "formatString",
+            "args": {
+             "value": "Round ${/ui/round} done. Long break, ${/cfg/long} minutes."
+            }
+           }
+          }
+         ],
+         "else": [
+          {
+           "set": "/ui/long",
+           "to": false
+          },
+          {
+           "set": "/ui/end",
+           "to": {
+            "@call": "addSeconds",
+            "args": {
+             "seconds": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@path": "/cfg/brk"
+               },
+               "b": 60
+              }
+             }
+            }
+           }
+          },
+          {
+           "native": "speak",
+           "args": {
+            "@call": "formatString",
+            "args": {
+             "value": "Nice. Round ${/ui/round} of ${/cfg/every}. Break for ${/cfg/brk}."
+            }
+           }
+          }
+         ]
+        },
+        {
+         "set": "/ui/mode",
+         "to": "break"
+        },
+        {
+         "native": "notify",
+         "args": {
+          "cancel": "block"
          }
         },
         {
-         "native": "speak",
+         "native": "notify",
          "args": {
-          "@call": "formatString",
-          "args": {
-           "value": "Nice. Round ${/ui/round} of ${/cfg/every}. Break for ${/cfg/brk}."
-          }
+          "title": "🎯 Break over",
+          "body": "Ready for the next block?",
+          "at": {
+           "@path": "/ui/end"
+          },
+          "id": "rest"
          }
         }
        ]
-      },
-      {
-       "set": "/ui/mode",
-       "to": "break"
-      },
-      {
-       "native": "notify",
-       "args": {
-        "cancel": "block"
-       }
-      },
-      {
-       "native": "notify",
-       "args": {
-        "title": "🎯 Break over",
-        "body": "Ready for the next block?",
-        "at": {
-         "@path": "/ui/end"
-        },
-        "id": "rest"
-       }
       }
      ],
      "else": [
@@ -1068,12 +1272,29 @@
    ],
    "stop": [
     {
+     "set": "/ui/wasMode",
+     "to": {
+      "@path": "/ui/mode"
+     }
+    },
+    {
      "set": "/ui/mode",
      "to": "idle"
     },
     {
      "set": "/ui/end",
      "to": ""
+    },
+    {
+     "if": {
+      "@path": "/ui/long"
+     },
+     "then": [
+      {
+       "set": "/ui/round",
+       "to": 0
+      }
+     ]
     },
     {
      "set": "/ui/long",
@@ -1096,7 +1317,22 @@
      "args": false
     },
     {
-     "toast": "Stopped — not logged"
+     "toast": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/wasMode"
+         },
+         "b": "break"
+        }
+       },
+       "then": "Break skipped",
+       "else": "Stopped — not logged"
+      }
+     }
     }
    ],
    "log": [
@@ -1266,6 +1502,40 @@
     },
     {
      "native": "haptic"
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/$event/done"
+          }
+         }
+        },
+        {
+         "@call": "eq",
+         "args": {
+          "a": {
+           "@path": "/ui/task"
+          },
+          "b": {
+           "@path": "/$event/id"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/task",
+       "to": ""
+      }
+     ]
     }
    ],
    "taskDel": [
@@ -1425,6 +1695,91 @@
        }
       }
      }
+    }
+   ],
+   "pause": [
+    {
+     "if": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/mode"
+       },
+       "b": "focus"
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/left",
+       "to": {
+        "@call": "dateDiff",
+        "args": {
+         "from": {
+          "@call": "now",
+          "args": {}
+         },
+         "to": {
+          "@path": "/ui/end"
+         },
+         "unit": "seconds"
+        }
+       }
+      },
+      {
+       "set": "/ui/mode",
+       "to": "paused"
+      },
+      {
+       "set": "/ui/end",
+       "to": ""
+      },
+      {
+       "native": "notify",
+       "args": {
+        "cancel": "block"
+       }
+      },
+      {
+       "native": "awake",
+       "args": false
+      }
+     ],
+     "else": [
+      {
+       "set": "/ui/end",
+       "to": {
+        "@call": "addSeconds",
+        "args": {
+         "seconds": {
+          "@path": "/ui/left"
+         }
+        }
+       }
+      },
+      {
+       "set": "/ui/mode",
+       "to": "focus"
+      },
+      {
+       "native": "awake"
+      },
+      {
+       "native": "notify",
+       "args": {
+        "title": "🎯 Focus block done",
+        "body": {
+         "@call": "formatString",
+         "args": {
+          "value": "${/cfg/mins} min of ${/view/tag}. Take ${/cfg/brk}."
+         }
+        },
+        "at": {
+         "@path": "/ui/end"
+        },
+        "id": "block"
+       }
+      }
+     ]
     }
    ]
   },
@@ -1756,7 +2111,11 @@
         ""
        ],
        "was": 0,
-       "std": {}
+       "std": {},
+       "len": 0,
+       "left": 0,
+       "ran": 0,
+       "wasMode": ""
       },
       "view": {},
       "tally": []
@@ -1770,12 +2129,12 @@
         "hero",
         "cd",
         "round",
+        "note",
         "btns",
         "party",
         "btns2",
         "pair",
         "stats",
-        "note",
         "tasks_h",
         "on",
         "task_add",
@@ -1874,6 +2233,31 @@
         "event": {
          "name": "timeup"
         }
+       },
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "neq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "idle"
+           }
+          },
+          {
+           "@call": "neq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "paused"
+           }
+          }
+         ]
+        }
        }
       },
       {
@@ -1897,6 +2281,7 @@
        "component": "Row",
        "children": [
         "b_go",
+        "b_pause",
         "b_stop",
         "b_fin"
        ],
@@ -1912,12 +2297,77 @@
          "name": "start"
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "idle"
+        }
+       }
       },
       {
        "id": "b_go_t",
        "component": "Text",
        "text": "▶ Focus"
+      },
+      {
+       "id": "b_pause",
+       "component": "Button",
+       "child": "b_pause_t",
+       "action": {
+        "event": {
+         "name": "pause"
+        }
+       },
+       "variant": "primary",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "focus"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "paused"
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "id": "b_pause_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/mode"
+           },
+           "b": "paused"
+          }
+         },
+         "then": "Go on",
+         "else": "Pause"
+        }
+       }
       },
       {
        "id": "b_stop",
@@ -1927,12 +2377,36 @@
         "event": {
          "name": "stop"
         }
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "idle"
+        }
        }
       },
       {
        "id": "b_stop_t",
        "component": "Text",
-       "text": "Stop"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "/ui/mode"
+           },
+           "b": "break"
+          }
+         },
+         "then": "Skip the break",
+         "else": "Stop, don't log"
+        }
+       }
       },
       {
        "id": "b_fin",
@@ -1941,6 +2415,31 @@
        "action": {
         "event": {
          "name": "finish"
+        }
+       },
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "focus"
+           }
+          },
+          {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "/ui/mode"
+            },
+            "b": "paused"
+           }
+          }
+         ]
         }
        }
       },
@@ -2004,7 +2503,20 @@
        "text": {
         "@path": "/view/pairNote"
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/$apps/focus-pomo-rounds/sessions"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "stats",
@@ -2050,7 +2562,16 @@
        "value": {
         "@path": "/draft/note"
        },
-       "placeholder": "Finish chapter 3 draft"
+       "placeholder": "Finish chapter 3 draft",
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ui/mode"
+         },
+         "b": "break"
+        }
+       }
       },
       {
        "id": "tasks_h",
@@ -2083,7 +2604,12 @@
         "@path": "/draft/tname"
        },
        "placeholder": "e.g. Outline talk",
-       "weight": 1
+       "weight": 1,
+       "onSubmit": {
+        "event": {
+         "name": "taskAdd"
+        }
+       }
       },
       {
        "id": "tadd",

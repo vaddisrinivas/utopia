@@ -257,6 +257,22 @@ describe("folder sync", () => {
     await s.remove(n);
     expect(await s.list()).not.toContain(n);
   });
+  it("a file somebody named with a bare % doesn't stop the folder from being listed", async () => {
+    vi.stubGlobal("fetch", async () => new Response("<d:multistatus><d:href>/Utopia/</d:href><d:href>/Utopia/100% mine.txt</d:href><d:href>/Utopia/a%20b.json</d:href></d:multistatus>", { status: 207 }));
+    expect(await davStore("https://dav.test/Utopia/").list()).toEqual(["100% mine.txt", "a b.json"]);
+  });
+  it("a media file the server can't give just now stops the move to readable files, which goes on later", async () => {
+    const { convert, sealedStore } = await import("@utopia/sync/sealed"), files = new Map<string, BodyInit>(), ok = dav(files), key = new Uint8Array(32).fill(7), b = new TextEncoder().encode("a song"), n = `f-audio-loop-${sum(b)}.mp3`;
+    let busy = false;
+    vi.stubGlobal("fetch", async (url: string | URL, init: RequestInit = {}) => (busy && !init.method && String(url).endsWith(".mp3") ? new Response(null, { status: 503 }) : ok(url, init)));
+    const s = davStore("https://dav.test/Utopia/");
+    await sealedStore(s, key).writeBytes(n, b, "audio/mpeg");
+    busy = true;
+    await expect(convert(s, key, true)).rejects.toThrow("503"); // counted as moved, it would stay sealed for good
+    busy = false;
+    expect(await convert(s, key, true)).toBe(1);
+    expect(await s.readBytes(n)).toEqual(b);
+  });
   it.each(stores)("a clean round trip through the %s store", async (_, open) => {
     const s = (await open())!, notes = { pages: [{ id: "1", t: "café ✓" }] }, money = { spent: [{ id: "x" }] };
     const a = await syncFolder(s, snap(["notes"], { notes }), null);

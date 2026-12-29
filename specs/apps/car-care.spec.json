@@ -11,6 +11,178 @@
  },
  "extras": {
   "computed": {
+   "/view/v": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "gt",
+      "args": {
+       "a": {
+        "@call": "count",
+        "args": {
+         "list": {
+          "@path": "/vehicles"
+         },
+         "where": {
+          "value": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/ui/v"
+            }
+           }
+          }
+         }
+        }
+       },
+       "b": 0
+      }
+     },
+     "then": {
+      "@call": "first",
+      "args": {
+       "value": {
+        "@path": "/ui/v"
+       }
+      }
+     },
+     "else": ""
+    }
+   },
+   "/view/one": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/v"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "@path": "/view/v"
+     },
+     "else": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/vehicles"
+           }
+          }
+         },
+         "b": 1
+        }
+       },
+       "then": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@path": "/vehicles"
+           },
+           "field": "value"
+          }
+         }
+        }
+       },
+       "else": ""
+      }
+     }
+    }
+   },
+   "/view/solo": {
+    "@call": "and",
+    "args": {
+     "values": [
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/services"
+          },
+          "above": {
+           "vehicle": ""
+          }
+         }
+        },
+        "b": 0
+       }
+      },
+      {
+       "@call": "eq",
+       "args": {
+        "a": {
+         "@call": "count",
+         "args": {
+          "list": {
+           "@path": "/fillups"
+          },
+          "above": {
+           "vehicle": ""
+          }
+         }
+        },
+        "b": 0
+       }
+      }
+     ]
+    }
+   },
+   "/view/car": {
+    "@call": "if",
+    "args": {
+     "condition": {
+      "@path": "/view/solo"
+     },
+     "then": "",
+     "else": {
+      "@path": "/view/one"
+     }
+    }
+   },
+   "/view/mySvc": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/services"
+     },
+     "where": {
+      "vehicle": {
+       "@path": "/view/v"
+      }
+     }
+    }
+   },
+   "/view/myFills": {
+    "@call": "filter",
+    "args": {
+     "list": {
+      "@path": "/fillups"
+     },
+     "where": {
+      "vehicle": {
+       "@path": "/view/v"
+      }
+     }
+    }
+   },
    "/view/services": {
     "@call": "sort",
     "args": {
@@ -27,26 +199,7 @@
        },
        "where": {
         "vehicle": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          }
-         }
+         "@path": "/view/v"
         }
        }
       }
@@ -54,25 +207,39 @@
     }
    },
    "/view/due": {
-    "@call": "filter",
+    "@call": "sort",
     "args": {
+     "by": "nextDate",
      "list": {
-      "@path": "/services"
-     },
-     "below": {
-      "nextDate": {
-       "@call": "addDays",
-       "args": {
-        "date": {
-         "@call": "today",
-         "args": {}
-        },
-        "days": 31
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "exclude",
+        "args": {
+         "list": {
+          "@path": "/view/mySvc"
+         },
+         "where": {
+          "closed": true
+         }
+        }
+       },
+       "below": {
+        "nextDate": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": 31
+         }
+        }
+       },
+       "above": {
+        "nextDate": ""
        }
       }
-     },
-     "above": {
-      "nextDate": ""
      }
     }
    },
@@ -87,26 +254,7 @@
        },
        "where": {
         "vehicle": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          }
-         }
+         "@path": "/view/car"
         }
        }
       }
@@ -125,26 +273,7 @@
        },
        "where": {
         "vehicle": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          }
-         }
+         "@path": "/view/car"
         }
        }
       }
@@ -175,53 +304,79 @@
     }
    },
    "/view/dueKm": {
-    "@call": "filter",
+    "@call": "if",
     "args": {
-     "list": {
-      "@call": "filter",
+     "condition": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/view/one"
+          }
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@path": "/view/solo"
+          }
+         }
+        }
+       ]
+      }
+     },
+     "then": {
+      "@call": "take",
       "args": {
        "list": {
         "@path": "/services"
        },
-       "where": {
-        "vehicle": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
+       "n": 0
+      }
+     },
+     "else": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@call": "filter",
+        "args": {
+         "list": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@path": "/services"
+           },
+           "where": {
+            "closed": true
            }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
+          }
+         },
+         "where": {
+          "vehicle": {
+           "@path": "/view/car"
           }
          }
         }
+       },
+       "below": {
+        "nextKm": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@path": "/view/s/odo"
+          },
+          "b": 500
+         }
+        }
+       },
+       "above": {
+        "nextKm": 0
        }
       }
-     },
-     "below": {
-      "nextKm": {
-       "@call": "add",
-       "args": {
-        "a": {
-         "@path": "/view/s/odo"
-        },
-        "b": 500
-       }
-      }
-     },
-     "above": {
-      "nextKm": 0
      }
     }
    },
@@ -253,7 +408,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/services"
+        "@path": "/view/mySvc"
        },
        "field": "cost"
       }
@@ -265,7 +420,7 @@
     "@call": "groupSum",
     "args": {
      "list": {
-      "@path": "/services"
+      "@path": "/view/mySvc"
      },
      "by": "name",
      "field": "cost"
@@ -297,26 +452,7 @@
          }
         },
         "vehicle": {
-         "@call": "if",
-         "args": {
-          "condition": {
-           "@call": "isEmpty",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          },
-          "then": "",
-          "else": {
-           "@call": "first",
-           "args": {
-            "value": {
-             "@path": "/ui/v"
-            }
-           }
-          }
-         }
+         "@path": "/view/v"
         }
        }
       }
@@ -330,7 +466,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/fillups"
+        "@path": "/view/myFills"
        },
        "field": "litres"
       }
@@ -345,7 +481,7 @@
       "@call": "sum",
       "args": {
        "list": {
-        "@path": "/fillups"
+        "@path": "/view/myFills"
        },
        "field": "cost"
       }
@@ -354,49 +490,54 @@
     }
    },
    "/view/s/avg_economy": {
-    "@call": "if",
+    "@call": "round",
     "args": {
-     "condition": {
-      "@call": "gt",
+     "value": {
+      "@call": "div",
       "args": {
        "a": {
-        "@call": "count",
+        "@call": "mul",
         "args": {
-         "list": {
-          "@path": "/fillups"
+         "a": {
+          "@call": "sum",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/view/myFills"
+             },
+             "above": {
+              "tripKm": 0
+             }
+            }
+           },
+           "field": "litres"
+          }
          },
-         "where": {
-          "full": true
-         }
+         "b": 100
         }
        },
-       "b": 0
-      }
-     },
-     "then": {
-      "@call": "round",
-      "args": {
-       "value": {
-        "@call": "avg",
+       "b": {
+        "@call": "sum",
         "args": {
          "list": {
           "@call": "filter",
           "args": {
            "list": {
-            "@path": "/fillups"
+            "@path": "/view/myFills"
            },
-           "where": {
-            "full": true
+           "above": {
+            "tripKm": 0
            }
           }
          },
-         "field": "economy"
+         "field": "tripKm"
         }
-       },
-       "digits": 2
+       }
       }
      },
-     "else": 0
+     "digits": 2
     }
    },
    "/view/s/avg_mpg": {
@@ -463,7 +604,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/fillups"
+      "@path": "/view/myFills"
      },
      "date": "day",
      "field": "cost",
@@ -474,7 +615,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/services"
+      "@path": "/view/mySvc"
      }
     }
    },
@@ -482,7 +623,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/fillups"
+      "@path": "/view/myFills"
      }
     }
    },
@@ -490,7 +631,7 @@
     "@call": "sum",
     "args": {
      "list": {
-      "@path": "/fillups"
+      "@path": "/view/myFills"
      },
      "field": "tripKm"
     }
@@ -499,7 +640,7 @@
     "@call": "daily",
     "args": {
      "list": {
-      "@path": "/services"
+      "@path": "/view/mySvc"
      },
      "date": "date",
      "field": "cost",
@@ -560,6 +701,41 @@
      },
      "else": 0
     }
+   },
+   "/view/before": {
+    "@call": "max",
+    "args": {
+     "list": {
+      "@call": "filter",
+      "args": {
+       "list": {
+        "@path": "/fillups"
+       },
+       "where": {
+        "vehicle": {
+         "@call": "first",
+         "args": {
+          "value": {
+           "@path": "/fdraft/vehicle"
+          }
+         }
+        }
+       },
+       "below": {
+        "odometer": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@path": "/fdraft/odometer"
+          },
+          "b": 0
+         }
+        }
+       }
+      }
+     },
+     "field": "odometer"
+    }
    }
   },
   "actions": {
@@ -581,13 +757,58 @@
     {
      "set": "/draft/vehicle",
      "to": {
-      "@path": "/ui/v"
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/one"
+         }
+        }
+       },
+       "then": [],
+       "else": [
+        {
+         "@path": "/view/one"
+        }
+       ]
+      }
      }
     },
     {
      "set": "/draft/km",
      "to": {
-      "@path": "/view/s/odo"
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/one"
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "/view/solo"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": 0,
+       "else": {
+        "@path": "/view/s/odo"
+       }
+      }
      }
     },
     {
@@ -678,6 +899,64 @@
            "@path": "/draft/notes"
           }
          }
+        },
+        {
+         "each": {
+          "@call": "exclude",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": {
+              "@path": "/services"
+             },
+             "where": {
+              "name": {
+               "@path": "/draft/name"
+              },
+              "vehicle": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@path": "/draft/vehicle"
+                }
+               }
+              }
+             },
+             "below": {
+              "date": {
+               "@path": "/draft/date"
+              }
+             }
+            }
+           },
+           "where": {
+            "closed": true
+           }
+          }
+         },
+         "do": [
+          {
+           "patch": "/services",
+           "id": {
+            "@path": "/$event/item/id"
+           },
+           "with": {
+            "closed": true
+           }
+          },
+          {
+           "native": "notify",
+           "args": {
+            "cancel": {
+             "@call": "formatString",
+             "args": {
+              "value": "svc-${/$event/item/id}"
+             }
+            }
+           }
+          }
+         ]
         }
        ],
        "else": [
@@ -929,7 +1208,23 @@
     {
      "set": "/fdraft/vehicle",
      "to": {
-      "@path": "/ui/v"
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/view/one"
+         }
+        }
+       },
+       "then": [],
+       "else": [
+        {
+         "@path": "/view/one"
+        }
+       ]
+      }
      }
     },
     {
@@ -939,19 +1234,94 @@
    "fsave": [
     {
      "if": {
-      "@call": "isEmpty",
+      "@call": "not",
       "args": {
        "value": {
-        "@path": "/fdraft/station"
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@path": "/fdraft/litres"
+         },
+         "b": 0
+        }
        }
       }
      },
      "then": [
       {
-       "toast": "Add the station"
+       "toast": "How many litres?"
       }
      ],
      "else": [
+      {
+       "if": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/fdraft/tripKm"
+            }
+           }
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/view/before"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "/fdraft/odometer"
+            },
+            "b": {
+             "@path": "/view/before"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": [
+        {
+         "set": "/fdraft/tripKm",
+         "to": {
+          "@call": "sub",
+          "args": {
+           "a": {
+            "@path": "/fdraft/odometer"
+           },
+           "b": {
+            "@path": "/view/before"
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/fdraft/station"
+         }
+        }
+       },
+       "then": [
+        {
+         "set": "/fdraft/station",
+         "to": "Fill-up"
+        }
+       ]
+      },
       {
        "if": {
         "@call": "isEmpty",
@@ -1226,6 +1596,14 @@
        }
       },
       {
+       "set": "/ui/v",
+       "to": [
+        {
+         "@path": "/ui/vname"
+        }
+       ]
+      },
+      {
        "set": "/ui/vname",
        "to": ""
       },
@@ -1329,6 +1707,265 @@
       }
      }
     }
+   ],
+   "again": [
+    {
+     "set": "/ui/s",
+     "to": {
+      "@call": "find",
+      "args": {
+       "list": {
+        "@path": "/services"
+       },
+       "id": {
+        "@path": "/$event/id"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/s/vehicle"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/v",
+       "to": [
+        {
+         "@path": "/ui/s/vehicle"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "reset": "/draft"
+    },
+    {
+     "set": "/ui/editing",
+     "to": ""
+    },
+    {
+     "set": "/draft/date",
+     "to": {
+      "@call": "today",
+      "args": {}
+     }
+    },
+    {
+     "set": "/draft/name",
+     "to": {
+      "@path": "/ui/s/name"
+     }
+    },
+    {
+     "set": "/draft/vehicle",
+     "to": [
+      {
+       "@path": "/ui/s/vehicle"
+      }
+     ]
+    },
+    {
+     "set": "/draft/km",
+     "to": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "/view/one"
+               }
+              }
+             },
+             {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@path": "/view/solo"
+               }
+              }
+             }
+            ]
+           }
+          },
+          {
+           "@call": "and",
+           "args": {
+            "values": [
+             {
+              "@call": "not",
+              "args": {
+               "value": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/ui/s/vehicle"
+                 }
+                }
+               }
+              }
+             },
+             {
+              "@call": "neq",
+              "args": {
+               "a": {
+                "@path": "/view/one"
+               },
+               "b": {
+                "@path": "/ui/s/vehicle"
+               }
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "then": 0,
+       "else": {
+        "@path": "/view/s/odo"
+       }
+      }
+     }
+    },
+    {
+     "set": "/draft/remind",
+     "to": {
+      "@call": "eq",
+      "args": {
+       "a": {
+        "@path": "/ui/s/remind"
+       },
+       "b": true
+      }
+     }
+    },
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/s/nextDate"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/nextDate",
+       "to": {
+        "@call": "addDays",
+        "args": {
+         "date": {
+          "@call": "today",
+          "args": {}
+         },
+         "days": {
+          "@call": "daysBetween",
+          "args": {
+           "from": {
+            "@path": "/ui/s/date"
+           },
+           "to": {
+            "@path": "/ui/s/nextDate"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "if": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/ui/s/nextKm"
+          },
+          "b": {
+           "@path": "/ui/s/km"
+          }
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/ui/s/km"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/draft/km"
+          },
+          "b": 0
+         }
+        }
+       ]
+      }
+     },
+     "then": [
+      {
+       "set": "/draft/nextKm",
+       "to": {
+        "@call": "add",
+        "args": {
+         "a": {
+          "@path": "/draft/km"
+         },
+         "b": {
+          "@call": "sub",
+          "args": {
+           "a": {
+            "@path": "/ui/s/nextKm"
+           },
+           "b": {
+            "@path": "/ui/s/km"
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    {
+     "go": "add"
+    }
    ]
   },
   "lists": {
@@ -1342,7 +1979,8 @@
     "nextDate": "date",
     "nextKm": "number",
     "remind": "bool",
-    "notes": "text"
+    "notes": "text",
+    "closed": "bool"
    },
    "fillups": {
     "station": "text",
@@ -1538,7 +2176,8 @@
        "fullOnly": false,
        "editing": "",
        "fediting": "",
-       "vname": ""
+       "vname": "",
+       "s": {}
       },
       "view": {}
      },
@@ -1634,12 +2273,93 @@
        "id": "tip",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "Odometer ${/view/s/odo} km. Mileage reminders count from the picked vehicle’s latest reading."
+         "condition": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/view/one"
+              }
+             }
+            },
+            {
+             "@call": "not",
+             "args": {
+              "value": {
+               "@path": "/view/solo"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": "Pick a vehicle to see what is due by its odometer.",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/view/car"
+             }
+            }
+           },
+           "then": {
+            "@call": "formatString",
+            "args": {
+             "value": "${/view/s/odo} km on the clock."
+            }
+           },
+           "else": {
+            "@call": "formatString",
+            "args": {
+             "value": "${/view/one}: ${/view/s/odo} km on the clock."
+            }
+           }
+          }
+         }
         }
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/services"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/fillups"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "stats",
@@ -1648,7 +2368,40 @@
         "st_count",
         "st_total",
         "st_due"
-       ]
+       ],
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/services"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/fillups"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
       },
       {
        "id": "st_count",
@@ -1664,7 +2417,8 @@
        "label": "Spent",
        "value": {
         "@path": "/view/s/svc_cost"
-       }
+       },
+       "currency": "auto"
       },
       {
        "id": "st_due",
@@ -1677,7 +2431,20 @@
       {
        "id": "due_card",
        "component": "Card",
-       "child": "due_body"
+       "child": "due_body",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/services"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "due_body",
@@ -1698,8 +2465,30 @@
        "id": "due_list",
        "component": "List",
        "children": {
-        "componentId": "drow",
         "path": "/view/due"
+       },
+       "item": {
+        "view": "drow"
+       },
+       "tap": false,
+       "primary": {
+        "label": "Done again",
+        "action": {
+         "event": {
+          "name": "again",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "${name} done again"
+         }
+        }
        }
       },
       {
@@ -1708,17 +2497,38 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "📅 ${name} · ${nextDate} · ${vehicle}"
+         "value": "**${name}** · ${formatDate(value: ${nextDate}, format: 'EEE, MMM d, yyyy')} · ${vehicle}"
         }
-       },
-       "variant": "caption"
+       }
       },
       {
        "id": "due_km",
        "component": "List",
        "children": {
-        "componentId": "krow",
         "path": "/view/dueKm"
+       },
+       "item": {
+        "view": "krow"
+       },
+       "tap": false,
+       "primary": {
+        "label": "Done again",
+        "action": {
+         "event": {
+          "name": "again",
+          "context": {
+           "id": {
+            "@path": "id"
+           }
+          }
+         }
+        },
+        "a11y": {
+         "@call": "formatString",
+         "args": {
+          "value": "${name} done again"
+         }
+        }
        }
       },
       {
@@ -1727,10 +2537,9 @@
        "text": {
         "@call": "formatString",
         "args": {
-         "value": "🛣 ${name} at ${nextKm} km · ${vehicle}"
+         "value": "**${name}** · at ${nextKm} km · ${vehicle}"
         }
-       },
-       "variant": "caption"
+       }
       },
       {
        "id": "due_none",
@@ -1760,7 +2569,21 @@
         "vchips",
         "vall"
        ],
-       "align": "center"
+       "align": "center",
+       "visible": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "length",
+          "args": {
+           "value": {
+            "@path": "/vehicles"
+           }
+          }
+         },
+         "b": 1
+        }
+       }
       },
       {
        "id": "vchips",
@@ -1797,6 +2620,39 @@
        "placeholder": "Find a service or station…",
        "value": {
         "@path": "/ui/q"
+       },
+       "visible": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/services"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/fillups"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
        }
       },
       {
@@ -1884,41 +2740,104 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@call": "or",
+          "@call": "eq",
+          "args": {
+           "a": {
+            "@path": "closed"
+           },
+           "b": true
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "concat",
           "args": {
            "values": [
             {
-             "@call": "not",
+             "@call": "if",
              "args": {
-              "value": {
+              "condition": {
                "@call": "isEmpty",
                "args": {
                 "value": {
                  "@path": "nextDate"
                 }
                }
+              },
+              "then": "",
+              "else": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 "Next: ",
+                 {
+                  "@call": "formatDate",
+                  "args": {
+                   "value": {
+                    "@path": "nextDate"
+                   },
+                   "format": "MMM d, yyyy"
+                  }
+                 }
+                ]
+               }
               }
              }
             },
             {
-             "@call": "gt",
+             "@call": "if",
              "args": {
-              "a": {
-               "@path": "nextKm"
+              "condition": {
+               "@call": "gt",
+               "args": {
+                "a": {
+                 "@path": "nextKm"
+                },
+                "b": 0
+               }
               },
-              "b": 0
+              "then": {
+               "@call": "concat",
+               "args": {
+                "values": [
+                 {
+                  "@call": "if",
+                  "args": {
+                   "condition": {
+                    "@call": "isEmpty",
+                    "args": {
+                     "value": {
+                      "@path": "nextDate"
+                     }
+                    }
+                   },
+                   "then": "Next: ",
+                   "else": " or "
+                  }
+                 },
+                 {
+                  "@path": "nextKm"
+                 },
+                 " km"
+                ]
+               }
+              },
+              "else": ""
+             }
+            },
+            {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "remind"
+              },
+              "then": " · 🔔",
+              "else": ""
              }
             }
            ]
           }
-         },
-         "then": {
-          "@call": "formatString",
-          "args": {
-           "value": "Next: ${nextDate} ${nextKm} km${if(condition: ${remind}, then: ' · 🔔', else: '')}"
-          }
-         },
-         "else": ""
+         }
         }
        },
        "variant": "caption"
@@ -1927,9 +2846,12 @@
        "id": "s_cost",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "formatCurrency",
         "args": {
-         "value": "${cost}"
+         "value": {
+          "@path": "cost"
+         },
+         "currency": "auto"
         }
        }
       },
@@ -2116,7 +3038,8 @@
        "label": "Fuel spend",
        "value": {
         "@path": "/view/s/fuel_cost"
-       }
+       },
+       "currency": "auto"
       },
       {
        "id": "fbtns",
@@ -2212,9 +3135,71 @@
        "id": "f_meta",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "${day} · ${odometer} km · ${vehicle}"
+         "values": [
+          {
+           "@call": "formatDate",
+           "args": {
+            "value": {
+             "@path": "day"
+            },
+            "format": "EEE, MMM d"
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "odometer"
+              },
+              "b": 0
+             }
+            },
+            "then": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               " · ",
+               {
+                "@path": "odometer"
+               },
+               " km"
+              ]
+             }
+            },
+            "else": ""
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "vehicle"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               " · ",
+               {
+                "@path": "vehicle"
+               }
+              ]
+             }
+            }
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -2249,9 +3234,118 @@
        "id": "f_eco",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "if",
         "args": {
-         "value": "${economy} L/100km"
+         "condition": {
+          "@call": "not",
+          "args": {
+           "value": {
+            "@call": "gt",
+            "args": {
+             "a": {
+              "@path": "economy"
+             },
+             "b": 0
+            }
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@call": "first",
+              "args": {
+               "value": {
+                "@path": "/settings/units"
+               }
+              }
+             },
+             "b": "us"
+            }
+           },
+           "then": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              {
+               "@call": "round",
+               "args": {
+                "value": {
+                 "@call": "div",
+                 "args": {
+                  "a": 235.215,
+                  "b": {
+                   "@path": "economy"
+                  }
+                 }
+                },
+                "digits": 1
+               }
+              },
+              " mpg"
+             ]
+            }
+           },
+           "else": {
+            "@call": "if",
+            "args": {
+             "condition": {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "first",
+                "args": {
+                 "value": {
+                  "@path": "/settings/units"
+                 }
+                }
+               },
+               "b": "uk"
+              }
+             },
+             "then": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@call": "round",
+                 "args": {
+                  "value": {
+                   "@call": "div",
+                   "args": {
+                    "a": 282.481,
+                    "b": {
+                     "@path": "economy"
+                    }
+                   }
+                  },
+                  "digits": 1
+                 }
+                },
+                " mpg"
+               ]
+              }
+             },
+             "else": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "economy"
+                },
+                " L/100km"
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
         }
        },
        "variant": "caption"
@@ -2805,25 +3899,12 @@
       {
        "id": "fin_station",
        "component": "TextField",
-       "label": "Station",
+       "label": "Station (optional)",
        "value": {
         "@path": "/fdraft/station"
        },
        "variant": "shortText",
-       "placeholder": "e.g. Shell North",
-       "@checks": [
-        {
-         "condition": {
-          "@call": "required",
-          "args": {
-           "value": {
-            "@path": "/fdraft/station"
-           }
-          }
-         },
-         "message": "Add the station"
-        }
-       ]
+       "placeholder": "e.g. Shell North"
       },
       {
        "id": "fin_vehicle",
@@ -2880,7 +3961,58 @@
        "value": {
         "@path": "/fdraft/tripKm"
        },
-       "variant": "number"
+       "variant": "number",
+       "placeholder": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/view/before"
+              },
+              "b": 0
+             }
+            },
+            {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/fdraft/odometer"
+              },
+              "b": {
+               "@path": "/view/before"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@call": "sub",
+             "args": {
+              "a": {
+               "@path": "/fdraft/odometer"
+              },
+              "b": {
+               "@path": "/view/before"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "else": "Worked out from the odometer"
+        }
+       }
       },
       {
        "id": "fin_full",
@@ -3025,25 +4157,12 @@
       {
        "id": "fin_station",
        "component": "TextField",
-       "label": "Station",
+       "label": "Station (optional)",
        "value": {
         "@path": "/fdraft/station"
        },
        "variant": "shortText",
-       "placeholder": "e.g. Shell North",
-       "@checks": [
-        {
-         "condition": {
-          "@call": "required",
-          "args": {
-           "value": {
-            "@path": "/fdraft/station"
-           }
-          }
-         },
-         "message": "Add the station"
-        }
-       ]
+       "placeholder": "e.g. Shell North"
       },
       {
        "id": "fin_vehicle",
@@ -3100,7 +4219,58 @@
        "value": {
         "@path": "/fdraft/tripKm"
        },
-       "variant": "number"
+       "variant": "number",
+       "placeholder": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "and",
+          "args": {
+           "values": [
+            {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/view/before"
+              },
+              "b": 0
+             }
+            },
+            {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "/fdraft/odometer"
+              },
+              "b": {
+               "@path": "/view/before"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "then": {
+          "@call": "concat",
+          "args": {
+           "values": [
+            {
+             "@call": "sub",
+             "args": {
+              "a": {
+               "@path": "/fdraft/odometer"
+              },
+              "b": {
+               "@path": "/view/before"
+              }
+             }
+            }
+           ]
+          }
+         },
+         "else": "Worked out from the odometer"
+        }
+       }
       },
       {
        "id": "fin_full",
@@ -3440,7 +4610,8 @@
       "nextDate": "2026-01-01",
       "nextKm": 0,
       "remind": false,
-      "notes": "x"
+      "notes": "x",
+      "closed": false
      }
     ],
     "fillups": [

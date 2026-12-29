@@ -1,5 +1,5 @@
 import "./nav";
-import * as Clipboard from "expo-clipboard";
+import { copyText } from "@utopia/native/copyText";
 import { BRAND } from "@utopia/util/brand";
 import { library } from "@utopia/device/device";
 import { byRecord } from "@utopia/sync/conflicts";
@@ -60,7 +60,7 @@ ops("sync", {
   check: ["Check whether the relay can be reached", "", async () => { const r = await library.probe(); return r ? (r.up ? w("Relay: reachable ({ms} ms)", { ms: r.ms }) : w("Relay: can't be reached")) : w("Relay: not checked"); }, "string"],
   copy: ["Copy sync diagnostics: states and counts only, no code, address, app name or data", "", async () => {
     const { all } = library.dataStates();
-    await Clipboard.setStringAsync(report({ state: all.state, why: all.why, on: !!library.syncConfig() || !!library.folderAt(), route: library.syncedVia(), pending: all.pending, conflicts: all.conflicts, apps: library.ids().length, diag: diag(), build: BRAND.name }));
+    await copyText(report({ state: all.state, why: all.why, on: !!library.syncConfig() || !!library.folderAt(), route: library.syncedVia(), pending: all.pending, conflicts: all.conflicts, apps: library.ids().length, diag: diag(), build: BRAND.name }));
     return w("Diagnostics copied. They hold no data and no codes.");
   }, "string"],
 });

@@ -1,6 +1,6 @@
 // Alarms that ring through the silent switch and Do Not Disturb where the system allows it (natives alarmSet, alarmCancel): AlarmKit on iPhone with iOS 26, the phone's alarm clock on Android
 // (modules/utopia-device), kept across a restart. Everywhere else it is a reminder (reminders.ts), and the answer's `mode` says which.
-import { UserError } from "@utopia/util/say";
+import { UserError, notAllowed } from "@utopia/util/say";
 import type { Call } from "./registry";
 import { alarmTurn, driver, shownFor } from "./deviceModule";
 import { isAndroid } from "@utopia/util/platform";
@@ -30,7 +30,7 @@ export const ops = {
     }
     if (isAndroid()) {
       const N = await import("expo-notifications");
-      if (!(await N.requestPermissionsAsync()).granted) throw new UserError("Notifications are turned off for Utopia in Settings"); // no notification, no sound
+      if (!(await N.requestPermissionsAsync()).granted) throw notAllowed("notifications"); // no notification, no sound
       if (can === "denied") { await N.requestExactAlarmPermissionsAsync(); throw new UserError("Turn on Alarms & reminders for Utopia, then set the alarm again"); }
     }
     await alarmTurn(() => m!.alarmSet(full(c.app, id), at, shownFor(c.app) ?? title, days.map((d) => d + 1)));

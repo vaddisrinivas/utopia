@@ -1,4 +1,4 @@
-import * as Clipboard from "expo-clipboard";
+import { copyText } from "@utopia/native/copyText";
 import { toast } from "@utopia/core/ui";
 import { myRelay } from "@utopia/runtime/connectors";
 import { library } from "@utopia/device/device";
@@ -36,7 +36,7 @@ ops("publish", {
   }],
   copy: ["Copy a published list's link", "id:string key:string f:string", async (a) => {
     const url = link(String(a.id), String(a.key), a.f as Format);
-    if (url) await Clipboard.setStringAsync(url).then(() => toast(w("Link copied — anyone with it can read this list")), () => toast(w("Couldn't copy the link")));
+    if (url) await copyText(url, w("Link copied — anyone with it can read this list"));
   }],
 });
 export const publish = system("publish", app);

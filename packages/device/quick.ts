@@ -4,6 +4,7 @@ import { secretId, shortId } from "@utopia/util/id";
 // Routines (modules/utopia-voice pushes them), and links. Each is a voice request (voice.ts), run as a tap on this device: a destructive
 // one still opens the confirm screen. Kept per device (`utopia:quick`), like reminders; never synced.
 import { link } from "@utopia/util/brand";
+import { inWords } from "@utopia/util/say";
 import type { Command } from "../../src/shell/commands";
 import { contributors, shortcutsOf, type Quick } from "@utopia/runtime/contributes";
 import { usable } from "@utopia/runtime/ran";
@@ -12,6 +13,7 @@ import { heldBy } from "@utopia/net/rules";
 import { library } from "./device";
 import { names, SHELL, voice, type VoiceAsk, type VoiceDone } from "./voice";
 import { ls } from "@utopia/util/store";
+import { canon } from "@utopia/util/json";
 
 export type { Quick };
 const KEY = "utopia:quick", TRUST = "utopia:quickKey", RAN = "utopia:quickRan";
@@ -44,7 +46,14 @@ export function addQuick(ask: VoiceAsk, label?: string): Quick {
   save([...quick(), q]);
   return q;
 }
-export const removeQuick = (key: string) => save(quick().filter((q) => q.key !== key));
+/** Removes one. Returns an Undo: the same one, key and all, in its place. */
+export function removeQuick(key: string) {
+  const was = quick(), at = was.findIndex((q) => q.key === key);
+  save(was.filter((q) => q.key !== key));
+  return () => { if (at >= 0) save([...quick().slice(0, at), was[at]!, ...quick().slice(at)]); };
+}
+/** The one that does what a widget's button says: two widgets may both have a "+1", each for its own app. */
+export const quickFor = (b: { label: string; app: string; action: string; args?: Record<string, string> }) => quick().find((q) => q.label === b.label && q.ask.app === b.app && q.ask.action === b.action && canon(q.ask.args ?? {}) === canon(b.args ?? {}));
 /** One by its key or its label as said. */
 export const quickOf = (said: string) => all().find((q) => [q.key, q.label, q.phrase].some((x) => x?.toLowerCase() === said.trim().toLowerCase()));
 
@@ -64,7 +73,7 @@ export const linkOf = (q: Quick) => {
 };
 
 /** Runs one as a tap here. `open` (a screen, or the confirm screen for a destructive one) is for the caller to show. */
-export const runQuick = (q: Quick): Promise<VoiceDone> => voice(q.ask, true).catch((e: Error) => ({ ok: false, text: e.message }));
+export const runQuick = (q: Quick): Promise<VoiceDone> => voice(q.ask, true).catch((e) => ({ ok: false, text: inWords(e) }));
 
 /** Widget buttons tapped while Utopia slept: each `{k, at}` once, oldest first (`at` past the last one run by that widget, `source`). */
 export async function runTapped(tapped: { k: string; at: number }[] = [], done: (d: VoiceDone, q: Quick) => void, source?: string) {

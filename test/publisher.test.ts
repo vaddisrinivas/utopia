@@ -67,6 +67,18 @@ it("another publisher's listing stands beside the app, named, and getting it ask
   expect(now("money")).toEqual({ app: "Money", granted: true, signer: "", data: "mine" });
 });
 
+it("what an app would like, its publisher and its button are in the person's language", async () => {
+  const { setLang } = await import("../src/shell/strings"), { loadWords } = await import("../src/shell/strings/tables");
+  await loadWords("de"); setLang("de");
+  try {
+    await source([listed(raw("money", "Their app"), "https://apps.example.org/money.json")]);
+    const row = theirRow("money")!;
+    expect(row.description).toContain("Herausgeber nicht angegeben");
+    await discover.ops!.pick({ id: row.id }); await discover.ops!.load({});
+    expect(state().about[0]).toMatchObject({ get: "Laden", publisher: expect.stringMatching(/^Herausgeber \S/), sections: expect.arrayContaining([expect.objectContaining({ title: "Die App möchte" })]) });
+  } finally { setLang(null); }
+});
+
 it("an unsigned source is no update for a built-in app, whatever key its card claims", async () => {
   has(raw("money"));
   await source([listed(raw("money", "Their app"), "https://apps.example.org/money.json", { by: us.key, signature: { key: us.key, sig: "00" } })]);

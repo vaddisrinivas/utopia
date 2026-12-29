@@ -1,4 +1,5 @@
 // The phone's calendar and contacts: the natives that read or add events and pick a contact, and the repeat <-> RRULE bridge they use.
+import { notAllowed } from "@utopia/util/say";
 import * as Calendar from "expo-calendar/legacy";
 import { hhmm, ymd } from "@utopia/util/date";
 import * as Contacts from "expo-contacts/legacy";
@@ -65,7 +66,7 @@ defineNative("addEvent", { run: async ({ a: said, app, web }: Call) => {
 defineNative("events", { run: async ({ a, web }: Call) => {
 {
   if (web) throw new Error("Reading your calendar needs the Utopia phone app");
-  if ((await Calendar.requestCalendarPermissionsAsync()).status !== "granted") throw new Error("Calendar is turned off for Utopia in Settings");
+  if ((await Calendar.requestCalendarPermissionsAsync()).status !== "granted") throw notAllowed("calendar");
   const ids = (await Calendar.getCalendarsAsync(Calendar.EntityTypes.EVENT)).map((x) => x.id);
   const list = await Calendar.getEventsAsync(ids, new Date(Date.now() - (Number(a.back) || 0) * 864e5), new Date(Date.now() + (Number(a.days) || 7) * 864e5));
   const repeats = list.filter((e) => e.recurrenceRule).map((e) => e.id), whole = repeats.length ? rules()?.eventRules?.([...new Set(repeats)]) : undefined;

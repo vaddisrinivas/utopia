@@ -12,13 +12,10 @@
  "extras": {
   "computed": {
    "/stats/done": {
-    "@call": "count",
+    "@call": "length",
     "args": {
-     "list": {
-      "@path": "/habits"
-     },
-     "where": {
-      "done": true
+     "value": {
+      "@path": "/view/doneRows"
      }
     }
    },
@@ -26,7 +23,7 @@
     "@call": "length",
     "args": {
      "value": {
-      "@path": "/habits"
+      "@path": "/view/due"
      }
     }
    },
@@ -37,10 +34,26 @@
    "/view/best": {
     "@call": "max",
     "args": {
-     "list": {
-      "@path": "/habits"
-     },
-     "field": "streak"
+     "list": [
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@path": "/habits"
+        },
+        "field": "streak"
+       }
+      },
+      {
+       "@call": "max",
+       "args": {
+        "list": {
+         "@path": "/habits"
+        },
+        "field": "best"
+       }
+      }
+     ]
     }
    },
    "/view/doneLog": {
@@ -210,6 +223,201 @@
       "@path": "/stats/lastDay"
      }
     }
+   },
+   "/view/doneRows": {
+    "@call": "view",
+    "args": {
+     "list": {
+      "@path": "/habits"
+     },
+     "view": {
+      "where": {
+       "or": [
+        {
+         "in": [
+          {
+           "var": "id"
+          },
+          {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@call": "filter",
+             "args": {
+              "list": {
+               "@path": "/log"
+              },
+              "where": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "kind": "done"
+              }
+             }
+            },
+            "field": "habit"
+           }
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "var": "done"
+          },
+          {
+           "or": [
+            {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/stats/lastDay"
+              },
+              "b": {
+               "@call": "today",
+               "args": {}
+              }
+             }
+            },
+            {
+             "and": [
+              {
+               "@call": "isEmpty",
+               "args": {
+                "value": {
+                 "@path": "/stats/lastDay"
+                }
+               }
+              },
+              {
+               "!": [
+                {
+                 "in": [
+                  {
+                   "var": "id"
+                  },
+                  {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@path": "/log"
+                    },
+                    "field": "habit"
+                   }
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "/view/due": {
+    "@call": "view",
+    "args": {
+     "list": {
+      "@path": "/habits"
+     },
+     "view": {
+      "where": {
+       "or": [
+        {
+         "in": [
+          {
+           "var": "id"
+          },
+          {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/doneRows"
+            },
+            "field": "id"
+           }
+          }
+         ]
+        },
+        {
+         "and": [
+          {
+           "!": [
+            {
+             "var": "paused"
+            }
+           ]
+          },
+          {
+           "or": [
+            {
+             "!": [
+              {
+               "var": "days"
+              }
+             ]
+            },
+            {
+             "in": [
+              {
+               "@call": "weekday",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                }
+               }
+              },
+              {
+               "var": "days"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   },
+   "/view/rest": {
+    "@call": "view",
+    "args": {
+     "list": {
+      "@path": "/habits"
+     },
+     "view": {
+      "where": {
+       "!": [
+        {
+         "in": [
+          {
+           "var": "id"
+          },
+          {
+           "@call": "pluck",
+           "args": {
+            "list": {
+             "@path": "/view/due"
+            },
+            "field": "id"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
    }
   },
   "actions": {
@@ -229,6 +437,9 @@
       }
      ],
      "else": [
+      {
+       "call": "roll"
+      },
       {
        "add": "/habits",
        "item": {
@@ -268,6 +479,22 @@
     }
    ],
    "check": [
+    {
+     "if": {
+      "@call": "neq",
+      "args": {
+       "a": {
+        "@path": "/$event/do"
+       },
+       "b": "newday"
+      }
+     },
+     "then": [
+      {
+       "call": "roll"
+      }
+     ]
+    },
     {
      "if": {
       "@call": "eq",
@@ -387,10 +614,35 @@
            "@call": "add",
            "args": {
             "a": {
-             "@path": "/$event/streak"
+             "@call": "first",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/habits"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/$event/id"
+                   }
+                  }
+                 }
+                },
+                "field": "streak"
+               }
+              }
+             }
             },
             "b": 1
            }
+          },
+          "last": {
+           "@call": "today",
+           "args": {}
           }
          }
         },
@@ -500,95 +752,124 @@
        "then": [
         {
          "if": {
-          "@call": "or",
-          "args": {
-           "values": [
-            {
-             "@path": "/$event/done"
-            },
-            {
-             "@call": "eq",
-             "args": {
-              "a": {
-               "@path": "/$event/skipped"
-              },
-              "b": {
-               "@call": "today",
-               "args": {}
-              }
-             }
-            }
-           ]
-          }
+          "@path": "/$event/done"
          },
          "then": [
           {
-           "toast": "Already ticked or skipped today"
+           "toast": "Already ticked today"
           }
          ],
          "else": [
           {
-           "patch": "/habits",
-           "id": {
-            "@path": "/$event/id"
-           },
-           "with": {
-            "skipped": {
-             "@call": "today",
-             "args": {}
+           "if": {
+            "@call": "eq",
+            "args": {
+             "a": {
+              "@path": "/$event/skipped"
+             },
+             "b": {
+              "@call": "today",
+              "args": {}
+             }
             }
-           }
-          },
-          {
-           "add": "/log",
-           "item": {
-            "id": {
-             "@call": "concat",
-             "args": {
-              "values": [
-               {
-                "@path": "/$event/id"
-               },
-               "-",
-               {
-                "@call": "today",
-                "args": {}
-               }
-              ]
+           },
+           "then": [
+            {
+             "patch": "/habits",
+             "id": {
+              "@path": "/$event/id"
+             },
+             "with": {
+              "skipped": ""
              }
             },
-            "habit": {
-             "@path": "/$event/id"
+            {
+             "remove": "/log",
+             "id": {
+              "@call": "concat",
+              "args": {
+               "values": [
+                {
+                 "@path": "/$event/id"
+                },
+                "-",
+                {
+                 "@call": "today",
+                 "args": {}
+                }
+               ]
+              }
+             }
             },
-            "name": {
-             "@path": "/$event/name"
+            {
+             "toast": "Skip taken back"
+            }
+           ],
+           "else": [
+            {
+             "patch": "/habits",
+             "id": {
+              "@path": "/$event/id"
+             },
+             "with": {
+              "skipped": {
+               "@call": "today",
+               "args": {}
+              }
+             }
             },
-            "date": {
-             "@call": "today",
-             "args": {}
-            },
-            "kind": "skip",
-            "note": {
-             "@call": "if",
-             "args": {
-              "condition": {
-               "@call": "isEmpty",
+            {
+             "add": "/log",
+             "item": {
+              "id": {
+               "@call": "concat",
                "args": {
-                "value": {
+                "values": [
+                 {
+                  "@path": "/$event/id"
+                 },
+                 "-",
+                 {
+                  "@call": "today",
+                  "args": {}
+                 }
+                ]
+               }
+              },
+              "habit": {
+               "@path": "/$event/id"
+              },
+              "name": {
+               "@path": "/$event/name"
+              },
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "kind": "skip",
+              "note": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/$event/note"
+                  }
+                 }
+                },
+                "then": "",
+                "else": {
                  "@path": "/$event/note"
                 }
                }
-              },
-              "then": "",
-              "else": {
-               "@path": "/$event/note"
               }
              }
+            },
+            {
+             "toast": "Skipped today. The streak is kept."
             }
-           }
-          },
-          {
-           "toast": "Skipped today. The streak is kept."
+           ]
           }
          ]
         }
@@ -644,271 +925,7 @@
            ],
            "else": [
             {
-             "each": {
-              "@path": "/habits"
-             },
-             "do": [
-              {
-               "patch": "/habits",
-               "id": {
-                "@path": "/$event/item/id"
-               },
-               "with": {
-                "done": false,
-                "count": 0,
-                "streak": {
-                 "@call": "if",
-                 "args": {
-                  "condition": {
-                   "@call": "and",
-                   "args": {
-                    "values": [
-                     {
-                      "@call": "not",
-                      "args": {
-                       "value": {
-                        "@path": "/$event/item/done"
-                       }
-                      }
-                     },
-                     {
-                      "@call": "gt",
-                      "args": {
-                       "a": {
-                        "@path": "/$event/item/goal"
-                       },
-                       "b": 0
-                      }
-                     },
-                     {
-                      "@call": "not",
-                      "args": {
-                       "value": {
-                        "@call": "lt",
-                        "args": {
-                         "a": {
-                          "@call": "add",
-                          "args": {
-                           "a": {
-                            "@path": "/$event/item/count"
-                           },
-                           "b": {
-                            "@call": "sum",
-                            "args": {
-                             "list": {
-                              "@call": "filter",
-                              "args": {
-                               "list": {
-                                "@path": "/tally"
-                               },
-                               "where": {
-                                "item": {
-                                 "@path": "/$event/item/id"
-                                },
-                                "day": {
-                                 "@path": "/view/openDay"
-                                }
-                               }
-                              }
-                             },
-                             "field": "amount"
-                            }
-                           }
-                          }
-                         },
-                         "b": {
-                          "@path": "/$event/item/goal"
-                         }
-                        }
-                       }
-                      }
-                     }
-                    ]
-                   }
-                  },
-                  "then": {
-                   "@call": "add",
-                   "args": {
-                    "a": {
-                     "@path": "/$event/item/streak"
-                    },
-                    "b": 1
-                   }
-                  },
-                  "else": {
-                   "@call": "if",
-                   "args": {
-                    "condition": {
-                     "@call": "or",
-                     "args": {
-                      "values": [
-                       {
-                        "@path": "/$event/item/done"
-                       },
-                       {
-                        "@path": "/$event/item/paused"
-                       },
-                       {
-                        "@call": "eq",
-                        "args": {
-                         "a": {
-                          "@path": "/$event/item/skipped"
-                         },
-                         "b": {
-                          "@call": "today",
-                          "args": {}
-                         }
-                        }
-                       },
-                       {
-                        "@call": "eq",
-                        "args": {
-                         "a": {
-                          "@path": "/$event/item/skipped"
-                         },
-                         "b": {
-                          "@call": "addDays",
-                          "args": {
-                           "date": {
-                            "@call": "today",
-                            "args": {}
-                           },
-                           "days": -1
-                          }
-                         }
-                        }
-                       },
-                       {
-                        "@call": "and",
-                        "args": {
-                         "values": [
-                          {
-                           "@call": "not",
-                           "args": {
-                            "value": {
-                             "@call": "isEmpty",
-                             "args": {
-                              "value": {
-                               "@path": "/$event/item/days"
-                              }
-                             }
-                            }
-                           }
-                          },
-                          {
-                           "@call": "eq",
-                           "args": {
-                            "a": {
-                             "@call": "count",
-                             "args": {
-                              "list": {
-                               "@path": "/habits"
-                              },
-                              "where": {
-                               "id": {
-                                "@path": "/$event/item/id"
-                               }
-                              },
-                              "search": {
-                               "@call": "weekday",
-                               "args": {
-                                "date": {
-                                 "@call": "if",
-                                 "args": {
-                                  "condition": {
-                                   "@call": "isEmpty",
-                                   "args": {
-                                    "value": {
-                                     "@path": "/stats/lastDay"
-                                    }
-                                   }
-                                  },
-                                  "then": {
-                                   "@call": "addDays",
-                                   "args": {
-                                    "date": {
-                                     "@call": "today",
-                                     "args": {}
-                                    },
-                                    "days": -1
-                                   }
-                                  },
-                                  "else": {
-                                   "@path": "/stats/lastDay"
-                                  }
-                                 }
-                                }
-                               }
-                              },
-                              "only": [
-                               "days"
-                              ]
-                             }
-                            },
-                            "b": 0
-                           }
-                          }
-                         ]
-                        }
-                       }
-                      ]
-                     }
-                    },
-                    "then": {
-                     "@path": "/$event/item/streak"
-                    },
-                    "else": 0
-                   }
-                  }
-                 }
-                }
-               }
-              }
-             ]
-            },
-            {
-             "each": {
-              "@call": "filter",
-              "args": {
-               "list": {
-                "@path": "/tally"
-               },
-               "below": {
-                "day": {
-                 "@call": "addDays",
-                 "args": {
-                  "date": {
-                   "@call": "today",
-                   "args": {}
-                  },
-                  "days": -7
-                 }
-                }
-               }
-              }
-             },
-             "do": [
-              {
-               "remove": "/tally",
-               "id": {
-                "@path": "/$event/item/id"
-               }
-              }
-             ]
-            },
-            {
-             "set": "/stats/lastDay",
-             "to": {
-              "@call": "today",
-              "args": {}
-             }
-            },
-            {
-             "set": "/ui/lastDay",
-             "to": {
-              "@call": "today",
-              "args": {}
-             }
+             "call": "roll"
             },
             {
              "toast": "New day: ticks cleared. Missed habits start their streak again."
@@ -941,7 +958,28 @@
                "@call": "sub",
                "args": {
                 "a": {
-                 "@path": "/$event/streak"
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/habits"
+                      },
+                      "where": {
+                       "id": {
+                        "@path": "/$event/id"
+                       }
+                      }
+                     }
+                    },
+                    "field": "streak"
+                   }
+                  }
+                 }
                 },
                 "b": 1
                }
@@ -950,10 +988,44 @@
                "@call": "add",
                "args": {
                 "a": {
-                 "@path": "/$event/streak"
+                 "@call": "first",
+                 "args": {
+                  "value": {
+                   "@call": "pluck",
+                   "args": {
+                    "list": {
+                     "@call": "filter",
+                     "args": {
+                      "list": {
+                       "@path": "/habits"
+                      },
+                      "where": {
+                       "id": {
+                        "@path": "/$event/id"
+                       }
+                      }
+                     }
+                    },
+                    "field": "streak"
+                   }
+                  }
+                 }
                 },
                 "b": 1
                }
+              }
+             }
+            },
+            "last": {
+             "@call": "if",
+             "args": {
+              "condition": {
+               "@path": "/$event/done"
+              },
+              "then": "",
+              "else": {
+               "@call": "today",
+               "args": {}
               }
              }
             }
@@ -1360,6 +1432,751 @@
       }
      }
     }
+   ],
+   "roll": [
+    {
+     "if": {
+      "@call": "neq",
+      "args": {
+       "a": {
+        "@path": "/stats/lastDay"
+       },
+       "b": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     },
+     "then": [
+      {
+       "each": {
+        "@path": "/habits"
+       },
+       "do": [
+        {
+         "patch": "/habits",
+         "id": {
+          "@path": "/$event/item/id"
+         },
+         "with": {
+          "done": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "/$event/item/id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
+          },
+          "count": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/stats/lastDay"
+              }
+             }
+            },
+            "then": {
+             "@call": "sum",
+             "args": {
+              "list": {
+               "@call": "filter",
+               "args": {
+                "list": {
+                 "@path": "/tally"
+                },
+                "where": {
+                 "item": {
+                  "@path": "/$event/item/id"
+                 },
+                 "day": "start"
+                },
+                "above": {
+                 "at": {
+                  "@call": "today",
+                  "args": {}
+                 }
+                }
+               }
+              },
+              "field": "amount"
+             }
+            },
+            "else": 0
+           }
+          },
+          "streak": {
+           "@call": "alive",
+           "args": {
+            "kept": {
+             "@call": "kept",
+             "args": {
+              "id": {
+               "@path": "/$event/item/id"
+              },
+              "done": {
+               "@path": "/$event/item/done"
+              },
+              "goal": {
+               "@path": "/$event/item/goal"
+              },
+              "count": {
+               "@path": "/$event/item/count"
+              }
+             }
+            },
+            "paused": {
+             "@path": "/$event/item/paused"
+            },
+            "days": {
+             "@path": "/$event/item/days"
+            },
+            "streak": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/$event/item/streak"
+              },
+              "b": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "and",
+                 "args": {
+                  "values": [
+                   {
+                    "@call": "not",
+                    "args": {
+                     "value": {
+                      "@path": "/$event/item/done"
+                     }
+                    }
+                   },
+                   {
+                    "@call": "reached",
+                    "args": {
+                     "id": {
+                      "@path": "/$event/item/id"
+                     },
+                     "goal": {
+                      "@path": "/$event/item/goal"
+                     },
+                     "count": {
+                      "@path": "/$event/item/count"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                "then": 1,
+                "else": 0
+               }
+              }
+             }
+            },
+            "on": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          "was": {
+           "@call": "alive",
+           "args": {
+            "kept": {
+             "@call": "kept",
+             "args": {
+              "id": {
+               "@path": "/$event/item/id"
+              },
+              "done": {
+               "@path": "/$event/item/done"
+              },
+              "goal": {
+               "@path": "/$event/item/goal"
+              },
+              "count": {
+               "@path": "/$event/item/count"
+              }
+             }
+            },
+            "paused": {
+             "@path": "/$event/item/paused"
+            },
+            "days": {
+             "@path": "/$event/item/days"
+            },
+            "streak": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/$event/item/streak"
+              },
+              "b": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "and",
+                 "args": {
+                  "values": [
+                   {
+                    "@call": "not",
+                    "args": {
+                     "value": {
+                      "@path": "/$event/item/done"
+                     }
+                    }
+                   },
+                   {
+                    "@call": "reached",
+                    "args": {
+                     "id": {
+                      "@path": "/$event/item/id"
+                     },
+                     "goal": {
+                      "@path": "/$event/item/goal"
+                     },
+                     "count": {
+                      "@path": "/$event/item/count"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                "then": 1,
+                "else": 0
+               }
+              }
+             }
+            },
+            "on": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": -1
+             }
+            }
+           }
+          },
+          "wasOn": {
+           "@call": "today",
+           "args": {}
+          },
+          "best": {
+           "@call": "max",
+           "args": {
+            "list": [
+             {
+              "@path": "/$event/item/best"
+             },
+             {
+              "@call": "add",
+              "args": {
+               "a": {
+                "@path": "/$event/item/streak"
+               },
+               "b": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "and",
+                  "args": {
+                   "values": [
+                    {
+                     "@call": "not",
+                     "args": {
+                      "value": {
+                       "@path": "/$event/item/done"
+                      }
+                     }
+                    },
+                    {
+                     "@call": "reached",
+                     "args": {
+                      "id": {
+                       "@path": "/$event/item/id"
+                      },
+                      "goal": {
+                       "@path": "/$event/item/goal"
+                      },
+                      "count": {
+                       "@path": "/$event/item/count"
+                      }
+                     }
+                    }
+                   ]
+                  }
+                 },
+                 "then": 1,
+                 "else": 0
+                }
+               }
+              }
+             }
+            ]
+           }
+          },
+          "note": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "and",
+             "args": {
+              "values": [
+               {
+                "@call": "not",
+                "args": {
+                 "value": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "/$event/item/note"
+                   }
+                  }
+                 }
+                }
+               },
+               {
+                "@call": "gt",
+                "args": {
+                 "a": {
+                  "@call": "count",
+                  "args": {
+                   "list": {
+                    "@path": "/log"
+                   },
+                   "where": {
+                    "habit": {
+                     "@path": "/$event/item/id"
+                    },
+                    "note": {
+                     "@path": "/$event/item/note"
+                    }
+                   }
+                  }
+                 },
+                 "b": 0
+                }
+               }
+              ]
+             }
+            },
+            "then": "",
+            "else": {
+             "@path": "/$event/item/note"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      {
+       "each": {
+        "@call": "view",
+        "args": {
+         "list": {
+          "@path": "/tally"
+         },
+         "view": {
+          "where": {
+           "or": [
+            {
+             "<": [
+              {
+               "var": "day"
+              },
+              {
+               "@call": "addDays",
+               "args": {
+                "date": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "days": -7
+               }
+              }
+             ]
+            },
+            {
+             "==": [
+              {
+               "var": "day"
+              },
+              "start"
+             ]
+            }
+           ]
+          }
+         }
+        }
+       },
+       "do": [
+        {
+         "remove": "/tally",
+         "id": {
+          "@path": "/$event/item/id"
+         }
+        }
+       ]
+      },
+      {
+       "set": "/stats/lastDay",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      },
+      {
+       "set": "/ui/lastDay",
+       "to": {
+        "@call": "today",
+        "args": {}
+       }
+      }
+     ]
+    }
+   ],
+   "yesterday": [
+    {
+     "call": "roll"
+    },
+    {
+     "if": {
+      "@path": "/$event/undo"
+     },
+     "then": [
+      {
+       "remove": "/log",
+       "id": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/$event/id"
+          },
+          "-",
+          {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -1
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "patch": "/habits",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "streak": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "/$event/id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
+          },
+          "then": 1,
+          "else": 0
+         }
+        }
+       }
+      },
+      {
+       "toast": "Yesterday is open again"
+      }
+     ],
+     "else": [
+      {
+       "remove": "/log",
+       "id": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/$event/id"
+          },
+          "-",
+          {
+           "@call": "addDays",
+           "args": {
+            "date": {
+             "@call": "today",
+             "args": {}
+            },
+            "days": -1
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "add": "/log",
+       "item": {
+        "id": {
+         "@call": "concat",
+         "args": {
+          "values": [
+           {
+            "@path": "/$event/id"
+           },
+           "-",
+           {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "today",
+              "args": {}
+             },
+             "days": -1
+            }
+           }
+          ]
+         }
+        },
+        "habit": {
+         "@path": "/$event/id"
+        },
+        "name": {
+         "@path": "/$event/name"
+        },
+        "date": {
+         "@call": "addDays",
+         "args": {
+          "date": {
+           "@call": "today",
+           "args": {}
+          },
+          "days": -1
+         }
+        },
+        "kind": "done",
+        "note": "",
+        "late": true
+       }
+      },
+      {
+       "patch": "/habits",
+       "id": {
+        "@path": "/$event/id"
+       },
+       "with": {
+        "streak": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/habits"
+                    },
+                    "where": {
+                     "id": {
+                      "@path": "/$event/id"
+                     }
+                    }
+                   }
+                  },
+                  "field": "wasOn"
+                 }
+                }
+               }
+              },
+              "b": {
+               "@call": "today",
+               "args": {}
+              }
+             }
+            },
+            "then": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@call": "first",
+               "args": {
+                "value": {
+                 "@call": "pluck",
+                 "args": {
+                  "list": {
+                   "@call": "filter",
+                   "args": {
+                    "list": {
+                     "@path": "/habits"
+                    },
+                    "where": {
+                     "id": {
+                      "@path": "/$event/id"
+                     }
+                    }
+                   }
+                  },
+                  "field": "was"
+                 }
+                }
+               }
+              },
+              "b": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "gt",
+                 "args": {
+                  "a": {
+                   "@call": "count",
+                   "args": {
+                    "list": {
+                     "@path": "/view/doneRows"
+                    },
+                    "where": {
+                     "id": {
+                      "@path": "/$event/id"
+                     }
+                    }
+                   }
+                  },
+                  "b": 0
+                 }
+                },
+                "then": 1,
+                "else": 0
+               }
+              }
+             }
+            },
+            "else": {
+             "@call": "first",
+             "args": {
+              "value": {
+               "@call": "pluck",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/habits"
+                  },
+                  "where": {
+                   "id": {
+                    "@path": "/$event/id"
+                   }
+                  }
+                 }
+                },
+                "field": "streak"
+               }
+              }
+             }
+            }
+           }
+          },
+          "b": 1
+         }
+        }
+       }
+      },
+      {
+       "native": "haptic"
+      },
+      {
+       "toast": {
+        "@call": "formatString",
+        "args": {
+         "value": "Yesterday ticked: ${/$event/name}"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "open_edit": [
+    {
+     "call": "roll"
+    },
+    {
+     "go": "edit"
+    }
+   ],
+   "suggest": [
+    {
+     "call": "roll"
+    },
+    {
+     "add": "/habits",
+     "item": {
+      "name": {
+       "@path": "/$event/name"
+      },
+      "done": false,
+      "streak": 0,
+      "days": [],
+      "goal": {
+       "@path": "/$event/goal"
+      },
+      "unit": {
+       "@path": "/$event/unit"
+      },
+      "count": 0,
+      "paused": false,
+      "note": "",
+      "skipped": ""
+     }
+    },
+    {
+     "toast": "Habit added"
+    }
    ]
   },
   "top": {
@@ -1417,6 +2234,320 @@
       ]
      }
     ]
+   },
+   "functions": {
+    "later": {
+     "params": [
+      "a",
+      "b"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "gt",
+        "args": {
+         "a": {
+          "@call": "daysBetween",
+          "args": {
+           "from": {
+            "@path": "/$arg/a"
+           },
+           "to": {
+            "@path": "/$arg/b"
+           }
+          }
+         },
+         "b": 0
+        }
+       },
+       "then": {
+        "@path": "/$arg/b"
+       },
+       "else": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/$arg/a"
+           }
+          }
+         },
+         "then": {
+          "@path": "/$arg/b"
+         },
+         "else": {
+          "@path": "/$arg/a"
+         }
+        }
+       }
+      }
+     }
+    },
+    "reached": {
+     "params": [
+      "id",
+      "goal",
+      "count"
+     ],
+     "body": {
+      "@call": "and",
+      "args": {
+       "values": [
+        {
+         "@call": "gt",
+         "args": {
+          "a": {
+           "@path": "/$arg/goal"
+          },
+          "b": 0
+         }
+        },
+        {
+         "@call": "not",
+         "args": {
+          "value": {
+           "@call": "lt",
+           "args": {
+            "a": {
+             "@call": "add",
+             "args": {
+              "a": {
+               "@path": "/$arg/count"
+              },
+              "b": {
+               "@call": "sum",
+               "args": {
+                "list": {
+                 "@call": "filter",
+                 "args": {
+                  "list": {
+                   "@path": "/tally"
+                  },
+                  "where": {
+                   "item": {
+                    "@path": "/$arg/id"
+                   },
+                   "day": {
+                    "@path": "/view/openDay"
+                   }
+                  }
+                 }
+                },
+                "field": "amount"
+               }
+              }
+             }
+            },
+            "b": {
+             "@path": "/$arg/goal"
+            }
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    "kept": {
+     "params": [
+      "id",
+      "done",
+      "goal",
+      "count"
+     ],
+     "body": {
+      "@call": "later",
+      "args": {
+       "a": {
+        "@call": "first",
+        "args": {
+         "value": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "sort",
+            "args": {
+             "list": {
+              "@call": "filter",
+              "args": {
+               "list": {
+                "@path": "/log"
+               },
+               "where": {
+                "habit": {
+                 "@path": "/$arg/id"
+                }
+               }
+              }
+             },
+             "by": "date",
+             "desc": true
+            }
+           },
+           "field": "date"
+          }
+         }
+        }
+       },
+       "b": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/stats/lastDay"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "or",
+            "args": {
+             "values": [
+              {
+               "@path": "/$arg/done"
+              },
+              {
+               "@call": "reached",
+               "args": {
+                "id": {
+                 "@path": "/$arg/id"
+                },
+                "goal": {
+                 "@path": "/$arg/goal"
+                },
+                "count": {
+                 "@path": "/$arg/count"
+                }
+               }
+              }
+             ]
+            }
+           },
+           "then": {
+            "@path": "/stats/lastDay"
+           },
+           "else": {
+            "@call": "addDays",
+            "args": {
+             "date": {
+              "@call": "if",
+              "args": {
+               "condition": {
+                "@call": "isEmpty",
+                "args": {
+                 "value": {
+                  "@path": "/stats/lastDay"
+                 }
+                }
+               },
+               "then": {
+                "@call": "today",
+                "args": {}
+               },
+               "else": {
+                "@path": "/stats/lastDay"
+               }
+              }
+             },
+             "days": -1
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "alive": {
+     "params": [
+      "kept",
+      "paused",
+      "days",
+      "streak",
+      "on"
+     ],
+     "body": {
+      "@call": "if",
+      "args": {
+       "condition": {
+        "@call": "or",
+        "args": {
+         "values": [
+          {
+           "@path": "/$arg/paused"
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/$arg/kept"
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "daysBetween",
+               "args": {
+                "from": {
+                 "@call": "nextDate",
+                 "args": {
+                  "date": {
+                   "@path": "/$arg/kept"
+                  },
+                  "every": {
+                   "@call": "if",
+                   "args": {
+                    "condition": {
+                     "@call": "isEmpty",
+                     "args": {
+                      "value": {
+                       "@path": "/$arg/days"
+                      }
+                     }
+                    },
+                    "then": "day",
+                    "else": {
+                     "@path": "/$arg/days"
+                    }
+                   }
+                  }
+                 }
+                },
+                "to": {
+                 "@path": "/$arg/on"
+                }
+               }
+              },
+              "b": 0
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "then": {
+        "@path": "/$arg/streak"
+       },
+       "else": 0
+      }
+     }
+    }
    }
   },
   "permissions": [
@@ -1480,23 +2611,52 @@
        "id": "root",
        "component": "Column",
        "children": [
-        "title",
+        "head",
         "sub",
         "stats",
-        "level",
-        "progress",
         "list",
+        "none",
         "empty",
+        "sugg",
+        "rest",
         "actions",
-        "day_row",
         "tabs",
         "yay"
        ]
       },
       {
+       "id": "head",
+       "component": "Row",
+       "align": "center",
+       "children": [
+        "title",
+        "new_btn"
+       ]
+      },
+      {
        "id": "title",
        "component": "Text",
-       "text": "# Today"
+       "text": "# Today",
+       "weight": 1
+      },
+      {
+       "id": "new_btn",
+       "component": "Button",
+       "variant": "primary",
+       "child": "new_label",
+       "action": {
+        "event": {
+         "name": "go",
+         "context": {
+          "to": "new"
+         }
+        }
+       }
+      },
+      {
+       "id": "new_label",
+       "component": "Text",
+       "text": "New habit"
       },
       {
        "id": "sub",
@@ -1521,7 +2681,7 @@
       {
        "id": "stat_done",
        "component": "Stat",
-       "label": "Done",
+       "label": "Done today",
        "value": {
         "@path": "/stats/done"
        }
@@ -1529,7 +2689,7 @@
       {
        "id": "stat_total",
        "component": "Stat",
-       "label": "Habits",
+       "label": "Due today",
        "value": {
         "@path": "/stats/total"
        }
@@ -1592,7 +2752,76 @@
        "id": "list",
        "component": "List",
        "children": {
-        "path": "/habits"
+        "path": "/view/due"
+       },
+       "item": {
+        "view": "row_body"
+       },
+       "tap": false
+      },
+      {
+       "id": "none",
+       "component": "Text",
+       "text": "Nothing due today.",
+       "variant": "caption",
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/habits"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "isEmpty",
+           "args": {
+            "value": {
+             "@path": "/view/due"
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      {
+       "id": "rest",
+       "component": "Disclosure",
+       "title": {
+        "@call": "formatString",
+        "args": {
+         "value": "Not today: ${length(value: ${/view/rest})}"
+        }
+       },
+       "child": "rest_l",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/rest"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rest_l",
+       "component": "List",
+       "children": {
+        "path": "/view/rest"
        },
        "item": {
         "view": "row_body"
@@ -1614,10 +2843,12 @@
        "children": [
         "row_streak",
         "row_plus",
+        "row_yday",
         "row_skip",
         "row_delete"
        ],
-       "align": "center"
+       "align": "center",
+       "wrap": true
       },
       {
        "id": "row_check",
@@ -1632,7 +2863,23 @@
            "@path": "id"
           },
           "done": {
-           "@path": "done"
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
           },
           "streak": {
            "@path": "streak"
@@ -1651,7 +2898,23 @@
          "@call": "if",
          "args": {
           "condition": {
-           "@path": "done"
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
           },
           "then": {
            "@call": "formatString",
@@ -1676,7 +2939,23 @@
         "@call": "if",
         "args": {
          "condition": {
-          "@path": "done"
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/view/doneRows"
+             },
+             "where": {
+              "id": {
+               "@path": "id"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
          },
          "then": "✅",
          "else": "⬜️"
@@ -1935,9 +3214,69 @@
        "component": "Text",
        "variant": "caption",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "🔥 ${streak}"
+         "values": [
+          "🔥 ",
+          {
+           "@call": "alive",
+           "args": {
+            "kept": {
+             "@call": "kept",
+             "args": {
+              "id": {
+               "@path": "id"
+              },
+              "done": {
+               "@path": "done"
+              },
+              "goal": {
+               "@path": "goal"
+              },
+              "count": {
+               "@path": "count"
+              }
+             }
+            },
+            "paused": {
+             "@path": "paused"
+            },
+            "days": {
+             "@path": "days"
+            },
+            "streak": {
+             "@path": "streak"
+            },
+            "on": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@path": "best"
+              },
+              "b": {
+               "@path": "streak"
+              }
+             }
+            },
+            "then": {
+             "@call": "formatString",
+             "args": {
+              "value": " · best ${best}"
+             }
+            },
+            "else": ""
+           }
+          }
+         ]
         }
        }
       },
@@ -1954,7 +3293,23 @@
            "@path": "id"
           },
           "done": {
-           "@path": "done"
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
           },
           "streak": {
            "@path": "streak"
@@ -1973,7 +3328,48 @@
         }
        },
        "@accessibility": {
-        "label": "Skip today"
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "eq",
+           "args": {
+            "a": {
+             "@path": "skipped"
+            },
+            "b": {
+             "@path": "/view/now"
+            }
+           }
+          },
+          "then": "Take the skip back",
+          "else": "Skip today"
+         }
+        }
+       },
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "gt",
+          "args": {
+           "a": {
+            "@call": "count",
+            "args": {
+             "list": {
+              "@path": "/view/doneRows"
+             },
+             "where": {
+              "id": {
+               "@path": "id"
+              }
+             }
+            }
+           },
+           "b": 0
+          }
+         }
+        }
        }
       },
       {
@@ -2018,7 +3414,23 @@
            "@path": "id"
           },
           "done": {
-           "@path": "done"
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/view/doneRows"
+              },
+              "where": {
+               "id": {
+                "@path": "id"
+               }
+              }
+             }
+            },
+            "b": 0
+           }
           },
           "streak": {
            "@path": "streak"
@@ -2041,12 +3453,387 @@
        },
        "@accessibility": {
         "label": "+1 towards the goal"
+       },
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@path": "goal"
+            },
+            "b": 0
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "gt",
+             "args": {
+              "a": {
+               "@call": "count",
+               "args": {
+                "list": {
+                 "@path": "/view/doneRows"
+                },
+                "where": {
+                 "id": {
+                  "@path": "id"
+                 }
+                }
+               }
+              },
+              "b": 0
+             }
+            }
+           }
+          }
+         ]
+        }
        }
       },
       {
        "id": "row_plus_t",
        "component": "Text",
        "text": "+1"
+      },
+      {
+       "id": "row_yday",
+       "component": "Button",
+       "child": "row_yday_t",
+       "action": {
+        "event": {
+         "name": "yesterday",
+         "context": {
+          "id": {
+           "@path": "id"
+          },
+          "name": {
+           "@path": "name"
+          },
+          "undo": {
+           "@call": "gt",
+           "args": {
+            "a": {
+             "@call": "count",
+             "args": {
+              "list": {
+               "@path": "/log"
+              },
+              "where": {
+               "habit": {
+                "@path": "id"
+               },
+               "date": {
+                "@call": "addDays",
+                "args": {
+                 "date": {
+                  "@call": "today",
+                  "args": {}
+                 },
+                 "days": -1
+                }
+               },
+               "late": true
+              }
+             }
+            },
+            "b": 0
+           }
+          }
+         }
+        }
+       },
+       "variant": "borderless",
+       "visible": {
+        "@call": "and",
+        "args": {
+         "values": [
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@path": "paused"
+            }
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "at"
+              }
+             }
+            }
+           }
+          },
+          {
+           "@call": "neq",
+           "args": {
+            "a": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "at"
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "else": {
+                 "@path": "at"
+                }
+               }
+              },
+              "days": 0
+             }
+            },
+            "b": {
+             "@call": "today",
+             "args": {}
+            }
+           }
+          },
+          {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "isEmpty",
+              "args": {
+               "value": {
+                "@path": "days"
+               }
+              }
+             },
+             {
+              "@call": "gt",
+              "args": {
+               "a": {
+                "@call": "count",
+                "args": {
+                 "list": {
+                  "@path": "/habits"
+                 },
+                 "where": {
+                  "id": {
+                   "@path": "id"
+                  }
+                 },
+                 "search": {
+                  "@call": "weekday",
+                  "args": {
+                   "date": {
+                    "@call": "addDays",
+                    "args": {
+                     "date": {
+                      "@call": "today",
+                      "args": {}
+                     },
+                     "days": -1
+                    }
+                   }
+                  }
+                 },
+                 "only": [
+                  "days"
+                 ]
+                }
+               },
+               "b": 0
+              }
+             }
+            ]
+           }
+          },
+          {
+           "@call": "or",
+           "args": {
+            "values": [
+             {
+              "@call": "count",
+              "args": {
+               "list": {
+                "@path": "/log"
+               },
+               "where": {
+                "habit": {
+                 "@path": "id"
+                },
+                "date": {
+                 "@call": "addDays",
+                 "args": {
+                  "date": {
+                   "@call": "today",
+                   "args": {}
+                  },
+                  "days": -1
+                 }
+                },
+                "late": true
+               }
+              }
+             },
+             {
+              "@call": "eq",
+              "args": {
+               "a": {
+                "@call": "count",
+                "args": {
+                 "list": {
+                  "@path": "/log"
+                 },
+                 "where": {
+                  "habit": {
+                   "@path": "id"
+                  },
+                  "date": {
+                   "@call": "addDays",
+                   "args": {
+                    "date": {
+                     "@call": "today",
+                     "args": {}
+                    },
+                    "days": -1
+                   }
+                  }
+                 }
+                }
+               },
+               "b": 0
+              }
+             }
+            ]
+           }
+          },
+          {
+           "@call": "not",
+           "args": {
+            "value": {
+             "@call": "and",
+             "args": {
+              "values": [
+               {
+                "@path": "done"
+               },
+               {
+                "@call": "eq",
+                "args": {
+                 "a": {
+                  "@path": "/stats/lastDay"
+                 },
+                 "b": {
+                  "@call": "addDays",
+                  "args": {
+                   "date": {
+                    "@call": "today",
+                    "args": {}
+                   },
+                   "days": -1
+                  }
+                 }
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         ]
+        }
+       },
+       "@accessibility": {
+        "label": {
+         "@call": "if",
+         "args": {
+          "condition": {
+           "@call": "count",
+           "args": {
+            "list": {
+             "@path": "/log"
+            },
+            "where": {
+             "habit": {
+              "@path": "id"
+             },
+             "date": {
+              "@call": "addDays",
+              "args": {
+               "date": {
+                "@call": "today",
+                "args": {}
+               },
+               "days": -1
+              }
+             },
+             "late": true
+            }
+           }
+          },
+          "then": {
+           "@call": "formatString",
+           "args": {
+            "value": "${name}: take yesterday's tick back"
+           }
+          },
+          "else": {
+           "@call": "formatString",
+           "args": {
+            "value": "${name}: did it yesterday"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "row_yday_t",
+       "component": "Text",
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/log"
+           },
+           "where": {
+            "habit": {
+             "@path": "id"
+            },
+            "date": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "today",
+               "args": {}
+              },
+              "days": -1
+             }
+            },
+            "late": true
+           }
+          }
+         },
+         "then": "Not yesterday",
+         "else": "Did it yesterday"
+        }
+       }
       },
       {
        "id": "empty",
@@ -2062,40 +3849,111 @@
            }
           }
          },
-         "then": "No habits yet. Tap the button below to add your first one.",
+         "then": "No habits yet. Tap New habit, or start with one of these.",
          "else": ""
         }
        },
        "variant": "caption"
       },
       {
-       "id": "actions",
+       "id": "sugg",
        "component": "Row",
-       "justify": "spaceBetween",
+       "wrap": true,
        "children": [
-        "new_btn",
-        "edit_btn",
-        "share_btn"
-       ]
-      },
-      {
-       "id": "new_btn",
-       "component": "Button",
-       "variant": "primary",
-       "child": "new_label",
-       "action": {
-        "event": {
-         "name": "go",
-         "context": {
-          "to": "new"
+        "sg0",
+        "sg1",
+        "sg2"
+       ],
+       "visible": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/habits"
          }
         }
        }
       },
       {
-       "id": "new_label",
+       "id": "sg0",
+       "component": "Button",
+       "child": "sg0_t",
+       "action": {
+        "event": {
+         "name": "suggest",
+         "context": {
+          "name": "Drink water",
+          "goal": 8,
+          "unit": "glasses"
+         }
+        }
+       }
+      },
+      {
+       "id": "sg0_t",
        "component": "Text",
-       "text": "New habit"
+       "text": "+ Drink water"
+      },
+      {
+       "id": "sg1",
+       "component": "Button",
+       "child": "sg1_t",
+       "action": {
+        "event": {
+         "name": "suggest",
+         "context": {
+          "name": "Walk 10 minutes",
+          "goal": 0,
+          "unit": ""
+         }
+        }
+       }
+      },
+      {
+       "id": "sg1_t",
+       "component": "Text",
+       "text": "+ Walk 10 minutes"
+      },
+      {
+       "id": "sg2",
+       "component": "Button",
+       "child": "sg2_t",
+       "action": {
+        "event": {
+         "name": "suggest",
+         "context": {
+          "name": "Read 10 pages",
+          "goal": 0,
+          "unit": ""
+         }
+        }
+       }
+      },
+      {
+       "id": "sg2_t",
+       "component": "Text",
+       "text": "+ Read 10 pages"
+      },
+      {
+       "id": "actions",
+       "component": "Row",
+       "justify": "spaceBetween",
+       "children": [
+        "edit_btn",
+        "share_btn"
+       ],
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/habits"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "edit_btn",
@@ -2103,17 +3961,14 @@
        "child": "edit_btn_t",
        "action": {
         "event": {
-         "name": "go",
-         "context": {
-          "to": "edit"
-         }
+         "name": "open_edit"
         }
        }
       },
       {
        "id": "edit_btn_t",
        "component": "Text",
-       "text": "✏️ Edit"
+       "text": "Edit"
       },
       {
        "id": "share_btn",
@@ -2129,41 +3984,6 @@
        "id": "share_label",
        "component": "Text",
        "text": "Share"
-      },
-      {
-       "id": "day_row",
-       "component": "Row",
-       "children": [
-        "newday",
-        "newday_c"
-       ],
-       "align": "center"
-      },
-      {
-       "id": "newday",
-       "component": "Button",
-       "child": "newday_t",
-       "action": {
-        "event": {
-         "name": "check",
-         "context": {
-          "do": "newday"
-         }
-        }
-       },
-       "variant": "borderless"
-      },
-      {
-       "id": "newday_t",
-       "component": "Text",
-       "text": "🌅 New day"
-      },
-      {
-       "id": "newday_c",
-       "component": "Text",
-       "text": "Clears today's ticks. Missed habits lose their streak; skipped and paused ones keep it.",
-       "variant": "caption",
-       "weight": 1
       },
       {
        "id": "tabs",
@@ -2322,6 +4142,8 @@
        "id": "t_prog",
        "component": "Column",
        "children": [
+        "level",
+        "progress",
         "daily",
         "week"
        ]
@@ -2401,6 +4223,11 @@
        "placeholder": "e.g. Walk 10 minutes",
        "value": {
         "@path": "/draft/name"
+       },
+       "onSubmit": {
+        "event": {
+         "name": "add_habit"
+        }
        }
       },
       {
@@ -2531,7 +4358,7 @@
       {
        "id": "help",
        "component": "Text",
-       "text": "Changes save as you type. A paused habit keeps its streak when a new day starts.",
+       "text": "Changes save as you type. A paused habit keeps its streak.",
        "variant": "caption"
       },
       {

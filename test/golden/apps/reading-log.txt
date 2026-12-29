@@ -1,7 +1,7 @@
 # reading-log — Reading Log
 
 ## data
-start #4cc6790583 books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object $version:number $me:object
+start #b36e7d8b75 books:[6] bd:object sessions:[7] goal:object streak:object draft:object ui:object view:object remind:object $version:number $me:object
 computed /view/shelf = [{"author":"Amor Towles","cover":"","finished":"","id"…#98defa7951
 computed /view/b = ∅
 computed /view/y0 = "2025-12-31"
@@ -20,7 +20,8 @@ computed /view/s/today = 0
 computed /view/s/week = 0
 computed /view/s/yearPages = 198
 computed /view/s/yearMinutes = 235
-computed /view/s/streak = 4
+computed /view/s/streak = 0
+computed /view/logged = ∅
 reload same; reopen same
 without /books: filled
 migrate 0→1: none
@@ -34,16 +35,25 @@ newer data kept: 2
           Text#title text="# Reading Log" weight=1
           Button#log_btn action=log{} variant="primary"
             Text#log_btn_t text="⏱ Log"
-        Text#tip text="Shelve your books, log what you read, keep the streak." variant="caption"
+        Text#tip text="Shelve your books, log what you read, keep the streak." variant="caption" visible=false
+        Column#now_box visible=true
+          Text#now_h text="## Reading now"
+          List#now item={"view":"now_row"} tap={"event":{"context":{},"name":"book_open"}}
+            rows /view/reading ×2
+              Column#now_row
+                Text#now_t text="**Dune**"
+                Progress#now_p value=188 max=612 label="Page 188 of 612"
+              … 1 more rows #5fa8eede7f
+            primary "Log" action=log_row{"id":"b2","title":"Dune"}
         Row#b_head align="center"
           Text#b_h text="## Shelves" weight=1
           Button#b_find variant="borderless" action=go{"to":"find"} @accessibility={"label":"Find a book"}
             Icon#b_find_i name="magnify"
           Button#b_add action=book_new{} variant="primary"
             Text#b_add_t text="+ Book"
-        ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89
-        ChoicePicker#b_tags displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"Any","value":""},{"label":"Fiction","value"…#aa7bd9a23f
-        TextField#b_search label="Search books" value="" placeholder="Title or author…"
+        ChoicePicker#b_shelves displayStyle="chips" variant="mutuallyExclusive" value=[""] options=[{"label":"All","value":""},{"label":"Want to read","v…#da72951a89 visible=true
+        ChoicePicker#b_tags displayStyle="menu" variant="mutuallyExclusive" value=[""] options=[{"label":"Any","value":""},{"label":"Fiction","value"…#aa7bd9a23f visible=true label="Genre and mood"
+        TextField#b_search label="Search books" value="" placeholder="Title or author…" visible=true
         List#b_list item={"view":"bk_body"}
           rows /view/shelf ×6
             Row#bk_body align="center"
@@ -57,7 +67,7 @@ newer data kept: 2
     tab 1:
       Column#t_log
         Row#l_stats
-          Stat#st_streak label="Streak" value=4 caption="days"
+          Stat#st_streak label="Streak" value=0 caption="days"
           Stat#st_today label="Today" value=0 caption="min"
           Stat#st_week label="This week" value=0 caption="min"
         Ring#l_ring value=0 max=20 size=96 label="0 of 20 minutes today"
@@ -75,14 +85,16 @@ newer data kept: 2
         Card#remind_card
           Column#rm_col
             Text#rm_h text="### Reading reminder"
-            DateTimeInput#rm_when label="When" enableDate=true enableTime=true value="" quick=true
+            DateTimeInput#rm_when label="Every day at" enableTime=true value="21:00"
             Button#rm_btn action=remind{}
               Text#rm_btn_t text="Remind me"
+            Button#rm_off action=unremind{} variant="borderless" visible=false
+              Text#rm_off_t text="Turn off"
     tab 2:
       Column#t_ins
         Card#y_card
           Column#y_col
-            Text#y_h text="### 🗓 2025 so far"
+            Text#y_h text="### 🗓 2026 so far"
             Row#y_stats
               Stat#y_books label="Books" value=2 caption="finished"
               Stat#y_pages label="Pages" value=198 caption="read"
@@ -113,7 +125,7 @@ newer data kept: 2
         Button#pk action=pick_book{"id":"b2","title":"Dune"} variant="borderless"
           Text#pk_t text="📖 Dune"
         … 1 more rows #dfddcaf597
-    TextField#f_book label="Book" value="" placeholder="Title"
+    TextField#f_book label="Book" value="" placeholder="Title" suggest=[{"author":"Susanna Clarke","cover":"","finished":"202…#02cfaccc83 suggestKey="title"
     Slider#f_min label="Minutes" min=5 max=120 steps=23 value=20
     TextField#f_pages label="Pages read" value=10 variant="number"
     DateTimeInput#f_date label="Date" enableDate=true value=""
@@ -138,7 +150,7 @@ newer data kept: 2
         Text#sh3_t text="DNF"
     Progress#v_prog value=∅ max=1 label="Page  of  · 0%"
     Row#v_page align="end"
-      TextField#pg_field label="I'm on page" value=0 variant="number" weight=1
+      TextField#pg_field label="I'm on page" value=0 variant="number" weight=1 onSubmit={"event":{"name":"set_page"}}
       Button#pg_btn action=set_page{}
         Text#pg_btn_t text="Update"
     Row#v_rate align="center"
@@ -206,7 +218,7 @@ newer data kept: 2
     Text#t text="## Find a book"
     Text#about text="Search Open Library's catalog of millions of books. A…#e017727d22 variant="caption"
     Row#q_row align="end"
-      TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1
+      TextField#q label="Title or author" value="" placeholder="e.g. Ursula Le Guin" weight=1 onSubmit={"event":{"name":"find"}}
       Button#q_go action=find{} variant="primary"
         Text#q_go_t text="Search"
     List#found item={"view":"f_body"}
@@ -253,6 +265,7 @@ log button={} →log
   headless ok "Done" #c63933e6e3
 log_del button={"id":"s1"}
   /sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
+  /ui/ls = {"book":"Dune","date":"2026-12-06","id":"s1","minutes":30,"pages":24}
   /view/s/yearMinutes = 205
   /view/s/yearPages = 174
   /view/sessions = [{"book":"The Creative Act","date":"2026-12-05","id":"…#92a83dc71d
@@ -262,6 +275,11 @@ log_for button={} →log
   /draft/bookId = ""
   /draft/date = "2026-03-14"
   headless ok "Done" #ff11d0f83a
+log_row button={"id":"b2","title":"Dune"} →log
+  /draft/book = "Dune"
+  /draft/bookId = "b2"
+  /draft/date = "2026-03-14"
+  headless ok "Done" #5de14d14e6
 log_save button={} toast=["Which book?"]
   headless ok "Which book?" #7cc7e8b4c4
 pick_book button={"id":"b2","title":"Dune"}
@@ -273,57 +291,63 @@ rate button={"r":1} native=[["haptic",null]]
 recs button={}
   /ui/recs = "AI says hi"
   headless refused "AI is not connected — add a key in Utopia settings"
-remind button={} toast=["Pick a day and time first"]
-  headless ok "Pick a day and time first" #7cc7e8b4c4
+remind button={} toast=["I'll remind you every day at 21:00"] native=[["notify",{"at":"2026-03-14T21:00","body":"20 minutes keeps the streak going","id":"read","repeat":"day","title":"📖 Time to read"}]]
+  /remind/on = true
+  /ui/set = "2026-03-14T21:00:00.000Z"
+  headless ok "I'll remind you every day at 21:00" #23eb3e21aa
 scan_isbn button={} toast=["No match for that code: type the title"] native=[["scan",null],["fetch",{"url":"https://openlibrary.org/isbn/https://utopia.dev.json"}]]
-  /bd/cover = "https://covers.openlibrary.org/b/isbn/https://utopia.dev-M.jpg"
-  /bd/pages = ∅
-  /bd/title = ∅
   /ui/code = "https://utopia.dev"
 set_page button={} toast=["On page 0"]
   headless refused "Reading Log: Only part of it was done, and that part is saved…#b947937d6b #7cc7e8b4c4
 share_year button={} native=[["share","📖 My reading this year: 2 books, 198 pages, 235 minutes."]]
 shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
   headless refused "Reading Log: Only part of it was done, and that part is saved…#b947937d6b #7cc7e8b4c4
+unremind button={} toast=["Reminder off"] native=[["notify",{"cancel":"read"}]]
+  headless ok "Reminder off" #7cc7e8b4c4
 
-## expressions ×88
-{"@call":"add","args":{"a":{"@call":"first…#60dc1b0938 → 282
+## expressions ×108
+{"@call":"add","args":{"a":{"@path":"/ui/l…#fb2ec54117 → 10
+{"@call":"add","args":{"a":{"@path":"/ui/page"},"b":0}} → 0
 {"@call":"addDays","args":{"date":{"@call"…#b83fa4d2ec → "2025-12-31"
-{"@call":"and","args":{"values":[{"@call":…#c60d62517e → false
+{"@call":"and","args":{"values":[{"@call":…#feef47d8a1 → false
+{"@call":"and","args":{"values":[{"@call":…#2df78dc067 → false
+{"@call":"and","args":{"values":[{"@call":…#dcff0e8f57 → false
+{"@call":"concat","args":{"values":[{"@cal…#44e8f10a7a → ""
+{"@call":"concat","args":{"values":[{"@cal…#0d21f240e2 → "****\n"
+{"@call":"concat","args":{"values":[{"@cal…#27b8428873 → "2026-03-14T21:00"
 {"@call":"count","args":{"list":{"@path":"…#07dc698333 → 2
 {"@call":"daily","args":{"date":"date","da…#c41ff42563 → [{"label":"3/1","value":0},{"label":"3/2","val…#7fec4cd92d
 {"@call":"eq","args":{"a":{"@path":"/$event/s"},"b":"Read"}} → false
-{"@call":"eq","args":{"a":{"@path":"/draft…#60ec446cae → false
-{"@call":"eq","args":{"a":{"@path":"/strea…#bb9202f704 → false
-{"@call":"eq","args":{"a":{"@path":"/strea…#1fa10f3a86 → false
 {"@call":"filter","args":{"above":{"finish…#8bb82a8992 → [{"author":"Susanna Clarke","cover":"","finish…#5703c03462
 {"@call":"filter","args":{"list":{"@path":…#5351fae40f → [{"at":"2026-12-05T09:12:00Z","book":"Dune","f…#1d2b353a39
 {"@call":"filter","args":{"list":{"@path":…#37863c61f5 → [{"author":"Frank Herbert","cover":"","finishe…#bb169cfcb3
+{"@call":"find","args":{"id":{"@path":"/$e…#077a4be731 → null
+{"@call":"find","args":{"id":{"@path":"/ui…#1ab3504048 → null
 {"@call":"find","args":{"id":{"@path":"/ui…#8eb11152da → null
+{"@call":"find","args":{"id":{"@path":"/ui…#2969d2dd0a → null
 {"@call":"first","args":{"value":{"@call":…#a0751a10af → "b2"
 {"@call":"first","args":{"value":{"@call":…#dc426b6ee9 → "Dune"
 {"@call":"first","args":{"value":{"@path":"/bd/shelf"}}} → "Want to read"
 {"@call":"formatString","args":{"value":"#…#880cb8dce5 → "# "
-{"@call":"formatString","args":{"value":"#…#c31138a777 → "### 🗓 2025 so far"
+{"@call":"formatString","args":{"value":"#…#e4af679593 → "### 🗓 2026 so far"
+{"@call":"formatString","args":{"value":"$…#71367ad0b1 → " is already on your shelves"
 {"@call":"formatString","args":{"value":"$…#1c3a3b1639 → ": added to Want to read"
 {"@call":"formatString","args":{"value":"$…#9b8e2c866b → "20 minutes keeps the streak going"
 {"@call":"formatString","args":{"value":"$…#44dafed5d0 → ""
 {"@call":"formatString","args":{"value":"$…#7b8aef5bd4 → "0 of 20 minutes today"
 {"@call":"formatString","args":{"value":"$…#c0f6574d71 → "2 of 24 books this year"
 {"@call":"formatString","args":{"value":"$…#d18a33ad63 → " · "
-{"@call":"formatString","args":{"value":"$…#f43d6cfc3a → " ·  min ·  pages"
 {"@call":"formatString","args":{"value":"$…#55625b2318 → ""
 {"@call":"formatString","args":{"value":"$…#821b59ed23 → " · "
-{"@call":"formatString","args":{"value":"*…#93861cca5c → "**** ·  min ·  pages\n"
 {"@call":"formatString","args":{"value":"**${title}**"}} → "****"
 {"@call":"formatString","args":{"value":"C…#8ab75fcc5c → "Cover of "
 {"@call":"formatString","args":{"value":"C…#f3a398ecee → "Cover of "
 {"@call":"formatString","args":{"value":"I…#495e0a3380 → "I loved these books: Piranesi; Project Hail M…#b7ae6b842e
+{"@call":"formatString","args":{"value":"I…#e4a8003d7c → "I'll remind you every day at 21:00"
+{"@call":"formatString","args":{"value":"L…#ebd21aecb8 → "Log reading for "
 {"@call":"formatString","args":{"value":"M…#b86b2f537f → "Moved to "
 {"@call":"formatString","args":{"value":"O…#0519384feb → "On page 0"
 {"@call":"formatString","args":{"value":"P…#f07af43b1e → "Page  of  · 0%"
-{"@call":"formatString","args":{"value":"h…#40b2678001 → "https://covers.openlibrary.org/b/id/-M.jpg"
-{"@call":"formatString","args":{"value":"h…#00b44694ea → "https://covers.openlibrary.org/b/id/-S.jpg"
 {"@call":"formatString","args":{"value":"h…#9f4cc49caf → "https://covers.openlibrary.org/b/isbn/-M.jpg"
 {"@call":"formatString","args":{"value":"h…#343f23af0c → "https://openlibrary.org/isbn/.json"
 {"@call":"formatString","args":{"value":"h…#a34b3fcb24 → "https://openlibrary.org/search.json?limit=15&…#f0c433fd3b
@@ -332,14 +356,20 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"formatString","args":{"value":"📖…#e27516fbd5 → "📖 My reading this year: 2 books, 198 pages, 235 minutes."
 {"@call":"formatString","args":{"value":"📚…#8db9ff8aa3 → "📚  by : /5\n\n"
 {"@call":"groupCount","args":{"field":"she…#0c82877381 → [{"label":"Read","value":2},{"label":"Reading"…#9a903c016d
-{"@call":"if","args":{"condition":{"@call"…#9bd0286a20 → "🔔 Reminder set"
+{"@call":"gt","args":{"a":{"@path":"/ui/pa…#c531f6099f → false
+{"@call":"if","args":{"condition":{"@call"…#6ea53ef9cf → "2026-03-14"
+{"@call":"if","args":{"condition":{"@call"…#9a280a8eee → "Logged"
+{"@call":"if","args":{"condition":{"@call"…#f0d3f32e2e → "Reading"
+{"@call":"if","args":{"condition":{"@call"…#171768ac15 → ""
 {"@call":"if","args":{"condition":{"@call"…#22e6175ac6 → "DNF"
 {"@call":"if","args":{"condition":{"@call"…#ecc653b33b → "Read"
+{"@call":"if","args":{"condition":{"@call"…#e836fb4b68 → "Reading"
 {"@call":"if","args":{"condition":{"@call"…#d91f2603d1 → "Reading"
 {"@call":"if","args":{"condition":{"@call"…#922dc44c9f → "Want to read"
+{"@call":"if","args":{"condition":{"@call"…#17d91c125c → 0
 {"@call":"if","args":{"condition":{"@call"…#60ebfdff51 → 1
-{"@call":"if","args":{"condition":{"@call"…#67428c5a9c → "Logged · 🔥 4-day streak"
-{"@call":"if","args":{"condition":{"@call"…#c3fbfa5bdc → "No match for that code: type the title"
+{"@call":"if","args":{"condition":{"@call"…#812d355722 → 1
+{"@call":"if","args":{"condition":{"@call"…#111d8661da → "Page "
 {"@call":"if","args":{"condition":{"@call"…#2d8ae0f3be → ""
 {"@call":"if","args":{"condition":{"@call"…#354418294b → ""
 {"@call":"if","args":{"condition":{"@call"…#b9453be63c → "## Add a book"
@@ -348,28 +378,37 @@ shelf button={"s":"Want to read"} toast=["Moved to Want to read"]
 {"@call":"if","args":{"condition":{"@call"…#032452224a → "_No review yet: tap Edit to write one._"
 {"@call":"if","args":{"condition":{"@call"…#20b5b4ed6c → ""
 {"@call":"if","args":{"condition":{"@call"…#e0ef50bb92 → "No sessions for this book yet."
-{"@call":"if","args":{"condition":{"@call"…#02f245f645 → 4
+{"@call":"if","args":{"condition":{"@call"…#24fba4447b → ""
+{"@call":"if","args":{"condition":{"@call"…#8262a5b139 → ""
 {"@call":"if","args":{"condition":{"@call"…#7a8685c360 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#94312b2e6a → "☆"
 {"@call":"if","args":{"condition":{"@call"…#5b079644a3 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#69d91c57a9 → "☆"
 {"@call":"if","args":{"condition":{"@call"…#152e927df4 → "☆"
+{"@call":"if","args":{"condition":{"@path"…#1432a3fa98 → "Remind me"
+{"@call":"isEmpty","args":{"value":{"@call…#1f14515a75 → true
 {"@call":"isEmpty","args":{"value":{"@path":"/bd/title"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/books"}}} → false
 {"@call":"isEmpty","args":{"value":{"@path":"/draft/book"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/bedit"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/code"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/fq"}}} → true
-{"@call":"isEmpty","args":{"value":{"@path":"/ui/when"}}} → true
+{"@call":"isEmpty","args":{"value":{"@path…#f6bf7a52b7 → true
 {"@call":"join","args":{"list":{"@path":"a…#e26c127e86 → ""
 {"@call":"length","args":{"value":{"@path"…#1af687a800 → 2
 {"@call":"link","args":{"by":"title","fiel…#c975dbaff5 → [{"book":"Dune","bookId":"b2","date":"2026-12-…#b3b1a7da21
 {"@call":"linkId","args":{"by":"title","id…#f5b8177ed0 → ""
+{"@call":"not","args":{"value":{"@call":"i…#66aa03ac0f → true
 {"@call":"not","args":{"value":{"@call":"i…#fb0c4248e1 → false
+{"@call":"not","args":{"value":{"@call":"i…#cc3c21319a → true
 {"@call":"pluck","args":{"field":"title","…#3123bec9c2 → ["Piranesi","Project Hail Mary"]
 {"@call":"required","args":{"value":{"@path":"/bd/title"}}} → {"code":"REQUIRED","message":"This field is re…#5546d0eac3
 {"@call":"round","args":{"digits":1,"value…#5f3b4e777a → 4.5
 {"@call":"sort","args":{"by":"date","desc"…#08dc1709c2 → []
 {"@call":"sort","args":{"by":"date","desc"…#0db323507d → [{"book":"Dune","date":"2026-12-06","id":"s1",…#b812b705f1
-{"@call":"sort","args":{"by":"title","list…#e53133bde9 → [{"author":"Amor Towles","cover":"","finished"…#98defa7951
+{"@call":"sort","args":{"by":"title","list…#91ec9b8555 → [{"author":"Amor Towles","cover":"","finished"…#98defa7951
+{"@call":"streak","args":{"date":"date","l…#59423f41da → 0
+{"@call":"sub","args":{"a":{"@path":"/ui/p…#73cbd79c1f → 0
 {"@call":"sum","args":{"field":"minutes","…#c89b0fbdce → 0
 {"@call":"sum","args":{"field":"minutes","…#71f391d551 → 235
 {"@call":"sum","args":{"field":"minutes","…#97f5897a4f → 0

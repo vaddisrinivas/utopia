@@ -46,10 +46,10 @@ function join(io: Io, app: string, text: string, now = Date.now()): boolean | nu
   if (wipes(mine, r.data)) io.backup(app);
   const next: Obj = { ...Object.fromEntries(Object.entries(mine).filter(([k]) => k.startsWith("$"))), ...r.data };
   if (JSON.stringify(next) !== JSON.stringify(mine) && io.save(app, restoreDemo(next as never, all as never) as Obj) === false) return null;
-  io.set(baseKey(app), JSON.stringify(r.base)); // agreed only once it is stored
-  heard(io, app, theirs, base, r.base);
   const found = [...r.clashes, ...fromIts(io, app, (theirs as Obj).$conflicts, r.clashes)].filter((c) => !SCREEN.includes(c.path[0]!)); // the screen's own state is nobody's edit
   if (found.length) io.keep(found.flatMap((c) => conflict(app, c, now, next)));
+  io.set(baseKey(app), JSON.stringify(r.base)); // agreed only once all of it is stored: a clash not kept is found again
+  heard(io, app, theirs, base, r.base);
   return JSON.stringify(r.data) !== JSON.stringify(strip(theirs));
 }
 

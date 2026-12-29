@@ -32,7 +32,7 @@ Settings → AI. Fill in what you have, then tap **Save & test**. Utopia sends o
 
 ## No key? Use any chatbot
 
-Tap **Use any chatbot** on the Create screen.
+Tap **Use any chatbot instead** on the Create screen.
 
 1. Describe the app, then **Copy prompt**.
 2. Paste the prompt into any chatbot.

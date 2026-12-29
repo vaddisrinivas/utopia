@@ -68,9 +68,10 @@ export class SqliteFile {
 
   /** Every row of the table b-tree at `root`, in rowid order: [rowid, cells]. */
   private *walk(root: number): Generator<[number, Cell[]]> {
-    const stack = [root];
+    const stack = [root], seen = new Set<number>();
     while (stack.length) {
-      const n = stack.pop()!, p = this.page(n), base = n === 1 ? 100 : 0, kind = p[base], cells = u16(p, base + 3);
+      const n = stack.pop()!, p = this.page(n), base = n === 1 ? 100 : 0, kind = seen.has(n) ? 0 /* a damaged file whose pages point round */ : p[base], cells = u16(p, base + 3);
+      seen.add(n);
       if (kind === 0x0d) {
         for (let i = 0; i < cells; i++) {
           let o = u16(p, base + 8 + i * 2);

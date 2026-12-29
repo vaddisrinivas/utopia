@@ -7,8 +7,8 @@ vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null }));
 const replace = vi.fn(), toast = vi.fn();
 vi.doMock("expo-router", () => ({ router: { replace } }));
 vi.doMock("@utopia/core/ui", async (o) => ({ ...(await o<object>()), toast }));
-let finish!: (r: object) => void, linked = true;
-vi.doMock("@utopia/runtime/runlink", () => ({ agree: () => {}, refuse: () => "", runLink: () => (linked ? { app: "x", action: "go", event: {} } : null), runFromLink: () => new Promise((r) => (finish = r)) }));
+let finish!: (r: object) => void, fail!: (e: Error) => void, linked = true, runs = 0, refused = "";
+vi.doMock("@utopia/runtime/runlink", () => ({ agree: () => {}, refuse: () => refused, runLink: () => (linked ? { app: "x", action: "go", event: {} } : null), runFromLink: () => (runs++, new Promise((r, no) => ((finish = r), (fail = no)))) }));
 const { scope } = await import("../src/shell/capabilities");
 
 it("keeps the batches already translated when a later one fails", async () => {
@@ -39,6 +39,34 @@ it("shows a run's result after its screen was left", async () => {
   finish({ ok: true, text: "done late" });
   await going;
   expect(toast).toHaveBeenCalledWith(expect.stringContaining("done late"));
+});
+
+it("two quick taps on Run it run a link's action once", async () => {
+  await import("../src/shell/sys/run");
+  linked = true; runs = 0;
+  const sys = scope(["run", "run.go"], true);
+  sys.reset({ run: ["x", "go"] } as never);
+  const taps = [sys.run("run.go", {} as never), sys.run("run.go", {} as never)];
+  await new Promise((r) => setTimeout(r)); // both taps have started what they start
+  expect(runs).toBe(1);
+  finish({ ok: true, text: "done" });
+  await Promise.all(taps);
+});
+
+it("a run that breaks can be tried again from the same screen", async () => {
+  await import("../src/shell/sys/run");
+  linked = true; runs = 0; refused = "ask";
+  try {
+    const sys = scope(["run", "run.go"], true), press = () => sys.run("run.go", {} as never);
+    sys.reset({ run: ["x", "go"] } as never);
+    const first = press();
+    fail(new Error("no storage"));
+    await expect(first).rejects.toThrow("no storage");
+    const again = press();
+    finish({ ok: true, text: "done" });
+    await again;
+    expect(runs).toBe(2);
+  } finally { refused = ""; }
 });
 
 it("loads a language again after a failed try", async () => {

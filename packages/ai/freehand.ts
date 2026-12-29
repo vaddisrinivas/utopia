@@ -119,7 +119,7 @@ export function leanTools(points: Points = new Map()): ToolSet {
           find: async (q: string) => { const w = q.toLowerCase().split(/\s+/); return (await catalog()).filter((a) => w.every((x) => `${a.name} ${a.description}`.toLowerCase().includes(x))).slice(0, 10).map((a) => ({ id: a.utopia.id, name: a.name, description: a.description })); },
           install: async (id: string) => `Installed ${add("install", id).pkg.name}`,
           make: async (description: string) => { const { pkg } = add("make", description); return `Made ${pkg.name} (${pkg.utopia.id})`; },
-          open: (path: string) => (router.push(path as never), `Opened ${path}`),
+          open: (path: string) => (router.push(String(path).replace(/^[\s/\\]*/, "/") as never) /* a screen, never a web address: that could carry data out untapped */, `Opened ${path}`),
           servers: () => ops().map((d) => ({ id: d.id, name: d.name, ops: Object.fromEntries(Object.entries(d.ops).map(([op, o]) => [op, { about: o.about ?? o.name, ro: !!o.ro, input: o.input }])) })),
           mcp: async (server: string, op: string, args: Record<string, unknown> = {}) => {
             const def = ops().find((d) => d.id === server), o = def?.ops[op];

@@ -14,6 +14,7 @@ component:Column
 component:Confetti
 component:Countdown
 component:DateTimeInput
+component:Disclosure
 component:Divider
 component:Embed
 component:Game
@@ -187,6 +188,7 @@ function:pickIn
 function:pluck
 function:random
 function:range
+function:readFile
 function:readIcs
 function:recount
 function:regex

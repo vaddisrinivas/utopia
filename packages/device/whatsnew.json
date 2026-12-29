@@ -54,5 +54,14 @@
     { "icon": "stethoscope", "title": "Report a problem", "text": "Settings, Report a problem writes the report. You read it, and you send it yourself." },
     { "icon": "cellphone-lock", "title": "Check your devices once", "text": "Open Settings, Devices and see that every device you removed is gone from the list. If one is still there, remove it again." },
     { "icon": "heart-pulse", "title": "Check your health entries once", "text": "If you had Utopia before 2.8.8: entries marked \"From Health steps\" in Blood Pressure, Mood Check-in, Protein Tracker, Sleep Hygiene or Weight Trend can be step counts. Delete the ones that don't belong." }
+  ],
+  "2.8.11": [
+    { "icon": "tools", "title": "Small tools run again on phones", "text": "After the last update, tools such as Uppercase gave no answer on phones. They do again." },
+    { "icon": "cellphone", "title": "Pages stay on the screen", "text": "On an iPhone, Search and Discover no longer go blank as their results arrive." },
+    { "icon": "harddisk", "title": "A full device keeps your words", "text": "When storage was full, sync could take back what you had just typed. It no longer does." },
+    { "icon": "apps", "title": "Better apps", "text": "Habits starts each day by itself, Deep Focus can pause, and My Day shows today's meals. Kid Bank, Fitness, Travel and many more were corrected." },
+    { "icon": "magnify", "title": "Search goes to the entry", "text": "A result opens its app at the entry it found, and the empty search box offers your last three searches." },
+    { "icon": "palette-outline", "title": "Twelve new themes", "text": "Choose one in Settings, Appearance." },
+    { "icon": "undo-variant", "title": "More can be undone", "text": "Clearing the Inbox, archiving, unpinning and moving an app have an Undo." }
   ]
 }

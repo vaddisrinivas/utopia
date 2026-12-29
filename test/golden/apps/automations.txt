@@ -1,7 +1,7 @@
 # automations — Automations
 
 ## data
-start #81b4278d37 rules:[11] history:[3] ui:object $me:object view:object
+start #7233d286ec rules:[11] history:[3] ui:object $me:object view:object
 computed /view/on = 3
 computed /view/n = 11
 reload same; reopen same
@@ -32,22 +32,27 @@ newer data kept: 2
           Column#rr_c weight=1
             Text#rr_n text="Morning briefing"
             Text#rr_d text="Every day at 08:00" variant="caption"
+            Text#rr_t variant="caption" visible=false text="Then: Notify with today's list · ran 4 times"
             Text#rr_p text="Sends you a notification" variant="caption"
             Row#rr_b align="center"
               Button#rr_run action=run_now{"id":"r1","name":"Morning briefing","runs":4,…#fe92c658d1
                 Text#rr_run_t text="Run now"
               Button#rr_dry action=dry_run{"name":"Morning briefing","perms":"Sends you …#b6317a1210
                 Text#rr_dry_t text="Dry run"
+              Button#rr_ed action=edit_rule{"id":"r1"}
+                Text#rr_ed_t text="Edit"
             Row#rr_b2 align="center"
               Button#rr_up action=up{"id":"r1"} variant="borderless" @accessibility={"label":"Move up"}
                 Icon#rr_up_i name="arrow-up"
               Button#rr_dn action=down{"id":"r1"} variant="borderless" @accessibility={"label":"Move down"}
                 Icon#rr_dn_i name="arrow-down"
+              Button#rr_dup action=duplicate_rule{"cond":"","detail":"Every day at 08:00","name…#5a5099e64b visible=false
+                Text#rr_dup_t text="Duplicate"
               Button#rr_rm action=drop_rule{"id":"r1"} variant="borderless" @accessibility={"label":"Delete rule"}
                 Icon#rr_rm_i name="delete-outline"
           Button#rr_sw variant="borderless" action=switch_rule{"enabled":true,"id":"r1","name":"Morning brie…#9629d8f730
             Text#rr_swt text="On"
-        … 10 more rows #8d713d1e92
+        … 10 more rows #0f82f08db3
 
 ## screen history
   Column#root
@@ -61,10 +66,10 @@ newer data kept: 2
       rows /history ×3
         Row#hr align="center"
           Column#hr_c weight=1
-            Text#hr_n text="Morning briefing · 2026-12-15"
+            Text#hr_n text="Morning briefing · Tue, Dec 15"
             Text#hr_r text="Sent 1 notification" variant="caption"
           Text#hr_k text="ran" variant="caption"
-        … 2 more rows #4cd6686c9f
+        … 2 more rows #d7618c6cc4
 
 ## screen new
   Column#root
@@ -131,10 +136,17 @@ dry_run button={"name":"Morning briefing","perms":"Sends you a notification",…
   /history = [{"at":"2026-03-14","id":"0000000000000002","kind":"dr…#1d8e5cc6b6
   /ui/plan = "If this ran now: Notify with today's list. It would: …#dc10aa09b8
   headless ok "Done" #fc96552e81
-duplicate_rule args={} toast=["Copied, off until you turn it on"]
-  /rules = [{"at":"2026-03-14T15:09:26.000Z","enabled":false,"id"…#845922a4fa
+duplicate_rule button={"cond":"","detail":"Every day at 08:00","name":"Morning brief…#5a5099e64b toast=["Copied, off until you turn it on"]
+  /rules = [{"at":"2026-03-14T15:09:26.000Z","cond":"","detail":"…#910892c2e5
   /view/n = 12
   headless ok "Copied, off until you turn it on" #96f8c1d377
+edit_rule button={"id":"r1"} →new
+  /ui/draft/detail = "Every day at 08:00"
+  /ui/draft/name = "Morning briefing"
+  /ui/draft/then = "Notify with today's list"
+  /ui/editing = "r1"
+  /ui/row = {"cond":"","detail":"Every day at 08:00","enabled":tru…#0c850e51f7
+  headless ok "Done" #fd79c6a692
 new_rule button={} →new
   headless ok "Done" #fd79c6a692
 pause_all button={} toast=["Every rule paused"]
@@ -143,7 +155,7 @@ pause_all button={} toast=["Every rule paused"]
   /rules/2/enabled = false
   /view/on = 0
   headless ok "Every rule paused" #fd79c6a692
-run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran","use":"hook.ping"}]]
+run_now button={"id":"r1","name":"Morning briefing","runs":4,"then":"Notify with today's list"} native=[["notify",{"body":"Notify with today's list","title":"Morning briefing ran"}],["haptic",null],["connector",{"message":"Morning briefing ran",…#55502d3ce9
   /history = [{"at":"2026-03-14","id":"0000000000000008","kind":"ra…#2cc846ef38
   /rules/0/runs = 5
   /ui/last = "Morning briefing"
@@ -164,27 +176,33 @@ up button={"id":"r1"}
 words button={} toast=["Name the rule first"]
   headless ok "Name the rule first" #fd79c6a692
 
-## expressions ×23
+## expressions ×29
 {"@call":"add","args":{"a":{"@path":"/$eve…#843883e008 → 1
 {"@call":"add","args":{"a":{"@path":"/$event/runs"},"b":1}} → 1
+{"@call":"concat","args":{"values":["Then:…#55fcdec031 → "Then:  · ran  times"
+{"@call":"concat","args":{"values":[{"@pat…#4b33078540 → " · "
 {"@call":"count","args":{"list":{"@path":"…#b8ff7fa877 → 0
 {"@call":"count","args":{"list":{"@path":"…#d4aad98d26 → 3
 {"@call":"filter","args":{"list":{"@path":…#0480842acb → [{"cond":"","detail":"Every day at 08:00","ena…#b63bc1f61c
+{"@call":"find","args":{"id":{"@path":"/$e…#169e4e912d → null
 {"@call":"first","args":{"value":{"@path":…#5e1723ed0f → "time"
 {"@call":"formatString","args":{"value":"$…#f4e0c16cae → " ran"
 {"@call":"formatString","args":{"value":"$…#ebc51c006a → " (copy)"
 {"@call":"formatString","args":{"value":"$…#b89d05586e → " ran"
 {"@call":"formatString","args":{"value":"$…#f8693ed0c3 → ": "
-{"@call":"formatString","args":{"value":"${rule} · ${at}"}} → " · "
 {"@call":"formatString","args":{"value":"I…#c4e1917544 → "If this ran now: . It would: . Nothing has changed."
 {"@call":"formatString","args":{"value":"R…#9c6a330d08 → "Reminded you: "
 {"@call":"formatString","args":{"value":"R…#e45d941c52 → "Reminded you: "
 {"@call":"formatString","args":{"value":"W…#8da71e405b → "Write one short step for an automation named …#34af05b21a
+{"@call":"if","args":{"condition":{"@call"…#8e33546d3c → "# New rule"
 {"@call":"if","args":{"condition":{"@call"…#6065ed0b88 → ∅
+{"@call":"if","args":{"condition":{"@path"…#52009cccf9 → "Details"
 {"@call":"if","args":{"condition":{"@path"…#6becfe7687 → "Off"
 {"@call":"isEmpty","args":{"value":{"@path…#7776183268 → true
+{"@call":"isEmpty","args":{"value":{"@path":"/ui/editing"}}} → true
 {"@call":"length","args":{"value":{"@path":"/rules"}}} → 11
 {"@call":"not","args":{"value":{"@call":"i…#3e68576eb6 → true
 {"@call":"not","args":{"value":{"@call":"i…#e2c22c4c88 → false
+{"@call":"not","args":{"value":{"@call":"i…#56752f6781 → false
 {"@call":"not","args":{"value":{"@path":"/$event/enabled"}}} → true
 {"@call":"today","args":{}} → "2026-03-14"

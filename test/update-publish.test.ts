@@ -51,19 +51,48 @@ describe("publishing an update", () => {
     expect(readdirSync(join(out, "files"))).toHaveLength(6); // three versions of two phones
   }, 120_000);
 
-  // the CDN in front of the site adds scripts to every *.html it serves, which breaks the signed hash
-  it("serves an HTML asset under a name the CDN leaves alone, still typed .html in the manifest", async () => {
-    const from = exported(6), out = at("html"), page = "<html><body>page</body></html>";
-    writeFileSync(join(from, "page"), page);
+  // The shape of a real export: pages, their scripts and pictures are named by the MD5 of what they hold, and only a picture's or font's path has no ending.
+  // A phone saves a file as key + fileExtension (expo-updates, UpdatesUtils.kt and UpdateAsset.swift) and a page asks for its script beside it by name.
+  const md5 = (s: string) => createHash("md5").update(s).digest("hex"), sha = (s: string) => createHash("sha256").update(s).digest("base64url");
+  const later = "later()", script = `load({"paths":{"7":"./${md5(later)}.js"}})`, page = `<html><body><script src="./${md5(script)}.js" defer></script></body></html>`;
+  const withPages = (n: number, more: { path: string; ext: string; holds: string }[] = []) => {
+    const from = exported(n), all = [{ path: `www.bundle/${md5(page)}.html`, ext: "html", holds: page }, ...[script, later, later].map((holds) => ({ path: `www.bundle/${md5(holds)}.js`, ext: "js", holds })), { path: `assets/${md5("picture")}`, ext: "png", holds: "picture" }, { path: `assets/${md5("font")}`, ext: "ttf", holds: "font" }, ...more];
+    for (const d of ["www.bundle", "assets"]) mkdirSync(join(from, d));
+    for (const f of all) writeFileSync(join(from, f.path), f.holds);
     const meta = JSON.parse(readFileSync(join(from, "metadata.json"), "utf8"));
-    for (const p of ["ios", "android"]) meta.fileMetadata[p].assets = [{ path: "page", ext: "html" }];
+    for (const p of ["ios", "android"]) meta.fileMetadata[p].assets = all.map(({ path, ext }) => ({ path, ext }));
     writeFileSync(join(from, "metadata.json"), JSON.stringify(meta));
-    await publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", out, "--from", from);
-    const hash = createHash("sha256").update(page).digest("base64url");
-    const [asset] = JSON.parse(/\{"id".*\}/.exec(readFileSync(join(out, "android-1"), "utf8"))![0]).assets;
-    expect(asset).toEqual({ hash, key: "page", contentType: "application/octet-stream", fileExtension: ".html", url: `http://127.0.0.1:1/updates/files/${hash}.bin` });
-    expect(readFileSync(join(out, "files", `${hash}.bin`), "utf8")).toBe(page);
-    expect(readdirSync(join(out, "files")).filter((f) => f.endsWith(".html"))).toEqual([]);
+    return from;
+  };
+
+  it("names every file as the pages inside the update ask for it, on both phones", async () => {
+    const out = at("html");
+    await publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", out, "--from", withPages(6));
+    for (const p of ["ios-1", "android-1"]) {
+      type File = { key: string; fileExtension: string; hash: string; url: string };
+      const m = JSON.parse(/\{"id".*\}/.exec(readFileSync(join(out, p), "utf8"))![0]) as { launchAsset: File; assets: File[] };
+      const saved = m.assets.map((f) => f.key + f.fileExtension);
+      expect(saved, p).toEqual([`${md5(page)}.html`, `${md5(script)}.js`, `${md5(later)}.js`, `${md5(later)}.js`, `${md5("picture")}.png`, `${md5("font")}.ttf`]);
+      for (const f of m.assets.filter((x) => /html|js/.test(x.fileExtension))) for (const [name] of readFileSync(join(out, "files", f.url.split("/").pop()!), "utf8").matchAll(/[0-9a-f]{32}\.js/g)) expect(saved, `${p}: ${name}`).toContain(name);
+      // no key that 2.8.10's first update gave a page or a script (its name with the ending): a phone keeps a key it holds, under the wrong name
+      expect(m.assets.filter((f) => /\./.test(f.key)), p).toEqual([]);
+      expect(m.launchAsset, p).toMatchObject({ key: expect.stringMatching(/^bundle-/), fileExtension: ".bundle" });
+    }
+  }, 120_000);
+
+  // the CDN in front of the site adds scripts to every *.html it serves, which breaks the signed hash
+  it("serves an HTML asset under a name the CDN leaves alone, still typed .html in the manifest", () => {
+    const [asset] = JSON.parse(/\{"id".*\}/.exec(readFileSync(at("html", "android-1"), "utf8"))![0]).assets;
+    expect(asset).toEqual({ hash: sha(page), key: md5(page), contentType: "application/octet-stream", fileExtension: ".html", url: `http://127.0.0.1:1/updates/files/${sha(page)}.bin` });
+    expect(readFileSync(at("html", "files", `${sha(page)}.bin`), "utf8")).toBe(page);
+    expect(readdirSync(at("html", "files")).filter((f) => f.endsWith(".html"))).toEqual([]);
+  });
+
+  it("refuses two files a phone would keep as one, and a page whose script isn't in the update", async () => {
+    const go = (n: number, f: { path: string; ext: string; holds: string }) => publish("http://127.0.0.1:1/updates", "--key", at("year.key"), "--dry", at(`bad${n}`), "--from", withPages(n, [f]));
+    await expect(go(7, { path: `assets/${md5(later)}`, ext: "png", holds: later })).rejects.toThrow("one key");
+    const lost = `<script src="./${md5("gone")}.js"></script>`;
+    await expect(go(8, { path: `www.bundle/${md5(lost)}.html`, ext: "html", holds: lost })).rejects.toThrow(`${md5("gone")}.js`);
   }, 120_000);
 
   it("refuses another key, an installer that is newer, and a clock the server disagrees with", async () => {

@@ -10,7 +10,8 @@ vi.doMock("expo-localization", () => ({ getLocales: () => device }));
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k) } });
 const { installPack, languages, lang, removePack, rtl, setLang, t } = await import("../src/shell/strings");
-const { installThemePack, removeThemePack, themePackProblems, themePacks } = await import("@utopia/theme/theme");
+const { removeThemePack, themePacks } = await import("@utopia/theme/theme");
+const { installThemePack, themePackProblems } = await import("@utopia/theme/packs");
 
 beforeEach(() => (disk.clear(), (device = []), setLang(null)));
 

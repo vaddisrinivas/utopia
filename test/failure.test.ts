@@ -29,6 +29,17 @@ describe("howToFix", () => {
   });
 });
 
+describe("in the person's language", () => {
+  it("an error of Utopia's own keeps its translation, and a refused permission names what to allow", () => {
+    const { w } = say.hook;
+    say.hook.w = (t, v = {}) => w(({ "{name} is locked: unlock it first": "{name} ist gesperrt", "Allow this for Utopia in your device or browser settings: {what}.": "Erlaube Utopia: {what}.", camera: "Kamera" } as Record<string, string>)[t] ?? t, v);
+    try {
+      expect(howToFix(new say.UserError("{name} is locked: unlock it first", { name: "Notes" }))).toBe("Notes ist gesperrt");
+      expect(howToFix(say.notAllowed("camera"))).toBe("Erlaube Utopia: Kamera.");
+    } finally { say.hook.w = w; }
+  });
+});
+
 describe("developer text never reaches a person (APPFIX3)", () => {
   const { plain } = await_plain();
   it.each(["nav.go is not declared in this app's capabilities", "No capability diagnostics.save", "Stopped halfway: sys.x is only for Utopia's own apps", "chat.y is not an op"])("%s becomes one plain sentence", (m) => {

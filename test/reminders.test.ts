@@ -13,13 +13,14 @@ vi.mock("expo-notifications", () => ({
   SchedulableTriggerInputTypes: { DATE: "date", DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" },
   requestPermissionsAsync: vi.fn(async () => n.perm),
   getAllScheduledNotificationsAsync: async () => [...n.pending.values()],
+  setNotificationCategoryAsync: async (id: string, buttons: { buttonTitle: string }[]) => void sets.set(id, buttons.map((b) => b.buttonTitle)),
   cancelScheduledNotificationAsync: async (id: string) => void n.pending.delete(id),
   scheduleNotificationAsync: async (r: Req) => (n.pending.set(r.identifier, r), r.identifier),
   addNotificationReceivedListener: (f: () => void) => (n.received.push(f), { remove() {} }),
   getExactAlarmPermissionsAsync: async () => n.exact,
   requestExactAlarmPermissionsAsync: n.openExact,
 }));
-const store = new Map<string, string>();
+const store = new Map<string, string>(), sets = new Map<string, string[]>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
 
 const R = () => import("@utopia/native/reminders");
@@ -353,4 +354,20 @@ describe("the file format", () => {
     for (const ok of ["day", "week", "month", "year", ["mon", "thu"], "${/draft/every}", undefined]) expect(lint(make(ok)).filter((w) => w.includes("repeat"))).toEqual([]);
     expect(lint(make(["mon", "funday"])).some((w) => w.includes("repeat"))).toBe(true);
   });
+});
+
+it("the buttons on a notification, and what is said of exact alarms, follow the language, also when it changes later", async () => {
+  const { hook } = await import("@utopia/util/say"), was = hook.w, { category } = await R();
+  await category({});
+  expect(sets.get("utopia.remind")).toEqual(["Done", "Snooze 10 min", "Log", "Reply"]);
+  hook.w = (s, v = {}) => `de:${was(s, v)}`;
+  try {
+    await category({});
+    expect(sets.get("utopia.remind")).toEqual(["de:Done", "de:Snooze 10 min", "de:Log", "de:Reply"]);
+    os.OS = "android"; n.exact = { granted: false };
+    const { remind } = await start();
+    await remind({ title: "Water", at: "2030-01-08" }, "plants");
+    await vi.waitFor(() => expect(n.alert).toHaveBeenCalled());
+    expect(n.alert.mock.calls[0][0]).toBe("de:Reminders may come late");
+  } finally { hook.w = was; }
 });

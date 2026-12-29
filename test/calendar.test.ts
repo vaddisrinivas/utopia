@@ -278,3 +278,21 @@ describe("a repeated RRULE part", () => {
     expect(parseRule("RRULE:FREQ=WEEKLY;BYDAY=MO,TU")).toMatchObject({ freq: "WEEKLY" });
   });
 });
+describe("times other calendars write or read", () => {
+  const daily = { id: "a", title: "x", date: "2026-12-07", time: "20:00", mins: 60, rule: "FREQ=WEEKLY;UNTIL=20261221" };
+  it("the last day of a repeat keeps its evening showing: an instant with a zone, a clock time without", () => {
+    expect(writeIcs([{ ...daily, tz: "America/New_York" }])).toContain("UNTIL=20261222T010000Z");
+    expect(writeIcs([daily])).toMatch(/UNTIL=20261221T200000\r/);
+    expect(writeIcs([{ ...daily, time: "" }])).toMatch(/UNTIL=20261221\r/);
+    for (const tz of ["", "America/New_York", "Asia/Kolkata"]) { const [back] = readIcs(writeIcs([{ ...daily, tz }]), "America/New_York"); expect(occurrences([back], "2026-12-01", "2027-01-31", tz || undefined).map((o) => o.date)).toEqual(["2026-12-07", "2026-12-14", "2026-12-21"]); }
+    expect(new URL(addLink({ ...daily, tz: "America/New_York" })).searchParams.get("recur")).toBe("RRULE:FREQ=WEEKLY;UNTIL=20261222T010000Z");
+  });
+  it("a day left out, written as an instant, is the day in the event's own zone", () => {
+    const ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u\r\nDTSTART;TZID=America/New_York:20261221T200000\r\nRRULE:FREQ=WEEKLY\r\nEXDATE:20261229T010000Z\r\nEND:VEVENT\r\nEND:VCALENDAR";
+    expect(readIcs(ics, "Asia/Tokyo")[0].except).toEqual(["2026-12-28"]);
+    expect(fromGoogle([{ id: "g", start: { dateTime: "2026-12-21T20:00:00-05:00", timeZone: "America/New_York" }, end: { dateTime: "2026-12-21T21:00:00-05:00" }, recurrence: ["RRULE:FREQ=WEEKLY", "EXDATE:20261229T010000Z"] }], "Asia/Tokyo")[0].except).toEqual(["2026-12-28"]);
+  });
+  it("a reminder can't carry a repeat on a day some months or years lack", () => {
+    expect([notifyRepeat({ date: "2026-01-31", repeat: "month" }), notifyRepeat({ date: "2028-02-29", repeat: "year" }), notifyRepeat({ date: "2026-01-28", repeat: "month" }), notifyRepeat({ date: "2026-01-31", repeat: "year" })]).toEqual(["", "", "month", "year"]);
+  });
+});

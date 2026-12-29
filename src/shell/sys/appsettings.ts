@@ -29,7 +29,7 @@ import { links, nameOf, perms, switchable, usedThisWeek } from "@utopia/runtime/
 import { permsAsked, optionsOf, schedules, type UtopiaPackage } from "@utopia/runtime/package";
 import { asked, publisher } from "../Consent";
 import { ops, provide, system } from "../capabilities";
-import { lang, t } from "../strings";
+import { lang, locale, t } from "../strings";
 import { forget, localize, nm, translateApp, translations, w } from "../strings/localize";
 import { tell } from "@utopia/util/changes";
 import { one, tile, lazyApp } from "./kit";
@@ -42,7 +42,7 @@ import "./shared";
 const app = lazyApp("appsettings");
 
 const OBS = { logs: "Keep logs for this app", crashes: "Keep crash reports for this app", traces: "Keep timings for this app" };
-const time = (at: number) => new Date(at).toLocaleString();
+const time = (at: number) => new Date(at).toLocaleString(locale());
 const sw = (what: string, key: string, title: string, on: boolean, sub?: string) => ({ what, key, title, sub: sub ?? "", on });
 
 /** Under "Update": a copy the person changed is left as it is, and says so. */

@@ -237,6 +237,7 @@ exports[`Collection > a lone action is the main one, unless it destroys 1`] = `
     "  "a"",
     "menu label=a",
     "  li "Del | Del | danger | asks Del? Del"",
+    "  li "Copy | content-copy"",
   ],
 ]
 `;
@@ -250,6 +251,7 @@ exports[`Collection > a lone action is the main one, unless it destroys 2`] = `
     "menu label=a",
     "  li "Del | Del | danger | asks Del? Del"",
     "  li "x | x"",
+    "  li "Copy | content-copy"",
   ],
 ]
 `;
@@ -285,7 +287,7 @@ exports[`Collection > a swipe runs the first or second action; a destructive one
     200,
     "Twoa",
     [],
-    3,
+    4,
   ],
   [
     5,
@@ -765,6 +767,7 @@ exports[`Collection > tapping a row: the main action, else its menu, else nothin
   "menu label=a",
   "  li "x | x"",
   "  li "y | y"",
+  "  li "Copy | content-copy"",
 ]
 `;
 
@@ -785,6 +788,7 @@ exports[`Collection > the row's menu runs its actions and starts a selection 1`]
     "  li "Pin | Pin | pin"",
     "  li "Delete | Delete | danger | asks Delete? Delete"",
     "  li "Select | checkbox-marked-outline"",
+    "  li "Copy | content-copy"",
   ],
   [
     [

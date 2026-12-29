@@ -22,6 +22,7 @@ import { Panel } from "@utopia/ui/panel";
 import { SysApp } from "./sysHost";
 import { NewRelease } from "./NewRelease";
 import { theme } from "@utopia/theme/theme";
+import { useScheme } from "./useScheme";
 import { Menu, Row, SideNav } from "@utopia/core/ui";
 
 export { useRail, useTabs };
@@ -37,6 +38,7 @@ export const KeepNote = () => <View pointerEvents="box-none" style={{ position: 
 /** The screens in `children`, with the sidebar beside them or the tab bar under them, by window class (what they hold is the `navbar` system app). */
 const RAIL = 232;
 export function NavSlot({ path, children }: { path: string; children: ReactNode }) {
+  useScheme(path);
   const top = useSafeAreaInsets(), [n, redraw] = useReducer((k: number) => k + 1, 0), held = useSyncExternalStore(onHeld, heldApp);
   useEffect(() => listen(redraw), []); // the sidebar lists apps: a remove or an Undo changes them
   useEffect(() => onHome(redraw), []); // and puts pinned ones first
@@ -67,13 +69,14 @@ export function NavSlot({ path, children }: { path: string; children: ReactNode 
 export const TvBar = ({ title, children }: { title: string; children: ReactNode }) => <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingLeft: theme.space(4) }}><Text numberOfLines={1} style={{ flex: 1, color: theme.color.text, fontSize: theme.size.lg, fontWeight: "700" }}>{title}</Text>{children}</View>;
 /** An app's sections (what its screens hand up, renderer/chrome.ts) around its content: a bottom bar on a phone, a column beside it once the window is expanded, a strip between. */
 export function Tabbed({ tabs, accent, show, bar, children }: { tabs: ReturnType<typeof useChrome>["tabs"]; accent: string; show: boolean; bar?: ReactNode; children: ReactNode }) {
-  const cls = useWindowClass(), bottom = useSafeAreaInsets().bottom, [more, setMore] = useState(false);
+  const cls = useWindowClass(), bottom = useSafeAreaInsets().bottom, [more, setMore] = useState(false), [open, setOpen] = useState(show);
+  if (show && !open) setOpen(true); // the app takes the place of what stood before it (its permissions, its lock) on a page of its own, at the top; it stays that page while a lock covers it
   const shown = show && tabs.length > 1 ? (cls === "compact" ? "bar" : cls === "expanded" ? "side" : "strip") : "";
   return (
     <View style={{ flex: 1, flexDirection: "column-reverse" }}><View style={{ flex: 1, flexDirection: "row" }}>
       {shown === "side" ? <SideTabs tabs={tabs} accent={accent} /> : null}
       <View style={{ flex: 1 }}>
-        <PageEnd.Provider value={shown === "bar" ? 0 : bottom}>{children}</PageEnd.Provider>
+        <PageEnd.Provider key={open ? "app" : "before"} value={shown === "bar" ? 0 : bottom}>{children}</PageEnd.Provider>
         {shown === "bar" ? <TabBar tabs={tabs} accent={accent} bottom={bottom} more={() => setMore(true)} /> : null}
       </View>
       <Menu open={more} onClose={() => setMore(false)} items={tabs.slice(4).map((t) => ({ label: t.label, icon: t.icon, onPress: t.run }))} title={w("More")} />

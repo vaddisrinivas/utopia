@@ -31,6 +31,10 @@ describe("the state, from facts", () => {
   it("never synced: not uploaded yet", () => expect(stateOf({ ...f, diag: {} }).state).toBe("device"));
   it("the last round failed: waiting, with why", () => expect(stateOf({ ...f, diag: { ok: NOW - 9 * MIN, err: { at: NOW - MIN, why: "offline", msg: "x" } } })).toEqual({ state: "waiting", why: "offline" }));
   it("a success after a failure clears it", () => expect(stateOf({ ...f, diag: { ok: NOW, err: { at: NOW - MIN, why: "limit", msg: "x" } } }).state).toBe("uploaded"));
+  it("a clock set back since the last good round: a failure still shows, and an edit held back under it doesn't stay for ever", () => {
+    expect(stateOf({ ...f, diag: { ok: NOW + 9 * 864e5, err: { at: NOW - MIN, why: "offline", msg: "x" } } })).toEqual({ state: "waiting", why: "offline" });
+    expect(stateOf({ ...f, diag: { ok: NOW, held: NOW + 9 * 864e5 } }).state).toBe("uploaded");
+  });
   it("an edit held back for a clock: waiting for a day", () => {
     expect(stateOf({ ...f, diag: { ok: NOW, held: NOW - MIN } })).toEqual({ state: "waiting", why: "held" });
     expect(stateOf({ ...f, diag: { ok: NOW, held: NOW - 2 * 864e5 } }).state).toBe("uploaded");

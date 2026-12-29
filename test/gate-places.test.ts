@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 const READS = /library\.(data|history|inbox|snapshot|trash)\(|\b(dataOf|buildIndex|indexApp|rowsOf|lists|dataFor|voiceIndex|glance|widgetSnapshot|widgetsSnapshot|linked)\(/;
-const OUT = /scheduleNotificationAsync|\bremind\(|\bnative\(|sendFile\(|giveFile\(|Clipboard|Sharing\.|Share\.share|navigator\.share|linkFor\(|desktop\(\)|replaceOSIndex|setGlance|setIndex|updateSnapshot|createWidget|setActiveForLockScreen|createEvent|insertEvent|printAsync|\bfetch\(|netFetch|httpMail|makeMcpServer|asData\(|serveMcp|requireOptionalNativeModule/;
+const OUT = /scheduleNotificationAsync|\bremind\(|\bnative\(|sendFile\(|giveFile\(|Clipboard|copyText\(|Sharing\.|Share\.share|navigator\.share|linkFor\(|desktop\(\)|replaceOSIndex|setGlance|setIndex|updateSnapshot|createWidget|setActiveForLockScreen|createEvent|insertEvent|printAsync|\bfetch\(|netFetch|httpMail|makeMcpServer|asData\(|serveMcp|requireOptionalNativeModule/;
 const GATE = /\b(mayShow|showData|shownFor|shutToAi|outside)\(/;
 /** Those that don't ask, each with why that is right. */
 const ALLOWED: Record<string, string> = {

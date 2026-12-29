@@ -143,25 +143,63 @@
      },
      "then": [
       {
-       "add": "/messages",
-       "item": {
-        "room": {
-         "@path": "/ui/room"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/edit"
+         }
+        }
+       },
+       "then": [
+        {
+         "add": "/messages",
+         "item": {
+          "room": {
+           "@path": "/ui/room"
+          },
+          "from": {
+           "@path": "/ui/me"
+          },
+          "text": {
+           "@path": "/ui/draft"
+          },
+          "replyTo": {
+           "@path": "/ui/reply"
+          },
+          "kind": "text",
+          "media": "",
+          "up": 0,
+          "heart": 0
+         }
         },
-        "from": {
-         "@path": "/ui/me"
+        {
+         "native": "notify",
+         "args": {
+          "title": "Message sent",
+          "body": {
+           "@path": "/ui/draft"
+          }
+         }
+        }
+       ],
+       "else": [
+        {
+         "patch": "/messages",
+         "id": {
+          "@path": "/ui/edit"
+         },
+         "with": {
+          "text": {
+           "@path": "/ui/draft"
+          }
+         }
         },
-        "text": {
-         "@path": "/ui/draft"
-        },
-        "replyTo": {
-         "@path": "/ui/reply"
-        },
-        "kind": "text",
-        "media": "",
-        "up": 0,
-        "heart": 0
-       }
+        {
+         "set": "/ui/edit",
+         "to": ""
+        }
+       ]
       },
       {
        "set": "/ui/draft",
@@ -176,15 +214,6 @@
       },
       {
        "native": "haptic"
-      },
-      {
-       "native": "notify",
-       "args": {
-        "title": "Message sent",
-        "body": {
-         "@path": "/ui/draft"
-        }
-       }
       }
      ]
     }
@@ -210,40 +239,43 @@
       "up": 0,
       "heart": 0
      }
-    }
-   ],
-   "edit_msg": [
+    },
     {
      "if": {
-      "@call": "not",
+      "@call": "eq",
       "args": {
-       "value": {
-        "@call": "isEmpty",
-        "args": {
-         "value": {
-          "@path": "/ui/draft"
-         }
-        }
+       "a": {
+        "@path": "/$event/id"
+       },
+       "b": {
+        "@path": "/ui/edit"
        }
       }
      },
      "then": [
       {
-       "patch": "/messages",
-       "id": {
-        "@path": "/$event/id"
-       },
-       "with": {
-        "text": {
-         "@path": "/ui/draft"
-        }
-       }
+       "set": "/ui/edit",
+       "to": ""
       },
       {
        "set": "/ui/draft",
        "to": ""
       }
      ]
+    }
+   ],
+   "edit_msg": [
+    {
+     "set": "/ui/edit",
+     "to": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "set": "/ui/draft",
+     "to": {
+      "@path": "/$event/text"
+     }
     }
    ],
    "react_up": [
@@ -448,6 +480,31 @@
     }
    ],
    "open_room": [
+    {
+     "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/edit"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/draft",
+       "to": ""
+      }
+     ]
+    },
+    {
+     "set": "/ui/edit",
+     "to": ""
+    },
     {
      "set": "/ui/room",
      "to": {
@@ -889,6 +946,9 @@
          "context": {
           "id": {
            "@path": "id"
+          },
+          "text": {
+           "@path": "text"
           }
          }
         }
@@ -1133,7 +1193,8 @@
        "sent": 0,
        "call": "c1",
        "invite": "utopia-live:hub-demo",
-       "status": "online"
+       "status": "online",
+       "edit": ""
       },
       "reactions": []
      }

@@ -115,3 +115,8 @@ describe("GEN3 config B: nearest verified app as the starting intent", () => {
     for (const f of names) { const i = appToIntent(v2to1(JSON.parse(readFileSync(`apps/${f}`, "utf8"))) as never); if (!i) continue; const r = intentSchema.safeParse(i); expect(r.success ? "" : f + JSON.stringify(r.error.issues.slice(0, 2))).toBe(""); }
   });
 });
+it("a link to another list is picked by name and kept as that row's id", () => {
+  const p = compileIntent(relState) as any, add = p.utopia.actions.add_jobs[0].then[0];
+  expect(add.item.client).toEqual({ "@call": "first", args: { value: { "@path": "/draft/jobs/client" } } });
+  expect(JSON.stringify(p)).toContain('"options":{"@call":"options","args":{"list":{"@path":"/clients"},"label":"name","value":"id"}}');
+});

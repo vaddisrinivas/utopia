@@ -114,7 +114,7 @@ function begun(r: Reminder, now: number) {
 /** It is of an app a managed workspace brought: what the OS keeps goes into the phone's backup, out of an erase's reach. */
 const work = (r: Pick<Reminder, "app" | "run">) => workOf(r.app) || workOf(r.run?.app ?? "");
 /** What is said of a reminder: of a locked app, or outside Utopia of a managed workspace's, only that there is one. Its own `v`, so what the OS already holds is set again when a lock goes on or off. */
-export const veiled = (r: Reminder, inside = false): Reminder => (isLocked(r.app) || (!inside && work(r)) ? { ...r, title: library.get(r.app)?.name ?? "Reminder", body: w("Open it to see"), image: undefined, ...(work(r) && { run: undefined }), v: `${r.v}k` } : r);
+export const veiled = (r: Reminder, inside = false): Reminder => (isLocked(r.app) || (!inside && work(r)) ? { ...r, title: library.get(r.app)?.name ?? w("Reminder"), body: w("Open it to see"), image: undefined, ...(work(r) && { run: undefined }), v: `${r.v}k` } : r);
 /** Whether the OS may hold it: not of an app this device's manager closed, and nothing on a device locked as lost. */
 const may = (r: Reminder) => (r.app === "utopia" ? !heldBy() : mayOpen(r.app));
 /** A phone not unlocked since it started can't say yet whether it asked a workspace's group: what the OS holds of those apps stays until it can, or an alarm is lost. */
@@ -244,9 +244,9 @@ async function tick(shown: boolean) {
 async function exact() {
   if (Platform.OS !== "android" || ls().getItem(SAID) || (await Notifications.getExactAlarmPermissionsAsync().catch(() => ({ granted: true }))).granted) return;
   ls().setItem(SAID, "1");
-  Alert.alert("Reminders may come late", "Android rings at the exact minute only when Alarms & reminders is on for Utopia. Until then reminders still come, perhaps a few minutes late.", [
-    { text: "Not now", style: "cancel" },
-    { text: "Open settings", onPress: () => void Notifications.requestExactAlarmPermissionsAsync().catch(() => Linking.openSettings()) },
+  Alert.alert(w("Reminders may come late"), w("Android rings at the exact minute only when Alarms & reminders is on for Utopia. Until then reminders still come, perhaps a few minutes late."), [
+    { text: w("Not now"), style: "cancel" },
+    { text: w("Open settings"), onPress: () => void Notifications.requestExactAlarmPermissionsAsync().catch(() => Linking.openSettings()) },
   ]);
 }
 
@@ -268,7 +268,7 @@ export async function remind(a: Record<string, unknown>, app: string): Promise<s
   const given = bare ? instant(Date.parse(`${bare.length > 10 ? bare : `${bare}T09:00`}Z`), zone) : (a.at ? when(a.at) : new Date(now + Math.max(1, Number(a.inSeconds) || 1) * 1000)).getTime();
   // `at` is the early time itself (all an older Utopia reads); a month, year or weekday repeat counts from the event it is `before`
   const before = repeat && repeat !== "day" && repeat !== "week" && Number(a.before) > 0 ? Number(a.before) : 0, start = given + before * 1000; // the app took `before` off on the clock, so put it back the same way
-  const r: Reminder = { app, id, title: String(a.title ?? "Reminder"), body: String(a.body ?? ""), start, at: 0, v: shortId(8), ...(repeat && { repeat }), ...(before && { before }), ...(typeof a.image === "string" && { image: a.image }),
+  const r: Reminder = { app, id, title: String(a.title ?? w("Reminder")), body: String(a.body ?? ""), start, at: 0, v: shortId(8), ...(repeat && { repeat }), ...(before && { before }), ...(typeof a.image === "string" && { image: a.image }),
     ...(a.urgency != null && { urgency: urgencyOf(a.urgency) }), ...(!!a.item && typeof a.item === "object" && typeof (a.item as { list?: unknown }).list === "string" && { item: { list: String((a.item as { list: string }).list), id: String((a.item as { id?: unknown }).id ?? "") } }),
     ...(!!a.run && typeof a.run === "object" && { run: a.run as VoiceAsk }), ...(typeof a.done === "string" && { done: a.done }), ...(typeof a.log === "string" && { log: a.log }) };
   if (repeat && Number.isFinite(start)) r.wall = { start: wallOf(start, zone), next: "", ...(zone && { zone }), in: here() };
@@ -351,14 +351,14 @@ export function startReminders(note: Inbox, hooks?: { onSave(f: (app: string, be
 /** REMIND: an app's reminder, schedule or workflow note; RUN: notify_me with a harmless action; SURE: one that changes much, so its button opens Utopia to confirm. */
 const REMIND = "utopia.remind", RUN = "utopia.run", SURE = "utopia.sure", SNOOZE_MIN = 10;
 const bg = { opensAppToForeground: false };
-const snooze = { identifier: "snooze", buttonTitle: `Snooze ${SNOOZE_MIN} min`, options: bg };
-const reply = { identifier: "reply", buttonTitle: "Reply", textInput: { submitButtonTitle: "Send", placeholder: "Add or say…" }, options: bg };
-let ready: Promise<unknown> | undefined;
-/** The three button sets, made once (the OS keeps them; setting again is cheap but async). */
-const categories = () => (ready ??= Promise.resolve().then(() => Promise.all([
-  Notifications.setNotificationCategoryAsync(REMIND, [{ identifier: "done", buttonTitle: "Done", options: bg }, snooze, { identifier: "log", buttonTitle: "Log", options: bg }, reply]),
-  Notifications.setNotificationCategoryAsync(RUN, [{ identifier: "run", buttonTitle: "Run it", options: bg }, snooze, reply]),
-  Notifications.setNotificationCategoryAsync(SURE, [{ identifier: "run", buttonTitle: "Open to confirm", options: { opensAppToForeground: true } }, snooze]),
+const snooze = () => ({ identifier: "snooze", buttonTitle: w("Snooze {n} min", { n: SNOOZE_MIN }), options: bg });
+const reply = () => ({ identifier: "reply", buttonTitle: w("Reply"), textInput: { submitButtonTitle: w("Send"), placeholder: w("Add or say…") }, options: bg });
+let ready: Promise<unknown> | undefined, lang = "";
+/** The three button sets, made once per language (the OS keeps them; setting again is cheap but async). */
+const categories = () => (lang !== (lang = w("Reply")) && (ready = undefined), ready ??= Promise.resolve().then(() => Promise.all([
+  Notifications.setNotificationCategoryAsync(REMIND, [{ identifier: "done", buttonTitle: w("Done"), options: bg }, snooze(), { identifier: "log", buttonTitle: w("Log"), options: bg }, reply()]),
+  Notifications.setNotificationCategoryAsync(RUN, [{ identifier: "run", buttonTitle: w("Run it"), options: bg }, snooze(), reply()]),
+  Notifications.setNotificationCategoryAsync(SURE, [{ identifier: "run", buttonTitle: w("Open to confirm"), options: { opensAppToForeground: true } }, snooze()]),
 ])).catch(lost("notification buttons not set")));
 /** Which buttons one gets. */
 export async function category(r: Buttons): Promise<string> {

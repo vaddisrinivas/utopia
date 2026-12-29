@@ -20,6 +20,7 @@ export const APP_KEYS = {
   notnow: { dies: true, kept: true }, // of what an update asks for: answered with "Not now"
   opens: { dies: true, kept: true, moves: true },
   deny: { dies: true, kept: true, moves: true, limits: true }, // permissions switched off
+  mapyes: { dies: true }, // its maps may load their pictures (src/shellui/maps.tsx)
   nolink: { dies: true, kept: true, moves: true, limits: true }, // links to other apps switched off
   resume: { dies: true, kept: true }, // the screen it was left on, and the note
   watchBase: { dies: true }, // without it the watch and the phone add up, and nothing reads as deleted
@@ -62,6 +63,7 @@ export const DEVICE_KEYS = {
   locks: {}, storePlain: {}, // which apps are locked, and Keep files readable: settings
   rules: {}, ruled: {}, // what a workspace's owner limits here, and the note of which apps it is about (ADR 0172)
   startOver: { keys: true }, startOverCopy: { keys: true }, startOverOwn: { keys: true }, // the library as it was before a new sync code, readable, the step it is at, and what this device had typed and not sent (packages/device/startOver.ts)
+  oldCopy: { keys: true }, // the copy from before device keys is still on the relay (devicesync.ts retireOld)
   overSort: {}, // this device may not send yet: it has to outlive the keys, or a join under the same code would send unsorted
   floor: {}, // the form of the data here (ADR 0174, floor.ts)
   erasing: {}, // an erase that isn't finished: it has to outlive the keys

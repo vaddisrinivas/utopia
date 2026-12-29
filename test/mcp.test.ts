@@ -188,6 +188,14 @@ describe("MCP sessions, tool lists and sign-in", () => {
     expect(await mcpOAuth(MCP.base, e.www, "https://utopia.test/oauth", meta)).toEqual({ authorize: "https://auth.example.com/authorize", token: "https://auth.example.com/token", clientId: "c-123", scopes: ["read"], params: { resource: MCP.base } });
     expect(asked.at(-1)).toBe("POST https://auth.example.com/register");
   });
+  it("a server that names an open (http) sign-in address gets no sign-in", async () => {
+    for (const bad of ["authorization_endpoint", "token_endpoint", "registration_endpoint"]) {
+      const asked: string[] = [], as = { ...Object.fromEntries(["authorization_endpoint", "token_endpoint", "registration_endpoint"].map((k) => [k, `https://auth.example.com/${k}`])), [bad]: "http://auth.example.com/x" };
+      const meta: typeof fetch = async (u) => { asked.push(String(u)); return Response.json(String(u).includes("protected-resource") ? { authorization_servers: ["https://auth.example.com"] } : as); };
+      await expect(mcpOAuth(MCP.base, undefined, "https://utopia.test/oauth", meta), bad).rejects.toThrow("paste a token instead");
+      expect(asked.filter((u) => u.startsWith("http:") || u.includes("registration"))).toEqual([]);
+    }
+  });
 });
 
 // --- Through the real relay: an MCP connector call forwarded by scripts/relay.mts /fwd. ---

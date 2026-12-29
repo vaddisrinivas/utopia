@@ -70,3 +70,12 @@ describe.each(["android", "ios"])("widget taps made while Utopia was closed (%s)
     stop();
   });
 });
+
+it("two widgets with a button of the same name each run their own app's action", async () => {
+  vi.resetModules(); ran.length = 0; store.clear();
+  const { joinQuick } = await import("@utopia/device/widgetSpec"), { quickKey } = await import("../packages/native/actionWidget"), { runTapped } = await import("@utopia/device/quick");
+  const button = (app: string, action: string) => ({ label: "+1", app, action }), cups = button("water", "drink"), laps = button("walk", "lap");
+  for (const b of [cups, laps, laps]) joinQuick({ buttons: [b] } as never);
+  await runTapped([{ k: quickKey("+1", laps)!, at: 1 }, { k: quickKey("+1", cups)!, at: 2 }], () => undefined);
+  expect([ran, JSON.parse(store.get("utopia:quick")!).length]).toEqual([["lap", "drink"], 2]);
+});

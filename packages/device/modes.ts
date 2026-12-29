@@ -4,6 +4,7 @@
 // the new ones); an iPhone Focus maps straight to a mode (fromFocus). Mode definitions should travel to your other devices (follow-up, ADR 0108);
 // which one is on stays per device.
 import { newId } from "@utopia/util/id";
+import { inWords } from "@utopia/util/say";
 import { adopt, approve } from "@utopia/net/guard";
 import { library } from "./device";
 import { osState, startOsModes, tellModes, type OsState } from "./osModes";
@@ -87,7 +88,7 @@ const shell: Run = async (id, p) => {
 };
 const steps = async (s: Step[] | undefined, run: Run) => {
   const said: string[] = [];
-  for (const x of s ?? []) said.push((await run(x.do, x.with ?? {}).catch((e: Error) => ({ ok: false, text: e.message }))).text);
+  for (const x of s ?? []) said.push((await run(x.do, x.with ?? {}).catch((e) => ({ ok: false, text: inWords(e) }))).text);
   return said;
 };
 // a look change reloads Utopia (commands.ts pref), so it goes last, once the steps ran

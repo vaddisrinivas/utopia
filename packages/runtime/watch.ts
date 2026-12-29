@@ -98,7 +98,7 @@ const offered = (a: unknown, ctx: EvalContext) => {
 
 /** A container's children: the ids it names, or one copy of a component per row of its data. */
 function kids({ d, ctx, scope, data, defs, left }: At, c: unknown): Node[] {
-  if (Array.isArray(c)) return c.filter((k) => offered(defs[String(k)]?.action, ctx)).map((k) => node(defs, data, String(k), scope, left));
+  if (Array.isArray(c)) return c.filter((k) => { const d = defs[String(k)]; return offered(d?.action, ctx) && (d?.visible === undefined || toBoolean(val(d.visible, ctx))); }).map((k) => node(defs, data, String(k), scope, left));
   if (!isObj(c) || typeof c.path !== "string") return [];
   const view = String(c.componentId ?? (isObj(d.item) ? d.item.view : "")), rows = val({ "@path": c.path }, ctx), base = resolvePath(c.path, scope.base);
   return Array.isArray(rows) && base && view ? rows.slice(0, MAX_ROWS).map((_, i) => node(defs, data, view, { base: [...base, String(i)], index: i, parent: scope }, left)) : [];

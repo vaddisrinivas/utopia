@@ -4,7 +4,8 @@ import { newId } from "@utopia/util/id";
 import { decimalMark } from "@utopia/util/decimal";
 import { hash32 } from "@utopia/util/hash";
 import { coerce, initialData, shapeOf, typeOf, type Shape, type UtopiaPackage } from "@utopia/runtime/package";
-import { parseCsv, toCsv } from "@utopia/blocks/csvText";
+import { toCsv } from "@utopia/blocks/csvText";
+import { readTable } from "@utopia/runtime/formats/csv";
 import { isObj, safeKeys } from "@utopia/util/obj";
 import { same } from "@utopia/util/json";
 
@@ -85,7 +86,7 @@ export function exportLoss(pkg: UtopiaPackage, data: JsonObject | undefined, lis
 /** Columns match fields by header name, any case. Unknown columns are listed and skipped; an empty cell leaves the field out. Every item gets a new id. */
 export function parseImport(pkg: UtopiaPackage, data: JsonObject | undefined, list: string, text: string, locale?: string): Import {
   const shape = columns(pkg, data, list), byName = new Map(Object.keys(shape).map((k) => [k.toLowerCase(), k]));
-  const [head, ...rows] = parseCsv(text);
+  const [head, ...rows] = readTable(text);
   if (!head) throw new Error("That file is empty");
   const map = head.map((h) => byName.get(h.trim().toLowerCase())), mapped = [...new Set(map.filter((x): x is string => !!x))];
   const unknown = head.filter((h, i) => !map[i] && h.trim());

@@ -29,10 +29,11 @@ export const listed = (extra: SectionMeta[], hide: (what: string) => boolean): S
 
 /** Fold case and accents so "idioma" matches "Idioma" and a search for "cafe" finds "café". */
 
-/** A section matches when every whitespace-separated query term starts a whole word of its title or keywords ("cat" never finds "locate"). */
+/** A section matches when every whitespace-separated query term starts a whole word of its title or keywords ("cat" never finds "locate"); Chinese and Japanese, written without spaces, match anywhere. */
+const SPLIT = /[^\p{L}\p{M}\p{N}]+/u, UNSPACED = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
 export const matches = (m: Pick<SectionMeta, "title" | "keywords">, query: string): boolean => {
-  const words = norm(`${m.title} ${m.keywords}`).split(/[^\p{L}\p{N}]+/u);
-  return norm(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean).every((q) => words.some((w) => w.startsWith(q)));
+  const words = norm(`${m.title} ${m.keywords}`).split(SPLIT);
+  return norm(query).split(SPLIT).filter(Boolean).every((q) => words.some((w) => (UNSPACED.test(q) ? w.includes(q) : w.startsWith(q))));
 };
 
 /** Sections whose title/keywords match the query; a blank query keeps them all, in order. */

@@ -22,6 +22,7 @@ import { type Keys, openRows, sealRows } from "./clashseal";
 import { passkeyOn, webPasskey, webPasskeySupported } from "./webPasskey";
 import { ls } from "@utopia/util/store";
 import { UserError } from "@utopia/util/say";
+import { since } from "@utopia/util/time";
 
 /**
  * Per-app lock (docs/roadmap/design/app-lock.md, section 7). A locked app's data is sealed (AES-256-GCM, the app id as extra data)
@@ -415,10 +416,8 @@ export async function unlock(id: string, name = id): Promise<boolean> {
   if (!mine.size) throw new UserError("{name}'s key isn't on this device: sync with a device that has it", { name });
   if (other(id, mine)) throw new UserError("{name} was locked on another device with another key: open it there", { name });
   open.set(id, mine);
-  foldIn(id);
-  sealCopies(id);
-  door.join(id);
   watch();
+  try { foldIn(id); sealCopies(id); door.join(id); } catch (e) { log("", "sync", `${id} is open, and not all put in order: ${String(e)}`); } // no room: the next unlock tries again
   tell();
   return true;
 }
@@ -545,7 +544,7 @@ function watch() {
       timer = setTimeout(() => relock(), relockMin() * 6e4);
     } else if (s === "active") {
       clearTimeout(timer);
-      if (away && Date.now() - away >= relockMin() * 6e4) relock();
+      if (away && since(away, Date.now()) >= relockMin() * 6e4) relock();
       away = 0;
     }
   });

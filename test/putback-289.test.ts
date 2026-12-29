@@ -70,9 +70,8 @@ async function stopped(mode: "dead" | "quota") {
 it("the power going at any write of the first round doesn't take the question away", async () => expect(await stopped("dead")).toEqual([]), 290_000);
 let full: Awaited<ReturnType<typeof stopped>> = [];
 it("nor does a full disk at any write but the sync store's own", async () => { full = await stopped("quota"); expect(full.filter((x) => x.key !== "utopia:crdt")).toEqual([]); }, 290_000);
-// Open: `write` only tells the banner, and the round goes on to write the base. The next round then takes the entries for ones that were always there: they are back, unasked. Nothing typed is lost.
-// quarantine: srinivas until 2027-03-31: known limit, a disk full exactly when the sync store is written; a deleted entry comes back unasked, nothing typed is lost
-it.fails("OPEN: nor does a disk that is full just when the sync store is written, and has room again after it", () => expect(full).toEqual([]));
+// The round stops there when the store is refused, so the base stays as it was and the next round starts from the same place.
+it("nor does a disk that is full just when the sync store is written, and has room again after it", () => expect(full).toEqual([]));
 it("three devices ask the same question, once, and one answer on the third settles it for all", async () => {
   const { a, b, c, all } = await play((_, b, c) => { drop(b!, "n3", "n4"); save(c!, [...rows(c!, "notes"), { id: "n5", text: "five" }]); }, ["a", "b", "c"]);
   for (const d of [a, b, c]) { expect(asked(d)).toEqual(both); expect(texts(d)).toContain("five"); expect(new Set(open(d).map((x) => `${x.row} ${x.cell}`)).size).toBe(open(d).length); }

@@ -129,39 +129,93 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@call": "gt",
+      "@call": "eq",
       "args": {
        "a": {
-        "@path": "/view/at"
-       },
-       "b": {
         "@call": "count",
         "args": {
          "list": {
           "@path": "/prompts"
          }
         }
-       }
+       },
+       "b": 0
       }
      },
-     "then": {
+     "then": 0,
+     "else": {
       "@call": "sub",
       "args": {
        "a": {
         "@path": "/view/at"
        },
        "b": {
-        "@call": "count",
+        "@call": "mul",
         "args": {
-         "list": {
-          "@path": "/prompts"
+         "a": {
+          "@call": "count",
+          "args": {
+           "list": {
+            "@path": "/prompts"
+           }
+          }
+         },
+         "b": {
+          "@call": "round",
+          "args": {
+           "value": {
+            "@call": "div",
+            "args": {
+             "a": {
+              "@call": "sub",
+              "args": {
+               "a": {
+                "@call": "sub",
+                "args": {
+                 "a": {
+                  "@call": "mul",
+                  "args": {
+                   "a": {
+                    "@path": "/view/at"
+                   },
+                   "b": 2
+                  }
+                 },
+                 "b": 1
+                }
+               },
+               "b": {
+                "@call": "count",
+                "args": {
+                 "list": {
+                  "@path": "/prompts"
+                 }
+                }
+               }
+              }
+             },
+             "b": {
+              "@call": "mul",
+              "args": {
+               "a": {
+                "@call": "count",
+                "args": {
+                 "list": {
+                  "@path": "/prompts"
+                 }
+                }
+               },
+               "b": 2
+              }
+             }
+            }
+           },
+           "digits": 0
+          }
          }
         }
        }
       }
-     },
-     "else": {
-      "@path": "/view/at"
      }
     }
    },
@@ -178,16 +232,40 @@
     "@call": "first",
     "args": {
      "value": {
-      "@call": "filter",
+      "@call": "sort",
       "args": {
        "list": {
-        "@path": "/prompts"
-       },
-       "where": {
-        "n": {
-         "@path": "/view/wn"
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "take",
+          "args": {
+           "list": {
+            "@call": "sort",
+            "args": {
+             "list": {
+              "@call": "sort",
+              "args": {
+               "list": {
+                "@path": "/prompts"
+               },
+               "by": "id"
+              }
+             },
+             "by": "n"
+            }
+           },
+           "n": {
+            "@path": "/view/wn"
+           }
+          }
+         },
+         "by": "id",
+         "desc": true
         }
-       }
+       },
+       "by": "n",
+       "desc": true
       }
      }
     }
@@ -391,7 +469,12 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/view/prompt"
+      "@call": "isSet",
+      "args": {
+       "value": {
+        "@path": "/view/prompt"
+       }
+      }
      },
      "then": {
       "@path": "/view/prompt/a"
@@ -499,7 +582,12 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/view/prompt"
+      "@call": "isSet",
+      "args": {
+       "value": {
+        "@path": "/view/prompt"
+       }
+      }
      },
      "then": {
       "@path": "/view/prompt/b"
@@ -607,7 +695,12 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/view/prompt"
+      "@call": "isSet",
+      "args": {
+       "value": {
+        "@path": "/view/prompt"
+       }
+      }
      },
      "then": {
       "@path": "/view/prompt/c"
@@ -715,7 +808,12 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/view/prompt"
+      "@call": "isSet",
+      "args": {
+       "value": {
+        "@path": "/view/prompt"
+       }
+      }
      },
      "then": {
       "@path": "/view/prompt/d"
@@ -998,7 +1096,36 @@
      },
      "then": [
       {
-       "toast": "Add your name first, and pick once a round"
+       "if": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/me"
+         }
+        }
+       },
+       "then": [
+        {
+         "toast": "Add your name first"
+        }
+       ],
+       "else": [
+        {
+         "if": {
+          "@path": "/view/shown"
+         },
+         "then": [
+          {
+           "toast": "This round is over: tap Next"
+          }
+         ],
+         "else": [
+          {
+           "toast": "You can pick once a round"
+          }
+         ]
+        }
+       ]
       }
      ],
      "else": [
@@ -1199,28 +1326,102 @@
    ],
    "savePrompt": [
     {
-     "add": "/prompts",
-     "item": {
-      "q": {
-       "@path": "/draft/q"
-      },
-      "a": {
-       "@path": "/draft/a"
-      },
-      "b": {
-       "@path": "/draft/b"
-      },
-      "c": {
-       "@path": "/draft/c"
-      },
-      "d": {
-       "@path": "/draft/d"
+     "if": {
+      "@call": "or",
+      "args": {
+       "values": [
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/q"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/a"
+          }
+         }
+        },
+        {
+         "@call": "isEmpty",
+         "args": {
+          "value": {
+           "@path": "/draft/b"
+          }
+         }
+        }
+       ]
       }
-     }
-    },
-    {
-     "set": "/draft/q",
-     "to": ""
+     },
+     "then": [
+      {
+       "toast": "Write the question and at least two answers"
+      }
+     ],
+     "else": [
+      {
+       "add": "/prompts",
+       "item": {
+        "n": {
+         "@call": "add",
+         "args": {
+          "a": {
+           "@call": "max",
+           "args": {
+            "list": {
+             "@path": "/prompts"
+            },
+            "field": "n"
+           }
+          },
+          "b": 1
+         }
+        },
+        "q": {
+         "@path": "/draft/q"
+        },
+        "a": {
+         "@path": "/draft/a"
+        },
+        "b": {
+         "@path": "/draft/b"
+        },
+        "c": {
+         "@path": "/draft/c"
+        },
+        "d": {
+         "@path": "/draft/d"
+        }
+       }
+      },
+      {
+       "set": "/draft/q",
+       "to": ""
+      },
+      {
+       "set": "/draft/a",
+       "to": ""
+      },
+      {
+       "set": "/draft/b",
+       "to": ""
+      },
+      {
+       "set": "/draft/c",
+       "to": ""
+      },
+      {
+       "set": "/draft/d",
+       "to": ""
+      },
+      {
+       "toast": "Question added"
+      }
+     ]
     }
    ],
    "delPrompt": [
@@ -1233,31 +1434,43 @@
    ],
    "share": [
     {
+     "set": "/ui/csv",
+     "to": "who,points"
+    },
+    {
+     "each": {
+      "@path": "/view/all"
+     },
+     "do": [
+      {
+       "set": "/ui/csv",
+       "to": {
+        "@call": "concat",
+        "args": {
+         "values": [
+          {
+           "@path": "/ui/csv"
+          },
+          "\n",
+          {
+           "@path": "/$event/item/label"
+          },
+          ",",
+          {
+           "@path": "/$event/item/value"
+          }
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
      "native": "shareFile",
      "args": {
       "name": "odd-pack-results.csv",
       "text": {
-       "@call": "concat",
-       "args": {
-        "values": [
-         "who,points\n",
-         {
-          "@call": "join",
-          "args": {
-           "list": {
-            "@call": "pluck",
-            "args": {
-             "list": {
-              "@path": "/view/all"
-             },
-             "field": "label"
-            }
-           },
-           "sep": "\n"
-          }
-         }
-        ]
-       }
+       "@path": "/ui/csv"
       }
      }
     }
@@ -1278,6 +1491,17 @@
        }
       }
      }
+    }
+   ],
+   "drop_room": [
+    {
+     "remove": "/rooms",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Party removed"
     }
    ]
   },
@@ -1473,7 +1697,8 @@
        "component": "Row",
        "children": [
         "rl_r_n",
-        "rl_r_o"
+        "rl_r_o",
+        "rl_r_x"
        ],
        "align": "center"
       },
@@ -1505,6 +1730,26 @@
         }
        },
        "variant": "primary"
+      },
+      {
+       "id": "rl_r_x",
+       "component": "Button",
+       "child": "rl_r_x_t",
+       "action": {
+        "event": {
+         "name": "drop_room",
+         "context": {
+          "id": {
+           "@path": "id"
+          }
+         }
+        }
+       }
+      },
+      {
+       "id": "rl_r_x_t",
+       "component": "Text",
+       "text": "Remove"
       },
       {
        "id": "inv_t",
@@ -1833,7 +2078,20 @@
          }
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o0"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o0_t",
@@ -1871,7 +2129,20 @@
          }
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o1"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o1_t",
@@ -1909,7 +2180,20 @@
          }
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o2"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o2_t",
@@ -1947,7 +2231,20 @@
          }
         }
        },
-       "variant": "primary"
+       "variant": "primary",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o3"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o3_t",
@@ -2221,7 +2518,20 @@
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o0"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o0_t",
@@ -2259,7 +2569,20 @@
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o1"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o1_t",
@@ -2297,7 +2620,20 @@
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o2"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o2_t",
@@ -2335,7 +2671,20 @@
          }
         }
        },
-       "variant": "borderless"
+       "variant": "borderless",
+       "visible": {
+        "@call": "not",
+        "args": {
+         "value": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/o3"
+           }
+          }
+         }
+        }
+       }
       },
       {
        "id": "o3_t",

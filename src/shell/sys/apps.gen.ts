@@ -102,7 +102,7 @@ export const CAPS: Record<string, string[]> = {
   "help": ["t","help.intro","help.open","nav.go"],
   "history": ["history","history.restore","nav.go"],
   "import": ["apps","import","import.any","import.pick","import.reset","import.app","import.list","import.back","import.sure","import.run"],
-  "inbox": ["inbox","inbox.clear","agents.approve","agents.reject","requests.accept","requests.decline","nav.go"],
+  "inbox": ["inbox","inbox.clear","agents.approve","agents.reject","requests.accept","requests.decline","library.open","nav.go"],
   "intro": ["t","intro","intro.close","intro.go","intro.way"],
   "keepnote": ["keepnote","keepnote.dismiss","keepnote.connect"],
   "language": ["language","t","language.install","language.remove","settings.set"],

@@ -101,6 +101,9 @@
         "days": 1
        }
       }
+     },
+     "above": {
+      "next": ""
      }
     }
    },
@@ -245,6 +248,9 @@
           "days": 1
          }
         }
+       },
+       "above": {
+        "next": ""
        }
       }
      },
@@ -1348,6 +1354,29 @@
     },
     {
      "if": {
+      "@call": "not",
+      "args": {
+       "value": {
+        "@call": "isEmpty",
+        "args": {
+         "value": {
+          "@path": "/ui/editing/asset"
+         }
+        }
+       }
+      }
+     },
+     "then": [
+      {
+       "set": "/ui/cand/id",
+       "to": {
+        "@path": "/ui/editing/asset"
+       }
+      }
+     ]
+    },
+    {
+     "if": {
       "@call": "isValid",
       "args": {
        "of": "assets",
@@ -1377,12 +1406,98 @@
        ],
        "else": [
         {
+         "set": "/ui/was",
+         "to": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/assets"
+           },
+           "id": {
+            "@path": "/ui/editing/asset"
+           }
+          }
+         }
+        },
+        {
          "patch": "/assets",
          "id": {
           "@path": "/ui/editing/asset"
          },
          "with": {
-          "@path": "/ui/cand"
+          "name": {
+           "@path": "/draft/asset/name"
+          },
+          "kind": {
+           "@path": "/draft/asset/kind"
+          },
+          "site": {
+           "@path": "/draft/asset/site"
+          },
+          "every": {
+           "@path": "/draft/asset/every"
+          },
+          "notes": {
+           "@path": "/draft/asset/notes"
+          },
+          "status": {
+           "@call": "first",
+           "args": {
+            "value": {
+             "@path": "/draft/asset/status"
+            }
+           }
+          },
+          "code": {
+           "@path": "/ui/cand/code"
+          },
+          "next": {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "eq",
+             "args": {
+              "a": {
+               "@path": "/draft/asset/every"
+              },
+              "b": {
+               "@path": "/ui/was/every"
+              }
+             }
+            },
+            "then": {
+             "@path": "/ui/was/next"
+            },
+            "else": {
+             "@call": "addDays",
+             "args": {
+              "date": {
+               "@call": "if",
+               "args": {
+                "condition": {
+                 "@call": "isEmpty",
+                 "args": {
+                  "value": {
+                   "@path": "/ui/was/last"
+                  }
+                 }
+                },
+                "then": {
+                 "@call": "today",
+                 "args": {}
+                },
+                "else": {
+                 "@path": "/ui/was/last"
+                }
+               }
+              },
+              "days": {
+               "@path": "/draft/asset/every"
+              }
+             }
+            }
+           }
+          }
          },
          "submit": true
         }
@@ -3300,6 +3415,39 @@
        "inc": "/settings/nextAsset"
       }
      ]
+    }
+   ],
+   "del_record": [
+    {
+     "remove": "/records",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Record deleted"
+    }
+   ],
+   "del_asset": [
+    {
+     "remove": "/assets",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Asset deleted"
+    }
+   ],
+   "del_track": [
+    {
+     "remove": "/tracks",
+     "id": {
+      "@path": "/$event/id"
+     }
+    },
+    {
+     "toast": "Track deleted"
     }
    ]
   },
@@ -5318,9 +5466,75 @@
        "id": "text4",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "join",
         "args": {
-         "value": "${date} · ${site} · ${inspector} · score ${score}%"
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "date"
+                 },
+                 "format": "EEE, MMM d"
+                }
+               }
+              },
+              {
+               "v": {
+                "@path": "site"
+               }
+              },
+              {
+               "v": {
+                "@path": "inspector"
+               }
+              },
+              {
+               "v": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "eq",
+                  "args": {
+                   "a": {
+                    "@path": "status"
+                   },
+                   "b": "Submitted"
+                  }
+                 },
+                 "then": {
+                  "@call": "concat",
+                  "args": {
+                   "values": [
+                    "score ",
+                    {
+                     "@path": "score"
+                    },
+                    "%"
+                   ]
+                  }
+                 },
+                 "else": ""
+                }
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
         }
        },
        "variant": "caption"
@@ -5428,6 +5642,20 @@
          "action": {
           "event": {
            "name": "open_record",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Delete",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "del_record",
            "context": {
             "id": {
              "@path": "id"
@@ -5984,9 +6212,68 @@
        "id": "text4",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "join",
         "args": {
-         "value": "${code} · ${site} · next ${next}"
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@path": "code"
+               }
+              },
+              {
+               "v": {
+                "@path": "site"
+               }
+              },
+              {
+               "v": {
+                "@call": "if",
+                "args": {
+                 "condition": {
+                  "@call": "isEmpty",
+                  "args": {
+                   "value": {
+                    "@path": "next"
+                   }
+                  }
+                 },
+                 "then": "",
+                 "else": {
+                  "@call": "concat",
+                  "args": {
+                   "values": [
+                    "next ",
+                    {
+                     "@call": "formatDate",
+                     "args": {
+                      "value": {
+                       "@path": "next"
+                      },
+                      "format": "EEE, MMM d"
+                     }
+                    }
+                   ]
+                  }
+                 }
+                }
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
         }
        },
        "variant": "caption"
@@ -6193,6 +6480,20 @@
            }
           }
          }
+        },
+        {
+         "label": "Delete",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "del_asset",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
         }
        ]
       }
@@ -6343,9 +6644,72 @@
        "id": "text14",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "concat",
         "args": {
-         "value": "Last checked ${/view/as/last} · next ${/view/as/next}"
+         "values": [
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/view/as/last"
+              }
+             }
+            },
+            "then": "Not checked yet",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               "Last checked ",
+               {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "/view/as/last"
+                 },
+                 "format": "EEE, MMM d"
+                }
+               }
+              ]
+             }
+            }
+           }
+          },
+          {
+           "@call": "if",
+           "args": {
+            "condition": {
+             "@call": "isEmpty",
+             "args": {
+              "value": {
+               "@path": "/view/as/next"
+              }
+             }
+            },
+            "then": "",
+            "else": {
+             "@call": "concat",
+             "args": {
+              "values": [
+               " · next ",
+               {
+                "@call": "formatDate",
+                "args": {
+                 "value": {
+                  "@path": "/view/as/next"
+                 },
+                 "format": "EEE, MMM d"
+                }
+               }
+              ]
+             }
+            }
+           }
+          }
+         ]
         }
        },
        "variant": "caption"
@@ -6631,6 +6995,20 @@
          "action": {
           "event": {
            "name": "open_track",
+           "context": {
+            "id": {
+             "@path": "id"
+            }
+           }
+          }
+         }
+        },
+        {
+         "label": "Delete",
+         "danger": true,
+         "action": {
+          "event": {
+           "name": "del_track",
            "context": {
             "id": {
              "@path": "id"

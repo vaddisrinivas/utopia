@@ -7,7 +7,7 @@ import { randomBytes } from "@noble/ciphers/utils.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { sum, type Store } from "./folder";
+import { sum, untilWhole, type Store } from "./folder";
 import { fetchLarge, putLarge, removeLarge } from "./blobs/chunks";
 import { readJson, writeJson } from "@utopia/util/store";
 
@@ -65,6 +65,7 @@ const MOVES = 3; // files moved to the current key in one round: each may be a d
 export async function putBlobs(s: Store, key: Uint8Array, names: Iterable<string>, get: (n: string) => Promise<{ bytes: Uint8Array } | null>, had: Uint8Array[] = []) {
   const todo = [...names], stuck: string[] = [], big: string[] = [];
   if (!todo.length) return { stuck, big };
+  s = untilWhole(s);
   const there = new Set(await s.list()), mine = (n: string) => get(n).then((f) => f?.bytes ?? null, () => null);
   let moves = 0;
   for (const n of todo) {

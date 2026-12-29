@@ -8,6 +8,8 @@ import type { UtopiaPackage } from "@utopia/runtime/package";
 import { pref } from "../commands";
 import { strings } from "../strings";
 import { clone } from "@utopia/util/json";
+import { parseNumber } from "@utopia/util/decimal";
+import { UserError } from "@utopia/util/say";
 export { lazyApp, type Lazy, type SysPkg } from "./lazyApp";
 
 export type Args = Record<string, unknown>;
@@ -48,6 +50,8 @@ export function apart(l: { id: string; name: string }[]) {
   const byName = Map.groupBy(l, (x) => x.name);
   return new Map(l.map((x) => { const all = byName.get(x.name)!; return [x.id, all.length > 1 ? `${x.name} (${all.map((y) => y.id).sort().indexOf(x.id) + 1})` : x.name]; }));
 }
+/** A typed limit: undefined when left empty (no limit); anything that isn't a number from 0 up is refused, never read as "no limit". */
+export const limit = (v: unknown) => { const t = String(v ?? "").trim(), n = parseNumber(t, { money: true }); if (t && (n === null || n < 0)) throw new UserError("Enter a number"); return t ? n! : undefined; };
 /** The first line of a failure as the banner list an op returns (`[]` when it worked). */
 export const banner = (e: unknown) => [{ msg: (e as Error).message.split("\n")[0] }];
 /** A failure as an op's one-line answer (the screen shows ✗ lines red). */

@@ -34,10 +34,10 @@ it("inbox: lists notes with their app, opens the app, clears, and marks them see
   const s = open("inbox");
   await SYSTEM.inbox.warm?.();
   expect(Number(localStorage.getItem("utopia:inboxSeen"))).toBeGreaterThan(0);
-  expect(s.state().notes).toMatchObject([{ title: "Stretch", body: [{ text: "5 min" }], ago: "now", open: [{ app: "habits" }] }]);
+  expect(s.state().notes).toMatchObject([{ title: "Stretch", body: [{ text: "5 min" }], ago: "New · now", open: [{ app: "habits" }] }]);
   expect([s.state().any.length, s.state().empty.length]).toEqual([1, 0]);
   await s.act("open", { app: "habits" });
-  expect(router.push).toHaveBeenCalledWith("/app/habits");
+  expect(router.push).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
   await s.act("clear");
   expect([library.inbox(), s.state().empty.length]).toEqual([[], 1]);
 });
@@ -49,7 +49,12 @@ it("history: shows what was kept and restores the data, then opens a fresh app s
   const s = open("history", { id: "habits" }), [k] = s.state().kept as unknown as { at: number; why: string; sub: string; other: unknown[] }[];
   expect(k).toMatchObject({ why: "Before a sync", other: [] });
   expect(k.sub).toContain("habits: 1");
-  await s.act("restore", { at: k.at, app: false });
+  await s.act("restore", { at: k.at, sub: k.sub });
+  expect([library.data("habits")?.habits, s.rt.data.ask, s.rt.data.sub, router.replace.mock.calls]).toEqual([[], true, k.sub, []]); // one tap replaces nothing: it asks
+  await s.act("cancel");
+  expect([library.data("habits")?.habits, s.rt.data.ask]).toEqual([[], false]);
+  await s.act("restore", { at: k.at, sub: k.sub });
+  await s.act("confirm");
   expect(library.data("habits")?.habits).toEqual([{ id: "a", name: "Run" }]);
   expect(router.replace).toHaveBeenCalledWith({ pathname: "/app/[id]", params: { id: "habits" } });
   expect(open("history", { id: "nothing" }).state().kept).toHaveLength(0);

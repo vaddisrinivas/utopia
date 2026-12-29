@@ -58,10 +58,12 @@ export const DEFAULT_LOOK: LookId = "glass";
 export const pickLook = (saved: string | null | undefined): LookId => ((LOOKS as readonly string[]).includes(saved ?? "") ? (saved as LookId) : DEFAULT_LOOK);
 /** Every look's tokens, by id (the Look picker draws its thumbnails from them). */
 export const lookSets = Object.fromEntries(LOOKS.map((id) => [id, plain((tokenFile as unknown as { look: Record<string, unknown> }).look[id]) as LookTokens])) as Record<LookId, LookTokens>;
-/** A look's palette for a mode: the base palette with the look's colours over it and the colours only looks have, filled from the palette where the look says nothing (classic). */
-export const lookPalette = (id: LookId, mode: Mode): Palette & Extras => {
-  const p = { ...palettes[mode], ...lookSets[id].color[mode] } as Palette & Extras;
-  return { ...p, edge: lookSets[id].color[mode].edge ?? p.border, accentSoft: lookSets[id].color[mode].accentSoft ?? p.raised, solidSurface: lookSets[id].color[mode].solidSurface ?? p.surface, solidRaised: lookSets[id].color[mode].solidRaised ?? p.raised, barFill: lookSets[id].color[mode].barFill ?? p.bg, barInk: lookSets[id].color[mode].barInk ?? p.muted, barOn: lookSets[id].color[mode].barOn ?? p.accent, hard: lookSets[id].color[mode].hard ?? p.border };
+/** The colours only looks have, and the palette colour each is where the look says nothing (classic), or where a theme pack has its own. */
+const FROM = { edge: "border", accentSoft: "raised", solidSurface: "surface", solidRaised: "raised", barFill: "bg", barInk: "muted", barOn: "accent", hard: "border" } as const satisfies Record<keyof Extras, keyof Palette>;
+/** A look's palette for a mode: the base palette with the look's colours over it, a pack's (`over`) over those, and the colours only looks have. */
+export const lookPalette = (id: LookId, mode: Mode, over?: Partial<Palette>): Palette & Extras => {
+  const own = lookSets[id].color[mode], p = { ...palettes[mode], ...own, ...over };
+  return { ...p, ...Object.fromEntries(Object.entries(FROM).map(([k, from]) => [k, (!over?.[from] && own[k as keyof Extras]) || p[from]])) } as Palette & Extras;
 };
 
 /** WCAG contrast of two #rrggbb colours, 1 to 21: test/style.test.ts holds the palettes to it, scripts/score.mts the app icons. */
@@ -104,7 +106,7 @@ export const ACCENT_KEY = "utopia:accent";
 export const DENSITY_KEY = "utopia:density";
 /** The installed theme pack to use ("" or an unknown id: none). Packs live as JSON under THEME_PACKS_KEY. */
 export const THEME_PACK_KEY = "utopia:themePack";
-const THEME_PACKS_KEY = "utopia:themePacks";
+export const THEME_PACKS_KEY = "utopia:themePacks";
 /** An id from LOOKS: the look of the shell and every app (ADR 0061). */
 export const LOOK_KEY = "utopia:look";
 /** An id from FONTS: the base text family. */
@@ -174,69 +176,61 @@ export const boostContrast = (p: Palette, mode: Mode): { text: string; muted: st
   border: readable(p.border, p.surface, tk("contrast", "highBorder")),
 });
 
-const lookPal = (mode: Mode) => lookPalette(lookId, mode);
+const lookPal = (mode: Mode) => lookPalette(lookId, mode, pack?.[mode]);
 /** The accent fill and the text/marks on it for a mode: "default" and an absent wallpaper colour keep the palette's own pair; a curated hue is nudged to clear 4.5:1 on the palette's surfaces and gets black or white text, whichever contrasts more. */
 export const resolveAccent = (id: string, mode: Mode, wallpaper?: string | null): { accent: string; accentText: string } =>
   accentOf(id === "wallpaper" ? (okHex(wallpaper) ? wallpaper : null) : ACCENTS[id] ?? null, mode);
-/** The same for a colour itself (a pack's accent), or the palette's own pair for null. */
+/** What stands when no accent is chosen: the pack's own pair when it reads, else its accent alone (accentOf finds words for it), else the look's pair. */
+const given = (mode: Mode): { accent: string; accentText: string } | string => {
+  const own = pack?.[mode], l = lookPalette(lookId, mode);
+  if (own?.accent && own.accentText && contrast(own.accentText, own.accent) >= 4.5) return { accent: own.accent, accentText: own.accentText };
+  return own?.accent ?? pack?.accent ?? { accent: l.accent, accentText: l.accentText };
+};
+/** The same for a colour itself (a pack's accent), or for null the pair of the pack, else of the look. */
 export const accentOf = (base: string | null, mode: Mode): { accent: string; accentText: string } => {
-  if (!base) return { accent: lookPal(mode).accent, accentText: lookPal(mode).accentText };
-  let accent = readable(base, lookPal(mode).solidRaised, 4.5); // raised is the hardest of bg/surface/raised in either mode
+  const p = lookPal(mode), from = base || given(mode);
+  if (typeof from !== "string") return from;
+  let accent = (pack?.[mode] ? [p.bg, p.solidSurface, p.solidRaised] : [p.solidRaised]).reduce((h, under) => readable(h, under, 4.5), from); // raised is the hardest of a look's surfaces; a pack's can be any of the three
   if (mode === "light") accent = readable(accent, "#ffffff", 4.5); // on a light page a mid-tone fill gets white text, so darken it until white reads (black on a mid blue or teal looks washed out)
   return { accent, accentText: mode === "light" && contrast("#ffffff", accent) >= 4.5 || contrast("#ffffff", accent) >= contrast("#000000", accent) ? "#ffffff" : "#000000" };
 };
+
+/** The parts of a look a pack may bring (ADR 0212): page gradients (over the pack's own `bg`), shadows (level 1 a card, 2 a raised sheet), the icon tile and the type. Never blur or see-through surfaces. */
+export type PackLook = {
+  ambient?: Partial<Record<Mode, { layers: { x: number; y: number; rx: number; ry: number; stop: number; color: string }[] }>>;
+  elevation?: Partial<Record<Mode, Partial<Record<"1" | "2", Layer[]>>>>;
+  icon?: Partial<LookTokens["icon"]>;
+  type?: { weight?: Partial<LookTokens["type"]["weight"]>; tracking?: Partial<LookTokens["type"]["tracking"]>; label?: { upper: number } };
+};
+/** What each number of a pack's look may be, least and most. */
+const GLOW = { x: [-50, 150], y: [-50, 150], rx: [1, 200], ry: [1, 200], stop: [1, 100] }, SHADE = { x: [-12, 12], y: [-12, 40], blur: [0, 80], spread: [-40, 6], inset: [0, 1] }, WEIGHT = [100, 900], TRACK = [-0.06, 0.2];
+const PARTS: Record<string, unknown> = {
+  ambient: { light: { layers: [GLOW] }, dark: { layers: [GLOW] } }, elevation: { light: { 1: [SHADE], 2: [SHADE] }, dark: { 1: [SHADE], 2: [SHADE] } },
+  icon: { radius: [0, 0.5], gradient: [0, 360], lift: [0, 0.4], gloss: [0, 0.5], ring: [-1, 1], hard: [0, 6], layer: [0, 1], glow: [0, 1] },
+  type: { weight: { body: WEIGHT, strong: WEIGHT, head: WEIGHT, num: WEIGHT, label: WEIGHT, title: WEIGHT }, tracking: { head: TRACK, num: TRACK, label: TRACK }, label: { upper: [0, 1] } },
+};
+/** What of `v` does not fit `fits` (a range, a list of layers, or named parts), in words. */
+const misfits = (v: unknown, fits: unknown, at: string): string[] => {
+  if (Array.isArray(fits) && typeof fits[0] === "number") return typeof v === "number" && v >= fits[0] && v <= fits[1] ? [] : [`${at} must be a number from ${fits[0]} to ${fits[1]}`];
+  if (Array.isArray(fits)) return !Array.isArray(v) || v.length > 6 ? [`${at} must be a list of at most 6`] : v.flatMap((l: Record<string, unknown> | null, i) => [...Object.entries(fits[0] as object).flatMap(([k, r]) => misfits(l?.[k], r, `${at}.${i}.${k}`)), ...(/^#[0-9a-f]{6}$/i.test(String(l?.color)) ? [] : [`${at}.${i}.color must be #rrggbb`])]);
+  if (!v || typeof v !== "object" || Array.isArray(v)) return [`${at} must be an object`];
+  return Object.entries(v).flatMap(([k, x]) => (k in (fits as object) ? misfits(x, (fits as Record<string, unknown>)[k], `${at}.${k}`) : [`${at}.${k}: not a part (${Object.keys(fits as object).join(", ")})`]));
+};
+/** The same for a whole look block: empty when it can be drawn. Checked at start too, so it stays here; what a pack's words need is in packs.ts. */
+export const lookMisfits = (look: unknown) => misfits(look, PARTS, "look");
+/** A look with a pack's parts over it; shadows lift the cards, which lie flat in most looks. */
+const dressed = (l: LookTokens, o?: PackLook): LookTokens => (!o ? l : { ...l, icon: { ...l.icon, ...o.icon }, elevation: { ...l.elevation, ...o.elevation } as LookTokens["elevation"], surface: o.elevation ? { ...l.surface, card: { ...l.surface.card, shadow: 1 } } : l.surface,
+  type: { ...l.type, weight: { ...l.type.weight, ...o.type?.weight }, tracking: { ...l.type.tracking, ...o.type?.tracking }, label: { ...l.type.label, ...o.type?.label } } });
 
 /**
  * An installable theme pack, plain JSON: `{ "id": "ocean", "name": "Ocean", "dark": { "bg": "#001018", ... }, "light": { ... }, "accent": "#0ea5a0", "round": { "sm": 4, "md": 8, "lg": 14 }, "density": "compact", "font": { "family": "Georgia" } }`.
  * Palette keys are the ones of `dark`/`light` (colours as #rrggbb; `scrim` any colour; `series` eight #rrggbb). `font.file` is an https URL (or a file the app carries) of a .ttf/.otf, loaded under `font.family`. The built-in accents, fonts and densities
  * (ACCENTS, FONTS, DENSITIES) are the same kind of data: a pack can only choose among, or add to, what they already describe.
  */
-export type ThemePack = { name: string; dark?: Partial<Palette>; light?: Partial<Palette>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean; space?: Partial<{ cell: number; form: number }>; motion?: Record<string, unknown> };
+export type ThemePack = { name: string; dark?: Partial<Palette>; light?: Partial<Palette>; accent?: string; round?: Partial<{ sm: number; md: number; lg: number }>; density?: Density; font?: { family: string; file?: string }; depth?: boolean; space?: Partial<{ cell: number; form: number }>; motion?: Record<string, unknown>; look?: PackLook };
 const readJson = <T,>(key: string): T | undefined => { try { return JSON.parse(globalThis.localStorage?.getItem(key) ?? "") as T; } catch { return undefined; } };
 /** The installed packs by id. */
 export const themePacks = (): Record<string, ThemePack> => readJson<Record<string, ThemePack>>(THEME_PACKS_KEY) ?? {};
-const isHex = (v: unknown) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
-/** What is wrong with a pack, in words (empty: fine). Text must stay readable: 4.5:1 on bg, surface and raised; accent 3:1 on raised. */
-export const themePackProblems = (p: unknown): string[] => {
-  const o = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-  if (!o(p)) return ["a theme pack is a JSON object"];
-  const out: string[] = [];
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(String(p.id ?? ""))) out.push('id must be lowercase letters, digits and "-"');
-  if (typeof p.name !== "string" || !p.name.trim()) out.push("name is required");
-  if (p.accent !== undefined && !isHex(p.accent)) out.push("accent must be #rrggbb");
-  if (p.density !== undefined && !(DENSITIES as readonly string[]).includes(String(p.density))) out.push(`density must be ${DENSITIES.join(" or ")}`);
-  if (p.round !== undefined && !(o(p.round) && Object.entries(p.round).every(([k, v]) => ["sm", "md", "lg"].includes(k) && typeof v === "number" && v >= 0 && v <= 40))) out.push("round: sm, md, lg are numbers from 0 to 40");
-  if (p.space !== undefined && !(o(p.space) && Object.entries(p.space).every(([k, v]) => ["cell", "form"].includes(k) && typeof v === "number" && v >= 48 && v <= 1200))) out.push("space: cell, form are numbers from 48 to 1200");
-  if (p.depth !== undefined && typeof p.depth !== "boolean") out.push("depth must be true or false (Cards tilt a little under the pointer or the phone's tilt)");
-  if (p.font !== undefined) {
-    if (!(o(p.font) && typeof p.font.family === "string" && p.font.family)) out.push("font needs a family name");
-    else if (p.font.file !== undefined && !/^(https:\/\/|\.?\/)[^\s]+\.(ttf|otf)(\?.*)?$/i.test(String(p.font.file))) out.push("font.file must be an https URL or app file ending .ttf or .otf");
-  }
-  for (const mode of ["dark", "light"] as const) {
-    const c = p[mode];
-    if (c === undefined) continue;
-    if (!o(c)) { out.push(`${mode} must be an object of colours`); continue; }
-    for (const [k, v] of Object.entries(c)) {
-      if (!(k in dark)) out.push(`${mode}.${k}: not a palette colour (${Object.keys(dark).join(", ")})`);
-      else if (k === "series" ? !(Array.isArray(v) && v.length === 8 && v.every(isHex)) : k === "scrim" ? typeof v !== "string" : !isHex(v)) out.push(`${mode}.${k}: ${k === "series" ? "eight #rrggbb colours" : "#rrggbb"}`);
-    }
-    const m = { ...palettes[mode], ...c } as Palette;
-    for (const bg of [m.bg, m.surface, m.raised]) if (contrast(m.text, bg) < 4.5) { out.push(`${mode}: text is hard to read on ${bg} (needs 4.5:1)`); break; }
-    if (contrast(m.accent, m.raised) < 3 && "accent" in c) out.push(`${mode}.accent: too faint on raised (needs 3:1)`);
-  }
-  return out;
-};
-/** Install a pack from its JSON text; returns its id, or throws what is wrong. The caller selects it and reloads. */
-export const installThemePack = (json: string): string => {
-  let p: (ThemePack & { id?: string }) | undefined;
-  try { p = JSON.parse(json); } catch { throw new Error("That isn't JSON"); }
-  p = (fromDtcg(p) ?? p) as typeof p; // a design-token (DTCG) file is taken too
-  const bad = themePackProblems(p);
-  if (bad.length) throw new Error(bad.slice(0, 8).join("\n"));
-  const { id, ...rest } = p as ThemePack & { id: string }, ls = globalThis.localStorage;
-  ls.setItem(THEME_PACKS_KEY, JSON.stringify({ ...themePacks(), [id]: rest }));
-  return id;
-};
 /** Remove an installed pack (and stop using it if it was chosen). */
 export const removeThemePack = (id: string) => {
   const { [id]: _, ...rest } = themePacks(), ls = globalThis.localStorage;
@@ -259,18 +253,22 @@ const mode = pick(read(THEME_KEY), isWeb() && !globalThis.matchMedia ? null : Ap
 const pack: ThemePack | undefined = themePacks()[read(THEME_PACK_KEY) ?? ""];
 const density = read(DENSITY_KEY) ? pickDensity(read(DENSITY_KEY)) : pack?.density ?? "comfortable";
 /** The base text family (undefined = the system font); the kit spreads it onto its Text. */
-const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : pack?.font?.family ?? (isWeb() && lookSets[pickLook(read(LOOK_KEY))].type.family !== "system" ? lookSets[pickLook(read(LOOK_KEY))].type.family : FONTS.system);
+const fontFamily = read(FONT_KEY) && pickFont(read(FONT_KEY)) !== "system" ? FONTS[pickFont(read(FONT_KEY))] : ({ serif: FONTS.serif, monospace: FONTS.mono } as Record<string, string | undefined>)[pack?.font?.family ?? ""] ?? pack?.font?.family ?? (isWeb() && lookSets[pickLook(read(LOOK_KEY))].type.family !== "system" ? lookSets[pickLook(read(LOOK_KEY))].type.family : FONTS.system);
 if (pack?.font?.file) void import("expo-font").then((f) => f.loadAsync({ [pack.font!.family]: pack.font!.file! })).catch(() => undefined); // a font file: drawn in the system font until it arrives
 /** The saved text scale and whether high contrast is on (both read once, like the appearance keys). */
 let textScale = pickScale(read(TEXT_SCALE_KEY));
 const highContrast = pickFlag(read(HIGH_CONTRAST_KEY));
 /** One object for the life of the app, the chosen palette with the look's colours and the chosen accent laid over it, then a high-contrast boost if on: `const c = theme.color` stays current. */
 const accentId = pickAccent(read(ACCENT_KEY));
-const lookId: LookId = pickLook(read(LOOK_KEY)), L = lookSets[lookId];
+const lookId: LookId = pickLook(read(LOOK_KEY));
 /** Whether translucency, blur and the ambient layer are off and the solid colours used: high contrast, e-ink, or the OS asking for reduced transparency (the web knows it now; a phone's Surface asks `useSolid`). */
 const eink = pickFlag(read(EINK_KEY));
 const solid = highContrast || eink || (isWeb() && typeof matchMedia === "function" && matchMedia("(prefers-reduced-transparency: reduce)").matches);
-const color = Object.assign({}, lookPal(mode), pack?.[mode], accentId === "default" && pack?.accent ? accentOf(pack.accent, mode) : resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY))) as Palette & Extras;
+/** The pack's look, when it is drawn and sound: 2.8.10 installed a pack without checking this part, and it is still here after an update. */
+const worn = solid || lookMisfits(pack?.look).length ? undefined : pack?.look;
+const L = dressed(lookSets[lookId], worn);
+const color = Object.assign({}, lookPal(mode), resolveAccent(accentId, mode, read(WALLPAPER_ACCENT_KEY))) as Palette & Extras;
+if (pack?.[mode]?.bg) color.barOn = color.accent;
 if (solid) Object.assign(color, { surface: color.solidSurface, raised: color.solidRaised, edge: color.border, barFill: color.solidSurface, hard: color.border });
 if (highContrast) Object.assign(color, boostContrast(color, mode));
 if (eink) Object.assign(color, einkColors, { edge: einkColors.border, accentSoft: einkColors.raised, solidSurface: einkColors.surface, solidRaised: einkColors.raised, barFill: einkColors.bg, barInk: einkColors.text, barOn: einkColors.text, hard: einkColors.border });
@@ -294,16 +292,16 @@ const css = (l: Layer) => `${l.inset ? "inset " : ""}${l.x}px ${l.y}px ${l.blur}
 const rn = (l: Layer) => ({ offsetX: l.x, offsetY: l.y, blurRadius: l.blur, spreadDistance: l.spread, color: l.color, ...(l.inset ? { inset: true } : {}) });
 /** Elevation: four levels (0 flat, 1 card, 2 raised, 3 sheet). A look's shadow layers (several, some inset, as `boxShadow`) when it has them, else the file's: shadow on iOS and web, `elevation` on Android; shadows are always the palette's black. */
 const elevation = (level: 0 | 1 | 2 | 3) => {
-  const own = L.elevation?.[mode][String(Math.min(level, 2))];
+  const own = L.elevation?.[mode]?.[String(Math.min(level, 2))];
   if (level === 0) return {};
   if (own) { const ls = Object.values(own); return ls.length ? { boxShadow: isWeb() ? ls.map(css).join(",") : ls.map(rn) } : {}; }
   return { shadowColor: color.black, shadowOpacity: tk("elevation", "opacity", String(level)), shadowRadius: dimAt("elevation", "radius", String(level)), shadowOffset: { width: 0, height: dimAt("elevation", "offset", String(level)) }, elevation: tk("elevation", "android", String(level)) };
 };
-/** The ambient background as a style (a base colour and radial gradients over it): none when the look has none or transparency is off. Web: `backgroundImage`; phones: `experimental_backgroundImage` (React Native 0.88). */
+/** The ambient background as a style (a base colour and radial gradients over it): none when the look has none, transparency is off, or a theme pack has a page of its own. Web: `backgroundImage`; phones: `experimental_backgroundImage` (React Native 0.88). */
 const ambient = (() => {
-  const a = L.ambient?.[mode], layers = a ? Object.values(a.layers) : [];
+  const own = worn?.ambient?.[mode], a = own ? { base: color.bg, layers: own.layers ?? [] } : pack?.[mode]?.bg ? undefined : L.ambient?.[mode], layers = a ? Object.values(a.layers) : [];
   if (!a || !layers.length || solid) return null;
-  const image = layers.map((g) => `radial-gradient(${g.rx}% ${g.ry}% at ${g.x}% ${g.y}%, ${g.color}, transparent ${g.stop}%)`).join(", ");
+  const image = layers.map((g) => `radial-gradient(${g.rx}% ${g.ry}% at ${g.x}% ${g.y}%, ${g.color}, ${own ? `${g.color}00` : "transparent"} ${g.stop}%)`).join(", ");
   return { backgroundColor: a.base, ...(isWeb() ? { backgroundImage: image } : { experimental_backgroundImage: image }) } as const;
 })();
 /** A font weight as the platform takes it: any value on the web, a hundred on a phone. */
@@ -319,16 +317,16 @@ const look = {
   /** What a screen paints under itself. The web draws the page once, at the root, and its screens are clear; a phone moves whole screens over each other, so each has a ground of its own. */
   ground: !ambient ? { backgroundColor: color.bg } : isWeb() ? { backgroundColor: "transparent" } : ambient,
   /** Corner of a widget or card, and of the sidebar and tab bar. */
-  widget: L.round.widget,
+  widget: pack?.round?.lg ?? L.round.widget,
   surface: L.surface,
   icon: L.icon,
   nav: L.nav,
   accent: L.accent,
   wiggle: L.motion.wiggle,
   type: {
-    family: stack(L.type.family),
-    num: stack(L.type.numFamily),
-    label: web && L.type.labelFamily !== "system" ? L.type.labelFamily : undefined,
+    family: pack?.font ? fontFamily : stack(L.type.family),
+    num: pack?.font ? fontFamily : stack(L.type.numFamily),
+    label: pack?.font ? fontFamily : stack(L.type.labelFamily),
     weight: { body: weight(L.type.weight.body), strong: weight(L.type.weight.strong), head: weight(L.type.weight.head), num: weight(L.type.weight.num), label: weight(L.type.weight.label), title: weight(L.type.weight.title) },
     /** Letter spacing in points for a size: `track("head", 28)`. */
     track: (k: "head" | "num" | "label", fontSize: number) => Math.round(L.type.tracking[k] * fontSize * 100) / 100,
@@ -343,7 +341,7 @@ export const variants = () => (["light", "dark"] as const).flatMap((m) => [{ id:
 
 /** Several shadow layers as one `boxShadow` value: a CSS string on the web, objects on a phone. */
 export const boxShadow = (layers: { x: number; y: number; blur: number; spread: number; color: string; inset?: boolean }[]) => (isWeb() ? layers.map((l) => css({ ...l, inset: l.inset ? 1 : 0 })).join(",") : layers.map((l) => rn({ ...l, inset: l.inset ? 1 : 0 })));
-const rgbaOf = (c: string): [number, number, number, number] => {
+export const rgbaOf = (c: string): [number, number, number, number] => {
   const h = /^#([0-9a-f]{6})$/i.exec(c);
   if (h) return [0, 2, 4].map((i) => parseInt(h[1].slice(i, i + 2), 16)).concat(1) as [number, number, number, number];
   const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(c);
@@ -414,7 +412,7 @@ export const appColor = (hex: string) => readable(hex, color.solidSurface);
 
 /** An app's own accent from its `color`, nudged to 4.5:1 on the palette's surfaces with black or white text on it; nothing when the person chose an accent, a theme pack brings one, e-ink is on, or the colour isn't #rrggbb (those keep the palette's own). */
 export const tinted = (hex?: string): { accent: string; accentText: string } | null =>
-  okHex(hex) && accentId === "default" && !pack?.accent && !eink ? accentOf(hex, mode) : null;
+  okHex(hex) && accentId === "default" && !pack?.accent && !pack?.[mode]?.accent && !eink ? accentOf(hex, mode) : null;
 
 /** An app's own page colours, #rrggbb, for light and for dark. */
 export type AppColours = Partial<Record<"light" | "dark", { bg: string; text: string; muted?: string; accent?: string }>>;

@@ -25,11 +25,27 @@ const SHELL = new Set(["trigger:added", "trigger:changed", "trigger:removed", "t
 export const provided = (parts: string[] = []) => new Set([...SHELL, ...parts.flatMap((p) => loadPart(p).provides ?? [])]);
 export const covered = (m: Matrix, have: Set<string>) => m.features.filter((f) => f.status !== "gap" && (f.uses ?? []).every((u) => have.has(u)));
 
+type Part = { id: string; component: string; text?: unknown; action?: unknown };
+/** Read by code though no screen names it: the first screen's Stats are the app's home widget (packages/device/home.ts), a tip's words go into its Workspace template (packages/blocks/workspaceTemplate.ts), and a button without a place is what its action is left with (the check of unused actions). */
+const READ = (c: Part) => c.component === "Stat" || !!c.action || (c.id === "tip" && typeof c.text === "string");
+/** `app` without the components nothing can show: not reached from a screen's root, nor from an id named anywhere outside the components (actions, keys, contributes…). Any string that is an id counts as
+ *  a way there, so a doubt keeps it. An app a preset extends stays whole: a preset's patch counts positions. Changes `app`. */
+export function shownOnly<T extends object>(app: T): T {
+  const p = app as unknown as { utopia: { id: string }; messages: { createSurface?: { components?: Part[] } }[] }, screens = p.messages.flatMap((m) => m.createSurface ?? []), all = screens.flatMap((s) => s.components ?? []);
+  if (["apps/presets", "apps/retired/presets"].some((d) => existsSync(d) && readdirSync(d).some((f) => JSON.parse(readFileSync(`${d}/${f}`, "utf8")).extends === p.utopia.id))) return app;
+  const by = Map.groupBy(all, (c) => c.id), seen = new Set<string>();
+  const walk = (x: unknown): void => { if (typeof x === "string") reach(x); else if (x && typeof x === "object") Object.values(x).forEach(walk); };
+  const reach = (id: string) => { if (by.has(id) && !seen.has(id)) { seen.add(id); by.get(id)!.forEach(({ id: _, ...c }) => walk(c)); } };
+  reach("root"); all.filter(READ).forEach((c) => reach(c.id));
+  walk({ ...p, messages: p.messages.map((m) => ({ ...m, createSurface: { ...m.createSurface, components: undefined } })) });
+  for (const s of screens) if (s.components) s.components = s.components.filter((c) => seen.has(c.id));
+  return app;
+}
 
 export const MARK = "x-utopia-generated";
 /** The spec 2 file for a variant, with the marker that says a script made it. */
 export function build(v: Variant): { file: string; text: string } {
-  const pkg = compose(v) as unknown as UtopiaPackage;
+  const pkg = shownOnly(compose(v)) as unknown as UtopiaPackage;
   const seeds = rowLists(pkg); if (seeds.length) pkg.utopia.sample = [...(pkg.utopia.sample ?? []), ...seeds]; // a family template's starting rows are sample data (ADR 0089)
   listNeeds(pkg);
   const problems = [...check(pkg, false, true), ...lint(pkg)];

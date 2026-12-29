@@ -64,7 +64,7 @@ const apart = (p: Listing) => {
 /** Ours to vouch for: a kept app that is the build's own, not another publisher's on its id. A game has its own list and checks. */
 const tested = (p: Listing) => isGame(p) || (browsed(p) && !apart(p)), note = (p: Listing) => (tested(p) ? [] : [{ text: tw("We don't test this app, so parts of it may not work.") }]);
 /** Who publishes it; the web index's signer only for its own listings. */
-const by = (p: Listing, file?: UtopiaPackage) => { const key = (file && keyFor(file)) || keyFor(p), short = key ? fingerprint(key) : shipped.includes(p) ? pub : ""; return short ? `Publisher ${short}` : "Publisher not shown"; };
+const by = (p: Listing, file?: UtopiaPackage) => { const key = (file && keyFor(file)) || keyFor(p), short = key ? fingerprint(key) : shipped.includes(p) ? pub : ""; return short ? tw("Publisher {key}", { key: short }) : tw("Publisher not shown"); };
 const rowId = (p: Listing) => (apart(p) ? `${p.utopia.id}@${keyFor(p) || p.url || ""}` : p.utopia.id);
 const ranked = () => rank([...new Map([...shipped, ...library.repo(), ...added()].map((p) => [rowId(p), p])).values()]);
 const find = (id: unknown) => ranked().find((e) => rowId(e.p) === id)?.p;
@@ -123,9 +123,9 @@ const sheet = ({ p, file, bad }: NonNullable<typeof about>) => {
   const fit = [fitLabel(targetsOf(file ?? p)), notOnLine(targetsOf(file ?? p)), ...wont].filter(Boolean);
   return {
     icon: u.icon ?? ICON, color: u.color ?? "", name: nm(p), category: u.category ?? "", description: p.description ?? "",
-    sections: [...lines("It would like", asks), ...lines("On this device", fit.map((x) => `• ${x}`)), ...lines("Runs on its own", running.map((x) => `• ${x}`), whileOpen()), ...(lk ? lines("Links to your apps", linked.length ? linked : [tw("None of your apps.")]) : [])],
+    sections: [...lines(tw("It would like"), asks), ...lines(tw("On this device"), fit.map((x) => `• ${x}`)), ...lines(tw("Runs on its own"), running.map((x) => `• ${x}`), whileOpen()), ...(lk ? lines(tw("Links to your apps"), linked.length ? linked : [tw("None of your apps.")]) : [])],
     bad: bad ? [{ msg: tw("Couldn't load the full details. This is what the listing says; Get tries the download again.") }] : [],
-    get: !apart(p) && (all.length || running.length) ? tw("Allow & open") : "Get",
+    get: !apart(p) && (all.length || running.length) ? tw("Allow & open") : tw("Get"),
     publisher: by(p, file),
     untested: note(p),
   };
@@ -138,10 +138,10 @@ const packSheet = (k: Pack) => {
     icon: mark(k.icon), name: k.name, sub: tw("Pack · {length} apps", { length: k.apps.length }), description: k.description ?? "",
     apps: [...k.apps, ...(wf ? [WORKFLOWS] : [])].map((id) => {
       const p = library.get(id) ?? by.get(id), asks = (p ? permsAsked(p.utopia) : []).map((x) => why(x));
-      return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: `${p ? nm(p) : id}${id === WORKFLOWS && wf ? ", for the rules" : ""}`, sub: library.get(id) ? tw("You have it") : !p ? tw("Not in Discover, so it's skipped") : asks.length ? asks.join(", ") : tw("Asks for nothing") };
+      return { icon: p?.utopia.icon ?? ICON, color: p?.utopia.color ?? "", name: ((name) => (id === WORKFLOWS && wf ? tw("{name}, for the rules", { name }) : name))(p ? nm(p) : id), sub: library.get(id) ? tw("You have it") : !p ? tw("Not in Discover, so it's skipped") : asks.length ? asks.join(", ") : tw("Asks for nothing") };
     }),
-    folder: mine ? `Into your ${mine.name} folder.` : `A new folder on your home screen: ${k.folder}.`,
-    rules: lines("Rules, off until you turn them on", k.rules.map((r) => `• ${ruleText(r, name)}`), "A rule runs once you turn it on in Workflows and allow its apps in Your data."),
+    folder: mine ? tw("Into your {name} folder.", { name: mine.name }) : tw("A new folder on your home screen: {name}.", { name: k.folder }),
+    rules: lines(tw("Rules, off until you turn them on"), k.rules.map((r) => `• ${ruleText(r, name)}`), tw("A rule runs once you turn it on in Workflows and allow its apps in Your data.")),
   };
 };
 
@@ -168,7 +168,7 @@ const store = () => {
     families: [{ value: "", label: tw("All families") }, ...byFamily(apps.map((e) => e.p)).map(({ family, apps }) => ({ value: family.id, label: `${tw(family.label)} · ${apps.length}` }))],
     // a chip's count (while searching) follows the search: the runtime counts it, as it filters the list
     chips: groups.flatMap((id, i) => (id === "Tools" ? [] : [{ value: id, label: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: tw(id), else: { "@call": "concat", args: { values: [tw(id), " · ", { "@call": "count", args: { list: { "@call": "if", args: { condition: { "@call": "isEmpty", args: { value: { "@path": "/q" } } }, then: { "@path": `/$sys/discover/cats/${i}/apps` }, else: { "@path": `/$sys/discover/cats/${i}/all` } } }, search: { "@path": "/q" }, only: ["name", "description", "id"] } }] } } } } }])), // categories only: a count shows while searching, where it says how many matched; Tools are their own place (a button beside Scan)
-    mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) && !apart(p) ? [{ id: p.utopia.id, label: label(p, mine) }] : [])),
+    mine: all.flatMap(({ p }) => (mine.has(p.utopia.id) && !apart(p) ? [{ id: p.utopia.id, label: tw(label(p, mine)) }] : [])),
     packs: bundles.length ? [{ list: bundles.map((k) => ({ id: k.id, name: tw(k.name), icon: mark(k.icon), description: tw(k.description ?? ""), count: tw("{length} apps", { length: k.apps.length }) })) }] : [],
   };
 };

@@ -1,9 +1,11 @@
-import * as Clipboard from "expo-clipboard";
-import { Linking, Platform } from "react-native";
+import { copyText } from "@utopia/native/copyText";
+import { Platform } from "react-native";
+import { openOut } from "@utopia/util/openOut";
 import expo from "../../../app.json";
 import { toast } from "@utopia/core/ui";
 import { crashes } from "@utopia/device/crash";
 import { build, events } from "@utopia/net/log";
+import { inWords } from "@utopia/util/say";
 import { BRAND, repoUrl } from "@utopia/util/brand";
 import { deviceClass } from "../bootstrap";
 import { ops, provide, system } from "../capabilities";
@@ -35,12 +37,12 @@ const whole = (a: { words?: unknown; lines?: unknown }) => [String(a.words ?? ""
 /** Settings › Report a problem: what a person writes and the facts they leave ticked, to copy, share or put on the project's public page themselves. Utopia sends nothing. */
 provide("report", "Whether this device has a share sheet", () => ({ share: one(Platform.OS !== "web" || globalThis.navigator?.share) }), { reset: (p) => void (from = p?.from) });
 ops("report", {
-  copy: ["Copy the report's text", "lines:array words?:string", async (a) => { await Clipboard.setStringAsync(whole(a)); toast(w("Copied")); }],
+  copy: ["Copy the report's text", "lines:array words?:string", (a) => copyText(whole(a), w("Copied"))],
   share: ["Hand the report's text to the system's share sheet", "lines:array words?:string", async (a) => (await import("@utopia/device/device")).native("share", whole(a), "utopia")],
   page: ["Open the project's public issue page with the report's text filled in; the person submits it there", "lines:array words?:string", async (a) => {
     const text = whole(a), to = (o: Record<string, string>) => repoUrl(`/issues/new?${new URLSearchParams({ title: "Problem report", ...o }).toString().replace(/\+/g, "%20")}`), full = to({ body: text }), url = full.length > LONGEST ? to({}) : full;
-    if (url !== full) { await Clipboard.setStringAsync(text); toast(w("Too long to fill in: the text is copied, so paste it on the page.")); }
-    if (Platform.OS === "web") window.open(url, "_blank", "noopener,noreferrer"); else await Linking.openURL(url); // Linking leaves the referrer in
+    if (url !== full) await copyText(text, w("Too long to fill in: the text is copied, so paste it on the page.")).catch((e: unknown) => toast(inWords(e))); // the page opens all the same
+    if (Platform.OS === "web") window.open(url, "_blank", "noopener,noreferrer"); else await openOut(url); // Linking leaves the referrer in
   }],
 });
 export const report = system("report", app, () => ({ words: "", lines: facts(from).map((line) => ({ line, on: true })) }));

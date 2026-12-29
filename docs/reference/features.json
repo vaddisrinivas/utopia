@@ -8577,7 +8577,7 @@
   "subfeatures": 202,
   "settings": 369,
   "items": 1123,
-  "uncovered": 994
+  "uncovered": 993
  },
  "rows": [
   {
@@ -16668,7 +16668,7 @@
    "leaf": "clear",
    "kind": "capability-op",
    "id": "inbox.clear",
-   "about": "Clear the inbox",
+   "about": "Clear the inbox; its toast has Undo",
    "params": [],
    "devices": {
     "phoneIos": "native",
@@ -17092,7 +17092,7 @@
    "leaf": "archive",
    "kind": "capability-op",
    "id": "library.archive",
-   "about": "Archive an app (search still finds it) or bring it back",
+   "about": "Archive an app (search still finds it) or bring it back;",
    "params": [
     "id",
     "on"
@@ -17439,7 +17439,7 @@
    "leaf": "move",
    "kind": "capability-op",
    "id": "library.move",
-   "about": "Put an app in a folder, or (no folder) out of its folder",
+   "about": "Put an app in a folder, or (no folder) out of its folder;",
    "params": [
     "id",
     "folder"
@@ -17517,10 +17517,11 @@
    "leaf": "open",
    "kind": "capability-op",
    "id": "library.open",
-   "about": "Open an installed app, on one of its screens if given",
+   "about": "Open an installed app, on one of its screens or at one of its entries (`<list>:<id>`, or a reminder's id) if given",
    "params": [
     "id",
-    "screen"
+    "screen",
+    "entry"
    ],
    "devices": {
     "phoneIos": "native",
@@ -17978,7 +17979,7 @@
    "leaf": "unpin",
    "kind": "capability-op",
    "id": "library.unpin",
-   "about": "Unpin an app from the home",
+   "about": "Unpin an app from the home;",
    "params": [
     "id"
    ],
@@ -22696,7 +22697,7 @@
    "leaf": "remove",
    "kind": "capability-op",
    "id": "quick.remove",
-   "about": "Remove a quick action",
+   "about": "Remove a quick action;",
    "params": [
     "key"
    ],
@@ -29449,7 +29450,9 @@
     "androidTv": "native",
     "car": "missing"
    },
-   "usedBy": [],
+   "usedBy": [
+    "workspace"
+   ],
    "proof": {
     "phoneIos": "pending",
     "phoneAndroid": "pending",
@@ -36175,7 +36178,6 @@
     "car": "missing"
    },
    "usedBy": [
-    "workspace",
     "automations"
    ],
    "proof": {
@@ -36386,9 +36388,12 @@
     "car": "missing"
    },
    "usedBy": [
+    "fitness",
     "food",
     "party-game",
-    "automations"
+    "media-studio",
+    "automations",
+    "live-hub"
    ],
    "proof": {
     "phoneIos": "pending",

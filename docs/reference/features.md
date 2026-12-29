@@ -17,7 +17,7 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | Subfeatures | 202 |
 | Settings | 369 |
 | Rows a showcase app must use | 1123 |
-| Used by no showcase app | 994 |
+| Used by no showcase app | 993 |
 
 Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
@@ -580,7 +580,7 @@ What apps and workflows left in the inbox, the conflicts waiting, and the remind
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `clear` | Clear the inbox |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `clear` | Clear the inbox; its toast has Undo |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### intro
 
@@ -632,7 +632,7 @@ Every installed app as a row (id, name, icon tile, size, shared, last opened, `s
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `archive` | Archive an app (search still finds it) or bring it back (id, on) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `archive` | Archive an app (search still finds it) or bring it back; (id, on) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clear` | Empty apps' data so they start as new; (ids) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `clearSamples` | Remove every app's sample rows; |  | N | N | N | W | W | W | · | N | **M** |  |
 | `deleteFolder` | Delete a folder (its apps stay); (id) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -641,9 +641,9 @@ Every installed app as a row (id, name, icon tile, size, shared, last opened, `s
 | `grant` | Allow an app's contributions (its home card, shared types) (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `icon` | Give an app an icon of its own: (id, emoji, color, photo, reset) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `lock` | Lock an app's data behind this device's own check, or turn the lock off (id, on) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `move` | Put an app in a folder, or (no folder) out of its folder (id, folder) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `move` | Put an app in a folder, or (no folder) out of its folder; (id, folder) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `newFolder` | Make a folder, with an app in it if given (name, id) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `open` | Open an installed app, on one of its screens if given (id, screen) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `open` | Open an installed app, on one of its screens or at one of its entries (`<list>:<id>`, or a reminder's id) if given (id, screen, entry) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `park` | Park the open app with a note, and leave it: (id, note) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `pin` | Pin an app to the home (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `qr` | An app's link, for a QR code: (id, data, live) |  | N | N | N | W | W | W | · | N | **M** |  |
@@ -655,7 +655,7 @@ Every installed app as a row (id, name, icon tile, size, shared, last opened, `s
 | `share` | Share an app's link (the share sheet, else copied) (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `shareFile` | Share an app as a file (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `undoAiEdit` | Put an app back as it was before its last AI edit (id) |  | N | N | N | W | W | W | · | N | **M** |  |
-| `unpin` | Unpin an app from the home (id) |  | N | N | N | W | W | W | · | N | **M** |  |
+| `unpin` | Unpin an app from the home; (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 | `whatsapp` | Share an app's link on WhatsApp: (id) |  | N | N | N | W | W | W | · | N | **M** |  |
 
 ### live
@@ -971,7 +971,7 @@ The quick actions (buttons), and everything a new one can do. Used by: none.
 | `add` | Add the picked command or action, with the values given (id, vals) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `copy` | Copy a quick action's link: (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `pin` | Put a quick action on the home screen (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `remove` | Remove a quick action (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `remove` | Remove a quick action; (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `run` | Run a quick action (key) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### removal
@@ -1455,7 +1455,7 @@ the utopia component list. Used by: workspace, fitness, food, party-game, ar-spo
 | `Board` |  |  | N | N | N | W | W | W | · | N | **M** | workspace |
 | `Page` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `Section` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `Disclosure` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `Disclosure` |  |  | N | N | N | W | W | W | **M** | N | **M** | workspace |
 | `GridLayout` |  |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `AppPreview` |  |  | N | N | N | W | W | W | · | N | **M** |  |
 
@@ -2250,12 +2250,12 @@ AppSearch / ShortcutManager. Used by: none.
 | `patch` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, home-finder, media-studio, automations, live-hub |
 | `toggle` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, automations, live-hub |
 | `inc` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, live-hub |
-| `move` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, automations |
+| `move` |  |  | N | N | N | W | W | W | · | N | **M** | automations |
 | `reset` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, home-finder |
 | `go` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, media-studio, automations, live-hub, echo-game |
 | `back` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, party-game, home-finder, ar-sports, media-studio, automations |
 | `if` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub, echo-game |
-| `each` |  |  | N | N | N | W | W | W | · | N | **M** | food, party-game, automations |
+| `each` |  |  | N | N | N | W | W | W | · | N | **M** | fitness, food, party-game, media-studio, automations, live-hub |
 | `toast` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub, echo-game |
 | `ask` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub |
 | `native` |  |  | N | N | N | W | W | W | · | N | **M** | workspace, fitness, food, party-game, home-finder, ar-sports, media-studio, automations, live-hub, echo-game |

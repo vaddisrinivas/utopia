@@ -141,6 +141,9 @@ it("a file that went out waits until it is picked: whole, then cut off; an older
   const known = ls.get("utopia:autoBackup");
   picked = strToU8(JSON.stringify({ utopia: "backup", v: 1, at: 7, order: ["habits"], apps: { habits: JSON.parse(readFileSync("apps/habits.utopia.json", "utf8")) }, data: { habits: { habits: [{ id: "z", name: "Old" }] } } })); // from before folders and locks
   expect(await checkPicked()).toBe("It opens. What is in it wasn't compared: 1 apps (0 new here) · 1 list items");
+  picked = strToU8(JSON.stringify({ ...JSON.parse(strFromU8(picked)), data: { habits: { $sealed: "eA==", $k: "k" } } }));
+  expect(await checkPicked()).toContain("1 apps (0 new here) · 0 list items · 1 locked app: Habits"); // named: nobody can count what is in it
+  picked = strToU8(JSON.stringify({ ...JSON.parse(strFromU8(picked)), data: {} }));
   expect([ls.get("utopia:autoBackup"), mine()]).toEqual([known, before]);
   expect(Object.keys(parseBackup(strFromU8(picked)).apps)).toEqual(["habits"]);
 });

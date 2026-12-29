@@ -652,6 +652,16 @@
       }
      }
     }
+   },
+   "/view/albumOpts": {
+    "@call": "options",
+    "args": {
+     "list": {
+      "@path": "/albums"
+     },
+     "label": "name",
+     "value": "name"
+    }
    }
   },
   "actions": {
@@ -725,7 +735,12 @@
            "@call": "isEmpty",
            "args": {
             "value": {
-             "@path": "/ui/f"
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/f"
+              }
+             }
             }
            }
           },
@@ -828,7 +843,12 @@
            "@call": "isEmpty",
            "args": {
             "value": {
-             "@path": "/ui/f"
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/f"
+              }
+             }
             }
            }
           },
@@ -1034,7 +1054,12 @@
            "@call": "isEmpty",
            "args": {
             "value": {
-             "@path": "/ui/f"
+             "@call": "first",
+             "args": {
+              "value": {
+               "@path": "/ui/f"
+              }
+             }
             }
            }
           },
@@ -2310,6 +2335,31 @@
          "toast": "No match"
         }
        ]
+      },
+      {
+       "set": "/ui/found",
+       "to": []
+      },
+      {
+       "each": {
+        "@path": "/ui/hits"
+       },
+       "do": [
+        {
+         "add": "/ui/found",
+         "item": {
+          "@call": "find",
+          "args": {
+           "list": {
+            "@path": "/media"
+           },
+           "id": {
+            "@path": "/$event/item/id"
+           }
+          }
+         }
+        }
+       ]
       }
      ]
     }
@@ -3041,24 +3091,33 @@
        "value": {
         "@path": "/ui/f"
        },
-       "options": [
-        {
-         "label": "Trip",
-         "value": "Trip"
-        },
-        {
-         "label": "Family",
-         "value": "Family"
-        },
-        {
-         "label": "Voice",
-         "value": "Voice"
-        },
-        {
-         "label": "Unsorted",
-         "value": "Unsorted"
+       "options": {
+        "@call": "sort",
+        "args": {
+         "list": {
+          "@call": "upsert",
+          "args": {
+           "list": {
+            "@call": "options",
+            "args": {
+             "list": {
+              "@path": "/albums"
+             },
+             "label": "name",
+             "value": "name"
+            }
+           },
+           "by": "value",
+           "item": {
+            "id": "",
+            "label": "All",
+            "value": ""
+           }
+          }
+         },
+         "by": "value"
         }
-       ]
+       }
       },
       {
        "id": "q",
@@ -3174,9 +3233,40 @@
        "id": "ml_r_m",
        "component": "Text",
        "text": {
-        "@call": "formatString",
+        "@call": "join",
         "args": {
-         "value": "${kind} · ${album} · ${caption}"
+         "list": {
+          "@call": "pluck",
+          "args": {
+           "list": {
+            "@call": "filter",
+            "args": {
+             "list": [
+              {
+               "v": {
+                "@path": "kind"
+               }
+              },
+              {
+               "v": {
+                "@path": "album"
+               }
+              },
+              {
+               "v": {
+                "@path": "caption"
+               }
+              }
+             ],
+             "above": {
+              "v": ""
+             }
+            }
+           },
+           "field": "v"
+          }
+         },
+         "sep": " · "
         }
        },
        "variant": "caption",
@@ -3293,28 +3383,31 @@
       },
       {
        "id": "fres",
-       "component": "Text",
-       "text": {
-        "@call": "if",
-        "args": {
-         "condition": {
-          "@call": "isEmpty",
-          "args": {
-           "value": {
-            "@path": "/ui/hits"
+       "component": "List",
+       "children": {
+        "path": "/ui/found"
+       },
+       "item": {
+        "title": "name",
+        "sub": "caption",
+        "meta": [
+         "album",
+         "date"
+        ]
+       },
+       "primary": {
+        "label": "Edit",
+        "action": {
+         "event": {
+          "name": "open",
+          "context": {
+           "id": {
+            "@path": "id"
            }
-          }
-         },
-         "then": "",
-         "else": {
-          "@call": "formatString",
-          "args": {
-           "value": "Best match: ${/view/hit/name}"
           }
          }
         }
-       },
-       "variant": "caption"
+       }
       }
      ],
      "dataModel": {
@@ -3498,7 +3591,8 @@
         "d": "",
         "name": ""
        },
-       "an": ""
+       "an": "",
+       "found": []
       },
       "ed": {
        "id": "",
@@ -3652,7 +3746,16 @@
          "size": 16,
          "fill": "#ffffff"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
+       }
       },
       {
        "id": "pvv",
@@ -3660,13 +3763,31 @@
        "url": {
         "@path": "/view/ed/vurl"
        },
-       "height": 200
+       "height": 200,
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Video"
+        }
+       }
       },
       {
        "id": "pva",
        "component": "AudioPlayer",
        "url": {
         "@path": "/view/ed/vurl"
+       },
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Audio"
+        }
        }
       },
       {
@@ -3731,6 +3852,15 @@
         "event": {
          "name": "read_text"
         }
+       },
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
        }
       },
       {
@@ -3767,7 +3897,16 @@
          "label": "Vivid",
          "value": "Vivid"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
+       }
       },
       {
        "id": "crop",
@@ -3799,7 +3938,16 @@
          "label": "Story 9:16",
          "value": "Story 9:16"
         }
-       ]
+       ],
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
+       }
       },
       {
        "id": "alb",
@@ -3810,24 +3958,9 @@
        "value": {
         "@path": "/ed/albumSel"
        },
-       "options": [
-        {
-         "label": "Trip",
-         "value": "Trip"
-        },
-        {
-         "label": "Family",
-         "value": "Family"
-        },
-        {
-         "label": "Voice",
-         "value": "Voice"
-        },
-        {
-         "label": "Unsorted",
-         "value": "Unsorted"
-        }
-       ]
+       "options": {
+        "@path": "/view/albumOpts"
+       }
       },
       {
        "id": "keep",
@@ -3835,7 +3968,16 @@
        "text": {
         "@path": "/view/ed/keep"
        },
-       "variant": "caption"
+       "variant": "caption",
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
+       }
       },
       {
        "id": "t0",
@@ -3847,6 +3989,15 @@
        },
        "value": {
         "@path": "/ed/start"
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
        }
       },
       {
@@ -3859,6 +4010,15 @@
        },
        "value": {
         "@path": "/ed/end"
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
        }
       },
       {
@@ -3891,7 +4051,16 @@
       {
        "id": "a_fav_t",
        "component": "Text",
-       "text": "Heart"
+       "text": {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@path": "/ed/fav"
+         },
+         "then": "Remove heart",
+         "else": "Heart"
+        }
+       }
       },
       {
        "id": "a_fav",
@@ -3915,6 +4084,15 @@
        "action": {
         "event": {
          "name": "play_item"
+        }
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
         }
        }
       },
@@ -3989,6 +4167,15 @@
         "event": {
          "name": "export_item"
         }
+       },
+       "visible": {
+        "@call": "eq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Photo"
+        }
        }
       },
       {
@@ -4018,6 +4205,15 @@
        "action": {
         "event": {
          "name": "to_photos"
+        }
+       },
+       "visible": {
+        "@call": "neq",
+        "args": {
+         "a": {
+          "@path": "/ed/kind"
+         },
+         "b": "Audio"
         }
        }
       }

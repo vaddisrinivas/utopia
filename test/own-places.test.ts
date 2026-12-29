@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 const ALL = /library\.(ids|all|snapshot|trash|conflicts|allConflicts|inbox)\(|\binstalled\(\)|\bnamed(Own)?\((true|false)?\)|voiceIndex\(|widgetSnapshot\(|glance\(|makeBackup\(|library\.nearWire/;
-const OUT = /netFetch|httpMail|putBlobs|putFiles|Clipboard|Sharing\.|navigator\.share|desktop\(\)|replaceOSIndex|setGlance|setIndex|syncCrdt|syncFolder|backupText|createWidget|updateSnapshot|requireOptionalNativeModule/;
+const OUT = /netFetch|httpMail|putBlobs|putFiles|Clipboard|copyText\(|Sharing\.|navigator\.share|desktop\(\)|replaceOSIndex|setGlance|setIndex|syncCrdt|syncFolder|backupText|createWidget|updateSnapshot|requireOptionalNativeModule/;
 /** `own`: it leaves a managed workspace's apps out, through one of LEFT_OUT. Anything else says why their data may go through it. */
 const PLACES: Record<string, string> = {
   "packages/ai/agent.ts": "the assistant: goes by the workspace's own AI rule (shutToAi)",

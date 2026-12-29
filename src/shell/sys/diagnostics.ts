@@ -1,4 +1,4 @@
-import * as Clipboard from "expo-clipboard";
+import { copyText } from "@utopia/native/copyText";
 import { toast } from "@utopia/core/ui";
 import { auto, crashes, destination, forget, report as crashReport, send } from "@utopia/device/crash";
 import { about } from "@utopia/net/build";
@@ -42,7 +42,7 @@ provide("diagnostics", "The last failures and runs, this build's contracts and c
     };
 }, { reset: () => void (open = "") });
 ops("diagnostics", {
-  copy: ["Copy the diagnostics: app ids, versions and the build, never data or secrets", "", () => Clipboard.setStringAsync(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev }))))],
+  copy: ["Copy the diagnostics: app ids, versions and the build, never data or secrets", "", () => copyText(report(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev }))))],
   save: ["Save the diagnostics as a file with no content in it, to share by hand", "", () => saveDiagnostics(library.all().map((p) => ({ id: p.utopia.id, rev: p.utopia.rev })))],
   refresh: ["Read the lists again", "", () => toast(w("Up to date"))],
   read: ["Open or close one crash report to read what would be sent", "id:string", (a) => void (open = open === a.id ? "" : String(a.id))],

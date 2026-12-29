@@ -27,7 +27,7 @@ export function nextAfter({ start, every, n = 1 }: Series, t: number, at: (wall:
   const days = Array.isArray(every) ? every : undefined, unit = Array.isArray(every) ? "day" : every;
   for (let k = Math.max(0, Math.floor((t - at(start)) / (LONGEST[unit] * n)) - 1); ; k++) { // a guess never past the answer: walk on from it
     const wall = step(start, unit, k * n);
-    if (days && !days.includes(new Date(wall).getUTCDay())) continue;
+    if (days && !Number.isNaN(wall) && !days.includes(new Date(wall).getUTCDay())) continue;
     const m = at(wall);
     if (!(m <= t)) return m;
   }

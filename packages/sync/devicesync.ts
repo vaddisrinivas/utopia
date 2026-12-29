@@ -18,7 +18,7 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 /** Device keys wired to this device's secrets and the relay in use (devicekeys.ts has the rules). Nothing here runs for a device that never turned them on. */
 export const keep: Keep = {
   get: () => { try { return current(JSON.parse(secret("devices")) as State | null); } catch { return null; } },
-  set: (s) => { remember(keep.get()); remember(s); setSecret("devices", s ? JSON.stringify(s) : ""); },
+  set: (s) => { remember(keep.get()); remember(s); const v = s ? JSON.stringify(s) : ""; setSecret("devices", v); if (secret("devices") !== v) throw notKept(); }, // a key that didn't stay is not put to work
 };
 /**
  * Every content key this device has held, with its code (ADR 0168). It only grows and is stored before a key is replaced or dropped, so what this device
@@ -34,8 +34,9 @@ function learn(code: string, keys: string[], as: { v1?: true } = {}) {
   if (!more.length) return;
   const all = JSON.stringify([...more, ...had]);
   setSecret("fileKeys", all);
-  if (secret("fileKeys") !== all) throw new UserError("Couldn't keep a copy on this device");
+  if (secret("fileKeys") !== all) throw notKept();
 }
+const notKept = () => new UserError("Couldn't keep a copy on this device");
 /** For a device that is erased: its place in the device list and every key it held go. What is sealed under them opens only on your other devices or with the recovery key. */
 export function eraseKeys() {
   const st = keep.get();
@@ -141,14 +142,28 @@ export function stopped(code: string) {
 }
 /** Turns device keys on: sync once (so nothing is behind), make the ring, sync into the new space, then overwrite the old code-derived copy. */
 export async function turnOn(c: Cfg | null, name: string, sync: () => Promise<unknown>) {
-  const r = need(c), old = space2(c!.code);
+  const r = need(c);
   snapshot();
   await sync();
+  ls()?.setItem(OLD, oldAt(c!)); // before the keys: from here on that copy has to go, whatever stops this
+  tried = 0;
   await enable(keep, c!.code, r, named(name));
   apply(c!.code);
   await sync();
-  const now = space2(c!.code), lr = rooms(c!.relay, true)!;
-  await retire(lr(old), old, lr(now), now).catch(() => false); // only when the new space provably holds all of it
+  await retireOld(c!);
+}
+const OLD = "utopia:oldCopy", oldAt = (c: Cfg) => `${codeMark(c.code)}@${c.relay}`;
+let tried = 0;
+/** After a good round: the relay's copy from before device keys, which the code alone opens, is overwritten. Only when the new space provably holds all of it, so what a device without the key still puts there keeps it; then again an hour later, until it is done. The note of it stays on this device. */
+export async function retireOld(c: Cfg) {
+  const st = keep.get(), lr = rooms(c.relay, true);
+  if (!lr || !ls()?.getItem(OLD) || st?.code !== c.code || status(st) !== "on" || since(tried, Date.now()) < 36e5 || ls().getItem(OLD) !== oldAt(c)) return;
+  tried = Date.now();
+  setRoot(c.code);
+  const old = space2(c.code);
+  apply(c.code);
+  const now = space2(c.code);
+  if (await retire(lr(old), old, lr(now), now)) ls().removeItem(OLD);
 }
 export const info = (c: Cfg | null) => { const st = keep.get(), mine = st && c && st.code === c.code ? st : null; return { status: status(mine), devices: listed(mine), recovery: hasRecovery(mine), stale: recoveryStale(mine), all: !!mine?.all, late: !!mine?.late, waiting: waiting(mine), tooMany: tooMany(mine), me: mine?.id ?? "", check: mine ? ownCheck(mine) : "" }; };
 /** Said until a recovery key exists: with device keys on the code alone opens only what is still under it (ADR 0168). */

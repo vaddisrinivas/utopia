@@ -10,7 +10,14 @@
     "actions": {
       "type": [{"op": "native", "name": "sys.find.type", "args": {"q": {"@path": "/q"}}}],
       "first": [{"op": "native", "name": "sys.find.first"}],
-      "pick": [{"op": "native", "name": "sys.find.pick", "args": {"i": {"@path": "/$event/i"}}}]
+      "pick": [
+        {
+          "op": "if",
+          "when": {"@call": "not", "args": {"value": {"@call": "isEmpty", "args": {"value": {"@path": "/$event/again"}}}}},
+          "then": [{"op": "add", "path": "/q", "value": {"@path": "/$event/again"}}, {"op": "native", "name": "sys.find.type", "args": {"q": {"@path": "/$event/again"}}}],
+          "else": [{"op": "native", "name": "sys.find.pick", "args": {"i": {"@path": "/$event/i"}}}]
+        }
+      ]
     }
   },
   "messages": [
@@ -45,7 +52,7 @@
             "variant": "borderless",
             "child": "line",
             "@accessibility": {"label": {"@path": "title"}},
-            "action": {"event": {"name": "pick", "context": {"i": {"@path": "i"}}}}
+            "action": {"event": {"name": "pick", "context": {"i": {"@path": "i"}, "again": {"@path": "again"}}}}
           },
           {"id": "line", "component": "Row", "align": "stretch", "children": ["tile", "body", "label"]},
           {

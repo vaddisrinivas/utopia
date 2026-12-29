@@ -4,13 +4,14 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import Controller from "../src/games/Controller.dom";
 
-const off = vi.fn();
+const off = vi.fn(), send = vi.fn(() => true), close = vi.fn();
+let late: Promise<void> | undefined; // the host has not answered yet
 let picked: Promise<void> | undefined;
 let on: (e: Record<string, unknown>) => void;
-vi.mock("@utopia/sync/live", () => ({ httpMail: () => ({}), join: async (o: { on: typeof on }) => ((on = o.on), { send: () => true, close() {} }) }));
+vi.mock("@utopia/sync/live", () => ({ httpMail: () => ({}), join: async (o: { on: typeof on }) => ((on = o.on), await late, { send, close }) }));
 vi.mock("../src/games/hr", () => ({ NO_STRAP: "no", strapSupported: () => true, connectStrap: async (f: (n: number) => void) => (await picked, f(72), off) }));
 
-afterEach(() => { cleanup(); off.mockClear(); });
+afterEach(() => { cleanup(); [off, send, close].forEach((f) => f.mockClear()); });
 
 const enter = async () => {
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Join" })));
@@ -40,4 +41,31 @@ it("disconnects a strap that connects after the player has left", async () => {
   expect(off).toHaveBeenCalledTimes(1);
   await enter();
   expect(screen.getByRole("button", { name: "Connect a heart-rate strap" })).toBeTruthy();
+});
+
+it("every control works from a keyboard and a screen reader, which click without touching", async () => {
+  open();
+  await enter();
+  await act(async () => on({ e: "layout", layout: { tap: true, dpad: true, buttons: [{ id: "a", label: "Jump" }], pick: [{ id: "red", label: "Red" }] } }));
+  send.mockClear();
+  const sent = () => send.mock.calls.map(([m]: unknown[]) => m);
+  fireEvent.click(screen.getByRole("button", { name: "Red" }));
+  fireEvent.keyDown(screen.getByRole("button", { name: "Tap zone" }), { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "Jump" }));
+  await vi.waitFor(() => expect(sent()).toEqual([{ k: "pick", id: "red" }, { k: "tap", x: 0.5, y: 0.5 }, { k: "btn", id: "a", d: 1 }, { k: "btn", id: "a", d: 0 }]));
+  send.mockClear();
+  const jump = screen.getByRole("button", { name: "Jump" }); // a finger: its click comes after its own press and release
+  fireEvent.pointerDown(jump); fireEvent.pointerUp(jump); fireEvent.click(jump, { detail: 1 });
+  expect(sent()).toEqual([{ k: "btn", id: "a", d: 1 }, { k: "btn", id: "a", d: 0 }]);
+});
+
+it("closing the page while the host has not answered leaves the game", async () => {
+  let answer!: () => void;
+  late = new Promise((ok) => (answer = ok));
+  open();
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Join" })));
+  cleanup();
+  await act(async () => answer());
+  late = undefined;
+  expect(close).toHaveBeenCalledTimes(1);
 });

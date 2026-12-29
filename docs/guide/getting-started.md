@@ -5,7 +5,7 @@ summary: Open Utopia, find your way around, get apps, and set language, shortcut
 
 # Getting Started
 
-Utopia is a home for small apps: habits, notes, money, timers and more. What you save stays on your device unless you turn on sync or an AI key. This page covers the first run and the screens you will use every day.
+Utopia is a home for small apps: habits, notes, money, timers and more. What you save stays on your device unless you turn on sync or AI. This page covers the first run and the screens you will use every day.
 
 
 ![The home screen](img/home.png)
@@ -32,7 +32,7 @@ Rare or advanced options sit under a **More** row at the end of their panel. Tap
 
 ## First run
 
-The first time Utopia opens, a Welcome appears: tap **Start fresh**, or **I have another device** to bring your apps over.
+The first time Utopia opens, a Welcome appears: tap **Start fresh**, **I have another device** to bring your apps over, or **I lost my devices** to get them back with your sync code, a backup or your Google account. See [Lost all your devices](storage.md#lost-all-your-devices).
 
 Three apps are there to start with: Notes, My Day and Habits. After **Start fresh**, one line on Home offers **Bring your data in**, **Pick apps** and **Connect a device**. Each opens its own screen and goes once you have done it. **Close** ends the line for good.
 
@@ -48,13 +48,13 @@ Home shows your apps. Three layouts exist (Settings → Home screen):
 - A quiet page of lists: coming up, pinned, all apps.
 - Search first, quick actions, recent apps.
 
-Buttons at the top: Search, Inbox, Ask, Settings. Long-press an app to pin it, move it into a folder, share it, change its icon, or remove it.
+On a phone, the bar at the bottom has Home, Search, Inbox, Discover and Settings. On a wide screen they are in the sidebar. Long-press an app (right-click with a mouse) to pin it, move it into a folder, share it or remove it.
 
 ## Get apps
 
-1. Tap **Get more** (or **Get more apps and tools**, or **Discover**) on home.
+1. Tap **Get more apps** on Home, or **Discover**.
 2. Search, or browse by category. Tap an app to see what it asks for. **More apps, not tested** at the end holds the ones we don't test.
-3. Tap **Get**. The app opens when it is installed. Later, the button reads **Open** or **Update**.
+3. Tap **Get**, or **Allow & open** if the app asks for something. The app opens when it is installed. Later, the button reads **Open** or **Update**.
 
 In Discover you can also tap **Open file** (an app file), **Paste link**, or **Scan** (a QR code).
 
@@ -64,7 +64,7 @@ More apps can come from a source: Settings → App sources, then paste a link to
 
 Settings → Apps shows how much room your apps use in total, then one row per app: its size, who it is shared with and when you last opened it. Search by name, or sort by **Name**, **Size** or **Recently used**. Hidden apps that hold a game's saves are behind **Show system apps**.
 
-Tap a row to open that app's settings (also its menu → **Settings**). There you find **Clear data** (it starts as new; History keeps a copy), **Remove** (the app and its data leave this device; you get an Undo), **Repair with AI** when an app keeps failing, and everything else about it: its own options, who it is shared with and what it may use.
+Tap a row to open that app's settings (also its menu → **Settings**). There you find **Reset data** (it starts as new; History keeps a copy), **Remove** (the app and its data leave this device; you get an Undo), **Repair with AI** when an app keeps failing, and everything else about it: its own options, who it is shared with and what it may use.
 
 To remove or clear several at once, tap **Select** (or press and hold a row, or Cmd/Ctrl-click, or Shift-click for a range), tick the apps, then **Remove 3 apps** or **Clear data**. One sheet lists them and their size. **Undo** brings all of them back with their data. Press Escape or tap **Done** to leave.
 
@@ -72,11 +72,11 @@ What an app may use is in its settings under **Permissions**; Settings → Priva
 
 ## Inbox
 
-The bell on home opens the Inbox: reminders your apps set, and what your workflows did. Tap an item to open its app. The clear-all button empties it.
+**Inbox** holds the reminders your apps set, and what your workflows did. What came since you last looked says **New**. Tap **Open** to open its app, a reminder's at the entry it is about. **Clear the inbox** empties it, and **Undo** brings it back.
 
 ## Ask
 
-The sparkle button on home opens **Ask Utopia**. Ask a question across all your apps ("Which habits am I keeping up?"). It needs an AI key or the browser's built-in AI: see [Making Apps](making-apps.md). Tap a reply to hear it. You can turn a reply into a note, or into an app.
+Open **Search** and tap **Ask AI**. Ask a question across all your apps ("Which habits am I keeping up?"). It needs an AI key or the browser's built-in AI: see [Making Apps](making-apps.md). Tap a reply to hear it. You can turn a reply into a note, or into an app.
 
 ## Language
 

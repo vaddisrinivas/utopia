@@ -413,7 +413,8 @@
   "habits"
  ],
  "test/keys-start-over.test.ts": [
-  "habits"
+  "habits",
+  "notes"
  ],
  "test/keys.test.ts": "all",
  "test/keystroke.test.ts": "all",
@@ -467,6 +468,9 @@
   "habits"
  ],
  "test/look.test.ts": "all",
+ "test/looked-before.test.ts": [
+  "habits"
+ ],
  "test/lowend-budget.test.ts": "all",
  "test/lsp.test.ts": [
   "client-jobs"
@@ -549,6 +553,9 @@
  ],
  "test/one-search-box.test.ts": "all",
  "test/open-asks.test.tsx": "all",
+ "test/open-at-entry.test.ts": [
+  "my-day"
+ ],
  "test/open-running.test.ts": "all",
  "test/outside-names.test.ts": "none",
  "test/own-form.test.tsx": "all",
@@ -603,6 +610,9 @@
  "test/phone-search.test.ts": "all",
  "test/pick-called-off.test.ts": "all",
  "test/pickers-empty.test.tsx": "all",
+ "test/plan-recipe.test.tsx": [
+  "nutri-meal-plan-week"
+ ],
  "test/play.test.ts": "none",
  "test/presets-apply.test.ts": "all",
  "test/proof-rows.test.ts": "all",
@@ -619,6 +629,9 @@
  ],
  "test/quiet-sync.test.tsx": "all",
  "test/quirk1-share.test.ts": "all",
+ "test/quiz-streak-words.test.tsx": [
+  "quiz-streak"
+ ],
  "test/record-over.test.ts": "all",
  "test/recovery.test.ts": "all",
  "test/refactor.test.ts": "all",
@@ -718,6 +731,7 @@
  "test/showcase-party.test.tsx": "all",
  "test/showcase-sports.test.tsx": "all",
  "test/showcase-workspace.test.tsx": "all",
+ "test/shown-parts.test.ts": "all",
  "test/sign.test.ts": [
   "habits"
  ],
@@ -793,6 +807,9 @@
  "test/typed-quick.test.tsx": "all",
  "test/typing-redraws.test.tsx": "all",
  "test/undo-note.test.tsx": "all",
+ "test/undo-put-away.test.ts": [
+  "habits"
+ ],
  "test/undo.test.tsx": "all",
  "test/unique-ids.test.ts": "none",
  "test/unsafe-keys.test.ts": [

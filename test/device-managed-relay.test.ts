@@ -100,6 +100,14 @@ describe("limits", () => {
   });
 });
 
+it("an order given under a clock that was ahead is still put back when the device has taken it away, and a report still goes", async () => {
+  const { w, m } = await managed(), late = (d: string, f: (x: any) => void) => { on(d); const x = JSON.parse(store.get("utopia:manage")!); f(x); store.set("utopia:manage", JSON.stringify(x)); }, year = 365 * 864e5;
+  on("shop"); await desk()!.order(shows(m)! as never, "lock");
+  late("shop", (x) => (x.mine[w].devices[m].order.put += year)); late("till", (x) => (x.here[w].at += year));
+  await sync("shop", "till");
+  late("shop", (x) => expect(x.mine[w].devices[m].order.put).toBeLessThanOrEqual(Date.now())); late("till", (x) => expect(x.here[w].at).toBeLessThanOrEqual(Date.now()));
+});
+
 describe("a device locked as a whole, and nobody there to open it again", () => {
   const CODE = "the-persons-own-long-code-7";
   const days = (w: string, n: number) => { const k = `utopia:rules:${w}`; store.set(k, JSON.stringify({ ...JSON.parse(store.get(k)!), days: n })); };

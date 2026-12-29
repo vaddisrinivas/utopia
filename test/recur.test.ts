@@ -5,6 +5,7 @@ import { due as agentsDue, type Agent } from "@utopia/runner/agents";
 import { makeLedger } from "@utopia/runner/runs";
 import { utopiaFunctions as functions } from "@utopia/runtime/functions";
 import { compile } from "@utopia/blocks/notionCalc";
+import { nextAfter } from "@utopia/util/recur";
 
 const zone = process.env.TZ;
 afterAll(() => { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; });
@@ -56,3 +57,4 @@ it("a year on keeps its clock time when the 1st of that month skips it", () => {
 it("a series past the last date there is ends, it doesn't hang", () => {
   expect(functions.nextDate.run({ date: "2026-01-01", every: "300000 years" }, undefined as never)).toBe("");
 });
+it("a series on weekdays from no real date has no next time, and doesn't hang", () => expect(nextAfter({ start: NaN, every: [1] }, 0)).toBeNaN());

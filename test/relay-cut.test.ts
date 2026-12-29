@@ -14,6 +14,7 @@ vi.doMock("@utopia/net/secrets", async (orig) => ({ ...(await orig<object>()), s
 vi.doMock("@utopia/sync/nearbyHere", () => ({ startNearby: async () => undefined }));
 vi.doMock("expo", async () => ({ ...(await vi.importActual<object>("expo-modules-core")), requireOptionalNativeModule: () => null, reloadAppAsync: vi.fn(), isRunningInExpoGo: () => false }));
 const { library } = await import("@utopia/device/device");
+const { httpIo, openFor, setRoot, space2 } = await import("@utopia/runtime/session/sync");
 const { answerMatch, approveDevice, asks, turnOn } = await import("@utopia/sync/devicesync");
 const { setHardware } = await import("@utopia/runtime/descriptor");
 const { parsePackage } = await import("@utopia/runtime/package");
@@ -70,4 +71,33 @@ it.each([["before", false], ["after", false], ["before", true], ["after", true]]
   await change(a, (r) => [...r, { id: "five", name: "five" }]);
   for (const d of [a, b, a]) await sync(d);
   for (const d of [a, b]) { expect(rows(d), d).toEqual(["five=five", ...want]); expect(library.conflicts(), d).toEqual([]); }
+});
+
+it("the connection is cut while device keys go on: the copy the code alone opens goes after a later good round, and not while a device without the key has something only there", async () => {
+  const code = "relay-cut-old-copy-aaaa", old = space2(code), [a, b] = ["Mac old", "Phone old"];
+  const readable = async () => { const { snap } = await httpIo(relay, old.id).pull!(0); try { return !!openFor(old, snap!.blob, snap!.rev); } catch { return false; } };
+  on(a);
+  library.setSync({ relay, code });
+  library.install(parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.save("habits", { habits: [{ id: "one", name: "one" }] });
+  await sync(a);
+  on(b); library.setSync({ relay, code }); await sync(b); await sync(a);
+  on(a);
+  await expect(turnOn(cfg(), a, async () => { await library.syncRelay(); cut = "after"; })).rejects.toThrow();
+  cut = "";
+  expect(await readable()).toBe(true);
+
+  setRoot(code); // the other device has its own memory: it hasn't heard of the keys yet
+  await change(b, (r) => [...r, { id: "two", name: "two" }]); await sync(b);
+  await sync(a);
+  expect([await readable(), store.has("utopia:oldCopy")]).toEqual([true, true]);
+
+  on(b); store.delete("utopia:deviceKeysAt"); await library.syncRelay().catch(() => undefined);
+  on(a); await approveDevice(cfg(), (await asks(cfg()))[0]!.id);
+  on(b); await library.syncRelay().catch(() => undefined); await answerMatch(cfg(), "yes", () => library.syncRelay());
+  let at = Date.now() + 40 * 864e5; // in a new month each device says anew what time it has; the clock runs on, as two stamps of one moment would be the same
+  const clock = vi.spyOn(Date, "now").mockImplementation(() => ++at);
+  try { await sync(a); } finally { clock.mockRestore(); }
+  expect([await readable(), store.has("utopia:oldCopy")]).toEqual([false, false]);
+  for (const d of [a, b]) expect(rows(d), d).toEqual(["one=one", "two=two"]);
 });

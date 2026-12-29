@@ -23,9 +23,11 @@ export const fingerprint = (f: Rec): string => { try { return shaHex(new TextEnc
 const agreed = (book: string, f: Rec) => { const fp = fingerprint(f); return !!fp && read<Book>(book, {})[String(f.id)] === fp; };
 const strip = (v: unknown, top = true): unknown => Array.isArray(v) ? v.map((x) => strip(x, false)) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !(top && COSMETIC.includes(k))).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, strip(x, false)])) : v;
 
-const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear|reset)/i;
+const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear|reset|purge|discard(?!_?timer$)|empty_?(?:trash|bin))/i;
+/** The same inside a name written as one word: bulkDelete, autoSend; not pickPayer. */
+const INSIDE = /[a-z\d](?:Delete|Remove|Erase|Wipe|Clear|Reset|Purge|Discard(?!Timer$)|Empty(?:Trash|Bin)|Send|Publish|Refund|Transfer|Purchase|(?:Pay|Post)(?![a-z]))/;
 /** True when a step's target (an app/action, a connector op) can't be taken back once it ran. */
-export const irreversible = (name: string) => SEND.test(name);
+export const irreversible = (name: string) => SEND.test(name) || INSIDE.test(name);
 export type Needs = { apps: string[]; hosts: string[]; runs: string[]; irreversible: string[] };
 
 /** A rule as the engine runs it: one per trigger, each step in one form. The engine (runner/flows.ts) sets it, so what is asked and shown here is what will run, however it was written. */
@@ -66,6 +68,8 @@ export function held(f: Rec): boolean {
 }
 /** May this workflow's irreversible steps run without asking? Only on the exact version the person gave a standing approval. */
 export const standing = (f: Rec) => agreed(STAND, f);
+/** Has it steps that can't be undone, with no standing approval for them (also when what counts as such grew since the person approved it)? They stop until the person approves. */
+export const withheld = (f: Rec) => !standing(f) && needs(f).irreversible.length > 0;
 /** The standing approvals the person can see: workflow ids that may send, pay, post or delete unasked. */
 export const standings = (): string[] => Object.keys(read<Book>(STAND, {}));
 export function revoke(id: string) {

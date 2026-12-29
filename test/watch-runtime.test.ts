@@ -56,9 +56,11 @@ describe("the watch runtime bundle", () => {
     const { w } = boot({});
     w.open(pkg("habits"));
     expect(JSON.parse(w.data() as string).habits).toEqual([]);
-    expect(JSON.stringify(screen(w).tree)).not.toContain("Drink water");
+    const named = () => find(screen(w).tree, (n) => /Drink water/.test(n.label ?? n.text ?? "")).map((n) => [n.t, n.label]);
+    expect(named()).toEqual([["button", "+ Drink water"]]); // a habit to start with is offered, never shown as one
     w.merge(JSON.stringify({ habits: [{ id: "p1", name: "Stretch" }] })); // the phone's own come in as before
     expect(JSON.parse(w.data() as string).habits).toEqual([{ id: "p1", name: "Stretch" }]);
+    expect(named()).toEqual([]); // the app hides what it offers once there is a habit (`visible`), and so does the watch
   });
   it("shows no empty box in any app a watch carries", () => {
     const ids = carried();
@@ -85,7 +87,7 @@ describe("the watch runtime bundle", () => {
     expect([rows.length > 0, find(rows[0]!.node, (n) => !!n.text).length > 0, rows[0]!.acts.map((a) => a.label)]).toEqual([true, true, ["Done"]]);
     for (const gone of ["+ Task", "Add", "Edit"]) expect(todo.all).not.toContain(gone); // a new task, a quick one and an edit all want a title typed
     for (const gone of ["New habit", "Delete habit"]) expect(habits).not.toContain(gone);
-    expect(habits).toEqual(expect.arrayContaining(["⬜️", "+1", "Skip today", "✏️ Edit"]));
+    expect(habits).toEqual(expect.arrayContaining(["⬜️", "+1", "Skip today", "Edit"]));
   });
   it("closes the form of an edit it kept and says what is left for the phone", async () => {
     const P = (p: string) => ({ "@path": p }), B = (id: string, child: string, name: string) => ({ id, component: "Button", child, action: { event: { name } } }), T = (id: string, text: string) => ({ id, component: "Text", text });

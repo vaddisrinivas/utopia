@@ -7,7 +7,8 @@ import { checkV1 as check, parseV1 as parsePackage } from "./support/v1";
 import { AppRuntime } from "@utopia/runtime/runtime";
 import { MAX_TILT, deviceTilt, pointerTilt } from "@utopia/blocks/depth";
 import { MAX_POINTS, plot3dProblems, plotScene, type PlotColors, type PlotOptions } from "@utopia/blocks/plot3d";
-import { REDUCE_MOTION_KEY, themePackProblems } from "@utopia/theme/theme";
+import { themePackProblems } from "@utopia/theme/packs";
+import { REDUCE_MOTION_KEY } from "@utopia/theme/theme";
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 const colors: PlotColors = { accent: "#3d6fff", text: "#ffffff", muted: "#999999", border: "#444444", raised: "#222222", series: ["#111111", "#222222", "#333333"] };

@@ -190,8 +190,14 @@ for (const by of ["relay", "folder"] as const) describe(`first meeting, ${by}`, 
   it("300 entries that differ: every text is in place or in a question, on both", async () => {
     const many = (x: string) => (d: Dev) => { d.library.install(parseV1(NOTE([]))); d.library.save("note", { ...d.library.data("note"), memo: "", items: Array.from({ length: 300 }, (_, i) => ({ id: `n${i}`, text: `${x} ${i}.` })) } as never); };
     const m = await meet("synced", "a", many("a"), many("b"));
-    for (const x of m.all) { const t = m.text(x); expect(["a", "b"].flatMap((w) => Array.from({ length: 300 }, (_, i) => `${w} ${i}.`)).filter((v) => !t.includes(v))).toEqual([]); expect(m.asks(x).length).toBe(300); }
-  }, 120_000);
+    const every = ["a", "b"].flatMap((w) => Array.from({ length: 300 }, (_, i) => `${w} ${i}.`)), lacks = (t: string) => every.filter((v) => !t.includes(v));
+    for (const x of m.all) { expect(lacks(m.text(x))).toEqual([]); expect(m.asks(x).length).toBe(300); }
+    // answered one by one on one of them before it syncs: none opens again, and the texts not chosen stay with the answers
+    const one = m.all[0]!, kept = (x: Dev) => m.at(x).conflicts().filter((c) => c.done); for (const q of m.at(one).conflicts()) m.at(one).settle(q.id!, "other");
+    expect(kept(one).length).toBe(300); for (let i = 0; i < 3; i++) for (const x of m.all) await m.round(x);
+    for (const x of m.all) { expect(m.asks(x)).toEqual([]); expect(kept(x).length).toBe(300); expect(lacks(JSON.stringify([m.data(x), kept(x)]))).toEqual([]); }
+    expect(m.data(m.all[0]!)).toEqual(m.data(m.all[1]!));
+  }, 300_000);
   for (const who of ["a", "b"] as const) for (const first of ["a", "b"] as const) it(`${who} had the entry too and deleted it, without having seen the other's text (${first} used first): the text is in place, asked about, or in History or the trash`, async () => {
     const gone = (x: Dev) => { const l = x.library; l.save("note", { ...l.data("note"), items: (l.data("note") as { items: { id: string }[] }).items.filter((r) => r.id !== "one") } as never); };
     const own = (n: string) => (x: Dev) => { put("memo", `item${n.toUpperCase()}`)(x); if (n === who && n === "a") gone(x); };

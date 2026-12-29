@@ -1,4 +1,4 @@
-import * as Clipboard from "expo-clipboard";
+import { copyText } from "@utopia/native/copyText";
 import { toast } from "@utopia/core/ui";
 import { changes } from "@utopia/runtime/about";
 import { DEVICE, generate, Cancelled, NeedsKey, onDevice, Talk } from "@utopia/ai/ai";
@@ -36,7 +36,7 @@ let s = fresh(), all: Listing[] = [], off = new Set<string>(); // the screen's s
 const known = (): Listing[] => [...all, ...(toolApps() as unknown as Listing[]).filter((t) => !off.has(t.utopia.id) && !all.some((p) => p.utopia.id === t.utopia.id))];
 const ideas = () => [w("A habit tracker with streaks and a heatmap"), w("Split trip costs with friends"), w("A recipe box with photos and a shopping list"), w("Plant watering reminders"), w("A reading log with a yearly goal ring")];
 const text = (t: string) => ({ text: t });
-const copy = (t: string | Promise<string>, said: string) => Promise.resolve(t).then((v) => Clipboard.setStringAsync(v)).then(() => toast(said));
+const copy = (t: string | Promise<string>, said: string) => Promise.resolve(t).then((v) => copyText(v, said));
 /** Loaded when a spec reaches the confirm screen (generate has already fetched it), so the entry does not carry the family catalog. */
 let SE: typeof import("@utopia/ai/specedit") | undefined;
 const BASES: Record<string, string> = PRESET_BASE ?? {}; // the web build has no presets bundled (bundled.web.ts): undefined there, as ways.ts knows
@@ -144,9 +144,9 @@ ops("create", {
   confirmDone: ["On the confirm screen: build from the spec (ok) or drop it, leaving the box as if unsent", "ok:boolean", (a) => { const p = s.pend; s.pend = undefined; if (!a.ok) s.said = s.said.slice(0, -1); p?.done(a.ok ? p.spec : null); }],
   send: ["Say what the app should do, or answer a question; the draft builds or changes", "text:string", (a) => (ls().removeItem(TYPED), send(String(a.text ?? ""))), "string"],
   install: ["Install the draft (or the pasted chatbot's app); an id you already have asks first", "", () => { const pasted = s.chat || !library.ai(), pkg = pasted ? s.got?.pkg : s.draft; if (pkg) install(pkg, pasted); }],
-  prompt: ["Copy the prompt to paste into any chatbot", "idea:string", (a) => copy(promptText(String(a.idea ?? ""), s.draft), "Prompt copied. Paste it into a chatbot.")],
+  prompt: ["Copy the prompt to paste into any chatbot", "idea:string", (a) => copy(promptText(String(a.idea ?? ""), s.draft), w("Prompt copied. Paste it into a chatbot."))],
   check: ["Check the chatbot's pasted reply", "reply:string", (a) => void (s.got = parseReply(String(a.reply ?? "")))],
   clear: ["Forget the last check (the reply was edited)", "", () => void (s.got = undefined)],
-  fix: ["Copy a fix request to paste back to the chatbot", "", () => s.got && copy(fixRequest(s.got), "Fix request copied. Paste it back to the chatbot.")],
+  fix: ["Copy a fix request to paste back to the chatbot", "", () => s.got && copy(fixRequest(s.got), w("Fix request copied. Paste it back to the chatbot."))],
 });
 export const create = system("create", app, () => ({ text: s.text || (ls().getItem(TYPED) ?? "") }));

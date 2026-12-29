@@ -1,6 +1,6 @@
 // A recording turned into text (native transcribe) with the phone's own speech recognition, on the device unless the app says `cloud: true`. iPhone and iPad read the file as it is; Android 13 and newer gets
 // it as raw sound (modules/utopia-device). A browser has nothing for files.
-import { UserError, speechTag } from "@utopia/util/say";
+import { UserError, notAllowed, speechTag } from "@utopia/util/say";
 import { isAndroid } from "@utopia/util/platform";
 import type { Call } from "./registry";
 import { argText, driver, openable } from "./deviceModule";
@@ -19,7 +19,7 @@ export const ops = {
     const { ExpoSpeechRecognitionModule: STT } = await import("expo-speech-recognition"), { File } = await import("expo-file-system"), { Platform } = await import("react-native"), m = driver.device();
     if (!STT.isRecognitionAvailable()) throw new UserError("Speech recognition isn't available on this device");
     if (isAndroid() && (Number(Platform.Version) < 33 || !m?.decodeAudio)) throw new UserError("Turning a recording into text needs Android 13 or newer");
-    if (!(await STT.requestPermissionsAsync()).granted) throw new UserError("Speech recognition is turned off for Utopia in Settings");
+    if (!(await STT.requestPermissionsAsync()).granted) throw notAllowed("speech recognition");
     if ((await STT.getStateAsync()) !== "inactive") throw new UserError("Utopia is already listening: try again in a moment");
     const src = await openable(uri), pcm = isAndroid() ? await m!.decodeAudio!(src) : null;
     try {

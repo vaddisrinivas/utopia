@@ -1,12 +1,13 @@
 // Apple Notes → one note row. Apple has no data export, so this reads a note saved as plain text or HTML. Pure.
 import type { ImportRow } from ".";
+import { ankiText } from "@utopia/runtime/formats/apkg";
 
 /** Drop tags, turn block ends and <br> into newlines, and decode the handful of common entities. */
 function stripHtml(html: string): string {
   const txt = html
     .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6]|\/tr)\s*>/gi, "\n")
     .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
+    .replace(/&#?\w+;/g, ankiText);
   return txt.replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").trim();
 }
 

@@ -78,7 +78,7 @@ export async function runDue(now = Date.now(), rec?: Recorder): Promise<number> 
     record({ flow: title, item: actionName(s.run), ok: r.ok, text: r.text }, id);
     const question = !r.ok && /data\.write needs your OK/.test(r.text) && asked() !== "done"; // waiting or refused: a question, never a failure note
     if (question) { if (!asked()) inbox.hold(who, cap, {}); }
-    else if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text }); // once, not every hour
+    else if (!r.ok && !library.inbox().some((n) => n.app === id && n.title === `${title} failed` && n.body === r.text)) library.note({ app: id, title: `${title} failed`, body: r.text, src: { kind: "schedule" } }); // once, not every hour
   } } finally { busy.delete(pkg.utopia.id); } }));
   going.add(mine);
   await mine.finally(() => going.delete(mine));

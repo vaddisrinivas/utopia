@@ -4,6 +4,7 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { getHlcFunctions } from "tinybase";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { sum, type Store } from "@utopia/sync/folder";
 import { drive } from "./fakes";
@@ -478,6 +479,152 @@ it("a code that leads nowhere sends nothing, and the code from before is the way
   expect(O.startingOver()).toBeNull();
   await sync(plain);
   expect(await rows(mac)).toEqual(FIRST);
+});
+
+/** An app locked on two devices apart is one sealed piece on each, under a key of its own: nobody can look into the other's until it is opened. */
+const APART = ["both", "both, before the first sync", "both, taken off again on both", "both, taken off again on the first", "both, taken off again on the other", "the first alone", "the other alone"].flatMap((how) => [[how, "first"], [how, "other"]]);
+it.each(APART)("an app two devices used apart, locked on %s, the %s one last: every entry stays when one takes the other's code", async (how, last) => {
+  const phone = dev("Phone"), pad = dev("Pad"), codes = { phone: `own-a${++n}-aaaa-bbbb-cccc-dddd`, pad: `own-b${n}-aaaa-bbbb-cccc-dddd` };
+  const apart = async (d: Dev, c: string, what: string, its: string) => {
+    on(d).setSync({ relay: where(), code: c });
+    if (P.at === "folder") d.files = new Map();
+    L.library.install(parse(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+    const first = () => (P.keys ? K.turnOn(cfg(), d.name, () => L.library.sync()) : sync(d)), late = !how.endsWith("first sync");
+    if (late) { await first(); on(d); }
+    L.library.save("habits", { habits: [{ id: what, name: what }] });
+    await tick();
+    if (late) await sync(d);
+    if (how.startsWith("both") || how === `${its} alone`) { await opened(d); expect(await L.library.setLock("habits", true)).not.toBe(false); await tick(); }
+    await (late ? sync(d) : first());
+    if (how === "both, taken off again on both" || how === `both, taken off again on ${its}`) { await opened(d); await L.library.setLock("habits", false); await tick(); await sync(d); expect(lock.isLocked("habits")).toBe(false); }
+  };
+  const two = [() => apart(phone, codes.phone, "waffle", "the first"), () => apart(pad, codes.pad, "pancake", "the other")];
+  for (const f of last === "other" ? two : two.reverse()) await f();
+  on(phone);
+  expect(await O.comeOver({ relay: where(), code: codes.pad })).toBe(true);
+  if (P.keys) await approved(pad, phone); else if (P.at === "folder") await newFolder(phone, pad.files!);
+  await sync(phone);
+  for (const g of await held(phone)) H.heldOps(L.library as never).take(g.id);
+  for (const d of [phone, pad, phone, pad]) { await opened(d); await sync(d); }
+  for (let i = 0; i < 5; i++) for (const d of [phone, pad]) { await rows(d); await sync(d); } // a lock-off that lost sends the key and its mark once more, and the first look at what was put together leaves a mark: a few rounds, then no more, however often it is opened
+  // the whole store; a question's text about a locked app is sealed anew in the device's own file at each save (`o`, and `n`, what is known of it), so of those the stamp
+  const at = () => [phone, pad].map((d) => JSON.stringify(JSON.parse(d.disk.get("utopia:crdt")!), (k, v) => (Array.isArray(v) && typeof v[1] === "string" && (k === "n" || String(v[0]).startsWith('{"$clash"')) ? v[1] : v))), was = at();
+  for (const d of [phone, pad, phone, pad]) { await rows(d); await sync(d); }
+  const got: unknown[] = [];
+  for (const d of [phone, pad]) got.push([(await rows(d)).join(), L.library.conflicts().length, H.heldView().length, lock.isLocked("habits")]);
+  const locked = !how.startsWith("both, taken off again on both");
+  expect(got).toEqual([["pancake,waffle", 0, 0, locked], ["pancake,waffle", 0, 0, locked]]);
+  expect(at(), "comes to rest").toEqual(was);
+});
+
+/** One history: whoever turned the lock off had that very sealed version. An old copy of it, taken by hand, is no reason to lock the app again; what was typed under the lock meanwhile is. */
+it.each(["nothing", "an entry under the lock", "its lock off and on again"])("a lock turned off before a device comes over stays off when its old sealed version is taken, unless something was done there since: %s", async (done) => {
+  const typed = done === "an entry under the lock", again = done === "its lock off and on again";
+  const { mac, phone, rest } = await start("Tablet"), tablet = rest[0]!;
+  await (await opened(mac)).setLock("habits", true); await sync(mac); await sync(tablet);
+  if (typed) await add(tablet, "tablet unsent");
+  await opened(mac); await L.library.setLock("habits", false); await tick(); await sync(mac);
+  await add(mac, "mac later"); await sync(mac);
+  if (again) for (const to of [false, true]) { await opened(tablet); await L.library.setLock("habits", to); await tick(); } // after the Mac's, which this one hasn't heard of
+  await over(mac, phone, rest);
+  await follow(mac, tablet);
+  for (const d of [tablet, mac, tablet]) await sync(d);
+  if (done === "nothing") expect((on(tablet), L.library.inbox().filter((x) => x.title.startsWith("Changes held back")))).toEqual([]);
+  for (const d of [mac, tablet]) { on(d); expect(lock.isLocked("habits"), `on the ${d.name}, before anything is taken`).toBe(again); }
+  const groups = await held(tablet);
+  for (const g of groups) H.heldOps(L.library as never).take(g.id);
+  for (const d of [tablet, mac, tablet, mac]) { await opened(d); await sync(d); }
+  const want = ["four", "mac later", "one", ...(typed ? ["tablet unsent"] : []), "three", "two"], got: unknown[] = [];
+  for (const d of [mac, tablet]) got.push([await rows(d), L.library.conflicts().filter((c) => !c.done).length, H.heldView().length, lock.isLocked("habits")]);
+  expect(got).toEqual([[want, 0, 0, typed || again], [want, 0, 0, typed || again]]);
+});
+
+it.each([["before", true], ["after", false]])("only the other device's code is taken, the app locked on both %s the first sync and never opened, an app without a lock beside it: what was here waits on Devices, and stays there until it is taken", async (_, early) => {
+  const phone = dev("Phone"), pad = dev("Pad"), codes = [`own-a${++n}-aaaa-bbbb-cccc-dddd`, `own-b${n}-aaaa-bbbb-cccc-dddd`] as const;
+  for (const [d, c, what] of [[phone, codes[0], "waffle"], [pad, codes[1], "pancake"]] as const) {
+    on(d).setSync({ relay: where(), code: c });
+    if (P.at === "folder") d.files = new Map();
+    L.library.install(parse(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+    const first = () => (P.keys ? K.turnOn(cfg(), d.name, () => L.library.sync()) : sync(d));
+    if (!early) { await first(); on(d); }
+    L.library.install(parse(JSON.parse(readFileSync("apps/notes.utopia.json", "utf8"))));
+    L.library.save("notes", { notes: [{ id: `${what} open`, text: what }] });
+    L.library.save("habits", { habits: [{ id: what, name: what }] }); await tick();
+    expect(await L.library.setLock("habits", true)).not.toBe(false); await tick();
+    await (early ? first() : sync(d)); await sync(d);
+  }
+  on(phone);
+  expect(await O.comeOver({ relay: where(), code: codes[1] })).toBe(true); // as Sync now does (storage.ts `relaySync`), which then goes on with `bringOver`
+  if (P.keys) await approved(pad, phone); else if (P.at === "folder") await newFolder(phone, pad.files!); else await O.bringOver();
+  const open = (d: Dev) => (on(d), ((L.library.data("notes")?.notes ?? []) as { id: string }[]).map((x) => x.id).sort());
+  const waits = () => { on(phone); const ops = H.heldOps(L.library as never); return H.heldView().flatMap((v) => v.groups).flatMap((g) => ops.inside(g.id).map((x) => x.line)); };
+  for (let i = 0; i < 3; i++) { expect(waits()).toContain("Habits: Locked"); expect(waits().join()).toContain("waffle open"); await sync(pad); await sync(phone); }
+  expect(await rows(phone)).toEqual(["pancake"]);
+  const said = (d: Dev) => (on(d), L.library.inbox().filter((x) => x.title.startsWith("Changes held back")));
+  expect(said(phone)).toMatchObject([{ title: "Changes held back: Habits", body: expect.stringContaining("Settings › Devices") }]); // once, however often it syncs
+  expect(JSON.stringify(said(phone))).not.toMatch(/waffle|\$sealed/);
+  expect(said(pad)).toEqual([]);
+  expect(waits()).toContain("Habits: Locked"); // opening the app doesn't end it either
+  for (const g of await held(phone)) H.heldOps(L.library as never).take(g.id);
+  for (const d of [phone, pad, phone, pad]) { await opened(d); await sync(d); }
+  for (const d of [phone, pad]) expect([await rows(d), open(d), H.heldView().length, said(d)]).toEqual([["pancake", "waffle"], ["pancake open", "waffle open"], 0, []]); // the notice goes with what it says
+});
+it("the notice names a locked app only while something of that app waits, not for another app's changes", async () => {
+  const { mac } = await start(), said = () => (on(mac), L.library.inbox().filter((x) => x.key === "heldChanges").map((x) => x.title));
+  const C = await import("@utopia/runtime/session/crdt"), s = C.load(JSON.parse(JSON.stringify((on(mac).nearWire() as { crdt: unknown }).crdt)) as never), at = getHlcFunctions("lost-phone", () => Date.now() + 1000)[0];
+  const hold = (app: string, v: object, how: "" | "half") => H.keepBack(s, [[{ j: [{ '["data"]': [{ [app]: [JSON.stringify(v), at()] }] }] }], [{}], 1], undefined, undefined, how);
+  hold("habits", lock.sealWith("habits", new Uint8Array(32).fill(9), { $times: 1, data: { habits: [] }, t: {}, seen: {} }), "");
+  hold("notes", { notes: [{ id: "x", text: "x" }] }, "half");
+  L.library.note({ app: "utopia", key: "heldChanges", title: "Changes held back: Habits", body: H.heldText() });
+  await sync(mac);
+  expect([said(), H.heldApps().sort(), H.heldApps(true)]).toEqual([["Changes held back: Habits"], ["habits", "notes"], ["habits"]]);
+  H.dropHeld(H.heldGroups().find((g) => !g.half)!.id);
+  await sync(mac);
+  expect([said(), H.heldApps()]).toEqual([[], ["notes"]]);
+});
+it.each(["phone", "pad"])("an app locked on one device, the %s having just installed it: nothing is lost, and no question shows the sealed text", async (empty) => {
+  const phone = dev("Phone"), pad = dev("Pad"), codes = [`own-a${++n}-aaaa-bbbb-cccc-dddd`, `own-b${n}-aaaa-bbbb-cccc-dddd`] as const;
+  for (const [d, c, bare] of [[phone, codes[0], empty === "phone"], [pad, codes[1], empty === "pad"]] as const) {
+    on(d).setSync({ relay: where(), code: c });
+    if (P.at === "folder") d.files = new Map();
+    L.library.install(parse(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))));
+    await (P.keys ? K.turnOn(cfg(), d.name, () => L.library.sync()) : sync(d));
+    if (bare) continue;
+    await opened(d); L.library.save("habits", { habits: [{ id: "waffle", name: "waffle" }] }); await tick();
+    expect(await L.library.setLock("habits", true)).not.toBe(false); await tick(); await sync(d);
+  }
+  on(phone);
+  expect(await O.comeOver({ relay: where(), code: codes[1] })).toBe(true);
+  if (P.keys) await approved(pad, phone); else if (P.at === "folder") await newFolder(phone, pad.files!);
+  const asked: string[] = [], look = (d: Dev) => { on(d); asked.push(...L.library.conflicts().map((c) => JSON.stringify(c))); };
+  await sync(phone); look(phone);
+  for (const g of await held(phone)) { H.heldOps(L.library as never).take(g.id); look(phone); }
+  for (const d of [phone, pad, phone, pad]) { await sync(d); look(d); await opened(d); look(d); await sync(d); }
+  const got: unknown[] = [];
+  for (const d of [phone, pad]) got.push([(await rows(d)).includes("waffle"), L.library.conflicts().filter((c) => !c.done).length, H.heldView().length, lock.isLocked("habits")]);
+  expect(asked.filter((x) => x.includes("$sealed"))).toEqual([]);
+  expect(got).toEqual([[true, 0, 0, true], [true, 0, 0, true]]);
+});
+/** Nobody here can look into it, and it would shut the app or wait in it for good. */
+it.each([[true], [false]])("a locked app's change whose key isn't here isn't taken: it stays held, and the app goes on as it was; locked here: %s", async (locked) => {
+  const { mac } = await start();
+  if (locked) { await (await opened(mac)).setLock("habits", true); await sync(mac); }
+  await opened(mac);
+  const mine = JSON.parse(JSON.stringify((L.library.nearWire() as { crdt: unknown }).crdt)), other = lock.sealWith("habits", new Uint8Array(32).fill(9), { $times: 1, data: { habits: [{ id: "x", name: "x" }] }, t: {}, seen: {} });
+  const C = await import("@utopia/runtime/session/crdt"), s = C.load(mine as never), its = getHlcFunctions("lost-phone", () => Date.now() + 1000)[0]();
+  H.keepBack(s, [[{ j: [{ '["data"]': [{ habits: [JSON.stringify(other), its] }] }] }], [{}], 1]);
+  const [g] = H.heldGroups(), ops = H.heldOps(L.library as never), before = mac.disk.get("utopia:crdt");
+  expect(ops.inside(g!.id).map((x) => x.line)).toEqual(["Habits: Locked"]);
+  expect(() => ops.take(g!.id)).toThrow(/doesn't have its key/);
+  expect(H.heldGroups()).toHaveLength(1);
+  expect(mac.disk.get("utopia:crdt")).toBe(before);
+  await sync(mac);
+  expect(H.heldGroups()).toHaveLength(1);
+  expect(await rows(mac)).toEqual(FIRST);
+  expect(lock.isLocked("habits")).toBe(locked);
+  if (locked) { await opened(mac); await L.library.setLock("habits", false); expect(lock.isLocked("habits")).toBe(false); }
+  await add(mac, "after"); await sync(mac);
+  expect(await rows(mac)).toContain("after");
 });
 
 it("without a copy nothing starts: a full disk changes nothing, and it can be given up", async () => {

@@ -35,7 +35,7 @@ export function trimWav(wav: Uint8Array, from: number, to: number): Uint8Array {
   const out = new Uint8Array(44 + body.length), o = new DataView(out.buffer);
   out.set(wav.subarray(0, 12)); out.set(wav.subarray(fmt - 8, fmt + 16), 12); // RIFF/WAVE header + 16-byte fmt chunk
   out.set(new TextEncoder().encode("data"), 36);
-  o.setUint32(4, 36 + body.length, true); o.setUint32(40, body.length, true); out.set(body, 44);
+  o.setUint32(16, 16, true); o.setUint32(4, 36 + body.length, true); o.setUint32(40, body.length, true); out.set(body, 44);
   return out;
 }
 

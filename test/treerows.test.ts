@@ -29,3 +29,9 @@ describe("tree rows", () => {
   });
   it("is a formula", () => expect(U.tree.run({ list: rows, collapsed: ["a"] }, {} as never)).toHaveLength(3));
 });
+it("shows every row that has no id, and reads a long list at once", () => {
+  expect(tree([{ n: 1 }, { n: 2 }]).map((r) => [r.n, r.depth])).toEqual([[1, 0], [2, 0]]);
+  const long = Array.from({ length: 30_000 }, (_, i) => ({ id: String(i) })), t = performance.now();
+  expect(tree(long)).toHaveLength(30_000);
+  expect(performance.now() - t).toBeLessThan(1000); // was 2.7 s: every row copied the list so far
+});

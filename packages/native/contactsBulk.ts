@@ -1,6 +1,6 @@
 // Many contacts at once (natives contactsExport, contactsImport, contactsMerge), as vCard files (packages/runtime/formats). iPhone and iPad: the address book is read and added to. Android: read only, since
 // Utopia doesn't ask for the right to change it, so an import gives the file to open in Contacts. Web: files only. Nothing in the address book is ever changed or deleted.
-import { UserError } from "@utopia/util/say";
+import { UserError, notAllowed } from "@utopia/util/say";
 import { pad2 } from "@utopia/util/date";
 import { isIOS, isWeb } from "@utopia/util/platform";
 import type * as Contacts from "expo-contacts/legacy";
@@ -56,7 +56,7 @@ const fetchOf = async (uri: string) => { if (/^https?:/.test(uri)) throw new Use
 async function book() {
   if (isWeb()) throw new UserError("A browser has no address book: use a vCard file");
   const B = await import("expo-contacts/legacy");
-  if (!(await B.requestPermissionsAsync()).granted) throw new UserError("Contacts are turned off for Utopia in Settings");
+  if (!(await B.requestPermissionsAsync()).granted) throw notAllowed("contacts");
   const F = B.Fields, fields = [F.PhoneNumbers, F.Emails, F.Company, F.JobTitle, F.UrlAddresses, F.Birthday, F.Addresses, ...(isIOS() ? [] : [F.Note])]; // Apple gives notes only to apps it approved for them
   return { B, cards: (await B.getContactsAsync({ fields })).data.map(ofBook).filter((c) => c.title) };
 }

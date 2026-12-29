@@ -1,5 +1,5 @@
-import { approveFlow, cantRun, flowRuns, heldFlows, revokeFlow, sendsLocked, testFlow, type Flow } from "@utopia/runner/flows";
-import { held, reviewLines, standing } from "@utopia/net/guard";
+import { approveFlow, cantRun, flowRuns, heldFlows, revokeFlow, sendsLocked, testFlow, waits, type Flow } from "@utopia/runner/flows";
+import { reviewLines, standing } from "@utopia/net/guard";
 import { webhookHost } from "@utopia/runtime/connectors";
 import { scheduleText, whileOpen } from "@utopia/runner/schedule";
 import { summary } from "@utopia/runner/trace";
@@ -30,9 +30,9 @@ provide("flows", "What each app shares and reads, your workflow rules with their
           links: one(callable([a]).length, { text: linksOn(id) ? w("Links can run its actions") : w("Links can't run its actions") }),
         };
       }),
-      rules: [...rules(), ...heldFlows().filter((f) => !rules().some((r) => r.id === f.id))].map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: [held(f as never) ? w("Waiting for your review: it doesn't run until you approve.") : "", cantRun(f), sendsLocked(f), ...reviewLines(f as never, webhookHost), tried[f.id] ?? ""].filter(Boolean).join("\n"), review: one(held(f as never), { id: f.id }), allowed: one(standing(f as never) && reviewLines(f as never).some((l) => l.startsWith("Can't")), { id: f.id }) })), noRules: one(!rules().length && !heldFlows().length, {}),
+      rules: [...rules(), ...heldFlows().filter((f) => !rules().some((r) => r.id === f.id))].map((f) => ({ id: f.id, name: f.name || f.alias || f.id, tried: [waits(f) ? w("Waiting for your review: it doesn't run until you approve.") : "", cantRun(f), sendsLocked(f), ...reviewLines(f as never, webhookHost), tried[f.id] ?? ""].filter(Boolean).join("\n"), review: one(waits(f), { id: f.id }), allowed: one(standing(f as never) && reviewLines(f as never).some((l) => l.startsWith("Can't")), { id: f.id }) })), noRules: one(!rules().length && !heldFlows().length, {}),
       timed, whileOpen: one(timed.length, { text: whileOpen() }),
-      runs: runs.map((r) => ({ title: `${r.ok ? "" : "Failed · "}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: [`${r.text} · ${new Date(r.at).toLocaleString(locale())}${r.by ? ` · ${w("started by: {by}", { by: r.by })}` : ""}`, summary(r.trace)].filter(Boolean).map((x) => plain(x)).join("\n"), failed: one(!r.ok, {}) })),
+      runs: runs.map((r) => ({ title: `${r.ok ? "" : `${w("Failed")} · `}${r.flow}${r.item ? ` · ${r.item}` : ""}`, sub: [`${r.text} · ${new Date(r.at).toLocaleString(locale())}${r.by ? ` · ${w("started by: {by}", { by: r.by })}` : ""}`, summary(r.trace)].filter(Boolean).map((x) => plain(x)).join("\n"), failed: one(!r.ok, {}) })),
       noRuns: one(!runs.length, {}), anyRuns: one(runs.length, {}),
     };
 });
@@ -41,7 +41,7 @@ ops("flows", {
       const f = rules().find((r) => r.id === a.id);
       if (!f) return;
       const r = testFlow(f);
-      tried[f.id] = r.ok ? r.text : `Would fail: ${r.text}`;
+      tried[f.id] = r.ok ? r.text : w("Would fail: {why}", { why: r.text });
   }],
   approve: ["Approve a held workflow", "id:string", (a) => approveFlow(String(a.id))],
   revoke: ["Revoke a workflow", "id:string", (a) => revokeFlow(String(a.id))],

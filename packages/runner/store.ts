@@ -11,7 +11,7 @@ const age = (p: string) => { try { return Math.abs(Date.now() - statSync(p).mtim
 const missing = (e: unknown) => { if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; return ""; }; // any other failure stops the save: it would be made on top of old data
 const disk: Io = {
   read: (p) => readFileSync(p, "utf8"),
-  write: (p, s) => (mkdirSync(dirname(p), { recursive: true }), writeFileSync(`${p}.tmp`, s), renameSync(`${p}.tmp`, p)),
+  write: (p, s) => (mkdirSync(dirname(p), { recursive: true }), writeFileSync(`${p}.tmp`, s, { mode: 0o600 }), renameSync(`${p}.tmp`, p)),
   stamp: (p) => { try { const s = statSync(p, { bigint: true }); return `${s.ino} ${s.mtimeNs} ${s.size}`; } catch (e) { return missing(e); } },
   lock: (p, go) => {
     const at = `${p}.lock`;

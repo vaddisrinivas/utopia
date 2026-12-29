@@ -1,7 +1,7 @@
 # media-studio — Media studio
 
 ## data
-start #df505310c7 media:[8] albums:[4] collages:[0] ui:object ed:object $me:object view:object
+start #69c8e898c1 media:[8] albums:[4] collages:[0] ui:object ed:object $me:object view:object
 computed /view/list = [{"album":"Trip","caption":"Last light over the bay","…#ddb5506eec
 computed /view/n = 8
 computed /view/photos = 6
@@ -22,6 +22,7 @@ computed /view/latest = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAA�
 computed /view/hit = ∅
 computed /view/cl/w = 1080
 computed /view/cl/h = 1080
+computed /view/albumOpts = [{"label":"Trip","value":"Trip"},{"label":"Family","va…#c82bd0ad73
 reload same; reopen same
 without /media: filled
 migrate 0→1: /$golden = 36; /$version = 1
@@ -49,7 +50,7 @@ newer data kept: 2
         Text#cap_f_t text="Import"
     Row#favr align="start"
       Carousel#fav weight=1 data=[{"album":"Trip","caption":"Last light over the bay","…#b576240a25 imageKey="uri" titleKey="name" captionKey="caption"
-    ChoicePicker#chips label="Album" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"label":"Trip","value":"Trip"},{"label":"Family","va…#c82bd0ad73
+    ChoicePicker#chips label="Album" displayStyle="chips" variant="mutuallyExclusive" value=[] options=[{"id":"","label":"All","value":""},{"label":"Family",…#b44f8f8066
     TextField#q label="Search the library" variant="shortText" value=""
     Text#empty text="" variant="caption"
     List#ml item={"view":"ml_r"} weight=1
@@ -61,7 +62,7 @@ newer data kept: 2
             Text#ml_r_m text="Photo · Trip · Last light over the bay" variant="caption" maxLines=1
           Button#ml_r_go action=open{"id":"m1"} variant="borderless"
             Text#ml_r_go_t text="Open"
-        … 7 more rows #600353a6bd
+        … 7 more rows #3e51e33e64
     Row#nav align="center"
       Button#n_alb action=go_albums{}
         Text#n_alb_t text="Albums"
@@ -73,7 +74,8 @@ newer data kept: 2
       TextField#fq label="Find by words in captions, names and text from photos" variant="shortText" value=""
       Button#fgo action=find{}
         Text#fgo_t text="Find"
-      Text#fres text="" variant="caption"
+      List#fres item={"meta":["album","date"],"sub":"caption","title":"name"}
+        rows /ui/found ×0
 
 ## screen item
   Column#root
@@ -82,38 +84,38 @@ newer data kept: 2
         Icon#b_back_i name="arrow-left"
       Text#title text="# Edit" weight=1
     TextField#name label="Name" variant="shortText" value=""
-    Skia#pv width=300 height=300 background="#111827" draw=[{"fit":"cover","h":225,"t":"image","url":"","w":300,"…#54bb34842e
-    Video#pvv url="" height=200
-    AudioPlayer#pva url=""
+    Skia#pv width=300 height=300 background="#111827" draw=[{"fit":"cover","h":225,"t":"image","url":"","w":300,"…#54bb34842e visible=true
+    Video#pvv url="" height=200 visible=false
+    AudioPlayer#pva url="" visible=false
     TextField#cap label="Caption" variant="longText" value=""
     Row#ai align="center"
       Button#ai_s action=caption_ai{}
         Text#ai_s_t text="Suggest a caption"
       Button#ai_d action=caption_say{}
         Text#ai_d_t text="Say it"
-      Button#ai_o action=read_text{}
+      Button#ai_o action=read_text{} visible=true
         Text#ai_o_t text="Read text in photo"
-    ChoicePicker#filt label="Filter" displayStyle="chips" variant="mutuallyExclusive" value=["None"] options=[{"label":"None","value":"None"},{"label":"Warm","valu…#0317e2fccf
-    ChoicePicker#crop label="Crop" displayStyle="chips" variant="mutuallyExclusive" value=["Original"] options=[{"label":"Original","value":"Original"},{"label":"Squ…#a9d15b9f31
+    ChoicePicker#filt label="Filter" displayStyle="chips" variant="mutuallyExclusive" value=["None"] options=[{"label":"None","value":"None"},{"label":"Warm","valu…#0317e2fccf visible=true
+    ChoicePicker#crop label="Crop" displayStyle="chips" variant="mutuallyExclusive" value=["Original"] options=[{"label":"Original","value":"Original"},{"label":"Squ…#a9d15b9f31 visible=true
     ChoicePicker#alb label="Album" displayStyle="chips" variant="mutuallyExclusive" value=["Unsorted"] options=[{"label":"Trip","value":"Trip"},{"label":"Family","va…#c82bd0ad73
-    Text#keep text="Keep 0s to 0s of 0s" variant="caption"
-    Slider#t0 label="Trim start" min=0 max=1 value=0
-    Slider#t1 label="Trim end" min=0 max=1 value=0
+    Text#keep text="Keep 0s to 0s of 0s" variant="caption" visible=false
+    Slider#t0 label="Trim start" min=0 max=1 value=0 visible=false
+    Slider#t1 label="Trim end" min=0 max=1 value=0 visible=false
     Row#acts align="center"
       Button#a_save action=save_item{} variant="primary"
         Text#a_save_t text="Save"
       Button#a_fav action=fav_item{}
         Text#a_fav_t text="Heart"
-      Button#a_play action=play_item{}
+      Button#a_play action=play_item{} visible=false
         Text#a_play_t text="Play"
       Button#a_del action=delete_item{} variant="borderless"
         Text#a_del_t text="Delete"
     Row#acts2 align="center"
-      Button#x_exp action=export_item{}
+      Button#x_exp action=export_item{} visible=true
         Text#x_exp_t text="Export edit"
       Button#x_shr action=share_item{}
         Text#x_shr_t text="Share"
-      Button#x_ph action=to_photos{}
+      Button#x_ph action=to_photos{} visible=true
         Text#x_ph_t text="Save to Photos"
       Button#x_cp action=copy_caption{}
         Text#x_cp_t text="Copy caption"
@@ -168,48 +170,49 @@ newer data kept: 2
 
 ## actions
 add_file button={} toast=["Imported"] native=[["pickFile",{"keep":false}]]
-  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#af5bbceaa7
+  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#5d566fb436
   /ui/file = {"name":"a.pdf","size":1200,"uri":"file:///docs/a.pdf"}
-  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#2427e374ad
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#0cd591517f
   /view/n = 9
   /view/photos = 7
 add_photo button={} toast=["Photo added"] native=[["pickImage",{"camera":true}],["thumbnail",{"size":256,"uri":"data:image/jpeg;base64,/9j/AAAA"}],["haptic",null]]
-  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#c85852a20a
+  /media = [{"album":"Unsorted","at":"2026-03-14T15:09:26.000Z","…#2cdf27cc05
   /ui/new = "data:image/jpeg;base64,/9j/AAAA"
-  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#5b5d8db0ff
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#a306ba9921
   /view/n = 9
   /view/photos = 7
 add_video button={} toast=["Nothing picked"] native=[["pickVideo",{"camera":true,"seconds":120}]]
 album_add button={} toast=["Name the album first"]
-  headless ok "Name the album first" #b1054ea8a9
+  headless ok "Name the album first" #3cee2e6f94
 album_drop button={"id":"a1"}
   /albums = [{"id":"a2","name":"Family","note":""},{"id":"a3","nam…#c2fa95dca6
-  headless ok "Done" #b1054ea8a9
+  /view/albumOpts = [{"label":"Family","value":"Family"},{"label":"Voice",…#02cb15e87c
+  headless ok "Done" #3cee2e6f94
 caption_ai button={} toast=["Name it first"]
-  headless ok "Name it first" #b1054ea8a9
+  headless ok "Name it first" #3cee2e6f94
 caption_say button={} native=[["dictate",{}]]
   /ed/caption = "two lattes and a croissant"
   /ui/said = "two lattes and a croissant"
 collage_export button={} toast=["Pick at least slots A and B"]
-  headless ok "Pick at least slots A and B" #b1054ea8a9
+  headless ok "Pick at least slots A and B" #3cee2e6f94
 collage_save button={} toast=["Name the collage"]
-  headless ok "Name the collage" #b1054ea8a9
+  headless ok "Name the collage" #3cee2e6f94
 collage_share button={} toast=["Pick at least slots A and B"]
 copy_caption button={} toast=["Caption copied"] native=[["clipboard",""]]
 delete_item button={} toast=["Deleted"] native=[["dropFile",{"uri":""}]]
-  headless ok "Deleted" #b1054ea8a9
+  headless ok "Deleted" #3cee2e6f94
 export_item button={} toast=["Edits are kept with the item; the original was shared"] native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
 fav_item button={}
   /ed/fav = true
-  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #3ae17f1942
+  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #a4cc703e49
 find button={} toast=["Type some words to find"]
-  headless ok "Type some words to find" #b1054ea8a9
+  headless ok "Type some words to find" #3cee2e6f94
 folder button={} toast=["No files in your Utopia folder"] native=[["folder",null]]
-  headless ok "No files in your Utopia folder" #b1054ea8a9
+  headless ok "No files in your Utopia folder" #3cee2e6f94
 go_albums button={} →albums
-  headless ok "Done" #b1054ea8a9
+  headless ok "Done" #3cee2e6f94
 go_collage button={} →collage
-  headless ok "Done" #b1054ea8a9
+  headless ok "Done" #3cee2e6f94
 open button={"id":"m1"} →item
   /ed/album = "Trip"
   /ed/albumSel/0 = "Trip"
@@ -224,7 +227,7 @@ open button={"id":"m1"} →item
   /ed/name = "Golden hour"
   /ed/uri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB…#08c961a13d
   /view/ed/tint = "#ff8a0038"
-  headless ok "Done" #8bd51c87af
+  headless ok "Done" #92aabd6270
 paste_caption button={} toast=["Clipboard is empty"] native=[["paste",null]]
 pick_a button={} native=[["pickImage",{"camera":true}]]
   /ui/cl/a = "data:image/jpeg;base64,/9j/AAAA"
@@ -235,23 +238,23 @@ pick_c button={} native=[["pickImage",{"camera":true}]]
 pick_d button={} native=[["pickImage",{"camera":true}]]
   /ui/cl/d = "data:image/jpeg;base64,/9j/AAAA"
 play_item button={} native=[["play",{"title":"","uri":""}]]
-  headless ok "Done" #b1054ea8a9
+  headless ok "Done" #3cee2e6f94
 read_text button={} toast=["No text found"] native=[["ocr",{"uri":""}]]
-  headless ok "No text found" #b1054ea8a9
+  headless ok "No text found" #3cee2e6f94
 rec button={} toast=["Recording saved"] native=[["record",{}]]
-  /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#7c8b7e5788
+  /media = [{"album":"Voice","at":"2026-03-14T15:09:26.000Z","cap…#a5dd794d07
   /ui/new = "file:///docs/note.m4a"
   /view/audio = 2
-  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#c4a2c44011
+  /view/list = [{"album":"Trip","caption":"Last light over the bay","…#2f219f5e70
   /view/n = 9
 save_item button={} toast=["Saved"]
-  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #b1054ea8a9
+  headless refused "Media studio: Only part of it was done, and that part is save…#5842f17f14 #3cee2e6f94
 share_all button={} native=[["share","Media studio\n• Golden hour\n• Harbour\n• Flower, slow\n• Park walk\n• Roar memo\n• Birthday card\n• Night market\n• Sunset on the pier"]]
 share_item button={} native=[["shareFile",{"files":[{"mime":"image/png","name":"","uri":""}]}]]
 to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
-  headless ok "Saved to Photos" #b1054ea8a9
+  headless ok "Saved to Photos" #3cee2e6f94
 
-## expressions ×59
+## expressions ×67
 {"@call":"concat","args":{"values":["Audio…#568ea63bdd → "Audio Mar 14, 3:09 PM"
 {"@call":"concat","args":{"values":["Media…#c59254a3e0 → "Media studio\n• Golden hour\n• Harbour\n• Flo…#8ca25caab2
 {"@call":"concat","args":{"values":["Photo…#1662b7f3e7 → "Photo Mar 14, 3:09 PM"
@@ -265,15 +268,18 @@ to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
 {"@call":"div","args":{"a":{"@call":"sub",…#7cad4c0eef → 0
 {"@call":"eq","args":{"a":{"@call":"first"…#f2d67dd6b2 → false
 {"@call":"eq","args":{"a":{"@call":"first"…#59dcaaaa9b → false
+{"@call":"eq","args":{"a":{"@path":"/ed/kind"},"b":"Audio"}} → false
+{"@call":"eq","args":{"a":{"@path":"/ed/kind"},"b":"Photo"}} → true
+{"@call":"eq","args":{"a":{"@path":"/ed/kind"},"b":"Video"}} → false
 {"@call":"eq","args":{"a":{"@path":"/ui/ne…#b42dae0b2e → false
 {"@call":"filter","args":{"list":{"@path":…#6e895894fb → [{"album":"Trip","caption":"Last light over th…#b576240a25
 {"@call":"find","args":{"id":{"@path":"/$e…#75c0f92b83 → null
+{"@call":"find","args":{"id":{"@path":"/$e…#6d22b29133 → null
 {"@call":"find","args":{"id":{"@path":"/ui…#3d0c4dcb76 → null
 {"@call":"first","args":{"value":{"@path":"/ed/albumSel"}}} → "Unsorted"
 {"@call":"first","args":{"value":{"@path":"/ed/cropSel"}}} → "Original"
 {"@call":"first","args":{"value":{"@path":"/ed/filterSel"}}} → "None"
 {"@call":"first","args":{"value":{"@path":"/ui/cl/layout"}}} → "Grid"
-{"@call":"formatString","args":{"value":"$…#818ccca84e → " ·  · "
 {"@call":"formatString","args":{"value":"K…#0fc36f44fd → "Keep 0s to 0s of 0s"
 {"@call":"formatString","args":{"value":"W…#ed8be40f74 → "Write one caption, at most 12 words, no quote…#9a9bcac6c4
 {"@call":"if","args":{"condition":{"@call"…#b3614bc187 → 1200
@@ -288,10 +294,10 @@ to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
 {"@call":"if","args":{"condition":{"@call"…#7840788c92 → ""
 {"@call":"if","args":{"condition":{"@call"…#0811584c54 → ""
 {"@call":"if","args":{"condition":{"@call"…#9486d3f28e → 1
-{"@call":"if","args":{"condition":{"@call"…#96a3d4e353 → "Unsorted"
-{"@call":"if","args":{"condition":{"@call"…#65221d8ce1 → ""
+{"@call":"if","args":{"condition":{"@call"…#a6659da13e → "Unsorted"
 {"@call":"if","args":{"condition":{"@call"…#b334d20b93 → ""
 {"@call":"if","args":{"condition":{"@call"…#da8024f593 → "Photo"
+{"@call":"if","args":{"condition":{"@path"…#b23dba2834 → "Heart"
 {"@call":"if","args":{"condition":{"@path"…#dc55e53198 → "Record"
 {"@call":"isEmpty","args":{"value":{"@path":"/ed/name"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ed/text"}}} → true
@@ -303,11 +309,16 @@ to_photos button={} toast=["Saved to Photos"] native=[["savePhoto",{"uri":""}]]
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/hits"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/new"}}} → true
 {"@call":"isEmpty","args":{"value":{"@path":"/ui/said"}}} → true
+{"@call":"join","args":{"list":{"@call":"p…#6504950d2a → ""
 {"@call":"length","args":{"value":{"@path":"/media"}}} → 8
+{"@call":"neq","args":{"a":{"@path":"/ed/k…#08348e3495 → true
+{"@call":"neq","args":{"a":{"@path":"/ed/k…#1fe09ac4f0 → false
 {"@call":"not","args":{"value":{"@path":"/ed/fav"}}} → true
+{"@call":"options","args":{"label":"name",…#7b640e5f1c → [{"label":"Trip","value":"Trip"},{"label":"Fam…#c82bd0ad73
 {"@call":"or","args":{"values":[{"@call":"…#9c93669ba2 → true
 {"@call":"pluck","args":{"field":"uri","li…#851b030870 → ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUg…#8f07e0a3c2
 {"@call":"regex","args":{"pattern":"^data:…#ed1420b2d4 → {"code":"PATTERN_MISMATCH","message":"Value ha…#568d6850c7
 {"@call":"sort","args":{"by":"date","desc"…#bcd3163dd0 → [{"album":"Trip","caption":"Last light over th…#ddb5506eec
+{"@call":"sort","args":{"by":"value","list…#f9e9bad6a4 → [{"id":"","label":"All","value":""},{"label":"…#b44f8f8066
 {"@call":"sub","args":{"a":{"@call":"if","…#4db6569d2d → 864
 {"@call":"today","args":{}} → "2026-03-14"

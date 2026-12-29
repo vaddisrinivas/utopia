@@ -65,6 +65,22 @@ it("every other op that takes a path refuses them too", async () => {
   expect([ocr.mock.calls, shared.mock.calls]).toEqual([[], []]);
   expect(await native("ocr", await picked("p.jpg"), "a")).toBe("words");
 });
+it("a path written another way is the same file", async () => {
+  for (const uri of ["//private/var/mobile/x/SQLite/ExpoSQLiteStorage", "/private//var/mobile/x/SQLite/db", "/private/./var/mobile/x/db", "/usr/../private/var/mobile/x/db", "/private/%76ar/mobile/x/db", "/private%2Fvar/mobile/x/db", "/proc/self/root/data/user/0/app/db"]) {
+    fs.set(uri, "every app's data");
+    expect(await read(uri), uri).toMatchObject({ ok: false, text: expect.stringContaining("isn't this app's") });
+    await expect(native("ocr", { uri }, "a"), uri).rejects.toThrow("isn't this app's");
+  }
+});
+it("a page made to print loads no pictures but the app's own and its hosts'", async () => {
+  const Print = await import("expo-print"), out = async (id: string, args: object) => { await native("print", args, id); return (vi.mocked(Print.printAsync).mock.lastCall![0] as { html: string }).html; };
+  library.install({ ...app("h"), utopia: { ...app("h").utopia, hosts: ["pics.example"] } } as UtopiaPackage);
+  const none = await out("a", { html: "<p>Hi</p><META http-equiv='refresh' content='0;url=https://other.example/'>", title: "<meta x>" }), own = await out("h", { html: "<img src=https://pics.example/a.png>" });
+  expect(none.indexOf("default-src 'none'; img-src data: blob: file: ;")).toBeGreaterThan(0);
+  expect(none.match(/<meta/gi)).toHaveLength(1);
+  expect(none.indexOf("<meta")).toBeLessThan(none.indexOf("<body"));
+  expect(own).toContain("img-src data: blob: file: https://pics.example https://*.pics.example;");
+});
 it("dropFile deletes the app's own file and nothing else", async () => {
   for (const uri of ODD) expect(await native("dropFile", uri, "a"), uri).toBe(false);
   expect([fs.has(DB), fs.has(B)]).toEqual([true, true]);

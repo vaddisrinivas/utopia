@@ -16,11 +16,13 @@ const font = "system-ui, sans-serif", SEATS = ["#7c9cff", "#ff9f6b", "#5fd4a0", 
 const round = (n: number | null | undefined, d = 1) => (n == null ? 0 : Math.round(n * 10 ** d) / 10 ** d);
 
 const buttonStyle = (c: Colors, on = false, big = false): CSSProperties => ({ font: `700 ${big ? 22 : 16}px ${font}`, minHeight: big ? 72 : 48, padding: "8px 16px", borderRadius: 14, border: `2px solid ${on ? c.accent : c.border}`, background: on ? c.accent : c.surface, color: on ? c.accentText : c.text, touchAction: "none", cursor: "pointer" });
+/** A click no finger or mouse made (Enter, a screen reader) has `detail` 0 and no pointer events. */
 /** A button that is down while the finger is: sends 1 on touch and 0 on release, cancel or leaving. (Outside the page's component, so a redraw never drops a press.) */
 function Hold({ id, label, send, c }: { id: string; label: ReactNode; send: (m: Input) => void; c: Colors }) {
   const [down, setDown] = useState(false);
   const set = (d: 0 | 1) => (e: PE) => { e.preventDefault(); setDown(!!d); send({ k: "btn", id, d }); };
-  return <button type="button" aria-label={typeof label === "string" ? label : id} style={buttonStyle(c, down, true)} onPointerDown={set(1)} onPointerUp={set(0)} onPointerCancel={set(0)} onPointerLeave={(e) => down && set(0)(e)} onContextMenu={(e) => e.preventDefault()}>{label}</button>;
+  const click = () => { send({ k: "btn", id, d: 1 }); setTimeout(() => send({ k: "btn", id, d: 0 }), 100); };
+  return <button type="button" onClick={(e) => e.detail || click()} aria-label={typeof label === "string" ? label : id} style={buttonStyle(c, down, true)} onPointerDown={set(1)} onPointerUp={set(0)} onPointerCancel={set(0)} onPointerLeave={(e) => down && set(0)(e)} onContextMenu={(e) => e.preventDefault()}>{label}</button>;
 }
 
 export default function Controller({ code, relay, name: given = "", stun = "", colors: c = DARK }: Props) {
@@ -49,7 +51,9 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
     try {
       const R = (globalThis as { RTCPeerConnection?: Rtc }).RTCPeerConnection;
       if (!R) throw new Error(w("This device can't play live: it has no WebRTC"));
-      g.current = await join({ mail: httpMail(relay, code), rtc: R, code, name, ice: /^stuns?:[\w.:[\]-]+$/.test(stun) ? [{ urls: stun }] : [], on });
+      const mine = left.current, guest = await join({ mail: httpMail(relay, code), rtc: R, code, name, ice: /^stuns?:[\w.:[\]-]+$/.test(stun) ? [{ urls: stun }] : [], on });
+      if (mine !== left.current) return guest.close(); // the page closed meanwhile
+      g.current = guest;
     } catch (e) {
       setWhy(String((e as Error).message ?? e));
       setPhase("end");
@@ -95,6 +99,8 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
   const box: CSSProperties = { display: "flex", flexDirection: "column", gap: 12, minHeight: "100dvh", boxSizing: "border-box", padding: 16, background: c.bg, color: c.text, font: `16px ${font}`, touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none" };
   const btn = (on = false, big = false) => buttonStyle(c, on, big);
   const tapAt = (e: PE<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); send({ k: "tap", x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }); };
+  const pick = (id: string) => ({ onPointerDown: () => send({ k: "pick", id }), onClick: (e: { detail: number }) => e.detail || send({ k: "pick", id }) });
+  const middle = () => send({ k: "tap", x: 0.5, y: 0.5 });
   const mapped = layout.pick?.some((p) => p.x !== undefined && p.y !== undefined);
 
   if (phase === "ask") return (
@@ -126,12 +132,12 @@ export default function Controller({ code, relay, name: given = "", stun = "", c
       {text !== null && <p style={{ margin: 0, color: c.muted }}>{typeof text === "string" ? text : JSON.stringify(text)}</p>}
       {layout.pick && (mapped ? (
         <div style={{ position: "relative", width: "100%", aspectRatio: "1", maxHeight: "60dvh", alignSelf: "center", background: c.surface, border: `1px solid ${c.border}`, borderRadius: 16 }}>
-          {layout.pick.map((p) => <button key={p.id} type="button" disabled={p.off} aria-label={p.label ?? p.id} onPointerDown={() => send({ k: "pick", id: p.id })} style={{ position: "absolute", left: `${(p.x ?? 0) * 100}%`, top: `${(p.y ?? 0) * 100}%`, transform: "translate(-50%,-50%)", width: 40, height: 40, borderRadius: 20, border: `2px solid ${p.off ? c.border : c.accent}`, background: p.c === undefined ? c.bg : SEATS[p.c], color: c.text, opacity: p.off ? 0.5 : 1, font: `700 12px ${font}`, padding: 0 }}>{p.label ?? ""}</button>)}
+          {layout.pick.map((p) => <button key={p.id} type="button" disabled={p.off} aria-label={p.label ?? p.id} {...pick(p.id)} style={{ position: "absolute", left: `${(p.x ?? 0) * 100}%`, top: `${(p.y ?? 0) * 100}%`, transform: "translate(-50%,-50%)", width: 40, height: 40, borderRadius: 20, border: `2px solid ${p.off ? c.border : c.accent}`, background: p.c === undefined ? c.bg : SEATS[p.c], color: c.text, opacity: p.off ? 0.5 : 1, font: `700 12px ${font}`, padding: 0 }}>{p.label ?? ""}</button>)}
         </div>
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{layout.pick.map((p) => <button key={p.id} type="button" disabled={p.off} style={btn(false, true)} onPointerDown={() => send({ k: "pick", id: p.id })}>{p.label ?? p.id}</button>)}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{layout.pick.map((p) => <button key={p.id} type="button" disabled={p.off} style={btn(false, true)} {...pick(p.id)}>{p.label ?? p.id}</button>)}</div>
       ))}
-      {layout.tap && <div role="button" aria-label={w("Tap zone")} tabIndex={0} onPointerDown={tapAt} onPointerMove={(e) => e.buttons && tapAt(e)} style={{ flex: 1, minHeight: 180, borderRadius: 16, border: `2px dashed ${c.border}`, background: c.surface, display: "grid", placeItems: "center", color: c.muted, touchAction: "none" }}>{w("Tap here")}</div>}
+      {layout.tap && <div role="button" aria-label={w("Tap zone")} tabIndex={0} onClick={(e) => e.detail || middle()} onKeyDown={(e) => [" ", "Enter"].includes(e.key) && !e.repeat && (e.preventDefault(), middle())} onPointerDown={tapAt} onPointerMove={(e) => e.buttons && tapAt(e)} style={{ flex: 1, minHeight: 180, borderRadius: 16, border: `2px dashed ${c.border}`, background: c.surface, display: "grid", placeItems: "center", color: c.muted, touchAction: "none" }}>{w("Tap here")}</div>}
       {layout.dpad && (
         <div style={{ display: "grid", gridTemplate: "repeat(3, 76px) / repeat(3, 76px)", gap: 8, alignSelf: "center" }}>
           <span /><Hold send={send} c={c} id="up" label="▲" /><span />

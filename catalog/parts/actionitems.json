@@ -5,7 +5,8 @@
  "provides": [
   "step:append",
   "step:toggle",
-  "component:List"
+  "component:List",
+  "native:share"
  ],
  "lists": {
   "actionitems": {
@@ -20,11 +21,12 @@
   "actionitems": []
  },
  "ui": {
-  "ai": {
+  "todo": {
    "name": "",
    "who": "",
    "due": ""
-  }
+  },
+  "minutes": ""
  },
  "computed": {
   "/view/ais": {
@@ -65,7 +67,8 @@
    "f_ai_n",
    "f_ai_w",
    "f_ai_d",
-   "f_ai_go"
+   "f_ai_go",
+   "f_ai_send"
   ],
   "components": [
    {
@@ -134,7 +137,7 @@
     "component": "TextField",
     "label": "What has to be done",
     "value": {
-     "@path": "/ui/ai/name"
+     "@path": "/ui/todo/name"
     }
    },
    {
@@ -142,7 +145,7 @@
     "component": "TextField",
     "label": "Who does it",
     "value": {
-     "@path": "/ui/ai/who"
+     "@path": "/ui/todo/who"
     }
    },
    {
@@ -151,7 +154,7 @@
     "label": "By when",
     "enableDate": true,
     "value": {
-     "@path": "/ui/ai/due"
+     "@path": "/ui/todo/due"
     }
    },
    {
@@ -168,6 +171,22 @@
     "id": "f_ai_go_t",
     "component": "Text",
     "text": "Add action item"
+   },
+   {
+    "id": "f_ai_send",
+    "component": "Button",
+    "child": "f_ai_send_t",
+    "action": {
+     "event": {
+      "name": "ai_send"
+     }
+    },
+    "variant": "borderless"
+   },
+   {
+    "id": "f_ai_send_t",
+    "component": "Text",
+    "text": "Send notes and action items"
    }
   ]
  },
@@ -259,7 +278,7 @@
         "@call": "isEmpty",
         "args": {
          "value": {
-          "@path": "/ui/ai/name"
+          "@path": "/ui/todo/name"
          }
         }
        },
@@ -287,19 +306,19 @@
         "@path": "/ui/editing"
        },
        "name": {
-        "@path": "/ui/ai/name"
+        "@path": "/ui/todo/name"
        },
        "who": {
-        "@path": "/ui/ai/who"
+        "@path": "/ui/todo/who"
        },
        "due": {
-        "@path": "/ui/ai/due"
+        "@path": "/ui/todo/due"
        },
        "done": false
       }
      },
      {
-      "set": "/ui/ai",
+      "set": "/ui/todo",
       "to": {
        "name": "",
        "who": "",
@@ -332,6 +351,181 @@
     "remove": "/actionitems",
     "id": {
      "@path": "/$event/id"
+    }
+   }
+  ],
+  "ai_send": [
+   {
+    "set": "/ui/minutes",
+    "to": {
+     "@call": "concat",
+     "args": {
+      "values": [
+       {
+        "@path": "/draft/{{title}}"
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/{{date}}"
+           }
+          }
+         },
+         "then": "",
+         "else": " · "
+        }
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/{{date}}"
+           }
+          }
+         },
+         "then": "",
+         "else": {
+          "@call": "formatDate",
+          "args": {
+           "value": {
+            "@path": "/draft/{{date}}"
+           },
+           "format": "EEE, MMM d"
+          }
+         }
+        }
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/draft/{{notes}}"
+           }
+          }
+         },
+         "then": "",
+         "else": "\n\n"
+        }
+       },
+       {
+        "@path": "/draft/{{notes}}"
+       },
+       {
+        "@call": "if",
+        "args": {
+         "condition": {
+          "@call": "isEmpty",
+          "args": {
+           "value": {
+            "@path": "/view/ais"
+           }
+          }
+         },
+         "then": "",
+         "else": "\n\nAction items"
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "each": {
+     "@path": "/view/ais"
+    },
+    "do": [
+     {
+      "set": "/ui/minutes",
+      "to": {
+       "@call": "concat",
+       "args": {
+        "values": [
+         {
+          "@path": "/ui/minutes"
+         },
+         "\n",
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@path": "/$event/item/done"
+           },
+           "then": "✓ ",
+           "else": "• "
+          }
+         },
+         {
+          "@path": "/$event/item/name"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/who"
+             }
+            }
+           },
+           "then": "",
+           "else": " · "
+          }
+         },
+         {
+          "@path": "/$event/item/who"
+         },
+         {
+          "@call": "if",
+          "args": {
+           "condition": {
+            "@call": "isEmpty",
+            "args": {
+             "value": {
+              "@path": "/$event/item/due"
+             }
+            }
+           },
+           "then": "",
+           "else": {
+            "@call": "concat",
+            "args": {
+             "values": [
+              " · by ",
+              {
+               "@call": "formatDate",
+               "args": {
+                "value": {
+                 "@path": "/$event/item/due"
+                },
+                "format": "MMM d"
+               }
+              }
+             ]
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   {
+    "native": "share",
+    "args": {
+     "@path": "/ui/minutes"
     }
    }
   ]
