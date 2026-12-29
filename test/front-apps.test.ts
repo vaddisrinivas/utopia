@@ -67,6 +67,15 @@ describe("daily-journal", () => {
   });
 });
 
+describe("quiz-streak", () => {
+  it("each answer button says its own answer to a screen reader", async () => {
+    const a = start("quiz-streak", { qs: [] }), parts = shipped("quiz-streak").messages.flatMap((m) => ("createSurface" in m ? m.createSurface!.components! : [])) as unknown as { id: string; "@accessibility"?: { label?: unknown } }[];
+    const answers = (a.rt.data.view as { q: { a: string[] } }).q.a;
+    expect(new Set(answers).size).toBe(4);
+    expect(["o0", "o1", "o2", "o3"].map((id) => evaluate(parts.find((c) => c.id === id)!["@accessibility"]!.label as never, { data: a.rt.data, scope: ROOT_SCOPE } as never))).toEqual(answers);
+  });
+});
+
 describe("reading-log", () => {
   const book = (id: string, more: object = {}) => ({ id, title: id, author: "A", shelf: "Reading", pages: 100, page: 10, rating: 0, tags: [], cover: "", review: "", finished: "", ...more });
   it("a new page number is reading done: it counts for the streak, the last page finishes the book", async () => {

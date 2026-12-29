@@ -23,7 +23,7 @@ Object.defineProperty(navigator, "credentials", { value: { create: async () => (
 (globalThis as Record<string, unknown>).PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: async () => true };
 const { library } = await import("@utopia/device/device");
 const { setOptionAsked } = await import("@utopia/device/ownLock");
-const { useCover } = await import("@utopia/native/useCover");
+const { coverAtStart, useCover } = await import("@utopia/native/useCover");
 const { driver } = await import("@utopia/native/deviceModule");
 const { optionsOf } = await import("@utopia/runtime/package");
 const { isLocked, isShut, setOwnOpen } = await import("@utopia/runtime/shut");
@@ -126,3 +126,12 @@ it("what the system draws over everything (a sheet, a full-screen 3D view) lies 
     if (opens !== "Cardboard") { await act(async () => void fireEvent.keyUp(document, { key: "Escape" })); await settle(); expect(top()).toBe(""); } // a full screen fades out: jsdom never says when
   }
 });
+it("at a start the phone is told that nothing is hidden: after a reload it may still hold the mark of a locked app. A locked app on screen by then stays hidden", async () => {
+  const told: boolean[] = [], was = driver.device; driver.device = () => ({ recents: (hide: boolean) => void told.push(hide) }) as never;
+  try {
+    coverAtStart(); expect(told).toEqual([false]);
+    await open("cycle-period-tracker", { settings: { lock: true }, periods: [], entries: [] });
+    coverAtStart(); expect(told.at(-1)).toBe(true);
+  } finally { driver.device = was; }
+});
+it("the start asks for it on Android", () => expect(readFileSync("src/shell/voice.ts", "utf8")).toMatch(/if \(isAndroid\(\)\) void import\("@utopia\/native\/useCover"\)\.then\(\(m\) => m\.coverAtStart\(\)\)/));

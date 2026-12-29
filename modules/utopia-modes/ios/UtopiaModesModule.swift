@@ -19,7 +19,8 @@ public class UtopiaModesModule: Module {
         NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main, using: say),
       ]
     }
-    OnStopObserving { self.observers.forEach(NotificationCenter.default.removeObserver); self.observers = [] }
+    OnStopObserving { self.quiet() }
+    OnDestroy { self.quiet() } // a reload stops no listening first
 
     AsyncFunction("state") { () -> [String: Any] in
       let d = Self.group, mode = d.string(forKey: "utopiaFocusMode") ?? ""
@@ -36,4 +37,6 @@ public class UtopiaModesModule: Module {
     /// The modes a Focus filter can pick from (id, name, icon), as JSON.
     Function("setModes") { (json: String) in Self.group.set(json, forKey: "utopiaModes") }
   }
+
+  private func quiet() { observers.forEach(NotificationCenter.default.removeObserver); observers = [] }
 }

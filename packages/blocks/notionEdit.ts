@@ -1,6 +1,6 @@
 // Editing a Notion database (ADR 0073 §7, ADR 0070 R5): cells by property type, add/rename/remove a property, add a row, the filter and sort a person builds, the views of a database.
 // Pure and in Notion's own shapes, so every change is one write into the data model and syncs and undoes like any other.
-import type { Database, NotionColor, Page, PropertySchema, PropertyType, PropertyValue } from "./notion";
+import type { NotionColor, Page, PropertySchema, PropertyType, PropertyValue } from "./notion";
 import { parseNumber } from "@utopia/util/decimal";
 import { newId } from "@utopia/util/id";
 import { run } from "./editor";
@@ -74,7 +74,6 @@ export function withOption(s: PropertySchema, name: string, color?: NotionColor)
   return { ...s, [s.type]: { ...body, options: [...body.options, { id: newId(), name, ...(color ? { color } : {}) }] } } as PropertySchema;
 }
 
-export type Table = { schema: Database | { properties: Schema }; rows: Page[] };
 /** A database with a new property: every row gets its empty value. */
 export function addProperty(db: { properties: Schema }, rows: Page[], name: string, type: PropertyType): { properties: Schema; rows: Page[] } {
   let n = name.trim() || "Property", k = 1;

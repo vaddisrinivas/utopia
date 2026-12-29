@@ -77,7 +77,7 @@ describe("the sealed frame", () => {
     expect(doc).toContain('id="utopia-files"');
   });
   it("refuses to run a file that doesn't match its hash, or a missing or extra one", () => {
-    const e = parseEntry(demo), files = new Map(e.files.map((f) => [f.path, readFileSync(`games/demo/files/${f.path}`)]));
+    const e = parseEntry(demo), files = new Map(e.files.map((f) => [f.path, readFileSync(f.path === "utopia-game.js" ? "src/games/utopia-game.js" : `games/demo/files/${f.path}`)]));
     expect(() => verifyFiles(e, files)).not.toThrow();
     const bytes = new Uint8Array(files.get("game.js")!);
     bytes[0] ^= 1;

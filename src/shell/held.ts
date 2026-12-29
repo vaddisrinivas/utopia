@@ -19,18 +19,19 @@ import { w } from "./strings/localize";
 const ERASED = "utopia:erased";
 type Hold = "" | "lock" | "erase" | "erased" | "newer" | "fetch" | "before"; // before: keys of an earlier install wait for an answer (native/newInstall.ts); newer: this code is older than the data; fetch: the first start waits for the signed version (ADR 0174)
 const hold = (): Hold => { const h = heldBy(); return h ? (h.erase ? "erase" : "lock") : ls().getItem(ERASED) ? "erased" : tooNew() ? "newer" : waiting() ? "fetch" : unanswered() ? "before" : ""; };
-const again = () => void (endedWell(), reloadAppAsync("Held").catch(() => undefined));
+const again = () => (endedWell(), reloadAppAsync("Held").then(() => true, () => false));
 
-let skipped = false, tries = 0;
+/** The hold this start ran nothing for. Its page stays until Utopia has started again: a Home drawn before that runs nothing, holds the restart up for seconds and then goes blank. */
+let skipped: Hold = "", tries = 0;
 const newerCode = async (asked: boolean) => {
   if (await takeNewest(asked)) return true;
-  if (asked && !(await import("expo-updates").then((u) => u.isEnabled, () => false))) again(); // no updates: opening anew is all there is
+  if (asked && !(await import("expo-updates").then((u) => u.isEnabled, () => false))) void again(); // no updates: opening anew is all there is
   return false;
 };
 /** What an order or a half-done erase still asks of this device (orderRounds.ts); names what couldn't be erased. */
 export const heldStep = () => import("@utopia/device/orderRounds").then(async (m) => { const left = await m.heldNow().catch(() => [] as string[]); m.poll(); return left; });
 /** Asked once, at the start: true when the start must run nothing. */
-export const heldAtStart = () => (skipped = hold() !== "");
+export const heldAtStart = () => (skipped = hold()) !== "";
 /** With keys of an earlier install: they are used. The mark stays as "0": a store left empty would be asked about again. */
 export const startAnew = () => (ls().removeItem(ERASED), unanswered() && ls().setItem(BEFORE, "0"), rulesChanged());
 /** With keys of an earlier install: asks once more, then starts fresh. A key the phone won't let go of leaves the question up. */
@@ -44,13 +45,14 @@ export async function eraseAgain() {
 
 /** The params of the held screen, or null while the device is open. Nothing is done before `ready`: the web and the Mac open their data and keys first. */
 export function useHeld(ready: boolean): Record<string, string> | null {
-  const state = useSyncExternalStore(onRules, hold, () => "" as Hold), tried = useSyncExternalStore(onRules, () => tries, () => 0);
+  const now = useSyncExternalStore(onRules, hold, () => "" as Hold), state = now || skipped, tried = useSyncExternalStore(onRules, () => tries, () => 0);
   const [left, setLeft] = useState("");
   const [failed, setFailed] = useState(""), [net, setNet] = useState(""), [tick, setTick] = useState(0);
   const unsure = useSyncExternalStore(onRules, () => ls().getItem(PHONE_FIND) !== null, () => false); // erased, but the system's search hasn't answered
   useEffect(() => {
     if (!ready) return;
-    if (skipped && !state) return void ((skipped = false), again()); // opened again: the start it left out runs now
+    if (skipped && !now) return void again().then((ok) => { if (!ok) { skipped = ""; setTick((n) => n + 1); } }); // opened again: the start it left out runs now
+    if (skipped) skipped = now;
     if (!state) (drawn(), screenUp());
     else setStatusBarStyle?.("auto"); // no shell under this screen: without it the clock is white on white
     setLeft("");
@@ -58,7 +60,7 @@ export function useHeld(ready: boolean): Record<string, string> | null {
     if (state === "newer" || state === "fetch") {
       setFailed("");
       void getNetworkStateAsync().then((n) => setNet(n.isConnected === false ? "none" : n.type === NetworkStateType.CELLULAR ? "mobile" : "")).catch(() => undefined);
-      void newerCode(tried > 0).then((going) => { if (going) return; goOn(); setFailed("?"); rulesChanged(); });
+      void newerCode(tried > 0).then((going) => { if (going) return; goOn(); if (hold()) setFailed("?"); rulesChanged(); });
     }
     if (state === "erase") void heldStep().then((l) => setLeft(l.join(","))); // nothing left: it starts anew by itself
     // locked: only what reads the order that opens it again, and the outside surfaces emptied
@@ -68,7 +70,7 @@ export function useHeld(ready: boolean): Record<string, string> | null {
       void import("@utopia/native/widget").then((m) => m.startWidget());
       void import("@utopia/native/erase").then((e) => e.cancelNotices());
     }
-  }, [state, tried, ready]);
+  }, [now, state, tried, ready]);
   // something moves while the first start downloads: Expo counts files, not bytes, so its number would stand still on the large one
   useEffect(() => {
     if (state !== "fetch" || failed) return;

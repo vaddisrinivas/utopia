@@ -1,43 +1,8 @@
 // Generated sound (WebAudio only: no files, no licences). A game's `sound` gives the voice and the scale; a streak climbs it, so playing well plays a tune.
-let ctx = null, master = null, muted = false;
-try {
-  muted = localStorage.getItem("tap.mute") === "1";
-} catch {
-  /* sealed frame: no storage */
-}
+import { midi, synth } from "../../shared/synth.js";
 
-function ensure() {
-  if (muted) return null;
-  if (!ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0.55;
-    const comp = ctx.createDynamicsCompressor();
-    master.connect(comp);
-    comp.connect(ctx.destination);
-  }
-  if (ctx.state === "suspended") ctx.resume();
-  return ctx;
-}
-const midi = (n) => 440 * 2 ** ((n - 69) / 12);
-
-function tone(freq, { at = 0, dur = 0.3, wave = "sine", gain = 0.2, slide = 0 } = {}) {
-  const c = ensure();
-  if (!c) return;
-  const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-  o.type = wave;
-  o.frequency.setValueAtTime(freq, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g);
-  g.connect(master);
-  o.start(t);
-  o.stop(t + dur + 0.05);
-}
+const { ensure, isMuted, setMuted, tone } = synth("tap.mute", 0.55);
+export { ensure as unlock, isMuted, setMuted };
 
 /** Play the sound an event deserves. `snd` is the game's `sound` block. */
 export function play(e, snd) {
@@ -71,15 +36,5 @@ export function play(e, snd) {
     case "ui":
       tone(midi(snd.root + 19), { dur: 0.06, wave: "triangle", gain: 0.06 });
       break;
-  }
-}
-export const unlock = () => ensure();
-export const isMuted = () => muted;
-export function setMuted(m) {
-  muted = m;
-  try {
-    localStorage.setItem("tap.mute", m ? "1" : "0");
-  } catch {
-    /* ignore */
   }
 }

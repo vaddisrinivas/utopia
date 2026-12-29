@@ -290,14 +290,14 @@ describe("Split: recurring, groups, quick split", () => {
 
   it("tip and split: bill, tip percent, people, round up", async () => {
     const a = open();
-    await a.set("/quick/bill", 84);
+    await a.set("/ui/quick/bill", 84);
     await a.act("q_tip", { t: 20 });
     expect(a.v("view/qTip")).toBe(16.8);
     expect(a.v("view/qTotal")).toBe(100.8);
     expect(a.v("view/qEach")).toBe(50.4);
     await a.act("q_more");
     expect(a.v("view/qEach")).toBe(33.6);
-    await a.set("/quick/roundUp", true);
+    await a.set("/ui/quick/roundUp", true);
     expect(a.v("view/qTotal")).toBe(101);
     await a.act("q_add");
     expect(a.rt.current).toBe("add");

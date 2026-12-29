@@ -5,6 +5,7 @@ import { clashKeys, mayMoveLocks as mayI } from "@utopia/sync/applock";
 import { apply, approveDevice, askList, codeMark, info, learnCode, rooms, SORT, turnOn, validRecovery } from "@utopia/sync/devicesync";
 import { endPasskeys, googleFile } from "@utopia/sync/google";
 import { fetchBlob } from "@utopia/sync/blobs";
+import { room } from "@utopia/sync/keybox";
 import { readFile } from "@utopia/sync/folder";
 import { homeStore } from "@utopia/sync/sealed";
 import { openFolder } from "@utopia/sync/store";
@@ -14,7 +15,7 @@ import { heldApps, heldText, keepBack, MIDWAY } from "@utopia/sync/hold";
 import { deviceName } from "@utopia/runtime/descriptor";
 import { load, take, type Unsent } from "@utopia/runtime/session/crdt";
 import { openDelta } from "@utopia/runtime/session/deltas";
-import { newCode, open, openFor, space2, type Io } from "@utopia/runtime/session/sync";
+import { newCode, open, openFor, space, space2, type Io } from "@utopia/runtime/session/sync";
 import { canon, tryParse } from "@utopia/util/json";
 import { UserError, w } from "@utopia/util/say";
 import { ls } from "@utopia/util/store";
@@ -137,6 +138,8 @@ export async function takeNewCode(without = false): Promise<boolean> {
 export const takeRecovered = (to: { relay: string; code: string }) => library.setSync(to, hasSynced());
 /** Before any other sync code: the locks' keys are wrapped under this one, and a browser has no other copy. After the check this device keeps the code it leaves, so they open and go along. False: refused. */
 export const mayMoveLocks = async () => (await mayI(library.ids())) && (learnCode(library.vaultCode()), true);
+/** Whether anybody ever synced under a typed code there: a library, or a list of devices. It only asks, and throws when nobody answers. For a relay or Nostr; elsewhere the round itself finds out. */
+export const met = async (relay: string, code: string) => { const at = rooms(relay); if (!at) return true; for (const s of [space2(code), room(code, "keys2"), room(code, "ring"), space(code)]) { const g = await at(s).get(); if (g.blob || g.rev > 0) return true; } return false; };
 /** The way in for every code that comes from another device. Has this one synced before: its own copy first, then the code; then it waits for approval where there is a list, for the new folder, or starts from the new place at once. The code it left is the way back. False: the device check was refused. */
 export async function comeOver(to: { relay: string; code: string }): Promise<boolean> {
   const had = saved(), o = { ...(had ?? fresh(false, [])), first: false, devices: [] }, mine = !had && !hasSynced();

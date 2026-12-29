@@ -1,4 +1,5 @@
 // Rows that were fixed without a test of their own (reports/PROOFROWS): each case fails when its fix is taken out.
+import { wordsOf } from "../scripts/gen-words.mjs";
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { evaluate, ROOT_SCOPE } from "@utopia/a2ui";
@@ -53,6 +54,6 @@ describe("docs say what the code does", () => {
 it("SUITEB-words: the sentences added to the word lists are still there, in every language", () => {
   const dir = "src/shell/strings/words", en = json(`${dir}/en.json`) as string[];
   expect((sentences as string[]).filter((x) => !en.includes(x))).toEqual([]);
-  const short = readdirSync(dir).filter((f) => f.endsWith(".json") && !["en.json", "more.json"].includes(f)).flatMap((f) => { const has = JSON.stringify(json(`${dir}/${f}`)); return (sentences as string[]).filter((x) => !has.includes(JSON.stringify(x))).map((x) => `${f}: ${x}`); });
+  const short = Object.entries(wordsOf()).flatMap(([l, has]) => (sentences as string[]).filter((x) => !has[x]).map((x) => `${l}: ${x}`));
   expect(short).toEqual([]);
 });

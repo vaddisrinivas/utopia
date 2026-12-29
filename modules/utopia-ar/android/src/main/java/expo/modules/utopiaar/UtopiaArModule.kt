@@ -1,6 +1,7 @@
 package expo.modules.utopiaar
 
 import com.google.ar.core.ArCoreApk
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -55,7 +56,7 @@ class UtopiaArModule : Module() {
       dir.deleteRecursively()
       if (dir.exists()) 1 else 0
     }
-    AsyncFunction("saveWorld") { UtopiaArView.active?.get()?.saveWorld() ?: false }
+    AsyncFunction("saveWorld") { UtopiaArView.active?.get()?.saveWorld() ?: false }.runOnQueue(Queues.MAIN) // the view changes what it reads there, frame by frame
     View(UtopiaArView::class) {
       Events("onTap", "onStatus")
       Prop("files") { view: UtopiaArView, v: List<ArFile> -> view.files = v }

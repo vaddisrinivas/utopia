@@ -1,7 +1,7 @@
 # split-bills — Split
 
 ## data
-start #e9fd212254 settings:object cats:[10] groups:[3] people:[11] expenses:[15] splits:[51] debts:[40] comments:[2] activity:[4] rates:[1] draft:object pay:object gdraft:object quick:object ui:object view:object $version:number $me:object
+start #3c4405fc75 settings:object cats:[10] groups:[3] people:[11] expenses:[15] splits:[51] debts:[40] comments:[2] activity:[4] rates:[1] draft:object pay:object gdraft:object ui:object view:object $version:number $me:object
 computed /view/grp = "Lisbon trip"
 computed /view/g = {"archived":false,"budget":1200,"currency":"EUR","emoj…#51711657c3
 computed /view/cur = "EUR"
@@ -596,15 +596,15 @@ post_due args={} native=[["haptic",null]]
 q_add button={} toast=["Enter the bill first."]
   headless ok "Enter the bill first." #949f51cce2
 q_less button={}
-  /quick/people = 1
-  headless ok "Done" #83570ba771
+  /ui/quick/people = 1
+  headless ok "Done" #748e523038
 q_more button={}
-  /quick/people = 3
-  headless ok "Done" #982064f243
+  /ui/quick/people = 3
+  headless ok "Done" #c74df0e93f
 q_share button={} native=[["share","Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."]]
 q_tip button={"t":0}
-  /quick/tip = 0
-  headless ok "Done" #906eb0b115
+  /ui/quick/tip = 0
+  headless ok "Done" #d03836e32d
 record args={} toast=["Enter an amount"]
   headless ok "Recorded: Sample paid Sample $3.00." #c5feb57f40
 rows_all button={}
@@ -652,14 +652,14 @@ unphoto args={}
 {"@call":"concat","args":{"values":["**",{…#267d8098ac → "**€NaN**"
 {"@call":"concat","args":{"values":["**",{…#4debc92962 → "**€NaN**"
 {"@call":"concat","args":{"values":["**",{…#cc4444ad2e → "**€NaN**"
-{"@call":"concat","args":{"values":["**",{…#c996fc9984 → "**2 people**"
+{"@call":"concat","args":{"values":["**",{…#acb77a82d4 → "**2 people**"
 {"@call":"concat","args":{"values":["**",{…#491e139143 → "****"
 {"@call":"concat","args":{"values":["**",{…#92cbb45165 → "****"
 {"@call":"concat","args":{"values":["**",{…#b722cd5f38 → "****"
 {"@call":"concat","args":{"values":["Added…#51154c5250 → "Added the repeating expense "
 {"@call":"concat","args":{"values":["Amoun…#b2ae3dc474 → "Amount (EUR)"
 {"@call":"concat","args":{"values":["Amoun…#4a756ed56a → "Amount (USD)"
-{"@call":"concat","args":{"values":["Bill …#76b5130d88 → "Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."
+{"@call":"concat","args":{"values":["Bill …#d697c4e901 → "Bill €0.00 + 18% tip = €0.00. 2 people: €0.00 each."
 {"@call":"concat","args":{"values":["Group…#f43d012d9b → "Group name:  (a group keeps its name, so ever…#63d0a5e4bb
 {"@call":"concat","args":{"values":["Hi ",…#e92b91789d → "Hi , please pay  €NaN to settle Lisbon trip. …#7bfea59706
 {"@call":"concat","args":{"values":["Hi ",…#ff33a54ba0 → "Hi , the Lisbon trip ledger says you owe €0.0…#a09dca6ee4
@@ -734,9 +734,9 @@ unphoto args={}
 {"@call":"gt","args":{"a":{"@call":"if","a…#d8a4252e30 → false
 {"@call":"gt","args":{"a":{"@call":"sum","…#87df68e51d → true
 {"@call":"gt","args":{"a":{"@path":"/$event/amount"},"b":0}} → false
-{"@call":"gt","args":{"a":{"@path":"/quick/people"},"b":1}} → true
 {"@call":"gt","args":{"a":{"@path":"/ui/pa…#1d9199d42e → false
 {"@call":"gt","args":{"a":{"@path":"/ui/pay"},"b":0.0005}} → false
+{"@call":"gt","args":{"a":{"@path":"/ui/qu…#ce823a24a6 → true
 {"@call":"ico","args":{"cat":{"@path":"cat"}}} → ! Unknown function ico
 {"@call":"if","args":{"condition":{"@call"…#80ce6dad67 → ""
 {"@call":"if","args":{"condition":{"@call"…#a0b859aac3 → ""
@@ -747,13 +747,13 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#7c65b4491e → 0
 {"@call":"if","args":{"condition":{"@call"…#c2cd075858 → 0
 {"@call":"if","args":{"condition":{"@call"…#78aee8b07e → 1
-{"@call":"if","args":{"condition":{"@call"…#e7aa04ef1b → "borderless"
-{"@call":"if","args":{"condition":{"@call"…#b763a6a6a0 → "borderless"
-{"@call":"if","args":{"condition":{"@call"…#22a3908e61 → "borderless"
-{"@call":"if","args":{"condition":{"@call"…#01d537810d → "primary"
-{"@call":"if","args":{"condition":{"@call"…#239630ad16 → "borderless"
-{"@call":"if","args":{"condition":{"@call"…#a1b5c57f8c → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#de3408d66b → null
+{"@call":"if","args":{"condition":{"@call"…#4d7554f851 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#d343944b69 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#5b2d077cfb → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#688fbf7701 → "primary"
+{"@call":"if","args":{"condition":{"@call"…#702b4d0fa5 → "borderless"
+{"@call":"if","args":{"condition":{"@call"…#8f2621cf6b → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#225088b219 → []
 {"@call":"if","args":{"condition":{"@call"…#0c13aba60f → [{"k":1}]
 {"@call":"if","args":{"condition":{"@call"…#cb41101efb → "primary"
@@ -766,7 +766,7 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#41c1b4d2f8 → "0.00 shares in total"
 {"@call":"if","args":{"condition":{"@call"…#8849228982 → "borderless"
 {"@call":"if","args":{"condition":{"@call"…#0d260786b5 → 164
-{"@call":"if","args":{"condition":{"@call"…#cd4a10de00 → 0
+{"@call":"if","args":{"condition":{"@call"…#7193a5e13f → 0
 {"@call":"if","args":{"condition":{"@call"…#0ee28c7424 → "Group spent €547.30 · your share €166.32"
 {"@call":"if","args":{"condition":{"@call"…#b688af5149 → []
 {"@call":"if","args":{"condition":{"@call"…#0cef7cf0ba → 1200
@@ -802,9 +802,9 @@ unphoto args={}
 {"@call":"if","args":{"condition":{"@call"…#2b63d01e38 → ""
 {"@call":"if","args":{"condition":{"@call"…#fbec7e8922 → []
 {"@call":"if","args":{"condition":{"@call"…#1549ecef08 → 0.92
-{"@call":"if","args":{"condition":{"@path"…#aa72895cd8 → 0
 {"@call":"if","args":{"condition":{"@path"…#f7c4bce976 → []
 {"@call":"if","args":{"condition":{"@path"…#dfacc02caf → []
+{"@call":"if","args":{"condition":{"@path"…#1990dac258 → 0
 {"@call":"if","args":{"condition":{"@path"…#c2ca3c012b → [{"k":1}]
 {"@call":"isEmpty","args":{"value":{"@call…#0aae0aac89 → true
 {"@call":"isEmpty","args":{"value":{"@call…#db06cd58d2 → true
@@ -829,8 +829,8 @@ unphoto args={}
 {"@call":"net","args":{"grp":{"@path":"/vi…#f05e7e8ab3 → ! Unknown function net
 {"@call":"nextDate","args":{"date":{"@call…#0db82dbf40 → "2026-04-14T15:09:26.000Z"
 {"@call":"not","args":{"value":{"@call":"e…#b677855a75 → false
-{"@call":"not","args":{"value":{"@call":"g…#18ba3772fd → true
 {"@call":"not","args":{"value":{"@call":"g…#b1c8f69731 → true
+{"@call":"not","args":{"value":{"@call":"g…#5f915f9465 → true
 {"@call":"not","args":{"value":{"@call":"i…#48480d4fdb → false
 {"@call":"pluck","args":{"field":"name","l…#1ecbcc2666 → []
 {"@call":"round","args":{"digits":3,"value…#5ed981a788 → 0
@@ -849,7 +849,7 @@ unphoto args={}
 {"@call":"round","args":{"digits":3,"value…#925fdedf15 → 66
 {"@call":"round","args":{"digits":3,"value…#eb750d8089 → 0
 {"@call":"round","args":{"digits":{"@path"…#3d71f6d351 → 0
-{"@call":"round","args":{"digits":{"@path"…#a3f480c424 → 0
+{"@call":"round","args":{"digits":{"@path"…#0ee5b9c6ee → 0
 {"@call":"round","args":{"digits":{"@path"…#0c8052304e → 0
 {"@call":"sort","args":{"by":"date","desc"…#34a26ef994 → [{"amount":-40,"creditor":"Ana","date":"2026-1…#e16f5ffff9
 {"@call":"sort","args":{"by":"date","desc"…#3dd92f8958 → [{"amount":90,"base":90,"cat":"Fun","currency"…#34914f884c

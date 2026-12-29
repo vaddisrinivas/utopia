@@ -19,7 +19,7 @@ import { isLocked, mayShow, openRows } from "@utopia/runtime/shut";
 import { cast, changed, fill, stamp } from "@utopia/util/rules";
 import { acceptsOf, asks, initialData, needsScreen, scheduleOf, utopiaCatalogSpec, type UtopiaPackage } from "@utopia/runtime/package";
 import { actionName, runDue, schedulesDone, startSchedules } from "./schedule";
-import { applyYaml, asRun, flowsYaml, isAutomation } from "./automation";
+import { applyYaml, asRun, flowsYaml } from "./automation";
 import { drainHooks, hookAddress, hooksCut, hooksDone } from "./webhooks";
 import { makeLedger } from "./runs";
 import { MAX_HOOK, Meter, adopt, allow, approve, fingerprint, held, irreversible, needsOf, revoke, setExpand, standing, withheld } from "@utopia/net/guard";
@@ -125,13 +125,7 @@ const hops = new WeakMap<Trace, number>(); // each run's place in a chain of rul
 /** One run: which rule, on which item, and what happened. */
 export type Run = { at: number; flow: string; item: string; ok: boolean; text: string; trace?: Trace; by?: string };
 /** The last 100 runs, newest first. */
-export const flowRuns = (): Run[] => {
-  try {
-    return JSON.parse(globalThis.localStorage.getItem("utopia:flowRuns") ?? "[]") as Run[];
-  } catch {
-    return [];
-  }
-};
+export const flowRuns = (): Run[] => readJson("utopia:flowRuns", []);
 const cut = (s: string, n = 500) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 /** A run as it is kept: the start of each text, and without its steps when those are very many. A hundred of them must fit beside the person's data. */
 const slim = (r: Run): Run => { const s = JSON.stringify(r, (_, v) => (typeof v === "string" ? cut(v) : v)), it = JSON.parse(s) as Run; return s.length > 9000 ? { ...it, trace: undefined } : it; };
@@ -217,14 +211,13 @@ function rollBack(f: Flow, wrote: Wrote[]): string {
   for (const [a, before, after] of [...wrote].reverse()) back.set(a, undo(back.has(a) ? back.get(a) : library.data(a), before, after));
   const undone = [...back].filter(([a, d]) => JSON.stringify(library.data(a) ?? null) !== JSON.stringify(d ?? null));
   if (!undone.length) return "";
-  const keep = read<{ at: number; flow: string; app: string; data: unknown }[]>("utopia:flowUndo", []);
-  globalThis.localStorage.setItem("utopia:flowUndo", JSON.stringify([...undone.map(([app]) => ({ at: Date.now(), flow: f.name || f.id, app, data: library.data(app) ?? null })), ...keep].slice(0, 10)));
-  const lost = undone.filter(([a, d]) => library.save(a, (d ?? {}) as never) === false).map(([a]) => a);
+  const lost = undone.filter(([app, d]) => { // one that is refused, by its app or a full disk, never stops the others
+    try { globalThis.localStorage.setItem("utopia:flowUndo", JSON.stringify([{ at: Date.now(), flow: f.name || f.id, app, data: library.data(app) ?? null }, ...flowUndo()].slice(0, 10))); return library.save(app, (d ?? {}) as never) === false; } catch { return true; }
+  }).map(([a]) => a);
   return lost.length ? ` · It couldn't all be put back (${lost.join(", ")}): what's there is as the run left it` : ` · Everything it changed was put back (${undone.map(([a]) => a).join(", ")})`;
 }
-const read = <T,>(k: string, d: T): T => { try { return JSON.parse(globalThis.localStorage.getItem(k) ?? "") as T; } catch { return d; } };
 /** What the last failed workflows changed before they were put back, newest first: the person can copy any of it back. */
-export const flowUndo = () => read<{ at: number; flow: string; app: string; data: unknown }[]>("utopia:flowUndo", []);
+export const flowUndo = () => tryParse<{ at: number; flow: string; app: string; data: unknown }[]>(globalThis.localStorage.getItem("utopia:flowUndo"), []);
 const live = new Map<string, { n: number; gen: number; tail: Promise<unknown> }>();
 /** One run of a rule's steps, as its `mode` allows: single (an automation's default) skips it while one is going, restart ends the one going, queued waits for it, parallel runs beside it (`max` at most, 10 if not said). Rules with no mode always run. */
 function start(f: Flow, item: Row, said: string, tr: Trace): void | Promise<void> {
@@ -423,13 +416,7 @@ const whens: Record<string, When> = {};
 export const addWhen = (k: string, w: When) => void (whens[k] = w);
 Object.entries(OS_WHENS).forEach(([k, w]) => addWhen(k, w)); // wifi, bluetooth, focus (device/osModes.ts)
 const NOTED = "utopia:flowWhen"; // an outside trigger's templates can also use {date} and {time} when it fired (stamp)
-const noted = (): Record<string, unknown> => {
-  try {
-    return JSON.parse(globalThis.localStorage.getItem(NOTED) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-};
+const noted = (): Record<string, unknown> => readJson(NOTED, {}) ?? {};
 let queue = Promise.resolve();
 /** Checks every rule whose `when` isn't a save, one check at a time: at start, back in the foreground, each minute, when a listener hears a change, and in a background run. */
 export const checkWhens = (now = Date.now()) => (queue = queue.then(() => checkNow(now)).catch(() => undefined));

@@ -40,7 +40,8 @@ class UtopiaModesModule : Module() {
       ContextCompat.registerReceiver(ctx, r, f, ContextCompat.RECEIVER_EXPORTED) // system broadcasts
       receiver = r
     }
-    OnStopObserving { receiver?.let { r -> runCatching { appContext.reactContext?.unregisterReceiver(r) } }; receiver = null }
+    OnStopObserving { quiet() }
+    OnDestroy { quiet() } // a reload stops no listening first
 
     AsyncFunction("state") Coroutine { ->
       val ctx = appContext.reactContext ?: return@Coroutine mapOf("focus" to "", "bluetooth" to emptyList<String>())
@@ -55,6 +56,8 @@ class UtopiaModesModule : Module() {
       mapOf("focus" to focus, "bluetooth" to bluetooth(ctx))
     }
   }
+
+  private fun quiet() { receiver?.let { r -> runCatching { appContext.reactContext?.unregisterReceiver(r) } }; receiver = null }
 
   /** Names of the devices connected for calls, audio or LE audio; none without Bluetooth or its permission. */
   private suspend fun bluetooth(ctx: Context): List<String> {

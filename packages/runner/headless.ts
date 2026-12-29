@@ -10,7 +10,6 @@ import { isShut } from "@utopia/runtime/shut"; // what a shut app says may hold 
 import { native, onto } from "@utopia/device/device";
 import { open } from "@utopia/sync/channel";
 import { allowed, atHop, hop, setHeadless, type Ran } from "@utopia/runtime/ran";
-import { linked } from "@utopia/device/home";
 import { log } from "@utopia/net/log";
 import { needsScreen, ownData, SCREEN, type Op, type UtopiaPackage } from "@utopia/runtime/package";
 import type { JsonObject } from "@utopia/a2ui";

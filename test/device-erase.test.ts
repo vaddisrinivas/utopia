@@ -13,6 +13,7 @@ import { workspaces } from "@utopia/runtime/perms";
 import * as crdt from "@utopia/runtime/session/crdt";
 import { lockedApp } from "@utopia/runtime/soloLock";
 import { secret, setSecret } from "@utopia/net/secrets";
+import { newShare, space } from "@utopia/runtime/session/shared";
 import { voiceIndex } from "@utopia/device/voice";
 import { glance } from "@utopia/device/glance";
 import { widgetsSnapshot } from "@utopia/device/widgetNodes";
@@ -124,6 +125,18 @@ it("over data newer than the code the whole of Utopia still erases, through the 
   expect(Object.keys(all()).filter((k) => k.startsWith("utopia")).sort()).toEqual(["utopia:erased", "utopia:wiped"]);
   expect([secret("key"), heldBy(), library.ids()]).toEqual(["", null, []]);
   vi.unstubAllGlobals();
+});
+
+it("the keys of shares stay in memory only while they are in use here: not after a move, the end or an erase", async () => {
+  const c = newShare("https://relay.example.test", "diary"), next = { ...c, code: `${c.code}x` }, key = space(c.code);
+  library.setShare("diary", c);
+  expect(space(c.code)).toBe(key); // in use: derived once
+  library.setShare("diary", next); expect(space(c.code)).not.toBe(key);
+  const moved = space(next.code);
+  library.setShare("diary", null); expect(space(next.code)).not.toBe(moved);
+  const last = space(c.code);
+  expect(await eraseAll({ by: "Asha's phone", at: 1 })).toEqual([]);
+  expect(space(c.code)).not.toBe(last);
 });
 
 it("stopped halfway it stays locked, shows nothing and goes on", async () => {

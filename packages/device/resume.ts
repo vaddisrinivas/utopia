@@ -2,12 +2,11 @@ import type { JsonObject } from "@utopia/a2ui";
 import { isObj } from "@utopia/util/obj";
 import { RESUME } from "@utopia/util/left";
 import { hasLocked, isLocked } from "@utopia/runtime/shut";
-import { ls } from "@utopia/util/store";
+import { ls, readJson, readList } from "@utopia/util/store";
 // Pick up where you left off (docs/guide/resume.md): the screen an app was on, a note when you parked it, and what changed while you were away.
 // Selected record, draft and form text already live in the app's saved data; this keeps the one thing that was not: where in the app you were.
 export type Resume = { stack: string[]; at: number; note?: string; parked?: boolean };
 const PARKED = "utopia:parked", VISIT = "utopia:lastVisit", HIDDEN = "utopia:awayHidden";
-const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 
 /** Where an app was left: its screens, innermost last. Only kept when it is deeper than its first screen (or parked), so a fresh open stays fresh. */
 export function saveResume(id: string, stack: string[], note?: string, now = Date.now()) {
@@ -17,12 +16,12 @@ export function saveResume(id: string, stack: string[], note?: string, now = Dat
   const list = parkedList().filter((p) => p !== id);
   ls().setItem(PARKED, JSON.stringify(parked ? [id, ...list] : list));
 }
-export const resumeOf = (id: string): Resume | null => read<Resume | null>(RESUME(id), null);
+export const resumeOf = (id: string): Resume | null => readJson<Resume | null>(RESUME(id), null);
 export function endResume(id: string) {
   ls().removeItem(RESUME(id));
   ls().setItem(PARKED, JSON.stringify(parkedList().filter((p) => p !== id)));
 }
-const parkedList = () => read<string[]>(PARKED, []);
+const parkedList = () => readList<string>(PARKED);
 /** Apps set aside with a note, newest first; Home shows it, so not what it says of an app with a lock. */
 export const parked = (): { app: string; note: string; at: number }[] => parkedList().flatMap((app) => { const r = resumeOf(app); return r?.parked ? [{ app, note: (!isLocked(app) && r.note) || "", at: r.at }] : []; });
 /** The saved screens that still exist in the app (it may have been updated since); empty when none do. */

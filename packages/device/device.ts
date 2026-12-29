@@ -33,7 +33,7 @@ import { alone, onChanged, saveFailed, setJoin } from "@utopia/sync/storage";
 import * as status from "@utopia/sync/syncStatus";
 import { secret, setSecret } from "@utopia/net/secrets";
 import { client } from "@utopia/ai/ai";
-import { httpIo, newCode, Older, space, space2, syncCrdt, Unreadable, type Io } from "@utopia/runtime/session/sync";
+import { httpIo, newCode, Older, space2, syncCrdt, Unreadable, type Io } from "@utopia/runtime/session/sync";
 import { apply as applyKeys, askList, fileSpaces, follow, info, passRoots, passSigner, retireOld, stopped } from "@utopia/sync/devicesync";
 import { spend } from "@utopia/runtime/session/invite";
 import { diff, patched } from "@utopia/runtime/watchSync";
@@ -58,7 +58,7 @@ import { blobKey, putBlobs } from "@utopia/sync/blobs";
 import { BACKUP_KEY, confirmSynced } from "@utopia/spec/src/migrate";
 import { deviceName, nameForOthers } from "@utopia/runtime/descriptor";
 import type { Members, Role } from "@utopia/runtime/session/session";
-import { Asked, close, Closed, handOver, joinShare, lib, newShare, offScreen, passes, passOf, roleOf, sessionId, rotate, signedByOwner, slice, syncShare, unseenKept, unheard, untilAsked, within, type Asks, type Share as LiveShare, type Slice } from "@utopia/runtime/session/shared";
+import { Asked, close, Closed, forgetSpaces, handOver, joinShare, lib, newShare, offScreen, passes, passOf, roleOf, sessionId, rotate, signedByOwner, slice, space, syncShare, unseenKept, unheard, untilAsked, within, type Asks, type Share as LiveShare, type Slice } from "@utopia/runtime/session/shared";
 import { alive, type Source } from "./attention";
 import { hearOthers, leftHere, newOwner, stillGoing, tellAgain, toldNow } from "./shareOwners";
 import { myNotes, noteAt, takeNotes } from "./ownNotes";
@@ -429,7 +429,6 @@ export const raw = (id: string) => read<JsonObject | undefined>(`utopia:data:${i
 ring.read = () => read<Ring>("utopia:keys", {});
 ring.write = (r) => write("utopia:keys", r);
 
-const keys: Record<string, ReturnType<typeof space>> = {};
 const syncSecret = (): { relay: string; code: string } | null => { return tryParse(secret("sync"), null); };
 /** What changed, told by the store itself so no writer can forget it (ADR 0162): `save`, an app's data (`before`, `after`); `sync`, anything, from another device, another tab or a settled conflict; `list`, an app installed, updated or removed. */
 export type Change = { why: "save"; id: string; before: JsonObject | undefined; after: JsonObject } | { why: "list"; id: string } | { why: "sync" };
@@ -1713,10 +1712,10 @@ export const library = {
     notHeld();
     stopped(c.code); // throws while this device may send nothing (ADR 0168)
     allSealed();
-    return applyKeys(c.code) ? space2(c.code) : (keys[c.code] ??= space(c.code));
+    return applyKeys(c.code) ? space2(c.code) : space(c.code);
   },
   /** The keys a media file may be sealed under, to try in turn: every content key this device knows, current first, then the code's. */
-  mediaKeys: (): Uint8Array[] => { const c = library.syncConfig(); return c ? [...fileSpaces(c.code), (keys[c.code] ??= space(c.code)).key].map(blobKey) : []; },
+  mediaKeys: (): Uint8Array[] => { const c = library.syncConfig(); return c ? [...fileSpaces(c.code), space(c.code).key].map(blobKey) : []; },
   /** One round with another of your devices over the local network. Its own base per device, so the relay's base stays as it was. */
   async syncNear(io: Io, _peer: string): Promise<void> {
     const s = library.nearSpace(), c = library.syncConfig();
@@ -1753,21 +1752,20 @@ export const library = {
   putAside: (app: string) => putAside(new Set([app])),
   /** An open question with the text that is in use now, which may be newer than the question. */
   asked: (c: Conflict): Conflict => (library.data(c.app) ? crdt.asNow(c, crdt.flatten({ data: { [c.app]: library.data(c.app) } })) : c),
-  /** Settles a conflict (conflicts.ts says how a person picks), a synced edit like any other; `unresolve` takes it back. */
-  settle(id: string, how: "keep" | "other" | "merge" | "undo", merged?: unknown) {
-    const { theirs, at, s, app } = askedIn(id);
+  /** Settles a conflict (conflicts.ts says how a person picks), a synced edit like any other; `unresolve` takes it back. Several fields of one app without a lock: written at once, so History gets one entry, not one for each. */
+  settle(one: string | string[], how: "keep" | "other" | "merge" | "undo", merged?: unknown) {
+    const ids = [one].flat(), id = ids[0]!, { theirs, at, s, app } = askedIn(id);
     if (app && !mayOpen(app)) throw new UserError("{name} is closed on this device", { name: library.get(app)?.name ?? app }); // nobody here can see what they would choose
     const no = app && refusal(app, undefined, { answer: true }); // an answer changes the app: not for someone who only reads the share it is in
     if (no) throw no;
-    if (crdt.conflicts(s).some((c) => c.id === id && noneHere(c))) throw new UserError("That conflict is gone");
+    if (crdt.conflicts(s).some((c) => ids.includes(c.id!) && noneHere(c))) throw new UserError("That conflict is gone");
     const over = how === "undo" ? undefined : crdt.conflicts(s).find((c) => c.id === id && overOff(c) && library.data(c.app));
     if (over) { settleOver(s, over, how as "keep", merged); if (at) at.keep(); else crdtCommit(s); } else if (app && isLocked(app)) settleShut(app, id, how, merged, !!at);
     else {
-      const form = answering(app, id, s);
-      if (how === "undo") crdt.unresolve(s, id);
-      else crdt.resolve(s, id, how, merged, undefined, library.snapshot());
+      const forms = ids.map((x) => answering(app, x, s)), shown = library.snapshot();
+      ids.forEach(how === "undo" ? (x) => crdt.unresolve(s, x) : (x) => crdt.resolve(s, x, how, merged, undefined, shown));
       if (at) { library.apply(within(library.snapshot(), theirs!, crdt.snapshot(s) as Slice), true); at.keep(); } else crdtCommit(s); // the answer first: a stop in between asks again
-      form();
+      forms.forEach((f) => f());
     }
     changed({ why: "sync" });
     library.syncSoon();
@@ -1791,7 +1789,7 @@ export const library = {
   setShare(id: string, c: LiveShare | null) {
     const { [id]: had, ...rest } = library.shares(), all = c ? { ...rest, [id]: c } : rest;
     setSecret("share", Object.keys(all).length ? JSON.stringify(all) : "");
-    if (!c && had) delete keys[had.code];
+    if (had && had.code !== c?.code) forgetSpaces();
     if (!c) ["shareBase", "shareOut", "shareAsks", "shareHeard", "shareWas", "shareSeen", "shareTold", "shareEdits"].forEach((k) => ls().removeItem(`utopia:${k}:${id}`));
     if (isIndex(id) && (c?.no ?? 0) > (had?.no ?? 0)) spoke(id.slice(3)); // here, for an open app reads the owner's word too, every 20 seconds and mostly first
   },
@@ -1847,7 +1845,7 @@ export const library = {
     const rests = resting(id, library.get(id)?.name);
     if (rests) throw rests;
     if (waits(id, c, leave)) return true;
-    const again = c.role === "owner" && tellAgain(id), s = c.code ? (keys[c.code] ??= space(c.code)) : undefined, seen = `utopia:syncRev:${s?.id}@${c.relay}`; // no code yet: it asked to join and waits for the owner
+    const again = c.role === "owner" && tellAgain(id), s = c.code ? space(c.code) : undefined, seen = `utopia:syncRev:${s?.id}@${c.relay}`; // no code yet: it asked to join and waits for the owner
     let part: Slice;
     const began = rounds, code = c.code, had = { ...c }, so = reading(id, seen, () => c.role === "owner" && !!library.sharedBase(id).apps?.[id]); // only the owner's device puts back a copy the relays lost: it knows whether the share moved
     const sent = taking(id);

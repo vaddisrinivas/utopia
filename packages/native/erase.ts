@@ -4,6 +4,7 @@ import { dropRules, eraseDone, forgetApps, setHeld, stayOut, takenOut } from "@u
 import { dropSecret, secretStays, type Secret } from "@utopia/net/secrets";
 import { workspaces } from "@utopia/runtime/perms";
 import { eraseKeys } from "@utopia/sync/devicesync";
+import { forgetSpaces } from "@utopia/runtime/session/shared";
 import { erasePages, takePagesDown } from "@utopia/sync/publish";
 import { filesIn } from "@utopia/sync/folder";
 import { log } from "@utopia/net/log";
@@ -152,7 +153,7 @@ const files = async () => {
 /** Which workspaces' groups this phone has asked (asked.ts): in a folder of their own that no listing above shows. They go, and how many are left. */
 const asked = () => driver.device()?.wipe?.() ?? 0;
 const ALL_SECRETS: Record<Exclude<Secret, `lock.${string}`>, 1> = { key: 1, sync: 1, dav: 1, drime: 1, conn: 1, share: 1, hook: 1, google: 1, googleRefresh: 1, clouds: 1, devices: 1, fileKeys: 1, watch: 1, asked: 1 }; // a new one that isn't here doesn't compile
-const eraseSecrets = async () => { await eraseLockKeys(); eraseKeys(); await drop(Object.keys(ALL_SECRETS) as Secret[]); };
+const eraseSecrets = async () => { await eraseLockKeys(); eraseKeys(); forgetSpaces(); await drop(Object.keys(ALL_SECRETS) as Secret[]); };
 /** A packet of unsent changes, sealed for the person's other devices, on one's own device only (DEVICES writes and sends it): meant to stay, so it is not a leftover. */
 export const PACKET = "utopia:packet";
 /** How many changes wait in it: said by itself ("12 changes sealed for you"). */
@@ -189,11 +190,10 @@ function native(name: string, module: string, here: () => boolean = () => true):
 export const cancelNotices = async () => { if (isWeb()) return; const n = await notices(); await n.cancelAllScheduledNotificationsAsync(); await n.dismissAllNotificationsAsync(); };
 /** Without the build's push project id no token was ever made (device.ts registerPush); Android without Firebase then refuses the sign-off. */
 const canPush = async () => { const c = (await import("expo-constants")).default; return !!((c.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId || c.easConfig?.projectId); };
-const running = () => keys().filter((k) => /^utopia:(live|track):/.test(k));
 /** Every place, in the order they go. Each is read back; "push messages" and "search" have nothing to read, so a refusal there throws. */
 const PLACES: Place[] = [ // the keys first: stopped halfway, what is left can't be read
   { name: "keys", erase: eraseSecrets, left: async () => (await lockKeysLeft()).length + (await stays(Object.keys(ALL_SECRETS) as Secret[])).length },
-  { name: "recordings and live status", erase: () => Promise.allSettled([...new Set(keys().map((k) => k.split(":")[2] ?? "").filter(Boolean))].map(forget)), left: () => running().length }, // also each app's alarms and map areas
+  { name: "recordings and live status", erase: () => Promise.allSettled([...new Set(keys().map((k) => k.split(":")[2] ?? "").filter(Boolean))].map(forget)), left: () => keys().filter((k) => /^utopia:(live|track):/.test(k)).length }, // also each app's alarms and map areas
   { name: "reminders", erase: async () => {
     if (isWeb()) return;
     const d = driver.device();

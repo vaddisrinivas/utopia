@@ -15,6 +15,13 @@ fun nextAt(hour: Int, minute: Int, now: Long): Long = Calendar.getInstance().run
   timeInMillis
 }
 
+/** When a kept alarm rings: at its hh:mm (`clock`, minutes of the day; -1 for none, as a snooze) on the clock now shown, so 07:00 stays 07:00 in another time zone. Over a day apart it is the clock that was wrong. */
+fun ringsAt(at: Long, clock: Int, now: Long): Long {
+  if (clock < 0 || at <= now) return at
+  val then = nextAt(clock / 60, clock % 60, now)
+  return if (kotlin.math.abs(then - at) <= 26 * 3_600_000L) then else at
+}
+
 /** A pairing is taken once: not the one in use (the phone's link repeats it with each glance), nor the one that was ended on this watch. */
 fun newPairing(offered: String, inUse: String?, ended: String?) = offered != inUse && offered != ended
 

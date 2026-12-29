@@ -23,7 +23,7 @@ One rule per kind of dependency:
 | GitHub Actions | a commit SHA, tag in a comment | A moved tag cannot change what CI runs |
 | Downloaded binaries in CI (gitleaks) | version plus sha256 | Same |
 
-`package-lock.json` is always committed and CI installs with `npm ci`, so what runs is what was reviewed. `engines.node` and `.nvmrc` name the Node line (22; CI also runs the tests on 24). `npm audit signatures` checks every installed package's registry signature, and `npm ls` must stay clean: a peer-range conflict is fixed in the PR that causes it (eslint is on 9.x because `eslint-config-expo`'s plugins do not accept 10 yet).
+`package-lock.json` is always committed and CI installs with `npm ci`, so what runs is what was reviewed. `engines.node` and `.nvmrc` name the Node line (26; CI runs the tests on it too). `npm audit signatures` checks every installed package's registry signature, and `npm ls` must stay clean: a peer-range conflict is fixed in the PR that causes it (eslint is on 9.x because `eslint-config-expo`'s plugins do not accept 10 yet).
 
 ## Renovate
 

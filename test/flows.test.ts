@@ -605,6 +605,21 @@ describe("workflow safety (guard.ts): review, irreversible steps, all-or-nothing
     const { flowUndo } = await import("@utopia/runner/flows");
     expect(flowUndo()[0]).toMatchObject({ app: "log" }); // the half-done state is kept, not lost
   });
+  it.each(["the app", "a full disk"])("a failed run that %s won't let put back says so, and the other apps still go back", async (who) => {
+    mem.apps.set("notes", app("notes", { lines: [] })); mem.flows.add("notes");
+    mem.data.set("log", { lines: [] }); mem.data.set("notes", { lines: [] });
+    rules({ when: "changed", topic: "tasks.tasks", steps: [{ then: "log/lines", item: { text: "one" } }, { then: "notes/lines", item: { text: "two" } }, { run: "tasks/slow" }, { run: "tasks/broken" }] });
+    let go!: () => void;
+    mem.gate = new Promise<void>((r) => (go = r));
+    runFlows("tasks", tasks(a), tasks({ ...a, done: true }));
+    await tick();
+    const save = library.save, set = localStorage.setItem, full = who === "a full disk";
+    if (full) localStorage.setItem = (k: string, v: string) => { if (k === "utopia:flowUndo") throw new Error("QuotaExceededError"); set(k, v); };
+    else (library as { save: unknown }).save = (id: string, d: never) => { if (id === "notes") throw new Error("You can read Notes, not change it"); return save(id, d); };
+    try { go(); await tick(); } finally { (library as { save: unknown }).save = save; localStorage.setItem = set; }
+    expect(flowRuns()[0]).toMatchObject({ ok: false, text: expect.stringContaining(full ? "It couldn't all be put back (notes, log)" : "It couldn't all be put back (notes)") });
+    expect(list("log", "lines")).toHaveLength(full ? 1 : 0);
+  });
   it("taking a failed run back keeps what the person changed while it ran", async () => {
     mem.data.set("log", { lines: [{ id: "k", text: "kept" }], note: "old" });
     let go!: () => void;

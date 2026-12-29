@@ -11,7 +11,7 @@ The maintainer owns what leaves the building: releases, the public mirror, signi
 
 ## Release gate
 
-One tested release, not per-change pushes. Everything stays on the local working branch (`master`) until all planned work is done and the device checks pass on web, iOS, Android and Mac.
+One tested release, not per-change pushes. Everything stays on the local release branch (`RELEASE_BRANCH`, default `master`) until all planned work is done and the device checks pass on web, iOS, Android and Mac.
 
 1. Bump `version` in `package.json` and `app.json`, plus `ios.buildNumber` and `android.versionCode` (README, "Releasing"). The tag must equal `v<app.json version>`: `release.yml` fails otherwise.
 2. Green first: `npx tsc --noEmit`, `npm run lint`, `npx vitest run`, `npm run brand:check`, `npm run knip`, `npm audit --audit-level=high`, `npm run docs` clean (CI runs these).
@@ -20,15 +20,15 @@ One tested release, not per-change pushes. Everything stays on the local working
    - `scripts/devices/ios.sh --device "iPhone 17 Pro Max" --build` and `scripts/devices/ios.sh --device "iPad Pro 13-inch (M5)"`
    - `sh scripts/vmac.sh start && npx tsx scripts/devices/mac.mts --build` (Mac app on a virtual display; `sh scripts/vmac.sh stop` after)
    - Browser/E2E: `npm run e2e` (`test/e2e/`: os, device, shell, tabs, parity, screens, share, onebox). Screenshot review is an image diff against `test/baselines`; commit new baselines only for intended UI changes.
-4. Public mirror: the public `main` is a snapshot, not the full history. Build one commit with the working tree: `git commit-tree master^{tree} -p origin/main -F <msgfile>` and push that commit to `main` (quote the refspec in zsh). Before any push, scan the history and tree for emails, phone numbers and keys. Never publish the full private history, and never make the private apps repo public without an explicit decision.
-5. Tag `vX.Y.Z` on `main` to run `release.yml`: it re-checks, runs `devices.yml` with `fast: true` (web and Windows), then `pages.yml` (web app on GitHub Pages, only after devices pass), the Android APK and AAB, and the Mac DMG, attached to a GitHub release. Android is signed with the upload key; if the `ANDROID_KEYSTORE_*` secrets are missing the Android job fails (never the debug key). The Mac app is ad-hoc signed. iOS is built locally with Xcode (no EAS).
-6. If a tagged release fails in CI: do not force-move the tag or burn a version. Push the fix to `main`, then `gh workflow run release.yml --ref main -f tag=vX.Y.Z`. The Android job needs swap, a 2 GB Kotlin daemon and arm64 only, or the Skia build kills the runner.
+4. Public mirror: the public `main` is a snapshot, not the full history. `scripts/release.sh vX.Y.Z --dry` runs the gate and pushes nothing; `--go` then has `scripts/mirror.sh` scan the tree, make the snapshot and push it. Never publish the full private history, and never make the private apps repo public without an explicit decision.
+5. `--go` goes on by itself: it waits for CI, tags the snapshot and starts `release.yml` (a pushed tag alone starts nothing), which runs `pages.yml` (web app on GitHub Pages) and builds the Android app and the Mac DMG into a draft release. Then run `--web` for the phone updates, check, and let the owner make the draft public. Without native changes there is no tag: `--fast` for fixes, else `--dry`, then `--web` (`docs/maintainer/release.md`). Android is signed with the upload key; if the `ANDROID_KEYSTORE_*` secrets are missing the Android job fails (never the debug key). The Mac app is ad-hoc signed. iOS is built locally with Xcode (no EAS).
+6. If a tagged release fails in CI: never force-move the tag. If the fault was passing or is in the workflow file (fixed on `main`), run `gh workflow run release.yml --ref main -f tag=vX.Y.Z` again; a fault in the code needs a new version number. The Android job needs swap, a 2 GB Kotlin daemon and arm64 only, or the Skia build kills the runner.
 
-Emulators and simulators also run nightly in `devices.yml`; they do not block releases.
+`devices.yml` runs emulators and simulators on GitHub when started by hand; it does not block releases.
 
 ## CI
 
-`.github/workflows/ci.yml` (push to main or master, and PRs): typecheck, brand check, lint, tests, audit, knip, web build, a guard that the parity debug screen does not leak into the Pages build, then Playwright browser checks against a static server and a local sync relay (`scripts/serve.mjs`, `scripts/relay.mts`). `release.yml`, `devices.yml`, `pages.yml` as above. Read failing logs with `gh run view <id> --log-failed` and fix the first causal error.
+`.github/workflows/ci.yml` (push to main or master, PRs and each night): typecheck, brand check, lint, tests, audit, knip, web build, a guard that the parity debug screen does not leak into the Pages build, then Playwright browser checks against a static server and a local sync relay (`scripts/serve.mjs`, `scripts/relay.mts`). `release.yml`, `devices.yml`, `pages.yml` as above. Read failing logs with `gh run view <id> --log-failed` and fix the first causal error.
 
 ## Apps catalog and signing
 

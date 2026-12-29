@@ -201,7 +201,7 @@ export function Menu({ open, onClose, items, title }: { open: boolean; onClose: 
       : (
         <>
           {title ? <Text numberOfLines={1} style={{ color: c.text, fontFamily: f, fontSize: t.md, fontWeight: "700" }}>{title}</Text> : null}
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1) }}>
+          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: tall }} contentContainerStyle={{ gap: s(1), ...(isTV() && { padding: s(3) }) /* the row in focus is drawn larger, and this list clips */ }}>
             {rows.map((m, i) => [
               m.group && m.group !== rows[i - 1]?.group ? <Text key={`g${i}`} style={{ color: c.muted, fontFamily: f, fontSize: t.sm, marginTop: i ? s(2) : 0 }}>{m.group}</Text> : null,
               <Pressable key={`${i}${m.label}`} role="button" accessibilityLabel={m.a11y ?? m.label} onPress={() => (m.ask || m.name ? setStep(m) : (close(), m.onPress?.()))} {...held(m.onLongPress)}

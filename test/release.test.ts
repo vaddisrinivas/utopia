@@ -8,6 +8,10 @@ const SCRIPTS = ["scripts/release-android.sh", "scripts/release-ios.sh", "script
 const expo = JSON.parse(readFileSync("app.json", "utf8")).expo, brand = JSON.parse(readFileSync("brand.json", "utf8")); // the ids live in brand.json (app.config.ts)
 
 describe("release builds", () => {
+  it("the web build of the gate and of the Mac app starts with an empty Metro cache: it kept the last version number (2.8.11)", () => {
+    const builds = [readFileSync("package.json", "utf8"), readFileSync("scripts/mac.sh", "utf8")].map((f) => [...f.matchAll(/expo export -p web( -c)?(?= &&|;)/g)].map((m) => m[1]));
+    expect(builds).toEqual([[" -c"], [" -c"]]);
+  });
   it("the scripts parse, and none uses EAS or uploads to a store", () => {
     for (const f of SCRIPTS) {
       execFileSync("sh", ["-n", f]);

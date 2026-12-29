@@ -80,17 +80,6 @@ describe("share", () => {
   });
 });
 
-describe("phone widget data", () => {
-  it("counts opt-in AI calls per widget per day, and the cap holds", async () => {
-    const { aiUse } = await import("@utopia/device/aiBudget");
-    const d1 = Date.UTC(2026, 11, 17, 10), d2 = Date.UTC(2026, 11, 18, 10);
-    expect([aiUse.take("w", 2, d1), aiUse.take("w", 2, d1), aiUse.take("w", 2, d1)]).toEqual([true, true, false]);
-    expect(aiUse.left("w", 2, d1)).toBe(0);
-    expect(aiUse.left("other", 2, d1)).toBe(2);
-    expect(aiUse.left("w", 2, d2)).toBe(2); // a new day
-  });
-});
-
 describe("example previews", () => {
   it("a draft shows its sample data until something real can be read; saving drops the sample", () => {
     expect(S.exampleFor("a water tracker please")?.id).toBe("water");

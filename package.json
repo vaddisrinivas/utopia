@@ -1,6 +1,6 @@
 {
   "name": "utopia-next",
-  "version": "2.8.11",
+  "version": "2.8.12",
   "license": "PolyForm-Noncommercial-1.0.0",
   "main": "index.js",
   "workspaces": [
@@ -232,7 +232,7 @@
     "catalog": "tsx scripts/publish.mts public/catalog && node scripts/games-build.mjs --if-needed && tsx scripts/publish.mts --kind games public/catalog-games && tsx scripts/language.mts && tsx scripts/docs-ref.mts && tsx scripts/skills.mts && tsx scripts/family-gen.mts",
     "docs": "tsx scripts/docs.mts",
     "build:editor": "node scripts/build-editor.mts && tsx scripts/embed-build.mts",
-    "build:web": "npm run build:editor && npm run catalog && expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
+    "build:web": "npm run build:editor && npm run catalog && expo export -p web -c && node scripts/pwa.mjs && node scripts/pages.mjs && tsx scripts/gallery.mts dist",
     "lint": "eslint .",
     "knip": "knip",
     "setup": "node scripts/setup.mjs",

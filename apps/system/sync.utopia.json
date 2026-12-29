@@ -11,7 +11,8 @@
       "now": [{"op": "native", "name": "sys.sync.now", "into": "/msg"}],
       "check": [{"op": "native", "name": "sys.sync.check", "into": "/msg"}],
       "copy": [{"op": "native", "name": "sys.sync.copy", "into": "/msg"}],
-      "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}]
+      "conflicts": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/conflicts"}}],
+      "backup": [{"op": "native", "name": "sys.nav.go", "args": {"to": "/settings/backup"}}]
     }
   },
   "messages": [
@@ -22,7 +23,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"msg": ""},
         "components": [
-          {"id": "root", "component": "Column", "children": ["head", "about", "gap", "conflictBox", "lines", "buttons", "msg", "appsHead", "apps"]},
+          {"id": "root", "component": "Column", "children": ["head", "about", "gap", "conflictBox", "lines", "buttons", "msg", "backup", "backupBtn", "appsHead", "apps"]},
           {"id": "head", "component": "Row", "align": "center", "children": ["icon", "headline"]},
           {"id": "icon", "component": "Icon", "name": {"@path": "/$sys/sync/icon"}},
           {"id": "headline", "component": "Text", "markdown": true, "text": {"@call": "formatString", "args": {"value": "**${/$sys/sync/headline}**"}}},
@@ -33,6 +34,9 @@
           {"id": "conflictText", "component": "Text", "text": "See conflicts"},
           {"id": "lines", "component": "Column", "children": {"componentId": "line", "path": "/$sys/sync/lines"}},
           {"id": "line", "component": "Text", "text": {"@path": "text"}},
+          {"id": "backup", "component": "Column", "children": {"componentId": "line", "path": "/$sys/sync/backup"}},
+          {"id": "backupBtn", "component": "Button", "child": "backupText", "action": {"event": {"name": "backup"}}},
+          {"id": "backupText", "component": "Text", "text": "Backup"},
           {"id": "buttons", "component": "Row", "align": "center", "children": ["now", "check", "copy"]},
           {"id": "now", "component": "Button", "variant": "primary", "child": "nowText", "action": {"event": {"name": "now"}}},
           {"id": "nowText", "component": "Text", "text": "Sync now"},

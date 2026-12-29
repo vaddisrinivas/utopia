@@ -19,6 +19,15 @@ class KeptTest {
   @Test fun anAlarmForAMinuteAlreadyBegunIsTomorrow() = assertEquals(listOf(24, 21, 30), hhmm(nextAt(21, 30, now)))
   @Test fun anAlarmForTheMorningIsTomorrow() = assertEquals(listOf(24, 7, 5), hhmm(nextAt(7, 5, now)))
 
+  @Test fun anAlarmKeepsItsTimeOfDayInAnotherTimeZone() {
+    val set = nextAt(7, 0, now)
+    assertEquals(set, ringsAt(set, 7 * 60, now)) // a restart moves nothing
+    assertEquals(set, ringsAt(set + 9 * 60 * minute, 7 * 60, now)) // set nine hours west of here
+    assertEquals(set + 9 * minute, ringsAt(set + 9 * minute, -1, now)) // a snooze is a moment
+    assertEquals(now - minute, ringsAt(now - minute, 21 * 60 + 29, now)) // just missed: rings now, not tomorrow
+    assertEquals(set + 48 * 60 * minute, ringsAt(set + 48 * 60 * minute, 7 * 60, now)) // the clock was wrong
+  }
+
   @Test fun onlyTheAnsweredAskIsDropped() = assertEquals(listOf("1 a", "3 c"), unanswered(listOf("1 a", "2 b", "", "3 c"), "2") { it.substringBefore(' ') })
   @Test fun aPairingIsTakenOnceAndNotAgainAfterItWasEnded() {
     assertTrue(newPairing("p", null, null))

@@ -9,6 +9,7 @@ import { shownApps } from "@utopia/device/modes";
 import { boxHits, type DataHit, type Hit } from "@utopia/runtime/onebox";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { ops, provide, system } from "../capabilities";
+import { hhmm, ymd } from "@utopia/util/date";
 import { howToFix } from "@utopia/util/failure";
 import { hand } from "@utopia/util/handed";
 import { isPrivate } from "@utopia/runtime/shut";
@@ -52,9 +53,10 @@ const hits = (): Hit[] => {
   return [...mine.filter((a) => use[a.utopia.id]).sort((a, b) => use[b.utopia.id].at - use[a.utopia.id].at).slice(0, 5).map((app) => ({ kind: "app", app }) as Hit), ...past.map((label) => ({ kind: "go", to: "", icon: "history", label }) as Hit), ...SUGGEST.filter(([, , to]) => !hiddenRoute(to)).map(([icon, key, to]) => ({ kind: "go", to, icon, label: tr(key) }) as Hit)];
 };
 const group = (h: Hit) => (h.kind === "app" ? (q.trim() ? tr("launch.apps") : tr("launch.recent")) : h.kind === "get" ? tr("launch.getGroup") : h.kind === "data" ? tr("launch.inApps") : h.kind === "go" ? (q.trim() ? tr("settings.title") : h.to ? tr("launch.suggest") : tr("launch.recent")) : "");
+const MOMENT = /(?<!\S)\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?(?!\S)/g, wall = (t: string) => { const d = new Date(t); return +d ? `${ymd(d)} ${hhmm(d.getHours() * 60 + d.getMinutes())}` : t; }; // a stored time, as the clock here shows it
 const row = (h: Hit): Record<string, unknown> => {
   if (h.kind === "app" || h.kind === "get") return { ...tile(h.app), title: h.app.name, sub: h.app.description, label: tr(h.kind === "get" ? "launch.get" : "launch.open") };
-  if (h.kind === "data") return { ...tile(h.hit.app), title: h.hit.text, sub: h.hit.app.name, label: "" };
+  if (h.kind === "data") return { ...tile(h.hit.app), title: h.hit.text.replace(MOMENT, wall), sub: h.hit.app.name, label: "" };
   if (h.kind === "code") return { glyph: CODE[h.code][0], title: w(CODE[h.code][1]), sub: w(CODE[h.code][2]), label: "" };
   if (h.kind === "go") return { glyph: h.icon, title: h.label, sub: "", label: h.to ? "" : w("Search"), again: h.to ? "" : h.label }; // `again`: the screen types it
   return h.kind === "ask" ? { glyph: "creation", title: tr("launch.askQ", { q: q.trim() }), sub: tr("launch.askSub"), label: "" } : { glyph: "plus", title: tr("launch.createQ", { q: q.trim() }), sub: tr("launch.createSub"), label: "" };

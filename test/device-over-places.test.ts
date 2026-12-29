@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Settings › Devices where no list of devices is kept: device keys off, a Google account, a folder. Nothing can be removed there, so a lost device leads straight to starting over (ADR 0168).
 // The screen's own buttons, tapped from the question to Finish; the relay is the real one, the Drive a fake, the folder in memory.
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -31,7 +31,8 @@ const { scope } = await import("../src/shell/capabilities");
 await import("../src/shell/sys/devices"); await import("../src/shell/sys/storage");
 const { library } = await import("@utopia/device/device");
 const { agree } = await import("@utopia/device/asks");
-const { startingOver } = await import("@utopia/device/startOver");
+const { comeOver, startingOver } = await import("@utopia/device/startOver");
+const { info } = await import("@utopia/sync/devicesync");
 const { setHardware } = await import("@utopia/runtime/descriptor");
 const { act, cleanup, fireEvent, render } = await import("@testing-library/react");
 const { createElement } = await import("react");
@@ -128,6 +129,25 @@ it("New in Storage leads to the question where no list is kept, and changes noth
 it("device keys turned on elsewhere: a device that synced a moment ago asks to join at once, and says so", async () => {
   await start("relay"); expect(await s.run("devices.enable")).toMatch(/Device keys are on/); on("Tablet"); await write("mine"); await expect(library.sync()).rejects.toThrow(/approve this one/);
   expect(await st.run("storage.relaySync", { relay, code: library.vaultCode() })).toMatch(/approve this one/); expect(notes()).toEqual(["Mac", "Phone", "Tablet", "mine"]); on("Mac"); expect(await s.run("devices.asks")).toMatchObject([{ line: expect.stringContaining("Tablet") }]);
+});
+it("a mistyped code changes nothing: it is said and stays to be looked at, one tap brings the old one back, and New starts over from it", async () => {
+  const { code } = await start("relay"), wrong = `${code}x`, had = () => [...store].filter(([k]) => k !== "utopia:egress" && !k.includes("log")).sort(), lies = () => readdirSync(process.env.RELAY_DIR!, { recursive: true }).sort(); on("Tablet"); await write("mine");
+  const was = [had(), lies()], sync = (c: string, r = relay) => st.run("storage.relaySync", { relay: r, code: c }); expect(await sync(wrong)).toMatch(/^✗ No other device was found under this sync code/);
+  expect(await sync(wrong, "http://127.0.0.1:9")).toMatch(/^✗/); expect([had(), lies()]).toEqual(was); expect(over()).toMatchObject({ on: [] }); // not reached: nobody can say, so nothing changes either
+  expect(await st.run("storage.oldCode")).toBe(code); expect(await sync(code)).toMatch(/^✓/); await go("Mac"); expect(notes()).toEqual(["Mac", "Phone", "Tablet", "mine"]);
+  on("Tablet"); await sync(wrong); const made = (await st.run("storage.newCode")) as string; expect(await sync(made)).toMatch(/starting over/); const p = screen(); await p.tap("Lost a device? Start over"); expect(p.text()).toContain("Tick the devices you keep");
+  await p.tap("Mac", "checkbox"); await p.tap("Start over"); await vi.waitFor(() => expect(startingOver()?.step).toBe("devices"), 5000); await tick(); expect([code, wrong]).not.toContain(library.vaultCode()); expect(notes()).toEqual(["Mac", "Phone", "Tablet", "mine"]);
+  const now = library.vaultCode(); on("Mac"); expect(await sync(now)).toMatch(/^✓/); expect(library.vaultCode()).toBe(now); // and a right one is taken as before
+});
+it("a mistyped code with device keys on: the device keeps its place on the list; a new device's is refused before it sends anything", async () => {
+  const { code } = await start("relay"), lies = () => readdirSync(process.env.RELAY_DIR!, { recursive: true }).length; expect(await s.run("devices.enable")).toMatch(/Device keys are on/); await go("Mac"); await write("late");
+  expect(await st.run("storage.relaySync", { relay, code: `${code}x` })).toMatch(/^✗ No other device was found/); await library.sync(); expect(info(library.syncConfig()).status).toBe("on"); expect(notes()).toContain("late");
+  on("New"); const was = lies(); expect(await st.run("storage.relaySync", { relay, code: `${code}x`, join: true })).toMatch(/^✗ No other device was found/); expect(library.syncConfig()).toBeNull(); expect(lies()).toBe(was);
+  expect(await st.run("storage.relaySync", { relay, code, join: true })).toMatch(/approve this one/); expect(library.vaultCode()).toBe(code);
+});
+it("a device that an earlier version left under a mistyped code can start over from there", async () => {
+  await start("relay"); await comeOver({ relay, code: `lost-${n}-code` }).catch(() => undefined); const p = screen(); await p.tap("Lost a device? Start over"); await p.tap("Tablet", "checkbox"); await p.tap("Start over");
+  await vi.waitFor(() => expect(startingOver()).toMatchObject({ first: true, step: "devices" }), 5000); await tick(); await library.sync(); expect(notes()).toEqual(["Mac", "Phone", "Tablet"]);
 });
 it("a device that never synced has no such button", () => { on("Alone"); expect(over().lost).toEqual([]); expect(screen().has("Lost a device? Start over")).toBe(false); });
 it("files that can't be fetched: named on the screen, nothing changed; Go on tries again, Go on without them goes on", async () => {

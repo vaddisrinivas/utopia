@@ -27,6 +27,13 @@ describe('release.sh', () => {
     const r = run('v9.9.9', '--dry'); expect(r.status).toBe(0); expect(r.stdout).toMatch(/PASS build[\s\S]*PASS mirror-dry/)
     expect(JSON.parse(readFileSync(join(R, 'state/v9.9.9.json'), 'utf8')).dry_sha).toBe(sh('git rev-parse HEAD').trim())
   })
+  it("what an earlier run's browser checks left in test-results/matrix is moved aside, not deleted, before the tests: test/features.test.ts would read it", () => {
+    const left = join(R, 'test-results/matrix'), leave = () => { mkdirSync(left, { recursive: true }); writeFileSync(join(left, 'web.jsonl'), 'an old record') }
+    env.REL_CMD_vitest = `[ ! -e ${left} ]`; writeFileSync(join(R, 'bin/mirror'), `#!/bin/bash\n[ ! -e ${left} ] || { echo "read an old record"; exit 1; }\n`)
+    leave(); const dry = run('v9.9.9', '--dry'); expect(dry.status, dry.stdout).toBe(0)
+    leave(); expect(run('v9.9.9', '--go').stdout).toContain('PASS mirror') // the send runs the tests again, after the rehearsal's browser checks
+    expect(sh('cat state/matrix-*/web.jsonl')).toBe('an old recordan old record')
+  })
   it('dry reports FAIL with first error and skips mirror', () => {
     env.REL_CMD_vitest = 'echo "Error: boom"; exit 1'; const r = run('v9.9.9', '--dry')
     expect(r.status).toBe(1); expect(r.stdout).toMatch(/FAIL vitest \(Error: boom\)/); expect(r.stdout).toMatch(/SKIP mirror-dry/)
@@ -159,6 +166,10 @@ describe('release.sh --web: web and phone updates, no tag, no installers', () =>
   it("builds the Mac's list with the deploy's own commands: other ones could give other files, and `catalog` needs a key this does not", () => {
     const cmd = /mac_\(\)[^\n]*REL_CMD_build:-([^}]*)\}/.exec(readFileSync(join(__dirname, '../scripts/release.sh'), 'utf8'))![1]!
     expect(cmd).toContain('expo export -p web'); expect(readFileSync(join(__dirname, '../.github/workflows/pages.yml'), 'utf8')).toContain(cmd)
+  })
+  it('builds what it signs without the Metro cache: it kept the last version number, so GitHub built other files and left the Mac list out (2.8.11)', () => {
+    const script = readFileSync(join(__dirname, '../scripts/release.sh'), 'utf8'), exports = script.split('\n').flatMap((l) => l.match(/expo export [^"&}]*/g) ?? [])
+    expect(exports).toHaveLength(2); for (const e of exports) expect(e).toMatch(/ -c( |$)/)
   })
   it('fails when a live file differs, and a re-run resumes at the live check', () => {
     const good = readFileSync(join(R, 'bin/curl'), 'utf8')

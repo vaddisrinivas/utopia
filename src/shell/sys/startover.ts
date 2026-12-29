@@ -21,6 +21,8 @@ import { afterwards, agreed, askLost, close, mayI, takeOut } from "./removal";
 type Out = { who: { id: string; name: string }[]; erase: boolean; removed?: true }; // the removal that belongs to it, until the new code is made
 const OUT = "utopia:overOut", out = () => readJson<Out | null>(OUT, null), drop = () => ls().removeItem(OUT);
 const cfg = () => library.syncConfig(), s = (v: unknown) => String(v ?? "").trim();
+/** Nothing is begun; or a version before 2.8.12 took a mistyped code, where nobody can be waited for. */
+const free = () => { const o = startingOver(); return !o || (!o.first && o.step === "sync"); }, lostOne = () => one(free() && !canRemove() && hasSynced() && (cfg() || library.folderAt()));
 type Left = ReturnType<typeof startOver>;
 /** What the copy on this device leaves out, in the backup's own words. */
 const leaves = (n: Left) => {
@@ -89,9 +91,9 @@ export const harm = () => {
 };
 provide("over", "Starting over with a new sync code: the step it is at, the devices still missing and what else to change; empty when there is none", () => {
   const o = startingOver();
-  if (!o) return { on: [], lost: one(!canRemove() && hasSynced() && (cfg() || library.folderAt())) };
+  if (!o) return { on: [], lost: lostOne() };
   const { step, first, missing, lacks } = o, early = step === "copy" || step === "code", lack = step === "code" && lacks.length > 0;
-  return { lost: [], on: [{
+  return { lost: lostOne(), on: [{
     title: w("Starting over with a new sync code"), since: w("Begun {when}. Not finished yet.", { when: ago(o.since) }), text: busy ? w("Working on it. This can take a minute or two.") : lack ? w("These files aren't on this device yet: {what}. A lost device may delete them where they are now. Connect this device and tap Go on to try again.", { what: lacks.map((x) => `${x.app} (${x.n})`).join(", ") }) : STEP[step](first),
     link: one(step === "devices", { url: link() }), missing: missing.map((d) => ({ id: d.id, text: w("{name} is still missing.", { name: d.name }), here: one(!canRemove(), { id: d.id }) })),
     paper: one(step === "paper"), next: busy ? [] : next(step), more: busy ? [] : [...one(lack, { id: "without", text: w("Go on without them") }), ...one(stuck(step), { id: "anyway", text: w("Go on without the connection") }), ...one(overCopy(), { id: "old", text: w("See the copy from before") }), ...one(early, { id: "stop", text: w("Don't start over") })],
@@ -125,7 +127,7 @@ export const startAnew = (relay: string, key: unknown): Promise<string> => does(
   return `${await onward(info(cfg()).devices.filter((d) => !d.me).map((d) => d.id))} ${w("Settings › Devices says what is left to do.")}`;
 })({});
 ops("over", {
-  lost: ["Where no list of devices is kept (device keys off, a Google account, a folder): open the question which devices the person keeps, before starting over. Changes nothing yet", "", () => { if (!startingOver() && !canRemove()) askLost(); }],
+  lost: ["Where no list of devices is kept (device keys off, a Google account, a folder): open the question which devices the person keeps, before starting over. Changes nothing yet", "", () => { if (free() && !canRemove()) askLost(); }],
   begin: ["Remove the device being asked about and start over with a new sync code: keeps a copy, removes, makes the code; with erase its data is erased there too", "erase?:boolean key?:string", does(async (a) => {
     if (a.erase === true) need("erase");
     const q = await agreed(a.key);

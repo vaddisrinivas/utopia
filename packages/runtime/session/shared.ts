@@ -18,8 +18,9 @@ import { log } from "@utopia/net/log";
 import { isNostr, nostrIo } from "./nostrPort";
 const fetch = netFetch("sync", { gate: "relays" });
 const spaces = new Map<string, ReturnType<typeof derive>>();
-/** A code's space; kept, as the key takes long to derive and a round may ask for several. */
+/** A code's space; kept, as the key takes long to derive and a round may ask for several, until a share moves or ends here or the device is erased (`forgetSpaces`). */
 export const space = (code: string) => spaces.get(code) ?? spaces.set(code, derive(code)).get(code)!;
+export const forgetSpaces = () => spaces.clear();
 
 /**
  * Live shared data (docs/roadmap/design/shared-data.md): one app's data shared between people through its own share code on the

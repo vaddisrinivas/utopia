@@ -29,6 +29,7 @@
  "test/aiedit.test.ts": [
   "habits"
  ],
+ "test/app-json.test.ts": "all",
  "test/app-keys.test.ts": [
   "habits"
  ],
@@ -554,6 +555,7 @@
  "test/one-search-box.test.ts": "all",
  "test/open-asks.test.tsx": "all",
  "test/open-at-entry.test.ts": [
+  "habits",
   "my-day"
  ],
  "test/open-running.test.ts": "all",
@@ -839,6 +841,9 @@
  "test/webfix-kit.test.tsx": "all",
  "test/whatsNew.test.ts": [
   "system/start"
+ ],
+ "test/where-data-is.test.ts": [
+  "habits"
  ],
  "test/wire1.test.ts": "all",
  "test/workspace-templates.test.tsx": "all",

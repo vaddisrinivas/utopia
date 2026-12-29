@@ -13,6 +13,15 @@ it("a notification on Android has the app's shape: with no icon named the system
 
 // Without its plugin the iPhone app has neither the background mode nor the task's name in Info.plist, and the system refuses every background run (packages/runner/background.ts).
 it("an iPhone may run Utopia in the background", () => expect(app.expo.plugins).toContain("expo-background-task"));
+// Expo starts JavaScript only when a scene connects: a run after iOS has ended Utopia has none (modules/utopia-device/ios/Background.swift).
+it("an iPhone woken in the background starts the code itself: without a view, once, and only over a store it can read", () => {
+  const read = (f: string) => readFileSync(new URL(`../modules/utopia-device/${f}`, import.meta.url), "utf8"), swift = read("ios/Background.swift");
+  expect(JSON.parse(read("expo-module.config.json")).apple.appDelegateSubscribers).toContain("UtopiaBackgroundStart");
+  expect(swift).toContain("var alone: Bool { !UIApplication.shared.connectedScenes.contains { $0 is UIWindowScene } }"); // CarPlay's scene has no view to wait for
+  expect(swift).toContain("guard alone, readable, let factory, !UtopiaHasHost(factory) else { return }");
+  expect(swift).toMatch(/didStartWithSuccess success: Bool\) \{\s+guard let factory, !UtopiaHasHost\(factory\) else \{ return \}\s+if alone \{ return UtopiaStartHost/); // opened by a person meanwhile: theirs
+  expect(read("ios/UtopiaDevice.podspec")).toMatch(/source_files = '\*\*\/\*\.\{h,mm,swift\}'/);
+});
 
 describe("expo-widgets iOS config", () => {
   it("every enum parameter and value has a non-empty string title/name", () => {

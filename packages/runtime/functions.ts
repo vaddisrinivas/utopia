@@ -1,6 +1,6 @@
 import { sinceWeekStart } from "@utopia/util/week";
 import { trimSlash } from "@utopia/util/url";
-import { pad2, utcDay, ymd } from "@utopia/util/date";
+import { ymd } from "@utopia/util/date";
 import { w } from "@utopia/util/say";
 import { clockOf, momentOf, nextAfter, step, type Unit } from "@utopia/util/recur";
 import { basicFunctions, evaluate, ExpressionError, ROOT_SCOPE, toBoolean, type A2uiFunction, type EvalContext } from "@utopia/a2ui";

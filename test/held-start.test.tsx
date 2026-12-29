@@ -8,12 +8,12 @@ import { CATALOG_ID } from "@utopia/runtime/package";
 import { parseV1 } from "./support/v1";
 vi.mock("@utopia/util/switches.json", () => import("./support/switchesOn")); // these features may ship switched off
 
-const did = vi.hoisted(() => ({ reload: vi.fn(async () => undefined), erase: vi.fn(async (): Promise<string[]> => []), search: vi.fn(async () => undefined), started: [] as string[], opening: null as Promise<void> | null }));
+const did = vi.hoisted(() => ({ reload: vi.fn(async () => undefined), erase: vi.fn(async (): Promise<string[]> => []), search: vi.fn(async () => undefined), started: [] as string[], updates: null as object | null, opening: null as Promise<void> | null }));
 vi.doMock("@utopia/sync/storage", async (orig) => ({ ...(await orig<object>()), openStorage: () => did.opening }));
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-notifications", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.doMock("expo-crypto", () => ({ getRandomValues: (a: Uint8Array) => a }));
 vi.doMock("expo-system-ui", () => ({ setBackgroundColorAsync: async () => undefined }));
-vi.doMock("expo", () => ({ requireOptionalNativeModule: () => null, reloadAppAsync: did.reload }));
+vi.doMock("expo", () => ({ requireOptionalNativeModule: (m: string) => (m === "ExpoUpdates" ? did.updates : null), reloadAppAsync: did.reload }));
 vi.doMock("expo-status-bar", () => ({ StatusBar: () => null, setStatusBarStyle: () => undefined }));
 vi.doMock("expo-router", () => ({
   router: { push: vi.fn(), replace: vi.fn(), back: vi.fn(), canGoBack: () => false, canDismiss: () => false }, usePathname: () => "/", useRootNavigationState: () => ({ key: "k" }), DefaultTheme: { colors: {} },
@@ -37,7 +37,7 @@ async function start(saved: Record<string, string> = {}) {
   return { library: (await import("@utopia/device/device")).library, manage: await import("@utopia/net/manage") };
 }
 const held = (h: object) => ({ "utopia:held": JSON.stringify({ by: "Asha's phone", at: 1, ...h }) });
-beforeEach(() => { localStorage.clear(); did.started.length = 0; did.opening = null; did.reload.mockClear(); did.search.mockClear(); did.erase.mockReset().mockResolvedValue([]); });
+beforeEach(() => { localStorage.clear(); did.started.length = 0; did.opening = null; did.updates = null; did.reload.mockClear(); did.search.mockClear(); did.erase.mockReset().mockResolvedValue([]); });
 afterEach(async () => {
   cleanup();
   await (await import("../packages/runtime/startersLoad")).loadStarters(); // still loading when the modules reset, it would land in a registry with no library
@@ -61,6 +61,29 @@ describe("a held device, from the start of the shell", () => {
     await act(async () => void manage.setHeld(null));
     await settle();
     expect(did.reload).toHaveBeenCalled();
+  });
+  it("a start after one that died: the waiting page stays until Utopia starts anew, never a Home that goes blank", async () => {
+    vi.doMock("expo-network", () => ({ getNetworkStateAsync: async () => ({ isConnected: true }), NetworkStateType: {}, addNetworkStateListener: () => ({ remove: () => undefined }) }));
+    vi.doMock("expo-updates", () => ({ checkForUpdateAsync: async () => ({ isAvailable: false }), latestContext: {} }));
+    did.updates = { isEnabled: true, isEmbeddedLaunch: false, runtimeVersion: "1", updateId: "u1" };
+    const seen: string[] = [], look = () => seen.push(screen.queryByTestId("screens") ? "Home" : (document.body.textContent ?? "").includes("Couldn't get") ? "failed" : "waits");
+    did.reload.mockImplementationOnce(async () => { look(); return new Promise<undefined>(() => undefined); }); // as on a phone: it takes a while, and nothing comes back
+    const eyes = new MutationObserver(look);
+    eyes.observe(document.body, { childList: true, subtree: true, characterData: true });
+    await start({ "utopia:up": "u1" });
+    await vi.waitFor(() => expect(did.reload).toHaveBeenCalledTimes(1));
+    await settle();
+    look();
+    eyes.disconnect();
+    expect(screen.getByText("Getting Utopia ready")).toBeTruthy();
+    expect([...new Set(seen)]).toEqual(["waits"]);
+  });
+  it("where starting anew fails, the shell opens", async () => {
+    did.reload.mockRejectedValueOnce(new Error("no"));
+    const { manage } = await start(held({}));
+    await act(async () => void manage.setHeld(null));
+    await settle();
+    expect(screen.getByTestId("screens")).toBeTruthy();
   });
   it("locked while running: the shell goes at once", async () => {
     const { manage } = await start();

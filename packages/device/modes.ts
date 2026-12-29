@@ -8,7 +8,7 @@ import { inWords } from "@utopia/util/say";
 import { adopt, approve } from "@utopia/net/guard";
 import { library } from "./device";
 import { osState, startOsModes, tellModes, type OsState } from "./osModes";
-import { ls } from "@utopia/util/store";
+import { ls, readJson } from "@utopia/util/store";
 import { fixedLook, ruled } from "@utopia/net/manage";
 import { heldBy, mayOpen } from "@utopia/net/rules";
 
@@ -34,13 +34,6 @@ type On = { id: string; by: string; at: number; theme?: string | null; was?: Rec
 const MODES = "utopia:modes", ON = "utopia:mode", THEME = "utopia:theme"; // THEME_KEY (renderer/theme.ts), not imported: this loads in tests and the background
 /** The Settings keys a mode may change (theme.ts, strings/index.ts). */
 const LOOKS = { density: "utopia:density", font: "utopia:font", textScale: "utopia:textScale", lang: "utopia:lang" } as const;
-const read = <T,>(k: string, d: T): T => {
-  try {
-    return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d;
-  } catch {
-    return d;
-  }
-};
 const DEFAULT_MODES: Mode[] = [
   { id: "work", name: "Work", icon: "💼" },
   { id: "sleep", name: "Sleep", icon: "🌙", quiet: true, theme: "dark" },
@@ -53,7 +46,7 @@ export const onMode = (f: () => void) => (heard.add(f), () => void heard.delete(
 const tell = () => heard.forEach((f) => f());
 
 export const modes = (): Mode[] => {
-  const m = read<unknown>(MODES, null);
+  const m = readJson<unknown>(MODES, null);
   return Array.isArray(m) ? (m as Mode[]).filter((x) => x && typeof x === "object" && typeof x.id === "string") : DEFAULT_MODES;
 };
 /** Adds or replaces a mode (by id; a new one gets an id), or removes it with `null`. */
@@ -73,7 +66,7 @@ export const modeOf = (said: unknown): Mode | undefined => {
   const bare = (x: string) => x.replace(/\s+mode$/, ""), x = bare(String(said ?? "").trim().toLowerCase());
   return x ? modeNamed(said) ?? modeNamed(x) ?? modes().find((m) => bare(m.name.toLowerCase()) === x) : undefined; // "Study mode" may be the name itself
 };
-const on = () => read<On | null>(ON, null);
+const on = () => readJson<On | null>(ON, null);
 export const activeMode = (): Mode | undefined => {
   const o = on();
   return o ? modes().find((m) => m.id === o.id) : undefined;

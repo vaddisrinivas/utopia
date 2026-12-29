@@ -2,7 +2,6 @@ import { nm, said } from "../strings/localize";
 // What a system app module (src/shell/sys/<id>.ts) provides, and the helpers they share.
 import { Platform } from "react-native";
 import type { JsonObject } from "@utopia/a2ui";
-import { library } from "@utopia/device/device";
 import { installed, resolveIcon } from "@utopia/device/home";
 import type { UtopiaPackage } from "@utopia/runtime/package";
 import { pref } from "../commands";

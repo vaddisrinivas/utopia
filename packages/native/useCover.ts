@@ -12,6 +12,8 @@ export type Cover = "" | "blank" | "auto" | "tap";
 /** The screens in front (one app can have two) whose words stay out of the app switcher. A phone takes its picture as the app is left, before a blank can be drawn, so it is told beforehand. */
 const kept = new Set<string>();
 const keepOut = (screen: string, on: boolean) => { if (on) kept.add(screen); else kept.delete(screen); driver.device()?.recents?.(kept.size > 0); };
+/** Android before 2.8.12 kept the mark over a reload, and up to Android 12 refused every screenshot then: said anew at each start, for the screens in front by now. */
+export const coverAtStart = () => keepOut("", false);
 /** Shuts an app's own lock when it is left or Utopia goes to the background, and a locked entry left on screen; the app keeps running underneath, so what was typed is there after the check. */
 export function useCover(id: string, rt: AppRuntime | null): Cover {
   const need = useSyncExternalStore(useCallback((f) => { const offs = [onOwn(f), library.onSave(f), library.onSynced(f)]; return () => offs.forEach((off) => off()); }, []), () => needsCheck(id), () => needsCheck(id));

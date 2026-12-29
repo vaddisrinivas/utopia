@@ -45,6 +45,20 @@ describe("a search box", () => {
     show([box({ label: "Name", value: P("/name") })], { name: "Ann" });
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
   });
+  it("a search box is known by its word in the person's language, wherever it stands in the line", async () => {
+    const { setLang } = await import("../src/shell/strings"), { w } = await import("../src/shell/strings/localize"), { loadWords } = await import("../src/shell/strings/tables"), { hook } = await import("@utopia/util/say"), was = hook.w;
+    try {
+      for (const lang of ["hi", "ja", "de"] as const) {
+        await loadWords(lang); setLang(lang); hook.w = w;
+        const label = w(lang === "de" ? "Find readings" : lang === "hi" ? "Search help" : "Search your apps"), name = w("Name");
+        show([box({ label }), box({ id: "n", label: name })]);
+        expect([label, name].map((l) => screen.getByLabelText(l).getAttribute("enterkeyhint")), lang).toEqual(["search", null]);
+        cleanup();
+      }
+    } finally { setLang(null); hook.w = was; }
+    show([box({ label: "Name of the search" })]);
+    expect(screen.getByLabelText("Name of the search").getAttribute("enterkeyhint")).toBeNull();
+  });
   it("names the phone keyboard's key: Search in a search box, Done where Enter does something, else the phone's own", () => {
     show([box(), box({ id: "g", label: "Add", onSubmit: { event: { name: "open" } } }), box({ id: "h", label: "Name" })]);
     expect(["Search tasks", "Add", "Name"].map((l) => screen.getByLabelText(l).getAttribute("enterkeyhint"))).toEqual(["search", "done", null]);

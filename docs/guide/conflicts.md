@@ -26,6 +26,8 @@ Tap **Compare and choose** on a conflict. You see both versions with the device 
 
 Your choice is a normal edit: it syncs to all your devices. **Settled recently** lists what you chose, each with **Undo**, which puts things back and reopens the conflict.
 
+**Many at once:** when two of your devices changed two or more entries of one app, the list also offers **Keep all from** each of them. It answers up to 100 entries in one tap, puts the other versions in that app's History first, and has one **Undo** until Utopia is closed or you use it again. Deleted entries, locked apps and shared apps are left for you to answer one by one.
+
 ## Locked apps
 
 An app with its own lock is put together when you unlock it: what each device added or changed stays, and only a field both changed is asked. Until then its data stays sealed, and Utopia shows no names from it. If you turn the lock off on one device while another still uses it, the app is locked again; unlock it and turn the lock off once more. Utopia never shows or sends a locked app's data to an AI.

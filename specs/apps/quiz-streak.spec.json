@@ -828,7 +828,9 @@
         }
        },
        "@accessibility": {
-        "label": "Answer"
+        "label": {
+         "@path": "/view/q/a/0"
+        }
        }
       },
       {
@@ -853,7 +855,9 @@
         }
        },
        "@accessibility": {
-        "label": "Answer"
+        "label": {
+         "@path": "/view/q/a/1"
+        }
        }
       },
       {
@@ -878,7 +882,9 @@
         }
        },
        "@accessibility": {
-        "label": "Answer"
+        "label": {
+         "@path": "/view/q/a/2"
+        }
        }
       },
       {
@@ -903,7 +909,9 @@
         }
        },
        "@accessibility": {
-        "label": "Answer"
+        "label": {
+         "@path": "/view/q/a/3"
+        }
        }
       },
       {

@@ -15,9 +15,9 @@ One tree, feature > subfeature > setting, read from the code (capabilities, comp
 | --- | --- |
 | Features | 11 |
 | Subfeatures | 202 |
-| Settings | 369 |
-| Rows a showcase app must use | 1123 |
-| Used by no showcase app | 993 |
+| Settings | 371 |
+| Rows a showcase app must use | 1126 |
+| Used by no showcase app | 996 |
 
 Showcase apps (found by app id): workspace (6 files), fitness (6 files), food (5 files), party-game (4 files), home-finder (3 files), ar-sports (4 files), media-studio (4 files), automations (4 files), live-hub (4 files), echo-game (1 file).
 
@@ -249,8 +249,9 @@ What is still to settle between devices, and what was settled lately;. Used by: 
 
 | Row | What | Values | iPhone | Android | Tablet | Mac | Windows | Web | Watch | Android TV | Car | Used by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `keepAll` | Keep one device's version in the questions listed that are still open, all of one app; (by, ids) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 | `review` | Open the comparison of one conflict (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
-| `undo` | Take back a settled conflict; (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
+| `undo` | Take back a settled conflict, or several (ids with a space between); (id) |  | N | N | N | W | W | W | **M** | N | **M** |  |
 
 ### connections
 
@@ -2567,6 +2568,7 @@ Where your apps and data live. Used by: none.
 | `connector` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `routes` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `newCode` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `oldCode` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `joinSync` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `relaySync` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `pair` |  |  | N | N | N | N | N | N | · | N | · |  |
@@ -2608,6 +2610,7 @@ Where your data is, and why it is waiting. Used by: none.
 | `check` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `copy` |  |  | N | N | N | N | N | N | · | N | · |  |
 | `conflicts` |  |  | N | N | N | N | N | N | · | N | · |  |
+| `backup` |  |  | N | N | N | N | N | N | · | N | · |  |
 
 ### sync / Backup
 

@@ -8,7 +8,7 @@ import { log } from "@utopia/net/log";
 import { copyKv } from "@utopia/sync/applock";
 import { httpMail, roomOf } from "@utopia/sync/live";
 import { decodeAsk, watchDone, type WatchAsk } from "./watch";
-import { watchGlanceAlso } from "./watchLink";
+import { linkAgain, linkOnce, linkSend, watchGlanceAlso } from "./watchLink";
 import { code, decodePair, openFromWatch, pair, pairing, toWatch, type Paired } from "./watchmail";
 import { fromParts, fromWatch as syncFromWatch, toDeliver, toWatch as syncToWatch, type Io } from "./watchsync";
 import { outbox, readSync, syncStatus } from "@utopia/runtime/watchSync";
@@ -46,7 +46,7 @@ const cleared = new Set<string>(); // the apps whose older copy was taken off th
 
 /** One letter to the watch, both ways it can be reached: the watch link (kept per type, so a watch that wakes up later reads the last) and the relay's mailbox (when paired). True when the mailbox took it, or with none when the link didn't refuse it. */
 async function tell(p: Paired | null, letter: string, link: boolean) {
-  const went = !link || mod?.send(letter) !== false;
+  const went = !link || linkSend(letter) !== false;
   if (!p) { refused ||= !went; return went; }
   try { const m = mailOf(p); await m.make(); await m.post(p.id, "h", toWatch(p, letter)); return true; } catch { return false; }
 }
@@ -73,7 +73,7 @@ async function run() {
     if (!out) { queue.sent(app, n); continue; } // no data here, or none it may have
     // the link repeats what it holds with each glance: an older copy must not follow data that went in parts. A letter with no data takes its place
     if (!out.big) cleared.delete(app);
-    else if (p && !cleared.has(app) && mod?.send(JSON.stringify({ v: 1, t: "sync", app })) !== false) cleared.add(app);
+    else if (p && !cleared.has(app) && linkSend(JSON.stringify({ v: 1, t: "sync", app })) !== false) cleared.add(app);
     let ok = out.letters.length > 0;
     for (const l of out.letters) if (!(ok = await tell(p, l, !out.big) && ok)) break; // parts go by the relay only (the link keeps one entry per type)
     if (ok && !out.big) queue.sent(app, n); // one letter: sent. Parts: cleared when the watch acknowledges them
@@ -103,7 +103,7 @@ function fromWire(text: string) {
   }
   if (t === "unpair") { // the room names the pairing: a late letter ends no newer one
     const p = paired();
-    if (p && JSON.parse(text).room === roomOf(code(p))) { kept = null; setSecret("watch", ""); mod?.send('{"v":1,"t":"mailbox"}'); }
+    if (p && JSON.parse(text).room === roomOf(code(p))) { kept = null; setSecret("watch", ""); linkOnce('{"v":1,"t":"mailbox"}'); }
     return true;
   }
   const s = readSync(text);
@@ -120,7 +120,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
   const saved = library.onSave((id) => { if (carried().some((a) => a.utopia.id === id)) { queue.mark(id); void deliver(); } }); // an app's change here goes to the watch
   const all = () => { carried().forEach((a) => queue.mark(a.utopia.id)); void deliver(); };
   let said: string | undefined; // the pairing this phone holds, for a watch that came from another phone: it goes back to its own copy of each app
-  const say = () => { const p = paired(), room = p ? roomOf(code(p)) : ""; if (room !== said && !heldBy() && mod.send(JSON.stringify({ v: 1, t: "paired", room })) !== false) said = room; };
+  const say = () => { const p = paired(), room = p ? roomOf(code(p)) : ""; if (room !== said && !heldBy() && linkSend(JSON.stringify({ v: 1, t: "paired", room })) !== false) said = room; };
   const take = (json: string) => {
     if (!ls().getItem(HEARD)) ls().setItem(HEARD, "1");
     if (fromWire(json)) return void deliver();
@@ -130,7 +130,7 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
     kept = p;
     after = 0;
     setSecret("watch", JSON.stringify(p));
-    mod.send(pairing(p));
+    linkOnce(pairing(p));
     say();
     all(); // a watch just paired has nothing yet
   };
@@ -141,11 +141,12 @@ export function startWatchMail(answer: (a: WatchAsk) => Promise<string>) {
     const a = decodeAsk(json);
     if (!a) return take(json);
     const text = await answer(a);
-    mod.send(watchDone(a.id, text));
+    linkOnce(watchDone(a.id, text));
   })).then(() => mod.forget?.(held.length), (e) => log("", "workflow", `couldn't take what the watch sent: ${String(e)}`));
   all(); // the link's own copy starts empty with the app and its first letter replaces what waited there: everything goes again (joining twice changes nothing)
   void (async () => {
     while (alive) {
+      if (!heldBy()) linkAgain();
       say();
       const p = paired();
       if (!p) { if (refused) await deliver(); await sleep(5000); continue; }

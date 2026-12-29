@@ -40,6 +40,16 @@ it("a search result", async () => {
   await tap("find", "pick", { i: rows.find((r) => r.title === task.title)!.i });
   expect(await opened()).toEqual({ screen: "task", title: task.title });
 });
+it("a search result that is only a stored time says this device's day and time, without the end of the stored text", async () => {
+  const habits = parsePackage(JSON.parse(readFileSync("apps/habits.utopia.json", "utf8"))), at = new Date(2026, 11, 28, 14, 20, 5, 447);
+  library.install(habits); library.grant("habits"); library.save("habits", { ...initialData(habits), log: [{ id: "l1", at: at.toISOString(), kind: "done" }] } as never);
+  onTestFinished(() => void library.remove("habits"));
+  await SYSTEM.find.warm?.();
+  await SYSTEM.find.run!("find.type", { q: at.toISOString().slice(0, 16) }, {});
+  const titles = (SYSTEM.find.state!({}) as { rows: { title: string }[] }).rows.map((r) => r.title);
+  expect(titles).toContain("2026-12-28 14:20");
+  expect(titles.join()).not.toContain(".447Z");
+});
 it("a line of Coming up on Home", async () => {
   const { soon } = SYSTEM.start.mount!({}).feed as unknown as { soon: { id: string; text: string; entry?: string }[] };
   const line = soon.find((x) => x.text === task.title)!, button = JSON.stringify(SYSTEM.start.app).match(/\{"id":"soonBtn".*?"context":(\{.*?\}\})\}/)![1];

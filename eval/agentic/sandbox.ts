@@ -1,5 +1,5 @@
 // The agentic eval sandbox: a temp dir holding ONLY the files listed in FILES (data, not code), nothing else from the repo.
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,4 +19,3 @@ export function makeSandbox(src: Sources, v: Variant, root = tmpdir()): string {
 }
 export const listed = (dir: string) => readdirSync(dir).sort();
 export const read = (p: string) => readFileSync(p, "utf8");
-const ensure = (p: string) => mkdirSync(p, { recursive: true });

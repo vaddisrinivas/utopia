@@ -10,14 +10,13 @@ import { library } from "./device";
 import { isOurs } from "@utopia/util/libraryPort";
 import { widget as lines } from "./home";
 import { prepare, withoutDemo } from "@utopia/runtime/demoData";
-import { ls } from "@utopia/util/store";
+import { ls, readJson, readList } from "@utopia/util/store";
 import { log } from "@utopia/net/log";
 import { w } from "@utopia/util/say";
 
 export type { WidgetDef, WidgetSize, WidgetSource };
 /** Components a widget may use: display only, no embedding of pages, no scripts. */
 export const WIDGET_COMPONENTS = new Set(["Column", "Row", "List", "Text", "Stat", "Progress", "Ring", "Plot", "Chart", "Glyph", "Badge", "Heatmap", "Countdown", "Avatar", "Divider", "Section", "Button", "Image", "Icon", "Svg"]);
-const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 const put = (k: string, v: unknown) => ls().setItem(k, JSON.stringify(v));
 const SIZES = new Set<string>(WIDGET_SIZES);
 const ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -25,7 +24,7 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
 // --- grants: the person's read permission per (widget, app); none until given; revocable ---
 const GRANTS = "utopia:widget-grants";
 export const grants = {
-  all: (): Record<string, string[]> => read(GRANTS, {}),
+  all: (): Record<string, string[]> => readJson<Record<string, string[]> | null>(GRANTS, {}) ?? {},
   has: (widget: string, app: string) => (grants.all()[widget] ?? []).includes(app),
   set(widget: string, app: string, on: boolean) {
     const all = grants.all(), rest = (all[widget] ?? []).filter((a) => a !== app), next = on ? [...rest, app] : rest;
@@ -136,26 +135,26 @@ export function offers(apps: UtopiaPackage[] = library.all()): Offer[] {
 const CUSTOM = "utopia:widgets", HIST = "utopia:widgets:history";
 type Saved = WidgetDef & { rev?: number };
 export const custom = {
-  list: (): WidgetDef[] => read<Saved[]>(CUSTOM, []),
-  history: (id: string): Saved[] => read<Saved[]>(HIST, []).filter((w) => w.id === id),
+  list: (): WidgetDef[] => readList<Saved>(CUSTOM),
+  history: (id: string): Saved[] => readList<Saved>(HIST).filter((w) => w.id === id),
   /** Saves (a new one, or a new version of the same id); the old copy goes to history. Throws with plain words if it isn't valid. */
   save(w: unknown, granted: (app: string) => boolean = (a) => grants.has((w as WidgetDef)?.id, a)): WidgetDef {
     const c = checkWidget(w, { granted });
     if (!c.ok) throw new Error(c.text);
     const { sample: _preview, ...kept } = c.widget, all = custom.list() as Saved[], old = all.find((x) => x.id === c.widget.id), next: Saved = { ...kept, rev: (old?.rev ?? 0) + 1 };
-    if (old) put(HIST, [old, ...read<Saved[]>(HIST, [])].slice(0, 50));
+    if (old) put(HIST, [old, ...readList<Saved>(HIST)].slice(0, 50));
     put(CUSTOM, old ? all.map((x) => (x.id === next.id ? next : x)) : [...all, next]);
     return next;
   },
   remove(id: string) { // kept in history: removal can be undone
     const old = (custom.list() as Saved[]).find((x) => x.id === id);
-    if (old) { put(HIST, [old, ...read<Saved[]>(HIST, [])].slice(0, 50)); put(CUSTOM, custom.list().filter((x) => x.id !== id)); }
+    if (old) { put(HIST, [old, ...readList<Saved>(HIST)].slice(0, 50)); put(CUSTOM, custom.list().filter((x) => x.id !== id)); }
   },
 };
 
 /** An id for a new widget: one that was used, also by a removed one, would replace that widget and take over what it may read. */
 export const freeId = (id: string): string => {
-  const used = new Set([...read<Saved[]>(CUSTOM, []), ...read<Saved[]>(HIST, [])].map((w) => w.id));
+  const used = new Set([...readList<Saved>(CUSTOM), ...readList<Saved>(HIST)].map((w) => w.id));
   let n = 1;
   while (used.has(n > 1 ? `${id}-${n}` : id)) n++;
   return n > 1 ? `${id}-${n}` : id;

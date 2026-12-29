@@ -15,5 +15,8 @@ it.each([
   ["[bank.example](https://bank.example@evil.example)", "bank.example (evil.example)"],
   ["see https://www.bank.example/a now", "see https://www.bank.example/a now"],
   ["[bank.example](https://www.bank.example/login)", "bank.example"],
+  ["[https://bank.example](https:///evil.example/x)", "https://bank.example (evil.example)"], // a browser goes there however many slashes stand before it
+  ["[your bank](https:/evil.example)", "your bank (evil.example)"],
+  ["[your bank](https:evil.example)", "your bank (evil.example)"],
   ["[write to us](mailto:a@bank.example)", "write to us"],
 ])("%s", (text, says) => expect(shown(text)).toBe(says));

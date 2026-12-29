@@ -12,7 +12,7 @@ import { forgetApps, notIn, nowTheirs, staysIn } from "@utopia/net/manage";
 import { isWorkspaceList } from "@utopia/spec/gameEntry";
 import { isLocked } from "@utopia/sync/applock";
 import { UserError, w } from "@utopia/util/say";
-import { need } from "@utopia/util/switches";
+import { isOn, need } from "@utopia/util/switches";
 import { defaultRelay } from "./bundle";
 import { library, read, write } from "./device";
 import { ending, heardFirst } from "./managedRounds";
@@ -157,7 +157,7 @@ export const unskip = (ws: string, app: string) => mark(SKIP, `${ws}/${app}`);
 
 /** The owner hears which app somebody else took out. */
 function tellTaken(ws: string, me: string, out: Index["out"], name: string) {
-  for (const x of out) if (x.by !== me) library.note({ app: indexId(ws), key: `${indexId(ws)}/${x.id}`, title: w("{who} took {app} out of {name}", { who: nameIn(ws, x.by), app: x.name, name }), body: w("Everyone keeps their copy. You can put it back in Settings, Workspaces.") });
+  for (const x of out) if (x.by !== me) library.note({ app: indexId(ws), key: `${indexId(ws)}/${x.id}`, title: w("{who} took {app} out of {name}", { who: nameIn(ws, x.by), app: x.name, name }), body: isOn("workspaceShareAndHandOver") ? w("Everyone keeps their copy. You can put it back in Settings, Workspaces.") : w("Taken out. Everyone keeps their copy") });
 }
 /** What others put in that this device takes by itself: nothing it has under that id, left out, or never shares. */
 const arriving = (ws: string, apps: Index["apps"], held: string[]) => { const skipped = keyed(SKIP); return apps.filter((x) => !never(x.id) && !held.includes(x.id) && !library.get(x.id) && skipped[`${ws}/${x.id}`] === undefined).map((x) => x.id); };

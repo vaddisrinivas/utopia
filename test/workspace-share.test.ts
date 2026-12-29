@@ -127,6 +127,19 @@ describe("taking out, leaving, stopping", () => {
     team.putBack(f.id, "trips");
     expect(team.settle(f.index)).toEqual(["notes", "trips"]);
   });
+  it("the note about an app taken out names Settings only while it can be put back there", async () => {
+    const f = await family("notes", "trips"), switches = (await import("@utopia/util/switches.json")).default as Record<string, boolean>, said: string[] = [];
+    for (const is of [true, false]) {
+      on(f.a); switches.workspaceShareAndHandOver = is;
+      try {
+        library.change(f.index, () => ({ apps: [{ id: "notes", name: "notes", by: "ann", at: 1 }], out: [{ id: "trips", name: "trips", by: "ben", at: 1 }] }) as never);
+        store.delete("utopia:inbox"); team.settle(f.index);
+        said.push(library.inbox().find((x) => x.title.includes("took trips"))?.body ?? "nothing");
+        if (is) { team.putBack(f.id, "trips"); team.settle(f.index); }
+      } finally { switches.workspaceShareAndHandOver = true; }
+    }
+    expect(said).toEqual(["Everyone keeps their copy. You can put it back in Settings, Workspaces.", "Taken out. Everyone keeps their copy"]);
+  });
   it("leaving keeps the apps as own copies, and nothing of the list lies in Recently removed", async () => {
     const g = await family("notes"); on(g.a);
     await team.leave(g.id);

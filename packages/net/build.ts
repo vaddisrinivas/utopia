@@ -41,8 +41,6 @@ export const lower = (k: "fileKB" | "bridgeKB", stock: number) => Math.min(stock
 export const appAllowed = (id: string) => !manifest()?.apps || manifest()!.apps!.includes(id);
 
 export const hostOf = (u: string) => { try { return new URL(u.includes("://") ? u : `https://${u}`).hostname.toLowerCase(); } catch { return u.toLowerCase(); } };
-/** A host (or link) is listed when it equals an entry or is a subdomain of one; no list = any. */
-const within = (list: string[] | undefined, url: string) => !list || list.some((e) => { const h = hostOf(e), x = hostOf(url); return x === h || x.endsWith(`.${h}`); });
 /** The build's limits in the shape of an admin policy file (policy.ts), which applies them with its own: egress hosts, denied permissions, pinned relays and catalogs. */
 export const buildPolicy = (): { hosts?: string[]; deny?: string[]; relays?: string[]; sources?: string[] } => { const m = manifest(); return m ? { hosts: m.limits.egress, deny: m.controls.deny, relays: m.controls.relays, sources: m.controls.sources } : {}; };
 

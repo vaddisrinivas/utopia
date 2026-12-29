@@ -4,7 +4,6 @@ import { library } from "@utopia/device/device"; // the real one: watchTools lis
 import { checkFamily, dropFamily, familyOf } from "@utopia/runtime/toolload";
 import { CODE_TOOL, isToolApp, toolApps, toolInfo } from "@utopia/runtime/toolhost";
 import type { UtopiaPackage } from "@utopia/runtime/package";
-import { isDataTool } from "./toolData";
 import { log } from "@utopia/net/log";
 
 /** The tool ids in a `uses` list. */

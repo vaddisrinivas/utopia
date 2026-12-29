@@ -9,8 +9,8 @@ vi.mock("react-native", async (orig) => ({ ...(await orig<typeof import("react-n
 for (const m of ["expo-audio", "expo-battery", "expo-calendar/legacy", "expo-camera", "expo-clipboard", "expo-contacts/legacy", "expo-local-authentication", "expo-speech-recognition", "expo-document-picker", "expo-file-system", "expo-haptics", "expo-image-picker", "expo-location", "expo-sensors", "expo-sharing", "expo-speech"]) vi.doMock(m, () => ({}));
 vi.mock("@utopia/net/secrets", () => ({ secret: () => "", setSecret: () => undefined }));
 vi.doMock("expo-notifications", () => ({ setNotificationHandler: () => undefined, addNotificationResponseReceivedListener: () => ({ remove: () => undefined }), setNotificationCategoryAsync: async () => undefined }));
-const heard = vi.hoisted(() => ({ on: undefined as undefined | ((e: { url: string }) => void), first: "" }));
-vi.doMock("expo-linking", () => ({ getInitialURL: async () => heard.first, addEventListener: (_: string, f: (e: { url: string }) => void) => ((heard.on = f), { remove: () => undefined }) }));
+const heard = vi.hoisted(() => ({ on: undefined as undefined | ((e: { url: string }) => void), first: "" as string | null, expo: null as string | null }));
+vi.doMock("expo-linking", () => ({ getInitialURL: async () => heard.first, getLinkingURL: () => heard.expo, addEventListener: (_: string, f: (e: { url: string }) => void) => ((heard.on = f), { remove: () => undefined }) }));
 
 const mail = vi.hoisted(() => ({ asked: 0, give: (_: string[]) => undefined as void, fail: (_: Error) => undefined as void }));
 vi.doMock("@utopia/sync/shortcode", async (orig) => ({ ...(await orig<typeof import("@utopia/sync/shortcode")>()), shortMail: () => () => undefined, takeShort: () => new Promise<string[]>((give, fail) => Object.assign(mail, { give, fail, asked: mail.asked + 1 })) }));
@@ -30,6 +30,12 @@ const shown = async () => {
 };
 
 describe("/open on a phone", () => {
+  // modules/utopia-device/ios/Background.swift: React Native began without a view, so it knows no launch link; Expo keeps the one the scene came with
+  it("shows the app of the link that opened an iPhone's Utopia already running in the background", async () => {
+    Object.assign(heard, { first: null, expo: linkFor(app("todo-daily-focus")) });
+    expect(await shown()).toBe(app("todo-daily-focus").name);
+    heard.expo = null;
+  });
   // first in the file: no link tapped yet, so the screen waits for the launch URL, as after a cold start
   it("installs nothing once the person has left while the link was still being read", async () => {
     const replace = vi.mocked((await import("expo-router")).router.replace);

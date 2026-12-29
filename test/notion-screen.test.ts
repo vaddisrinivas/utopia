@@ -60,3 +60,15 @@ it("connects with a token, lists the pages, brings a ticked one in and sends an 
   expect(shows()).toMatchObject({ err: [], info: [{ text: "Done: new pages made in Notion" }] });
   expect(shows().links).toHaveLength(2);
 }, 20_000);
+
+it("a part that can't be loaded is told in the person's language, not in the browser's English", async () => {
+  vi.doMock("@utopia/blocks/notionApi", () => { throw new TypeError("Failed to fetch dynamically imported module: https://apps.test/_expo/notionApi.js"); });
+  vi.resetModules();
+  const { SYSTEM: fresh } = await import("../src/shell/sys/registry"), { setLang } = await import("../src/shell/strings"), { loadWords } = await import("../src/shell/strings/tables"), { w } = await import("../src/shell/strings/localize");
+  await loadWords("de"); setLang("de");
+  try {
+    await (fresh.notion.ops!.link as (a: object, p: object) => unknown)({ text: "x" }, {});
+    expect((fresh.notion.state!({}) as unknown as { err: { text: string }[] }).err[0]!.text).toBe(w("Can't connect. Check your internet connection and try again. Nothing was lost."));
+    expect(w("Can't connect. Check your internet connection and try again. Nothing was lost.")).toContain("Internet");
+  } finally { setLang(null); }
+});

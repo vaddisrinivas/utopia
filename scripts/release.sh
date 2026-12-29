@@ -27,6 +27,8 @@ HEAD_SHA=$(git rev-parse HEAD); VER=${TAG#v}
 [ "$(jq -r .version package.json)" = "$VER" ] || die "package.json version is not $VER"
 [ "$(jq -r .expo.version app.json)" = "$VER" ] || die "app.json version is not $VER"
 LOG=$S/logs-$TAG; mkdir -p "$LOG"; SUM=()
+# the browser checks of an earlier run (a --dry before its --web) leave records that test/features.test.ts reads: out of the way, kept beside the logs
+M=test-results/matrix; [ ! -e $M ] || { say "$M moved to $S"; mv $M "$S/matrix-$(date +%Y%m%d-%H%M%S)-$$"; }
 stage() { SUM+=("$1 $2${3:+ ($3)}"); }
 why() { rg -m1 -i 'error|fail' "$1" 2>/dev/null | cut -c1-120 || tail -1 "$1"; }
 
@@ -97,9 +99,9 @@ installed_fits() {
 }
 GH=${REL_CMD_gh:-gh}; CURL=${REL_CMD_curl:-curl}; U=${RELEASE_UPDATES_DIR:-$HOME/Projects/utopia-updates}; export EXPORT=$S/export-$TAG
 SRC=$HEAD_SHA; SRCDIR=. # what is exported and signed; --rollback changes both
-# built from what was published, without the keys, and without the tools a gate run left here
+# built from what was published, without the keys, and without the tools a gate run left here; -c here and in mac_: Metro's cache kept the last version number (2.8.11)
 clean_() { . scripts/gate-steps.sh; ! git fetch -q origin tools 2>/dev/null || gate_tools_clean FETCH_HEAD; }
-build_() { rm -rf "$EXPORT"; (cd "$SRCDIR" && bash -c "${REL_CMD_export:-EXPO_OFFLINE=1 CI=1 npx --no-install expo export --platform ios --platform android --no-bytecode --output-dir \"\$EXPORT\"}"); }
+build_() { rm -rf "$EXPORT"; (cd "$SRCDIR" && bash -c "${REL_CMD_export:-EXPO_OFFLINE=1 CI=1 npx --no-install expo export --platform ios --platform android --no-bytecode -c --output-dir \"\$EXPORT\"}"); }
 export_() { clean_; build_; }
 
 if [ "$MODE" = --rollback ]; then
@@ -200,7 +202,7 @@ if [ "$MODE" != --go ]; then
   # the Mac app's list of the web build (ADR 0174, 0203): without one that fits, a new Mac install never opens and the others get nothing new. Built and signed here,
   # where the key is, with pages.yml's own build commands; pages.yml puts it online only when GitHub built the very same files. A deploy without a new list takes the one
   # that is online away, so a release stops here; only a rollback goes on.
-  mac_() ( cd "$SRCDIR" && bash -c "${REL_CMD_build:-npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs}" && "${REL_CMD_wrapper:-$HOME/.codex/skills/agent-env/scripts/run-with-agent-env.sh}" bash -c 'k="$UTOPIA_UPDATE_KEYS_DIR/work/web.key"; env -i HOME="$HOME" PATH="$PATH" UTOPIA_SITE_KEY="$k" "$1" scripts/site-sign.mts dist 2>&1 | sed "s|$UTOPIA_UPDATE_KEYS_DIR|<keys>|g"; exit ${PIPESTATUS[0]}' _ "${REL_CMD_tsx:-node_modules/.bin/tsx}" 2>/dev/null && cp dist/site.json "$U/site.json" )
+  mac_() ( cd "$SRCDIR" && bash -c "${REL_CMD_build:-npm run -s build:editor && npx expo export -p web -c && node scripts/pwa.mjs && node scripts/pages.mjs}" && "${REL_CMD_wrapper:-$HOME/.codex/skills/agent-env/scripts/run-with-agent-env.sh}" bash -c 'k="$UTOPIA_UPDATE_KEYS_DIR/work/web.key"; env -i HOME="$HOME" PATH="$PATH" UTOPIA_SITE_KEY="$k" "$1" scripts/site-sign.mts dist 2>&1 | sed "s|$UTOPIA_UPDATE_KEYS_DIR|<keys>|g"; exit ${PIPESTATUS[0]}' _ "${REL_CMD_tsx:-node_modules/.bin/tsx}" 2>/dev/null && cp dist/site.json "$U/site.json" )
   step mac_list "sign the Mac app's list" mac_ || { [ "$MODE" = --rollback ] || fin "stopped at the Mac app's list, nothing deployed: see $LOG/mac_list.log; re-run $MODE resumes"
     stage WARN "Mac app" "no list signed: new Mac installs can't open until the next release"; }
   commit_() { git -C "$U" add -A -- ios-1 android-1 files kept.json $([ ! -f "$U/site.json" ] || echo site.json) && { git -C "$U" diff --cached --quiet || git -C "$U" commit -q -m "Signed updates $VER"; } && git -C "$U" push -q "$url" updates; }

@@ -113,14 +113,18 @@ function begun(r: Reminder, now: number) {
 }
 /** It is of an app a managed workspace brought: what the OS keeps goes into the phone's backup, out of an erase's reach. */
 const work = (r: Pick<Reminder, "app" | "run">) => workOf(r.app) || workOf(r.run?.app ?? "");
+/** Its button runs something in an app with a lock: what it asks for may hold that app's words, so outside Utopia it is only looked up (`act`). */
+const asks = (r: Pick<Reminder, "app" | "run">) => !!r.run && !work(r) && (isLocked(r.app) || isLocked(r.run.app ?? ""));
+/** The names the OS may hold one by: its `v`, with letters for what is kept back. */
+const named = (r: Reminder) => ["", "k", "r", "kr"].map((x) => r.v + x);
 /** What is said of a reminder: of a locked app, or outside Utopia of a managed workspace's, only that there is one. Its own `v`, so what the OS already holds is set again when a lock goes on or off. */
-export const veiled = (r: Reminder, inside = false): Reminder => (isLocked(r.app) || (!inside && work(r)) ? { ...r, title: library.get(r.app)?.name ?? w("Reminder"), body: w("Open it to see"), image: undefined, ...(work(r) && { run: undefined }), v: `${r.v}k` } : r);
+export const veiled = (r: Reminder, inside = false): Reminder => (isLocked(r.app) || (!inside && work(r)) ? { ...r, title: library.get(r.app)?.name ?? w("Reminder"), body: w("Open it to see"), image: undefined, ...(work(r) && { run: undefined }), v: `${r.v}k${asks(r) ? "r" : ""}` } : asks(r) ? { ...r, v: `${r.v}r` } : r);
 /** Whether the OS may hold it: not of an app this device's manager closed, and nothing on a device locked as lost. */
 const may = (r: Reminder) => (r.app === "utopia" ? !heldBy() : mayOpen(r.app));
 /** A phone not unlocked since it started can't say yet whether it asked a workspace's group: what the OS holds of those apps stays until it can, or an alarm is lost. */
 function waiting(list: Reminder[]) {
   const of = heardHere.unsure() && !heldBy() ? list.filter((r) => unasked(r.app)) : [];
-  return (id: string) => of.some((r) => id.startsWith(`utopia:${r.v}:`) || id.startsWith(`utopia:${r.v}k:`));
+  return (id: string) => of.some((r) => named(r).includes(id.split(":")[1]!));
 }
 /** What the OS should hold for one reminder: a repeating trigger (one per weekday), else each coming time. */
 function slots(r0: Reminder, now: number): Slot[] {
@@ -167,7 +171,7 @@ const phone: Holder = {
   ids: async () => (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancel: (id) => Notifications.cancelScheduledNotificationAsync(id),
   add: async (s) => Notifications.scheduleNotificationAsync({ identifier: s.id, trigger: s.trigger,
-    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: work(s.r) || isLocked(s.r.app) ? s.r.v : s.r.id, title: s.r.title, body: s.r.body, run: s.r.run, done: s.r.done, log: s.r.log, urgency: s.r.urgency, ...(!work(s.r) && { item: s.r.item }) } } } }),
+    content: { title: s.r.title, body: s.r.body, ...(s.r.image?.startsWith("file:") && { attachments: [{ identifier: "picture", url: s.r.image, type: "public.png" }] }), categoryIdentifier: await category(s.r), data: { app: s.r.app, remind: { app: s.r.app, id: work(s.r) || isLocked(s.r.app) ? s.r.v : s.r.id, title: s.r.title, body: s.r.body, ...(asks(s.r) ? { asks: true } : { run: s.r.run }), done: s.r.done, log: s.r.log, urgency: s.r.urgency, ...(!work(s.r) && { item: s.r.item }) } } } }),
 };
 const shellHolder = (m: Desktop): Holder => ({
   allow: () => m.call("notify", { ask: true }),
@@ -196,7 +200,7 @@ export function plan(): Promise<void> {
     const zone = here(), moved = list.filter((r) => r.wall && r.wall.in !== zone);
     // and so is everything once Android's exact alarms are switched on: what it already holds would stay inexact
     const late = Platform.OS === "android" && ls().getItem(SAID) === "1" && (await Notifications.getExactAlarmPermissionsAsync().catch(() => ({ granted: false }))).granted;
-    for (const i of have) if (late || moved.some((r) => i.startsWith(`utopia:${r.v}:`))) { await os.cancel(i); have.delete(i); }
+    for (const i of have) if (late || moved.some((r) => named(r).includes(i.split(":")[1]!))) { await os.cancel(i); have.delete(i); }
     if (late) ls().setItem(SAID, "on");
     for (const i of have) if (!ids.has(i)) await os.cancel(i);
     for (const s of want) if (!have.has(s.id)) await os.add(s);
@@ -217,7 +221,7 @@ export function due(now = Date.now()): Reminder[] {
     times.slice(-10).forEach((t) => inbox({ app: r.app, title: say.title, body: say.body, key: `${r.app}/${r.id}`, src: { kind: "reminder", id: r.id, due: t, ...(r.repeat && { repeat: Array.isArray(r.repeat) ? "weekdays" : r.repeat }) }, expires: t + NOTICE_DAYS * DAY, ...(r.urgency === "low" && { info: true }) }, t));
     hit.push(veiled(r));
     const next = after(r, now);
-    if (next === undefined && (isLocked(r.app) || work(r))) rang.push({ ...r, rang: now });
+    if (next === undefined && (isLocked(r.app) || work(r) || asks(r))) rang.push({ ...r, rang: now });
     return next === undefined ? [] : [{ ...r, at: next }];
   });
   if (hit.length || stored().some((r) => r.rang && r.rang <= now - DAY)) save(keep, rang); // also when only a kept word's day is over
@@ -366,7 +370,7 @@ export async function category(r: Buttons): Promise<string> {
   return !r.run ? REMIND : (await import("@utopia/device/voice")).names(r.run).destructive ? SURE : RUN;
 }
 
-type Remind = Pick<Reminder, "app" | "id" | "title" | "body" | "item"> & Buttons;
+type Remind = Pick<Reminder, "app" | "id" | "title" | "body" | "item"> & Buttons & { /** its request is kept here, not in the notification */ asks?: true };
 /** What a button asks for, as a voice request run as a tap here; null when there is nothing to run (Done on a plain reminder). */
 export function askFor(button: string, r: Remind, said = ""): VoiceAsk | null {
   if (button === "run") return r.run ?? null;
@@ -378,7 +382,10 @@ export function askFor(button: string, r: Remind, said = ""): VoiceAsk | null {
 
 /** Sets it again in 10 minutes; whether it stands. With its own words where they are still here: a locked app's notification says only that there is one. */
 /** The reminder itself, as Utopia keeps it: a workspace's and a locked app's is named by its `v` outside Utopia, since an app may put words in an id. */
-const kept = (r: Remind) => { const its = (x: Reminder) => x.app === r.app && (x.id === r.id || `${x.v}k` === r.id); return reminders().find(its) ?? rung().findLast(its); };
+const kept = (r: Remind) => { const its = (x: Reminder) => x.app === r.app && (x.id === r.id || named(x).includes(r.id)); return reminders().find(its) ?? rung().findLast(its); };
+const whole = (r?: Remind) => (r?.asks ? { ...r, run: kept(r)?.run } : r);
+/** Nothing to run: the app is offered instead. Log of a workspace's (its title is the app's name here), or a request not kept any more (it rang a day ago, or was taken back). */
+const saidInstead = (r: Remind, b: string) => (b === "log" ? !!workOf(r.app) : !!r.asks && !r.run) && (tell(b === "log" ? "" : w("Open it to see"), library.get(r.app) ? `app/${r.app}` : "", r.app), true);
 async function snoozed(r: Remind): Promise<boolean> {
   const was = kept(r), id = `${r.id}~snooze`;
   const full = { ...r, ...(was && { title: was.title, body: was.body }), ...(was?.item && { item: was.item }) };
@@ -401,7 +408,7 @@ function at(to: To, r: Remind | undefined, date: number, show: (path: string) =>
  * confirm screen) opens through `show`; a failure is said in a new notification, since Utopia may be in the background. Phones only.
  */
 async function act(res: Notifications.NotificationResponse, show: (path: string) => void, said: (d: VoiceDone) => void) {
-  const c = res.notification.request.content, r = (c.data as { remind?: Remind } | null)?.remind, b = res.actionIdentifier;
+  const c = res.notification.request.content, r = whole((c.data as { remind?: Remind } | null)?.remind), b = res.actionIdentifier;
   if (b === Notifications.DEFAULT_ACTION_IDENTIFIER) return at(c.data as To, r, res.notification.date, show);
   void Notifications.dismissNotificationAsync(res.notification.request.identifier).catch(() => undefined);
   if (!r) return;
@@ -410,7 +417,7 @@ async function act(res: Notifications.NotificationResponse, show: (path: string)
     inbox({ app: r.app, title: r.title, body: r.body, key: `${r.app}/${r.id}`, expires: Date.now() + NOTICE_DAYS * DAY }, Date.now()); // not set: the reminder itself comes back now, never nothing
     return void Notifications.scheduleNotificationAsync({ content: { title: r.title, body: r.body, categoryIdentifier: await category(r), data: c.data ?? {} }, trigger: null }).catch(lost("notification not shown"));
   }
-  if (b === "log" && workOf(r.app)) return tell("", `app/${r.app}`, r.app); // its title is the app's name here, nothing to log
+  if (saidInstead(r, b)) return;
   const ask = askFor(b, r, res.userText);
   if (!ask) return;
   const d: VoiceDone = await (await import("@utopia/device/voice")).voice(ask, true).catch((e: Error) => ({ ok: false, text: e.message }));

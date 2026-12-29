@@ -10,17 +10,16 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import { UserError } from "@utopia/util/say";
 import { LIMITS, bytesOf } from "@utopia/spec/src/format";
 import { isObj } from "@utopia/util/obj";
-import { ls } from "@utopia/util/store";
+import { ls, readJson } from "@utopia/util/store";
 import { saveFailed } from "./failed";
 
 type Rec = Record<string, unknown>;
-const read = <T,>(k: string, d: T): T => { const raw = ls().getItem(k); if (raw == null) return d; try { return JSON.parse(raw) as T; } catch { return d; } };
 
 // ---- 1. needs and approval ----
 const COSMETIC = ["name", "alias", "ui", "enabled", "device", "id", "from", "initial_state"]; // changing these needs no new approval
 /** Everything about a workflow that changes what it does, as a short hash. "" for one nested too deep to read: it is never approved. */
 export const fingerprint = (f: Rec): string => { try { return shaHex(new TextEncoder().encode(JSON.stringify(strip(f))), 16); } catch { return ""; } };
-const agreed = (book: string, f: Rec) => { const fp = fingerprint(f); return !!fp && read<Book>(book, {})[String(f.id)] === fp; };
+const agreed = (book: string, f: Rec) => { const fp = fingerprint(f); return !!fp && readJson<Book>(book, {})[String(f.id)] === fp; };
 const strip = (v: unknown, top = true): unknown => Array.isArray(v) ? v.map((x) => strip(x, false)) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !(top && COSMETIC.includes(k))).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, strip(x, false)])) : v;
 
 const SEND = /(^|[._/-])(send|pay|charge|transfer|post|publish|tweet|email|sms|text|message|purchase|order|refund|delete|remove|erase|wipe|clear|reset|purge|discard(?!_?timer$)|empty_?(?:trash|bin))/i;
@@ -53,8 +52,8 @@ const booked = () => ls().getItem(OK) !== null;
 /** The person approved this workflow as it is now; `standing` also lets its irreversible steps run unasked. */
 export function approve(f: Rec, standing = false) {
   const id = String(f.id), fp = fingerprint(f);
-  ls().setItem(OK, JSON.stringify({ ...read<Book>(OK, {}), [id]: fp }));
-  if (standing && needs(f).irreversible.length) ls().setItem(STAND, JSON.stringify({ ...read<Book>(STAND, {}), [id]: fp }));
+  ls().setItem(OK, JSON.stringify({ ...readJson<Book>(OK, {}), [id]: fp }));
+  if (standing && needs(f).irreversible.length) ls().setItem(STAND, JSON.stringify({ ...readJson<Book>(STAND, {}), [id]: fp }));
 }
 /** Before the first approval here: every workflow already there is approved as it is, so nothing the person set up stops. One from outside still waits. `close`: the book is there from now on, even with nothing in it. */
 export function adopt(flows: Rec[], close = false) {
@@ -71,9 +70,9 @@ export const standing = (f: Rec) => agreed(STAND, f);
 /** Has it steps that can't be undone, with no standing approval for them (also when what counts as such grew since the person approved it)? They stop until the person approves. */
 export const withheld = (f: Rec) => !standing(f) && needs(f).irreversible.length > 0;
 /** The standing approvals the person can see: workflow ids that may send, pay, post or delete unasked. */
-export const standings = (): string[] => Object.keys(read<Book>(STAND, {}));
+export const standings = (): string[] => Object.keys(readJson<Book>(STAND, {}));
 export function revoke(id: string) {
-  for (const k of [STAND, OK]) { const b = read<Book>(k, {}); delete b[id]; ls().setItem(k, JSON.stringify(b)); }
+  for (const k of [STAND, OK]) { const b = readJson<Book>(k, {}); delete b[id]; ls().setItem(k, JSON.stringify(b)); }
 }
 const short = (s: string) => (s.length > 200 ? `${s.slice(0, 200)}… ${s.length - 200} more` : s);
 /** A name as it is, but blanks and letters from outside ASCII spelled out: two that look alike read differently. */
@@ -155,7 +154,7 @@ export function verifyHook(secret: string, text: string, now = Date.now(), arriv
   if (Math.abs(arrived - ts) > WINDOW || now - ts > HELD + WINDOW) return { ok: false, why: "too old" };
   if (sig !== sigOf(secret, ts, JSON.stringify(rest))) return { ok: false, why: "bad signature" };
   const disk = ls() as Storage | undefined; // a relay running a job has none: memory only, as before
-  const seen = (disk ? read(SIGS, taken) : taken).filter(([, t]) => now - t <= HELD + WINDOW);
+  const seen = (disk ? readJson(SIGS, taken) : taken).filter(([, t]) => now - t <= HELD + WINDOW);
   if (seen.some(([k]) => k === sig) || taken.some(([k]) => k === sig)) return { ok: false, why: "replayed" }; // `taken`: what a full store didn't keep
   taken = [...seen, [sig, ts] as [string, number]].slice(-5000);
   try { disk?.setItem(SIGS, JSON.stringify(taken)); } catch (e) { saveFailed(e); } // a full store must not lose the post: the banner says so

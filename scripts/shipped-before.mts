@@ -16,7 +16,7 @@ const git = (...a: string[]) => execFileSync("git", ["-C", root, ...a], { encodi
 const newer = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
 const json = (f: string) => JSON.parse(readFileSync(`${root}${f}`, "utf8")) as Record<string, unknown>;
 /** Given out without a tag: the last commit of that version on the public main. */
-const UNTAGGED: Record<string, string> = { "v2.8.5": "5fa9495c71ecdf40aa4248281305a5e45eaa0a94", "v2.8.9": "77bed5b21c4ffd335046d6b4cf34d76c783f9091" };
+const UNTAGGED: Record<string, string> = { "v2.8.5": "5fa9495c71ecdf40aa4248281305a5e45eaa0a94", "v2.8.9": "77bed5b21c4ffd335046d6b4cf34d76c783f9091", "v2.8.11": "98b17b5918581c33e143e3942a10b5c15d03bed9" };
 /** Where the files of each release up to `now` are, oldest first. A version with What's new notes (`noted`) that is in neither place throws: the apps nobody changed on its devices would count as the person's own, and stay old. */
 export function releasesOf(now: string, tags: string[], noted: string[], untagged = UNTAGGED): string[] {
   const at = new Map([...Object.entries(untagged), ...tags.filter((t) => /^v[\d.]+$/.test(t) && newer(t, now) < 0).map((t) => [t, t] as const)]);

@@ -55,13 +55,15 @@ const named = (b: Backup, c: { id: string; added: string[]; removed: string[]; c
 };
 
 /** The last backup, how its check went, and why the last automatic one failed. */
-const lastText = () => {
+export const lastText = () => {
   const p = plan(), proof = backupProof(), told = p.bad && new UserError(p.bad.msg, p.bad.values).message.split("\n")[0] === p.fail?.msg; // one reason, said once
   return (p.last ? t(p.last.verified && proof.state === "good" ? "backup.verified" : "backup.last", { when: when(p.last.at), to: p.last.to }) : t("backup.none")) + (p.fail && !told ? ` · ${t("backup.failed", { msg: p.fail.msg })}` : "") + (proof.said ? ` · ${proof.said}` : "");
 };
+/** What a backup made now would leave out, in words; "" when nothing. */
+export const leftOut = (made = makeBackup()) => [notInText(made), shutText(made)].filter(Boolean).join(" ");
 /** Settings › Backup: everything in one file, kept where you choose, by hand or daily or weekly; merged in or replacing what's here. Never keys, logins or the sync code. */
 provide("backup", "The backup plan (where, how often, sealed), the backups found there and the picked one to restore", () => {
-  const p = plan(), c = cloud(), name = c ? accountName(c) : "", made = makeBackup(), now = [notInText(made), shutText(made)].filter(Boolean).join(" "), gone = file && !file.past ? [comesShutText(file), notInText(file)].filter(Boolean).join(" ") : "";
+  const p = plan(), c = cloud(), name = c ? accountName(c) : "", made = makeBackup(), now = leftOut(made), gone = file && !file.past ? [comesShutText(file), notInText(file)].filter(Boolean).join(" ") : "";
   return {
     plan: one(!file, {}), // what a backup is made with; put away while one to restore is chosen, so the choice is what the screen shows
     targets: TARGETS.map((id) => ({

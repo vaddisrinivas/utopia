@@ -46,7 +46,7 @@ object Alarms {
     return c.timeInMillis
   }
 
-  fun set(c: Context, id: String, at: Long, title: String, days: List<Int>) {
+  @Synchronized fun set(c: Context, id: String, at: Long, title: String, days: List<Int>) {
     if (!allowed(c)) throw IllegalStateException("Turn on Alarms & reminders for Utopia in Settings")
     val clock = Calendar.getInstance().apply { timeInMillis = at }
     val o = JSONObject().put("title", title).put("at", at).put("hour", clock.get(Calendar.HOUR_OF_DAY)).put("minute", clock.get(Calendar.MINUTE)).put("days", JSONArray(days.filter { it in 1..7 }))
@@ -66,31 +66,35 @@ object Alarms {
     return true
   }
 
-  fun cancel(c: Context, id: String) {
+  @Synchronized fun cancel(c: Context, id: String) {
     manager(c).cancel(intent(c, id, null))
     keep(c, all(c).apply { remove(id) })
     stop(c, id)
   }
 
   /** Another title for one already set: read again when it rings. */
-  fun name(c: Context, id: String, title: String) { val all = all(c); all.optJSONObject(id)?.put("title", title)?.let { keep(c, all) } }
+  @Synchronized fun name(c: Context, id: String, title: String) { val all = all(c); all.optJSONObject(id)?.put("title", title)?.let { keep(c, all) } }
 
   fun ids(c: Context): List<String> = all(c).keys().asSequence().toList()
 
   /**
    * After a restart, an update, or a change of the clock or the time zone, the system's own list is empty or wrong. `lost`: at Utopia's start only those the system
-   * doesn't know, as after a move to another phone. One it knows is left alone: it may be about to ring.
+   * doesn't know, as after a move to another phone. One it knows is left alone: it may be about to ring. A single one whose time has just passed (the restart or the new
+   * time went over it) rings now: the system's own word for it would find nothing kept.
    */
-  fun restore(c: Context, lost: Boolean = false) {
+  @Synchronized fun restore(c: Context, lost: Boolean = false) {
     if (!allowed(c)) return
     val all = all(c)
-    for (id in all.keys().asSequence().toList()) if (!(lost && known(c, id)) && !schedule(c, id, all.getJSONObject(id))) all.remove(id)
+    val late = all.keys().asSequence().toList().filter { !(lost && known(c, it)) && !schedule(c, it, all.getJSONObject(it)) }
+    val (now, old) = late.partition { System.currentTimeMillis() - all.getJSONObject(it).getLong("at") < RINGS_FOR }
+    old.forEach(all::remove)
     keep(c, all)
+    now.forEach { ring(c, it) }
   }
 
   private fun known(c: Context, id: String) = PendingIntent.getBroadcast(c, 0, address(c, id, null), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE) != null
 
-  fun ring(c: Context, id: String) {
+  @Synchronized fun ring(c: Context, id: String) {
     val all = all(c)
     val o = all.optJSONObject(id) ?: return
     if (daysOf(o).isEmpty()) { all.remove(id); keep(c, all) } else if (allowed(c)) schedule(c, id, o)

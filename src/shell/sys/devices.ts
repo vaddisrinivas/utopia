@@ -11,6 +11,7 @@ import { answerMatch, approveDevice, askList, asks, doubt, loseAll, devices as d
 import { deviceName } from "@utopia/runtime/descriptor";
 import { heldOps, heldView } from "@utopia/sync/hold";
 import { readable } from "@utopia/sync/sealed";
+import { UserError } from "@utopia/util/say";
 import { isOn } from "@utopia/util/switches";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
@@ -58,6 +59,7 @@ ops("devices", {
   take: ["Take a group of held changes into your library", "id:string", safe((a) => held.take(s(a.id))), "string"],
   drop: ["Drop a group of held changes for good (asks once more first)", "id:string", safe((a) => held.drop(s(a.id))), "string"],
   recover: ["Recover on a new device with a recovery key", "relay?:string key:string anyway?:boolean", safe(async (a) => {
+    if (!s(a.key)) throw new UserError(w("Type your recovery key first."));
     const relay = s(a.relay) || cfg()?.relay || defaultRelay() || "nostr";
     mayTakeCode(""); // asked before the recovery puts this device on that list
     if (!(await mayMoveLocks())) return "";

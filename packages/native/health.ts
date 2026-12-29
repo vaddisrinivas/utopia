@@ -1,6 +1,6 @@
 // Health data beyond today's steps (native "health"): Health Connect on Android, HealthKit on iPhone and iPad, the same shapes from both.
 import type * as HealthConnect from "react-native-health-connect";
-import { pad2, ymd } from "@utopia/util/date";
+import { ymd } from "@utopia/util/date";
 import type * as HealthKit from "@kingstinct/react-native-healthkit";
 
 export const HEALTH_TYPES = ["steps", "distance", "sleep", "heartRate", "weight", "workouts", "activeEnergy"] as const;

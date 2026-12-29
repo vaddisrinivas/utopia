@@ -29,4 +29,5 @@ config.transformer.asyncRequireModulePath = require("path").join(__dirname, "scr
 // A phone's bundle, or one run for both, stays as it is.
 const asked = process.argv.flatMap((a, i, all) => (a === "-p" || a === "--platform" ? [all[i + 1]] : a.startsWith("--platform=") ? [a.slice(11)] : []));
 if (asked.length && asked.every((p) => p === "web")) config.transformer.minifierConfig = { ...config.transformer.minifierConfig, output: { ...config.transformer.minifierConfig?.output, ascii_only: false } };
+if (process.argv.includes("--no-bytecode")) config.transformerPath = require.resolve("./scripts/app-json.js"); // a live update (scripts/update.mts): app files as text to parse, not code to compile
 module.exports = config;

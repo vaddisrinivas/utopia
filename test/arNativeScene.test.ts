@@ -45,6 +45,8 @@ describe("what the native AR sources do with a scene", () => {
     expect(src(`${K}UtopiaArView.kt`)).toContain("p.step(dt) { it in bodyNodes }");
     expect(src(`${K}ArPhysics.kt`)).toMatch(/if \(it <= y\) floor = maxOf\(floor, it\)/);
   });
+  it("Android saves the room on the thread that draws it", () => expect(src(`${K}UtopiaArModule.kt`)).toContain("saveWorld() ?: false }.runOnQueue(Queues.MAIN)"));
+  it("the iPhone's room lets go of its sounds before the next scene brings its own", () => expect(readFileSync("modules/utopia-ar/ios/ArSpatialAudio.swift", "utf8")).toMatch(/engine\.stop\(\)\s*players\.values\.forEach\(engine\.detach\)[^\n]*\n\s*players = \[:\]; sources = \[:\]/));
   it("Android asks again while the phone's AR support is still being looked up", () => expect(src(`${K}UtopiaArModule.kt`)).toContain("if (!found.isTransient) break"));
 });
 

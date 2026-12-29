@@ -4,6 +4,7 @@ import { library } from "@utopia/util/libraryPort";
 import { actionName, allowed, type Ran } from "./ran";
 import { lockedApp } from "./soloLock";
 import { mayOpen } from "@utopia/net/rules";
+import { readJson, readList } from "@utopia/util/store";
 import { needsScreen, type UtopiaPackage } from "./package";
 
 /**
@@ -34,17 +35,10 @@ export function runLink(segments: string | string[] | undefined, query: Record<s
 
 // per-app switch "Links can run actions", off until you say so; and which actions you agreed to once
 const ON = (id: string) => `utopia:runLinks:${id}`, ASKED = "utopia:runAsked";
-const read = <T,>(k: string, d: T): T => {
-  try {
-    return (JSON.parse(globalThis.localStorage.getItem(k) ?? "null") as T) ?? d;
-  } catch {
-    return d;
-  }
-};
-export const linksOn = (id: string) => read<unknown>(ON(id), false) === true;
+export const linksOn = (id: string) => readJson<unknown>(ON(id), false) === true;
 export const setLinks = (id: string, on: boolean) => (on ? globalThis.localStorage.setItem(ON(id), "true") : globalThis.localStorage.removeItem(ON(id)));
-export const asked = (app: string, action: string) => read<string[]>(ASKED, []).includes(`${app}/${action}`);
-export const agree = (app: string, action: string) => void (asked(app, action) || globalThis.localStorage.setItem(ASKED, JSON.stringify([...read<string[]>(ASKED, []), `${app}/${action}`])));
+export const asked = (app: string, action: string) => readList<string>(ASKED).includes(`${app}/${action}`);
+export const agree = (app: string, action: string) => void (asked(app, action) || globalThis.localStorage.setItem(ASKED, JSON.stringify([...readList<string>(ASKED), `${app}/${action}`])));
 
 /**
  * Why this link may not run now, in plain words; "ask" the first time an action is run by link (agree() after you say yes); "" when it may.

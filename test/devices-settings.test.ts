@@ -29,6 +29,15 @@ it("Recover anyway is the recover action with the person's word; the first butto
   expect(JSON.stringify(p)).toContain('{"name":"recover","context":{"anyway":true}}');
 });
 
+it("Recover with the key asks for the key before this device's own check", async () => {
+  const start = await import("@utopia/device/startOver"), check = vi.spyOn(start, "mayMoveLocks").mockResolvedValue(false), s = scope(["devices", "devices.recover"], true);
+  expect(await s.run("devices.recover", { key: " " })).toBe("✗ Type your recovery key first.");
+  expect(check).not.toHaveBeenCalled();
+  await s.run("devices.recover", { key: "abcd" });
+  expect(check).toHaveBeenCalledTimes(1);
+  check.mockRestore();
+});
+
 it("changes held back are shown with the claimed name, looked into, taken into the library, or dropped on the second tap", async () => {
   const crdt = await import("@utopia/runtime/session/crdt"), { keepBack } = await import("@utopia/sync/hold");
   const s = scope(["devices", "devices.inside", "devices.take", "devices.drop"], true), now = () => (s.state().devices as { ended: { groups: { id: string; line: string }[] }[] }).ended[0]?.groups ?? [];

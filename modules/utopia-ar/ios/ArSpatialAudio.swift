@@ -109,6 +109,8 @@ final class ArSpatialAudio {
     away = false
     for p in players.values { p.stop() }
     engine.stop()
+    players.values.forEach(engine.detach) // the next scene brings its own
+    players = [:]; sources = [:]; skipped = []; scheduled = []
   }
 
   /// What the graph holds, as JSON, for a check without a speaker.

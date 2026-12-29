@@ -12,56 +12,56 @@
   "car"
  ],
  "matrix": {
-  "rows": 1286,
+  "rows": 1289,
   "columns": 9,
   "covered": 0,
-  "na": 1800,
-  "pending": 9774,
+  "na": 1804,
+  "pending": 9797,
   "perColumn": {
    "phoneIos": {
     "covered": 0,
     "na": 31,
-    "pending": 1255
+    "pending": 1258
    },
    "phoneAndroid": {
     "covered": 0,
     "na": 26,
-    "pending": 1260
+    "pending": 1263
    },
    "tablet": {
     "covered": 0,
     "na": 44,
-    "pending": 1242
+    "pending": 1245
    },
    "mac": {
     "covered": 0,
     "na": 40,
-    "pending": 1246
+    "pending": 1249
    },
    "windows": {
     "covered": 0,
     "na": 43,
-    "pending": 1243
+    "pending": 1246
    },
    "web": {
     "covered": 0,
     "na": 31,
-    "pending": 1255
+    "pending": 1258
    },
    "watch": {
     "covered": 0,
-    "na": 939,
-    "pending": 347
+    "na": 941,
+    "pending": 348
    },
    "androidTv": {
     "covered": 0,
     "na": 163,
-    "pending": 1123
+    "pending": 1126
    },
    "car": {
     "covered": 0,
-    "na": 483,
-    "pending": 803
+    "na": 485,
+    "pending": 804
    }
   },
   "undeclared": [
@@ -743,6 +743,13 @@
    "capability:conflicts on windows",
    "capability:conflicts on web",
    "capability:conflicts on androidTv",
+   "capability-op:conflicts.keepAll on phoneIos",
+   "capability-op:conflicts.keepAll on phoneAndroid",
+   "capability-op:conflicts.keepAll on tablet",
+   "capability-op:conflicts.keepAll on mac",
+   "capability-op:conflicts.keepAll on windows",
+   "capability-op:conflicts.keepAll on web",
+   "capability-op:conflicts.keepAll on androidTv",
    "capability-op:conflicts.review on phoneIos",
    "capability-op:conflicts.review on phoneAndroid",
    "capability-op:conflicts.review on tablet",
@@ -6299,6 +6306,13 @@
    "setting:storage.newCode on windows",
    "setting:storage.newCode on web",
    "setting:storage.newCode on androidTv",
+   "setting:storage.oldCode on phoneIos",
+   "setting:storage.oldCode on phoneAndroid",
+   "setting:storage.oldCode on tablet",
+   "setting:storage.oldCode on mac",
+   "setting:storage.oldCode on windows",
+   "setting:storage.oldCode on web",
+   "setting:storage.oldCode on androidTv",
    "setting:storage.joinSync on phoneIos",
    "setting:storage.joinSync on phoneAndroid",
    "setting:storage.joinSync on tablet",
@@ -6511,6 +6525,13 @@
    "setting:sync.conflicts on windows",
    "setting:sync.conflicts on web",
    "setting:sync.conflicts on androidTv",
+   "setting:sync.backup on phoneIos",
+   "setting:sync.backup on phoneAndroid",
+   "setting:sync.backup on tablet",
+   "setting:sync.backup on mac",
+   "setting:sync.backup on windows",
+   "setting:sync.backup on web",
+   "setting:sync.backup on androidTv",
    "settings-section:backup on windows",
    "settings-section:backup on androidTv",
    "setting:backup.save on phoneIos",
@@ -8507,7 +8528,7 @@
    "voice:car.quick on car"
   ],
   "orphanRefs": [],
-  "uncoveredRows": 1251
+  "uncoveredRows": 1254
  },
  "showcase": {
   "workspace": [
@@ -8575,9 +8596,9 @@
  "totals": {
   "features": 11,
   "subfeatures": 202,
-  "settings": 369,
-  "items": 1123,
-  "uncovered": 993
+  "settings": 371,
+  "items": 1126,
+  "uncovered": 996
  },
  "rows": [
   {
@@ -12266,6 +12287,43 @@
   {
    "feature": "Capabilities",
    "sub": "conflicts",
+   "leaf": "keepAll",
+   "kind": "capability-op",
+   "id": "conflicts.keepAll",
+   "about": "Keep one device's version in the questions listed that are still open, all of one app;",
+   "params": [
+    "by",
+    "ids"
+   ],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "web",
+    "windows": "web",
+    "web": "web",
+    "watch": "missing",
+    "androidTv": "native",
+    "car": "missing"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "pending",
+    "androidTv": "pending",
+    "car": "pending"
+   },
+   "proofBy": {},
+   "naWhy": {}
+  },
+  {
+   "feature": "Capabilities",
+   "sub": "conflicts",
    "leaf": "review",
    "kind": "capability-op",
    "id": "conflicts.review",
@@ -12305,7 +12363,7 @@
    "leaf": "undo",
    "kind": "capability-op",
    "id": "conflicts.undo",
-   "about": "Take back a settled conflict;",
+   "about": "Take back a settled conflict, or several (ids with a space between);",
    "params": [
     "id"
    ],
@@ -43207,6 +43265,43 @@
   {
    "feature": "Settings",
    "sub": "sync / Storage",
+   "leaf": "oldCode",
+   "kind": "setting",
+   "id": "storage.oldCode",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting storage.oldCode (first-class)",
+    "car": "no car surface for setting storage.oldCode (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Storage",
    "leaf": "joinSync",
    "kind": "setting",
    "id": "storage.joinSync",
@@ -44347,6 +44442,43 @@
    "naWhy": {
     "watch": "no watch surface for setting sync.conflicts (first-class)",
     "car": "no car surface for setting sync.conflicts (first-class)"
+   }
+  },
+  {
+   "feature": "Settings",
+   "sub": "sync / Sync",
+   "leaf": "backup",
+   "kind": "setting",
+   "id": "sync.backup",
+   "about": "",
+   "values": [],
+   "devices": {
+    "phoneIos": "native",
+    "phoneAndroid": "native",
+    "tablet": "native",
+    "mac": "native",
+    "windows": "native",
+    "web": "native",
+    "watch": "n/a",
+    "androidTv": "native",
+    "car": "n/a"
+   },
+   "usedBy": [],
+   "proof": {
+    "phoneIos": "pending",
+    "phoneAndroid": "pending",
+    "tablet": "pending",
+    "mac": "pending",
+    "windows": "pending",
+    "web": "pending",
+    "watch": "n/a",
+    "androidTv": "pending",
+    "car": "n/a"
+   },
+   "proofBy": {},
+   "naWhy": {
+    "watch": "no watch surface for setting sync.backup (first-class)",
+    "car": "no car surface for setting sync.backup (first-class)"
    }
   },
   {

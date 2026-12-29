@@ -17,7 +17,7 @@ import { UserError } from "@utopia/util/say";
 import { lazyApp } from "./kit";
 const app = lazyApp("notion");
 
-const notionApi = () => import("@utopia/blocks/notionApi"), bridge = () => import("@utopia/import/notionBridge"); // loaded at the first button here: no other screen needs them (ADR 0063)
+const lost = () => { throw new UserError("Can't connect. Check your internet connection and try again. Nothing was lost."); }, notionApi = () => import("@utopia/blocks/notionApi").catch(lost), bridge = () => import("@utopia/import/notionBridge").catch(lost); // loaded at the first button here: no other screen needs them (ADR 0063)
 const KEY = "notion", CLIENT = "notion.client"; // connector accounts: the token, and your OAuth client (id in `user`, secret in `token`)
 const web = isWeb();
 const s = (v: unknown) => String(v ?? "").trim(), one = <T,>(x: T | false | "" | undefined | null) => (x ? [x] : []);

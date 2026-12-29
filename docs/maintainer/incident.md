@@ -12,7 +12,7 @@ Utopia has no server of ours to page ([ADR 0003](../decisions/0003-local-first-n
 
 ## 2. Contain
 
-- **Bad app in the catalog**: remove or re-sign it in the catalog repo with `npm run publish:apps`. Devices pin the publisher, so a bad update still needs the signing key; if it is not signed by that key, devices refuse it.
+- **Bad app in the catalog**: put it right or remove it in `apps/`, sign the list into a checkout of the `apps` branch (`npx tsx scripts/publish.mts <that folder>`), push that branch, then run `pages.yml`. Phones carry the catalog inside and get it with `scripts/release.sh vX.Y.Z --fast`. (`npm run publish:apps` writes to `../utopia-apps`, not to the live list.) Devices pin the publisher, so a bad update still needs the signing key; if it is not signed by that key, devices refuse it.
 - **Bad release**: stop the rollout (store and Pages), do not tag more builds. Mark the release as withdrawn in its notes.
 - **Leaked publisher key** (`.utopia-key`): rotate and re-sign using [publisher keys](../guide/publisher-keys.md). Record the time of the leak.
 - **Leaked store or Apple credential**: revoke it in the store account first, then rotate the secret in CI.

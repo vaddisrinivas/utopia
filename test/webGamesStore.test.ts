@@ -25,7 +25,7 @@ const games = await import("../src/games/store");
 // the demo, with a large file made here (a real game's engine or pictures): it is fetched, hash-checked and kept like the rest
 const big = Buffer.alloc(750_000, "large game file ");
 const demo = JSON.parse(readFileSync("games/demo/entry.json", "utf8"));
-const files = new Map(parseEntry(demo).files.map((f) => [f.path, readFileSync(`games/demo/files/${f.path}`)])).set("big.js", big);
+const files = new Map(parseEntry(demo).files.map((f) => [f.path, readFileSync(f.path === "utopia-game.js" ? "src/games/utopia-game.js" : `games/demo/files/${f.path}`)])).set("big.js", big);
 demo.files.push({ path: "big.js", sha256: createHash("sha256").update(big).digest("hex"), bytes: big.length });
 const serve = (tamper?: string) => vi.fn(async (u: string) => {
   const path = decodeURIComponent(u.split(`${demo.commit}/`)[1]);

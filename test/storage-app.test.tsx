@@ -59,6 +59,24 @@ it("shows each place's panel and runs the relay's ops", async () => {
   expect(storage.state!({ only: "relay" })).toMatchObject({ whole: [], only: [{}] }); // the welcome's pair step
 });
 
+it("a code nobody was found under stays in its field with a way back beside it, and one tap puts the code in use there again", async () => {
+  const rt = new AppRuntime(parsePackage(storage.app, true), undefined, { sys: () => ({ ...common(), storage: storage.state!() as never }), native: async (k, a) => storage.ops![k.split(".")[2]]((a ?? {}) as never) }), d = () => rt.data as Record<string, unknown>, act = (name: string) => rt.onAction({ action: { name, context: {} } } as never);
+  localStorage.setItem("utopia:syncAt", "5"); const mine = library.vaultCode(), real = globalThis.fetch; globalThis.fetch = (async () => Response.json({ rev: 0, blob: null })) as never;
+  try { await rt.run([{ set: "/relay", to: "http://pi:8787" }, { set: "/code", to: "typed-wrong-1234" }], {}); await act("relaySync"); } finally { globalThis.fetch = real; localStorage.removeItem("utopia:syncAt"); }
+  expect(d().rstate).toMatch(/^✗ No other device was found under this sync code\. .*sync the other device first/); expect(d().rstate).not.toContain("typed-wrong"); expect([d().code, library.vaultCode()]).toEqual(["typed-wrong-1234", mine]); expect(storage.state!()).toMatchObject({ refused: [{}] });
+  await act("oldCode"); expect([d().code, d().rstate]).toEqual([mine, ""]); expect(storage.state!()).toMatchObject({ refused: [] });
+});
+
+it("Pair hands on the code in use, not a refused one still in the field, nor one typed and never looked at", async () => {
+  const mine = library.vaultCode(); library.setSync({ relay: "http://pi:8787", code: mine }); localStorage.setItem("utopia:syncAt", "5"); // before the screen opens: this device already syncs
+  const rt = new AppRuntime(parsePackage(storage.app, true), undefined, { sys: () => ({ ...common(), storage: storage.state!() as never }), native: async (k, a) => storage.ops![k.split(".")[2]]((a ?? {}) as never) }), d = () => rt.data as Record<string, unknown>, act = (name: string) => rt.onAction({ action: { name, context: {} } } as never);
+  const real = globalThis.fetch, qr = asLink(`utopia-sync:${JSON.stringify({ relay: "http://pi:8787", code: mine })}`, BRAND.domain); globalThis.fetch = (async () => Response.json({ rev: 0, blob: null })) as never;
+  try {
+    await rt.run([{ set: "/relay", to: "http://typo:8787" }, { set: "/code", to: "typed-wrong-1234" }], {}); await act("pairStart"); expect(d().pairText).toBe(qr);
+    await act("relaySync"); expect(d().rstate).toMatch(/^✗ No other device/); await act("pairStart"); expect([d().code, d().pairText]).toEqual(["typed-wrong-1234", qr]); await act("pair"); expect(d().pairText).toBe(qr);
+  } finally { globalThis.fetch = real; library.setSync(null); localStorage.removeItem("utopia:syncAt"); }
+});
+
 describe("trust wording and defaults (APPFIX4)", () => {
   it("a weak code is refused for the public relay before sync is set up; the default order has no nostr", async () => {
     const said = await storage.ops!.relaySync({ relay: "nostr", code: "abc" } as never);

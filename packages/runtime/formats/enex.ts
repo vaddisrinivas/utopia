@@ -9,8 +9,6 @@ import { LATIN1 } from "./apkg";
 import type { ImportRow } from "./formats";
 import { asList as arr, asObj as obj, asText as str } from "@utopia/util/obj";
 
-type Node = Record<string, unknown>;
-
 const note = new XMLParser({ htmlEntities: true, ignoreAttributes: false, parseTagValue: false, trimValues: false, cdataPropName: "#cdata", isArray: (n) => ["tag", "resource"].includes(n) });
 const body = new XMLParser({ htmlEntities: true, ignoreAttributes: false, attributeNamePrefix: "@_", preserveOrder: true, parseTagValue: false, trimValues: false });
 for (const [name, char] of LATIN1) body.addEntity(name, char);

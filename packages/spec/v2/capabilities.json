@@ -1882,6 +1882,29 @@
       "result": "string"
     },
     {
+      "name": "conflicts.keepAll",
+      "description": "Keep one device's version in the questions listed that are still open, all of one app; the other texts go to its History first",
+      "native": "sys.conflicts.keepAll",
+      "privileged": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "by": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "by",
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "result": "array"
+    },
+    {
       "name": "conflicts.review",
       "description": "Open the comparison of one conflict",
       "native": "sys.conflicts.review",
@@ -1901,7 +1924,7 @@
     },
     {
       "name": "conflicts.undo",
-      "description": "Take back a settled conflict; returns an error line if it cannot",
+      "description": "Take back a settled conflict, or several (ids with a space between); returns an error line if it cannot",
       "native": "sys.conflicts.undo",
       "privileged": true,
       "inputSchema": {

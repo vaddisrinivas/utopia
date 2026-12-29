@@ -20,10 +20,9 @@ import nextBills from "../../catalog/widgets/next-bills.widget.json";
 import quotes from "../../catalog/widgets/quote-of-the-day.widget.json";
 import spending from "../../catalog/widgets/spending-buckets.widget.json";
 import actions from "../../catalog/widgets/todays-actions.widget.json";
-import { ls } from "@utopia/util/store";
+import { ls, readList } from "@utopia/util/store";
 
 const KEY = "utopia:page", HIST = "utopia:page:history", SEEN = new Set<() => void>();
-const read = <T,>(k: string, d: T): T => { try { return (JSON.parse(ls().getItem(k) ?? "null") as T) ?? d; } catch { return d; } };
 
 export const templates = [focus, family, fitness, minimal, classic] as unknown as Template[];
 /** Widgets the catalog offers: a widget and the plain words for what it needs. `needs` are the apps it reads. */
@@ -38,17 +37,17 @@ export function defaultPage(): Page {
 }
 /** The page now: the stored one, else the default (not stored until the person changes something). */
 export const page = {
-  get: (): Page => { const s = ls().getItem(KEY); return s === null ? defaultPage() : clean(read<unknown>(KEY, [])); },
+  get: (): Page => { const s = ls().getItem(KEY); return s === null ? defaultPage() : clean(readList(KEY)); },
   stored: () => ls().getItem(KEY) !== null,
   /** Saves the page; the one it replaces goes to history (the last 20), so nothing is lost. */
   set(next: Page) {
     const before = page.get();
-    if (page.stored()) ls().setItem(HIST, JSON.stringify([{ at: Date.now(), page: before }, ...read<{ at: number; page: Page }[]>(HIST, [])].slice(0, 20)));
+    if (page.stored()) ls().setItem(HIST, JSON.stringify([{ at: Date.now(), page: before }, ...readList<{ at: number; page: Page }>(HIST)].slice(0, 20)));
     ls().setItem(KEY, JSON.stringify(clean(next)));
     library.syncSoon();
     SEEN.forEach((f) => f());
   },
-  history: () => read<{ at: number; page: Page }[]>(HIST, []),
+  history: () => readList<{ at: number; page: Page }>(HIST),
   /** Another device's copy arrives: merged in, never replacing a block. */
   take: (theirs: unknown) => page.set(merge(page.get(), clean(theirs))),
   /** Applies a template; `replace` keeps the replaced page in history. */

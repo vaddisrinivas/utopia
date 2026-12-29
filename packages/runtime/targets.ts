@@ -1,7 +1,7 @@
 // Where an app works best (`utopia.targets`; docs/decisions/0025-capability-manifests.md). Not set, it is worked out from the building blocks the app uses
 // (each block's `targets` in packages/capabilities/<name>/manifest.ts); what the app sets wins, field by field. Only ever a note: nothing here blocks install or open.
 import type { Device, Input, Targets, UtopiaPackage } from "@utopia/spec/src/format";
-import { capOf, specOf } from "@utopia/capabilities";
+import { capOf } from "@utopia/capabilities";
 import { thisDevice, type DeviceDescriptor } from "@utopia/runtime/descriptor";
 import { w } from "@utopia/util/say";
 import { isObj } from "@utopia/util/obj";

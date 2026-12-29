@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The phone controller (src/games/Controller.dom.tsx): after leaving, the strap is disconnected and no longer shown as connected.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import Controller from "../src/games/Controller.dom";
 
@@ -68,4 +69,14 @@ it("closing the page while the host has not answered leaves the game", async () 
   await act(async () => answer());
   late = undefined;
   expect(close).toHaveBeenCalledTimes(1);
+});
+
+it("keeps clear of the phone's camera and home line, and leaves the page's viewport as it was", () => {
+  const meta = document.head.appendChild(Object.assign(document.createElement("meta"), { name: "viewport", content: "width=device-width" }));
+  open();
+  expect(meta.content).toBe("width=device-width,viewport-fit=cover"); // without it iOS says every inset is 0
+  expect(renderToString(<Controller code="ABCDEFGH" relay="https://relay.test" />)).toMatch(/<main style="[^"]*padding:calc\(16px \+ env\(safe-area-inset-top\)\)/);
+  cleanup();
+  expect(meta.content).toBe("width=device-width");
+  meta.remove();
 });

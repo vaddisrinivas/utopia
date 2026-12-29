@@ -11,7 +11,7 @@ import { ROOT_SCOPE, evaluate } from "@utopia/a2ui/expressions";
 import { basicFunctions } from "@utopia/a2ui/functions";
 import { b64, basicAuth } from "@utopia/util/bytes";
 import { UNSURE, netFetch, notTaken, unsent, unsure as maybe, writing } from "@utopia/net/fetch";
-import type { Auth, Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
+import type { Connector, OAuth, Op, Sign } from "@utopia/spec/src/parts";
 import { isObj } from "@utopia/util/obj";
 import { UserError } from "@utopia/util/say";
 import { tryParse } from "@utopia/util/json";

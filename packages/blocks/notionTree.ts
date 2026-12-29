@@ -5,7 +5,6 @@ import { isObj } from "@utopia/util/obj";
 export { isObj } from "@utopia/util/obj";
 
 export type Rec = Record<string, unknown>;
-type Note = Rec & { id?: string; children?: Block[] };
 export type DbBlock = Block & { child_database: Rec & { title?: string; views?: Rec[]; database: Db; buttons?: Rec[]; automations?: Rec[] } };
 export const isDb = (b: unknown): b is DbBlock => isObj(b) && b.type === "child_database" && isObj(b.child_database) && isObj((b.child_database as Rec).database);
 export const isSynced = (b: unknown): b is Block & { synced_block: { synced_from: { block_id: string } | null } } => isObj(b) && b.type === "synced_block" && isObj(b.synced_block);

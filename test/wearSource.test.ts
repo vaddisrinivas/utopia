@@ -21,6 +21,15 @@ describe("wear alarms, timers and heart rate", () => {
     expect(declares("android.permission.RECEIVE_BOOT_COMPLETED")).toBe(true);
     expect(manifest).toContain("android.intent.action.BOOT_COMPLETED");
   });
+  it("and after a change of the time zone or the clock, at the same time of day (KeptTest.kt has the rule)", () => {
+    const rearm = /<receiver android:name="\.Rearm"[\s\S]*?<\/receiver>/.exec(manifest)![0];
+    for (const a of ["TIME_SET", "TIMEZONE_CHANGED"]) expect(rearm).toContain(`android.intent.action.${a}"`);
+    expect(kt("Ops")).toMatch(/fun rearm[\s\S]{0,250}ringsAt\(/);
+  });
+  it("runs a game's sensors only while the controller is on screen: the phone repeats its last session with every glance", () => {
+    expect(kt("Controller")).toMatch(/fun sensors\(from: Context\) \{\s*val ctx = from\.applicationContext[^\n]*\n\s*val live = live && open\n\s*val wantHr = wantHr && open\n/);
+    expect(kt("Controller")).toMatch(/fun stop\(ctx: Context\) \{\s*open = false\b/);
+  });
   it("asks for heart rate by the name Wear OS 6 knows, everywhere", () => {
     expect(declares("android.permission.health.READ_HEART_RATE")).toBe(true);
     for (const f of ["Today", "Controller", "Workout"]) expect(kt(f)).not.toContain("Manifest.permission.BODY_SENSORS");

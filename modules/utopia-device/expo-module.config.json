@@ -1,5 +1,5 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["UtopiaDeviceModule"], "appDelegateSubscribers": ["UtopiaSearchTap"] },
+  "apple": { "modules": ["UtopiaDeviceModule"], "appDelegateSubscribers": ["UtopiaSearchTap", "UtopiaBackgroundStart"] },
   "android": { "modules": ["expo.modules.utopiadevice.UtopiaDeviceModule"] }
 }

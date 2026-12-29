@@ -12,6 +12,8 @@ vi.doMock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() }, u
 vi.doMock("react-native-safe-area-context", () => ({ SafeAreaView: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 const changed: (() => void)[] = [];
 vi.doMock("@utopia/sync/storage", async (orig) => ({ ...(await orig<object>()), onChanged: (f: () => void) => (changed.push(f), () => undefined) }));
+const shut = { id: "" }; // the app a test locks
+vi.doMock("@utopia/runtime/shut", async (orig) => { const m = await orig<typeof import("@utopia/runtime/shut")>(); return { ...m, isShut: (id: string) => id === shut.id || m.isShut(id) }; });
 const disk = new Map<string, string>();
 Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => disk.get(k) ?? null, setItem: (k: string, v: string) => void disk.set(k, String(v)), removeItem: (k: string) => void disk.delete(k), clear: () => disk.clear(), key: (i: number) => [...disk.keys()][i] ?? null, get length() { return disk.size; } } });
 
@@ -83,6 +85,18 @@ describe("the note after Delete", () => {
     await a.tap("delete_row", { id: "b" });
     expect(a.rows("highlights").map((r) => r.id)).toEqual(["a", "b", "c"]);
     expect([note().includes("deleted"), undo()]).toEqual([false, null]);
+  });
+  it.each([["may only be read by now", "shareOf", "You can read"], ["was locked meanwhile", "lock", "is locked: unlock it first"]])("Undo in an app that %s says why, instead of nothing", async (_, how, why) => {
+    const a = await open(HL, { highlights: three });
+    await a.tap("delete_row", { id: "b" });
+    if (how === "lock") shut.id = HL;
+    else {
+      vi.spyOn(library, "shareOf").mockImplementation((id) => (id === HL ? { relay: "https://r.example", code: "c", app: HL, owner: "ann", role: "viewer", me: "ben", key: "01".repeat(32) } : null) as never);
+      vi.spyOn(library, "sharedBase").mockReturnValue({ members: { ben: { role: "viewer", key: "k" } } } as never);
+    }
+    try { await press(); } finally { shut.id = ""; }
+    expect(note()).toContain(why);
+    expect(a.rows("highlights").map((r) => r.id)).toEqual(["a", "c"]);
   });
   it("an entry another device deleted raises no note and no Undo here", async () => {
     const a = await open(HL, { highlights: three });

@@ -63,5 +63,15 @@
     { "icon": "magnify", "title": "Search goes to the entry", "text": "A result opens its app at the entry it found, and the empty search box offers your last three searches." },
     { "icon": "palette-outline", "title": "Twelve new themes", "text": "Choose one in Settings, Appearance." },
     { "icon": "undo-variant", "title": "More can be undone", "text": "Clearing the Inbox, archiving, unpinning and moving an app have an Undo." }
+  ],
+  "2.8.12": [
+    { "icon": "calendar-clock", "title": "Times are right on every page", "text": "A stored time is shown as your device's own day and time." },
+    { "icon": "home-outline", "title": "No blank Home after a restart", "text": "If Utopia had closed by itself, the next start showed Home and then a blank screen. Now it waits, then opens Home." },
+    { "icon": "magnify", "title": "The first Search is faster", "text": "On phones, the first Search or Discover no longer holds the screen for seconds." },
+    { "icon": "devices", "title": "Keep all from one device", "text": "When two of your devices changed many entries of one app, Conflicts can keep one device's version of them all, with one Undo." },
+    { "icon": "backup-restore", "title": "Your last backup, in Settings, Sync", "text": "It says when you last backed up, and what a backup leaves out." },
+    { "icon": "television", "title": "Menus on a TV are whole", "text": "The first row of a menu is no longer cut off at the left." },
+    { "icon": "cellphone", "title": "Back in Android's app switcher", "text": "Utopia could stay missing from the list of recent apps. It shows again." },
+    { "icon": "watch", "title": "More reaches your watch", "text": "On Android, data too large for one message to the watch was lost. It is sent again now." }
   ]
 }

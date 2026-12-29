@@ -21,6 +21,7 @@ import org.json.JSONObject
  */
 class UtopiaWatchModule : Module() {
   private val last = HashMap<String, String>()
+  private val MOST = 100_000
 
   override fun definition() = ModuleDefinition {
     Name("UtopiaWatch")
@@ -41,18 +42,25 @@ class UtopiaWatchModule : Module() {
       Tasks.await(Wearable.getDataClient(ctx).putDataItem(req.asPutDataRequest().setUrgent()))
       1
     }
+    // False: the letters together are more than one Data Layer item holds (100 KB; the system would refuse them later and tell nobody), so JS knows it did not go. The iPhone's end answers the same.
     Function("send") { json: String ->
-      val ctx = appContext.reactContext ?: return@Function
-      val o = runCatching { JSONObject(json) }.getOrNull() ?: return@Function
-      val t = o.optString("t").ifEmpty { return@Function }
+      val ctx = appContext.reactContext ?: return@Function true
+      val o = runCatching { JSONObject(json) }.getOrNull() ?: return@Function true
+      val t = o.optString("t").ifEmpty { return@Function true }
       last.remove("erase")
       File(ctx.filesDir, "watch-erased").delete() // it is being given something new
-      last[if (t == "sync") "sync:" + o.optString("app") else t] = json // an app's data is kept per app (ADR 0074)
+      val key = if (t == "sync") "sync:" + o.optString("app") else t // an app's data is kept per app (ADR 0074)
+      val before = last.put(key, json)
       val req = PutDataMapRequest.create("/utopia/watch/ctl").apply {
         last.forEach { (k, v) -> dataMap.putString(k, v) }
         dataMap.putLong("at", System.currentTimeMillis())
       }.asPutDataRequest().setUrgent()
+      if ((req.data?.size ?: 0) > MOST) {
+        if (before == null) last.remove(key) else last[key] = before
+        return@Function false
+      }
       runCatching { Wearable.getDataClient(ctx).putDataItem(req) }
+      true
     }
   }
 }

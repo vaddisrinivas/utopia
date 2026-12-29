@@ -67,7 +67,11 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
 pub fn on_menu<R: Runtime>(app: &AppHandle<R>, e: MenuEvent) {
     match e.id().as_ref() {
         "settings" => go(app, "/settings"),
-        "quit" => app.exit(0),
+        "quit" => { // what was typed and isn't saved yet is saved first, as on the Mac (desktop/mac/bridge.swift, settle)
+            if let Some(w) = app.get_webview_window("main") { let _ = w.eval("document.activeElement?.blur?.();document.dispatchEvent(new Event('visibilitychange'))"); }
+            let app = app.clone();
+            std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(1)); app.exit(0) });
+        }
         "reload" => { if let Some(w) = app.get_webview_window("main") { let _ = w.eval("location.reload()"); } }
         "zoom0" => zoom(app, 0.0),
         "zoomIn" => zoom(app, 0.1),

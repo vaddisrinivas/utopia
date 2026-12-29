@@ -68,11 +68,12 @@ object Ops {
 
   fun fired(ctx: Context, kind: String) = saved(ctx).edit().remove(kind).apply()
 
-  /** After a restart (or once exact alarms are allowed): sets again what has not rung; one missed by under an hour rings now. */
+  /** After a restart, a change of the clock or the time zone (or once exact alarms are allowed): sets again what has not rung; one missed by under an hour rings now. */
   fun rearm(ctx: Context) {
     for (kind in listOf("timer", "alarm")) {
-      val at = saved(ctx).getLong(kind, 0)
-      if (stillDue(at, System.currentTimeMillis())) arm(ctx, kind, at, saved(ctx).getInt("$kind.min", 0))
+      val now = System.currentTimeMillis()
+      val at = ringsAt(saved(ctx).getLong(kind, 0), if (kind == "alarm") saved(ctx).getInt("alarm.clock", -1) else -1, now)
+      if (stillDue(at, now)) arm(ctx, kind, at, saved(ctx).getInt("$kind.min", 0))
     }
   }
 
@@ -88,9 +89,10 @@ object Ops {
   private fun placed(ctx: Context, kind: String) = if (saved(ctx).getLong(kind, 0) > System.currentTimeMillis()) ", in place of the one before" else ""
 
   /** An alarm clock at the next hh:mm (today if it is still ahead, else tomorrow); it shows in the system's alarm indicator and offers Snooze and Stop. */
-  fun alarm(ctx: Context, hour: Int, minute: Int) {
+  fun alarm(ctx: Context, hour: Int, minute: Int, snooze: Boolean = false) {
     val at = nextAt(hour, minute, System.currentTimeMillis())
     val before = placed(ctx, "alarm")
+    saved(ctx).edit().putInt("alarm.clock", if (snooze) -1 else hour * 60 + minute).apply()
     if (arm(ctx, "alarm", at)) Phone.say(ctx, "Alarm %02d:%02d".format(hour, minute) + before)
     else {
       Phone.say(ctx, "Alarm %02d:%02d may ring late. Allow alarms for Utopia".format(hour, minute))
@@ -125,7 +127,7 @@ class TimerDone : BroadcastReceiver() {
       return
     }
     if (i.getBooleanExtra("stop", false)) return nm.cancel(2)
-    if (i.getBooleanExtra("snooze", false)) { nm.cancel(2); val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MINUTE, 9) }; return Ops.alarm(ctx, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) }
+    if (i.getBooleanExtra("snooze", false)) { nm.cancel(2); val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.MINUTE, 9) }; return Ops.alarm(ctx, c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE), snooze = true) }
     if (i.hasExtra("item")) { // an item's reminder from the phone: "Done" checks it off there
       nm.cancel(i.getIntExtra("id", 3))
       return Phone.ask(ctx, org.json.JSONObject().put("do", "check").put("app", i.getStringExtra("app")).put("item", i.getStringExtra("item")))
@@ -137,7 +139,7 @@ class TimerDone : BroadcastReceiver() {
   }
 }
 
-/** A restart drops what AlarmManager held: set it again. */
+/** A restart drops what AlarmManager held, and another time zone moves it: set it again. */
 class Rearm : BroadcastReceiver() {
   override fun onReceive(ctx: Context, i: Intent) = Ops.rearm(ctx)
 }

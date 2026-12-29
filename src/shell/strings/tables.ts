@@ -37,21 +37,24 @@ const SHELL: Record<string, () => Promise<{ default: unknown }>> = {
   kn: () => import("./table/kn.json"), mr: () => import("./table/mr.json"), ta: () => import("./table/ta.json"), te: () => import("./table/te.json"), id: () => import("./table/id.json"),
   ja: () => import("./table/ja.json"), pt: () => import("./table/pt.json"), ru: () => import("./table/ru.json"), zh: () => import("./table/zh.json"),
 };
+const KEPT = () => import("./as-written.json").then((m) => m.default as Words);
+/** `own` with the words language `l` keeps as in English (as-written.json: "*" or "de fr"), stored once for all of them. A translation in its own file wins. */
+export const withKept = (l: string, own: Words, kept: Words): Words => ({ ...Object.fromEntries(Object.keys(kept).filter((w) => w && (kept[w] === "*" || kept[w].split(" ").includes(l))).map((w) => [w, w])), ...own });
 const started = new Set<string>();
 /** Loads a language's own table and common words into its entry, once; true when this call did, so the caller redraws. English has none. Tests and scripts that read every table await them all first. */
 export const loadWords = (l: string): Promise<boolean> => {
   const f = WORDS[l];
   if (!f || started.has(l)) return Promise.resolve(false);
   started.add(l);
-  return Promise.all([f(), SHELL[l]()]).then(([m, t]) => { Object.assign(LANGUAGES[l as Lang][2], m.default); const { "": _end, ...own } = t.default as Record<string, Str>; Object.assign(LANGUAGES[l as Lang][1], own); return true; }, (e: unknown) => { started.delete(l); throw e; }); // a failed load is tried again
+  return Promise.all([f(), SHELL[l](), KEPT()]).then(([m, t, kept]) => { Object.assign(LANGUAGES[l as Lang][2], withKept(l, m.default, kept)); const { "": _end, ...own } = t.default as Record<string, Str>; Object.assign(LANGUAGES[l as Lang][1], own); return true; }, (e: unknown) => { started.delete(l); throw e; }); // a failed load is tried again
 };
 
 /** Share (0..1) of the English common words (words/more.json) that a language's words file has; measured from the data, so a catalog that falls behind shows as Partial without a hand list. */
 export const wordCoverage = async (l: string): Promise<number> => {
   const f = WORDS[l];
   if (!f) return 1;
-  const [more, own] = await Promise.all([import("./words/more.json"), f()]);
-  const have = own.default as Words, list = more.default as string[];
+  const [more, own, kept] = await Promise.all([import("./words/more.json"), f(), KEPT()]);
+  const have = withKept(l, own.default, kept), list = more.default as string[];
   return list.length ? list.filter((w) => w in have).length / list.length : 1;
 };
 export const PARTIAL_BELOW = 0.5;

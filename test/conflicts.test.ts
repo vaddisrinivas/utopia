@@ -18,6 +18,7 @@ const { parsePackage } = await import("@utopia/runtime/package");
 const { AppRuntime } = await import("@utopia/runtime/runtime");
 const { library } = await import("@utopia/device/device");
 const crdt = await import("@utopia/runtime/session/crdt");
+const { setShutCheck } = await import("@utopia/runtime/shut");
 const { compare, draft, marked, propose, value } = await import("@utopia/sync/conflicts");
 
 type S = Record<string, never[] & Record<string, unknown>[]>;
@@ -374,6 +375,14 @@ it("the Conflicted badge counts the questions, not the changes waiting to be sen
   expect((SYSTEM.appsettings.state!({ id: "my-day" }) as unknown as { page: { sync: string }[] }).page[0].sync).toBe("Conflicted · 1");
 });
 
+it.each([["Habits is locked: unlock it first", "Sync has stopped"], ["the relay's 5 MB limit", "Sync has stopped"], ["Network request failed", "Waiting to sync"], ["429", "Waiting to sync"]])("Home says it when sync won't go on by itself: %s", async (why, label) => {
+  localStorage.clear();
+  library.setSync({ relay: "http://relay.test", code: library.vaultCode() });
+  (await import("@utopia/sync/syncStatus")).note({ err: new Error(why) });
+  expect(scope(["syncStatus"], true).state().syncStatus).toMatchObject({ label: expect.stringMatching(new RegExp(`^${label}`)), icon: label.startsWith("Sync") ? "alert-outline" : "clock-outline", warn: [{}], to: "/settings/sync" });
+  localStorage.clear();
+});
+
 it("the Conflicts screens name a task by its title, not its id", () => {
   merged();
   const [c] = library.conflicts().filter((x) => !x.done);
@@ -406,4 +415,144 @@ it("a number is shown and combined as the app shows it, not as it is stored: wit
   expect([n, t].map((c) => compare(c!).fields.map((f) => [f.keep, f.other]))).toEqual([[["125", "200"]], [["200", "300"]]]); // moved: 35 in, 5 out
   expect([draft(n!), value(n!, "150"), draft(t!)]).toEqual(["125", 120, "200\n300"]);
   library.settle(n!.id!, "merge", value(n!, "150")); expect((library.data("envelope-budget")!.accounts as { balance: number }[])[0]!.balance).toBe(120);
+});
+
+/** This device and the iPad changed `n` entries, and a third device one of them; the iPad deleted entry 0 and changed the last one before this device did. */
+function heap(n: number) {
+  localStorage.clear();
+  library.install(parsePackage(JSON.parse(require("node:fs").readFileSync("apps/habits.utopia.json", "utf8"))));
+  library.grant("habits");
+  const rows = (t: string) => Array.from({ length: n + 1 }, (_, i) => ({ id: `r${i}`, name: `${t} ${i}` })), base = { data: { habits: { habits: rows("was") } } };
+  library.save("habits", { habits: rows("was") });
+  library.nearTake({ v: 5, crdt: crdt.load().getMergeableContent() });
+  const other = crdt.seed(base), at = Date.now();
+  library.save("habits", { habits: rows("mine") });
+  crdt.identify("device-other", "iPad");
+  crdt.edit(other, base, { data: { habits: { habits: rows("theirs").slice(1) } } }, (row) => at + (JSON.stringify(row).includes(`"r${n}"`) ? -5000 : 5000));
+  library.nearTake(crdt.wire(other));
+  crdt.identify("device-here", "Web");
+  return other;
+}
+const names = (d = library.data("habits")) => Object.fromEntries((d!.habits as { id: string; name: string }[]).map((r) => [r.id, r.name]));
+type Row = { id: string; ids: string; by: string; title: string; sub: string; text: string };
+const list = (k: string) => open("conflicts").state()[k] as unknown as Row[];
+
+it("Keep all from one device answers what is listed, keeps the other texts in History, leaves a deleted entry open, and one Undo takes it all back", async () => {
+  heap(4);
+  library.save("habits", { ...library.data("habits")!, note: "typed since" });
+  const before = names(), asked = library.conflicts().filter((c) => !c.done).length, row = list("all").find((r) => r.by === "iPad")!;
+  expect(before).toMatchObject({ r1: "theirs 1", r3: "theirs 3" });
+  expect(row).toMatchObject({ title: "Keep all from iPad (4)", sub: "Habits" });
+  const s = open("conflicts");
+  await s.act("keepAll", { by: row.by, ids: row.ids });
+  expect(names()).toMatchObject({ r1: "theirs 1", r2: "theirs 2", r3: "theirs 3", r4: "theirs 4" });
+  expect(names().r0).toBe(before.r0); // deleted on the iPad: not answered, so not gone
+  expect(list("open")).toHaveLength(1);
+  const kept = library.history("habits").filter((h) => h.why === "Not chosen in Conflicts"); expect(kept).toHaveLength(1);
+  expect(names(kept[0]!.data)).toMatchObject({ r1: "mine 1", r2: "mine 2", r3: "mine 3", r4: "mine 4" });
+  const [undo] = list("done"); expect(list("done")).toHaveLength(1); expect(undo!.text).toBe("Habits · Keep all from iPad (4)");
+  library.save("habits", { ...library.data("habits")!, habits: (library.data("habits")!.habits as { id: string }[]).map((r) => (r.id === "r2" ? { ...r, name: "typed after it" } : r)) });
+  await open("conflicts").act("undo", { id: undo!.id });
+  expect(names()).toEqual(before); expect(library.history("habits").some((h) => names(h.data).r2 === "typed after it")).toBe(true);
+  expect(library.conflicts().filter((c) => !c.done)).toHaveLength(asked);
+});
+it("a question that came after the list was shown, or was answered since, is left as it is", async () => {
+  heap(4);
+  const row = list("all").find((r) => r.title.includes("(4)") && r.by !== "iPad")!, ids = row.ids.split(" ");
+  library.settle(ids[1]!, "keep");
+  const text = names(), one = library.conflicts().find((c) => c.id === ids[1])!.path.split("/")[2]!, late = library.conflicts().find((c) => c.id === ids[2])!.path.split("/")[2]!;
+  await open("conflicts").act("keepAll", { by: row.by, ids: ids.filter((_, i) => i !== 2).join(" ") });
+  expect(names()[one]).toBe(text[one]); expect(names()[late]).toBe(text[late]);
+  expect(library.conflicts().find((c) => c.id === ids[2])!.done).toBeUndefined();
+  for (const i of [0, 3]) expect(library.conflicts().find((c) => c.id === ids[i])!.done).toBeDefined();
+  expect(Object.entries(names()).filter(([k, v]) => ![one, late, "r0"].includes(k) && !v.startsWith("mine"))).toEqual([]);
+});
+it("when History can't keep the other texts, nothing is settled", async () => {
+  heap(3);
+  const row = list("all")[0]!, before = names(), was = library.keep;
+  library.keep = () => { throw new Error("no room"); };
+  try { const s = open("conflicts"); await s.act("keepAll", { by: row.by, ids: row.ids }); expect(JSON.stringify(s.rt.data)).toContain("no room"); } finally { library.keep = was; }
+  expect(names()).toEqual(before); expect(library.conflicts().every((c) => !c.done)).toBe(true);
+});
+it("more than a hundred go a hundred at a time, and the other device has no question of them left either", async () => {
+  const other = heap(130), row = list("all").find((r) => r.by === "iPad")!;
+  expect(row.title).toBe("Keep all from iPad (100)");
+  await open("conflicts").act("keepAll", { by: row.by, ids: row.ids });
+  expect(library.history("habits").find((h) => h.why === "Not chosen in Conflicts" && names(h.data).r130 === "mine 130")).toBeDefined(); // a hundred answers don't push it out
+  expect(list("all").find((r) => r.by === "iPad")!.title).toBe("Keep all from iPad (30)");
+  crdt.take(other, { crdt: JSON.parse(localStorage.getItem("utopia:crdt")!) });
+  expect(crdt.open(other).filter((c) => row.ids.includes(c.id!))).toEqual([]);
+});
+it("a locked app, and one question alone, get no Keep all", () => {
+  clash(); expect(list("all")).toEqual([]);
+  heap(3); expect(list("all")).toHaveLength(2);
+  setShutCheck(() => false, (id) => id === "habits");
+  expect(list("all")).toEqual([]);
+  setShutCheck(() => false, () => false);
+});
+it("an entry deleted here since its question came isn't answered by Keep all, so it doesn't come back as an empty shell", async () => {
+  heap(4);
+  library.save("habits", { ...library.data("habits")!, habits: (library.data("habits")!.habits as { id: string }[]).filter((r) => r.id !== "r2") });
+  const row = list("all").find((r) => r.by === "iPad")!, was = names();
+  await open("conflicts").act("keepAll", { by: row.by, ids: [...row.ids.split(" "), ...library.conflicts().filter((c) => c.path.includes("r2")).map((c) => c.id)].join(" ") });
+  expect(Object.keys(names()).sort()).toEqual(Object.keys(was).sort()); expect(names()).toMatchObject({ r1: "theirs 1", r3: "theirs 3" });
+});
+it("questions of two apps are never answered in one go: only the first app would have its other texts in History", async () => {
+  heap(4);
+  const mine = list("all").find((r) => r.by === "iPad")!, real = library.conflicts, two = mine.ids.split(" ")[1]!;
+  library.conflicts = () => real().map((c) => (c.id === two ? { ...c, app: "elsewhere" } : c)); const get = library.get; library.get = ((id: string) => get(id === "elsewhere" ? "habits" : id)) as never;
+  const data = library.data; library.data = ((id: string) => data(id === "elsewhere" ? "habits" : id)) as never;
+  try { await open("conflicts").act("keepAll", { by: mine.by, ids: mine.ids }); } finally { library.conflicts = real; library.get = get; library.data = data; }
+  expect(library.conflicts().find((c) => c.id === two)!.done).toBeUndefined();
+});
+it("an entry deleted after its question came is not answered, so it never comes back as a shell with one field", async () => {
+  setShutCheck(() => false, () => false);
+  heap(4);
+  const row = list("all").find((r) => r.by === "iPad")!, gone = (id: string) => (library.data("habits")!.habits as { id: string }[]).filter((r) => r.id === id);
+  library.save("habits", { ...library.data("habits")!, habits: (library.data("habits")!.habits as { id: string }[]).filter((r) => r.id !== "r2") });
+  expect(library.conflicts().some((c) => !c.done && c.row?.includes('"r2"'))).toBe(true); // its question is still open
+  const now = list("all").find((r) => r.by === "iPad")!.title;
+  await open("conflicts").act("keepAll", { by: row.by, ids: row.ids }); // the list as it was shown before
+  expect(gone("r2")).toEqual([]); expect(now).toBe("Keep all from iPad (3)");
+  expect(names()).toMatchObject({ r1: "theirs 1", r3: "theirs 3", r4: "theirs 4" });
+});
+it("an app shared with others gets no Keep all", () => {
+  heap(3); expect(list("all")).toHaveLength(2);
+  const was = library.shareOf;
+  library.shareOf = ((id: string) => (id === "habits" ? {} : null)) as never;
+  try { expect(list("all")).toEqual([]); } finally { library.shareOf = was; }
+});
+it("a field asked about twice stays for a person: Keep all leaves both its questions open", async () => {
+  heap(4);
+  const c = library.conflicts().find((x) => !x.done && x.row?.includes('"r2"'))!, row = list("all").find((r) => r.by === "iPad")!;
+  library.keepBoth([{ ...c, id: undefined, other: "from a third device", at: c.at + 1 }]);
+  const both = () => library.conflicts().filter((x) => !x.done && x.row === c.row && x.cell === c.cell);
+  expect(both()).toHaveLength(2);
+  expect(list("all").find((r) => r.by === "iPad")!.title).toBe("Keep all from iPad (3)");
+  await open("conflicts").act("keepAll", { by: row.by, ids: row.ids });
+  expect(both()).toHaveLength(2);
+});
+const without = (id: string) => library.save("habits", { ...library.data("habits")!, habits: (library.data("habits")!.habits as { id: string }[]).filter((r) => r.id !== id) });
+it("Undo of a Keep all leaves out an entry deleted since: it stays deleted, and the line counts only what it takes back", async () => {
+  heap(4);
+  const before = names(), row = list("all").find((r) => r.by === "iPad")!;
+  await open("conflicts").act("keepAll", { by: row.by, ids: row.ids });
+  const shown = list("done")[0]!;
+  without("r2");
+  const now = list("done"); expect(now).toHaveLength(1); expect.soft(now[0]!.text).toBe("Habits · Keep all from iPad (3)");
+  await open("conflicts").act("undo", { id: shown.id }); // the line as it was shown before
+  const { r2: _, ...rest } = before; expect(names()).toEqual(rest);
+  expect(library.conflicts().filter((c) => c.done).map((c) => c.path.split("/")[2])).toEqual(["r2"]);
+  expect(list("done")).toEqual([]); expect(open("conflicts").state().anyDone).toEqual([]);
+  const one = library.conflicts().find((c) => !c.done && c.row?.includes('"r3"'))!; // answered by itself afterwards: no longer that Keep all
+  library.settle(one.id!, "keep"); expect(list("done").map((d) => d.text)).toEqual([expect.not.stringContaining("Keep all")]);
+});
+it("with every entry of a Keep all deleted since, its line is gone and an old press of Undo says so", async () => {
+  heap(3);
+  const row = list("all").find((r) => r.by === "iPad")!;
+  await open("conflicts").act("keepAll", { by: row.by, ids: row.ids });
+  const shown = list("done")[0]!; for (const id of ["r1", "r2", "r3"]) without(id);
+  const before = names(), s = open("conflicts"); expect.soft(list("done")).toEqual([]);
+  await s.act("undo", { id: shown.id });
+  expect(names()).toEqual(before); expect(JSON.stringify(s.rt.data)).toContain("That conflict is gone");
 });

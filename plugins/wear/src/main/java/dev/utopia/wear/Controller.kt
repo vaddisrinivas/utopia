@@ -73,6 +73,7 @@ object Pad {
   var near by mutableStateOf(false)
   var bpm by mutableIntStateOf(0)
   private var wantHr = false
+  var open = false // the controller is on screen: the phone repeats its last session with every glance, also to a closed one
   var mine = false // the readout the person turned on (Today): a session's end isn't its end
   private var nodes = emptyList<String>()
   private var seen = System.currentTimeMillis()
@@ -119,7 +120,10 @@ object Pad {
   }
 
   /** Starts or stops tilt and heart rate to match the session. Called on the main thread, and again when the permission is granted. */
-  fun sensors(ctx: Context) {
+  fun sensors(from: Context) {
+    val ctx = from.applicationContext // one SensorManager for all: a listener is let go only by the one that took it
+    val live = live && open
+    val wantHr = wantHr && open
     val sm = ctx.getSystemService(SensorManager::class.java)
     if (live && "tilt" in parts && tilt == null) {
       val l = object : SensorEventListener {
@@ -158,6 +162,7 @@ object Pad {
   }
 
   fun stop(ctx: Context) {
+    open = false
     live = false
     wantHr = false
     sensors(ctx)
@@ -177,6 +182,7 @@ class Controller : ComponentActivity() {
 
   override fun onResume() {
     super.onResume()
+    Pad.open = true
     Pad.fetch(this)
     poll.run()
   }

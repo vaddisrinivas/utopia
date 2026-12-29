@@ -11,7 +11,7 @@ import { UserError, w } from "@utopia/util/say";
 import type { Role } from "./session/session";
 import { BUILT_INS } from "./builtins";
 import { netFetch } from "@utopia/net/fetch";
-import { ls } from "@utopia/util/store";
+import { ls, readJson } from "@utopia/util/store";
 const fetch = netFetch("connector");
 
 const hostOf = (u: string) => { try { return new URL(u).host; } catch { return u; } };
@@ -37,13 +37,7 @@ export const setCred = (key: string, c: Cred | null) => {
   setSecret("conn", Object.keys(next).length ? JSON.stringify(next) : "");
   if (!c) allowApp(key, null);
 };
-const grants = (): Record<string, string[]> => {
-  try {
-    return JSON.parse(ls().getItem(APPS) ?? "{}");
-  } catch {
-    return {};
-  }
-};
+const grants = (): Record<string, string[]> => readJson(APPS, {});
 /** Apps (and "workflows") allowed to use an account. */
 export const appsFor = (key: string) => grants()[key] ?? [];
 /** Allow or stop one app; app null forgets the account's list. */

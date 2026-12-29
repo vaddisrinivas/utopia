@@ -35,6 +35,7 @@ class UtopiaDeviceModule : Module() {
     Name("UtopiaDevice")
     OnCreate { appContext.reactContext?.let { c -> runCatching { Alarms.restore(c, lost = true) }.onFailure { Log.w("UtopiaAlarms", "couldn't set the kept alarms again", it) } } }
 
+    OnDestroy { if (hidden) { hidden = false; recents() } } // a reload: the new code says it again, as on the iPhone
     OnActivityEntersForeground { if (hidden) recents() }
     Function("recents") { hide: Boolean ->
       hidden = hide

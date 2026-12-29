@@ -1860,7 +1860,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "de": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -3715,7 +3723,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "es": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -5574,7 +5590,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "fr": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -7426,7 +7450,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "hi": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -8978,7 +9010,15 @@
   "Put {name} on the home screen",
   "Copy the link of {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "id": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -10836,7 +10876,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "ja": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -12699,7 +12747,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "kn": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -14252,7 +14308,15 @@
   "Put {name} on the home screen",
   "Copy the link of {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "mr": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -15805,7 +15869,15 @@
   "Put {name} on the home screen",
   "Copy the link of {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "pt": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -17664,7 +17736,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "ru": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -19528,7 +19608,15 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "ta": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -21081,7 +21169,15 @@
   "Put {name} on the home screen",
   "Copy the link of {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "te": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -22634,7 +22730,15 @@
   "Put {name} on the home screen",
   "Copy the link of {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ],
  "zh": [
   "A newer version is available. Your copy differs from the one Utopia shipped, so it was not updated. Updating in Discover keeps your data, and your copy stays in History.",
@@ -24497,6 +24601,14 @@
   "Copy the link of {name}",
   "Remove {name}",
   "{name}: tap to finish in Utopia",
-  "Send notes and action items"
+  "Send notes and action items",
+  "Type your recovery key first.",
+  "Keep all from {who}",
+  "Keep all",
+  "Not chosen in Conflicts",
+  "What's new in Utopia 2.8.12",
+  "Times are right on every page.",
+  "No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+  "Go back to the code from before"
  ]
 }

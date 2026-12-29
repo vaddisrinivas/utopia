@@ -21,8 +21,9 @@ const stepOf = () => { const x = what(); return x instanceof Error ? "error" : x
 const finish = (how: Choice) => { try { router.replace({ pathname: "/app/[id]", params: { id: receive(cur.got!, { ...how, fold: cur.fold }) } }); } catch (e) { cur.error = howToFix(e); cur.app = undefined; } }; // refused: the question is there again, with Keep both
 const advance = () => stepOf() === "go" && finish({ app: cur.app }); // nothing left to ask: take it in
 
-// The last link handed to a running app: getInitialURL only ever gives the one that launched it.
+// The last link handed to a running app: getInitialURL only ever gives the one that launched it, and none on an iPhone where Utopia already ran in the background (Background.swift): there Expo has it.
 let tapped: string | undefined;
+const came = async () => (isWeb() ? globalThis.location.href : tapped ?? (await Linking.getInitialURL()) ?? Linking.getLinkingURL() ?? "");
 if (!isWeb() && "addEventListener" in Linking) Linking.addEventListener("url", (e) => void (tapped = e.url));
 
 /** A UserError (too big, ...) says its own limit and next step; the file checker's list is for a file, not a link. */
@@ -55,7 +56,7 @@ provide("open", "The app being opened (from a link, file, QR or Create), what it
     if (cur.ask) return;
     if (cur.got || cur.error) return void advance(); const mine = cur; // leaving (reset) makes a new `cur`: what is still being read is then dropped
     try {
-      const url = isWeb() ? globalThis.location.href : tapped ?? (await Linking.getInitialURL()) ?? "", here = inviteIn(url); const bad = linkProblem(url); if (mine !== cur) return; if (bad) throw bad; if (/^(share|code|sync|live)$/.test(codeKind(here) ?? "")) return void (await openCode(here, "replace", (a) => { mine.ask = a; }, () => mine !== cur).catch((e: Error) => { mine.error = said(e, false); })); // error-ok: picks the code path; the sentence comes from said(e)
+      const url = await came(), here = inviteIn(url); const bad = linkProblem(url); if (mine !== cur) return; if (bad) throw bad; if (/^(share|code|sync|live)$/.test(codeKind(here) ?? "")) return void (await openCode(here, "replace", (a) => { mine.ask = a; }, () => mine !== cur).catch((e: Error) => { mine.error = said(e, false); })); // error-ok: picks the code path; the sentence comes from said(e)
       const file = localFileIn(url); mine.got = await readSource(file ? { kind: "url", input: file } : { kind: "link", input: here });
       if (mine === cur) advance();
     } catch (e) {

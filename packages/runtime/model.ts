@@ -10,7 +10,6 @@ type Row = Record<string, unknown>;
 // ── Missing values ──────────────────────────────────────────────────────────
 /** What a value says about whether it was answered: nothing there (null, absent), "unknown" (asked, don't know) or "n/a" (doesn't apply). Anything else, 0, false and "" included, is an answer. */
 export type Missing = "unset" | "unknown" | "n/a";
-const MISSING: readonly Missing[] = ["unset", "unknown", "n/a"];
 /** The one marker object a form writes for an answer that isn't a value: {"missing":"unknown"} or {"missing":"n/a"}. */
 export const missing = (v: unknown): Missing | undefined => (v == null ? "unset" : isObj(v) && Object.keys(v).length === 1 && (v.missing === "unknown" || v.missing === "n/a") ? v.missing : undefined);
 /** Answered with something: 0, false, "" and [] are answers; unset, unknown and n/a are not. */
@@ -21,7 +20,7 @@ export const toNumber = (v: unknown): number => Number(typeof v === "string" ? a
 export const numbers = (rows: Row[], f: unknown): number[] => rows.flatMap((r) => { const v = typeof f === "string" && f ? r[f] : r; return isSet(v) && v !== "" && Number.isFinite(toNumber(v)) ? [toNumber(v)] : []; });
 
 // ── The declaration ─────────────────────────────────────────────────────────
-import { LIST_KINDS, NORMALIZE, ON_DELETE, REL_KINDS as KINDS, type ListModel, type Model, type Relation, type Rule, type States, type Unique } from "@utopia/spec/src/parts";
+import { LIST_KINDS, NORMALIZE, ON_DELETE, REL_KINDS as KINDS, type Model, type Relation, type States } from "@utopia/spec/src/parts";
 export type { Model };
 
 /** The same row twice? Everything but the row's own id and time. */

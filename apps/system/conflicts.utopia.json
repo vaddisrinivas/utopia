@@ -5,9 +5,10 @@
   "description": "Things two of your devices changed at the same time. Both versions are kept until you choose.",
   "utopia": {
     "id": "sys-conflicts",
-    "capabilities": ["conflicts", "conflicts.review", "conflicts.undo"],
+    "capabilities": ["conflicts", "conflicts.keepAll", "conflicts.review", "conflicts.undo"],
     "icon": "scale-balance",
     "actions": {
+      "keepAll": [{"op": "native", "name": "sys.conflicts.keepAll", "args": {"by": {"@path": "/$event/by"}, "ids": {"@path": "/$event/ids"}}, "into": "/error"}],
       "review": [{"op": "native", "name": "sys.conflicts.review", "args": {"id": {"@path": "/$event/id"}}}],
       "undo": [{"op": "native", "name": "sys.conflicts.undo", "args": {"id": {"@path": "/$event/id"}}, "into": "/error"}]
     }
@@ -20,7 +21,7 @@
         "catalogId": "https://utopia.dev/catalog/v1",
         "dataModel": {"error": []},
         "components": [
-          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "waits", "open", "doneHead", "done"]},
+          {"id": "root", "component": "Column", "children": ["intro", "error", "empty", "waits", "all", "open", "doneHead", "done"]},
           {
             "id": "intro",
             "component": "Text",
@@ -36,6 +37,13 @@
           {"id": "emptyText", "component": "Text", "variant": "caption", "align": "center", "text": "Nothing to settle."},
           {"id": "waits", "component": "Column", "children": {"componentId": "waitsText", "path": "/$sys/conflicts/waits"}},
           {"id": "waitsText", "component": "Text", "text": {"@path": "text"}},
+          {
+            "id": "all",
+            "component": "List",
+            "children": {"path": "/$sys/conflicts/all"},
+            "item": {"title": "title", "sub": "sub"},
+            "primary": {"label": "Keep all", "action": {"event": {"name": "keepAll", "context": {"by": {"@path": "by"}, "ids": {"@path": "ids"}}}}, "a11y": {"@path": "label"}}
+          },
           {
             "id": "open",
             "component": "List",

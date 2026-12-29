@@ -31,7 +31,7 @@ Put the game's files in `games/<id>/files/`, then `npx tsx scripts/game-pin.mts 
 
 ## Writing a game for Utopia
 
-Include `utopia-game.js` (a copy is in `games/demo/files/`, and `src/games/utopia-game.js` is the source). The game page is served from memory: `fetch`, images, audio, workers and stylesheets with relative paths work, and scripts are run in order before `DOMContentLoaded`. **Bundle ES modules into one file** (relative `import` between files is not rewritten), and don't use XMLHttpRequest for local files.
+Include `utopia-game.js` (`src/games/utopia-game.js`; `npm run games` puts a copy in `games/demo/files/`). The game page is served from memory: `fetch`, images, audio, workers and stylesheets with relative paths work, and scripts are run in order before `DOMContentLoaded`. **Bundle ES modules into one file** (relative `import` between files is not rewritten), and don't use XMLHttpRequest for local files.
 
 ```js
 await utopia.save({ level: 3 });          // one slot per game, 1 MB of JSON

@@ -9,7 +9,7 @@ import { folderOf, folders, moveTo, newFolder } from "@utopia/device/home";
 import { categoryOf, initialData, type UtopiaPackage } from "@utopia/runtime/package";
 import { parsePack, ruleApps, type Pack } from "./pack";
 import { howToFix } from "@utopia/util/failure";
-import { fingerprint, type Signed } from "@utopia/spec/sign";
+import { type Signed } from "@utopia/spec/sign";
 import { w as tw, nm } from "@utopia/util/say";
 
 const fetch = netFetch("shell");
@@ -52,8 +52,6 @@ export const details = (p: Listing) => {
 };
 /** Whose a listing or file is: the key that signed its index (library.refresh checked it), or a whole file's own (checked as it is installed). "" when neither: a card's other claims count for nothing. */
 export const keyFor = (p: Listing) => { const key = p.url ? p.by : (p as Signed).signature?.key; return typeof key === "string" ? key : ""; };
-/** Who signed the file, short: the file's own signature when it has one, else "". */
-export const signedBy = (p: UtopiaPackage) => { const k = (p as Signed).signature?.key; return k ? fingerprint(k) : ""; };
 /** Installed apps it reads (`uses`, by name) and installed apps that read it, each name once. Pure: pass `mine` = what's installed. */
 export function links(p: UtopiaPackage, mine: UtopiaPackage[]) {
   const id = p.utopia.id, name = (a: string) => nm(mine.find((m) => m.utopia.id === a));

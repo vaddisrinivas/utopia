@@ -85,7 +85,7 @@ final class WatchRuntime: ObservableObject {
   nonisolated static func fetch(id: String, req: String) async {
     var out: [String: Any] = ["status": 0, "body": ""]
     if let o = (try? JSONSerialization.jsonObject(with: Data(req.utf8))) as? [String: Any], let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", let (d, r) = try? await URLSession.shared.data(for: request(url, o["init"] as? [String: Any] ?? [:])) {
-      out = ["status": (r as? HTTPURLResponse)?.statusCode ?? 0, "body": String(data: d.prefix(200_000), encoding: .utf8) ?? ""]
+      out = ["status": (r as? HTTPURLResponse)?.statusCode ?? 0, "body": String(decoding: d.prefix(200_000), as: UTF8.self)] // a cut in the middle of a letter must not empty the whole answer
     }
     let json = (try? JSONSerialization.data(withJSONObject: out)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     await MainActor.run { _ = WatchRuntime.shared.call("fetched", id, json); WatchRuntime.shared.refresh() }

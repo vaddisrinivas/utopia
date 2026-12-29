@@ -75,7 +75,6 @@ const Opaque = createReactBlockSpec({ type: "opaque", propSchema: { block: { def
 /** BlockNote's file/video/audio blocks would show a pasted URL as a bare file row and have no Notion shape here: a URL is a link card instead. */
 const omitFiles = (s: typeof defaultBlockSpecs) => { const { file: _f, video: _v, audio: _a, ...rest } = s; return rest; };
 const schema = BlockNoteSchema.create({ blockSpecs: { ...omitFiles(defaultBlockSpecs), callout: Callout(), opaque: Opaque() }, inlineContentSpecs: { ...defaultInlineContentSpecs, mention: Mention, rt: Rt } });
-type Ed = typeof schema.BlockNoteEditor;
 
 /** Messages can arrive before React has mounted the editor (the app answers the page's load at once): they wait here. */
 let handle: ((m: AppToEditor) => void) | null = null;

@@ -148,7 +148,6 @@ const Icon: ComponentRenderer = ({ def, node }) => {
 /** Video and audio go through the kit's Media: expo-video or YouTube, tap-to-load for undeclared hosts. */
 const Media = (height: number): ComponentRenderer => (p) => <KIT.Media {...p} def={{ height, ...p.def }} />;
 
-type Def = NonNullable<ReturnType<NodeApi["def"]>>;
 /** The ids of a component's children when they are listed, not templated. */
 const childIds = (children: unknown): unknown[] => (Array.isArray(children) ? children : []);
 
@@ -577,7 +576,7 @@ export const FIELD_PROPS: Record<string, Record<string, unknown>> = {
 /** A field whose label and placeholder say the same thing ("Search" over "Find tasks…", "Name" over "Name of the task") shows only the placeholder: the label stays its screen reader name. */
 const words = (x: string) => x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((v) => v.length > 2);
 const asks = (label: string, place: string) => !!label && !!place && words(label).some((v) => words(place).some((p) => p.startsWith(v.slice(0, 4)) || v.startsWith(p.slice(0, 4))));
-const SEARCH = () => new RegExp(`^(${["search", "find", "filter", tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, "")).filter(Boolean).join("|")})(?![\\p{Script=Latin}\\d_])`, "iu"); // not \b: it knows only Latin letters
+const SEARCH = () => new RegExp(`(?:^(?:search|find|filter)${[tw("Search"), tw("Find")].map((x) => x.toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu, "")).filter((x) => x && !/^(search|find)$/.test(x)).map((x) => `|(?<![\\p{Script=Latin}\\d_])${x}`).join("")})(?![\\p{Script=Latin}\\d_])`, "iu"); // in Hindi, Japanese or German the word may stand last; not \b: it knows only Latin letters
 /** A `url` field may be `multiline`: a link, or a whole file pasted in its place, with nothing corrected or made a capital. */
 const lines = (def: Props) => def.variant === "longText" || (def.variant === "url" && def.multiline === true);
 /** What a phone's keyboard writes on its Enter key. */

@@ -133,6 +133,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
     web.allowsBackForwardNavigationGestures = true
 
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false // `window` holds it: closed by the person it is still used until what was typed is saved (applicationShouldTerminate)
     window.title = Brand.name
     // The system's light or dark until the page names its colour (theme-color, from the palette Utopia picked); then the title bar matches it.
     window.backgroundColor = NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(red: 0.04, green: 0.06, blue: 0.09, alpha: 1) : NSColor(red: 0.96, green: 0.96, blue: 0.98, alpha: 1) }

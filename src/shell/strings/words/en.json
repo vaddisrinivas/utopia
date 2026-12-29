@@ -793,8 +793,8 @@
 "Folders",
 "Sketch",
 "What's new",
-"What's new in Utopia 2.8.11",
-"Small tools run again on phones.",
+"What's new in Utopia 2.8.12",
+"Times are right on every page.",
 "Got it",
 "See",
 "What changed in this release",
@@ -2573,5 +2573,11 @@
 "Folder",
 "{name}: tap to finish in Utopia",
 "Send notes and action items",
+"Type your recovery key first.",
+"Keep all from {who}",
+"Keep all",
+"Not chosen in Conflicts",
+"No other device was found under this sync code. Look for a typing mistake, or sync the other device first. This device keeps the code it had, and nothing was sent.",
+"Go back to the code from before",
 ""
 ]

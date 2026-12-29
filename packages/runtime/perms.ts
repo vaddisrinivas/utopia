@@ -8,22 +8,14 @@ import { saveFailed } from "@utopia/net/failed";
 import { keygen, keyOf } from "@utopia/spec/sign";
 import { auditLog } from "./safety";
 import type { Role } from "./session/session";
-import { ls } from "@utopia/util/store";
+import { ls, readJson } from "@utopia/util/store";
 import { release } from "@utopia/util/held";
 import { appKeys, isOff, switched, switchedOff } from "@utopia/util/keys";
 
 // Per-device, never in a sync snapshot or backup (like consent): which declared permissions you switched off per app, and a value-free use log.
 const LOG = "utopia:uselog", MAX = 500, WEEK = 7 * 86_400_000;
 const denyKey = (id: string) => `utopia:deny:${id}`;
-const read = <T,>(k: string): T | null => {
-  const raw = ls()?.getItem(k); // no localStorage (Node, a worker) reads as no key
-  if (raw == null) return null; // no throw for a missing key (PERF1)
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-};
+const read = <T,>(k: string): T | null => readJson<T | null>(k, null);
 const put = (k: string, v: unknown) => {
   try {
     ls().setItem(k, JSON.stringify(v));

@@ -66,6 +66,7 @@ export function startVoice() {
   if (ls().getItem(PHONE_FIND)) void import("@utopia/native/phoneSearch").then((m) => m.startPhoneSearch()); // ADR 0169: only while a switch is, or was, on
   if (!ls().getItem(SWEPT)) void desktop(); // the Mac app's first start of 2.8.8: its old Spotlight rows go (ADR 0169); phones never had any
   if (!mod) return () => undefined;
+  if (isAndroid()) void import("@utopia/native/useCover").then((m) => m.coverAtStart());
   void probeDevice(); // Apple Intelligence / Gemini Nano: ready before the first ask
   let timer: ReturnType<typeof setTimeout> | undefined;
   const soon = () => (clearTimeout(timer), (timer = setTimeout(write, 2000)));

@@ -1987,10 +1987,10 @@
         "@call": "mul",
         "args": {
          "a": {
-          "@path": "/quick/bill"
+          "@path": "/ui/quick/bill"
          },
          "b": {
-          "@path": "/quick/tip"
+          "@path": "/ui/quick/tip"
          }
         }
        },
@@ -2006,7 +2006,7 @@
     "@call": "if",
     "args": {
      "condition": {
-      "@path": "/quick/roundUp"
+      "@path": "/ui/quick/roundUp"
      },
      "then": {
       "@call": "round",
@@ -2018,7 +2018,7 @@
           "@call": "add",
           "args": {
            "a": {
-            "@path": "/quick/bill"
+            "@path": "/ui/quick/bill"
            },
            "b": {
             "@path": "/view/qTip"
@@ -2038,7 +2038,7 @@
         "@call": "add",
         "args": {
          "a": {
-          "@path": "/quick/bill"
+          "@path": "/ui/quick/bill"
          },
          "b": {
           "@path": "/view/qTip"
@@ -2057,7 +2057,7 @@
       "@call": "gt",
       "args": {
        "a": {
-        "@path": "/quick/people"
+        "@path": "/ui/quick/people"
        },
        "b": 0
       }
@@ -2072,7 +2072,7 @@
           "@path": "/view/qTotal"
          },
          "b": {
-          "@path": "/quick/people"
+          "@path": "/ui/quick/people"
          }
         }
        },
@@ -5669,7 +5669,7 @@
    ],
    "q_tip": [
     {
-     "set": "/quick/tip",
+     "set": "/ui/quick/tip",
      "to": {
       "@path": "/$event/t"
      }
@@ -5681,14 +5681,14 @@
       "@call": "gt",
       "args": {
        "a": {
-        "@path": "/quick/people"
+        "@path": "/ui/quick/people"
        },
        "b": 1
       }
      },
      "then": [
       {
-       "inc": "/quick/people",
+       "inc": "/ui/quick/people",
        "by": -1
       }
      ],
@@ -5697,7 +5697,7 @@
    ],
    "q_more": [
     {
-     "inc": "/quick/people",
+     "inc": "/ui/quick/people",
      "by": 1
     }
    ],
@@ -5710,7 +5710,7 @@
         "@call": "gt",
         "args": {
          "a": {
-          "@path": "/quick/bill"
+          "@path": "/ui/quick/bill"
          },
          "b": 0
         }
@@ -5756,7 +5756,7 @@
          "@call": "formatCurrency",
          "args": {
           "value": {
-           "@path": "/quick/bill"
+           "@path": "/ui/quick/bill"
           },
           "currency": {
            "@path": "/view/cur"
@@ -5765,7 +5765,7 @@
         },
         " + ",
         {
-         "@path": "/quick/tip"
+         "@path": "/ui/quick/tip"
         },
         "% tip = ",
         {
@@ -5781,7 +5781,7 @@
         },
         ". ",
         {
-         "@path": "/quick/people"
+         "@path": "/ui/quick/people"
         },
         " people: ",
         {
@@ -11047,7 +11047,7 @@
        "component": "TextField",
        "label": "Bill",
        "value": {
-        "@path": "/quick/bill"
+        "@path": "/ui/quick/bill"
        },
        "variant": "number"
       },
@@ -11088,7 +11088,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 0
           }
@@ -11122,7 +11122,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 10
           }
@@ -11156,7 +11156,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 15
           }
@@ -11190,7 +11190,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 18
           }
@@ -11224,7 +11224,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 20
           }
@@ -11258,7 +11258,7 @@
           "@call": "eq",
           "args": {
            "a": {
-            "@path": "/quick/tip"
+            "@path": "/ui/quick/tip"
            },
            "b": 25
           }
@@ -11273,7 +11273,7 @@
        "component": "TextField",
        "label": "Tip %",
        "value": {
-        "@path": "/quick/tip"
+        "@path": "/ui/quick/tip"
        },
        "variant": "number"
       },
@@ -11316,7 +11316,7 @@
          "values": [
           "**",
           {
-           "@path": "/quick/people"
+           "@path": "/ui/quick/people"
           },
           {
            "@call": "if",
@@ -11325,7 +11325,7 @@
              "@call": "eq",
              "args": {
               "a": {
-               "@path": "/quick/people"
+               "@path": "/ui/quick/people"
               },
               "b": 1
              }
@@ -11363,7 +11363,7 @@
        "component": "CheckBox",
        "label": "Round the total up",
        "value": {
-        "@path": "/quick/roundUp"
+        "@path": "/ui/quick/roundUp"
        },
        "variant": "switch"
       },
@@ -13028,13 +13028,13 @@
        "budget": 0,
        "members": []
       },
-      "quick": {
-       "bill": 0,
-       "tip": 18,
-       "people": 2,
-       "roundUp": false
-      },
       "ui": {
+       "quick": {
+        "bill": 0,
+        "tip": 18,
+        "people": 2,
+        "roundUp": false
+       },
        "g": "Lisbon trip",
        "f": "",
        "q": 0,

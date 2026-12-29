@@ -4,9 +4,25 @@ import { requireOptionalNativeModule } from "expo";
 import { decodeAsk, watchDone, watchGlance, type WatchAsk } from "./watch";
 import type { Glance } from "./glance";
 import { heldBy } from "@utopia/net/rules";
+import { parseJson } from "@utopia/util/json";
+import { isAndroid } from "@utopia/util/platform";
 
 type Native = { send(json: string): boolean | void; held?(): string[]; forget?(n: number): void; addListener(e: "message", f: (m: { json: string }) => void): { remove(): void } };
 const mod = requireOptionalNativeModule<Native>("UtopiaWatch");
+
+const MOST = 95_000, held = new Map<string, number>(); // the last letter of each type that went, in bytes
+/** One letter over the link; false: refused, try again. Android keeps the last of each type in one item of 100 KB and, before 2.8.12, dropped a bigger one without a word. */
+export function linkSend(json: string): boolean | void {
+  const { t, app } = parseJson<{ t: string; app?: string }>(json), key = t === "sync" ? `sync:${app}` : t, size = new TextEncoder().encode(key + json).length;
+  if (isAndroid() && [...held].reduce((n, [k, was]) => (k === key ? n : n + was), size) > MOST) return false;
+  const went = mod?.send(json);
+  if (went !== false) held.set(key, size);
+  return went;
+}
+const waits = new Map<string, string>();
+/** A letter nothing else sends again (a pairing, an answer): refused, the newest of its type waits for `linkAgain`. */
+export const linkOnce = (json: string) => { const { t } = parseJson<{ t: string }>(json); if (linkSend(json) === false) waits.set(t, json); else waits.delete(t); };
+export const linkAgain = () => waits.forEach((json) => linkOnce(json));
 
 let lastGlance = "", alsoGlance: ((json: string) => void) | undefined;
 /** Also hands each changed glance to `f` (the relay mailbox of a watch on its own, watchPost.ts); the returned function stops it. */
@@ -16,7 +32,7 @@ export function watchGlanceTo(g: Glance) {
   const key = JSON.stringify({ ...g, at: 0 });
   if (!mod || heldBy()?.erase || key === lastGlance) return; // a watch being erased is given nothing more
   const json = watchGlance(g);
-  if (mod.send(json) !== false) lastGlance = key; // refused: the next call sends it
+  if (linkSend(json) !== false) lastGlance = key; // refused: the next call sends it
   alsoGlance?.(json);
 }
 
@@ -25,7 +41,7 @@ export function watchAsks(answer: (a: WatchAsk) => Promise<string>) {
   if (!mod) return () => undefined;
   const on = mod.addListener("message", ({ json }) => {
     const a = decodeAsk(json);
-    if (a) void answer(a).then((text) => mod.send(watchDone(a.id, text)));
+    if (a) void answer(a).then((text) => linkOnce(watchDone(a.id, text)));
   });
   return () => on.remove();
 }

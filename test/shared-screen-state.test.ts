@@ -27,3 +27,10 @@ describe.each(CASES)("%s", (app, mine) => {
     expect(sent).not.toMatch(/"(q|mq|pq|span|end|mode)":/);
   });
 });
+
+it("Split's calculator for one bill on the spot stays with the person who uses it, and starts as before", () => {
+  const pkg = compile(JSON.parse(readFileSync("apps/split-bills.utopia.json", "utf8"))), start = initialData(pkg);
+  expect((start.ui as { quick?: unknown }).quick).toEqual({ bill: 0, tip: 18, people: 2, roundUp: false });
+  expect(Object.keys(offScreen({ s: start }, "s", pkg).s)).not.toContain("quick");
+  expect(JSON.stringify(pkg)).not.toMatch(/"\/quick\//);
+});

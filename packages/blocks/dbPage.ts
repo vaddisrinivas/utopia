@@ -27,7 +27,6 @@ export function dbComponents(): J[] {
   const table = (op: string, extra: J = {}) => C("dbTable", { db: P("/database"), views: P("/views"), ui: P("/ui"), op, ...extra });
   const patch = (key: string, to: unknown) => set("/views", views("patch", { patch: { [key]: to } }));
   const filter = (op: string, extra: J = {}) => C("dbFilter", { db: P("/database"), filter: P("/d/cur/filter"), op, ...extra });
-  const pickOp = (name: unknown) => run(set("/database", table("pick", { raw: name })));
   return [
     { id: "root", component: "Column", weight: 1, children: ["db_tabs", "db_rename", "db_add", "db_filter", "db_props", "db_body", "db_picker", "db_peek"] },
     // ---- tabs and tools ----
@@ -113,7 +112,6 @@ export function dbDerive({ db, views, ui }: { db?: Db; views?: D.View[]; ui?: J 
   };
 }
 
-const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const propsOf = (db?: Db) => db?.schema?.properties ?? {};
 /** The views after one edit: `add` (type, newId), `remove`, `patch` (the active view's fields); `rename` (property `from`, `to`; also for the buttons, automations and reminders) and `drop` (property `from`), asked before the database changes. */
 export function dbViews({ views, db, op, id, type, newId: nid, patch, from = "", to = "" }: { views?: D.View[]; db?: Db; op: string; id?: string; type?: D.ViewType; newId?: string; patch?: Partial<D.View>; from?: string; to?: string }): D.View[] {

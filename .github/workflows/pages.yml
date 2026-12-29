@@ -42,7 +42,7 @@ jobs:
       - name: This repo ships its tool pack and app catalog (a fork without those branches may not)
         run: |
           test -f public/toolpack/index.json && test -f public/catalog/index.json || [ "$GITHUB_REPOSITORY" != "$(jq -r .repo brand.json)" ] || { echo "::error::the tool pack or the app catalog is missing: no tool would load, or Discover would be empty"; exit 1; }
-      - run: rm -rf public/catalog/.git public/catalog-games/.git && npm run -s build:editor && npx expo export -p web && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
+      - run: rm -rf public/catalog/.git public/catalog-games/.git && npm run -s build:editor && npx expo export -p web -c && node scripts/pwa.mjs && node scripts/pages.mjs && cp dist/index.html dist/404.html
         env: { APPLE_TEAM_ID: "${{ vars.APPLE_TEAM_ID }}", ANDROID_CERT_SHA256: "${{ vars.ANDROID_CERT_SHA256 }}" } # app links (scripts/well-known.mjs); unset: no files
       # The hidden parity screen ships only in EXPO_PUBLIC_UTOPIA_DEBUG=1 builds: never deploy its recordings.
       - run: if grep -rq utopia-parity dist/_expo; then echo "::error::the parity screen leaked into the Pages build"; exit 1; fi

@@ -141,3 +141,48 @@ it("a locked phone sends its watch nothing of its apps, and goes on once it is o
   await vi.advanceTimersByTimeAsync(50);
   expect(said(letters().at(-1))).toEqual(small);
 });
+it("Android: letters that together are more than the link holds are refused, as the native end refuses them from 2.8.12 on. An iPhone's end counts itself", async () => {
+  const { Platform } = await import("react-native"), was = Platform.OS;
+  const { linkSend } = await import("../packages/device/watchLink"), letter = (t: string, n: number) => JSON.stringify({ v: 1, t, text: "é".repeat(n) }); // two bytes each
+  try {
+    (Platform as { OS: string }).OS = "android";
+    expect(linkSend(letter("glance", 20_000))).toBe(true);
+    expect(linkSend(letter("done", 30_000))).toBe(false);
+    expect(linkSend(letter("glance", 1000))).toBe(true); // a type's last letter takes the place of the one before
+    expect(linkSend(letter("done", 30_000))).toBe(true);
+    expect(phone.sent).toHaveLength(3);
+    phone.takes = false;
+    expect(linkSend(letter("glance", 40_000))).toBe(false);
+    expect(linkSend(letter("glance", 10_000))).toBe(false);
+    phone.takes = true;
+    expect(linkSend(letter("other", 10_000))).toBe(true); // what was refused isn't counted
+    (Platform as { OS: string }).OS = "ios";
+    expect(linkSend(letter("big", 90_000))).toBe(true);
+  } finally { (Platform as { OS: string }).OS = was; }
+});
+it("a pairing, an answer and the end of a pairing that the link refused go when it takes letters again: once, and only the newest of each", async () => {
+  await start();
+  const mail = () => phone.sent.map((s) => JSON.parse(s)).filter((m) => m.t === "mailbox");
+  phone.takes = false;
+  hear({ t: "pair", pub: newKey().pub });
+  hear({ t: "pair", pub: newKey().pub });
+  await vi.advanceTimersByTimeAsync(50);
+  expect(mail()).toEqual([]);
+  phone.takes = true;
+  await vi.advanceTimersByTimeAsync(12_000);
+  const p = JSON.parse(phone.secret), room = roomOf(`watch:${p.mac}`);
+  expect(mail()).toEqual([expect.objectContaining({ room })]);
+  phone.takes = false;
+  hear({ t: "unpair", room });
+  await vi.advanceTimersByTimeAsync(50);
+  phone.takes = true;
+  await vi.advanceTimersByTimeAsync(12_000);
+  expect(mail().slice(1)).toEqual([{ v: 1, t: "mailbox" }]);
+  const { watchAsks } = await import("../packages/device/watchLink"), { watchDone } = await import("../packages/device/watch"), off = watchAsks(async () => "Counted");
+  phone.takes = false;
+  hear({ t: "ask", id: "a1", do: "say", text: "count one" });
+  await vi.advanceTimersByTimeAsync(50);
+  phone.takes = true;
+  await vi.advanceTimersByTimeAsync(12_000); off();
+  expect(phone.sent.filter((s) => s === watchDone("a1", "Counted"))).toHaveLength(1);
+});

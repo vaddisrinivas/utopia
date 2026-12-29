@@ -2,10 +2,11 @@ import { banner, lazyApp } from "./kit";
 import { router } from "expo-router";
 import { Dimensions } from "react-native";
 import { library } from "@utopia/device/device";
-import { isShut } from "@utopia/sync/applock";
+import { isSealed, isShut } from "@utopia/sync/applock";
+import { isLocked } from "@utopia/runtime/shut";
 import { heldApps, heldText } from "@utopia/sync/hold";
 import { byRecord, compare, draft, fieldOf, marked, propose, recordOf, shown, value, type Field } from "@utopia/sync/conflicts";
-import type { Conflict } from "@utopia/runtime/session/crdt";
+import { flatten, record, resolve, seed, snapshot, type Conflict } from "@utopia/runtime/session/crdt";
 import { ops, provide, system } from "../capabilities";
 import { locale } from "../strings";
 import { w } from "../strings/localize";
@@ -39,22 +40,74 @@ const find = (id: string | undefined) => { const c = open().find((x) => x.id ===
 /** The other open fields of `c`'s record that a person can choose between. */
 const others = (c: Conflict) => shown([c, ...open().filter((x) => recordOf(x) === recordOf(c))]).filter((x) => x.id !== c.id && x.cell !== "id");
 
+/** The most entries one "Keep all from" answers. */
+const MANY = 100;
+/** Which version of `c` the device `by` made. */
+const sideOf = (c: Conflict, by: string) => (c.keepBy === by ? "keep" : "other");
+/** What "Keep all from" may answer: two texts of one field, from two devices of one's own, in an entry that is still there (`simples`: an answer would bring a deleted one back with that one field). Deleted entries, locked apps, shared apps and a field asked about twice stay for a person to look at. */
+const simple = (c: Conflict, _i: number, all: Conflict[]) => !!c.by && !!c.keepBy && c.by !== c.keepBy && ![c.by, c.keepBy].includes("else") && !!c.row?.startsWith('["data",') && !c.entry && !c.gone && !c.keepGone
+  && !!library.get(c.app) && !library.shareOf(c.app) && !isLocked(c.app) && !isSealed(c.keep) && !isSealed(c.other) && all.filter((x) => x.app === c.app && x.row === c.row && x.cell === c.cell).length === 1;
+const simples = (list: Conflict[]) => there(byRecord(list).flat().filter(simple));
+/** Those of `list` whose entry is still in its app. A closed app isn't looked into: settling refuses there. */
+function there(list: Conflict[]) {
+  const live = new Map([...new Set(list.map((c) => c.app))].filter((app) => !isShut(app)).map((app) => [app, flatten({ data: { [app]: library.data(app) } })]));
+  return list.filter((c) => live.get(c.app)?.has(c.row!) ?? true);
+}
+const allFrom = (by: string) => w("Keep all from {who}", { who: NAMES[by]?.() ?? by });
+/** One row for each app and device that has a version of two or more of the entries listed. */
+function many(list: Conflict[]) {
+  const by = new Map<string, Conflict[]>();
+  for (const c of simples(list)) for (const d of [c.keepBy!, c.by!]) by.set(`${c.app}\n${d}`, [...(by.get(`${c.app}\n${d}`) ?? []), c]);
+  return [...by].map(([k, its]) => ({ d: k.split("\n")[1]!, its: byRecord(its).slice(0, MANY) })).filter(({ its }) => its.length > 1)
+    .map(({ d, its }) => ({ by: d, ids: its.flat().map((c) => c.id).join(" "), title: `${allFrom(d)} (${its.length})`, sub: appName(its[0]![0]!), label: `${allFrom(d)}: ${appName(its[0]![0]!)}` }));
+}
+/** The app in History with every text that is about to be given up: those in use now, and those of `list` that never were. Throws when it can't be kept, before anything is settled. */
+function keepRest(id: string, list: Conflict[]) {
+  const s = seed({ data: { [id]: library.data(id) } });
+  record(s, list);
+  for (const c of list) resolve(s, c.id!, "other");
+  library.keep(id, "Not chosen in Conflicts", (snapshot(s) as { data: Record<string, never> }).data[id]);
+}
+/** The last "Keep all from": what it answered and is not taken back yet. One line to undo, about the entries that are still there. */
+let last = { ids: [] as string[], by: "" };
+const ofLast = (c: Conflict) => last.ids.includes(c.id!);
+
 /** `/conflicts` (all) or `/conflicts?app=…`: what is still to settle, and what was settled lately (each with Undo). */
 provide("conflicts", "What is still to settle between devices, and what was settled lately; /conflicts?app=<id> narrows to one app", (p = {}) => {
   const mine = (c: Conflict) => !p.app || c.app === p.app, list = open().filter(mine), held = !p.app || heldApps().includes(p.app) ? heldText() : "";
-  const done = library.conflicts().filter((c) => c.done && mine(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
+  const settled = library.conflicts().filter((c) => c.done && mine(c)), left = there(settled.filter(ofLast)), from = allFrom(last.by);
+  const batch = left.length ? [{ id: left.map((c) => c.id).join(" "), text: `${appName(left[0]!)} · ${from} (${byRecord(left).length})`, label: w("Undo: {name}", { name: from }) }] : [];
+  const done = settled.filter((c) => !ofLast(c)).sort((a, b) => b.done!.at - a.done!.at).slice(0, 10);
   return {
     empty: list.length || held ? [] : [{}],
     waits: held ? [{ text: held }] : [],
+    all: many(list),
     open: byRecord(list).map(([c, ...more]) => ({ id: c.id ?? "", title: `${appName(c)} · ${(more.length || c.row !== undefined ? pathOf(c).slice(1, -1) : pathOf(c).slice(1)).join(" › ") || c.path}`, sub: more.length ? w("{n} fields differ: {names}", { n: more.length + 1, names: [c, ...more].map(fieldOf).join(", ") }) : w("{a} against {b}", { a: makers(c)[0], b: makers(c)[1] }), label: w("Compare and choose: {name}", { name: appName(c) }) })),
-    anyDone: done.length ? [{}] : [],
-    done: done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${pathOf(c).join("/")} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) })),
+    anyDone: batch.length + done.length ? [{}] : [],
+    done: [...batch, ...done.map((c) => ({ id: c.id ?? "", text: `${appName(c)} · ${pathOf(c).join("/")} · ${c.done!.pick === "merge" ? w("combined") : c.done!.pick === "keep" ? w("kept the newer") : w("kept the other")}`, label: w("Undo: {name}", { name: appName(c) }) }))],
   };
 });
 ops("conflicts", {
   review: ["Open the comparison of one conflict", "id:string", (a) => router.push({ pathname: "/conflict", params: { id: String(a.id) } })],
-  undo: ["Take back a settled conflict; returns an error line if it cannot", "id:string", (a) => {
-    try { library.settle(String(a.id), "undo"); } catch (e) { return banner(e); }
+  keepAll: ["Keep one device's version in the questions listed that are still open, all of one app; the other texts go to its History first", "by:string ids:string", (a) => {
+    const by = String(a.by), ids = new Set(String(a.ids).split(" ")), list = simples(open()).filter((c) => ids.has(c.id!) && [c.by, c.keepBy].includes(by)).filter((c, _, [one]) => c.app === one!.app), done: string[] = [];
+    try {
+      if (!list[0]) return [{ msg: w("That one is settled already.") }];
+      keepRest(list[0].app, list.filter((c) => sideOf(c, by) === "keep"));
+      for (const how of ["other", "keep"] as const) { const some = list.filter((c) => sideOf(c, by) === how).map((c) => c.id!); if (some.length) library.settle(some, how); done.push(...some); }
+    } catch (e) { return banner(e); } finally {
+      if (done.length) last = { ids: done, by };
+    }
+    return [];
+  }, "array"],
+  undo: ["Take back a settled conflict, or several (ids with a space between); returns an error line if it cannot", "id:string", (a) => {
+    const ids = String(a.id).split(" "), its = library.conflicts().filter((c) => c.done && ids.includes(c.id!)); // without what was taken back one by one since
+    const back = [...its.filter((c) => !ofLast(c)), ...there(its.filter(ofLast))].map((c) => c.id!); // nor an entry deleted since: it would come back with one field
+    try {
+      if (its.length && !back.length) return [{ msg: w("That conflict is gone") }];
+      library.settle(back.length ? back : ids, "undo");
+      last.ids = last.ids.filter((id) => !back.includes(id));
+    } catch (e) { return banner(e); }
     return [];
   }, "array"],
 });

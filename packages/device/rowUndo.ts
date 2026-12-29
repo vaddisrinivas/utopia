@@ -7,7 +7,7 @@ import { isGameApp } from "@utopia/spec/gameEntry";
 import { tell } from "@utopia/util/changes";
 import { isObj } from "@utopia/util/obj";
 import { same } from "@utopia/util/json";
-import { w } from "@utopia/util/say";
+import { UserError, w } from "@utopia/util/say";
 import type { JsonObject } from "@utopia/a2ui";
 
 const SCREEN = new Set(["view", "ui", "draft", "stats"]); // screen state, not the person's rows
@@ -49,9 +49,9 @@ export function offerUndo(id: string, before: JsonObject | undefined, after: Jso
   };
   if (!rowsOf(before).some(lost)) return;
   const back = () => {
+    if (isShut(id)) throw new UserError("{name} is locked: unlock it first", { name: library.get(id)?.name ?? id });
     const now = library.data(id);
-    if (!now || isShut(id)) return;
-    library.save(id, withRemoved(now, before, after));
+    if (now) library.save(id, withRemoved(now, before, after));
     tell();
   };
   toast(w("Removed"), back);

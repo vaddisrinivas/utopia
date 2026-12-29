@@ -3,6 +3,8 @@ import { workOf } from "@utopia/net/manage";
 import { heldBy } from "@utopia/net/rules";
 import { fold } from "@utopia/util/text";
 import { ymd } from "@utopia/util/date";
+import { asObj } from "@utopia/util/obj";
+import { readJson, readList } from "@utopia/util/store";
 import { isPrivate, isShut, openRows, outside } from "@utopia/runtime/shut";
 import { textMark } from "@utopia/blocks/mark";
 import { isGameApp } from "@utopia/spec/gameEntry";
@@ -281,7 +283,7 @@ export const onHome = (f: () => void) => (homes.add(f), () => void homes.delete(
 const put = (all: HomeFolder[]) => (globalThis.localStorage.setItem(FOLDERS, JSON.stringify(homeFolders(all))), library.syncSoon(), tell());
 const clean = (n: string) => Array.from(n.trim().replace(/\s+/g, " ")).slice(0, 40).join("");
 /** Apps put away: off Home's grid and lists, still found by search and openable, with their data and reminders as they were. This device only. */
-export const archived = (): string[] => { try { const l = JSON.parse(globalThis.localStorage.getItem(ARCHIVED) ?? "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const archived = (): string[] => readList(ARCHIVED);
 export function setArchived(id: string, on: boolean) {
   globalThis.localStorage.setItem(ARCHIVED, JSON.stringify(on ? [...new Set([...archived(), id])] : archived().filter((x) => x !== id)));
   tell();
@@ -293,13 +295,7 @@ export function freezeHome(on: boolean) {
   tell();
 }
 /** Your folders. A removed app keeps its place in one, so Undo (or getting it again) puts it back there; screens show installed apps only. */
-export const folders = (): HomeFolder[] => {
-  try {
-    return homeFolders(JSON.parse(globalThis.localStorage.getItem(FOLDERS) ?? "[]"));
-  } catch {
-    return [];
-  }
-};
+export const folders = (): HomeFolder[] => homeFolders(readJson(FOLDERS, []));
 export const folderOf = (app: string) => folders().find((f) => f.apps.includes(app));
 /** Moves an app to the end of a folder, or with no folder back to the top level. */
 export const moveTo = (app: string, folder?: string) => put(folders().map((f) => ({ ...f, apps: [...f.apps.filter((a) => a !== app), ...(f.id === folder ? [app] : [])] })));
@@ -325,14 +321,7 @@ export function deleteFolder(id: string) {
 export const togglePin = (id: string) => (library.pin(id), tell(), library.pinned().includes(id));
 const OPENED = "utopia:folders:open";
 /** Folders you opened in a list (the sidebar, the Index home); they start closed. This device only: how a screen looks, not your data. */
-export const opened = (): string[] => {
-  try {
-    const x = JSON.parse(globalThis.localStorage.getItem(OPENED) ?? "[]");
-    return Array.isArray(x) ? x : [];
-  } catch {
-    return [];
-  }
-};
+export const opened = (): string[] => readList(OPENED);
 export const toggleOpen = (id: string) => (globalThis.localStorage.setItem(OPENED, JSON.stringify(opened().includes(id) ? opened().filter((x) => x !== id) : [...opened(), id])), tell());
 
 // --- per-app icon overrides: your own glyph, emoji or image (and colour) for an app, kept with the home layout (this
@@ -342,14 +331,7 @@ const ICONS = "utopia:icons";
 /** One of glyph/emoji/image (checked in that order by `resolveIcon`), with an optional colour. */
 export type IconOverride = { glyph?: string; emoji?: string; image?: string; color?: string };
 /** Every app's icon override, by app id. Shared: read it, don't change it. */
-export const iconOverrides = (): Record<string, IconOverride> => {
-  try {
-    const x = JSON.parse(globalThis.localStorage.getItem(ICONS) ?? "{}");
-    return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, IconOverride>) : {};
-  } catch {
-    return {};
-  }
-};
+export const iconOverrides = (): Record<string, IconOverride> => asObj(readJson(ICONS, {}));
 /** The override set for one app, if any. */
 export const iconOverride = (id: string): IconOverride | undefined => iconOverrides()[id];
 const putIcons = (all: Record<string, IconOverride>) => (globalThis.localStorage.setItem(ICONS, JSON.stringify(all)), tell());
@@ -384,14 +366,7 @@ export type HomeBackground = { color?: string; image?: string };
 /** Everything you can change about the home screen's look. All optional; an old (or empty) file keeps the defaults. */
 export type HomeCustom = { size?: GridSize; labels?: boolean; bigWidgets?: boolean; bg?: HomeBackground; covers?: Record<string, string> };
 /** Your home-screen look. Shared: read it, don't change it. Falls back to {} on a missing or broken value. */
-export const homeCustom = (): HomeCustom => {
-  try {
-    const x = JSON.parse(globalThis.localStorage.getItem(CUSTOM) ?? "{}");
-    return x && typeof x === "object" && !Array.isArray(x) ? (x as HomeCustom) : {};
-  } catch {
-    return {};
-  }
-};
+export const homeCustom = (): HomeCustom => asObj(readJson(CUSTOM, {}));
 // theme.ts's WALLPAPER_ACCENT_KEY — a literal here so this data layer doesn't import the renderer (home-custom test pins it).
 const WALLPAPER_ACCENT = "utopia:wallpaperAccent";
 const putCustom = (next: HomeCustom) => {

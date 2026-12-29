@@ -74,3 +74,11 @@ describe("widgets", () => {
     expect(W.mayShow({ ...(w as object), shareable: true } as never, "calendar")).toBe(true);
   });
 });
+
+it("a damaged or empty record of what widgets may read counts as no permission, and doesn't stop Home", () => {
+  for (const kept of ["null", "{", ""]) {
+    localStorage.setItem("utopia:widget-grants", kept);
+    expect([kept, W.grants.has("w", "habits")]).toEqual([kept, false]);
+  }
+  localStorage.removeItem("utopia:widget-grants");
+});

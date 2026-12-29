@@ -15,7 +15,6 @@ import { createMetrics } from "@utopia/device/metrics";
 import { exportBackup, makeBackup } from "@utopia/device/backup";
 import { notInText } from "./backup";
 import { removeMany } from "@utopia/device/undo";
-import { tell } from "@utopia/util/changes";
 import { ops, provide, system } from "../capabilities";
 
 import { w, nm } from "../strings/localize";
