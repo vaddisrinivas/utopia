@@ -67,7 +67,7 @@ it("a paper graded on two devices is two fewer to grade; one recipe shopped on t
 });
 
 it("grocery-run as 2.8.10 brought it counts up on this code: the same word is one line, a longer one is another", async () => {
-  const app = parsePackage(JSON.parse(execFileSync("git", ["show", "77d04bfa2:apps/grocery-run.utopia.json"], { encoding: "utf8", maxBuffer: 1e8 })), true), a = open(app, { items: [{ ...item, qty: 2 }] });
+  const app = parsePackage(JSON.parse(execFileSync("git", ["show", "v2.8.10:apps/grocery-run.utopia.json"], { encoding: "utf8", maxBuffer: 1e8 })), true), a = open(app, { items: [{ ...item, qty: 2 }] });
   const add = async (name: string, qty: number) => { await a.set("/draft/name", name); await a.set("/draft/qty", qty); await a.act("quick"); };
   await add("Rice", 3); await add("Rice cakes", 1);
   expect(Object.fromEntries(a.rows("view/moved_items").map((r) => [r.name, r.qty]))).toEqual({ Rice: 5, "Rice cakes": 1 });

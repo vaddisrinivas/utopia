@@ -49,8 +49,13 @@ it("a search looks through the apps once the letters stop, not at each", async (
   const v = render(<SysApp id="find" />);
   await calm();
   drawn.clear(); looked.mockClear();
-  await type(v.container.querySelector("input")!, "agents studio");
+  // The search's pause is held until the last letter is in: on a slow machine two letters can lie further apart than the pause, and then a search between them is right.
+  const real = globalThis.setTimeout, held: (() => void)[] = [];
+  const clock = vi.spyOn(globalThis, "setTimeout").mockImplementation(((f: () => void, ms?: number, ...x: []) => (ms === 150 ? held.push(f) : real(f, ms, ...x))) as never);
+  try { await type(v.container.querySelector("input")!, "agents studio"); } finally { clock.mockRestore(); }
+  expect(held.length).toBeGreaterThanOrEqual("agents studio".length); // every letter waited
   expect(looked.mock.calls.length).toBeLessThanOrEqual(1);
+  held.forEach((f) => f());
   await calm();
   expect(v.getByText("Agents Studio")).toBeTruthy();
   expect(looked.mock.calls.length).toBeLessThanOrEqual(3);
